@@ -38,7 +38,7 @@ ts-program files alone, the rest in chunks of 40), peak ~2.2 GiB resident where 
 `make test` in a host test slot named `basalt-ui unit` (`factory slot run`, one name per project, never per worktree), like the layout suite; never run a bare whole-repo `bun test`
 from a lead session, scope it to the files you touched (`bun test <path>`) and leave the full suite to `pre`.
 
-The static steps of `make check-fast` and `make check` (lint, typecheck, budgets, the builds, the contract and doc gates, the app doctors, the pack test) run as one `basalt-ui static` slot step per stretch (`static` in the Makefile): the recipe under it runs no slot of its own, and the unit steps keep their own slots. The `basalt` hook (`lint --hook post-edit`) is not slotted: it scans only the edited file, about 0.7 s per edit on the mini.
+The static gates (lint, typecheck, budgets, the builds, the contract and doc gates, the app doctors) run under `basalt-ui static` slot steps: `make check-fast` runs them as one step (`make check-static`, `steps.static` in project.yaml) and then builds the package locally for its unit tests (one more `static` run: the remote step's build never reaches the mini's dist), and `make check` runs them in three stretches around its suites, each under `static`. The pack test is its own step, `basalt-ui pack` (`make check-pack`, `steps.pack`, which installs from the registry). Each recipe runs no slot of its own, and the unit steps keep their own slots. The `basalt` hook (`lint --hook post-edit`) is not slotted: it scans only the edited file, about 0.7 s per edit on the mini.
 
 **A failed run stops early.** A slot minute spent after the first failure is lost, so the steps that run in a slot stop at it:
 `scripts/unit-test.ts` starts no further process and kills the running ones, and keeps the files of the failed process in
@@ -104,7 +104,7 @@ Nothing reached starts no job. A layout selection earns one job per 600 s of tes
 
 ## Unit tests the branch reaches (`make test-fast`)
 
-`make check-fast` runs `pre:static` and then `make test-fast` instead of the whole unit suite: `scripts/unit-test.ts --changed`
+`make check-fast` runs the static stretch (`make check-static`: the builds, `pre:static`, the playground builds and the post gates) and the pack test (`make check-pack`) around `make test-fast`, which runs the unit tests the branch reaches instead of the whole suite: `scripts/unit-test.ts --changed`
 (the same processes and the same bunfig). `scripts/unit-select.ts` picks the files in two parts: every file outside the
 `always-on` set runs through `bun test --changed=<merge base>` (bun's own module graph: the tests that import, through any
 chain, a changed file), and the always-on set runs whole. That set is the tests an import graph cannot see because they

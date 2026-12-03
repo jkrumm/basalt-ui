@@ -37,6 +37,19 @@ lanes:
 # at test time, and the layout test one-look/tokens-install `bun add`s the packed package. `git`: `unit-fast` runs
 # `bun test --changed=<merge base sha>`; its files are picked in front of the slot.
 steps:
+  static:
+    make: check-static
+    remote: true
+    dockerfile: tools/step-image/Dockerfile
+    platforms: [linux/amd64, linux/arm64]
+    carry: [packages/basalt-ui/dist]
+  pack:
+    make: check-pack
+    needs: [network]
+    remote: true
+    dockerfile: tools/step-image/Dockerfile
+    platforms: [linux/amd64, linux/arm64]
+    carry: [packages/basalt-ui/dist]
   unit:
     make: test
     needs: [browser, network]

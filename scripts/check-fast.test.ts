@@ -29,6 +29,8 @@ describe('the check tiers', () => {
     const fast = recipes('check-fast')
     expect(fast).toContain('scripts/unit-test.ts --changed')
     expect(fast).toContain('pack-test')
+    expect(fast).toContain('check-static')
+    expect(fast).toContain('check-pack')
     for (const [suite, pattern] of BROWSER_SUITES)
       expect({ suite, runs: pattern.test(fast) }).toEqual({ suite, runs: false })
   })

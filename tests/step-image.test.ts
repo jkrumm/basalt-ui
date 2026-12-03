@@ -30,7 +30,9 @@ describe('the step image', () => {
     expect(Object.keys(project.steps).toSorted()).toEqual([
       'astro-matrix',
       'layout-fast',
+      'pack',
       'quality-matrix',
+      'static',
       'unit',
       'unit-fast',
     ])
@@ -40,10 +42,15 @@ describe('the step image', () => {
     }
   })
 
-  test('each declared step names the slot the Makefile takes', () => {
+  test('each declared step names the slot the Makefile takes and a rule of its make target', () => {
     const makefile = read('Makefile')
-    const { steps } = Bun.YAML.parse(read('project.yaml')) as { steps: Record<string, unknown> }
-    for (const name of Object.keys(steps)) expect(makefile).toContain(`$(call slot,${name})`)
+    const { steps } = Bun.YAML.parse(read('project.yaml')) as {
+      steps: Record<string, { make: string }>
+    }
+    for (const [name, step] of Object.entries(steps)) {
+      expect(makefile).toContain(`$(call slot,${name})`)
+      expect(makefile).toMatch(new RegExp(`^${step.make}:`, 'm'))
+    }
   })
 
   test('no download names one architecture, so an arm64 host builds it natively', () => {

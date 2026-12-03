@@ -1,5 +1,7 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-post gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare release release-dry sync-self regen merge-guard quality-matrix browser-shell
+# The repo's own tools first, as `bun run` puts node_modules/.bin on PATH for a package script: the static gates run `oxfmt` bare.
+export PATH := $(CURDIR)/node_modules/.bin:$(PATH)
+.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-post check-static check-pack gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare release release-dry sync-self regen merge-guard quality-matrix browser-shell
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -12,9 +14,10 @@ help: ## List targets
 # name is a step with no learned peak on its first run. `$(call slot,<step>)` is the prefix.
 SLOT_PROJECT = basalt-ui
 slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "$(SLOT_PROJECT) $(1)" --,)
-# The static steps (lint, typecheck, budgets, the builds, the contract and doc gates, the app doctors, the pack test) are one
-# step of the host's test slots, so a lead's static work queues once and does not overlap the other leads'. The recipe under it
-# runs no slot of its own (a slot run nested in a slot takes no step name), and the unit suite stays outside (`test`, `test-fast`).
+# The static steps (lint, typecheck, budgets, the builds, the contract and doc gates, the app doctors) are one step of the
+# host's test slots (project.yaml `steps.static`, `check-static`), so a lead's static work queues once and can run on a step
+# host. The recipe under it runs no slot of its own (a slot run nested in a slot takes no step name), and the unit suite stays
+# outside (`test`, `test-fast`). The pack test is its own step (`steps.pack`, `check-pack`): its scratch installs read the registry.
 static = $(call slot,static)
 # A browser step that has failed once is a slot minute spent for nothing: where the steps run in a slot (`factory`
 # installed) they stop at the first failing test, as the unit suite stops at its first failing process
@@ -46,15 +49,25 @@ else
 	@$(MAKE) --no-print-directory quality-matrix QUALITY_MATRIX=sampled
 	@$(MAKE) --no-print-directory astro-matrix-run ASTRO_PARTS=all
 	@$(static) $(MAKE) --no-print-directory check-post
+	@$(MAKE) --no-print-directory check-pack
 endif
+
+# The static stretch of `check-fast` and of `check` in one target, so project.yaml `steps.static` names one recipe the factory
+# can place on a step host. Builds first: the playground's gates and the doctors read the package's dist.
+check-static:
+	@$(MAKE) --no-print-directory check-build
+	@$(MAKE) --no-print-directory check-pre-static
+	@$(MAKE) --no-print-directory check-playground-builds
+	@$(MAKE) --no-print-directory check-post
 
 # The lead's local check (project.yaml `checks.fast`): the static gates, the builds, the unit tests the branch reaches
 # and the pack test. It runs no browser suite: CI runs those on the pull request head.
 check-fast: ## Local check for a lead: static gates, builds, the unit tests the branch reaches, pack-test; the browser suites run in the pull request's CI
 	@$(MAKE) --no-print-directory check-fragment
-	@$(static) $(MAKE) --no-print-directory check-build check-pre-static
+	@$(static) $(MAKE) --no-print-directory check-static
+	@$(static) $(MAKE) --no-print-directory build
 	@$(MAKE) --no-print-directory test-fast
-	@$(static) $(MAKE) --no-print-directory check-playground-builds check-post
+	@$(MAKE) --no-print-directory check-pack
 
 # The release-notes gate (docs/release.md): a feat or fix commit that changes what an app can notice in packages/basalt-ui
 # adds a changie fragment. The commit check is local; the YAML check also runs in CI, independently of git history.
@@ -100,7 +113,7 @@ check-build:
 	@bun scripts/check-legacy-names.ts
 	@cd packages/basalt-ui && bun run build
 
-# The static steps after the suites: `check` and `check-fast` both run them.
+# The static gates `check-static` runs last: `check` runs them after its suites, `check-fast` before its unit tests.
 check-post:
 	@bun packages/basalt-ui/scripts/check-coverage.ts --check
 	@bun --smol packages/basalt-ui/scripts/check-agent-doc-drift.ts
@@ -108,7 +121,10 @@ check-post:
 	@bun packages/basalt-ui/src/ui/guard-completeness.ts
 	@bun test ./packages/basalt-ui/src/ui/primitive.contract.test.tsx ./packages/basalt-ui/tests/ui/contract
 	@$(MAKE) --no-print-directory playground-doctor expression-doctor
-	@cd packages/basalt-ui && bun run pack-test
+
+# The pack test (scripts/pack-test.sh): its own step (project.yaml `steps.pack`), because its scratch installs read the registry.
+check-pack:
+	@$(call slot,pack) sh -c 'cd packages/basalt-ui && bun run pack-test'
 
 # apps/playground and apps/expression are sibling `init --profile app` installs: sync places their gitignored root copies and must
 # leave every committed file in them as it is (a stale preset or AGENTS block fails here), then doctor passes every check.
