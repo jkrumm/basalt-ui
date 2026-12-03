@@ -58,6 +58,7 @@ export const INSTANCE_INPUTS: ReadonlySet<string> = new Set([
   '--split-max',
   '--split-min',
   '--split-w',
+  '--sub-h',
   '--swatch',
   '--tree-depth',
   '--tree-drop-left',
