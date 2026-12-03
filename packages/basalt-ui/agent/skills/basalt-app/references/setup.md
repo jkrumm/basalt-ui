@@ -102,4 +102,5 @@ Fill in `DESIGN.md` (identity, series dictionary, deviations), then run `bun run
 
 ```sh
 git fetch --no-tags --depth=1 origin +refs/heads/<base>:refs/remotes/origin/<base>
+git remote set-head origin <base>  # a default branch other than main or master
 ```

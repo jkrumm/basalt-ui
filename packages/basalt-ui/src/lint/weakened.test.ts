@@ -103,6 +103,7 @@ describe('checkWeakenedConfig', () => {
     expect(results[4]?.detail).toContain(
       'git fetch --no-tags --depth=1 origin +refs/heads/<base>:refs/remotes/origin/<base>',
     )
+    expect(results[4]?.detail).toContain('git remote set-head origin')
   })
 
   it('a dropped extends fails checks 1 and 2', async () => {
