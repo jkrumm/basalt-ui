@@ -49,7 +49,7 @@ DataPanel(props: DataPanelProps): ReactElement
   title: string
   subtitle?: FrameFacts  // A context line under the title: a string, or facts joined by the separator dot
   icon?: IconComponent
-  info?: string | readonly string[]  // The definition behind the glyph: a string, or one paragraph per entry (a definition, its parts, its context)
+  info?: string | readonly InfoEntry[]  // The definition behind the glyph: a string, or one paragraph per entry (a definition, its parts, its context); an entry may end with a link
   headingLevel?: 2 | 3 | 4  // The title is a heading of this level: `3` by default; a card under a section titled `h2` keeps `3`, one under an `h3` takes `4`
   badge?: FrameBadge  // The chip beside the title
   phase?: Phase | QueryStateLike
@@ -70,7 +70,7 @@ DataPanel(props: DataPanelProps): ReactElement
   body: BoxSlot  // Tables, lists and boards
 ```
 
-`CardMenu`, `DataPanelProps`, `Empty`, `FrameBadge`, `FrameFacts`, `FrameFooter`, `FramePane`, `FrameStrip`, `FrameTabs`, `FrameTiles`, `HeadActions`, `HeadControls`, `LegendEntry`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { CardMenu, DataPanelProps, Empty, FrameBadge, FrameFacts, FrameFooter, FramePane, FrameStrip, FrameTabs, FrameTiles, HeadActions, HeadControls, LegendEntry, Phase, QueryStateLike } from 'basalt-ui/cards'`.
+`CardMenu`, `DataPanelProps`, `Empty`, `FrameBadge`, `FrameFacts`, `FrameFooter`, `FramePane`, `FrameStrip`, `FrameTabs`, `FrameTiles`, `HeadActions`, `HeadControls`, `InfoEntry`, `LegendEntry`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { CardMenu, DataPanelProps, Empty, FrameBadge, FrameFacts, FrameFooter, FramePane, FrameStrip, FrameTabs, FrameTiles, HeadActions, HeadControls, InfoEntry, LegendEntry, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
 `ControlsSlot` import from `basalt-ui/controls`: `import type { ControlsSlot } from 'basalt-ui/controls'`.
 

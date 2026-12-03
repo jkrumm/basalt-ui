@@ -57,6 +57,7 @@ export type {
   HeadChecks,
   HeadControls,
   HeadToggle,
+  InfoEntry,
   StripStat,
 } from '../core/phase'
 // The frame kit for a hand-built frame: the regions every shipped frame draws (the head, its actions and menu are `CardBand` in `basalt-ui/ui/card`; the legend rides on `CardFooter`).

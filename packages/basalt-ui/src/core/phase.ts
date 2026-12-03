@@ -138,14 +138,26 @@ export type FrameFigure = {
   facts?: FrameFacts | undefined
 }
 
+/**
+ * One entry of a frame's `info`: a paragraph of plain words, or a paragraph that ends with a link
+ * (`Read more in the language guide`). The link draws through the provider's link, inside the panel.
+ *
+ * @useWhen an info paragraph points to a longer explanation, a guide or a definition elsewhere
+ * @neverWhen the words alone explain the figure (a plain string entry)
+ * @instead FrameHead
+ * @example
+ * { text: 'A held signal waits for a person.', href: 'https://example.com/guide', label: 'Read more' }
+ */
+export type InfoEntry = string | { text: string; href: LinkHref; label: string }
+
 /** The header every frame shares. An `undefined` field is an absent one. */
 export type FrameHead = {
   title: string
   /** A context line under the title: a string, or facts joined by the separator dot. */
   subtitle?: FrameFacts | undefined
   icon?: IconComponent | undefined
-  /** The definition behind the glyph: a string, or one paragraph per entry (a definition, its parts, its context). */
-  info?: string | readonly string[] | undefined
+  /** The definition behind the glyph: a string, or one paragraph per entry (a definition, its parts, its context); an entry may end with a link. */
+  info?: string | readonly InfoEntry[] | undefined
   /** The title is a heading of this level: `3` by default; a card under a section titled `h2` keeps `3`, one under an `h3` takes `4`. */
   headingLevel?: 2 | 3 | 4 | undefined
   /** The chip beside the title. */

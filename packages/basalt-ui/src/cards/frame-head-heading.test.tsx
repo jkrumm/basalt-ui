@@ -2,6 +2,8 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { ChartCard } from '../charts/parts/chart-card'
+import { BasaltProvider } from '../core/provider'
+import type { LinkComponent } from '../core/ports'
 import { BarList } from './bar-list'
 import { DataPanel } from './data-panel'
 import { EventList } from './event-list'
@@ -65,6 +67,46 @@ describe('a frame info', () => {
       />,
     )
     expect(paragraphs()).toEqual(['Leads in the pipeline.', 'Open plus won.', 'Since Monday.'])
+  })
+})
+
+describe('an info link', () => {
+  test('an entry with a link draws its words and an anchor with its label in the panel', () => {
+    render(
+      <StatCard
+        title="Leads"
+        value={9}
+        info={[
+          'Leads in the pipeline.',
+          { text: 'Counted per month.', href: 'https://example.com/guide', label: 'Read more' },
+        ]}
+      />,
+    )
+    const panel = document.querySelector('[data-info-panel]')
+    const anchor = panel?.querySelector('a[data-slot="info-link"]')
+    expect(anchor?.textContent).toBe('Read more')
+    expect(anchor?.getAttribute('href')).toBe('https://example.com/guide')
+    expect(paragraphs()).toEqual(['Leads in the pipeline.', 'Counted per month. Read more'])
+  })
+
+  test('draws through the provider link', () => {
+    const Marked: LinkComponent = ({ href, children }) => (
+      <a data-routed="" href={typeof href === 'string' ? href : '#'}>
+        {children}
+      </a>
+    )
+    render(
+      <BasaltProvider link={Marked}>
+        <StatCard
+          title="Leads"
+          value={9}
+          info={[{ text: 'Counted per month.', href: 'https://example.com/g', label: 'Read more' }]}
+        />
+      </BasaltProvider>,
+    )
+    expect(document.querySelector('[data-info-panel] a[data-routed]')?.textContent).toBe(
+      'Read more',
+    )
   })
 })
 

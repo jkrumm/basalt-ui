@@ -30,6 +30,7 @@ import type {
   HeadButton,
   HeadChecks,
   HeadToggle,
+  InfoEntry,
 } from './phase'
 import type { ControlsSlot, IconComponent } from './ports'
 import { useMessages } from '../core/messages/use-messages'
@@ -316,12 +317,25 @@ function Title({
 }
 
 /** The definition: one block per entry. Spans only, as the glyph's panel sits where a paragraph may. */
-function InfoText({ info }: { info: string | readonly string[] }): ReactNode {
+function InfoText({ info }: { info: string | readonly InfoEntry[] }): ReactNode {
   if (typeof info === 'string') return info
-  return info.map((text, i) => (
+  return info.map((entry, i) => (
     // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a <p> cannot sit in the glyph's span panel
     <span key={i} role="paragraph" data-slot="info-paragraph" className="block not-first:mt-1.5">
-      {text}
+      {typeof entry === 'string' ? (
+        entry
+      ) : (
+        <>
+          {entry.text}{' '}
+          <AppLink
+            href={entry.href}
+            data-slot="info-link"
+            className="font-medium text-foreground underline underline-offset-2 focus-ring"
+          >
+            {entry.label}
+          </AppLink>
+        </>
+      )}
     </span>
   ))
 }
