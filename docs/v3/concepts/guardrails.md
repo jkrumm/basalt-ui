@@ -196,7 +196,7 @@ export const RULES = defineRules({
 })
 ```
 
-Preset (GENERATED, extended by the app, never edited): `jsPlugins` `basalt-ui/lint`, `@shadcn/lint`, `settings.shadcn` as in section 2, `shadcn/no-restyle` contracts `{ pattern, deny, message }` from cva (contract 7.1), `overrides` per root and per eject. CLI (contract verbs): `basalt-ui lint [--file <p>] [--agent] [--changed] [--stats] [--hook <event>]` runs oxlint + stylelint per root profile; `sync [--check]` exits 1 on drift, `--force` finishes a retired edit; `doctor` runs the checks of sections 7 and 9. Exports: `./lint` (oxlint plugin), `./stylelint` (config), both tooling, no app bundle. No rule API is public: consumers add their own plugin in their own config, never a `basalt/*` id.
+Preset (GENERATED, extended by the app, never edited): `jsPlugins` `basalt-ui/lint`, `@shadcn/lint`, `settings.shadcn` as in section 2, `shadcn/no-restyle` contracts `{ pattern, deny, message }` from cva (contract 7.1), `overrides` per root and per eject. CLI (contract verbs): `basalt-ui lint [--file <p>] [--agent] [--changed] [--stats] [--baseline] [--hook <event>]` runs oxlint + stylelint per root profile; `sync [--check]` exits 1 on drift, `--force` finishes a retired edit; `doctor` runs the checks of sections 7 and 9. Exports: `./lint` (oxlint plugin), `./stylelint` (config), both tooling, no app bundle. No rule API is public: consumers add their own plugin in their own config, never a `basalt/*` id.
 
 ## 11. Carry over, rewrite, drop
 
