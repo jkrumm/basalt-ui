@@ -137,6 +137,28 @@ layout('Sparkline and MiniBars', () => {
         expect(over).toBeLessThanOrEqual(0.5)
       })
 
+      test('168 points in a 320 px box stay inside it, and a zero draws a mark', async () => {
+        const page = await open(viewport)
+        const geometry = await page.raw.evaluate(() => {
+          const box = document.querySelector('[data-testid="cs-dense"]')!.getBoundingClientRect()
+          const bars = [
+            ...document.querySelectorAll('[data-testid="cs-dense"] [data-slot="spark-bar"]'),
+          ].map((b) => b.getBoundingClientRect())
+          return {
+            boxLeft: box.left,
+            boxRight: box.right,
+            count: bars.length,
+            left: Math.min(...bars.map((b) => b.left)),
+            right: Math.max(...bars.map((b) => b.right)),
+            zeroHeight: bars.filter((b) => b.height <= 1.5).length,
+          }
+        })
+        expect(geometry.count).toBe(168)
+        expect(geometry.left).toBeGreaterThanOrEqual(geometry.boxLeft - 0.5)
+        expect(geometry.right).toBeLessThanOrEqual(geometry.boxRight + 0.5)
+        expect(geometry.zeroHeight).toBeGreaterThan(0)
+      })
+
       test('bars hold the 24 px cap and the 3 px gap', async () => {
         const page = await open(viewport)
         const geometry = await page.raw.evaluate(() => {

@@ -9,10 +9,12 @@
  *   with `axisLabels`;
  * - `cs-weeks`: a `StatCard` sparkline of twelve named weeks with a 38 h outlier held by `cap`;
  * - `cs-image`: a bare `Sparkline` with no `axisLabels` (an image, no tab stop);
- * - `cs-wide`: five `MiniBars` in a wide box (the 24 px bar cap and the 3 px gap).
+ * - `cs-wide`: five `MiniBars` in a wide box (the 24 px bar cap and the 3 px gap);
+ * - `cs-dense`: 168 hourly `MiniBars` with a focus in a 320 px box, zeros among them.
  */
 import { createRoot } from 'react-dom/client'
 import { StatCard } from '../../../src/cards/stat-card'
+import { useChartFocus } from '../../../src/charts/focus'
 import { MiniBars } from '../../../src/core/spark/mini-bars'
 import { Sparkline } from '../../../src/core/spark/sparkline'
 
@@ -20,11 +22,24 @@ const DAYS = [12, 18, 9, 24, 31, 22, 40, 36, 28, 33, 45, 38, 52, 47]
 const LABELS = ['Mon', 'Today', 'Sun'] as const
 /** Twelve weeks with one 38 h outlier the `cap` holds (n27, expression-8.3). */
 const WEEKS = [6.2, 7.1, 5.8, 38, 6.9, 7.4, 6.1, 8.1, 7.7, 6.6, 7.9, 7.4]
+/** 168 hourly values, a zero every few hours: the dense strip that must stay in a 320 px box. */
+const HOURLY = Array.from({ length: 168 }, (_, i) => (i * 37) % 23)
 const GLYPH = (props: { className?: string }) => (
   <svg viewBox="0 0 16 16" className={props.className} fill="none" aria-hidden="true">
     <circle cx="8" cy="8" r="3" stroke="currentColor" strokeWidth="1.5" />
   </svg>
 )
+
+/** The focus path does not pool, so 168 items reach the row as given. */
+function Dense() {
+  const focus = useChartFocus(
+    HOURLY.map((value, n) => ({ value, n })),
+    {
+      announce: (d) => `${d.value} builds`,
+    },
+  )
+  return <MiniBars points={HOURLY} focus={focus} height={48} sentence="Hourly builds" />
+}
 
 function Fixture() {
   return (
@@ -101,6 +116,9 @@ function Fixture() {
       </div>
       <div data-testid="cs-image" className="w-48">
         <Sparkline points={DAYS} height={32} sentence="Latency, last 14 days" />
+      </div>
+      <div data-testid="cs-dense" style={{ width: 320 }}>
+        <Dense />
       </div>
       <div data-testid="cs-wide" className="w-full">
         <MiniBars points={[3, 5, 2, 6, 4]} height={48} sentence="Builds per day" />

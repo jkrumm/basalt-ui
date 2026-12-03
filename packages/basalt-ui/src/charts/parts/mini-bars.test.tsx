@@ -75,6 +75,33 @@ describe('MiniBars', () => {
     expect(bars(el)[1]?.style.top).toBe('0%')
   })
 
+  test('a counted zero draws a baseline tick, and an all-zero strip draws ticks', () => {
+    const el = dom(<MiniBars points={[0, 4]} sentence="S" height={40} />)
+    const [zero, four] = bars(el)
+    expect(bars(el)).toHaveLength(2)
+    expect(zero?.className).toContain('h-px')
+    expect(zero?.style.height).toBe('')
+    expect(Number.parseFloat(four?.style.height ?? '')).toBe(100)
+    const flat = dom(<MiniBars points={[0, 0, 0]} sentence="S" height={40} />)
+    expect(bars(flat)).toHaveLength(3)
+    for (const b of bars(flat)) expect(b.className).toContain('h-px')
+  })
+
+  test('a zero on the top edge stays inside the strip; one on the baseline is lifted onto it', () => {
+    const [topZero] = bars(dom(<MiniBars points={[0, -4]} sentence="S" height={40} />))
+    expect(topZero?.className).not.toContain('-translate-y-full')
+    const [, baseZero] = bars(dom(<MiniBars points={[4, 0]} sentence="S" height={40} />))
+    expect(baseZero?.className).toContain('-translate-y-full')
+  })
+
+  test('a pooled strip shrinks its gap to the box: the gap is capped by the room 120 one-pixel items leave', () => {
+    const el = dom(
+      <MiniBars points={Array.from({ length: 168 }, (_, i) => i)} sentence="S" height={40} />,
+    )
+    const style = el.querySelector('[data-index]')?.parentElement?.getAttribute('style')
+    expect(style).toContain('100% - 120px')
+  })
+
   test('the data end is rounded: the top of a bar above zero, the bottom of one below', () => {
     const el = dom(<MiniBars points={[4, -4]} sentence="S" height={40} />)
     const [up, down] = bars(el)
@@ -86,7 +113,9 @@ describe('MiniBars', () => {
     const el = dom(<MiniBars points={[1, 2, 3]} sentence="S" height={40} />)
     const column = el.querySelector('[data-index]')
     expect(column?.className).toContain('max-w-6')
-    expect(el.querySelector('[data-index]')?.parentElement?.className).toContain('gap-0.75')
+    expect(el.querySelector('[data-index]')?.parentElement?.getAttribute('style')).toContain(
+      'var(--basalt-space) * 0.75',
+    )
   })
 
   test('without axisLabels it is an image with no tab stop; with them keys move the lit bar', () => {

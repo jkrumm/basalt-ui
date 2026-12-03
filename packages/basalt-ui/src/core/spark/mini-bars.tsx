@@ -24,14 +24,24 @@ type Form = NonNullable<MiniBarsProps['form']>
 
 /** The row of items per form: how wide an item's slot is and how the slots sit in the box. */
 const STRIP: Readonly<Record<Form, string>> = {
-  bars: 'justify-center gap-0.75',
-  ticks: 'h-full max-h-4 justify-start gap-0.5',
-  capsules: 'justify-start gap-0.75',
+  bars: 'justify-center',
+  ticks: 'h-full max-h-4 justify-start',
+  capsules: 'justify-start',
 }
+/** The gap a form asks for at normal density, as a step of the spacing unit (`--basalt-space`). */
+const GAP_STEP: Readonly<Record<Form, number>> = { bars: 0.75, ticks: 0.5, capsules: 0.75 }
 const SLOT: Readonly<Record<Form, string>> = {
   bars: 'max-w-6',
   ticks: 'max-w-1',
   capsules: 'max-w-2.5',
+}
+
+/**
+ * The gap between items: the form's gap, shrunk so `n` one-pixel items always fit the strip. Every
+ * item is at least a pixel, so the gaps may take the rest of the width and no more.
+ */
+function gapOf(form: Form, n: number): string {
+  return `max(0px, min(calc(var(--basalt-space) * ${GAP_STEP[form]}), calc((100% - ${n}px) / ${Math.max(n - 1, 1)})))`
 }
 
 /** The tallest capsule is the box; a run too short to draw keeps a round one this tall. */
@@ -146,6 +156,7 @@ export function MiniBarsView(
               // A capped bar keeps the room its off-scale caret takes over it.
               form !== 'ticks' && (capped.size === 0 ? 'top-0' : 'top-1.5'),
             )}
+            style={{ columnGap: gapOf(form, rows.length) }}
           >
             {rows.map((row, i) => (
               <span
@@ -155,7 +166,7 @@ export function MiniBarsView(
                 data-index={i}
                 {...markItem(focus, i)}
                 className={cn(
-                  'relative h-full min-w-px flex-1',
+                  'relative h-full min-w-0 flex-1',
                   SLOT[form],
                   dimsOthers && i !== active && 'opacity-40',
                 )}
@@ -246,7 +257,9 @@ function Mark(props: {
       />
     )
   }
-  if (rect === null || rect.height === 0) return null
+  if (rect === null) return null
+  // A counted zero is a one-pixel baseline tick on the zero line, so it reads as a count, not a gap.
+  const zero = rect.height === 0
   return (
     <span
       {...shared}
@@ -254,11 +267,14 @@ function Mark(props: {
         'absolute inset-x-0',
         // The data end is rounded: the top of a bar above zero, the bottom of one below.
         (row.v ?? 0) < 0 ? 'rounded-b-[3px]' : 'rounded-t-[3px]',
+        zero && 'h-px',
+        // Lifted onto the zero line, unless that line is the strip's top edge: then it stays inside.
+        zero && rect.y > 0 && '-translate-y-full',
         paint ?? (on ? '' : 'bg-foreground/34 dark:bg-foreground/38'),
       )}
       style={{
         top: `${rect.y}%`,
-        height: `${rect.height}%`,
+        height: zero ? undefined : `${rect.height}%`,
         ...(on && !toned ? { background: 'var(--basalt-spark-now, var(--color-foreground))' } : {}),
       }}
     />
