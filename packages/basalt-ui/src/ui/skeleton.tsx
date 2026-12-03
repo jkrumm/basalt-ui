@@ -33,26 +33,32 @@ export const spinnerVariants = cva(
 export const skeletonParts = ['skeleton', 'spinner'] as const
 
 export type SkeletonProps = Omit<ComponentProps<'div'>, 'className' | 'children'> & {
-  /** Layout only (`w-32`, `w-2/3`). Height is one line of the surrounding text style. */
+  /** Layout only (`w-32`, `w-2/3`). */
   className?: string
+  /**
+   * The final height in px of a block that is not a line of text (a chart, a card), so nothing
+   * moves when it lands. Without it the height is one line of the surrounding text style.
+   */
+  height?: number
 }
 
 /**
- * A placeholder for one line of loading content. Match the content's text style on the skeleton or
+ * A placeholder for one line of loading content, or with `height` for a block of that height. Match the content's text style on the skeleton or
  * its parent (`text-sm`, `text-lg`) and its height equals the content's; set the width with
  * `className`. Stack several for a paragraph. It is hidden from assistive tech: name the loading
  * region with `aria-busy` and a status, not each box.
  *
- * @useWhen a one-line placeholder holds the place of loading text in a hand-built layout
+ * @useWhen a placeholder holds the place of loading text or a block in a hand-built layout
  * @neverWhen a basalt part already draws its own loading state (give it `phase`), or the wait is an action (use a Spinner or a Button `loading`)
  * @instead StatCard, Button
  * @example
  * <Skeleton className="w-40 text-lg" />
  */
-export function Skeleton({ className, ...props }: SkeletonProps): ReactElement {
+export function Skeleton({ className, height, style, ...props }: SkeletonProps): ReactElement {
   return (
     <div
       {...props}
+      style={height === undefined ? style : { ...style, height }}
       aria-hidden="true"
       data-slot="skeleton"
       className={cn(skeletonVariants(), className)}

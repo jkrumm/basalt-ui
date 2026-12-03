@@ -21,7 +21,7 @@ import type {
 import { FrameHeadBand, ICON_TILE } from '../core/frame-head'
 import { PhaseBoundary } from '../core/phase-boundary'
 import { RetryElsewhere, useRetryRole } from '../core/retry-owner'
-import type { Box, BoxSlot } from '../core/ports'
+import type { Box, BoxSlot, LinkHref } from '../core/ports'
 
 /**
  * The `Card` cva table: the ringed card surface. `flush` drops the padding so a band sits on the
@@ -45,7 +45,14 @@ export const cardVariants = cva(
 )
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const cardParts = ['card', 'card-band', 'icon-tile', 'inset', 'card-phase'] as const
+export const cardParts = [
+  'card',
+  'card-band',
+  'icon-tile',
+  'inset',
+  'card-phase',
+  'card-link',
+] as const
 
 export type CardProps = Omit<useRender.ComponentProps<'div'>, 'className'> &
   VariantProps<typeof cardVariants> & {
@@ -55,7 +62,9 @@ export type CardProps = Omit<useRender.ComponentProps<'div'>, 'className'> &
 
 /**
  * The base card: a surface with a radius and a ring. Works with no provider; polymorphism only
- * through `render`.
+ * through `render`. A card with a header band, a body and a footer is `Card flush` with `CardBand`
+ * (or a header row of your own), an `Inset` and `CardFooter` (`basalt-ui/cards`); `CardLink` makes
+ * the whole card one link.
  *
  * @useWhen a group of content needs a surface of its own in a hand-built layout
  * @neverWhen a part already frames the content (ChartCard, StatCard, Section), or the content is page text (no surface)
@@ -73,7 +82,8 @@ export function Card({ flush, className, render, ref, ...props }: CardProps): Re
       ...props,
       'data-slot': 'card',
       'data-surface': 'card',
-      className: cn(cardVariants({ flush }), className),
+      // A `CardLink` child positions the card; the class is the part's, not the surface recipe's.
+      className: cn(cardVariants({ flush }), 'has-[>[data-slot=card-link]]:relative', className),
     },
   })
 }
@@ -101,7 +111,7 @@ export function Inset({ className, ...props }: PartProps<'div'>): ReactElement {
       data-slot="inset"
       data-surface="inset"
       className={cn(
-        'mx-(--basalt-card-gutter) rounded-inset bg-inset px-[calc(var(--basalt-card-edge)_-_var(--basalt-card-gutter))] py-3 first:mt-(--basalt-card-gutter) last:mb-(--basalt-card-gutter)',
+        'mx-(--basalt-card-gutter) rounded-inset bg-inset px-[calc(var(--basalt-card-edge)_-_var(--basalt-card-gutter))] py-3 first:mt-(--basalt-card-gutter) last:mb-(--basalt-card-gutter) [[data-slot=card-link]:first-child+&]:mt-(--basalt-card-gutter)',
         className,
       )}
     />
@@ -154,6 +164,40 @@ export type CardBandProps = Omit<FrameHead, 'title'> & {
  */
 export function CardBand(props: CardBandProps): ReactElement {
   return <FrameHeadBand slot="card" {...props} />
+}
+
+export type CardLinkProps = {
+  href: LinkHref
+  /** The link's accessible name, usually the card's title. */
+  label: string
+  /** Layout only. */
+  className?: string
+}
+
+/**
+ * The stretched link of a hand-built card: one transparent link over the whole card, named by
+ * `label`, with its focus ring inside the edge. Place it as a direct child of `Card`, first. It
+ * covers the card's content, a `CardPhase` body included; a second target after it (a link, a
+ * button) needs `relative z-1` to sit above it; `CardBand`'s actions and menu already do.
+ *
+ * @example
+ * <Card flush>
+ *   <CardLink href="/issues/4" label="Fix the login redirect" />
+ *   <Inset>Fix the login redirect</Inset>
+ * </Card>
+ */
+export function CardLink({ href, label, className }: CardLinkProps): ReactElement {
+  return (
+    <AppLink
+      data-slot="card-link"
+      href={href}
+      aria-label={label}
+      className={cn(
+        'absolute inset-0 z-1 rounded-[inherit] focus-ring focus-visible:-outline-offset-2',
+        className,
+      )}
+    />
+  )
 }
 
 // ── Phase ────────────────────────────────────────────────────────────────────────────────────────

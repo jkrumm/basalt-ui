@@ -117,6 +117,43 @@ layout('ScrollArea, Separator, Skeleton, Spinner and Kbd', () => {
         )
       })
 
+      test('a Skeleton with a height is that many px high', async () => {
+        const page = await open(viewport)
+        expect(await heightOf(page, 'ui-skel-block')).toBe(96)
+      })
+
+      test('a CardLink covers its card and leaves the inset its gutter', async () => {
+        const page = await open(viewport)
+        expect(await heightOf(page, 'ui-card-link')).toBe(await heightOf(page, 'ui-card-plain'))
+        const boxes = await page.raw.evaluate(() => {
+          const card = document.querySelector('[data-testid="ui-card-link"]')!
+          const top = card.getBoundingClientRect().top
+          const link = card.querySelector('[data-slot="card-link"]')!.getBoundingClientRect()
+          return {
+            card: card.getBoundingClientRect().height,
+            link: link.height,
+            gutter: card.querySelector('[data-slot="inset"]')!.getBoundingClientRect().top - top,
+          }
+        })
+        expect(boxes.link).toBe(boxes.card)
+        expect(boxes.gutter).toBeGreaterThan(0)
+      })
+
+      test('a CardLink takes a click on a CardPhase body and leaves a raised button its own', async () => {
+        const page = await open(viewport)
+        const hits = await page.raw.evaluate(() => {
+          const card = document.querySelector('[data-testid="ui-card-phase"]')!
+          card.scrollIntoView({ block: 'center' })
+          const hit = (selector: string): string => {
+            const box = card.querySelector(selector)!.getBoundingClientRect()
+            const at = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)!
+            return at.getAttribute('data-slot') ?? at.tagName
+          }
+          return { body: hit('[data-slot="card-phase"]'), button: hit('button') }
+        })
+        expect(hits).toEqual({ body: 'card-link', button: 'BUTTON' })
+      })
+
       test('a Spinner leaves its line as tall as it was and is one line high', async () => {
         const page = await open(viewport)
         expect(await heightOf(page, 'ui-line-spin')).toBe(await heightOf(page, 'ui-line-plain'))

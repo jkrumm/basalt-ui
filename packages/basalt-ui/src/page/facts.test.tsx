@@ -32,6 +32,15 @@ describe('Facts', () => {
     expect(container.querySelector('dd b')?.textContent).toBe('Succeeded')
   })
 
+  test('stacked puts each label above its value, in at most the asked columns', () => {
+    const { container, rerender } = render(<Facts rows={ROWS} layout="stacked" />)
+    const row = (): Element => container.querySelector('[data-slot="facts-row"]')!
+    expect(row().className).toContain('flex-col')
+    expect(container.querySelector('dl')?.className).toContain('@regular:grid-cols-3')
+    rerender(<Facts rows={ROWS} layout="stacked" columns={2} />)
+    expect(container.querySelector('dl')?.className).not.toContain('grid-cols-3')
+  })
+
   test('no rows renders an empty list', () => {
     const { container } = render(<Facts rows={[]} />)
     expect(container.querySelector('dl')?.children).toHaveLength(0)

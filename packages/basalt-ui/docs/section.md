@@ -10,7 +10,8 @@ slots: [section, section-controls, section-summary, section-tabs]
 
 # Section
 
-A titled part of a page: an `h2`, an optional controls slot on the same row and the body. The
+A titled part of a page: an `h2` (`h3` with `headingLevel={3}`), an optional controls slot on the
+same row and the body. The
 section is a named region and a scroll anchor: its `id` is the slug of `title`, and its scroll
 margin is `--basalt-page-sticky-top`, so a `#hash` jump, a skip link or `scrollIntoView` lands the
 heading just below the page band instead of under it. Outside a `Page` the offset is zero.
@@ -23,9 +24,14 @@ Section<K extends string = string>(props: SectionProps<K>): ReactElement
   summary?: string  // One line beside the title, shown while collapsed too
   controls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(): ReactNode; }
   tabs?: PageTabs<K>  // The section's view switch, beside the title
+  headingLevel?: 2 | 3  // The heading element, 3 for a part of a section; default 2
+  info?: string | readonly InfoEntry[]  // The title's definition, behind the card head's info glyph; an array is one paragraph per entry, which may end with a link
+  divided?: boolean  // A hairline under the heading row
   collapsible?: { defaultOpen?: boolean; state?: ControlHandle<boolean>; }  // The heading is the trigger; open state is uncontrolled or a handle (F2 amendment n5)
   children?: ReactNode
 ```
+
+`InfoEntry` import from `basalt-ui/cards`: `import type { InfoEntry } from 'basalt-ui/cards'`.
 
 `PageTabs`, `SectionProps` import from `basalt-ui/page`: `import type { PageTabs, SectionProps } from 'basalt-ui/page'`.
 

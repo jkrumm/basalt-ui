@@ -39,6 +39,13 @@ describe('skeleton floor', () => {
     expect(classes.some((c) => /^(h|min-h|size)-(?!lh$)/.test(c))).toBe(false)
   })
 
+  test('height is the final block height in px', () => {
+    const { container } = render(<Skeleton height={240} />)
+    expect(container.querySelector<HTMLElement>('[data-slot="skeleton"]')?.style.height).toBe(
+      '240px',
+    )
+  })
+
   test('layout classes narrow it and the height stays', () => {
     const { container } = render(<Skeleton className="w-40 text-lg" />)
     const el = container.firstElementChild as HTMLElement

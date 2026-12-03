@@ -13,7 +13,8 @@ slots: [empty-state, empty-state-action, empty-state-icon, empty-state-title, em
 The state of a region that has nothing to show: one line of cause and at most one action. With
 active filters it is the filtered variant, whose action is Clear filters; the line says what the
 filters hid. It never says "No data": the line names the cause, so a failed load cannot pass for
-an empty list (a failed query is `QueryState`'s error arm, not this).
+an empty list (a failed query is `QueryState`'s error arm, not this). `cause` is a string: a link
+to the next step is `action` with an `href`.
 
 ## Signature
 
@@ -24,6 +25,7 @@ EmptyState(props: EmptyStateProps): ReactElement
   title?: string  // What is empty, in a few words (`No runs yet`), on the line above `cause`
   icon?: IconComponent
   tier?: "page" | "section"  // `page` for a whole route body (generous space), `section` for a region inside a card or panel; default 'page'
+  bare?: boolean  // Drops the `section` tier's box, for a region the page does not frame
   action?: CardAction
   filtered?: { reset: () => void; }
 ```

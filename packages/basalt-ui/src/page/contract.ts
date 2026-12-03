@@ -6,7 +6,7 @@
  */
 import type { ComponentType, ReactNode } from 'react'
 import type { KeyChar } from './search-hint'
-import type { CardMenu } from '../core/phase'
+import type { CardMenu, InfoEntry } from '../core/phase'
 import type {
   ConnectionView,
   ControlHandle,
@@ -201,6 +201,16 @@ export type SectionProps<K extends string = string> = {
   controls?: ControlsSlot
   /** The section's view switch, beside the title. */
   tabs?: PageTabs<K>
+  /**
+   * The heading element, 3 for a part of a section. The look is the same at both.
+   *
+   * @default 2
+   */
+  headingLevel?: 2 | 3
+  /** The title's definition, behind the card head's info glyph; an array is one paragraph per entry, which may end with a link. */
+  info?: string | readonly InfoEntry[]
+  /** A hairline under the heading row. */
+  divided?: boolean
   /** The heading is the trigger; open state is uncontrolled or a handle (F2 amendment n5). */
   collapsible?: { defaultOpen?: boolean; state?: ControlHandle<boolean> }
   children?: ReactNode
