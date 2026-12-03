@@ -100,7 +100,9 @@ jobs:
           # '0' (the whole history) where a step lints the pushed range, diffs against origin/master or selects by the merge base
           fetch-depth: ${{ matrix.history }}
 
+      # Bounds the whole setup: node and bun, then the composite's two install attempts (.github/actions/setup/action.yml, 2 x 330 s).
       - name: Setup
+        timeout-minutes: 13
         uses: ./.github/actions/setup
 
       # `checks` builds after its first static gates, `gate` builds inside `make ci-gate` and `node-cli` builds as it packs.
