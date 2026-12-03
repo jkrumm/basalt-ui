@@ -32,6 +32,7 @@ import {
 } from './graph'
 import { headPlugin, serviceWorkerPlugins } from './head'
 import type { HeadOptions } from './head'
+import { shellWorkerPlugin } from './shell-worker'
 import { renderSources, writeSources } from './sources'
 import { withTableSheet } from './table-sheet'
 
@@ -223,7 +224,9 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
 
   const plugins: PluginOption[] = [main, headPlugin(options)]
   const serviceWorker = options.app?.serviceWorker
-  if (serviceWorker !== undefined && serviceWorker !== false) {
+  if (serviceWorker === 'shell') {
+    plugins.push(shellWorkerPlugin())
+  } else if (serviceWorker !== undefined && serviceWorker !== false) {
     plugins.push(serviceWorkerPlugins(serviceWorker))
   }
   return plugins
