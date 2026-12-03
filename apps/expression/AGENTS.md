@@ -8,6 +8,8 @@ Refreshed by `basalt-ui sync`, profile `app`. Edit `DESIGN.md`, not this block.
 
 **Installed:** the `basalt-v3-expression-*` rules in `.claude/rules/` (Claude Code loads each by its paths; any other agent reads the one whose paths match before it edits); skills `/basalt-v3-expression-design`, `/basalt-v3-expression-charts`, `/basalt-v3-expression-app` in `.claude/skills/` (Claude Code); the `basalt-design-reviewer` subagent.
 
+**Feedback and icons.** A command's result is a `notify` toast, never a line in the page flow; a result that must stay is inline. An action button takes an icon (`lucide-react`).
+
 **Run the local bin** (`./node_modules/.bin/basalt-ui`; in a workspace the app package's), never `bunx`, `init` included. **The edit hook.** Claude Code runs no edit hook here: run `basalt-ui lint --changed` before reporting done. `bun run check` is the gate.
 
 **A defect in basalt-ui:** send it with a minimal reproduction (file, command, output) to the tracker in `bugs.url` of `node_modules/basalt-ui/package.json`. Never patch it locally: no edit under `node_modules`, no local copy of a part, no waiver.
