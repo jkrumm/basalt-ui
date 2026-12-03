@@ -14,15 +14,18 @@ import { Card, CardPhase, Inset } from '../ui/card'
 import type { StatCardProps } from './contract'
 import { FrameHeadBand } from '../core/frame-head'
 import { FrameFooterRow, FrameLegend } from '../core/frame-regions'
-import { StatSkeleton, StatusMark, formatValue, useStaleText } from './stat-card-parts'
+import {
+  StatSkeleton,
+  StatusMark,
+  formatValue,
+  isLongFigure,
+  useStaleText,
+} from './stat-card-parts'
 
 /** The chart box with no label row: the plot, 72 px. The slot draws inside it and cannot grow it. */
 const CHART_HEIGHT = 72
 /** The label row the card draws itself under the plot (`axisLabels`), px. */
 const LABEL_ROW = 16
-/** A figure longer than this steps down a size where the card is narrower than `regular`; the unit counts for 0.4 of a character (13 px beside the 30 px figure), so `39.7` + `of 64 GB` keeps the display size. */
-const LONG_FIGURE = 10
-const UNIT_WEIGHT = 0.4
 /** One sub line, px: the row the card reserves for each line the sub may take. */
 const SUB_LINE = 20
 const SUB_CLAMP = { 1: 'truncate', 2: 'line-clamp-2', 3: 'line-clamp-3' } as const
@@ -203,8 +206,7 @@ export function StatCard(props: StatCardProps): ReactElement {
                         // The answer is never cut: the figure keeps its width and the delta beside it gives way.
                         'shrink-0 text-display font-semibold whitespace-nowrap tabular-nums',
                         ((typeof value === 'string' && WORD.test(value)) ||
-                          (figure?.length ?? 0) + (unit?.length ?? 0) * UNIT_WEIGHT >
-                            LONG_FIGURE) &&
+                          isLongFigure(figure, unit)) &&
                           '@max-regular:text-lg',
                         figure === null && 'text-muted-foreground',
                       )}

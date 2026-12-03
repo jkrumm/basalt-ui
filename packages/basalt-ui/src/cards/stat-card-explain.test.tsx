@@ -2,6 +2,8 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import type { StatCardProps } from './contract'
+import { isLongFigure } from '../core/frame-figure'
+import { PageSummary } from '../page/page-summary'
 import { StatCard } from './stat-card'
 
 afterEach(cleanup)
@@ -85,5 +87,19 @@ describe('StatCard quantity of a total', () => {
   test('a string with words steps down in a narrow card', () => {
     card({ value: '39.7 of 64 GB' })
     expect(figure()?.className).toContain('@max-regular:text-lg')
+  })
+})
+
+describe('one step-down rule for every figure', () => {
+  test('a card figure and a chart figure share the unit weight', () => {
+    expect(isLongFigure('39.7', 'of 64 GB')).toBe(false)
+    expect(isLongFigure('1,234,567.89', 'EUR')).toBe(true)
+  })
+})
+
+describe('PageSummary fact with a null value', () => {
+  test('draws the muted dash, as a footer fact does', () => {
+    render(<PageSummary sentence="12 open" facts={[{ label: 'oldest', value: null }]} />)
+    expect(document.body.textContent).toContain('oldest –')
   })
 })

@@ -34,6 +34,12 @@ const DOT: Record<Verdict['tone'], string> = {
 const MONO = 'font-mono tabular-nums'
 /** A figure longer than this steps down a size where the card is narrower than `regular`. */
 const LONG_FIGURE = 10
+/** The unit counts for 0.4 of a character (13 px beside the 30 px figure), so `39.7` + `of 64 GB` keeps the display size. */
+const UNIT_WEIGHT = 0.4
+
+/** True when the figure and its unit are long enough to step down a size in a card narrower than `regular`. */
+export const isLongFigure = (text: string | null, unit: string | undefined): boolean =>
+  (text?.length ?? 0) + (unit?.length ?? 0) * UNIT_WEIGHT > LONG_FIGURE
 /**
  * The readout line: the status and the period, the one place in the figure row a hover may change.
  * Its box takes the rest of the row from `regular` up and a line of its own, one line tall even while
@@ -121,7 +127,7 @@ export function FigureRow({
                 className={cn(
                   // The answer is never cut: the figure keeps its width and the delta beside it gives way.
                   'shrink-0 text-display font-semibold whitespace-nowrap tabular-nums',
-                  (text?.length ?? 0) + (unit?.length ?? 0) > LONG_FIGURE && '@max-regular:text-lg',
+                  isLongFigure(text, unit) && '@max-regular:text-lg',
                   text === null && 'text-muted-foreground',
                 )}
               >
