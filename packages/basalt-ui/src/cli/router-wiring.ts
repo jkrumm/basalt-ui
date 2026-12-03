@@ -10,7 +10,9 @@ import { hasDependency, readIfExists, tokenize } from './source-text'
 /** Relative-import hops (static or dynamic) `callsIn` follows from the entry; a router often lives in a singleton module. */
 const IMPORT_DEPTH = 3
 
-export const VITE_CONFIGS = ['ts', 'mts', 'cts', 'js', 'mjs', 'cjs'].map((e) => `vite.config.${e}`)
+/** Every name Vite looks for, in the order it does: the first that exists is the config it loads. */
+export const VITE_CONFIGS = ['js', 'mjs', 'ts', 'cjs', 'mts', 'cts'].map((e) => `vite.config.${e}`)
+
 /** The first local `<script type="module" src>` in index.html (comments and remote src skipped). */
 function htmlEntry(html: string): string | undefined {
   for (const [, attrs = ''] of html
