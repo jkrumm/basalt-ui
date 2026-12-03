@@ -117,9 +117,9 @@ check-gates:
 check-pack:
 	@cd packages/basalt-ui && bun run pack-test
 
-# `check-fast`'s pack test: only when the diff can change the tarball (scripts/pack-select.ts prints why on stderr).
+# `check-fast`'s pack test: only when the diff can change the tarball (scripts/pack-select.ts prints why on stderr; a selector that fails runs it).
 check-pack-fast:
-	@if [ "$$(bun scripts/pack-select.ts --base $(or $(BASE),origin/master))" = yes ]; then $(MAKE) --no-print-directory check-pack; fi
+	@out="$$(bun scripts/pack-select.ts --base $(or $(BASE),origin/master))" || out=yes; if [ "$$out" != no ]; then $(MAKE) --no-print-directory check-pack; fi
 
 # The static steps after the suites: `check` runs them whole.
 check-post: check-gates check-pack
