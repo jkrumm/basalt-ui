@@ -19,6 +19,7 @@ import { tooltip } from '@tanstack/charts/tooltip'
 import type { ChartTooltipExtension } from '@tanstack/charts/tooltip'
 import type { ChartCursorBinding, ChartValue } from '@tanstack/charts/types/core'
 import type { ChartX, CursorResolution } from '../types'
+import { speakTooltip } from './tooltip-said'
 
 type CursorState = ReturnType<ChartCursorController['getState']>
 
@@ -366,7 +367,7 @@ export const TOOLTIP_READOUT = '.ts-chart-tooltip'
 
 /**
  * The engine host stamps `role="status"` on its readout on every paint; a hover readout is a
- * tooltip. `aria-live="polite"` stays, so a keyboard user still hears the reading. The host hands
+ * tooltip, and {@link speakTooltip} says its reading for it. The host hands
  * out no element: the readout is in the chart's container, except in the portal's fallback, which
  * parks it on `<body>` — only then is the owner document searched (and every chart's readout
  * stamped, which is right for each). Idempotent; a pinned custom body's `role="dialog"` is left
@@ -380,7 +381,8 @@ function stampTooltipRole(container: Element): void {
 }
 
 /**
- * Decorates a tooltip host so every `paint` is followed by {@link stampTooltipRole}. The one
+ * Decorates a tooltip host so every `paint` is followed by {@link stampTooltipRole} and its reading is
+ * spoken as one sentence ({@link speakTooltip}). The one
  * stamping seam: `quietWhileFollowing` is built on it, and so is any chart that wires the engine host
  * directly (Donut, Heatmap).
  */
@@ -389,11 +391,17 @@ export function withTooltipRole(extension: ChartTooltipExtension): ChartTooltipE
     ...extension,
     create: (context) => {
       const host = extension.create(context)
+      const stamp = (): void => stampTooltipRole(context.container)
+      const silence = speakTooltip(context.container, TOOLTIP_READOUT, stamp)
       return {
         ...host,
         paint: (paint) => {
           host.paint(paint)
-          stampTooltipRole(context.container)
+          stamp()
+        },
+        destroy: () => {
+          silence()
+          host.destroy()
         },
       }
     },

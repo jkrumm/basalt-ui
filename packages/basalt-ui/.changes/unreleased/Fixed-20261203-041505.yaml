@@ -1,0 +1,3 @@
+kind: Fixed
+body: A chart's first category label on the x axis no longer covers the y axis' lowest label, and a screen reader hears the tooltip as a sentence (), values included.
+time: 2026-12-03T04:15:05.752913+01:00
