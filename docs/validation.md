@@ -55,7 +55,7 @@ passes `--bail`: within a job it reports every failure, and a master or dispatch
 
 ## Steps off the mini
 
-Five steps may run off the mini (`project.yaml` `steps`, each a Makefile `$(call slot,<name>)`): the factory's step host builds `tools/step-image/Dockerfile`
+Seven steps may run off the mini (`project.yaml` `steps`, each a Makefile `$(call slot,<name>)`): the factory's step host builds `tools/step-image/Dockerfile`
 (Ubuntu 24.04, bun, the `.nvmrc` Node, jq, Chrome, `playwright-core`'s chromium-headless-shell, DejaVu as the fallback
 face, as on ubuntu-latest; it builds for linux/amd64 and linux/arm64) and runs the step's command in it with its `carry`
 paths brought along. The make recipe's other lines (builds, `browser-shell`, the test picks) run on the caller's host, and
@@ -63,6 +63,8 @@ the host sends no file back.
 
 | Step             | Make target                        | In front of the slot                              | In the slot                                                                        |
 | ---------------- | ---------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `static`         | `check-static`                     | the package build (`check-build`, slot `build`)   | `pre:static`, `check-gates`, the app builds                                        |
+| `pack`           | `check-pack`                       | the pick (`pack-select.ts`, `check-fast` only)    | the pack test                                                                      |
 | `unit`           | `test`                             |                                                   | the whole unit suite                                                               |
 | `unit-fast`      | `test-fast`                        | the pick (`unit-test.ts --changed --pick`)        | the picked run, `bun test --changed=<merge base sha>` for the rest                 |
 | `layout-fast`    | `layout-fast`                      | the pick (`layout-select.ts`), failed files first | the picked files and the harness                                                   |

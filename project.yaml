@@ -37,8 +37,8 @@ lanes:
 # at test time, and the layout test one-look/tokens-install `bun add`s the packed package. `git`: `unit-fast` runs
 # `bun test --changed=<merge base sha>`; its files are picked in front of the slot.
 # `static` and `pack` are verdicts alone (Makefile `check-static`, `check-pack`): the lead's check builds the package on the mini
-# first, and `carry` takes that dist to the step host. `git`: the contract-frozen gate reads origin/master. `network`: the pack
-# test's scratch installs read the registry; it builds the package itself.
+# first, and `carry` takes that dist to `static`'s step host (`pack` carries it as every step does and builds the package
+# itself). `git`: the contract-frozen gate reads origin/master. `network`: the pack test's scratch installs read the registry.
 steps:
   static:
     make: check-static

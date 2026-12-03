@@ -15,6 +15,8 @@ function recipes(target: string): string {
   const env = { ...process.env }
   for (const name of ['MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'MAKEOVERRIDES', 'CI_SPLIT'])
     delete env[name]
+  // make -n still runs a recipe line that calls $(MAKE), the slot run in front of it included: never queue for a slot here
+  env.FACTORY_SLOT_ACTIVE = '1'
   const out = spawnSync('make', ['-n', target], { cwd: ROOT, encoding: 'utf8', env })
   if (out.status !== 0) throw new Error(`make -n ${target} failed: ${out.stderr}`)
   return out.stdout
@@ -60,15 +62,24 @@ describe('the check tiers', () => {
   // The factory places whatever command is slotted under a declared step's name, and the step host returns no file.
   test('the static and pack slots take only their verdict-only targets', () => {
     const makefile = readFileSync(join(ROOT, 'Makefile'), 'utf8')
-    for (const [slot, target] of [
-      ['static', 'check-static'],
-      ['pack', 'check-pack'],
-    ]) {
+    // one caller of static (check-fast), two of pack (check, check-pack-fast): a caller that loses its slot fails here
+    for (const [slot, target, callers] of [
+      ['static', 'check-static', 1],
+      ['pack', 'check-pack', 2],
+    ] as const) {
       const taken = [...makefile.matchAll(new RegExp(`\\$\\(call slot,${slot}\\)([^;\\n]*)`, 'g'))]
-      expect(taken.length).toBeGreaterThan(0)
+      expect({ slot, callers: taken.length }).toEqual({ slot, callers })
       for (const [, command] of taken)
         expect(command?.trim()).toBe(`$(MAKE) --no-print-directory ${target}`)
     }
+  })
+
+  // a step host returns no app build, and the layout suite serves one that lies there instead of building it
+  test('check-fast removes the old app builds before the static step', () => {
+    const fast = recipes('check-fast')
+    const removed = fast.indexOf('rm -rf apps/playground/dist apps/expression/dist')
+    expect(removed).toBeGreaterThan(-1)
+    expect(fast.indexOf('bun run pre:static')).toBeGreaterThan(removed)
   })
 
   test('check-fast builds the package here, before the static step reads its dist', () => {
