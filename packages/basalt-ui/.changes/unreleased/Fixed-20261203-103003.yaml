@@ -1,0 +1,3 @@
+kind: Fixed
+body: "ArrowLeft from rest on a chart with a `focus` enters at the oldest point, as the same chart without one does (the engine's keyboard); it entered at the newest."
+time: 2026-12-03T10:30:00.000000+00:00
