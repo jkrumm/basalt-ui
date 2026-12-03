@@ -98,8 +98,8 @@ export const rows: readonly RowDef[] = [
     // 17483 -> 17613 (Issue 4310): init sets a site up as a site (the stock index page onto the layout, a type-checking gate, astro check, MDX and typescript 6 installed, the `site` to do), doctor names a missing `site`, the session note and the next line name no reviewer or app skill on a site, and `parts` lists a re-exported part under the subpath a site imports. Consumer: every new site.
     // 17613 -> 17629 (Issue 4409): `init` and `sync` name a consumer's own file at a shipped rule path as a shadow, and doctor check 4 says how to fix it (cli/sync/engine.ts, cli/sync/index.ts, cli/doctor/wiring.ts).
     // 17629 -> 17642 (Issue 4408): the token sheet header records no --out path and shows --extra as <file> (cli/tokens-css.ts recordedFlags), so a check from another directory agrees.
-    // 17642 -> 17667 (Issue 4438): `init` refuses a package below the git root that no workspace lists, from the package or a folder in it, before it writes, and sends a folder in a declared sibling to the sibling (cli/init/steps.ts +20, index.ts +3, help.ts +2). Consumer: an app in a folder of a repo with no workspaces.
-    ceiling: 17667,
+    // 17642 -> 17668 (Issue 4438): `init` refuses a package below the git root that no workspace lists, from the package or a folder in it, before it writes, and sends a folder in a declared sibling to the sibling (cli/init/steps.ts +21, index.ts +3, help.ts +2). Consumer: an app in a folder of a repo with no workspaces.
+    ceiling: 17668,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -111,7 +111,7 @@ export const raises: Raises = {
   'cli-lines': [
     {
       from: 17642,
-      to: 17667,
+      to: 17668,
       consumer:
         'an app in a folder of a repo with no workspaces: init stops before writing instead of installing at the git root (Issue 4438)',
       repo: 'home',

@@ -24,7 +24,7 @@ import { addCommand, packageManager } from '../package-manager'
 import { BUILD_PEERS, RUNTIME_PEERS, satisfiesRange } from '../peers'
 import { INVOKERS, LINT_INVOCATION } from '../doctor/wiring'
 import { parseJsonc, readIfExists } from '../source-text'
-import { collectWorkspacePackages, findRepoRoot, resolveAppDir } from '../index'
+import { collectWorkspacePackages, findRepoRoot, readBasaltConfig, resolveAppDir } from '../index'
 import { ROUTER_PLUGIN_OPTIONS } from '../route-tree'
 import { isSiblingApp } from '../resolver'
 import { sync } from '../sync'
@@ -137,11 +137,12 @@ export function belowRootRefusal(cwd: string, root: string): string | null {
   let pkg = resolve(cwd)
   while (pkg !== resolve(root) && !existsSync(join(pkg, 'package.json'))) pkg = dirname(pkg)
   if (pkg === resolve(root) || pkg.length < resolve(root).length) return null
-  const member = collectWorkspacePackages(root).packages.some(({ dir }) => resolve(dir) === pkg)
-  if (member) return null
   if (isSiblingApp(pkg)) {
     return `${pkg} declares \`basalt.sibling\`, so its install lives there: run init from ${pkg}. Nothing was written.`
   }
+  const member = collectWorkspacePackages(root).packages.some(({ dir }) => resolve(dir) === pkg)
+  const rootApp = readBasaltConfig(root).app
+  if (member || (rootApp !== undefined && resolve(root, rootApp) === pkg)) return null
   return (
     `${pkg} is a package below the repo root ${root} that is not one of its workspace packages, so init would install at the repo root. ` +
     'To give this package its own install, add `"basalt": { "sibling": true }` to its package.json and run init again; to install at the repo root, run init there. Nothing was written.'
