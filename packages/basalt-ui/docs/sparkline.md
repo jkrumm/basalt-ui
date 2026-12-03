@@ -18,8 +18,8 @@ row's middle slot, a polite live region reads each step, the line dims round the
 crosses it to both edges. `cap` holds an outlier on the top edge under an
 off-scale caret. `compare` draws a second series in muted ink on the same scale; `threshold` draws a
 dashed rule, names it where the plot is 40 px or taller and dots every breach. With a `focus`
-(`useChartFocus` over the same items) the points walk the page's one focus, and a held run (a table row that stands for several points) is a band over them. No `tone`, no `color`
-for the line: the dot is drawn in the foreground ink, and a host may set `--basalt-spark-now` to recolor it. `sentence` says what the line shows and is its name; the drawing is hidden
+(`useChartFocus` over the same items) the points walk the page's one focus, and a held run (a table row that stands for several points) is a band over them. `tone` paints the line, its area and the now dot in a status tone (default `neutral`, the muted ink);
+a host may still set `--basalt-spark-now` to recolor the dot. `sentence` says what the line shows and is its name; the drawing is hidden
 from it.
 
 ## Signature
@@ -30,6 +30,7 @@ Sparkline(props: SparklineProps): ReactElement
   height: number | "fill"
   width?: number
   form?: "line" | "area"
+  tone?: Tone  // The line, its area and the now dot in a status tone; `neutral` (default) is the muted ink
   reference?: number | "mean" | { min: number; max: number; }  // A value, the `'mean'`, or a target range: two dashed lines with a faint band between
   compare?: readonly SparkPoint[]  // A second series in muted ink on the same scale, point for point (the period before)
   threshold?: SparkThreshold
@@ -40,6 +41,8 @@ Sparkline(props: SparklineProps): ReactElement
   summary?: string
   sentence: string  // What the mark shows, in one sentence ("ROAS 4.3x against a 2.5x target")
 ```
+
+`Tone` import from `basalt-ui/cards`: `import type { Tone } from 'basalt-ui/cards'`.
 
 `SparklineProps`, `SparkPoint`, `SparkThreshold` import from `basalt-ui/charts`: `import type { SparklineProps, SparkPoint, SparkThreshold } from 'basalt-ui/charts'`.
 

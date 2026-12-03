@@ -51,6 +51,8 @@ export type SparklineBase = {
   height: number | 'fill'
   width?: number
   form?: 'line' | 'area'
+  /** The line, its area and the now dot in a status tone; `neutral` (default) is the muted ink. */
+  tone?: Tone | undefined
   /** A value, the `'mean'`, or a target range: two dashed lines with a faint band between. */
   reference?: number | 'mean' | { min: number; max: number }
   /** A second series in muted ink on the same scale, point for point (the period before). */
@@ -82,7 +84,7 @@ export type SparklineProps = SparklineBase & MarkName
 
 export type MiniBarsProps = Omit<
   SparklineBase,
-  'points' | 'form' | 'reference' | 'compare' | 'threshold'
+  'points' | 'form' | 'reference' | 'compare' | 'threshold' | 'tone'
 > &
   MarkName & {
     points: readonly MiniBarPoint[]

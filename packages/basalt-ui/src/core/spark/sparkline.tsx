@@ -20,6 +20,7 @@ import {
   useSparkFormat,
 } from './sparkline-shared'
 import type { Row } from './sparkline-shared'
+import type { Tone } from '../ports'
 import { mark } from '../../core/messages/mark'
 import { useMessages } from '../../core/messages/use-messages'
 
@@ -40,6 +41,24 @@ const DIMMED = 0.5
 const COMPARE_INK = 0.45
 /** The smallest plot, px, that names its threshold. */
 const LABELLED_PLOT = 40
+/** The line and the area's ink per tone: the svg stays muted, so only these elements take the tone. */
+const SPARK_INK: Readonly<Record<Tone, string>> = {
+  neutral: 'text-muted-foreground',
+  accent: 'text-brand',
+  good: 'text-good',
+  warn: 'text-warn',
+  bad: 'text-bad',
+  info: 'text-info',
+}
+/** The now dot's fill per tone, behind the host's `--basalt-spark-now` override. */
+const SPARK_NOW: Readonly<Record<Tone, string>> = {
+  neutral: 'var(--color-foreground)',
+  accent: 'var(--basalt-brand)',
+  good: 'var(--basalt-good)',
+  warn: 'var(--basalt-warn)',
+  bad: 'var(--basalt-bad)',
+  info: 'var(--basalt-info)',
+}
 
 const isFinite = (v: number | null): v is number => v !== null && Number.isFinite(v)
 
@@ -52,8 +71,8 @@ const isFinite = (v: number | null): v is number => v !== null && Number.isFinit
  * crosses it to both edges. `cap` holds an outlier on the top edge under an
  * off-scale caret. `compare` draws a second series in muted ink on the same scale; `threshold` draws a
  * dashed rule, names it where the plot is 40 px or taller and dots every breach. With a `focus`
- * (`useChartFocus` over the same items) the points walk the page's one focus, and a held run (a table row that stands for several points) is a band over them. No `tone`, no `color`
- * for the line: the dot is drawn in the foreground ink, and a host may set `--basalt-spark-now` to recolor it. `sentence` says what the line shows and is its name; the drawing is hidden
+ * (`useChartFocus` over the same items) the points walk the page's one focus, and a held run (a table row that stands for several points) is a band over them. `tone` paints the line, its area and the now dot in a status tone (default `neutral`, the muted ink);
+ * a host may still set `--basalt-spark-now` to recolor the dot. `sentence` says what the line shows and is its name; the drawing is hidden
  * from it.
  *
  * @useWhen a card, a table row or a strip shows the trend of one metric in a small box
@@ -88,6 +107,7 @@ export function SparklineView(
   const t = useMessages(mark)
   const { points, height, width, form = 'line', reference, cap, axisLabels, format } = props
   const { compare, threshold, focus } = props
+  const tone = props.tone ?? 'neutral'
   const gradient = useId().replaceAll(':', '')
   const { f, fmt } = useSparkFormat(format)
   // A shared focus indexes the points as given, so they are not pooled under it.
@@ -208,7 +228,7 @@ export function SparklineView(
             >
               {form === 'area' && (
                 <>
-                  <defs>
+                  <defs className={SPARK_INK[tone]}>
                     <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0" stopColor="currentColor" stopOpacity="0.22" />
                       <stop offset="1" stopColor="currentColor" stopOpacity="0" />
@@ -306,6 +326,8 @@ export function SparklineView(
               ))}
               <path
                 data-slot="spark-line"
+                data-tone={tone}
+                className={SPARK_INK[tone]}
                 d={g.line}
                 fill="none"
                 stroke="currentColor"
@@ -365,7 +387,7 @@ export function SparklineView(
                 style={{
                   left: `${(now.x / plotW) * 100}%`,
                   top: `${(now.y / plotH) * 100}%`,
-                  background: 'var(--basalt-spark-now, var(--color-foreground))',
+                  background: `var(--basalt-spark-now, ${SPARK_NOW[tone]})`,
                 }}
               />
             )}
