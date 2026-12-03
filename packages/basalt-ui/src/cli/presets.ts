@@ -138,6 +138,7 @@ export function renderOxlintPreset(
     classPrefixes: manifest.classPrefixes ?? [],
     bespoke: manifest.bespoke ?? [],
     translated: isTranslated(manifest),
+    wordModules: manifest.wordModules ?? [],
   })
   return preset === undefined
     ? null

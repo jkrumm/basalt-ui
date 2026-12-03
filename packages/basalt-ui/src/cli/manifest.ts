@@ -82,6 +82,12 @@ export type Manifest = {
    * and stylelint lets status, chart and brand color paint a surface and a grid track be a length.
    */
   bespoke?: string[]
+  /**
+   * A `site` root's words modules (globs relative to the install root, each naming `.ts` files): a
+   * site keeps a language's words in a module instead of a message catalogue, so the literal-text
+   * guards are off in them. Pages and parts stay checked.
+   */
+  wordModules?: string[]
   /** The agent harnesses the layer is placed for; absent reads as Claude Code alone, `[]` places none. */
   harnesses?: Harness[]
   /** `false` wires no edit hook in any harness; absent is true. */
@@ -125,7 +131,7 @@ export type ManifestRead = { manifest: Manifest; format: number } | { error: str
 /**
  * The keys the CLI writes: `init`, `sync` and `eject` own them, and the pre-edit guard refuses a
  * hand edit that changes one. Every other key is the consumer's to edit: `profile`, `roots`,
- * `locales`, `partialLocales`, `catalogs`, `bespoke`, `deepRender`, `authoredContent`, `viewports`, `classPrefixes`, `harnesses`, `hook`,
+ * `locales`, `partialLocales`, `catalogs`, `wordModules`, `bespoke`, `deepRender`, `authoredContent`, `viewports`, `classPrefixes`, `harnesses`, `hook`,
  * `agents`, `design`, `report`, `tokens`, `extra`.
  */
 export const CLI_OWNED_KEYS = ['format', 'version', 'managed', 'ejected', 'sibling'] as const
@@ -149,6 +155,7 @@ const KNOWN = [
   'locales',
   'partialLocales',
   'catalogs',
+  'wordModules',
   ...LISTS,
 ]
 
@@ -180,6 +187,34 @@ const isBespokeDir = (dir: string): boolean =>
   isRelative(dir) &&
   dir.split('/').some((segment) => segment !== '' && segment !== '.') &&
   !/[*?[\]{}]/.test(dir)
+/** A declared root as a clean relative path (`./src/` -> `src`, the root itself -> `.`). */
+export const cleanRoot = (raw: string): string =>
+  raw.replace(/^(?:\.\/)+/, '').replace(/\/+$/, '') || '.'
+
+const within = (path: string, root: string): boolean =>
+  root === '' || path === root || path.startsWith(`${root}/`)
+
+/**
+ * A words module glob: `.ts` files only, so no markup is ever waived, below a root declared `site`
+ * with no other profile nested under the directory the glob starts in. An `app` root keeps its
+ * words in a message catalogue.
+ */
+function isWordModule(glob: string, profile: Profile, roots: Manifest['roots']): boolean {
+  if (!isRelative(glob) || /^(?:\.\/|!)/.test(glob) || !/\.[cm]?ts$/.test(glob)) return false
+  const segments = glob.split('/')
+  if (segments.some((segment) => segment === '' || segment === '.')) return false
+  const wild = segments.findIndex((segment) => /[*?[\]{}]/.test(segment))
+  const dir = segments.slice(0, wild === -1 ? -1 : wild).join('/')
+  // The paths the preset lints (`cleanRoot`), so the bound judges what is linted.
+  const declared = Object.entries(roots).map(
+    ([root, of]) => [cleanRoot(root).replace(/^\.$/, ''), of] as const,
+  )
+  const owner = declared
+    .filter(([root]) => within(dir, root))
+    .toSorted(([a], [b]) => b.length - a.length)[0]
+  const own = declared.length === 0 ? profile : owner?.[1]
+  return own === 'site' && declared.every(([root, of]) => of === 'site' || !within(root, dir))
+}
 const isTokenOutput = (v: unknown): v is TokenOutput =>
   isRecord(v) &&
   typeof v['out'] === 'string' &&
@@ -224,6 +259,7 @@ export function parseManifest(text: string): ManifestRead {
     locales,
     partialLocales,
     catalogs,
+    wordModules,
   } = raw
   if (!isProfile(profile)) {
     const door = `run \`basalt-ui init --profile <${PROFILES.join('|')}>\``
@@ -294,6 +330,17 @@ export function parseManifest(text: string): ManifestRead {
       '`catalogs` must list relative paths that name {locale}, like src/locales/{locale}.po',
     )
   }
+  if (
+    wordModules !== undefined &&
+    !(
+      isStrings(wordModules) &&
+      wordModules.every((glob) => isWordModule(glob, profile, roots as Manifest['roots']))
+    )
+  ) {
+    return bad(
+      '`wordModules` must list `.ts` globs below a `site` root, like apps/site/src/strings.*.ts',
+    )
+  }
   const lists = LISTS.map((key) => raw[key] ?? [])
   if (!lists.every(isStrings)) return bad(`${LISTS.join(', ')} must be arrays of strings`)
   if (!(lists[4] as string[]).every(isBespokeDir)) {
@@ -318,6 +365,7 @@ export function parseManifest(text: string): ManifestRead {
       ...(locales === undefined ? {} : { locales: locales as string[] }),
       ...(partialLocales === undefined ? {} : { partialLocales: partialLocales as string[] }),
       ...(catalogs === undefined ? {} : { catalogs: catalogs as string[] }),
+      ...(wordModules === undefined ? {} : { wordModules: wordModules as string[] }),
       tokens,
       ...(extra === undefined ? {} : { extra }),
       ...(typeof sibling === 'string' ? { sibling } : {}),
@@ -353,6 +401,7 @@ export function serializeManifest(m: Manifest): string {
     ...(m.locales === undefined ? {} : { locales: m.locales }),
     ...(m.partialLocales?.length ? { partialLocales: m.partialLocales } : {}),
     ...(m.catalogs === undefined ? {} : { catalogs: m.catalogs }),
+    ...(m.wordModules?.length ? { wordModules: m.wordModules } : {}),
     tokens,
     ...(extra === undefined ? {} : { extra }),
     ...(sibling === undefined ? {} : { sibling }),

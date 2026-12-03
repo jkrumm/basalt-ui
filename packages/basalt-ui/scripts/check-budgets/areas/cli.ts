@@ -111,7 +111,8 @@ export const rows: readonly RowDef[] = [
     // 18358 -> 18468 (Issue 4412): `migrate` matches a `file:` row against the app's own sources and their importers (cli/migrate/), and doctor and `eject --adopt` read which frozen slots a copy lacks and whether adopt would take it, so doctor says delete and import where adopt cannot pass (cli/eject/dropped-slots.ts). Consumer: console, whose nine shadcn copies under components/ui had no row.
     // 18468 -> 18486 (Issue 4482): doctor check 3 names the package each peer fix line runs in, with init's resolution moved to cli/resolver.ts (peerHome, unplacedPeers; cli/doctor/install.ts).
     // 18486 -> 18507 (Issue 4491): the workspace walk reads the packages of pnpm-workspace.yaml beside the workspaces field (cli/index.ts), and doctor treats the parser it reads them with as a stateless helper (cli/doctor/install.ts). Consumer: a pnpm workspace app, which init placed at the root.
-    ceiling: 18507,
+    // 18507 -> 18556 (Issue 4457): the manifest key wordModules and its bound to `.ts` globs under a site root (cli/manifest.ts), handed to the preset (cli/presets.ts). Consumer: free-planning-poker, whose site root keeps its words in a module per language.
+    ceiling: 18556,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -121,6 +122,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 18507,
+      to: 18556,
+      consumer:
+        'free-planning-poker: its site root keeps its words in a module per language beside a translated room app, which the literal-text guards refused with no way out (Issue 4457)',
+      repo: 'free-planning-poker',
+    },
     {
       from: 18468,
       to: 18486,

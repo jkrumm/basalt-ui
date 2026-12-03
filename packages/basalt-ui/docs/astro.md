@@ -68,6 +68,21 @@ lists its own sources.
 `fonts: false` leaves fonts to the site, which then sets `--basalt-font-sans`, `--basalt-font-head` and
 `--basalt-font-mono`. Your own files are found by Tailwind's automatic source detection.
 
+## A site in a repo with more than one language
+
+Two or more `locales` in the manifest turn on the literal-text guards (`basalt/label-literal`,
+`react/jsx-no-literals`) for every root, a `site` root included. A site has no message catalogue: it keeps a
+language's words in a module of its own. Name those modules in `.basalt/manifest.json`, then run
+`basalt-ui sync`:
+
+```json
+{ "wordModules": ["apps/site/src/strings.*.ts", "apps/site/src/data/**/*.ts"] }
+```
+
+Both guards are off in the named files and nowhere else. Each glob is relative to the install root, ends in
+`.ts` (so no markup is waived: pages and parts still refuse a literal) and starts inside a root declared
+`site`. An `app` root keeps its words in its catalogue, and a glob that reaches one is refused.
+
 ## Islands: the check
 
 `ASTRO_PARTS` from `basalt-ui/astro` is the part table the Astro matrix measures: for each part, its

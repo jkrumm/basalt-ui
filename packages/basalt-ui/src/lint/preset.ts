@@ -299,6 +299,8 @@ export type PresetInputs = {
   readonly bespoke?: readonly string[]
   /** The manifest declares two or more `locales`: the literal-text guards run. */
   readonly translated?: boolean
+  /** `manifest.wordModules`: a site root's words modules, where the literal-text guards stand down. */
+  readonly wordModules?: readonly string[]
   /** `manifest.classPrefixes`: third-party class prefixes (`maplibregl-`) `no-unknown-classes` lets through. */
   readonly classPrefixes?: readonly string[]
 }
@@ -525,6 +527,17 @@ const literalsOff = (inputs: PresetInputs): Rules =>
   inputs.translated === true ? { [JSX_LITERALS_RULE]: 'off' } : {}
 
 /**
+ * `manifest.wordModules`: the modules a site root keeps a language's words in, off for both halves of
+ * the literal-text guard.
+ */
+function wordModuleZone(files: readonly string[]): Override {
+  return {
+    files: [...files],
+    rules: { [JSX_LITERALS_RULE]: 'off', [`${PLUGIN_NAME}/label-literal`]: 'off' },
+  }
+}
+
+/**
  * Zones E and S: eject transfers structure, never tokens. The file is the primitive, so the rules that
  * police how a primitive is built from structure go off: the ones in the table, `no-restyle`, and the
  * bought `no-arbitrary-values`, `no-inline-styles` (a primitive's geometry is calc, anchor and
@@ -671,7 +684,11 @@ export function buildPreset(inputs: PresetInputs): PresetConfig | undefined {
       if (BRIDGE_LIKE.includes(profile)) overrides.push(rootZone(root))
     }
   }
-  if (inputs.translated === true) overrides.push({ files: TEST_GLOBS, rules: literalsOff(inputs) })
+  if (inputs.translated === true) {
+    overrides.push({ files: TEST_GLOBS, rules: literalsOff(inputs) })
+    const words = inputs.wordModules ?? []
+    if (words.length > 0) overrides.push(wordModuleZone(words))
+  }
   // Zone B before E and S: an ejected file inside a bespoke directory keeps the rule off.
   overrides.push(...bespokeZones(inputs.bespoke ?? [], inputs))
   const ejected = inputs.ejected ?? []
@@ -734,7 +751,7 @@ export function overBase(preset: PresetConfig, base: string): PresetConfig {
  */
 export const shippedPreset = (
   profile: (typeof SHIPPED_PROFILES)[number],
-  inputs: Omit<PresetInputs, 'profile' | 'roots' | 'ejected' | 'seeds' | 'bespoke'>,
+  inputs: Omit<PresetInputs, 'profile' | 'roots' | 'ejected' | 'seeds' | 'bespoke' | 'wordModules'>,
 ): PresetConfig => {
   const preset = buildPreset({ ...inputs, profile })
   if (!preset) throw new Error(`no preset for profile ${profile}`)

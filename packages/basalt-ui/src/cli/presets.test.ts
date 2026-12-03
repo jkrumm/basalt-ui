@@ -320,6 +320,60 @@ describe('renderOxlintPreset', () => {
 
 const formsOff = (rule: unknown): unknown => (rule as [string, { formsOff?: unknown }])[1].formsOff
 
+describe('manifest wordModules', () => {
+  const roots = { 'apps/room/src': 'app', 'apps/site/src': 'site' } as const
+  const words = ['apps/site/src/strings.*.ts', 'apps/site/src/data/**/*.ts']
+  const read = (wordModules: string[]) =>
+    parseManifest(JSON.stringify({ profile: 'app', roots, wordModules }))
+
+  it('turns both literal-text guards off in the named modules only', () => {
+    const overrides = overridesOf(manifest({ roots, locales: ['en', 'de'], wordModules: words }))
+    const zone = overrides.find((o) => o.files.includes(words[0]!))
+    expect(zone?.files).toEqual(words)
+    expect(zone?.rules).toEqual({ 'react/jsx-no-literals': 'off', 'basalt/label-literal': 'off' })
+    const room = overrides.find((o) => o.files.includes('apps/room/src/**'))
+    expect(room?.rules['basalt/label-literal']).not.toBe('off')
+  })
+
+  it('survives a round trip', () => {
+    const parsed = parseManifest(serializeManifest(manifest({ roots, wordModules: words })))
+    expect('manifest' in parsed && parsed.manifest.wordModules).toEqual(words)
+  })
+
+  it('refuses a glob outside a site root or naming more than .ts', () => {
+    for (const glob of [
+      'apps/room/src/strings.ts',
+      'apps/**/*.ts',
+      '**/*.ts',
+      'apps/site/src/**',
+      'apps/site/src/**/*.tsx',
+      '../site/strings.ts',
+    ]) {
+      expect('error' in read([glob])).toBe(true)
+    }
+    expect('manifest' in read(words)).toBe(true)
+  })
+
+  it('judges a root written with ./ as the path the preset lints', () => {
+    const dotted = { profile: 'app', roots: { 'apps/site': 'site', './apps/site/room/': 'app' } }
+    const bad = parseManifest(JSON.stringify({ ...dotted, wordModules: ['apps/site/**/*.ts'] }))
+    expect('error' in bad).toBe(true)
+    const site = { profile: 'app', roots: { './apps/site/src': 'site' } }
+    const good = parseManifest(
+      JSON.stringify({ ...site, wordModules: ['apps/site/src/strings.*.ts'] }),
+    )
+    expect('manifest' in good).toBe(true)
+  })
+
+  it('refuses a site glob that reaches a nested app root', () => {
+    const nested = { profile: 'site', roots: { '.': 'site', 'src/app': 'app' } }
+    const bad = parseManifest(JSON.stringify({ ...nested, wordModules: ['src/**/*.ts'] }))
+    expect('error' in bad).toBe(true)
+    const good = parseManifest(JSON.stringify({ ...nested, wordModules: ['src/words/*.ts'] }))
+    expect('manifest' in good).toBe(true)
+  })
+})
+
 describe('manifest bespoke (zone B)', () => {
   it('turns off only the geometry and mark forms of primitive-bypass for the directory', () => {
     const overrides = overridesOf(manifest({ bespoke: ['src/table/'] }))

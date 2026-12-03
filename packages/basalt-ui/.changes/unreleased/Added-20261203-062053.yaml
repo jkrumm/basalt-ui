@@ -1,0 +1,3 @@
+kind: Added
+body: The manifest key `wordModules` names the `.ts` words modules of a `site` root in a multi-locale repo, where `basalt/label-literal` and `react/jsx-no-literals` stand down; run `basalt-ui sync` after adding it.
+time: 2026-12-03T06:20:53.942244+01:00

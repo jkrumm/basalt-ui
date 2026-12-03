@@ -254,7 +254,7 @@ function manifestDenial(current: string | null, next: string | null): string | n
     if ('error' in was || !isTranslated(was.manifest) || isTranslated(read.manifest)) return null
     return `this edit takes ${MANIFEST_PATH} from two or more \`locales\` to fewer, which switches the literal-text guards off; keep every language the app ships, and waive a single line with a reasoned directive.`
   }
-  return `${MANIFEST_PATH} keys ${changed.join(', ')} are written by basalt-ui (\`init\`, \`sync\`, \`eject <name> --reason\`); edit only the consumer keys (profile, roots, locales, partialLocales, catalogs, bespoke, deepRender, authoredContent, viewports, classPrefixes, harnesses, hook, tokens, extra), then run \`basalt-ui sync\`.`
+  return `${MANIFEST_PATH} keys ${changed.join(', ')} are written by basalt-ui (\`init\`, \`sync\`, \`eject <name> --reason\`); edit only the consumer keys (profile, roots, locales, partialLocales, catalogs, wordModules, bespoke, deepRender, authoredContent, viewports, classPrefixes, harnesses, hook, tokens, extra), then run \`basalt-ui sync\`.`
 }
 /** Every directory a placement writes a `basalt-` file into, whatever the manifest lists today. */
 const MANAGED_AGENT_FILE = new RegExp(
