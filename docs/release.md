@@ -58,7 +58,8 @@ Decided by the owner on 2026-11-29: breaking changes still ship in 3.x, as `feat
   an app.
 - A row's `from` is one thing `migrate` can match: one `module#Symbol[.member]` (one row per symbol) or
   a module, `basalt-ui <verb> [--flag [value]]` for a CLI call, `peer:<package>` for a declared
-  dependency (a peer pin, or a preset change that reaches whoever runs the tool), or one word searched in
+  dependency (a peer pin, or a preset change that reaches whoever runs the tool), `file:<path>.tsx` for a
+  source file the app holds itself (a shadcn copy; it applies at any `--from`), or one word searched in
   the app's sources. `release-migrating.ts --check` refuses anything else (`parseFrom`,
   `src/cli/migrate/rows.ts`); the words about the break go in `note`.
 - A `removed`, `renamed` or `moved` row on a bare symbol fails `migrate --check` while it is imported. A
