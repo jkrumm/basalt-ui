@@ -26,6 +26,7 @@ import { INVOKERS, LINT_INVOCATION } from '../doctor/wiring'
 import { parseJsonc, readIfExists } from '../source-text'
 import { findRepoRoot, resolveAppDir } from '../index'
 import { ROUTER_PLUGIN_OPTIONS } from '../route-tree'
+import { VITE_CONFIGS } from '../router-wiring'
 import { isSiblingApp } from '../resolver'
 import { sync } from '../sync'
 import { claimPrefix } from '../sync/sibling'
@@ -833,7 +834,6 @@ export function appName(root: string): string {
 
 // ── Vite and CSS ────────────────────────────────────────────────────────────────────────────────
 
-const VITE_CONFIGS = ['vite.config.ts', 'vite.config.mts', 'vite.config.js', 'vite.config.mjs']
 export const CSS_ENTRIES = ['index.css', 'styles.css', 'main.css', 'app.css', 'globals.css']
 const BASALT_IMPORT = "import { basalt } from 'basalt-ui/vite'"
 const ROUTER_IMPORT = "import { tanstackRouter } from '@tanstack/router-plugin/vite'"

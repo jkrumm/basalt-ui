@@ -680,6 +680,33 @@ describe('init: the budget, the install and the seeds', () => {
     expect(snapshot(dir)).toEqual(once)
   })
 
+  for (const ext of ['cjs', 'cts']) {
+    it(`wires a stock vite.config.${ext} and preserves a custom one`, async () => {
+      const config = `vite.config.${ext}`
+      const stock = repo({
+        [config]: stockFile(`${VITE_TEMPLATE}/vite.config.ts`),
+        'src/index.css': stockFile(`${VITE_TEMPLATE}/src/index.css`),
+      })
+      expect((await runInit(['--profile', 'app', '--root', 'src'], stock)).code).toBe(0)
+      expect(read(stock, config)).toBe(ROUTER_VITE)
+      expect(read(stock, 'src/index.css')).toBe(ENTRY)
+      expect(read(stock, '.gitignore')).toContain('.basalt/sources.css')
+      const once = snapshot(stock)
+      await runInit(['--profile', 'app', '--root', 'src'], stock)
+      expect(snapshot(stock)).toEqual(once)
+
+      const customConfig = 'module.exports = { custom: true }\n'
+      const custom = repo({
+        [config]: customConfig,
+        'src/index.css': stockFile(`${VITE_TEMPLATE}/src/index.css`),
+      })
+      const { log } = await runInit(['--profile', 'app', '--root', 'src'], custom)
+      expect(read(custom, config)).toBe(customConfig)
+      expect(read(custom, 'src/index.css')).toBe(ENTRY)
+      expect(log).toContain(`kept ${config}: not the stock create-vite config`)
+    })
+  }
+
   it('renders the plain list for a code-routed app and the Start list for --start', async () => {
     const plain = repo({
       ...stockVite(),

@@ -1,0 +1,3 @@
+kind: Fixed
+body: The init command recognizes vite.config.cjs and vite.config.cts when wiring app plugins and styles.
+time: 2026-12-03T03:07:03.788897+01:00
