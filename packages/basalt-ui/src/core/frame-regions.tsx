@@ -15,6 +15,7 @@ import { cn } from './cn'
 import { useFormat } from './format'
 import { useLocale } from './use-locale'
 import { formatValue } from './frame-figure'
+import { InfoGlyph } from './info-hint'
 import { PhaseBoundary } from './phase-boundary'
 import { Facts } from './frame-head'
 import { cards } from './messages/cards'
@@ -142,16 +143,20 @@ export const factsIn = (facts: FootFacts): Fact[] => facts.flatMap((fact) => (fa
 function FactItem({ fact, phase }: { fact: Fact; phase: RegionPhase }): ReactElement {
   const format = useFormat()
   const dashed = phase === 'error' || phase === 'empty'
+  const shown = formatValue(fact.value, format)
   return (
-    <dl className="m-0 flex min-w-0 items-baseline gap-2">
-      <dt className="truncate text-muted-foreground">{fact.label}</dt>
+    <dl className="m-0 flex min-w-0 items-center gap-2">
+      <dt className="flex min-w-0 items-center text-muted-foreground">
+        <span className="truncate">{fact.label}</span>
+        {fact.info !== undefined && <InfoGlyph title={fact.label}>{fact.info}</InfoGlyph>}
+      </dt>
       <dd
         data-state={phase === 'other' ? undefined : phase}
         data-monospace={fact.mono === true ? '' : undefined}
         className={cn(
-          'm-0 text-md font-semibold tabular-nums',
+          'm-0 flex items-center text-md font-semibold tabular-nums',
           fact.mono === true && 'font-mono',
-          dashed ? 'text-muted-foreground' : 'text-foreground',
+          dashed || shown === null ? 'text-muted-foreground' : 'text-foreground',
         )}
       >
         {phase === 'loading' ? (
@@ -159,7 +164,10 @@ function FactItem({ fact, phase }: { fact: Fact; phase: RegionPhase }): ReactEle
         ) : dashed ? (
           '–'
         ) : (
-          (formatValue(fact.value, format) ?? '–')
+          (shown ?? '–')
+        )}
+        {phase === 'other' && shown === null && fact.reason !== undefined && (
+          <InfoGlyph title={fact.label}>{fact.reason}</InfoGlyph>
         )}
       </dd>
     </dl>

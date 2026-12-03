@@ -39,21 +39,23 @@ export function StatusMark({ status }: { status: Verdict }): ReactElement {
 }
 
 /**
- * The loading anatomy, in the rows the ready card draws: a figure and its pill, a sub line, and a
+ * The loading anatomy, in the rows the ready card draws: a figure and its pill, `sub` sub lines, and a
  * plot over its label row. Every row has the ready row's height, so the card never moves.
  */
-export function StatSkeleton({ sub, chart }: { sub: boolean; chart: boolean }): ReactElement {
+export function StatSkeleton({ sub, chart }: { sub: number; chart: boolean }): ReactElement {
   return (
     <div data-slot="stat-skeleton" aria-hidden="true" className="flex h-full flex-col">
       <div className="flex h-9 shrink-0 items-center gap-2">
         <div className={cn(BAR, 'h-7 w-24')} />
         <div className={cn(BAR, 'h-6 w-14 rounded-full')} />
       </div>
-      {sub && (
-        <div className="flex h-5 shrink-0 items-center @max-narrow:hidden">
-          <div className={cn(BAR, 'h-3 w-40 max-w-full')} />
+      {Array.from({ length: sub }, (_, line) => (
+        <div key={line} className="flex h-5 shrink-0 items-center @max-narrow:hidden">
+          <div
+            className={cn(BAR, 'h-3 max-w-full', line === sub - 1 && sub > 1 ? 'w-24' : 'w-40')}
+          />
         </div>
-      )}
+      ))}
       {chart && (
         <div className="mt-2 flex h-(--chart-h) shrink-0 flex-col gap-1">
           <div className={cn(BAR, 'flex-1')} />
