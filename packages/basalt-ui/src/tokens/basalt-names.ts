@@ -113,6 +113,7 @@ export const BASALT_NAMES: readonly string[] = [
   '--basalt-page-bar-h',
   '--basalt-page-gutter',
   '--basalt-page-sticky-top',
+  '--basalt-phone-bar-h',
   '--basalt-phone-rail-x',
   '--basalt-phone-safe-b',
   '--basalt-phone-safe-l',

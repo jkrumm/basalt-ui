@@ -1,0 +1,3 @@
+kind: Fixed
+body: On a phone, toasts now sit above AppShell's section bar instead of covering its destinations.
+time: 2026-12-03T23:39:51.167866+01:00

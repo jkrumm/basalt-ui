@@ -20,6 +20,7 @@ import { useKeyboardUp } from './chrome-state'
 import { projectionInput, useNavState } from './host'
 import type { PhoneNavProps } from './host'
 import { useMeasuredHeight } from './measure'
+import { useIsomorphicLayoutEffect } from '../../../../common/isomorphic-layout-effect'
 import { barModel, phoneHidesDestinations } from './model'
 import type { BarSection } from './model'
 import { destinationRows } from './rows'
@@ -123,6 +124,14 @@ export function PhoneDrawer(props: PhoneNavProps): ReactElement {
   const keyboard = useKeyboardUp()
   const listId = useId()
   const [barRef, bar] = useMeasuredHeight()
+  // A toast viewport is portalled to the body, so the bar's height reaches it as a document property.
+  useIsomorphicLayoutEffect(() => {
+    const html = document.documentElement
+    html.style.setProperty('--basalt-phone-bar-h', `${bar}px`)
+    return () => {
+      html.style.removeProperty('--basalt-phone-bar-h')
+    }
+  }, [bar])
   const [areaRef, area] = useMeasuredHeight()
   const [headRef, head] = useMeasuredHeight()
   const [rowsRef, rows] = useMeasuredHeight()

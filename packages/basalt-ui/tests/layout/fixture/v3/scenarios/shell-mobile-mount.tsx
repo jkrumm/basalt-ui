@@ -19,6 +19,8 @@ import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 import { Page } from '../../../../../src/page/page'
 import { AppShell } from '../../../../../src/shell/app-shell'
+import { notify } from '../../../../../src/core/notify'
+import { ToastHost } from '../../../../../src/page/toast-host'
 import type { GlobalAction } from '../../../../../src/shell/contract'
 import type { FixtureSpec, ItemSpec } from '../../spec'
 import { defineNav } from '../../../../support/router-nav'
@@ -170,6 +172,7 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
       >
         <ScrollportHandle />
         <Outlet />
+        <ToastHost />
       </AppShell>
     ),
   })
@@ -192,6 +195,7 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
   router.subscribe('onResolved', ({ toLocation }) => {
     window.basaltNavigations.push(toLocation.pathname)
   })
+  ;(window as unknown as { basaltNotify: typeof notify }).basaltNotify = notify
   root = createRoot(container)
   root.render(<RouterProvider router={router} />)
 }
