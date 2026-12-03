@@ -238,7 +238,8 @@ export const USAGE =
   '  the .oxlintrc.json it seeded and its guard-hook entry, then writes the 3.x manifest (--root\n' +
   '  defaults to the 2.x basalt.roots). It leaves anything else, and doctor names it.\n\n' +
   '  --locales names the languages the app ships, the source one first; it writes `locales` in the manifest. With two or\n' +
-  '  more, lint refuses literal text and doctor checks that every catalogue is complete (docs/recipes/localise-app.md).\n' +
+  '  more, lint refuses literal text and doctor checks that every catalogue is complete, a language in the\n' +
+  "  manifest's `partialLocales` excepted (docs/recipes/localise-app.md).\n" +
   '  At app it also wires that catalogue: Lingui at a pinned version, lingui.config.ts, the Vite plugin, the .po module\n' +
   "  declaration, a catalogue per language (the seeds' words translated where the package ships the language), a\n" +
   '  LocalizedProvider, seeds that take their words from it, and a check script that runs `lingui extract --clean &&\n' +

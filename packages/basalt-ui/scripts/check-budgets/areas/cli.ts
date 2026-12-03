@@ -104,7 +104,8 @@ export const rows: readonly RowDef[] = [
     // 17765 -> 17844 (Issue 4406): `init` installs the peers into the workspace package that holds the declared root, pins a ranged peer to its resolved version where the repo saves exact, names the package in the printed install and prints it for a workspace whose app is unknown (cli/init/steps.ts, cli/package-manager.ts; master's ceiling of 17765 sat 6 lines above its measured 17759).
     // 17844 -> 17967 (Issue 4404): an app in a monorepo keeps its AGENTS block and DESIGN.md beside it: the manifest keys `agents`, `design` and `report` (cli/manifest.ts), read by sync, doctor and the block (cli/sync/engine.ts, render.ts, cli/doctor/wiring.ts, guards.ts) and set by `init --agents` and `--design` (cli/init/). Consumer: apps/console of the software factory and the free-planning-poker apps.
     // 17967 -> 18049 (Issue 4407): `init` writes no catalogue scaffold or router seed where the manifest's `catalogs` points elsewhere, takes `--catalogs`, reads a simplified Chinese tag as zh-hans and never strips a loaded Lingui plugin (cli/init/). Consumer: free-planning-poker, whose catalogue lives in packages/i18n.
-    ceiling: 18049,
+    // 18049 -> 18090 (Issue 4416): the manifest's partialLocales key (cli/manifest.ts, kept consistent by init --locales in cli/init/steps.ts) that doctor check 14 reads, so a registered language may fall back. Consumer: free-planning-poker, five languages with two translated.
+    ceiling: 18090,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -114,6 +115,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 18049,
+      to: 18090,
+      consumer:
+        'free-planning-poker: registers es, fr and zh whose empty catalogues fall back to English, and doctor check 14 passes them as partialLocales (Issue 4416)',
+      repo: 'free-planning-poker',
+    },
     {
       from: 17967,
       to: 18049,

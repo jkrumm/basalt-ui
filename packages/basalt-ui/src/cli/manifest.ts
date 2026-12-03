@@ -65,6 +65,12 @@ export type Manifest = {
    */
   locales?: string[]
   /**
+   * Languages of `locales`, never the source one, whose catalogue is still being translated: the app
+   * ships them and its catalogue tool falls back to the source language, so `doctor` requires their
+   * catalogue files but not every message in them.
+   */
+  partialLocales?: string[]
+  /**
    * Where a language's message catalogues live, relative to the install root: paths with
    * `{locale}`, where `*` stands for one directory or file name. Absent reads as
    * `src/locales/{locale}.po`.
@@ -118,7 +124,7 @@ export type ManifestRead = { manifest: Manifest; format: number } | { error: str
 /**
  * The keys the CLI writes: `init`, `sync` and `eject` own them, and the pre-edit guard refuses a
  * hand edit that changes one. Every other key is the consumer's to edit: `profile`, `roots`,
- * `locales`, `catalogs`, `bespoke`, `deepRender`, `authoredContent`, `viewports`, `classPrefixes`, `harnesses`, `hook`,
+ * `locales`, `partialLocales`, `catalogs`, `bespoke`, `deepRender`, `authoredContent`, `viewports`, `classPrefixes`, `harnesses`, `hook`,
  * `agents`, `design`, `report`, `tokens`, `extra`.
  */
 export const CLI_OWNED_KEYS = ['format', 'version', 'managed', 'ejected', 'sibling'] as const
@@ -140,6 +146,7 @@ const KNOWN = [
   'harnesses',
   'hook',
   'locales',
+  'partialLocales',
   'catalogs',
   ...LISTS,
 ]
@@ -214,6 +221,7 @@ export function parseManifest(text: string): ManifestRead {
     harnesses,
     hook,
     locales,
+    partialLocales,
     catalogs,
   } = raw
   if (!isProfile(profile)) {
@@ -268,6 +276,18 @@ export function parseManifest(text: string): ManifestRead {
   ) {
     return bad('`locales` must list distinct language tags (en, de, zh-Hans), the source one first')
   }
+  if (
+    partialLocales !== undefined &&
+    !(
+      isStrings(partialLocales) &&
+      new Set(partialLocales).size === partialLocales.length &&
+      partialLocales.every((tag) => ((locales ?? []) as string[]).indexOf(tag) > 0)
+    )
+  ) {
+    return bad(
+      '`partialLocales` must list distinct languages of `locales`, never the source (first) one',
+    )
+  }
   if (catalogs !== undefined && !(isStrings(catalogs) && catalogs.every(isCatalogPattern))) {
     return bad(
       '`catalogs` must list relative paths that name {locale}, like src/locales/{locale}.po',
@@ -295,6 +315,7 @@ export function parseManifest(text: string): ManifestRead {
       ...(harnesses === undefined ? {} : { harnesses: [...new Set(harnesses as Harness[])] }),
       ...(hook === undefined ? {} : { hook }),
       ...(locales === undefined ? {} : { locales: locales as string[] }),
+      ...(partialLocales === undefined ? {} : { partialLocales: partialLocales as string[] }),
       ...(catalogs === undefined ? {} : { catalogs: catalogs as string[] }),
       tokens,
       ...(extra === undefined ? {} : { extra }),
@@ -329,6 +350,7 @@ export function serializeManifest(m: Manifest): string {
     ...(m.harnesses === undefined ? {} : { harnesses: m.harnesses }),
     ...(m.hook === undefined ? {} : { hook: m.hook }),
     ...(m.locales === undefined ? {} : { locales: m.locales }),
+    ...(m.partialLocales?.length ? { partialLocales: m.partialLocales } : {}),
     ...(m.catalogs === undefined ? {} : { catalogs: m.catalogs }),
     tokens,
     ...(extra === undefined ? {} : { extra }),

@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
+import { parseManifest } from '../manifest'
 import { buildContext, runChecks } from './index'
 import {
   compilesStrictly,
@@ -82,6 +83,33 @@ describe('doctor check 14, translations', () => {
   test('fails when a message is absent from a language, not only empty', async () => {
     const result = await check(app({ 'src/locales/de.po': PO({ Revenue: 'Umsatz' }) }))
     expect(result?.detail).toContain('de.po: 1 message missing ("Runs")')
+  })
+
+  test('passes a partial language whose catalogue is empty, and names it', async () => {
+    const result = await check(
+      app(
+        { 'src/locales/es.po': PO({ Revenue: '', Runs: '' }) },
+        { locales: ['en', 'de', 'es'], partialLocales: ['es'] },
+      ),
+    )
+    expect(result?.status).toBe('pass')
+    expect(result?.detail).toContain('es may be partial')
+  })
+
+  test('still holds the complete languages and the partial catalogue file', async () => {
+    const manifest = { locales: ['en', 'de', 'es'], partialLocales: ['es'] }
+    const result = await check(app({ 'src/locales/de.po': PO({ Revenue: 'Umsatz' }) }, manifest))
+    expect(result?.detail).toContain('de.po: 1 message missing')
+    expect(result?.detail).toContain('es has no catalogue src/locales/es.po')
+  })
+
+  test('refuses a partial language that is the source or not shipped', async () => {
+    for (const partialLocales of [['en'], ['fr']]) {
+      const read = parseManifest(
+        JSON.stringify({ profile: 'app', locales: ['en', 'de'], partialLocales }),
+      )
+      expect('error' in read && read.error).toContain('partialLocales')
+    }
   })
 
   test('fails when a language has no catalogue', async () => {

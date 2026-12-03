@@ -262,7 +262,7 @@ export function declareManifest(ctx: Ctx, legacy = false): { error: string } | n
     tokens: [...base.tokens.filter((t) => !declared.has(t.out)), ...rows],
     harnesses:
       ctx.args.harnesses ?? base.harnesses ?? detectHarnesses(ctx.root, findRepoRoot(ctx.root)),
-    ...(ctx.args.locales === undefined ? {} : { locales: ctx.args.locales }),
+    ...localeKeys(ctx.args.locales, base.partialLocales),
     ...(ctx.args.agents === undefined ? {} : { agents: ctx.args.agents }),
     ...(ctx.args.design === undefined ? {} : { design: ctx.args.design }),
     ...(ctx.args.catalogs === undefined ? {} : { catalogs: ctx.args.catalogs }),
@@ -271,6 +271,15 @@ export function declareManifest(ctx: Ctx, legacy = false): { error: string } | n
   }
   writeManifest(ctx.root, manifest)
   return null
+}
+
+/** `--locales` into the manifest: a partial language it drops, or makes the source, goes too, else no verb reads the file. */
+function localeKeys(
+  locales: string[] | undefined,
+  partial: readonly string[] = [],
+): Pick<Manifest, 'locales' | 'partialLocales'> {
+  if (locales === undefined) return {}
+  return { locales, partialLocales: partial.filter((l) => locales.indexOf(l) > 0) }
 }
 
 // ── peers ───────────────────────────────────────────────────────────────────────────────────────
