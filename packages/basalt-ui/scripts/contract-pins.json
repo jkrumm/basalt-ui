@@ -4,7 +4,7 @@
   "packages/basalt-ui/scripts/export-surface/content.json": "100a9771d0b107d4cc8baa346dd31bbaaa49cd38b02b9ef900750223e3e080eb",
   "packages/basalt-ui/scripts/export-surface/controls.json": "4850c13e85ae6a4c188da1d245ce10f35ad5a4bc5a180bcf2de380eda472c684",
   "packages/basalt-ui/scripts/export-surface/data.json": "e0ba1675f28cfefb1ad0e65ac051d49d01f2dbd5cc1d15a592de6d9f0381d2c1",
-  "packages/basalt-ui/scripts/export-surface/page.json": "d6af7e2b39f27276de1b73a69cf3bf018771726a2b8f0f8e8e5944b73e0ff0fe",
+  "packages/basalt-ui/scripts/export-surface/page.json": "1c1fd6a1aa2ded4e183bcb875194dad055737b523950ff8b33144cd3b2b7b599",
   "packages/basalt-ui/scripts/export-surface/router.json": "516644a53b8da499ffb5a1127a2a44591c5160175bdb7ee7a7feda25867ad12f",
   "packages/basalt-ui/scripts/export-surface/table.json": "eabd3cd654954a7dd9e6f4567224923c3fcad4ef78db4bfb7eed80e37c91f035",
   "packages/basalt-ui/src/ai/contract.ts": "0b5edbbf9cefa4ac9e6f88ae72df3ed75a1af1e7ce19fc4e7460100f639d669c",
