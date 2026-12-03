@@ -19,6 +19,8 @@
  *
  * Text is a string that holds a letter, so a dash or a separator passes, as does what a catalogue
  * produces: a tagged template (`t\`Revenue\``), a call (`i18n._(…)`) and anything inside `<Trans>`.
+ * A `site` root has no catalogue: the preset turns both halves off in the `.ts` modules its manifest
+ * names under `wordModules`.
  * A module named `untranslated` or `words` (a block's default words, which a consumer passes
  * `words` over) is not read for module constants.
  * Known limits: a label built in a function the declaration calls, a constant imported from another
@@ -244,7 +246,7 @@ function inCatalogue(node: Node): boolean {
 const FIX =
   'The app declares more than one language (manifest locales): take the text from its message catalogue, for example title={t`Revenue`} or <Trans>Revenue</Trans>'
 const NEXT =
-  'Text no reader translates (a brand, a unit, a code sample) is a constant imported from one untranslated module, or a waiver that says why'
+  'Text no reader translates (a brand, a unit, a code sample) is a constant imported from one untranslated module, or a waiver that says why. A site root that keeps its words in a module per language names those .ts modules in manifest wordModules, then runs basalt-ui sync'
 
 export const textProp: AstForm = {
   id: 'text-prop',

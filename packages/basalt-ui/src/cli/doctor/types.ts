@@ -7,6 +7,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import type { Dirent } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { cleanRoot } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
 import type { RunLint } from '../../lint/weakened'
 
@@ -63,9 +64,7 @@ export const PROFILE_RANK: Readonly<Record<Profile, number>> = {
   app: 4,
 }
 
-/** A declared root as a clean relative path (`./src/` -> `src`, the root itself -> `.`). */
-export const cleanRoot = (raw: string): string =>
-  raw.replace(/^(?:\.\/)+/, '').replace(/\/+$/, '') || '.'
+export { cleanRoot }
 
 /** Declared roots with their profile, `src` at the manifest profile when none are declared. */
 export function rootsOf(manifest: Manifest): [string, Profile][] {

@@ -39,15 +39,26 @@ function put(dir: string, rel: string, text: string): void {
   writeFileSync(join(dir, rel), text)
 }
 
-const manifestText = (locales: readonly string[]): string =>
-  JSON.stringify({ format: 1, profile: 'app', version: '3.0.0', roots: { src: 'app' }, locales })
+const manifestText = (locales: readonly string[], over: object = {}): string =>
+  JSON.stringify({
+    format: 1,
+    profile: 'app',
+    version: '3.0.0',
+    roots: { src: 'app' },
+    locales,
+    ...over,
+  })
 
-function app(files: Record<string, string>, locales: readonly string[] = ['en', 'de']): string {
+function app(
+  files: Record<string, string>,
+  locales: readonly string[] = ['en', 'de'],
+  over: object = {},
+): string {
   const dir = mkdtempSync(join(tmpdir(), 'basalt-translated-'))
   dirs.push(dir)
   spawnSync('git', ['init', '-q'], { cwd: dir })
   put(dir, 'package.json', '{"name":"app","private":true}\n')
-  put(dir, '.basalt/manifest.json', manifestText(locales))
+  put(dir, '.basalt/manifest.json', manifestText(locales, over))
   put(
     dir,
     '.basalt/budget.json',
@@ -58,7 +69,7 @@ function app(files: Record<string, string>, locales: readonly string[] = ['en', 
   symlinkSync(PKG, join(dir, 'node_modules/basalt-ui'))
   symlinkSync(join(PKG, 'node_modules/@shadcn/lint'), join(dir, 'node_modules/@shadcn/lint'))
   symlinkSync(OXLINT, join(dir, 'node_modules/.bin/oxlint'))
-  const parsed = parseManifest(manifestText(locales))
+  const parsed = parseManifest(manifestText(locales, over))
   if ('error' in parsed) throw new Error(parsed.error)
   const preset = renderOxlintPreset(parsed.manifest, PKG, dir) ?? ''
   put(dir, '.oxlintrc.basalt.json', preset)
@@ -98,6 +109,30 @@ describe('a translatable app', () => {
   it('holds an app of one language to the format guard alone', async () => {
     const out = await cli(app(OFFENDERS, ['en']), 'lint')
     expect(ids(out.log)).toEqual(['src/when.ts basalt/format-home'])
+  })
+
+  it('passes the words modules a site root names, and still holds its pages and the app', async () => {
+    const words = "export const nav = [{ title: 'Guide' }]\n"
+    const title = 'export const Title = () => <p>Runs</p>\n'
+    const dir = app(
+      {
+        'site/src/strings.en.ts': words,
+        'site/src/data/next.ts': words,
+        'site/src/title.tsx': title,
+        'src/strings.en.ts': words,
+      },
+      ['en', 'de'],
+      {
+        roots: { src: 'app', 'site/src': 'site' },
+        wordModules: ['site/src/strings.*.ts', 'site/src/data/**/*.ts'],
+      },
+    )
+    const out = await cli(dir, 'lint')
+    const found = [...out.log.matchAll(/^(\S+?):\d+ ([\w/-]+)/gm)]
+    expect(found.map(([, file, id]) => `${file} ${id}`).toSorted(), out.log).toEqual([
+      'site/src/title.tsx react/jsx-no-literals',
+      'src/strings.en.ts basalt/label-literal',
+    ])
   })
 
   it('records a reasoned waiver of either guard, and refuses a bare one', async () => {
