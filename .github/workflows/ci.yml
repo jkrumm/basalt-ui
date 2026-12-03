@@ -4,7 +4,7 @@ name: CI
 #   - a pull request head runs what its change can reach: the static jobs whole, and the unit, layout, quality-matrix and Astro-matrix
 #     jobs on a selection against the merge base (the browser suites run here, not in the lead's `make check-fast`). `make merge-guard`
 #     demands this run green on the exact head.
-#   - master (a push) runs the whole unit and layout suites, the quality matrix's core cells and one Astro part per family (every part when the push changes packages/basalt-ui/src), for
+#   - master (a push) runs the whole unit and layout suites, the quality matrix's core cells and one Astro part per family (every part when the push changes a non-test file under packages/basalt-ui/src), for
 #     the newest head only: the run in flight finishes and a newer push replaces the one waiting.
 #   - the nightly run (`schedule`) and a dispatch run everything, both whole matrices included. A regression the selections
 #     missed is found here. A red run on master files a signal (project.yaml, signals.github.checks). The release gate

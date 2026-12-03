@@ -8,7 +8,7 @@
  * `selected` is a pull request head: the unit, layout, quality-matrix and Astro-matrix jobs run what the head's changes reach against
  * its merge base (scripts/layout-select.ts, scripts/matrix-select.ts, and `scripts/unit-test.ts --changed` for the unit
  * suite, the unit step of `make check-fast`). `master` is a push to master: the whole unit and layout suites, the core cells of
- * the quality matrix and the Astro smoke parts, or every part when the pushed range (`--before`) changes packages/basalt-ui/src. `full` is the nightly run and a dispatch: every file, every cell and every part.
+ * the quality matrix and the Astro smoke parts, or every part when the pushed range (`--before`) changes a non-test file under packages/basalt-ui/src. `full` is the nightly run and a dispatch: every file, every cell and every part.
  * The number of jobs follows the run: a suite with nothing selected starts no job, a selection of the quality matrix is one job,
  * and only the whole matrix is sharded. The static jobs (checks, gate, node-cli, site) run on every run, whatever the plan selected.
  *
