@@ -86,6 +86,13 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
   'checkbox-matrix': { rows: [], columns: [], 'aria-label': 'x' },
   'swatch-picker': { options: [], 'aria-label': 'x' },
   'quick-picks': { options: [], 'aria-label': 'x' },
+  'remote-pad': {
+    dpad: Object.fromEntries(
+      ['up', 'left', 'select', 'right', 'down'].map((key) => [key, { key, label: key }]),
+    ),
+    onKey: () => undefined,
+    'aria-label': 'x',
+  },
   'virtual-list': { count: 0, estimateSize: () => 20, getItemKey: (index: number) => index },
   tree: {
     label: 'x',
@@ -124,6 +131,7 @@ function renderPart(Part: Part, name: string): RenderResult {
  */
 const COMPOSED: Record<string, readonly string[]> = {
   tree: ['button'],
+  'remote-pad': ['button'],
   'checkbox-matrix': [
     'table',
     'table-header',

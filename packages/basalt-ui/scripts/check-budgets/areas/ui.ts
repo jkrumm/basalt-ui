@@ -69,6 +69,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   popover: 77200, // 77037 B with the built-in strings in the message catalogue (Issue 3945); 77100 -> 77200 (Issue 4315): `common.retryOn` joins the shared table
   progress: 10500, // 9676 B
   'radio-group': 18500, // 17153 B
+  'remote-pad': 10500, // 9998 B
   resizable: 23500, // 22370 B, react-resizable-panels bundled
   'scroll-area': 6000, // 5254 B
   segmented: 15000, // 14087 B
@@ -159,7 +160,7 @@ export const rows: readonly RowDef[] = [
     label: 'ui value exports, every src/ui .tsx module (exact; SLOTS is pinned)',
     // 283 measured. Exact: a new value export is a row here and a consumer named for it; a lower
     // number ratchets the ceiling down in the same commit.
-    ceiling: 285,
+    ceiling: 288,
     measure: valueExports,
   },
 ]
@@ -956,6 +957,13 @@ export const raises: Raises = {
     },
   ],
   'ui-value-exports': [
+    {
+      from: 285,
+      to: 288,
+      consumer:
+        '`RemotePad`, `remotePadVariants` and `remotePadParts` from `basalt-ui/ui/remote-pad` (Issue 4445): the home hub app draws a D-pad and key grid by hand in apps/hub/web/src/components/remote.tsx',
+      repo: 'home',
+    },
     {
       from: 283,
       to: 285,

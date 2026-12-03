@@ -294,6 +294,13 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
   'checkbox-matrix': { rows: [], columns: [], 'aria-label': 'x' },
   'swatch-picker': { options: [], 'aria-label': 'x' },
   'quick-picks': { options: [], 'aria-label': 'x' },
+  'remote-pad': {
+    dpad: Object.fromEntries(
+      ['up', 'left', 'select', 'right', 'down'].map((key) => [key, { key, label: key }]),
+    ),
+    onKey: () => undefined,
+    'aria-label': 'x',
+  },
   'virtual-list': { count: 0, estimateSize: () => 32, getItemKey: (i: number) => i },
   tree: {
     label: 'x',

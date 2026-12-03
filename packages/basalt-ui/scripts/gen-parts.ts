@@ -82,6 +82,7 @@ export const SUBPATH_QUESTIONS: Record<string, string> = {
   'basalt-ui/ui/progress': PRIMITIVE,
   'basalt-ui/ui/quick-picks': PRIMITIVE,
   'basalt-ui/ui/radio-group': PRIMITIVE,
+  'basalt-ui/ui/remote-pad': PRIMITIVE,
   'basalt-ui/ui/resizable': PRIMITIVE,
   'basalt-ui/ui/scroll-area': PRIMITIVE,
   'basalt-ui/ui/segmented': PRIMITIVE,

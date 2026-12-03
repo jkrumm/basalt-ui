@@ -1,0 +1,3 @@
+kind: Added
+body: '`RemotePad` (`basalt-ui/ui/remote-pad`): a remote control with a D-pad, rows of keys, one `onKey` handler and press-and-hold repeat.'
+time: 2026-12-03T05:22:16.000000+01:00

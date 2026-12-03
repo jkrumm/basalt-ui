@@ -99,6 +99,7 @@
         "QuickPicks": "div",
         "Radio": "Radio",
         "RadioGroup": "div",
+        "RemotePad": "div",
         "ResizableHandle": "ResizableHandle",
         "ResizablePanel": "div",
         "ResizablePanelGroup": "div",
@@ -580,6 +581,12 @@
             "allow": ["layout"],
             "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
             "message": "Radio owns its height and display: eject it (basalt-ui eject radio-group) to change them."
+          },
+          {
+            "pattern": "^RemotePad$",
+            "allow": ["layout"],
+            "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+            "message": "RemotePad owns its height and display: eject it (basalt-ui eject remote-pad) to change them."
           },
           {
             "pattern": "^ScrollArea$",

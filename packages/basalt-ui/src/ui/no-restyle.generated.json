@@ -409,6 +409,14 @@
       "message": "Radio owns its height and display: eject it (basalt-ui eject radio-group) to change them."
     },
     {
+      "module": "remote-pad",
+      "part": "remote-pad",
+      "pattern": "^RemotePad$",
+      "allow": ["layout"],
+      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "message": "RemotePad owns its height and display: eject it (basalt-ui eject remote-pad) to change them."
+    },
+    {
       "module": "scroll-area",
       "part": "scroll-area",
       "pattern": "^ScrollArea$",

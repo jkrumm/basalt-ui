@@ -127,5 +127,6 @@ export const ALLOTMENT: Allotment = {
     'virtual-list',
     'sortable-list',
     'tree',
+    'remote-pad',
   ],
 }

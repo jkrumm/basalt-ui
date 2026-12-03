@@ -99,6 +99,7 @@
         "QuickPicks": "div",
         "Radio": "Radio",
         "RadioGroup": "div",
+        "RemotePad": "div",
         "ResizableHandle": "ResizableHandle",
         "ResizablePanel": "div",
         "ResizablePanelGroup": "div",

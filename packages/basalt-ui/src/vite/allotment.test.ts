@@ -43,9 +43,9 @@ describe('allotment', () => {
     expect(SURFACES['./ui/*']).not.toHaveProperty('optionalPeers')
   })
 
-  it('reads the fourteen runtime subpaths and 41 primitives', () => {
+  it('reads the fourteen runtime subpaths and 42 primitives', () => {
     expect(Object.keys(ALLOTMENT.subpaths)).toHaveLength(14)
-    expect(ALLOTMENT.primitives).toHaveLength(41)
+    expect(ALLOTMENT.primitives).toHaveLength(42)
     expect(ALLOTMENT.subpaths['ai']?.reaches).toEqual(['.', 'content'])
     expect(ALLOTMENT.subpaths['shell']?.reaches).toEqual(['.', 'page', 'router'])
   })
@@ -84,6 +84,8 @@ describe('closure', () => {
     expect(real.composites.get('cards')).toContain('card')
     expect(real.siblings.get('dialog')).toContain('button')
     expect(closureOf(['cards'], real).subpaths).toContain('ui')
+    // An app whose only buttons are a remote pad's still gets Button's classes.
+    expect(closureOf(['ui/remote-pad'], real).primitives).toEqual(['button', 'remote-pad'])
   })
 
   it('tracks only runtime subpaths', () => {
