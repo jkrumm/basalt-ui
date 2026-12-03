@@ -25,6 +25,7 @@ import type { Manifest } from '../manifest'
 import { ejectHeader, stripHeader, withHeader } from '../merge/header'
 import { ejectedGuard, ejectedSource, readSeed, seedNames } from '../merge/seed'
 import { peerAddLine } from '../peers'
+import { VITE_CONFIGS } from '../router-wiring'
 import { hasDependency, importedPackageNames, readPackageJson, tokenize } from '../source-text'
 import { isClean, onMergeBase } from './git'
 import { EJECT_HELP } from './help'
@@ -71,15 +72,6 @@ class Refusal extends Error {}
 const refuse = (why: string): never => {
   throw new Refusal(why)
 }
-
-const VITE_CONFIGS = [
-  'vite.config.ts',
-  'vite.config.mts',
-  'vite.config.js',
-  'vite.config.mjs',
-  'vite.config.cts',
-  'vite.config.cjs',
-]
 
 /** One line, non-empty: it lands in a header comment and a JSON row. */
 function oneLine(flag: string, value: string | undefined): string | undefined {
