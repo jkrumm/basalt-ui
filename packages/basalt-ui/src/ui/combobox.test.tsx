@@ -5,6 +5,7 @@ import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { IntlScope } from '../core/provider-props'
+import { Dialog, DialogContent } from './dialog'
 import {
   Autocomplete,
   AutocompleteContent,
@@ -155,7 +156,7 @@ describe('combobox module', () => {
 })
 
 describe('autocomplete popup semantics', () => {
-  test('an inline popup is no unnamed dialog: presentation, and axe finds no aria-dialog-name', async () => {
+  test('inline suggestions are in flow and axe finds no hidden focus or unnamed dialog', async () => {
     await open(
       <Autocomplete items={ITEMS} inline defaultOpen>
         <AutocompleteInput aria-label="City" />
@@ -173,13 +174,79 @@ describe('autocomplete popup semantics', () => {
     const result = await axe.run(document.body, {
       rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
     })
-    const unnamed = result.violations
-      .filter((v) => v.id === 'aria-dialog-name')
-      .flatMap((v) => v.nodes.map((n) => n.target.join(' ')))
-    expect({ role: popup?.getAttribute('role') ?? null, unnamed }).toEqual({
-      role: 'presentation',
-      unnamed: [],
+    expect(popup?.getAttribute('role')).toBe('presentation')
+    expect(document.querySelector('[data-slot="autocomplete"]')?.contains(popup)).toBe(true)
+    expect(document.querySelectorAll('[data-base-ui-focus-guard]').length).toBe(0)
+    expect(
+      result.violations.filter((v) => ['aria-dialog-name', 'aria-hidden-focus'].includes(v.id)),
+    ).toEqual([])
+  })
+
+  test('inline suggestions inside a dialog retain keyboard selection without popup guards', async () => {
+    const values: string[] = []
+    await open(
+      <Dialog defaultOpen>
+        <DialogContent title="Search cities">
+          <Autocomplete items={ITEMS} inline open onValueChange={(value) => values.push(value)}>
+            <AutocompleteInput aria-label="City" />
+            <AutocompleteContent id="suggestions" data-testid="suggestions">
+              {(item: string) => (
+                <AutocompleteItem key={item} value={item}>
+                  {item}
+                </AutocompleteItem>
+              )}
+            </AutocompleteContent>
+          </Autocomplete>
+        </DialogContent>
+      </Dialog>,
+    )
+    const field = document.querySelector('[data-slot="autocomplete"]')
+    const input = field?.querySelector('input')
+    const popup = field?.querySelector('[data-slot="autocomplete-content"]')
+    expect(input).not.toBeNull()
+    expect(popup?.id).toBe('suggestions')
+    expect(field?.closest('[role="dialog"]')).not.toBeNull()
+    expect(field?.querySelectorAll('[data-base-ui-focus-guard]').length).toBe(0)
+    const result = await axe.run(field as HTMLElement, {
+      rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
     })
+    expect(
+      result.violations.filter((v) => ['aria-dialog-name', 'aria-hidden-focus'].includes(v.id)),
+    ).toEqual([])
+    await act(async () => {
+      input?.focus()
+      fireEvent.keyDown(input as HTMLElement, { key: 'ArrowDown' })
+    })
+    await act(async () => {
+      fireEvent.keyDown(input as HTMLElement, { key: 'Enter' })
+    })
+    expect(values).toContain('Berlin')
+  })
+
+  test('standalone suggestions remain portalled and axe clean for these rules', async () => {
+    await open(
+      <Autocomplete items={ITEMS} defaultOpen>
+        <AutocompleteInput aria-label="City" />
+        <AutocompleteContent>
+          {(item: string) => (
+            <AutocompleteItem key={item} value={item}>
+              {item}
+            </AutocompleteItem>
+          )}
+        </AutocompleteContent>
+      </Autocomplete>,
+    )
+    const field = document.querySelector('[data-slot="autocomplete"]')
+    const popup = document.querySelector('[data-slot="autocomplete-content"]')
+    expect(popup).not.toBeNull()
+    expect(field?.contains(popup)).toBe(false)
+    expect(popup?.getAttribute('role')).toBe('presentation')
+    const result = await axe.run(document.body, {
+      rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
+    })
+    expect(
+      result.violations.filter((v) => ['aria-dialog-name', 'aria-hidden-focus'].includes(v.id)),
+    ).toEqual([])
   })
 })
 

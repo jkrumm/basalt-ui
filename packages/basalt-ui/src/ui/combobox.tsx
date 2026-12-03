@@ -932,6 +932,8 @@ export type AutocompleteProps<Item = string> = Omit<
 > &
   Layout & { items?: readonly Item[]; children?: ReactNode }
 
+const AutocompleteInlineContext = createContext(false)
+
 /**
  * Free text with suggestions on Base UI: the input keeps what is typed, the popup suggests. It is
  * also the command-palette base. For a value that must come from the list use `Combobox`.
@@ -961,7 +963,9 @@ export function Autocomplete<Item = string>({
         {...props}
         {...(items !== undefined && { items })}
       >
-        {children}
+        <AutocompleteInlineContext value={props.inline === true}>
+          {children}
+        </AutocompleteInlineContext>
       </BaseAutocomplete.Root>
     </Field>
   )
@@ -1004,7 +1008,9 @@ export type AutocompleteContentProps = Omit<
   }
 
 /**
- * The suggestion popup, portalled and anchored to the field.
+ * The suggestion popup, portalled and anchored to the field. For an inline root the content is
+ * in the page flow instead: `container`, `render`, `initialFocus`, `finalFocus`, and a function
+ * `style` have no effect. A plain style object and div attributes still apply.
  *
  * @example
  * <AutocompleteContent empty="No suggestions">{(item) => <AutocompleteItem key={item} value={item}>{item}</AutocompleteItem>}</AutocompleteContent>
@@ -1016,6 +1022,31 @@ export function AutocompleteContent({
   children,
   ...props
 }: AutocompleteContentProps): ReactElement {
+  const inline = useContext(AutocompleteInlineContext)
+  const list = (
+    <>
+      {empty !== undefined && (
+        <BaseAutocomplete.Empty className="px-2 py-1.5 text-sm text-muted-foreground empty:hidden">
+          {empty}
+        </BaseAutocomplete.Empty>
+      )}
+      <BaseAutocomplete.List>{children as ReactNode}</BaseAutocomplete.List>
+    </>
+  )
+  if (inline) {
+    const { render: _render, initialFocus: _initial, finalFocus: _final, style, ...dom } = props
+    return (
+      <div
+        role="presentation"
+        {...dom}
+        style={typeof style === 'function' ? undefined : style}
+        data-slot="autocomplete-content"
+        className={cn(autocompleteContentVariants(), className)}
+      >
+        {list}
+      </div>
+    )
+  }
   return (
     <PopupFrame
       kind="autocomplete"
@@ -1024,12 +1055,7 @@ export function AutocompleteContent({
       container={container}
       popupProps={{ role: 'presentation', ...props }}
     >
-      {empty !== undefined && (
-        <BaseAutocomplete.Empty className="px-2 py-1.5 text-sm text-muted-foreground empty:hidden">
-          {empty}
-        </BaseAutocomplete.Empty>
-      )}
-      <BaseAutocomplete.List>{children as ReactNode}</BaseAutocomplete.List>
+      {list}
     </PopupFrame>
   )
 }
