@@ -94,6 +94,7 @@ export type ControlHome =
   | 'sheet'
   | 'side-panel'
   | 'overlay'
+  | 'command'
 
 export type ControlPresentation = 'pill' | 'row' | 'inline'
 
@@ -109,6 +110,7 @@ export type HomePresentation = {
   sheet: 'row'
   'side-panel': 'row'
   overlay: 'row'
+  command: 'row'
 }
 
 export type ControlHomeProps = { home: ControlHome; children?: ReactNode }
