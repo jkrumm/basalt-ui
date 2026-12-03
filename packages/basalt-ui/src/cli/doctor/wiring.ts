@@ -10,7 +10,7 @@ import { lintSettingsUnits } from '../lint-settings'
 import { renderStylelintPreset } from '../presets'
 import { readFrameworkVersion, resolveAppDir } from '../index'
 import { scanBlock } from '../sync/block'
-import { AGENTS_FILE, differences, planSync } from '../sync/engine'
+import { AGENTS_FILE, differences, planSync, shadowNote } from '../sync/engine'
 import { siblingOf, siblingName, unitPath } from '../sync/sibling'
 import { harnessesOf } from '../harness'
 import { placesBlock, renderBlock, renderManaged } from '../sync/render'
@@ -55,8 +55,11 @@ const check4 = (name: string): Check => ({
       sibling?.repoRoot,
     )
     if ('error' in plan.block) return fail(plan.block.error)
-    const findings = differences(plan).map(
-      (line) => `${line} (\`basalt-ui init\` places it, \`sync\` refreshes it)`,
+    const shadows = new Set(
+      plan.items.filter((i) => i.shadows).map((i) => `${i.path}: ${shadowNote(i.path)}`),
+    )
+    const findings = differences(plan).map((line) =>
+      shadows.has(line) ? line : `${line} (\`basalt-ui init\` places it, \`sync\` refreshes it)`,
     )
 
     if (lintRoots(manifest).length > 0) {

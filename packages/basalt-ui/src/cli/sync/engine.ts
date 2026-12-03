@@ -25,7 +25,8 @@ import type { Unit } from './render'
 export const AGENTS_FILE = 'AGENTS.md'
 
 export type State = 'current' | 'missing' | 'stale' | 'edited'
-export type Item = Unit & { state: State }
+/** `shadows`: an edited file at a shipped path that basalt never placed (no ledger digest), a file of the consumer's own. */
+export type Item = Unit & { state: State; shadows: boolean }
 export type Retired = { path: string; state: 'untouched' | 'edited' | 'gone' }
 export type Plan = {
   items: Item[]
@@ -59,10 +60,14 @@ export function planSync(
   repo: string = root,
   drops: readonly string[] = [],
 ): Plan {
-  const items = units.map((unit) => ({
-    ...unit,
-    state: stateOf(unit, readText(root, unit.path, repo), manifest.managed[unit.path]),
-  }))
+  const items = units.map((unit): Item => {
+    const state = stateOf(unit, readText(root, unit.path, repo), manifest.managed[unit.path])
+    return {
+      ...unit,
+      state,
+      shadows: state === 'edited' && manifest.managed[unit.path] === undefined,
+    }
+  })
   const wanted = new Set(units.map((unit) => unit.path))
   const retired = Object.entries(manifest.managed)
     .filter(([path]) => !wanted.has(path))
@@ -104,12 +109,18 @@ function cutBlock(host: string, scan: { start: number; end: number }): string {
   return text === '' ? '' : `${text}\n`
 }
 
+/** What `sync` and `doctor` say for a consumer's own file that sits at a shipped path: the name is taken by the shipped layer. */
+export function shadowNote(path: string): string {
+  const kind = path.includes('/rules/') ? 'rule' : 'file'
+  return `your file shadows a shipped ${kind}: rename it, then sync --force`
+}
+
 /** Every path a plan would change; `--check` is red on any, a locally edited file included. */
 export function differences(plan: Plan): string[] {
   const how = { missing: 'missing', stale: 'out of date', edited: 'edited locally', current: '' }
   const lines = plan.items
     .filter((i) => i.state !== 'current')
-    .map((i) => `${i.path}: ${how[i.state]}`)
+    .map((i) => (i.shadows ? `${i.path}: ${shadowNote(i.path)}` : `${i.path}: ${how[i.state]}`))
   for (const r of plan.retired) {
     if (r.state !== 'gone')
       lines.push(`${r.path}: retired${r.state === 'edited' ? ' (edited locally)' : ''}`)
