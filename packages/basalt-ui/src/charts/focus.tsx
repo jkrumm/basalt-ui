@@ -148,10 +148,13 @@ export function useCursorFocus<D>(
       pinned: false,
     })
   }
+  // From rest ArrowLeft enters at the oldest point, as the engine's own keyboard does for a chart
+  // without a `focus` (a list or a heat grid, stepping by `focus.step`, still enters it at the last).
   return hostFocusProps(
     focus,
     { label, role },
-    (key, index) => stepInX(focus, x, key, index),
+    (key, index) =>
+      stepInX(focus, x, index === null && key === 'ArrowLeft' ? 'ArrowRight' : key, index),
     publish,
   )
 }

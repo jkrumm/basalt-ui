@@ -76,6 +76,17 @@ describe('arrow order', () => {
     await press(wrap, 'ArrowLeft')
     expect(readout(el)).toBe('b')
   })
+
+  test('ArrowLeft from rest enters at the oldest point, as a chart without a focus does', async () => {
+    const el = await mount(<Scatter data={DESCENDING} />)
+    const wrap = el.querySelector('[data-chart-focus]') as Element
+    await press(wrap, 'ArrowLeft')
+    expect(readout(el)).toBe('a')
+    await press(wrap, 'ArrowLeft')
+    expect(readout(el)).toBe('a')
+    await press(wrap, 'ArrowRight')
+    expect(readout(el)).toBe('b')
+  })
 })
 
 type Sample = { id: string; at: string }
