@@ -166,6 +166,7 @@ const scrolls = (profile: Profile): boolean =>
 export function renderStylelintPreset(manifest: Manifest): string {
   return renderStylelintConfig({
     ignoreFiles: manifest.tokens.map((t) => t.out),
+    bespoke: manifest.bespoke ?? [],
     scroll: {
       base: scrolls(manifest.profile),
       roots: Object.fromEntries(

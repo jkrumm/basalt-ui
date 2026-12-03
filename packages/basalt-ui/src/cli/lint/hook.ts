@@ -20,6 +20,7 @@ import { OXLINT_PRESET_FILE, STYLELINT_PRESET_FILE } from '../presets'
 import { parseJsonc } from '../source-text'
 import { changedFiles, isScanned, scan } from './engine'
 import type { Finding, Project } from './engine'
+import { applyBaseline, BASELINE_PATH, readBaseline } from './baseline'
 import { RECORD_COMMAND, RECORD_PATH } from './record'
 import { HOOK_ADAPTERS, HOOK_TARGETS, MANAGED_DIRS, harnessesOf } from '../harness'
 import { SHIM } from './settings'
@@ -161,12 +162,16 @@ function editedFiles(project: Project, input: HookInput): Edited[] {
   return patchFiles(command).flatMap((p) => inside(p.path, p))
 }
 
+/** A scan's findings less the adoption baseline: an edit answers for what it adds. */
+const unheld = (project: Project, files: readonly string[]): Finding[] =>
+  applyBaseline(scan(project, files), readBaseline(project.root)).reported
+
 function postEdit(project: Project, input: HookInput): number {
   const scanned = editedFiles(project, input)
     .filter((e) => existsSync(e.abs) && isScanned(project, e.rel))
     .map((e) => e.rel)
   if (scanned.length === 0) return 0
-  const findings = scan(project, [...new Set(scanned)])
+  const findings = unheld(project, [...new Set(scanned)])
   return report(hasStopEvent(project) ? findings.filter((f) => !HELD_TO_STOP.has(f.id)) : findings)
 }
 
@@ -185,7 +190,7 @@ function stop(project: Project, input: HookInput): number {
   if (input.stop_hook_active === true || typeof session !== 'string' || session === '') return 0
   const counter = stopCounter(project, session)
   if (existsSync(counter)) return 0
-  const findings = scan(project, changedFiles(project))
+  const findings = unheld(project, changedFiles(project))
   if (findings.length === 0) return 0
   writeFileSync(counter, '1')
   return report(findings)
@@ -271,6 +276,9 @@ function denial(
   }
   if (rel === RECORD_PATH) {
     return `${RECORD_PATH} is the count of this app's waivers and seams; ${RECORD_COMMAND} writes it, never edit it by hand.`
+  }
+  if (rel === BASELINE_PATH) {
+    return `${BASELINE_PATH} is the adoption baseline, which only goes down: fix the finding at its source; \`basalt-ui lint --stats\` lowers it.`
   }
   if (rel === MANIFEST_PATH) return manifestDenial(current, next)
   if (rel === '.basalt' || rel.startsWith('.basalt/')) {

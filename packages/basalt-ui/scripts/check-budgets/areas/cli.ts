@@ -106,7 +106,8 @@ export const rows: readonly RowDef[] = [
     // 17967 -> 18049 (Issue 4407): `init` writes no catalogue scaffold or router seed where the manifest's `catalogs` points elsewhere, takes `--catalogs`, reads a simplified Chinese tag as zh-hans and never strips a loaded Lingui plugin (cli/init/). Consumer: free-planning-poker, whose catalogue lives in packages/i18n.
     // 18049 -> 18090 (Issue 4416): the manifest's partialLocales key (cli/manifest.ts, kept consistent by init --locales in cli/init/steps.ts) that doctor check 14 reads, so a registered language may fall back. Consumer: free-planning-poker, five languages with two translated.
     // 18090 -> 18112 (Issue 4418): init refuses a --root that holds a Vite config or index.html (cli/init/index.ts), and doctor check 12 names the directories it searched for one (cli/doctor/app.ts).
-    ceiling: 18112,
+    // 18112 -> 18331 (Issue 4417): the adoption baseline, per-file per-rule counts that lint and the edit hooks hold and only lower (cli/lint/baseline.ts, index.ts, hook.ts), and bespoke directories reaching the stylelint preset (cli/presets.ts). Consumer: free-planning-poker, whose room and arena screens needed 84 line waivers to adopt.
+    ceiling: 18331,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -116,6 +117,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 18112,
+      to: 18331,
+      consumer:
+        'free-planning-poker: screens written before basalt are adopted with lint --baseline instead of a line waiver per element, and bespoke stylesheets paint with status and brand tokens (Issue 4417)',
+      repo: 'free-planning-poker',
+    },
     {
       from: 18090,
       to: 18112,

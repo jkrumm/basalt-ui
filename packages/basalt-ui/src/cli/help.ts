@@ -55,6 +55,7 @@ export const COMMAND_OPTIONS: Record<
     agent: { type: 'boolean' },
     changed: { type: 'boolean' },
     stats: { type: 'boolean' },
+    baseline: { type: 'boolean' },
     hook: { type: 'string' },
   },
   'tokens:css': {
@@ -120,7 +121,7 @@ export const USAGE =
   'Usage: basalt-ui <--version | init --profile <tokens|site|bridge|parts|app> [--root <path>]… [--no-install] |\n' +
   '                  sync [--check] [--force] | remove [--force] |\n' +
   '                  doctor | migrate --from <x.y.z> --profile <p> [--json] [--check] |\n' +
-  '                  lint [--file <p>… | --changed | --stats] | tokens:css | fonts:css |\n' +
+  '                  lint [--file <p>… | --changed | --stats | --baseline] | tokens:css | fonts:css |\n' +
   '                  eject <name | --all | --adopt <path>> --reason <why> | add <block>… [--dir <path>] | add --list |\n' +
   '                  docs <name> | parts [--json] |\n                  shot <route…> | shot detect | help>\n\n' +
   'tokens:css [--accent <#hex>] [--neutral <zinc|neutral|stone|slate>] [--vibrancy <-4..5>]\n' +
@@ -193,7 +194,7 @@ export const USAGE =
   '  detect takes --out <dir>, never a positional.\n' +
   '  A component can declare a rest anchor absent in a URL state with data-shot-absent="empty error": that\n' +
   '  cell is recorded `absent`, not `error`.\n\n' +
-  'lint [--file <path>… | --changed | --stats] [--agent]\n' +
+  'lint [--file <path>… | --changed | --stats | --baseline] [--agent]\n' +
   '  oxlint, stylelint and the --basalt-* name check over the declared roots, then the eject ceiling of\n' +
   '  .basalt/budget.json. A finding is "<file>:<line> <rule>: <message and fix>"; exit 1 on a finding or\n' +
   '  a ceiling breach, and on a scan of zero files. --file lints the named files, --changed what git\n' +
@@ -204,6 +205,11 @@ export const USAGE =
   "  declared control kind, form control, a Tree row's own icon, badge or trailing). Commit it; sync --check and\n" +
   '  doctor fail while it is stale. Nothing caps it: a new line shows in the diff. --stats exits 0\n' +
   '  with findings and 1 above the eject ceiling (raised by eject --raise).\n' +
+  '  --baseline is for an app that takes the guards on with screens already written: it writes\n' +
+  '  .basalt/baseline.json, the findings of a full scan counted per file and rule (parse errors and\n' +
+  '  unused or reasonless directives never), and is refused while the file exists. Every lint run, the edit hooks\n' +
+  "  included, then passes a file's rule at or under its count and reports all of it above. --stats\n" +
+  '  lowers the counts, never raises them, and a full lint fails while the file holds more than is left.\n' +
   '  --hook <post-edit|stop|pre-edit> reads the event\n' +
   '  JSON on stdin and is called only by .basalt/hook.mjs; it is exempt from the unknown-flag exit 1\n' +
   '  because every hook failure exits 2.\n\n' +

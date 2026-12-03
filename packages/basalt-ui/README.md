@@ -345,6 +345,11 @@ a filter slot, a custom shell entry, a declared control kind (`defineControlKind
 it. `sync --check` and `doctor` fail while it is stale, so a new one is a line in the pull request's diff.
 The one ceiling left in `.basalt/budget.json` is the eject count.
 
+**An app with screens of its own adopts with a baseline.** `basalt-ui lint --baseline` writes
+`.basalt/baseline.json` once: today's findings, counted per file and rule. Lint and the edit hook then
+report only what goes above a count, `lint --stats` lowers it, and a full lint fails while it holds more
+than is left.
+
 ### Consumer-series extensibility
 
 App-specific series colors live in the consumer, authored once in the app's `basalt.tokens.ts`. `init` seeds it at `bridge` and above (`--extra <file>` at `tokens` and `site`), emits `basalt.tokens.css` from it with `tokens:css --extra`, and imports that sheet in the stylesheet entry. The file is import-free, the one place raw color is written, and a pair is `{ light, dark }`:

@@ -31,6 +31,8 @@ export type RenderOptions = {
    * files outside every root, and each root's own flag. Absent, the ban holds everywhere.
    */
   scroll?: { base: boolean; roots: Record<string, boolean> }
+  /** The manifest's `bespoke` directories: no status, chart or brand color ban and no raw-track ban. */
+  bespoke?: readonly string[]
   /** Generated token sheets (the manifest's `tokens[].out` paths, css only): stylelint cannot read a line-1 marker. */
   ignoreFiles?: readonly string[]
 }
@@ -61,14 +63,42 @@ function scrollOverrides({ base, roots }: NonNullable<RenderOptions['scroll']>):
   })
 }
 
+/** One override per bespoke directory, keeping the scroll flag of the root that holds it. */
+function bespokeOverrides(
+  dirs: readonly string[],
+  { base, roots }: NonNullable<RenderOptions['scroll']>,
+): Override[] {
+  return dirs.map((raw) => {
+    const dir = raw.replace(/^\.\//, '').replace(/\/+$/, '')
+    const root = Object.keys(roots)
+      .toSorted((a, b) => a.length - b.length)
+      .findLast((r) => r === dir || encloses(r, dir))
+    return {
+      files: [rootGlob(dir)],
+      rules: {
+        'declaration-property-value-disallowed-list': disallowedValueList(
+          root === undefined ? base : (roots[root] ?? base),
+          true,
+        ),
+      },
+    }
+  })
+}
+
 /** The config as an object, with `ignoreFiles` listing the generated sheets. */
-export function stylelintConfig({ ignoreFiles = [], scroll }: RenderOptions = {}): StylelintConfig {
+export function stylelintConfig({
+  ignoreFiles = [],
+  scroll,
+  bespoke = [],
+}: RenderOptions = {}): StylelintConfig {
   const base = scroll?.base ?? true
   return {
     ...REPORT_OPTIONS,
     overrides: [
       { files: HTML_STYLE_FILES, customSyntax: 'postcss-html' },
       ...(scroll === undefined ? [] : scrollOverrides(scroll)),
+      // last: a bespoke directory sits inside a root and wins over its flag
+      ...bespokeOverrides(bespoke, scroll ?? { base: true, roots: {} }),
     ],
     ignoreFiles: [...ignoreFiles],
     rules: base

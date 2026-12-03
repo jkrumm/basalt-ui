@@ -78,7 +78,8 @@ export type Manifest = {
   catalogs?: string[]
   /**
    * Directories (relative to the install root) that draw their own surface, a game table or a
-   * seating plan: `primitive-bypass` lets positioned geometry and hand-drawn marks through there.
+   * seating plan: `primitive-bypass` lets positioned geometry and hand-drawn marks through there,
+   * and stylelint lets status, chart and brand color paint a surface and a grid track be a length.
    */
   bespoke?: string[]
   /** The agent harnesses the layer is placed for; absent reads as Claude Code alone, `[]` places none. */
