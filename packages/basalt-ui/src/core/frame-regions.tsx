@@ -205,12 +205,12 @@ export function FrameFooterRow({
       data-slot={`${slot}-footer`}
       className={cn(
         'mt-auto flex items-center justify-between gap-x-4 px-(--basalt-card-edge) text-xs',
-        // Two facts that do not fit one row stack, each label whole.
-        !stacked && 'min-h-10 flex-wrap gap-y-1 py-1.5',
+        // Parts that do not fit one row stack, each label whole.
+        'min-h-10 flex-wrap gap-y-1 py-1.5',
         // Below `regular` a legend or a status line stacks its parts in rows of one height, so no
         // phase (a bar for a value, a held line) wraps differently from the ready frame.
         stacked &&
-          'h-10 @max-regular:h-auto @max-regular:flex-col @max-regular:items-stretch @max-regular:justify-start @max-regular:py-2',
+          '@max-regular:flex-col @max-regular:flex-nowrap @max-regular:items-stretch @max-regular:justify-start @max-regular:py-2',
       )}
     >
       {legend !== undefined && <div className="flex min-h-6 min-w-0 items-center">{legend}</div>}
