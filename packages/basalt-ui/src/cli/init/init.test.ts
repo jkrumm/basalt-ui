@@ -1301,6 +1301,20 @@ const template = (name: string): string =>
   )
 
 describe('init: the router scaffold', () => {
+  it('keeps basalt-ui/page out of the first load: no entry or pending seed imports a screen that composes it', () => {
+    for (const entry of ['main.tpl', 'main.i18n.tpl', 'router.start.tpl']) {
+      const source = template(entry)
+      expect(source).not.toContain("from 'basalt-ui/page'")
+      for (const screen of ['route-error', 'route-missing']) {
+        expect(source).not.toContain(`from './components/${screen}'`)
+        expect(source).toContain(`import('./components/${screen}')`)
+      }
+    }
+    for (const pending of ['_app-pending.tpl', '_app-pending.i18n.tpl']) {
+      expect(template(pending)).not.toContain("from 'basalt-ui")
+    }
+  })
+
   it('writes every router seed on a create-vite app, replacing its stock entry', async () => {
     const dir = createVite()
     const { code, log } = await runInit(['--profile', 'app', '--root', 'src'], dir)

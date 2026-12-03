@@ -139,15 +139,20 @@ the app, and the root barrel (`basalt-ui`) is in none of them.
 // src/main.tsx — builds the router from `routerDefaults` and mounts it
 import './index.css'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { RouterProvider, createRouter } from '@tanstack/react-router'
+import { RouterProvider, createRouter, lazyRouteComponent } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createQueryClient } from 'basalt-ui/data'
 import { BasaltProvider, routerDefaults } from 'basalt-ui/router'
-import { RouteError } from './components/route-error'
-import { RouteMissing } from './components/route-missing'
 import { RoutePending } from './components/route-pending'
 import { routeTree } from './routeTree.gen'
+
+// The error and not-found screens compose `basalt-ui/page` (about 80 kB gzip), so each is its own
+// chunk, fetched at start: a loader that fails offline still has its screen.
+const RouteError = lazyRouteComponent(() => import('./components/route-error'), 'RouteError')
+const RouteMissing = lazyRouteComponent(() => import('./components/route-missing'), 'RouteMissing')
+void RouteError.preload?.()
+void RouteMissing.preload?.()
 
 const queryClient = createQueryClient()
 const defaults = routerDefaults()
@@ -183,7 +188,9 @@ restoration and the route transition; its `link` goes on `BasaltProvider` once, 
 (`StatCard href`, `CardAction`, `col.entity`) navigates through the router with no document load.
 `createQueryClient` is the one `QueryClient` the router context carries. The pending, error and
 not-found components are yours; a router with no pending component never shows pending, and
-`doctor` check 12 fails on it. `Register` is what types `defineNav`, `navTarget` and every
+`doctor` check 12 fails on it. What the entry imports is first-load weight: `Page` and `PageBar` from
+`basalt-ui/page` are about 80 kB gzip and `EmptyState` alone about 8, so the pending screen imports
+nothing from the package and the other two load lazily. `Register` is what types `defineNav`, `navTarget` and every
 `<Link to>`.
 
 <!-- readme-check: skip init writes this route and the nav it imports; the template is tested with the CLI -->
