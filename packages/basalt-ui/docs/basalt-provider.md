@@ -18,11 +18,12 @@ and sort below it follows `locale`; pass the same one on server and client. The 
 ## Signature
 
 ```ts
-BasaltProvider({ scheme, locale, timeZone, messages, lang, link, live, children, }: BasaltProviderProps): ReactNode
+BasaltProvider({ scheme, persist, locale, timeZone, messages, lang, link, live, children, }: BasaltProviderProps): ReactNode
   locale?: string  // BCP 47 tag the formatters, parsers, sorts and plural rules read
   timeZone?: string  // IANA zone dates print in
   messages?: Partial<BasaltMessages>  // Overrides over the English defaults, by key; a missing key keeps its English text
   scheme?: Scheme  // Stamped on `<html data-theme>` and stored raw
+  persist?: boolean  // `false`: the scheme is stamped on `<html data-theme>` but not stored under `basalt:scheme`, for an app that keeps its own preference
   lang?: string  // `<html lang>`, written in an effect
   link?: LinkComponent  // The link every link prop renders through: `routerDefaults().link` for an app on TanStack Router, so a `LinkHref` target navigates without a document load
   live?: LiveBinding  // A push binding (`bindInvalidation(queryClient, channel, o)`) started once on the client when the provider mounts and stopped on unmount; a server render starts nothing

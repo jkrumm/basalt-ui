@@ -11,13 +11,13 @@ slots: []
 # setScheme
 
 `setScheme('dark' | 'light' | 'auto')` applies, stores the declared key (default `basalt:scheme`)
-and mirrors the declared cookie. `setScheme()` re-reads storage and applies, overriding any attribute: call it after an
+and mirrors the declared cookie. `{ persist: false }` applies without either write, for an app that keeps its own preference. `setScheme()` re-reads storage and applies, overriding any attribute: call it after an
 async restore (same-tab localStorage writes fire no storage event).
 
 ## Signature
 
 ```ts
-setScheme(value?: Scheme, options?: { cookie?: string; key?: string; }): void
+setScheme(value?: Scheme, options?: { cookie?: string; key?: string; persist?: boolean; }): void
 ```
 
 `Scheme` import from `basalt-ui`: `import type { Scheme } from 'basalt-ui'`.

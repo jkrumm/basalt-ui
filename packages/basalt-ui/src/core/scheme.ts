@@ -50,14 +50,17 @@ function apply(value: Scheme): void {
 
 /**
  * `setScheme('dark' | 'light' | 'auto')` applies, stores the declared key (default `basalt:scheme`)
- * and mirrors the declared cookie. `setScheme()` re-reads storage and applies, overriding any attribute: call it after an
+ * and mirrors the declared cookie. `{ persist: false }` applies without either write, for an app that keeps its own preference. `setScheme()` re-reads storage and applies, overriding any attribute: call it after an
  * async restore (same-tab localStorage writes fire no storage event).
  *
  * @useWhen a control or a command switches the color scheme, or an async restore must re-apply the stored one
  * @neverWhen the app picks the first scheme at mount (pass `BasaltProvider` `scheme`), or code writes `data-theme` or `basalt:scheme` by hand
  * @instead BasaltProvider
  */
-export function setScheme(value?: Scheme, options: { cookie?: string; key?: string } = {}): void {
+export function setScheme(
+  value?: Scheme,
+  options: { cookie?: string; key?: string; persist?: boolean } = {},
+): void {
   if (typeof document === 'undefined') return
   if (options.cookie) declaredCookie = options.cookie
   if (options.key) declaredKey = options.key
@@ -67,6 +70,7 @@ export function setScheme(value?: Scheme, options: { cookie?: string; key?: stri
     return
   }
   apply(value)
+  if (options.persist === false) return
   try {
     localStorage.setItem(declaredKey, value)
   } catch {

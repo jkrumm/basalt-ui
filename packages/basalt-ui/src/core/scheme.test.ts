@@ -128,3 +128,12 @@ describe('setScheme', () => {
     }
   })
 })
+
+describe('setScheme persist', () => {
+  test('{ persist: false } stamps the attribute and writes neither the key nor the cookie', () => {
+    setScheme('dark', { cookie: 'sf-skip', persist: false })
+    expect(root().getAttribute(SCHEME_ATTRIBUTE)).toBe('dark')
+    expect(localStorage.getItem(SCHEME_KEY)).toBeNull()
+    expect(document.cookie).not.toContain('sf-skip=')
+  })
+})

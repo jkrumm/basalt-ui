@@ -29,6 +29,8 @@ export type LiveBinding = { start(): () => void }
 export type BasaltProviderProps = BasaltIntlProps & {
   /** Stamped on `<html data-theme>` and stored raw. Omitted: the boot script owns the first paint and nothing is written. */
   scheme?: Scheme
+  /** `false`: the scheme is stamped on `<html data-theme>` but not stored under `basalt:scheme`, for an app that keeps its own preference. Default `true`. */
+  persist?: boolean
   /** `<html lang>`, written in an effect. Defaults to `locale`, else `en`. */
   lang?: string
   /**
@@ -46,10 +48,11 @@ export type BasaltProviderProps = BasaltIntlProps & {
 }
 
 /** `auto` is the attribute absent (the always-emitted OS media fallback applies). Storage may throw. */
-function applyScheme(scheme: Scheme): void {
+function applyScheme(scheme: Scheme, persist: boolean): void {
   const root = document.documentElement
   if (scheme === 'auto') root.removeAttribute('data-theme')
   else root.setAttribute('data-theme', scheme)
+  if (!persist) return
   try {
     localStorage.setItem(SCHEME_KEY, scheme)
   } catch {
@@ -77,6 +80,7 @@ function applyScheme(scheme: Scheme): void {
  */
 export function BasaltProvider({
   scheme,
+  persist = true,
   locale,
   timeZone,
   messages,
@@ -86,8 +90,8 @@ export function BasaltProvider({
   children,
 }: BasaltProviderProps): ReactNode {
   useEffect(() => {
-    if (scheme !== undefined) applyScheme(scheme)
-  }, [scheme])
+    if (scheme !== undefined) applyScheme(scheme, persist)
+  }, [scheme, persist])
 
   useEffect(() => {
     document.documentElement.lang = lang
