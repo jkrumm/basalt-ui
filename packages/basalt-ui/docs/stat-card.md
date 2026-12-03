@@ -34,7 +34,7 @@ StatCard(props: StatCardProps): ReactElement
   title: string
   subtitle?: FrameFacts  // A context line under the title: a string, or facts joined by the separator dot
   icon?: IconComponent
-  info?: string | readonly string[]  // The definition behind the glyph: a string, or one paragraph per entry (a definition, its parts, its context)
+  info?: string | readonly InfoEntry[]  // The definition behind the glyph: a string, or one paragraph per entry (a definition, its parts, its context); an entry may end with a link
   headingLevel?: 2 | 3 | 4  // The title is a heading of this level: `3` by default; a card under a section titled `h2` keeps `3`, one under an `h3` takes `4`
   badge?: FrameBadge  // The chip beside the title
   phase?: Phase | QueryStateLike
@@ -57,7 +57,7 @@ StatCard(props: StatCardProps): ReactElement
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens its menu at the pointer
 ```
 
-`CardMenu`, `Delta`, `Empty`, `FrameBadge`, `FrameFacts`, `FrameFooter`, `HeadActions`, `HeadControls`, `LegendEntry`, `Phase`, `QueryStateLike`, `StatCardProps`, `Verdict` import from `basalt-ui/cards`: `import type { CardMenu, Delta, Empty, FrameBadge, FrameFacts, FrameFooter, HeadActions, HeadControls, LegendEntry, Phase, QueryStateLike, StatCardProps, Verdict } from 'basalt-ui/cards'`.
+`CardMenu`, `Delta`, `Empty`, `FrameBadge`, `FrameFacts`, `FrameFooter`, `HeadActions`, `HeadControls`, `InfoEntry`, `LegendEntry`, `Phase`, `QueryStateLike`, `StatCardProps`, `Verdict` import from `basalt-ui/cards`: `import type { CardMenu, Delta, Empty, FrameBadge, FrameFacts, FrameFooter, HeadActions, HeadControls, InfoEntry, LegendEntry, Phase, QueryStateLike, StatCardProps, Verdict } from 'basalt-ui/cards'`.
 
 `BoxSlot`, `IconComponent`, `LinkHref` import from `basalt-ui`: `import type { BoxSlot, IconComponent, LinkHref } from 'basalt-ui'`.
 

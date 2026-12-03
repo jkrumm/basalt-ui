@@ -26,7 +26,7 @@ EventList(props: EventListProps): ReactElement
   title: string
   subtitle?: FrameFacts  // A context line under the title: a string, or facts joined by the separator dot
   icon?: IconComponent
-  info?: string | readonly string[]  // The definition behind the glyph: a string, or one paragraph per entry (a definition, its parts, its context)
+  info?: string | readonly InfoEntry[]  // The definition behind the glyph: a string, or one paragraph per entry (a definition, its parts, its context); an entry may end with a link
   headingLevel?: 2 | 3 | 4  // The title is a heading of this level: `3` by default; a card under a section titled `h2` keeps `3`, one under an `h3` takes `4`
   badge?: FrameBadge  // The chip beside the title
   phase?: Phase | QueryStateLike
@@ -41,7 +41,7 @@ EventList(props: EventListProps): ReactElement
   focus?: ListFocus<{ readonly id: string; }>  // The focus the rows share with a `Schedule`, a table or a chart beside them: `useChartFocus` from `basalt-ui/charts` over the same records, matched by `id`
 ```
 
-`Action`, `Empty`, `EventListProps`, `FrameBadge`, `FrameFacts`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Action, Empty, EventListProps, FrameBadge, FrameFacts, Phase, QueryStateLike } from 'basalt-ui/cards'`.
+`Action`, `Empty`, `EventListProps`, `FrameBadge`, `FrameFacts`, `InfoEntry`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Action, Empty, EventListProps, FrameBadge, FrameFacts, InfoEntry, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
 `IconComponent` import from `basalt-ui`: `import type { IconComponent } from 'basalt-ui'`.
 

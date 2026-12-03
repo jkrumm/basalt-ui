@@ -54,14 +54,14 @@ ChartCard(props: ChartCardProps): ReactElement
   title?: string
   subtitle?: FrameFacts  // A context line under the title: a string, or facts joined by the separator dot
   icon?: IconComponent
-  info?: string | readonly string[]  // The definition behind the glyph: a string, or one paragraph per entry (a definition, its parts, its context)
+  info?: string | readonly InfoEntry[]  // The definition behind the glyph: a string, or one paragraph per entry (a definition, its parts, its context); an entry may end with a link
   headingLevel?: 2 | 3 | 4  // The title is a heading of this level: `3` by default; a card under a section titled `h2` keeps `3`, one under an `h3` takes `4`
   badge?: FrameBadge  // The chip beside the title
   chart?: BoxSlot
   panes?: readonly ChartPane[]
 ```
 
-`CardMenu`, `Empty`, `FrameBadge`, `FrameFacts`, `FrameFigure`, `FrameFooter`, `FrameStrip`, `FrameTabs`, `HeadActions`, `HeadControls`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { CardMenu, Empty, FrameBadge, FrameFacts, FrameFigure, FrameFooter, FrameStrip, FrameTabs, HeadActions, HeadControls, Phase, QueryStateLike } from 'basalt-ui/cards'`.
+`CardMenu`, `Empty`, `FrameBadge`, `FrameFacts`, `FrameFigure`, `FrameFooter`, `FrameStrip`, `FrameTabs`, `HeadActions`, `HeadControls`, `InfoEntry`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { CardMenu, Empty, FrameBadge, FrameFacts, FrameFigure, FrameFooter, FrameStrip, FrameTabs, HeadActions, HeadControls, InfoEntry, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
 `ChartCardProps`, `ChartCsv`, `ChartPane`, `LegendEntry` import from `basalt-ui/charts`: `import type { ChartCardProps, ChartCsv, ChartPane, LegendEntry } from 'basalt-ui/charts'`.
 

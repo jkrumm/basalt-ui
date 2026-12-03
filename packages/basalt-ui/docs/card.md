@@ -54,7 +54,7 @@ reads as a shipped one. Data only: no node, no class. The title is one line that
 
 ```ts
 CardBand(props: CardBandProps): ReactElement
-  info?: string | readonly string[]  // The definition behind the glyph: a string, or one paragraph per entry (a definition, its parts, its context)
+  info?: string | readonly InfoEntry[]  // The definition behind the glyph: a string, or one paragraph per entry (a definition, its parts, its context); an entry may end with a link
   icon?: IconComponent
   subtitle?: FrameFacts  // A context line under the title: a string, or facts joined by the separator dot
   headingLevel?: 2 | 3 | 4  // The title is a heading of this level: `3` by default; a card under a section titled `h2` keeps `3`, one under an `h3` takes `4`
