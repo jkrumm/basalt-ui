@@ -1,8 +1,11 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { ChartCard } from '../charts/parts/chart-card'
 import { Input } from '../ui/input'
+import { filterSlot } from './filter-slot'
 import { FormField } from './form-field'
 import { useLocalControl } from './local-control'
+import { spec } from './spec'
 
 afterEach(cleanup)
 
@@ -39,4 +42,50 @@ describe('useLocalControl', () => {
     const second = render(<Dialog />)
     expect((second.getByLabelText('Name') as HTMLInputElement).value).toBe('a')
   })
+
+  test('given a key and a kind it is a widget handle a card slot takes', () => {
+    function Card({ onHandle }: { onHandle?: (handle: ReturnType<typeof useWindow>) => void }) {
+      const window = useWindow()
+      onHandle?.(window)
+      return (
+        <ChartCard
+          title="Throughput"
+          chart={() => null}
+          controls={filterSlot([spec(window, 'Window', { as: 'segmented' })])}
+        />
+      )
+    }
+    const { getByText, container } = render(<Card />)
+    const pressed = () =>
+      [...container.querySelectorAll('[data-slot="segmented-item"][data-pressed]')].map(
+        (item) => item.textContent,
+      )
+    expect(container.querySelector('[data-slot="chart-controls"]')).not.toBeNull()
+    expect(pressed()).toEqual(['24 h'])
+    fireEvent.click(getByText('7 d'))
+    expect(pressed()).toEqual(['7 d'])
+  })
+
+  test('clear() writes the starting value back and isDefault follows it', () => {
+    const seen: ReturnType<typeof useWindow>[] = []
+    function Probe() {
+      seen.push(useWindow())
+      return null
+    }
+    render(<Probe />)
+    const [handle] = seen
+    expect(handle?.scope).toBe('widget')
+    expect(handle?.key).toBe('window')
+    expect(handle?.isDefault).toBe(true)
+    expect(handle?.useSource()).toEqual({ source: 'own', inherited: undefined })
+  })
 })
+
+const WINDOWS = [
+  { value: '24h', label: '24 h' },
+  { value: '7d', label: '7 d' },
+] as const
+
+function useWindow() {
+  return useLocalControl<'24h' | '7d'>('24h', { key: 'window', kind: 'enum', options: WINDOWS })
+}
