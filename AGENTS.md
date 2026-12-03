@@ -82,7 +82,7 @@ bun run fmt:check          # oxfmt (check only)
 bun run typecheck          # tsc across package + playground + expression, astro check on marketing (see the dist footgun below)
 bun run pre                # fmt:check && lint && typecheck && budgets && literals, then `make test`: the unit suite in a host test slot
 make check                 # build + pre + the layout suite + pack-test — the full local gate
-make check-fast            # the lead's check: `check` without the browser suites and with only the unit tests the branch reaches; the pull request's CI runs the browser suites it reaches, the nightly everything
+make check-fast            # the lead's check, red-first: cheap gates, the unit tests the branch reaches, the pack test only if scripts/pack-select.ts says so; browser suites run in the pull request's CI
 make test-fast             # just that unit step (BASE=<ref>, default origin/master): bun's module graph plus an always-on set, scripts/unit-select.ts
 make layout-fast           # by hand: only the layout files the branch reaches (BASE=<ref>, default origin/master)
 make astro-matrix          # build apps/playground-astro, measure the parts the branch reaches (ASTRO_PARTS=all), check the budgets in docs/v3/verdicts/astro-matrix.json
