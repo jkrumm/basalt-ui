@@ -10,7 +10,7 @@ pre-commit:
     # bun.lock are the root-level test-harness surface (DOM test preload config + the shared
     # devDependencies it needs — happy-dom, @testing-library/*, react/react-dom — since Bun
     # workspaces put those at the repo root, not per-package) — all allowed alongside it for the
-    # same reason tests/ is. The release commit is mixed on purpose: release.yml excludes this by name.
+    # same reason tests/ is.
     isolated-basalt-ui:
       run: |
         STAGED=$(git diff --cached --name-only)
