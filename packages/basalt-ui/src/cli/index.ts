@@ -340,24 +340,49 @@ function expandWorkspaceGlobs(cwd: string, patterns: readonly string[]): string[
   return dirs
 }
 
+/** A pnpm-workspace.yaml glob: a trailing comment and one pair of matching quotes removed. */
+function yamlScalar(raw: string): string {
+  return raw
+    .replace(/\s+#.*$/, '')
+    .trim()
+    .replace(/^(['"])(.*)\1$/, '$2')
+}
+
+/** The `packages` globs of `cwd`'s pnpm-workspace.yaml (its block list); `[]` when the file or key is absent. */
+function pnpmWorkspacePatterns(cwd: string): string[] {
+  const lines = (readIfExists(resolve(cwd, 'pnpm-workspace.yaml')) ?? '').split('\n')
+  const start = lines.findIndex((line) => /^packages\s*:/.test(line))
+  if (start === -1) return []
+  const globs: string[] = []
+  for (const line of lines.slice(start + 1)) {
+    const item = /^\s*-\s*(.*)$/.exec(line)?.[1]
+    if (item !== undefined) globs.push(yamlScalar(item))
+    else if (line.trim() !== '' && !line.trimStart().startsWith('#')) break
+  }
+  return globs.filter((glob) => glob.length > 0)
+}
+
 /**
- * Every workspace package declared by `cwd`'s root `package.json` (array or `{ packages }` form),
- * PLUS the root manifest itself, labelled `"{name} (root)"` (it commonly carries a hoisted `ai`
- * dev dependency that can skew against a package's major). `hasWorkspacesField` is `false` when
+ * Every workspace package declared by `cwd`'s root `package.json` (array or `{ packages }` form)
+ * or its `pnpm-workspace.yaml`, PLUS the root manifest itself, labelled `"{name} (root)"` (it
+ * commonly carries a hoisted `ai` dev dependency that can skew against a package's major).
+ * `hasWorkspacesField` is `false` when
  * there is no `package.json`, no `workspaces` field, or a shape this doesn't recognize; never throws.
  */
 export function collectWorkspacePackages(cwd: string): WorkspaceWalk {
   const parsed = readPackageJson<{ workspaces?: unknown; name?: string }>(cwd)
   if (parsed === null) return { packages: [], hasWorkspacesField: false }
 
-  const patterns = isStringArray(parsed.workspaces)
+  const declared = isStringArray(parsed.workspaces)
     ? parsed.workspaces
     : parsed.workspaces !== null &&
         typeof parsed.workspaces === 'object' &&
         isStringArray((parsed.workspaces as { packages?: unknown }).packages)
       ? (parsed.workspaces as { packages: string[] }).packages
       : null
-  if (patterns === null) return { packages: [], hasWorkspacesField: false }
+  const pnpm = pnpmWorkspacePatterns(cwd)
+  if (declared === null && pnpm.length === 0) return { packages: [], hasWorkspacesField: false }
+  const patterns = [...(declared ?? []), ...pnpm]
 
   const rootName = parsed.name && parsed.name.length > 0 ? `${parsed.name} (root)` : '(root)'
   const workspacePackages = expandWorkspaceGlobs(cwd, patterns).map((dir) => ({

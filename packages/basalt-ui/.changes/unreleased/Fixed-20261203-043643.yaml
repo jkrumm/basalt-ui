@@ -1,0 +1,3 @@
+kind: Fixed
+body: 'init finds a pnpm workspace app: the walk reads pnpm-workspace.yaml packages as well as the workspaces field'
+time: 2026-12-03T04:36:43.130978+01:00

@@ -76,3 +76,22 @@ describe('resolveAppDir', () => {
     expect(resolveAppDir(dir)).toEqual({ dir, rel: '' })
   })
 })
+
+/** A pnpm workspace: the root names its packages in pnpm-workspace.yaml, not in `workspaces`. */
+function pnpmMonorepo(apps: string[], yaml: string): void {
+  monorepo(apps)
+  pkg('', { name: 'root', devDependencies: { 'basalt-ui': '*' } })
+  write('pnpm-workspace.yaml', yaml)
+}
+
+describe('resolveAppDir in a pnpm workspace', () => {
+  it('finds the lone app that pnpm-workspace.yaml lists, with no workspaces field', () => {
+    pnpmMonorepo(['room'], "packages:\n  - 'apps/*'\n")
+    expect(resolveAppDir(dir)).toEqual({ dir: join(dir, 'apps/room'), rel: 'apps/room' })
+  })
+
+  it('strips quotes and trailing comments from the globs', () => {
+    pnpmMonorepo(['room'], 'packages:\n  - "apps/*" # every app\n  - \'!apps/old\'\n')
+    expect(resolveAppDir(dir)).toEqual({ dir: join(dir, 'apps/room'), rel: 'apps/room' })
+  })
+})
