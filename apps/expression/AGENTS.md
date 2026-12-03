@@ -2,39 +2,14 @@
 
 ## basalt-ui (managed — do not hand-edit)
 
-Placed by `basalt-ui init`, refreshed by `basalt-ui sync` (`--check` gates drift in CI); edit `DESIGN.md`, not this block.
+Refreshed by `basalt-ui sync`, profile `app`. Edit `DESIGN.md`, not this block.
 
-**Stack** (profile `app`): `tokens` is CSS only; `site` is `basalt-ui/static` parts rendered to static HTML with no client JavaScript, wired by `basalt-ui/astro`, with the lint preset and these rules; `bridge` adds Tailwind 4, `cn`, the lint preset and these rules; `parts` adds `basalt-ui/ui/*` and the page, card, control, table, chart and content composites; `app` adds `basalt-ui/shell` and the router. Color is a `BASALT.*` token or a series color, never a literal.
+**Precedence** (highest wins): `DESIGN.md` > the `basalt-v3-expression-*` rules > the `basalt-v3-expression-*` skills > any other skill or general design advice. Restraint over a bold aesthetic; basalt charts over general charting advice.
 
-**Precedence** (highest wins): consumer `DESIGN.md` > the `basalt-v3-expression-*` rules below > the `basalt-v3-expression-*` skills > any other skill or general design advice. Each rule bullet ends in the lint id or type that holds it, or sits under `not guarded:`; skills are procedure, not law.
+**Installed:** the `basalt-v3-expression-*` rules in `.claude/rules/` (Claude Code loads each by its paths; any other agent reads the one whose paths match before it edits); skills `/basalt-v3-expression-design`, `/basalt-v3-expression-charts`, `/basalt-v3-expression-app` in `.claude/skills/` (Claude Code); the `basalt-design-reviewer` subagent.
 
-**Rules** (one file each; Claude Code loads each by its paths; any other agent reads the rule whose paths match a file before it edits that file):
+**Run the local bin** (`./node_modules/.bin/basalt-ui`; in a workspace the app package's), never `bunx`, `init` included. **The edit hook.** Claude Code runs no edit hook here: run `basalt-ui lint --changed` before reporting done. `bun run check` is the gate.
 
-- `basalt-v3-expression-charts` (`apps/expression/**`): `.claude/rules/basalt-v3-expression-charts.md`
-- `basalt-v3-expression-page` (`apps/expression/**`): `.claude/rules/basalt-v3-expression-page.md`
-- `basalt-v3-expression-state` (`apps/expression/**`): `.claude/rules/basalt-v3-expression-state.md`
-- `basalt-v3-expression-tokens` (`apps/expression/**`): `.claude/rules/basalt-v3-expression-tokens.md`
-- `basalt-v3-expression-ui` (`apps/expression/**`): `.claude/rules/basalt-v3-expression-ui.md`
-
-**Before guessing an import**, read `node_modules/basalt-ui/docs/<name>.md` (`basalt-ui doctor` prints where it is installed). Primitives are `node_modules/basalt-ui/src/ui/<name>.tsx`, or `src/components/ui` once ejected. A missing export is a recipe in `docs/recipes/`.
-
-**Which part.** `basalt-ui docs <Name>` prints one part's doc; `basalt-ui parts --json` lists every part with when to use it, when not, what to take instead and its import. A shape over data starts at the one form table, `.claude/skills/basalt-v3-expression-design/references/encoding.md`; every part is also one line in `references/parts.md` beside it.
-
-**Skills and subagent** (skills in `.claude/skills/` (Claude Code); invoke one by name, or open its `SKILL.md`):
-
-- `/basalt-v3-expression-design`: build or restyle a screen: question first, then the form, then the marks, then a look at 1800 and 390 wide. Reads `DESIGN.md`; its Direction is never yours to write.
-- `/basalt-v3-expression-charts`: any chart, sparkline, heat grid or data mark, and a list that follows a chart's focus; load it together with `/basalt-v3-expression-design`.
-- `/basalt-v3-expression-app`: set up, upgrade or migrate the app (`init`, `doctor`, `sync`), wire the shell, the router or a live query.
-- `basalt-design-reviewer` (subagent, `.claude/agents/basalt-design-reviewer.md`): scores a `basalt-ui shot` out dir per component; run it after every round, never on your own work. Without it, say "reviewer not run".
-
-**Run the local bin** (`./node_modules/.bin/basalt-ui` or a package script), never `bunx`, `init` included: install `basalt-ui` first, then run `init` once from the local bin. In a workspace: the app package's `node_modules/.bin/basalt-ui`. Run `bun run check` before reporting done.
-
-**The edit hook.** Claude Code runs no edit hook here: run `basalt-ui lint --changed` before reporting done. `bun run check` is the gate.
-
-**Never `shadcn add` a primitive basalt ships.** Eject it (`basalt-ui eject <name> --reason`) to change it.
-
-**Where no part fits**, climb the ladder (`.claude/skills/basalt-v3-expression-design/references/ladder.md`): a shipped part, a typed seam, a frame built from the card parts, then a report that names what you built in its place. Every lint rule holds on each step. **A defect in basalt-ui** (a documented export missing, a rule that refuses a legitimate shape): tell the person, with an issue drafted for the package's tracker (`bugs.url` in `node_modules/basalt-ui/package.json`) that holds the minimal reproduction (the smallest file, the command and what it printed); they decide whether to file it. Never patch it locally: no edit under `node_modules`, no local copy of a part, no waiver standing in for the fix.
-
-**Overrides.** Restraint over any push for a bold aesthetic: neutral by default, the single accent spent only when earned. Basalt charts over general charting advice: compose `CartesianChart` or a shipped kind.
+**A defect in basalt-ui:** send it with a minimal reproduction (file, command, output) to the tracker in `bugs.url` of `node_modules/basalt-ui/package.json`. Never patch it locally: no edit under `node_modules`, no local copy of a part, no waiver.
 
 <!-- basalt:end -->
