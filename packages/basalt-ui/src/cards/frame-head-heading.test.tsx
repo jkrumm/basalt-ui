@@ -1,16 +1,19 @@
 /** A frame's title as a heading, its info as paragraphs, and a footer whose labels are never cut. */
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { ChartCard } from '../charts/parts/chart-card'
 import { BarList } from './bar-list'
 import { DataPanel } from './data-panel'
+import { EventList } from './event-list'
+import { RowList } from './row-list'
 import { StatCard } from './stat-card'
 
 afterEach(cleanup)
 
 describe('a frame title', () => {
   test('is a heading of the given level', () => {
-    render(<StatCard title="Leads" value={9} headingLevel={3} />)
-    expect(screen.getByRole('heading', { level: 3, name: 'Leads' })).toBeDefined()
+    render(<StatCard title="Leads" value={9} headingLevel={4} />)
+    expect(screen.getByRole('heading', { level: 4, name: 'Leads' })).toBeDefined()
   })
 
   test('is a level-3 heading without a level', () => {
@@ -31,6 +34,15 @@ describe('a frame title', () => {
     render(<BarList title="Top pages" headingLevel={4} items={[]} phase="ready" />)
     expect(screen.getByRole('heading', { level: 2, name: 'Runs' })).toBeDefined()
     expect(screen.getByRole('heading', { level: 4, name: 'Top pages' })).toBeDefined()
+  })
+
+  test('is forwarded by a chart card, a row list and an event list', () => {
+    render(<ChartCard title="Requests" headingLevel={2} chart={() => null} />)
+    render(<RowList title="Open Issues" headingLevel={4} items={[]} />)
+    render(<EventList title="Activity" headingLevel={2} items={[]} />)
+    expect(screen.getByRole('heading', { level: 2, name: 'Requests' })).toBeDefined()
+    expect(screen.getByRole('heading', { level: 4, name: 'Open Issues' })).toBeDefined()
+    expect(screen.getByRole('heading', { level: 2, name: 'Activity' })).toBeDefined()
   })
 })
 
@@ -54,6 +66,11 @@ describe('a frame info', () => {
     )
     expect(paragraphs()).toEqual(['Leads in the pipeline.', 'Open plus won.', 'Since Monday.'])
   })
+})
+
+test('an empty info array draws no glyph', () => {
+  render(<StatCard title="Leads" value={9} info={[]} />)
+  expect(document.querySelector('[data-slot="info-hint"]')).toBeNull()
 })
 
 describe('a stat footer', () => {

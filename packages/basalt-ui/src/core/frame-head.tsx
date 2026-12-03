@@ -382,7 +382,7 @@ export function FrameHeadBand({
           ) : (
             <Title level={headingLevel}>{title}</Title>
           )}
-          {title !== undefined && info !== undefined && (
+          {title !== undefined && info !== undefined && info.length > 0 && (
             <InfoGlyph title={title} className={cn(z, '-my-0.5 -ml-1')}>
               <InfoText info={info} />
             </InfoGlyph>
