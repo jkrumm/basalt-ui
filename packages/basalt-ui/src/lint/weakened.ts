@@ -582,7 +582,7 @@ function budgetRatchet(
     }
     return result(
       'skipped',
-      `no base ref resolves (tried ${named}); fetch the base branch first: git fetch --no-tags --depth=1 origin +refs/heads/<base>:refs/remotes/origin/<base>`,
+      `no base ref resolves (tried ${named}); fetch the base branch first: git fetch --no-tags --depth=1 origin +refs/heads/<base>:refs/remotes/origin/<base>; a default branch other than main or master also needs git remote set-head origin <base>`,
     )
   }
   if (git('rev-parse', '--verify', '--quiet', `${baseRef}^{commit}`).exitCode !== 0) {
