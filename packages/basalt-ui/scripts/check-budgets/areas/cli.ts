@@ -110,7 +110,8 @@ export const rows: readonly RowDef[] = [
     // 18331 -> 18358 (Issue 4414): `tokens:css --pick <token,…>` cuts the sheet to the named tokens and what they reference (cli/tokens-css.ts, help.ts). Consumer: a standalone HTML template that inlines its tokens, the software-factory Console's.
     // 18358 -> 18468 (Issue 4412): `migrate` matches a `file:` row against the app's own sources and their importers (cli/migrate/), and doctor and `eject --adopt` read which frozen slots a copy lacks and whether adopt would take it, so doctor says delete and import where adopt cannot pass (cli/eject/dropped-slots.ts). Consumer: console, whose nine shadcn copies under components/ui had no row.
     // 18468 -> 18486 (Issue 4482): doctor check 3 names the package each peer fix line runs in, with init's resolution moved to cli/resolver.ts (peerHome, unplacedPeers; cli/doctor/install.ts).
-    ceiling: 18486,
+    // 18486 -> 18507 (Issue 4491): the workspace walk reads the packages of pnpm-workspace.yaml beside the workspaces field (cli/index.ts), and doctor treats the parser it reads them with as a stateless helper (cli/doctor/install.ts). Consumer: a pnpm workspace app, which init placed at the root.
+    ceiling: 18507,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -578,6 +579,13 @@ export const raises: Raises = {
       consumer:
         'an app that extends the preset runs its rules with `shadcn.themeImports` and the jsx-a11y component map, which oxlint drops through `extends` (Issue 4084)',
       repo: 'basalt-server',
+    },
+    {
+      from: 18486,
+      to: 18507,
+      consumer:
+        '`basalt-ui init` in a pnpm workspace: the app pnpm-workspace.yaml lists is found, and its peers and TypeScript install in the app, not at the root (Issue 4491)',
+      repo: 'basalt-ui',
     },
   ],
 }

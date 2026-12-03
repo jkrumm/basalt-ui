@@ -793,6 +793,7 @@ const STACK_PACKAGES: ReadonlySet<string> = new Set([
   'shiki',
   'pele',
   'eventsource-parser',
+  'yaml',
   'tailwindcss',
   'vite',
   'vite-plugin-pwa',

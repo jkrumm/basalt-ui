@@ -1,13 +1,14 @@
 /**
  * basalt-ui CLI — the dispatcher plus the plumbing `init`, `sync`, `lint` and `doctor` (each
  * in its own file) share. Runs under Node 22.18 or newer (it loads the `.ts` series file through
- * Node's type stripping) and under Bun: `node:` built-ins only, no
- * `Bun` global and no `bun`-module import on any path. Dependency-free.
+ * Node's type stripping) and under Bun: no `Bun` global and no `bun`-module import on any path.
+ * Its one package import is `yaml`, for pnpm-workspace.yaml.
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parse as parseYaml } from 'yaml'
 
 import { RULE_NAMES, SKILL_NAMES } from '../surfaces'
 import { docs, parts } from './docs'
@@ -252,7 +253,7 @@ export function packageRoot(): string {
 
 export type WorkspacePackage = { readonly name: string; readonly dir: string }
 
-/** {@link collectWorkspacePackages}'s return: the packages plus whether a `workspaces` field existed. */
+/** {@link collectWorkspacePackages}'s return: the packages plus whether a workspace list existed. */
 export type WorkspaceWalk = {
   readonly packages: readonly WorkspacePackage[]
   readonly hasWorkspacesField: boolean
@@ -337,27 +338,42 @@ function expandWorkspaceGlobs(cwd: string, patterns: readonly string[]): string[
       if (existsSync(resolve(abs, 'package.json'))) dirs.push(abs)
     }
   }
-  return dirs
+  // package.json and pnpm-workspace.yaml may both name a glob: one app, listed once.
+  return [...new Set(dirs)]
+}
+
+/** The `packages` globs of `cwd`'s pnpm-workspace.yaml; `[]` when the file or key is absent or does not parse. */
+function pnpmWorkspacePatterns(cwd: string): string[] {
+  const text = readIfExists(resolve(cwd, 'pnpm-workspace.yaml'))
+  if (text === null) return []
+  try {
+    const packages = (parseYaml(text) as { packages?: unknown } | null)?.packages
+    return isStringArray(packages) ? packages : []
+  } catch {
+    return []
+  }
 }
 
 /**
- * Every workspace package declared by `cwd`'s root `package.json` (array or `{ packages }` form),
- * PLUS the root manifest itself, labelled `"{name} (root)"` (it commonly carries a hoisted `ai`
+ * Every workspace package declared by `cwd`'s root `package.json` (array or `{ packages }` form)
+ * or its `pnpm-workspace.yaml`, PLUS the root manifest itself, labelled `"{name} (root)"` (it commonly carries a hoisted `ai`
  * dev dependency that can skew against a package's major). `hasWorkspacesField` is `false` when
- * there is no `package.json`, no `workspaces` field, or a shape this doesn't recognize; never throws.
+ * there is no `package.json`, or neither file holds a list this recognizes; never throws.
  */
 export function collectWorkspacePackages(cwd: string): WorkspaceWalk {
   const parsed = readPackageJson<{ workspaces?: unknown; name?: string }>(cwd)
   if (parsed === null) return { packages: [], hasWorkspacesField: false }
 
-  const patterns = isStringArray(parsed.workspaces)
+  const declared = isStringArray(parsed.workspaces)
     ? parsed.workspaces
     : parsed.workspaces !== null &&
         typeof parsed.workspaces === 'object' &&
         isStringArray((parsed.workspaces as { packages?: unknown }).packages)
       ? (parsed.workspaces as { packages: string[] }).packages
       : null
-  if (patterns === null) return { packages: [], hasWorkspacesField: false }
+  const pnpm = pnpmWorkspacePatterns(cwd)
+  if (declared === null && pnpm.length === 0) return { packages: [], hasWorkspacesField: false }
+  const patterns = [...(declared ?? []), ...pnpm]
 
   const rootName = parsed.name && parsed.name.length > 0 ? `${parsed.name} (root)` : '(root)'
   const workspacePackages = expandWorkspaceGlobs(cwd, patterns).map((dir) => ({
