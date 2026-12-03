@@ -201,6 +201,8 @@ waiver react/jsx-no-literals src/recipes/markdown.tsx -- recipe code the package
 waiver react/jsx-no-literals src/recipes/optimistic-list.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/optimistic-list.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/optimistic-list.tsx -- recipe code the package docs print; it binds no catalogue
+waiver react/jsx-no-literals src/recipes/run-commands.tsx -- recipe code the package docs print; it binds no catalogue
+waiver react/jsx-no-literals src/recipes/run-commands.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/seam-bar.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/seam-examples.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/seam-examples.tsx -- recipe code the package docs print; it binds no catalogue
