@@ -96,7 +96,8 @@ export const rows: readonly RowDef[] = [
     // 17057 -> 17325 (rc-t3-init-app, Issue 4309): init leaves a clean create-vite app: its demo assets and favicon removed by byte hash (cli/init/stock.ts), the pages lane seeded and what init wrote formatted (cli/init/app-files.ts), the formatter configured, one lint pass, and the route tree generator loaded as ESM. Consumer: every new app from trial 3.
     // 17325 -> 17483 (rc-t3-shot, Issue 4316): shot navigates to load, waits for its anchors and, for the empty state, for its frames to leave loading, names a page error under a forced state, anchors a site's article, sections and blocks and writes the content rubric (cli/shot/), places the site reviewer and names it in doctor (cli/sync/render.ts, board-freshness.ts, doctor/index.ts, manifest.ts isSiteManifest). Consumer: trial 3's /live and the site trial's pages.
     // 17483 -> 17613 (Issue 4310): init sets a site up as a site (the stock index page onto the layout, a type-checking gate, astro check, MDX and typescript 6 installed, the `site` to do), doctor names a missing `site`, the session note and the next line name no reviewer or app skill on a site, and `parts` lists a re-exported part under the subpath a site imports. Consumer: every new site.
-    ceiling: 17613,
+    // 17613 -> 17629 (Issue 4409): `init` and `sync` name a consumer's own file at a shipped rule path as a shadow, and doctor check 4 says how to fix it (cli/sync/engine.ts, cli/sync/index.ts, cli/doctor/wiring.ts).
+    ceiling: 17629,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -106,6 +107,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 17613,
+      to: 17629,
+      consumer:
+        'a repo whose own rule shadows a shipped one: init and sync name the file, and doctor check 4 says to rename it, then sync --force (Issue 4409)',
+      repo: 'free-planning-poker',
+    },
     {
       from: 17483,
       to: 17613,

@@ -15,7 +15,7 @@ import { BUDGET_FORMAT, BUDGET_PATH, migrateBudget, readBudget } from '../budget
 import { staleRecord } from '../lint/record'
 import { MANIFEST_FORMAT, MANIFEST_PATH, readManifest, writeManifest } from '../manifest'
 import type { Manifest } from '../manifest'
-import { applySync, differences, planSync } from './engine'
+import { applySync, differences, planSync, shadowNote } from './engine'
 import { lintSettingsUnits } from '../lint-settings'
 import { presetFilesFor } from '../presets'
 import { coveredByRoots, undeclaredInstall } from '../resolver'
@@ -158,7 +158,9 @@ export function sync(opts: SyncOptions = {}, invocationCwd: string = process.cwd
   )
   if (applied.left.length > 0) {
     console.log('Locally edited files were left as they are (run with --force to overwrite):')
-    for (const path of applied.left) console.log(`  ${path}`)
+    const shadowed = new Set(plan.items.filter((i) => i.shadows).map((i) => i.path))
+    for (const path of applied.left)
+      console.log(`  ${path}${shadowed.has(path) ? `: ${shadowNote(path)}` : ''}`)
   }
   for (const problem of install.problems) console.error(`✖ basalt-ui sync: ${problem}`)
   const note = opts.note === false ? null : sessionNote(before, bases)

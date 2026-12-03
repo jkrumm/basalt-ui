@@ -28,6 +28,7 @@ import type { Manifest } from '../manifest'
 import { SESSION_NOTE } from '../agent-note'
 import { sync } from './index'
 import type { SyncOptions } from './index'
+import { buildContext, runChecks } from '../doctor'
 
 const FIXTURES = fileURLToPath(new URL('../../../test/fixtures/sync/', import.meta.url))
 const PKG = join(FIXTURES, 'pkg')
@@ -257,11 +258,20 @@ describe('edited and retired files', () => {
     expect(read(dir, '.claude/rules/basalt-tokens.md')).toContain("'lib/**'")
   })
 
-  it('never clobbers an unrecorded file at a managed path', () => {
+  it('never clobbers an unrecorded file at a managed path, and names it as a shadow', async () => {
     const dir = consumer('single-root')
     write(dir, '.claude/rules/basalt-state.md', 'mine, from before sync existed\n')
-    run(dir)
+    const shadow =
+      '.claude/rules/basalt-state.md: your file shadows a shipped rule: rename it, then sync --force'
+
+    const first = run(dir)
     expect(read(dir, '.claude/rules/basalt-state.md')).toBe('mine, from before sync existed\n')
+    expect(first.log).toContain(shadow)
+    expect(run(dir, { check: true }).log).toContain(shadow)
+
+    const [doctor] = await runChecks(buildContext(dir, { pkgRoot: PKG }), [4])
+    expect(doctor?.detail).toContain(shadow)
+    expect(doctor?.detail).not.toContain(`${shadow} (`)
   })
 
   it('deletes a retired untouched file and its emptied directory, and leaves a retired edited one', () => {
