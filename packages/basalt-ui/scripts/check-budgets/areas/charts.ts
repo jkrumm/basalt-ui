@@ -118,7 +118,9 @@ export const rows: readonly RowDef[] = [
     // 164800 -> 165000 (Issue 4313): 164808 B measured in CI; the band names are measured as the engine measures a centred tick.
     // 165000 -> 165300 (Issue 4489): 165205 B measured; the tooltip's one spoken sentence (`core/tooltip-said`) and the
     // left-edge anchor of a category label.
-    ceiling: 165300,
+    // 165300 -> 165400 (Issue 4531): 165302 B measured in CI; a chart with a focus enters at its oldest point on ArrowLeft, as the
+    // engine's own keyboard does.
+    ceiling: 165400,
     measure: () => measureSource(THREE_KIND),
   },
 ]
@@ -169,6 +171,13 @@ export const raises: Raises = {
     },
   ],
   'charts-three-kind': [
+    {
+      from: 165300,
+      to: 165400,
+      consumer:
+        'software-factory Console time charts (Issue 4531): a time chart with a focus handle starts its keyboard where one without does, at the oldest point',
+      repo: 'software-factory',
+    },
     {
       from: 165000,
       to: 165300,
