@@ -30,7 +30,9 @@ describe('the step image', () => {
     expect(Object.keys(project.steps).toSorted()).toEqual([
       'astro-matrix',
       'layout-fast',
+      'pack',
       'quality-matrix',
+      'static',
       'unit',
       'unit-fast',
     ])
