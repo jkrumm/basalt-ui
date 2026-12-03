@@ -45,7 +45,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | virtual-list | VirtualList | clean | client:visible | 84.9 kB | 13.7 kB | 39.6 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 13.7 kB further (client:idle above the fold). |
 | stat-card | StatCard | clean | no directive | 110.9 kB | 39.7 kB | 42.0 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
 | stat-group | StatGroup, StatCell | clean | no directive | 115.0 kB | 43.8 kB | 42.0 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
-| bar-list | BarList | clean | no directive | 111.0 kB | 39.8 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
+| bar-list | BarList | clean | no directive | 112.1 kB | 40.9 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
 | chain-view | ChainView | clean | client:visible | 99.1 kB | 27.9 kB | 39.6 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 27.9 kB further (client:idle above the fold). |
 | data-panel | DataPanel | clean | no directive | 109.5 kB | 38.3 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: the card frame and its body list are drawn at rest. |
 | event-list | EventList | clean | client:visible | 106.6 kB | 35.4 kB | 39.6 kB | Static picture first, the island adds behaviour: "Show more" pages the feed; the first page is the static picture. client:visible, up to 35.4 kB further (client:idle above the fold). |
@@ -118,7 +118,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
 | ui | 26 | 0 | 142.9 kB | 262.4 kB | 262.3 kB | 262.3 kB |
-| cards | 9 | 0 | 143.1 kB | 159.4 kB | 159.3 kB | 159.3 kB |
+| cards | 9 | 0 | 143.1 kB | 160.4 kB | 160.4 kB | 160.4 kB |
 | table | 4 | 0 | 369.1 kB | 386.7 kB | 386.6 kB | 386.6 kB |
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
 | page | 19 | 0 | 218.7 kB | 313.9 kB | 313.9 kB | 408.5 kB |
@@ -170,7 +170,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - virtual-list: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - stat-card: Issue 4560: the footer fact reason and info glyph, the wrapping sub line and the shared figure step-down helper grow the stat card island
 - stat-group: Issue 4561: Meter draws a scale as a bare track and a part in its quiet tone, which the stat cell's meter ships
-- bar-list: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
+- bar-list: software-factory console on StatCard (Issue 4452, filed as Issue 4592): the frame head's heading level and info paragraphs, and footers that wrap
 - chain-view: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - data-panel: common.retryOn joins the shared message table every frame reads (Issue 4315)
 - event-list: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
@@ -236,7 +236,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - form-layout: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - stepper: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family ui: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family cards: common.retryOn joins the shared message table every frame reads (Issue 4315)
+- family cards: software-factory console on StatCard (Issue 4452, filed as Issue 4592): the frame head's heading level and info paragraphs, and footers that wrap
 - family table: common.retryOn joins the shared message table the table error arm reads (Issue 4315)
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family page: Issue 4560: the footer fact reason and info glyph, the wrapping sub line and the shared figure step-down helper grow the stat card island and its family pages
