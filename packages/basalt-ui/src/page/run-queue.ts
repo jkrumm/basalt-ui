@@ -58,7 +58,7 @@ export type RunQueue<D = unknown> = {
   subscribe(listener: () => void): () => void
 }
 
-/** Finished runs kept; unfinished ones are never dropped. */
+/** Done runs kept. Open and failed runs are never dropped: a failure leaves only by `dismiss`. */
 export const RUNS_KEPT = 30
 
 const finished = (run: Run<unknown>): boolean => run.phase === 'done' || run.phase === 'failed'
@@ -80,7 +80,7 @@ function promote<D>(list: readonly Run<D>[]): readonly Run<D>[] {
 
 function trim<D>(list: readonly Run<D>[]): readonly Run<D>[] {
   let kept = 0
-  return list.filter((run) => !finished(run) || ++kept <= RUNS_KEPT)
+  return list.filter((run) => run.phase !== 'done' || ++kept <= RUNS_KEPT)
 }
 
 /**
