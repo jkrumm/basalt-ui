@@ -103,6 +103,11 @@ describe('resolveAppDir, pnpm list edge cases', () => {
     expect(resolveAppDir(dir)).toEqual({ dir: join(dir, 'apps/web'), rel: 'apps/web' })
   })
 
+  it('reads a flow list that spans lines', () => {
+    pnpmMonorepo(['room'], 'packages: [\n  "apps/*"\n]\n')
+    expect(resolveAppDir(dir)).toEqual({ dir: join(dir, 'apps/room'), rel: 'apps/room' })
+  })
+
   it('reads a one-line flow list', () => {
     pnpmMonorepo(['room'], 'packages: ["apps/*"] # the apps\n')
     expect(resolveAppDir(dir)).toEqual({ dir: join(dir, 'apps/room'), rel: 'apps/room' })

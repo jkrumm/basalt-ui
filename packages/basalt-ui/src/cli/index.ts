@@ -348,18 +348,23 @@ function yamlScalar(raw: string): string {
     .replace(/^(['"])(.*)\1$/, '$2')
 }
 
-/** The `packages` globs of `cwd`'s pnpm-workspace.yaml (its block list); `[]` when the file or key is absent. */
+/** The `packages` globs of `cwd`'s pnpm-workspace.yaml (block or flow list); `[]` when the file or key is absent. */
 function pnpmWorkspacePatterns(cwd: string): string[] {
   const lines = (readIfExists(resolve(cwd, 'pnpm-workspace.yaml')) ?? '').split('\n')
   const start = lines.findIndex((line) => /^packages\s*:/.test(line))
   if (start === -1) return []
-  const flow = yamlScalar((lines[start] ?? '').replace(/^packages\s*:/, ''))
-  if (flow.startsWith('['))
-    return flow
-      .slice(1, -1)
+  const rest = lines
+    .slice(start)
+    .join('\n')
+    .replace(/^packages\s*:/, '')
+    .trimStart()
+  if (rest.startsWith('[')) {
+    return rest
+      .slice(1, rest.indexOf(']'))
       .split(',')
       .map(yamlScalar)
       .filter((glob) => glob.length > 0)
+  }
   const globs: string[] = []
   for (const line of lines.slice(start + 1)) {
     const item = /^\s*-\s*(.*)$/.exec(line)?.[1]
