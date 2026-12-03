@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import type { ShikiConfig } from 'astro'
 import { basaltShiki } from './shiki'
 import { jsonLdText, siteHeadTags } from './head'
 
@@ -97,5 +98,10 @@ describe('basaltShiki', () => {
   it('writes both themes as custom properties and no color of its own', () => {
     expect(basaltShiki.defaultColor).toBe(false)
     expect(Object.keys(basaltShiki.themes).toSorted()).toEqual(['dark', 'light'])
+  })
+
+  it('is assignable to Astro markdown.shikiConfig with no cast', () => {
+    const shikiConfig: Partial<ShikiConfig> = basaltShiki
+    expect(shikiConfig.themes?.['light']).toBe('github-light-high-contrast')
   })
 })

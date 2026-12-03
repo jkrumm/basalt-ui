@@ -1,3 +1,5 @@
+import type { BuiltinTheme } from 'shiki'
+
 /**
  * The Shiki setup a plain Astro site (no Starlight) needs for code that follows the scheme. Astro writes
  * each token with both themes' colors as custom properties (`--shiki-light`, `--shiki-dark`) and no color
@@ -6,7 +8,7 @@
 
 /** The shape of Astro's `markdown.shikiConfig` this export fills. */
 export type BasaltShikiConfig = {
-  themes: { light: string; dark: string }
+  themes: { light: BuiltinTheme; dark: BuiltinTheme }
   defaultColor: false
   wrap: boolean
 }
