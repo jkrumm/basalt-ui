@@ -31,6 +31,11 @@ export type QueryStateProps = {
    * @default 'page'
    */
   tier?: 'page' | 'section'
+  /**
+   * The noun the default error line names: "Could not load <label>." Ignored for a 403 or 404,
+   * which keep their own line.
+   */
+  label?: string
   /** Replaces the default spinner while loading, e.g. a skeleton in the loaded shape. */
   skeleton?: ReactNode
   /** Rendered when there is data worth showing. */
@@ -93,6 +98,7 @@ export function QueryState({
   phase,
   empty,
   tier = 'page',
+  label,
   skeleton,
   children,
 }: QueryStateProps): ReactElement {
@@ -123,9 +129,11 @@ export function QueryState({
   } else if (resolved.tag === 'error') {
     const { kind, message, retry } = resolved
     const { key, detail } = errorCause(kind, message)
+    const noun = label?.trim()
+    const line = noun && kind === undefined ? t('common.couldNotLoad', noun) : t(key)
     body = (
       <Notice tier={tier} alert>
-        <p className="m-0 text-sm text-foreground">{t(key)}</p>
+        <p className="m-0 text-sm text-foreground">{line}</p>
         {detail !== undefined && <p className="m-0 text-xs text-muted-foreground">{detail}</p>}
         {retryBtn(retry)}
       </Notice>
