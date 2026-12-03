@@ -264,11 +264,13 @@ export function CommandPalette({
           aria-label={t('shell.searchCommands')}
           placeholder={placeholder ?? t('shell.paletteHint')}
         />
+        {/* Inline in the palette's own dialog: the listbox is the semantics, so the popup is no second dialog. */}
         <PopupFrame
           kind="autocomplete"
           slot="autocomplete-content"
           className="relative max-h-80 overflow-y-auto outline-none"
           container={listHost ?? undefined}
+          popupProps={{ role: 'presentation' }}
         >
           <OptionListBody
             list={list}
