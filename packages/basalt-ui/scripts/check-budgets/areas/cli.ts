@@ -97,7 +97,8 @@ export const rows: readonly RowDef[] = [
     // 17325 -> 17483 (rc-t3-shot, Issue 4316): shot navigates to load, waits for its anchors and, for the empty state, for its frames to leave loading, names a page error under a forced state, anchors a site's article, sections and blocks and writes the content rubric (cli/shot/), places the site reviewer and names it in doctor (cli/sync/render.ts, board-freshness.ts, doctor/index.ts, manifest.ts isSiteManifest). Consumer: trial 3's /live and the site trial's pages.
     // 17483 -> 17613 (Issue 4310): init sets a site up as a site (the stock index page onto the layout, a type-checking gate, astro check, MDX and typescript 6 installed, the `site` to do), doctor names a missing `site`, the session note and the next line name no reviewer or app skill on a site, and `parts` lists a re-exported part under the subpath a site imports. Consumer: every new site.
     // 17613 -> 17629 (Issue 4409): `init` and `sync` name a consumer's own file at a shipped rule path as a shadow, and doctor check 4 says how to fix it (cli/sync/engine.ts, cli/sync/index.ts, cli/doctor/wiring.ts).
-    ceiling: 17629,
+    // 17629 -> 17642 (Issue 4408): the token sheet header records no --out path and shows --extra as <file> (cli/tokens-css.ts recordedFlags), so a check from another directory agrees.
+    ceiling: 17642,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/cli'), /\.tsx?$/).filter((p) => !/\.test\.tsx?$/.test(p)),
@@ -107,6 +108,13 @@ export const rows: readonly RowDef[] = [
 
 export const raises: Raises = {
   'cli-lines': [
+    {
+      from: 17629,
+      to: 17642,
+      consumer:
+        'software-factory: its token sheet check runs from apps/console and the header no longer names the --out or --extra path, so the check agrees from any directory (Issue 4408)',
+      repo: 'software-factory',
+    },
     {
       from: 17613,
       to: 17629,

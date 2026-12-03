@@ -1,0 +1,3 @@
+kind: Fixed
+body: The generated token sheet header no longer records the `--out` path as typed, so `tokens:css --check` agrees from any working directory.
+time: 2026-12-03T00:45:00.000000+01:00
