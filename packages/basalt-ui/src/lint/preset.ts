@@ -657,14 +657,19 @@ export function buildPreset(inputs: PresetInputs): PresetConfig | undefined {
     overrides.push(vendoredZone(VENDORED_GLOB, inputs))
   // A nested root comes after the root that holds it, so the narrower profile wins.
   const ordered = scoped ? roots.toSorted(([a], [b]) => depth(a) - depth(b)) : roots
+  const rootZone = (root: string): Override =>
+    vendoredZone(`${rootGlob(root)}/components/ui/**`, inputs)
   for (const [root, profile] of ordered) {
     if (scoped || profile !== inputs.profile) {
       overrides.push({ files: [rootGlob(root)], rules: rulesFor(profile, inputs) })
     }
+    // Scoped, a root's zone follows its own block, so a root nested in it at another profile still wins.
+    if (scoped && BRIDGE_LIKE.includes(profile)) overrides.push(rootZone(root))
   }
-  for (const [root, profile] of roots) {
-    if (BRIDGE_LIKE.includes(profile))
-      overrides.push(vendoredZone(`${rootGlob(root)}/components/ui/**`, inputs))
+  if (!scoped) {
+    for (const [root, profile] of roots) {
+      if (BRIDGE_LIKE.includes(profile)) overrides.push(rootZone(root))
+    }
   }
   if (inputs.translated === true) overrides.push({ files: TEST_GLOBS, rules: literalsOff(inputs) })
   // Zone B before E and S: an ejected file inside a bespoke directory keeps the rule off.
