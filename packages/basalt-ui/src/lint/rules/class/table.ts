@@ -473,6 +473,8 @@ export const CLASS_RULES = defineRules({
     forms: [
       {
         id: 'off-scale',
+        // Read in class positions only: a data id such as `'duration-bands'` in a constant is no class name.
+        positionsOnly: true,
         // A duration or delay that is not a scale step (`duration-300`, `delay-[120ms]`), or an
         // easing that is not the stylesheet's (`ease-linear`, `ease-in`, `ease-[…]`), with or without variants.
         pattern:

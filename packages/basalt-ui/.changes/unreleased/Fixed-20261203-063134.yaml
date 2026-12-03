@@ -1,0 +1,3 @@
+kind: Fixed
+body: basalt/motion-off-scale reads class positions only, so a data id such as 'duration-bands' in a constant no longer fails lint
+time: 2026-12-03T06:31:34.896458+01:00

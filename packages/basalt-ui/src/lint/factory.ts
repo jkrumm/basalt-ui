@@ -181,9 +181,13 @@ const isJoinWithSpace = (call: Node): boolean => {
 /**
  * The class-string walker: calls `onString` once per string node in a class shape. Visitors run
  * parent first, so a context claims its strings and containers before the generic object-map
- * and array visitors see them; nothing is reported twice.
+ * and array visitors see them; nothing is reported twice. `positionsOnly` drops those generic
+ * visitors, so only a class position (a JSX class attribute, `cn`, `cva`, `.join(' ')`) is read.
  */
-export function classStringVisitor(onString: (node: Node, text: string) => void): Visitor {
+export function classStringVisitor(
+  onString: (node: Node, text: string) => void,
+  { positionsOnly = false }: { readonly positionsOnly?: boolean } = {},
+): Visitor {
   const scanned = new WeakSet<Node>()
   const claimed = new WeakSet<Node>()
   let consts: ReadonlyMap<string, Node> = new Map()
@@ -320,7 +324,7 @@ export function classStringVisitor(onString: (node: Node, text: string) => void)
       if (isJoinWithSpace(node)) collect(child(child(node, 'callee') as Node, 'object'))
     },
     ObjectExpression(node) {
-      if (claimed.has(node)) return
+      if (positionsOnly || claimed.has(node)) return
       for (const property of children(node, 'properties')) {
         const value = child(property, 'value')
         const text = stringValue(value)
@@ -328,7 +332,7 @@ export function classStringVisitor(onString: (node: Node, text: string) => void)
       }
     },
     ArrayExpression(node) {
-      if (claimed.has(node)) return
+      if (positionsOnly || claimed.has(node)) return
       const strings = children(node, 'elements').filter((el) => stringValue(el) !== undefined)
       if (strings.length === 0) return
       if (!strings.every((el) => isClassShaped(stringValue(el) as string))) return
@@ -377,17 +381,22 @@ function createVisitor(context: RuleContext, forms: readonly Form[]): Visitor {
   const live = forms.filter(isEnabled).filter((form) => !off.includes(form.id))
   const classForms = live.filter(isClassForm)
   const visitors: Visitor[] = []
-  if (classForms.length > 0) {
+  for (const positionsOnly of [false, true]) {
+    const group = classForms.filter((form) => (form.positionsOnly === true) === positionsOnly)
+    if (group.length === 0) continue
     visitors.push(
-      classStringVisitor((node, text) => {
-        for (const token of classTokens(text)) {
-          for (const form of classForms) {
-            if (form.pattern.test(token)) {
-              context.report({ node, messageId: form.id, data: { subject: token } })
+      classStringVisitor(
+        (node, text) => {
+          for (const token of classTokens(text)) {
+            for (const form of group) {
+              if (form.pattern.test(token)) {
+                context.report({ node, messageId: form.id, data: { subject: token } })
+              }
             }
           }
-        }
-      }),
+        },
+        { positionsOnly },
+      ),
     )
   }
   for (const form of live) {

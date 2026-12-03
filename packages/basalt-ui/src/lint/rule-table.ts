@@ -47,8 +47,16 @@ type FormBase = {
   readonly reason?: string
 }
 
-/** A form `classPatternRule` runs: `pattern` is tested against each class token. */
-export type ClassForm = FormBase & { readonly pattern: RegExp; readonly detect?: never }
+/**
+ * A form `classPatternRule` runs: `pattern` is tested against each class token. `positionsOnly`
+ * reads the JS walker's class positions only (a JSX class attribute, `cn`, `cva`, `.join(' ')`), not a
+ * class-shaped string in a constant array or object; a template scanner still tests every class.
+ */
+export type ClassForm = FormBase & {
+  readonly pattern: RegExp
+  readonly positionsOnly?: true
+  readonly detect?: never
+}
 
 /** A form with its own AST detector; it reports through `ctx.report` with this form's message. */
 export type AstForm = FormBase & {
