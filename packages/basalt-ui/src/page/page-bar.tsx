@@ -14,6 +14,7 @@ import { Kbd } from '../ui/kbd'
 import { EntityTitle } from '../ui/entity'
 import { Input } from '../ui/input'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../ui/menu'
+import { BAR_TITLE } from './bar-title'
 import { ConnectionIndicator } from './connection-indicator'
 import { FavoriteToggle } from './favorites'
 import { CLOSE, Glyph, PanelSteps } from './panel-steps'
@@ -615,15 +616,7 @@ export function PageBar<K extends string = string, L extends string = string>({
         {...(identity.tags !== undefined && { tags: identity.tags })}
       />
     ) : (
-      <h1
-        className={
-          inShell
-            ? 'sr-only'
-            : 'm-0 min-w-0 font-head text-lg font-semibold tracking-tight text-balance text-foreground'
-        }
-      >
-        {title}
-      </h1>
+      <h1 className={inShell ? 'sr-only' : BAR_TITLE}>{title}</h1>
     )
 
   if (!bandHasContent) return <>{heading}</>
