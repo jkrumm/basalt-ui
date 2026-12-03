@@ -353,9 +353,9 @@ export function FrameHeadBand({
           {title === undefined ? (
             <div aria-hidden="true" className={cn(BAR, 'h-4 w-32')} />
           ) : (
-            <p className="m-0 min-w-0 truncate text-md font-semibold tracking-tight text-foreground">
+            <h3 className="m-0 min-w-0 truncate text-md font-semibold tracking-tight text-foreground">
               {title}
-            </p>
+            </h3>
           )}
           {title !== undefined && info !== undefined && (
             <InfoGlyph title={title} className={cn(z, '-my-0.5 -ml-1')}>

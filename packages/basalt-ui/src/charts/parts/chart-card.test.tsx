@@ -61,6 +61,20 @@ function counted(): { slot: BoxSlot; calls: () => number; boxes: () => unknown[]
   }
 }
 
+describe('title', () => {
+  test('is the heading of the card: a level-3 heading named by the title', () => {
+    const el = html(<ChartCard title="Requests" chart={() => null} />)
+    const heading = el.querySelector('h3')
+    expect(heading?.textContent).toBe('Requests')
+    expect(el.querySelector('[data-slot="card-band"] h3')).toBe(heading)
+  })
+
+  test('a loading card keeps its heading', () => {
+    const el = html(<ChartCard title="Requests" chart={() => null} phase="loading" />)
+    expect(el.querySelector('h3')?.textContent).toBe('Requests')
+  })
+})
+
 describe('phase matrix', () => {
   for (const [name, input] of phases) {
     test(`${name}: data-phase prints it, the slot runs only in ready and stale`, () => {
@@ -348,7 +362,7 @@ describe('anatomy', () => {
         chart={() => null}
       />,
     )
-    expect(el.querySelector('[data-slot="card-band"] p')?.textContent).toBe('Requests')
+    expect(el.querySelector('[data-slot="card-band"] h3')?.textContent).toBe('Requests')
     expect(el.textContent).toContain('last 30 days')
     expect(el.querySelector('[data-slot="info-hint"]')?.getAttribute('aria-label')).toBe(
       'What Requests means',
