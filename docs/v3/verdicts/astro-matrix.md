@@ -43,7 +43,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | scroll-area | ScrollArea | clean | client:visible | 77.6 kB | 6.3 kB | 39.6 kB | Static picture first, the island adds behaviour: native overflow scrolls; JS adds the keyboard tab stop when content overflows. client:visible, up to 6.3 kB further (client:idle above the fold). |
 | resizable | ResizablePanelGroup, ResizablePanel, ResizableHandle | clean | client:visible | 91.7 kB | 20.5 kB | 39.6 kB | Static picture first, the island adds behaviour: sizes render as static flex ratios; JS drags the divider. client:visible, up to 20.5 kB further (client:idle above the fold). |
 | virtual-list | VirtualList | clean | client:visible | 84.9 kB | 13.7 kB | 39.6 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 13.7 kB further (client:idle above the fold). |
-| stat-card | StatCard | clean | no directive | 109.7 kB | 38.5 kB | 42.0 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
+| stat-card | StatCard | clean | no directive | 110.9 kB | 39.7 kB | 42.0 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
 | stat-group | StatGroup, StatCell | clean | no directive | 114.0 kB | 42.8 kB | 42.0 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
 | bar-list | BarList | clean | no directive | 111.0 kB | 39.8 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
 | chain-view | ChainView | clean | client:visible | 99.1 kB | 27.9 kB | 39.6 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 27.9 kB further (client:idle above the fold). |
@@ -121,7 +121,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | cards | 9 | 0 | 143.1 kB | 159.4 kB | 159.3 kB | 159.3 kB |
 | table | 4 | 0 | 369.1 kB | 386.7 kB | 386.6 kB | 386.6 kB |
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
-| page | 19 | 0 | 218.7 kB | 312.9 kB | 312.8 kB | 407.4 kB |
+| page | 19 | 0 | 218.7 kB | 313.9 kB | 313.9 kB | 408.5 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
 | charts | 8 | 0 | 232.9 kB | 252.4 kB | 252.3 kB | 252.3 kB |
 
@@ -168,7 +168,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - scroll-area: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - resizable: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - virtual-list: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
-- stat-card: trial 3 chart defaults (Issue 4313): the series-file ramp, the data-extent line axis, the caption backing, the shortened band names and the sparkline's held-run band
+- stat-card: Issue 4560: the footer fact reason and info glyph, the wrapping sub line and the shared figure step-down helper grow the stat card island
 - stat-group: trial 3 chart defaults (Issue 4313): the series-file ramp, the data-extent line axis, the caption backing, the shortened band names and the sparkline's held-run band
 - bar-list: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - chain-view: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
@@ -239,7 +239,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: common.retryOn joins the shared message table every frame reads (Issue 4315)
 - family table: common.retryOn joins the shared message table the table error arm reads (Issue 4315)
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family page: Issue 4411: cn() merges the Tailwind steps and shadcn names bridge.css restores
+- family page: Issue 4560: the footer fact reason and info glyph, the wrapping sub line and the shared figure step-down helper grow the stat card island and its family pages
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family charts: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
 
