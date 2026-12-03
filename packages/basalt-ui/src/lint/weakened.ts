@@ -580,7 +580,10 @@ function budgetRatchet(
         `no base ref resolves (tried ${named}) and the repo has no remote, so no ceiling can have been raised; the ratchet runs once it has one`,
       )
     }
-    return result('skipped', `no base ref resolves (tried ${named}); fetch the base branch first`)
+    return result(
+      'skipped',
+      `no base ref resolves (tried ${named}); fetch the base branch first: git fetch --no-tags --depth=1 origin +refs/heads/<base>:refs/remotes/origin/<base>`,
+    )
   }
   if (git('rev-parse', '--verify', '--quiet', `${baseRef}^{commit}`).exitCode !== 0) {
     return result('skipped', `base ref ${baseRef} does not resolve; fetch it first`)
