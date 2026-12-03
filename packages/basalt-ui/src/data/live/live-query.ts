@@ -33,7 +33,7 @@ export type Freshness =
       /** A third-party source: its failures never count toward Offline. */
       external?: true
     }
-  | { class: 'pushed'; fallback: number; safety: number }
+  | { class: 'pushed'; fallback: number; safety: number | false }
 
 /** The shape `liveQuery` reads and returns: any `queryOptions()` result satisfies it. */
 export type QueryOptionsLike = {
@@ -106,7 +106,8 @@ function planOf(freshness: Freshness): Plan {
   if (freshness.class === 'pushed') {
     const { fallback, safety } = freshness
     return {
-      staleTime: safety,
+      // `false` polls nothing while the stream is live; Query reads a `false` staleTime as 0, so it takes `fallback`.
+      staleTime: safety === false ? fallback : safety,
       refetchInterval: (query: AnyQuery) =>
         skipsTimer(query, 'pushed') ? false : isStreamLive(query) ? safety : fallback,
       refetchOnWindowFocus: true,
@@ -168,7 +169,7 @@ function withDevAsserts(options: QueryOptionsLike): unknown {
  * `{ class: 'pushed', fallback, safety }` (objects).
  * A ticker runs `every` after the previous result, skips while hidden (unless `background`),
  * offline, mutating (`pauseWhileMutating`) or after a 401/403, and a function `every` returning
- * `false` means idle (staleness 30 s, not 0). Needs a client from `createQueryClient`.
+ * `false` means idle (staleness 30 s, not 0). A `pushed` query polls at `fallback` while the stream is down and at `safety` while it is live; `safety: false` never polls while live. Needs a client from `createQueryClient`.
  *
  * @useWhen a query is polled, pushed, cross-device or static and its cadence belongs in the factory, not the component
  * @neverWhen an observer would set its own `staleTime` or `refetchInterval`; the class owns both

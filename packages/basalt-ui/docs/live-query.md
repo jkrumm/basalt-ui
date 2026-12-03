@@ -17,7 +17,7 @@ The class is one of four: `'static'`, `'standard'` (strings), `{ class: 'ticker'
 `{ class: 'pushed', fallback, safety }` (objects).
 A ticker runs `every` after the previous result, skips while hidden (unless `background`),
 offline, mutating (`pauseWhileMutating`) or after a 401/403, and a function `every` returning
-`false` means idle (staleness 30 s, not 0). Needs a client from `createQueryClient`.
+`false` means idle (staleness 30 s, not 0). A `pushed` query polls at `fallback` while the stream is down and at `safety` while it is live; `safety: false` never polls while live. Needs a client from `createQueryClient`.
 
 ## Signature
 

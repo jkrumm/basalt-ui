@@ -1,0 +1,3 @@
+kind: Added
+body: '`pushed` queries take `safety: false`: while the stream is live they issue no timed request, so a stream that sends whole snapshots needs no polling loop.'
+time: 2026-12-03T01:31:12.572391+01:00
