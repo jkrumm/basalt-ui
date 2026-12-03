@@ -751,24 +751,27 @@ export function yTickValues<T>(opts: {
 }
 
 /**
- * How far a band axis label wider than its slot hangs past the plot's right edge, px: the engine would
- * shrink the plot to make room for it. Such a label is right-aligned to the plot edge instead
- * (anchor `end`, shifted by the distance from its band centre to the edge). `undefined` when it fits or
- * the width is not known.
+ * Where a band or category label centred on its tick would hang past a plot edge: past the right one the
+ * engine would shrink the plot to make room for it, past the left one it covers the lowest y label. Such a
+ * label is aligned to that edge instead (its anchor, and the shift from its centre to the edge, px).
+ * `undefined` when it fits or the width is not known.
  */
-function bandEdgeShift<X extends ChartX>(
+function bandEdge<X extends ChartX>(
   model: XScaleModel<X>,
   value: ChartValue,
   text: string,
   width: number | undefined,
   yRoom: number,
-): number | undefined {
+): { anchor: 'start' | 'end'; dx: number } | undefined {
   if (width === undefined || !Number.isFinite(width)) return undefined
   const plotWidth = Math.max(0, width - yRoom)
   const centre = model.fraction(value as X)
   if (centre === null || plotWidth <= 0) return undefined
-  const toEdge = (1 - centre) * plotWidth
-  return captionWidth(text, TICK_FONT) / 2 > toEdge ? toEdge : undefined
+  const half = captionWidth(text, TICK_FONT) / 2
+  const toRight = (1 - centre) * plotWidth
+  if (half > toRight) return { anchor: 'end', dx: toRight }
+  const toLeft = centre * plotWidth
+  return half > toLeft ? { anchor: 'start', dx: -toLeft } : undefined
 }
 
 /** The buckets of a band Date axis, or `null` for any other axis. */
@@ -882,8 +885,7 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
       : [Number.NaN, Number.NaN]
   // A label centred on a tick near the plot's left edge hangs left of it, under the gutter's
   // lowest y label: start-anchor it. `+value` is a Date's timestamp, or the number itself.
-  // On a band axis a label that hangs over the plot's right edge would make the engine shrink the
-  // plot: it is right-aligned to the edge instead (see `dx`).
+  // A band or category label that hangs over a plot edge is aligned to that edge instead (see `bandEdge`).
   const yRoom = opts.yRoom ?? Y_GUTTER
   const layout = (format: (v: ChartValue) => string) => {
     // With no y gutter (the labels sit inside the plot) and no margin, a label centred nearer an edge than half its
@@ -899,19 +901,16 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
     const anchor = ({ value }: { value: ChartValue }) => {
       const edge = edgeAnchor(value)
       if (edge !== undefined) return edge
-      if (model.band) {
-        return bandEdgeShift(model, value, format(value), opts.width, yRoom) === undefined
-          ? undefined
-          : ('end' as const)
-      }
+      if (model.band || model.kind === 'string')
+        return bandEdge(model, value, format(value), opts.width, yRoom)?.anchor
       const share = model.log
         ? (model.fraction(value as X) ?? Number.NaN)
         : (+value - leftEdgeX) / spanX
       return share >= 0 && share <= LEFT_EDGE_SHARE ? ('start' as const) : undefined
     }
     const dx = ({ value }: { value: ChartValue }) =>
-      model.band && edgeAnchor(value) === undefined
-        ? bandEdgeShift(model, value, format(value), opts.width, yRoom)
+      (model.band || model.kind === 'string') && edgeAnchor(value) === undefined
+        ? bandEdge(model, value, format(value), opts.width, yRoom)?.dx
         : undefined
     return { anchor, dx }
   }

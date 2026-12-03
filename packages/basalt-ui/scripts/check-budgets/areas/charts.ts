@@ -116,7 +116,9 @@ export const rows: readonly RowDef[] = [
     // data-extent line domain, the backing under a caption forced over a mark, the shortened band names, the held-run
     // band of a sparkline and the end labels' minimum plot.
     // 164800 -> 165000 (Issue 4313): 164808 B measured in CI; the band names are measured as the engine measures a centred tick.
-    ceiling: 165000,
+    // 165000 -> 165300 (Issue 4489): 165205 B measured; the tooltip's one spoken sentence (`core/tooltip-said`) and the
+    // left-edge anchor of a category label.
+    ceiling: 165300,
     measure: () => measureSource(THREE_KIND),
   },
 ]
@@ -167,6 +169,13 @@ export const raises: Raises = {
     },
   ],
   'charts-three-kind': [
+    {
+      from: 165000,
+      to: 165300,
+      consumer:
+        'free-planning-poker apps/site /analytics (Issue 4489): a screen reader hears a tooltip with its values, and the first category label stays off the y labels',
+      repo: 'basalt-ui',
+    },
     {
       from: 163700,
       to: 165000,
