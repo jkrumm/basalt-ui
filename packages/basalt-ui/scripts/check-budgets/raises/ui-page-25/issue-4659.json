@@ -1,0 +1,5 @@
+{
+  "by": 4,
+  "consumer": "basalt-ui's own playground (apps/playground kit forms render Autocomplete): the inline Autocomplete popup carries role presentation instead of an unnamed dialog (Issue 4659); 186539 B measured on the tree rebased onto master",
+  "repo": "basalt-ui"
+}

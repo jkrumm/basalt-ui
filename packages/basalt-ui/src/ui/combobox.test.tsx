@@ -1,3 +1,4 @@
+import axe from 'axe-core'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { useState } from 'react'
@@ -150,6 +151,35 @@ describe('combobox module', () => {
     expect(
       document.querySelector('[data-slot="combobox-chip"] button')?.getAttribute('aria-label'),
     ).toBe('Berlin entfernen')
+  })
+})
+
+describe('autocomplete popup semantics', () => {
+  test('an inline popup is no unnamed dialog: presentation, and axe finds no aria-dialog-name', async () => {
+    await open(
+      <Autocomplete items={ITEMS} inline defaultOpen>
+        <AutocompleteInput aria-label="City" />
+        <AutocompleteContent>
+          {(item: string) => (
+            <AutocompleteItem key={item} value={item}>
+              {item}
+            </AutocompleteItem>
+          )}
+        </AutocompleteContent>
+      </Autocomplete>,
+    )
+    const popup = document.querySelector('[data-slot="autocomplete-content"]')
+    expect(popup).not.toBeNull()
+    const result = await axe.run(document.body, {
+      rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
+    })
+    const unnamed = result.violations
+      .filter((v) => v.id === 'aria-dialog-name')
+      .flatMap((v) => v.nodes.map((n) => n.target.join(' ')))
+    expect({ role: popup?.getAttribute('role') ?? null, unnamed }).toEqual({
+      role: 'presentation',
+      unnamed: [],
+    })
   })
 })
 
