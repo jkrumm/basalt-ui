@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-post gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare release release-dry sync-self regen merge-guard quality-matrix browser-shell
+.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-gates check-pack check-pack-fast check-post gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare release release-dry sync-self regen merge-guard quality-matrix browser-shell
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -50,11 +50,15 @@ endif
 
 # The lead's local check (project.yaml `checks.fast`): the static gates, the builds, the unit tests the branch reaches
 # and the pack test. It runs no browser suite: CI runs those on the pull request head.
-check-fast: ## Local check for a lead: static gates, builds, the unit tests the branch reaches, pack-test; the browser suites run in the pull request's CI
+# Red-first: a failed run costs what ran before its first red, so the cheap gates that fail most often (the app doctors, the
+# agent-layer and contract gates) share the first static stretch and run before the unit step, the longest one. What only a
+# slot can prove stays in the slot: the unit tests the branch reaches, the builds of the apps, and the pack test, which
+# runs here only when the diff can change the tarball (scripts/pack-select.ts). CI's `gate` job runs it on every pull request head.
+check-fast: ## Local check for a lead: static gates, builds, the unit tests the branch reaches, pack-test when the diff can change the tarball; the browser suites run in the pull request's CI
 	@$(MAKE) --no-print-directory check-fragment
-	@$(static) $(MAKE) --no-print-directory check-build check-pre-static
+	@$(static) $(MAKE) --no-print-directory check-build check-pre-static check-gates
 	@$(MAKE) --no-print-directory test-fast
-	@$(static) $(MAKE) --no-print-directory check-playground-builds check-post
+	@$(static) $(MAKE) --no-print-directory check-playground-builds check-pack-fast
 
 # The release-notes gate (docs/release.md): a feat or fix commit that changes what an app can notice in packages/basalt-ui
 # adds a changie fragment. The commit check is local; the YAML check also runs in CI, independently of git history.
@@ -100,15 +104,25 @@ check-build:
 	@bun scripts/check-legacy-names.ts
 	@cd packages/basalt-ui && bun run build
 
-# The static steps after the suites: `check` and `check-fast` both run them.
-check-post:
+# The gates that read the built package and the tree, not a browser or the unit suite: `check-fast` runs them before its
+# unit step, `check` after its suites (`check-post`).
+check-gates:
+	@$(MAKE) --no-print-directory playground-doctor expression-doctor
 	@bun packages/basalt-ui/scripts/check-coverage.ts --check
 	@bun --smol packages/basalt-ui/scripts/check-agent-doc-drift.ts
 	@bun packages/basalt-ui/scripts/check-contract-frozen.ts
 	@bun packages/basalt-ui/src/ui/guard-completeness.ts
 	@bun test ./packages/basalt-ui/src/ui/primitive.contract.test.tsx ./packages/basalt-ui/tests/ui/contract
-	@$(MAKE) --no-print-directory playground-doctor expression-doctor
+
+check-pack:
 	@cd packages/basalt-ui && bun run pack-test
+
+# `check-fast`'s pack test: only when the diff can change the tarball (scripts/pack-select.ts prints why on stderr).
+check-pack-fast:
+	@if [ "$$(bun scripts/pack-select.ts --base $(or $(BASE),origin/master))" = yes ]; then $(MAKE) --no-print-directory check-pack; fi
+
+# The static steps after the suites: `check` runs them whole.
+check-post: check-gates check-pack
 
 # apps/playground and apps/expression are sibling `init --profile app` installs: sync places their gitignored root copies and must
 # leave every committed file in them as it is (a stale preset or AGENTS block fails here), then doctor passes every check.

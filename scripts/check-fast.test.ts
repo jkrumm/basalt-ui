@@ -28,9 +28,37 @@ describe('the check tiers', () => {
   test('check-fast runs the reached unit tests and no browser suite', () => {
     const fast = recipes('check-fast')
     expect(fast).toContain('scripts/unit-test.ts --changed')
-    expect(fast).toContain('pack-test')
+    expect(fast).toContain('check-pack')
     for (const [suite, pattern] of BROWSER_SUITES)
       expect({ suite, runs: pattern.test(fast) }).toEqual({ suite, runs: false })
+  })
+
+  test('check-fast runs its cheap gates before the unit step, so a red there costs no unit run', () => {
+    const fast = recipes('check-fast')
+    const unit = fast.indexOf('scripts/unit-test.ts --changed')
+    expect(unit).toBeGreaterThan(-1)
+    for (const gate of [
+      'check-coverage.ts',
+      'check-agent-doc-drift.ts',
+      'check-contract-frozen.ts',
+      'guard-completeness.ts',
+      'sync > /dev/null',
+    ]) {
+      const at = fast.indexOf(gate)
+      expect({ gate, before: at > -1 && at < unit }).toEqual({ gate, before: true })
+    }
+  })
+
+  test('check-fast runs the pack test only when scripts/pack-select.ts says the diff can change the tarball', () => {
+    expect(recipes('check-fast')).toContain('check-pack-fast')
+    expect(recipes('check-pack-fast')).toContain('scripts/pack-select.ts')
+    expect(recipes('check-pack')).toContain('bun run pack-test')
+  })
+
+  test('check runs the pack test whole', () => {
+    const full = recipes('check')
+    expect(full).toContain('bun run pack-test')
+    expect(full).not.toContain('pack-select')
   })
 
   test('check runs every browser suite', () => {
