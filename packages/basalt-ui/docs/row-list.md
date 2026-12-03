@@ -5,7 +5,7 @@ never when: 'the rows have several columns to compare (use a table), rank by one
 instead: [DataTable, BarList, EventList]
 subpath: basalt-ui/cards
 peers: []
-slots: [row-list, row-list-detail, row-list-label, row-list-main, row-list-meta, row-list-row, row-list-scroll-cue, row-list-target, row-list-value, row-list-value-detail]
+slots: [row-list, row-list-actions, row-list-detail, row-list-label, row-list-main, row-list-meta, row-list-row, row-list-scroll-cue, row-list-target, row-list-value, row-list-value-detail]
 ---
 
 # RowList
@@ -35,6 +35,7 @@ RowList<I = unknown>(props: RowListProps<I>): ReactElement
   items: readonly RowListItem[]  // Rows in display order: the list never re-sorts
   bodyRows?: number  // The body holds this many rows of height at every phase; more rows scroll
   actions?: readonly Action<RowListItem>[]  // What a row offers: a right click, a long press and Shift+F10 on it list these, then Open for a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value for one with a `value`
+  inlineActions?: 2 | 3 | 1  // How many of the `actions` that carry an `icon` also draw as icon buttons at the row's end, in order, so a reader on a touch screen reaches them without a long press: 1, 2 or 3
   lines?: 2 | 1  // Lines per row, 1 or 2 (a row with a `detail` or `valueDetail` is two)
   mono?: boolean  // Draw every label in the mono face with tabular figures: ids, hashes, paths
   separator?: "none" | "hairline"  // What sits between rows

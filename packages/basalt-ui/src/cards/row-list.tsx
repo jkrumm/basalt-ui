@@ -15,6 +15,10 @@ import { useRowsShown } from '../core/rows-shown'
 import { useMessages } from '../core/messages/use-messages'
 import { lists } from '../core/messages/lists'
 import { FrameHeadBand } from '../core/frame-head'
+import { actionEnabled } from '../core/action'
+import { readLabel } from '../core/label'
+import { useLocale } from '../core/use-locale'
+import { Button } from '../ui/button'
 import { Card, CardPhase, Inset } from '../ui/card'
 import { Status } from '../ui/status'
 import { bodyHeight, listRows, ROW_STEP, ScrollRegion } from './bar-list-scroll'
@@ -57,6 +61,16 @@ export type RowListProps<I = unknown> = FrameHead &
      * for one with a `value`. A row with none of `actions`, `href` and `onClick` keeps the browser's menu.
      */
     actions?: readonly Action<RowListItem>[] | undefined
+    /**
+     * How many of the `actions` that carry an `icon` also draw as icon buttons at the row's end, in
+     * order, so a reader on a touch screen reaches them without a long press: 1, 2 or 3. The menu
+     * keeps every action. Each button is named by its label and runs on its row; an action with an
+     * `href` is a link. A row without `actions` draws none.
+     *
+     * @example
+     * <RowList title="Rooms" items={rooms} actions={[pin, remove]} inlineActions={2} />
+     */
+    inlineActions?: 1 | 2 | 3 | undefined
     /** Lines per row, 1 or 2 (a row with a `detail` or `valueDetail` is two). Sets the body height. Default 1. */
     lines?: 1 | 2
     /** Draw every label in the mono face with tabular figures: ids, hashes, paths. */
@@ -107,6 +121,47 @@ function RowSkeleton({ rows, lines }: { rows: number; lines: 1 | 2 }): ReactElem
         </div>
       ))}
     </div>
+  )
+}
+
+/** The icon buttons beside a row's target: the first `inlineActions` actions that have an icon. */
+function RowButtons({
+  item,
+  actions,
+}: {
+  item: RowListItem
+  actions: readonly Action<RowListItem>[]
+}): ReactElement {
+  const locale = useLocale()
+  return (
+    <span data-slot="row-list-actions" className="flex shrink-0 items-center">
+      {actions.map(({ id, label, icon: Icon, href, run, destructive, loading, enabled }) => {
+        const name = readLabel(label, locale)
+        const live = actionEnabled(
+          { id, label, run, enabled, loading } as Action<RowListItem>,
+          item,
+        )
+        const link =
+          href === undefined ? {} : { nativeButton: false, render: <AppLink href={href} /> }
+        return (
+          <Button
+            key={id}
+            variant="ghost"
+            size="sm"
+            shape="icon"
+            aria-label={name}
+            title={name}
+            disabled={!live}
+            loading={loading?.(item) === true}
+            onClick={() => void run?.(item)}
+            {...(destructive === true && { className: 'text-bad' })}
+            {...link}
+          >
+            {Icon !== undefined && <Icon />}
+          </Button>
+        )
+      })}
+    </span>
   )
 }
 
@@ -232,6 +287,9 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
   const rowsShown = useRowsShown()
   const standard = useStandardActions()
   const actions = props.actions ?? []
+  const inline = actions
+    .filter((action) => action.icon !== undefined)
+    .slice(0, props.inlineActions ?? 0)
   const emptyState = itemsEmpty(empty, items.length === 0, t('lists.noRows'))
   const scrolls = items.length > rows && resolveFrame({ phase, empty: emptyState }, 'RowList').body
   return (
@@ -305,12 +363,14 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                               item.onClick === undefined && { tabIndex: 0 })}
                             className={cn(
                               'rounded-ctrl focus-ring focus-visible:-outline-offset-2',
-                              'data-popup-open:[&>*]:bg-accent',
-                              link !== undefined && '[&[data-focused]>*]:bg-accent',
+                              inline.length > 0 && 'flex items-center',
+                              'data-popup-open:[&>:first-child]:bg-accent',
+                              link !== undefined && '[&[data-focused]>:first-child]:bg-accent',
                               hairline && 'border-b border-grid last:border-b-0',
                             )}
                           >
                             <Row item={item} mono={mono} lines={lines} />
+                            {inline.length > 0 && <RowButtons item={item} actions={inline} />}
                           </li>
                         )}
                       </ObjectMenu>

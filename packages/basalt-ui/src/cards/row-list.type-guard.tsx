@@ -21,6 +21,20 @@ export const validRows: ReactElement = (
   <RowList title="Open Issues" items={items} lines={2} mono separator="hairline" bodyRows={6} />
 )
 
+export const rowsInlineActions: ReactElement = (
+  <RowList
+    title="Rooms"
+    items={items}
+    actions={[{ id: 'pin', label: 'Pin', icon: () => null, run: () => undefined }]}
+    inlineActions={2}
+  />
+)
+
+export const rowsInlineActionsCap: ReactElement = (
+  // @ts-expect-error a row draws at most three buttons
+  <RowList title="Rooms" items={items} inlineActions={4} />
+)
+
 export const rowsNoClassName: ReactElement = (
   // @ts-expect-error a composite takes no styling channel
   <RowList title="Open Issues" items={items} className="p-8" />
