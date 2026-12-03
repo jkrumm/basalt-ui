@@ -74,7 +74,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | site-changelog | SiteChangelog | clean | no directive | 77.2 kB | 6.0 kB | 39.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: anchored release notes; the version column is CSS-sticky. |
 | callout | Callout | clean | no directive | 80.9 kB | 9.7 kB | 40.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static note; no behaviour. |
 | prose | Prose | clean | no directive | 76.7 kB | 5.5 kB | 40.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: typography only. |
-| page | Page, PageBar, PageSummary, Section, CardGrid | clean | client:visible | 215.1 kB | 143.9 kB | 40.1 kB | Static picture first, the island adds behaviour: action buttons need JS; the frame, title, summary and figures are the static picture. client:visible, up to 143.9 kB further (client:idle above the fold). |
+| page | Page, PageBar, PageSummary, Section, CardGrid | clean | client:visible | 216.2 kB | 145.0 kB | 40.1 kB | Static picture first, the island adds behaviour: action buttons need JS; the frame, title, summary and figures are the static picture. client:visible, up to 145.0 kB further (client:idle above the fold). |
 | empty-state | EmptyState | clean | no directive | 87.7 kB | 16.4 kB | 40.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: the cause line and the link action are drawn at rest; the filtered reset needs JS and is not shown. |
 | facts | Facts | clean | no directive | 73.1 kB | 1.9 kB | 40.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: a definition list is drawn at rest. |
 | inner-nav | InnerNav | fails | none works | 177.4 kB | 106.3 kB | 40.1 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
@@ -121,7 +121,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | cards | 9 | 0 | 143.1 kB | 159.4 kB | 159.3 kB | 159.3 kB |
 | table | 4 | 0 | 369.1 kB | 386.7 kB | 386.6 kB | 386.6 kB |
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
-| page | 19 | 0 | 217.6 kB | 312.9 kB | 312.8 kB | 407.4 kB |
+| page | 19 | 0 | 218.7 kB | 312.9 kB | 312.8 kB | 407.4 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
 | charts | 8 | 0 | 232.9 kB | 252.4 kB | 252.3 kB | 252.3 kB |
 
@@ -199,7 +199,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - site-changelog: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - callout: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - prose: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
-- page: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
+- page: Issue 4411: cn() merges the Tailwind steps and shadcn names bridge.css restores
 - empty-state: common.retryOn joins the shared message table every frame reads (Issue 4315)
 - facts: Issue 4029: cell kinds take a toned delta, a unit in the cell, a richer entity and a phone card that fits; the new classes and the compact duration reach every part
 - inner-nav: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
@@ -239,7 +239,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: common.retryOn joins the shared message table every frame reads (Issue 4315)
 - family table: common.retryOn joins the shared message table the table error arm reads (Issue 4315)
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family page: the final review part fixes (Issue 4250): frames print their phase only when fed one, the error dot, the segment token in cn, the rem prose rhythm
+- family page: Issue 4411: cn() merges the Tailwind steps and shadcn names bridge.css restores
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family charts: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
 
