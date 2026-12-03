@@ -64,6 +64,10 @@ at all:
 bunx basalt-ui tokens:css --out src/tokens.css
 ```
 
+A standalone HTML document that inlines its styles takes only the tokens it uses: `--pick canvas,ink,hairline`
+keeps those and the ones their values reference, light by default and dark by `data-theme` or the OS
+setting. `--check` fails a stale copy.
+
 ### 2. Scaffold the app and the repo doctrine (`basalt-ui init`)
 
 ```bash

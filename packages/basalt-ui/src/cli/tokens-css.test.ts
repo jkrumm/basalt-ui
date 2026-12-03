@@ -152,6 +152,73 @@ describe('tokens:css', () => {
   })
 })
 
+/** Every `var(--basalt-*)` in the sheet names a token the sheet declares. */
+const dangling = (css: string): string[] =>
+  [...css.matchAll(/var\((--basalt-[\w-]+)/g)]
+    .map(([, name = '']) => name)
+    .filter((name) => !css.includes(`${name}:`))
+
+const declared = (css: string): string[] => [
+  ...new Set([...css.matchAll(/^\s*(--basalt-[\w-]+):/gm)].map(([, name = '']) => name)),
+]
+const bare = (name: string): string => name.slice('--basalt-'.length)
+
+describe('tokens:css --pick', () => {
+  it('emits the named tokens and what they reference, in light, dark and OS-dark blocks', () => {
+    const css = emit(['--pick', 'canvas,hairline,radius-card'])
+    expect(declared(css).toSorted()).toEqual([
+      '--basalt-canvas',
+      '--basalt-hairline',
+      '--basalt-ink',
+      '--basalt-radius-card',
+    ])
+    expect(css).toContain(":root[data-theme='dark'] {")
+    expect(css).toContain('@media (prefers-color-scheme: dark)')
+    expect(css).toContain('color-scheme: light;')
+    expect(css).not.toMatch(/\{\s*\}/)
+  })
+
+  it('leaves no dangling reference, whatever the token', () => {
+    const all = declared(emit([]))
+    expect(all.length).toBeGreaterThan(70)
+    for (const name of all) {
+      const css = emit(['--pick', bare(name)])
+      expect(declared(css)).toContain(name)
+      expect(dangling(css)).toEqual([])
+      expect(css).not.toMatch(/\{\s*\}/)
+    }
+  })
+
+  it('with every name emits the full sheet', () => {
+    expect(body(['--pick', declared(emit([])).map(bare).join(',')])).toBe(body([]))
+  })
+
+  it('the emitter refuses pick on a tenant sheet instead of ignoring it', () => {
+    const options = { version: VERSION, selector: ':root[data-x]', pick: ['ink'] }
+    expect(() => emitTokensCss(options)).toThrow('pick')
+  })
+
+  it('passes the CLI flag schema', () => {
+    const { value } = capture(() => run(['tokens:css', '--pick', 'ink', '--out', 'out.css'], dir))
+    expect(value).toBe(0)
+    expect(read('out.css')).toContain('--basalt-ink:')
+  })
+
+  it.each([
+    [['--extra', 'basalt.tokens.ts', '--pick', 'ink'], '--pick'],
+    [['--pick', 'canvas,nope'], 'nope'],
+    [['--pick', ','], '--pick'],
+    [['--pick', 'ink', '--format', 'json'], '--pick'],
+    [['--pick', 'ink', '--accents', 'teal'], '--pick'],
+    [['--pick', 'ink', '--selector', ':root[data-x]'], '--pick'],
+  ])('rejects %j, naming %s', (flags, named) => {
+    const { value, log } = capture(() => tokensCss([...flags, '--out', 'out.css'], dir))
+    expect(value).toBe(1)
+    expect(log).toContain(named)
+    expect(existsSync(resolve(dir, 'out.css'))).toBe(false)
+  })
+})
+
 describe('tokens:css — the 2.x flags are gone', () => {
   const removed: [string, string[]][] = [
     ['--only', ['--only', 'core']],

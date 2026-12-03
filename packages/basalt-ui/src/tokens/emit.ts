@@ -44,6 +44,11 @@ export type EmitOptions = {
    * above the default sheet's 0-2-0 whatever the source order.
    */
   selector?: string
+  /**
+   * Cut the full sheet down to these tokens (named without the `--basalt-` prefix) and the ones their
+   * values reference, for a standalone document that loads no basalt sheet. Not for a tenant sheet.
+   */
+  pick?: readonly string[]
 }
 
 type Side = 'light' | 'dark'
@@ -165,12 +170,14 @@ export function emitDerived(derived: DerivedV3, options: EmitOptions): string {
   const tokens = resolveTokens(undefined, derived)
   const header = provenanceHeader(options.version, options.command ?? 'basalt-ui tokens:css')
 
+  if (options.selector !== undefined && options.pick !== undefined)
+    throw new Error('pick cuts the full sheet; a tenant sheet (selector) takes none')
+
   if (options.selector !== undefined)
     return header + tenantBlocks(tokens, resolveTokens(DEFAULT_DERIVE_V3_CONFIG), options.selector)
 
   const pairs = tokens.filter((t) => isPair(t.value))
-  return (
-    header +
+  const sheet =
     colorBlocks(
       {
         light: ":root,\n:root[data-theme='light']",
@@ -179,9 +186,41 @@ export function emitDerived(derived: DerivedV3, options: EmitOptions): string {
       },
       pairs,
       true,
-    ) +
-    scalarBlocks(tokens)
-  )
+    ) + scalarBlocks(tokens)
+  return header + (options.pick === undefined ? sheet : pickDeclarations(sheet, options.pick))
+}
+
+/** One emitted `--basalt-*` declaration line: the name and its value. */
+const DECLARATION = /^[ \t]*(--basalt-[\w-]+): (.*);\n/gm
+/** A rule or at-rule with nothing left inside, a multi-line selector included. */
+const EMPTY_RULE = /(?:^[^\n{};]*,\n)*^[^\n{};]*\{\n(?:[ \t]*\n)*[ \t]*\}\n/gm
+
+/**
+ * The sheet cut down to `names` and every token their values reference, so each `var()` still resolves.
+ * Selectors, scheme blocks and `color-scheme` stay as in the full sheet; rules left empty are dropped.
+ * @throws Error naming each name the sheet does not declare.
+ */
+function pickDeclarations(sheet: string, names: readonly string[]): string {
+  const values = new Map<string, string>()
+  for (const [, name = '', value = ''] of sheet.matchAll(DECLARATION))
+    values.set(name, `${values.get(name) ?? ''} ${value}`)
+  const unknown = names.filter((n) => !values.has(`--basalt-${n}`))
+  if (unknown.length > 0)
+    throw new Error(
+      `--pick: no such token: ${unknown.join(', ')} (name them without --basalt-, as in canvas,ink)`,
+    )
+  const keep = new Set(names.map((n) => `--basalt-${n}`))
+  // A Set visits what is added while it is walked, so this closes over references of references.
+  for (const name of keep)
+    for (const [, ref = ''] of (values.get(name) ?? '').matchAll(/var\(\s*(--basalt-[\w-]+)/g))
+      if (values.has(ref)) keep.add(ref)
+  let out = sheet.replace(DECLARATION, (line, name: string) => (keep.has(name) ? line : ''))
+  // Repeated: dropping the rules inside an at-rule is what empties the at-rule.
+  for (let previous = ''; previous !== out;) {
+    previous = out
+    out = out.replace(EMPTY_RULE, '')
+  }
+  return out
 }
 
 /** The color roles of `tokens` that differ from `baseline`, scoped to `selector`; empty when none do. */
@@ -195,7 +234,7 @@ function tenantBlocks(
   return changed.length === 0 ? '' : colorBlocks(selectors, changed, false)
 }
 
-export type EmitAccentsOptions = Omit<EmitOptions, 'selector'> & {
+export type EmitAccentsOptions = Omit<EmitOptions, 'selector' | 'pick'> & {
   /** The accents the app ships, by name; each becomes one `:root[data-accent='<name>']` block. */
   accents: readonly AccentName[]
 }
