@@ -123,8 +123,10 @@ check-gates:
 	@bun packages/basalt-ui/src/ui/guard-completeness.ts
 	@bun test ./packages/basalt-ui/src/ui/primitive.contract.test.tsx ./packages/basalt-ui/tests/ui/contract
 
+# The heap is pinned: node sizes its default from the memory ceiling of the step host's container (the step's learned peak
+# times 1.5), and under 1.7 GiB that is about 870 MB, where the build's tsc6 dies of it.
 check-pack:
-	@cd packages/basalt-ui && bun run pack-test
+	@cd packages/basalt-ui && NODE_OPTIONS="$$NODE_OPTIONS --max-old-space-size=1536" bun run pack-test
 
 # `check-fast`'s pack test: only when the diff can change the tarball (scripts/pack-select.ts prints why on stderr; a selector that fails runs it).
 check-pack-fast:
