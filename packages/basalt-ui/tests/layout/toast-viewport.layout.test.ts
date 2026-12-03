@@ -170,6 +170,42 @@ layout('toast viewport', () => {
         })
         expect(violations).toEqual([])
       })
+
+      test('adding, replacing and closing toasts shift no layout (CLS)', async () => {
+        const page = await open(viewport)
+        await page.raw.evaluate(() => {
+          type Shift = { value: number; sources: string[] }
+          const shifts: Shift[] = []
+          ;(window as unknown as { layoutShifts: Shift[] }).layoutShifts = shifts
+          new PerformanceObserver((list) => {
+            for (const raw of list.getEntries()) {
+              const entry = raw as unknown as {
+                value: number
+                hadRecentInput: boolean
+                sources: { node: Element | null }[]
+              }
+              if (entry.hadRecentInput) continue
+              shifts.push({
+                value: entry.value,
+                sources: entry.sources.map(
+                  (s) => s.node?.getAttribute('data-slot') ?? s.node?.nodeName ?? 'none',
+                ),
+              })
+            }
+          }).observe({ type: 'layout-shift', buffered: false })
+        })
+        await press(page, 'tv-error')
+        await press(page, 'tv-keyed')
+        await press(page, 'tv-keyed')
+        await page.raw.evaluate(() => {
+          document.querySelector<HTMLElement>('[data-slot="toast-close"]')?.click()
+        })
+        await page.settle()
+        const shifts = await page.raw.evaluate(
+          () => (window as unknown as { layoutShifts: unknown[] }).layoutShifts,
+        )
+        expect(shifts).toEqual([])
+      })
     })
   }
 })

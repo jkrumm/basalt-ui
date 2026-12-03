@@ -16,7 +16,7 @@ import { buttonVariants } from './button'
  * toastViewportVariants()
  */
 export const toastViewportVariants = cva(
-  'fixed right-4 bottom-4 z-toast flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2 outline-none',
+  'fixed right-4 bottom-4 z-toast h-0 w-[calc(100%-2rem)] max-w-sm outline-none',
 )
 
 /**
@@ -26,8 +26,11 @@ export const toastViewportVariants = cva(
  * @example
  * toastVariants({ tone: 'bad' })
  */
+// The toasts stack by transform on a zero-height viewport: Base UI's --toast-offset-y is the sum of the
+// heights above, --toast-index the gap count. A transform is not layout, so adding or replacing a toast
+// records no layout shift; a list in flow would move the viewport and every toast in it.
 export const toastVariants = cva(
-  'relative flex items-start gap-3 rounded-card bg-popover p-3 before:mt-1.5 before:size-2 before:shrink-0 before:rounded-full text-foreground shadow-overlay transition-[opacity,translate] duration-fast ease-enter data-ending-style:ease-exit data-starting-style:translate-y-2 data-starting-style:opacity-0 data-ending-style:translate-y-2 data-ending-style:opacity-0 motion-reduce:transition-none',
+  'absolute inset-x-0 bottom-0 flex items-start gap-3 rounded-card bg-popover p-3 [transform:translateY(calc(var(--toast-offset-y)*-1_-_var(--toast-index)*var(--spacing)*2))] before:mt-1.5 before:size-2 before:shrink-0 before:rounded-full text-foreground shadow-overlay transition-[opacity,translate] duration-fast ease-enter data-ending-style:ease-exit data-starting-style:translate-y-2 data-starting-style:opacity-0 data-ending-style:translate-y-2 data-ending-style:opacity-0 motion-reduce:transition-none',
   {
     variants: {
       tone: {
