@@ -71,9 +71,9 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/rules/basalt-state.md': 45,
   'agent/rules/basalt-charts.md': 39, // the raw `Intl` line is format-home's now (Issue 3946)
   'agent/skills/basalt-app/SKILL.md': 85, // + the docs and parts row
-  'agent/skills/basalt-design/SKILL.md': 50, // + which surface; a map of short lines; AGENT_BYTE_BUDGETS is the bar that binds
+  'agent/skills/basalt-design/SKILL.md': 51, // + which surface; a map of short lines; AGENT_BYTE_BUDGETS is the bar that binds; + the command-feedback row (Issue 4549)
   'agent/skills/basalt-charts/SKILL.md': 25,
-  'agent/templates/AGENTS-block.md.tpl': 15, // under 1.5 kB rendered; imports nothing; names every skill and, through {{RULES_AT}}, where the rules are
+  'agent/templates/AGENTS-block.md.tpl': 17, // under 1.5 kB rendered; imports nothing; names every skill and, through {{RULES_AT}}, where the rules are; + the feedback and icons paragraph (Issue 4549)
   'agent/templates/AGENTS-block.tokens.md.tpl': 11, // the tokens-profile variant
   'agent/rules/basalt-site.md': 35, // + format-home (Issue 3946)
   'agent/skills/basalt-site/SKILL.md': 43,
@@ -91,9 +91,9 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
  */
 export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/SKILL.md': 10_148, // + the docs and parts verbs (reach-guidance); setup and migration moved to references/setup.md and references/migrate.md
-  'agent/skills/basalt-design/SKILL.md': 7_471, // + the data lines, the ladder, which surface and the plan the reviewer reads (reach-guidance)
+  'agent/skills/basalt-design/SKILL.md': 7_741, // + the data lines, the ladder, which surface and the plan the reviewer reads (reach-guidance); + the command-feedback row (Issue 4549)
   'agent/skills/basalt-charts/SKILL.md': 7_987, // + Waterfall, RangeNavigator and the advanced pointer (Issue 3300); under the 8,000 bar
-  'agent/templates/AGENTS-block.md.tpl': 842, // the rule list, skill descriptions and reviewer purpose are the shipped files' own
+  'agent/templates/AGENTS-block.md.tpl': 1_022, // the rule list, skill descriptions and reviewer purpose are the shipped files' own; + the feedback and icons paragraph (Issue 4549)
   'agent/skills/basalt-site/SKILL.md': 4_112,
   'agent/templates/AGENTS-block.site.md.tpl': 761,
   'agent/reviewer/rubric-site.md': 8_125, // the content rubric: a site's article, section and block (rc-t3-shot)
@@ -149,7 +149,7 @@ export const GENERATED_REFERENCES: ReadonlySet<string> = new Set([
  * can be satisfied by adding a sixth rule file or a fourth skill. The seeded `DESIGN.md.tpl` is
  * the consumer's own file after `init`, so it is outside the sum.
  */
-export const AGENT_LAYER_TOTAL_BUDGET = 408 // rules 233, skills 160, block 15
+export const AGENT_LAYER_TOTAL_BUDGET = 411 // rules 233, skills 161, block 17 (Issue 4549: the command-feedback row and paragraph)
 
 /**
  * Assert the 9 invariants against the live SURFACES + the shipped agent layer.
