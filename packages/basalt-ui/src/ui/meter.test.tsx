@@ -14,6 +14,42 @@ const ZONES: [MeterZone, MeterZone, MeterZone] = [
 ]
 
 describe('meter module', () => {
+  test('a bare scale draws the track alone and keeps its name', () => {
+    const { container, getByRole } = render(<Meter bare sentence="Load" value={1} max={2} />)
+    const meter = getByRole('meter')
+    expect(meter.getAttribute('aria-label')).toBe('Load')
+    expect(meter.getAttribute('data-form')).toBe('bare')
+    expect(container.querySelector('[data-readout]')).toBeNull()
+  })
+
+  test('a bare scale keeps a stub of fill for a small value, and none at zero', () => {
+    const { container, rerender } = render(<Meter bare sentence="Load" value={0.02} max={1} />)
+    expect(container.querySelector('[data-fill]')?.className).toContain('min-w-1')
+    rerender(<Meter bare sentence="Load" value={0} max={1} />)
+    expect(container.querySelector('[data-fill]')?.className).not.toContain('min-w-1')
+  })
+
+  test('parts: quiet overrides the strength of a tone, either way', () => {
+    const { container } = render(
+      <Meter
+        sentence="Runs"
+        parts={[
+          { label: 'In work', value: 3, tone: 'info' },
+          { label: 'Checking', value: 2, tone: 'info', quiet: true },
+          { label: 'Idle', value: 1, tone: 'neutral', quiet: false },
+          { label: 'Done', value: 1, tone: 'good' },
+        ]}
+      />,
+    )
+    const cls = (label: string) =>
+      container.querySelector(`[data-part="${label}"]`)?.className ?? ''
+    expect(cls('In work')).toContain('bg-info')
+    expect(cls('In work')).not.toContain('bg-info/55')
+    expect(cls('Checking')).toContain('bg-info/55')
+    expect(cls('Idle')).not.toContain('bg-muted-foreground/55')
+    expect(cls('Done')).toContain('bg-good/55')
+  })
+
   test('the part carries data-slot and meterParts lists it', () => {
     const { container } = render(<Meter sentence="Load" value={1} max={2} />)
     const slots = [...container.querySelectorAll('[data-slot]')].map((el) =>

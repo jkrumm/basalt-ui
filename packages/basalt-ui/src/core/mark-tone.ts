@@ -37,6 +37,13 @@ export const MARK_COMMON: Tone = 'good'
 export const isQuietTone = (tone: Tone, common: Tone = MARK_COMMON): boolean =>
   tone === 'neutral' || tone === common
 
-/** The fill class of one mark: quiet for `neutral` and the common tone, full otherwise. */
-export const markFill = (tone: Tone, common: Tone = MARK_COMMON): string =>
-  (isQuietTone(tone, common) ? MARK_QUIET : MARK_FULL)[tone]
+/**
+ * The fill class of one mark: quiet for `neutral` and the common tone, full otherwise. `quiet`
+ * overrides that for one mark: `true` draws any tone quiet (two parts of one hue told apart),
+ * `false` draws any tone, `neutral` included, at full strength.
+ */
+export const markFill = (
+  tone: Tone,
+  common: Tone = MARK_COMMON,
+  quiet?: boolean | undefined,
+): string => ((quiet ?? isQuietTone(tone, common)) ? MARK_QUIET : MARK_FULL)[tone]

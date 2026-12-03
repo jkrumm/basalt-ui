@@ -20,7 +20,10 @@ each as wide as its share, with an optional `legend`. In segments and parts the 
 meter shows and is its accessible name; the track is hidden from assistive tech. `format` prints
 a value (default the page locale's number) and `caption` the words after it that name it on screen
 ("US$13.89 spent", "of 150 listed"). `ticks` mark a range's ends or a limit on the track, `cause`
-says why in a line under the readout. A stacked scale is an 8 px track and a 16 px readout under a
+says why in a line under the readout. `bare` draws a scale as the track alone, with no readout
+and no zones, for a table cell or a status strip whose words sit elsewhere; a value above the
+minimum always keeps a 4 px stub of fill. A part's `quiet` overrides the strength its tone gets
+from the rule above, so two parts of one hue read apart. A stacked scale is an 8 px track and a 16 px readout under a
 4 px gap, so 28 px (a tick row adds 20, a `cause` its lines); a `StatCard` `height` below that
 clips the readout, so a meter in its chart slot sets `height={28}` at least. A list of meters
 joins one `useChartFocus` through the seam: the list spreads `focus.target`, each meter
@@ -32,20 +35,21 @@ joins one `useChartFocus` through the seam: the list spreads `focus.target`, eac
 
 ```ts
 Meter(props: MeterProps): ReactElement
-  // either value + max, segments + caption or parts
+  // either value + max, value + max + bare, segments + caption or parts
   sentence: string  // What the meter shows, in one sentence ("ROAS 4.3x against a 2.5x target"): its accessible name
-  value?: number | null
-  min?: number  [with value]
-  max?: number  [with value | parts]
-  zones?: readonly [MeterZone, MeterZone, ...MeterZone[]]  [with value]
-  format?: (v: number) => string  [with value | parts]
-  caption?: string  // Words after the value that name it on screen: "spent", "of 150 listed"
+  value?: number | null  [with bare]
+  min?: number  [with bare]
+  max?: number  [with bare | parts]
+  zones?: readonly [MeterZone, MeterZone, ...MeterZone[]]
+  format?: (v: number) => string  [with bare | parts]
+  caption?: string  [with segments | parts]  // Words after the value that name it on screen: "spent", "of 150 listed"
   className?: string  // Layout only (`max-w-xs`, `mt-2`)
-  cause?: string  // Why the meter reads as it does, one muted line under the readout ("70 % under 0.40")
-  tone?: "neutral" | "accent" | "good" | "warn" | "bad" | "info" | null  [with value]
-  ticks?: readonly [number] | readonly [number, number]  [with value]  // One or two values marked across the track, each with its `format`ted number under it: a range's two ends or one limit
-  target?: number  [with value]  // The bar a value is read against (a bullet bar): one tall tick across the track
-  layout?: "inline" | "stacked"  [with value | parts]  // `inline` writes the readout beside the track on one line
+  cause?: string  [with segments | parts]  // Why the meter reads as it does, one muted line under the readout ("70 % under 0.40")
+  tone?: "neutral" | "accent" | "good" | "warn" | "bad" | "info" | null  [with bare]
+  bare?: true
+  ticks?: readonly [number] | readonly [number, number]  // One or two values marked across the track, each with its `format`ted number under it: a range's two ends or one limit
+  target?: number  [with bare]  // The bar a value is read against (a bullet bar): one tall tick across the track
+  layout?: "inline" | "stacked"  [with parts]  // `inline` writes the readout beside the track on one line
   segments?: readonly MeterSegment[]
   parts?: readonly MeterPart[]
   verdict?: string  [with segments]  // The verdict word beside the count ("At risk")
