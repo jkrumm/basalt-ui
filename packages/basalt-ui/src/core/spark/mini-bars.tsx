@@ -268,12 +268,11 @@ function Mark(props: {
         // The data end is rounded: the top of a bar above zero, the bottom of one below.
         (row.v ?? 0) < 0 ? 'rounded-b-[3px]' : 'rounded-t-[3px]',
         zero && 'h-px',
-        // Lifted onto the zero line, unless that line is the strip's top edge: then it stays inside.
-        zero && rect.y > 0 && '-translate-y-full',
         paint ?? (on ? '' : 'bg-foreground/34 dark:bg-foreground/38'),
       )}
       style={{
-        top: `${rect.y}%`,
+        // A zero's tick ends on the zero line and never starts above the strip's top edge.
+        top: zero ? `max(0px, calc(${rect.y}% - 1px))` : `${rect.y}%`,
         height: zero ? undefined : `${rect.height}%`,
         ...(on && !toned ? { background: 'var(--basalt-spark-now, var(--color-foreground))' } : {}),
       }}

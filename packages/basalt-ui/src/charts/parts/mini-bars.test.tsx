@@ -89,9 +89,9 @@ describe('MiniBars', () => {
 
   test('a zero on the top edge stays inside the strip; one on the baseline is lifted onto it', () => {
     const [topZero] = bars(dom(<MiniBars points={[0, -4]} sentence="S" height={40} />))
-    expect(topZero?.className).not.toContain('-translate-y-full')
+    expect(topZero?.getAttribute('style')).toContain('max(0px, calc(0% - 1px))')
     const [, baseZero] = bars(dom(<MiniBars points={[4, 0]} sentence="S" height={40} />))
-    expect(baseZero?.className).toContain('-translate-y-full')
+    expect(baseZero?.getAttribute('style')).toContain('max(0px, calc(100% - 1px))')
   })
 
   test('a pooled strip shrinks its gap to the box: the gap is capped by the room 120 one-pixel items leave', () => {
