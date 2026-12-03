@@ -6,7 +6,7 @@ import type { BasaltMessages } from './index'
  * controls. Their own area, so a page that draws no chain (a `DataTable`, a `RowList`) ships none.
  */
 export type ChainMessages = Record<
-  'chain.blocks' | 'chain.fit' | 'chain.focusNone' | 'chain.controls',
+  'chain.blocks' | 'chain.planned' | 'chain.fit' | 'chain.focusNone' | 'chain.controls',
   string
 > &
   Record<'chain.zoomLevel', (f: Format, scale: number) => string> &
@@ -17,6 +17,7 @@ export type ChainMessages = Record<
 
 export const chain = {
   'chain.blocks': 'Blocks',
+  'chain.planned': 'Planned',
   'chain.waitsOn': (_f, names) => `Waits on ${names}`,
   'chain.alsoWaitsOn': (_f, names) => `Also waits on ${names}`,
   'chain.fit': 'Fit to width',

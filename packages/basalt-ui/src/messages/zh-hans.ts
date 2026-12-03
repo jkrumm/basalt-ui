@@ -143,6 +143,7 @@ export const zhHans: BasaltMessages = {
 
   // chain
   'chain.blocks': '阻塞',
+  'chain.planned': '计划中',
   'chain.waitsOn': (_f, names) => `等待：${names}`,
   'chain.alsoWaitsOn': (_f, names) => `还在等待：${names}`,
   'chain.fit': '适应宽度',

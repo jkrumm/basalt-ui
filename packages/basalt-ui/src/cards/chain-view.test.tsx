@@ -3,10 +3,11 @@
  * or done, the warn outline on a node waiting on an open blocker, a node's waits named for a reader,
  * the narrow nested list, and a focus shared with a list of the same records.
  */
-import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import type { ReactElement } from 'react'
 import { useChartFocus } from '../charts/focus'
+import { installLayoutDoubles, restoreLayoutDoubles, resizeTo } from '../page/page.test-support'
 import { ChainView } from './chain-view'
 import type { ChainViewProps } from './chain-view'
 
@@ -34,6 +35,18 @@ const graph = (root: HTMLElement): HTMLElement =>
   root.querySelector<HTMLElement>('[data-slot="chain-graph"]')!
 const node = (root: HTMLElement, id: string): HTMLElement =>
   graph(root).querySelector<HTMLElement>(`[data-slot="chain-node"][data-id="${id}"]`)!
+
+const Icon = (): ReactElement => <svg data-record-icon="" />
+
+function ReversedFocus(): ReactElement {
+  // The focus items run in another order than the nodes: the chain maps them by id.
+  const focus = useChartFocus(TASKS.toReversed(), { announce: (t) => t.title })
+  return (
+    <div data-index={focus.index}>
+      <ChainView {...props({ focus })} />
+    </div>
+  )
+}
 
 describe('ChainView', () => {
   test('one node per record and one edge per known blocker, drawn as blocks or done', () => {
@@ -77,6 +90,79 @@ describe('ChainView', () => {
     expect(onActivate).toHaveBeenCalledWith(TASKS[2])
   })
 
+  test('record faces carry independent links, metadata and state in both layouts', () => {
+    const onActivate = mock(() => undefined)
+    const { container } = render(
+      <ChainView
+        {...props({
+          nodes: TASKS.slice(0, 2),
+          nodeSize: { width: 320, height: 144 },
+          onActivate,
+          face: (task) => ({
+            title: task.title,
+            planned: task.id === 'b',
+            selected: task.id === 'b',
+            href: '#record',
+            icon: Icon,
+            meta: [{ label: 'Console', href: '#project' }, { label: '#4455' }, { label: 'Lead' }],
+            reason: { label: 'Not before Monday', icon: Icon },
+            age: '3 days ago',
+          }),
+        })}
+      />,
+    )
+    const record = node(container, 'b')
+    const narrow = container.querySelectorAll('[data-slot="chain-list-node"]')[1]!
+    for (const card of [record, narrow]) {
+      const link = within(card as HTMLElement).getByRole('link', {
+        name: 'Network',
+        description: 'Not before Monday. 3 days ago. Planned. Waits on Provision',
+      })
+      expect(link.getAttribute('href')).toBe('#record')
+      const project = card.querySelector('a[href="#project"]')
+      expect(link.getAttribute('aria-current')).toBe('true')
+      expect(project?.textContent).toBe('Console')
+      expect(project?.parentElement?.closest('a')).toBeNull()
+      expect(card.querySelector('[data-selected][data-planned]')?.className).toContain(
+        'border-dashed',
+      )
+      expect(card.querySelectorAll('[data-record-icon]')).toHaveLength(2)
+      expect(card.textContent).toContain('#4455Lead')
+      expect(card.textContent).toContain('Not before Monday3 days ago')
+      fireEvent.click(link, { ctrlKey: true })
+      fireEvent(link, new MouseEvent('auxclick', { bubbles: true, button: 1 }))
+    }
+    expect(onActivate).not.toHaveBeenCalled()
+    expect(record.style.width).toBe('320px')
+    expect(record.style.height).toBe('144px')
+    expect(graph(container).querySelector('[data-slot="chain-edge"]')?.getAttribute('d')).toBe(
+      'M 320 72 L 384 72',
+    )
+    expect(container.querySelector('[data-slot="chain-legend"]')?.textContent).toContain('Planned')
+  })
+
+  test('a fit request waits for revealed nodes and runs once per key', () => {
+    installLayoutDoubles()
+    try {
+      const fitRequest = { key: 'opened-1', ids: ['c', 'd'] }
+      const { container, rerender } = render(
+        <ChainView {...props({ nodes: TASKS.slice(0, 2), fitRequest })} />,
+      )
+      const viewport = graph(container)
+      expect(viewport.hasAttribute('data-fitted')).toBe(true)
+      rerender(<ChainView {...props({ fitRequest })} />)
+      expect(viewport.hasAttribute('data-fitted')).toBe(false)
+      fireEvent.keyDown(viewport, { key: '0' })
+      resizeTo(900)
+      expect(viewport.hasAttribute('data-fitted')).toBe(true)
+      rerender(<ChainView {...props({ fitRequest: { ...fitRequest, key: 'opened-2' } })} />)
+      expect(viewport.hasAttribute('data-fitted')).toBe(false)
+    } finally {
+      cleanup()
+      restoreLayoutDoubles()
+    }
+  })
+
   test('with a shared focus the graph is one tab stop whose Enter activates the focused node; the narrow list stays tabbable', () => {
     const onActivate = mock(() => undefined)
     function Shared(): ReactElement {
@@ -102,18 +188,11 @@ describe('ChainView', () => {
   })
 
   test('a shared focus marks the node, dims the edges that do not touch it, and a node sets it', () => {
-    const seen: { index: number | null } = { index: null }
-    function Shared(): ReactElement {
-      // The focus items run in another order than the nodes: the chain maps them by id.
-      const focus = useChartFocus(TASKS.toReversed(), { announce: (t) => t.title })
-      seen.index = focus.index
-      return <ChainView {...props({ focus })} />
-    }
-    const { container } = render(<Shared />)
+    const { container } = render(<ReversedFocus />)
     act(() => {
       fireEvent.pointerEnter(node(container, 'b'))
     })
-    expect(seen.index).toBe(2)
+    expect(container.firstElementChild?.getAttribute('data-index')).toBe('2')
     expect(node(container, 'b').hasAttribute('data-focused')).toBe(true)
     const lit = [...graph(container).querySelectorAll('[data-slot="chain-edge"]')].filter(
       (e) => e.getAttribute('opacity') === '1',

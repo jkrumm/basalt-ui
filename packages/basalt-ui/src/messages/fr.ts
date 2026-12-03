@@ -150,6 +150,7 @@ export const fr: BasaltMessages = {
 
   // chain
   'chain.blocks': 'Bloque',
+  'chain.planned': 'Prévu',
   'chain.waitsOn': (_f, names) => `En attente de\u00a0: ${names}`,
   'chain.alsoWaitsOn': (_f, names) => `Également en attente de\u00a0: ${names}`,
   'chain.fit': 'Ajuster à la largeur',
