@@ -34,6 +34,13 @@ const PROBE = `export default {
 }
 `
 
+/** A probe under the name of a rule still in its first release, written at `warn` as the preset does. */
+const GRACE_PRESET = JSON.stringify({
+  jsPlugins: ['./grace-plugin.mjs'],
+  rules: { 'basalt/inert-control': 'warn' },
+})
+const gracePlugin = PROBE.replace("'no-foo'", "'inert-control'")
+
 const dirs: string[] = []
 afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true })
@@ -126,6 +133,21 @@ describe('lint', () => {
     const out = await lint(dir)
     expect(out.code).toBe(1)
     expect(out.log).toContain('jsPlugin basalt-ui/lint does not resolve')
+  })
+
+  it('prints a finding of a rule in its first release and fails neither lint nor the hook', async () => {
+    const dir = repo({ 'src/a.tsx': FOO })
+    writeFileSync(join(dir, 'grace-plugin.mjs'), gracePlugin)
+    writeFileSync(join(dir, '.oxlintrc.basalt.json'), GRACE_PRESET)
+    const out = await lint(dir)
+    expect(out.code).toBe(0)
+    expect(out.log).toContain('warning src/a.tsx:1 basalt/inert-control')
+    expect(out.log).toContain('no errors in 2 files')
+    expect(await lint(dir, '--agent')).toEqual({ code: 0, log: '' })
+
+    // An app that raises it to error has asked for the failure.
+    writeFileSync(join(dir, '.oxlintrc.basalt.json'), GRACE_PRESET.replace('warn', 'error'))
+    expect((await lint(dir)).code).toBe(1)
   })
 
   it('--agent is terse and exits 2 on a finding, silent when clean', async () => {

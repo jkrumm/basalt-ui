@@ -14,6 +14,7 @@
 import { formMessage } from '../../lint/factory'
 import { isClassForm, isEnabled } from '../../lint/rule-table'
 import type { Form } from '../../lint/rule-table'
+import { textGradient } from '../../lint/rules/class/gradient-text'
 import { CLASS_RULES } from '../../lint/rules/class/table'
 import { PLACEHOLDER_REASON } from '../../lint/rules/structure/waiver-needs-reason'
 import { lacksUpstreamId, UPSTREAM_FIX, UPSTREAM_SUBJECT } from '../../lint/upstream'
@@ -43,6 +44,40 @@ function classStrings(text: string): { value: string; at: number }[] {
     }
   }
   return out
+}
+
+const TAG_START = /<[A-Za-z][\w.:-]*/g
+
+/**
+ * Where the opening tag that starts at `from` closes, or undefined for a `<` that opens no tag. A
+ * `>` inside braces or a quoted value is not the end; a quote in prose opens no value.
+ */
+function tagEnd(text: string, from: number): number | undefined {
+  let depth = 0
+  let quote = ''
+  for (let i = from; i < text.length; i++) {
+    const c = text.charAt(i)
+    if (quote !== '') {
+      if (c === quote) quote = ''
+    } else if (c === '{') depth++
+    else if (c === '}') depth--
+    else if (c === '"' || c === "'" || c === '`') {
+      if (depth > 0 || text.slice(from, i).trimEnd().endsWith('=')) quote = c
+    } else if (depth === 0 && c === '>') return i
+    else if (depth === 0 && c === '<') return undefined
+  }
+  return undefined
+}
+
+/** One string per element: its `class` and the entries of its `class:list` are the same classes. */
+function elementClasses(text: string): { value: string; at: number }[] {
+  return [...text.matchAll(TAG_START)].flatMap((start) => {
+    const at = start.index ?? 0
+    const end = tagEnd(text, at + start[0].length)
+    if (end === undefined) return []
+    const classes = classStrings(text.slice(at, end + 1))
+    return [{ value: classes.map((entry) => entry.value).join(' '), at }]
+  })
 }
 
 /** A fenced code block, blanked line by line so the lines after it keep their numbers. */
@@ -112,6 +147,17 @@ export function templateClassFindings(
           'disable directive without a reason: end the waiver with `-- <why>`, e.g. <!-- oxlint-disable-next-line basalt/<id> -- <why> -->.',
       })
     }
+  }
+  const gradient = CLASS_RULES['gradient-text'].forms[0]
+  for (const { value, at } of enabled.has('gradient-text') ? elementClasses(text) : []) {
+    const line = lineOf(at)
+    const subject = textGradient(value.split(/\s+/))
+    if (subject === undefined || waived(line, 'gradient-text')) continue
+    findings.push({
+      line,
+      id: 'basalt/gradient-text',
+      message: formMessage(gradient).replace('{{subject}}', subject),
+    })
   }
   for (const { value, at } of classStrings(text)) {
     const line = lineOf(at)

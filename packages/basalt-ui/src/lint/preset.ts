@@ -9,7 +9,7 @@
  */
 import { siteClasses } from './generated/site-classes'
 import { zoneAPremixed, zoneATokenClasses } from './generated/zone-a'
-import type { Profile, RuleTable } from './rule-table'
+import type { PresetInput, Profile, RuleTable } from './rule-table'
 import { PLUGIN_NAME, presetInput } from './rule-table'
 import { ALLOWED_STRINGS, RESTRICTED_PROPS } from './rules/structure/label-literal'
 
@@ -160,7 +160,10 @@ function formZones(files: readonly string[], inputs: PresetInputs): Override[] {
     const rules: Rules = {}
     for (const [name, ids] of Object.entries(formsOff)) {
       if (!input.profiles[profile].includes(name)) continue
-      rules[name] = ['error', { ...(input.options[profile][name]?.[0] as object), formsOff: ids }]
+      rules[name] = [
+        levelOf(input, name),
+        { ...(input.options[profile][name]?.[0] as object), formsOff: ids },
+      ]
     }
     return Object.keys(rules).length > 0 ? [{ files: group, rules }] : []
   })
@@ -445,8 +448,12 @@ export const ruleSettings = (uiSlots: Readonly<Record<string, readonly string[]>
 
 // ── rules per profile ────────────────────────────────────────────────────────────────────────────
 
-const on = (options: readonly unknown[] | undefined): unknown =>
-  options && options.length > 0 ? ['error', ...options] : 'error'
+const on = (options: readonly unknown[] | undefined, level = 'error'): unknown =>
+  options && options.length > 0 ? [level, ...options] : level
+
+/** The level the table writes a basalt rule at: `warn` for a rule in its first release. */
+const levelOf = (input: PresetInput, name: string): 'warn' | 'error' =>
+  input.grace.includes(name) ? 'warn' : 'error'
 
 function restyleOptions(profile: PresetProfile, contracts: readonly Contract[]): unknown {
   const message = SHADCN_MESSAGES[profile]?.[SHADCN_RESTYLE]
@@ -509,7 +516,7 @@ export function rulesFor(profile: PresetProfile, inputs: PresetInputs): Rules {
   const input = presetInput(inputs.table)
   const waiting: ReadonlySet<string> = new Set(inputs.translated ? [] : input.needsLocales)
   for (const name of input.profiles[profile]) {
-    if (!waiting.has(name)) rules[name] = on(input.options[profile][name])
+    if (!waiting.has(name)) rules[name] = on(input.options[profile][name], levelOf(input, name))
   }
   if (inputs.translated === true) rules[JSX_LITERALS_RULE] = ['error', JSX_LITERALS_OPTIONS]
   for (const rule of SHADCN_TOKEN_RULES) rules[qualified(rule)] = shadcnRule(profile, rule, inputs)
@@ -603,7 +610,10 @@ function bespokeZones(dirs: readonly string[], inputs: PresetInputs): Override[]
     const rules: Rules = {}
     for (const [name, ids] of Object.entries(input.formsOff.bespoke)) {
       if (!input.profiles[profile].includes(name)) continue
-      rules[name] = ['error', { ...(input.options[profile][name]?.[0] as object), formsOff: ids }]
+      rules[name] = [
+        levelOf(input, name),
+        { ...(input.options[profile][name]?.[0] as object), formsOff: ids },
+      ]
     }
     return Object.keys(rules).length > 0 ? [{ files: [rootGlob(dir)], rules }] : []
   })

@@ -293,8 +293,10 @@ basalt that can hard-fail their build.
 
 - Mechanically: the level of a shipped rule is the preset's, generated from the rule table
   (`src/lint/rule-table.ts`, `src/lint/preset.ts`, `scripts/gen-oxlint.ts`), so a stricter rule ships
-  `warn` in the preset first and promotes in its own commit. No rule is in a grace minor today: the
-  2.x plugin's `PLUGIN_RULE_GRACE` ledger retired with it, and `scripts/check-grace.ts` still takes any
+  `warn` in the preset first and promotes in its own commit. A table entry says so with `grace: true`,
+  which the preset writes at `warn`; `basalt-ui lint` prints its findings without failing and the edit hook ignores them; removing the
+  line promotes. In grace since the release after 3.3.0: `gradient-text`, `emoji-chrome`, `inert-control`.
+  The 2.x plugin's `PLUGIN_RULE_GRACE` ledger retired with it, and `scripts/check-grace.ts` still takes any
   ledger (`scripts/release.sh` runs it against the version the dry run COMPUTED). The release gate
   exists because the test-time half reads the version already PUBLISHED, so it can only go red on the
   first push AFTER the release that shipped a due entry (`release.yml` runs no tests and the

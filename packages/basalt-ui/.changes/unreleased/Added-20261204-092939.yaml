@@ -1,0 +1,3 @@
+kind: Added
+body: 'Three lint rules at warn: gradient-text (text filled with a gradient), emoji-chrome (an emoji as the words of a button, heading, nav item or tab) and inert-control (a placeholder href or an empty onClick or onSelect). basalt-ui lint prints their findings without failing and the edit hook ignores them; a later release may make them errors. Run basalt-ui sync to take them.'
+time: 2026-12-04T09:29:39.084178+01:00

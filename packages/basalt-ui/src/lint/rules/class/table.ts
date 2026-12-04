@@ -1,5 +1,5 @@
 /**
- * The class-rule family: nine ids, thirty-five enabled forms and one built-but-off form, all data
+ * The class-rule family: ten ids, thirty-seven enabled forms and one built-but-off form, all data
  * (guardrails section 4, rows 1-7). The factory turns each entry into an oxlint/ESLint rule; this
  * module holds the patterns, the fix each message names and the next rung of the bending ladder.
  *
@@ -30,6 +30,7 @@ import {
   sideStripe,
   wholeString,
 } from './detect'
+import { GRADIENT_TEXT_FORMS } from './gradient-text'
 
 const ALL: readonly Profile[] = ['bridge', 'parts', 'app', 'repo', 'site']
 const PARTS_UP: readonly Profile[] = ['parts', 'app', 'repo']
@@ -484,6 +485,15 @@ export const CLASS_RULES = defineRules({
         fixture: 'class/motion-off-scale/off-scale.tsx',
       },
     ],
+  },
+  'gradient-text': {
+    family: 'class',
+    profiles: ALL,
+    zonesOff: VENDORED,
+    grace: true,
+    defect:
+      'consumer audit 2026-12-04: gradient headline text is a stock mark of generated pages, and nothing caught it; it also drops the contrast the derived ink guarantees',
+    forms: [...GRADIENT_TEXT_FORMS],
   },
   'logical-properties': {
     family: 'class',

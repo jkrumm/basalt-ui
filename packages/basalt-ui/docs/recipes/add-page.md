@@ -20,7 +20,7 @@ function RunsPage() {
     <Page area="runs">
       <PageBar
         title="Runs"
-        actions={[{ id: 'new', label: 'New run', primary: true, onClick: () => undefined }]}
+        actions={[{ id: 'print', label: 'Print', primary: true, onClick: () => window.print() }]}
       />
       <Section title="Latency">
         <p className="text-sm text-muted-foreground">Last 7 days, p95 per route.</p>

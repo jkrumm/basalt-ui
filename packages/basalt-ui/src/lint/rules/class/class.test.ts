@@ -214,12 +214,14 @@ describe('forms', () => {
     'float-side': 'float-start',
     'clear-side': 'clear-start',
     'style-object': 'insetInlineStart',
+    class: 'text-foreground',
+    'style-object-gradient': 'backgroundClip',
   }
   const all = Object.entries(CLASS_RULES).flatMap(([id, entry]) =>
     entry.forms.map((form) => ({ id, form })),
   )
 
-  it('is thirty-five enabled forms in nine ids, plus the padding form', () => {
+  it('is thirty-seven enabled forms in ten ids, plus the padding form', () => {
     expect(Object.keys(CLASS_RULES)).toEqual([
       'viewport-keyed',
       'dark-fork',
@@ -229,10 +231,11 @@ describe('forms', () => {
       'tw-off-law',
       'app-spacing',
       'motion-off-scale',
+      'gradient-text',
       'logical-properties',
     ])
-    expect(all.filter(({ form }) => isEnabled(form))).toHaveLength(35)
-    expect(all).toHaveLength(36)
+    expect(all.filter(({ form }) => isEnabled(form))).toHaveLength(37)
+    expect(all).toHaveLength(38)
   })
 
   it('runs viewport-keyed, dark-fork, fixed-color and status-fill-as-text from bridge up', () => {

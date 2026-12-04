@@ -7,9 +7,12 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 
+import plugin from '../../lint'
 import { checkTokens } from '../../lint/check-tokens'
+import { tableOf } from '../../lint/factory'
 import { LINTABLE } from '../../lint/lintable'
 import { holdsReactRules, isManagedRuleId, isTranslated } from '../../lint/preset'
+import { presetInput } from '../../lint/rule-table'
 import { readManifest } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
 import { findManifestAbove } from '../install-root'
@@ -26,7 +29,17 @@ import { TEMPLATE_FILE, templateClassFindings } from './template-classes'
 
 export { findBin }
 
-export type Finding = { file: string; line: number; id: string; message: string }
+export type Finding = {
+  file: string
+  line: number
+  id: string
+  message: string
+  /** A rule in its first release (the table's `grace`): printed, never failing a run. */
+  warn?: true
+}
+
+/** The ids still at `warn`; an app that raises one to `error` gets a finding that fails. */
+const WARN_IDS: ReadonlySet<string> = new Set(presetInput(tableOf(plugin)).grace)
 
 export type Project = {
   /** The install root: the directory holding `.basalt/manifest.json` (or the cwd without one). */
@@ -168,6 +181,7 @@ export function runOxlint(
         line: d.labels?.[0]?.span?.line ?? 1,
         id,
         message: `${d.message ?? ''}${help}`.trim(),
+        ...(d.severity === 'warning' && WARN_IDS.has(id) ? { warn: true as const } : {}),
       },
     ]
   })
@@ -302,6 +316,7 @@ export function runTemplateClasses(project: Project, files: readonly string[]): 
     return templateClassFindings(text, enabledIds(preset, file)).map((f) => ({
       file: posix(file),
       ...f,
+      ...(WARN_IDS.has(f.id) ? { warn: true as const } : {}),
     }))
   })
 }

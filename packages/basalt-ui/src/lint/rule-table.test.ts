@@ -167,6 +167,7 @@ describe('derived lists', () => {
     expect(presetInput(TABLE)).toEqual({
       plugin: 'basalt',
       needsLocales: [],
+      grace: [],
       options: { bridge: {}, parts: {}, app: {}, repo: {}, site: {} },
       profiles: {
         bridge: ['basalt/dark-fork'],
