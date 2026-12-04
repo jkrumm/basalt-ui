@@ -19,6 +19,7 @@ createRoot(document.getElementById('root')!).render(
         onNew={() => undefined}
         onRegenerate={() => undefined}
         onDecide={() => undefined}
+        onAdd={() => undefined}
         onSend={() => undefined}
       />
     </div>

@@ -130,6 +130,7 @@ export function ExprN65Scenario({ shotState, fixture }: ScenarioProps) {
                 ? null
                 : {
                     cause: 'Nothing reported yet.',
+                    // oxlint-disable-next-line basalt/inert-control -- the scenario has no ledger to refetch
                     action: { label: 'Reload', onClick: reload },
                   }
             }
@@ -150,6 +151,7 @@ export function ExprN65Scenario({ shotState, fixture }: ScenarioProps) {
                 ? null
                 : {
                     cause: 'No share until an outcome exists.',
+                    // oxlint-disable-next-line basalt/inert-control -- the scenario has no ledger to refetch
                     action: { label: 'Reload', onClick: reload },
                   }
             }

@@ -84,6 +84,15 @@ seam frame-region src/scenarios/expr/n69/ExprN69.tsx
 seam hand-frame src/scenarios/expr/n39/ExprN39.tsx
 seam hand-frame src/scenarios/expr/n55/ExprN55.tsx
 waiver basalt/control-home src/scenarios/expr/c11/ExprC11.tsx -- the cut-off is one page-local scalar; FormField, FilterSet and ControlHome all need a field handle and a form or filter store this single slider has no use for
+waiver basalt/inert-control src/scenarios/expr/c10/ExprC10.tsx -- the scenario has no scan to run
+waiver basalt/inert-control src/scenarios/expr/n03/ExprN03.tsx -- the scenario has no session log to open
+waiver basalt/inert-control src/scenarios/expr/n13/ExprN13.tsx -- the scenario has no import flow
+waiver basalt/inert-control src/scenarios/expr/n23/ExprN23.tsx -- the scenario has no add-monitor flow
+waiver basalt/inert-control src/scenarios/expr/n29/ExprN29.tsx -- the scenario has no bank import
+waiver basalt/inert-control src/scenarios/expr/n33/ExprN33.tsx -- the scenario has no probe registry
+waiver basalt/inert-control src/scenarios/expr/n58/ExprN58.tsx -- the scenario has no billing API to retry
+waiver basalt/inert-control src/scenarios/expr/n65/ExprN65.tsx -- the scenario has no ledger to refetch
+waiver basalt/inert-control src/scenarios/expr/n65/ExprN65.tsx -- the scenario has no ledger to refetch
 waiver basalt/primitive-bypass src/scenarios/expr/c10/ExprC10.tsx -- trial evidence of expression cycle c10, kept as its builder left it: its figure follows focus, built before figure-readout
 waiver basalt/primitive-bypass src/scenarios/expr/c10/ExprC10.tsx -- trial evidence of expression cycle c10, kept as its builder left it: its rows predate RowList
 waiver basalt/primitive-bypass src/scenarios/expr/c12/ExprC12.tsx -- trial evidence of expression cycle c12, kept as its builder left it: its figure follows focus, built before figure-readout

@@ -119,6 +119,7 @@ export function ExprC10Scenario({ shotState, fixture }: ScenarioProps) {
         shotState === 'empty'
           ? {
               cause: 'Nothing to draw yet.',
+              // oxlint-disable-next-line basalt/inert-control -- the scenario has no scan to run
               action: { label: 'Run inventory scan', onClick: retry },
             }
           : null

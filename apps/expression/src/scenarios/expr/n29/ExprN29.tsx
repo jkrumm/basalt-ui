@@ -151,6 +151,7 @@ export function ExprN29Scenario({ shotState, fixture }: ScenarioProps) {
               rows.length === 0
                 ? {
                     cause: `No bookings for ${TAX_YEAR} yet. Import a bank export to see what is tagged.`,
+                    // oxlint-disable-next-line basalt/inert-control -- the scenario has no bank import
                     action: { label: 'Import bookings', onClick: noop },
                   }
                 : null

@@ -21,6 +21,7 @@ function MailRoute(): ReactElement {
         navTarget(linkOptions({ to: '/ref/suppliers/$id', params: { id: supplierId } }))
       }
       onSend={() => undefined}
+      attachmentHref={() => '#'}
       words={words}
     />
   )
