@@ -21,6 +21,7 @@ import { dropMisreadDirectives } from '../../lint/rules/structure/waiver-needs-r
 import { styleReasonLines, UPSTREAM_FIX, UPSTREAM_SUBJECT } from '../../lint/upstream'
 import { valueListMessage } from '../../lint/stylelint/rules'
 import { ignoreMatcher, PRESET_FILE, presetLoadProblems } from '../../lint/weakened'
+import { syncSources } from './sources'
 import { TEMPLATE_FILE, templateClassFindings } from './template-classes'
 
 export { findBin }
@@ -320,6 +321,7 @@ function runStyleReasons(project: Project, files: readonly string[]): Finding[] 
 /** The scanners over install-relative `files`; oxlint and the template scan skip a root declared at `tokens`. */
 export function scan(project: Project, files: readonly string[]): Finding[] {
   const js = files.filter((f) => JS_FILE.test(f) && profileOf(project, f) !== 'tokens')
+  syncSources(project)
   return [
     ...runOxlint(project, js),
     ...runTemplateClasses(project, files),
