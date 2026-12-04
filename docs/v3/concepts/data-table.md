@@ -159,7 +159,7 @@ type UseDataTable<T> = {
   resetOn?: readonly unknown[]
   variant?: 'reading' | 'grid'
   rowHeight?: 'compact' | 'default' | 'comfortable' // the declared step; absent: the app's density
-  layouts?: readonly (BuiltinLayout | TableLayoutSpec<T>)[] // what a reader may pick; default ['table'], board needs client mode and a c.select
+  layouts?: readonly (BuiltinLayout | TableLayoutSpec<T>)[] // what a reader may pick; default ['table'], board needs client mode and a c.select, or a c.status with board: true
   rowNumbers?: boolean // a row-number column after the tick
   phone?: 'cards' | 'fields' | 'scroll' | 'columns'
   cardsBelow?: 'regular' | 'wide' | 'always'
