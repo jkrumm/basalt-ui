@@ -270,7 +270,7 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
           <div className="flex items-start gap-2">
             <p
               data-slot="kanban-title"
-              className="m-0 min-w-0 flex-1 truncate text-sm font-medium text-foreground"
+              className="m-0 min-w-0 flex-1 line-clamp-2 wrap-anywhere text-sm font-medium text-foreground"
             >
               {title}
             </p>

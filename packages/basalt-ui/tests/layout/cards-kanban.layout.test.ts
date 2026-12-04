@@ -271,6 +271,16 @@ layout('KanbanCard and Board', () => {
           expect(shown).toEqual(['doing'])
         })
 
+        test('a long title wraps to a second line and clips after two', async () => {
+          const page = await open(viewport, scheme)
+          const lines = await page.raw.evaluate((sel) => {
+            const el = document.querySelector<HTMLElement>(sel)!
+            const lineHeight = Number.parseFloat(getComputedStyle(el).lineHeight)
+            return Math.round(el.getBoundingClientRect().height / lineHeight)
+          }, `${SOLO} [data-slot="kanban-title"]`)
+          expect(lines, 'the title takes two lines, not one and not three').toBe(2)
+        })
+
         test('the page does not scroll sideways', async () => {
           const page = await open(viewport, scheme)
           expectNoHorizontalOverflow(await page.horizontalOverflow(), 'cards-kanban', viewport)

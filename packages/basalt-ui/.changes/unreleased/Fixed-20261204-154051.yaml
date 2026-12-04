@@ -1,0 +1,5 @@
+kind: Fixed
+body: A KanbanCard title now wraps to a second line and clips after two, as its doc says, instead of cutting to one line on a narrow card.
+time: 2026-12-04T15:40:51.354851+01:00
+custom:
+    Issues: "4851"
