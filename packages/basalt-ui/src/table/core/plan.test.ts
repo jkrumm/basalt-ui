@@ -124,6 +124,21 @@ describe('phoneValue and phoneMeta (the phone list row)', () => {
     })
   })
 
+  test('a fourth column that named meta, and any that named another slot, stay behind the tap', () => {
+    type Work = { id: string; name: string; a: string; b: string; c: string; d: string; e: string }
+    const w = col<Work>()
+    const plan = planTable(
+      [
+        w.entity('name'),
+        w.text('e', { card: 'subtitle' }),
+        ...(['a', 'b', 'c', 'd'] as const).map((key) => w.text(key, { card: 'meta' })),
+      ],
+      quiet,
+    )
+    const by = Object.fromEntries(plan.columns.map((p) => [p.id, p.phoneMeta]))
+    expect(by).toEqual({ name: null, e: null, a: 1, b: 2, c: 3, d: null })
+  })
+
   test('a status without its dot is no mark: it neither answers nor takes a slot first', () => {
     type Work = { id: string; name: string; origin: string; state: string }
     const w = col<Work>()

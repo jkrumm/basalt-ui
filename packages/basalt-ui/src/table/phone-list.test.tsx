@@ -1,6 +1,6 @@
 /**
- * The phone list row (`phone: 'cards'`, the default): the title, up to two muted meta values under it
- * and the answering value at the right edge, every other column behind the tap; `phone: 'fields'` keeps
+ * The phone list row (`phone: 'cards'`, the default): the title, its muted meta values under it (two,
+ * or three that named `card: 'meta'`) and the answering value at the right edge, every other column behind the tap; `phone: 'fields'` keeps
  * the label-and-value grid. The geometry is the layout suite's (`table-phone-list.layout.test.ts`); this
  * file holds the markup the tier sheet reads and the tap that reaches every column.
  */

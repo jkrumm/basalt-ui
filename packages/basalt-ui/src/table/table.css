@@ -528,7 +528,7 @@
       grid-row: 1;
     }
 
-    /* cards: a list row. The title over up to two muted meta values (`data-phone-meta`, from the plan),
+    /* cards: a list row. The title over its muted meta values (`data-phone-meta`, from the plan; two, or three),
        the answering value at the end, centred over both lines; every other column is behind the tap */
     [data-slot='table-root'][data-below='480'][data-phone='cards'] [data-slot='table-row'] {
       display: grid;
@@ -996,7 +996,7 @@
       grid-row: 1;
     }
 
-    /* cards: a list row. The title over up to two muted meta values (`data-phone-meta`, from the plan),
+    /* cards: a list row. The title over its muted meta values (`data-phone-meta`, from the plan; two, or three),
        the answering value at the end, centred over both lines; every other column is behind the tap */
     [data-slot='table-root'][data-below='800'][data-phone='cards'] [data-slot='table-row'] {
       display: grid;
@@ -1465,7 +1465,7 @@
       grid-row: 1;
     }
 
-    /* cards: a list row. The title over up to two muted meta values (`data-phone-meta`, from the plan),
+    /* cards: a list row. The title over its muted meta values (`data-phone-meta`, from the plan; two, or three),
        the answering value at the end, centred over both lines; every other column is behind the tap */
     [data-slot='table-root'][data-below='700'][data-phone='cards'] [data-slot='table-row'] {
       display: grid;
@@ -1919,7 +1919,7 @@
       grid-row: 1;
     }
 
-    /* cards: a list row. The title over up to two muted meta values (`data-phone-meta`, from the plan),
+    /* cards: a list row. The title over its muted meta values (`data-phone-meta`, from the plan; two, or three),
        the answering value at the end, centred over both lines; every other column is behind the tap */
     [data-slot='table-root'][data-below='always'][data-phone='cards'] [data-slot='table-row'] {
       display: grid;

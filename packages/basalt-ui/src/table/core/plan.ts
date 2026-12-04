@@ -358,7 +358,7 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
   // `phone: 'columns'` keeps one meta column: the first that draws a mark, else the first.
   const metas = places.flatMap((p, index) => (p === 'meta' && visible[index] ? [index] : []))
   const firstMeta = metas.find((index) => marked(inputs[index]!)) ?? metas[0] ?? -1
-  // `phone: 'cards'` answers with one column at the row's end and draws two muted values under the title.
+  // `phone: 'cards'` answers with one column at the row's end and draws muted values under the title.
   const drawn = (index: number): boolean =>
     visible[index]! && ['value', 'badge', 'meta', 'subtitle'].includes(places[index]!)
   const named = inputs.findIndex(
