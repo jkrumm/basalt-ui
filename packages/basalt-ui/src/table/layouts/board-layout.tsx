@@ -48,7 +48,10 @@ const named = <T,>(value: FaceValue<T> | undefined): string | undefined =>
  * overwrites a newer one; `row` is the row object the drop saw, so a refresh that touched the row
  * ends the override; `done` once its commit resolved.
  */
-type Flight<T> = Pending & { token: number; axis: string; row: T; done: boolean }
+type Flight<T> = Pending & { token: number; id: string; axis: string; row: T; done: boolean }
+
+/** A flight's key: the axis and the card, so a card in flight on two axes keeps both drops. */
+const flightKey = (axis: string, id: string): string => JSON.stringify([axis, id])
 
 async function settle(run: () => unknown): Promise<boolean> {
   try {
@@ -71,7 +74,7 @@ export function BoardLayout<T>({
   const t = useMessages(table, common)
   const [flights, setFlights] = useState<ReadonlyMap<string, Flight<T>>>(new Map())
   const tokens = useRef(0)
-  // The newest move per card: only its own settle may speak or move the card.
+  // The newest move per card and axis: only its own settle may speak or move the card.
   const newest = useRef(new Map<string, number>())
   const [said, setSaid] = useState('')
   const axis = boardAxis(model)
@@ -83,15 +86,17 @@ export function BoardLayout<T>({
   const byId = new Map(model.rows.map((row) => [row.id, row]))
   // A move ends once the data agrees with it, or once a committed move meets a row the data replaced
   // (a refresh that refused it, another writer): from then the data, never the drop, places the card.
-  const landed = (id: string, f: Flight<T>): boolean => {
-    const row = byId.get(id)
+  const landed = (f: Flight<T>): boolean => {
+    const row = byId.get(f.id)
     if (row === undefined || valueOf(row) === f.to) return true
     return f.done && row.original !== f.row
   }
   // A flight belongs to the axis it was dropped on: only that axis reads its option or sees it land,
   // so a drop on another axis keeps it.
-  const kept = new Map([...flights].filter(([id, f]) => f.axis !== axis || !landed(id, f)))
-  const pending = new Map([...kept].filter(([, f]) => f.axis === axis))
+  const kept = new Map([...flights].filter(([, f]) => f.axis !== axis || !landed(f)))
+  const pending = new Map(
+    [...kept.values()].filter((f) => f.axis === axis).map((f) => [f.id, f] as const),
+  )
   if (axis === undefined || spec === undefined) return null
   // Without an edit the axis is read-only: something else owns the state, so no card moves.
   const edit = spec.edit
@@ -114,20 +119,21 @@ export function BoardLayout<T>({
     if (row === undefined) return
     const title = cardFace(model, row.original, axis).title
     const token = (tokens.current += 1)
-    newest.current.set(move.id, token)
-    const flight = { to: move.to, index: move.index, token, axis, row: row.original }
-    setFlights(new Map(kept).set(move.id, { ...flight, done: false }))
+    const key = flightKey(axis, move.id)
+    newest.current.set(key, token)
+    const flight = { to: move.to, index: move.index, token, id: move.id, axis, row: row.original }
+    setFlights(new Map(kept).set(key, { ...flight, done: false }))
     const land = async (): Promise<void> => {
       const ok = await settle(() => edit.commit(row.original, move.to))
       setFlights((prev) => {
         // A newer move of this card owns the entry now: this one settles nothing.
-        if (prev.get(move.id)?.token !== token) return prev
+        if (prev.get(key)?.token !== token) return prev
         const next = new Map(prev)
-        if (ok) next.set(move.id, { ...flight, done: true })
-        else next.delete(move.id)
+        if (ok) next.set(key, { ...flight, done: true })
+        else next.delete(key)
         return next
       })
-      if (!ok && newest.current.get(move.id) === token) setSaid(t('table.boardFailed', title))
+      if (!ok && newest.current.get(key) === token) setSaid(t('table.boardFailed', title))
     }
     void land()
   }
