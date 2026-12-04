@@ -176,26 +176,12 @@ object prop: Astro hands that over as an Astro template and the build fails. Lab
 6. **Prefetch** is the site's call. basalt never turns it on. Starlight does, for every page; set
    `prefetch: false` in `astro.config` to keep pages without islands at zero JavaScript.
 7. **Measured, not claimed.** basalt-ui.com is held in CI (`apps/marketing/scripts/measure.ts --check
-   --browser`) to these budgets; `bun run measure` in `apps/marketing` prints the numbers behind them. A
-   test holds the budget column to `site-budgets.json`.
-
-<!-- site-budgets:begin -->
-
-| Number | Budget |
-|-|-|
-| module JavaScript on a page with no island | 0 B |
-| the theme boot, the only inline script of a page with no part that needs a listener, gzip | 600 B (unit test) |
-| basalt's head scripts (scheme + parts), gzip | 2,048 B (unit test) |
-| inline JavaScript on any page, Astro's island loader included, gzip | 3,850 B |
-| the React runtime the first island brings, gzip | 72,000 B |
-| a further island's cost (the chart island on `/charts`), gzip | 158,300 B |
-| the two MDX islands together (`/guides/islands-in-mdx`), gzip | 382,400 B |
-| CSS per page, gzip | 46,818 B |
-| LCP, landing, article and docs page, 390 px, local | 1,000 ms |
-| CLS, the same three pages | 0.05 |
-| layout shift of every guide and of `/charts`, at 1440 and 390 px, islands arriving late | 0 |
-
-<!-- site-budgets:end -->
+   --browser`) to the base ceilings in `apps/marketing/site-budgets.json` plus the per-Issue deltas
+   in `apps/marketing/site-budget-raises/`. The check covers gzip bytes for inline scripts, the
+   React runtime, islands and CSS, plus LCP and CLS on the landing, article and docs pages at 390 px.
+   Pages without islands ship zero module JavaScript, and guides and `/charts` allow no layout shift
+   from late islands at 1440 or 390 px. `bun run measure` in `apps/marketing` prints the measured values.
+   Separate unit tests cap the gzipped theme boot at 600 B and the combined head scripts at 2,048 B.
 
 ## Interactive parts in MDX
 
