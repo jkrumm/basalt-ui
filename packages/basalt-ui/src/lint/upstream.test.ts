@@ -17,6 +17,7 @@ describe('a reason that blames basalt-ui', () => {
   ])('needs an id: %s', (reason) => {
     expect(lacksUpstreamId(reason)).toBe(true)
     expect(lacksUpstreamId(`${reason}; upstream:4586`)).toBe(false)
+    expect(lacksUpstreamId(`${reason}; upstream:issue_4586`)).toBe(false)
   })
 
   it.each([
@@ -30,7 +31,9 @@ describe('a reason that blames basalt-ui', () => {
   })
 
   it('reads every id a text names', () => {
-    expect(upstreamIds('upstream:4586 and upstream:4625, not upstream: 1')).toEqual([4586, 4625])
+    expect(
+      upstreamIds('upstream:4586 and upstream:issue_4625, not upstream: 1 or upstream:issue_123x'),
+    ).toEqual([4586, 4625])
   })
 
   it('finds a stylesheet waiver without an id, by line', () => {

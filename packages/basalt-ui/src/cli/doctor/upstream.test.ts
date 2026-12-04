@@ -96,6 +96,16 @@ describe('doctor check 15', () => {
     )
   })
 
+  it('names a comment using the factory Issue reference', async () => {
+    const result = await check({
+      'src/main.tsx': '// RowList has no active row (upstream:issue_4625)\nexport const page = 1\n',
+    })
+    expect(result?.status).toBe('fail')
+    expect(result?.detail).toContain(
+      'fixed in 3.1.0: drop the waiver at src/main.tsx:1 (upstream:4625)',
+    )
+  })
+
   it('names a stale waiver that also lacks its Issue id', async () => {
     const result = await check(
       {

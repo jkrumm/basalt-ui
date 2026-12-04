@@ -5,7 +5,7 @@
  * share it.
  */
 
-const MARKER = /\bupstream:(\d+)\b/g
+const MARKER = /\bupstream:(?:issue_)?(\d+)\b/g
 
 /** How a reason says the gap is basalt-ui's. "no basalt-ui gap" says it is not, and matches none. */
 const BLAMES: readonly RegExp[] = [
@@ -24,7 +24,7 @@ export const UPSTREAM_SUBJECT = 'waiver that blames basalt-ui with no Issue id'
 export const UPSTREAM_FIX =
   'Name the Issue that reports the gap, `upstream:<id>`, in the reason (report it first if none does): doctor then says when a release fixed it'
 
-/** Every Issue id `text` names as `upstream:<id>`. */
+/** Every Issue id `text` names as `upstream:<id>` or `upstream:issue_<id>`. */
 export const upstreamIds = (text: string): number[] =>
   [...text.matchAll(MARKER)].map((m) => Number(m[1]))
 
