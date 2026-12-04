@@ -1,9 +1,19 @@
-import { describe, expect, it } from 'bun:test'
-import { readFileSync } from 'node:fs'
+import { afterEach, describe, expect, it } from 'bun:test'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { wrappedHook } from '../doctor/fixture.test'
-import { basaltEntries, dropGuardHook, hookCommand, mergeSettings, SHIM } from './settings'
+import {
+  basaltEntries,
+  codexHookCommand,
+  dropGuardHook,
+  hookCommand,
+  mergeSettings,
+  SHIM,
+} from './settings'
 
 const fixture = (name: string): string =>
   readFileSync(
@@ -123,7 +133,7 @@ describe('mergeSettings', () => {
     )
     const after = merged(stale)
     const stop = entries(after)['Stop'] ?? []
-    expect(stop.map((e) => e.hooks[0]?.command.split(' ')[0])).toEqual(['make', 'e=$(node', 'make'])
+    expect(stop.map((e) => e.hooks[0]?.command.split(' ')[0])).toEqual(['make', '{', 'make'])
     expect(stop[1]?.hooks[0]?.command).toContain('the edit is allowed')
   })
 
@@ -162,4 +172,88 @@ describe('mergeSettings', () => {
       error: expect.stringContaining('is not an array'),
     })
   })
+})
+
+describe('registered shell hooks', () => {
+  const dirs: string[] = []
+  afterEach(() => {
+    for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true })
+  })
+  const tree = (shim?: string): string => {
+    const dir = mkdtempSync(join(tmpdir(), 'basalt-command-'))
+    dirs.push(dir)
+    mkdirSync(join(dir, '.basalt'))
+    if (shim !== undefined) writeFileSync(join(dir, SHIM), shim)
+    return dir
+  }
+  const run = (command: string, dir: string, path = process.env['PATH']) =>
+    spawnSync('/bin/sh', ['-c', command], {
+      cwd: dir,
+      env: { PATH: path, CLAUDE_PROJECT_DIR: dir },
+      input: JSON.stringify({ session_id: dir }),
+      encoding: 'utf8',
+    })
+
+  for (const [name, command] of [
+    ['Claude', hookCommand],
+    ['Codex', codexHookCommand],
+  ] as const) {
+    it.each(['missing shim', 'missing node'])(
+      `${name}: %s reports the allowed edit to the model`,
+      (missing) => {
+        const dir = tree(missing === 'missing node' ? 'process.exit(0)' : undefined)
+        const out = run(
+          command('post-edit'),
+          dir,
+          missing === 'missing node' ? '/nonexistent' : undefined,
+        )
+        expect(out.status).toBe(0)
+        const json = JSON.parse(out.stdout) as {
+          hookSpecificOutput: { hookEventName: string; additionalContext: string }
+        }
+        expect(json.hookSpecificOutput.hookEventName).toBe('PostToolUse')
+        expect(json.hookSpecificOutput.additionalContext).toContain('the shim did not run')
+        expect(json.hookSpecificOutput.additionalContext).toContain('the edit is allowed')
+        expect(out.stderr.trim()).toBe(json.hookSpecificOutput.additionalContext)
+      },
+    )
+
+    it(`${name}: preserves successful context and blocked findings`, () => {
+      const success = tree(
+        `process.stdout.write('{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"note"}}'); process.stderr.write('warning')`,
+      )
+      const out = run(command('post-edit'), success)
+      expect(out.status).toBe(0)
+      expect(JSON.parse(out.stdout).hookSpecificOutput.additionalContext).toBe('note')
+      expect(out.stderr.trim()).toBe('warning')
+      const blocked = tree("process.stderr.write('finding'); process.exit(2)")
+      const denied = run(command('post-edit'), blocked)
+      expect(denied.status).toBe(2)
+      expect(denied.stdout).toBe('')
+      expect(denied.stderr.trim()).toBe('finding')
+    })
+
+    it(`${name}: passes through the shipped shim's fail-open context`, () => {
+      const shim = readFileSync(
+        new URL('../../../agent/templates/hook.mjs.tpl', import.meta.url),
+        'utf8',
+      )
+      const out = run(command('post-edit'), tree(shim))
+      expect(out.status).toBe(0)
+      expect(JSON.parse(out.stdout).hookSpecificOutput.additionalContext).toContain(
+        'the manifest could not be read',
+      )
+      expect(out.stderr).toContain('the edit is allowed')
+    })
+
+    it.each(['pre-edit', 'stop'])(
+      `${name}: %s still fails open without post-edit JSON`,
+      (event) => {
+        const out = run(command(event), tree())
+        expect(out.status).toBe(0)
+        expect(out.stdout).toBe('')
+        expect(out.stderr).toContain('the shim did not run')
+      },
+    )
+  }
 })

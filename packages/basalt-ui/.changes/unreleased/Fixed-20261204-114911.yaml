@@ -1,0 +1,5 @@
+kind: Fixed
+body: Post-edit hooks report when their shim cannot start and deliver context from the shim to the agent.
+time: 2026-12-04T11:49:11.86828+01:00
+custom:
+    Issues: "4813"

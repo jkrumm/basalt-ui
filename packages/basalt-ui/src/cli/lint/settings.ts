@@ -31,12 +31,13 @@ const MATCHER: Record<HookTarget['harness'], string> = {
 }
 
 /**
- * Runs the shim with its output held, so a node that cannot start prints its own trace nowhere: 0 and
- * 2 pass the shim's lines on, anything else is one line and an allowed edit.
+ * Holds the shim's stderr so a node that cannot start prints its own trace nowhere; stdout reaches
+ * the harness, including a post-edit additionalContext. Other exits allow the edit with a warning.
  */
 const run = (shim: string, arg: string): string =>
-  `e=$(node "${shim}" ${arg} 2>&1); s=$?; case $s in 0|2) [ -z "$e" ] || printf '%s\\n' "$e" >&2; exit $s;; esac; ` +
-  "echo 'basalt hook: the shim did not run (exit '$s'), so the edit is allowed. Install the dependencies, then run basalt-ui doctor.' >&2; exit 0"
+  `{ e=$(node "${shim}" ${arg} 2>&1 1>&3); s=$?; case $s in 0|2) [ -z "$e" ] || printf '%s\\n' "$e" >&2; exit $s;; esac; ` +
+  "msg='basalt hook: the shim did not run (exit '$s'), so the edit is allowed. Install the dependencies, then run basalt-ui doctor.'; " +
+  `printf '%s\\n' "$msg" >&2; ${arg === 'post-edit' ? `printf '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"%s"}}\\n' "$msg"; ` : ''}exit 0; } 3>&1`
 
 /** Claude Code sets `CLAUDE_PROJECT_DIR`; a shim that does not run allows the edit and says so. */
 export const hookCommand = (arg: string): string => run(`$CLAUDE_PROJECT_DIR/${SHIM}`, arg)
