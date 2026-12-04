@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import type { ComponentType, CSSProperties, ReactElement, ReactNode, RefObject } from 'react'
+import { BOARD_LANE_WIDTH, boardLanes } from '../core/board-lane'
 import { cn } from '../core/cn'
 import { useFormat } from '../core/format'
 import { landing } from '../core/drag-landing'
@@ -246,7 +247,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
       data-slot="board"
       data-board={scope}
       className="@container flex min-w-0 flex-col gap-2.5"
-      style={{ '--basalt-board-lanes': columns.length } as CSSProperties}
+      style={boardLanes(columns.length)}
     >
       {columns.length > 1 && shown !== undefined && (
         <div className="@regular:hidden">
@@ -419,7 +420,10 @@ function BoardColumn<C extends string>({
       data-column={col.id}
       data-over={over ? '' : undefined}
       data-shown={shown ? '' : undefined}
-      className="hidden w-full min-w-0 shrink-0 flex-col gap-2.5 rounded-card border border-transparent bg-secondary p-2.5 transition-colors duration-fast data-over:border-brand data-over:bg-accent data-shown:flex @regular:flex @regular:w-[clamp(12rem,(100cqw-(var(--basalt-board-lanes)-1)*var(--spacing)*2.5)/var(--basalt-board-lanes),18rem)]"
+      className={cn(
+        'hidden w-full min-w-0 shrink-0 flex-col gap-2.5 rounded-card border border-transparent bg-secondary p-2.5 transition-colors duration-fast data-over:border-brand data-over:bg-accent data-shown:flex @regular:flex',
+        BOARD_LANE_WIDTH,
+      )}
     >
       <header
         className={cn('flex h-9 min-w-0 items-center justify-between gap-2 overflow-hidden', BODY)}

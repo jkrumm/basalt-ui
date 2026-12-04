@@ -73,6 +73,26 @@ layout('board lanes share the width', () => {
     })
   }
 
+  for (const viewport of [AT_1280, AT_900]) {
+    test(`the table's loading board draws lanes as wide as the loaded ones at ${viewport.name}`, async () => {
+      const page = await open(viewport)
+      const loaded = await board(page)
+      const bones = await page.raw.evaluate(() => {
+        const root = document.querySelector<HTMLElement>('[data-testid="wk-bones"]')!
+        const edge = root.getBoundingClientRect().right
+        return [...root.querySelectorAll('[data-slot="board-bones-lane"]')].map((lane) => {
+          const r = lane.getBoundingClientRect()
+          return { width: r.width, inside: r.right <= edge + 0.5 }
+        })
+      })
+      expect(bones.length).toBe(4)
+      for (const [i, lane] of bones.entries()) {
+        expect(lane.inside).toBe(true)
+        expect(Math.abs(lane.width - loaded.lanes[i]!.width)).toBeLessThanOrEqual(0.5)
+      }
+    })
+  }
+
   test('a board too narrow for its lanes fades the edge that hides some', async () => {
     const page = await open(CLIPPED)
     const start = await board(page)

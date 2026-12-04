@@ -1,10 +1,11 @@
 /**
  * The Console's Work screen reduced to its kit parts: a four-lane read-only board, the Issue table
  * (loaded, loading, failed), a failed stat strip and the table's toolbar. `data-testid` is
- * `"wk-board"`, `"wk-table"`, `"wk-loading"`, `"wk-error"`, `"wk-stats"`, `"wk-stats-cell"` and
+ * `"wk-board"`, `"wk-bones"`, `"wk-bar"`, `"wk-table"`, `"wk-loading"`, `"wk-error"`, `"wk-stats"`, `"wk-stats-cell"` and
  * `"wk-toolbar"`. Entry of `kit-work-console.layout.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
+import { useEffect } from 'react'
 import type { ReactElement } from 'react'
 import { Board } from '../../../src/cards/board'
 import { KanbanCard } from '../../../src/cards/kanban-card'
@@ -15,7 +16,7 @@ import { col } from '../../../src/table/core/kinds'
 import { DataTable } from '../../../src/table/parts/data-table'
 import { TableToolbar } from '../../../src/table/parts/toolbar'
 import { useTableViews } from '../../../src/table/parts/views'
-import { useDataTable } from '../../../src/table/use-data-table'
+import { modelOf, useDataTable } from '../../../src/table/use-data-table'
 
 type State = 'running' | 'waiting' | 'ready' | 'held'
 const STATES: readonly State[] = ['running', 'waiting', 'ready', 'held']
@@ -123,6 +124,27 @@ function Bar(): ReactElement {
   )
 }
 
+/** The Issue table drawn as a board, still loading: its skeleton lanes. */
+function LoadingBoard(): ReactElement {
+  const table = useDataTable<Row>({
+    id: 'wk-bones',
+    label: 'Issues',
+    columns: [
+      c.entity('title', { header: 'Issue' }),
+      c.status('state', { header: 'State', options: STATES, labels: WORD, board: true }),
+    ],
+    phase: 'loading',
+    getRowId: (r) => r.id,
+    mode: { kind: 'client' },
+    layouts: ['table', 'board'],
+  })
+  const model = modelOf(table)
+  useEffect(() => {
+    if (model.layout !== 'board') model.setLayout('board')
+  })
+  return <DataTable table={table} />
+}
+
 function Stats({ states }: { states?: 'cell' }): ReactElement {
   const phase = { tag: 'error' as const, message: 'Not loaded' }
   return (
@@ -160,6 +182,9 @@ function Fixture(): ReactElement {
       </div>
       <div data-testid="wk-board" className="min-w-0">
         <BoardDemo />
+      </div>
+      <div data-testid="wk-bones" className="min-w-0">
+        <LoadingBoard />
       </div>
       <div data-testid="wk-stats" className="min-w-0">
         <Stats />
