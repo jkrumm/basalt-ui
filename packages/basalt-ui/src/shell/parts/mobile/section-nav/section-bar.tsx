@@ -6,6 +6,7 @@
  */
 import type { ReactElement } from 'react'
 import { cn } from '../../../../core/cn'
+import { useFormat } from '../../../../core/format'
 import { SlotLink } from './host'
 import type { BarModel, BarSection } from './model'
 import { DestinationGlyph, IconBadge, MoreGlyph, badgedLabel } from './parts'
@@ -74,6 +75,7 @@ export function SectionBar({
   showMore,
 }: SectionBarProps): ReactElement {
   const t = useMessages(shell, common)
+  const format = useFormat()
   return (
     <div
       ref={hostRef}
@@ -95,7 +97,7 @@ export function SectionBar({
                 badge={section.badge}
               />
             )
-            const label = badgedLabel(section.label, section.badge, t)
+            const label = badgedLabel(section.label, section.badge, t, format)
             if (section.only !== undefined) {
               return (
                 <SlotLink key={section.id} row={section.only} label={label} className={TAB}>
@@ -124,7 +126,7 @@ export function SectionBar({
             <button
               type="button"
               data-slot="shell-phone-more"
-              aria-label={badgedLabel(t('common.more'), model.more.badge, t)}
+              aria-label={badgedLabel(t('common.more'), model.more.badge, t, format)}
               aria-expanded={moreOpen}
               data-active={model.more.active ? '' : undefined}
               data-open={moreOpen ? '' : undefined}

@@ -1,0 +1,3 @@
+kind: Added
+body: 'A dot nav badge takes a `label` that says what it means (`{ dot: true, label: ''Connection lost'' }`): the phone bar, the rail and `InnerNav` say it instead of the default words, and nothing visible changes.'
+time: 2026-12-04T10:33:01.133713+01:00

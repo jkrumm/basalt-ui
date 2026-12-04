@@ -19,7 +19,7 @@ import type { FavoritesApi } from '../../../page/favorites'
 import { FavoritesContext } from '../../../page/favorites'
 import { RailControlProvider } from '../grid'
 import { control } from '../rail-test-kit'
-import type { CoreNavConfig, CoreNavItem, CoreNavSection } from '../../core/types'
+import type { BadgeMap, CoreNavConfig, CoreNavItem, CoreNavSection } from '../../core/types'
 import type { Account, GlobalAction } from '../../contract'
 import { raisesKeyboard } from './section-nav/chrome-state'
 import { PhoneDrawer } from './section-nav/drawer'
@@ -99,7 +99,13 @@ async function mount(
     nav = NAV,
     account = SIGNED_OUT,
     starred = false,
-  }: { nav?: CoreNavConfig; account?: Account | null; starred?: boolean } = {},
+    badges = BADGES,
+  }: {
+    nav?: CoreNavConfig
+    account?: Account | null
+    starred?: boolean
+    badges?: BadgeMap
+  } = {},
 ): Promise<void> {
   // A phone: the More rail is drawn only below 840 px, where the rail is not on screen.
   ;(window as unknown as Happy).happyDOM.setViewport({ width: 390, height: 844 })
@@ -112,7 +118,7 @@ async function mount(
             <PhoneDrawer
               brand={{ name: 'Basalt' }}
               runtime={runtime}
-              badges={BADGES}
+              badges={badges}
               blocks={[]}
               globalActions={globalActions}
               settings={undefined}
@@ -237,6 +243,26 @@ describe('the section bar', () => {
     const badge = bar.querySelector('[data-slot="count-badge"]')
     expect(badge?.textContent).toBe('6')
     expect(screen.getByRole('button', { name: 'Main, 6' })).not.toBeNull()
+  })
+
+  test('a dot says "new", or its own words in the slot and the tray row', async () => {
+    await mount([], { badges: { jobs: { dot: true } } })
+    await found('shell-phone-bar')
+    expect(screen.getByRole('button', { name: 'Ops, new' })).not.toBeNull()
+    cleanup()
+    await mount([], {
+      badges: {
+        users: { dot: true, label: 'Connection lost' },
+        jobs: { dot: true, label: () => 'Backup failed' },
+      },
+    })
+    await found('shell-phone-bar')
+    expect(screen.getByRole('link', { name: 'Admin, Connection lost' })).not.toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Ops, Backup failed' }))
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Jobs, Backup failed' })).not.toBeNull(),
+    )
+    expect(slot(list)?.textContent).not.toContain('Backup failed')
   })
 
   test('a section opens its list of destinations with their badges; a second tap closes it', async () => {

@@ -24,22 +24,25 @@ export function badgeTone(badge: NavBadge | null | undefined): BadgeTone {
 
 /**
  * Folds badges into one: the sum of the lit counts, else a dot when only dots are lit, else `null`.
- * `attention` is set when any lit badge carries it, so the rollup shows the one warn color.
+ * `attention` is set when any lit badge carries it, so the rollup shows the one warn color. A dot
+ * keeps a `label` only when every lit dot carries that same one: two meanings have no one word.
  */
 export function rollupBadges(badges: Iterable<NavBadge | null | undefined>): NavBadge | null {
   let count = 0
-  let dot = false
+  const dots = new Set<Extract<NavBadge, { dot: true }>['label']>()
   let attention = false
   for (const badge of badges) {
     if (!isLit(badge)) continue
     if (badge.attention === true) attention = true
-    if ('dot' in badge) dot = true
+    if ('dot' in badge) dots.add(badge.label)
     else count += badge.count
   }
   const tint = attention ? { attention: true } : {}
   if (count > 0) return { count, ...tint }
-  if (dot) return { dot: true, ...tint }
-  return null
+  if (dots.size === 0) return null
+  const [label] = dots
+  const words = dots.size === 1 && label !== undefined ? { label } : {}
+  return { dot: true, ...words, ...tint }
 }
 
 /** Ids whose badge is lit with `attention: true`, in map order. More than one is the "never". */

@@ -6,8 +6,8 @@
  * - The anchor is `navAnchor(row.item)`: keyed on the declared item object, never a copy, so a
  *   re-projection never remounts the link (anchor identity law).
  * - Only the active row carries `aria-current="page"`; an ancestor carries `data-ancestor`.
- * - The accessible name is the label plus the count, so the collapsed rail (label visually gone)
- *   still says `Calendar, 3`.
+ * - The accessible name is the label plus the count (or a dot's own words), so the collapsed rail
+ *   (label visually gone) still says `Calendar, 3`.
  * - Collapsed: the label is `sr-only`, a lit badge becomes a dot on the icon, a tooltip names the
  *   row. A parent opens a popover with its children there; expanded they sit inline.
  */
@@ -20,15 +20,10 @@ import { Popover, PopoverContent } from '../../ui/popover'
 import { Tooltip } from '../../ui/tooltip'
 import { isLit } from '../core/badges'
 import type { RailRow } from '../core/projector'
-import type { NavBadge } from '../core/types'
 import { navAnchor } from '../../router/nav/anchor'
 import { NavRowMenu } from './nav-row-menu'
 import { useRailControl } from './grid'
 import { monogramOf, rowName } from './rail-text'
-
-/** The row's own count, when it carries one. */
-const countOf = (badge: NavBadge | null): number | undefined =>
-  badge !== null && 'count' in badge && isLit(badge) ? badge.count : undefined
 
 export const RAIL_ROW =
   'group/row flex h-8 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 text-sm text-muted-foreground outline-none select-none hover:bg-accent hover:text-foreground focus-ring aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-foreground data-ancestor:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50'
@@ -108,7 +103,7 @@ function RowBody({
   className,
   ...rest
 }: RowProps & { className?: string; onClick?: () => void }): ReactElement {
-  const name = rowName(row.label, countOf(row.badge), useFormat())
+  const name = rowName(row.label, row.badge, useFormat())
   const body = (
     <>
       <Icon row={row} />
@@ -121,10 +116,10 @@ function RowBody({
     ...rest,
     'data-slot': 'shell-rail-row',
     'data-depth': row.depth,
-    // Only a count changes the name; otherwise the visible label is the name. A row never repeats
+    // Only a count or a dot's words change the name; otherwise the visible label is the name. A row never repeats
     // a destination's label as `aria-label`: the phone section bar is a second `Primary` landmark and
     // a name-keyed query (`nav[aria-label=Primary] [aria-label=Library]`) must find its tab alone.
-    ...(countOf(row.badge) !== undefined && { 'aria-label': name }),
+    ...(name !== row.label && { 'aria-label': name }),
     className: cn(RAIL_ROW, className),
   }
   if (row.disabled) {
