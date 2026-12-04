@@ -372,6 +372,41 @@ describe('frames on the wire', () => {
     off()
   })
 
+  test('a greeting that repeats the resume cursor as its id is never dropped', async () => {
+    const sched = fakeScheduler()
+    const { transport, conns } = controlled((c) => {
+      c.frame('hello', '{}', c.cursor ?? '1.1')
+    })
+    const channel = createChannel({
+      transport,
+      scheduler: sched,
+      greeting: 'hello',
+      resume: { param: 'since' },
+    })
+    const { got, off } = collect(channel)
+    await flush()
+    conns[0]!.close() // a quiet server restart: nothing but the greeting was ever sent
+    await flush()
+    await sched.advance(2_000)
+    expect(conns).toHaveLength(2)
+    expect(conns[1]!.cursor).toBe('1.1')
+    expect(channel.store.getSnapshot().status).toBe('live')
+    expect(got.map((d) => d.kind === 'frame' && d.event)).toEqual(['hello', 'hello'])
+    off()
+  })
+
+  test("the greeting's id does not filter the frame that carries it", async () => {
+    const { transport, conns } = controlled()
+    const channel = createChannel({ transport, scheduler: fakeScheduler(), greeting: 'hello' })
+    const { got, off } = collect(channel)
+    await flush()
+    conns[0]!.frame('hello', '{}', '1.5')
+    conns[0]!.frame('m', 'replayed', '1.5')
+    await flush()
+    expect(got).toHaveLength(2)
+    off()
+  })
+
   test('end as a function runs on the raw frame; the end frame is not delivered', async () => {
     const sched = fakeScheduler()
     const { transport, conns } = controlled((c) => {
