@@ -77,6 +77,20 @@ describe('a section column', () => {
     expect(files?.rollup).toEqual({ count: 3 })
   })
 
+  test('columnInline draws the column as the item’s children, badges rolled up once', () => {
+    const state = resolveActive(NAV, '/')
+    const badges = { shared: { count: 3 } }
+    const rail = projectRail({ nav: NAV, state, badges, columnInline: true })
+    const files = rail.sections[0]?.rows[1]
+    expect(files?.children.map((row) => [row.id, row.depth])).toEqual([
+      ['recent', 1],
+      ['shared', 1],
+      ['trash', 1],
+    ])
+    expect(files?.rollup).toEqual({ count: 3 })
+    expect(projectRail({ nav: NAV, state, badges }).sections[0]?.rows[1]?.children).toEqual([])
+  })
+
   test('on the phone the column’s items are the item’s rows', () => {
     const state = resolveActive(NAV, '/files/trash')
     const rows = phoneGroups({ nav: NAV, state }).flatMap((group) => group.rows)
