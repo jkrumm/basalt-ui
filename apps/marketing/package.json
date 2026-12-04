@@ -35,6 +35,7 @@
     "@types/react": "^19.2.13",
     "@types/react-dom": "^19.2.3",
     "@typescript/native": "npm:typescript@7.0.2",
+    "basalt-config": "^1.1.1",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
     "postcss-html": "2.0.1",
