@@ -15,6 +15,9 @@
  *   (`// oxlint-disable-next-line -- the markup is fixed`) silences every rule on the line. Known limit: a `disable-line` naming no rule also silences this
  *   report on its own line in the host, so only the `disable-next-line` spelling is caught.
  *
+ * - `upstream-without-id`: a reason that blames basalt-ui ("filed upstream", "basalt-ui has no …")
+ *   and names no `upstream:<id>` (`../../upstream`): nothing could ever retire that waiver.
+ *
  * - `renamed-id`: a directive naming a rule id 3.0 renamed (`basalt/colour-literal`); it silences
  *   nothing, so the report names the new id. Held for the whole 3.x line.
  *
@@ -24,6 +27,7 @@ import type { FormContext, Node } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { defineRules } from '../../rule-table'
 import { RENAMED_RULES } from '../../renamed-rules'
+import { lacksUpstreamId, UPSTREAM_FIX } from '../../upstream'
 
 type Comment = Node & { readonly value: string }
 
@@ -137,6 +141,23 @@ export const fileLevelScope: AstForm = {
   fixture: 'structure-rest/waiver-needs-reason-file-level-scope.tsx',
 }
 
+export const upstreamWithoutId: AstForm = {
+  id: 'upstream-without-id',
+  detect: ({ context, report }) => ({
+    'Program:exit'() {
+      for (const comment of commentsOf(context as HostContext)) {
+        const directive = parseDirective(comment.value)
+        if (directive && lacksUpstreamId(directive.reason)) {
+          report(comment, 'waiver that blames basalt-ui with no Issue id')
+        }
+      }
+    },
+  }),
+  fix: UPSTREAM_FIX,
+  next: 'Fix the finding at its source instead of waiving it',
+  fixture: 'structure-rest/waiver-needs-reason-upstream-without-id.tsx',
+}
+
 export const renamedId: AstForm = {
   id: 'renamed-id',
   detect: ({ context, report }) => ({
@@ -163,7 +184,7 @@ export const waiverRules = defineRules({
     profiles: ['bridge', 'parts', 'app', 'site'],
     defect:
       'linewatch disarmed a file by mentioning the directive token (I1); a bare waiver widened the guard (I2)',
-    forms: [missingReason, fileLevelScope, renamedId],
+    forms: [missingReason, fileLevelScope, upstreamWithoutId, renamedId],
     schema: [
       {
         type: 'object',

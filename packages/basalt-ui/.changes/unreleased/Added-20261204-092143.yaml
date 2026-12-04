@@ -1,0 +1,5 @@
+kind: Added
+body: '`basalt-ui doctor` check 15 names every `upstream:<id>` waiver an installed release has fixed (a failure from the release after the fixing one) and every waiver that suppresses nothing, and the release notes mark the Issues each change answers.'
+time: 2026-12-04T09:21:43.321198+01:00
+custom:
+    Issues: "4792"
