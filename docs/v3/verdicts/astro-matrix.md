@@ -55,7 +55,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | lines | Lines | differs | client:visible | 207.8 kB | 136.6 kB | 43.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | bars | Bars | differs | client:visible | 207.7 kB | 136.5 kB | 43.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.5 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | cartesian-chart | CartesianChart | differs | client:visible | 207.7 kB | 136.5 kB | 43.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.5 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
-| chart-card | ChartCard | differs | client:visible | 231.8 kB | 160.6 kB | 43.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 160.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| chart-card | ChartCard | differs | client:visible | 232.9 kB | 161.7 kB | 43.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 161.7 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | heatmap | Heatmap | differs | client:visible | 199.3 kB | 128.1 kB | 43.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | interval-track | IntervalTrack | differs | client:visible | 201.2 kB | 130.0 kB | 43.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 130.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 43.0 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
@@ -123,7 +123,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
 | page | 19 | 0 | 218.7 kB | 313.9 kB | 313.9 kB | 409.6 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
-| charts | 8 | 0 | 232.9 kB | 252.4 kB | 252.3 kB | 252.3 kB |
+| charts | 8 | 0 | 233.9 kB | 253.6 kB | 253.5 kB | 253.5 kB |
 
 ## Charts: is the static picture correct?
 
@@ -134,7 +134,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 | lines | correct at the declared width only | client:visible, up to 136.6 kB further |
 | bars | correct at the declared width only | client:visible, up to 136.5 kB further |
 | cartesian-chart | correct at the declared width only | client:visible, up to 136.5 kB further |
-| chart-card | correct at the declared width only | client:visible, up to 160.6 kB further |
+| chart-card | correct at the declared width only | client:visible, up to 161.7 kB further |
 | heatmap | correct at the declared width only | client:visible, up to 128.1 kB further |
 | interval-track | correct at the declared width only | client:visible, up to 130.0 kB further |
 | sparkline | correct | client:visible, up to 18.4 kB further |
@@ -180,7 +180,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - lines: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - bars: the budgets of the whole run, measured on CI after ee93c77d2 raised only the parts it reached: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts (Issue 4532)
 - cartesian-chart: the budgets of the whole run, measured on CI after ee93c77d2 raised only the parts it reached: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts (Issue 4532)
-- chart-card: the budgets of the whole run, measured on CI after ee93c77d2 raised only the parts it reached: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts (Issue 4532)
+- chart-card: Issue 4860: the readout chips are measured against each tick
 - heatmap: the budgets of the whole run, measured on CI after ee93c77d2 raised only the parts it reached: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts (Issue 4532)
 - interval-track: the budgets of the whole run, measured on CI after ee93c77d2 raised only the parts it reached: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts (Issue 4532)
 - sparkline: the budgets of the whole run, measured on CI after ee93c77d2 raised only the parts it reached: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts (Issue 4532)
@@ -241,7 +241,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family page: the phone More predicate and its favorites read add 34 B to the shared page family's JavaScript when every page of the family loads together (issue_4706)
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family charts: a chart tooltip speaks its reading as one sentence and a category label anchors to the plot's left edge (Issue 4489)
+- family charts: Issue 4860: the readout chips are measured against each tick
 
 ## Findings
 
