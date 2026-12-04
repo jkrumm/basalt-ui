@@ -61,6 +61,21 @@ describe('emitTokensCss', () => {
     expect(decls(':root:not([data-theme]) {')).toEqual(attribute)
   })
 
+  test('a subtree that sets data-motion="reduced" zeroes the motion tokens the media query zeroes', () => {
+    const at = css.indexOf("[data-motion='reduced'] {")
+    expect(at).toBeGreaterThan(-1)
+    const rule = css.slice(at, css.indexOf('}', at))
+    for (const decl of [
+      '--basalt-dur-fast: 0ms;',
+      '--basalt-dur-base: 0ms;',
+      '--basalt-dur-slow: 0ms;',
+      '--basalt-spring: 0ms linear;',
+      '--basalt-spring-bouncy: 0ms linear;',
+      '--basalt-stagger: 0ms;',
+    ])
+      expect(rule).toContain(decl)
+  })
+
   test('coarse pointers raise the hit floor only: no density changes its control or row height', () => {
     const coarse = css.slice(css.indexOf('@media (pointer: coarse)'))
     const block = coarse.slice(0, coarse.indexOf('@media (prefers-reduced-motion'))

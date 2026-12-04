@@ -130,7 +130,7 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-design/references/copy.md': 6_981, // + how to read the fact count (Issue 4057)
   'agent/skills/basalt-design/references/encoding.md': 13_077, // + the six data lines and the one form table over nine relationships, in place of five choosers (reach-guidance); + small marks (Issue 3614)
   'agent/skills/basalt-design/references/forms.md': 11_000, // + the field binding and createAppForm (Issue 3745)
-  'agent/skills/basalt-design/references/motion.md': 5_834,
+  'agent/skills/basalt-design/references/motion.md': 6_207, // + the data-motion subtree, the attribute that collapses tokens under a subtree (Issue 4835)
   'agent/skills/basalt-design/references/phone.md': 3_438, // + the phone row name (Issue 4297)
   'agent/skills/basalt-design/references/state.md': 2_856, // + the decision list of the four homes and the synced status, sign-out and migrate lines (Issue 3489)
   'agent/skills/basalt-design/references/states.md': 5_145, // + the forced empty of an object result (Issue 4057)

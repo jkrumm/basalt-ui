@@ -234,6 +234,14 @@ exports[`emitTokensCss snapshot: the whole default sheet 1`] = `
     --basalt-stagger: 0ms;
   }
 }
+[data-motion='reduced'] {
+  --basalt-dur-fast: 0ms;
+  --basalt-dur-base: 0ms;
+  --basalt-dur-slow: 0ms;
+  --basalt-spring: 0ms linear;
+  --basalt-spring-bouncy: 0ms linear;
+  --basalt-stagger: 0ms;
+}
 "
 `;
 

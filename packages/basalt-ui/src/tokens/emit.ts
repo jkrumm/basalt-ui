@@ -96,7 +96,11 @@ function scalarBlocks(tokens: readonly ResolvedToken[]): string {
     // on its end state with no caller asking. `basalt-ui/motion` collapses its presets the same way.
     `@media (prefers-reduced-motion: reduce) {\n` +
     block(':root', reducedMotionDecls(tokens), 1) +
-    `}\n`
+    `}\n` +
+    // The same policy for an app setting on a subtree: `data-motion="reduced"` on any element zeroes the
+    // same tokens, and they inherit to its descendants. It is not in the media block, so the system setting
+    // stays the default and the attribute needs no restated token (docs/motion.md).
+    block("[data-motion='reduced']", reducedMotionDecls(tokens))
   )
 }
 
