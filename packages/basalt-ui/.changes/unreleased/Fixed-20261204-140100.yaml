@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'RowList hairline rows use a smaller radius inside the card inset, avoiding a nested-radius finding in shot detect.'
+time: 2026-12-04T14:01:00.000000+01:00
+custom:
+  Issues: '4847'

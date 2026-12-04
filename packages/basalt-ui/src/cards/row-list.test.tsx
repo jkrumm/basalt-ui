@@ -114,6 +114,25 @@ describe('RowList', () => {
     expect(rows[0]!.className).toContain('last:border-b-0')
   })
 
+  test('a hairline row steps down from its inset without changing the link radius', () => {
+    const { container } = draw({
+      separator: 'hairline',
+      lines: 2,
+      bodyRows: 3,
+      items: [
+        { key: 'a', label: 'One', detail: 'On you', value: '1 d', href: 'https://example.com' },
+        { key: 'b', label: 'Two', detail: 'Waiting', value: '2 d', href: 'https://example.com' },
+      ],
+    })
+    expect(container.querySelector('[data-slot="inset"]')?.className).toContain('rounded-inset')
+    expect(container.querySelector('[data-slot="row-list-row"]')?.className).toContain(
+      'rounded-chip',
+    )
+    expect(container.querySelector('[data-slot="row-list-target"]')?.className).toContain(
+      'rounded-ctrl',
+    )
+  })
+
   test('a row is a link, a button or plain text', () => {
     const onClick = mock(() => undefined)
     const { container } = draw({

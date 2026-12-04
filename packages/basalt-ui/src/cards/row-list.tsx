@@ -366,7 +366,7 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                               item.href === undefined &&
                               item.onClick === undefined && { tabIndex: 0 })}
                             className={cn(
-                              'rounded-ctrl focus-ring focus-visible:-outline-offset-2',
+                              'rounded-chip focus-ring focus-visible:-outline-offset-2',
                               inline.length > 0 && 'flex items-center',
                               'data-popup-open:[&>:first-child]:bg-accent',
                               link !== undefined && '[&[data-focused]>:first-child]:bg-accent',
