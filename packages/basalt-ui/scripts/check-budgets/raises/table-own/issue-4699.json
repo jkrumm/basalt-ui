@@ -1,0 +1,5 @@
+{
+  "by": 7,
+  "consumer": "free-planning-poker (Issue 4699): a status column's no-icon word keeps its one-line ellipsis through a truncate span in StatusCell; CI measured table own code at 262757 B on master a4fb4e2",
+  "repo": "free-planning-poker"
+}
