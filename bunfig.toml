@@ -6,3 +6,7 @@ preload = ["./tests/setup/memory-ceiling.ts", "./tests/setup/dom.ts", "./tests/s
 # script covers every entry point at once: bare `bun test`, `make test`, `bun --filter basalt-ui
 # test`, and CI's Tests step. `make layout` opts back in via its own bunfig.
 pathIgnorePatterns = ["**/tests/layout/**", "**/test/fixtures/**"]
+
+[install]
+# Our own packages ship through our own gate; the release-age cooldown is for third-party packages.
+minimumReleaseAgeExcludes = ["basalt-config", "basalt-server"]

@@ -50,6 +50,7 @@
     "@typescript/native": "npm:typescript@7.0.2",
     "@vitejs/plugin-react": "^6.1.1",
     "ai": "7.0.166",
+    "basalt-config": "^1.1.1",
     "motion": "14.14.0",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
