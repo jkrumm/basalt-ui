@@ -416,8 +416,11 @@ export function ChainView<T>({
           onPointerLeave: (event: PointerEvent<HTMLDivElement>) =>
             shared.onPointerLeave(event as unknown as PointerEvent<HTMLUListElement>),
         }
+  // A done blocker is drawn dashed in the graph; a reader hears only the blockers still open.
+  const openBlockersOf = (id: string): string[] =>
+    (blockersOf.get(id) ?? []).filter((blocker) => faces.get(blocker)?.done !== true)
   const waitsOnLine = (id: string): string | undefined => {
-    const blockers = blockersOf.get(id) ?? []
+    const blockers = openBlockersOf(id)
     return blockers.length === 0 ? undefined : t('chain.waitsOn', blockers.map(titleOf).join(', '))
   }
 
@@ -628,7 +631,7 @@ export function ChainView<T>({
         {nested.map(({ id, level }, index) => {
           const node = byId.get(id)
           if (node === undefined) return null
-          const more = (blockersOf.get(id) ?? []).slice(1)
+          const more = openBlockersOf(id).filter((blocker) => blocker !== parents.get(id))
           return (
             <li
               key={id}

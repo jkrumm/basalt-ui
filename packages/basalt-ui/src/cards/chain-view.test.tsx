@@ -83,6 +83,25 @@ describe('ChainView', () => {
     expect(list[2]?.textContent).toContain('Also waits on Export')
   })
 
+  test('the narrow list names only the open blocker of a node that has a done one too', () => {
+    const { container } = render(
+      <ChainView
+        {...props({
+          nodes: [
+            { id: 'a', title: 'Provision', done: true, waitsOn: [] },
+            { id: 'b', title: 'Network', done: false, waitsOn: [] },
+            { id: 'c', title: 'Export', done: false, waitsOn: ['a', 'b'] },
+          ],
+        })}
+      />,
+    )
+    const exported = [
+      ...container.querySelectorAll<HTMLElement>('[data-slot="chain-list-node"]'),
+    ].find((li) => li.textContent.includes('Export'))!
+    expect(exported.textContent).not.toContain('Provision')
+    expect(exported.textContent).toContain('Also waits on Network')
+  })
+
   test('a node activates through onActivate', () => {
     const onActivate = mock(() => undefined)
     const { container } = render(<ChainView {...props({ onActivate })} />)
@@ -100,6 +119,7 @@ describe('ChainView', () => {
           onActivate,
           face: (task) => ({
             title: task.title,
+            done: task.done,
             planned: task.id === 'b',
             selected: task.id === 'b',
             href: '#record',
@@ -116,7 +136,7 @@ describe('ChainView', () => {
     for (const card of [record, narrow]) {
       const link = within(card as HTMLElement).getByRole('link', {
         name: 'Network',
-        description: 'Not before Monday. 3 days ago. Planned. Waits on Provision',
+        description: 'Not before Monday. 3 days ago. Planned',
       })
       expect(link.getAttribute('href')).toBe('#record')
       const project = card.querySelector('a[href="#project"]')
