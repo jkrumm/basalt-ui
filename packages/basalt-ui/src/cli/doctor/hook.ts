@@ -336,9 +336,8 @@ const check9 = (name: string): Check => ({
     const sibling = siblingOf(ctx.root, manifest)
     const layer = renderManaged(ctx.pkgRoot, manifest, sibling).length > 0
     const placement = placementFor(manifest)
-    // A sibling's rules and skills sit at the repo root, which the root install's formatter owns.
-    const placed =
-      sibling === null ? placedDirs(placement) : placement.agents.map((agent) => agent.dir)
+    // A sibling's rules, skills and subagents sit at the repo root, which the root install's formatter owns.
+    const placed = sibling === null ? placedDirs(placement) : []
     for (const dir of ['.basalt', ...(layer ? placed : [])]) {
       const probe = `${dir}/basalt-doctor-probe.json`
       const made: string[] = []
