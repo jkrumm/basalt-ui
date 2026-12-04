@@ -53,7 +53,7 @@ export type AppearanceSwitcherProps = {
    * first clears `data-accent`. Fewer than two hide the accent row. Default: none.
    */
   accents?: readonly AccentName[]
-  /** The rows to show, in this order. Default all four. */
+  /** The rows to show, in this order: `scheme`, `accent`, `density`, `frame`. Default all four. */
   rows?: readonly AppearanceRow[]
   /** The `frame` the app's `AppShell` takes, shown while the reader chose none. Default `panel`. */
   defaultFrame?: AppearanceFrame
@@ -93,10 +93,10 @@ const IN_SECTION =
   '[[data-slot=form-section-body]>&]:w-full [[data-slot=form-section-body]>&]:gap-0 [[data-slot=form-section-body]>&]:p-0 [[data-slot=form-section-body]>&]:*:border-b [[data-slot=form-section-body]>&]:*:border-border [[data-slot=form-section-body]>&]:*:px-5 [[data-slot=form-section-body]>&]:*:py-3.5 [[data-slot=form-section-body]>&]:*:last:border-b-0'
 
 /**
- * The reader's appearance in one part: theme, accent color, density and layout, each applied to
+ * The reader's appearance in one part: `scheme`, `accent`, `density` and `frame`, each applied to
  * `<html>` the moment it is picked and kept across reloads (`setScheme`, `setAppearance`), with a
- * reset that returns every row to the app's default. Each row is a `FormField`: theme, density and
- * layout are segmented controls (density and layout with the picked option's help line), the accent
+ * reset that returns every row to the app's default. Each row is a `FormField`: scheme, density and
+ * frame are segmented controls (density and frame with the picked option's help line), the accent
  * a swatch row. Placed
  * directly in a `FormSection` its rows are the section's rows (label at the start, control at the
  * end); elsewhere each label stands over its control, 18 rem wide where its parent sizes to its
