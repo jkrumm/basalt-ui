@@ -47,7 +47,7 @@ layout('toast above the section bar', () => {
       return { toastBottom: toast.bottom, barTop, tabs }
     })
     expect(info.toastBottom).toBeLessThanOrEqual(info.barTop)
-    expect(info.tabs.length).toBe(4)
+    expect(info.tabs.length).toBe(SPEC.sections.length)
     expect(info.tabs.every(Boolean)).toBe(true)
   })
 
