@@ -7,8 +7,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import { Forbidden, TITLE, judge, pinned3, run } from './bump-issues'
-import type { Facts, Factory, Verdict } from './bump-issues'
+import { Forbidden, TITLE, judge, pinned3, run, signalTitle } from './bump-issues'
+import type { Facts, Factory, SignalAnswer, Verdict } from './bump-issues'
 
 const made: string[] = []
 afterAll(() => {
@@ -216,9 +216,23 @@ describe('apps', () => {
   })
 })
 
-type Call = { verb: string; repo: string; key?: string; facts?: Facts }
+type Call = { verb: string; repo: string; key?: string; facts?: Facts; title?: string }
 
-function fakeFactory(open: { id: string; title: string }[] = [], forbidden = false) {
+const FILED: SignalAnswer = { outcome: 'filed', detail: 'new', issue: 'issue_9', reason: null }
+
+/** intake's fingerprint key of a title (software-factory `fingerprintOf`): lower-cased, digits and punctuation out. */
+const intakeKey = (title: string): string =>
+  title
+    .toLowerCase()
+    .replace(/[\p{N}\p{P}\p{S}]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+function fakeFactory(
+  open: { id: string; title: string }[] = [],
+  forbidden = false,
+  answer: SignalAnswer = FILED,
+) {
   const calls: Call[] = []
   const factory: Factory = {
     openIssues: () => open,
@@ -231,8 +245,9 @@ function fakeFactory(open: { id: string; title: string }[] = [], forbidden = fal
     amend: (id, facts) => {
       calls.push({ verb: 'amend', repo: id, facts })
     },
-    signal: (repo) => {
-      calls.push({ verb: 'signal', repo })
+    signal: (repo, title) => {
+      calls.push({ verb: 'signal', repo, title })
+      return answer
     },
   }
   return { factory, calls }
@@ -282,5 +297,56 @@ describe('filing', () => {
     expect(verdicts.get('web')?.matched.join()).not.toContain('ui/button')
     expect(verdicts.get('web')?.facts?.why).toContain('ui/button')
     expect(verdicts.get('web')?.facts?.change).toContain('--from 3.0.0')
+  })
+
+  it('reads a merge into an open Issue as done', () => {
+    const { factory } = fakeFactory([], true, {
+      outcome: 'amended',
+      detail: 'repeat',
+      issue: 'issue_12',
+      reason: null,
+    })
+    const lines: string[] = []
+    const done = run({ ...world(BUTTON_CHANGE, app), dryRun: false }, factory, (l) => lines.push(l))
+    expect(done).toBe(true)
+    expect(lines).toContain('  signal merged into open issue_12 (repeat)')
+  })
+
+  it.each([
+    ['dropped', 'repeat', 'it repeats issue_4862, closed within the window'],
+    ['held', 'new', 'waits for promotion'],
+  ])('prints a FAIL line and exits 1 when intake answers %s', (outcome, detail, reason) => {
+    const { factory } = fakeFactory([], true, { outcome, detail, issue: null, reason })
+    const lines: string[] = []
+    const done = run({ ...world(BUTTON_CHANGE, app), dryRun: false }, factory, (l) => lines.push(l))
+    expect(done).toBe(false)
+    const fail = lines.find((l) => l.startsWith('FAIL web: not filed:'))
+    expect(fail).toContain(reason)
+  })
+
+  it('names the rerun on a drop', () => {
+    const { factory } = fakeFactory([], true, {
+      outcome: 'dropped',
+      detail: 'repeat',
+      issue: null,
+      reason: 'it repeats issue_4862',
+    })
+    const lines: string[] = []
+    run({ ...world(BUTTON_CHANGE, app), dryRun: false }, factory, (l) => lines.push(l))
+    expect(lines).toContain(
+      'FAIL web: not filed: intake dropped the signal: it repeats issue_4862; rerun: bun scripts/bump-issues.ts --from v3.0.0 --to v3.1.0',
+    )
+  })
+
+  it('gives each release its own signal, so intake never folds one into the last', () => {
+    const { factory, calls } = fakeFactory([], true)
+    const options = world(BUTTON_CHANGE, app)
+    run({ ...options, dryRun: false }, factory, silent)
+    const rule = { [`${PKG}/agent/rules/basalt.md`]: 'a new rule\n' }
+    commit(options.repo, { [`${PKG}/package.json`]: manifest('3.2.0'), ...rule }, 'v3.2.0')
+    run({ ...options, from: 'v3.1.0', to: 'v3.2.0', dryRun: false }, factory, silent)
+    const titles = calls.filter((c) => c.verb === 'signal').map((c) => c.title ?? '')
+    expect(titles).toEqual([signalTitle('3.1.0'), signalTitle('3.2.0')])
+    expect(new Set(titles.map(intakeKey)).size).toBe(2)
   })
 })
