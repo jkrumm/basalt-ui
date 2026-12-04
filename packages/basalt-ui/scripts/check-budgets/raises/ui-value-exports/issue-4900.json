@@ -1,0 +1,5 @@
+{
+  "by": 2,
+  "consumer": "software-factory console's artifact page (Issue 4895, Issue 4900): useDefaultLayout and usePanelRef re-exported from ui/resizable, so artifact-view.tsx drops its react-resizable-panels import-boundary waiver",
+  "repo": "software-factory"
+}
