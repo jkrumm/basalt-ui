@@ -50,4 +50,25 @@ describe('barModel', () => {
     }
     expect(barModel(input(nav), nav.sections).sections.map((s) => s.label)).toEqual(['One', 'Two'])
   })
+
+  test('a page the phone hides lights More while it is the open page', () => {
+    const nav: CoreNavConfig = {
+      sections: [
+        { id: 'main', label: 'Main', items: [item('a'), { ...item('b'), mobile: false }] },
+      ],
+    }
+    const model = barModel(input(nav), nav.sections)
+    expect(model.sections.map((s) => s.active)).toEqual([false])
+    expect(model.more.active).toBe(true)
+  })
+
+  test('More stays unlit while a bar destination is the open page', () => {
+    const nav: CoreNavConfig = {
+      sections: [
+        { id: 'main', label: 'Main', items: [item('a'), { ...item('b'), mobile: false }] },
+      ],
+    }
+    const model = barModel({ nav, state: { activeId: 'a', ancestorIds: new Set() } }, nav.sections)
+    expect(model.more.active).toBe(false)
+  })
 })

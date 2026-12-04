@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A collapsed-rail custom block (`blocks: [{ kind: ''custom'', collapsed }]`) now shows its icon button in an app build: its collapsed-rail classes were assembled by interpolation, which Tailwind''s scanner never sees, so `@max-[120px]:grid`, `:inline-grid` and `:justify-center` were missing from the app CSS. A custom `RailBlock` also takes `placement: ''bottom''` to sit at the rail foot, a nav of one unnamed section draws no empty breadcrumb part, a `mobile: false` page lights More while it is the open page, and a string `spec` with `options` draws a pick under `as: ''select''` or `''segmented''` instead of a text box.'
+time: 2026-12-04T12:10:00.000000+01:00
+custom:
+    Issues: "4819"

@@ -118,8 +118,15 @@ export function barModel(
       only: all.length === 1 && all[0]?.disabled !== true ? all[0] : undefined,
     })
   }
+  // The open page is a destination the phone hides (`mobile: false`): no slot can light, More does.
+  const hiddenActive =
+    input.state.activeId !== undefined && !groups.some((group) => groupActive(group.rows))
   return {
     sections: picked,
-    more: { badge: groupBadge(rest), active: groupActive(rest), rows: rest.length },
+    more: {
+      badge: groupBadge(rest),
+      active: groupActive(rest) || hiddenActive,
+      rows: rest.length,
+    },
   }
 }
