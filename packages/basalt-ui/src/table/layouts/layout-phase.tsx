@@ -7,6 +7,7 @@
  */
 import { useLayoutEffect } from 'react'
 import type { ReactElement, ReactNode } from 'react'
+import { BOARD_LANE_WIDTH, boardLanes } from '../../core/board-lane'
 import { cn } from '../../core/cn'
 import type { FrameArm } from '../../core/frame-arm'
 import { OfflineLine } from '../../core/offline-line'
@@ -47,15 +48,18 @@ function BoardBones<T>({ model }: { model: TableModel<T> }): ReactElement {
   const spec = model.specs.find((s) => s.id === axis)
   const options = (spec?.edit?.options ?? spec?.options)?.length ?? 3
   const lanes = Math.min(Math.max(options, 2), 4)
+  // As wide as the loaded board's lanes, which share the width over every option.
   return (
-    <div className="@container min-w-0">
-      <div className="flex min-w-0 gap-3">
+    <div className="@container min-w-0" style={boardLanes(Math.max(options, 2))}>
+      <div className="flex min-w-0 gap-2.5 overflow-hidden">
         {Array.from({ length: lanes }, (_, lane) => (
           <div
             key={lane}
             aria-hidden="true"
+            data-slot="board-bones-lane"
             className={cn(
-              'w-full min-w-0 shrink-0 flex-col gap-2.5 rounded-card bg-secondary p-2.5 @regular:w-72',
+              'w-full min-w-0 shrink-0 flex-col gap-2.5 rounded-card bg-secondary p-2.5',
+              BOARD_LANE_WIDTH,
               lane === 0 ? 'flex' : 'hidden @regular:flex',
             )}
           >
