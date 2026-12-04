@@ -149,8 +149,8 @@ function skillNames(pkgRoot: string): string[] {
 /**
  * The managed agent files, in path order. Empty when every root is `tokens` or no harness is listed:
  * no agent layer. Each file goes to every directory of the placement that takes its kind. A
- * `sibling` install places its rules and skills at the repo root under its prefix (`repo:` paths),
- * with the rules' `paths:` keyed on the app directory; its subagents stay in the app.
+ * `sibling` install places its rules, skills and subagents at the repo root under its prefix
+ * (`repo:` paths), with the rules' `paths:` keyed on the app directory.
  */
 export function renderManaged(
   pkgRoot: string,
@@ -182,9 +182,17 @@ export function renderManaged(
       const text = readFileSync(resolve(pkgRoot, from, rel), 'utf8')
       const source = `${from}/${rel}`
       if (kind === 'agents') {
+        const body = sibling === null ? text : siblingAgent(text, sibling, skillNames(pkgRoot))
+        const stemmed = rel.replace(/\.md$/, '')
+        const name = sibling === null ? stemmed : siblingName(stemmed, sibling.prefix)
         return placement.agents.map(({ dir, format }) => {
-          const agent = subagentFor(text, format)
-          return { path: `${dir}/${rel.replace(/\.md$/, agent.ext)}`, content: agent.text, source }
+          const agent = subagentFor(body, format)
+          const at = `${dir}/${name}${agent.ext}`
+          return {
+            path: sibling === null ? at : `${REPO}${at}`,
+            content: agent.text,
+            source,
+          }
         })
       }
       const dirs =
@@ -224,6 +232,16 @@ export function renderManaged(
     ...place('agent/agents', 'agents', false),
     ...place('agent/reviewer', 'agents', false),
   ].toSorted((a, b) => a.path.localeCompare(b.path))
+}
+
+/**
+ * A sibling's subagent as a root session reads it: renamed with the skills, and told which directory
+ * the paths in its text are relative to.
+ */
+function siblingAgent(text: string, sibling: Sibling, skills: readonly string[]): string {
+  const renamed = renameRefs(text, sibling.prefix, skills)
+  const note = `The app is \`${sibling.appRel}\`: every path below (\`node_modules/\`, \`.basalt/\`, \`docs/design/\`) is relative to that directory.`
+  return renamed.replace(/^---\n[\s\S]*?\n---\n/, (front) => `${front}\n${note}\n`)
 }
 
 /** The AGENTS block, markers included, or null when the package ships no template. */

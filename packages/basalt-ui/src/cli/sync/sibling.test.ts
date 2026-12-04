@@ -12,12 +12,14 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -192,7 +194,7 @@ describe('the resolver', () => {
 })
 
 describe('init --profile app in a declared sibling', () => {
-  it('writes the app-scoped install and, at the root, only basalt-v3-* rules and skills', async () => {
+  it('writes the app-scoped install and, at the root, only basalt-v3-* rules, skills and reviewer', async () => {
     const dir = repo()
     const before = snapshot(dir)
     const result = await appInit(dir, 'apps/x-v3')
@@ -206,7 +208,9 @@ describe('init --profile app in a declared sibling', () => {
     expect(roots.length).toBeGreaterThan(0)
     expect(
       roots.every((path) =>
-        /^\.claude\/(rules\/basalt-v3-[\w-]+\.md|skills\/basalt-v3-[\w-]+\/.+)$/.test(path),
+        /^\.claude\/((rules|agents)\/basalt-v3-[\w-]+\.md|skills\/basalt-v3-[\w-]+\/.+)$/.test(
+          path,
+        ),
       ),
     ).toBe(true)
     expect(changed(before, after).filter((path) => !path.startsWith('apps/x-v3/'))).toEqual([])
@@ -254,7 +258,14 @@ describe('init --profile app in a declared sibling', () => {
     expect(skill).toMatch(/^name: basalt-v3-design$/m)
     const agents = readFileSync(join(dir, 'apps/x-v3/AGENTS.md'), 'utf8')
     expect(agents).toContain('/basalt-v3-design')
-    expect(agents).toContain('basalt-design-reviewer')
+    expect(agents).toContain('basalt-v3-design-reviewer')
+    expect(existsSync(join(dir, 'apps/x-v3/.claude/agents'))).toBe(false)
+    const reviewer = readFileSync(join(dir, '.claude/agents/basalt-v3-design-reviewer.md'), 'utf8')
+    expect(reviewer).toMatch(/^name: basalt-v3-design-reviewer$/m)
+    expect(reviewer).toContain('The app is `apps/x-v3`')
+    // The shipped file keeps its own name wherever a skill points at it.
+    expect(skill).toContain('agent/reviewer/basalt-design-reviewer.md')
+    expect(skill).toContain('The `basalt-v3-design-reviewer` subagent')
     const parsed = parseManifest(readFileSync(join(dir, 'apps/x-v3/.basalt/manifest.json'), 'utf8'))
     expect('manifest' in parsed && parsed.manifest.sibling).toBe('basalt-v3-')
   })
@@ -271,10 +282,41 @@ describe('init --profile app in a declared sibling', () => {
 
     const app = join(dir, 'apps/x-v3')
     expect((await capture(() => sync({ check: true }, app))).code).toBe(0)
+    writeFileSync(
+      join(dir, 'AGENTS.md'),
+      'Read apps/x-v3/AGENTS.md and apps/x-v3/DESIGN.md before you edit the app.\n',
+    )
     commit(dir)
     const health = await capture(() => doctor(app, [], HEALTHY))
     expect(health.log.split('\n').filter((line) => /^(✖|⚠)/.test(line))).toEqual([])
     expect(health.code).toBe(0)
+  })
+
+  it('doctor fails a reviewer left in the app until sync places it beside the skills', async () => {
+    const dir = repo()
+    await appInit(dir, 'apps/x-v3')
+    const app = join(dir, 'apps/x-v3')
+    // The 3.3 placement: the reviewer in the app under its shipped name, and no root copy.
+    const root = '.claude/agents/basalt-v3-design-reviewer.md'
+    const old = '.claude/agents/basalt-design-reviewer.md'
+    mkdirSync(join(app, '.claude/agents'), { recursive: true })
+    renameSync(join(dir, root), join(app, old))
+    edit(dir, 'apps/x-v3/.basalt/manifest.json', (json) => {
+      const managed = json['managed'] as Record<string, string>
+      managed[old] = createHash('sha256')
+        .update(readFileSync(join(app, old)))
+        .digest('hex')
+      delete managed[`repo:${root}`]
+    })
+    commit(dir)
+    const before = await capture(() => doctor(app, [], HEALTHY))
+    expect(before.log).toContain(`repo:${root} is missing at the repo root: run \`basalt-ui sync\``)
+
+    expect((await capture(() => sync({}, app))).code).toBe(0)
+    expect(existsSync(join(dir, root))).toBe(true)
+    expect(existsSync(join(app, old))).toBe(false)
+    const after = await capture(() => doctor(app, [], HEALTHY))
+    expect(after.log).not.toContain('is missing at the repo root')
   })
 
   it('is idempotent', async () => {

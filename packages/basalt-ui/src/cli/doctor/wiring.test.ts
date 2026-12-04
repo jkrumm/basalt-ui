@@ -157,6 +157,9 @@ describe('check 6: AGENTS block, no CLAUDE.md', () => {
     expect(stale.detail).toContain('AGENTS.md still holds a basalt block')
 
     writeFileSync(resolve(dir, 'AGENTS.md'), '# The repo\n')
+    expect((await runCheck(dir, 6)).detail).toContain('does not link apps/web/AGENTS.md')
+
+    writeFileSync(resolve(dir, 'AGENTS.md'), '# The repo\n\nSee apps/web/AGENTS.md.\n')
     expect((await runCheck(dir, 6)).status).toBe('pass')
     expect((await runCheck(dir, 7)).status).toBe('pass')
   })

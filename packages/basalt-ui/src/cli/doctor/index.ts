@@ -12,12 +12,14 @@ import { designLoopLines } from '../board-freshness'
 import { findBasaltInstall, noteRelocation, packageRoot, resolveProjectDir } from '../index'
 import { findManifestAbove } from '../install-root'
 import { isSiteManifest, MANIFEST_PATH, readManifest } from '../manifest'
+import { renameRefs, siblingOf } from '../sync/sibling'
 import { appChecks, siteUrlNotice } from './app'
 import { guardChecks } from './guards'
 import { hookChecks } from './hook'
 import { installChecks } from './install'
 import { legacyChecks } from './legacy'
 import { translationChecks } from './translations'
+import { versionNotices } from './versions'
 import { Skip } from './types'
 import { upstreamChecks } from './upstream'
 import type { Check, Ctx, DoctorOptions, Result } from './types'
@@ -100,11 +102,14 @@ export async function doctor(
     console.log(`docs/ resolves at ${where('docs')}; llms.txt at ${where('llms.txt')}`)
   }
   const site = ctx.manifest !== null && isSiteManifest(ctx.manifest)
+  const sibling = ctx.manifest === null ? null : siblingOf(ctx.root, ctx.manifest)
   for (const line of designLoopLines(ctx.root, Object.keys(ctx.manifest?.roots ?? {}), {}, site)) {
-    console.log(line)
+    console.log(sibling === null ? line : renameRefs(line, sibling.prefix, ['basalt-design']))
   }
   const siteUrl = siteUrlNotice(ctx)
   if (siteUrl !== null) console.log(`  → ${siteUrl}`)
+  // Warnings only: prose drifts legitimately, so a version mention never changes the verdict.
+  for (const notice of versionNotices(ctx)) console.log(`  ⚠ ${notice}`)
 
   if (failed + skipped === 0) {
     console.log(`All ${results.length} checks passed.`)

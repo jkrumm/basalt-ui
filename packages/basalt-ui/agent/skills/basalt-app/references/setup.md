@@ -66,6 +66,10 @@ Only with two or more manifest `locales`. `init --profile app --locales en,de` w
 
 `integrations: [react(), basaltAstro()]`, with `basaltAstro` from `basalt-ui/astro` placed after `react()`. It owns Tailwind, the sources sheet and the head scripts, so a site adds none of them by hand.
 
+### Root links
+
+An agent that starts at the repo root reads the root `AGENTS.md` only. Where the app's `AGENTS.md` or `DESIGN.md` sits below the root (an app of a monorepo, a sibling, a manifest with `agents` or `design` in a directory), add one line to the root `AGENTS.md` that links each, outside any basalt block: `Before you edit the app, read [apps/web/AGENTS.md](apps/web/AGENTS.md) and [apps/web/DESIGN.md](apps/web/DESIGN.md).` `doctor` fails until both paths are named.
+
 ### 2.x install
 
 Every `package.json` that declares `basalt-ui`, a workspace root included, takes the same 3.x version, or drops the entry: one 2.x copy at the root loads the presets from there. `init --profile <profile>` replaces a 2.x manifest.
@@ -97,6 +101,8 @@ Delete the named keys of `basalt` in `package.json`: only the 2.x guard read the
 ### DESIGN.md
 
 It holds the app's deltas on the shipped rules: at most 150 lines, no color value, no 2.x library. Rewrite a 2.x one from `node_modules/basalt-ui/agent/templates/DESIGN.md.tpl`, keeping identity, series dictionary and reasoned deviations. `init` seeds it only where the file is gone.
+
+The Series table has one row per key of the series file (`src/basalt.tokens.ts`): the Key column names `key`, `group.key`, a whole group as `group.*` or a numbered run as \`s1\` to \`s8\`. `doctor` fails on a key with no row and on a row whose key is gone.
 
 ## 3. After doctor passes
 
