@@ -23,9 +23,12 @@ bun run measure -- --check [--browser]         # site-budgets.json: zero JS on s
 bun scripts/docs-palette.ts                    # every Starlight / Expressive Code color variable in dist resolves to --basalt-*
 ```
 
-`site-budgets.json` records the measured numbers as budgets; raise one only with the reason in the
-commit. CI runs the check on every pull request. The image builds `packages/basalt-ui` before the
-site (`Dockerfile`), so a workspace change carries its `COPY` edit.
+`site-budgets.json` holds the base ceilings. To raise a ceiling, add
+`site-budget-raises/<row>/issue-<n>.json` with `{"by": 100, "reason": "why the measured cost grew"}`.
+`by` is a positive delta in the row's units (bytes, milliseconds, or fractional CLS). CI adds all
+raises for the row to its base; leave the base and docs alone so parallel raises compose. Static
+module JS and guide CLS stay at zero. CI runs the check on every pull request. The image builds
+`packages/basalt-ui` before the site (`Dockerfile`), so a workspace change carries its `COPY` edit.
 
 This is a sibling install (`basalt.sibling` in `package.json`): its presets and manifest follow the
 shipped rules. `make sync-self` resyncs it with the shipped sources the root links point to; CI fails when `basalt-ui sync` would
