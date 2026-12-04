@@ -133,6 +133,7 @@ check-gates:
 	@bun packages/basalt-ui/scripts/check-coverage.ts --check
 	@bun --smol packages/basalt-ui/scripts/check-agent-doc-drift.ts
 	@bun packages/basalt-ui/scripts/check-contract-frozen.ts
+	@bun packages/basalt-ui/scripts/check-managed-lint.ts
 	@bun packages/basalt-ui/src/ui/guard-completeness.ts
 	@bun test ./packages/basalt-ui/src/ui/primitive.contract.test.tsx ./packages/basalt-ui/tests/ui/contract
 
