@@ -58,7 +58,9 @@ function lint(
       encoding: 'utf8',
     })
     if (preflight.status !== 0) {
-      console.error('managed-lint: oxlint is not installed for basalt-ui; run bun install')
+      console.error(
+        `managed-lint: oxlint is not installed for basalt-ui (${preflight.error?.message ?? 'exit ' + preflight.status}); run bun install`,
+      )
       return 2
     }
     const run = spawnSync(
@@ -76,7 +78,7 @@ function lint(
     if (run.status === 0) return 0
     process.stderr.write(run.stdout + run.stderr)
     console.error(
-      "managed-lint: oxlint reports a managed file against basalt-config's base, or rejects the config; fix the template under agent/templates",
+      "managed-lint: oxlint reports a finding, or rejects basalt-config's base or the generated config; a finding means fixing its template under agent/templates",
     )
     return 1
   } finally {
