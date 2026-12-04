@@ -78,6 +78,7 @@ describe('KanbanCard anatomy', () => {
     const { container } = draw({ ...movable(0), title, href: 'https://example.com/issues/c1' })
     const name = container.querySelector<HTMLElement>('[data-slot="kanban-title"]')!
     expect(name.className).toContain('line-clamp-2')
+    expect(name.className).toContain('break-words')
     expect(name.className).not.toContain('truncate')
     expect(name.textContent).toBe(title)
     expect(container.querySelector('[data-slot="kanban-target"]')?.getAttribute('aria-label')).toBe(
