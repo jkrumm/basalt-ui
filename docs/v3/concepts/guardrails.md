@@ -2,6 +2,8 @@
 
 Date 2026-11-09. Binding contract: `ARCHITECTURE.md` (sections 3, 4, 7.3, 9, DPO 15). Evidence by slug as in the digest. Tags: **F** run or read, **J** judgement, **U** unverified. Sources re-read in the adversarial review are named; every open spike is in section 13. Review outcomes: section 16.
 
+> **First-release warn, 2026-12-04.** Item 6 holds: a rule's first release may ship at `warn` (Issue 4794), so where section 11 drops `warn level` it means the 2.x ladder.
+
 > **No lint id ceiling, 2026-11-30.** The owner removed it ("an unnecessary cap"). What this page says about a ceiling on ids, its counts and its free slots is history; the rule table takes a new id with no limit, and each still needs a recorded defect, a form per fix and a fixture per form.
 
 ## 1. Decision summary
