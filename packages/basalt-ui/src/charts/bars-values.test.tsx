@@ -74,6 +74,16 @@ describe('value labels', () => {
     expect(labelsOf(html).toSorted()).toEqual(['5', '8', '9'])
   })
 
+  test('the total of the tallest stack keeps its label in a short plot', () => {
+    // One series per x in one stack: each total can only sit above its stack, so the axis leaves it room.
+    const series = DATA.map((row) =>
+      bar({ key: row.k, label: row.k, y: (d) => (d.k === row.k ? d.a : null), values: true }),
+    )
+    const data = DATA.map((d) => ({ ...d, a: d.k === 'two' ? 3 : 0 }))
+    const html = render({ data, layout: 'stacked', height: 130, series })
+    expect(labelsOf(html).toSorted()).toEqual(['0', '0', '3'])
+  })
+
   test('a normalized stack draws none', () => {
     const html = render({
       layout: 'normalized',

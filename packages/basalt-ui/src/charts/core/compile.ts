@@ -1191,19 +1191,26 @@ function roomForDots(
 }
 
 /**
- * `axis` with its floor lowered so the value label of its most negative bar fits under the bar's end:
- * a negative bar's label stands outside it, below, as a positive one stands above, so the plot keeps
- * the label's line and its air (`VALUE_HEAD_PX`) under the longest bar. The room is a share of the grown
- * span, found by settling. A floor already further down is kept.
+ * `axis` grown so the value labels past its longest bars fit: under the most negative bar (`floor`), whose
+ * label stands outside it, below; and over the tallest stack (`ceil`), whose total can stand nowhere but
+ * above it. The plot keeps the label's line and its air (`VALUE_ROOM_PX`) there. The room is a share of the
+ * grown span, found by settling. An end already further out is kept.
  */
-function roomForValues(axis: YAxis, floor: number | null, plotHeight: number): YAxis {
+function roomForValues(
+  axis: YAxis,
+  { floor, ceil }: { floor: number | null; ceil: number | null },
+  plotHeight: number,
+): YAxis {
   const [lo, hi] = [Math.min(...axis.domain), Math.max(...axis.domain)]
-  if (floor === null || floor >= 0 || plotHeight <= 0 || hi === lo) return axis
-  let from = lo
-  for (let i = 0; i < 4; i++)
-    from = Math.min(lo, floor - (VALUE_ROOM_PX * (hi - from)) / plotHeight)
-  if (from === lo) return axis
-  return { ...axis, domain: axis.domain[0] <= axis.domain[1] ? [from, hi] : [hi, from] }
+  if ((floor === null && ceil === null) || plotHeight <= 0 || hi === lo) return axis
+  let [from, to] = [lo, hi]
+  for (let i = 0; i < 4; i++) {
+    const room = (VALUE_ROOM_PX * (to - from)) / plotHeight
+    if (floor !== null) from = Math.min(lo, floor - room)
+    if (ceil !== null) to = Math.max(hi, ceil + room)
+  }
+  if (from === lo && to === hi) return axis
+  return { ...axis, domain: axis.domain[0] <= axis.domain[1] ? [from, to] : [to, from] }
 }
 
 /** Only a dot within a tenth of the span of an end can touch the plot's edge: the rest never read the size. */
@@ -2758,22 +2765,32 @@ export function compileCartesian<T, X extends ChartX>(
     }
   }
 
-  // The axes with room under the most negative bar of a series that prints its values. A domain the page
-  // fixed as a tuple is the page's; a log axis has no bars.
+  // The axes with room for the value labels that stand past a bar's end: under the most negative bar of a
+  // series that prints its values, and over the tallest stack of two or more bar series (its total never goes
+  // inside or beside it; a lone bar's value finds a spot of its own). A domain the page fixed as a tuple is the
+  // page's; a log axis has no bars.
   const valueRoomAxes = (base: Axes<T>, access: PlotAccess, frameHeight: number): Axes<T> => {
     if (input.y?.scale === 'log' || input.stack === 'normalized') return base
-    const floorOn = (side: 'left' | 'right'): number | null => {
+    const endsOn = (side: 'left' | 'right'): { floor: number | null; ceil: number | null } => {
+      const none = { floor: null, ceil: null }
       const fixed = side === 'left' ? input.y?.domain : input.y2?.domain
-      if (Array.isArray(fixed)) return null
-      const onSide = visible.filter(
-        (s) => shared.onRight(s) === (side === 'right' && shared.right !== null),
+      if (Array.isArray(fixed)) return none
+      const bars = visible.filter(
+        (s) => isBar(s) && shared.onRight(s) === (side === 'right' && shared.right !== null),
       )
-      if (!onSide.some((s) => isBar(s) && s.values !== undefined && s.values !== false)) return null
-      const low = Math.min(0, ...marksOn(side).bars.map((b) => b.y0))
-      return low < 0 ? low : null
+      if (!bars.some((s) => s.values !== undefined && s.values !== false)) return none
+      const drawn = marksOn(side).bars
+      const low = Math.min(0, ...drawn.map((b) => b.y0))
+      const high = Math.max(0, ...drawn.map((b) => b.y1))
+      const totals =
+        input.stack === 'stacked' &&
+        bars.length > 1 &&
+        bars.some((s) => s.values !== undefined && s.values !== false && s.valuesAt !== 'segment')
+      return { floor: low < 0 ? low : null, ceil: totals && high > 0 ? high : null }
     }
-    const [onLeft, onRight] = [floorOn('left'), base.right === null ? null : floorOn('right')]
-    if (onLeft === null && onRight === null) return base
+    const none = { floor: null, ceil: null }
+    const [onLeft, onRight] = [endsOn('left'), base.right === null ? none : endsOn('right')]
+    if ([onLeft, onRight].every((e) => e.floor === null && e.ceil === null)) return base
     access.read()
     const plotHeight = access.size()?.height ?? Math.max(frameHeight - X_AXIS_PX, 1)
     const left = roomForValues(base.left, onLeft, plotHeight)
