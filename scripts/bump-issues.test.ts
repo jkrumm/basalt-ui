@@ -154,6 +154,41 @@ describe('relevance', () => {
   })
 })
 
+describe('what an app reads', () => {
+  it('takes the whole module for a dynamic import beside a named type', () => {
+    const code =
+      "import type { useTheme } from 'basalt-ui'\nexport const lazy = () => import('basalt-ui')\n"
+    expect(relevant(verdictsOf(world(BUTTON_CHANGE, { lazy: { code } })))).toEqual(['lazy'])
+  })
+
+  it('keeps a workspace package whose spec names no major, and drops a 2.x one', () => {
+    const part = (spec: string): Files => ({
+      'packages/ui/package.json': JSON.stringify({ peerDependencies: { 'basalt-ui': spec } }),
+      'packages/ui/src/index.ts': "import { Button } from 'basalt-ui'\n",
+    })
+    const apps = { starred: { extra: part('*') }, legacy: { extra: part('2.29.0') } }
+    expect(relevant(verdictsOf(world(BUTTON_CHANGE, apps)))).toEqual(['starred'])
+  })
+
+  it('matches a preset by path: a changed one counts, a mistyped one fails nothing', () => {
+    const change = { [`${PKG}/configs/oxfmt.json`]: '{}\n' }
+    const hook = (ref: string): App => ({ extra: { 'lefthook.yml': `# ${ref}\n` } })
+    const verdicts = verdictsOf(
+      world(change, {
+        preset: hook('basalt-ui/configs/oxfmt.json.'),
+        mistyped: hook('basalt-ui/configs/oxlint-<profile>.json'),
+      }),
+    )
+    expect(relevant(verdicts)).toEqual(['preset'])
+  })
+
+  it('has nothing to judge in a repo with no commit', () => {
+    const options = world(BUTTON_CHANGE, {})
+    Bun.spawnSync(['git', 'init', '--quiet', join(options.root, 'fresh')])
+    expect(judge(options)).toMatchObject({ verdicts: [], failed: [] })
+  })
+})
+
 describe('apps', () => {
   it('are the 3.x repos of the root, never basalt-ui, a trial or a 2.x app', () => {
     const change = { [`${PKG}/agent/rules/basalt.md`]: 'a new rule\n' }
