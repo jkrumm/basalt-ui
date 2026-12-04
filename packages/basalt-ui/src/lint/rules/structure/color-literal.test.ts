@@ -73,18 +73,18 @@ describe('forms', () => {
     entry.forms.filter(isEnabled).map((form) => ({ id, form })),
   )
 
-  it('has 21 live forms: color-literal 1, waiver-needs-reason 3, data-primitive 9, untrusted-markdown 4, router-search 3, control-home 1', () => {
+  it('has 22 live forms: color-literal 1, waiver-needs-reason 4, data-primitive 9, untrusted-markdown 4, router-search 3, control-home 1', () => {
     const counts: Record<string, number> = {}
     for (const { id } of live) counts[id] = (counts[id] ?? 0) + 1
     expect(counts).toEqual({
       'color-literal': 1,
-      'waiver-needs-reason': 3,
+      'waiver-needs-reason': 4,
       'data-primitive': 9,
       'untrusted-markdown': 4,
       'router-search': 3,
       'control-home': 1,
     })
-    expect(formCount(FAMILY)).toBe(21)
+    expect(formCount(FAMILY)).toBe(22)
   })
 
   for (const { id, form } of live) {

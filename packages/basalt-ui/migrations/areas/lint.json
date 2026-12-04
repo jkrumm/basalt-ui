@@ -103,6 +103,17 @@
       "manual": true,
       "note": "basalt-ui 3.0.x installed basalt-config itself; 3.1 makes it an optional peer, so it is no longer installed with basalt-ui: declare it at ^1.1.1 beside basalt-ui (init and doctor name the line). The extends path in .oxlintrc.basalt.json then resolves to it, and its patches need no basalt-ui release",
       "verify": "basalt-ui doctor passes (check 3 names basalt-config), then basalt-ui lint runs"
+    },
+    {
+      "id": "lint-waiver-upstream-id",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "basalt/waiver-needs-reason also reports a waiver that blames basalt-ui with no upstream:<id>; a template waiver that suppresses nothing is an unused directive",
+      "profiles": ["bridge", "parts", "app", "site"],
+      "manual": true,
+      "note": "for a reason such as `filed upstream`, `basalt-ui has no …` or `basalt-ui issue_4457`: write the Issue that reports the gap as `upstream:<id>` (report it first if none does), or reword a reason that blames nothing; delete an .astro, .mdx or .html waiver that holds no finding back. `basalt-ui doctor` gains check 15, which fails once a release after the fixing one is installed",
+      "verify": "basalt-ui lint and basalt-ui doctor pass"
     }
   ],
   "tokens": {

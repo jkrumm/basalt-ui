@@ -18,6 +18,7 @@ import { readPackageJson } from '../source-text'
 import { filesUnder, rootsOf, SKIPPED_DIRS } from '../doctor/types'
 import { findBin, STYLELINT_IGNORE_ARGS } from '../../lint/bin'
 import { dropMisreadDirectives } from '../../lint/rules/structure/waiver-needs-reason'
+import { styleReasonLines, UPSTREAM_FIX } from '../../lint/upstream'
 import { valueListMessage } from '../../lint/stylelint/rules'
 import { ignoreMatcher, PRESET_FILE, presetLoadProblems } from '../../lint/weakened'
 import { TEMPLATE_FILE, templateClassFindings } from './template-classes'
@@ -304,6 +305,18 @@ export function runTemplateClasses(project: Project, files: readonly string[]): 
   })
 }
 
+/** The stylelint waivers that blame basalt-ui and name no Issue, as `basalt/waiver-needs-reason`. */
+function runStyleReasons(project: Project, files: readonly string[]): Finding[] {
+  return files.flatMap((file) =>
+    styleReasonLines(readFileSync(resolve(project.root, file), 'utf8')).map((line) => ({
+      file: posix(file),
+      line,
+      id: 'basalt/waiver-needs-reason',
+      message: `waiver that blames basalt-ui with no Issue id. ${UPSTREAM_FIX}.`,
+    })),
+  )
+}
+
 /** The scanners over install-relative `files`; oxlint and the template scan skip a root declared at `tokens`. */
 export function scan(project: Project, files: readonly string[]): Finding[] {
   const js = files.filter((f) => JS_FILE.test(f) && profileOf(project, f) !== 'tokens')
@@ -311,6 +324,10 @@ export function scan(project: Project, files: readonly string[]): Finding[] {
     ...runOxlint(project, js),
     ...runTemplateClasses(project, files),
     ...runStylelint(
+      project,
+      files.filter((f) => STYLE_FILE.test(f)),
+    ),
+    ...runStyleReasons(
       project,
       files.filter((f) => STYLE_FILE.test(f)),
     ),

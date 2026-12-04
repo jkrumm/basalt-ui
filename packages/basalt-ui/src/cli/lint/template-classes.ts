@@ -16,6 +16,7 @@ import { isClassForm, isEnabled } from '../../lint/rule-table'
 import type { Form } from '../../lint/rule-table'
 import { CLASS_RULES } from '../../lint/rules/class/table'
 import { PLACEHOLDER_REASON } from '../../lint/rules/structure/waiver-needs-reason'
+import { lacksUpstreamId, UPSTREAM_FIX } from '../../lint/upstream'
 
 export type TemplateFinding = { line: number; id: string; message: string }
 
@@ -85,12 +86,24 @@ export function templateClassFindings(
   const all = templateWaivers(source)
   const waivers = new Map(all.map((w) => [w.line, w.ids]))
   const lineOf = (at: number): number => text.slice(0, at).split('\n').length
-  const waived = (line: number, id: string): boolean =>
-    waivers.get(line - 1)?.includes(`basalt/${id}`) === true
+  // The waived rules that held a finding back, by the waiver's line: the rest are stale.
+  const used = new Set<string>()
+  const waived = (line: number, id: string): boolean => {
+    if (waivers.get(line - 1)?.includes(`basalt/${id}`) !== true) return false
+    used.add(`${line - 1} basalt/${id}`)
+    return true
+  }
   const rules = Object.entries(CLASS_RULES).filter(([id]) => enabled.has(id))
   const findings: TemplateFinding[] = []
   if (enabled.has('waiver-needs-reason')) {
     for (const waiver of all) {
+      if (lacksUpstreamId(waiver.reason)) {
+        findings.push({
+          line: waiver.line,
+          id: 'basalt/waiver-needs-reason',
+          message: `waiver that blames basalt-ui with no Issue id. ${UPSTREAM_FIX}.`,
+        })
+      }
       if (waiver.reason !== '' && !PLACEHOLDER_REASON.test(waiver.reason)) continue
       findings.push({
         line: waiver.line,
@@ -121,6 +134,18 @@ export function templateClassFindings(
           message: `\`${token}\`: a color literal in a class; use a token class (bg-card, text-muted-foreground) or a --basalt-* variable.`,
         })
       }
+    }
+  }
+  // No preset, no enabled rule: nothing was scanned, so no waiver can be called stale.
+  if (enabled.size === 0) return findings
+  for (const { line, ids } of all) {
+    for (const id of ids) {
+      if (id === 'basalt/waiver-needs-reason' || used.has(`${line} ${id}`)) continue
+      findings.push({
+        line,
+        id: 'oxlint/unused-directive',
+        message: `Unused oxlint-disable directive (no problems were reported from ${id}).`,
+      })
     }
   }
   return findings

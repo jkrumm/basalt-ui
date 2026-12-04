@@ -1,0 +1,5 @@
+kind: Breaking
+body: 'A waiver whose reason blames basalt-ui (`filed upstream`, `basalt-ui has no …`) must name the Issue that reports the gap as `upstream:<id>`, and a template waiver that suppresses nothing is a lint finding: fix the reason or delete the waiver, then run `basalt-ui migrate --from 3.3.0 --profile <profile>`.'
+time: 2026-12-04T09:21:43.219661+01:00
+custom:
+    Issues: "4792"
