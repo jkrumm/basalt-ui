@@ -29,7 +29,8 @@ export type MarkdownBase = {
 /** Model or agent output: no sanitize, no rehypePlugins. */
 export type UntrustedMarkdownProps = MarkdownBase & {
   contentTrust: 'untrusted'
-  images?: 'none' | 'same-origin'
+  /** `{ hosts }` allows relative srcs and `https:` on those hosts. */
+  images?: 'none' | 'same-origin' | { hosts: readonly string[] }
 }
 
 export type TrustedMarkdownProps = MarkdownBase & {
