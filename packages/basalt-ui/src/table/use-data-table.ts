@@ -499,7 +499,9 @@ function withoutFold(patch: Partial<TableDisplay>, id: string): Partial<TableDis
  * column counts its 18 ch minimum). Add the widths of the visible columns: priority 3 shows from the
  * smallest of 480, 520 ... 680, 700, 720 ... 800 (every 40 px, with 700 between 680 and 720), 900, 1000,
  * 1100, 1200, 1300, 1440, 1600 or 1800 px that holds that sum, so five columns of 664 px keep all five in a 748 px cell (the step is 680 px); above
- * 1800 px of columns the table stays reduced. Priority 1 and 2 show as a table from 480 px, from 700 px
+ * 1800 px of columns the table stays reduced. The identity column of `width: 'content'` counts, and
+ * narrows to, 24 ch (216 px) before another column leaves; only the card threshold counts its content
+ * width. Priority 1 and 2 show as a table from 480 px, from 700 px
  * once their sum is above 480 px, or from 800 px once it is above 700; below that width the rows are
  * cards (`phone: 'cards'`, or `'fields'`), the table scrolls (`phone: 'scroll'`, the title pinned and the other
  * columns off screen at 390 px) or the table keeps three columns sized to their values

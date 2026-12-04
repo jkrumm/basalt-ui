@@ -68,7 +68,7 @@ export function arrangeColumns<S extends { id: string; kind: string }>(
     const pin = pinned ? 'start' : planned.pin
     if (pin !== 'start' || !planned.visible) return pinned ? { ...planned, pin } : planned
     const column = { ...planned, pin, pinAt: at }
-    at += planned.widthPx
+    at += planned.minPx
     return column
   })
   const edge = columns.findLastIndex((column) => column.pinAt !== undefined)

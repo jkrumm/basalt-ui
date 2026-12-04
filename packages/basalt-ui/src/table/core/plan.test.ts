@@ -605,6 +605,12 @@ describe('tiers', () => {
     expect(plan.demoted).toEqual([])
     expect(plan.reducedFrom).toBe(800)
     expect(plan.fullAt).toBe(1000)
+    // only the identity gives: another content column, which a tier may hide, is counted as drawn
+    const other = planInputs([at(18, 1, 'entity'), { ...title, id: 'link', priority: 3 }], {
+      ...quiet,
+      contentCh: { link: 40 },
+    })
+    expect(other.columns[1]!.minPx).toBe(other.columns[1]!.widthPx)
     const grid = planInputs([title, ...rest], {
       ...quiet,
       variant: 'grid',
