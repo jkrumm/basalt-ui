@@ -60,6 +60,7 @@ export type PwPage = {
 export type PwContext = {
   newPage(): Promise<PwPage>
   addInitScript(script: string): Promise<unknown>
+  addCookies(cookies: { name: string; value: string; url: string }[]): Promise<unknown>
   close(): Promise<void>
 }
 

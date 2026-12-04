@@ -1,0 +1,5 @@
+kind: Added
+body: "`basalt-ui shot` takes `--cookie name=@env:NAME` (a cookie on the browser for the app origin, so a cookie session opens the gate on the document load) and `--expect-status 401` (a proxied call that answers a status the run wants no longer fails the page, so a lock screen can be shot). The `basalt-app` skill gains a gate reference: a sign-in redirect or an in-place lock, the pages-lane spec behind it and the locked and signed-in frames."
+time: 2026-12-04T22:40:00+01:00
+custom:
+    Issues: "4913"
