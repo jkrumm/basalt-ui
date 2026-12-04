@@ -1,5 +1,5 @@
 kind: Fixed
-body: "The managed `.basalt/hook.mjs` now passes basalt-config's oxlint base: its post-edit hook sorts with `toSorted`, so `unicorn/no-array-sort` no longer fails a consumer that lints the whole tree with `--deny-warnings`. `make check` lints every managed file against that base."
+body: "The managed `.basalt/hook.mjs` and the harness plugin files (OpenCode and Pi) now pass basalt-config's oxlint base: the post-edit hook sorts with `toSorted`, so `unicorn/no-array-sort` no longer fails a consumer that lints the whole tree with `--deny-warnings`. `make check-gates` lints each managed file against that base."
 time: 2026-12-04T14:55:00.000000+01:00
 custom:
     Issues: "4838"
