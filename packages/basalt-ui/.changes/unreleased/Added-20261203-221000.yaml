@@ -1,3 +1,0 @@
-kind: Added
-body: '`basalt({ themeScript: { file: true } })` emits the scheme script as `basalt-theme.<hash>.js` and loads it with a blocking `<script src>` in the head instead of inline, so a page under `script-src ''self''` runs it with no hash and no `''unsafe-inline''`; `themeScript.key` already sets the storage key it reads.'
-time: 2026-12-03T22:10:00+01:00

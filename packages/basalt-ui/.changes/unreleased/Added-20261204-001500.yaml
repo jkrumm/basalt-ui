@@ -1,3 +1,0 @@
-kind: Added
-body: "`RowList` takes `inlineActions` (1 to 3): the first actions that carry an icon also draw as icon buttons at a row's end, so pin and remove are one tap away on a touch screen; the context menu keeps every action."
-time: 2026-12-04T00:15:00.000000+01:00

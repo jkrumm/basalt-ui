@@ -1,3 +1,0 @@
-kind: Added
-body: A notification takes `details`, a short list of lines that the toast shows behind a Details disclosure (a failed command's step list); it never moves focus and an error stays until dismissed.
-time: 2026-12-03T23:00:00.000000+01:00

@@ -1,3 +1,0 @@
-kind: Added
-body: '`QueryState` takes an optional `label` that names the failed thing in its default error line: with `label="revenue"` it reads "Could not load revenue."'
-time: 2026-12-03T23:00:38.71311+01:00

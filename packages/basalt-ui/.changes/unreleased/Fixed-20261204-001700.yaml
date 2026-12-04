@@ -1,3 +1,0 @@
-kind: Fixed
-body: "A section column's items draw on the phone as rows under their item in the More rail, so a column item in a section past the bar's slots is reachable again, from More. A `mobile: false` item inside a column keeps More again."
-time: 2026-12-04T00:17:00.000000+01:00

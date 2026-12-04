@@ -1,3 +1,0 @@
-kind: Fixed
-body: "The accent `Badge` passes axe `color-contrast` in the light scheme on the page and in a card: the brand ink is now solved against the `selected` wash it is painted on as well as the surfaces, so `--basalt-brand` is a little darker in light (default `#3d6fa1` to `#326698`) and a contrast test holds it."
-time: 2026-12-03T22:55:00.000000+01:00
