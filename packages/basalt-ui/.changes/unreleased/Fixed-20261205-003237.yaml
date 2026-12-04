@@ -1,0 +1,5 @@
+kind: Fixed
+body: A `Bars` stack of two or more series leaves room over its tallest stack, so its total is no longer dropped in a short chart. A `Card` with a `CardLink` shows a hover fill.
+time: 2026-12-05T00:32:37.504889+01:00
+custom:
+    Issues: "4932"

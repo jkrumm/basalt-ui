@@ -82,8 +82,12 @@ export function Card({ flush, className, render, ref, ...props }: CardProps): Re
       ...props,
       'data-slot': 'card',
       'data-surface': 'card',
-      // A `CardLink` child positions the card; the class is the part's, not the surface recipe's.
-      className: cn(cardVariants({ flush }), 'has-[>[data-slot=card-link]]:relative', className),
+      // A `CardLink` child positions the card and gives it a hover fill; the classes are the part's, not the surface recipe's.
+      className: cn(
+        cardVariants({ flush }),
+        'has-[>[data-slot=card-link]]:relative has-[>[data-slot=card-link]]:transition-colors has-[>[data-slot=card-link]]:hover:bg-accent motion-reduce:transition-none',
+        className,
+      ),
     },
   })
 }
@@ -176,7 +180,7 @@ export type CardLinkProps = {
 
 /**
  * The stretched link of a hand-built card: one transparent link over the whole card, named by
- * `label`, with its focus ring inside the edge. Place it as a direct child of `Card`, first. It
+ * `label`, with its focus ring inside the edge, and the card fills with the hover colour. Place it as a direct child of `Card`, first. It
  * covers the card's content, a `CardPhase` body included; a second target after it (a link, a
  * button) needs `relative z-1` to sit above it; `CardBand`'s actions and menu already do.
  *

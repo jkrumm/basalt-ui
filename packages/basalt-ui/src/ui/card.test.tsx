@@ -60,6 +60,9 @@ describe('card module', () => {
     expect(container.firstElementChild?.className).toContain(
       'has-[>[data-slot=card-link]]:relative',
     )
+    expect(container.firstElementChild?.className).toContain(
+      'has-[>[data-slot=card-link]]:hover:bg-accent',
+    )
   })
 
   test('flush drops the padding', () => {
