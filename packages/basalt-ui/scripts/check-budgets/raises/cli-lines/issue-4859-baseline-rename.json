@@ -1,0 +1,5 @@
+{
+  "by": 73,
+  "consumer": "every app whose lint baseline holds a file that was renamed or moved: `lint --stats --rename <old>=<new>` carries the held counts to the new path without raising the total (cli/lint/baseline.ts renameBaseline, cli/lint/index.ts renameArgs, flag table in cli/help.ts), where a plain `git mv` turned every held finding into a new one",
+  "repo": "basalt-ui"
+}

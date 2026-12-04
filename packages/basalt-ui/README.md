@@ -358,7 +358,7 @@ The one ceiling left in `.basalt/budget.json` is the eject count.
 **An app with screens of its own adopts with a baseline.** `basalt-ui lint --baseline` writes
 `.basalt/baseline.json` once: today's findings, counted per file and rule. Lint and the edit hook then
 report only what goes above a count, `lint --stats` lowers it, and a full lint fails while it holds more
-than is left.
+than is left. A file that moved keeps its counts with `lint --stats --rename <old>=<new>`.
 
 ### Consumer-series extensibility
 

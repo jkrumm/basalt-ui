@@ -4,7 +4,7 @@
  * count and reports every finding of it above that (no line says which one is new). The count only
  * goes down: `lint --baseline` writes the file once and refuses while it exists, `lint --stats`
  * lowers it, and a full `lint` fails while it holds more than is left, so a fixed finding cannot
- * make room for a new one.
+ * make room for a new one. A renamed file carries its counts with `lint --stats --rename old=new`.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -119,6 +119,40 @@ export function applyBaseline(
       : [{ ...f, message: `${f.message} (${found} in this file, ${allowed} baselined)` }]
   })
   return { reported, held: findings.length - reported.length }
+}
+
+/** One `--rename old=new` pair: install-relative paths. */
+export type Rename = { from: string; to: string }
+
+/**
+ * The baseline with each renamed file's counts moved to its new path, none raised: the old path must
+ * hold counts and be gone, the new one must be there and hold none, so a copy or a second file cannot
+ * inherit room. `lowerBaseline` then caps the moved counts at what the new file holds.
+ */
+export function renameBaseline(
+  baseline: Baseline,
+  renames: readonly Rename[],
+  { exists }: { exists: (file: string) => boolean },
+): { baseline: Baseline } | { error: string } {
+  const next: Baseline = { ...baseline }
+  for (const { from, to } of renames) {
+    const counts = next[from]
+    if (counts === undefined)
+      return { error: `--rename: ${from} holds nothing in ${BASELINE_PATH}` }
+    if (from === to) return { error: `--rename: ${from} is renamed to itself` }
+    if (exists(from)) {
+      return { error: `--rename: ${from} still exists; only a file that moved carries its counts` }
+    }
+    if (!exists(to)) return { error: `--rename: ${to} does not exist` }
+    if (next[to] !== undefined) {
+      return {
+        error: `--rename: ${to} already holds counts in ${BASELINE_PATH}; fix its findings instead`,
+      }
+    }
+    delete next[from]
+    next[to] = counts
+  }
+  return { baseline: next }
 }
 
 /**
