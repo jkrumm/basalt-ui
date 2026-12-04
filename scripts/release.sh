@@ -24,7 +24,9 @@
 #     entries and deprecation `removeIn` dates alike, behind a build + export-surface check so its
 #     "still ships" reads a snapshot proven against dist;
 #   • one confirmation, on the number itself rather than on the intent;
-#   • follow-through to the registry, so a green exit means "on npm" rather than "the job finished".
+#   • follow-through to the registry, so a green exit means "on npm" rather than "the job finished";
+#   • last, the bump Issues: one per 3.x app the release is relevant to (scripts/bump-issues.ts). `dry`
+#     prints their verdicts and facts and files nothing.
 #
 # Usage:  scripts/release.sh dry     — dry run only, print the verdict, change nothing
 #         scripts/release.sh         — dry run, confirm, publish
@@ -300,6 +302,7 @@ await_registry() {
       # Still the previous version: the publish run succeeded, the registry is just slow — not a failure.
       if [ -n "$got" ] && [ "$got" = "$prev" ]; then
         echo "published v$want (the publish run succeeded), the registry still serves $got after ${REGISTRY_TIMEOUT}s: still propagating — check \`npm view basalt-ui version\` later; do not release again"
+        echo "no bump Issue was filed. Once npm serves it: git fetch --tags && bun scripts/bump-issues.ts --from $last_tag --to v$want"
         exit 3
       fi
       die "npm published v$want but the registry serves '${got:-<unreadable>}' after ${REGISTRY_TIMEOUT}s — check $REPO_URL/actions and \`npm view basalt-ui versions\` before releasing again."
@@ -360,7 +363,13 @@ echo
 bun "$PACKAGE_PATH/scripts/check-grace.ts" "$version" ||
   die "a ledger entry blocks v$version (see above)."
 
-[ "$MODE" != "dry" ] || exit 0
+if [ "$MODE" = "dry" ]; then
+  echo
+  echo "── Bump Issues of v$version (preview) ──"
+  bun scripts/bump-issues.ts --from "$last_tag" --to HEAD --version "$version" --dry-run ||
+    die "the bump-Issue preview failed (above)."
+  exit 0
+fi
 
 # ── Confirm on the number, then publish ──────────────────────────────────────
 if [ "${YES:-}" != "1" ]; then
@@ -391,3 +400,9 @@ await_registry "$version"
 
 echo
 echo "✔ basalt-ui v$version published — registry serves $version"
+
+# The last step: the apps hear of the release (docs/release.md § Bump Issues). The new tag is on origin only.
+echo
+rerun="git fetch --tags && bun scripts/bump-issues.ts --from $last_tag --to v$version"
+{ git fetch origin --tags --quiet && bun scripts/bump-issues.ts --from "$last_tag" --to "v$version"; } ||
+  die "v$version is published, but the bump Issues are not all filed (above). Do not release again; rerun: $rerun"
