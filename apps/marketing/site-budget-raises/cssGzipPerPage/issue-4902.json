@@ -1,0 +1,4 @@
+{
+  "by": 15,
+  "reason": "ScrollArea's fit=\"wrap\" classes (basalt-ui Issue 4902) add CSS to every docs page that carries the shared scroll sheet: the worst page measures 46825 B gzip, 7 B over the 46818 B base; the 15 B raise leaves 8 B of headroom"
+}
