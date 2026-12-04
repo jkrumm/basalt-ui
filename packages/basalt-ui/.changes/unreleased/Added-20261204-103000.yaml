@@ -1,3 +1,5 @@
 kind: Added
 body: The edit hook names the basalt skills on a session's first UI edit and tells the model when the guard is off (no install, unreadable manifest, lint did not run), in Claude Code, Codex, OpenCode and Pi; doctor check 8 fails without the note. Run `basalt-ui sync`.
 time: 2026-12-04T10:30:00.000000+01:00
+custom:
+    Issues: "4790"
