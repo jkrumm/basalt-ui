@@ -400,6 +400,12 @@ export type UseDataTable<
   id: string
   label: string
   /**
+   * The error arm's line, printed as written. Without it the line names the enclosing card's title,
+   * else `label`, as running text ("Could not load issues." for `Issues`: a one-word or sentence-case
+   * name loses its capital). Pass it where the noun keeps its capital ("Could not load Issues.").
+   */
+  errorTitle?: string | undefined
+  /**
    * The kind columns, in declared order. Their ids type the rest: `group.by`, the state handle's
    * sort, filter and rank ids, and a status column's filter values, so a stale id does not compile.
    */
