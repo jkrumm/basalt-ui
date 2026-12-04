@@ -47,6 +47,26 @@ describe('releasedFixes and fixedMarkers', () => {
     expect(markersOf('DESIGN.md', '- own title -- upstream:4586')).toHaveLength(1)
   })
 
+  it('reads a mark on any line of a block or HTML comment, never after a URL scheme', () => {
+    const text = [
+      '/* the title wraps here;',
+      '   upstream:4586 */',
+      "const door = 'http://upstream:8080'",
+      '<!--',
+      'upstream:4625',
+      '-->',
+    ].join('\n')
+    expect(markersOf('a.astro', text)).toEqual([
+      { file: 'a.astro', line: 2, id: 4586 },
+      { file: 'a.astro', line: 5, id: 4625 },
+    ])
+  })
+
+  it('reads the ids of a mark whatever separates them', () => {
+    const fixes = releasedFixes('## [3.1.0](url)\n* A. <!-- upstream: #4586, issue_4625 -->')
+    expect([...fixes.keys()]).toEqual([4586, 4625])
+  })
+
   it("holds the shipped changelog's marks for the gaps apps waived", () => {
     const outcome = markersOf('a.ts', '// upstream:4586 upstream:4625 upstream:4659')
     const fixes = releasedFixes(readFileSync(resolve(packageRoot(), 'CHANGELOG.md'), 'utf8'))
@@ -74,6 +94,19 @@ describe('doctor check 15', () => {
     expect(result?.detail).toContain(
       'fixed in 3.1.0: drop the waiver at e2e/a.e2e.ts:1 (upstream:4625)',
     )
+  })
+
+  it('names a stale waiver that also lacks its Issue id', async () => {
+    const result = await check(
+      {
+        '.oxlintrc.basalt.json': JSON.stringify({ rules: { 'no-console': 'error' } }),
+        '.oxlintrc.json': JSON.stringify({ extends: ['./.oxlintrc.basalt.json'] }),
+        'src/main.tsx':
+          '// oxlint-disable-next-line no-console -- filed upstream\nexport const page = 1\n',
+      },
+      (dir) => symlinkSync(OXLINT, resolve(dir, 'node_modules/.bin/oxlint')),
+    )
+    expect(result?.detail).toContain('stale: the waiver at src/main.tsx:1 suppresses nothing')
   })
 
   it('passes an Issue no release names', async () => {

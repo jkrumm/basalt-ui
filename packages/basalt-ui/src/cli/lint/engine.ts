@@ -18,7 +18,7 @@ import { readPackageJson } from '../source-text'
 import { filesUnder, rootsOf, SKIPPED_DIRS } from '../doctor/types'
 import { findBin, STYLELINT_IGNORE_ARGS } from '../../lint/bin'
 import { dropMisreadDirectives } from '../../lint/rules/structure/waiver-needs-reason'
-import { styleReasonLines, UPSTREAM_FIX } from '../../lint/upstream'
+import { styleReasonLines, UPSTREAM_FIX, UPSTREAM_SUBJECT } from '../../lint/upstream'
 import { valueListMessage } from '../../lint/stylelint/rules'
 import { ignoreMatcher, PRESET_FILE, presetLoadProblems } from '../../lint/weakened'
 import { TEMPLATE_FILE, templateClassFindings } from './template-classes'
@@ -312,7 +312,7 @@ function runStyleReasons(project: Project, files: readonly string[]): Finding[] 
       file: posix(file),
       line,
       id: 'basalt/waiver-needs-reason',
-      message: `waiver that blames basalt-ui with no Issue id. ${UPSTREAM_FIX}.`,
+      message: `${UPSTREAM_SUBJECT}. ${UPSTREAM_FIX}.`,
     })),
   )
 }

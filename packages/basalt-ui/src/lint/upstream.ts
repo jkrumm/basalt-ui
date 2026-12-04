@@ -17,7 +17,10 @@ const BLAMES: readonly RegExp[] = [
   /\b(?:until|waiting (?:for|on)|pending)\s+(?:a\s+)?basalt(?:-ui)?(?![\w-])/i,
 ]
 
-/** What the finding says, in every scanner that reports one. */
+/** What every finding of it is about, in each scanner that reports one. */
+export const UPSTREAM_SUBJECT = 'waiver that blames basalt-ui with no Issue id'
+
+/** What the finding says to do. */
 export const UPSTREAM_FIX =
   'Name the Issue that reports the gap, `upstream:<id>`, in the reason (report it first if none does): doctor then says when a release fixed it'
 

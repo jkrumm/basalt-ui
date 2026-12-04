@@ -16,7 +16,7 @@ import { isClassForm, isEnabled } from '../../lint/rule-table'
 import type { Form } from '../../lint/rule-table'
 import { CLASS_RULES } from '../../lint/rules/class/table'
 import { PLACEHOLDER_REASON } from '../../lint/rules/structure/waiver-needs-reason'
-import { lacksUpstreamId, UPSTREAM_FIX } from '../../lint/upstream'
+import { lacksUpstreamId, UPSTREAM_FIX, UPSTREAM_SUBJECT } from '../../lint/upstream'
 
 export type TemplateFinding = { line: number; id: string; message: string }
 
@@ -101,7 +101,7 @@ export function templateClassFindings(
         findings.push({
           line: waiver.line,
           id: 'basalt/waiver-needs-reason',
-          message: `waiver that blames basalt-ui with no Issue id. ${UPSTREAM_FIX}.`,
+          message: `${UPSTREAM_SUBJECT}. ${UPSTREAM_FIX}.`,
         })
       }
       if (waiver.reason !== '' && !PLACEHOLDER_REASON.test(waiver.reason)) continue
