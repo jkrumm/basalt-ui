@@ -1,0 +1,5 @@
+kind: Added
+body: StatGroup takes states="cell", so every cell says a failure or empty cause the group would otherwise say once over the first line.
+time: 2026-12-04T20:54:37.6694+01:00
+custom:
+    Issues: "4891"

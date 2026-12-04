@@ -13,15 +13,18 @@ slots: [stat-group, stat-group-message, stat-scroll]
 A row of `StatCell`s on shared tracks. `strip` draws them on one surface, ruled into cells, for
 the status bar of a dashboard; `cards` draws one card each with the headline bands aligned across
 them, two to a line in a narrow container. A cell fills the tracks it declares and the rest
-collapse, so a loading cell is already its final height. Every cell carries a baseline: a delta
-naming its base, a verdict, a meter or a trend; a group of bare numbers warns in development.
+collapse, so a loading cell is already its final height. Cells that all fail alike, or are all empty
+for one cause, say it once and the others stand blank by design; `states="cell"` has each cell say
+it. Every cell carries a baseline: a delta naming its base, a verdict, a meter or a trend; a group
+of bare numbers warns in development.
 
 ## Signature
 
 ```ts
-StatGroup({ variant, label, children }: StatGroupProps): ReactElement | null
+StatGroup({ variant, label, states, children, }: StatGroupProps): ReactElement | null
   variant: "flush" | "cards" | "strip"  // `strip` is one dense surface whose cells share their tracks; `cards` is one card per cell with the bands aligned across them, two to a line when the container is narrow
   label?: string  // Names the group for assistive tech (`Recovery`)
+  states?: "cell" | "group"  // Who says a failure or an empty cause every cell shares; default 'group'
   children: StatCellElement | readonly StatCellElement[]
 ```
 

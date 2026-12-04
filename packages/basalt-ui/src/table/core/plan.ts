@@ -12,6 +12,10 @@
  * Priority rules: the identity column is priority 1 and pinned start. More than two priority-1
  * columns demote by declaration order (identity first), one dev warning, never a throw.
  *
+ * Give rules: a column sized to its content (`width: 'content'`, reading look, not resized by a reader)
+ * narrows from its content width down to `GIVE_CH` before another column leaves: demotion and
+ * `fullAt` count that floor (`minPx`), the card threshold still counts the content width.
+ *
  * Tier rules: `fullAt` is the smallest of `FULL_AT_STEPS` (40 px apart up to 800, with 700 between 680 and 720,
  * then 100 to 200 px apart) the visible widths fit and never below the card threshold; a sum above 1800 stays
  * reduced (`null`) with a dev warning. If priority 1+2 exceed 480 px the card or scroll threshold moves to 700
@@ -80,6 +84,8 @@ export type PlannedColumn = {
   identity: boolean
   visible: boolean
   widthPx: number
+  /** The px the column narrows to in a narrow table: below `widthPx` only for a content column. */
+  minPx: number
   /**
    * A text-like column (title, text, link, person, tags) not resized by a reader and not sized to a short
    * value: it shares the free width of its table, from `widthPx` up to `capPx` (the reading look has none, except for a column sized to its content).
@@ -134,6 +140,9 @@ export type PlanOptions = {
   /** Dev warnings; default `console.warn` outside production. */
   warn?: (message: string) => void
 }
+
+/** The `ch` a `width: 'content'` column narrows to before a column leaves its table. */
+export const GIVE_CH = 24
 
 /** The bounds of a `width: 'content'` column in `ch`. */
 export const CONTENT_MIN_CH = 18
@@ -325,18 +334,21 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
       !(content[index] !== null && c.content?.short !== undefined),
   )
 
-  const sum = (pick: (index: number) => boolean) =>
-    widths.reduce(
-      (total, width, index) => (visible[index] && pick(index) ? total + width : total),
-      0,
-    )
-  const total = sum(() => true)
+  // A content column gives way before a column leaves; the grid scrolls sideways instead.
+  const mins = inputs.map((c, index) => {
+    const gives =
+      !grid && flexible[index] && c.content !== undefined && c.content.short === undefined
+    return gives ? Math.min(widths[index]!, widthPx({ ch: GIVE_CH, flex: false })) : widths[index]!
+  })
+  const sum = (px: readonly number[], pick: (index: number) => boolean) =>
+    px.reduce((total, width, index) => (visible[index] && pick(index) ? total + width : total), 0)
+  const total = sum(mins, () => true)
   const narrow = (index: number) => {
     const p = priorities[index]
     return p === null || p === 1 || p === 2
   }
-  let core = sum(narrow)
-  const reducedFrom = reducedFromOf(core)
+  const reducedFrom = reducedFromOf(sum(widths, narrow))
+  let core = sum(mins, narrow)
   // Priority 3 shows from the smallest step every visible column fits, and never while the table is
   // still cards or a scroll: the card threshold is the floor.
   const fullAt = fullAtFor(Math.max(total, reducedFrom))
@@ -350,7 +362,7 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
     if (priorities[index] !== 2 || !visible[index]) continue
     priorities[index] = 3
     demoted.push(inputs[index]!.id)
-    core -= widths[index]!
+    core -= mins[index]!
   }
 
   const firstValue = places.findIndex((p, index) => p === 'value' && visible[index])
@@ -394,6 +406,7 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
     identity: index === identity,
     visible: visible[index]!,
     widthPx: widths[index]!,
+    minPx: mins[index]!,
     flex: flexible[index]!,
     capPx:
       flexible[index] && (grid || (c.content !== undefined && c.content.short === undefined))

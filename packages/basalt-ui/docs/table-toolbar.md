@@ -16,11 +16,12 @@ display. A list page whose `PageBar` holds the views, search and filter (`useTab
 ## Signature
 
 ```ts
-TableToolbar<T>({ table: instance, view, views, onExport, }: { table: DataTableInstance<T>; view?: ViewParam; views?: boolean; onExport?: () => void; }): ReactElement
+TableToolbar<T>({ table: instance, view, views, onExport, unsavedDot, }: { table: DataTableInstance<T>; view?: ViewParam; views?: boolean; onExport?: () => void; unsavedDot?: boolean; }): ReactElement
   table: DataTableInstance<T>
   view?: ViewParam  // Binds the applied view's id to the route's own search; the table keeps it in memory when omitted
   views?: boolean  // Draws the saved views; `false` where the page's `PageBar` holds them
   onExport?: () => void  // Draws Export in the views' menu and panel; the app writes the file
+  unsavedDot?: boolean  // The dot on a saved view's tab while it has unsaved changes
 ```
 
 `DataTableInstance`, `ViewParam` import from `basalt-ui/table`: `import type { DataTableInstance, ViewParam } from 'basalt-ui/table'`.

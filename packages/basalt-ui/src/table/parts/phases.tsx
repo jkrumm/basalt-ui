@@ -168,9 +168,8 @@ export function ErrorContent<T>({
       ? t('table.forbidden')
       : phase?.kind === 'not-found'
         ? t('table.notFound')
-        : name
-          ? t('common.couldNotLoad', name)
-          : t('common.error.default')
+        : model.errorTitle?.trim() ||
+          (name ? t('common.couldNotLoad', name) : t('common.error.default'))
   return (
     <>
       <span className="inline-flex max-w-full items-center gap-1.5">

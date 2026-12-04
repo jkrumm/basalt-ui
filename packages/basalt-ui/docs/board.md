@@ -16,8 +16,9 @@ within and between columns; both call the one `onMove` with the card's final ind
 something else moves the items (a server, a pipeline), `move="static"` draws a read-only board:
 no drag, no move in a menu and no `onMove`. A card held near the edge of the board, of a column or of the window scrolls it. While a card is dragged it stays in place at 40 %, a tilted copy follows the pointer, the
 column under it takes a brand border and a line marks the slot. Each move is said in a polite
-live region and focus goes back to the moved card's menu. Columns scroll sideways in one region;
-below the regular container tier only `active` shows.
+live region and focus goes back to the moved card's menu. From the regular container tier the
+columns share the board's width, each 12 to 18 rem; where they still do not fit they scroll
+sideways in one region whose clipped edge fades. Below the regular tier only `active` shows.
 
 ## Signature
 

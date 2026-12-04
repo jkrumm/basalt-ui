@@ -95,6 +95,8 @@ export type SortDirection = 'asc' | 'desc' | 'none'
 export type TableModel<T> = {
   id: string
   label: string
+  /** The app's error line, replacing the one built from `label`. */
+  errorTitle?: string | undefined
   /** The row ids in the order the body draws them: what a detail host steps through. */
   rowIds: readonly string[]
   /** The columns in drawn order: the identity column, the reader's order (pins first), `actions`. */
@@ -945,6 +947,7 @@ export function useDataTable<
     id: options.id,
     rowIds: rowOrder,
     label: options.label,
+    errorTitle: options.errorTitle,
     detailDefaultPresent: options.detailDefaultPresent,
     leaveGuard,
     bodyOf(entry, box) {

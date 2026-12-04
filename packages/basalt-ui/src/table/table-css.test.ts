@@ -101,7 +101,8 @@ describe('table.css', () => {
   // each of the four card tiers (Issue 4029).
   // 10,485 with a walked spark's reading floating over its mark on a phone card in the four tiers (Issue 4062).
   // 10,682 with a phone card's third meta value on a line of its own in the four tiers (Issue 4852).
-  test('stays small: under 10,700 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(10_700)
+  // 10,815 with a loading phone row's bars sized and on their value's line in the four tiers (Issue 4891).
+  test('stays small: under 10,850 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(10_850)
   })
 })
