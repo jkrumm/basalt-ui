@@ -1,5 +1,5 @@
 kind: Fixed
-body: "The emoji-chrome lint now reads a glyph label written through a TypeScript cast: a title or label with an `as` cast, and an inline `as const` tab list, report like the plain form. The rule stays at warn."
+body: "The `emoji-chrome` lint rule reports glyph labels through TypeScript casts, including `as const` tab lists; the rule remains a warning."
 time: 2026-12-04T13:05:00.000000+01:00
 custom:
     Issues: "4818"
