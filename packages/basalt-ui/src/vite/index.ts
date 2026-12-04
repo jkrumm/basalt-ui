@@ -21,14 +21,7 @@ import { peerAddLine } from '../cli/peers'
 import { ALLOTMENT } from './allotment'
 import { appEjects, staleEjects } from './ejects'
 import type { AppEjects } from './ejects'
-import {
-  closureOf,
-  hasPackage,
-  installedPackage,
-  packageGraph,
-  requiredPeers,
-  scanImports,
-} from './graph'
+import { appClosure, hasPackage, installedPackage, requiredPeers } from './graph'
 import { headPlugin, serviceWorkerPlugins } from './head'
 import type { HeadOptions } from './head'
 import { shellWorkerPlugin } from './shell-worker'
@@ -195,9 +188,7 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
     },
     buildStart() {
       const pkgRoot = installedPackage(root)
-      const imports = scanImports(root)
-      const graph = packageGraph(pkgRoot)
-      const closure = closureOf(imports, graph)
+      const closure = appClosure(root, pkgRoot)
 
       const missing = new Map(
         [...requiredPeers(closure)].filter(([peer]) => !hasPackage(root, peer)).toSorted(),

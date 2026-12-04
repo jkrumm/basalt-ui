@@ -168,6 +168,11 @@ export type Closure = {
   primitives: string[]
 }
 
+/** What an app reaches: its own imports (a scan of `appRoot`) closed over the installed package's graph. */
+export function appClosure(appRoot: string, pkgRoot: string): Closure {
+  return closureOf(scanImports(appRoot), packageGraph(pkgRoot))
+}
+
 /** Everything the imported subpaths reach: declared edges, composite -> primitive, sibling imports. */
 export function closureOf(imports: readonly string[], graph: PackageGraph): Closure {
   const subpaths = new Set<string>()
