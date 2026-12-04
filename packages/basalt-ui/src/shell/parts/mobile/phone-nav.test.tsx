@@ -295,6 +295,37 @@ describe('the section bar', () => {
     await menuOn(slot('shell-sheet-rows')!)
   })
 
+  test('marked items are four slots plus More, and the rail behind More keeps both headings', async () => {
+    const slot = (id: string): CoreNavItem => item(id, { mobile: 'slot' })
+    const nav: CoreNavConfig = {
+      sections: [
+        section('learn', [
+          slot('home'),
+          slot('library'),
+          slot('courses'),
+          item('journal'),
+          slot('review'),
+        ]),
+        section('manage', [item('ingest'), item('stats')]),
+      ],
+    }
+    await mount([], { nav, account: null })
+    const bar = await found('shell-phone-bar')
+    expect([...bar.querySelectorAll('a, button')].map((el) => el.textContent)).toEqual([
+      'Home',
+      'Library',
+      'Courses',
+      'Review',
+      'More',
+    ])
+    fireEvent.click(await found('shell-phone-more'))
+    await waitFor(() => {
+      expect(screen.getByText('Learn')).not.toBeNull()
+      expect(screen.getByText('Manage')).not.toBeNull()
+      expect(screen.getByRole('link', { name: 'Journal' })).not.toBeNull()
+    })
+  })
+
   test('a rail with nothing behind More draws no More: the bar is its three destinations', async () => {
     await mount([], { nav: THREE, account: null })
     const bar = await found('shell-phone-bar')

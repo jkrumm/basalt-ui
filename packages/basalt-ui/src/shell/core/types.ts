@@ -27,8 +27,8 @@ export type CoreNavItem = {
   short?: string
   icon?: IconComponent
   disabled?: boolean
-  /** `false` takes it off the section bar and its tray; its children stay. */
-  mobile?: false
+  /** `'slot'` names it as a bar slot; `false` takes it off the bar and its tray, its children stay. */
+  mobile?: false | 'slot'
   /** The `linkOptions` a `defineNav` item carries; the core never reads it, the anchor parts do. */
   link?: { to: string; search?: unknown; params?: unknown }
   children?: ReadonlyArray<CoreNavItem>

@@ -410,7 +410,7 @@
       "from": "basalt-ui/router#defineNav",
       "profiles": ["app"],
       "manual": true,
-      "note": "the phone tab bar is gone and the section bar is the one phone nav: delete the nav-wide mobile object (tabs, maxTabs, menuMax, moreLabel), section tab: true and mobile.tab, item mobile 'tab' | 'more' | true and the data-phone-nav attribute; write item mobile false for 'hidden' or false (it takes the item off the section bar and tray; the rail behind More draws the whole nav); a section keeps mobile: false | { label, icon }",
+      "note": "the phone tab bar is gone and the section bar is the one phone nav: delete the nav-wide mobile object (tabs, maxTabs, menuMax, moreLabel), section tab: true and mobile.tab, item mobile 'more' | true and the data-phone-nav attribute; an item that was a tab ('tab' or mobile.tabs) is mobile: 'slot'; write item mobile false for 'hidden' or false (it takes the item off the section bar and tray; the rail behind More draws the whole nav); a section keeps mobile: false | { label, icon }",
       "verify": "tsc on the defineNav call; grep for data-phone-nav"
     },
     {

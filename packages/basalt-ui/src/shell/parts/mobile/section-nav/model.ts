@@ -1,7 +1,11 @@
 /**
  * What the section bar paints, from the projector's phone groups (`core/phone-groups.ts`).
  *
- * The bar's slots are the nav's SECTIONS in declared order, at most `BAR_SECTIONS`: each with the
+ * A nav that marks items `mobile: 'slot'` names its slots: those items, in declared order (sections,
+ * then pinned), at most `BAR_SECTIONS`; everything else is behind More. Section headings stay the
+ * rail's.
+ *
+ * A nav that marks none gets its SECTIONS as slots, in declared order, at most `BAR_SECTIONS`: each with the
  * section's icon (else its first destination's), the summed badge of its items (a dot when only dots
  * are lit), and its rows. A section of one destination is that destination. Everything else, the
  * workspace, the favorites and the account included, is behind More, which reveals the rail. More
@@ -16,7 +20,7 @@ import { phoneGroups } from '../../../core/phone-groups'
 import type { PhoneProjectionInput, PhoneRow } from '../../../core/phone-groups'
 import type { CoreNavConfig, CoreNavItem, CoreNavSection, NavBadge } from '../../../core/types'
 
-/** Section slots before More: five in a 360 px bar. */
+/** Slots before More: five in a 360 px bar. */
 export const BAR_SECTIONS = 4
 
 function flatten(rows: readonly PhoneRow[], out: PhoneRow[] = []): PhoneRow[] {
@@ -71,6 +75,20 @@ export type BarModel = {
   }
 }
 
+/** An item as its own slot: a link, or a tray of the item and its children. */
+function itemSlot(row: PhoneRow): BarSection {
+  const all = flatten([row])
+  return {
+    id: row.id,
+    label: row.label,
+    icon: row.icon ?? all.find((r) => r.icon !== undefined)?.icon,
+    rows: [row],
+    active: groupActive([row]),
+    badge: groupBadge([row]),
+    only: all.length === 1 && !row.disabled ? row : undefined,
+  }
+}
+
 export function barModel(
   input: PhoneProjectionInput,
   sections: readonly CoreNavSection[],
@@ -79,6 +97,15 @@ export function barModel(
   const picked: BarSection[] = []
   const rest: PhoneRow[] = []
   const groups = phoneGroups(input)
+  const all = groups.flatMap((group) => flatten(group.rows))
+  const named = all.filter((row) => row.item.mobile === 'slot')
+  if (named.length > 0) {
+    picked.push(...named.slice(0, max).map(itemSlot))
+    const slotted = new Set(picked.flatMap((slot) => flatten(slot.rows)))
+    // Childless copies: a slotted child counts in its slot only, not again under its parent.
+    rest.push(...all.filter((row) => !slotted.has(row)).map((row) => ({ ...row, children: [] })))
+    return finish(input, groups, picked, rest)
+  }
   const sectioned = groups.filter((group) => sections.some((s) => s.id === group.id))
   const lone = sectioned.length === 1 ? sectioned[0] : undefined
   for (const group of groups) {
@@ -88,16 +115,7 @@ export function barModel(
           rest.push(row)
           continue
         }
-        const all = flatten([row])
-        picked.push({
-          id: row.id,
-          label: row.label,
-          icon: row.icon ?? all.find((r) => r.icon !== undefined)?.icon,
-          rows: [row],
-          active: groupActive([row]),
-          badge: groupBadge([row]),
-          only: all.length === 1 && !row.disabled ? row : undefined,
-        })
+        picked.push(itemSlot(row))
       }
       continue
     }
@@ -118,6 +136,16 @@ export function barModel(
       only: all.length === 1 && all[0]?.disabled !== true ? all[0] : undefined,
     })
   }
+  return finish(input, groups, picked, rest)
+}
+
+/** The slots plus what More sums: the rows no slot holds. */
+function finish(
+  input: PhoneProjectionInput,
+  groups: ReturnType<typeof phoneGroups>,
+  picked: readonly BarSection[],
+  rest: readonly PhoneRow[],
+): BarModel {
   // The open page is a destination the phone hides (`mobile: false`): no slot can light, More does.
   const hiddenActive =
     input.state.activeId !== undefined && !groups.some((group) => groupActive(group.rows))
