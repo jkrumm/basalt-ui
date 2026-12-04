@@ -33,7 +33,7 @@ autonomously execute large roadmap phases.
 
 Before a consolidation PR (deleting or adopting exports) or touching the stack and structure, Read `docs/repo-reference.md`: adopt-or-delete, net-negative waves, one doctrine one home.
 
-Before changing anything under `packages/basalt-ui/`, Read `packages/basalt-ui/AGENTS.md`. Before changing anything under `apps/marketing/`, Read `apps/marketing/AGENTS.md`: the site profile's proof, its wiring and its budgets. Before adding, moving or deleting a page under `apps/playground/`, Read `apps/playground/src/AGENTS.md`: what is tour, reference, kit and test fixture, and which tests name a route.
+Before changing anything under `packages/basalt-ui/`, Read `packages/basalt-ui/AGENTS.md`. Before changing anything under `apps/marketing/`, Read `apps/marketing/AGENTS.md` (the site profile's proof, wiring and budgets) and `apps/marketing/DESIGN.md`; under an app, `apps/playground/AGENTS.md` and `apps/playground/DESIGN.md`, or `apps/expression/AGENTS.md` and `apps/expression/DESIGN.md`. Before adding, moving or deleting a page under `apps/playground/`, Read `apps/playground/src/AGENTS.md`: what is tour, reference, kit and test fixture, and which tests name a route.
 
 ## Critical Rules (READ FIRST)
 
@@ -131,8 +131,6 @@ publishing is NOT a deploy — it is the release process (`make release`, below)
   Never trust a bare `bun run typecheck` on a cold tree — `make check` builds FIRST on purpose.
 - **Basalt-ui package changes are their own commit.** The lefthook `isolated-basalt-ui` hook fails a
   staging set that mixes `packages/basalt-ui/` and non-package files.
-- **`make verify` probes production; `make check` is the local gate.** They are not interchangeable:
-  `verify` makes a network call and does not run the tests.
 - **No browser suite runs in `pre` or `make check-fast`.** Layout and the two matrices run in the pull request's CI and in `make check` on what the branch reaches (`CHECK_WHOLE=1`: whole); rerun one only to reproduce a red CI job (`docs/validation.md`). The whole quality matrix runs only in the nightly and a dispatch; the whole Astro matrix also in a whole `make check`.
 - **A workspace-set change carries its `apps/marketing/Dockerfile` COPY edit** — the image copies each
   workspace's `package.json` by name.

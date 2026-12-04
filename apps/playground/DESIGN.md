@@ -21,9 +21,9 @@ means "inherits the basalt-ui defaults unchanged."**
 The framework owns the roles and the available hues; this table is the app's **data dictionary** —
 which metric maps to which hue, as `{ light, dark }` pairs under `series.<group>.<key>` in `src/basalt.tokens.ts`.
 
-| Series name              | `series.<group>.<key>`     | Role / earned reason                                                   |
-| ------------------------ | -------------------------- | ---------------------------------------------------------------------- |
-| _demo series (multiple)_ | see `src/basalt.tokens.ts` | Chart-kind demo pages — categorical separation, not one metric's trend |
+| Series name              | `series.<group>.<key>`                                                                                  | Role / earned reason                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| _demo series (multiple)_ | `demo.*`, `calendar.*`, `bar.*`, `served.*`, `reach.*`, `fleet6.*`, `reachSlo.*`, `reachInboundLeads.*` | Chart-kind demo pages — categorical separation, not one metric's trend |
 
 ```ts
 // apps/playground/src/basalt.tokens.ts — the app's guard-exempt series file
