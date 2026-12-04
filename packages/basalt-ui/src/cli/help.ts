@@ -217,10 +217,12 @@ export const USAGE =
   '  JSON on stdin and is called only by .basalt/hook.mjs; it is exempt from the unknown-flag exit 1\n' +
   '  because every hook failure exits 2.\n\n' +
   'doctor\n' +
-  '  Fourteen checks on THIS install: manifest, version drift, peers, presets, lint scan, AGENTS block,\n' +
+  '  Fifteen checks on THIS install: manifest, version drift, peers, presets, lint scan, AGENTS block,\n' +
   '  skills and rules, the hook (run from a subdirectory on a seeded offender), the formatter fence,\n' +
-  '  token sheets, the eject ceiling with the record, app wiring, what a 2.x install left and, with two or\n' +
-  '  more locales, the translations (catalogues, strict compile, provider locale). Each is pass, fail or\n' +
+  '  token sheets, the eject ceiling with the record, app wiring, what a 2.x install left, with two or\n' +
+  '  more locales the translations (catalogues, strict compile, provider locale), and the waivers: each\n' +
+  '  upstream:<id> mark the installed release notes name (a pass line in the fixing release, a failure\n' +
+  '  after it) and each waiver that suppresses nothing. Each is pass, fail or\n' +
   '  SKIPPED; SKIPPED exits non-zero. Every failure names the command or setup step that fixes it.\n\n' +
   'migrate --from <x.y.z> --profile <tokens|site|bridge|parts|app> [--json] [--check]\n' +
   "  The upgrade worklist: reads the app's imports and prints each migration row newer than --from that\n" +

@@ -27,7 +27,7 @@ import type { FormContext, Node } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { defineRules } from '../../rule-table'
 import { RENAMED_RULES } from '../../renamed-rules'
-import { lacksUpstreamId, UPSTREAM_FIX } from '../../upstream'
+import { lacksUpstreamId, UPSTREAM_FIX, UPSTREAM_SUBJECT } from '../../upstream'
 
 type Comment = Node & { readonly value: string }
 
@@ -148,7 +148,7 @@ export const upstreamWithoutId: AstForm = {
       for (const comment of commentsOf(context as HostContext)) {
         const directive = parseDirective(comment.value)
         if (directive && lacksUpstreamId(directive.reason)) {
-          report(comment, 'waiver that blames basalt-ui with no Issue id')
+          report(comment, UPSTREAM_SUBJECT)
         }
       }
     },
@@ -195,15 +195,26 @@ export const waiverRules = defineRules({
   },
 })
 
-type Located = { readonly file: string; readonly line: number; readonly id: string }
+type Located = {
+  readonly file: string
+  readonly line: number
+  readonly id: string
+  readonly message: string
+}
 
 /**
  * A directive whose reason is not set off with `--` (an em dash, say) makes oxlint read every word
  * of the reason as a rule id and report each as an unused directive. This rule already reports that
  * line once and names the fix, so `basalt-ui lint` drops the per-word noise on the same line.
+ * A reason that only lacks its Issue id is read as written: a directive there that suppresses
+ * nothing stays reported.
  */
 export function dropMisreadDirectives<T extends Located>(findings: readonly T[]): T[] {
   const at = (f: Located): string => `${f.file}:${f.line}`
-  const waived = new Set(findings.filter((f) => f.id === 'basalt/waiver-needs-reason').map(at))
+  const waived = new Set(
+    findings
+      .filter((f) => f.id === 'basalt/waiver-needs-reason' && !f.message.includes(UPSTREAM_SUBJECT))
+      .map(at),
+  )
   return findings.filter((f) => f.id !== 'oxlint/unused-directive' || !waived.has(at(f)))
 }

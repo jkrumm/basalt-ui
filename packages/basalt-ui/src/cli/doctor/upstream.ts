@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process'
 import { upstreamIds } from '../../lint/upstream'
 import { readFrameworkVersion } from '../index'
 import { presetProblems, rootFiles as lintFiles, scan } from '../lint/engine'
+import type { Finding } from '../lint/engine'
 import { designPath } from '../manifest'
 import {
   compareVersions,
@@ -26,10 +27,15 @@ import type { Check, Ctx } from './types'
 
 const SOURCE = /\.(?:[cm]?[jt]sx?|css|scss|astro|mdx|html|vue|svelte)$/
 const HEADING = /^#{1,2} \[(\d+\.\d+\.\d+)\]/
-const RELEASE_MARK = /<!-- upstream: ([\d ]+?) -->/g
-const COMMENT = /\/\/|\/\*|<!--|^\s*\*/
+// Any separator a hand-written Issues value brings (`4586, 4625`, `#4586`): the ids are its digits.
+const RELEASE_MARK = /<!-- upstream: (.*?) -->/g
+// A `//` after a colon is a URL's, not a comment's.
+const COMMENT = /\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|(?<!:)\/\/[^\n]*/g
 const DIRECTIVE = /(?:oxlint|eslint|stylelint)-disable/
-const STALE = new Set(['oxlint/unused-directive', 'stylelint/--report-needless-disables'])
+/** oxlint gives a parse error no code either, so its unused-directive id is read with the message. */
+const isStale = ({ id, message }: Finding): boolean =>
+  id === 'stylelint/--report-needless-disables' ||
+  (id === 'oxlint/unused-directive' && message.startsWith('Unused '))
 
 /** Issue id -> the first release whose notes name it. */
 export function releasedFixes(changelog: string): Map<number, string> {
@@ -39,7 +45,7 @@ export function releasedFixes(changelog: string): Map<number, string> {
     version = HEADING.exec(line)?.[1] ?? version
     if (version === undefined) continue
     for (const [, ids = ''] of line.matchAll(RELEASE_MARK)) {
-      for (const id of ids.split(' ').filter(Boolean).map(Number)) {
+      for (const id of (ids.match(/\d+/g) ?? []).map(Number)) {
         const seen = fixes.get(id)
         if (seen === undefined || compareVersions(version, seen) < 0) fixes.set(id, version)
       }
@@ -52,11 +58,15 @@ export type Marker = { file: string; line: number; id: number }
 
 /** The `upstream:<id>` marks of one file: in a comment, or on any line of a Markdown file. */
 export function markersOf(file: string, text: string): Marker[] {
-  return text.split('\n').flatMap((source, index) => {
-    const at = source.indexOf('upstream:')
-    if (at === -1) return []
-    if (!file.endsWith('.md') && !COMMENT.test(source.slice(0, at))) return []
-    return upstreamIds(source).map((id) => ({ file, line: index + 1, id }))
+  if (!text.includes('upstream:')) return []
+  const spans = file.endsWith('.md')
+    ? [{ at: 0, text }]
+    : [...text.matchAll(COMMENT)].map((m) => ({ at: m.index, text: m[0] }))
+  return spans.flatMap((span) => {
+    const first = text.slice(0, span.at).split('\n').length
+    return span.text
+      .split('\n')
+      .flatMap((line, index) => upstreamIds(line).map((id) => ({ file, line: first + index, id })))
   })
 }
 
@@ -102,7 +112,7 @@ function staleWaivers(ctx: Ctx): string[] {
   const unloaded = presetProblems(project, files)
   if (unloaded.length > 0) throw new Skip(unloaded.join('; '))
   return scan(project, files)
-    .filter((f) => STALE.has(f.id))
+    .filter(isStale)
     .map((f) => `stale: the waiver at ${f.file}:${f.line} suppresses nothing, drop it`)
 }
 

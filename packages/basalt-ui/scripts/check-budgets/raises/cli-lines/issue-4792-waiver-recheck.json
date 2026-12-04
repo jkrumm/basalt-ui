@@ -1,5 +1,5 @@
 {
-  "by": 195,
-  "consumer": "every app that waives a basalt-ui gap: doctor check 15 (cli/doctor/upstream.ts) and the stylesheet and template waiver scans (cli/lint/engine.ts, template-classes.ts)",
+  "by": 215,
+  "consumer": "every app that waives a basalt-ui gap: doctor check 15 (cli/doctor/upstream.ts, its line in cli/help.ts) and the stylesheet and template waiver scans (cli/lint/engine.ts, template-classes.ts)",
   "repo": "basalt-ui"
 }
