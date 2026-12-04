@@ -108,16 +108,26 @@ export function toEngineSeries<D>(s: Series<D>): ChartSeries<D> {
       ...(s.curve !== undefined && { curve: s.curve }),
     }
   if (s.mark === 'bar') {
-    const { paint } = s
+    const { paint, colorOf: pairOf } = s
+    const colorOf =
+      pairOf &&
+      ((d: D): string | undefined => {
+        // `paint` wins here too, so the tooltip swatch and the label ink read what the bar draws.
+        const v = paint?.(d)
+        if (v !== undefined) return toneInk(v.tone)
+        const pair = pairOf(d)
+        return pair && cssColor(pair)
+      })
     return {
       ...base,
       ...(s.values !== undefined && { values: s.values }),
       ...(s.valuesAt !== undefined && { valuesAt: s.valuesAt }),
       ...(s.highlight !== undefined && { highlight: s.highlight }),
-      ...(paint !== undefined && {
+      ...(colorOf !== undefined && { colorOf }),
+      ...((paint !== undefined || colorOf !== undefined) && {
         fillOf: (d: D) => {
-          const v = paint(d)
-          return v === undefined ? color : toneInk(v.tone)
+          const v = paint?.(d)
+          return v === undefined ? (colorOf?.(d) ?? color) : toneInk(v.tone)
         },
       }),
     }

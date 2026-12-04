@@ -22,13 +22,13 @@ an absence: a gap, no tooltip row); a `band` carries `low` and `high` in its pla
 marker for (`() => ({})` marks every point of a line): `tone` paints it in a status, `r` sizes it, `ring: false` drops
 its surface ring and `opacity` fades it.
 
-| mark     | extra fields                                                                                                                     |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `line`   | `curve`, `dash`, `area: 'fade' or 'zones'`, `weight: 'quiet' or 'strong'`, `gaps: 'connect'`, `parent`                           |
-| `bar`    | `stack`, `opacity: (d) => number`, `values: true or (v, d) => text`, `valuesAt: 'segment'`, `highlight: (d) => boolean`, `paint` |
-| `dot`    | `r: (d) => number`, `spread`, `paint`                                                                                            |
-| `band`   | `low: (d) => number or null`, `high: (d) => number or null`, `curve` (no `y`)                                                    |
-| `custom` | `y`, `swatch: 'line', 'dot' or 'band'`, `dash` (a line swatch drawn dashed), `draw: ({ rows, ink, plot }) => marks`              |
+| mark     | extra fields                                                                                                                                |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `line`   | `curve`, `dash`, `area: 'fade' or 'zones'`, `weight: 'quiet' or 'strong'`, `gaps: 'connect'`, `parent`                                      |
+| `bar`    | `stack`, `opacity: (d) => number`, `values: true or (v, d) => text`, `valuesAt: 'segment'`, `highlight: (d) => boolean`, `paint`, `colorOf` |
+| `dot`    | `r: (d) => number`, `spread`, `paint`                                                                                                       |
+| `band`   | `low: (d) => number or null`, `high: (d) => number or null`, `curve` (no `y`)                                                               |
+| `custom` | `y`, `swatch: 'line', 'dot' or 'band'`, `dash` (a line swatch drawn dashed), `draw: ({ rows, ink, plot }) => marks`                         |
 
 A `band` fills the range between `low` and `high`: one legend key, one toggle, one tooltip row reading "low to high", and
 the y domain holds both edges. A `custom` series is a mark the page draws (a trend, stems, a forecast) that keeps its legend
@@ -55,13 +55,16 @@ for the text, and an empty text leaves a segment unlabelled. A stack may carry b
 series for the total and `values` with `valuesAt: 'segment'` on another. An unstacked bar labels its
 end either way.
 `highlight` paints the bars that answer in the brand accent, in the tooltip too, without a second
-series. A bar of 0 keeps a tick on the baseline that takes focus.
+series. `colorOf: (d) => pair | undefined` gives one bar series a hue per category (a distribution
+over ordinal rungs), a `{ light, dark }` pair from the series file, in the plot and the tooltip; never
+one stacked series per category. A bar of 0 keeps a tick on the baseline that takes focus.
 
 ## Accessibility
 
 - `label` is required and names the chart.
 - `summary` is read by assistive technology beside the chart; without it the chart states the first
-  series' min, max and last value.
+  series' min, max and last value, or, for a bar series with `colorOf`, each category with a non-zero
+  value (up to 12).
 - `table` renders a visually hidden data table for up to 200 points and none above.
 
 ## Selection

@@ -80,6 +80,8 @@ export type ChartSeries<T> = {
   values?: boolean | ((v: number, d: T) => string) | undefined
   /** Bars: where `values` writes, see `Series.valuesAt`. `'segment'` on a stack labels this series' own segment. */
   valuesAt?: 'end' | 'segment' | undefined
+  /** Bars with `Series.colorOf`: the color the datum draws in (a `paint` tone wins), highlight aside. */
+  colorOf?: ((d: T) => string | undefined) | undefined
   /** Bars: the datum draws in the brand accent, see `Series.highlight`. */
   highlight?: ((d: T) => boolean) | undefined
   /**

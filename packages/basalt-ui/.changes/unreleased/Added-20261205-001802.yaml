@@ -1,0 +1,5 @@
+kind: Added
+body: 'A bar series takes `colorOf: (d) => pair`, a series color per datum for one series whose categories each have a hue; its default accessible summary names each category with a non-zero value.'
+time: 2026-12-05T00:18:02.009772+01:00
+custom:
+    Issues: "4927"

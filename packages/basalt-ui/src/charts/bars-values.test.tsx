@@ -12,7 +12,8 @@ import type { CartesianChartProps, ChartPlot, CustomMarks, Series } from './cont
 import { compileCartesian } from './core/compile'
 import { CV } from './core/theme'
 import { hostObstacles } from './label-obstacles'
-import { CartesianChart } from './parts/cartesian'
+import { CartesianChart, autoSummary } from './parts/cartesian'
+import { toEngineSeries, toneInk } from './parts/cartesian-adapt'
 import { Bars } from './parts/bars'
 import type { BarsProps } from './parts/bars'
 import type { ChartSeries } from './types'
@@ -262,5 +263,41 @@ describe('x rules as obstacles', () => {
   test('a label placed on the rule moves off it', async () => {
     expect((await obstaclesOf(undefined)).placed).toBe(1)
     expect((await obstaclesOf(rule)).placed).toBe(0)
+  })
+})
+
+describe('colorOf', () => {
+  const OWN = { light: 'var(--basalt-good)', dark: 'var(--basalt-good)' }
+  const only = (d: Row): number => (d.k === 'two' ? 3 : 0)
+
+  test('one series paints the named bars in their own pair and the rest in its color', () => {
+    const colorOf = (d: Row) => (d.k === 'two' ? OWN : undefined)
+    const html = render({ series: [bar({ colorOf })] })
+    const fills = [...html.matchAll(/<rect data-ts-key="bars:[^>]*>/g)].map((m) => m[0])
+    expect(fills.filter((f) => f.includes('var(--basalt-good)'))).toHaveLength(1)
+    expect(fills.filter((f) => f.includes('var(--basalt-line)'))).toHaveLength(2)
+  })
+
+  test('an adapted colorOf reads the paint tone first, as the bar fill does', () => {
+    const paint = (d: Row) => (d.k === 'two' ? { tone: 'bad' as const, label: 'Late' } : undefined)
+    const adapted = toEngineSeries(bar({ colorOf: () => OWN, paint }))
+    expect(adapted.colorOf?.(DATA[1] as Row)).toBe(toneInk('bad'))
+    expect(adapted.colorOf?.(DATA[0] as Row)).toContain('var(--basalt-good)')
+  })
+
+  test('the default summary names each category with a non-zero value', () => {
+    const series = [bar({ y: only, colorOf: () => OWN })]
+    expect(autoSummary({ data: DATA, x: { value: (d) => d.k }, series })).toBe('A: two 3')
+    expect(render({ series })).toContain('A: two 3')
+  })
+
+  test('with nothing non-zero, or too many categories, the summary keeps the range', () => {
+    const x = { value: (d: Row) => d.k }
+    const none = [bar({ y: () => 0, colorOf: () => OWN })]
+    expect(autoSummary({ data: DATA, x, series: none })).toBe('A: min 0, max 0, last 0')
+    const many = Array.from({ length: 13 }, (_, i) => ({ k: `${i}`, a: 1, b: 0 }))
+    expect(autoSummary({ data: many, x, series: [bar({ colorOf: () => OWN })] })).toBe(
+      'A: min 1, max 1, last 1',
+    )
   })
 })

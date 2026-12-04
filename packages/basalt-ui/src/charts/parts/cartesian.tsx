@@ -148,12 +148,17 @@ function useShallowStable<V extends Record<string, unknown>>(next: V): V {
 
 const finite = (v: number | null): v is number => v !== null && Number.isFinite(v)
 
+/** The most categories the summary of a `colorOf` bar series names; past it, the range reads better. */
+const SUMMARY_MAX_CATEGORIES = 12
+
 /**
  * The text a chart states for assistive technology when `summary` is not given: the first series'
- * range and last value. Honest about an empty series rather than inventing a number.
+ * range and last value, or, for a bar series with `colorOf` (its x values are categories), each
+ * category with a non-zero value. Honest about an empty series rather than inventing a number.
  */
 export function autoSummary<D>(
-  props: Pick<CartesianChartProps<D>, 'data' | 'series'>,
+  props: Pick<CartesianChartProps<D>, 'data' | 'series'> &
+    Partial<Pick<CartesianChartProps<D>, 'x'>>,
   locale?: string,
   text: Translate<typeof charts> = plainMessages(charts),
 ): string {
@@ -164,14 +169,26 @@ export function autoSummary<D>(
   let max = Number.NEGATIVE_INFINITY
   let last: number | undefined
   const valueOf = seriesValue(first)
+  const { x } = props
+  const byCategory = first.mark === 'bar' && first.colorOf !== undefined && x !== undefined
+  const named: string[] = []
+  let nonZero = 0
   for (const d of props.data) {
     const v = valueOf(d)
     if (!finite(v)) continue
     if (v < min) min = v
     if (v > max) max = v
     last = v
+    if (!byCategory || v === 0 || ++nonZero > SUMMARY_MAX_CATEGORIES) continue
+    const at = x.value(d)
+    const value = first.format?.(v, d) ?? defaultNumberFormat(v, locale)
+    named.push(`${x.format ? x.format(at) : xLabel(at)} ${value}`)
   }
   if (last === undefined) return text('charts.seriesNoData', first.label)
+  if (nonZero > 0 && nonZero <= SUMMARY_MAX_CATEGORIES) {
+    const list = new Intl.ListFormat(locale, { type: 'unit' }).format(named)
+    return text('charts.seriesCategories', first.label, list)
+  }
   const fmt = (v: number): string =>
     first.format?.(v, props.data[0] as D) ?? defaultNumberFormat(v, locale)
   return text('charts.seriesSummary', first.label, fmt(min), fmt(max), fmt(last))

@@ -26,6 +26,7 @@ export type ChartsMessages = Record<
     'charts.expand' | 'charts.windowOf' | 'charts.seriesNoData',
     (f: Format, name: string) => string
   > &
+  Record<'charts.seriesCategories', (f: Format, name: string, list: string) => string> &
   Record<
     'charts.seriesSummary',
     (f: Format, name: string, lo: string, hi: string, last: string) => string
@@ -46,6 +47,7 @@ export const charts = {
   'charts.windowOf': (_f, name) => `${name}: window`,
   'charts.value': 'Value',
   'charts.seriesSummary': (_f, name, lo, hi, last) => `${name}: min ${lo}, max ${hi}, last ${last}`,
+  'charts.seriesCategories': (_f, name, list) => `${name}: ${list}`,
   'charts.seriesNoData': (_f, name) => `${name}: no data`,
   'charts.xHeader': 'x',
   // The tooltip note of a line drawn as its envelope (`thinLine`): what the picture keeps of the data.
