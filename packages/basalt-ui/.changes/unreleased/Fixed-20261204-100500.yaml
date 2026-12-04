@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`basalt-ui lint` and the editor hook write the generated sources stylesheet when the stylesheet entry imports it, and keep a stylesheet the app wrote itself, so a fresh checkout and a built app report the same findings (`z-overlay` and the other named layers are no longer flagged as unknown classes before a build).'
-time: 2026-12-04T10:05:00.000000+00:00
-custom:
-  Issues: "4810"

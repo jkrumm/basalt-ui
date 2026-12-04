@@ -1,7 +1,0 @@
-kind: Added
-body: >-
-  `doctor` fails a root `AGENTS.md` that does not link the AGENTS.md and DESIGN.md of an app below it (link both), and a
-  DESIGN.md Series table out of step with `basalt.tokens.ts` (one row per key), and warns on a doc that names another basalt-ui version as the current one.
-time: 2026-12-04T10:28:00.000000+02:00
-custom:
-    Issues: "4791"

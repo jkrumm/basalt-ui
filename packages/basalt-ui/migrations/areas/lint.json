@@ -4,7 +4,7 @@
   "rows": [
     {
       "id": "lint-grace-rules",
-      "since": "next",
+      "since": "3.4.0",
       "kind": "manual",
       "from": "peer:oxlint",
       "to": "basalt/gradient-text, basalt/emoji-chrome and basalt/inert-control at warn",
@@ -15,7 +15,7 @@
     },
     {
       "id": "lint-grace-block-ports",
-      "since": "next",
+      "since": "3.4.0",
       "kind": "manual",
       "from": "peer:basalt-ui",
       "to": "the page that mounts a reference block passes its new ports",
@@ -128,7 +128,7 @@
     },
     {
       "id": "lint-waiver-upstream-id",
-      "since": "next",
+      "since": "3.4.0",
       "kind": "manual",
       "from": "peer:oxlint",
       "to": "basalt/waiver-needs-reason also reports a waiver that blames basalt-ui with no upstream:<id>; a template waiver that suppresses nothing is an unused directive",

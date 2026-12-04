@@ -1,6 +1,6 @@
 {
   "name": "basalt-ui",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "description": "Opinionated framework for React apps on Base UI, Tailwind 4 and TanStack — primitives, app shell, TanStack Charts, toolchain presets",
   "keywords": [
     "charts",
