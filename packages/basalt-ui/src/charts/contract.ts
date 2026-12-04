@@ -215,6 +215,17 @@ export type Series<D> = SeriesBase<D> &
         highlight?: (d: D) => boolean
         /** A status per bar, see {@link Paint}; `highlight` wins on a bar both name. */
         paint?: Paint<D>
+        /**
+         * The series color per datum, a pair from the series file: one series whose categories each
+         * have their own hue (confidence rungs, grades). `undefined` draws `color`, which is also the
+         * legend swatch; `highlight` and `paint` win on a bar they name. The legend names no category
+         * (the x axis does), so use it where x says which is which. The default summary then names each
+         * category with a non-zero value (up to 12 of them).
+         *
+         * @example
+         * { key: 'rated', mark: 'bar', color: SERIES.rated, colorOf: (d) => RUNG_COLORS[d.rung], y: (d) => d.count }
+         */
+        colorOf?: (d: D) => SeriesColor | undefined
       })
     | (Y<D> & {
         mark: 'dot'
