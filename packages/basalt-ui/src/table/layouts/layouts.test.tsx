@@ -412,6 +412,45 @@ describe('a read-only board', () => {
   })
 })
 
+describe('two movable axes', () => {
+  test('a drop on one axis keeps the drop still in flight on the other', async () => {
+    const drag = fakeDrag()
+    const never = (): Promise<void> => new Promise<void>(() => undefined)
+    function Two(): ReactElement {
+      const c = col<Deal>()
+      const t = useDataTable<Deal>({
+        id: 'two',
+        label: 'Deals',
+        columns: [
+          c.entity('name'),
+          c.select('stage', { label: (d) => d.name, options: STAGES, commit: never }),
+          c.select('owner', { label: (d) => d.name, options: ['Ada', 'Bo'], commit: never }),
+        ],
+        data: DEALS,
+        getRowId: (d) => d.id,
+        mode: { kind: 'client' },
+        layouts: ['table', 'board'],
+      })
+      const built = modelOf(t)
+      useEffect(() => {
+        seen.model = built
+        if (built.layout !== 'board') built.setLayout('board')
+      })
+      return <DataTable table={t} drag={drag.engine} />
+    }
+    render(<Two />)
+    await boardCard('a')
+    drag.move('a', 'won')
+    act(() => seen.model!.setGroupBy('owner'))
+    drag.move('b', 'Ada')
+    act(() => seen.model!.setGroupBy('stage'))
+    const won = document.querySelector<HTMLElement>(
+      '[data-slot="board-column"][data-column="won"]',
+    )!
+    expect(within(won).queryByText('Acme')).not.toBeNull()
+  })
+})
+
 /** An app's fifth layout: the rows as a plain ordered list, each a button that opens its row. */
 const lanes: TableLayoutSpec<Deal> = {
   id: 'lanes',

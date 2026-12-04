@@ -6,8 +6,9 @@
  * Law:
  * - A card face is the plan's card places: the identity column is the title, then the subtitle,
  *   up to four badges, the value and the meta values, each the text its cell shows.
- * - A board stands on a `c.select` column: the view's grouping when it names one, else the first.
- *   Its columns are the select's options in order; a row whose value is no option is left out.
+ * - A board stands on a `c.select` column or a `c.status` column with `board: true` (read-only): the
+ *   view's grouping when it names one, else the first. Its columns are the options in order; a row
+ *   whose value is no option is left out.
  * - A board column's total is the first visible column the view reduces, over that column's rows.
  */
 import { aggregate } from '../parts/footer-model'

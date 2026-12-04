@@ -88,8 +88,10 @@ export function BoardLayout<T>({
     if (row === undefined || valueOf(row) === f.to) return true
     return f.done && row.original !== f.row
   }
-  // A flight belongs to the axis it was dropped on: another axis never reads its option.
-  const pending = new Map([...flights].filter(([id, f]) => f.axis === axis && !landed(id, f)))
+  // A flight belongs to the axis it was dropped on: only that axis reads its option or sees it land,
+  // so a drop on another axis keeps it.
+  const kept = new Map([...flights].filter(([id, f]) => f.axis !== axis || !landed(id, f)))
+  const pending = new Map([...kept].filter(([, f]) => f.axis === axis))
   if (axis === undefined || spec === undefined) return null
   // Without an edit the axis is read-only: something else owns the state, so no card moves.
   const edit = spec.edit
@@ -114,7 +116,7 @@ export function BoardLayout<T>({
     const token = (tokens.current += 1)
     newest.current.set(move.id, token)
     const flight = { to: move.to, index: move.index, token, axis, row: row.original }
-    setFlights(new Map(pending).set(move.id, { ...flight, done: false }))
+    setFlights(new Map(kept).set(move.id, { ...flight, done: false }))
     const land = async (): Promise<void> => {
       const ok = await settle(() => edit.commit(row.original, move.to))
       setFlights((prev) => {
