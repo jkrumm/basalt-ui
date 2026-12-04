@@ -1,0 +1,5 @@
+{
+  "by": 29,
+  "consumer": "ScrollArea's fit=\"wrap\" mode (Issue 4902) adds its prop, class pair and measured overflow; DataTable draws ScrollArea, so the table own-code closure measures 264453 B on the rebased tree (master 264406 B), 20 B over the prior ceiling; the 29 B raise leaves 9 B of headroom",
+  "repo": "basalt-ui"
+}
