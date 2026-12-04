@@ -66,7 +66,7 @@ const rowProps = (phase: Probe): RowListProps => ({
   mono: true,
   ...(phase === 'ready' || phase === 'loading' || phase === 'stale' ? { phase } : {}),
   ...(phase === 'error' ? { phase: { tag: 'error', retry: () => undefined } } : {}),
-  ...(phase === 'empty' ? { empty: { cause: 'No open Issues' } } : {}),
+  ...(phase === 'empty' ? { items: [], empty: { cause: 'No open Issues' } } : {}),
 })
 
 const barProps = (phase: Probe): BarListProps => ({
@@ -76,7 +76,7 @@ const barProps = (phase: Probe): BarListProps => ({
   items: BARS,
   ...(phase === 'ready' || phase === 'loading' || phase === 'stale' ? { phase } : {}),
   ...(phase === 'error' ? { phase: { tag: 'error', retry: () => undefined } } : {}),
-  ...(phase === 'empty' ? { empty: { cause: 'No projects ran this week' } } : {}),
+  ...(phase === 'empty' ? { items: [], empty: { cause: 'No projects ran this week' } } : {}),
 })
 
 const eventProps = (phase: Probe): EventListProps => ({
@@ -88,7 +88,7 @@ const eventProps = (phase: Probe): EventListProps => ({
   pageSize: 30,
   ...(phase === 'ready' || phase === 'loading' || phase === 'stale' ? { phase } : {}),
   ...(phase === 'error' ? { phase: { tag: 'error', retry: () => undefined } } : {}),
-  ...(phase === 'empty' ? { empty: { cause: 'No activity this week' } } : {}),
+  ...(phase === 'empty' ? { items: [], empty: { cause: 'No activity this week' } } : {}),
 })
 
 function Fixture(): ReactElement {
