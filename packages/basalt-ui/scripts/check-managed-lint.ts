@@ -10,15 +10,16 @@
  * consumer's own run covers the type-aware rules.
  *
  * Usage: bun packages/basalt-ui/scripts/check-managed-lint.ts
- * Exit 0 when every managed file is clean, 1 on a finding, 2 when a template or oxlint cannot be read.
+ * Exit 0 when every managed file is clean; 1 when oxlint reports a finding or rejects the config; 2 when a managed
+ * template cannot be built or oxlint does not start.
  */
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import base from 'basalt-config/oxlint.json'
 import { HOOK_ADAPTERS } from '../src/cli/harness'
+import { SHIM } from '../src/cli/lint/settings'
 import { HOOK_TEMPLATE, renderAdapter } from '../src/cli/sync/render'
 
 const PKG = resolve(fileURLToPath(new URL('..', import.meta.url)))
@@ -27,7 +28,7 @@ type ManagedFile = { path: string; content: string }
 
 function managedFiles(): ManagedFile[] {
   const files: ManagedFile[] = [
-    { path: '.basalt/hook.mjs', content: readFileSync(resolve(PKG, HOOK_TEMPLATE), 'utf8') },
+    { path: SHIM, content: readFileSync(resolve(PKG, HOOK_TEMPLATE), 'utf8') },
   ]
   for (const adapter of HOOK_ADAPTERS) {
     const content = renderAdapter(PKG, adapter)
@@ -37,7 +38,10 @@ function managedFiles(): ManagedFile[] {
   return files
 }
 
-function lint(files: ManagedFile[]): number {
+function lint(
+  base: Record<string, unknown> & { options?: Record<string, unknown> },
+  files: ManagedFile[],
+): number {
   const dir = mkdtempSync(join(tmpdir(), 'managed-lint-'))
   try {
     const { typeAware: _typeAware, ...options } = base.options ?? {}
@@ -72,7 +76,7 @@ function lint(files: ManagedFile[]): number {
     if (run.status === 0) return 0
     process.stderr.write(run.stdout + run.stderr)
     console.error(
-      "managed-lint: a managed file fails basalt-config's oxlint base; fix its template under agent/templates",
+      "managed-lint: oxlint reports a managed file against basalt-config's base, or rejects the config; fix the template under agent/templates",
     )
     return 1
   } finally {
@@ -80,16 +84,20 @@ function lint(files: ManagedFile[]): number {
   }
 }
 
-let status: number
-try {
-  const files = managedFiles()
-  status = lint(files)
-  if (status === 0)
-    console.log(`managed-lint: ${files.length} managed file(s) clean against basalt-config`)
-} catch (error) {
-  console.error(
-    `managed-lint: cannot build the managed files: ${error instanceof Error ? error.message : String(error)}`,
-  )
-  status = 2
+async function main(): Promise<number> {
+  try {
+    const { default: base } = await import('basalt-config/oxlint.json')
+    const files = managedFiles()
+    const status = lint(base, files)
+    if (status === 0)
+      console.log(`managed-lint: ${files.length} managed file(s) clean against basalt-config`)
+    return status
+  } catch (error) {
+    console.error(
+      `managed-lint: cannot build the managed files: ${error instanceof Error ? error.message : String(error)}`,
+    )
+    return 2
+  }
 }
-process.exitCode = status
+
+process.exitCode = await main()
