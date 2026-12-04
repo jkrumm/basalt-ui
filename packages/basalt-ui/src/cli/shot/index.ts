@@ -24,7 +24,15 @@ import {
 } from './real-data'
 import type { ApiRoute, Pair, Source } from './real-data'
 import { serveDist } from './serve'
-import { DEFAULT_VIEWPORTS, LAST_SHOT, SCHEMES, STATES, parseViewport } from './types'
+import {
+  DEFAULT_VIEWPORTS,
+  LAST_SHOT,
+  SCHEMES,
+  SHOT_BOARD,
+  SHOT_METRICS,
+  STATES,
+  parseViewport,
+} from './types'
 import type { ShotMetrics, ShotState, ViewportSpec } from './types'
 
 const USAGE_LINE =
@@ -306,8 +314,8 @@ export async function shot(
       ...(args.site && { rubric: 'content' as const }),
       ...result,
     }
-    writeFileSync(join(outDir, 'metrics.json'), JSON.stringify(metrics, null, 2) + '\n')
-    writeFileSync(join(outDir, 'board.html'), buildBoard(metrics))
+    writeFileSync(join(outDir, SHOT_METRICS), JSON.stringify(metrics, null, 2) + '\n')
+    writeFileSync(join(outDir, SHOT_BOARD), buildBoard(metrics))
     writeLast(cwd, relative(cwd, outDir).split(sep).join('/'), now)
     const count = (status: string): number => result.shots.filter((s) => s.status === status).length
     const absent = count('absent') ? `${count('absent')} absent, ` : ''

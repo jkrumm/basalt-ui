@@ -1,0 +1,5 @@
+{
+  "by": 24,
+  "consumer": "rb apps/web-v3 trial (rb Issue 4918): a shot round's out dir with board.html made lint's stylelint pass fail (Issue 4924): lint skips a directory shot wrote (cli/lint/engine.ts inShotOut), and shot and lint share its file names (cli/shot/types.ts)",
+  "repo": "rb"
+}
