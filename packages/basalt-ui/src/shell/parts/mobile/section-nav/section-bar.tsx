@@ -18,10 +18,10 @@ const TAB =
   'group/tab relative flex min-h-11 min-w-0 flex-1 basis-0 touch-manipulation select-none flex-col items-center justify-center gap-1 text-muted-foreground outline-none focus-ring data-active:text-foreground data-open:text-foreground [-webkit-tap-highlight-color:transparent]'
 
 const PILL =
-  'relative inline-flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-fast ease-standard group-active/tab:bg-accent group-data-active/tab:bg-selected group-data-open/tab:bg-accent motion-reduce:transition-none'
+  'relative inline-flex h-8 w-14 shrink-0 items-center justify-center rounded-full transition-colors duration-fast ease-standard group-active/tab:bg-accent group-data-active/tab:bg-selected group-data-open/tab:bg-accent motion-reduce:transition-none'
 
 const LABEL =
-  'max-w-full truncate px-1 text-micro leading-none font-medium group-data-active/tab:font-semibold'
+  'max-w-full shrink-0 truncate px-1 text-micro leading-none font-medium group-data-active/tab:font-semibold'
 
 function Face({
   glyph,
@@ -84,10 +84,11 @@ export function SectionBar({
       className={cn('relative z-chrome flex flex-col data-hidden:hidden')}
     >
       <div className="border-t border-border bg-card pb-(--basalt-phone-safe-b) ps-(--basalt-phone-safe-l) pe-(--basalt-phone-safe-r)">
+        {/* The row is 64 px around 47 px of content: the 17 px left over go above the labels, so under a home indicator they land on its line. */}
         <nav
           data-slot="shell-phone-bar"
           aria-label={t('common.primary')}
-          className="flex h-16 items-stretch px-1"
+          className="flex h-16 items-stretch px-1 pt-[min(var(--basalt-phone-safe-b),17px)]"
         >
           {model.sections.map((section) => {
             const face = (

@@ -1,0 +1,5 @@
+kind: Fixed
+body: "The phone section bar's labels sit on the home indicator's line. The row's 17 px of slack moves above the labels, so the inset is counted once: an iPhone in standalone mode no longer shows a second band under the labels."
+time: 2026-12-04T09:40:00.000000+01:00
+custom:
+    Issues: "4806"
