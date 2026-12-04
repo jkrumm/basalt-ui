@@ -151,7 +151,6 @@ const EXEMPT: Exemption[] = [
   { file: 'charts/core/compile.ts', text: 'end', reason: 'an SVG text-anchor value' },
   { file: 'charts/core/compile.ts', text: 'left', reason: 'a label placement value' },
   { file: 'charts/core/compile.ts', text: 'right', reason: 'a label placement value' },
-  { file: 'charts/core/readout-clear.ts', text: 'middle', reason: 'an SVG text-anchor value' },
   {
     file: 'charts/axis-gaps.ts',
     text: 'a stack',

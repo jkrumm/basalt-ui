@@ -8,10 +8,14 @@ import type { ChartValue } from '@tanstack/charts/types/core'
 import { xTickOpacity, yTickOpacity } from './readout-clear'
 import type { Corner, ReadoutFocus } from './readout-clear'
 
-/** x over 0..100, y over 0..200. */
+/** x over 0..100, y over 0..200, on a 300 × 200 px plot with the labels in the gutter. */
 const corner: Corner = {
   x: (v) => (typeof v === 'number' ? v / 100 : null),
   y: (v) => (typeof v === 'number' ? v / 200 : null),
+  plot: () => ({ width: 300, height: 200 }),
+  xText: () => '00:00',
+  yText: () => '100 %',
+  inside: false,
 }
 
 const focus = (xValue: number, yValue: number): ReadoutFocus => ({
@@ -32,7 +36,28 @@ const yAt = (value: number, f: ReadoutFocus): number =>
   yOpacity({ value: value as ChartValue, position: 200 - value, focus: f })
 
 describe('the y chip at the plot bottom blanks the first x tick', () => {
-  test('first tick, focus at the floor: blanked', () => expect(xAt(0, focus(60, 2))).toBe(0))
+  test('first tick centred on the edge, focus at the floor: blanked', () => {
+    const centred = xTickOpacity({
+      tick: { text: () => '00:00', anchor: () => 'middle', dx: () => undefined },
+      readoutText: String,
+      fontSize: 11,
+      width: 400,
+      corner,
+    })
+    expect(centred({ value: 0, position: 10, focus: focus(60, 2) })).toBe(0)
+  })
+  test('first tick starting at the edge, the y chip in the gutter: kept', () =>
+    expect(xAt(0, focus(60, 2))).toBe(1))
+  test('first tick starting at the edge, labels inside the plot under the chip: blanked', () => {
+    const inside = xTickOpacity({
+      tick: { text: String, anchor: () => 'start', dx: () => undefined },
+      readoutText: String,
+      fontSize: 11,
+      width: 400,
+      corner: { ...corner, inside: true },
+    })
+    expect(inside({ value: 0, position: 10, focus: focus(60, 2) })).toBe(0)
+  })
   test('first tick, focus mid-height: kept', () => expect(xAt(0, focus(60, 100))).toBe(1))
   test('a tick far from the left edge: kept', () => expect(xAt(50, focus(80, 2))).toBe(1))
   test('no focus: kept', () => expect(xAt(0, null)).toBe(1))
@@ -62,6 +87,46 @@ describe('without a corner the ticks only follow their own chip', () => {
   })
   test('a tick off the chip row is kept', () => {
     expect(plain({ value: 0, position: 200, focus: focus(2, 120) })).toBe(1)
+  })
+  test('a tick a line box from the chip row is kept, one nearer blanked', () => {
+    const f = focus(50, 100)
+    const row = f?.primary.y ?? 0
+    expect(plain({ value: 100, position: row + 15, focus: f })).toBe(1)
+    expect(plain({ value: 100, position: row + 12, focus: f })).toBe(0)
+  })
+})
+
+describe('a tick the chip stands clear of is kept', () => {
+  // '17:00' and '18:00' chips and a '19:00' tick, 11 px: about 31 px wide each.
+  const clock = xTickOpacity({
+    tick: { text: () => '19:00', anchor: () => 'middle', dx: () => undefined },
+    readoutText: () => '18:00',
+    fontSize: 11,
+    width: 400,
+  })
+  const at = (apart: number): number =>
+    clock({ value: 19, position: 200 + apart, focus: { primary: { x: 200, y: 50, xValue: 18 } } })
+  test('40 px apart, clear of the halo: kept', () => expect(at(40)).toBe(1))
+  test('30 px apart, under the chip: blanked', () => expect(at(30)).toBe(0))
+})
+
+describe('the corner is measured in px, not as a share of the plot', () => {
+  const wide: Corner = { ...corner, plot: () => ({ width: 1600, height: 400 }) }
+  const y = yTickOpacity({ fontSize: 11, chip: true, corner: wide })
+  const x = xTickOpacity({
+    tick: { text: String, anchor: () => 'middle', dx: () => undefined },
+    readoutText: String,
+    fontSize: 11,
+    width: 1700,
+    corner: wide,
+  })
+  test('an x chip 4% in on a wide plot clears the lowest y tick', () =>
+    expect(y({ value: 0, position: 400, focus: focus(4, 120) })).toBe(1))
+  test('a focus a few percent over the floor keeps the first x tick', () =>
+    expect(x({ value: 0, position: 10, focus: focus(60, 10) })).toBe(1))
+  test('labels inside the plot stand above the x chip', () => {
+    const inside = yTickOpacity({ fontSize: 11, chip: true, corner: { ...corner, inside: true } })
+    expect(inside({ value: 0, position: 200, focus: focus(2, 120) })).toBe(1)
   })
 })
 

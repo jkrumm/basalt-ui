@@ -83,9 +83,12 @@ describe('the y readout replaces the tick on its row', () => {
   })
 
   test('a chart with a right axis draws no y readout: only the lowest label clears, for the x chip', () => {
+    // Lines, so the domain's floor is the plot's floor: dots would lift 0 clear of the x chip.
+    const line = { ...dots, mark: 'line' as const }
     const { opacity } = scalesOf({
+      y: { domain: [0, 120] },
       y2: {},
-      series: [dots, { ...dots, key: 'w', axis: 'right' }],
+      series: [line, { ...line, key: 'w', axis: 'right' }],
     }).y.axis.tickLabels
     expect(read(opacity, { ...tickAt(150), focus: at(100, 150) })).toBe(1)
     // The x chip at the plot's left edge hangs over the lowest label of the left axis.

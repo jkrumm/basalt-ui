@@ -1,0 +1,51 @@
+/**
+ * The keyboard readout chips over a time chart's ticks: one `ChartCard` of hourly readings across a day
+ * with clock ticks on x and percent ticks on y. Entry of `charts-chip-ticks.layout.test.ts`.
+ */
+import { createRoot } from 'react-dom/client'
+import type { ReactElement } from 'react'
+import { ChartCard, Lines } from '../../../src/charts'
+
+const DATA = Array.from({ length: 25 }, (_, i) => ({
+  at: new Date(2026, 11, 3, 17 + i).getTime(),
+  load: 35 + ((i * 7) % 30),
+}))
+const GOOD = { light: 'var(--basalt-good)', dark: 'var(--basalt-good)' }
+const clock = (x: unknown): string => `${String((x as Date).getHours()).padStart(2, '0')}:00`
+
+function Fixture(): ReactElement {
+  return (
+    <main data-testid="chip-ticks" className="flex flex-col gap-4 p-4 text-foreground">
+      <ChartCard
+        title="Load"
+        phase="ready"
+        chart={(box) => (
+          <Lines
+            height={box.height}
+            label="Load for each hour"
+            data={DATA}
+            x={{ value: (d) => new Date(d.at), format: clock }}
+            y={{ domain: [0, 100], format: (v) => `${v} %` }}
+            series={[
+              {
+                mark: 'line',
+                key: 'load',
+                label: 'Load',
+                legend: false,
+                color: GOOD,
+                y: (d) => d.load,
+              },
+            ]}
+          />
+        )}
+      />
+    </main>
+  )
+}
+
+const container = document.getElementById('root')
+if (!container) throw new Error('fixture host is missing #root')
+;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
+  async () => {}
+document.body.classList.add('bg-background')
+createRoot(container).render(<Fixture />)
