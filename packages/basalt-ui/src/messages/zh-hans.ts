@@ -364,6 +364,7 @@ export const zhHans: BasaltMessages = {
   'table.layoutTableHint': '用行和列进行比较',
   'table.layoutListHint': '每条记录一行',
   'table.layoutBoardHint': '分列排布卡片，拖动即可移动',
+  'table.layoutBoardStaticHint': '按状态分列排布卡片',
   'table.layoutGalleryHint': '以网格排布卡片',
   'table.viewAddLayout': '添加视图',
   'table.boardGroupBy': '分组依据',

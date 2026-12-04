@@ -147,7 +147,7 @@ export type TableModel<T> = {
   layout: string
   /** Writes the view's layout id; `table` drops the key. */
   setLayout(layout: string): void
-  /** The `select` columns a board may stand on (client mode), in drawn order. */
+  /** The columns a board may stand on (client mode), in drawn order: each `select`, and each `status` with `board: true`. */
   boardAxes: readonly string[]
   /** Activates a row as a click or Enter on it does: its `onRowActivate`, `detail` or derived sheet. */
   activate(id: string): void
@@ -315,8 +315,8 @@ let layoutWarned = false
 
 /**
  * The layouts a table offers: the caller's, `table` when none, without `board` where it cannot stand
- * (a server table never groups; a board's drop is a `select` column's `commit`). A dev warning
- * names a dropped board once per page.
+ * (a server table never groups; a board needs a `select` column or a `status` column with
+ * `board: true`). A dev warning names a dropped board once per page.
  */
 function offeredLayouts<T>(
   id: string,
@@ -330,7 +330,7 @@ function offeredLayouts<T>(
     layoutWarned = true
     // oxlint-disable-next-line no-console -- a development warning for a layout the table cannot draw
     console.warn(
-      `basalt-ui/table: "${id}" offers the board layout, but ${server ? 'a server table never groups its rows' : 'it has no c.select column whose commit a drop could call'}; the board was left out.`,
+      `basalt-ui/table: "${id}" offers the board layout, but ${server ? 'a server table never groups its rows' : 'it has no c.select column and no c.status column with board: true'}; the board was left out.`,
     )
   }
   return wanted.filter((layout) => layout !== 'board')
@@ -926,15 +926,19 @@ export function useDataTable<
     : undefined
   const specById = new Map(specs.map((spec) => [spec.id, spec]))
   const plannedById = new Map(arranged.plan.columns.map((column) => [column.id, column]))
-  const boardAxes = server
+  const axisSpecs = server
     ? []
-    : arranged.specs.flatMap((spec) =>
-        spec.kind === 'select' && spec.edit !== undefined ? [spec.id] : [],
+    : arranged.specs.filter(
+        (spec) =>
+          (spec.kind === 'select' && spec.edit !== undefined) ||
+          (spec.kind === 'status' && spec.board === true),
       )
+  const boardAxes = axisSpecs.map((spec) => spec.id)
   const layouts = resolveLayouts(
     options.id,
     offeredLayouts(options.id, options.layouts, server, boardAxes.length > 0),
     t,
+    axisSpecs.some((spec) => spec.edit !== undefined),
   )
 
   const model: TableModel<T> = {

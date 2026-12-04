@@ -371,6 +371,7 @@ export const de: BasaltMessages = {
   'table.layoutTableHint': 'Zeilen und Spalten zum Vergleichen',
   'table.layoutListHint': 'Eine Zeile pro Datensatz',
   'table.layoutBoardHint': 'Karten in Spalten, per Ziehen verschieben',
+  'table.layoutBoardStaticHint': 'Karten in Spalten nach Status',
   'table.layoutGalleryHint': 'Karten in einem Raster',
   'table.viewAddLayout': 'Ansicht hinzufügen',
   'table.boardGroupBy': 'Gruppieren nach',

@@ -379,6 +379,7 @@ export const fr: BasaltMessages = {
   'table.layoutTableHint': 'Des lignes et des colonnes à comparer',
   'table.layoutListHint': 'Une ligne par fiche',
   'table.layoutBoardHint': 'Des cartes en colonnes, à faire glisser',
+  'table.layoutBoardStaticHint': 'Des cartes en colonnes par statut',
   'table.layoutGalleryHint': 'Des cartes en grille',
   'table.viewAddLayout': 'Ajouter une vue',
   'table.boardGroupBy': 'Grouper par',

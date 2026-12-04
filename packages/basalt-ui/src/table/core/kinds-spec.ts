@@ -171,7 +171,7 @@ export type KindSpec<T> = {
   /** The same heading in words (a gallery's section title); default: the shown text. */
   headingText?: (row: T, format: Format) => string
   /** Where the record lives, for a kind that links its value (`entity`, `person`, `link`). */
-  address?: (row: T) => string | LinkHref | undefined
+  address?: (row: T) => LinkHref | undefined
   align: Align
   numerals: Numerals
   /** Only `text` wraps; every other cell holds one line, so widths are a plan, not a measurement. */
@@ -215,6 +215,8 @@ export type KindSpec<T> = {
   copy?: (row: T, format: Format, now: number, zone?: string) => string
   /** `cell` with `group: true`: a reader may group by it, under its `text`. Absent: the kind's default. */
   groupable?: boolean
+  /** `status`: the board layout may stand on this column, read-only. */
+  board?: boolean
   /** `cell` over a `Date` with a range filter: the filter compares calendar days in the table's zone. */
   day?: boolean
   /** `cell`: the words of one stored value, which the checklist of a multi filter counts and lists. */

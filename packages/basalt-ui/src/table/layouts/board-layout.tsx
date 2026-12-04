@@ -1,18 +1,22 @@
 /**
  * The board layout (docs/v3/concepts/data-table.md section 3, Layouts): `Board` from `./cards` over
- * the table's rows, one column per option of a `c.select` column. A card is a `KanbanCard` built from
- * the row's card face; its menu moves it (the keyboard path), opens the record and ticks it.
+ * the table's rows, one column per option of the axis: a `c.select` column, or a `c.status` column
+ * with `board: true`. A card is a `KanbanCard` built from the row's card face; on a `select` axis its
+ * menu moves it (the keyboard path), opens the record and ticks it.
  *
  * Law:
  * - A move between columns shows at once and calls the select's `commit(row, option)`; a commit that
  *   rejects or throws puts the card back and says so, so `commit` returns its promise. The card keeps
  *   the dropped place until the data agrees with the move or replaces the row.
  * - A move inside one column changes nothing: the order is the table's sort.
- * - The axis is the view's grouping when it names a select column (`boardAxis`); with two or more
- *   axes a Group by switch writes the grouping, so the table groups by the same column.
+ * - A `status` axis is read-only: `Board move="static"`, so no drag and no move in a menu. A record
+ *   with an address is a card that is its link; a plain click opens it as the table declares (a
+ *   `detail` or `onRowActivate`), a modified click follows the link.
+ * - The axis is the view's grouping when it names one (`boardAxis`); with two or more axes a Group by
+ *   switch writes the grouping, so the table groups by the same column.
  */
 import { useRef, useState } from 'react'
-import type { MouseEvent, ReactElement } from 'react'
+import type { ComponentProps, MouseEvent, ReactElement } from 'react'
 import { Board } from '../../cards/board'
 import { RecordAddress } from '../../core/record-address'
 import { bindActions } from '../../core/standard-actions'
@@ -44,7 +48,7 @@ const named = <T,>(value: FaceValue<T> | undefined): string | undefined =>
  * overwrites a newer one; `row` is the row object the drop saw, so a refresh that touched the row
  * ends the override; `done` once its commit resolved.
  */
-type Flight<T> = Pending & { token: number; row: T; done: boolean }
+type Flight<T> = Pending & { token: number; axis: string; row: T; done: boolean }
 
 async function settle(run: () => unknown): Promise<boolean> {
   try {
@@ -84,8 +88,10 @@ export function BoardLayout<T>({
     if (row === undefined || valueOf(row) === f.to) return true
     return f.done && row.original !== f.row
   }
-  const pending = new Map([...flights].filter(([id, f]) => !landed(id, f)))
-  if (axis === undefined || spec?.edit === undefined) return null
+  // A flight belongs to the axis it was dropped on: another axis never reads its option.
+  const pending = new Map([...flights].filter(([id, f]) => f.axis === axis && !landed(id, f)))
+  if (axis === undefined || spec === undefined) return null
+  // Without an edit the axis is read-only: something else owns the state, so no card moves.
   const edit = spec.edit
   const lanes = boardLanes(model, axis, pending)
   const total = totalColumn(model)
@@ -101,13 +107,13 @@ export function BoardLayout<T>({
   ) as Record<string, readonly Item<T>[]>
 
   const onMove = (move: Move<string>): void => {
-    if (move.from === move.to) return
+    if (edit === undefined || move.from === move.to) return
     const row = byId.get(move.id)
     if (row === undefined) return
     const title = cardFace(model, row.original, axis).title
     const token = (tokens.current += 1)
     newest.current.set(move.id, token)
-    const flight = { to: move.to, index: move.index, token, row: row.original }
+    const flight = { to: move.to, index: move.index, token, axis, row: row.original }
     setFlights(new Map(pending).set(move.id, { ...flight, done: false }))
     const land = async (): Promise<void> => {
       const ok = await settle(() => edit.commit(row.original, move.to))
@@ -128,7 +134,75 @@ export function BoardLayout<T>({
     if ((event.target as Element).closest(INTERACTIVE_IN_CARD) !== null) return
     model.activate(id)
   }
+  // A linked card's overlay anchor takes every click. Where the table declares an activation, a plain
+  // one runs it (before the router sees the anchor); a modified one stays the link's.
+  const openLinked = (id: string) => (event: MouseEvent<HTMLElement>) => {
+    if (model.activation.kind === 'auto' || event.button !== 0) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    if ((event.target as Element).closest('[data-slot="kanban-target"]') === null) return
+    event.preventDefault()
+    model.activate(id)
+  }
   const selection = model.selection
+
+  const card = (item: Item<T>, move: ComponentProps<typeof KanbanCard<string>>['move']) => {
+    const face = cardFace(model, item.row.original, axis)
+    const lines = [face.subtitle?.text, named(face.value)].filter(
+      (line): line is string => line !== undefined && line !== '',
+    )
+    const chips = face.badges.map((b): CardChip => ({ label: b.text }))
+    const ticked = selection?.isSelected(item.id) === true
+    const { href } = addressOf(model, item.row.original)
+    // A read-only card with an address is its link; a movable one stays draggable, with none.
+    const linked = move === 'static' && href !== undefined
+    return (
+      // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the card's link or its menu's Open is the keyboard path; a click on the face is the pointer shortcut
+      <div
+        data-slot="table-board-card"
+        data-activatable=""
+        data-selected={ticked ? '' : undefined}
+        className="relative h-full rounded-inset data-selected:ring-2 data-selected:ring-brand"
+        onClick={open(item.id)}
+        {...(linked && { onClickCapture: openLinked(item.id) })}
+      >
+        {!linked && <RecordAddress href={href} name={face.title} />}
+        <KanbanCard
+          id={item.id}
+          title={face.title}
+          {...(linked && { href })}
+          {...(lines.length > 0 && {
+            meta: lines.slice(0, 2) as [string] | [string, string],
+          })}
+          {...(chips.length > 0 && { chips: chips as [CardChip] })}
+          contextMenu={model.contextMenu}
+          menu={[
+            ...bindActions(model.rowActions, item.row.original),
+            // A linked card is its own Open, in the right-click menu too.
+            ...(linked
+              ? []
+              : [
+                  { id: 'table:open', label: t('common.open'), run: () => model.activate(item.id) },
+                ]),
+            ...(selection === undefined
+              ? []
+              : [
+                  {
+                    id: 'table:select',
+                    label: ticked ? t('table.cardDeselect') : t('table.cardSelect'),
+                    run: () => selection.toggle(item.id),
+                  },
+                ]),
+          ]}
+          move={move}
+        />
+        {selection !== undefined && (
+          <span className="absolute end-3 bottom-2.5 z-1 inline-flex">
+            <CardTick selection={selection} id={item.id} title={face.title} />
+          </span>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div data-slot="table-board" className="flex min-w-0 flex-col gap-2.5">
@@ -148,7 +222,7 @@ export function BoardLayout<T>({
             />
           </span>
         )}
-        {drag !== undefined && (
+        {drag !== undefined && edit !== undefined && (
           <span data-slot="table-board-hint" className="px-2.5 text-xs text-muted-foreground">
             {t('table.boardHint', spec.header)}
           </span>
@@ -163,61 +237,10 @@ export function BoardLayout<T>({
           total: laneTotal(model, total, lane.rows),
         }))}
         items={items}
-        drag={drag}
-        onMove={onMove}
         virtual={virtual === undefined ? undefined : { list: virtual, cardHeight: BOARD_CARD_PX }}
-        card={(item, move) => {
-          const face = cardFace(model, item.row.original, axis)
-          const lines = [face.subtitle?.text, named(face.value)].filter(
-            (line): line is string => line !== undefined && line !== '',
-          )
-          const chips = face.badges.map((b): CardChip => ({ label: b.text }))
-          const ticked = selection?.isSelected(item.id) === true
-          return (
-            // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the card's menu holds Open, its keyboard path; a click on the face is the pointer shortcut
-            <div
-              data-slot="table-board-card"
-              data-activatable=""
-              data-selected={ticked ? '' : undefined}
-              className="relative h-full rounded-inset data-selected:ring-2 data-selected:ring-brand"
-              onClick={open(item.id)}
-            >
-              <RecordAddress href={addressOf(model, item.row.original).href} name={face.title} />
-              <KanbanCard
-                id={item.id}
-                title={face.title}
-                {...(lines.length > 0 && {
-                  meta: lines.slice(0, 2) as [string] | [string, string],
-                })}
-                {...(chips.length > 0 && { chips: chips as [CardChip] })}
-                contextMenu={model.contextMenu}
-                menu={[
-                  ...bindActions(model.rowActions, item.row.original),
-                  {
-                    id: 'table:open',
-                    label: t('common.open'),
-                    run: () => model.activate(item.id),
-                  },
-                  ...(selection === undefined
-                    ? []
-                    : [
-                        {
-                          id: 'table:select',
-                          label: ticked ? t('table.cardDeselect') : t('table.cardSelect'),
-                          run: () => selection.toggle(item.id),
-                        },
-                      ]),
-                ]}
-                move={move}
-              />
-              {selection !== undefined && (
-                <span className="absolute end-3 bottom-2.5 z-1 inline-flex">
-                  <CardTick selection={selection} id={item.id} title={face.title} />
-                </span>
-              )}
-            </div>
-          )
-        }}
+        {...(edit === undefined
+          ? { move: 'static' as const, card: (item: Item<T>) => card(item, 'static') }
+          : { drag, onMove, card })}
       />
       <output className="sr-only" aria-live="polite">
         {said}
