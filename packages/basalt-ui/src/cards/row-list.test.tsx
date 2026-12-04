@@ -155,6 +155,22 @@ describe('RowList', () => {
     expect(custom.container.textContent).toContain('No windows today')
   })
 
+  test('a measured empty does not hide rows with a ready, stale, absent or query phase', () => {
+    const query = { isPending: false, isError: false, error: null, data: N02 }
+    for (const phase of ['ready', 'stale', undefined, query] as const) {
+      const { container, unmount } = draw({ phase, empty: { cause: 'Nothing' } })
+      expect(container.textContent).toContain('issue_1')
+      expect(container.textContent).not.toContain('Nothing')
+      unmount()
+    }
+  })
+
+  test('a ready list with no rows shows its caller cause', () => {
+    const { container } = draw({ phase: 'ready', items: [], empty: { cause: 'Nothing' } })
+    expect(container.textContent).toContain('Nothing')
+    expect(container.querySelector('[data-slot="row-list-row"]')).toBeNull()
+  })
+
   test('the body holds the same height at every phase', () => {
     const heightOf = (root: ParentNode): string | undefined =>
       root.querySelector<HTMLElement>('[data-slot="inset"]')?.style.height
