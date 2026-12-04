@@ -1,0 +1,5 @@
+kind: Added
+body: A `pushed` `liveQuery` takes `fallback` and `safety` as functions `(query) => number | false`, so one query can idle (no timer) while frames still invalidate it.
+time: 2026-12-04T22:57:23.822015+01:00
+custom:
+    Issues: "4906"

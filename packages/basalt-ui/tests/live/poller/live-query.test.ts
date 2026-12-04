@@ -187,6 +187,32 @@ describe('class mapping', () => {
     expect(o.meta.basalt.live.external).toBe(true)
   })
 
+  test('a pushed cadence function idles one query, live or not, and frames still refetch', async () => {
+    const client = createQueryClient()
+    client.mount()
+    const idle = countingFetch(clock)
+    const busy = countingFetch(clock)
+    const cadence = (ms: number) => (query: core.Query) =>
+      query.queryKey[0] === 'idle' ? false : ms
+    const pushed = (key: string, queryFn: () => Promise<unknown>) =>
+      liveQuery(queryOptions({ queryKey: [key], queryFn }), {
+        class: 'pushed',
+        fallback: cadence(2_000),
+        safety: cadence(10_000),
+      })
+    mount(client, pushed('idle', idle.queryFn))
+    mount(client, pushed('busy', busy.queryFn))
+    await clock.advance(60_000)
+    expect(idle.starts.length).toBe(1) // the mount fetch alone
+    expect(busy.starts.length).toBeGreaterThan(20)
+    setStreamLive(client, true)
+    await clock.advance(60_000)
+    expect(idle.starts.length).toBe(1)
+    void client.invalidateQueries({ queryKey: ['idle'] })
+    await clock.advance(1_000)
+    expect(idle.starts.length).toBe(2)
+  })
+
   test('pushed polls at fallback until the stream is live, then at safety', async () => {
     const client = createQueryClient()
     client.mount()
