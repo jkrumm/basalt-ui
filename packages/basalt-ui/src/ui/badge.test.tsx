@@ -40,6 +40,13 @@ describe('badge module', () => {
     expect(getByText('Draft').className).toContain('truncate')
   })
 
+  test('CountBadge sets its text on the 12 px step, the one Badge uses', () => {
+    const { getByText } = render(<CountBadge count={6} attention />)
+    const cls = getByText('6').closest('[data-slot="count-badge"]')?.className ?? ''
+    expect(cls).toContain('text-xs')
+    expect(cls).not.toContain('text-micro')
+  })
+
   test('CountBadge caps at max and is neutral until attention', () => {
     const { getByText } = render(
       <>
