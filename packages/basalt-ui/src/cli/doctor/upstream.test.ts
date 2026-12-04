@@ -6,7 +6,7 @@ import { packageRoot } from '../index'
 import { cleanupTrees, HEALTHY, makeTree } from './fixture.test'
 import type { Patch } from './fixture.test'
 import { buildContext, runChecks } from './index'
-import { fixedMarkers, markersOf, releasedFixes } from './upstream'
+import { fixedMarkers, markersOf, releasedFixes } from './release-marks'
 
 afterEach(cleanupTrees)
 
