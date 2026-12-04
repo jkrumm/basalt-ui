@@ -518,7 +518,10 @@ export const Note = () => (
 `contentTrust` is required and has no default. `streaming` is a rendering mode only — it says the
 text is still arriving, not who wrote it; a finished agent message is settled and still untrusted.
 A missing or unknown `contentTrust` renders as untrusted. `images="same-origin"` on the untrusted
-arm admits relative image sources. Styling goes on a wrapper element: the root is
+arm admits relative image sources; `images={{ hosts: ['images.example.com', '*.cdn.example.com'] }}`
+also admits `https:` sources on those hosts. `components` (your element parts) and `remarkPlugins`
+work on both arms; a refused image reaches your `img` part without `src`, its URL in
+`data-blocked-src`, and an own `img` part passes on the `referrerPolicy` it receives. Styling goes on a wrapper element: the root is
 `data-slot="markdown"` and takes no `className`.
 
 ### `./vite` — PWA / head metadata (optional peer)
