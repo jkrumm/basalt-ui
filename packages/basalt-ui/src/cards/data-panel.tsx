@@ -136,7 +136,8 @@ const rowsHeightCss = (rows: number): string =>
 
 /**
  * The tallest phone row the kit draws: a title, two muted values and the answer, 66 px at 390 px, 74 px
- * where `onRowActivate` adds the Details door. Until a list is measured, a loading frame of a
+ * where `onRowActivate` adds the Details door (a list with a third `card: 'meta'` line is taller and
+ * names its `cardHeight`). Until a list is measured, a loading frame of a
  * `rows` body gives each data row one row this tall, so it never ends shorter than the loaded list.
  */
 const CARD_TALL = 74

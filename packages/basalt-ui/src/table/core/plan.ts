@@ -100,8 +100,8 @@ export type PlannedColumn = {
    */
   phoneValue: boolean
   /**
-   * Which muted value `phone: 'cards'` draws under the title: two visible columns placed in
-   * `subtitle`, `badge`, `meta` or `value` that are not the answering one, those that named their slot
+   * Which muted value `phone: 'cards'` draws under the title: two visible columns (three when three
+   * named `card: 'meta'`) placed in `subtitle`, `badge`, `meta` or `value` that are not the answering one, those that named their slot
    * first, drawn in declaration order. Columns that named `card: 'meta'` come before every other, and a
    * third of them takes a second line (`3`). Every other column leaves the row and is reached through
    * the tap.
