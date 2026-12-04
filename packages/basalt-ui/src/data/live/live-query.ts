@@ -10,7 +10,7 @@ import { statusOf } from '../query-client'
 import { isLiveClient, isMutationPaused, isStreamLive, liveMetaOf } from './live-query-runtime'
 import type { LiveClass, LiveMeta } from './live-query-runtime'
 
-/** What a `ticker` returns when `every` says `false` (idle): staleness falls back to 30 s. */
+/** Staleness of an idle query (a cadence function returned `false`): 30 s. */
 const IDLE_STALE_MS = 30_000
 const STANDARD_STALE_MS = 30_000
 /** The least active class wins when observers of one key disagree. */
@@ -33,7 +33,13 @@ export type Freshness =
       /** A third-party source: its failures never count toward Offline. */
       external?: true
     }
-  | { class: 'pushed'; fallback: number; safety: number | false }
+  | {
+      class: 'pushed'
+      /** Poll while the stream is down; a function returns `false` when this query is idle. */
+      fallback: Cadence
+      /** Poll while the stream is live; `false` never does. A function decides per query. */
+      safety: Cadence | false
+    }
 
 /** The shape `liveQuery` reads and returns: any `queryOptions()` result satisfies it. */
 export type QueryOptionsLike = {
@@ -42,8 +48,8 @@ export type QueryOptionsLike = {
   meta?: Record<string, unknown> | undefined
 }
 
-const resolveEvery = (every: Cadence, query: AnyQuery): number | false =>
-  typeof every === 'number' ? every : every(query)
+const resolveCadence = (cadence: Cadence | false, query: AnyQuery): number | false =>
+  typeof cadence === 'function' ? cadence(query) : cadence
 
 const isUnauthorized = (query: AnyQuery): boolean => {
   if (query.state.status !== 'error') return false
@@ -106,10 +112,17 @@ function planOf(freshness: Freshness): Plan {
   if (freshness.class === 'pushed') {
     const { fallback, safety } = freshness
     return {
-      // `false` polls nothing while the stream is live; Query reads a `false` staleTime as 0, so it takes `fallback`.
-      staleTime: safety === false ? fallback : safety,
+      // `safety`, else `fallback`, else idle: Query reads a `false` staleTime as 0.
+      staleTime: (query: AnyQuery) => {
+        const live = resolveCadence(safety, query)
+        if (live !== false) return live
+        const down = resolveCadence(fallback, query)
+        return down === false ? IDLE_STALE_MS : down
+      },
       refetchInterval: (query: AnyQuery) =>
-        skipsTimer(query, 'pushed') ? false : isStreamLive(query) ? safety : fallback,
+        skipsTimer(query, 'pushed')
+          ? false
+          : resolveCadence(isStreamLive(query) ? safety : fallback, query),
       refetchOnWindowFocus: true,
       live: { class: 'pushed' },
     }
@@ -118,11 +131,11 @@ function planOf(freshness: Freshness): Plan {
   return {
     // A `??` would let `false` through, and Query reads a `false` staleTime as 0.
     staleTime: (query: AnyQuery) => {
-      const cadence = resolveEvery(every, query)
+      const cadence = resolveCadence(every, query)
       return cadence === false ? IDLE_STALE_MS : cadence
     },
     refetchInterval: (query: AnyQuery) =>
-      skipsTimer(query, 'ticker') ? false : resolveEvery(every, query),
+      skipsTimer(query, 'ticker') ? false : resolveCadence(every, query),
     refetchOnWindowFocus: true,
     refetchIntervalInBackground: background === true,
     live: {
@@ -169,7 +182,11 @@ function withDevAsserts(options: QueryOptionsLike): unknown {
  * `{ class: 'pushed', fallback, safety }` (objects).
  * A ticker runs `every` after the previous result, skips while hidden (unless `background`),
  * offline, mutating (`pauseWhileMutating`) or after a 401/403, and a function `every` returning
- * `false` means idle (staleness 30 s, not 0). A `pushed` query polls at `fallback` while the stream is down and at `safety` while it is live; `safety: false` never polls while live. Needs a client from `createQueryClient`.
+ * `false` means idle (staleness 30 s, not 0). A `pushed` query polls at `fallback`
+ * while the stream is down and at `safety` while it is live; `safety: false` never polls while live.
+ * Either may be a function `(query) => number | false`, as a ticker's `every`: `false` sets no timer
+ * for that query (frames still invalidate it), and with no number from either it is stale after 30 s,
+ * like an idle ticker. Needs a client from `createQueryClient`.
  *
  * @useWhen a query is polled, pushed, cross-device or static and its cadence belongs in the factory, not the component
  * @neverWhen an observer would set its own `staleTime` or `refetchInterval`; the class owns both
