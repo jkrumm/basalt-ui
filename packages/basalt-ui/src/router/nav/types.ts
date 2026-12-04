@@ -34,7 +34,10 @@ declare module '@tanstack/react-router' {
 
 // ── authoring shapes ─────────────────────────────────────────────────────────────────────────────
 
-/** A section's phone bar slot. `mobile: false` on the section takes it off the section bar; the rail behind More still draws it. */
+/**
+ * A section's phone bar slot, drawn unless the nav marks items `mobile: 'slot'`. `mobile: false` on
+ * the section takes it and its items off the bar; the rail behind More still draws it.
+ */
 export type NavSectionMobile = {
   /** Slot label override; falls back to the section `label`. */
   label?: LazyLabel
@@ -52,8 +55,12 @@ export type NavItemMeta = {
   short?: LazyLabel
   icon?: IconComponent
   disabled?: boolean
-  /** `false` takes the item off the section bar and its tray (its children stay); the rail behind More still draws it. */
-  mobile?: false
+  /**
+   * The item on a phone. `'slot'` makes it a bar slot: once any item is marked, the marked items are
+   * the slots (declared order, at most four) and sections are not. `false` takes the item off the bar
+   * and its tray (its children stay). The rail, behind More on a phone, draws it either way.
+   */
+  mobile?: false | 'slot'
   /** Active on an exact path match only. Default: prefix. `'/'` is always exact. */
   exact?: boolean
   /** Replaces path matching for this item. */

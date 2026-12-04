@@ -430,7 +430,7 @@ export const tabPlacement = defineNav({
     {
       id: 'g',
       label: 'G',
-      // @ts-expect-error an item names no bar placement: `mobile: false` hides it, nothing else
+      // @ts-expect-error the tab words are gone: an item takes `mobile: false` or `'slot'`
       items: [{ id: 'x', label: 'X', mobile: 'tab', link: linkOptions({ to: '/' }) }],
     },
   ],
@@ -447,6 +447,16 @@ export const tabSection: NavSectionMobile = {
 const oldSlot = { tab: true, label: 'Home' }
 // @ts-expect-error a section names no tab: a known key beside it must not let it through
 export const tabBesideLabel: NavSectionMobile = oldSlot
+
+export const slotItem = defineNav({
+  sections: [
+    {
+      id: 'g',
+      label: 'G',
+      items: [{ id: 'x', label: 'X', mobile: 'slot', link: linkOptions({ to: '/' }) }],
+    },
+  ],
+})
 
 export const hiddenItem = defineNav({
   sections: [

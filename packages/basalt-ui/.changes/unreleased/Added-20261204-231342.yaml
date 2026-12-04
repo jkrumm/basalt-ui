@@ -1,0 +1,5 @@
+kind: Added
+body: 'A `defineNav` item takes `mobile: ''slot''` to be a phone bar slot: the marked items are then the bar (declared order, at most four, plus More) while the rail keeps its section headings.'
+time: 2026-12-04T23:13:42.350615+01:00
+custom:
+    Issues: "4908"

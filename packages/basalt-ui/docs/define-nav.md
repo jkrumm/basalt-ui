@@ -14,6 +14,11 @@ Declares the whole navigation (sections and pinned items) as one typed, pure con
 Every item's `link` is checked against the registered route tree, whether it is written as
 `linkOptions({ ... })` or a plain object: an unknown `to`, a missing param or a search value the
 route does not accept is a compile error at the item.
+The phone bar holds at most four slots plus More. By default each section is a slot, in declared
+order, and a nav of one section makes its items the slots. Mark items `mobile: 'slot'` to name the
+slots yourself while the rail keeps its section headings: the marked items are then the slots, in
+declared order (sections, then pinned), and every unmarked destination is behind More. A fifth
+marked item is behind More too, and an item in a `mobile: false` section is never a slot.
 
 ## Signature
 

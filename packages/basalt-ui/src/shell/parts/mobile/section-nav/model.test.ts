@@ -41,6 +41,45 @@ describe('barModel', () => {
     expect(first?.rows[0]?.children.map((r) => r.id)).toEqual(['a1', 'a2'])
   })
 
+  test('marked items are the slots across sections, in declared order, and the rest is More', () => {
+    const slot = (id: string) => ({ ...item(id), mobile: 'slot' as const })
+    const nav: CoreNavConfig = {
+      sections: [
+        { id: 'learn', label: 'Learn', items: [slot('a'), item('b'), slot('c')] },
+        { id: 'manage', label: 'Manage', items: [slot('d')] },
+      ],
+      pinned: [slot('e'), slot('f')],
+    }
+    const model = barModel(
+      { ...input(nav), badges: { b: { count: 2 }, f: { count: 3 } } },
+      nav.sections,
+    )
+    expect(model.sections.map((s) => s.id)).toEqual(['a', 'c', 'd', 'e'])
+    expect(model.more).toEqual({ badge: { count: 5 }, active: true, rows: 2 })
+  })
+
+  test('a marked child is a slot, and its badge is not summed again behind More', () => {
+    const child = { ...item('a1'), mobile: 'slot' as const }
+    const nav: CoreNavConfig = {
+      sections: [{ id: 's', label: 'S', items: [{ ...item('a'), children: [child] }] }],
+    }
+    const state: NavState = { activeId: 'a1', ancestorIds: new Set(['a']) }
+    const model = barModel({ nav, state, badges: { a1: { count: 4 } } }, nav.sections)
+    expect(model.sections.map((s) => s.only?.id)).toEqual(['a1'])
+    expect(model.more).toEqual({ badge: null, active: false, rows: 1 })
+  })
+
+  test('a mark in a section the phone hides names no slot', () => {
+    const nav: CoreNavConfig = {
+      sections: [
+        { id: 's1', label: 'One', items: [item('a'), item('b')] },
+        { id: 's2', label: 'Two', mobile: false, items: [{ ...item('c'), mobile: 'slot' }] },
+        { id: 's3', label: 'Three', items: [item('d')] },
+      ],
+    }
+    expect(barModel(input(nav), nav.sections).sections.map((s) => s.id)).toEqual(['s1', 's3'])
+  })
+
   test('two sections keep one slot per section', () => {
     const nav: CoreNavConfig = {
       sections: [
