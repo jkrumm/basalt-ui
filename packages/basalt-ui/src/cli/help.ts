@@ -200,7 +200,8 @@ export const USAGE =
   'lint [--file <path>… | --changed | --stats | --baseline] [--agent]\n' +
   '  oxlint, stylelint and the --basalt-* name check over the declared roots, then the eject ceiling of\n' +
   '  .basalt/budget.json. A finding is "<file>:<line> <rule>: <message and fix>"; exit 1 on a finding or\n' +
-  '  a ceiling breach, and on a scan of zero files. --file lints the named files, --changed what git\n' +
+  '  a ceiling breach, and on a scan of zero files. A rule in its first release prints `warning` lines,\n' +
+  '  which fail nothing. --file lints the named files, --changed what git\n' +
   '  reports changed (nothing changed is clean). --agent is terse and exits 2 on a finding so a hook\n' +
   '  blocks. --stats prints findings, waivers per rule, seams per kind and ejects, and writes the\n' +
   '  record .basalt/record.txt: one line per waived rule and per seam use (own cell, custom marks or\n' +
