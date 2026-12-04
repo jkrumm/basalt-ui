@@ -1,0 +1,5 @@
+kind: Fixed
+body: A click on a StatCard's chart now presses the card when the card is a button or a link, the chart keeping its hover reading.
+time: 2026-12-04T18:47:43.946647+01:00
+custom:
+    Issues: "4876"

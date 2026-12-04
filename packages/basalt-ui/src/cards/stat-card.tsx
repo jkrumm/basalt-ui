@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactElement } from 'react'
+import type { CSSProperties, MouseEvent, ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
 import { useFormat } from '../core/format'
@@ -267,6 +267,8 @@ export function StatCard(props: StatCardProps): ReactElement {
                     <div
                       data-slot="stat-chart"
                       className="relative z-2 mt-2 h-(--chart-h) shrink-0 overflow-clip"
+                      role="presentation"
+                      onClick={linked ? pressTarget : undefined}
                     >
                       {chart({ height: plotHeight, phase: box.phase })}
                       {axisLabels !== undefined && <AxisLabels labels={axisLabels} />}
@@ -300,9 +302,33 @@ const labelOf = (delta: NonNullable<StatCardProps['delta']>): { label?: string }
 type TargetProps = { label: string } & ({ href: LinkHref } | { onClick: () => void })
 
 /**
+ * The chart sits above the stretched target (`z-2` over `z-1`) so its hover reading works, which
+ * leaves a click on its bars with nothing to press. It presses the target beneath instead, unless the
+ * click lands on a control the chart draws itself.
+ */
+function pressTarget(event: MouseEvent<HTMLElement>): void {
+  const control = event.target instanceof Element ? event.target.closest(CONTROL) : null
+  if (control !== null && event.currentTarget.contains(control)) return
+  event.currentTarget
+    .closest<HTMLElement>('[data-slot="stat-card"]')
+    ?.querySelector<HTMLElement>('[data-slot="stat-target"]')
+    ?.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        metaKey: event.metaKey,
+        ctrlKey: event.ctrlKey,
+        shiftKey: event.shiftKey,
+        altKey: event.altKey,
+      }),
+    )
+}
+const CONTROL = 'a, button, input, select, textarea, [role="button"]'
+
+/**
  * The stretched target: one transparent link or button over the whole card, the header band and the
  * inset included, so a click on the figure, the sub line or the blank inset takes it. The info
- * glyph, the controls, the menu and the chart box (it owns focus and a tooltip) sit above it (`z-2`) and keep their own hit areas. Its focus
+ * glyph, the controls, the menu and the chart box (it owns focus and a tooltip) sit above it (`z-2`) and keep their own hit areas, except that a click on the chart presses this target. Its focus
  * ring is drawn inside the card, because the card clips its own overflow.
  */
 function Target(props: TargetProps): ReactElement {
