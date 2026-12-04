@@ -1,5 +1,5 @@
 {
   "by": 49,
-  "consumer": "every app whose stylesheet entry imports .basalt/sources.css: lint and the editor hook write it before scanning (cli/lint/sources.ts, a call in cli/lint/engine.ts), so a fresh checkout and a built app report the same findings",
+  "consumer": "every app whose stylesheet entry imports .basalt/sources.css: lint and the editor hook write an absent or basalt()-generated one before scanning (cli/lint/sources.ts, a call in cli/lint/engine.ts), so a fresh checkout and a built app report the same findings",
   "repo": "basalt-ui"
 }
