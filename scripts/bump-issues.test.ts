@@ -108,6 +108,7 @@ describe('relevance', () => {
         barrel: imports('Button'),
         subpath: imports('Button', 'basalt-ui/ui/button'),
         namespace: { code: "import * as ui from 'basalt-ui'\nui.Button\n" },
+        unused: { code: "import * as ui from 'basalt-ui'\nui.useTheme\n" },
         theme: imports('useTheme'),
         other: imports('Pad', 'basalt-ui/ui/pad'),
       }),

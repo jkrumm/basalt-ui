@@ -48,6 +48,10 @@ const QUOTED = /['"](basalt-ui(?:\/[\w@.*/-]+)?)['"]/g
 const TEST_FILE = /\.(?:test|spec|cases|type-test|type-guard)\.[cm]?[jt]sx?$/
 const SHOWN = 8
 
+/** A dynamic, side-effect or `export *` use: it takes the whole module, whatever else is imported by name. */
+const WHOLE_USE =
+  /(?:\bimport\s*\(?|\bexport\s*\*(?:\s*as\s+[\w$]+)?\s*from)\s*['"](basalt-ui(?:\/[^'"]*)?)['"]/g
+
 /** What the factory is asked. `file` and `amend` throw `Forbidden` under a lead's token, which files signals only. */
 export interface Factory {
   openIssues(repo: string): { id: string; title: string }[]
@@ -289,20 +293,17 @@ export function readApp(repo: string, work: string): (App & { stale: boolean }) 
     return known
   }
   const whole = new Set<string>()
-  /** Module -> the places a named symbol accounts for. */
-  const named = new Map<string, Set<string>>()
-  for (const [key, places] of census.symbols) {
+  for (const [key] of census.symbols) {
     const [module = '', symbol = ''] = key.split('#')
     if (!/^basalt-ui(?:\/|$)/.test(module)) continue
     if (symbol === '*') whole.add(module)
     else names(module).add(symbol)
-    named.set(module, new Set([...(named.get(module) ?? []), ...places]))
   }
-  for (const [module, places] of census.modules) {
-    if (!/^basalt-ui(?:\/|$)/.test(module)) continue
-    names(module)
-    // A dynamic, side-effect or `export *` use beside the named imports takes the whole module.
-    if (places.some((place) => !named.get(module)?.has(place))) whole.add(module)
+  for (const module of census.modules.keys()) {
+    if (/^basalt-ui(?:\/|$)/.test(module)) names(module)
+  }
+  for (const text of census.text.values()) {
+    for (const m of text.matchAll(WHOLE_USE)) whole.add(m[1] as string)
   }
   for (const file of files.filter((f) => OTHER_SOURCE.test(f))) {
     for (const m of readFileSync(join(dir, file), 'utf8').matchAll(QUOTED)) {
