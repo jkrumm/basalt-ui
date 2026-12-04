@@ -1,0 +1,3 @@
+kind: Added
+body: "`basalt-ui lint --stats --rename <old>=<new>` moves a renamed file's held counts in `.basalt/baseline.json` to its new path, so a `git mv` no longer turns every held finding into a new one. The old path must be gone, the new one must hold no counts, and the moved counts are capped at what the new file has: a rename never raises the total."
+time: 2026-12-04T16:15:00.000000+01:00

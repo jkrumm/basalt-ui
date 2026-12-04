@@ -56,6 +56,7 @@ export const COMMAND_OPTIONS: Record<
     changed: { type: 'boolean' },
     stats: { type: 'boolean' },
     baseline: { type: 'boolean' },
+    rename: { type: 'string', multiple: true },
     hook: { type: 'string' },
   },
   'tokens:css': {
@@ -122,7 +123,7 @@ export const USAGE =
   'Usage: basalt-ui <--version | init --profile <tokens|site|bridge|parts|app> [--root <path>]… [--no-install] |\n' +
   '                  sync [--check] [--force] | remove [--force] |\n' +
   '                  doctor | migrate --from <x.y.z> --profile <p> [--json] [--check] |\n' +
-  '                  lint [--file <p>… | --changed | --stats | --baseline] | tokens:css | fonts:css |\n' +
+  '                  lint [--file <p>… | --changed | --stats [--rename <old>=<new>…] | --baseline] | tokens:css | fonts:css |\n' +
   '                  eject <name | --all | --adopt <path>> --reason <why> | add <block>… [--dir <path>] | add --list |\n' +
   '                  docs <name> | parts [--json] |\n                  shot <route…> | shot detect | help>\n\n' +
   'tokens:css [--accent <#hex>] [--neutral <zinc|neutral|stone|slate>] [--vibrancy <-4..5>]\n' +
@@ -197,7 +198,7 @@ export const USAGE =
   '  detect takes --out <dir>, never a positional.\n' +
   '  A component can declare a rest anchor absent in a URL state with data-shot-absent="empty error": that\n' +
   '  cell is recorded `absent`, not `error`.\n\n' +
-  'lint [--file <path>… | --changed | --stats | --baseline] [--agent]\n' +
+  'lint [--file <path>… | --changed | --stats [--rename <old>=<new>…] | --baseline] [--agent]\n' +
   '  oxlint, stylelint and the --basalt-* name check over the declared roots, then the eject ceiling of\n' +
   '  .basalt/budget.json. A finding is "<file>:<line> <rule>: <message and fix>"; exit 1 on a finding or\n' +
   '  a ceiling breach, and on a scan of zero files. A rule in its first release prints `warning` lines,\n' +
@@ -214,6 +215,9 @@ export const USAGE =
   '  unused or reasonless directives never), and is refused while the file exists. Every lint run, the edit hooks\n' +
   "  included, then passes a file's rule at or under its count and reports all of it above. --stats\n" +
   '  lowers the counts, never raises them, and a full lint fails while the file holds more than is left.\n' +
+  '  A file that moved (git mv) keeps its held counts with --stats --rename <old>=<new>, repeatable: the\n' +
+  '  old path must hold counts and be gone, the new one must exist and hold none, and the moved counts\n' +
+  '  are capped at what the new file has, so a rename never raises the total.\n' +
   '  --hook <post-edit|stop|pre-edit> reads the event\n' +
   '  JSON on stdin and is called only by .basalt/hook.mjs; it is exempt from the unknown-flag exit 1\n' +
   '  because every hook failure exits 2.\n\n' +

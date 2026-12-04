@@ -1,11 +1,11 @@
 /**
- * `lint [--file p | --changed | --stats | --baseline] [--agent] [--hook <event>]`
+ * `lint [--file p | --changed | --stats [--rename old=new] | --baseline] [--agent] [--hook <event>]`
  * (docs/v3/concepts/skills-agent-layer.md 4.1): oxlint, stylelint and `checkTokens` over the declared
  * roots, less the adoption baseline (`./baseline`), then the eject ceiling of `.basalt/budget.json`; `--stats` also writes the record (`./record`) and lowers the baseline. Plain output exits 1 on a finding; `--agent` is
  * terse and exits 2 so a hook blocks; `--hook` reads the event JSON on stdin, is called only by the
  * managed shim and is exempt from the unknown-flag exit 1, because a hook that exits 1 reads as a pass.
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
@@ -19,9 +19,10 @@ import {
   countFindings,
   lowerBaseline,
   readBaseline,
+  renameBaseline,
   writeBaseline,
 } from './baseline'
-import type { Baseline } from './baseline'
+import type { Baseline, Rename } from './baseline'
 import { changedFiles, inRoots, loadProject, presetProblems, rootFiles, scan } from './engine'
 import type { Finding, Project } from './engine'
 import { capFindings, findingLine, HOOK_EVENTS, runHookEvent } from './hook'
@@ -36,6 +37,7 @@ export const LINT_OPTIONS = {
   changed: { type: 'boolean' },
   stats: { type: 'boolean' },
   baseline: { type: 'boolean' },
+  rename: { type: 'string', multiple: true },
   hook: { type: 'string' },
 } as const
 
@@ -104,6 +106,23 @@ function countAll(
   return { stats, source }
 }
 
+/** The pairs of `--rename old=new`, as install-relative paths. */
+function renameArgs(
+  project: Project,
+  cwd: string,
+  args: readonly string[],
+): { renames: Rename[] } | { error: string } {
+  const rel = (file: string): string =>
+    relative(project.root, isAbsolute(file) ? file : resolve(cwd, file)).replaceAll('\\', '/')
+  const renames: Rename[] = []
+  for (const arg of args) {
+    const [from, to, ...rest] = arg.split('=')
+    if (!from || !to || rest.length > 0) return { error: `--rename wants old=new, got "${arg}"` }
+    renames.push({ from: rel(from), to: rel(to) })
+  }
+  return { renames }
+}
+
 /** `--baseline`: records what a full scan finds, once; what it cannot hold is still reported. */
 function writeFirstBaseline(project: Project, findings: readonly Finding[]): number {
   const counts = countFindings(findings)
@@ -133,6 +152,12 @@ export function lint(flags: readonly string[], invocationCwd: string): number {
   }
   if (files.length > 0 && values.changed === true)
     return fail('--file and --changed are alternatives')
+  const renameFlags = values.rename ?? []
+  if (renameFlags.length > 0 && !wantsStats) {
+    return fail(
+      '--rename moves counts while --stats lowers them: run `lint --stats --rename old=new`',
+    )
+  }
   const wantsBaseline = values.baseline === true
   if (
     wantsBaseline &&
@@ -150,6 +175,16 @@ export function lint(flags: readonly string[], invocationCwd: string): number {
     baseline = readBaseline(project.root)
   } catch (error) {
     return fail((error as Error).message)
+  }
+  if (renameFlags.length > 0) {
+    if (baseline === null) return fail(`--rename needs ${BASELINE_PATH}; there is none to move`)
+    const pairs = renameArgs(project, resolved.dir, renameFlags)
+    if ('error' in pairs) return fail(pairs.error)
+    const moved = renameBaseline(baseline, pairs.renames, {
+      exists: (file) => existsSync(resolve(project.root, file)),
+    })
+    if ('error' in moved) return fail(moved.error)
+    baseline = moved.baseline
   }
   if (wantsBaseline) {
     if (project.manifest === null) return fail('--baseline needs an install: run `basalt-ui init`')

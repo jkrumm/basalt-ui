@@ -131,6 +131,64 @@ describe('lint --baseline', () => {
     expect(existsSync(join(dir, FILE))).toBe(false)
   })
 
+  it('follows a renamed file with --stats --rename, the total unchanged', async () => {
+    const dir = app({ 'src/a.ts': TWO })
+    await lint(dir, '--baseline')
+    rmSync(join(dir, 'src/a.ts'))
+    put(dir, 'src/b.ts', TWO)
+    expect((await lint(dir)).code).toBe(1)
+    const moved = await lint(dir, '--stats', '--rename', 'src/a.ts=src/b.ts')
+    expect(moved.code, moved.log).toBe(0)
+    expect(moved.log).toContain(`${FILE}: lowered`)
+    expect(read(dir)).toEqual({ 'src/b.ts': { 'basalt/color-literal': 2 } })
+    const after = await lint(dir)
+    expect(after.code, after.log).toBe(0)
+    expect(after.log).toContain('2 findings held')
+  })
+
+  it('never raises on a rename: a grown file reports, a shrunk one is lowered', async () => {
+    const dir = app({ 'src/a.ts': ONE, 'src/c.ts': TWO })
+    await lint(dir, '--baseline')
+    rmSync(join(dir, 'src/a.ts'))
+    rmSync(join(dir, 'src/c.ts'))
+    put(dir, 'src/b.ts', TWO)
+    put(dir, 'src/d.ts', ONE)
+    const out = await lint(
+      dir,
+      '--stats',
+      '--rename',
+      'src/a.ts=src/b.ts',
+      '--rename',
+      'src/c.ts=src/d.ts',
+    )
+    expect(out.code).toBe(0)
+    expect(out.log).toContain('src/b.ts:1 basalt/color-literal')
+    expect(read(dir)).toEqual({
+      'src/b.ts': { 'basalt/color-literal': 1 },
+      'src/d.ts': { 'basalt/color-literal': 1 },
+    })
+  })
+
+  it('refuses a rename that would copy or merge counts, or has no baseline entry', async () => {
+    const dir = app({ 'src/a.ts': ONE, 'src/e.ts': ONE })
+    await lint(dir, '--baseline')
+    const before = readFileSync(join(dir, FILE), 'utf8')
+    put(dir, 'src/b.ts', ONE)
+    const copy = await lint(dir, '--stats', '--rename', 'src/a.ts=src/b.ts')
+    expect(copy.code).toBe(1)
+    expect(copy.log).toContain('src/a.ts still exists')
+    rmSync(join(dir, 'src/a.ts'))
+    const merge = await lint(dir, '--stats', '--rename', 'src/a.ts=src/e.ts')
+    expect(merge.log).toContain('src/e.ts already holds counts')
+    const none = await lint(dir, '--stats', '--rename', 'src/x.ts=src/b.ts')
+    expect(none.log).toContain('src/x.ts holds nothing')
+    const gone = await lint(dir, '--stats', '--rename', 'src/a.ts=src/nope.ts')
+    expect(gone.log).toContain('src/nope.ts does not exist')
+    expect((await lint(dir, '--rename', 'src/a.ts=src/b.ts')).log).toContain('--stats')
+    expect((await lint(dir, '--stats', '--rename', 'src/a.ts')).log).toContain('old=new')
+    expect(readFileSync(join(dir, FILE), 'utf8')).toBe(before)
+  })
+
   it('answers the edit hook and refuses a hand edit of the file', async () => {
     const dir = app({ 'src/old.ts': ONE })
     await lint(dir, '--baseline')
