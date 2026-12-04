@@ -58,6 +58,7 @@ const PEERS: Record<string, string> = {
   '@atlaskit/pragmatic-drag-and-drop': '4.0.0',
   '@tailwindcss/vite': '4.3.5',
   '@tanstack/router-plugin': '1.168.40',
+  'basalt-config': '1.1.1',
 }
 
 /** The doctor options a healthy tree needs: a lint runner that fires, oxlint at the pin, no base ref. */
