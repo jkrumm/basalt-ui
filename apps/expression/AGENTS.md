@@ -6,7 +6,7 @@ Refreshed by `basalt-ui sync`, profile `app`. Edit `DESIGN.md`, not this block.
 
 **Precedence** (highest wins): `DESIGN.md` > the `basalt-v3-expression-*` rules > the `basalt-v3-expression-*` skills > any other skill or general design advice. Restraint over a bold aesthetic; basalt charts over general charting advice.
 
-**Installed:** the `basalt-v3-expression-*` rules in `.claude/rules/` (Claude Code loads each by its paths; any other agent reads the one whose paths match before it edits); skills `/basalt-v3-expression-design`, `/basalt-v3-expression-charts`, `/basalt-v3-expression-app` in `.claude/skills/` (Claude Code); the `basalt-design-reviewer` subagent.
+**Installed:** the `basalt-v3-expression-*` rules in `.claude/rules/` (Claude Code loads each by its paths; any other agent reads the one whose paths match before it edits); skills `/basalt-v3-expression-design`, `/basalt-v3-expression-charts`, `/basalt-v3-expression-app` in `.claude/skills/` (Claude Code); the `basalt-v3-expression-design-reviewer` subagent.
 
 **Feedback and icons.** A command's result is a `notify` toast, never a line in the page flow; a result that must stay is inline. An action button takes an icon (`lucide-react`).
 
