@@ -3,14 +3,14 @@
  * Vite plugin writes it, so a lint on a fresh checkout read a theme that could not be built and
  * judged named classes (`z-overlay`) against the bundled grammar. The scan writes the same bytes the
  * plugin would (`renderAppSources`), so its verdict is the one a build leaves behind. An app that
- * lists its own sources (`basalt({ sources: false })`) does not import the file and is left alone.
+ * lists its own sources (`basalt({ sources: false })`) keeps a file without the generated mark, and lint never overwrites one.
  */
 import { existsSync, readFileSync } from 'node:fs'
-import { basename, dirname, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 
 import { appEjects } from '../../vite/ejects'
 import { closureOf, installedPackage, packageGraph, scanImports } from '../../vite/graph'
-import { renderAppSources, writeSources } from '../../vite/sources'
+import { GENERATED_MARK, renderAppSources, SOURCES_PATH, writeSources } from '../../vite/sources'
 import { filesUnder } from '../doctor/types'
 import type { Project } from './engine'
 
@@ -47,10 +47,16 @@ function sourcesOf(appRoot: string): string | null {
   }
 }
 
+/** True when the app's sources file is absent or was written by `basalt()`; a hand-written one is the app's. */
+const writable = (appRoot: string): boolean => {
+  const path = join(appRoot, SOURCES_PATH)
+  return !existsSync(path) || readFileSync(path, 'utf8').startsWith(GENERATED_MARK)
+}
+
 /** Writes each imported sources file when its bytes differ; a write that fails throws, never passes. */
 export function syncSources(project: Project): void {
   for (const appRoot of importedAppRoots(project)) {
-    if (!existsSync(appRoot)) continue
+    if (!existsSync(appRoot) || !writable(appRoot)) continue
     const css = sourcesOf(appRoot)
     if (css !== null) writeSources(appRoot, css)
   }
