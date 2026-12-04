@@ -10,10 +10,10 @@ slots: [appearance-switcher]
 
 # AppearanceSwitcher
 
-The reader's appearance in one part: theme, accent color, density and layout, each applied to
+The reader's appearance in one part: `scheme`, `accent`, `density` and `frame`, each applied to
 `<html>` the moment it is picked and kept across reloads (`setScheme`, `setAppearance`), with a
-reset that returns every row to the app's default. Each row is a `FormField`: theme, density and
-layout are segmented controls (density and layout with the picked option's help line), the accent
+reset that returns every row to the app's default. Each row is a `FormField`: scheme, density and
+frame are segmented controls (density and frame with the picked option's help line), the accent
 a swatch row. Placed
 directly in a `FormSection` its rows are the section's rows (label at the start, control at the
 end); elsewhere each label stands over its control, 18 rem wide where its parent sizes to its
@@ -24,7 +24,7 @@ content (a menu submenu), never wider than its parent.
 ```ts
 AppearanceSwitcher({ accents, rows, defaultFrame, className, }: AppearanceSwitcherProps): ReactElement
   accents?: readonly ("blue" | "violet" | "rose" | "orange" | "green" | "teal")[]  // The accents this app ships (`basalt-ui tokens:css --accents`), its base accent first: picking the first clears `data-accent`
-  rows?: readonly AppearanceRow[]  // The rows to show, in this order
+  rows?: readonly AppearanceRow[]  // The rows to show, in this order: `scheme`, `accent`, `density`, `frame`
   defaultFrame?: "panel" | "flush"  // The `frame` the app's `AppShell` takes, shown while the reader chose none
   className?: string  // Layout only (`w-full`, `max-w-md`)
 ```

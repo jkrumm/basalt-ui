@@ -21,7 +21,7 @@ of the whole code. Works with no provider and joins a Base UI `Field` when wrapp
 ### `OneTimeCode`
 
 ```ts
-OneTimeCode({ length, onValueChange, onComplete, "aria-invalid": invalid, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, onBlur, className, ...props }: OneTimeCodeProps): ReactElement
+OneTimeCode({ length, onValueChange, onComplete, "aria-invalid": invalid, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, onBlur, className, autoFocus, ...props }: OneTimeCodeProps): ReactElement
   length?: number  // The number of boxes
   value?: string
   defaultValue?: string
@@ -33,6 +33,7 @@ OneTimeCode({ length, onValueChange, onComplete, "aria-invalid": invalid, "aria-
   required?: boolean
   disabled?: boolean
   readOnly?: boolean
+  autoFocus?: boolean  // Focuses the first box on mount
   aria-invalid?: boolean
   aria-label?: string
   aria-labelledby?: string

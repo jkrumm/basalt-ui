@@ -57,6 +57,22 @@ describe('one-time-code', () => {
     expect(second?.getAttribute('inputmode')).toBe('numeric')
   })
 
+  test('autoFocus focuses the first box on mount', () => {
+    const { container } = render(
+      <OneTimeCode
+        aria-label="Verification code"
+        // oxlint-disable-next-line jsx-a11y/no-autofocus -- exercises the opt-in focus contract
+        autoFocus
+      />,
+    )
+    expect(document.activeElement === boxes(container)[0]).toBe(true)
+  })
+
+  test('does not take focus by default', () => {
+    const { container } = render(<OneTimeCode aria-label="Verification code" />)
+    expect(boxes(container)).not.toContain(document.activeElement)
+  })
+
   test('a pasted code fills every box and completes once', () => {
     const done: string[] = []
     const { container } = render(<Code onComplete={(v) => done.push(v)} />)

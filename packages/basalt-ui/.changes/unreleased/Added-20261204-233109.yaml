@@ -1,0 +1,5 @@
+kind: Added
+body: OneTimeCode can focus its first input on mount; AppearanceSwitcher documents its row names, and design review skips hover for static cards.
+time: 2026-12-04T23:31:09.468099+01:00
+custom:
+    Issues: "4914"

@@ -42,6 +42,8 @@ export type OneTimeCodeProps = {
   required?: boolean
   disabled?: boolean
   readOnly?: boolean
+  /** Focuses the first box on mount. */
+  autoFocus?: boolean
   /** The error state of the whole code: every box turns red and `aria-invalid`. */
   'aria-invalid'?: boolean
   /** Names the group and the first box; every later box is named "Character n of N". */
@@ -78,6 +80,7 @@ export function OneTimeCode({
   'aria-describedby': ariaDescribedBy,
   onBlur,
   className,
+  autoFocus,
   ...props
 }: OneTimeCodeProps): ReactElement {
   const t = useMessages(baseMessages)
@@ -109,6 +112,8 @@ export function OneTimeCode({
       {Array.from({ length }, (_, index) => (
         <BaseOTPField.Input
           key={index}
+          // oxlint-disable-next-line jsx-a11y/no-autofocus -- the caller opts in for a code entry screen
+          autoFocus={index === 0 && autoFocus}
           {...(index > 0 && { 'aria-label': t('base.otp.character', index + 1, length) })}
           {...(index === 0 &&
             ariaLabelledBy !== undefined && { 'aria-labelledby': ariaLabelledBy })}
