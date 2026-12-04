@@ -1,3 +1,5 @@
 kind: Added
-body: '`data-motion="reduced"` on any element zeroes the motion tokens under it, as the system reduced-motion setting does, so an app''s own per-person setting needs no restated token (docs/motion.md).'
+body: '`data-motion="reduced"` on any element zeroes the motion tokens for its subtree, allowing an app to honor a reduced-motion setting independently of the system setting.'
 time: 2026-12-04T13:20:00.000000+01:00
+custom:
+    Issues: "4835"
