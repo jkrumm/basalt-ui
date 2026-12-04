@@ -31,8 +31,8 @@ export default function basaltHook(pi) {
   })
   pi.on('tool_result', async (call, ctx) => {
     if (call.isError) return
-    const { block, note } = await run('post-edit', call, ctx)
-    const text = block ?? once(note)
+    const { block, context, note } = await run('post-edit', call, ctx)
+    const text = block ?? context ?? once(ctx.sessionManager.getSessionId(), note)
     if (text !== undefined) return { content: [...call.content, { type: 'text', text }] }
   })
   // The stop re-check: findings send the agent back for one more turn; the CLI bounds it per session.

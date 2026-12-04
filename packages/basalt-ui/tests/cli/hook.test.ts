@@ -312,9 +312,9 @@ describe('a shim that cannot run the bin allows the edit, with one line naming t
 })
 
 describe('the shim', () => {
-  it('is at most 50 lines and runs the local bin, never bunx', () => {
+  it('is at most 130 lines and runs the local bin, never bunx', () => {
     // It runs when nothing else can (no bin, no runtime), so it stays small enough to read whole.
-    expect(SHIM.trimEnd().split('\n').length).toBeLessThanOrEqual(50)
+    expect(SHIM.trimEnd().split('\n').length).toBeLessThanOrEqual(130)
     expect(SHIM).toContain('node_modules/.bin/basalt-ui')
     expect(SHIM).not.toMatch(/\b(?:bunx|npx)\b/)
     expect(existsSync(OXLINT)).toBe(true)

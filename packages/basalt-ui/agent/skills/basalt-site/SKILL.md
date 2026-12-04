@@ -1,7 +1,7 @@
 ---
 name: basalt-site
 description: Build a content site on Astro with basalt-ui: set it up with `init --profile site`, pick the page type (landing, guide or article, docs on Starlight), add an island only where a part needs one, and verify a static page ships no script.
-when_to_use: User is adding basalt-ui to an Astro site, writing a landing page, guide, article, blog post or docs page, putting a chart, table, dialog or other interactive part on a content page, wiring Starlight, or a site build fails naming a part outside an island.
+when_to_use: Any edit to an .astro, .tsx or .css file under a basalt-ui site root, fixes included; also when adding basalt-ui or Starlight to an Astro site, or a build names a part outside an island. Not for other sites or reports (/dataviz).
 ---
 
 Procedure only. The law is the `basalt-site` and `basalt-tokens` rules; parts and props are in `node_modules/basalt-ui/docs/<name>.md`.

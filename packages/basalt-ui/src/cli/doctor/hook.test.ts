@@ -111,6 +111,15 @@ describe('check 8: the hook, run black-box from a subdirectory', () => {
     expect(r.detail).toContain('the shim did not run')
   })
 
+  it('fails when the finding comes back with no routing note', async () => {
+    const dir = makeTree('app')
+    const shim = readFileSync(resolve(dir, '.basalt/hook.mjs'), 'utf8')
+    writeFileSync(resolve(dir, '.basalt/hook.mjs'), shim.replace('this is a basalt-ui app', ''))
+    const r = await runCheck(dir, 8)
+    expect(r.status).toBe('fail')
+    expect(r.detail).toContain('no routing note')
+  })
+
   it('fails when the hook lets the seeded offender through', async () => {
     const r = await runCheck(makeTree('app', { '.basalt/hook.mjs': 'process.exit(0)\n' }), 8)
     expect(r.status).toBe('fail')

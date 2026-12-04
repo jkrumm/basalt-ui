@@ -8,16 +8,27 @@ const SHIM = fileURLToPath(new URL('../../.basalt/hook.mjs', import.meta.url))
 const TIMEOUT_MS = 60_000
 const told = new Set()
 
-/** A note the first time it is heard in this process, then nothing: only what reaches the model counts. */
-function once(note) {
-  if (note === undefined || told.has(note)) return undefined
-  told.add(note)
+/** A note the first time its session hears it, then nothing: only what reaches the model counts. */
+function once(session, note) {
+  const key = `${session}\0${note}`
+  if (note === undefined || told.has(key)) return undefined
+  told.add(key)
   return note
+}
+
+/** The `additionalContext` the shim wrote on stdout, which it sends once per session itself. */
+function contextOf(stdout) {
+  try {
+    return JSON.parse(stdout).hookSpecificOutput.additionalContext
+  } catch {
+    return undefined
+  }
 }
 
 /**
  * One shim run; it never throws, since a throw would deny the edit. `block` is exit 2 with its
- * findings. `note` is why the guard did not run: the edit is allowed.
+ * findings. `context` is what the shim tells the model on exit 0. `note` is why the shim itself did
+ * not run: the edit is allowed.
  */
 function runShim(event, payload) {
   return new Promise((done) => {
@@ -27,10 +38,13 @@ function runShim(event, payload) {
       })
     try {
       const child = spawn('node', [SHIM, event], {
-        stdio: ['pipe', 'ignore', 'pipe'],
+        stdio: ['pipe', 'pipe', 'pipe'],
         timeout: TIMEOUT_MS,
       })
+      let stdout = ''
       let stderr = ''
+      child.stdout.setEncoding('utf8')
+      child.stdout.on('data', (chunk) => (stdout += chunk))
       child.stderr.setEncoding('utf8')
       child.stderr.on('data', (chunk) => (stderr += chunk))
       child.stdin.on('error', () => {})
@@ -39,10 +53,8 @@ function runShim(event, payload) {
         const said = stderr.trim()
         if (status === 2) done({ block: said || 'basalt hook: denied.' })
         else if (status !== 0) failed(signal ?? `exit ${status}`)
-        else {
-          // On exit 0 only the shim's own line is news; a runtime warning is not.
-          done({ note: said.split('\n').find((line) => line.startsWith('basalt hook:')) })
-        }
+        // On exit 0 only the shim's own context is news; a runtime warning is not.
+        else done({ context: contextOf(stdout) })
       })
       child.stdin.end(JSON.stringify(payload))
     } catch (error) {

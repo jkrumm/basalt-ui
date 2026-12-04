@@ -2,7 +2,8 @@
  * Checks 8-9: the edit-time loop and its formatter fence. Check 8 is black-box: for each harness
  * with a shell hook (`.claude/settings.json`, `.codex/hooks.json`) it reads the command the file
  * registers, runs it the way the harness does (from a subdirectory, with `CLAUDE_PROJECT_DIR` set
- * for Claude Code, an apply_patch event for Codex) on a seeded offender, and expects a finding back.
+ * for Claude Code, an apply_patch event for Codex) on a seeded offender, and expects a finding and the
+ * routing note back.
  * A harness with a plugin file (OpenCode, Pi) gets the same probe: the file must be the shipped one,
  * and a stand-in host loads it and fires its after-write event on the offender.
  * `hook: false` passes only with no shim and no entry left. Check 9 asks `oxfmt`
@@ -97,7 +98,8 @@ const writeEvent = (target: HookTarget, file: string, cwd: string): string =>
         }
       : { tool_name: 'Write', tool_input: { file_path: file } }),
     cwd,
-    session_id: 'basalt-doctor',
+    // One session per probe: the shim sends its routing note once per session.
+    session_id: `basalt-doctor-${target.harness}`,
   })
 
 /**
@@ -114,12 +116,12 @@ const on = (name, handler) => void (handlers[name] = handler)
 let parts
 if (harness === 'opencode') {
   await loaded.setup({ location: { directory: cwd }, tool: { hook: on } })
-  const call = { tool: 'write', status: 'completed', sessionID: 'basalt-doctor', input: { path: file }, result: { content: [] } }
+  const call = { tool: 'write', status: 'completed', sessionID: 'basalt-doctor-opencode', input: { path: file }, result: { content: [] } }
   await handlers['execute.after'](call)
   parts = call.result.content
 } else {
   loaded({ on })
-  const ctx = { cwd, sessionManager: { getSessionId: () => 'basalt-doctor' } }
+  const ctx = { cwd, sessionManager: { getSessionId: () => 'basalt-doctor-pi' } }
   const result = await handlers['tool_result']({ toolName: 'write', input: { path: file }, isError: false, content: [] }, ctx)
   parts = result?.content ?? []
 }
@@ -153,7 +155,9 @@ function probeAdapter(
   )
   if (run.error !== undefined)
     throw new Skip(`could not run node on ${adapter.path}: ${run.error.message}`)
-  if (run.status === 0 && FINDING.test(run.stdout)) return null
+  if (run.status === 0 && FINDING.test(run.stdout)) {
+    return ROUTING.test(run.stdout) ? null : noRouting(adapter.path)
+  }
   const said = `${run.stdout}${run.stderr}`.trim()
   return run.status === 0
     ? `${adapter.path}: the seeded offender passed the hook: the guard is off${said === '' ? '' : ` (${said.split('\n')[0]})`}`
@@ -244,7 +248,8 @@ const check8 = (name: string): Check => ({
           throw new Skip(`could not run the command ${target.path} registers: ${run.error.message}`)
         const out = `${run.stdout}${run.stderr}`.trim()
         if (run.status === 2 && FINDING.test(out)) {
-          passed.push(target.path)
+          if (ROUTING.test(out)) passed.push(target.path)
+          else findings.push(noRouting(target.path))
           continue
         }
         findings.push(
@@ -304,6 +309,13 @@ const CONFIG_FILE = /^\.|\.(?:jsonc?|[cm]js|ts)$/
 
 /** A finding line: `src/pages/a.tsx:41 basalt/class-policy: ...` (guardrails section 8). */
 const FINDING = /:\d+\s+basalt\/[a-z][\w-]*:/
+
+/** The shim's routing note: the first UI edit of a session names the skill to load. */
+const ROUTING =
+  /basalt hook: this is a basalt-ui (?:app|site)\. Load the basalt-(?:design|site) skill/
+
+const noRouting = (path: string): string =>
+  `${path}: the first UI edit got no routing note naming a basalt skill: run \`basalt-ui sync\``
 
 /** Resolves `node_modules/.bin/<name>` from `dir` upward. */
 function findBin(dir: string, name: string): string | null {

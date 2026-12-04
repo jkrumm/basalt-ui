@@ -31,8 +31,8 @@ export default {
     })
     await ctx.tool.hook('execute.after', async (call) => {
       if (call.status !== 'completed') return
-      const { block, note } = await run('post-edit', call)
-      const text = block ?? once(note)
+      const { block, context, note } = await run('post-edit', call)
+      const text = block ?? context ?? once(call.sessionID, note)
       if (text === undefined) return
       const { content } = call.result
       const parts = typeof content === 'string' ? [{ type: 'text', text: content }] : (content ?? [])
