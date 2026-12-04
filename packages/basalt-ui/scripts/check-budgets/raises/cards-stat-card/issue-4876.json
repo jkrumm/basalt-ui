@@ -1,0 +1,5 @@
+{
+  "by": 200,
+  "consumer": "a click on a StatCard's chart presses the card's target, forwarding the modifier keys (Issue 4876): +161 B gz measured (22905 -> 23066)",
+  "repo": "basalt-ui"
+}
