@@ -6,3 +6,4 @@
 @source '../../../src/ui';
 @source '../../../src/cards';
 @source '../../../src/core/{frame-head,frame-regions,frame-figure,info-hint}.tsx';
+@source '../../../src/core/board-lane.ts';
