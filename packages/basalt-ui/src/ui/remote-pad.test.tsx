@@ -146,6 +146,41 @@ describe('remote-pad', () => {
     expect(sent).toEqual([])
   })
 
+  test('the key size draws the phone remote: 64 px arrows, a round 80 px select, 56 px row keys', () => {
+    const { getByRole } = render(pad({ size: 'key' }))
+    for (const name of ['Up', 'Left', 'Right', 'Down']) {
+      expect(getByRole('button', { name }).className).toContain('size-16')
+    }
+    const select = getByRole('button', { name: 'Select' }).className
+    expect(select).toContain('size-20')
+    expect(select).toContain('rounded-full')
+    expect(getByRole('button', { name: 'Back' }).className).toContain('h-14')
+    expect(getByRole('button', { name: 'Back' }).className).toContain('w-full')
+  })
+
+  test("the key size stacks an iconed key's word under its icon and keeps arrows bare", () => {
+    const { getByRole } = render(pad({ size: 'key' }))
+    const play = getByRole('button', { name: 'Play or pause' })
+    expect(play.textContent).toBe('Play or pause')
+    expect(play.className).toContain('flex-col')
+    expect(getByRole('button', { name: 'Up' }).textContent).toBe('')
+    expect(getByRole('button', { name: 'Up' }).getAttribute('aria-label')).toBe('Up')
+  })
+
+  test('the default size keeps the compact keys', () => {
+    const { getByRole } = render(pad())
+    expect(getByRole('button', { name: 'Up' }).className).not.toContain('size-16')
+    expect(getByRole('button', { name: 'Back' }).className).not.toContain('h-14')
+    expect(getByRole('button', { name: 'Play or pause' }).textContent).toBe('')
+  })
+
+  test('a held arrow repeats at the key size too', () => {
+    const { getByRole } = render(pad({ size: 'key' }))
+    fireEvent.pointerDown(getByRole('button', { name: 'Up' }), { button: 0 })
+    wait(400)
+    expect(sent).toEqual(['up'])
+  })
+
   test('server render keeps the slots', () => {
     const html = renderToString(pad())
     for (const part of remotePadParts) expect(html).toContain(`data-slot="${part}"`)

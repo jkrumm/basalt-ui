@@ -15,6 +15,9 @@ export const remotePadVariants = cva('flex flex-col gap-6')
 
 // A coarse pointer opens the rows up to a 44 px pitch, so the hit areas of two keys never overlap.
 const DPAD = 'grid grid-cols-3 gap-2 pointer-coarse:gap-y-4'
+// The `key` size draws every key at least 56 px, so the keys need no hit area and sit centred in
+// their cell: the round select is wider than an arrow.
+const DPAD_KEY = 'grid grid-cols-3 place-items-center gap-2'
 const ROW = 'grid auto-cols-fr grid-flow-col gap-2'
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
@@ -47,6 +50,11 @@ export type RemotePadProps<K extends string = string> = {
   /** One press of any key, repeats included. */
   onKey: (key: K) => void
   disabled?: boolean
+  /**
+   * `key` draws the phone remote: arrows 64 px square, a round 80 px select, row keys 56 px high
+   * with an iconed key's word under its icon. `default` draws the compact control-height keys.
+   */
+  size?: 'default' | 'key'
   /** Names the pad: "TV remote". */
   'aria-label': string
   /** Layout only (`max-w-xs`). */
@@ -144,32 +152,63 @@ type KeyProps = {
   press: (key: string) => void
   repeat: boolean
   disabled: boolean
+  size: 'default' | 'key'
+  /** Where the key sits: an arrow, the round select, or a key of a row. */
+  place: 'arrow' | 'select' | 'row'
   glyph?: ReactNode
   className?: string
 }
 
-function PadKey({ spec, press, repeat, disabled, glyph, className }: KeyProps): ReactElement {
+const TOUCH = 'min-w-0 touch-manipulation [-webkit-touch-callout:none]'
+
+/** The Button axes of a key: the compact keys keep the default size, the phone keys take `pad` or `key`. */
+function keyAxes(size: KeyProps['size'], place: KeyProps['place']) {
+  if (size === 'default') return { size: 'md', shape: 'default', fill: 'w-full' } as const
+  if (place === 'arrow') return { size: 'pad', shape: 'icon', fill: '' } as const
+  if (place === 'select') return { size: 'pad', shape: 'round', fill: '' } as const
+  return { size: 'key', shape: 'default', fill: '' } as const
+}
+
+function PadKey({
+  spec,
+  press,
+  repeat,
+  disabled,
+  size,
+  place,
+  glyph,
+  className,
+}: KeyProps): ReactElement {
   const hold = useHoldRepeat(() => press(spec.key), repeat)
   const icon = spec.icon ?? glyph
-  return (
-    <Button
-      {...hold}
-      type="button"
-      variant={spec.variant}
-      disabled={disabled || spec.disabled === true}
-      aria-label={icon === undefined ? undefined : spec.label}
-      data-key={spec.key}
-      className={cn('w-full min-w-0 touch-manipulation [-webkit-touch-callout:none]', className)}
-    >
-      {icon === undefined ? (
-        <span className="truncate">{spec.label}</span>
-      ) : (
+  // A phone key states its word under its own icon; an arrow's glyph stays a bare arrow.
+  const stacked = size === 'key' && spec.icon !== undefined
+  const axes = keyAxes(size, place)
+  const children =
+    icon === undefined ? (
+      <span className="truncate">{spec.label}</span>
+    ) : (
+      <>
         <span className="inline-flex" aria-hidden="true">
           {icon}
         </span>
-      )}
-    </Button>
-  )
+        {stacked && <span className="max-w-full truncate text-xs">{spec.label}</span>}
+      </>
+    )
+  const common = {
+    ...hold,
+    type: 'button',
+    variant: spec.variant,
+    size: axes.size,
+    disabled: disabled || spec.disabled === true,
+    'data-key': spec.key,
+    className: cn(TOUCH, axes.fill, className),
+    children,
+  } as const
+  if (axes.shape === 'icon') return <Button {...common} shape="icon" aria-label={spec.label} />
+  const named = icon === undefined || stacked ? undefined : spec.label
+  if (axes.shape === 'round') return <Button {...common} shape="round" aria-label={named} />
+  return <Button {...common} aria-label={named} />
 }
 
 /**
@@ -200,6 +239,7 @@ export function RemotePad<K extends string = string>({
   rows = [],
   onKey,
   disabled = false,
+  size = 'default',
   'aria-label': name,
   className,
 }: RemotePadProps<K>): ReactElement {
@@ -214,7 +254,7 @@ export function RemotePad<K extends string = string>({
       data-slot="remote-pad"
       className={cn(remotePadVariants(), className)}
     >
-      <div className={DPAD}>
+      <div className={size === 'key' ? DPAD_KEY : DPAD}>
         {directions.map((direction) => (
           <PadKey
             key={direction}
@@ -222,6 +262,8 @@ export function RemotePad<K extends string = string>({
             press={press}
             repeat={dpad[direction].repeat ?? direction !== 'select'}
             disabled={disabled}
+            size={size}
+            place={direction === 'select' ? 'select' : 'arrow'}
             glyph={direction === 'select' ? undefined : <Arrow turn={ARROWS[direction]} />}
             className={PLACE[direction]}
           />
@@ -238,6 +280,8 @@ export function RemotePad<K extends string = string>({
                   press={press}
                   repeat={spec.repeat ?? false}
                   disabled={disabled}
+                  size={size}
+                  place="row"
                 />
               ))}
             </div>
