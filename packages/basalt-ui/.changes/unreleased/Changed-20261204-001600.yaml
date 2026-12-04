@@ -1,0 +1,3 @@
+kind: Changed
+body: "`basalt-config` moves from `dependencies` to an optional peer at `^1.1.1`: an app installs the one copy it pins beside `basalt-ui`, and `doctor` holds that copy to the range, so a `basalt-config` 1.1.x install no longer fails `doctor` with two copies."
+time: 2026-12-04T00:16:00.000000+01:00

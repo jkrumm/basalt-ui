@@ -477,7 +477,6 @@
     "@tanstack/react-hotkeys": "0.29.1",
     "@tanstack/react-table": "~9.3.1",
     "@tanstack/react-virtual": ">=3.14.0 <4",
-    "basalt-config": "1.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "d3-scale": "^4.0.2",
@@ -512,6 +511,7 @@
     "@types/react-dom": "^19.3.0",
     "@typescript/native": "npm:typescript@7.0.2",
     "ai": "7.0.166",
+    "basalt-config": "1.0.0",
     "eslint": "10.14.0",
     "motion": "14.14.0",
     "oxfmt": "0.80.0",
@@ -535,6 +535,7 @@
     "@tanstack/react-router": "^1.170.19",
     "ai": "^7.0.137",
     "astro": "^7.3.8",
+    "basalt-config": "^1.1.1",
     "motion": "^14.1.0",
     "oxlint": "1.95.0",
     "postcss-html": "^2.0.0",
@@ -571,6 +572,9 @@
       "optional": true
     },
     "astro": {
+      "optional": true
+    },
+    "basalt-config": {
       "optional": true
     },
     "motion": {

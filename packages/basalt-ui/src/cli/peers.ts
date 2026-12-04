@@ -22,10 +22,10 @@ export const RUNTIME_PEERS: Readonly<Record<Profile, readonly string[]>> = {
 
 export const BUILD_PEERS: Readonly<Record<Profile, readonly string[]>> = {
   tokens: [],
-  site: ['tailwindcss', '@tailwindcss/vite'],
-  bridge: ['@tailwindcss/vite'],
-  parts: ['@tailwindcss/vite'],
-  app: ['@tailwindcss/vite', '@tanstack/router-plugin'],
+  site: ['tailwindcss', '@tailwindcss/vite', 'basalt-config'],
+  bridge: ['@tailwindcss/vite', 'basalt-config'],
+  parts: ['@tailwindcss/vite', 'basalt-config'],
+  app: ['@tailwindcss/vite', '@tanstack/router-plugin', 'basalt-config'],
 }
 
 type Triple = [number, number, number]

@@ -31,8 +31,6 @@ const APP_MAY_IMPORT: Readonly<Record<string, string>> = {
   'd3-scale': 'a custom chart mark may compute a scale',
   'class-variance-authority': 'an app and every ejected primitive write cva variants',
   'eventsource-parser': 'a plain parser with no basalt part around it for app code',
-  'basalt-config':
-    'the oxlint base the shipped presets extend by path; an app may extend or import it too',
   yaml: 'a plain parser the CLI reads pnpm-workspace.yaml with; no basalt part wraps it for app code',
 }
 

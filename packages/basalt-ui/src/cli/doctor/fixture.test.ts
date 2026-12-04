@@ -75,6 +75,7 @@ const PEERS: Record<string, string> = {
   '@tanstack/react-query': '5.104.0',
   '@tailwindcss/vite': '4.3.5',
   '@tanstack/router-plugin': '1.168.40',
+  'basalt-config': '1.1.1',
   astro: '7.3.8',
   '@astrojs/react': '7.0.1',
 }
