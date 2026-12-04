@@ -13,8 +13,9 @@ slots: []
 One receive-only stream of frames: SSE over `fetch` by default, any `Transport` otherwise.
 Reconnects with jittered backoff (cap 30 s, reset on the first byte), resumes from the last
 frame id (`resume`), replaces a connection that goes silent for 3x `heartbeatMs`, drops repeated
-ids, and treats 401/403 as terminal. `subscribe` is refcounted (first opens, last closes after
-1 s); `frames()` is an own, pull-based run (an unconsumed frame holds the stream);
+ids (never of the `greeting`, which marks every connection live), and treats 401/403 as
+terminal. `subscribe` is refcounted (first opens, last closes after 1 s); `frames()` is an
+own, pull-based run (an unconsumed frame holds the stream);
 `store` is a `useSyncExternalStore` source with a constant server snapshot. Frames that fail
 `schema` arrive as `ok: false` on `subscribe`; `frames()` yields valid values only.
 

@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`createChannel` no longer drops a `greeting` that repeats an id: a reconnect greeted with its resume cursor goes live again, so `bindInvalidation` stops polling at `fallback`.'
+time: 2026-12-04T22:57:22.635776+01:00
+custom:
+    Issues: "4906"
