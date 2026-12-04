@@ -97,7 +97,7 @@
       "id": "lint-base-config-peer",
       "since": "next",
       "kind": "manual",
-      "from": "peer:basalt-config",
+      "from": "peer:basalt-ui",
       "to": "basalt-config ^1.1.1 declared beside basalt-ui in your package.json",
       "profiles": ["site", "bridge", "parts", "app"],
       "manual": true,
