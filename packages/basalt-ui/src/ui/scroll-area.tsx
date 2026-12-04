@@ -32,15 +32,17 @@ export const scrollAreaVariants = cva(
 export const scrollAreaParts = ['scroll-area'] as const
 
 const CONTENT = {
-  vertical: '',
-  horizontal: 'w-max min-w-full',
-  both: 'w-max min-w-full',
+  vertical: { scroll: '', wrap: '' },
+  horizontal: { scroll: 'w-max min-w-full', wrap: 'w-full min-w-min' },
+  both: { scroll: 'w-max min-w-full', wrap: 'w-full min-w-min' },
 } as const
 
 export type ScrollAreaProps = Omit<ComponentProps<'div'>, 'className' | 'tabIndex'> &
   VariantProps<typeof scrollAreaVariants> & {
     /** Layout and the bound that makes it scroll (`max-h-64`, `h-full`). */
     className?: string
+    /** `wrap` lays the content at the box width, so text wraps and it scrolls only past its narrowest layout; `scroll` (default) lets it take its widest. */
+    fit?: 'scroll' | 'wrap'
   }
 
 function setRef<T>(ref: Ref<T> | undefined, node: T | null): void {
@@ -62,6 +64,7 @@ function setRef<T>(ref: Ref<T> | undefined, node: T | null): void {
  */
 export function ScrollArea({
   orientation,
+  fit = 'scroll',
   className,
   children,
   ref,
@@ -102,7 +105,7 @@ export function ScrollArea({
       data-slot="scroll-area"
       className={cn(scrollAreaVariants({ orientation }), className)}
     >
-      <div ref={inner} className={CONTENT[orientation ?? 'vertical']}>
+      <div ref={inner} className={CONTENT[orientation ?? 'vertical'][fit]}>
         {children}
       </div>
     </div>

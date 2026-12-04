@@ -20,9 +20,10 @@ wrapped in one plain `div` that the overflow is measured on.
 ### `ScrollArea`
 
 ```ts
-ScrollArea({ orientation, className, children, ref, ...props }: ScrollAreaProps): ReactElement
+ScrollArea({ orientation, fit, className, children, ref, ...props }: ScrollAreaProps): ReactElement
   orientation?: "horizontal" | "vertical" | "both" | null
   className?: string  // Layout and the bound that makes it scroll (`max-h-64`, `h-full`)
+  fit?: "scroll" | "wrap"  // `wrap` lays the content at the box width, so text wraps and it scrolls only past its narrowest layout; `scroll` (default) lets it take its widest
 ```
 
 ## `scrollAreaVariants`

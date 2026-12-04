@@ -1,0 +1,5 @@
+{
+  "by": 20,
+  "consumer": "ScrollArea's `fit=\"wrap\"` mode (Issue 4902) adds one prop, its wrapped class pair and the measured overflow for wrapped content; the page barrel carries ScrollArea and measures 165607 B, 11 B over the prior ceiling; the 20 B raise leaves 9 B of headroom",
+  "repo": "basalt-ui"
+}
