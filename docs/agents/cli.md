@@ -42,7 +42,7 @@ file where a harness's hooks are functions (`.opencode/plugins/basalt-hook.js`, 
 `agent/templates/hook-run.js.tpl` plus the harness's half; none of either with `"hook": false`),
 so the agent's off-law edits are caught as it writes. It fails open: a shim or bin that cannot run allows the
 edit and prints one line, so a broken release never stops every edit; the gate (`lint`, `sync --check`)
-still holds. `scripts/pack-agents.sh` runs a frozen copy of the 3.0 shim against every new bin. The CLI runs under Node 22.18+ (type stripping loads the `.ts` series file) and Bun; keep every CLI path on `node:` built-ins and pure-JavaScript dependencies (`yaml` reads pnpm-workspace.yaml; the
+still holds. `lint` (and so the hook) first writes the `.basalt/sources.css` a stylesheet entry imports, the same bytes `basalt()` writes (`src/cli/lint/sources.ts`), so the verdict never depends on a prior build. `scripts/pack-agents.sh` runs a frozen copy of the 3.0 shim against every new bin. The CLI runs under Node 22.18+ (type stripping loads the `.ts` series file) and Bun; keep every CLI path on `node:` built-ins and pure-JavaScript dependencies (`yaml` reads pnpm-workspace.yaml; the
 Node-only CI job runs `init`, `sync`, `doctor` and `lint` with no Bun on PATH).
 
 `post-edit` blocks on the findings of the file it edited, except the kinds an unfinished multi-edit change
