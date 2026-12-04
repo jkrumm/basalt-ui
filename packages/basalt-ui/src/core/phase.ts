@@ -473,7 +473,8 @@ export function itemsEmpty(
 ): Empty | null {
   const given = empty ?? (none ? { cause } : null)
   if (given === null) return null
-  return given.when !== undefined ? given : { ...given, when: () => none }
+  if (given.when !== undefined) return given
+  return none ? { ...given, when: () => none } : null
 }
 
 /**
