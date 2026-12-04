@@ -1,5 +1,5 @@
 {
-  "by": 75,
+  "by": 76,
   "consumer": "free-planning-poker's gradient headline and the console's stub handler (Issue 4794): lint prints a first-release finding without failing, the hook ignores it, and the template scanner reads gradient text, a class:list as one element",
   "repo": "free-planning-poker"
 }
