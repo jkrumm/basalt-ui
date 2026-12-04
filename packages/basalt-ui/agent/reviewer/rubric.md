@@ -48,7 +48,7 @@ A defect is charged once across every item: the item whose text names it owns it
 2. **[measured]** At most three text sizes and two figure sizes in one component: `fontSizes` over 3 or `figureSizes` over 2 distinct values fails. Frames set text at 12, 13 and 15 px and figures (`data-basalt-figure`) at 18 and 30 px. Chart, spark-plot and clipped text are not counted.
 3. No empty region of 40 % or more of the component's height — **[measured]**: `emptyRatio` ≥ 0.4 fails. **[mobile]** No dense-list row wraps at 390, judged from the 390 crop; a row's primary name cut to one line with the full name one press away and exposed to assistive tech is not a wrap here. **Not scored:** an errored or empty chart body that keeps its loaded height with its anatomy top-aligned is the SSR-first contract, not a void defect (list it as `held chart body, not scored`); any other void still fails, and so does a loading skeleton much shorter than the loaded body. The exemption covers chart bodies only; a list that keeps a void is scored.
 4. One ring per surface, no bare hairline borders on cards, no accent on chrome. The page sits on one work surface in the card color, so a card on it reads by its hairline ring alone; a card set inside a card (the second surface is the `Inset`, one step down with no ring of its own), or a list page's table wrapped in a card, fails here. Then the accent: look at every crop for an accent hue on a tab underline, a selected row, a secondary button, a primary button, a card ring or a solid-filled badge. The accent sites are one data series or one mark class per view, active-nav icons and active child labels, links, focus rings and the leader bar in meters. Count the data series and mark classes in the accent in the ready crop: a second one fails unless the accent itself means something else there that the surface says in a word (a title naming each measure is no second meaning: two series in one blue point at nothing; one measure drawn at two grains, a running total and its daily bars, is two mark classes); the primary action is ink-inverted and chrome (borders, inactive states, backgrounds, general icons) stays neutral. Selection and header state (active nav row, selected tab, sort and filter marks, today) never takes the accent. A status is a dot plus a word, or the value's own ink; a colored edge stripe or rail down a card, row or callout for status fails here, and a card's `tone` dot-and-word verdict passes.
-5. Nothing is told apart only by color, judged from the crops in both schemes. Contrast ratios are not measured here: axe owns them.
+5. Nothing is told apart only by color, judged from the crops in both schemes. Contrast ratios: axe owns them.
 6. Nothing overflows, clips or truncates a value at 1440. **[measured]** `overlaps`, `small` and a page `overflowX` above 0 fail (`craft-6/overlap`, `craft-6/hit-floor`, `craft-6/document-overflow`); a table column the plan hides at 1800, or none of the phone cards shows, fails by id (`craft-6/hidden-column`). **[mobile]** The same at 390; a row's primary name cut to one line with the full name one press away and exposed to assistive tech is not a truncated value here. A hover chip over or beside a tick label that covers or removes the tick is charged here, once, on every frame that shows it; Craft 7 and Craft 10 charge only what it loses beyond that.
 7. Hover, focus and tooltip states are present in the shots; focus is the 2 px outline. **[measured]** An `ignored` state shot fails (`craft-7/states-ignored`). **[mobile]** A key press whose focus frame shows the page scrolled so that the focused chart and its ring are out of the viewport (a kit gap) fails here once, P3, on every case that shows it, and no other item charges it.
 8. A rule between rows, list entries or cards is at most the hairline or grid token, as faint as a chart's grid lines in both schemes. A rule that reads as ink fails: a bare `border`, `border-b` or `divide-y` paints in the text color.
@@ -78,7 +78,7 @@ This rubric scores no link between parts. Two parts that share no items and no i
 
 ### Banned filler
 
-Fail any of these on sight, in any language the app ships:
+Fail any of these on sight, in any shipped language:
 
 - Narration of the UI: "Here you can see…", "This chart shows…", "Below is…", "The following…".
 - Welcome and marketing tone: "Welcome to…", "at a glance", "powerful", "seamless", "insights", "unlock".
@@ -87,7 +87,7 @@ Fail any of these on sight, in any language the app ships:
 - A bare "Total", "Count" or "Value" with no noun.
 - "No data", "Nothing here", "N/A" (use the em dash for a missing value, and say why when a whole surface is empty).
 - "Loading…" text where a skeleton belongs; "Click here"; exclamation marks; emoji in chrome.
-- Units spelled out at length in a dense surface ("kilometres") where the unit symbol reads.
+- Units spelled out ("kilometres") where the symbol reads.
 
 ## Severity
 
@@ -95,10 +95,10 @@ P0 and P1 fail the component; P2 and P3 are noted on their line and do not.
 
 - **P0** broken or unreadable: an `error` shot, a fail-closed run.
 - **P1** a rubric item fails (including `unverified`).
-- **P2** degraded but legible: a banned phrase in a secondary label.
+- **P2** degraded but legible: a banned phrase in a secondary label; a generic tell (anti-defaults, Generic tells), cited with its crop.
 - **P3** polish: a measured value a rounding off a step, a one-word wording slip.
 
-The score is 100 − (25 per P0 + 10 per P1 + 3 per P2 + 1 per P3), with no floor, so two rounds still compare past ten P1 (a score may be negative): the number `basalt-ui shot detect` computes. It is a reading, never a gate and never a target; the verdict is the counts by rank, always reported beside it.
+The score is 100 − (25 per P0 + 10 per P1 + 3 per P2 + 1 per P3), with no floor, so rounds still compare past ten P1 (a score may be negative): the number `basalt-ui shot detect` computes. It is a reading, never a gate or target; the verdict is the counts by rank, reported beside it.
 
 ## Diff mode
 
