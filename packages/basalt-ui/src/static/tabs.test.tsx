@@ -143,4 +143,48 @@ describe('SiteDataTable', () => {
     expect(out).toContain('Jul 6')
     expect(out).toContain('—')
   })
+
+  test('a rowHeader column names each row with a row header, not a data cell', () => {
+    const out = renderToStaticMarkup(
+      <SiteDataTable
+        label="Facts"
+        columns={[
+          { key: 'topic', label: 'Topic', rowHeader: true },
+          { key: 'claim', label: 'Claim', wrap: true },
+        ]}
+        rows={[{ topic: 'Price', claim: 'Free for ten.' }]}
+      />,
+    )
+    expect(out).toMatch(/<th[^>]*scope="row"[^>]*>Price<\/th>/)
+    expect(out).toMatch(/<td[^>]*whitespace-normal[^>]*>Free for ten\.<\/td>/)
+  })
+
+  test('a cell links its value, and names its source with a dated time element', () => {
+    const out = renderToStaticMarkup(
+      <SiteDataTable
+        label="Facts"
+        columns={[
+          { key: 'claim', label: 'Claim' },
+          { key: 'page', label: 'Page' },
+        ]}
+        rows={[
+          {
+            claim: {
+              value: 'Free for ten.',
+              source: {
+                href: 'https://example.com/pricing',
+                label: 'example.com',
+                date: '2026-11-22',
+                dateLabel: 'Read on',
+              },
+            },
+            page: { value: 'Pricing', href: '/pricing' },
+          },
+        ]}
+      />,
+    )
+    expect(out).toContain('Read on <time dateTime="2026-11-22">Nov 22, 2026</time>')
+    expect(out).toMatch(/<a href="https:\/\/example\.com\/pricing"[^>]*>example\.com<\/a>/)
+    expect(out).toMatch(/<a href="\/pricing"[^>]*>Pricing<\/a>/)
+  })
 })
