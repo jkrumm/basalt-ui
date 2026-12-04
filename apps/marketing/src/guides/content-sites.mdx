@@ -47,7 +47,7 @@ The `site` lint preset rejects a physical left or right utility in a part or a p
 The parts ship no JavaScript of their own. The one script stays under 2 kB gzip, so a page keeps room for its own islands.
 
 <SiteCallout tone="info" title="Measured, not claimed">
-  `site-budgets.json` holds the numbers CI checks on every pull request: zero module JavaScript on a page without an island, the inline script, the CSS per page, LCP and CLS.
+  CI checks the base ceilings in `site-budgets.json` plus any per-Issue raises: zero module JavaScript on a page without an island, the inline script, the CSS per page, LCP and CLS.
 </SiteCallout>
 
 ## Interactive parts

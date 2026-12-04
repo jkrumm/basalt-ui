@@ -7,19 +7,22 @@
  * layout shift of every guide and of /charts at 1440 and 390 px (`guideCls`, held at 0).
  *
  *   bun apps/marketing/scripts/measure.ts            # print the numbers
- *   bun apps/marketing/scripts/measure.ts --check    # exit 1 when a number breaks site-budgets.json
- *   bun apps/marketing/scripts/measure.ts --write    # record the numbers as the new budgets
+ *   bun apps/marketing/scripts/measure.ts --check    # exit 1 when a number exceeds its effective budget
  *
  * Run `bun run build` in apps/marketing first. `--browser` needs `make browser-shell`.
  */
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { gzipSync } from "node:zlib";
 
+import { readSiteBudgets, type SiteBudgets } from "./site-budgets";
+
 const APP = join(import.meta.dir, "..");
 const DIST = join(APP, "dist");
-const BUDGETS = join(APP, "site-budgets.json");
 const args = new Set(process.argv.slice(2));
+if (args.has("--write")) {
+  throw new Error("Add a per-Issue raise file instead; see apps/marketing/AGENTS.md");
+}
 
 /** The pages LCP and CLS are taken on: a landing page, an article and a Starlight docs page. */
 const BROWSER_PAGES = ["/", "/guides/content-sites/", "/docs/introduction/"] as const;
@@ -245,18 +248,6 @@ async function guideShift(routes: readonly string[]): Promise<Record<string, num
  */
 const NOISE = 0.0001;
 
-type Budgets = {
-  staticModuleJsGzip: number;
-  inlineJsGzip: number;
-  reactRuntimeGzip: number;
-  furtherIslandGzip: number;
-  mdxIslandsGzip: number;
-  cssGzipPerPage: number;
-  lcpMs: number;
-  cls: number;
-  guideCls: number;
-};
-
 if (!existsSync(DIST)) {
   console.error("no dist: run `bun run build` in apps/marketing first");
   process.exit(1);
@@ -275,7 +266,7 @@ if (islandPage === undefined || mdxPage === undefined) {
   );
   process.exit(1);
 }
-const numbers: Budgets = {
+const numbers: SiteBudgets = {
   staticModuleJsGzip: Math.max(0, ...statics.map((p) => p.moduleJsGzip)),
   inlineJsGzip: Math.max(0, ...measured.map((p) => p.inlineJsGzip)),
   reactRuntimeGzip: islandPage?.runtimeGzip ?? 0,
@@ -307,12 +298,10 @@ if (args.has("--browser")) {
 }
 console.log(JSON.stringify(numbers, null, 2));
 
-if (args.has("--write")) writeFileSync(BUDGETS, `${JSON.stringify(numbers, null, 2)}\n`);
-
 if (args.has("--check")) {
-  const budgets = JSON.parse(readFileSync(BUDGETS, "utf8")) as Budgets;
+  const budgets = readSiteBudgets();
   const browserKeys = new Set(["lcpMs", "cls", "guideCls"]);
-  const over = (Object.keys(budgets) as (keyof Budgets)[])
+  const over = (Object.keys(budgets) as (keyof SiteBudgets)[])
     .filter((k) => args.has("--browser") || !browserKeys.has(k))
     .filter((k) => numbers[k] > budgets[k]);
   for (const k of over) console.error(`over budget: ${k} ${numbers[k]} > ${budgets[k]}`);
