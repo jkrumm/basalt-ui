@@ -1,5 +1,5 @@
 {
-  "by": 15,
-  "consumer": "free-planning-poker (Issue 4699): tree rows draw a Status, and its word now wraps with the dot centred on the first line at any text size; with master's 8b2f8fa on the base the bundle measures 139715",
+  "by": 23,
+  "consumer": "free-planning-poker (Issue 4699): tree rows draw a Status, and its word now wraps with the dot centred on the first line at any text size; CI measured ui/tree at 139723 B on master a4fb4e2",
   "repo": "free-planning-poker"
 }
