@@ -559,17 +559,14 @@ export function PageBar<K extends string = string, L extends string = string>({
     if (list.length > 5 || primaries > 1) warn()
   }, [list.length, primaries, warn])
 
-  // The title is the shell's: the breadcrumb leaf and the document title. Only the owner claims.
+  // The title is the shell's: the breadcrumb leaf, and the document title it writes. Only the owner claims.
   useIsomorphicLayoutEffect(() => {
     if (host === null || !owns || title === undefined) return undefined
     const releaseCrumb = host.claim('breadcrumb', <PageCrumb title={title} parent={parent} />, id)
     const releaseTitle = host.claim('title', title, id)
-    const previous = document.title
-    document.title = title
     return () => {
       releaseCrumb()
       releaseTitle()
-      document.title = previous
     }
   }, [host, owns, id, title, parent])
 

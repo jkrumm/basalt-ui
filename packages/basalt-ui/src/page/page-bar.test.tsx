@@ -745,12 +745,11 @@ describe('PageBar in a shell (PageHost)', () => {
     expect(document.querySelectorAll('h1')).toHaveLength(1)
   })
 
-  test('names document.title and restores it on unmount', () => {
+  test('claims the title and leaves the document.title write to the shell', () => {
     document.title = 'basalt'
     const shell = fakeHost()
-    const { unmount } = inShell(shell.host, <PageBar title="Run 7" />)
-    expect(document.title).toBe('Run 7')
-    unmount()
+    inShell(shell.host, <PageBar title="Run 7" />)
+    expect(shell.of('title').map((c) => c.node)).toEqual(['Run 7'])
     expect(document.title).toBe('basalt')
   })
 
@@ -798,18 +797,15 @@ describe('PageBar in a shell (PageHost)', () => {
         </>,
       )
       expect(shell.of('title').map((c) => c.node)).toEqual(['First'])
-      expect(document.title).toBe('First')
     } finally {
       warn.mockRestore()
     }
   })
 
-  test('a bar without a title claims no breadcrumb and leaves document.title alone', () => {
-    document.title = 'basalt'
+  test('a bar without a title claims no breadcrumb', () => {
     const shell = fakeHost()
     inShell(shell.host, <PageBar controls={slotOf('Range')} />)
     expect(shell.of('breadcrumb')).toHaveLength(0)
-    expect(document.title).toBe('basalt')
   })
 })
 
@@ -1139,7 +1135,6 @@ describe('PageBar identity', () => {
     expect(headings[0]!.classList.contains('sr-only')).toBe(false)
     expect(band()?.contains(headings[0]!)).toBe(true)
     expect(shell.of('breadcrumb')).toHaveLength(1)
-    expect(document.title).toBe('Acme')
   })
 
   test('the tabs take their own line under the identity row', () => {

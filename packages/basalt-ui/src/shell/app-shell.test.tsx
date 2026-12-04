@@ -2,7 +2,7 @@
  * `AppShell` without a browser layout: the server markup, hydration, the route announcer, the
  * document title and the print scheme. Geometry is `tests/layout/shell-frame.layout.test.ts`.
  */
-import { act, cleanup, render, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import {
   Outlet,
   RouterProvider,
@@ -18,6 +18,7 @@ import { PageBar } from '../page/page-bar'
 import { Page } from '../page/page'
 import { navFor } from '../router/nav/registry'
 import { AppShell } from './app-shell'
+import type { AppShellProps } from './contract'
 import { defineNav } from '../../tests/support/router-nav'
 
 const NAV = defineNav({
@@ -33,10 +34,19 @@ const NAV = defineNav({
   ],
 })
 
-function makeRouter(entry = '/', titleCount?: number) {
+function makeRouter(
+  entry = '/',
+  titleCount?: number,
+  documentTitle?: AppShellProps['documentTitle'],
+) {
   const root = createRootRoute({
     component: () => (
-      <AppShell nav={NAV} brand={{ name: 'Basalt' }} titleCount={titleCount}>
+      <AppShell
+        nav={NAV}
+        brand={{ name: 'Basalt' }}
+        titleCount={titleCount}
+        documentTitle={documentTitle}
+      >
         <Outlet />
       </AppShell>
     ),
@@ -125,6 +135,32 @@ describe('AppShell in the client', () => {
   test('prefixes the document title with the live count from the one shell write', async () => {
     render(<RouterProvider router={makeRouter('/runs', 3)} />)
     await waitFor(() => expect(document.title).toBe('(3) Run list · Basalt'))
+  })
+
+  test('a documentTitle function writes the whole title from the page, brand and count', async () => {
+    render(
+      <RouterProvider
+        router={makeRouter('/runs', 3, ({ page, brand, count }) => `${brand}/${page}/${count}`)}
+      />,
+    )
+    await waitFor(() => expect(document.title).toBe('Basalt/Run list/3'))
+  })
+
+  test.each([
+    ['a fixed documentTitle', () => 'Neutral'],
+    ['documentTitle={false}', false as const],
+  ])('%s keeps the tab while the crumb and announcer name the page', async (_, option) => {
+    document.title = 'Neutral'
+    const router = makeRouter('/', undefined, option)
+    render(<RouterProvider router={router} />)
+    const text = (slot: string): string =>
+      document.querySelector(`[data-slot="${slot}"]`)?.textContent ?? 'missing'
+    await waitFor(() => expect(text('page-breadcrumb-leaf')).toBe('Overview'))
+    await act(() => router.navigate({ to: '/runs' }))
+    await waitFor(() => expect(text('shell-announcer')).toBe('Run list · Basalt'))
+    expect(text('page-breadcrumb-leaf')).toBe('Run list')
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Run list')
+    expect(document.title).toBe('Neutral')
   })
 
   test('falls back to the active nav label when the page claims no title', async () => {
