@@ -51,7 +51,7 @@ import {
   strideKeepEnds,
 } from './axis-ext'
 import { barValueLabels } from './bar-values'
-import { MAIN_PANE, plotAccess, plotContext } from './plot-context'
+import { MAIN_PANE, measuredPlots, plotAccess, plotContext } from './plot-context'
 import { spreadPoints } from './spread'
 import type { SpreadPlace } from './spread'
 import { claimedLabelBoxes, endLabelGutter } from '../labels'
@@ -73,7 +73,7 @@ import { measureChartText } from '../text-measure'
 import type { PlotPx } from '../label-obstacles'
 import { boxesMeet, dotBox, placeRefLabel, refLabelDy, yRangeWithin } from '../ref-label'
 import type { DotMark, LabelBox, RefLabelPoint } from '../ref-label'
-import type { PlotAccess, PlotSizes } from './plot-context'
+import type { PlotAccess, PlotSize, PlotSizes } from './plot-context'
 import { resolveContainerClass } from '../../tokens/size-classes'
 import {
   resolveYDomain,
@@ -1825,8 +1825,10 @@ function buildScales<T, X extends ChartX>(opts: {
   zoneScale: boolean
   /** The chart's width in px. */
   width?: number
+  /** The laid-out plot's size, px: the hover's corner is measured on it. */
+  plotSize: () => PlotSize
 }): StoredChartSpec['scales'] {
-  const { input, model, axes, formatX, cls, zoneScale, width } = opts
+  const { input, model, axes, formatX, cls, zoneScale, width, plotSize } = opts
   const edgesOn = (side: 'left' | 'right'): number[] => zoneEdgesOn(input, axes, side)
   const strongOn = (side: 'left' | 'right'): number[] =>
     (input.refLines ?? []).flatMap((r) =>
@@ -1841,6 +1843,10 @@ function buildScales<T, X extends ChartX>(opts: {
   // follow another chart's cursor. The y chip pins only without a right axis.
   const corner: Corner = {
     x: (value) => model.fraction(value as X),
+    plot: plotSize,
+    xText: formatX,
+    yText: left.format,
+    inside: yInsideOf(input, cls, right !== null),
     xChip: () => labelsX(input) && !followsChart(input.cursorGroup, input.chartId),
     y: (value) =>
       typeof value === 'number' && ySpan > 0 ? (leftWarp.to(value) - yFloor) / ySpan : null,
@@ -3324,6 +3330,11 @@ export function compileCartesian<T, X extends ChartX>(
           formatX,
           cls,
           width,
+          plotSize: () =>
+            measuredPlots(definition)?.[MAIN_PANE] ?? {
+              width: Math.max(0, width - yRoomPx(yInsideOf(laid, cls, axes.right !== null))),
+              height: Math.max(height - X_AXIS_PX, 1),
+            },
           zoneScale:
             under.length > 0 ||
             names ||

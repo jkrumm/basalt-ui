@@ -5,8 +5,8 @@
  * layout (it restores the base opacity when focus clears and never re-thins), so a label whose box the
  * readout would cover is blanked while it is focused: the readout replaces the tick it lands on.
  *
- * Boxes are estimates (`captionWidth`, an over-estimate) plus the halo's reach, so a near miss hides a
- * tick rather than leaving glyphs touching.
+ * A tick goes only where the chip lands on it: both boxes are measured with the engine's own width
+ * table and the chip's grows by its halo, so a neighbour the chip stands clear of keeps its label.
  */
 import type { ChartValue } from '@tanstack/charts/types/core'
 import { captionWidth } from '../axis-gaps'
@@ -30,29 +30,37 @@ export type ReadoutFocus = {
 export type EdgeShare = (value: ChartValue) => number | null
 
 /**
- * The plot's lower-left corner, read from the axes' values: the x chip hangs left of the plot's edge
- * over the y gutter's lowest tick, and the y chip hangs below the plot's bottom over the x axis' first
- * tick, so each cross-axis tick is blanked while the other axis' chip sits in the corner.
+ * The plot's lower-left corner: the x chip at the left edge reaches the y gutter's lowest tick, and the
+ * y chip at the floor reaches the x tick row, so each cross-axis tick is blanked only where the other
+ * axis' chip lands on it, in px of the laid-out plot.
  */
 export type Corner = {
   x: EdgeShare
   y: EdgeShare
+  /** The laid-out plot's size, px, read when the hover asks. */
+  plot: () => { width: number; height: number }
+  /** What the x and the y chip print. */
+  xText: (value: ChartValue) => string
+  yText: (value: number) => string
+  /** Whether the y labels sit inside the plot: they stand above their line, clear of the x chip, and under the y chip. */
+  inside: boolean
   /** Whether this chart draws an x chip now (it labels its x axis and does not follow another chart); default yes. */
   xChip?: () => boolean
 }
 
-/** How near the left edge an x value sits, as a share of the plot's width, for its chip to reach the y gutter (the chip is ~28 px wide). */
-const CORNER_X = 0.06
-/** How near the bottom edge a y value sits, as a share of the plot's height, for its chip to reach the x tick row. */
-const CORNER_Y = 0.1
-/** The x tick labels that can reach the y chip: the first (start-anchored within 5%) and one centred just in from it. */
-const CORNER_TICK_X = 0.12
+/** The reach of a chip's 6 px halo, which paints over whatever is under it, px. */
+const CHIP_HALO = 3
+/** The engine's gap between the plot's edge and a chip (the crosshair label's `offset`), px. */
+const CHIP_OFFSET = 5
+/** How far above the plot's floor a y label's line still reaches into the x chip's row, px. */
+const X_CHIP_REACH = 5
+/** How far above the plot's floor the y chip still reaches into the x tick row with its halo, px. */
+const Y_CHIP_REACH = 6
 
-const inCorner = (share: number | null, within: number): boolean =>
-  share !== null && share <= within
-
-/** Air kept round a readout, px: the reach of its 6 px halo (3) and a gap of 2. */
-const READOUT_AIR = 5
+/** Air kept beside a readout, px: its halo and one clear pixel. */
+const READOUT_AIR = CHIP_HALO + 1
+/** Air round a chip that is dropped for a tick, px: its plot width is an estimate (`chipCoversTick`). */
+const DROPPED_CHIP_AIR = 5
 /** Air a band name's chip keeps from the tick labels beside it, px: a chip bolder than its tick never touches the neighbour the thinning placed against the regular name. */
 const BAND_CHIP_GAP = 1
 /** The inset the engine keeps between a readout and the chart's edge, px (`clampLabel`). */
@@ -60,8 +68,13 @@ const EDGE_INSET = 2
 /** The weight of the crosshair's chip, which the engine draws bolder than a tick label. */
 const CHIP_WEIGHT = 600
 
-/** A centred caption's width as the engine measures it (its table plus the room a Linux Chrome adds), px: what its thinning placed the names apart by. */
-const measuredWidth = (text: string, fontSize: number, fontWeight: number): number =>
+/** A caption's width as the engine measures it for its anchor (centred text takes extra room) (its table plus the room a Linux Chrome adds), px: what its thinning placed the names apart by. */
+const measuredWidth = (
+  text: string,
+  fontSize: number,
+  fontWeight: number,
+  anchor: Anchor = 'middle',
+): number =>
   measureChartText(text, {
     fontSize,
     fontScale: 1,
@@ -70,7 +83,7 @@ const measuredWidth = (text: string, fontSize: number, fontWeight: number): numb
     fontStretch: 'normal',
     fontWeight,
     letterSpacing: 0,
-    anchor: 'middle',
+    anchor,
     baseline: 'middle',
     direction: 'ltr',
   }).width
@@ -79,6 +92,12 @@ const measuredWidth = (text: string, fontSize: number, fontWeight: number): numb
 const LINE_BOX = 1.25
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(Math.max(v, lo), hi)
+
+/** Whether `value` sits within `reach` px of the plot's floor. */
+const atFloor = (corner: Corner, value: ChartValue, reach: number): boolean => {
+  const share = corner.y(value)
+  return share !== null && share * corner.plot().height <= reach
+}
 
 const spanOf = (at: number, width: number, anchor: Anchor): Span =>
   anchor === 'start'
@@ -139,11 +158,11 @@ export function xTickOpacity(opts: {
     if (focus === null) return 1
     const { x, xValue } = focus.primary
     if (!Number.isFinite(x)) return 1
-    const half = captionWidth(readoutText(xValue), fontSize) / 2
+    const text = readoutText(xValue)
+    const half = measuredWidth(text, fontSize, CHIP_WEIGHT) / 2
     // A readout that only repeats a tick of its own value sits exactly where that tick does: it replaces it
     // and a neighbour, which the thinning already holds apart from it, needs no air for it.
-    const repeats =
-      opts.ticks !== undefined && chipRepeatsTick(xValue, readoutText(xValue), opts.ticks)
+    const repeats = opts.ticks !== undefined && chipRepeatsTick(xValue, text, opts.ticks)
     // A band name repeated as the readout is drawn where its tick is (a name, not a date or a number, whose
     // chip the engine pushes in from the chart edge).
     const band = repeats && typeof xValue === 'string'
@@ -152,30 +171,25 @@ export function xTickOpacity(opts: {
         ? x
         : clamp(x, EDGE_INSET + half, Math.max(EDGE_INSET + half, width - EDGE_INSET - half))
     const air = repeats ? (band ? BAND_CHIP_GAP : 0) : READOUT_AIR
-    // A band name is measured as the engine measures it, the chip bold and the tick regular: the engine placed
-    // the names apart at rest by those widths, and `captionWidth` over-estimates them, so on a phone it blanked
-    // neighbours the chip never touches. Dates stay on the estimate: their labels are packed to the engine's
-    // minimum gap, and a bold chip over one is the garbled string.
-    const chipHalf = band ? measuredWidth(readoutText(xValue), fontSize, CHIP_WEIGHT) / 2 : half
-    const readout: Span = [centre - chipHalf - air, centre + chipHalf + air]
-    const label = spanOf(
-      position + (tick.dx(value) ?? 0),
-      band
-        ? measuredWidth(tick.text(value), fontSize, 400)
-        : captionWidth(tick.text(value), fontSize),
-      tick.anchor(value) ?? 'middle',
-    )
-    if (meet(readout, label)) return 0
+    const readout: Span = [centre - half - air, centre + half + air]
+    const anchor = tick.anchor(value) ?? 'middle'
+    const labelWidth = measuredWidth(tick.text(value), fontSize, 400, anchor)
+    const dx = tick.dx(value) ?? 0
+    if (meet(readout, spanOf(position + dx, labelWidth, anchor))) return 0
     // The chip prints the name its own tick prints, though it stands where the pointer is (over the bar of a
     // group, not its band's centre): that tick gives way, so the name is on screen once.
-    if (repeats && sameValue(value, xValue) && tick.text(value) === readoutText(xValue)) return 0
+    if (repeats && sameValue(value, xValue) && tick.text(value) === text) return 0
     const { yValue } = focus.primary
-    return corner !== undefined &&
-      typeof yValue === 'number' &&
-      inCorner(corner.y(yValue), CORNER_Y) &&
-      inCorner(corner.x(value), CORNER_TICK_X)
-      ? 0
-      : 1
+    if (corner === undefined || typeof yValue !== 'number') return 1
+    const share = corner.x(value)
+    if (share === null || !atFloor(corner, yValue, Y_CHIP_REACH)) return 1
+    // Both measured from the plot's left edge: the y chip ends in the gutter, or, with the labels inside
+    // the plot, the engine pushes it in from the chart's edge over them.
+    const chipEnd = corner.inside
+      ? EDGE_INSET + measuredWidth(corner.yText(yValue), fontSize, CHIP_WEIGHT, 'end')
+      : -CHIP_OFFSET
+    const labelStart = spanOf(share * corner.plot().width + dx, labelWidth, anchor)[0]
+    return labelStart < chipEnd + CHIP_HALO ? 0 : 1
   }
 }
 
@@ -197,7 +211,10 @@ export function chipCoversTick(opts: {
   const at = share(value)
   if (at === null || plotWidth <= 0) return false
   const half = captionWidth(readoutText, fontSize) / 2
-  const readout: Span = [at * plotWidth - half - READOUT_AIR, at * plotWidth + half + READOUT_AIR]
+  const readout: Span = [
+    at * plotWidth - half - DROPPED_CHIP_AIR,
+    at * plotWidth + half + DROPPED_CHIP_AIR,
+  ]
   return ticks.some((tick) => {
     const position = share(tick.value)
     if (position === null) return false
@@ -225,7 +242,8 @@ export function yTickOpacity(opts: {
   shift?: ((position: number) => number) | undefined
 }): (context: { value: ChartValue; position: number; focus: ReadoutFocus }) => number {
   const { fontSize, chip, corner, shift } = opts
-  const reach = fontSize * LINE_BOX + READOUT_AIR
+  // Centres a line box apart or more, the chip and the label do not meet.
+  const reach = fontSize * LINE_BOX
   return ({ value, position, focus }) => {
     if (focus === null) return 1
     if (
@@ -234,11 +252,12 @@ export function yTickOpacity(opts: {
       Math.abs(position + (shift?.(position) ?? 0) - focus.primary.y) < reach
     )
       return 0
-    return corner !== undefined &&
-      corner.xChip?.() !== false &&
-      inCorner(corner.x(focus.primary.xValue), CORNER_X) &&
-      inCorner(corner.y(value), CORNER_Y)
-      ? 0
-      : 1
+    if (corner === undefined || corner.inside || corner.xChip?.() === false) return 1
+    const { xValue } = focus.primary
+    const share = corner.x(xValue)
+    if (share === null || !atFloor(corner, value, X_CHIP_REACH)) return 1
+    // The x chip, centred on the focus, runs left of the plot's edge into the labels' gutter.
+    const half = measuredWidth(corner.xText(xValue), fontSize, CHIP_WEIGHT) / 2
+    return share * corner.plot().width < half + CHIP_HALO - 2 ? 0 : 1
   }
 }
