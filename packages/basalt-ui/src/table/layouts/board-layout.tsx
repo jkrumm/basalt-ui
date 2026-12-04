@@ -32,8 +32,11 @@ import { CardTick, INTERACTIVE_IN_CARD } from './card-tick'
 import { boardAxis, boardLanes, addressOf, cardFace, laneTotal, totalColumn } from './model'
 import type { FaceValue, Pending } from './model'
 
-/** The px of one board card in a windowed column: a title, two meta lines and a row of chips. */
-export const BOARD_CARD_PX = 112
+/**
+ * The px of one board card in a windowed column, its row on a coarse pointer: a title of up to two
+ * lines (the 44 px menu is taller), two meta lines and one row of chips. Measured by cards-kanban.layout.
+ */
+export const BOARD_CARD_PX = 134
 
 type Item<T> = { id: string; title: string; row: ModelRow<T> }
 
