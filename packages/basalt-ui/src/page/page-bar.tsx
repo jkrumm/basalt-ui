@@ -446,7 +446,7 @@ function SettingsButton({ settings }: { settings: PageSettings }): ReactElement 
  * Where it renders follows the context, never a prop. Under an `AppShell` `title` claims the
  * breadcrumb strip's leaf (`parent` the last ancestor before it, a link through the provider's `link` for a
  * path string and a `NavTarget` alike, so a click keeps the document), names the in-flow screen-reader `h1` and
- * `document.title`; the band is the work surface's first line, the controls line under the strip,
+ * the page in the `document.title` the shell writes (its `documentTitle` changes that); the band is the work surface's first line, the controls line under the strip,
  * and `actions` end it. Without a shell `title` is the visible `h1`. A band that holds a control
  * or an action is sticky at the nearest scrollport; a band of a title alone scrolls away. It publishes its measured height as `--basalt-page-bar-h`; an empty band renders nothing. `tabs`
  * is `{ state, label, badges }` of an enum field (a tab strip bound to it; `badges` keyed by value
