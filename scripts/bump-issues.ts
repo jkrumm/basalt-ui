@@ -239,9 +239,16 @@ export function pinned3(spec: string): string | null {
   return `3.${part(m[1])}.${part(m[2])}`
 }
 
+/** A spec that names another major (`2.29.0`, `^1`); `*`, `workspace:` and `catalog:` name none and stay in the app. */
+const otherMajor = (spec: string): boolean => /^(?:\^|~|>=|=)?\s*[012](?:\.|$)/.test(spec.trim())
+
 /** The app in `repo`, or null when no package.json of its default branch is on basalt-ui 3.x. */
 export function readApp(repo: string, work: string): (App & { stale: boolean }) | null {
   const { ref, stale } = defaultRef(repo)
+  // A repo with no commit yet is no app.
+  if (spawnSync('git', ['rev-parse', '--verify', '--quiet', ref], { cwd: repo }).status !== 0) {
+    return null
+  }
   const tracked = git(repo, 'ls-tree', '-r', '--name-only', ref)
     .split('\n')
     .filter((f) => f !== '' && !VENDORED.test(f))
@@ -258,11 +265,10 @@ export function readApp(repo: string, work: string): (App & { stale: boolean }) 
     const specs = DEPENDENCIES.flatMap((field) => parsed[field]?.['basalt-ui'] ?? [])
     if (specs.length === 0) continue
     const on3 = specs.map(pinned3).filter((v) => v !== null)
-    if (on3.length === 0) others.push(dirname(file))
-    else {
+    if (on3.length > 0) {
       manifests.push(file)
       pins.push(...on3)
-    }
+    } else if (specs.every(otherMajor)) others.push(dirname(file))
   }
   if (manifests.length === 0) return null
 
@@ -271,8 +277,8 @@ export function readApp(repo: string, work: string): (App & { stale: boolean }) 
   // A package of another major inside the repo is no part of this app.
   const kept = new Set(manifests.map((f) => dirname(f)))
   for (const other of others) {
-    if (other !== '.' && !kept.has(other))
-      rmSync(join(dir, other), { recursive: true, force: true })
+    const holds = [...kept].some((k) => k === other || k.startsWith(`${other}/`))
+    if (other !== '.' && !holds) rmSync(join(dir, other), { recursive: true, force: true })
   }
   const census = takeCensus(dir)
   const files = tracked.filter((f) => existsSync(join(dir, f)))
@@ -283,14 +289,20 @@ export function readApp(repo: string, work: string): (App & { stale: boolean }) 
     return known
   }
   const whole = new Set<string>()
-  for (const module of census.modules.keys()) {
-    if (/^basalt-ui(?:\/|$)/.test(module)) names(module)
-  }
-  for (const key of census.symbols.keys()) {
+  /** Module -> the places a named symbol accounts for. */
+  const named = new Map<string, Set<string>>()
+  for (const [key, places] of census.symbols) {
     const [module = '', symbol = ''] = key.split('#')
     if (!/^basalt-ui(?:\/|$)/.test(module)) continue
     if (symbol === '*') whole.add(module)
     else names(module).add(symbol)
+    named.set(module, new Set([...(named.get(module) ?? []), ...places]))
+  }
+  for (const [module, places] of census.modules) {
+    if (!/^basalt-ui(?:\/|$)/.test(module)) continue
+    names(module)
+    // A dynamic, side-effect or `export *` use beside the named imports takes the whole module.
+    if (places.some((place) => !named.get(module)?.has(place))) whole.add(module)
   }
   for (const file of files.filter((f) => OTHER_SOURCE.test(f))) {
     for (const m of readFileSync(join(dir, file), 'utf8').matchAll(QUOTED)) {
@@ -328,9 +340,15 @@ function list(items: readonly string[]): string {
 function changedImports(app: App, shipped: Shipped, release: Release): string[] {
   const hits = new Map<string, { names: Set<string>; files: Set<string> }>()
   for (const [module, imported] of app.imports) {
-    const preset = /^basalt-ui\/(configs\/.+)$/.exec(module)?.[1]
-    const entry =
-      preset === undefined ? shipped.graph.resolve('app.ts', module) : `${PKG}/${preset}`
+    // A preset is a leaf file, matched by its path: a deleted one counts, a mistyped one matches nothing.
+    const preset = /^basalt-ui\/(configs\/.*?)\.*$/.exec(module)?.[1]
+    if (preset !== undefined) {
+      if (release.changed.has(`${PKG}/${preset}`)) {
+        hits.set(module, { names: new Set(), files: new Set([preset]) })
+      }
+      continue
+    }
+    const entry = shipped.graph.resolve('app.ts', module)
     if (entry === null) continue
     for (const name of imported.size === 0 ? [''] : imported) {
       const start = name === '' ? entry : (declaring(shipped, entry, name) ?? entry)
