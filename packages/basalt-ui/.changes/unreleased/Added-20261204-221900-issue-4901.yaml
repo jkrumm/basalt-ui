@@ -1,5 +1,0 @@
-kind: Added
-body: "An untrusted `Markdown` takes `images={{ hosts }}` to load `https:` images from listed hosts, without a referrer; an `img` part in `components` receives a refused image's URL as `data-blocked-src`. Together with `components` and `remarkPlugins` this replaces an app's own `react-markdown` wrapper."
-time: 2026-12-04T22:19:00+01:00
-custom:
-    Issues: "4901"

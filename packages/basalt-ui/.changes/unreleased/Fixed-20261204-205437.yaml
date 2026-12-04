@@ -1,5 +1,0 @@
-kind: Fixed
-body: A loading table's phone row draws its value bars on one line around the separator, like the loaded row.
-time: 2026-12-04T20:54:37.217574+01:00
-custom:
-    Issues: "4891"

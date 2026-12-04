@@ -1,5 +1,0 @@
-kind: Fixed
-body: Doctor recognizes upstream markers written with a factory Issue reference as well as a numeric ID.
-time: 2026-12-04T19:19:00Z
-custom:
-    Issues: "4888"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A table''s identity column with width: ''content'' now narrows to 24 ch before another column leaves the table.'
-time: 2026-12-04T22:05:50.293669+01:00
-custom:
-    Issues: "4891"

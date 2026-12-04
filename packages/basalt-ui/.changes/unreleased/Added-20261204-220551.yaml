@@ -1,5 +1,0 @@
-kind: Added
-body: useDataTable takes errorTitle, the error line printed as written, for a label that keeps its capital (without it "Issues" reads "Could not load issues.").
-time: 2026-12-04T22:05:51.626346+01:00
-custom:
-    Issues: "4891"

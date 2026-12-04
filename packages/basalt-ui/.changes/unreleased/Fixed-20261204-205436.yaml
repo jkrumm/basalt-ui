@@ -1,5 +1,0 @@
-kind: Fixed
-body: Board lanes share the board's width (12 to 18 rem each) from the regular tier, so four lanes fit at 1280x800 and 900x1200; where they do not fit, the clipped edge fades.
-time: 2026-12-04T20:54:36.981852+01:00
-custom:
-    Issues: "4891"

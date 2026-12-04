@@ -1,5 +1,0 @@
-kind: Fixed
-body: "A phone card (`phone: 'cards'`) no longer leaves a column that names `card: 'meta'` off without a word when the line under the title is full: the first one left out takes a second line. A table with such a column gets taller rows on a phone."
-time: 2026-12-04T14:20:01.000000+01:00
-custom:
-    Issues: "4852"

@@ -1,5 +1,0 @@
-kind: Added
-body: "ScrollArea takes `fit=\"wrap\"`: horizontal content lays out at the box width, so text wraps and the region scrolls only past its narrowest layout."
-time: 2026-12-04T21:45:00Z
-custom:
-    Issues: "4902"
