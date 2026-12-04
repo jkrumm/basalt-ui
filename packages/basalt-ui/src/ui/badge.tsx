@@ -38,7 +38,7 @@ export const badgeVariants = cva(
  * countBadgeVariants({ attention: true })
  */
 export const countBadgeVariants = cva(
-  'inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 text-micro font-medium tabular-nums',
+  'inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 text-xs font-medium tabular-nums',
   {
     variants: {
       attention: {

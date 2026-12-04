@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'The `CountBadge` text is on the 12 px step (`text-xs`, as `Badge` is), not 11 px micro, so a shipped count beside the 12, 13 and 15 px text is three text sizes and passes `basalt-ui shot detect`.'
+time: 2026-12-05T00:12:00.000000+01:00
+custom:
+    Issues: "4925"
