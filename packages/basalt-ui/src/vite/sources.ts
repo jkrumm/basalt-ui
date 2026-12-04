@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 import type { Closure } from './graph'
-import { packageDir, relativePosix } from './graph'
+import { packageDir, relativePosix, shippedPrimitives } from './graph'
 
 export const SOURCES_PATH = '.basalt/sources.css'
 
@@ -45,6 +45,19 @@ export function renderSources(input: SourcesInput): string {
     ...excluded.map((name) => `@source not "${at('ui')}/${name}.*";`),
     '',
   ].join('\n')
+}
+
+/** The file an app's sources are: the one recipe `basalt()` and `basalt-ui lint` both write it from. */
+export function renderAppSources(
+  input: Omit<SourcesInput, 'shipped' | 'ejected'> & {
+    ejected: readonly { name: string }[]
+  },
+): string {
+  return renderSources({
+    ...input,
+    shipped: shippedPrimitives(input.pkgRoot),
+    ejected: input.ejected.map((e) => e.name),
+  })
 }
 
 /** Writes the file when its bytes differ; returns whether it wrote. */
