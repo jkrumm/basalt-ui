@@ -21,7 +21,7 @@ import { presetFilesFor } from '../presets'
 import { coveredByRoots, undeclaredInstall } from '../resolver'
 import { placesBlock, renderBlock, renderInstallUnits, renderManaged } from './render'
 import type { PresetFiles } from './render'
-import { siblingOf } from './sibling'
+import { ownedBy, siblingOf } from './sibling'
 import { planBlocks } from './blocks'
 import { applyEjected, planEjected } from './three-way'
 
@@ -164,7 +164,15 @@ export function sync(opts: SyncOptions = {}, invocationCwd: string = process.cwd
       console.log(`  ${path}${shadowed.has(path) ? `: ${shadowNote(path)}` : ''}`)
   }
   for (const problem of install.problems) console.error(`✖ basalt-ui sync: ${problem}`)
-  const note = opts.note === false ? null : sessionNote(before, bases, agents, sibling?.prefix)
+  const note =
+    opts.note === false
+      ? null
+      : sessionNote(
+          before,
+          bases,
+          agents,
+          sibling === null ? undefined : ownedBy(root, sibling.prefix),
+        )
   if (note !== null) console.log(`\n${note}`)
   return ejects.conflicts.length + ejects.errors.length + install.problems.length === 0 ? 0 : 1
 }
