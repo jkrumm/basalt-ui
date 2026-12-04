@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path'
 
 const PKG = resolve(import.meta.dirname, '..')
 
-/** The `basalt-config` this package depends on, wherever the install put it. */
+/** The `basalt-config` this package peers with, wherever the install put it. */
 export function installedBase(): string {
   for (const root of [PKG, resolve(PKG, '../..')]) {
     const file = join(root, 'node_modules/basalt-config/oxlint.json')
