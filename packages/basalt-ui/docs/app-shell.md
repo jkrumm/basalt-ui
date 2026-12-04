@@ -37,7 +37,7 @@ A `badges` dot that is not about new items says what it means with `label`
 ## Signature
 
 ```ts
-AppShell<N extends DefinedNav>({ nav, brand, badges, blocks, globalControls, globalActions, settings, account, search, workspace, favorites, storageKey, compactHeader, chrome, frame, layout, columnFooter, children, }: AppShellProps<N>): ReactElement
+AppShell<N extends DefinedNav>({ nav, brand, badges, blocks, globalControls, globalActions, settings, account, search, workspace, favorites, storageKey, compactHeader, titleCount, chrome, frame, layout, columnFooter, children, }: AppShellProps<N>): ReactElement
   // either blocks + favorites or layout
   layout?: "rail" | "top"
   blocks?: readonly RailBlock[]  [with layout="rail"]
@@ -56,6 +56,7 @@ AppShell<N extends DefinedNav>({ nav, brand, badges, blocks, globalControls, glo
   chrome?: ShellChrome
   frame?: ShellFrame  // Default `panel`
   compactHeader?: "hidden" | "show"
+  titleCount?: number  // A live count the shell writes ahead of the document title: `(3) Needs you · Factory`
   children?: ReactNode
 ```
 

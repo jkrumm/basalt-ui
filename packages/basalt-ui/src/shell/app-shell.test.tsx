@@ -33,10 +33,10 @@ const NAV = defineNav({
   ],
 })
 
-function makeRouter(entry = '/') {
+function makeRouter(entry = '/', titleCount?: number) {
   const root = createRootRoute({
     component: () => (
-      <AppShell nav={NAV} brand={{ name: 'Basalt' }}>
+      <AppShell nav={NAV} brand={{ name: 'Basalt' }} titleCount={titleCount}>
         <Outlet />
       </AppShell>
     ),
@@ -120,6 +120,11 @@ describe('AppShell in the client', () => {
     const router = makeRouter('/runs')
     render(<RouterProvider router={router} />)
     await waitFor(() => expect(document.title).toBe('Run list · Basalt'))
+  })
+
+  test('prefixes the document title with the live count from the one shell write', async () => {
+    render(<RouterProvider router={makeRouter('/runs', 3)} />)
+    await waitFor(() => expect(document.title).toBe('(3) Run list · Basalt'))
   })
 
   test('falls back to the active nav label when the page claims no title', async () => {

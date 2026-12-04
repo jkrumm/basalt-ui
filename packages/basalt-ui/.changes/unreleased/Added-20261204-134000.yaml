@@ -1,0 +1,5 @@
+kind: Added
+body: "AppShell takes an optional `titleCount`, written ahead of the document title as `(3) Needs you · Factory`, so a page's live count needs no second writer and no document-wide observer."
+time: 2026-12-04T13:40:00.000000+01:00
+custom:
+    Issues: "4840"
