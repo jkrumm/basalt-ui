@@ -43,6 +43,25 @@ export const a = <SiteToc entries={[{ id: 'a', label: '🚀 Start', level: 2 }]}
 // @invalid
 export const a = <TocList entries={[{ id: 'a', label: '🚀 Start', level: 2 }]} />
 
+// @invalid
+export const a = <Toc items={[{ id: 'a', label: '🚀 Start', level: 2 }]} />
+
+// @invalid
+export const a = <ArticleLayout title="Guide" tocItems={[{ id: 'a', label: '🚀 Start', level: 2 }]} />
+
+// @invalid
+export const a = <Stepper steps={[{ label: '🚀 Basics' }]} step={0} />
+
+// @invalid
+export const a = <WizardDialog steps={[{ label: '🚀 Basics', title: 'Basics' }]} />
+
+// @invalid
+export const a = <SiteTabs label="Views" tabs={['⚡ Live', 'All']} />
+
+// @valid
+const items = [{ label: '🚀 Launch' }]
+export const nav = defineNav({ items: [{ id: 'home', label: 'Home' }] })
+
 // @valid
 export const a = <ModelPicker options={[{ value: 'de', label: '🇩🇪 German' }]} />
 

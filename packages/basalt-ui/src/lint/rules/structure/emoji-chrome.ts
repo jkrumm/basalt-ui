@@ -43,6 +43,10 @@ const PART_LISTS: Readonly<Record<string, string>> = {
   SiteFooter: 'groups',
   SiteToc: 'entries',
   TocList: 'entries',
+  Toc: 'items',
+  ArticleLayout: 'tocItems',
+  Stepper: 'steps',
+  WizardDialog: 'steps',
 }
 const LABEL_KEYS: ReadonlySet<string> = new Set(['label', 'title'])
 
@@ -153,8 +157,11 @@ function readList(
     const value = child(node, 'value')
     if (value !== undefined && name !== undefined && LABEL_KEYS.has(name)) read(value, `${name}:`)
   }
+  // A written-out property name is not a reference to the const of that name.
+  const name = node.type === 'Property' ? 'key' : 'property'
+  const skipped = node['computed'] === true ? undefined : name
   for (const [key, value] of Object.entries(node)) {
-    if (key === 'parent' || typeof value !== 'object' || value === null) continue
+    if (key === 'parent' || key === skipped || typeof value !== 'object' || value === null) continue
     for (const entry of Array.isArray(value) ? value : [value]) {
       // A handler or a renderer inside a list builds no label of it.
       if (!isNode(entry) || entry.type === 'ArrowFunctionExpression') continue
@@ -189,6 +196,12 @@ const label: AstForm = {
           if (name === 'title') read(value, consts, `${name}:`)
           if (name === 'label' && CHROME_ELEMENT.test(tag)) read(value, consts, `${name}:`)
           if (LIST_PROPS.has(name) || PART_LISTS[tag] === name) list(child(value, 'expression'))
+          // A `SiteTabs` tab is its own label, a bare string.
+          if (tag === 'SiteTabs' && name === 'tabs') {
+            const array = child(value, 'expression')
+            const items = array?.type === 'Identifier' ? consts.get(array['name'] as string) : array
+            for (const item of items ? children(items, 'elements') : []) read(item, consts, 'tab')
+          }
         }
       },
       CallExpression(node) {
