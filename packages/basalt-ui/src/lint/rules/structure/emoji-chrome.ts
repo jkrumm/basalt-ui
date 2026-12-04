@@ -59,7 +59,8 @@ const tagOf = (opening: Node | undefined): string | undefined => {
 type Found = (node: Node, glyph: string) => void
 
 /** Reads the strings an expression or JSX child can render; calls and data stay opaque. */
-function readWords(node: Node | undefined, consts: ReadonlyMap<string, Node>, found: Found): void {
+function readWords(value: Node | undefined, consts: ReadonlyMap<string, Node>, found: Found): void {
+  const node = unwrapped(value)
   if (node === undefined) return
   const test = (at: Node, text: unknown): void => {
     if (typeof text !== 'string') return

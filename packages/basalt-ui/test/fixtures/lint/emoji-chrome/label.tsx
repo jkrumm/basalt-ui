@@ -58,6 +58,14 @@ export const a = <WizardDialog steps={[{ label: '🚀 Basics', title: 'Basics' }
 // @invalid
 export const a = <SiteTabs label="Views" tabs={['⚡ Live', 'All']} />
 
+// @invalid
+// @ts
+export const a = <Section title={'🚀 Launches' as string} />
+
+// @invalid
+// @ts
+export const a = <SiteTabs label="Views" tabs={['⚡ Live', 'All'] as const} />
+
 // @valid
 const items = [{ label: '🚀 Launch' }]
 export const nav = defineNav({ items: [{ id: 'home', label: 'Home' }] })

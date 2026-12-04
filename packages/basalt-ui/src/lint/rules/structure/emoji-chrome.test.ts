@@ -22,7 +22,10 @@ describe('ESLint RuleTester', () => {
     languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
   })
   for (const form of ENTRY.forms) {
-    const blocks = parseFixture(readFileSync(resolve(FIXTURES_ROOT, form.fixture), 'utf8'))
+    // `@ts` blocks need a TS parser: color-literal.test.ts runs them under oxlint's tester.
+    const blocks = parseFixture(readFileSync(resolve(FIXTURES_ROOT, form.fixture), 'utf8')).filter(
+      (b) => !b.ts,
+    )
     const asCase = (b: (typeof blocks)[number]) => ({
       code: b.code,
       ...(b.filename ? { filename: b.filename } : {}),
