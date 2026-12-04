@@ -1,1 +1,8 @@
-["ResizableHandle", "ResizablePanel", "ResizablePanelGroup", "resizableParts"]
+[
+  "ResizableHandle",
+  "ResizablePanel",
+  "ResizablePanelGroup",
+  "resizableParts",
+  "useDefaultLayout",
+  "usePanelRef"
+]

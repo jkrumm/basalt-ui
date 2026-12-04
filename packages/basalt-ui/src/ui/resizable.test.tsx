@@ -1,7 +1,14 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup, resizableParts } from './resizable'
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+  resizableParts,
+  useDefaultLayout,
+  usePanelRef,
+} from './resizable'
 
 const rect = Element.prototype.getBoundingClientRect
 const offsetWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
@@ -60,6 +67,11 @@ function Split({
 describe('resizable', () => {
   test('lists its parts in export order', () => {
     expect(resizableParts).toEqual(['resizable-panel-group', 'resizable-panel', 'resizable-handle'])
+  })
+
+  test('re-exports the layout and panel hooks an app needs beside the parts', () => {
+    expect(typeof useDefaultLayout).toBe('function')
+    expect(typeof usePanelRef).toBe('function')
   })
 
   test('server render carries the saved layout as flex-grow ratios and no window', () => {

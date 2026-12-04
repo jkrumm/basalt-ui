@@ -3,6 +3,9 @@ import type { GroupProps, PanelProps, SeparatorProps } from 'react-resizable-pan
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 
+export { useDefaultLayout, usePanelRef } from 'react-resizable-panels'
+export type { PanelImperativeHandle, PanelSize } from 'react-resizable-panels'
+
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
 export const resizableParts = [
   'resizable-panel-group',
@@ -26,9 +29,9 @@ export type ResizableHandleProps = Layout<SeparatorProps> & {
  * Panels side by side (`orientation="horizontal"`, the default) or stacked (`"vertical"`) with a
  * draggable, keyboard-reachable divider between each pair, on `react-resizable-panels`. It fills its
  * parent (100% wide and high), so give the parent a height. Sizes are percentages of the group; a
- * bare number is px and a `"20rem"` string is its unit. Nothing is persisted: the app passes
- * `defaultLayout` and saves in `onLayoutChanged`, which is also what keeps a server render from
- * shifting (percent sizes are rendered as `flex-grow` ratios).
+ * bare number is px and a `"20rem"` string is its unit. Nothing is persisted by itself: spread the
+ * `defaultLayout` and `onLayoutChanged` that `useDefaultLayout({ id })` returns onto the group. It saves
+ * per browser, and it keeps a server render from shifting (percent sizes are rendered as `flex-grow` ratios).
  *
  * @useWhen two or more regions share one box and the reader should choose how much room each gets (a list and its detail, an editor and its output)
  * @neverWhen a panel only appears over the page without sharing it (a `Peek` or a `Sheet`), or its width is fixed (a plain flex row)
@@ -50,6 +53,9 @@ export function ResizablePanelGroup(props: ResizablePanelGroupProps): ReactEleme
  * keeps one scrollport: put a `ScrollArea` inside when the content is longer than the panel (the
  * library's own default would draw a second scrollbar). `minSize`, `maxSize`, `defaultSize` and
  * `collapsible` take the library's units; give every panel an `id` when a layout is saved.
+ *
+ * To fold it from a button, keep a `usePanelRef()`, pass it as `panelRef` on a `collapsible` panel and
+ * call `ref.current?.collapse()`.
  *
  * @useWhen a region inside a `ResizablePanelGroup` needs a size, a minimum or a collapsed state
  * @neverWhen the region sits outside a `ResizablePanelGroup`
