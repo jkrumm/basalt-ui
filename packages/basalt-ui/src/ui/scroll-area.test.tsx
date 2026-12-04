@@ -6,13 +6,14 @@ import { ScrollArea, scrollAreaParts } from './scroll-area'
 
 afterEach(cleanup)
 
+type Geometry = Partial<
+  Record<'scrollHeight' | 'clientHeight' | 'scrollWidth' | 'clientWidth', number>
+>
+
 /** happy-dom has no geometry: report the sizes a real scroller would. */
-function withGeometry(
-  sizes: { scrollHeight: number; clientHeight: number },
-  run: () => void,
-): void {
+function withGeometry(sizes: Geometry, run: () => void): void {
   const proto = HTMLElement.prototype
-  const saved = ['scrollHeight', 'clientHeight'].map(
+  const saved = Object.keys(sizes).map(
     (key) => [key, Object.getOwnPropertyDescriptor(proto, key)] as const,
   )
   for (const [key, value] of Object.entries(sizes)) {
@@ -81,6 +82,47 @@ describe('scroll-area module', () => {
       const el = container.firstElementChild as HTMLElement
       expect(el.getAttribute('tabindex')).toBe('0')
       expect(el.hasAttribute('role')).toBe(false)
+    })
+  })
+
+  test('fit="wrap" lays horizontal content at the box width, not its widest', () => {
+    const { container } = render(
+      <>
+        <ScrollArea orientation="horizontal">a</ScrollArea>
+        <ScrollArea orientation="horizontal" fit="wrap">
+          b
+        </ScrollArea>
+      </>,
+    )
+    const [scroll, wrap] = [...container.querySelectorAll<HTMLElement>('[data-slot] > div')]
+    expect(scroll?.className).toContain('w-max')
+    expect(wrap?.className).toContain('w-full min-w-min')
+    expect(wrap?.className).not.toContain('w-max')
+  })
+
+  test('wrapped content that is wider than its narrowest layout takes a tab stop', () => {
+    withGeometry({ scrollWidth: 500, clientWidth: 300 }, () => {
+      const { container } = render(
+        <ScrollArea orientation="horizontal" fit="wrap" aria-label="Table">
+          table
+        </ScrollArea>,
+      )
+      const el = container.firstElementChild as HTMLElement
+      expect(el.getAttribute('tabindex')).toBe('0')
+      expect(el.getAttribute('role')).toBe('region')
+      expect(el.hasAttribute('fit')).toBe(false)
+    })
+  })
+
+  test('wrapped content that fits its box adds no tab stop', () => {
+    withGeometry({ scrollWidth: 300, clientWidth: 300 }, () => {
+      const { container } = render(
+        <ScrollArea orientation="horizontal" fit="wrap" aria-label="Table">
+          table
+        </ScrollArea>,
+      )
+      const el = container.firstElementChild as HTMLElement
+      expect(el.hasAttribute('tabindex')).toBe(false)
     })
   })
 
