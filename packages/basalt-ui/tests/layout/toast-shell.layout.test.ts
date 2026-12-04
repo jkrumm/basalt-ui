@@ -6,6 +6,7 @@
 import { afterAll, describe, expect, test } from 'bun:test'
 import type { FixtureSpec } from './fixture/spec'
 import { CLOSE_BUDGET_MS, PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
+import type { Viewport } from './harness'
 
 const ready = await initLayoutSuite()
 const layout = ready ? describe : describe.skip
@@ -19,6 +20,8 @@ const SPEC = {
     { label: 'Scenes', items: [{ key: 'scenes', label: 'Scenes' }] },
   ],
 } as FixtureSpec
+
+const DESKTOP: Viewport = { name: 'desktop 1800', width: 1800, height: 1200 }
 
 type Basalt = { basaltNotify: (kind: 'success', payload: { message: string }) => void }
 
@@ -46,5 +49,23 @@ layout('toast above the section bar', () => {
     expect(info.toastBottom).toBeLessThanOrEqual(info.barTop)
     expect(info.tabs.length).toBe(4)
     expect(info.tabs.every(Boolean)).toBe(true)
+  })
+
+  test('on a desktop the toast keeps its 1rem offset and no bar height is published', async () => {
+    const page = await openFixture(SPEC, DESKTOP)
+    await page.settle()
+    await page.raw.evaluate(() => {
+      ;(window as unknown as Basalt).basaltNotify('success', { message: 'Chill' })
+    })
+    await page.raw.waitForSelector('[data-slot="toast"]')
+    await page.settle()
+    const info = await page.raw.evaluate(() => ({
+      gap:
+        window.innerHeight -
+        document.querySelector('[data-slot="toast-viewport"]')!.getBoundingClientRect().bottom,
+      bar: document.documentElement.style.getPropertyValue('--basalt-phone-bar-h'),
+    }))
+    expect(info.gap).toBeCloseTo(16, 0)
+    expect(info.bar).toBe('0px')
   })
 })
