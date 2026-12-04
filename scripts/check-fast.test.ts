@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 /**
@@ -10,14 +11,22 @@ import { join } from 'node:path'
  */
 const ROOT = new URL('..', import.meta.url).pathname
 
-function recipes(target: string): string {
+function recipes(target: string, args: readonly string[] = [], path = process.env.PATH): string {
   // a make that runs this suite hands its flags and overrides down in these
   const env = { ...process.env }
-  for (const name of ['MAKEFLAGS', 'MFLAGS', 'MAKELEVEL', 'MAKEOVERRIDES', 'CI_SPLIT'])
+  for (const name of [
+    'MAKEFLAGS',
+    'MFLAGS',
+    'MAKELEVEL',
+    'MAKEOVERRIDES',
+    'CI_SPLIT',
+    'CHECK_WHOLE',
+  ])
     delete env[name]
   // make -n still runs a recipe line that calls $(MAKE), the slot run in front of it included: never queue for a slot here
   env.FACTORY_SLOT_ACTIVE = '1'
-  const out = spawnSync('make', ['-n', target], { cwd: ROOT, encoding: 'utf8', env })
+  if (path !== undefined) env.PATH = path
+  const out = spawnSync('make', ['-n', target, ...args], { cwd: ROOT, encoding: 'utf8', env })
   if (out.status !== 0) throw new Error(`make -n ${target} failed: ${out.stderr}`)
   return out.stdout
 }
@@ -95,9 +104,46 @@ describe('the check tiers', () => {
     expect(full).not.toContain('pack-select')
   })
 
-  test('check runs every browser suite', () => {
-    const full = recipes('check')
-    for (const [suite, pattern] of BROWSER_SUITES)
-      expect({ suite, runs: pattern.test(full) }).toEqual({ suite, runs: true })
+  test('check runs every browser suite whole when asked, and where no factory slot is installed', () => {
+    // the directories without a factory, with make itself kept on the path wherever it lives
+    const bin = mkdtempSync(join(tmpdir(), 'no-factory-'))
+    try {
+      const make = spawnSync('sh', ['-c', 'command -v make'], { encoding: 'utf8' }).stdout.trim()
+      symlinkSync(make, join(bin, 'make'))
+      const kept = (process.env.PATH ?? '')
+        .split(':')
+        .filter((dir) => !existsSync(join(dir, 'factory')))
+      const noFactory = [bin, ...kept].join(':')
+      for (const full of [recipes('check', ['CHECK_WHOLE=1']), recipes('check', [], noFactory)]) {
+        for (const [suite, pattern] of BROWSER_SUITES)
+          expect({ suite, runs: pattern.test(full) }).toEqual({ suite, runs: true })
+        expect(full).toContain('QUALITY_MATRIX=sampled')
+        expect(full).toContain('ASTRO_PARTS=all')
+      }
+    } finally {
+      rmSync(bin, { recursive: true, force: true })
+    }
+  })
+
+  // A slot lasts 30 minutes and the whole layout suite takes 18 to 53: a whole run in a slot ends at the timeout
+  // with nothing proven, so a slotted `check` and `layout` run the selections CI's pull request run runs.
+  test('check and layout run the selected browser suites where a factory slot is installed', () => {
+    const bin = mkdtempSync(join(tmpdir(), 'fake-factory-'))
+    try {
+      writeFileSync(join(bin, 'factory'), '#!/bin/sh\nexit 0\n', { mode: 0o755 })
+      const path = `${bin}:${process.env.PATH ?? ''}`
+      const full = recipes('check', [], path)
+      expect(full).toContain('layout-fast')
+      expect(full).toContain('QUALITY_MATRIX=reached')
+      expect(full).not.toContain('QUALITY_MATRIX=sampled')
+      expect(full).not.toContain('ASTRO_PARTS=all')
+      expect(full).not.toContain('test:layout ')
+      const layout = recipes('layout', [], path)
+      expect(layout).toContain('scripts/layout-select.ts')
+      expect(layout).not.toContain('test:layout ')
+      expect(recipes('layout', ['CHECK_WHOLE=1'], path)).toContain('test:layout')
+    } finally {
+      rmSync(bin, { recursive: true, force: true })
+    }
   })
 })
