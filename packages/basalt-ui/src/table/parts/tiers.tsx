@@ -62,16 +62,16 @@ function scrolled<T>(
 /** The width of the scrolled columns pinned to one edge. */
 function pinnedPx<T>(model: TableModel<T>, edge: 'start' | 'end'): number {
   return model.plan.columns.reduce(
-    (sum, column) => (scrolled(model, column) && column.pin === edge ? sum + column.widthPx : sum),
+    (sum, column) => (scrolled(model, column) && column.pin === edge ? sum + column.minPx : sum),
     0,
   )
 }
 
-/** The sideways scroll's table width: the scrolled columns at their planned size. */
+/** The sideways scroll's table width: the scrolled columns at their floor (`minPx`), as they are drawn there. */
 export function scrollMinWidth<T>(model: TableModel<T>): CSSProperties {
   const selectPx = model.lead.px
   const px = model.plan.columns.reduce(
-    (sum, column) => (scrolled(model, column) ? sum + column.widthPx : sum),
+    (sum, column) => (scrolled(model, column) ? sum + column.minPx : sum),
     selectPx,
   )
   return {

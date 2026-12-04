@@ -159,7 +159,8 @@ export type EntityOptions<T> = CommonOptions & {
   filter?: 'text'
   /**
    * `'content'` sizes the column to its widest loaded value, name or sub line (floor 18ch, cap
-   * 40ch), instead of a flexible share of what the other columns leave.
+   * 40ch), instead of a flexible share of what the other columns leave. As the table's identity column
+   * it narrows to 24ch before another column leaves a narrow table.
    */
   width?: 'content'
 }

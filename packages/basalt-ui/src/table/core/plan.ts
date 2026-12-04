@@ -12,9 +12,11 @@
  * Priority rules: the identity column is priority 1 and pinned start. More than two priority-1
  * columns demote by declaration order (identity first), one dev warning, never a throw.
  *
- * Give rules: a column sized to its content (`width: 'content'`, reading look, not resized by a reader)
- * narrows from its content width down to `GIVE_CH` before another column leaves: demotion and
- * `fullAt` count that floor (`minPx`), the card threshold still counts the content width.
+ * Give rules: the identity `entity` column sized to its content (`width: 'content'`, reading look, not
+ * resized by a reader) narrows from its content width down to `GIVE_CH` before another column leaves:
+ * demotion, `fullAt`, the scroll width and the pin offsets count that floor (`minPx`), the card
+ * threshold still counts the content width. No other column gives: a link cut short cannot be read, and
+ * a column a tier may hide is drawn at its full width.
  *
  * Tier rules: `fullAt` is the smallest of `FULL_AT_STEPS` (40 px apart up to 800, with 700 between 680 and 720,
  * then 100 to 200 px apart) the visible widths fit and never below the card threshold; a sum above 1800 stays
@@ -84,7 +86,7 @@ export type PlannedColumn = {
   identity: boolean
   visible: boolean
   widthPx: number
-  /** The px the column narrows to in a narrow table: below `widthPx` only for a content column. */
+  /** The px the column narrows to in a narrow table: below `widthPx` only for a content identity. */
   minPx: number
   /**
    * A text-like column (title, text, link, person, tags) not resized by a reader and not sized to a short
@@ -141,7 +143,7 @@ export type PlanOptions = {
   warn?: (message: string) => void
 }
 
-/** The `ch` a `width: 'content'` column narrows to before a column leaves its table. */
+/** The `ch` a `width: 'content'` identity column narrows to before a column leaves its table. */
 export const GIVE_CH = 24
 
 /** The bounds of a `width: 'content'` column in `ch`. */
@@ -334,10 +336,14 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
       !(content[index] !== null && c.content?.short !== undefined),
   )
 
-  // A content column gives way before a column leaves; the grid scrolls sideways instead.
+  // A content identity gives way before a column leaves; the grid scrolls sideways instead.
   const mins = inputs.map((c, index) => {
     const gives =
-      !grid && flexible[index] && c.content !== undefined && c.content.short === undefined
+      !grid &&
+      index === identity &&
+      c.kind === 'entity' &&
+      flexible[index] &&
+      c.content !== undefined
     return gives ? Math.min(widths[index]!, widthPx({ ch: GIVE_CH, flex: false })) : widths[index]!
   })
   const sum = (px: readonly number[], pick: (index: number) => boolean) =>
