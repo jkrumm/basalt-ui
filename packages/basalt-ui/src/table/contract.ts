@@ -105,7 +105,8 @@ export type TableDisplay<K extends ColumnKeys = ColumnKeys> = {
 
 /**
  * The layouts the kit draws itself, all from the one model: `table`; `list`, one line per record
- * from the columns' card slots; `board`, columns by a `select` column whose `commit` a drop calls;
+ * from the columns' card slots; `board`, columns by a `select` column whose `commit` a drop calls,
+ * or read-only by a `status` column with `board: true`;
  * `gallery`, a grid of cards from the same slots. Each is a layout spec the table resolves with its
  * own label, hint and glyph; an app adds its own as a `TableLayoutSpec`.
  */
@@ -507,7 +508,8 @@ export type UseDataTable<
    * `c.actions` column), then Open, Open in new tab and Copy link where its name is a link, and Copy
    * value for the cell hit; with neither actions nor a declared activation it keeps the browser's
    * menu. A board card lists its moves, the row actions, Open and Select, then Open in new tab and
-   * Copy link where the record has an address, with or without actions or an activation. Shift+right
+   * Copy link where the record has an address, with or without actions or an activation (a card of a
+   * read-only board has no moves, and its Open follows its link). Shift+right
    * click, a field, prose and code keep the browser's menu.
    *
    * @default true
@@ -559,8 +561,9 @@ export type UseDataTable<
   /**
    * The layouts a reader may pick in the view row, in toggle order; the view saves the pick's id. A
    * built-in is named by its id, an app's own layout is a `TableLayoutSpec`. One layout draws no
-   * toggle. `board` needs a client table with a `c.select` column (its `commit` is the drop) and is
-   * left out with a dev warning otherwise.
+   * toggle. `board` needs a client table with a `c.select` column (its `commit` is the drop) or a
+   * `c.status` column with `board: true` (read-only: no drag, no move; a card with an address is its
+   * link) and is left out with a dev warning otherwise.
    *
    * @default ['table']
    * @example
