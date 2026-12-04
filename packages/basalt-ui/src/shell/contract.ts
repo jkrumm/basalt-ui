@@ -52,6 +52,8 @@ export type RailBlock =
       id: string
       /** What names it on the collapsed rail: an icon that opens it in a popover. Without it the block leaves the collapsed rail. */
       collapsed?: { label: string; icon: IconComponent }
+      /** `'nav'` after the sections in the scroll region; `'bottom'` pins it above the rail foot. @default 'nav' */
+      placement?: 'nav' | 'bottom'
       render: (box: ShellBox) => ReactNode
     }
 
