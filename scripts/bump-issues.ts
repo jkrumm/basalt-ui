@@ -38,6 +38,31 @@ import type { ImportGraph } from './import-graph'
 const PKG = 'packages/basalt-ui'
 /** One title for every release: `amend` cannot retitle, and the open Issue is found by it. */
 export const TITLE = 'Bump basalt-ui to the latest 3.x release'
+
+const WORD: Record<string, string> = {
+  '0': 'zero',
+  '1': 'one',
+  '2': 'two',
+  '3': 'three',
+  '4': 'four',
+  '5': 'five',
+  '6': 'six',
+  '7': 'seven',
+  '8': 'eight',
+  '9': 'nine',
+}
+
+/**
+ * The signal title of one release. Intake fingerprints a signal by its repo and title with digits and punctuation
+ * dropped, so `3.4.0` and `3.5.0` alone would be one fingerprint: the version is spelled in words too.
+ */
+export function signalTitle(version: string): string {
+  const spelled = version
+    .split('.')
+    .map((part) => [...part].map((char) => WORD[char] ?? char).join(' '))
+    .join(' point ')
+  return `Bump basalt-ui to ${version} (${spelled})`
+}
 const SKIPPED_REPOS = /^(?:basalt-ui|basalt-trial-.*)$/
 const VENDORED = /(?:^|\/)(?:node_modules|vendor|dist|\.claude|\.agents)\//
 /** What can import basalt-ui or hold a waiver. The census reads ts, tsx, astro and css; the rest is read here. */
@@ -57,10 +82,22 @@ export interface Factory {
   openIssues(repo: string): { id: string; title: string }[]
   file(repo: string, title: string, key: string, facts: Facts): string
   amend(id: string, facts: Facts, reason: string): void
-  signal(repo: string, title: string, text: string): void
+  /** What intake answered the signal with. */
+  signal(repo: string, title: string, text: string): SignalAnswer
 }
 
 export class Forbidden extends Error {}
+
+/** Intake dropped the signal, a repeat of an Issue closed within the window: the app gets no Issue from this release. */
+export class Dropped extends Error {}
+
+/** `factory signal file`'s answer (intake's `SignalAck`): the fields this step reads. */
+export type SignalAnswer = {
+  outcome: string
+  detail: string
+  issue: string | null
+  reason: string | null
+}
 
 export type Facts = Record<'why' | 'what' | 'change' | 'acceptance' | 'decided' | 'not', string>
 
@@ -535,13 +572,23 @@ export function fileBump(factory: Factory, repo: string, version: string, facts:
     return `filed ${factory.file(repo, TITLE, `basalt-bump-${repo}-${version}`, facts)}`
   } catch (error) {
     if (!(error instanceof Forbidden)) throw error
-    // A lead's token: triage files the signal and merges it into an open duplicate.
+    // A lead's token: intake files the signal, or merges it into an open Issue, and the answer says which.
     const text = Object.entries(facts)
       .map(([key, value]) => `${key}: ${value}`)
       .join('\n')
-    factory.signal(repo, TITLE, text)
-    return 'filed a signal (this token may not file or amend Issues)'
+    return answered(factory.signal(repo, signalTitle(version), text))
   }
+}
+
+/** What intake did with a signal: filed, or merged into an open Issue. Any other answer is not filed: an error. */
+function answered(answer: SignalAnswer): string {
+  if (answer.outcome === 'filed') return `signal filed as ${answer.issue ?? 'an Issue'}`
+  if (answer.outcome === 'amended') {
+    return `signal merged into open ${answer.issue ?? 'an Issue'} (${answer.detail})`
+  }
+  const why = answer.reason ?? answer.detail
+  if (answer.outcome === 'dropped') throw new Dropped(`intake dropped the signal: ${why}`)
+  throw new Error(`intake answered the signal ${answer.outcome}: ${why}`)
 }
 
 function factoryCli(args: string[], input?: string): unknown {
@@ -580,7 +627,7 @@ const cli: Factory = {
   },
   signal: (repo, title, text) => {
     const args = ['signal', 'file', '--from', 'agent:basalt-ui', '--repo', repo, '--title', title]
-    factoryCli([...args, '--text', text])
+    return factoryCli([...args, '--text', text]) as SignalAnswer
   },
 }
 
@@ -607,7 +654,11 @@ export function run(
     try {
       print(`  ${fileBump(factory, v.repo, version, v.facts)}`)
     } catch (error) {
-      failed.push(`${v.repo}: not filed: ${(error as Error).message}`)
+      const rerun =
+        error instanceof Dropped
+          ? `; rerun: bun scripts/bump-issues.ts --from ${options.from} --to ${options.to}`
+          : ''
+      failed.push(`${v.repo}: not filed: ${(error as Error).message}${rerun}`)
     }
   }
   if (verdicts.length === 0) print('no 3.x app found')
