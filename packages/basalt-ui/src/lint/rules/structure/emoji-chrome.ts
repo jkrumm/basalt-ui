@@ -15,7 +15,7 @@ import { isTestFile, topLevelConsts } from '../../factory'
 import type { Node, Visitor } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { defineRules } from '../../rule-table'
-import { child, children, isNode, nameOf } from './ast'
+import { child, children, isNode, nameOf, unwrapped } from './ast'
 
 /** The arrow ranges, in and outside the pictograph blocks, and the three legal marks. */
 const TYPOGRAPHY =
@@ -198,7 +198,7 @@ const label: AstForm = {
           if (LIST_PROPS.has(name) || PART_LISTS[tag] === name) list(child(value, 'expression'))
           // A `SiteTabs` tab is its own label, a bare string.
           if (tag === 'SiteTabs' && name === 'tabs') {
-            const array = child(value, 'expression')
+            const array = unwrapped(child(value, 'expression'))
             const items = array?.type === 'Identifier' ? consts.get(array['name'] as string) : array
             for (const item of items ? children(items, 'elements') : []) read(item, consts, 'tab')
           }
