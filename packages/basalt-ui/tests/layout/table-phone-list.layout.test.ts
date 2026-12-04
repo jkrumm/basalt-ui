@@ -1,7 +1,7 @@
 /**
  * The table's phone projection at 390 (`phone: 'cards'`, the default): a list row. The title over up to
- * two muted meta values with no header prefix, the answering meter at the right edge centred over both
- * lines, every other column behind the tap; `phone: 'fields'` still prints each value with its header.
+ * two muted meta values (three when three columns name `card: 'meta'`) with no header prefix, the
+ * answering meter at the right edge centred over the lines, every other column behind the tap; `phone: 'fields'` still prints each value with its header.
  * Fixture: `fixture/kit-expr14-phone-list-fixture.tsx`.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
