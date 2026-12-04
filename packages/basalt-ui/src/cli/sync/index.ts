@@ -164,7 +164,7 @@ export function sync(opts: SyncOptions = {}, invocationCwd: string = process.cwd
       console.log(`  ${path}${shadowed.has(path) ? `: ${shadowNote(path)}` : ''}`)
   }
   for (const problem of install.problems) console.error(`✖ basalt-ui sync: ${problem}`)
-  const note = opts.note === false ? null : sessionNote(before, bases, agents)
+  const note = opts.note === false ? null : sessionNote(before, bases, agents, sibling?.prefix)
   if (note !== null) console.log(`\n${note}`)
   return ejects.conflicts.length + ejects.errors.length + install.problems.length === 0 ? 0 : 1
 }

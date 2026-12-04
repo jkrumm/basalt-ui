@@ -765,6 +765,29 @@ describe('init: the budget, the install and the seeds', () => {
     expect(JSON.stringify(pkg)).not.toMatch(/"\^/)
   })
 
+  it("a sibling app takes the repo root's exact-version setting", async () => {
+    const root = repo({ 'bunfig.toml': '[install]\nexact = true\n', 'bun.lock': '' })
+    put(root, 'package.json', JSON.stringify({ name: 'root' }))
+    put(root, 'apps/web/package.json', JSON.stringify({ name: 'web', basalt: { sibling: true } }))
+    const app = join(root, 'apps/web')
+    await runInit(['--profile', 'app', '--root', 'src'], app, {
+      run: (command) => {
+        if (command.includes('oxfmt')) return true
+        const add = command.includes('--dev') ? 'devDependencies' : 'dependencies'
+        const pkg = JSON.parse(read(app, 'package.json'))
+        for (const spec of command.filter((a) => /^@?[^@]+@/.test(a))) {
+          const name = spec.slice(0, spec.lastIndexOf('@'))
+          pkg[add] = { ...pkg[add], [name]: spec.slice(name.length + 1) }
+          put(app, `node_modules/${name}/package.json`, JSON.stringify({ name, version: '9.8.7' }))
+        }
+        put(app, 'package.json', JSON.stringify(pkg, null, 2))
+        return true
+      },
+      doctor: async () => 0,
+    })
+    expect(JSON.stringify(JSON.parse(read(app, 'package.json')))).not.toMatch(/"\^/)
+  })
+
   it('--no-install runs no command and prints it', async () => {
     const dir = repo()
     const { code, commands, log } = await runInit(['--profile', 'tokens', '--no-install'], dir)
@@ -1709,6 +1732,18 @@ describe('init: the session note', () => {
     expect(note).not.toMatch(/continue in a new session|stop here|before you write/i)
     const second = await runInit(argv, dir)
     expect(second.log).not.toContain('Agent sessions:')
+  })
+
+  it("a sibling's note lists the files it placed, not the old app's", async () => {
+    const root = repo()
+    put(root, '.claude/skills/basalt-app/SKILL.md', '# old\n')
+    put(root, '.claude/agents/basalt-design-reviewer.md', '# old\n')
+    put(root, 'apps/web/package.json', JSON.stringify({ name: 'web', basalt: { sibling: true } }))
+    const { log } = await runInit(['--profile', 'app', '--root', 'src'], join(root, 'apps/web'))
+    const note = log.slice(log.indexOf('An agent that cannot start a new session'))
+    expect(note).toContain('.claude/skills/basalt-v3-app/SKILL.md')
+    expect(note).not.toContain('.claude/skills/basalt-app/SKILL.md')
+    expect(note).not.toContain('.claude/agents/basalt-design-reviewer.md')
   })
 
   it('names no agent product or terminal', () => {

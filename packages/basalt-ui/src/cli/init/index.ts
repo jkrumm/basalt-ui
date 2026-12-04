@@ -36,6 +36,7 @@ import {
 import { VITE_CONFIGS } from '../router-wiring'
 import { isSiblingApp, undeclaredInstall } from '../resolver'
 import { readIfExists } from '../source-text'
+import { siblingOf } from '../sync/sibling'
 import { retireLegacy } from './upgrade'
 import type { Manifest, Profile } from '../manifest'
 import {
@@ -374,7 +375,10 @@ export async function init(
       ? 'next: the agent continues with the basalt-site skill: fix each line doctor printed, then run doctor again until it passes.'
       : 'next: the agent continues with the basalt-app skill (references/setup.md): fix each line doctor printed, then run doctor again until it passes.',
   )
-  const note = sessionNote(before, bases, agentsAt)
+  const written = readManifest(root)
+  const placedBy =
+    written !== null && 'manifest' in written ? siblingOf(root, written.manifest) : null
+  const note = sessionNote(before, bases, agentsAt, placedBy?.prefix)
   if (note !== null) console.log(`\n${note}`)
   if (ctx.problems.length === 0) return 0
   for (const problem of ctx.problems) console.error(`✖ basalt-ui init: ${problem}`)
