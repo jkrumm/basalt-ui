@@ -17,3 +17,32 @@ export function Parts(): ReactElement {
     />
   )
 }
+
+/** A versus page's facts: a row header, sentence cells that wrap, and a dated source under a claim. */
+export function Facts(): ReactElement {
+  return (
+    <SiteDataTable
+      label="Facts"
+      columns={[
+        { key: 'topic', label: 'Topic', rowHeader: true, wrap: true },
+        { key: 'claim', label: 'What they say', wrap: true },
+        { key: 'ours', label: 'Ours', wrap: true },
+      ]}
+      rows={[
+        {
+          topic: 'Players on the free plan',
+          claim: {
+            value: 'Free: up to 10 participants in the comparison table, 10 per room on the card.',
+            source: {
+              href: 'https://example.com/pricing',
+              label: 'example.com/pricing',
+              date: '2026-11-22',
+              dateLabel: 'Read on',
+            },
+          },
+          ours: '30 players per room.',
+        },
+      ]}
+    />
+  )
+}

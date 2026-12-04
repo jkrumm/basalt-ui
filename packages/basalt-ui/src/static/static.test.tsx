@@ -272,7 +272,12 @@ const PARTS: Record<string, ReactElement> = {
         { key: 'name', label: S('name') },
         { key: 'size', label: S('size'), kind: 'number' },
       ]}
-      rows={[{ name: S('row'), size: 71500 }]}
+      rows={[
+        {
+          name: { value: S('row'), source: { href: '/a', label: S('source') } },
+          size: 71500,
+        },
+      ]}
     />
   ),
   SiteNav: (

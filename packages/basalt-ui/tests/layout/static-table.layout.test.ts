@@ -17,7 +17,7 @@ import {
   initLayoutSuite,
   openDocument,
 } from './harness'
-import { Parts } from './fixture/static-table-parts'
+import { Facts, Parts } from './fixture/static-table-parts'
 import { finishMeasurement, measureAnchor } from '../../src/cli/shot/measure'
 
 const ready = await initLayoutSuite()
@@ -51,7 +51,7 @@ beforeAll(() => {
     '<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
     '<meta name="viewport" content="width=device-width, initial-scale=1" /><title>static-table</title>' +
     `<style>${readFileSync(cssOut, 'utf8')}</style></head>` +
-    `<body>${renderToString(createElement(Parts))}</body></html>`
+    `<body>${renderToString(createElement(Parts))}${renderToString(createElement(Facts))}</body></html>`
 })
 
 afterAll(() => {
@@ -78,6 +78,26 @@ layout('static table', () => {
     expect(look.textCell).not.toBe('right')
     expect(look.spacing).toBe('separate')
     expect(look.caption).toBe('bottom')
+  })
+
+  test('a row header reads like its cells and a sentence wraps on a phone', async () => {
+    const page = await openDocument(document_, PHONE)
+    await page.settle()
+    const look = await page.raw.evaluate(() => {
+      const table = document.querySelectorAll('table')[1]!
+      const head = table.querySelector('tbody th[scope="row"]')!
+      const claim = table.querySelector('tbody td')!
+      return {
+        align: getComputedStyle(head).textAlign,
+        headTop: getComputedStyle(head).verticalAlign,
+        claimTop: getComputedStyle(claim).verticalAlign,
+        claimHeight: claim.getBoundingClientRect().height,
+      }
+    })
+    expect(look.align).toBe('left')
+    expect(look.headTop).toBe('top')
+    expect(look.claimTop).toBe('top')
+    expect(look.claimHeight).toBeGreaterThan(60)
   })
 
   for (const viewport of [DESKTOP_1440, PHONE]) {
