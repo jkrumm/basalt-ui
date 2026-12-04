@@ -51,7 +51,7 @@ own source by a `no-restricted-imports` override; `@tanstack/charts/react` is im
 `src/charts/host.tsx` alone (the same override, lifted for that one file). Why it exists: `docs/agents/layering.md`.
 
 **Agent and model output** goes through `basalt-ui/content` with `contentTrust="untrusted"`: no `<img>`
-(`images="same-origin"` admits relative srcs), links only to same-origin, https:, mailto: and tel:, and no
+(`images="same-origin"` admits relative srcs, `images={{ hosts }}` also `https:` on those hosts), links only to same-origin, https:, mailto: and tel:, and no
 `sanitize` or `rehypePlugins`. `contentTrust` is required and independent of `streaming`, a rendering mode only;
 a missing or unknown value renders as untrusted. `contentTrust="trusted"` takes `sanitize` (`allowTags`,
 `allowAttrs` additions over a fixed policy that runs last) and `rehypePlugins`.

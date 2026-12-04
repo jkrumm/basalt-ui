@@ -11,7 +11,9 @@
  *
  * Pipeline: remark-gfm + consumer remark plugins, (trusted) consumer rehype plugins, then
  * `rehype-sanitize` LAST so nothing a plugin injects outruns it. `urlTransform` applies the parser
- * policy from `core/url` to links and images alike.
+ * policy from `core/url` to links and images alike. An untrusted image loads only as `images` says
+ * (none, same origin, or also `https:` from listed hosts); a refused one arrives at the `img` part
+ * with no `src` and the refused URL in `data-blocked-src`.
  *
  * Streaming: the text is split into blocks; every block but the last is a `memo`ised component
  * keyed by position, so a new token re-renders only the tail, which is repaired by `remend` first.
@@ -32,6 +34,7 @@ import type { FenceRenderers } from './contract'
 import { FenceTrust } from './fence-trust'
 import { FenceSettled, createFencePre } from './fences'
 import { HeadingSlugs, createHeadingComponents } from './headings'
+import { isAllowedImageUrl } from './image-policy'
 import { createSanitizeSchema } from './sanitize'
 import type { SanitizeAdditions } from './sanitize'
 
@@ -51,8 +54,13 @@ export type MarkdownProps = MarkdownBase &
   (
     | {
         contentTrust: 'untrusted'
-        /** `'none'` (default) renders an image's alt text only; `'same-origin'` allows relative srcs. */
-        images?: 'none' | 'same-origin'
+        /**
+         * `'none'` (default) renders an image's alt text only; `'same-origin'` allows relative srcs;
+         * `{ hosts }` also allows `https:` srcs on those hosts (`images.example.com`,
+         * `*.example.com`). Model text can put data in an image URL: list only hosts you trust with it.
+         * An own `img` part passes the `referrerPolicy` it receives to its `<img>`.
+         */
+        images?: 'none' | 'same-origin' | { hosts: readonly string[] }
         sanitize?: never
         rehypePlugins?: never
       }
@@ -100,21 +108,54 @@ type Pipeline = {
   trust: UrlTrust
 }
 
-function buildUrlTransform(trust: UrlTrust, images: 'none' | 'same-origin'): UrlTransform {
-  return (url, key) => {
+// What the `images` prop resolves to: `null` shows no image, a list (empty for `'same-origin'`)
+// allows relative srcs plus `https:` on its hosts. A string, so the pipeline memo survives a caller
+// that builds `{ hosts }` on every render.
+function imageHostsKey(images: unknown): string | null {
+  if (images === 'same-origin') return ''
+  const hosts = (images as { hosts?: unknown } | null | undefined)?.hosts
+  return Array.isArray(hosts) ? hosts.filter((host) => typeof host === 'string').join(' ') : null
+}
+
+// Runs after the sanitizer on the hast node itself, so what it writes reaches the element part: a
+// refused image keeps its URL as `data-blocked-src`, a remote one sends no referrer.
+function buildUrlTransform(trust: UrlTrust, hosts: readonly string[] | null): UrlTransform {
+  return (url, key, node) => {
     if (key !== 'src') return safeUrl(url, trust)
-    if (trust === 'trusted') return safeUrl(url, trust)
-    return images === 'same-origin' ? safeRelativeUrl(url, trust) : null
+    const isImage = node.tagName === 'img'
+    if (trust === 'untrusted' && isImage && hosts !== null && isAllowedImageUrl(url, hosts)) {
+      node.properties['referrerPolicy'] = 'no-referrer'
+      return url
+    }
+    const allowed =
+      trust === 'trusted'
+        ? safeUrl(url, trust)
+        : hosts === null
+          ? null
+          : safeRelativeUrl(url, trust)
+    // remend's placeholder for a half-streamed destination is no URL the text wrote.
+    if (allowed === null && isImage && url !== '' && !url.startsWith('streamdown:')) {
+      node.properties['dataBlockedSrc'] = url
+    }
+    return allowed
   }
 }
 
-const UNTRUSTED_SCHEMA = createSanitizeSchema()
+// Untrusted also drops `srcset`, which no URL policy reads: markdown cannot write one, but a remark
+// plugin that copies text into element properties could.
+const BASE_SCHEMA = createSanitizeSchema()
+const UNTRUSTED_SCHEMA = { ...BASE_SCHEMA, attributes: { ...BASE_SCHEMA.attributes, source: [] } }
+
+function schemaFor(trusted: boolean, sanitize: SanitizeAdditions | undefined) {
+  if (!trusted) return UNTRUSTED_SCHEMA
+  return sanitize ? createSanitizeSchema(sanitize) : BASE_SCHEMA
+}
 const HEADINGS = createHeadingComponents()
 
 function usePipeline(props: MarkdownProps): Pipeline {
   const { components, remarkPlugins, fenceRenderers } = props
   const trusted = props.contentTrust === 'trusted'
-  const images = !trusted && props.images === 'same-origin' ? 'same-origin' : 'none'
+  const hostsKey = trusted ? null : imageHostsKey(props.images)
   const sanitize = trusted ? props.sanitize : undefined
   const rehypePlugins = trusted ? props.rehypePlugins : undefined
 
@@ -123,19 +164,22 @@ function usePipeline(props: MarkdownProps): Pipeline {
       remarkPlugins: [remarkGfm, ...(remarkPlugins ?? [])],
       rehypePlugins: [
         ...(rehypePlugins ?? []),
-        [rehypeSanitize, sanitize ? createSanitizeSchema(sanitize) : UNTRUSTED_SCHEMA],
+        [rehypeSanitize, schemaFor(trusted, sanitize)],
       ] as RehypePlugins,
       components: {
         a: LinkRenderer,
-        img: trusted || images === 'same-origin' ? ImageRenderer : AltText,
+        img: trusted || hostsKey !== null ? ImageRenderer : AltText,
         ...HEADINGS,
         pre: createFencePre(fenceRenderers),
         ...components,
       },
-      urlTransform: buildUrlTransform(trusted ? 'trusted' : 'untrusted', images),
+      urlTransform: buildUrlTransform(
+        trusted ? 'trusted' : 'untrusted',
+        hostsKey === null ? null : hostsKey.split(' ').filter(Boolean),
+      ),
       trust: trusted ? 'trusted' : 'untrusted',
     }),
-    [trusted, images, sanitize, rehypePlugins, remarkPlugins, components, fenceRenderers],
+    [trusted, hostsKey, sanitize, rehypePlugins, remarkPlugins, components, fenceRenderers],
   )
 }
 

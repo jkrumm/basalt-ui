@@ -8,6 +8,14 @@ Code fences render as `CodeBlock`, highlighted by shiki once the block is settle
 `fenceRenderers` adds a language: return `undefined` to decline, `null` to render nothing; a throw leaves the code on screen.
 `Callout`, `Toc` and `ArticleLayout` come from `basalt-ui/page` and load none of the markdown stack.
 
+Your own parts and syntax go through `components` (react-markdown's element map: `a`, `img`, `table`, any tag)
+and `remarkPlugins`; the sanitizer and the URL policy still run after them. Declare both maps at module level,
+so a part keeps its DOM nodes across renders. Untrusted images show alt text only unless `images` is
+`'same-origin'` or `{ hosts }` (`https:` on `images.example.com` or `*.example.com`; list only hosts you
+trust with what the text can put in a URL). Your `img` part gets a refused image without `src`, its URL in
+`data-blocked-src`: show it as words, never load it. A listed host's image arrives with `referrerPolicy`:
+pass it to your `<img>`, or the request carries a referrer.
+
 ```tsx
 import { CodeBlock, Markdown } from 'basalt-ui/content'
 import { ArticleLayout, Callout } from 'basalt-ui/page'
