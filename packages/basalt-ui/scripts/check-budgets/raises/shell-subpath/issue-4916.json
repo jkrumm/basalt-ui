@@ -1,0 +1,5 @@
+{
+  "by": 100,
+  "consumer": "rb's tab and history must stay neutral (Issue 4916): AppShell's documentTitle and the announcer reading the composed title reach the shell barrel, which measures 201939 B, 59 B over the prior ceiling; the 100 B raise leaves 41 B of headroom",
+  "repo": "rb"
+}
