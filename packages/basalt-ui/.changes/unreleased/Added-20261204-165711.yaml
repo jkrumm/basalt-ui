@@ -1,0 +1,5 @@
+kind: Added
+body: RowList marks the active row and its inline actions with a current surface.
+time: 2026-12-04T16:57:11.936406+01:00
+custom:
+    Issues: "4864"

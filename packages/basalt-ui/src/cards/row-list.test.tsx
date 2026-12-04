@@ -192,6 +192,38 @@ describe('RowList inline actions', () => {
     { label: 'Retro', href: 'https://example.com/room/2' },
   ]
 
+  test('the active key marks and fills the whole row including its inline actions', () => {
+    const { container, rerender } = draw({
+      items: [
+        { key: 'a', label: 'Team', href: 'https://example.com/a' },
+        { key: 'b', label: 'Retro', href: 'https://example.com/b' },
+      ],
+      active: 'b',
+      actions: [pin],
+      inlineActions: 1,
+    })
+    const rows = container.querySelectorAll('[data-slot="row-list-row"]')
+    expect(rows[0]!.classList.contains('bg-accent')).toBe(false)
+    expect(rows[0]!.querySelector('[aria-current]')).toBeNull()
+    expect(rows[1]!.classList.contains('bg-accent')).toBe(true)
+    expect(
+      rows[1]!.querySelector('[data-slot="row-list-target"]')?.getAttribute('aria-current'),
+    ).toBe('true')
+    expect(
+      rows[1]!.querySelector('[data-slot="row-list-actions"] [data-slot="button"]'),
+    ).toBeTruthy()
+    rerender(
+      <RowList
+        title="Open Issues"
+        items={[{ label: 'Retro', onClick: () => undefined }]}
+        active="Retro"
+      />,
+    )
+    expect(container.querySelector('button[aria-current="true"]')).toBeTruthy()
+    rerender(<RowList title="Open Issues" items={[{ label: 'Retro' }]} active="Retro" />)
+    expect(container.querySelector('[aria-current="true"]')?.textContent).toBe('Retro')
+  })
+
   test('draws no button unless inlineActions asks, and the menu is unchanged', () => {
     const { container } = draw({ items: rooms, actions: [pin] })
     expect(

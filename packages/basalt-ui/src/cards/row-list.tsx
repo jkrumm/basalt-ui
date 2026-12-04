@@ -53,6 +53,8 @@ export type RowListProps<I = unknown> = FrameHead &
   FrameState & {
     /** Rows in display order: the list never re-sorts. */
     items: readonly RowListItem[]
+    /** The key of the row shown in the detail; defaults to the row's label when it has no key. */
+    active?: string | null | undefined
     /** The body holds this many rows of height at every phase; more rows scroll. Default 5. */
     bodyRows?: ListRows
     /**
@@ -169,9 +171,9 @@ function RowButtons({
   )
 }
 
-type RowProps = { item: RowListItem; mono: boolean; lines: 1 | 2 }
+type RowProps = { item: RowListItem; mono: boolean; lines: 1 | 2; current: boolean }
 
-function Row({ item, mono, lines }: RowProps): ReactElement {
+function Row({ item, mono, lines, current }: RowProps): ReactElement {
   const indent = item.indent ?? 0
   const content = (
     <>
@@ -222,7 +224,12 @@ function Row({ item, mono, lines }: RowProps): ReactElement {
   const row = cn(ROW_BASE, ROW_HEIGHT[lines])
   if (item.href !== undefined) {
     return (
-      <AppLink data-slot="row-list-target" href={item.href} className={cn(row, TARGET)}>
+      <AppLink
+        data-slot="row-list-target"
+        href={item.href}
+        aria-current={current ? 'true' : undefined}
+        className={cn(row, TARGET)}
+      >
         {content}
       </AppLink>
     )
@@ -233,13 +240,18 @@ function Row({ item, mono, lines }: RowProps): ReactElement {
         data-slot="row-list-target"
         type="button"
         onClick={item.onClick}
+        aria-current={current ? 'true' : undefined}
         className={cn(row, TARGET)}
       >
         {content}
       </button>
     )
   }
-  return <div className={row}>{content}</div>
+  return (
+    <div aria-current={current ? 'true' : undefined} className={row}>
+      {content}
+    </div>
+  )
 }
 
 /**
@@ -276,7 +288,7 @@ function Row({ item, mono, lines }: RowProps): ReactElement {
  * />
  */
 export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
-  const { items, phase, empty, focus, title, subtitle, icon, info, headingLevel } = props
+  const { items, active, phase, empty, focus, title, subtitle, icon, info, headingLevel } = props
   const link = useRowsLink(focus, items, keyOf)
   const [at, setAt] = useState<number | null>(null)
   const enter = (row: number): void => {
@@ -367,13 +379,24 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                               item.onClick === undefined && { tabIndex: 0 })}
                             className={cn(
                               'rounded-chip focus-ring focus-visible:-outline-offset-2',
+                              active !== null &&
+                                active !== undefined &&
+                                keyOf(item) === active &&
+                                'bg-accent',
                               inline.length > 0 && 'flex items-center',
                               'data-popup-open:[&>:first-child]:bg-accent',
                               link !== undefined && '[&[data-focused]>:first-child]:bg-accent',
                               hairline && 'border-b border-grid last:border-b-0',
                             )}
                           >
-                            <Row item={item} mono={mono} lines={lines} />
+                            <Row
+                              item={item}
+                              mono={mono}
+                              lines={lines}
+                              current={
+                                active !== null && active !== undefined && keyOf(item) === active
+                              }
+                            />
                             {inline.length > 0 && <RowButtons item={item} actions={inline} />}
                           </li>
                         )}

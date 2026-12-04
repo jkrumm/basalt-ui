@@ -33,6 +33,7 @@ RowList<I = unknown>(props: RowListProps<I>): ReactElement
   phase?: Phase | QueryStateLike
   empty?: Empty | null
   items: readonly RowListItem[]  // Rows in display order: the list never re-sorts
+  active?: string | null  // The key of the row shown in the detail; defaults to the row's label when it has no key
   bodyRows?: number  // The body holds this many rows of height at every phase; more rows scroll
   actions?: readonly Action<RowListItem>[]  // What a row offers: a right click, a long press and Shift+F10 on it list these, then Open for a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value for one with a `value`
   inlineActions?: 2 | 3 | 1  // How many of the `actions` that carry an `icon` also draw as icon buttons at the row's end, in order, so a reader on a touch screen reaches them without a long press: 1, 2 or 3
