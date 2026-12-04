@@ -22,6 +22,7 @@ const SHIM = `import { appendFileSync, readFileSync } from 'node:fs'
 const input = JSON.parse(readFileSync(0, 'utf8'))
 appendFileSync(new URL('seen.jsonl', import.meta.url), JSON.stringify([process.argv[2], input]) + '\\n')
 const answer = JSON.parse(readFileSync(new URL('answer.json', import.meta.url), 'utf8'))
+process.stdout.write(answer.stdout)
 process.stderr.write(answer.stderr)
 process.exit(answer.status)
 `
@@ -40,8 +41,8 @@ async function load(harness: 'opencode' | 'pi') {
   mkdirSync(join(root, '.basalt'))
   const shim = join(root, '.basalt/hook.mjs')
   writeFileSync(shim, SHIM)
-  const answer = (status: number, stderr = ''): void =>
-    writeFileSync(join(root, '.basalt/answer.json'), JSON.stringify({ status, stderr }))
+  const answer = (status: number, stderr = '', stdout = ''): void =>
+    writeFileSync(join(root, '.basalt/answer.json'), JSON.stringify({ status, stderr, stdout }))
   answer(0)
   const seen = (): [string, Record<string, unknown>][] => {
     const log = join(root, '.basalt/seen.jsonl')
@@ -117,18 +118,28 @@ describe('the OpenCode plugin', () => {
     expect(texts[0]).toContain('the shim did not run (exit 1), so the edit is allowed')
   })
 
-  it('passes on the shim line of an exit 0 and drops a runtime warning', async () => {
+  it('passes on the context of an exit 0 and drops what is only on stderr', async () => {
     const { answer, handlers } = await load('opencode')
-    const added = async (stderr: string): Promise<string[]> => {
-      answer(0, stderr)
+    const added = async (stderr: string, stdout = ''): Promise<string[]> => {
+      answer(0, stderr, stdout)
       const write = call('write', { path: 'a.ts' })
       await handlers['execute.after']!(write)
       return write.result.content.slice(1).map((p) => p.text)
     }
     expect(await added('(node:1) ExperimentalWarning: x\n')).toEqual([])
-    expect(
-      await added('basalt hook: basalt-ui is not installed, so the edit is allowed.\n'),
-    ).toEqual(['basalt hook: basalt-ui is not installed, so the edit is allowed.'])
+    const context = JSON.stringify({ hookSpecificOutput: { additionalContext: 'load it' } })
+    expect(await added('', context)).toEqual(['load it'])
+  })
+
+  it('tells each session once that the shim did not run', async () => {
+    const { shim, handlers } = await load('opencode')
+    rmSync(shim)
+    const added = async (sessionID: string): Promise<number> => {
+      const write = { ...call('write', { path: 'a.ts' }), sessionID }
+      await handlers['execute.after']!(write)
+      return write.result.content.length - 1
+    }
+    expect([await added('a'), await added('a'), await added('b')]).toEqual([1, 0, 1])
   })
 })
 
