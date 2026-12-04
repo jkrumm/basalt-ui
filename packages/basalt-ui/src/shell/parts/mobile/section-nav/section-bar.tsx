@@ -1,7 +1,7 @@
 /**
- * The section bar: full width at the bottom, one slot per nav section (its icon, its name, the
- * summed badge of its items), then More when the rail behind it holds anything the bar does not. A section of one destination is a link; any other opens that
- * section's tray. The bar is the shell's footer row, so main ends where it begins; a focused
+ * The section bar: full width at the bottom, one slot per nav section or marked item (`model.ts`
+ * picks them; its icon, its name, the summed badge of its rows), then More when the rail behind it
+ * holds anything the bar does not. A slot of one destination is a link; any other opens its tray. The bar is the shell's footer row, so main ends where it begins; a focused
  * text field takes it out of the way of the keyboard.
  */
 import type { ReactElement } from 'react'
