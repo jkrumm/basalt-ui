@@ -209,6 +209,7 @@ export function AppShell<N extends DefinedNav>({
   favorites,
   storageKey = DEFAULT_STORAGE_KEY,
   compactHeader = 'show',
+  titleCount,
   chrome = 'web',
   frame = 'panel',
   layout = 'rail',
@@ -276,7 +277,7 @@ export function AppShell<N extends DefinedNav>({
   // is "Not found", not the nearest nav item.
   const fallbackLabel = missing ? t('shell.notFound') : activeLabel
   const pageTitle = typeof titleClaim === 'string' ? titleClaim : fallbackLabel
-  useDocumentTitle(composeTitle(pageTitle, brand.name))
+  useDocumentTitle(composeTitle(pageTitle, brand.name, titleCount))
   const announcement = useRouteAnnouncement(pathname)
   useRouteFocus(pathname)
 

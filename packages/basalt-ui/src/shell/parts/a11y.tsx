@@ -24,9 +24,13 @@ import { shell } from '../../core/messages/shell'
 
 export { SHELL_MAIN_ID }
 
-/** The document title: the page's title, a separator and the brand. */
-export function composeTitle(page: string | undefined, brand: string): string {
-  return page === undefined || page === '' ? brand : `${page} · ${brand}`
+/**
+ * The document title: the page's title, a separator and the brand, with a live count ahead of it
+ * when the shell is given one: `(3) Needs you · Factory`. One write, so no second writer.
+ */
+export function composeTitle(page: string | undefined, brand: string, count?: number): string {
+  const name = page === undefined || page === '' ? brand : `${page} · ${brand}`
+  return count === undefined ? name : `(${count}) ${name}`
 }
 
 /**
