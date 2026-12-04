@@ -1,0 +1,5 @@
+kind: Changed
+body: The unsaved-changes dot on a saved view tab is neutral ink, All rows never carries one, and unsavedDot={false} (useTableViews, TableToolbar) hides it.
+time: 2026-12-04T20:54:37.434418+01:00
+custom:
+    Issues: "4891"

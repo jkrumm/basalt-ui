@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
-import type { ComponentType, CSSProperties, ReactElement, ReactNode } from 'react'
+import type { ComponentType, CSSProperties, ReactElement, ReactNode, RefObject } from 'react'
 import { cn } from '../core/cn'
 import { useFormat } from '../core/format'
 import { landing } from '../core/drag-landing'
@@ -114,8 +114,9 @@ export function applyMove<C extends string, T extends { id: string }>(
  * something else moves the items (a server, a pipeline), `move="static"` draws a read-only board:
  * no drag, no move in a menu and no `onMove`. A card held near the edge of the board, of a column or of the window scrolls it. While a card is dragged it stays in place at 40 %, a tilted copy follows the pointer, the
  * column under it takes a brand border and a line marks the slot. Each move is said in a polite
- * live region and focus goes back to the moved card's menu. Columns scroll sideways in one region;
- * below the regular container tier only `active` shows.
+ * live region and focus goes back to the moved card's menu. From the regular container tier the
+ * columns share the board's width, each 12 to 18 rem; where they still do not fit they scroll
+ * sideways in one region whose clipped edge fades. Below the regular tier only `active` shows.
  *
  * @useWhen work items sit in states read as columns: a pipeline or an issue flow, moved by the user or (move="static") by the system
  * @neverWhen the items are rows to compare (use DataTable) or the states are few and read as one list (a grouped list)
@@ -144,6 +145,8 @@ export function Board<C extends string, T extends { id: string; title: string }>
     setOwn(column as C)
     onActiveChange?.(column as C)
   }
+  const scroller = useRef<HTMLDivElement>(null)
+  const more = useClippedEdges(scroller)
   const lanes: ColumnRef<C>[] = columns.map((col) => ({
     id: col.id,
     label: col.label,
@@ -243,6 +246,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
       data-slot="board"
       data-board={scope}
       className="@container flex min-w-0 flex-col gap-2.5"
+      style={{ '--basalt-board-lanes': columns.length } as CSSProperties}
     >
       {columns.length > 1 && shown !== undefined && (
         <div className="@regular:hidden">
@@ -256,7 +260,15 @@ export function Board<C extends string, T extends { id: string; title: string }>
           />
         </div>
       )}
-      <ScrollArea orientation="horizontal" aria-label={label}>
+      <ScrollArea
+        ref={scroller}
+        orientation="horizontal"
+        aria-label={label}
+        {...(more.left && { 'data-more-left': '' })}
+        {...(more.right && { 'data-more-right': '' })}
+        // A mask clips an outline too, so a focused region drops its fade.
+        className="[--basalt-board-fade-left:0px] [--basalt-board-fade-right:0px] not-focus-visible:data-more-left:[--basalt-board-fade-left:2.5rem] not-focus-visible:data-more-right:[--basalt-board-fade-right:2.5rem] not-focus-visible:[mask-image:linear-gradient(to_right,transparent,black_var(--basalt-board-fade-left),black_calc(100%-var(--basalt-board-fade-right)),transparent)]"
+      >
         <div className="flex items-start gap-2.5 pb-1">
           {columns.map((col, c) => (
             <BoardColumn
@@ -338,6 +350,36 @@ export function Board<C extends string, T extends { id: string; title: string }>
   )
 }
 
+/** Which physical edges of a sideways scroller still hide content; physical, so RTL needs no case. */
+function useClippedEdges(scroller: RefObject<HTMLDivElement | null>): {
+  left: boolean
+  right: boolean
+} {
+  const [edges, setEdges] = useState({ left: false, right: false })
+  useEffect(() => {
+    const element = scroller.current
+    const content = element?.firstElementChild
+    if (element === null || content === null || content === undefined) return
+    const measure = (): void => {
+      const box = element.getBoundingClientRect()
+      const inner = content.getBoundingClientRect()
+      const left = inner.left < box.left - 1
+      const right = inner.right > box.right + 1
+      setEdges((now) => (now.left === left && now.right === right ? now : { left, right }))
+    }
+    measure()
+    element.addEventListener('scroll', measure, { passive: true })
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure)
+    observer?.observe(element)
+    observer?.observe(content)
+    return () => {
+      element.removeEventListener('scroll', measure)
+      observer?.disconnect()
+    }
+  }, [scroller])
+  return edges
+}
+
 function BoardColumn<C extends string>({
   col,
   count,
@@ -377,7 +419,7 @@ function BoardColumn<C extends string>({
       data-column={col.id}
       data-over={over ? '' : undefined}
       data-shown={shown ? '' : undefined}
-      className="hidden w-full min-w-0 shrink-0 flex-col gap-2.5 rounded-card border border-transparent bg-secondary p-2.5 transition-colors duration-fast data-over:border-brand data-over:bg-accent data-shown:flex @regular:flex @regular:w-72"
+      className="hidden w-full min-w-0 shrink-0 flex-col gap-2.5 rounded-card border border-transparent bg-secondary p-2.5 transition-colors duration-fast data-over:border-brand data-over:bg-accent data-shown:flex @regular:flex @regular:w-[clamp(12rem,(100cqw-(var(--basalt-board-lanes)-1)*var(--spacing)*2.5)/var(--basalt-board-lanes),18rem)]"
     >
       <header
         className={cn('flex h-9 min-w-0 items-center justify-between gap-2 overflow-hidden', BODY)}

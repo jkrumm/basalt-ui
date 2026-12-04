@@ -271,6 +271,7 @@ export type ViewsController<T> = {
   /** The address that carries the active view, for Copy link; absent while `view` is unbound. */
   link: (() => string) | undefined
   onExport: (() => void) | undefined
+  unsavedDot: boolean
 }
 
 export type TableViewsOptions = {
@@ -281,6 +282,14 @@ export type TableViewsOptions = {
   view?: ViewParam
   /** Draws Export in the tab menu and the panel; the app writes the file (`docs/recipes/csv-export.md`). */
   onExport?: () => void
+  /**
+   * The dot on the applied saved view's tab while the table differs from what that view saved, a
+   * filter from the address included. `false` leaves Save and Discard to say it. The `All rows` tab
+   * saves nothing, so it never has a dot.
+   *
+   * @default true
+   */
+  unsavedDot?: boolean
 }
 
 function useViewsController<T>(
@@ -414,6 +423,7 @@ function useViewsController<T>(
     // A bound id is in the address the router wrote: the link is the address, whatever its key is.
     link: options.view === undefined ? undefined : () => window.location.href,
     onExport: options.onExport,
+    unsavedDot: options.unsavedDot ?? true,
   }
 }
 
@@ -488,16 +498,21 @@ function ViewTab({
   )
 }
 
-/** The dot an unsaved change puts on its tab, and the words a screen reader hears for it. */
-function ModifiedMark(): ReactElement {
+/**
+ * What an unsaved change puts on its saved view's tab: a neutral dot (never a status color) unless
+ * `unsavedDot` is false, and the words a screen reader hears.
+ */
+function ModifiedMark({ dot }: { dot: boolean }): ReactElement {
   const t = useMessages(table, common)
   return (
     <>
-      <span
-        aria-hidden="true"
-        data-slot="table-view-modified"
-        className="size-1.5 shrink-0 rounded-full bg-brand"
-      />
+      {dot && (
+        <span
+          aria-hidden="true"
+          data-slot="table-view-modified"
+          className="size-1.5 shrink-0 rounded-full bg-muted-foreground"
+        />
+      )}
       <span className="sr-only">{t('table.viewModified')}</span>
     </>
   )
@@ -534,10 +549,7 @@ export function ViewStrip<T>({ c }: { c: ViewsController<T> }): ReactElement {
         }}
       >
         <TabsList aria-label={t('table.views')} className="min-w-0 shrink">
-          <TabsTrigger value={BASE_VIEW}>
-            {t('table.viewNone')}
-            {c.active === undefined && c.modified && <ModifiedMark />}
-          </TabsTrigger>
+          <TabsTrigger value={BASE_VIEW}>{t('table.viewNone')}</TabsTrigger>
           {c.list.views.map((view) => {
             const count = c.list.counts[view.id]
             const isActive = view.id === value
@@ -557,7 +569,7 @@ export function ViewStrip<T>({ c }: { c: ViewsController<T> }): ReactElement {
                     {numbers.number(count)}
                   </span>
                 )}
-                {isActive && c.modified && <ModifiedMark />}
+                {isActive && c.modified && <ModifiedMark dot={c.unsavedDot} />}
               </TabsTrigger>
             )
             return (
@@ -582,7 +594,7 @@ export function ViewStrip<T>({ c }: { c: ViewsController<T> }): ReactElement {
         }}
       >
         <PlusGlyph />
-        <span className="@max-regular:sr-only">{t('table.viewAddShort')}</span>
+        <span>{t('table.viewAddShort')}</span>
       </Button>
       {c.modified && (
         // Below the regular tier the tabs keep the room: Save and Discard move to the tab's menu and the panel.
@@ -744,15 +756,18 @@ export function ViewsBar<T>({
   model,
   view,
   onExport,
+  unsavedDot,
 }: {
   model: TableModel<T>
   view?: ViewParam | undefined
   onExport?: (() => void) | undefined
+  unsavedDot?: boolean | undefined
 }): ReactElement {
   const t = useMessages(table, common)
   const c = useViewsController(model, {
     ...(view !== undefined && { view }),
     ...(onExport !== undefined && { onExport }),
+    ...(unsavedDot !== undefined && { unsavedDot }),
   })
   return (
     <div data-slot="table-views" className="@container flex min-w-0 items-center gap-2">

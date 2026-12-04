@@ -591,6 +591,28 @@ describe('tiers', () => {
     expect(demotedTo3).toEqual(plan.columns.slice(-demotedTo3.length).map((x) => x.id))
   })
 
+  test('a content column gives way before a column leaves, the card threshold does not move', () => {
+    const rest = [at(12), at(12), at(14), at(12), at(12, 3), at(12, 3)]
+    const title: PlanInput = {
+      ...at(18, 1, 'entity'),
+      width: { ch: 18, flex: true },
+      content: {},
+    }
+    const plan = planInputs([title, ...rest], { ...quiet, contentCh: { [title.id]: 40 } })
+    expect(plan.columns[0]).toMatchObject({ widthPx: 344, minPx: 216 })
+    expect(plan.columns.slice(1).every((x) => x.minPx === x.widthPx)).toBe(true)
+    // 840 px at content width demotes and needs 1100; with the title at its floor it all fits 1000
+    expect(plan.demoted).toEqual([])
+    expect(plan.reducedFrom).toBe(800)
+    expect(plan.fullAt).toBe(1000)
+    const grid = planInputs([title, ...rest], {
+      ...quiet,
+      variant: 'grid',
+      contentCh: { [title.id]: 40 },
+    })
+    expect(grid.columns[0]!.minPx).toBe(grid.columns[0]!.widthPx)
+  })
+
   test('widths are ch estimates plus padding; the icon column is a hit floor', () => {
     expect(widthPx({ ch: 10, flex: false })).toBe(104)
     expect(widthPx('icon')).toBe(44)

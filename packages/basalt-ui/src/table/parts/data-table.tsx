@@ -142,7 +142,8 @@ function weight(kind: string): number {
  * `<col>` widths of the plan, one set at every phase. A figure, a date or a mark keeps its planned px.
  * A flexible (text-like) column takes its floor plus its share of the free width (the scroller's
  * width less every floor), up to its kind's cap in the grid look and without one in the reading look, so the
- * table fills its container; a pinned column of the grid keeps its px, so the
+ * table fills its container. A content column's floor is its `minPx`: the free width first gives it back
+ * its content width, then is shared; a pinned column of the grid keeps its px, so the
  * offsets of the pinned columns stay sums of known widths. The filler is the one `<col>` without a
  * width: under `table-layout: fixed` it takes exactly what is left at every tier, so the head
  * surface, the hairlines, a group row and the footer run to the scroller's edge (`table.css`).
@@ -156,14 +157,18 @@ function Columns<T>({ model }: { model: TableModel<T> }): ReactElement {
   const tiered = (planned: PlannedColumn): boolean => !grid && planned.priority === 3
   const grows = (planned: PlannedColumn): boolean =>
     planned.flex && !tiered(planned) && !(grid && planned.pin !== null)
+  const floorOf = (planned: PlannedColumn): number =>
+    grows(planned) ? planned.minPx : planned.widthPx
   const coreFloors = visible.reduce(
-    (sum, { planned }) => (tiered(planned) ? sum : sum + planned.widthPx),
+    (sum, { planned }) => (tiered(planned) ? sum : sum + floorOf(planned)),
     model.lead.px,
   )
   const tierFloors = visible.reduce(
     (sum, { planned }) => (tiered(planned) ? sum + planned.widthPx : sum),
     0,
   )
+  // What the growing columns take back before the free width is shared.
+  const give = visible.reduce((sum, { planned }) => sum + planned.widthPx - floorOf(planned), 0)
   const fullAt = model.plan.fullAt
   const tierStep =
     tierFloors > 0 && fullAt !== null
@@ -176,10 +181,15 @@ function Columns<T>({ model }: { model: TableModel<T> }): ReactElement {
   const widthOf = (kind: string, planned: PlannedColumn): string => {
     if (!grows(planned) || shares === 0) return `${planned.widthPx}px`
     const share = weight(kind) / shares
-    const grown = `calc(${planned.widthPx}px + (100cqw - ${coreFloors}px${tierStep}) * ${share})`
+    const floor = floorOf(planned)
+    const own = planned.widthPx - floor
+    const free = `100cqw - ${coreFloors}px${tierStep}`
+    const back = own === 0 ? '' : ` + clamp(0px, (${free}) * ${own / give}, ${own}px)`
+    const shared = give === 0 ? `(${free})` : `max(0px, ${free} - ${give}px)`
+    const grown = `calc(${floor}px${back} + ${shared} * ${share})`
     return planned.capPx === null
-      ? `max(${planned.widthPx}px, ${grown})`
-      : `clamp(${planned.widthPx}px, ${grown}, ${planned.capPx}px)`
+      ? `max(${floor}px, ${grown})`
+      : `clamp(${floor}px, ${grown}, ${planned.capPx}px)`
   }
   return (
     <colgroup>

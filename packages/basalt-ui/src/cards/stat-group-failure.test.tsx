@@ -69,6 +69,20 @@ describe('StatGroup shared failure', () => {
       expect(cell.className).toContain('invisible')
   })
 
+  test('states="cell" has every cell say the shared failure, with one Retry', () => {
+    const retry = mock(() => undefined)
+    const { container, getAllByRole } = render(
+      <StatGroup variant="strip" label="Link health" states="cell">
+        {LABELS.map((label) => (
+          <StatCell key={label} title={label} phase={{ tag: 'error', retry }} />
+        ))}
+      </StatGroup>,
+    )
+    expect(container.querySelector('[data-slot="stat-group-message"]')).toBeNull()
+    expect(container.querySelectorAll('[role="alert"]').length).toBe(LABELS.length)
+    expect(getAllByRole('button', { name: 'Retry' })).toHaveLength(1)
+  })
+
   test('cells that differ keep their own state', () => {
     const { container } = render(
       <StatGroup variant="strip">

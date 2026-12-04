@@ -9,6 +9,7 @@ export const BASALT_FAMILIES: readonly string[] = [
   'area',
   'axis',
   'bad',
+  'board',
   'brand',
   'canvas',
   'card',

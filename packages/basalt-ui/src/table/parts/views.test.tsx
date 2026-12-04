@@ -197,7 +197,15 @@ const model = (): TableModel<Row> => {
   return latest
 }
 
-function Subject({ store, onExport }: { store?: ViewStore; onExport?: () => void }): ReactElement {
+function Subject({
+  store,
+  onExport,
+  unsavedDot,
+}: {
+  store?: ViewStore
+  onExport?: () => void
+  unsavedDot?: boolean
+}): ReactElement {
   const t = useDataTable<Row>({
     id: 'v',
     label: 'Rows',
@@ -220,7 +228,11 @@ function Subject({ store, onExport }: { store?: ViewStore; onExport?: () => void
   })
   return (
     <>
-      <TableToolbar table={t} {...(onExport !== undefined && { onExport })} />
+      <TableToolbar
+        table={t}
+        {...(onExport !== undefined && { onExport })}
+        {...(unsavedDot !== undefined && { unsavedDot })}
+      />
       <DataTable table={t} />
     </>
   )
@@ -345,6 +357,31 @@ describe('views as tabs', () => {
     await click(screen.getAllByRole('button', { name: 'Save' })[0]!)
     expect(viewsStore('v').get()[0]?.state.request.q).toBe('acme')
     expect(tab(/^Open/).textContent).not.toContain('modified')
+  })
+
+  const dots = () => document.querySelectorAll('[data-slot="table-view-modified"]')
+
+  test('All rows never reads modified: it saves nothing', async () => {
+    render(<Subject />)
+    await settled()
+    act(() => model().state.setRequest({ filters: [OPEN] }))
+    await settled()
+    expect(dots()).toHaveLength(0)
+    expect(tab(/^All rows/).textContent).not.toContain('modified')
+  })
+
+  test('a saved view takes a neutral dot, and unsavedDot={false} leaves only its words', async () => {
+    viewsStore('v').set(saveView([], 'Open', state({ filters: [OPEN] })).views)
+    for (const unsavedDot of [true, false]) {
+      render(<Subject {...(!unsavedDot && { unsavedDot })} />)
+      await click(tab(/^Open/))
+      act(() => model().state.setRequest({ q: 'acme' }))
+      await settled()
+      expect(dots()).toHaveLength(unsavedDot ? 1 : 0)
+      if (unsavedDot) expect(dots()[0]?.className).toContain('bg-muted-foreground')
+      expect(tab(/^Open/).textContent).toContain('modified')
+      cleanup()
+    }
   })
 
   test('a view keeps its category rank, and a view without one drops the rank the table has', async () => {

@@ -31,6 +31,14 @@ export type StatGroupProps = {
   variant: 'strip' | 'cards' | 'flush'
   /** Names the group for assistive tech (`Recovery`). */
   label?: string
+  /**
+   * Who says a failure or an empty cause every cell shares. `'group'`: the group says it once, over
+   * the first line, and every other cell keeps its caption and a blank figure. `'cell'`: each cell
+   * says its own, so no cell stands blank; the shared Retry is still drawn once.
+   *
+   * @default 'group'
+   */
+  states?: 'group' | 'cell'
   children: StatCellElement | readonly StatCellElement[]
 }
 
@@ -71,8 +79,10 @@ const CARDS = cn(
  * A row of `StatCell`s on shared tracks. `strip` draws them on one surface, ruled into cells, for
  * the status bar of a dashboard; `cards` draws one card each with the headline bands aligned across
  * them, two to a line in a narrow container. A cell fills the tracks it declares and the rest
- * collapse, so a loading cell is already its final height. Every cell carries a baseline: a delta
- * naming its base, a verdict, a meter or a trend; a group of bare numbers warns in development.
+ * collapse, so a loading cell is already its final height. Cells that all fail alike, or are all empty
+ * for one cause, say it once and the others stand blank by design; `states="cell"` has each cell say
+ * it. Every cell carries a baseline: a delta naming its base, a verdict, a meter or a trend; a group
+ * of bare numbers warns in development.
  *
  * `flush` is the summary strip of a list page: it sits under the `PageBar` of a fill page, with no
  * card, and every cell carries the line that gives its figure a base. A bare number does not
@@ -89,7 +99,12 @@ const CARDS = cn(
  *   <StatCell icon={Clock} title="Median duration" value={174} unit="s" delta={{ value: '-14 s', polarity: 'up-bad', label: 'vs prior 7 days' }} phase={query} />
  * </StatGroup>
  */
-export function StatGroup({ variant, label, children }: StatGroupProps): ReactElement | null {
+export function StatGroup({
+  variant,
+  label,
+  states = 'group',
+  children,
+}: StatGroupProps): ReactElement | null {
   const depth = useContext(FrameDepthContext)
   if (depth >= MAX_DEPTH) {
     warnOnce(
@@ -102,7 +117,7 @@ export function StatGroup({ variant, label, children }: StatGroupProps): ReactEl
   if (variant === 'flush' && Array.isArray(cells) && cells.length === 0) return null
   // A flush strip has already dropped every cell without context.
   if (variant !== 'flush') warnBare(cells)
-  const shared = sharedFailure(cells)
+  const shared = states === 'group' ? sharedFailure(cells) : null
   // A flush strip is the strip's cells and message without its card.
   const drawn = variant === 'flush' ? 'strip' : variant
   const message =

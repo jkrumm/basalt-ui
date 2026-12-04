@@ -22,10 +22,17 @@ const failed = (refetch: () => unknown) => ({
   refetch,
 })
 
-function Table({ refetch }: { refetch: () => unknown }): ReactElement {
+function Table({
+  refetch,
+  errorTitle,
+}: {
+  refetch: () => unknown
+  errorTitle?: string
+}): ReactElement {
   const t = useDataTable<Row>({
     id: 'retry',
     label: 'Runs',
+    errorTitle,
     columns: [c.entity('name', { header: 'Run' })],
     phase: failed(refetch),
     getRowId: (r) => r.id,
@@ -40,6 +47,14 @@ describe('the table error frame of a refetchable query', () => {
     const { getByRole } = render(<Table refetch={refetch} />)
     fireEvent.click(getByRole('button', { name: 'Retry' }))
     expect(refetch).toHaveBeenCalledTimes(1)
+  })
+
+  test('the error line lower-cases a one-word label; errorTitle is printed as written', () => {
+    const plain = render(<Table refetch={() => undefined} />)
+    expect(plain.getByRole('alert').textContent).toContain('Could not load runs.')
+    cleanup()
+    const named = render(<Table refetch={() => undefined} errorTitle="Could not load Runs." />)
+    expect(named.getByRole('alert').textContent).toContain('Could not load Runs.')
   })
 
   test('a table inside a DataPanel on the same query offers Retry once', () => {

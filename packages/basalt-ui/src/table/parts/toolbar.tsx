@@ -180,6 +180,7 @@ export function TableToolbar<T>({
   view,
   views = true,
   onExport,
+  unsavedDot,
 }: {
   table: DataTableInstance<T>
   /** Binds the applied view's id to the route's own search; the table keeps it in memory when omitted. */
@@ -188,6 +189,8 @@ export function TableToolbar<T>({
   views?: boolean
   /** Draws Export in the views' menu and panel; the app writes the file. */
   onExport?: () => void
+  /** The dot on a saved view's tab while it has unsaved changes. Default `true`. */
+  unsavedDot?: boolean
 }): ReactElement {
   const model = modelOf(instance)
   useToolbarSlot(model.id)
@@ -197,7 +200,7 @@ export function TableToolbar<T>({
       aria-label={model.label}
       className="@container/toolbar flex min-w-0 flex-col gap-2 pb-2"
     >
-      {views && <ViewsBar model={model} view={view} onExport={onExport} />}
+      {views && <ViewsBar model={model} view={view} onExport={onExport} unsavedDot={unsavedDot} />}
       {/* While rows are ticked the bulk bar takes the search row, at the row's control height, so
           the views above, the chips below and the table do not move. */}
       {isBulkShown(model) ? (

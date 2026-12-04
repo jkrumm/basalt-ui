@@ -789,6 +789,16 @@
       ~ [data-phone-meta='2']::before {
       content: none;
     }
+    /* a loading row draws its bars where the loaded row draws its values: a percent width collapses a
+       max-content track and a block bar drops under the separator dot */
+    [data-slot='table-root'][data-below='480'][data-phone='cards']
+      [data-slot='table-row'][data-skeleton]
+      :is([data-phone-meta], [data-phone-value])
+      [data-slot='skeleton'] {
+      display: inline-block !important;
+      width: calc(var(--basalt-space) * 16) !important;
+      vertical-align: middle;
+    }
     [data-slot='table-root'][data-below='480'][data-phone='scroll']
       :is([data-slot='table-scroller'], [data-slot='virtual-list']) {
       scroll-padding-inline: var(--basalt-table-scroll-pad-start, 0)
@@ -1256,6 +1266,16 @@
       [data-phone-meta='1']:has([data-slot='table-entity-name'][data-monospace])
       ~ [data-phone-meta='2']::before {
       content: none;
+    }
+    /* a loading row draws its bars where the loaded row draws its values: a percent width collapses a
+       max-content track and a block bar drops under the separator dot */
+    [data-slot='table-root'][data-below='800'][data-phone='cards']
+      [data-slot='table-row'][data-skeleton]
+      :is([data-phone-meta], [data-phone-value])
+      [data-slot='skeleton'] {
+      display: inline-block !important;
+      width: calc(var(--basalt-space) * 16) !important;
+      vertical-align: middle;
     }
     [data-slot='table-root'][data-below='800'][data-phone='scroll']
       :is([data-slot='table-scroller'], [data-slot='virtual-list']) {
@@ -1726,6 +1746,16 @@
       ~ [data-phone-meta='2']::before {
       content: none;
     }
+    /* a loading row draws its bars where the loaded row draws its values: a percent width collapses a
+       max-content track and a block bar drops under the separator dot */
+    [data-slot='table-root'][data-below='700'][data-phone='cards']
+      [data-slot='table-row'][data-skeleton]
+      :is([data-phone-meta], [data-phone-value])
+      [data-slot='skeleton'] {
+      display: inline-block !important;
+      width: calc(var(--basalt-space) * 16) !important;
+      vertical-align: middle;
+    }
     [data-slot='table-root'][data-below='700'][data-phone='scroll']
       :is([data-slot='table-scroller'], [data-slot='virtual-list']) {
       scroll-padding-inline: var(--basalt-table-scroll-pad-start, 0)
@@ -1921,6 +1951,16 @@
 
     /* cards: a list row. The title over its muted meta values (`data-phone-meta`, from the plan; two, or three),
        the answering value at the end, centred over both lines; every other column is behind the tap */
+    /* a loading row draws its bars where the loaded row draws its values: a percent width collapses a
+       max-content track and a block bar drops under the separator dot */
+    [data-slot='table-root'][data-below='always'][data-phone='cards']
+      [data-slot='table-row'][data-skeleton]
+      :is([data-phone-meta], [data-phone-value])
+      [data-slot='skeleton'] {
+      display: inline-block !important;
+      width: calc(var(--basalt-space) * 16) !important;
+      vertical-align: middle;
+    }
     [data-slot='table-root'][data-below='always'][data-phone='cards'] [data-slot='table-row'] {
       display: grid;
       grid-template-columns:
