@@ -19,6 +19,7 @@ import type { ReactNode } from 'react'
 import { BarList } from '../cards/bar-list'
 import type { BarListItem } from '../cards/bar-list'
 import type { KanbanCardProps } from '../cards/contract'
+import { RowList } from '../cards/row-list'
 import { KanbanCard } from '../cards/kanban-card'
 import { StatCard } from '../cards/stat-card'
 import { ChartCard } from '../charts/parts/chart-card'
@@ -235,6 +236,22 @@ describe('every renderer of a link prop goes through the router', () => {
       />
     ))
     await lands(await screen.findByText('argo'), router, '/orders')
+  })
+
+  test('a RowList marks the row whose route is the current page, and `active` cannot unsay it', async () => {
+    const items = [
+      { label: 'Home', href: navTarget(linkOptions({ to: '/' })) },
+      { label: 'Orders', href: navTarget(linkOptions({ to: '/orders' })) },
+    ]
+    const router = mount(() => <RowList title="Pages" items={items} active="Home" />)
+    const mark = (label: string): string | null =>
+      screen.getByText(label).closest('a')!.getAttribute('aria-current')
+    await screen.findByText('Orders')
+    await waitFor(() => expect(mark('Home')).toBe('page'))
+    expect(mark('Orders')).toBeNull()
+    await act(async () => router.navigate({ to: '/orders' }))
+    await waitFor(() => expect(mark('Orders')).toBe('page'))
+    expect(mark('Home')).toBe('true')
   })
 
   test('a KanbanCard', async () => {

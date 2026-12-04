@@ -259,6 +259,36 @@ layout('BarList and EventList', () => {
         expectNoHorizontalOverflow(await page.horizontalOverflow(), 'the inline actions', viewport)
       })
 
+      test('the active RowList row is one surface under its link and its buttons, without moving them', async () => {
+        const page = await open(viewport)
+        const row = within('cl-row-active', '[data-slot="row-list-row"]')
+        const read = await page.raw.evaluate((selector) => {
+          const rect = (el: Element): { left: number; right: number } => {
+            const r = el.getBoundingClientRect()
+            return { left: r.left, right: r.right }
+          }
+          return [...document.querySelectorAll(selector)].map((li) => ({
+            fill: getComputedStyle(li).backgroundColor,
+            row: rect(li),
+            target: rect(li.querySelector('[data-slot="row-list-target"]')!),
+            button: rect(li.querySelector('[data-slot="row-list-actions"] button')!),
+          }))
+        }, row)
+        const [first, active] = [read[0]!, read[1]!]
+        expect(first.fill, 'a row that is not current has no surface').toBe('rgba(0, 0, 0, 0)')
+        expect(active.fill, 'the current row has one').not.toBe(first.fill)
+        expect(active.row.left, 'the surface starts where the link does').toBeCloseTo(
+          active.target.left,
+          0,
+        )
+        expect(active.row.right, 'and covers the button').toBeGreaterThanOrEqual(
+          active.button.right,
+        )
+        expect(active.target.left, 'the link does not move').toBeCloseTo(first.target.left, 0)
+        expect(active.button.right, 'nor does the button').toBeCloseTo(first.button.right, 0)
+        expectNoHorizontalOverflow(await page.horizontalOverflow(), 'the active row', viewport)
+      })
+
       test('a BarList that hides rows says how many show, on one line inside its header', async () => {
         const page = await open(viewport)
         const cue = within('cl-bar-ready', '[data-slot="bar-list-scroll-cue"]')

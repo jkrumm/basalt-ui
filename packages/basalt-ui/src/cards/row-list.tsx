@@ -53,6 +53,14 @@ export type RowListProps<I = unknown> = FrameHead &
   FrameState & {
     /** Rows in display order: the list never re-sorts. */
     items: readonly RowListItem[]
+    /**
+     * The row open in a detail beside the list, named by its `key` (its label where it has none): it
+     * takes `aria-current` and a surface under the whole row, inline action buttons included. A row
+     * whose typed route link is the current page is marked the same way by the router, so pass
+     * `active` for a button, a plain row or a link the router does not match, and never for a
+     * different row than the router marks.
+     */
+    active?: string | null | undefined
     /** The body holds this many rows of height at every phase; more rows scroll. Default 5. */
     bodyRows?: ListRows
     /**
@@ -169,9 +177,9 @@ function RowButtons({
   )
 }
 
-type RowProps = { item: RowListItem; mono: boolean; lines: 1 | 2 }
+type RowProps = { item: RowListItem; mono: boolean; lines: 1 | 2; current: boolean }
 
-function Row({ item, mono, lines }: RowProps): ReactElement {
+function Row({ item, mono, lines, current }: RowProps): ReactElement {
   const indent = item.indent ?? 0
   const content = (
     <>
@@ -222,7 +230,12 @@ function Row({ item, mono, lines }: RowProps): ReactElement {
   const row = cn(ROW_BASE, ROW_HEIGHT[lines])
   if (item.href !== undefined) {
     return (
-      <AppLink data-slot="row-list-target" href={item.href} className={cn(row, TARGET)}>
+      <AppLink
+        data-slot="row-list-target"
+        href={item.href}
+        aria-current={current ? 'true' : undefined}
+        className={cn(row, TARGET)}
+      >
         {content}
       </AppLink>
     )
@@ -233,13 +246,18 @@ function Row({ item, mono, lines }: RowProps): ReactElement {
         data-slot="row-list-target"
         type="button"
         onClick={item.onClick}
+        aria-current={current ? 'true' : undefined}
         className={cn(row, TARGET)}
       >
         {content}
       </button>
     )
   }
-  return <div className={row}>{content}</div>
+  return (
+    <div aria-current={current ? 'true' : undefined} className={row}>
+      {content}
+    </div>
+  )
 }
 
 /**
@@ -247,8 +265,8 @@ function Row({ item, mono, lines }: RowProps): ReactElement {
  * word, and a figure at the end. Quiet by default: rows are separated by spacing, the hovered or
  * focused row takes a surface, and `separator="hairline"` opts in to a rule in the grid token. Each
  * row is a link, a button or plain text. Pass the chart's `useChartFocus` as `focus` and a row and
- * its mark are one item. It holds one body height at every phase, scrolls past `bodyRows` and its
- * loading skeleton draws the rows it will become.
+ * its mark are one item. Beside a detail, `active` marks the open row. It holds one body height at
+ * every phase, scrolls past `bodyRows` and its loading skeleton draws the rows it will become.
  * Context menu: a right click, a long press or Shift+F10 on a row lists its `actions`, then Open for
  * a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value
  * for one with a `value`.
@@ -276,7 +294,7 @@ function Row({ item, mono, lines }: RowProps): ReactElement {
  * />
  */
 export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
-  const { items, phase, empty, focus, title, subtitle, icon, info, headingLevel } = props
+  const { items, active, phase, empty, focus, title, subtitle, icon, info, headingLevel } = props
   const link = useRowsLink(focus, items, keyOf)
   const [at, setAt] = useState<number | null>(null)
   const enter = (row: number): void => {
@@ -367,13 +385,24 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                               item.onClick === undefined && { tabIndex: 0 })}
                             className={cn(
                               'rounded-chip focus-ring focus-visible:-outline-offset-2',
+                              // The surface follows `aria-current`, whoever wrote it: `active` or the
+                              // router's link. The negative margin matches the target's bleed.
+                              'has-[>[aria-current]]:-mx-2 has-[>[aria-current]]:rounded-ctrl has-[>[aria-current]]:bg-accent has-[>[aria-current]]:px-2',
+                              // A ghost button's hover is the accent surface, invisible on a current row.
+                              inline.length > 0 &&
+                                'has-[>[aria-current]]:[&_[data-slot=button]]:hover:bg-card',
                               inline.length > 0 && 'flex items-center',
                               'data-popup-open:[&>:first-child]:bg-accent',
                               link !== undefined && '[&[data-focused]>:first-child]:bg-accent',
                               hairline && 'border-b border-grid last:border-b-0',
                             )}
                           >
-                            <Row item={item} mono={mono} lines={lines} />
+                            <Row
+                              item={item}
+                              mono={mono}
+                              lines={lines}
+                              current={keyOf(item) === active}
+                            />
                             {inline.length > 0 && <RowButtons item={item} actions={inline} />}
                           </li>
                         )}

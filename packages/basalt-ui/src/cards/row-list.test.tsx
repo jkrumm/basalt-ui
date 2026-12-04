@@ -197,6 +197,29 @@ describe('RowList', () => {
   })
 })
 
+describe('RowList active row', () => {
+  const current = (root: ParentNode): (string | null)[] =>
+    [...root.querySelectorAll('[data-slot="row-list-row"] > :first-child')].map((el) =>
+      el.getAttribute('aria-current'),
+    )
+
+  test('`active` marks the row of that key, whether a link, a button or plain text', () => {
+    const items: RowListItem[] = [
+      { key: 'a', label: 'Link', href: 'https://example.com/a' },
+      { key: 'b', label: 'Button', onClick: () => undefined },
+      { label: 'Plain' },
+    ]
+    const { container, rerender } = draw({ items, active: 'a' })
+    expect(current(container)).toEqual(['true', null, null])
+    rerender(<RowList title="Open Issues" items={items} active="b" />)
+    expect(current(container)).toEqual([null, 'true', null])
+    rerender(<RowList title="Open Issues" items={items} active="Plain" />)
+    expect(current(container)).toEqual([null, null, 'true'])
+    rerender(<RowList title="Open Issues" items={items} active={null} />)
+    expect(current(container)).toEqual([null, null, null])
+  })
+})
+
 describe('RowList inline actions', () => {
   const Pin = (): null => null
   const Trash = (): null => null
