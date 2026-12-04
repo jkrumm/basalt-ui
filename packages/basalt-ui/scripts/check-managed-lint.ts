@@ -5,16 +5,17 @@
  * consumer cannot edit it (sync rewrites it).
  *
  * The files are the ones sync renders: the shim from HOOK_TEMPLATE, and each harness plugin from HOOK_ADAPTERS
- * through renderAdapter. Each is copied to a temp dir and linted with basalt-config's `oxlint.json`. The type-aware
- * option is off: this repo carries no `oxlint-tsgolint`, and the consumer's own run covers the type-aware rules.
+ * through renderAdapter. Each is written to a temp dir at its managed path, so no two collide, and linted with
+ * basalt-config's `oxlint.json`. The type-aware option is off: this repo carries no `oxlint-tsgolint`, and the
+ * consumer's own run covers the type-aware rules.
  *
  * Usage: bun packages/basalt-ui/scripts/check-managed-lint.ts
- * Exit 0 when every managed file is clean, 1 on a finding, 2 when oxlint or a managed template cannot be read.
+ * Exit 0 when every managed file is clean, 1 on a finding, 2 when a template or oxlint cannot be read.
  */
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import base from 'basalt-config/oxlint.json'
 import { HOOK_ADAPTERS } from '../src/cli/harness'
@@ -22,24 +23,29 @@ import { HOOK_TEMPLATE, renderAdapter } from '../src/cli/sync/render'
 
 const PKG = resolve(fileURLToPath(new URL('..', import.meta.url)))
 
-function managedFiles(): { name: string; content: string | null }[] {
-  return [
-    { name: 'hook.mjs', content: readFileSync(resolve(PKG, HOOK_TEMPLATE), 'utf8') },
-    ...HOOK_ADAPTERS.map((adapter) => ({
-      name: basename(adapter.path),
-      content: renderAdapter(PKG, adapter),
-    })),
+type ManagedFile = { path: string; content: string }
+
+function managedFiles(): ManagedFile[] {
+  const files: ManagedFile[] = [
+    { path: '.basalt/hook.mjs', content: readFileSync(resolve(PKG, HOOK_TEMPLATE), 'utf8') },
   ]
+  for (const adapter of HOOK_ADAPTERS) {
+    const content = renderAdapter(PKG, adapter)
+    if (content === null) throw new Error(`no template for ${adapter.path}`)
+    files.push({ path: adapter.path, content })
+  }
+  return files
 }
 
-function lint(files: { name: string; content: string }[]): number {
+function lint(files: ManagedFile[]): number {
   const dir = mkdtempSync(join(tmpdir(), 'managed-lint-'))
   try {
     const { typeAware: _typeAware, ...options } = base.options ?? {}
     const configPath = join(dir, 'oxlint.json')
     writeFileSync(configPath, JSON.stringify({ ...base, options }, null, 2))
-    const paths = files.map(({ name, content }) => {
-      const out = join(dir, name)
+    const paths = files.map(({ path, content }) => {
+      const out = join(dir, path)
+      mkdirSync(dirname(out), { recursive: true })
       writeFileSync(out, content)
       return out
     })
@@ -74,14 +80,16 @@ function lint(files: { name: string; content: string }[]): number {
   }
 }
 
-const files = managedFiles()
-const missing = files.filter((file) => file.content === null)
-if (missing.length > 0) {
-  console.error(`managed-lint: no template for ${missing.map((file) => file.name).join(', ')}`)
-  process.exitCode = 2
-} else {
-  const status = lint(files as { name: string; content: string }[])
+let status: number
+try {
+  const files = managedFiles()
+  status = lint(files)
   if (status === 0)
     console.log(`managed-lint: ${files.length} managed file(s) clean against basalt-config`)
-  process.exitCode = status
+} catch (error) {
+  console.error(
+    `managed-lint: cannot build the managed files: ${error instanceof Error ? error.message : String(error)}`,
+  )
+  status = 2
 }
+process.exitCode = status
