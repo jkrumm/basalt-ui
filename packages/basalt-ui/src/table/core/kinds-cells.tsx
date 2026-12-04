@@ -346,11 +346,20 @@ export function StatusCell({
   value,
   tone,
   icon: Icon,
+  dot = true,
 }: {
   value: string
   tone: Tone
   icon?: IconComponent | undefined
+  /** `false` writes the word alone. */
+  dot?: boolean
 }): ReactNode {
+  if (Icon === undefined && !dot)
+    return (
+      <span data-slot="table-category" className="inline-block max-w-full truncate align-middle">
+        {value}
+      </span>
+    )
   if (Icon === undefined)
     return (
       <span data-slot="status" className={statusVariants({ tone })}>

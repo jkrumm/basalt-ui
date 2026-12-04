@@ -17,6 +17,50 @@ const ROOMS: readonly Room[] = [
 ]
 const c = col<Room>()
 
+type Work = { id: string; name: string; state: string; why: string; repo: string; age: number }
+const WORK: readonly Work[] = [
+  {
+    id: 'w1',
+    name: 'Retry the failed deploy',
+    state: 'run',
+    why: 'lead',
+    repo: 'basalt-ui',
+    age: 4,
+  },
+]
+const w = col<Work>()
+
+/** A work list whose three phone values all named `meta`, the reason written without a dot. */
+function WorkTable(): ReactElement {
+  const table = useDataTable<Work>({
+    id: 'pl-work',
+    label: 'Work',
+    columns: [
+      w.entity('name', { header: 'Work' }),
+      w.status('state', {
+        header: 'State',
+        options: ['run'],
+        labels: { run: 'Running' },
+        card: 'meta',
+      }),
+      w.status('why', {
+        header: 'Reason',
+        options: ['lead'],
+        labels: { lead: 'A lead works on it' },
+        filter: 'multi',
+        dot: false,
+        card: 'meta',
+      }),
+      w.text('repo', { header: 'Project', card: 'meta' }),
+      w.number('age', { header: 'Hours', digits: 0, card: 'value' }),
+    ],
+    data: WORK,
+    getRowId: (r) => r.id,
+    mode: { kind: 'client' },
+  })
+  return <DataTable table={table} />
+}
+
 function Table({
   phone,
   id,
@@ -55,6 +99,9 @@ function Fixture(): ReactElement {
       </div>
       <div data-testid="pl-activate" className="min-w-0">
         <Table id="pl-activate" phone="cards" activate />
+      </div>
+      <div data-testid="pl-work" className="min-w-0">
+        <WorkTable />
       </div>
       <div data-testid="pl-fields" className="min-w-0">
         <Table id="pl-fields" phone="fields" />

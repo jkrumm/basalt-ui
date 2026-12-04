@@ -282,6 +282,28 @@ describe('kind cells', () => {
     expect(specOf(c.status('state', { options: ['Open'] })).labels).toBeUndefined()
   })
 
+  test('status with dot: false writes the word alone and keeps options, labels and the filter', () => {
+    const column = c.status('state', {
+      options: ['Open', 'Done'],
+      labels: { Open: 'Offen', Done: 'Erledigt' },
+      tone: () => 'good',
+      filter: 'multi',
+      dot: false,
+    })
+    const td = cell(column)
+    expect(td.textContent).toBe('Offen')
+    expect(td.querySelector('[data-slot="status"]')).toBeNull()
+    const spec = specOf(column)
+    // No tone reaches the filter and order lists, which draw one as a dot.
+    expect(spec.tone).toBeUndefined()
+    expect(spec.filter).toBe('anyOf')
+    expect(spec.options).toEqual(['Open', 'Done'])
+    expect(spec.labels).toEqual({ Open: 'Offen', Done: 'Erledigt' })
+    expect(c.codec([column]).options).toEqual({ state: ['Open', 'Done'] })
+    expect(spec.width).not.toBe('icon')
+    expect(spec.heading).toBeDefined()
+  })
+
   test('text labels replace the stored value in the cell and keep it for sort and search', () => {
     const labelled = c.text('state', { labels: { Open: 'Offen' } })
     expect(cell(labelled, { ...ROW, state: 'Open' }).textContent).toBe('Offen')

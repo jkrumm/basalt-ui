@@ -1,0 +1,5 @@
+kind: Added
+body: "`c.status` takes `dot: false`: a category written as plain words in the cell, the phone card and the filter list, with the same options, labels, multi filter and URL state."
+time: 2026-12-04T14:20:00.000000+01:00
+custom:
+    Issues: "4852"

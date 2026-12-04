@@ -135,7 +135,7 @@ export function tierAttributes(
     'data-phone-drop': planned.phoneKeep ? undefined : '',
     // The answering value of the phone list row (`phone: 'cards'`), at its end.
     'data-phone-value': planned.phoneValue ? '' : undefined,
-    // The muted line value of the phone list row (`phone: 'cards'`): the first two meta values, 1 then 2.
+    // The muted line value of the phone list row (`phone: 'cards'`): 1 and 2 share a line, 3 takes its own.
     'data-phone-meta': planned.phoneMeta === null ? undefined : String(planned.phoneMeta),
     // A column left off the phone card: hidden by the display state, or placed in the detail (a meter,
     // a spark, or the overflow of the card's six meta values), which the row's derived detail sheet

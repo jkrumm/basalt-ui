@@ -449,8 +449,8 @@ export type UseDataTable<
   resetOn?: readonly unknown[]
   /**
    * What a narrow table becomes: `cards` (the default), a list row: the title, up to two muted meta
-   * values under it, the answering value (the card's `value`) at the right edge, and every other
-   * column behind the tap; `fields`, the label-and-value grid, each value on a line of its own named
+   * values under it (a third column that names `card: 'meta'` takes a second line), the answering value
+   * (the card's `value`) at the right edge, and every other column behind the tap; `fields`, the label-and-value grid, each value on a line of its own named
    * by its column header, for a table that is a form of facts; `scroll`, the table scrolling sideways
    * with its first column pinned; or `columns`, the table keeping its header and three columns (the
    * name, the column placed in the card's `value` and the first placed in its `meta` that draws a

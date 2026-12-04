@@ -62,7 +62,7 @@ export const SLOT_CAPS: Readonly<Partial<Record<CardPlace, number>>> = {
 /** What the plan needs of a column; a pure input, so tests can generate sets without React. */
 export type PlanInput = Pick<
   KindSpec<unknown>,
-  'id' | 'kind' | 'card' | 'priority' | 'width' | 'pin' | 'sub'
+  'id' | 'kind' | 'card' | 'priority' | 'width' | 'pin' | 'sub' | 'plain'
 > & {
   /** The caller named a card slot (`card` option): placed before the columns left to a default. */
   cardFirst?: boolean
@@ -102,9 +102,11 @@ export type PlannedColumn = {
   /**
    * Which muted value `phone: 'cards'` draws under the title: two visible columns placed in
    * `subtitle`, `badge`, `meta` or `value` that are not the answering one, those that named their slot
-   * first, drawn in declaration order. Every other column leaves the row and is reached through the tap.
+   * first, drawn in declaration order. Columns that named `card: 'meta'` come before every other, and a
+   * third of them takes a second line (`3`). Every other column leaves the row and is reached through
+   * the tap.
    */
-  phoneMeta: 1 | 2 | null
+  phoneMeta: 1 | 2 | 3 | null
   /** The caller asked for `card: 'detail'`: any other column in `detail` was left there by its kind or by a full slot. */
   cardDetail: boolean
 }
@@ -211,7 +213,7 @@ function identityIndex(inputs: readonly PlanInput[]): number {
 
 /** The kinds that answer with a drawn mark, not a plain value: they keep a card slot first. */
 const MARKED_KINDS: ReadonlySet<KindName> = new Set(['meter', 'progress', 'delta', 'status'])
-const marked = (input: PlanInput): boolean => MARKED_KINDS.has(input.kind)
+const marked = (input: PlanInput): boolean => MARKED_KINDS.has(input.kind) && input.plain !== true
 
 function placeCards(
   inputs: readonly PlanInput[],
@@ -369,15 +371,21 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
   const standIn = places.findIndex((p, i) => p === 'value' && drawn(i) && priorities[i] !== 3)
   const answer =
     named !== -1 ? named : (free ?? (standIn !== -1 ? standIn : (marks[0] ?? firstValue)))
-  // The two lines under the title: the columns that named their slot first, then declaration order.
+  // The muted values under the title: every column that named `card: 'meta'`, up to three (two on a
+  // line, the third on its own), then up to two in all from the columns that named another slot,
+  // then declaration order.
   const candidates = inputs.flatMap((_c, index) =>
     drawn(index) && index !== answer ? [index] : [],
   )
   const slotNamed = (index: number): number => (inputs[index]!.cardFirst === true ? 0 : 1)
-  const lines = candidates
+  const asked = candidates
+    .filter((i) => inputs[i]!.cardFirst === true && places[i] === 'meta')
+    .slice(0, 3)
+  const others = candidates
+    .filter((i) => !asked.includes(i))
     .toSorted((a, b) => slotNamed(a) - slotNamed(b))
-    .slice(0, 2)
-    .toSorted((a, b) => a - b)
+    .slice(0, Math.max(0, 2 - asked.length))
+  const lines = [...asked, ...others].toSorted((a, b) => a - b)
   const columns = inputs.map((c, index): PlannedColumn => ({
     id: c.id,
     kind: c.kind,
@@ -399,7 +407,7 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
       index === firstValue ||
       index === firstMeta,
     phoneValue: answer === index,
-    phoneMeta: lines[0] === index ? 1 : lines[1] === index ? 2 : null,
+    phoneMeta: lines[0] === index ? 1 : lines[1] === index ? 2 : lines[2] === index ? 3 : null,
   }))
   return { columns, fullAt, reducedFrom, demoted }
 }
