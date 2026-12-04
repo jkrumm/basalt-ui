@@ -1,5 +1,0 @@
-kind: Fixed
-body: A KanbanCard title now wraps to a second line and clips after two, as its doc says, instead of cutting to one line on a narrow card, and a table's windowed board rows are tall enough for it with two meta lines and chips (134 px, was 112). A windowed Board of your own with a cardHeight measured for a one-line title may need up to 20 px more (12 px where the card has a menu on a fine pointer).
-time: 2026-12-04T15:40:51.354851+01:00
-custom:
-    Issues: "4851"

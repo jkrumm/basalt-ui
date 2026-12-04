@@ -1,5 +1,0 @@
-kind: Fixed
-body: RowList, BarList, EventList and MailList show their rows instead of an empty state when given a ready or absent phase.
-time: 2026-12-04T16:56:39.465818+01:00
-custom:
-    Issues: "4863"

@@ -1,5 +1,0 @@
-kind: Added
-body: "A read-only board: `c.status` takes `board: true`, and the `useDataTable` board layout draws its lanes with static cards that open and never move (a record with an address is a card that is its link). `Board` takes `move=\"static\"` in place of `onMove`."
-time: 2026-12-04T16:38:00.000000+01:00
-custom:
-    Issues: "4853"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: "The managed `.basalt/hook.mjs` now passes basalt-config's oxlint base: its post-edit hook sorts with `toSorted`, so `unicorn/no-array-sort` no longer fails a consumer that lints the whole tree with `--deny-warnings`."
-time: 2026-12-04T14:55:00.000000+01:00
-custom:
-    Issues: "4838"

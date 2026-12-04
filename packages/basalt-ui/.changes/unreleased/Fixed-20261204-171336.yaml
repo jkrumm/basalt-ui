@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A chart''s hover and keyboard readout chips blank only the axis tick they land on: a neighbouring tick the chip stands clear of is drawn.'
-time: 2026-12-04T17:13:36.068062+01:00
-custom:
-    Issues: "4860"

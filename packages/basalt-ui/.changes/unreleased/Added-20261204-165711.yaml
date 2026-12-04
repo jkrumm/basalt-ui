@@ -1,5 +1,0 @@
-kind: Added
-body: RowList takes `active`, the key of the row open beside it, and fills the whole current row, inline actions included, whether `active` or the router marked it.
-time: 2026-12-04T16:57:11.936406+01:00
-custom:
-    Issues: "4864"

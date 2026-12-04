@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'ChainView narrow list names only the open blockers a node waits on; a done blocker is left out of "Waits on" and "Also waits on".'
-time: 2026-12-04T15:30:00.000000+01:00
-custom:
-  Issues: '4857'
