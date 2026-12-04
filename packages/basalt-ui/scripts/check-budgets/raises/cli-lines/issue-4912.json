@@ -1,5 +1,5 @@
 {
-  "by": 60,
+  "by": 61,
   "consumer": "rb's sibling 3.x install beside a 2.x app (Issue 4912): init takes a parent bunfig's exact setting and the session note lists only the sibling's own files",
   "repo": "rb"
 }
