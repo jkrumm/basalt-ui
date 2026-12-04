@@ -1,0 +1,5 @@
+{
+  "by": 200,
+  "consumer": "rb stats: one bar series with a series color per category (colorOf) and a default summary that names the non-zero categories (+~170 B gz)",
+  "repo": "rb"
+}

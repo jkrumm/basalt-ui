@@ -462,6 +462,7 @@ export const zhHans: BasaltMessages = {
   'charts.value': '数值',
   'charts.seriesSummary': (_f, name, lo, hi, last) =>
     `${name}：最小值 ${lo}，最大值 ${hi}，最新值 ${last}`,
+  'charts.seriesCategories': (_f, name, list) => `${name}：${list}`,
   'charts.seriesNoData': (_f, name) => `${name}：无数据`,
   'charts.xHeader': 'x',
   'charts.reduced': (f, points) => `${f.number(points)} 个数据点，按每个像素的最高值和最低值绘制`,

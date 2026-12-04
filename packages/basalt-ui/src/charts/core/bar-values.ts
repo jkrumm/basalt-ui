@@ -172,8 +172,9 @@ function candidates<T, X extends ChartX>(input: BarValuesInput<T, X>): Candidate
         ? 'focused'
         : 'rest'
     // The ink is chosen against the series' own fill opacity; a per-datum `Series.opacity` is not modelled.
+    const own = opts.group[0] === undefined ? undefined : top.colorOf?.(opts.group[0])
     const onBar = inkOn(
-      barOnCard(lit ? CV.brand : top.color, top.fillOpacity ?? DEFAULT_BAR_OPACITY, state),
+      barOnCard(lit ? CV.brand : (own ?? top.color), top.fillOpacity ?? DEFAULT_BAR_OPACITY, state),
     )
     const { side, value } = opts
     const bandX = (input.fraction(opts.x) ?? 0) * frame.width
@@ -912,7 +913,11 @@ function segmentValueLabels<T, X extends ChartX>(
             band: fx * frame.width,
             highlighted: lit,
             ink: inkOn(
-              barOnCard(lit ? CV.brand : s.color, s.fillOpacity ?? DEFAULT_BAR_OPACITY, state),
+              barOnCard(
+                lit ? CV.brand : (s.colorOf?.(d) ?? s.color),
+                s.fillOpacity ?? DEFAULT_BAR_OPACITY,
+                state,
+              ),
             ),
             magnitude: Math.abs(v),
           })

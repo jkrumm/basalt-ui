@@ -2336,12 +2336,16 @@ function tooltipSpec<T, X extends ChartX>(opts: {
         const text = low === undefined ? write(v) : rangeText(write(low), write(v))
         // A lone series whose value already ends in its own name (`27 sessions`) prints the name once.
         const bare = input.series.length === 1 ? unitIsName(s.label, text) : null
-        // A highlighted datum's swatch wears the accent, as its bar does; a `colorBy` line's, the point's ramp step.
+        // A highlighted datum's swatch wears the accent, as its bar does; a `colorBy` line's, the point's
+        // ramp step; a `colorOf` bar's, the datum's color.
+        const own = s.colorOf?.(d)
         const swatch = s.highlight?.(d)
           ? { ...s, color: CV.brand }
           : s.colorBy
             ? { ...s, color: rampColorAt(s, d) }
-            : s
+            : own === undefined
+              ? s
+              : { ...s, color: own }
         const row: RichRow = seriesRow(swatch, bare ?? text, input.highlighted === s.key)
         const detail = detailOf(s, v, d)
         rows.push(detail === undefined ? row : { ...row, detail })

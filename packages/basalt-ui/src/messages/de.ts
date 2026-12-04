@@ -473,6 +473,7 @@ export const de: BasaltMessages = {
   'charts.value': 'Wert',
   'charts.seriesSummary': (_f, name, lo, hi, last) =>
     `${name}: Min. ${lo}, Max. ${hi}, zuletzt ${last}`,
+  'charts.seriesCategories': (_f, name, list) => `${name}: ${list}`,
   'charts.seriesNoData': (_f, name) => `${name}: keine Daten`,
   'charts.xHeader': 'x',
   'charts.reduced': (f, points) =>
