@@ -443,6 +443,7 @@ describe('two movable axes', () => {
     drag.move('a', 'won')
     act(() => seen.model!.setGroupBy('owner'))
     drag.move('b', 'Ada')
+    drag.move('a', 'Bo')
     act(() => seen.model!.setGroupBy('stage'))
     const won = document.querySelector<HTMLElement>(
       '[data-slot="board-column"][data-column="won"]',
