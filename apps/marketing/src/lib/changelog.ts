@@ -8,6 +8,8 @@ const CHANGELOG = join(process.cwd(), "../../packages/basalt-ui/CHANGELOG.md");
 /** A commit line of the generated changelog without its trailing commit link, its markdown marks and its scope bold. */
 const plain = (line: string): string =>
   line
+    // the hidden Issue mark `basalt-ui doctor` reads
+    .replace(/\s*<!--.*?-->/g, "")
     .replace(/\s*\(\[[0-9a-f]{7,}\]\([^)]*\)\)\s*$/, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replaceAll("`", "")

@@ -158,7 +158,7 @@ fails a mixed staging set.
 
 **Commit type discipline** (which types release, and when `feat!:` / `BREAKING CHANGE:` may appear): Read `docs/release.md` before committing a `feat`, `fix` or breaking change.
 
-**Release notes are written with the change:** a releasing commit (`feat`, `fix`, `perf`, `revert`) under `packages/basalt-ui` that an app can notice adds a changie fragment in its commit (`bunx changie new --kind <Added|Changed|Fixed|Removed|Security|Breaking> --body "<sentence>" --interactive=false`); `make check-fast` fails without one.
+**Release notes are written with the change:** a releasing commit (`feat`, `fix`, `perf`, `revert`) under `packages/basalt-ui` that an app can notice adds a changie fragment in its commit (`bunx changie new --kind <Added|Changed|Fixed|Removed|Security|Breaking> --body "<sentence>" --interactive=false`, plus `--custom Issues="<ids>"` for the factory Issues it answers); `make check-fast` fails without one.
 
 ## Release Process
 
