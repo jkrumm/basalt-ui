@@ -1,7 +1,7 @@
 /**
  * A sibling install (`basalt.sibling`, docs/v3/concepts/migration-release.md 6.1) keeps its manifest,
- * presets and AGENTS block in its app directory and places what Claude reads at the repo root, where
- * a root session sees it: rules and skills under a `basalt-v3-` name so the root install's own
+ * presets and AGENTS block in its app directory and places what an agent reads at the repo root, where
+ * a root session sees it: rules, skills and the reviewer under a `basalt-v3-` name so the root install's own
  * `basalt-*` files are never touched. A ledger path starting `repo:` is relative to the repo root.
  */
 import { basename, relative, resolve } from 'node:path'
@@ -52,10 +52,13 @@ export const siblingName = (name: string, prefix: string): string =>
 
 /**
  * Points a skill's or the block's references at the renamed files: `basalt-<skill>` for each shipped
- * skill (never `basalt-ui` or the unrenamed subagent) and the `basalt-*` glob.
+ * skill (never `basalt-ui`), each reviewer subagent (never the shipped file under `agent/reviewer/`)
+ * and the `basalt-*` glob.
  */
 export function renameRefs(text: string, prefix: string, skills: readonly string[]): string {
-  const glob = text.replaceAll('`basalt-*`', `\`${prefix}*\``)
+  const glob = text
+    .replaceAll('`basalt-*`', `\`${prefix}*\``)
+    .replace(/(?<!agent\/reviewer\/)basalt-(design|site)-reviewer/g, `${prefix}$1-reviewer`)
   if (skills.length === 0) return glob
   const names = skills.map((s) => s.replace(/^basalt-/, '')).join('|')
   return glob.replace(new RegExp(`basalt-(${names})(?![\\w-])`, 'g'), `${prefix}$1`)

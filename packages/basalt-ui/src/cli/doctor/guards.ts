@@ -12,6 +12,7 @@ import { readFrameworkVersion } from '../index'
 import { MANIFEST_PATH, designPath } from '../manifest'
 import { renderTokens } from '../tokens-css'
 import { ejectFindings } from './eject'
+import { seriesFindings } from './series'
 import { OXLINT_PRESET } from './wiring'
 import { fail, lintRoots, need, pass, readJson, readText, rootsOf, verdictOf } from './types'
 import type { Check, Ctx, Outcome } from './types'
@@ -124,6 +125,7 @@ const check11 = (name: string): Check => ({
       ...(stale === null ? [] : [stale]),
       ...ejectFindings(ctx, budget.budget),
       ...designFindings(ctx),
+      ...seriesFindings(ctx.root, manifest),
     ]
     const weak = await weakened(ctx)
     findings.push(...weak.findings)
@@ -131,7 +133,7 @@ const check11 = (name: string): Check => ({
     // A check that cannot run is not a pass: the whole check is SKIPPED, and SKIPPED fails.
     if (weak.skipped.length > 0) return { status: 'skipped', detail: weak.skipped.join('; ') }
     return pass(
-      'the eject ceiling holds, the record is current, ejects are intact, no guard is weakened, the design record is within bounds',
+      'the eject ceiling holds, the record is current, ejects are intact, no guard is weakened, the design record is within bounds and lists the series',
     )
   },
 })

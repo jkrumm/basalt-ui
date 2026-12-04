@@ -12,9 +12,10 @@ import { readFrameworkVersion, resolveAppDir } from '../index'
 import { scanBlock } from '../sync/block'
 import { AGENTS_FILE, differences, planSync, shadowNote } from '../sync/engine'
 import { agentsPath } from '../manifest'
-import { siblingOf, siblingName, unitPath } from '../sync/sibling'
+import { REPO, siblingOf, siblingName, unitPath } from '../sync/sibling'
 import { harnessesOf } from '../harness'
 import { placesBlock, renderBlock, renderManaged } from '../sync/render'
+import { rootLinkFindings } from './reach'
 import type { Unit } from '../sync/render'
 import {
   lintRoots,
@@ -195,6 +196,7 @@ const check6 = (name: string): Check => ({
     for (const shadow of shadows) {
       findings.push(`${shadow} exists and shadows ${file}; move its content into ${file}`)
     }
+    findings.push(...rootLinkFindings(ctx.root, manifest))
     return verdictOf(findings, `${file} carries the block; no CLAUDE.md in or above`)
   },
 })
@@ -218,7 +220,10 @@ const check7 = (name: string): Check => ({
     }
     const findings = units
       .filter((u) => !existsSync(unitPath(ctx.root, sibling?.repoRoot ?? ctx.root, u.path)))
-      .map((u) => `${u.path} is missing at the install root: run \`basalt-ui sync\``)
+      .map((u) => {
+        const where = u.path.startsWith(REPO) ? 'repo root' : 'install root'
+        return `${u.path} is missing at the ${where}: run \`basalt-ui sync\``
+      })
     const file = agentsPath(manifest)
     const agents = readText(ctx.root, file) ?? ''
     const scan = scanBlock(agents, file)
