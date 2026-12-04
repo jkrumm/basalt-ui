@@ -14,8 +14,8 @@ A list of rows beside a chart: a label with a muted word and a second line, a ve
 word, and a figure at the end. Quiet by default: rows are separated by spacing, the hovered or
 focused row takes a surface, and `separator="hairline"` opts in to a rule in the grid token. Each
 row is a link, a button or plain text. Pass the chart's `useChartFocus` as `focus` and a row and
-its mark are one item. It holds one body height at every phase, scrolls past `bodyRows` and its
-loading skeleton draws the rows it will become.
+its mark are one item. Beside a detail, `active` marks the open row. It holds one body height at
+every phase, scrolls past `bodyRows` and its loading skeleton draws the rows it will become.
 Context menu: a right click, a long press or Shift+F10 on a row lists its `actions`, then Open for
 a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value
 for one with a `value`.
@@ -33,6 +33,7 @@ RowList<I = unknown>(props: RowListProps<I>): ReactElement
   phase?: Phase | QueryStateLike
   empty?: Empty | null
   items: readonly RowListItem[]  // Rows in display order: the list never re-sorts
+  active?: string | null  // The row open in a detail beside the list, named by its `key` (its label where it has none): it takes `aria-current` and a surface under the whole row, inline action buttons included
   bodyRows?: number  // The body holds this many rows of height at every phase; more rows scroll
   actions?: readonly Action<RowListItem>[]  // What a row offers: a right click, a long press and Shift+F10 on it list these, then Open for a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value for one with a `value`
   inlineActions?: 2 | 3 | 1  // How many of the `actions` that carry an `icon` also draw as icon buttons at the row's end, in order, so a reader on a touch screen reaches them without a long press: 1, 2 or 3

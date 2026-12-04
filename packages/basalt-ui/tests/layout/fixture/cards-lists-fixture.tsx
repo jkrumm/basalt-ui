@@ -8,7 +8,8 @@
  *   with more rows than the body holds, so `ready` scrolls;
  * - `cl-bar-short`, `cl-event-short`: three rows, nothing to scroll;
  * - `cl-bar-link`: rows that are a link, a button and plain text;
- * - `cl-row-actions`: link rows that end in two icon buttons (`inlineActions`), one label long enough to truncate.
+ * - `cl-row-actions`: link rows that end in two icon buttons (`inlineActions`), one label long enough to truncate;
+ * - `cl-row-active`: the same with the second row `active`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -140,6 +141,20 @@ function Fixture(): ReactElement {
               { id: 'remove', label: 'Remove', icon: Dot, destructive: true, run: () => undefined },
             ]}
             inlineActions={2}
+          />
+        </div>
+        <div data-testid="cl-row-active">
+          <RowList
+            title="Open room"
+            items={ROWS.slice(0, 3).map(({ key, label, value }) => ({
+              key,
+              label,
+              value,
+              href: `#${key}`,
+            }))}
+            active={ROWS[1]!.key}
+            actions={[{ id: 'pin', label: 'Pin', icon: Dot, run: () => undefined }]}
+            inlineActions={1}
           />
         </div>
         <div data-testid="cl-row-short">
