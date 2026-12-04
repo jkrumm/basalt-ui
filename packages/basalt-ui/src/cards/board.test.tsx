@@ -174,6 +174,36 @@ describe('Board columns', () => {
   })
 })
 
+describe('a read-only board', () => {
+  test('needs no onMove: its cards are static, with no move in a menu and nothing to drag', () => {
+    const seenMoves: string[] = []
+    const { container } = render(
+      <Board
+        label="Issues"
+        columns={COLUMNS}
+        items={base()}
+        move="static"
+        card={(item, move) => {
+          seenMoves.push(move)
+          return (
+            <KanbanCard
+              id={item.id}
+              title={item.title}
+              href={`https://example.com/issues/${item.id}`}
+              move={move}
+            />
+          )
+        }}
+      />,
+    )
+    expect(new Set(seenMoves)).toEqual(new Set(['static']))
+    expect(container.querySelectorAll('[data-slot="kanban-card"]')).toHaveLength(5)
+    expect(container.querySelectorAll('[data-slot="kanban-target"]')).toHaveLength(5)
+    expect(container.querySelector('[data-slot="kanban-menu"]')).toBeNull()
+    expect(container.querySelector('[draggable="true"]')).toBeNull()
+  })
+})
+
 describe('Board drag', () => {
   test('a drop within a column calls onMove with the final index', () => {
     const d = fakeDrag()

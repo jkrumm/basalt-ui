@@ -1,7 +1,7 @@
 ---
 name: Board
-use when: 'work items move between states and the user moves them: a pipeline, an issue flow'
-never when: 'the items are rows to compare (use DataTable) or the states are read-only and few (a grouped list)'
+use when: 'work items sit in states read as columns: a pipeline or an issue flow, moved by the user or (move="static") by the system'
+never when: 'the items are rows to compare (use DataTable) or the states are few and read as one list (a grouped list)'
 instead: [DataTable, SortableList]
 subpath: basalt-ui/cards
 peers: []
@@ -10,10 +10,11 @@ slots: [board, board-column, board-count, board-empty, board-item]
 
 # Board
 
-Columns of `KanbanCard`s that move between states. A card moves by its menu (Move up, Move
-down, Move to a column: the keyboard and assistive path, always there) and, given `drag`, by
-pointer and touch within and between columns; both call the one `onMove` with the card's final
-index. A card held near the edge of the board, of a column or of the window scrolls it. While a card is dragged it stays in place at 40 %, a tilted copy follows the pointer, the
+Columns of `KanbanCard`s by state. A card moves by its menu (Move up, Move down, Move to a
+column: the keyboard and assistive path, always there) and, given `drag`, by pointer and touch
+within and between columns; both call the one `onMove` with the card's final index. Where
+something else moves the items (a server, a pipeline), `move="static"` draws a read-only board:
+no drag, no move in a menu and no `onMove`. A card held near the edge of the board, of a column or of the window scrolls it. While a card is dragged it stays in place at 40 %, a tilted copy follows the pointer, the
 column under it takes a brand border and a line marks the slot. Each move is said in a polite
 live region and focus goes back to the moved card's menu. Columns scroll sideways in one region;
 below the regular container tier only `active` shows.
@@ -21,16 +22,18 @@ below the regular container tier only `active` shows.
 ## Signature
 
 ```ts
-Board<C extends string, T extends { id: string; title: string; }>({ label, columns, items, card, onMove, drag, active, onActiveChange, virtual, }: BoardProps<C, T>): ReactElement
+Board<C extends string, T extends { id: string; title: string; }>(props: BoardProps<C, T>): ReactElement
+  // either onMove or move
   label: string  // The board's accessible name, the region its columns scroll in
   columns: readonly { id: C; label: string; tone?: Tone | undefined; total?: string | undefined; disabled?: boolean | undefined; }[]  // In order
   items: Readonly<Record<C, readonly T[]>>  // Every column's cards in order; a column's count is its length
-  card: (item: T, move: { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; onMove: (m: Move<C>) => void; dragging?: boolean; }) => ReactElement  // One card: a `KanbanCard` given `move` as it is, so its menu is the keyboard path
-  onMove: (move: Move<C>) => void  // Every finished move, by drop or by menu: `index` is the card's final index in `to`
-  drag?: DragLike  // The drag engine: `drag` from `basalt-ui/ui/sortable-list`
   active?: C  // The one column shown below the regular container tier, where a switch above the board picks it
   onActiveChange?: ((column: C) => void)
   virtual?: { list: VirtualLike; cardHeight: number; }  // Window every column: `VirtualList` from `basalt-ui/ui/virtual-list` and the fixed px height of one card
+  move?: "static"  // A read-only board: no drag, no move in a card's menu, no `onMove`
+  card: (item: T, move: { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; onMove: (m: Move<C>) => void; dragging?: boolean; }) => ReactElement | (item: T, move: "static") => ReactElement  // One card: a `KanbanCard` given `move` as it is, so its menu is the keyboard path
+  onMove?: (move: Move<C>) => void  // Every finished move, by drop or by menu: `index` is the card's final index in `to`
+  drag?: DragLike  [with onMove]  // The drag engine: `drag` from `basalt-ui/ui/sortable-list`
 ```
 
 `BoardProps`, `ColumnRef`, `Move`, `Tone` import from `basalt-ui/cards`: `import type { BoardProps, ColumnRef, Move, Tone } from 'basalt-ui/cards'`.

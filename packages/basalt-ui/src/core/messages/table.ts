@@ -118,6 +118,7 @@ export type TableMessages = Record<
   | 'table.layoutTableHint'
   | 'table.layoutListHint'
   | 'table.layoutBoardHint'
+  | 'table.layoutBoardStaticHint'
   | 'table.layoutGalleryHint'
   | 'table.viewAddLayout'
   | 'table.boardGroupBy'
@@ -294,6 +295,7 @@ export const table = {
   'table.layoutTableHint': 'Rows and columns to compare',
   'table.layoutListHint': 'One line per record',
   'table.layoutBoardHint': 'Cards in columns, moved by drag',
+  'table.layoutBoardStaticHint': 'Cards in columns by state',
   'table.layoutGalleryHint': 'Cards in a grid',
   'table.viewAddLayout': 'Add a view',
   'table.boardGroupBy': 'Group by',

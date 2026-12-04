@@ -44,7 +44,8 @@ function CardBones({ lines }: { lines: 2 | 3 }): ReactElement {
 
 function BoardBones<T>({ model }: { model: TableModel<T> }): ReactElement {
   const axis = boardAxis(model)
-  const options = model.specs.find((s) => s.id === axis)?.edit?.options.length ?? 3
+  const spec = model.specs.find((s) => s.id === axis)
+  const options = (spec?.edit?.options ?? spec?.options)?.length ?? 3
   const lanes = Math.min(Math.max(options, 2), 4)
   return (
     <div className="@container min-w-0">

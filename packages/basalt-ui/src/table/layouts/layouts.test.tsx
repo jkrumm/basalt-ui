@@ -55,6 +55,8 @@ function fakeDrag() {
   }
   return {
     engine,
+    /** The cards and columns the board handed the engine. */
+    registered: (): number => items.size + targets.size,
     move(id: string, column: string): void {
       const source = items.get(itemOf(id))!.data as DragData
       const el = document.querySelector<HTMLElement>(
@@ -153,7 +155,7 @@ describe('the layouts a table offers', () => {
     expect(screen.getByRole('table')).toBeTruthy()
   })
 
-  test('a board needs a select column: without one it is left out', () => {
+  test('a board needs an axis column: without one it is left out', () => {
     function NoAxis(): ReactElement {
       const c = col<Deal>()
       const t = useDataTable<Deal>({
@@ -318,6 +320,95 @@ describe('the board', () => {
     expect(within(won()).queryByText('Acme')).not.toBeNull()
     rerender(<Subject layout="board" drag={drag.engine} data={DEALS.map((d) => ({ ...d }))} />)
     expect(within(won()).queryByText('Acme')).toBeNull()
+  })
+})
+
+/** A table whose `stage` something else owns: a `status` axis, so the board is read-only. */
+function ReadOnly({
+  drag,
+  linked = true,
+  onRowActivate,
+}: {
+  drag?: DragLike
+  linked?: boolean
+  onRowActivate?: (row: Deal) => void
+}): ReactElement {
+  const c = col<Deal>()
+  const t = useDataTable<Deal>({
+    id: 'readonly',
+    label: 'Deals',
+    columns: [
+      c.entity('name', {
+        header: 'Deal',
+        ...(linked && { href: (d: Deal) => `https://example.com/deals/${d.id}` as const }),
+      }),
+      c.status('stage', { header: 'Stage', options: STAGES, board: true }),
+    ],
+    data: DEALS,
+    getRowId: (d) => d.id,
+    mode: { kind: 'client' },
+    layouts: ['table', 'board'],
+    ...(onRowActivate !== undefined && { onRowActivate }),
+  })
+  const built = modelOf(t)
+  useEffect(() => {
+    seen.model = built
+    if (built.layout !== 'board') built.setLayout('board')
+  })
+  return <DataTable table={t} {...(drag !== undefined && { drag })} />
+}
+
+const boardCard = async (id: string): Promise<HTMLElement> => {
+  await waitFor(() => expect(document.querySelector(`[data-card-id="${id}"]`)).not.toBeNull())
+  return itemOf(id).querySelector<HTMLElement>('[data-slot="table-board-card"]')!
+}
+
+describe('a read-only board', () => {
+  test('stands on a status column: a lane per option, nothing to drag, no move in a menu', async () => {
+    const drag = fakeDrag()
+    render(<ReadOnly drag={drag.engine} />)
+    await boardCard('a')
+    expect(seen.model?.boardAxes).toEqual(['stage'])
+    expect(
+      [...document.querySelectorAll('[data-slot="board-column"]')].map((el) =>
+        el.getAttribute('data-column'),
+      ),
+    ).toEqual(STAGES)
+    expect(drag.registered()).toBe(0)
+    expect(document.querySelector('[data-slot="table-board-hint"]')).toBeNull()
+    expect(document.querySelector('[data-slot="kanban-menu"]')).toBeNull()
+    expect(seen.model?.layouts.find((entry) => entry.id === 'board')?.hint).toBe(
+      'Cards in columns by state',
+    )
+  })
+
+  test('a card is its link; a plain click opens as the table declares, a modified one does not', async () => {
+    const opened: string[] = []
+    render(<ReadOnly onRowActivate={(deal) => opened.push(deal.id)} />)
+    const link = (await boardCard('a')).querySelector<HTMLAnchorElement>(
+      '[data-slot="kanban-target"]',
+    )!
+    expect(link.getAttribute('href')).toBe('https://example.com/deals/a')
+    expect(fireEvent.click(link, { metaKey: true })).toBe(true)
+    expect(opened).toEqual([])
+    expect(fireEvent.click(link)).toBe(false)
+    expect(opened).toEqual(['a'])
+  })
+
+  test('a table with no activation of its own leaves a plain click to the link', async () => {
+    render(<ReadOnly />)
+    const link = (await boardCard('a')).querySelector('[data-slot="kanban-target"]')!
+    expect(fireEvent.click(link)).toBe(true)
+  })
+
+  test('a record with no address opens by a click and by its card button', async () => {
+    const opened: string[] = []
+    render(<ReadOnly linked={false} onRowActivate={(deal) => opened.push(deal.id)} />)
+    const card = await boardCard('a')
+    expect(card.querySelector('[data-slot="kanban-target"]')).toBeNull()
+    fireEvent.click(card)
+    fireEvent.click(card.querySelector<HTMLElement>('[data-slot="kanban-menu"]')!)
+    expect(opened).toEqual(['a', 'a'])
   })
 })
 

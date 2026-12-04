@@ -25,6 +25,7 @@ type LayoutKey =
   | 'table.layoutTableHint'
   | 'table.layoutListHint'
   | 'table.layoutBoardHint'
+  | 'table.layoutBoardStaticHint'
   | 'table.layoutGalleryHint'
 
 const BUILTIN: Readonly<
@@ -47,6 +48,8 @@ export function resolveLayouts<T>(
   table: string,
   asked: readonly (BuiltinLayout | TableLayoutSpec<T>)[],
   t: (key: LayoutKey) => string,
+  /** Whether a board of this table moves cards: it has a `select` axis. */
+  movable: boolean,
 ): readonly LayoutEntry<T>[] {
   const seen = new Set<string>()
   const entries: LayoutEntry<T>[] = []
@@ -64,7 +67,8 @@ export function resolveLayouts<T>(
     seen.add(id)
     if (typeof layout === 'string') {
       const builtin = BUILTIN[layout]
-      entries.push({ id, label: t(builtin.label), hint: t(builtin.hint), icon: builtin.icon })
+      const hint = layout === 'board' && !movable ? 'table.layoutBoardStaticHint' : builtin.hint
+      entries.push({ id, label: t(builtin.label), hint: t(hint), icon: builtin.icon })
     } else {
       entries.push({
         id,

@@ -13,7 +13,7 @@ import type { ColumnRef, KanbanCardProps, Move } from './contract'
 
 type CardMove<C extends string> = Exclude<KanbanCardProps<C>['move'], 'static'>
 
-export type BoardProps<C extends string, T extends { id: string; title: string }> = {
+type BoardBase<C extends string, T extends { id: string; title: string }> = {
   /** The board's accessible name, the region its columns scroll in. */
   label: string
   /** In order. `tone` draws the dot before the name; `total` is a formatted sum (`$37,920`). */
@@ -27,12 +27,6 @@ export type BoardProps<C extends string, T extends { id: string; title: string }
   }[]
   /** Every column's cards in order; a column's count is its length. */
   items: Readonly<Record<C, readonly T[]>>
-  /** One card: a `KanbanCard` given `move` as it is, so its menu is the keyboard path. */
-  card(item: T, move: CardMove<C>): ReactElement
-  /** Every finished move, by drop or by menu: `index` is the card's final index in `to`. */
-  onMove(move: Move<C>): void
-  /** The drag engine: `drag` from `basalt-ui/ui/sortable-list`. Without it the menu moves cards. */
-  drag?: DragLike | undefined
   /**
    * The one column shown below the regular container tier, where a switch above the board picks
    * it. Pass it with `onActiveChange` to hold it in a URL field: a controlled `active` without it
@@ -46,6 +40,30 @@ export type BoardProps<C extends string, T extends { id: string; title: string }
    */
   virtual?: { list: VirtualLike; cardHeight: number } | undefined
 }
+
+export type BoardProps<C extends string, T extends { id: string; title: string }> = BoardBase<
+  C,
+  T
+> &
+  (
+    | {
+        move?: never
+        /** One card: a `KanbanCard` given `move` as it is, so its menu is the keyboard path. */
+        card(item: T, move: CardMove<C>): ReactElement
+        /** Every finished move, by drop or by menu: `index` is the card's final index in `to`. */
+        onMove(move: Move<C>): void
+        /** The drag engine: `drag` from `basalt-ui/ui/sortable-list`. Without it the menu moves cards. */
+        drag?: DragLike | undefined
+      }
+    | {
+        /** A read-only board: no drag, no move in a card's menu, no `onMove`. */
+        move: 'static'
+        /** One card: a `KanbanCard` given `move` (`'static'`) as it is. */
+        card(item: T, move: 'static'): ReactElement
+        onMove?: never
+        drag?: never
+      }
+  )
 
 /** The gap between cards, px: the step a virtual row adds under its card. */
 const GAP = 10
@@ -90,33 +108,28 @@ export function applyMove<C extends string, T extends { id: string }>(
 }
 
 /**
- * Columns of `KanbanCard`s that move between states. A card moves by its menu (Move up, Move
- * down, Move to a column: the keyboard and assistive path, always there) and, given `drag`, by
- * pointer and touch within and between columns; both call the one `onMove` with the card's final
- * index. A card held near the edge of the board, of a column or of the window scrolls it. While a card is dragged it stays in place at 40 %, a tilted copy follows the pointer, the
+ * Columns of `KanbanCard`s by state. A card moves by its menu (Move up, Move down, Move to a
+ * column: the keyboard and assistive path, always there) and, given `drag`, by pointer and touch
+ * within and between columns; both call the one `onMove` with the card's final index. Where
+ * something else moves the items (a server, a pipeline), `move="static"` draws a read-only board:
+ * no drag, no move in a menu and no `onMove`. A card held near the edge of the board, of a column or of the window scrolls it. While a card is dragged it stays in place at 40 %, a tilted copy follows the pointer, the
  * column under it takes a brand border and a line marks the slot. Each move is said in a polite
  * live region and focus goes back to the moved card's menu. Columns scroll sideways in one region;
  * below the regular container tier only `active` shows.
  *
- * @useWhen work items move between states and the user moves them: a pipeline, an issue flow
- * @neverWhen the items are rows to compare (use DataTable) or the states are read-only and few (a grouped list)
+ * @useWhen work items sit in states read as columns: a pipeline or an issue flow, moved by the user or (move="static") by the system
+ * @neverWhen the items are rows to compare (use DataTable) or the states are few and read as one list (a grouped list)
  * @instead DataTable, SortableList
  *
  * @example
  * <Board label="Issues" columns={stages} items={byStage} drag={drag} onMove={move.mutate}
  *   card={(issue, move) => <KanbanCard {...issue} move={move} />} />
  */
-export function Board<C extends string, T extends { id: string; title: string }>({
-  label,
-  columns,
-  items,
-  card,
-  onMove,
-  drag,
-  active,
-  onActiveChange,
-  virtual,
-}: BoardProps<C, T>): ReactElement {
+export function Board<C extends string, T extends { id: string; title: string }>(
+  props: BoardProps<C, T>,
+): ReactElement {
+  const { label, columns, items, active, onActiveChange, virtual } = props
+  const drag = props.move === 'static' ? undefined : props.drag
   const t = useMessages(kanban)
   const scope = useId()
   const root = useRef<HTMLDivElement>(null)
@@ -142,7 +155,8 @@ export function Board<C extends string, T extends { id: string; title: string }>
     const target = lanes.find((col) => col.id === move.to)
     const title = items[move.from].find((item) => item.id === move.id)?.title
     if (target === undefined || title === undefined || target.disabled === true) return
-    onMove(move)
+    if (props.move === 'static') return
+    props.onMove(move)
     // Below the regular tier the target may be a hidden column: show it, so the card stays in view.
     const at = `[data-board="${CSS.escape(scope)}"] [data-column="${CSS.escape(move.to)}"]`
     const column = document.querySelector<HTMLElement>(at)
@@ -151,6 +165,10 @@ export function Board<C extends string, T extends { id: string; title: string }>
     setSaid(t('kanban.moved', title, target.label, move.index + 1, count))
     setMoved({ id: move.id, to: move.to, index: move.index })
   }
+
+  // A read-only board hands every card the word itself, so it draws no move.
+  const draw = (item: T, move: CardMove<C>): ReactElement =>
+    props.move === 'static' ? props.card(item, 'static') : props.card(item, move)
 
   const dropped = useEffectEvent(
     (source: DragData, target: DragData | null, edge: DragEdge | null): void => {
@@ -265,7 +283,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
                       drag={drag}
                       droppable={col.disabled !== true}
                     >
-                      {card(item, {
+                      {draw(item, {
                         column: lanes[c]!,
                         index,
                         columns: lanes,

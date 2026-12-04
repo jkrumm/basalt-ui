@@ -319,6 +319,11 @@ export type StatusOptions<O extends string = string, T = unknown> = CommonOption
     filter?: 'multi'
     /** The toned dot alone, its word for assistive tech and on hover: a column of states read by color at a glance. */
     lamp?: boolean
+    /**
+     * The board layout may stand on this column, read-only: one lane per option, and no card moves.
+     * For a state something else owns; a state the reader changes by drag is `c.select`.
+     */
+    board?: boolean
     /** A muted second line under the status (the last run's duration); a phone card keeps the status. */
     sub?: (row: T) => string | null | undefined
     /**
@@ -832,6 +837,7 @@ const OPTION_KEYS: Readonly<
       'filter',
       'icon',
       'lamp',
+      'board',
       'age',
       'tint',
       'sub',
@@ -937,6 +943,7 @@ const OPTION_VALUES: Readonly<Record<string, readonly unknown[]>> = {
   imageShape: ['person', 'object'],
   duration: ['ms', 's'],
   lamp: [true, false],
+  board: [true, false],
   fraction: [true, false],
 }
 
@@ -1912,6 +1919,7 @@ export function col<T>(): Col<T> {
               labelOf(o?.header) ?? humanize(o?.id ?? key),
             ),
             options: o?.options ?? [],
+            ...(o?.board === true && { board: true }),
             ...(o?.labels !== undefined && { labels: o.labels }),
             ...(o?.tone !== undefined && { tone: o.tone as (value: string) => Tone }),
             ...(o?.tint !== undefined && { tint: tintOf<T>(read<T>(key), o.tint as Tint<T>) }),

@@ -5,6 +5,8 @@
  * and not because the props are wrong everywhere.
  */
 import type { ReactElement } from 'react'
+import { Board } from './board'
+import { KanbanCard } from './kanban-card'
 import { StatCard } from './stat-card'
 
 export const valid: ReactElement = (
@@ -78,5 +80,51 @@ export const oneItemMenu: ReactElement = (
     value={1}
     // @ts-expect-error a menu has at least two actions; one is a plain button
     menu={[{ id: 'open', label: 'Open', href: 'https://example.com/flow' }]}
+  />
+)
+
+type Issue = { id: string; title: string }
+const columns = [{ id: 'open', label: 'Open' }] as const
+const items: Record<'open', readonly Issue[]> = { open: [] }
+
+export const readOnlyBoard: ReactElement = (
+  <Board
+    label="Issues"
+    columns={columns}
+    items={items}
+    move="static"
+    card={(issue, move) => <KanbanCard {...issue} move={move} />}
+  />
+)
+
+export const movingBoard: ReactElement = (
+  <Board
+    label="Issues"
+    columns={columns}
+    items={items}
+    onMove={(move) => move.to}
+    card={(issue, move) => <KanbanCard {...issue} move={move} />}
+  />
+)
+
+export const staticWithMove: ReactElement = (
+  // @ts-expect-error a read-only board moves nothing, so it takes no onMove
+  <Board
+    label="Issues"
+    columns={columns}
+    items={items}
+    move="static"
+    onMove={() => undefined}
+    card={(issue) => <KanbanCard {...issue} move="static" />}
+  />
+)
+
+export const boardWithoutPath: ReactElement = (
+  // @ts-expect-error a board that moves cards needs onMove
+  <Board
+    label="Issues"
+    columns={columns}
+    items={items}
+    card={(issue: Issue) => <div key={issue.id} />}
   />
 )
