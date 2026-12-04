@@ -16,6 +16,7 @@
     "status, onStop: useChat status and stop; the composer turns send into stop while a reply streams",
     "onSend: (message) => sendMessage, with the mentions and files beside the text; a rejection restores the draft",
     "onRegenerate, onDecide, onNew: regenerate a turn, answer a tool approval, start an empty chat",
+    "onAdd: (kind: 'report' | 'order') => void, adds what the composer's add menu names",
     "mentions: the suppliers and parts @ lists, grouped options or a loader",
     "models: the grouped models the picker offers",
     "words: optional AssistantWords, every word the page writes, in the reader's language; the English ASSISTANT_WORDS is the default"

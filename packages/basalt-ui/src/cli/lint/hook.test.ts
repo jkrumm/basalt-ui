@@ -177,6 +177,17 @@ describe('post-edit holds an unfinished multi-edit change to stop', () => {
     expect(out.err).toContain('eslint/no-unused-vars')
   })
 
+  it('never blocks on a rule in its first release, at post-edit or stop', () => {
+    const root = app({ 'src/quiet.tsx': 'export const a = <div onClick={() => {}} />\n' })
+    const preset = join(root, '.oxlintrc.basalt.json')
+    const config = JSON.parse(readFileSync(preset, 'utf8')) as { rules: Record<string, string> }
+    config.rules['basalt/inert-control'] = 'warn'
+    writeFileSync(preset, JSON.stringify(config))
+    expect(ids(root, 'src/quiet.tsx')).toEqual(['basalt/inert-control'])
+    expect(hook(root, 'post-edit', 'src/quiet.tsx', 'grace')).toEqual({ code: 0, err: '' })
+    expect(hook(root, 'stop', 'src/quiet.tsx', 'grace')).toEqual({ code: 0, err: '' })
+  })
+
   it('a seeded real offender still blocks at post-edit', () => {
     const root = app({ 'src/fill.ts': "export const fill = '#ff8800'\n" })
     expect(ids(root, 'src/fill.ts')).toEqual(['basalt/color-literal'])

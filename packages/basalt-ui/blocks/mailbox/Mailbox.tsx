@@ -33,7 +33,15 @@ import { useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { z } from 'zod'
 import { MAIL_FOLDERS } from './model'
-import type { Conversation, Draft, MailFolder, Message, Outgoing, Person } from './model'
+import type {
+  Attachment,
+  Conversation,
+  Draft,
+  MailFolder,
+  Message,
+  Outgoing,
+  Person,
+} from './model'
 import { MAILBOX_WORDS } from './words'
 import type { MailboxWords } from './words'
 
@@ -130,15 +138,15 @@ const snippetOf = (body: string): string =>
     .map((line) => line.trim())
     .find((line) => line !== '' && !line.endsWith(',')) ?? ''
 
-/** A message as the thread draws it; the files link nowhere in the reference. */
-const threadMessage = (m: Message): MailMessage => ({
+/** A message as the thread draws it, each file linked where the app serves it. */
+const threadMessage = (m: Message, attachmentHref: (file: Attachment) => string): MailMessage => ({
   id: m.id,
   from: { name: m.from.name, address: m.from.address },
   to: m.to,
   at: Date.parse(m.at),
   body: m.body,
   preview: snippetOf(m.body),
-  attachments: m.attachments.map((a) => ({ ...a, href: '#' })),
+  attachments: m.attachments.map((a) => ({ ...a, href: attachmentHref(a) })),
 })
 
 const quote = (m: Message | undefined, words: MailboxWords): string =>
@@ -153,6 +161,8 @@ export type MailboxProps = {
   supplierHref: (supplierId: string) => NavTarget
   /** Hands a written mail to the transport. */
   onSend: (mail: Outgoing) => unknown
+  /** Where an attached file opens. */
+  attachmentHref: (file: Attachment) => string
   /** The words the page writes; the English default when none is passed. */
   words?: MailboxWords
 }
@@ -265,12 +275,14 @@ function ComposeForm({
 function Reader({
   conversation: c,
   supplierHref,
+  attachmentHref,
   onPatch,
   reply,
   words,
 }: {
   conversation: Conversation
   supplierHref: (supplierId: string) => NavTarget
+  attachmentHref: (file: Attachment) => string
   onPatch: (patch: Patch) => void
   reply: ReactNode
   words: MailboxWords
@@ -341,7 +353,7 @@ function Reader({
           <MailThread
             key={c.id}
             label={c.subject}
-            messages={c.messages.map(threadMessage)}
+            messages={c.messages.map((m) => threadMessage(m, attachmentHref))}
             reply={reply}
           />
         </div>
@@ -360,6 +372,7 @@ export function Mailbox({
   now,
   supplierHref,
   onSend,
+  attachmentHref,
   words = MAILBOX_WORDS,
 }: MailboxProps): ReactElement {
   const values = mailControls.useValues()
@@ -630,6 +643,7 @@ export function Mailbox({
               <Reader
                 conversation={open}
                 supplierHref={supplierHref}
+                attachmentHref={attachmentHref}
                 onPatch={(next) => patch([open.id], next)}
                 reply={reply}
                 words={words}

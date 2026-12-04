@@ -194,6 +194,15 @@ export function lint(flags: readonly string[], invocationCwd: string): number {
   } catch (error) {
     return fail(`${(error as Error).message}`)
   }
+  // A warn-level finding is printed, never counted, baselined or failing.
+  const warnings = scanned.filter((f) => f.warn)
+  scanned = scanned.filter((f) => !f.warn)
+  if (warnings.length > 0 && !agent) {
+    say(warnings.map((f) => `warning ${findingLine(f)}`).join('\n'))
+    say(
+      `${plural(warnings.length, 'warning')}: not failing yet, a later release may make them errors`,
+    )
+  }
   if (wantsBaseline) return writeFirstBaseline(project, scanned)
   const { reported: findings, held } = applyBaseline(scanned, baseline)
   if (findings.length > 0) say(agent ? capFindings(findings) : findings.map(findingLine).join('\n'))
@@ -238,6 +247,8 @@ export function lint(flags: readonly string[], invocationCwd: string): number {
     }
   }
   if (code === 0 && !agent)
-    say(`✓ basalt-ui lint: no findings in ${plural(targets.length, 'file')}.`)
+    say(
+      `✓ basalt-ui lint: no ${warnings.length > 0 ? 'errors' : 'findings'} in ${plural(targets.length, 'file')}.`,
+    )
   return code
 }

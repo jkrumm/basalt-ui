@@ -38,6 +38,8 @@ export type AssistantProps = {
   onDecide: (decision: Decision) => void
   /** Starts an empty conversation. */
   onNew: () => void
+  /** Adds what the composer's add menu names, a report or an order, to the message. */
+  onAdd: (kind: 'report' | 'order') => void
   /** What `@` lists: suppliers and parts, grouped, or a loader. */
   mentions: Mentions
   /** The models the picker offers, grouped. */
@@ -63,6 +65,7 @@ export function Assistant({
   onRegenerate,
   onDecide,
   onNew,
+  onAdd,
   mentions,
   models,
   draft,
@@ -143,13 +146,13 @@ export function Assistant({
                 id: 'report',
                 label: words.composer.add.report,
                 icon: FileSpreadsheet,
-                onSelect: () => undefined,
+                onSelect: () => onAdd('report'),
               },
               {
                 id: 'order',
                 label: words.composer.add.order,
                 icon: ClipboardList,
-                onSelect: () => undefined,
+                onSelect: () => onAdd('order'),
               },
             ]}
             files={{ accept: 'image/*,.pdf,.csv', maxSize: 10_000_000, maxFiles: 4 }}

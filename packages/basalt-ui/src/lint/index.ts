@@ -13,8 +13,10 @@ import { CLASS_RULES } from './rules/class/table'
 import { colorLiteralRules } from './rules/structure/color-literal'
 import { controlHomeRules } from './rules/structure/control-home'
 import { dataPrimitiveRules } from './rules/structure/data-primitive'
+import { emojiChromeRules } from './rules/structure/emoji-chrome'
 import { formatHomeRules } from './rules/structure/format-home'
 import { importBoundaryRules } from './rules/structure/import-boundary'
+import { inertControlRules } from './rules/structure/inert-control'
 import { labelLiteralRules } from './rules/structure/label-literal'
 import { motionLiteralRules } from './rules/structure/motion-literal'
 import { pageRootRules } from './rules/structure/page-root'
@@ -40,6 +42,8 @@ const FAMILIES: readonly RuleTable[] = [
   queryHomeRules,
   formatHomeRules,
   labelLiteralRules,
+  emojiChromeRules,
+  inertControlRules,
 ]
 
 /** The plugin oxlint loads through `jsPlugins: ["basalt-ui/lint"]`; rules report as `basalt/<id>`. */

@@ -437,6 +437,10 @@ export type RecordPageProps = {
   partHref: (partId: string) => NavTarget
   /** Renders the create flow over the page; it receives the dialog state the page owns. */
   newOrder: (dialog: NewOrderSlot) => ReactNode
+  /** Writes to the supplier's contact. */
+  onEmail: () => void
+  /** Starts an edit of the record. */
+  onEdit: () => void
   /** The supplier list the page was opened from: previous, next and close in the bar, `k` and `j`. */
   steps?: PageRecords
   /** The words the page writes; the English default when none is passed. */
@@ -456,6 +460,8 @@ export function RecordPage({
   recordHref,
   partHref,
   newOrder,
+  onEmail,
+  onEdit,
   steps,
   words = RECORD_PAGE_WORDS,
 }: RecordPageProps): ReactElement {
@@ -515,9 +521,9 @@ export function RecordPage({
             id: 'email',
             label: words.actions.emailContact,
             icon: Mail,
-            onClick: () => undefined,
+            onClick: onEmail,
           },
-          { id: 'edit', label: words.actions.edit, icon: Pencil, onClick: () => undefined },
+          { id: 'edit', label: words.actions.edit, icon: Pencil, onClick: onEdit },
           {
             id: 'order',
             label: words.actions.newOrder,

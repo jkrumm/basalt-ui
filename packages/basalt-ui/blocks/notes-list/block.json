@@ -17,6 +17,7 @@
     "notes: the notes query state (data and phase), typed QueryStateLike with data?: readonly Note[]",
     "now: the reading time in ms, for the relative times",
     "supplierHref: (supplierId) => NavTarget, the supplier link in the list and the detail",
+    "onNew: starts a new note, the page's primary action",
     "words: optional NotesListWords, every word the page writes, in the reader's language; the English NOTES_LIST_WORDS is the default",
     "export notesControls: the type, search and open-note URL fields; the route wires validateSearch and middlewares"
   ]

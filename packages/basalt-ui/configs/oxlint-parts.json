@@ -171,6 +171,7 @@
     "basalt/tw-off-law": "error",
     "basalt/app-spacing": "error",
     "basalt/motion-off-scale": "error",
+    "basalt/gradient-text": "warn",
     "basalt/logical-properties": "off",
     "basalt/import-boundary": [
       "error",
@@ -190,6 +191,8 @@
     "basalt/query-home": "error",
     "basalt/format-home": "error",
     "basalt/label-literal": "off",
+    "basalt/emoji-chrome": "warn",
+    "basalt/inert-control": "warn",
     "shadcn/no-raw-colors": [
       "error",
       {

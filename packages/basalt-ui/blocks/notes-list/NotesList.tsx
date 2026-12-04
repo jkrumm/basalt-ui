@@ -80,6 +80,8 @@ export type NotesListProps = {
   now: number
   /** The link to a supplier's record. */
   supplierHref: (supplierId: string) => NavTarget
+  /** Starts a new note, the page's primary action. */
+  onNew: () => void
   /** The words the page writes; the English default when none is passed. */
   words?: NotesListWords
 }
@@ -93,6 +95,7 @@ export function NotesList({
   notes: query,
   now,
   supplierHref,
+  onNew,
   words = NOTES_LIST_WORDS,
 }: NotesListProps): ReactElement {
   const values = notesControls.useValues()
@@ -164,7 +167,7 @@ export function NotesList({
             label: words.newNote,
             icon: NotebookPen,
             primary: true,
-            onClick: () => undefined,
+            onClick: onNew,
           },
         ]}
       />

@@ -162,9 +162,12 @@ function editedFiles(project: Project, input: HookInput): Edited[] {
   return patchFiles(command).flatMap((p) => inside(p.path, p))
 }
 
-/** A scan's findings less the adoption baseline: an edit answers for what it adds. */
+/** A scan's errors less the adoption baseline: an edit answers for what it adds, never for a warning. */
 const unheld = (project: Project, files: readonly string[]): Finding[] =>
-  applyBaseline(scan(project, files), readBaseline(project.root)).reported
+  applyBaseline(
+    scan(project, files).filter((f) => !f.warn),
+    readBaseline(project.root),
+  ).reported
 
 function postEdit(project: Project, input: HookInput): number {
   const scanned = editedFiles(project, input)

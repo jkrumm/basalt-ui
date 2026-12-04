@@ -67,6 +67,11 @@ export type RuleEntry = {
    * shipped preset files list it `off`; `sync` renders it `error` for such an install.
    */
   readonly needs?: 'locales'
+  /**
+   * A new rule in its first release (MAINTAINING.md § Guards): the preset writes it at `warn` and
+   * `basalt-ui lint` prints its findings without failing. Removing it promotes the rule to `error`.
+   */
+  readonly grace?: true
   /** The recorded defect or reproduced trap the rule stops (section 1.3: no record, no rule). */
   readonly defect: string
   /** May be empty for an id registered ahead of its body; coverage then says `not guarded:`. */
@@ -208,6 +213,8 @@ export type PresetInput = {
   readonly options: Readonly<Record<Profile, Readonly<Record<string, readonly unknown[]>>>>
   /** Qualified rule names that run only where the manifest declares two or more `locales`. */
   readonly needsLocales: readonly string[]
+  /** Qualified rule names in their first release, which the preset writes at `warn`. */
+  readonly grace: readonly string[]
   /** Qualified rule names switched off per zone, for the preset's `overrides`. */
   readonly zonesOff: Readonly<Record<Zone, readonly string[]>>
   /** Per zone, the form ids switched off inside a rule that stays on, keyed by qualified rule name. */
@@ -239,6 +246,7 @@ export function presetInput(table: RuleTable): PresetInput {
   return {
     plugin: PLUGIN_NAME,
     needsLocales: entries.filter(([, e]) => e.needs === 'locales').map(([id]) => qualified(id)),
+    grace: entries.filter(([, e]) => e.grace).map(([id]) => qualified(id)),
     options: {
       bridge: optionsFor('bridge'),
       parts: optionsFor('parts'),

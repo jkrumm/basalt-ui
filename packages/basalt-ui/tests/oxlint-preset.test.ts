@@ -63,6 +63,9 @@ const NUMBERED = [
   'motion-literal',
   'query-home',
   'format-home',
+  'gradient-text',
+  'emoji-chrome',
+  'inert-control',
 ]
 /** Runs only where the manifest declares two or more `locales`, so no shipped preset holds it on. */
 const TRANSLATED_ONLY = 'label-literal'
@@ -91,23 +94,37 @@ describe('profiles', () => {
     expect(existsSync(join(PKG, 'configs/oxlint-tokens.json'))).toBe(false)
   })
 
-  it('bridge runs exactly ids 1-4, 6, 14, 15, 17, 18, 20', () => {
-    expect(basaltOn(read('oxlint-bridge.json'))).toEqual(numbers(1, 2, 3, 4, 6, 14, 15, 17, 18, 20))
-  })
-
-  it('parts runs ids 1-15, 17-20', () => {
-    expect(basaltOn(read('oxlint-parts.json'))).toEqual(
-      numbers(...NUMBERED.slice(0, 15).map((_, i) => i + 1), 17, 18, 19, 20),
+  it('bridge runs exactly ids 1-4, 6, 14, 15, 17, 18, 20-23', () => {
+    expect(basaltOn(read('oxlint-bridge.json'))).toEqual(
+      numbers(1, 2, 3, 4, 6, 14, 15, 17, 18, 20, 21, 22, 23),
     )
   })
 
-  it('app runs ids 1-20 (page-root is app-only)', () => {
+  it('parts runs ids 1-15, 17-23', () => {
+    expect(basaltOn(read('oxlint-parts.json'))).toEqual(
+      numbers(...NUMBERED.slice(0, 15).map((_, i) => i + 1), 17, 18, 19, 20, 21, 22, 23),
+    )
+  })
+
+  it('writes a rule in its first release at warn, in every shipped profile', () => {
+    for (const profile of ['bridge', 'parts', 'app', 'site']) {
+      const { rules } = read(`oxlint-${profile}.json`)
+      for (const id of ['gradient-text', 'emoji-chrome', 'inert-control']) {
+        expect(rules[`basalt/${id}`]).toBe('warn')
+      }
+    }
+  })
+
+  it('app runs ids 1-23 (page-root is app-only)', () => {
     expect(basaltOn(read('oxlint-app.json'))).toEqual(numbers(...NUMBERED.map((_, i) => i + 1)))
   })
 
   it('site runs the bridge ids and logical-properties, and no app-structure id', () => {
     expect(basaltOn(read('oxlint-site.json'))).toEqual(
-      [...numbers(1, 2, 3, 4, 6, 14, 15, 17, 18, 20), 'basalt/logical-properties'].toSorted(),
+      [
+        ...numbers(1, 2, 3, 4, 6, 14, 15, 17, 18, 20, 21, 22, 23),
+        'basalt/logical-properties',
+      ].toSorted(),
     )
     expect(read('oxlint-site.json').rules['basalt/tw-off-law']).toEqual([
       'error',

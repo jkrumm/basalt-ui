@@ -3,6 +3,28 @@
   "area": "lint",
   "rows": [
     {
+      "id": "lint-grace-rules",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "basalt/gradient-text, basalt/emoji-chrome and basalt/inert-control at warn",
+      "profiles": ["site", "bridge", "parts", "app"],
+      "manual": true,
+      "note": "run basalt-ui sync to take the three rules. basalt-ui lint prints their findings without failing and the edit hook ignores them; a later release may make them errors. Set text in one ink instead of a clipped gradient, put an icon in the icon prop instead of an emoji, and give a link its target and a handler its action (or leave the control out); a line that has to stay is waived with // oxlint-disable-next-line basalt/<id> -- <why>. An oxlint run with --deny-warnings fails on them at once",
+      "verify": "basalt-ui lint prints no warning"
+    },
+    {
+      "id": "lint-grace-block-ports",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:basalt-ui",
+      "to": "the page that mounts a reference block passes its new ports",
+      "profiles": ["app"],
+      "manual": true,
+      "note": "only for an app that installed these blocks and takes their update through sync: Assistant takes onAdd, NotesList onNew, RecordPage onEmail and onEdit, Mailbox attachmentHref, in place of the stub handlers they shipped",
+      "verify": "tsc passes"
+    },
+    {
       "id": "lint-preset-oxlint",
       "since": "3.0.0",
       "kind": "removed",

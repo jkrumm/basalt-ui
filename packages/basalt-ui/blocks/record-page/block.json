@@ -25,6 +25,7 @@
     "recordHref: NavTarget, this record's own link, the favorite target",
     "partHref: (partId) => NavTarget, the link of each relationship card",
     "newOrder: (dialog: NewOrderSlot) => ReactNode, renders the create flow with supplier, open and onOpenChange",
+    "onEmail, onEdit: write to the supplier's contact and start an edit, the page's actions",
     "words: optional RecordPageWords, every word the page writes, in the reader's language; the English RECORD_PAGE_WORDS is the default",
     "export recordControls: the tab and order URL fields; the route wires validateSearch and middlewares"
   ]
