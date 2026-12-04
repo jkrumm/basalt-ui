@@ -1,0 +1,3 @@
+kind: Added
+body: RemotePad takes `size="key"`, the phone remote - arrows 64 px square, a round 80 px select, row keys 56 px high with an iconed key's word under its icon - built on the Button `pad` and `key` sizes.
+time: 2026-12-04T03:40:00.000000+01:00
