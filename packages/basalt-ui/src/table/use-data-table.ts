@@ -1133,7 +1133,7 @@ export function useDataTable<
           (column.priority === 3 ||
             column.place === 'detail' ||
             (phone === 'columns' && !column.phoneKeep) ||
-            // The phone list row draws the title, two values and the answer; any other column is behind the tap.
+            // The phone list row draws the title, its muted values and the answer; any other column is behind the tap.
             (phone === 'cards' &&
               !column.identity &&
               column.place !== 'title' &&
