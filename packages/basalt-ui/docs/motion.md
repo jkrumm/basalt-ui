@@ -52,7 +52,7 @@ function Row({ row, index }: { row: Row; index: number }) {
 
 A hand-made transition takes the constants: `transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE_ENTER }}`, `transition={MOTION_SPRING.standard}`, `transition={{ delay: staggerDelay(i) }}`.
 
-CSS only (no React): load `basalt-ui/tokens.css` and `basalt-ui/typography.css`, then
+CSS only (an Astro or static page, no React): load `basalt-ui/tokens.css` and `basalt-ui/typography.css`, then
 
 ```html
 <!-- no Tailwind -->
