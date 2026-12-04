@@ -92,6 +92,17 @@
       "manual": true,
       "note": "run basalt-ui sync to rewrite the file; the extends path is ./node_modules/basalt-ui/../basalt-config/oxlint.json, which resolves under a flat and an isolated install without basalt-config in your package.json. New lint errors in an app that kept == or an unused variable: fix each, or waive the line with // oxlint-disable-next-line <rule> -- <why>. Type-aware linting stays off; opt in with options.typeAware in your own .oxlintrc.json once oxlint-tsgolint and TypeScript 7 are installed",
       "verify": "basalt-ui sync --check, basalt-ui lint and basalt-ui doctor pass"
+    },
+    {
+      "id": "lint-base-config-peer",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:basalt-config",
+      "to": "basalt-config ^1.1.1 declared beside basalt-ui in your package.json",
+      "profiles": ["site", "bridge", "parts", "app"],
+      "manual": true,
+      "note": "basalt-ui 3.0.x installed basalt-config itself; 3.1 makes it an optional peer, so it is no longer installed with basalt-ui: declare it at ^1.1.1 beside basalt-ui (init and doctor name the line). The extends path in .oxlintrc.basalt.json then resolves to it, and its patches need no basalt-ui release",
+      "verify": "basalt-ui doctor passes (check 3 names basalt-config), then basalt-ui lint runs"
     }
   ],
   "tokens": {

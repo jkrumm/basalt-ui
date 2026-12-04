@@ -713,7 +713,7 @@ const SHIPPED_BASE_RULES: Rules = { 'react/react-in-jsx-scope': 'off' }
 
 /**
  * The shared base a shipped preset extends, as a path from `configs/`: oxlint reads `extends` as a
- * file path and ignores package `exports`, so `basalt-config` (a dependency of this package) is
+ * file path and ignores package `exports`, so `basalt-config` (an optional peer of this package) is
  * reached through the sibling it is installed next to, under both Bun linkers.
  */
 export const BASE_PRESET = '../../basalt-config/oxlint.json'
@@ -722,7 +722,7 @@ export const BASE_PRESET = '../../basalt-config/oxlint.json'
  * The same base as an app's `.oxlintrc.basalt.json` reaches it, from the app root. The path goes
  * through `node_modules/basalt-ui` and up one: the OS follows the package's link first, so the
  * `basalt-config` installed beside it is found under a flat and an isolated Bun install alike,
- * though the app does not depend on `basalt-config` itself.
+ * though the app need not declare `basalt-config` itself.
  */
 export const APP_BASE_PRESET = './node_modules/basalt-ui/../basalt-config/oxlint.json'
 
