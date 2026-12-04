@@ -244,7 +244,7 @@ export const USAGE =
   '     [--agents <path.md>] [--design <path.md>]\n' +
   '  The one door into an install. The profile is declared, never inferred (exit 1 without it); each --root\n' +
   '  (default: the roots already recorded at that profile, else .) is declared with it. Paths are relative to the repo root. Writes .basalt/manifest.json and the\n' +
-  "  token outputs, installs the profile's peers within their declared ranges (a pin saved exactly, a range as the range, or as its resolved version where bunfig.toml or .npmrc saves exact) into the workspace package that holds the declared root, with the lockfile's package manager, places the\n" +
+  "  token outputs, installs the profile's peers within their declared ranges (a pin saved exactly, a range as the range, or as its resolved version where bunfig.toml or .npmrc saves exact, in the package, its install root or a directory up to the repo root) into the workspace package that holds the declared root, with the lockfile's package manager, places the\n" +
   '  managed files and presets through sync, seeds .basalt/budget.json and DESIGN.md, at app writes the router scaffold (main.tsx, routes, nav) once, writes the formatter\n' +
   '  ignore, and ends in doctor, then the session note when its run wrote agent-read files. --no-install prints the install command instead of running it. Running it\n' +
   '  twice changes nothing. It edits an app-owned file (Vite config, stylesheet entry, index.html, main.tsx, astro config) only when it is the untouched\n' +

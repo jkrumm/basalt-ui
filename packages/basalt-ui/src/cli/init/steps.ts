@@ -449,9 +449,21 @@ export function peerPlan(
 export const installCommand = (root: string, specs: string[], dev = true): string[] =>
   addCommand(root, specs, dev)
 
-/** True when the repo saves exact versions by default: `bunfig.toml` `exact = true` or `.npmrc` `save-exact=true`, in the package or the install root. */
+/**
+ * True when the repo saves exact versions by default: `bunfig.toml` `exact = true` or `.npmrc` `save-exact=true`, in the package,
+ * the install root or any directory between the install root and the repo root (a sibling app below a root that sets it).
+ * The package manager itself reads only the directory it runs in, so the install writes ranges there and `pinResolved` fixes them.
+ */
 export function savesExact(home: string, root: string): boolean {
-  return [home, root].some(
+  const dirs = [home, root]
+  const repo = findRepoRoot(root)
+  // No `.git` above: the repo root is the install root itself, and no parent directory is read.
+  let at = root
+  while (at !== repo && at !== dirname(at)) {
+    at = dirname(at)
+    dirs.push(at)
+  }
+  return dirs.some(
     (dir) =>
       /^\s*exact\s*=\s*true\b/m.test(readText(dir, 'bunfig.toml') ?? '') ||
       /^\s*save-exact\s*=\s*true\b/m.test(readText(dir, '.npmrc') ?? ''),
