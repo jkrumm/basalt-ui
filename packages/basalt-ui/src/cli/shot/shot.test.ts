@@ -1368,7 +1368,7 @@ describe('snapClip', () => {
 })
 
 describe('real-app flags', () => {
-  const src = { env: { TOKEN: 's3cret-token', EMPTY: '' }, cwd: '/nowhere' }
+  const src = { env: { TOKEN: 's3cret-token', EMPTY: '', SEMI: 'a;b' }, cwd: '/nowhere' }
   const parse = (...extra: string[]) =>
     parseShotArgs(['/', '--dist', 'd', '--out', 'o', ...extra], src)
 
@@ -1421,6 +1421,30 @@ describe('real-app flags', () => {
     expect([a.wait, a.autoAnchors, a.allowWrites]).toEqual([1500, true, true])
     expect(parse('--wait', 'networkidle').wait).toBe(0)
   })
+  test('--cookie resolves its value from the environment, never a literal', () => {
+    const a = parse('--cookie', 'sid=@env:TOKEN')
+    expect(a.cookies).toEqual([['sid', 's3cret-token']])
+    expect(parse().cookies).toEqual([])
+    // A cookie is a secret: a remote --api origin must be https, as for --header.
+    expect(() =>
+      parse('--cookie', 'sid=@env:TOKEN', '--api', '/a=http://remote.example.com'),
+    ).toThrow(/must be https/)
+    expect(() =>
+      parse('--cookie', 'sid=@env:TOKEN', '--api', '/a=http://127.0.0.1:3000'),
+    ).not.toThrow()
+  })
+  test('--expect-status takes statuses, repeated or comma-separated, once', () => {
+    const a = parse(
+      '--api',
+      '/a=http://127.0.0.1:3000',
+      '--expect-status',
+      '401,403',
+      '--expect-status',
+      '401',
+    )
+    expect(a.expectStatus).toEqual([401, 403])
+    expect(parse().expectStatus).toEqual([])
+  })
   test('http is fine for loopback, and without --header', () => {
     expect(parse('--api', '/a=http://localhost:3000', '--header', 'x=@env:TOKEN').api).toHaveLength(
       1,
@@ -1466,6 +1490,12 @@ describe('real-app flags', () => {
     [['--api', '/api=https://x', '--header', 'host=@env:TOKEN'], /--header host: not a header/],
     [['--api', '/api=https://x', '--header', 'bad name=@env:TOKEN'], /not a header/],
     [['--wait', 'soon'], /--wait takes/],
+    [['--expect-status', '401'], /reads --api calls only/],
+    [['--cookie', 'sid=literal'], /never a literal/],
+    [['--cookie', 'sid=@env:SEMI'], /cannot carry/],
+    [['--cookie', 'bad name=@env:TOKEN'], /not a cookie name/],
+    [['--api', '/a=https://x', '--expect-status', 'nope'], /from 300 to 599/],
+    [['--api', '/a=https://x', '--expect-status', '200'], /from 300 to 599/],
   ])('rejects %j', (flags, message) => {
     expect(() => parse(...flags)).toThrow(ShotError)
     expect(() => parse(...flags)).toThrow(message)
@@ -1889,6 +1919,20 @@ describe('real-data run', () => {
     expect(String(r['logs'])).toContain('POST /api +1 blocked')
   })
 
+  test('an expected status is logged but never drained as a problem', async () => {
+    const r = await inBun(
+      dist(),
+      `${HEAD}
+      const a = await up([{ prefix: '/api', origin: base }], [], { expect: [401] })
+      result.denied = (await fetch(a.server.origin + '/api/denied')).status
+      result.missing = (await fetch(a.server.origin + '/api/missing')).status
+      result.drained = a.proxy.drain()`,
+    )
+    expect([r['denied'], r['missing']]).toEqual([401, 404])
+    expect(r['drained']).toEqual(['GET /api +1 404'])
+    expect((r['logs'] as string[]).join('\n')).toContain('api GET /api +1 → 401')
+  })
+
   test('401 is logged and drained; a closed port and a hung origin are logged 502s', async () => {
     const r = await inBun(
       dist(),
@@ -2069,6 +2113,16 @@ describe('real-data run', () => {
     expect(scripts[1]).toBe(seedScript([['auth', 'a"b']], 'http://app'))
     expect(scripts[1]).toContain('location.origin!=="http://app"')
     await openContext(browser as never, 'light', phone)
+    const jar: { name: string; value: string; url: string }[] = []
+    const withJar = {
+      newContext: () =>
+        Promise.resolve({
+          addInitScript: () => Promise.resolve(),
+          addCookies: (c: typeof jar) => void jar.push(...c),
+        }),
+    }
+    await openContext(withJar as never, 'light', phone, [], 'http://app', [['sid', 'abc']])
+    expect(jar).toEqual([{ name: 'sid', value: 'abc', url: 'http://app' }])
     expect(options.map((o) => [o.isMobile, o.hasTouch, o.colorScheme])).toEqual([
       [false, false, 'dark'],
       [true, true, 'light'],

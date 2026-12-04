@@ -37,6 +37,17 @@ export const parseStorage = (list: readonly string[], src: Source): Pair[] =>
     return [key, resolveValue('local-storage', value, src)]
   })
 
+/** `--cookie` pairs: a cookie the browser holds for the app origin, so a session whose gate is a cookie reaches the page and every proxied call. */
+export const parseCookies = (list: readonly string[], src: Source): Pair[] =>
+  list.map((raw) => {
+    const [name, value] = splitPair('cookie', raw)
+    if (!HEADER_NAME.test(name)) throw new ShotError(`--cookie ${name}: not a cookie name`)
+    const resolved = resolveValue('cookie', value, src)
+    if (!/^[\x21\x23-\x2b\x2d-\x3a\x3c-\x5b\x5d-\x7e]+$/.test(resolved))
+      throw new ShotError(`--cookie ${name}: value has characters a cookie cannot carry`)
+    return [name, resolved]
+  })
+
 const NOT_FORWARDED = new Set(['host', 'origin', 'referer', 'connection', 'content-length'])
 const HEADER_NAME = /^[!#$%&'*+.^_`|~\w-]+$/
 const HEADER_VALUE = /^[\t\x20-\x7e]*$/
@@ -86,6 +97,15 @@ const UNTRUSTED = (status: number): boolean =>
   status === 401 ||
   status === 403 ||
   status === 404
+
+/** `--expect-status 401,403`: the statuses a run expects (a lock screen is what a 401 draws), 300 to 599 each. */
+export function parseExpected(list: readonly string[]): number[] {
+  const codes = list.flatMap((raw) => raw.split(',')).map((s) => s.trim())
+  const bad = codes.find((s) => !/^[3-5]\d\d$/.test(s))
+  if (bad !== undefined)
+    throw new ShotError(`--expect-status takes HTTP statuses from 300 to 599, comma-separated`)
+  return [...new Set(codes.map(Number))]
+}
 const TIMEOUT_MS = 20_000
 
 export type ApiProxy = {
@@ -97,13 +117,19 @@ export type ApiProxy = {
 /**
  * The static server's API hook: a GET/HEAD under a prefix goes to `<origin><path>?<query>` with the
  * `--header` values added, except on a navigation; any other method is a 405 unless `allowWrites`.
- * Anything else is null (served from `--dist`). Every non-2xx or failed call is logged by method,
+ * Anything else is null (served from `--dist`). A status in `expect` is the page's intended state, so it is logged but never a problem. Every non-2xx or failed call is logged by method,
  * path and status or error class, never a header or a query.
  */
 export function apiProxy(
   api: readonly ApiRoute[],
   headers: readonly Pair[],
-  opts: { log: (line: string) => void; allowWrites?: boolean; timeoutMs?: number },
+  opts: {
+    log: (line: string) => void
+    allowWrites?: boolean
+    timeoutMs?: number
+    /** Statuses the run expects: logged as before, but not a problem for the page. */
+    expect?: readonly number[]
+  },
 ): ApiProxy {
   let problems: string[] = []
   const handle = async (req: Request): Promise<Response | null> => {
@@ -134,7 +160,8 @@ export function apiProxy(
         ...(READ_ONLY.has(req.method) ? {} : { body: await req.arrayBuffer() }),
       })
       if (!res.ok) opts.log(`[shot] api ${label} → ${res.status}`)
-      if (UNTRUSTED(res.status)) problems.push(`${label} ${res.status}`)
+      if (UNTRUSTED(res.status) && !opts.expect?.includes(res.status))
+        problems.push(`${label} ${res.status}`)
       const back = new Headers(res.headers)
       for (const name of NOT_RETURNED) back.delete(name)
       return new Response(res.body, { status: res.status, headers: back })

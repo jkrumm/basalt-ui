@@ -90,7 +90,7 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
  * sits at its landed value until it is split.
  */
 export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
-  'agent/skills/basalt-app/SKILL.md': 10_148, // + the docs and parts verbs (reach-guidance); setup and migration moved to references/setup.md and references/migrate.md
+  'agent/skills/basalt-app/SKILL.md': 10_359, // + the gate reference (Issue 4913);  + the docs and parts verbs (reach-guidance); setup and migration moved to references/setup.md and references/migrate.md
   'agent/skills/basalt-design/SKILL.md': 7_741, // + the data lines, the ladder, which surface and the plan the reviewer reads (reach-guidance); + the command-feedback row (Issue 4549)
   'agent/skills/basalt-charts/SKILL.md': 7_987, // + Waterfall, RangeNavigator and the advanced pointer (Issue 3300); under the 8,000 bar
   'agent/templates/AGENTS-block.md.tpl': 1_022, // the rule list, skill descriptions and reviewer purpose are the shipped files' own; + the feedback and icons paragraph (Issue 4549)
@@ -106,12 +106,13 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
  * sized on purpose. `parts.md` is generated from the docs and grows with the parts, so it has none.
  */
 export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
+  'agent/skills/basalt-app/references/gate.md': 5_381, // a sign-in redirect or an in-place lock, its pages lane and its frames (Issue 4913)
   'agent/skills/basalt-app/references/live.md': 9_079, // + the binding on the provider
   'agent/skills/basalt-app/references/migrate.md': 14_279, // + a sibling's reviewer and root links (Issue 4791); reach-guidance wording; + the order for a 2.x install (Issue 3756); + the classes that emit nothing (Issue 4411)
-  'agent/skills/basalt-app/references/setup.md': 11_084, // + the Root links step and the Series table's Key forms (Issue 4791); the setup playbook: one heading per doctor step, the 2.x leftovers included (Issue 3756), the `check` script step (Issue 3883), the Translations step (Issue 3946), what `init --locales` wires (Issue 4306); + what init removes, the one lint pass, the formatter and the test lane (Issue 4309); + the sibling declaration for an app in a plain folder (Issue 4438); + the oxfmt.config.ts and Makefile-gate cases of init (Issue 4410); + the CI base-ref fetch (Issue 4426); + the partialLocales exception (Issue 4416); + the adoption baseline (Issue 4417); + `tokens:css --pick` for a standalone document (Issue 4414); + bridge.css (Issue 4411)
+  'agent/skills/basalt-app/references/setup.md': 11_256, // + the gate pointers (Issue 4913);  + the Root links step and the Series table's Key forms (Issue 4791); the setup playbook: one heading per doctor step, the 2.x leftovers included (Issue 3756), the `check` script step (Issue 3883), the Translations step (Issue 3946), what `init --locales` wires (Issue 4306); + what init removes, the one lint pass, the formatter and the test lane (Issue 4309); + the sibling declaration for an app in a plain folder (Issue 4438); + the oxfmt.config.ts and Makefile-gate cases of init (Issue 4410); + the CI base-ref fetch (Issue 4426); + the partialLocales exception (Issue 4416); + the adoption baseline (Issue 4417); + `tokens:css --pick` for a standalone document (Issue 4414); + bridge.css (Issue 4411)
   'agent/skills/basalt-app/references/performance.md': 4_271, // + the limits, each measured or stated (reach-guidance); + read every handle with useControl (Issue 3930)
   'agent/skills/basalt-app/references/recipes.md': 7_802, // + localise-app (reach-i18n-labels); + six wiring recipes (reach-guidance); + the six chart-series recipes (Issue 3615); + window-key, the removed export as a recipe; + candlestick (Issue 3788)
-  'agent/skills/basalt-app/references/testing.md': 3_933, // + the two test lanes and the kit by name (reach-guidance); + a route that throws at load (Issue 4057); + init seeds the pages lane (Issue 4309)
+  'agent/skills/basalt-app/references/testing.md': 3_963, // + the gated pages lane (Issue 4913);  + the two test lanes and the kit by name (reach-guidance); + a route that throws at load (Issue 4057); + init seeds the pages lane (Issue 4309)
   'agent/skills/basalt-site/references/content.md': 2_297, // the recipes past the stock page types: notes, tags, projects, about, a landing, feed, share image, an inline SVG (rc-t3-site-content)
   'agent/skills/basalt-charts/references/advanced.md': 4_561, // + the ramp from the series file, the line extent and naming (Issue 4313); + useControl (Issue 3930); y2, colorBy, events, extremes, the rich tooltip, Waterfall, RangeNavigator (Issue 3300); dense data (Issue 3788)
   'agent/skills/basalt-charts/references/custom-marks.md': 3_881, // + the custom series (Issue 3615)

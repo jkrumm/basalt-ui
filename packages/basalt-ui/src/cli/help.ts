@@ -168,11 +168,15 @@ export const USAGE =
   '  A real, signed-in app: [--local-storage <key>=<@env:NAME|@file:path>]… seeds localStorage (app origin\n' +
   '  only) before any page script; [--api <prefix>=<origin>]… (with --dist) proxies GET/HEAD under that\n' +
   '  prefix to the origin (other methods get 405 unless --api-allow-writes); [--header <name>=@env:NAME]… is\n' +
-  '  added to every proxied request, to EVERY --api origin (never on a navigation; https required);\n' +
+  '  added to every proxied request, to EVERY --api origin (never on a navigation; https required, loopback excepted);\n' +
+  '  [--cookie <name>=<@env:NAME|@file:path>]… sets a cookie on the browser for the app origin before the first request, so a cookie session\n' +
+  '  opens the gate (a document load carries it, which --header never does) and rides to every --api call; with --base the origin must be https (loopback excepted);\n' +
+  '  [--expect-status <status[,status]>]… names the statuses the run wants (a lock screen is what a 401 draws): the call is\n' +
+  '  still logged, but it no longer fails the page; it reads --api calls only;\n' +
   '  [--wait <ms|networkidle>] adds ms of settle after the anchors render (a page goes to load, waits up to 3 s for its first anchor, then settles 300 ms), or\n' +
   '  `networkidle` to also wait up to 5 s for the network (a page with an open stream never idles and shoots anyway); [--auto-anchors] crops\n' +
   '  each card and table over 120×60 px (else main, section, header, form) on a page with no anchor. Values are never printed or\n' +
-  '  written; a redirect, 401/403/404, 5xx or dead API fails every shot of that page. Shots of real data go to the\n' +
+  '  written; a redirect, 401/403/404, 5xx or dead API fails every shot of that page unless --expect-status names it. Shots of real data go to the\n' +
   '  reviewer subagent and so to its model provider: point --api at staging or synthetic data when the\n' +
   "  app holds other people's data. Example:\n" +
   '    basalt-ui shot /overview --dist dist --api /api=https://app.example.com \\\n' +

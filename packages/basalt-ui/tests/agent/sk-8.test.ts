@@ -55,11 +55,12 @@ describe('sk-8 SKILL.md shape', () => {
   })
 
   test('links the references that exist and none that do not', () => {
-    for (const ref of ['migrate', 'setup', 'recipes', 'live', 'testing', 'performance']) {
+    for (const ref of ['migrate', 'setup', 'recipes', 'live', 'testing', 'performance', 'gate']) {
       expect(skill).toContain(`](references/${ref}.md)`)
     }
     const files = readdirSync(join(skillDir, 'references')).toSorted()
     expect(files).toEqual([
+      'gate.md',
       'live.md',
       'migrate.md',
       'performance.md',

@@ -14,14 +14,21 @@ import { capture } from './capture'
 import { detect } from './detect'
 import { installLine, ShotError, resolvePlaywright, withBrowser } from './playwright'
 import type { Playwright, PlaywrightResolver } from './playwright'
-import { apiProxy, parseApi, parseHeaders, parseStorage } from './real-data'
+import {
+  apiProxy,
+  parseApi,
+  parseCookies,
+  parseExpected,
+  parseHeaders,
+  parseStorage,
+} from './real-data'
 import type { ApiRoute, Pair, Source } from './real-data'
 import { serveDist } from './serve'
 import { DEFAULT_VIEWPORTS, LAST_SHOT, SCHEMES, STATES, parseViewport } from './types'
 import type { ShotMetrics, ShotState, ViewportSpec } from './types'
 
 const USAGE_LINE =
-  'usage: basalt-ui shot <route…> (--base <url> | --dist <dir>) --out <fresh dir> [--states <list>] [--local-storage k=@env:X] [--api /p=origin] [--header n=@env:X] [--api-allow-writes] [--wait <ms|networkidle>] [--auto-anchors]'
+  'usage: basalt-ui shot <route…> (--base <url> | --dist <dir>) --out <fresh dir> [--states <list>] [--local-storage k=@env:X] [--api /p=origin] [--header n=@env:X] [--cookie n=@env:X] [--expect-status 401] [--api-allow-writes] [--wait <ms|networkidle>] [--auto-anchors]'
 
 export type ShotDeps = {
   resolve?: PlaywrightResolver
@@ -43,6 +50,10 @@ export type ShotArgs = {
   localStorage: Pair[]
   api: ApiRoute[]
   headers: Pair[]
+  /** Cookies the browser holds for the app origin: held for the browser only, never written anywhere. */
+  cookies: Pair[]
+  /** Statuses of proxied calls that are the page's intended state (a lock screen's 401), not a data problem. */
+  expectStatus: number[]
   /** Extra settle in ms after the anchors render. */
   wait: number
   /** `--wait networkidle`: also wait, best effort, for the network to go idle. */
@@ -100,6 +111,8 @@ export function parseShotArgs(
         'local-storage': { type: 'string', multiple: true },
         api: { type: 'string', multiple: true },
         header: { type: 'string', multiple: true },
+        cookie: { type: 'string', multiple: true },
+        'expect-status': { type: 'string', multiple: true },
         wait: { type: 'string' },
         'auto-anchors': { type: 'boolean' },
         'api-allow-writes': { type: 'boolean' },
@@ -134,12 +147,21 @@ export function parseShotArgs(
   const unknown = states.find((s) => !(STATES as readonly string[]).includes(s))
   if (unknown) throw new ShotError(`unknown state '${unknown}'. Known: ${STATES.join(', ')}`)
   const headers = values.header?.length ?? 0
-  const secrets = headers + (values['local-storage']?.length ?? 0) > 0
+  const cookies = values.cookie?.length ?? 0
+  const secrets = headers + cookies + (values['local-storage']?.length ?? 0) > 0
   const api = parseApi(values.api ?? [], secrets)
   if (api.length > 0 && !values.dist) fail('--api needs --dist (it proxies the static server).')
   if (headers > 0 && new Set(api.map((r) => r.origin)).size > 1)
     fail('--header goes to every --api origin; it is refused when --api names more than one.')
   if (headers > 0 && api.length === 0) fail('--header is sent on --api requests only; pass --api.')
+  const expectStatus = parseExpected(values['expect-status'] ?? [])
+  if (expectStatus.length > 0 && api.length === 0)
+    fail('--expect-status reads --api calls only; pass --api.')
+  if (cookies > 0 && values.base) {
+    const url = new URL(values.base)
+    if (url.protocol !== 'https:' && !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname))
+      fail('--cookie goes to the app origin: with --base it must be https (loopback excepted).')
+  }
   const wait = values.wait ?? '0'
   if (wait !== 'networkidle' && !/^\d+$/.test(wait))
     fail("--wait takes milliseconds or 'networkidle'.")
@@ -149,6 +171,8 @@ export function parseShotArgs(
     localStorage: parseStorage(values['local-storage'] ?? [], src),
     api,
     headers: parseHeaders(values.header ?? [], src),
+    cookies: parseCookies(values.cookie ?? [], src),
+    expectStatus,
     wait: wait === 'networkidle' ? 0 : Number(wait),
     networkIdle: wait === 'networkidle',
     site: manifestIsSite(src.cwd),
@@ -234,7 +258,11 @@ export async function shot(
     const now = (deps.now ?? (() => new Date()))()
     const proxy =
       args.api.length > 0
-        ? apiProxy(args.api, args.headers, { log, allowWrites: args.allowWrites })
+        ? apiProxy(args.api, args.headers, {
+            log,
+            allowWrites: args.allowWrites,
+            expect: args.expectStatus,
+          })
         : null
     server = args.dist ? await serveDist(resolve(cwd, args.dist), proxy?.handle) : null
     if (server) stops.push(server.stop)
@@ -253,6 +281,7 @@ export async function shot(
           states: args.states,
           pngDir: join(outDir, 'png'),
           localStorage: args.localStorage,
+          cookies: args.cookies,
           wait: args.wait,
           networkIdle: args.networkIdle,
           site: args.site,

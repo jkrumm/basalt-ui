@@ -1,0 +1,5 @@
+{
+  "by": 73,
+  "consumer": "an app behind a sign-in or an in-place lock: `shot --cookie` carries a cookie session to the document load and the proxied API (cli/shot/index.ts, real-data.ts parseCookies, capture.ts openContext), `--expect-status 401` lets the lock screen be shot (real-data.ts parseExpected, apiProxy expect), flag table in cli/help.ts; the proxy never carried a session that a document load needs",
+  "repo": "rb"
+}

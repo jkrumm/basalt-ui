@@ -66,6 +66,8 @@ export type CaptureInput = {
   pngDir: string
   /** Seeded before any page script runs (values may be secrets: never logged or written). */
   localStorage?: readonly Pair[]
+  /** Set on the context for the app origin before the first request (values may be secrets). */
+  cookies?: readonly Pair[]
   /** Extra settle in ms after the page's anchors have rendered. */
   wait?: number
   /** Also wait for the network to go idle, up to `IDLE_MS`; a page with an open stream never does, and shoots anyway. */
@@ -924,6 +926,7 @@ export async function openContext<C extends PwContext>(
   viewport: ViewportSpec | keyof typeof VIEWPORT_SPECS,
   seeded: readonly Pair[] = [],
   origin = '',
+  cookies: readonly Pair[] = [],
 ): Promise<C> {
   const spec = typeof viewport === 'string' ? VIEWPORT_SPECS[viewport] : viewport
   const context = await browser.newContext({
@@ -938,6 +941,8 @@ export async function openContext<C extends PwContext>(
     `window.${SHOT_FLAG}=true;try{localStorage.setItem('basalt:scheme','${scheme}');document.documentElement.setAttribute('data-theme','${scheme}')}catch{}`,
   )
   if (seeded.length > 0) await context.addInitScript(seedScript(seeded, origin))
+  if (cookies.length > 0 && origin)
+    await context.addCookies(cookies.map(([name, value]) => ({ name, value, url: origin })))
   return context
 }
 
@@ -1001,7 +1006,14 @@ export async function capture(
     for (const spec of input.viewports) {
       input.apiProblems?.() // a new context starts with a clean queue
       const origin = new URL(input.base).origin
-      const context = await openContext(input.browser, scheme, spec, input.localStorage, origin)
+      const context = await openContext(
+        input.browser,
+        scheme,
+        spec,
+        input.localStorage,
+        origin,
+        input.cookies,
+      )
       try {
         const page = await context.newPage()
         page.setDefaultTimeout(NAV_TIMEOUT_MS)
