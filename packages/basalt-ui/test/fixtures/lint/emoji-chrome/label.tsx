@@ -63,6 +63,10 @@ const items = [{ label: '🚀 Launch' }]
 export const nav = defineNav({ items: [{ id: 'home', label: 'Home' }] })
 
 // @valid
+const steps = [{ label: '🚀 Launch' }]
+export const a = <Stepper steps={flow.steps} step={0} />
+
+// @valid
 export const a = <ModelPicker options={[{ value: 'de', label: '🇩🇪 German' }]} />
 
 // @valid
