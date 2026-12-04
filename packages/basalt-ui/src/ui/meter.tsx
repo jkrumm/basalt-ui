@@ -5,11 +5,12 @@ import { useId } from 'react'
 import type { ComponentProps, CSSProperties, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { NON_FINITE, useFormat } from '../core/format'
+import { AppLink } from '../core/link'
 import { markItem, markTarget, useMarkIndex } from '../core/mark-focus'
 import { markFill } from '../core/mark-tone'
 import { mark } from '../core/messages/mark'
 import { useText } from '../core/messages/use-text'
-import type { ListFocus, MeterSpec, MeterZone, Tone } from '../core/ports'
+import type { LinkHref, ListFocus, MeterSpec, MeterZone, Tone } from '../core/ports'
 
 /**
  * The `Meter` cva table: a bar and a readout line under it. Without `zones`, `tone` colors the
@@ -150,9 +151,16 @@ export type MeterSegmentsProps = MeterStripShared & {
 /**
  * One part of a whole: its name, its size and its state. `quiet` sets the strength of its tone
  * against the rule (the `common` tone and `neutral` quiet, the rest full): `true` draws any tone at
- * the quiet strength, so two parts of one hue read apart; `false` draws it at full strength.
+ * the quiet strength, so two parts of one hue read apart; `false` draws it at full strength. `href`
+ * links the part to what it counts.
  */
-export type MeterPart = { label: string; value: number; tone: Tone; quiet?: boolean | undefined }
+export type MeterPart = {
+  label: string
+  value: number
+  tone: Tone
+  quiet?: boolean | undefined
+  href?: LinkHref | undefined
+}
 
 /** Parts of a total on one track, each as wide as its share. */
 export type MeterPartsProps = MeterStripShared & {
@@ -163,7 +171,7 @@ export type MeterPartsProps = MeterStripShared & {
   format?: (v: number) => string
   /** The words in the readout; default the total. */
   caption?: string
-  /** A key under the track: each part's dot, size and name. */
+  /** A key under the track: each part's dot, size and name. Always shown if a part has an `href`. */
   legend?: boolean
   /** `inline` writes the readout beside the track on one line. */
   layout?: 'stacked' | 'inline'
@@ -217,7 +225,8 @@ const pct = (fraction: number): string => `${fraction * 100}%`
  * side by side under a count ("2/3 met") and a verdict word. **Parts** (`parts`): parts of a total,
  * each as wide as its share, with an optional `legend`. In segments and parts the `common` tone
  * (default `good`) and `neutral` are quiet and every other tone is full. `sentence` says what the
- * meter shows and is its accessible name; the track is hidden from assistive tech. `format` prints
+ * meter shows and is its accessible name. A part's `href` links its legend entry and track segment;
+ * the legend is shown automatically and is the keyboard path. `format` prints
  * a value (default the page locale's number) and `caption` the words after it that name it on screen
  * ("US$13.89 spent", "of 150 listed"). `ticks` mark a range's ends or a limit on the track, `cause`
  * says why in a line under the readout. `bare` draws a scale as the track alone, with no readout
@@ -276,6 +285,7 @@ function useFocusedAt(focus: ListFocus<unknown> | undefined, count: number): num
 }
 
 const STRIP_RING = 'outline-offset-2 focus-visible:outline-2 focus-visible:outline-brand'
+const LEGEND_ITEM = 'inline-flex items-center gap-1 whitespace-nowrap'
 
 function Cause({ id, cause }: { id: string; cause: string | undefined }): ReactNode {
   if (cause === undefined) return null
@@ -360,22 +370,28 @@ function PartMeter({
   const at = useFocusedAt(focus, parts.length)
   const said = at === null ? (caption ?? print(total)) : `${print(drawn[at]!)} ${parts[at]!.label}`
   const inline = layout === 'inline'
-  return (
-    <div
-      {...props}
-      {...stripProps(sentence, focus, chartRole)}
-      aria-describedby={cause === undefined ? undefined : causeId}
-      data-slot="meter"
-      data-form="parts"
-      className={cn(
-        'flex w-full min-w-0 gap-1',
-        inline ? 'flex-wrap items-center gap-2' : 'flex-col',
-        focus && STRIP_RING,
-        className,
-      )}
-    >
+  const linked = parts.some((part) => part.href !== undefined)
+  const target = stripProps(sentence, focus, chartRole)
+  const root = {
+    ...props,
+    'aria-describedby':
+      cause === undefined || (linked && focus === undefined) ? undefined : causeId,
+    'data-slot': 'meter',
+    'data-form': 'parts',
+    className: cn(
+      'flex w-full min-w-0 gap-1',
+      inline ? 'flex-wrap items-center gap-2' : 'flex-col',
+      focus && STRIP_RING,
+      className,
+    ),
+  }
+  const body = (
+    <>
       <div
-        aria-hidden="true"
+        role={linked ? 'img' : undefined}
+        aria-label={linked ? sentence : undefined}
+        aria-describedby={linked && cause !== undefined ? causeId : undefined}
+        aria-hidden={linked ? undefined : 'true'}
         className={cn(
           'flex h-2 min-w-6 gap-px overflow-hidden rounded-full bg-selected',
           inline && 'flex-1',
@@ -383,14 +399,21 @@ function PartMeter({
       >
         {parts.map((part, i) =>
           drawn[i] === 0 ? null : (
+            // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- prevent pointer focus on the hidden link without blocking its click
             <span
               key={part.label}
               data-part={part.label}
               data-tone={part.tone}
+              aria-hidden={part.href === undefined ? undefined : 'true'}
+              onMouseDown={part.href === undefined ? undefined : (event) => event.preventDefault()}
               {...markItem(focus, i)}
               style={{ '--part': pct(drawn[i]! / scale) } as CSSProperties}
               className={cn('h-full w-(--part) shrink-0', markFill(part.tone, common, part.quiet))}
-            />
+            >
+              {part.href !== undefined && (
+                <AppLink href={part.href} tabIndex={-1} className="block size-full" />
+              )}
+            </span>
           ),
         )}
       </div>
@@ -406,23 +429,34 @@ function PartMeter({
           {said}
         </span>
       )}
-      {legend === true && (
+      {(legend === true || linked) && (
         <span
-          aria-hidden="true"
+          aria-hidden={linked ? undefined : 'true'}
           data-meter-legend=""
           className={cn(
             'flex flex-wrap gap-x-3 text-xs text-muted-foreground',
             inline && 'basis-full',
           )}
         >
-          {parts.map((part, i) => (
-            <span key={part.label} className="inline-flex items-center gap-1 whitespace-nowrap">
-              <span
-                className={cn('size-1.5 rounded-full', markFill(part.tone, common, part.quiet))}
-              />
-              <span className="tabular-nums">{print(drawn[i]!)}</span> {part.label}
-            </span>
-          ))}
+          {parts.map((part, i) => {
+            const content = (
+              <>
+                <span
+                  className={cn('size-1.5 rounded-full', markFill(part.tone, common, part.quiet))}
+                />
+                <span className="tabular-nums">{print(drawn[i]!)}</span> {part.label}
+              </>
+            )
+            return part.href === undefined ? (
+              <span key={part.label} className={LEGEND_ITEM}>
+                {content}
+              </span>
+            ) : (
+              <AppLink key={part.label} href={part.href} className={cn(LEGEND_ITEM, STRIP_RING)}>
+                {content}
+              </AppLink>
+            )
+          })}
         </span>
       )}
       {cause !== undefined && (
@@ -430,6 +464,33 @@ function PartMeter({
           <Cause id={causeId} cause={cause} />
         </div>
       )}
+    </>
+  )
+  if (!linked)
+    return (
+      <div {...root} {...target}>
+        {body}
+      </div>
+    )
+  if (focus === undefined)
+    return (
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the meter is a group of links, not a form fieldset
+      <div {...root} role="group">
+        {body}
+      </div>
+    )
+  return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the chart focus seam handles keys on its group; links keep their own keys
+    <div
+      {...root}
+      {...target}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the chart focus group is not a form fieldset
+      role="group"
+      onKeyDown={(event) => {
+        if (event.target === event.currentTarget) markTarget(focus, chartRole).onKeyDown(event)
+      }}
+    >
+      {body}
     </div>
   )
 }
