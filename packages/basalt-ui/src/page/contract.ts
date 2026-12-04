@@ -6,6 +6,7 @@
  */
 import type { ComponentType, ReactNode } from 'react'
 import type { KeyChar } from './search-hint'
+import type { LazyLabel } from '../core/label'
 import type { CardMenu, InfoEntry } from '../core/phase'
 import type {
   ConnectionView,
@@ -25,8 +26,13 @@ import type {
 
 export type { LinkHref, NavTarget }
 
-/** One field per row: a count, or a dot. */
-export type NavBadge = { count: number; attention?: boolean } | { dot: true; attention?: boolean }
+/**
+ * One field per row: a count, or a dot. A dot's `label` is what it means, said after the item's
+ * name ("Settings, connection lost"); never drawn. Without one the phone bar says "new".
+ */
+export type NavBadge =
+  | { count: number; attention?: boolean; label?: never }
+  | { dot: true; attention?: boolean; label?: LazyLabel }
 
 // ---- Page and PageBar (3.2) ---------------------------------------------------------------
 
