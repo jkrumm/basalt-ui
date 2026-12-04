@@ -164,6 +164,8 @@ export type AppShellProps<N extends DefinedNav = DefinedNav> = ShellLayoutProps 
   /** Default `panel`. */
   frame?: ShellFrame
   compactHeader?: 'show' | 'hidden'
+  /** A live count the shell writes ahead of the document title: `(3) Needs you · Factory`. */
+  titleCount?: number | undefined
   children?: ReactNode
 }
 
