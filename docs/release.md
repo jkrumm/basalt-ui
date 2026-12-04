@@ -83,7 +83,7 @@ app the release is relevant to, and prints one line per app with the verdict and
 - **Apps** are the repos under `~/SourceRoot` with any `package.json` on basalt-ui 3.x, read from the default branch on
   origin. This repo, the `basalt-trial-*` repos and 2.x pins are none: a 2.x app's move is a port.
 - **Relevant** means the range from the last tag to the new one changes a source file behind an export the app imports
-  (a barrel is followed name by name), changes `packages/basalt-ui/agent` (every app needs `sync`), adds a
+  (a barrel is followed name by name; `import type` edges inside the package are not walked), changes `packages/basalt-ui/agent` (every app needs `sync`), adds a
   `migrations/` entry the app matches as `migrate` reads it, or fixes an Issue the app cites in an `upstream:<id>` waiver.
   A CLI-only change is none of these.
 - **One open Issue per repo**, titled `Bump basalt-ui to the latest 3.x release`: a later release amends it. Its facts
