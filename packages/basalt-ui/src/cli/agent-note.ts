@@ -12,16 +12,21 @@ import { HOOK_ADAPTERS, MANAGED_DIRS } from './harness'
 import { SHIM } from './lint/settings'
 import { AGENTS_FILE } from './sync/engine'
 
-/** The `<prefix>*` entries (`basalt-*` by default) of `<base>/<dir>` that hold `file(name)`, as `<dir>/<file>`. */
+/** Whether a placed entry's name belongs to the install the note is for. */
+export type Owns = (name: string) => boolean
+
+const isBasalt: Owns = (name) => name.startsWith('basalt-')
+
+/** The entries `owns` accepts (`basalt-*` by default) of `<base>/<dir>` that hold `file(name)`, as `<dir>/<file>`. */
 function under(
   base: string,
   dir: string,
-  prefix: string,
+  owns: Owns,
   file: (name: string) => string | null,
 ): string[] {
   try {
     return readdirSync(join(base, dir))
-      .filter((name) => name.startsWith(prefix))
+      .filter(owns)
       .flatMap((name) => {
         const rel = file(name)
         return rel !== null && statOf(join(base, dir, rel)) !== null ? [join(dir, rel)] : []
@@ -39,15 +44,15 @@ const listed = (paths: string[]): string =>
  * The placed skill and agent files, install-relative, so the note can name each one. A sibling install
  * passes its `basalt-v3-` prefix: the repo root also holds the old app's `basalt-*` files, which it did not place.
  */
-function placed(bases: readonly string[], prefix: string): { skills: string[]; agents: string[] } {
+function placed(bases: readonly string[], owns: Owns): { skills: string[]; agents: string[] } {
   const skills = new Set<string>()
   const agents = new Set<string>()
   for (const base of new Set(bases)) {
     for (const dir of MANAGED_DIRS.filter((d) => d.endsWith('/skills'))) {
-      for (const p of under(base, dir, prefix, (n) => join(n, 'SKILL.md'))) skills.add(p)
+      for (const p of under(base, dir, owns, (n) => join(n, 'SKILL.md'))) skills.add(p)
     }
     for (const dir of MANAGED_DIRS.filter((d) => d.endsWith('/agents'))) {
-      for (const p of under(base, dir, prefix, (n) => (/\.(?:md|toml)$/.test(n) ? n : null)))
+      for (const p of under(base, dir, owns, (n) => (/\.(?:md|toml)$/.test(n) ? n : null)))
         agents.add(p)
     }
   }
@@ -66,10 +71,10 @@ export const SESSION_NOTE_NO_REVIEWER = SESSION_NOTE.replace(
 
 /**
  * The note: what is live now, what loads only at session start, and the way on without a restart. It
- * names a reviewer only where one is placed, and only files named `<prefix>*` (a sibling's own).
+ * names a reviewer only where one is placed, and only the files `owns` accepts (a sibling's own).
  */
-export function sessionNoteText(bases: readonly string[], prefix = 'basalt-'): string {
-  const { skills, agents } = placed(bases, prefix)
+export function sessionNoteText(bases: readonly string[], owns: Owns = isBasalt): string {
+  const { skills, agents } = placed(bases, owns)
   const review =
     agents.length === 0
       ? ''
@@ -161,12 +166,12 @@ export function sessionNote(
   before: AgentFiles,
   bases: readonly string[],
   agents: readonly string[] = [AGENTS_FILE],
-  prefix = 'basalt-',
+  owns: Owns = isBasalt,
 ): string | null {
   const after = agentFiles(bases, agents)
   const paths = new Set([...before.keys(), ...after.keys()])
   for (const path of paths) {
-    if (before.get(path) !== after.get(path)) return sessionNoteText(bases, prefix)
+    if (before.get(path) !== after.get(path)) return sessionNoteText(bases, owns)
   }
   return null
 }

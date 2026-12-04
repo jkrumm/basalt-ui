@@ -26,7 +26,8 @@ import { sync } from '../sync'
 import { parseManifest } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
 import { COMMAND_OPTIONS } from '../help'
-import { SESSION_NOTE } from '../agent-note'
+import { SESSION_NOTE, sessionNoteText } from '../agent-note'
+import { ownedBy } from '../sync/sibling'
 import { buildContext, runChecks } from '../doctor/index'
 import { FLAGS, init } from './index'
 import {
@@ -1744,6 +1745,19 @@ describe('init: the session note', () => {
     expect(note).toContain('.claude/skills/basalt-v3-app/SKILL.md')
     expect(note).not.toContain('.claude/skills/basalt-app/SKILL.md')
     expect(note).not.toContain('.claude/agents/basalt-design-reviewer.md')
+  })
+
+  it("a sibling's note leaves out another sibling's files", async () => {
+    const root = repo()
+    put(root, 'package.json', JSON.stringify({ name: 'root', workspaces: ['apps/*'] }))
+    put(root, 'apps/a/package.json', JSON.stringify({ name: 'a', basalt: { sibling: true } }))
+    put(root, 'apps/b/package.json', JSON.stringify({ name: 'b', basalt: { sibling: true } }))
+    await runInit(['--profile', 'app', '--root', 'src'], join(root, 'apps/a'))
+    await runInit(['--profile', 'app', '--root', 'src'], join(root, 'apps/b'))
+    expect(existsSync(join(root, '.claude/skills/basalt-v3-b-app/SKILL.md'))).toBe(true)
+    const a = sessionNoteText([root], ownedBy(join(root, 'apps/a'), 'basalt-v3-'))
+    expect(a).toContain('.claude/skills/basalt-v3-app/SKILL.md')
+    expect(a).not.toContain('basalt-v3-b-')
   })
 
   it('names no agent product or terminal', () => {

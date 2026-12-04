@@ -46,6 +46,22 @@ export function claimPrefix(root: string): string {
   return taken ? `${SIBLING_PREFIX}${basename(root)}-` : SIBLING_PREFIX
 }
 
+/**
+ * The names a sibling's note may list: its prefix, less the files of another sibling whose own prefix
+ * extends it (`basalt-v3-` beside `basalt-v3-<dir>-`).
+ */
+export function ownedBy(root: string, prefix: string): (name: string) => boolean {
+  const others = collectWorkspacePackages(findRepoRoot(root))
+    .packages.filter(({ dir }) => resolve(dir) !== resolve(root))
+    .flatMap(({ dir }) => {
+      const read = readManifest(dir)
+      return read !== null && 'manifest' in read ? [read.manifest.sibling] : []
+    })
+    .filter((other): other is string => other !== undefined && other !== prefix)
+    .filter((other) => other.startsWith(prefix))
+  return (name) => name.startsWith(prefix) && !others.some((other) => name.startsWith(other))
+}
+
 /** `basalt-<name>` -> `<prefix><name>`. */
 export const siblingName = (name: string, prefix: string): string =>
   `${prefix}${name.replace(/^basalt-/, '')}`

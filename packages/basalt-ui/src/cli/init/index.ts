@@ -36,7 +36,7 @@ import {
 import { VITE_CONFIGS } from '../router-wiring'
 import { isSiblingApp, undeclaredInstall } from '../resolver'
 import { readIfExists } from '../source-text'
-import { siblingOf } from '../sync/sibling'
+import { ownedBy, siblingOf } from '../sync/sibling'
 import { retireLegacy } from './upgrade'
 import type { Manifest, Profile } from '../manifest'
 import {
@@ -378,7 +378,12 @@ export async function init(
   const written = readManifest(root)
   const placedBy =
     written !== null && 'manifest' in written ? siblingOf(root, written.manifest) : null
-  const note = sessionNote(before, bases, agentsAt, placedBy?.prefix)
+  const note = sessionNote(
+    before,
+    bases,
+    agentsAt,
+    placedBy === null ? undefined : ownedBy(root, placedBy.prefix),
+  )
   if (note !== null) console.log(`\n${note}`)
   if (ctx.problems.length === 0) return 0
   for (const problem of ctx.problems) console.error(`✖ basalt-ui init: ${problem}`)
