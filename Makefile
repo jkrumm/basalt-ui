@@ -329,10 +329,10 @@ compare: ## Side-by-side design-parity board: make compare LABEL=<label> [OUT=<d
 	@test -n "$(LABEL)" || { echo "usage: make compare LABEL=<label> [OUT=<dir>] [DIST=<dir>] [PATTERNS=a,b]"; exit 2; }
 	@bun scripts/evidence/compare.ts --label "$(LABEL)" $(if $(OUT),--out "$(OUT)") $(if $(DIST),--dist "$(DIST)") $(if $(PATTERNS),--patterns "$(PATTERNS)")
 
-release-dry: ## Preview the next release — dry run only, publishes nothing
+release-dry: ## Preview the next release and its bump Issues — dry run only, publishes and files nothing
 	@scripts/release.sh dry
 
-release: ## Dry run, show the version bump, confirm, then publish to npm
+release: ## Dry run, show the version bump, confirm, publish to npm, then file the apps' bump Issues
 	@scripts/release.sh
 
 sync-self: ## Link basalt-ui's own shipped rules + skills into this repo's /.claude/ (dogfood), then resync the three sibling installs (apps/marketing, apps/playground, apps/expression)

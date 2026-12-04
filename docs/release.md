@@ -1,8 +1,8 @@
 # Release process
 
 ```bash
-make release-dry   # preview only — prints last-tag → next-version, the bump type and the notes
-make release       # dry run, show the bump, confirm, publish, wait for npm
+make release-dry   # preview only — prints last-tag → next-version, the bump type, the notes and the bump Issues
+make release       # dry run, show the bump, confirm, publish, wait for npm, file the bump Issues
 ```
 
 One channel: `master` publishes to npm `latest`. The `v2` branch is a read-only reference with no
@@ -74,6 +74,25 @@ Decided by the owner on 2026-11-29: breaking changes still ship in 3.x, as `feat
   `migrating-imports.test.ts` adds what the export surface does not hold (`./core/*` and types).
 - A release that breaks leads its notes with a `### Breaking` group: one `Breaking` fragment per break, each with its
   `basalt-ui migrate --from <previous version> --profile <profile>` line.
+
+## Bump Issues
+
+The last step of `make release`, once npm serves the version: `scripts/bump-issues.ts` files a factory Issue in each
+app the release is relevant to, and prints one line per app with the verdict and the reason.
+
+- **Apps** are the repos under `~/SourceRoot` with any `package.json` on basalt-ui 3.x, read from the default branch on
+  origin. This repo, the `basalt-trial-*` repos and 2.x pins are none: a 2.x app's move is a port.
+- **Relevant** means the range from the last tag to the new one changes a source file behind an export the app imports
+  (a barrel is followed name by name), changes `packages/basalt-ui/agent` (every app needs `sync`), adds a
+  `migrations/` entry the app matches as `migrate` reads it, or fixes an Issue the app cites in an `upstream:<id>` waiver.
+  A CLI-only change is none of these.
+- **One open Issue per repo**, titled `Bump basalt-ui to the latest 3.x release`: a later release amends it. Its facts
+  name the version, the matched items, the migration rows and waivers since the app's pin, and the steps. The filing key
+  is `basalt-bump-<repo>-<version>`, so a rerun files nothing twice.
+- **A lead's token** may not file or amend Issues: the step files a signal per app, and triage makes the Issue.
+- A repo it cannot judge or file is a `FAIL` line and exit 1. The release stays published; rerun
+  `git fetch --tags && bun scripts/bump-issues.ts --from <previous tag> --to <new tag>`.
+- `--dry-run` prints the verdicts and the facts and files nothing; `make release-dry` runs it against `HEAD`.
 
 ## The wrapper
 
