@@ -511,7 +511,7 @@
     "@types/react-dom": "^19.3.0",
     "@typescript/native": "npm:typescript@7.0.2",
     "ai": "7.0.166",
-    "basalt-config": "1.0.0",
+    "basalt-config": "1.1.1",
     "eslint": "10.14.0",
     "motion": "14.14.0",
     "oxfmt": "0.80.0",
