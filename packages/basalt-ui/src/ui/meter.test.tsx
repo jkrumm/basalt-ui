@@ -1,6 +1,7 @@
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
+import { useChartFocus } from '../charts/focus'
 import { IntlScope } from '../core/provider-props'
 import type { MeterZone } from '../core/ports'
 import { Meter, meterParts } from './meter'
@@ -50,6 +51,31 @@ describe('meter module', () => {
     expect(cls('Checking')).toContain('bg-info/55')
     expect(cls('Idle')).not.toContain('bg-muted-foreground/55')
     expect(cls('Done')).toContain('bg-good/55')
+  })
+
+  test('linked parts expose a legend even without legend and leave focus keys on links alone', () => {
+    const parts = [
+      { label: 'Running', value: 3, tone: 'accent', href: '#running' },
+      { label: 'Held', value: 0, tone: 'warn', href: '#held' },
+      { label: 'Done', value: 1, tone: 'good' },
+    ] as const
+    function FocusedMeter() {
+      const focus = useChartFocus(parts, { announce: (part) => part.label })
+      return <Meter sentence="Open work" parts={parts} focus={focus} />
+    }
+    const { container, getByRole } = render(<FocusedMeter />)
+    const running = getByRole('link', { name: '3 Running' })
+    const held = getByRole('link', { name: '0 Held' })
+    expect(container.querySelectorAll('[data-meter-legend] a')).toHaveLength(2)
+    expect(container.querySelector('[data-meter-legend]')?.textContent).toContain('1 Done')
+    expect(running.getAttribute('href')).toBe('#running')
+    expect(held.getAttribute('href')).toBe('#held')
+    const track = container.querySelector('[data-part="Running"] a')!
+    expect(track.getAttribute('tabindex')).toBe('-1')
+    expect(track.closest('[aria-hidden="true"]')).not.toBeNull()
+    running.focus()
+    expect(fireEvent.keyDown(running, { key: 'ArrowRight' })).toBe(true)
+    expect(fireEvent.keyDown(running, { key: 'Enter' })).toBe(true)
   })
 
   test('the part carries data-slot and meterParts lists it', () => {

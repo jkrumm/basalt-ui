@@ -17,7 +17,8 @@ verdict is never color alone (every zone must carry a `label`); without zones it
 side by side under a count ("2/3 met") and a verdict word. **Parts** (`parts`): parts of a total,
 each as wide as its share, with an optional `legend`. In segments and parts the `common` tone
 (default `good`) and `neutral` are quiet and every other tone is full. `sentence` says what the
-meter shows and is its accessible name; the track is hidden from assistive tech. `format` prints
+meter shows and is its accessible name. A part's `href` links its legend entry and track segment;
+the legend is shown automatically and is the keyboard path. `format` prints
 a value (default the page locale's number) and `caption` the words after it that name it on screen
 ("US$13.89 spent", "of 150 listed"). `ticks` mark a range's ends or a limit on the track, `cause`
 says why in a line under the readout. `bare` draws a scale as the track alone, with no readout

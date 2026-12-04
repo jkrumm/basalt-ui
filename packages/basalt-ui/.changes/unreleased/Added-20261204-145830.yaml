@@ -1,0 +1,5 @@
+kind: Added
+body: Meter parts accept an href, linking their legend entries and track segments to what they count.
+time: 2026-12-04T14:58:30.907585+01:00
+custom:
+    Issues: "4846"
