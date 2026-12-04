@@ -232,6 +232,8 @@ export type KindSpec<T> = {
   labels?: Readonly<Record<string, string>>
   /** `status`, `tags`: the tone of an option's dot or chip, drawn in its filter list and its order list too. */
   tone?: (value: string) => Tone
+  /** `status` with `dot: false`: the word alone, so the column is no mark on the phone card. */
+  plain?: boolean
   /** `actions`: the typed row actions. */
   actions?: readonly Action<T>[]
   /** `select`: the in-place edit. */

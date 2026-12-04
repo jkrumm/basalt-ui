@@ -600,6 +600,19 @@
       content: '\00b7';
       margin-inline: calc(var(--basalt-space) * 1.5);
     }
+    /* a third value named for the line (`card: 'meta'`) takes a line of its own, and the marks beside
+       the lines span it */
+    [data-slot='table-root'][data-below='480'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-slot='table-cell'][data-phone-meta='3'] {
+      grid-column: 2 / span 2;
+      grid-row: 3;
+    }
+    [data-slot='table-root'][data-below='480'][data-phone='cards']
+      [data-slot='table-row']:not([data-group]):has([data-phone-meta='3'])
+      [data-slot='table-cell']:is([data-phone-value], [data-kind='actions'], [data-kind='tick']) {
+      grid-row: 1 / span 3;
+    }
     [data-slot='table-root'][data-below='480'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-slot='table-cell'][data-phone-value] {
@@ -1054,6 +1067,19 @@
       ~ [data-phone-meta='2']::before {
       content: '\00b7';
       margin-inline: calc(var(--basalt-space) * 1.5);
+    }
+    /* a third value named for the line (`card: 'meta'`) takes a line of its own, and the marks beside
+       the lines span it */
+    [data-slot='table-root'][data-below='800'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-slot='table-cell'][data-phone-meta='3'] {
+      grid-column: 2 / span 2;
+      grid-row: 3;
+    }
+    [data-slot='table-root'][data-below='800'][data-phone='cards']
+      [data-slot='table-row']:not([data-group]):has([data-phone-meta='3'])
+      [data-slot='table-cell']:is([data-phone-value], [data-kind='actions'], [data-kind='tick']) {
+      grid-row: 1 / span 3;
     }
     [data-slot='table-root'][data-below='800'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
@@ -1511,6 +1537,19 @@
       content: '\00b7';
       margin-inline: calc(var(--basalt-space) * 1.5);
     }
+    /* a third value named for the line (`card: 'meta'`) takes a line of its own, and the marks beside
+       the lines span it */
+    [data-slot='table-root'][data-below='700'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-slot='table-cell'][data-phone-meta='3'] {
+      grid-column: 2 / span 2;
+      grid-row: 3;
+    }
+    [data-slot='table-root'][data-below='700'][data-phone='cards']
+      [data-slot='table-row']:not([data-group]):has([data-phone-meta='3'])
+      [data-slot='table-cell']:is([data-phone-value], [data-kind='actions'], [data-kind='tick']) {
+      grid-row: 1 / span 3;
+    }
     [data-slot='table-root'][data-below='700'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-slot='table-cell'][data-phone-value] {
@@ -1951,6 +1990,19 @@
       ~ [data-phone-meta='2']::before {
       content: '\00b7';
       margin-inline: calc(var(--basalt-space) * 1.5);
+    }
+    /* a third value named for the line (`card: 'meta'`) takes a line of its own, and the marks beside
+       the lines span it */
+    [data-slot='table-root'][data-below='always'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-slot='table-cell'][data-phone-meta='3'] {
+      grid-column: 2 / span 2;
+      grid-row: 3;
+    }
+    [data-slot='table-root'][data-below='always'][data-phone='cards']
+      [data-slot='table-row']:not([data-group]):has([data-phone-meta='3'])
+      [data-slot='table-cell']:is([data-phone-value], [data-kind='actions'], [data-kind='tick']) {
+      grid-row: 1 / span 3;
     }
     [data-slot='table-root'][data-below='always'][data-phone='cards']
       [data-slot='table-row']:not([data-group])

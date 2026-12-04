@@ -324,6 +324,12 @@ export type StatusOptions<O extends string = string, T = unknown> = CommonOption
      * For a state something else owns; a state the reader changes by drag is `c.select`.
      */
     board?: boolean
+    /**
+     * `false` writes the word alone, in the cell, the phone card and the filter list: a category
+     * (a reason, an origin) beside the one column that is a state. `tone` then colors an `icon` only,
+     * and the column no longer takes the phone card's answer as a mark. `lamp` keeps its dot.
+     */
+    dot?: boolean
     /** A muted second line under the status (the last run's duration); a phone card keeps the status. */
     sub?: (row: T) => string | null | undefined
     /**
@@ -838,6 +844,7 @@ const OPTION_KEYS: Readonly<
       'icon',
       'lamp',
       'board',
+      'dot',
       'age',
       'tint',
       'sub',
@@ -944,6 +951,7 @@ const OPTION_VALUES: Readonly<Record<string, readonly unknown[]>> = {
   duration: ['ms', 's'],
   lamp: [true, false],
   board: [true, false],
+  dot: [true, false],
   fraction: [true, false],
 }
 
@@ -1863,8 +1871,10 @@ export function col<T>(): Col<T> {
           spec: dateFilter<T>(o),
         },
       ),
-    status: <const O extends string>(key: KeysOf<T, string>, o: StatusOptions<O, T>) =>
-      keyed<T>(
+    status: <const O extends string>(key: KeysOf<T, string>, o: StatusOptions<O, T>) => {
+      // The word alone: no dot in the cell, the card or the filter list, and no mark on the card.
+      const plain = o?.dot === false && o.lamp !== true
+      return keyed<T>(
         'status',
         key,
         o,
@@ -1877,7 +1887,7 @@ export function col<T>(): Col<T> {
             o.lamp === true ? (
               <LampCell value={word} tone={tone} age={age} format={env.format} now={env.now} />
             ) : (
-              <StatusCell value={word} tone={tone} icon={o.icon?.(row)} />
+              <StatusCell value={word} tone={tone} icon={o.icon?.(row)} dot={!plain} />
             )
           const cell =
             o.lamp === true || age === undefined ? (
@@ -1896,7 +1906,7 @@ export function col<T>(): Col<T> {
               const v = String(read<T>(key)(row))
               const word = o.labels?.[v as O] ?? v
               const tone = o.tone?.(v as O) ?? 'neutral'
-              return <StatusCell value={word} tone={tone} icon={o.icon?.(row)} />
+              return <StatusCell value={word} tone={tone} icon={o.icon?.(row)} dot={!plain} />
             },
             // The options are a closed list, so the widest word is known before a row loads.
             width: floorOf(
@@ -1910,7 +1920,7 @@ export function col<T>(): Col<T> {
                         ...(o?.options ?? []).map(
                           (option) =>
                             (o?.labels?.[option] ?? option).length +
-                            STATUS_DOT_CH +
+                            (plain ? 0 : STATUS_DOT_CH) +
                             (o?.icon === undefined ? 0 : STATUS_ICON_EXTRA_CH),
                         ),
                       )) + (o?.age === undefined ? 0 : AGE_CH),
@@ -1921,12 +1931,15 @@ export function col<T>(): Col<T> {
             options: o?.options ?? [],
             ...(o?.board === true && { board: true }),
             ...(o?.labels !== undefined && { labels: o.labels }),
-            ...(o?.tone !== undefined && { tone: o.tone as (value: string) => Tone }),
+            ...(plain && { plain }),
+            // A tone draws as the filter list's dot, so a column of words hands it none.
+            ...(!plain && o?.tone !== undefined && { tone: o.tone as (value: string) => Tone }),
             ...(o?.tint !== undefined && { tint: tintOf<T>(read<T>(key), o.tint as Tint<T>) }),
             filter: o?.filter === 'multi' ? 'anyOf' : null,
           },
         },
-      ),
+      )
+    },
     delta: (key, o) =>
       keyed<T>(
         'delta',

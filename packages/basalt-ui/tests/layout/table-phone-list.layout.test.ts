@@ -119,6 +119,38 @@ layout('phone: cards is a list row at 390', () => {
   })
 })
 
+layout('phone: cards shows every column that named meta at 390', () => {
+  test('two on a line, the third under them, all inside the row beside the centred answer', async () => {
+    const page = await open()
+    const r = await page.raw.evaluate(() => {
+      const box = (el: Element): Box => {
+        const b = el.getBoundingClientRect()
+        return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }
+      }
+      const tr = document.querySelector('[data-testid="pl-work"] tbody tr')!
+      return {
+        row: box(tr),
+        value: box(tr.querySelector('[data-phone-value]')!),
+        metas: [...tr.querySelectorAll<HTMLElement>('[data-phone-meta]')].map((cell) => ({
+          ...box(cell),
+          text: cell.textContent ?? '',
+          display: getComputedStyle(cell).display,
+          dot: cell.querySelector('[data-slot="status"]') !== null,
+        })),
+      }
+    })
+    expect(r.metas.map((m) => m.text)).toEqual(['Running', 'A lead works on it', 'basalt-ui'])
+    expect(r.metas.map((m) => m.dot)).toEqual([true, false, false])
+    const [state, why, repo] = [r.metas[0]!, r.metas[1]!, r.metas[2]!]
+    expect([state.display, repo.display]).not.toContain('none')
+    expect(Math.abs(centre(state) - centre(why))).toBeLessThanOrEqual(2)
+    expect(repo.top).toBeGreaterThanOrEqual(state.bottom - 1)
+    expect(repo.bottom).toBeLessThanOrEqual(r.row.bottom)
+    expect(why.right).toBeLessThanOrEqual(r.value.left)
+    expect(Math.abs(centre(r.value) - centre(r.row))).toBeLessThanOrEqual(2)
+  })
+})
+
 layout('phone: cards with onRowActivate keeps every column reachable at 390', () => {
   test('the Details door shows on the row and opens the sheet with the column the row leaves out', async () => {
     const page = await open()

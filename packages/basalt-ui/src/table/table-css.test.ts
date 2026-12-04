@@ -60,10 +60,11 @@ describe('table.css', () => {
       expect(block).not.toContain(
         `${root}[data-phone='cards'] [data-slot='table-cell'][data-label]`,
       )
-      // the list row: one grid with the answering value at the end, two meta values, the rest hidden
+      // the list row: one grid with the answering value at the end, the meta lines, the rest hidden
       expect(block).toContain(`${root}[data-phone='cards'] [data-slot='table-row'] {`)
       expect(block).toContain("[data-phone-meta='1']")
       expect(block).toContain("[data-phone-meta='2']")
+      expect(block).toContain("[data-phone-meta='3']")
       expect(block).toContain('[data-phone-value]')
       expect(block).toContain('var(--basalt-table-row-inset, calc(var(--basalt-space) * 4))')
       expect(block).toContain('min-height: calc(var(--basalt-space) * 14)')
@@ -99,7 +100,8 @@ describe('table.css', () => {
   // 10,123 with the phone card's whole name, one-line meta figures and a drawable mark on a meta line in
   // each of the four card tiers (Issue 4029).
   // 10,485 with a walked spark's reading floating over its mark on a phone card in the four tiers (Issue 4062).
-  test('stays small: under 10,600 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(10_600)
+  // 10,682 with a phone card's third meta value on a line of its own in the four tiers (Issue 4852).
+  test('stays small: under 10,700 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(10_700)
   })
 })
