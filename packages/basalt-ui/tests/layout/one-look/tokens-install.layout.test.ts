@@ -40,9 +40,11 @@ afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 /**
  * Measured on the four entry sheets (tokens + typography + prose + fonts): 17705 bytes at 3.0.0,
  * 19332 with the motion scale (Issue 2529: two spring curves, the reduced-motion zeros, the enter keyframes),
- * 20349 with the prose surface reset (Issue 3488: a card in a reading column keeps its own element styles).
+ * 20349 with the prose surface reset (Issue 3488: a card in a reading column keeps its own element styles);
+ * 21462 at Issue 4835: the 20349 above had drifted (the base sheets sum to 21262 raw), and the
+ * data-motion="reduced" subtree selector adds 200 B on top.
  */
-const CSS_BYTES_MEASURED = 20_349
+const CSS_BYTES_MEASURED = 21_462
 const CSS_BYTES_CEILING = Math.ceil(CSS_BYTES_MEASURED * 1.05)
 
 const ENTRIES = ['tokens.css', 'typography.css', 'prose.css', 'fonts.css'] as const
