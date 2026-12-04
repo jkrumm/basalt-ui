@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 
 import { appEjects } from '../../vite/ejects'
-import { closureOf, installedPackage, packageGraph, scanImports } from '../../vite/graph'
+import { appClosure, installedPackage } from '../../vite/graph'
 import { GENERATED_MARK, renderAppSources, SOURCES_PATH, writeSources } from '../../vite/sources'
 import { filesUnder } from '../doctor/types'
 import type { Project } from './engine'
@@ -39,7 +39,7 @@ function sourcesOf(appRoot: string): string | null {
     return renderAppSources({
       appRoot,
       pkgRoot,
-      closure: closureOf(scanImports(appRoot), packageGraph(pkgRoot)),
+      closure: appClosure(appRoot, pkgRoot),
       ejected: appEjects(appRoot).ejected,
     })
   } catch {
@@ -53,11 +53,20 @@ const writable = (appRoot: string): boolean => {
   return !existsSync(path) || readFileSync(path, 'utf8').startsWith(GENERATED_MARK)
 }
 
-/** Writes each imported sources file when its bytes differ; a write that fails throws, never passes. */
+/**
+ * Writes each imported sources file when its bytes differ. A write that fails prints one line naming
+ * the file and goes on: the hook fails open, and the verdict then names why it may differ.
+ */
 export function syncSources(project: Project): void {
   for (const appRoot of importedAppRoots(project)) {
     if (!existsSync(appRoot) || !writable(appRoot)) continue
     const css = sourcesOf(appRoot)
-    if (css !== null) writeSources(appRoot, css)
+    if (css === null) continue
+    try {
+      writeSources(appRoot, css)
+    } catch (error) {
+      const why = error instanceof Error ? error.message : String(error)
+      console.error(`basalt: could not write ${join(appRoot, SOURCES_PATH)}: ${why}`)
+    }
   }
 }
