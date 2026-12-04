@@ -229,6 +229,9 @@ The hook protocol: a harness runs `node .basalt/hook.mjs <event>` with the event
 `stop_hook_active`, and `tool_input.file_path` with `content`, `old_string`, `new_string` or `edits`, or
 `tool_input.command` holding an apply_patch body); the shim runs `basalt-ui lint --hook <event>` with the same stdin.
 Exit 0 allows, exit 2 blocks and its stderr reaches the model, any other outcome allows with one line on stderr.
+On `post-edit` the shim also tells the model, once per `session_id` (and `agent_id`), which skills a UI edit under a
+declared root needs, and why a guard that cannot run is off: appended to stderr on exit 2, else as
+`hookSpecificOutput.additionalContext` JSON on stdout.
 `"hook": false` in the manifest registers none.
 
 Also managed: the `.basalt/` files of section 5 and the committed token sheets listed in `manifest.tokens`.
