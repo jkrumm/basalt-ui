@@ -230,6 +230,29 @@ describe('lint', () => {
     expect(out.log).toContain('probe-plugin.mjs:')
   })
 
+  it('a full scan skips the directory a shot round wrote, and still scans a sibling', async () => {
+    const dir = repo()
+    const manifest = JSON.parse(readFileSync(join(dir, '.basalt/manifest.json'), 'utf8')) as {
+      roots: Record<string, string>
+    }
+    writeFileSync(
+      join(dir, '.basalt/manifest.json'),
+      JSON.stringify({ ...manifest, roots: { '.': 'app' } }),
+    )
+    mkdirSync(join(dir, 'shots-1'), { recursive: true })
+    writeFileSync(join(dir, 'shots-1/board.html'), '<p>board</p>\n')
+    writeFileSync(join(dir, 'shots-1/metrics.json'), '{}\n')
+    writeFileSync(join(dir, 'shots-1/probe.ts'), FOO)
+    mkdirSync(join(dir, 'shots-2'), { recursive: true })
+    writeFileSync(join(dir, 'shots-2/probe.ts'), FOO)
+    const out = await lint(dir)
+    expect(out.log).not.toContain('shots-1/')
+    expect(out.log).toContain('shots-2/probe.ts:')
+    const changed = await lint(dir, '--changed')
+    expect(changed.log).not.toContain('shots-1/')
+    expect(changed.log).toContain('shots-2/probe.ts:')
+  })
+
   it('a scan of zero files fails and says so', async () => {
     const dir = repo()
     rmSync(join(dir, 'src'), { recursive: true })

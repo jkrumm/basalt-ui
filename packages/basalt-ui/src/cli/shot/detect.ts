@@ -31,7 +31,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { LAST_SHOT, PAGE_ANCHOR, parseViewport } from './types'
+import { LAST_SHOT, PAGE_ANCHOR, SHOT_METRICS, parseViewport } from './types'
 import type { AnchorMetrics, Scale, ShotMetrics, Sides } from './types'
 import { countFacts } from './facts'
 import type { FactCount, FactFile } from './facts'
@@ -391,7 +391,7 @@ function readJson(path: string, what: string): unknown {
 }
 
 function readMetrics(path: string): ShotMetrics {
-  const m = readJson(path, 'metrics.json') as Partial<ShotMetrics> | null
+  const m = readJson(path, SHOT_METRICS) as Partial<ShotMetrics> | null
   if (!m || m.version !== 1 || !Array.isArray(m.anchors) || !Array.isArray(m.shots))
     throw new DetectError(
       `metrics.json ${path} is not a shot output (version 1 with anchors and shots)`,
@@ -519,7 +519,7 @@ export async function detect(
     if (factsAlone && values.lint !== undefined)
       throw new DetectError('--lint needs a shot round: pass --out <dir> with --facts')
     const outDir = factsAlone ? undefined : outDirOf(cwd, values.out)
-    const metricsPath = outDir === undefined ? undefined : join(outDir, 'metrics.json')
+    const metricsPath = outDir === undefined ? undefined : join(outDir, SHOT_METRICS)
     if (metricsPath !== undefined && values.facts !== undefined && !existsSync(metricsPath))
       throw new DetectError(
         `--out with --facts needs ${metricsPath}; drop --out to count the facts alone`,

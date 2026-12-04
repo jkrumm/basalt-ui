@@ -5,7 +5,7 @@
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
-import { relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 
 import plugin from '../../lint'
 import { checkTokens } from '../../lint/check-tokens'
@@ -24,6 +24,7 @@ import { dropMisreadDirectives } from '../../lint/rules/structure/waiver-needs-r
 import { styleReasonLines, UPSTREAM_FIX, UPSTREAM_SUBJECT } from '../../lint/upstream'
 import { valueListMessage } from '../../lint/stylelint/rules'
 import { ignoreMatcher, PRESET_FILE, presetLoadProblems } from '../../lint/weakened'
+import { SHOT_BOARD, SHOT_METRICS } from '../shot/types'
 import { syncSources } from './sources'
 import { TEMPLATE_FILE, templateClassFindings } from './template-classes'
 
@@ -79,12 +80,22 @@ function generated(project: Project): Set<string> {
   return new Set(project.manifest?.tokens.map((t) => t.out) ?? [])
 }
 
-/** Every lintable file under the declared roots, relative to the install root, sorted. */
+/** True when `rel` sits in a directory `shot --out` wrote: a shot round's output is not source, so no scan reads it. */
+export function inShotOut(root: string, rel: string): boolean {
+  const dir = dirname(rel)
+  return (
+    dir !== '.' && [SHOT_BOARD, SHOT_METRICS].every((name) => existsSync(join(root, dir, name)))
+  )
+}
+
+/** Every lintable file under the declared roots (shot output excepted), relative to the install root, sorted. */
 export function rootFiles(project: Project): string[] {
   const skip = generated(project)
   const seen = new Set<string>()
   for (const [root] of project.roots) {
-    for (const file of filesUnder(project.root, root, LINTABLE)) if (!skip.has(file)) seen.add(file)
+    for (const file of filesUnder(project.root, root, LINTABLE)) {
+      if (!skip.has(file) && !inShotOut(project.root, file)) seen.add(file)
+    }
   }
   return [...seen].toSorted()
 }
@@ -352,13 +363,14 @@ export function scan(project: Project, files: readonly string[]): Finding[] {
   ].toSorted((a, b) => a.file.localeCompare(b.file) || a.line - b.line)
 }
 
-/** A lintable file under a declared root that is not vendored, managed or a generated token sheet. */
+/** A lintable file under a declared root that is not vendored, managed, a generated token sheet or shot output. */
 export function isScanned(project: Project, rel: string): boolean {
   return (
     LINTABLE.test(rel) &&
     inRoots(project, rel) &&
     !rel.split('/').some((segment) => SKIPPED_DIRS.has(segment)) &&
-    !generated(project).has(rel)
+    !generated(project).has(rel) &&
+    !inShotOut(project.root, rel)
   )
 }
 

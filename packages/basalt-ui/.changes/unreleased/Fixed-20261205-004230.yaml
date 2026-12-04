@@ -1,0 +1,5 @@
+kind: Fixed
+body: basalt-ui lint no longer reads the board.html and metrics.json that basalt-ui shot writes, so bun run check stays green after a shot round.
+time: 2026-12-05T00:42:30.496159+01:00
+custom:
+    Issues: "4924"

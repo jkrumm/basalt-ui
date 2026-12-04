@@ -53,6 +53,10 @@ export const DEFAULT_VIEWPORTS = ['1800x1200', '390x844']
 /** Where shot keeps `last.json`'s sibling `.basalt/last-shot.json`. */
 export const LAST_SHOT = '.basalt/last-shot.json'
 
+/** The two files a round writes into its out dir; lint leaves a directory holding both unscanned. */
+export const SHOT_BOARD = 'board.html'
+export const SHOT_METRICS = 'metrics.json'
+
 /** The note of a URL-state shot skipped because no anchor on the route declares a phase. */
 export const NO_STATES_NOTE = 'page declares no data-phase or data-shot-states'
 
