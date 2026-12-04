@@ -154,6 +154,9 @@ function AsideSheet({ claim }: { claim: AsideClaim }): ReactElement {
  * Context menu: a right click or a long press on a nav item or a favorite lists Open, Open in new tab,
  * Copy link and (in the rail) Pin or Unpin; on the header kebab it opens the kebab's list. A child
  * inside the top layout's open dropdown is a plain link and keeps the browser menu.
+ * A `badges` dot that is not about new items says what it means with `label`
+ * (`{ settings: { dot: true, label: 'Connection lost' } }`): the item's accessible name then reads
+ * "Settings, Connection lost", and nothing visible changes.
  *
  * The document never scrolls: `Main` is the scrollport and the `<main>` landmark. The shell also
  * renders what a repeated block needs and a consumer cannot be trusted to remember: a skip link, a

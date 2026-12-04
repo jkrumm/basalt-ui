@@ -12,7 +12,9 @@ import type { IconComponent } from '../../core/ports'
  * A count (optionally attention-tinted) or a dot. Wider than the badge an app passes: a rollup's dot
  * carries the attention of the rows it sums. `count: 0` is not lit and renders nothing.
  */
-export type NavBadge = { count: number; attention?: boolean } | { dot: true; attention?: boolean }
+export type NavBadge =
+  | { count: number; attention?: boolean; label?: never }
+  | { dot: true; attention?: boolean; label?: string | ((locale: string) => string) }
 
 /** The badges an `AppShell` receives, keyed by nav item id. */
 export type BadgeMap = Readonly<Partial<Record<string, NavBadge>>>

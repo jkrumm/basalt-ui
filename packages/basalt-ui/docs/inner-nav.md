@@ -16,7 +16,8 @@ entry and Back walks them. Every item is a real `<a href>` built from the handle
 middle-click, copy-link and the status bar all work; a plain click writes the field. One DOM
 at every width: a standalone nav is a vertical list from the `wide` container tier and a
 horizontally scrolling link strip below it (never a `Select`, which would lose the hrefs); inside
-a `SplitPage` list pane it stays a list. An item may carry a count or dot `badge` and a `menu`
+a `SplitPage` list pane it stays a list. An item may carry a count or dot `badge` (a dot's
+`label` is read to a screen reader, never drawn) and a `menu`
 of two or more actions (a single action is a plain button elsewhere). A section change resets
 the page's scroll; a write to a `filter` control does not. Given a `phase` that is loading, the
 groups keep their labels and each item draws a placeholder row with no link, so the column holds

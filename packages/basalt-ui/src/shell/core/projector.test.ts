@@ -49,6 +49,15 @@ describe('rollupBadges', () => {
     expect(rollupBadges([])).toBeNull()
   })
 
+  test('a dot keeps its words only when every lit dot says the same', () => {
+    const lost = { dot: true, label: 'Connection lost' } as const
+    expect(rollupBadges([lost, null, { count: 0 }])).toEqual(lost)
+    expect(rollupBadges([lost, lost])).toEqual(lost)
+    expect(rollupBadges([lost, { dot: true }])).toEqual({ dot: true })
+    expect(rollupBadges([lost, { dot: true, label: 'Update ready' }])).toEqual({ dot: true })
+    expect(rollupBadges([lost, { count: 2 }])).toEqual({ count: 2 })
+  })
+
   test('attention survives the rollup as the one warn color; an unlit attention badge does not', () => {
     const rolled = rollupBadges([
       { count: 2, attention: true },

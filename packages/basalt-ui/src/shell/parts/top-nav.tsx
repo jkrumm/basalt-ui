@@ -39,6 +39,7 @@ const countOf = (row: RailRow): number | undefined =>
 function RowLink({ row }: { row: RailRow }): ReactElement {
   const format = useFormat()
   const count = countOf(row)
+  const name = rowName(row.label, row.badge, format)
   const body = (
     <>
       <span>{row.label}</span>
@@ -51,7 +52,7 @@ function RowLink({ row }: { row: RailRow }): ReactElement {
   )
   const common = {
     'data-slot': 'shell-top-nav-item',
-    ...(count !== undefined && { 'aria-label': rowName(row.label, count, format) }),
+    ...(name !== row.label && { 'aria-label': name }),
     className: ROW,
   }
   if (row.disabled) {

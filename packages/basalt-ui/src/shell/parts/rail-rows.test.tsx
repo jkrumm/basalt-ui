@@ -156,6 +156,12 @@ describe('badges', () => {
     expect(row.querySelector('[data-slot="shell-rail-dot"]')).not.toBeNull()
   })
 
+  test('a labelled dot says its words after the row name, and draws none', async () => {
+    await renderRows(rowOf(ITEMS, { badges: { m365: { dot: true, label: 'Sync stopped' } } }))
+    const row = screen.getByRole('link', { name: 'M365, Sync stopped' })
+    expect(row.textContent).not.toContain('Sync stopped')
+  })
+
   test('the dot is visible only in the collapsed rail (container class), the badge only expanded', async () => {
     await renderRows(rowOf(ITEMS, { badges: BADGES }))
     const row = screen.getByRole('link', { name: 'Calendar, 4' })

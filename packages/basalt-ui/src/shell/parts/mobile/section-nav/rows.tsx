@@ -5,6 +5,7 @@
 import { useRouter } from '@tanstack/react-router'
 import type { MouseEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../../../../core/cn'
+import { useFormat } from '../../../../core/format'
 import { CountBadge } from '../../../../ui/badge'
 import { requestMainFocus } from '../../../../common/focus'
 import { navAnchor } from '../../../../router/nav/anchor'
@@ -12,6 +13,7 @@ import { isLit } from '../../../core/badges'
 import type { PhoneRow } from '../../../core/phone-groups'
 import type { NavBadge } from '../../../core/types'
 import { NavRowMenu } from '../../nav-row-menu'
+import { dotWords, rowName } from '../../rail-text'
 import { retap } from '../retap'
 
 /** A destination's own row height: above the 44 px touch floor, below nothing. */
@@ -52,10 +54,21 @@ type DestinationProps = {
 
 function DestinationRow({ row, depth, close }: DestinationProps): ReactElement {
   const router = useRouter()
+  const format = useFormat()
+  // A labelled dot is drawn only: its words join the row's name. A count is already text in it.
+  const said =
+    dotWords(row.badge, format.locale) === undefined
+      ? undefined
+      : rowName(row.label, row.badge, format)
   const className = cn(ROW, depth > 0 && 'ps-9', row.active && 'bg-selected font-medium')
   if (row.disabled) {
     return (
-      <span data-slot="shell-sheet-rows" aria-disabled="true" className={className}>
+      <span
+        data-slot="shell-sheet-rows"
+        aria-disabled="true"
+        aria-label={said}
+        className={className}
+      >
         <RowBody row={row} />
       </span>
     )
@@ -72,6 +85,7 @@ function DestinationRow({ row, depth, close }: DestinationProps): ReactElement {
       <Anchor
         data-slot="shell-sheet-rows"
         aria-current={row.active ? 'page' : undefined}
+        aria-label={said}
         className={className}
         onClick={onClick}
       >

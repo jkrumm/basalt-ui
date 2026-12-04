@@ -1,15 +1,26 @@
 import type { Format } from '../../core/format'
+import { readOptionalLabel } from '../../core/label'
 import type { shell } from '../../core/messages/shell'
 import type { Translate } from '../../core/messages/use-messages'
+import { isLit } from '../core/badges'
+import type { NavBadge } from '../core/types'
 
 /** The sidebar's toggle word: "Expand sidebar" folded, "Collapse sidebar" open. */
 export function sidebarToggleName(text: Translate<typeof shell>, collapsed: boolean): string {
   return collapsed ? text('shell.expand') : text('shell.collapse')
 }
 
-/** The accessible name of a row: its label, plus the count when it carries one. */
-export function rowName(label: string, count: number | undefined, format: Format): string {
-  return count === undefined ? label : `${label}, ${format.number(count)}`
+/** A dot's own words at the locale; `undefined` for a count, an unlabelled dot or no badge. */
+export function dotWords(badge: NavBadge | null, locale: string): string | undefined {
+  if (badge === null || !('dot' in badge)) return undefined
+  return readOptionalLabel(badge.label, locale)
+}
+
+/** The accessible name of a row: its label, plus a lit badge's count or the dot's own words. */
+export function rowName(label: string, badge: NavBadge | null, format: Format): string {
+  const said =
+    isLit(badge) && 'count' in badge ? format.number(badge.count) : dotWords(badge, format.locale)
+  return said === undefined ? label : `${label}, ${said}`
 }
 
 /** The first two graphemes of a name: the icon an icon-less item falls back to, so `Orders` and `Overview` differ. */

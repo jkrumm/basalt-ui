@@ -4,11 +4,12 @@
  */
 import type { ReactElement } from 'react'
 import { cn } from '../../../../core/cn'
+import type { Format } from '../../../../core/format'
 import type { IconComponent } from '../../../../core/ports'
 import { CountBadge } from '../../../../ui/badge'
 import { isLit } from '../../../core/badges'
 import type { NavBadge } from '../../../core/types'
-import { monogramOf } from '../../rail-text'
+import { dotWords, monogramOf, rowName } from '../../rail-text'
 import { shell } from '../../../../core/messages/shell'
 import type { Translate } from '../../../../core/messages/use-messages'
 
@@ -101,14 +102,19 @@ export function IconBadge({
   )
 }
 
-/** The accessible name of a slot with a lit badge: the count is spoken, the dot is "new". */
+/**
+ * The accessible name of a slot with a lit badge: the count is spoken, a dot says its own words,
+ * else "new".
+ */
 export function badgedLabel(
   label: string,
   badge: NavBadge | null,
   text: Translate<typeof shell>,
+  format: Format,
 ): string {
   if (!isLit(badge)) return label
-  return 'dot' in badge
+  if (!('dot' in badge)) return text('shell.badgeCount', label, badge.count)
+  return dotWords(badge, format.locale) === undefined
     ? text('shell.badgeNew', label)
-    : text('shell.badgeCount', label, badge.count)
+    : rowName(label, badge, format)
 }

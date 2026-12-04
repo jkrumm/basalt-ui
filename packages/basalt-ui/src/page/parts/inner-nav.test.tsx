@@ -150,6 +150,28 @@ describe('InnerNav parts', () => {
     expect(screen.getAllByText('Needs attention')).toHaveLength(1)
   })
 
+  test("a dot's own label is read instead of the attention words", () => {
+    const state = pushField<Section>(SECTIONS, 'general', 'section')
+    const groups: InnerNavGroup[] = [
+      {
+        id: 'g',
+        label: 'G',
+        items: [
+          { id: 'general', label: 'General', badge: { dot: true, label: 'Connection lost' } },
+          {
+            id: 'team',
+            label: 'Team',
+            badge: { dot: true, attention: true, label: () => 'Invite waiting' },
+          },
+        ],
+      },
+    ]
+    render(<InnerNav label="Settings" state={state} groups={groups} />)
+    expect(screen.getByText('Connection lost').className).toContain('sr-only')
+    expect(screen.getByText('Invite waiting')).toBeTruthy()
+    expect(screen.queryByText('Needs attention')).toBeNull()
+  })
+
   test('the filter slot renders above the groups', () => {
     const filter: ControlsSlot = {
       kind: 'controls-slot',
