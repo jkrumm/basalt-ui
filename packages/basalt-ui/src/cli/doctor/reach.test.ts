@@ -111,6 +111,11 @@ describe('check 11: the Series table follows the series file', () => {
     expect(await series(TOKENS, ...rows)).toMatch(OK)
   })
 
+  it('reads each table under its own header', async () => {
+    const second = '\n| Series | Key | Why |\n| --- | --- | --- |\n| insights | wins | b |'
+    expect(await series(TOKENS, '| insights | rounds | a |', second)).toMatch(OK)
+  })
+
   it('reads a run of numbered keys', async () => {
     const slots = `export default { series: { slot: { ${[1, 2, 3].map((n) => `s${n}: { light: '#111111', dark: '#eeeeee' }`).join(', ')} } } }\n`
     expect(await series(slots, '| Slots 1 to 3 | `s1` to `s3` | parts of a total |')).toMatch(OK)

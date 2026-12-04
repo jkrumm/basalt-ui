@@ -53,26 +53,36 @@ function namesIn(cell: string): string[] {
 
 type Row = { first: string; names: string[]; runs: [string, string][] }
 
-/** The table's rows under its header: the first cell and what the Key column names. */
+/** The section's tables, each a run of consecutive pipe lines. */
+function tablesOf(section: readonly string[]): string[][][] {
+  const tables: string[][][] = [[]]
+  for (const line of section) {
+    if (line.trim().startsWith('|')) tables.at(-1)?.push(cellsOf(line))
+    else tables.push([])
+  }
+  return tables.filter((table) => table.length > 0)
+}
+
+/** Every table's rows under its header: the first cell and what its Key column names. */
 function rowsOf(section: readonly string[]): Row[] {
-  const table = section.filter((line) => line.trim().startsWith('|')).map(cellsOf)
-  const [header = [], ...body] = table
-  const keyed = header.findIndex((cell) => /\bkey\b|series\./i.test(cell))
-  const column = keyed === -1 ? 1 : keyed
-  return body
-    .filter((cells) => !cells.every((cell) => /^:?-*:?$/.test(cell)))
-    .filter((cells) => !cells.some((cell) => /^_?none yet_?$/i.test(cell)))
-    .map((cells) => {
-      const cell = cells[column] ?? ''
-      return {
-        first: (cells[0] ?? '').replaceAll('`', ''),
-        names: namesIn(cell),
-        runs: [...cell.matchAll(RUN)].map(([, from, to]): [string, string] => [
-          from ?? '',
-          to ?? '',
-        ]),
-      }
-    })
+  return tablesOf(section).flatMap(([header = [], ...body]) => {
+    const keyed = header.findIndex((cell) => /\bkey\b|series\./i.test(cell))
+    const column = keyed === -1 ? 1 : keyed
+    return body
+      .filter((cells) => !cells.every((cell) => /^:?-*:?$/.test(cell)))
+      .filter((cells) => !cells.some((cell) => /^_?none yet_?$/i.test(cell)))
+      .map((cells) => {
+        const cell = cells[column] ?? ''
+        return {
+          first: (cells[0] ?? '').replaceAll('`', ''),
+          names: namesIn(cell),
+          runs: [...cell.matchAll(RUN)].map(([, from, to]): [string, string] => [
+            from ?? '',
+            to ?? '',
+          ]),
+        }
+      })
+  })
 }
 
 /** `name` split into the group it qualifies, if any, and the key (`*` for a whole group). */
