@@ -802,9 +802,12 @@ export function ViewsBar<T>({
 export function TableViews<T>({
   table: instance,
   view,
+  unsavedDot,
 }: {
   table: DataTableInstance<T>
   view?: ViewParam
+  /** The dot on a saved view's tab while it has unsaved changes. Default `true`. */
+  unsavedDot?: boolean
 }): ReactElement {
-  return <ViewsBar model={modelOf(instance)} view={view} />
+  return <ViewsBar model={modelOf(instance)} view={view} unsavedDot={unsavedDot} />
 }
