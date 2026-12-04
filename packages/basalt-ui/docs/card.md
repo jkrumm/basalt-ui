@@ -72,7 +72,7 @@ CardBand(props: CardBandProps): ReactElement
 ### `CardLink`
 
 The stretched link of a hand-built card: one transparent link over the whole card, named by
-`label`, with its focus ring inside the edge. Place it as a direct child of `Card`, first. It
+`label`, with its focus ring inside the edge, and the card fills with the hover colour. Place it as a direct child of `Card`, first. It
 covers the card's content, a `CardPhase` body included; a second target after it (a link, a
 button) needs `relative z-1` to sit above it; `CardBand`'s actions and menu already do.
 
