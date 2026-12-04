@@ -3,7 +3,7 @@
 - PR-only, rebase-merge only (never squash). Merge only when `make merge-guard` is clear: PR CI is green for that
   exact head, and a branch behind `origin/master` shares no changed file with master's new commits while master is
   green; otherwise rebase, push and wait for PR CI (`MERGE_GUARD_ARGS=--wait make merge-guard` polls the head's CI
-  first, 45 min by default, `--wait-minutes <n>`). Local `make check` does not replace PR CI.
+  first, 45 min by default, `--wait-minutes <n>`). Local `make check` does not replace PR CI (where `factory` is installed it runs the browser suites on what the branch reaches; `CHECK_WHOLE=1` runs them whole).
 - `packages/basalt-ui/**` and non-package changes are separate commits in one PR; what `make regen` writes is its own
   non-package commit. Never edit `CHANGELOG.md`.
 - **After a rebase, run `make regen`** (under a minute, the package build; no slot, no browser): it rewrites every

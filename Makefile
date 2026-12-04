@@ -23,6 +23,13 @@ slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "$(S
 # a pull-request run cancels its other jobs at the first red one.
 bail = $(if $(shell command -v factory 2>/dev/null),--bail,)
 
+# A lead's slot lasts 30 minutes (project.yaml `slots.run`) and the whole layout suite takes 18 to 53 (docs/validation.md): a
+# whole run in a slot ends at the timeout, exit 124, with nothing proven (2 308 slot-minutes of failed runs in 7 days, the
+# longest of them these). So where `factory` is installed, `make check` and `make layout` run the browser suites on what the
+# branch reaches (layout-fast, the quality matrix and the Astro matrix selections, as a pull request's CI does) and CI, master
+# and the nightly keep the whole ones. CHECK_WHOLE=1 asks for the whole suites anyway (a policy of the person, not a doubt).
+CHECK_NARROW = $(if $(CHECK_WHOLE),,$(if $(shell command -v factory 2>/dev/null),1,))
+
 # The local gate: the validation CI runs (.github/workflows/ci.yml), all in one target. Builds FIRST
 # on purpose — the playground's typecheck and `bun run pre`'s lint resolve
 # `basalt-ui/*` through the package's `exports` — both read `dist`, not the working tree, so a gate
@@ -43,9 +50,15 @@ ifeq ($(CI_SPLIT),1)
 	@$(MAKE) --no-print-directory ci-gate
 else
 	@$(MAKE) --no-print-directory check-pre browser-shell
+ifeq ($(CHECK_NARROW),1)
+	@$(MAKE) --no-print-directory layout-fast
+	@$(MAKE) --no-print-directory quality-matrix QUALITY_MATRIX=reached
+	@$(MAKE) --no-print-directory astro-matrix-run
+else
 	@$(call slot,layout) sh -c 'bun run test:layout $(bail) && bun run test:layout:harness $(bail)'
 	@$(MAKE) --no-print-directory quality-matrix QUALITY_MATRIX=sampled
 	@$(MAKE) --no-print-directory astro-matrix-run ASTRO_PARTS=all
+endif
 	@$(call slot,build) $(MAKE) --no-print-directory check-gates
 	@$(call slot,pack) $(MAKE) --no-print-directory check-pack
 endif
@@ -185,8 +198,13 @@ test: ## Run the unit suite in a host test slot (scripts/unit-test.ts: `bun test
 browser-shell: ## Install Playwright's chromium-headless-shell (BASALT_TEST_BROWSER=shell)
 	@bun x playwright-core install --only-shell chromium
 
-layout: browser-shell ## Run the layout regression suite (real CSS geometry, headless shell)
+layout: browser-shell ## Run the layout regression suite (real CSS geometry, headless shell); in a slot only the files the branch reaches, CHECK_WHOLE=1 for all
+ifeq ($(CHECK_NARROW),1)
+	@echo "layout: a slot lasts 30 min and the whole suite takes 18 to 53: running layout-fast (CHECK_WHOLE=1 runs the whole suite)" >&2
+	@$(MAKE) --no-print-directory layout-fast
+else
 	@$(call slot,layout) sh -c 'bun run test:layout $(bail) && bun run test:layout:harness $(bail)'
+endif
 
 # The layout files the branch's changes reach (scripts/layout-select.ts prints them and why, on stderr), plus the
 # harness self-test when any of them runs. The files run as up to three serial shards, packed by measured seconds
@@ -270,7 +288,7 @@ quality-matrix: browser-shell ## Quality matrix in a real browser: make quality-
 #   unset     what the branch's changes reach (scripts/matrix-select.ts --astro); nothing reached runs nothing
 #   <id,id>   those parts and their families' pages, judged alone (UPDATE=1 rewrites only their lines)
 #   none      no part: only the site pages (with ASTRO_SITE=1)
-#   all       every part and the site pages: `make check` and the nightly run
+#   all       every part and the site pages: `make check` (CHECK_WHOLE=1, or without factory) and the nightly run
 # The playground is built once, for the parts. The site (a second Astro build, then site-pages.ts) is built when every
 # part runs or ASTRO_SITE=1, which the selection sets when the site's own files changed. The builds run first; the
 # measure, the check and the site pages share one slot, because the check reads what the measure wrote and the step
