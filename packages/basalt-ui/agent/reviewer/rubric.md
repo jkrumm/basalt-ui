@@ -87,7 +87,7 @@ Fail any of these on sight, in any shipped language:
 - A bare "Total", "Count" or "Value" with no noun.
 - "No data", "Nothing here", "N/A" (use the em dash for a missing value, and say why when a whole surface is empty).
 - "Loading…" text where a skeleton belongs; "Click here"; exclamation marks; emoji in chrome.
-- Units spelled out ("kilometres") where the symbol reads.
+- Units spelled out in a dense surface ("kilometres") where the symbol reads.
 
 ## Severity
 
@@ -98,7 +98,7 @@ P0 and P1 fail the component; P2 and P3 are noted on their line and do not.
 - **P2** degraded but legible: a banned phrase in a secondary label; a generic tell (anti-defaults, Generic tells), cited with its crop.
 - **P3** polish: a measured value a rounding off a step, a one-word wording slip.
 
-The score is 100 − (25 per P0 + 10 per P1 + 3 per P2 + 1 per P3), with no floor, so rounds still compare past ten P1 (a score may be negative): the number `basalt-ui shot detect` computes. It is a reading, never a gate or target; the verdict is the counts by rank, reported beside it.
+The score is 100 − (25 per P0 + 10 per P1 + 3 per P2 + 1 per P3), with no floor, so rounds still compare past ten P1 (may be negative): the number `basalt-ui shot detect` computes. It is a reading, never a gate or target; the verdict is the counts by rank, reported beside it.
 
 ## Diff mode
 
