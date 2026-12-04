@@ -322,6 +322,24 @@ describe('the section bar', () => {
     expect(slot('shell')?.hasAttribute('data-phone-rail')).toBe(false)
   })
 
+  test('a section column’s items behind the bar are rows of their item in More', async () => {
+    const nav: CoreNavConfig = {
+      sections: [
+        ...NAV.sections.slice(0, 4),
+        section('later', [
+          item('old', {
+            sections: [{ id: 'cols', label: 'Cols', items: [item('inner')] }],
+          }),
+        ]),
+      ],
+    }
+    await mount([], { nav })
+    const rail = await found('shell-phone-rail')
+    fireEvent.click(await found('shell-phone-more'))
+    await waitFor(() => expect(rail.hasAttribute('inert')).toBe(false))
+    expect(rail.querySelector('a[href="/inner"]')).not.toBeNull()
+  })
+
   test('a tap on a link in More navigates and closes it, the current route included', async () => {
     await mount()
     await found('shell-phone-bar')

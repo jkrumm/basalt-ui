@@ -209,6 +209,7 @@ export function PhoneRail({
                   account={props.account}
                   search={undefined}
                   workspace={props.workspace}
+                  columnInline
                 />
               </div>
               <PhoneActions actions={props.globalActions} close={() => onOpenChange(false)} />

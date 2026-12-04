@@ -1,0 +1,5 @@
+{
+  "by": 100,
+  "consumer": "The phone's More rail draws an item's section column as its children (Issue 4760): the projector's `columnInline` branch and the `Rail` prop reach the shell barrel, which measures 201622 B, 22 B over the prior ceiling; the 100 B raise leaves 78 B of headroom",
+  "repo": "basalt-ui"
+}

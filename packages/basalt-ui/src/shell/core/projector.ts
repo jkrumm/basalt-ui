@@ -83,20 +83,26 @@ export type RailModel = {
 
 export type RailProjectionInput = PhoneProjectionInput & {
   blocks?: readonly CoreBlock[]
+  /**
+   * Draw an item's section column as its children, after its own. The phone's More rail sets it: the
+   * phone has no second column, so a column item behind More is reachable only as a child row there.
+   */
+  columnInline?: boolean
   /** Persisted section folds keyed by section `id`. A missing id falls back to `defaultCollapsed`. */
   folds?: Readonly<Partial<Record<string, boolean>>>
 }
 
-export type RowContext = { state: NavState; badges: BadgeMap | undefined }
+export type RowContext = { state: NavState; badges: BadgeMap | undefined; columnInline?: boolean }
 
 export function toRailRow(item: CoreNavItem, depth: number, ctx: RowContext): RailRow {
-  const children = (item.children ?? []).map((child) => toRailRow(child, depth + 1, ctx))
+  const own = (item.children ?? []).map((child) => toRailRow(child, depth + 1, ctx))
   const badge = ctx.badges?.[item.id] ?? null
-  // A section column's rows are not drawn in the rail, but the rail row still carries their badges.
   const column = (item.sections ?? []).flatMap((group) =>
     group.items.map((child) => toRailRow(child, depth + 1, ctx)),
   )
-  const rollup = rollupBadges([badge, ...[...children, ...column].map((child) => child.rollup)])
+  // The desktop rail draws no column (its own part does), so those rows only carry their badges up.
+  const children = ctx.columnInline === true ? [...own, ...column] : own
+  const rollup = rollupBadges([badge, ...[...own, ...column].map((child) => child.rollup)])
   return {
     id: item.id,
     item,
@@ -151,7 +157,11 @@ function toBlockRow<B extends CoreBlock>(block: B): RailBlockRow<B> {
 }
 
 export function projectRail(input: RailProjectionInput): RailModel {
-  const ctx: RowContext = { state: input.state, badges: input.badges }
+  const ctx: RowContext = {
+    state: input.state,
+    badges: input.badges,
+    ...(input.columnInline === true && { columnInline: true }),
+  }
   const blocks = (input.blocks ?? []).map(toBlockRow)
   return {
     sections: input.nav.sections.map((section) => toRailSection(section, ctx, input.folds)),

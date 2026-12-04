@@ -46,6 +46,8 @@ export type RailProps = {
   search: { onOpen: () => void } | undefined
   /** With a workspace switcher the brand zone's collapse toggle is a face, so the footer holds the expander. */
   workspace?: WorkspaceSwitcher | undefined
+  /** The phone's More rail: an item's section column is drawn as its children (see `RailProjectionInput`). */
+  columnInline?: boolean
 }
 
 /** The collapsed rail's way back open, where the brand zone shows the workspace instead of the toggle. */
@@ -99,6 +101,7 @@ export function Rail({
   account,
   search,
   workspace,
+  columnInline,
 }: RailProps): ReactElement {
   const t = useMessages(shell, common)
   const state = useSyncExternalStore(runtime.subscribe, runtime.getState, runtime.getState)
@@ -113,6 +116,7 @@ export function Rail({
     ...(badges !== undefined && { badges: badges as BadgeMap }),
     blocks: blocks as readonly CoreBlock[],
     folds,
+    ...(columnInline === true && { columnInline: true }),
   })
   const ring = ringOf(model.blocks.bottom)
   const hasFooter =
