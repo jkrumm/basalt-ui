@@ -103,18 +103,18 @@ describe('phoneValue and phoneMeta (the phone list row)', () => {
     })
   })
 
-  test('every column that named meta shows, a third on its own line, and a named badge yields', () => {
+  test('a column that named meta and did not fit takes a second line; the first line keeps its two', () => {
     type Work = { id: string; name: string; at: number; state: string; why: string; repo: string }
     const w = col<Work>()
     const lines = (columns: Parameters<typeof planTable<Work>>[0]) =>
       Object.fromEntries(planTable(columns, quiet).columns.map((p) => [p.id, p.phoneMeta]))
-    const state = w.status('state', { options: ['run'], card: 'badge' })
     const meta = [w.text('why', { card: 'meta' }), w.text('repo', { card: 'meta' })]
     const answer = w.number('at', { card: 'value' })
-    expect(lines([w.entity('name'), state, ...meta, answer])).toMatchObject({
-      state: null,
-      why: 1,
-      repo: 2,
+    const badge = w.status('state', { options: ['run'], card: 'badge' })
+    expect(lines([w.entity('name'), badge, ...meta, answer])).toMatchObject({
+      state: 1,
+      why: 2,
+      repo: 3,
     })
     const three = w.status('state', { options: ['run'], card: 'meta' })
     expect(lines([w.entity('name'), three, ...meta, answer])).toMatchObject({
@@ -122,21 +122,22 @@ describe('phoneValue and phoneMeta (the phone list row)', () => {
       why: 2,
       repo: 3,
     })
+    expect(lines([w.entity('name'), ...meta, answer])).toMatchObject({ why: 1, repo: 2 })
   })
 
-  test('a fourth column that named meta, and any that named another slot, stay behind the tap', () => {
+  test('one second line at most, and only for a column that named meta', () => {
     type Work = { id: string; name: string; a: string; b: string; c: string; d: string; e: string }
     const w = col<Work>()
-    const plan = planTable(
-      [
-        w.entity('name'),
-        w.text('e', { card: 'subtitle' }),
-        ...(['a', 'b', 'c', 'd'] as const).map((key) => w.text(key, { card: 'meta' })),
-      ],
-      quiet,
-    )
-    const by = Object.fromEntries(plan.columns.map((p) => [p.id, p.phoneMeta]))
-    expect(by).toEqual({ name: null, e: null, a: 1, b: 2, c: 3, d: null })
+    const by = (columns: Parameters<typeof planTable<Work>>[0]) =>
+      Object.fromEntries(planTable(columns, quiet).columns.map((p) => [p.id, p.phoneMeta]))
+    const metas = (['a', 'b', 'c', 'd'] as const).map((key) => w.text(key, { card: 'meta' }))
+    expect(by([w.entity('name'), ...metas])).toEqual({ name: null, a: 1, b: 2, c: 3, d: null })
+    expect(by([w.entity('name'), w.text('a'), w.text('b'), w.text('c')])).toEqual({
+      name: null,
+      a: 1,
+      b: 2,
+      c: null,
+    })
   })
 
   test('a status without its dot is no mark: it neither answers nor takes a slot first', () => {

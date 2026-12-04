@@ -483,7 +483,7 @@ function withoutFold(patch: Partial<TableDisplay>, id: string): Partial<TableDis
 /**
  * The table's state, engine, selection and phase in one call. Hand the result to `DataTable` or
  * to the parts. A narrow table becomes cards: `phone` defaults to `'cards'` (a list row: the title, up to
- * three muted meta values (two, or three when three columns name `card: 'meta'`, the third on its own line), the answering value at the right edge, the rest behind a tap; `'fields'` is the
+ * two muted meta values (a column that names `card: 'meta'` and does not fit takes a second line), the answering value at the right edge, the rest behind a tap; `'fields'` is the
  * label-and-value grid; `'scroll'` pins the name and scrolls sideways; `'columns'` keeps a table of the name, the card's `value` and its first
  * `meta`, the rest in the row's details) and `cardsBelow` to `'regular'` (480 px of the table's own width, 700 or
  * 800 px when its priority 1 and 2 columns need more; `'wide'` is always 800, `'always'` never shows a

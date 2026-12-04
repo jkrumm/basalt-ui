@@ -100,11 +100,10 @@ export type PlannedColumn = {
    */
   phoneValue: boolean
   /**
-   * Which muted value `phone: 'cards'` draws under the title: two visible columns (three when three
-   * named `card: 'meta'`) placed in `subtitle`, `badge`, `meta` or `value` that are not the answering one, those that named their slot
-   * first, drawn in declaration order. Columns that named `card: 'meta'` come before every other, and a
-   * third of them takes a second line (`3`). Every other column leaves the row and is reached through
-   * the tap.
+   * Which muted value `phone: 'cards'` draws under the title: two visible columns placed in
+   * `subtitle`, `badge`, `meta` or `value` that are not the answering one, those that named their slot
+   * first, drawn in declaration order (`1`, `2`). The first column left out that named `card: 'meta'`
+   * takes a second line (`3`). Every other column leaves the row and is reached through the tap.
    */
   phoneMeta: 1 | 2 | 3 | null
   /** The caller asked for `card: 'detail'`: any other column in `detail` was left there by its kind or by a full slot. */
@@ -371,21 +370,21 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
   const standIn = places.findIndex((p, i) => p === 'value' && drawn(i) && priorities[i] !== 3)
   const answer =
     named !== -1 ? named : (free ?? (standIn !== -1 ? standIn : (marks[0] ?? firstValue)))
-  // The muted values under the title: every column that named `card: 'meta'`, up to three (two on a
-  // line, the third on its own), then up to two in all from the columns that named another slot,
-  // then declaration order.
+  // The two muted values under the title: the columns that named their slot first, then declaration
+  // order. A column that named `card: 'meta'` and did not fit takes a second line of its own, so the
+  // line never loses a value to it.
   const candidates = inputs.flatMap((_c, index) =>
     drawn(index) && index !== answer ? [index] : [],
   )
   const slotNamed = (index: number): number => (inputs[index]!.cardFirst === true ? 0 : 1)
-  const asked = candidates
-    .filter((i) => inputs[i]!.cardFirst === true && places[i] === 'meta')
-    .slice(0, 3)
-  const others = candidates
-    .filter((i) => !asked.includes(i))
+  const first = candidates
     .toSorted((a, b) => slotNamed(a) - slotNamed(b))
-    .slice(0, Math.max(0, 2 - asked.length))
-  const lines = [...asked, ...others].toSorted((a, b) => a - b)
+    .slice(0, 2)
+    .toSorted((a, b) => a - b)
+  const third = candidates.find(
+    (i) => !first.includes(i) && inputs[i]!.cardFirst === true && places[i] === 'meta',
+  )
+  const lines = third === undefined ? first : [...first, third]
   const columns = inputs.map((c, index): PlannedColumn => ({
     id: c.id,
     kind: c.kind,
