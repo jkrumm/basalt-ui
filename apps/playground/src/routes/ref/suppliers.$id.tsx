@@ -55,6 +55,8 @@ function SupplierRoute(): ReactElement {
           words={orderWords}
         />
       )}
+      onEmail={() => undefined}
+      onEdit={() => undefined}
       words={words}
     />
   )

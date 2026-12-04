@@ -68,6 +68,7 @@ const ROW_TIERS = [3, 4, 5, 6, 7, 8, 9, 10] as const
 const EMPTY: Empty = {
   cause: 'No monitors are set up yet. Add one and its checks appear here.',
   // cycle-expression-7: the playground has no add-monitor flow, so the action is inert
+  // oxlint-disable-next-line basalt/inert-control -- the scenario has no add-monitor flow
   action: { label: 'Add monitor', onClick: () => undefined },
 }
 

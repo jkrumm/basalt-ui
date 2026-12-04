@@ -280,6 +280,7 @@ export function ExprN58Scenario({ shotState, fixture }: ScenarioProps) {
       {shotState === 'error' ? (
         <Alert tone="bad" title="Could not load the figures">
           <p className="m-0">The billing API did not answer.</p>
+          {/* oxlint-disable-next-line basalt/inert-control -- the scenario has no billing API to retry */}
           <Button variant="secondary" size="sm" onClick={() => undefined}>
             Retry
           </Button>

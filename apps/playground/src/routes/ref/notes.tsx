@@ -23,6 +23,7 @@ function NotesRoute(): ReactElement {
       supplierHref={(supplierId) =>
         navTarget(linkOptions({ to: '/ref/suppliers/$id', params: { id: supplierId } }))
       }
+      onNew={() => undefined}
       words={words}
     />
   )

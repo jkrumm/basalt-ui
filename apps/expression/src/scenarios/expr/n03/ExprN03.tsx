@@ -161,6 +161,7 @@ export function ExprN03Scenario({ shotState, fixture }: ScenarioProps): ReactEle
     shotState === 'empty'
       ? {
           cause: 'No sessions are logged or planned yet.',
+          // oxlint-disable-next-line basalt/inert-control -- the scenario has no session log to open
           action: { label: 'Log a session', onClick: noop },
         }
       : null

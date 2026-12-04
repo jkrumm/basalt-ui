@@ -60,6 +60,7 @@ function ScheduleRoute(): ReactElement {
             label: t`Book delivery`,
             icon: Truck,
             primary: true,
+            // oxlint-disable-next-line basalt/inert-control -- reference page with no booking flow behind it
             onClick: () => undefined,
           },
         ]}

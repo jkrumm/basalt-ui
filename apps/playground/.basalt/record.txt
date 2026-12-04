@@ -37,6 +37,8 @@ seam shell-custom src/routes/__root.tsx
 seam tree-row src/routes/kit/tree-record.tsx
 seam tree-row src/routes/kit/tree-record.tsx
 seam tree-row src/routes/kit/tree.tsx
+waiver basalt/inert-control src/routes/ref/flow.tsx -- reference page with no run to start
+waiver basalt/inert-control src/routes/ref/schedule.tsx -- reference page with no booking flow behind it
 waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
 waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue
 waiver basalt/label-literal src/cycle/dogfood-5/flow-fixtures.ts -- demo fixture data the page shows as written; it binds no catalogue

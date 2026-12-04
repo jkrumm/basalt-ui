@@ -15,7 +15,7 @@ function RunsPage() {
         // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
         title="Runs"
         // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
-        actions={[{ id: 'new', label: 'New run', primary: true, onClick: () => undefined }]}
+        actions={[{ id: 'print', label: 'Print', primary: true, onClick: () => window.print() }]}
       />
       {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
       <Section title="Latency">

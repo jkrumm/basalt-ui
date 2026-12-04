@@ -19,6 +19,7 @@ const MINOR_SHARE = 0.2
 const FLAT_DOMAIN: [number, number] = [-10, 50]
 const EMPTY: Empty = {
   cause: 'No recurring charges tracked yet.',
+  // oxlint-disable-next-line basalt/inert-control -- the scenario has no import flow
   action: { label: 'Import a bank statement', onClick: () => undefined },
 }
 const STAT_EMPTY: Empty = { cause: 'Nothing to total yet.' }

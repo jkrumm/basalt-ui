@@ -36,6 +36,7 @@ function AssistantRoute(): ReactElement {
       onNew={() => setTurns([])}
       onRegenerate={() => undefined}
       onDecide={() => undefined}
+      onAdd={() => undefined}
       onSend={({ text }) => {
         turnId += 2
         setTurns((before) => [

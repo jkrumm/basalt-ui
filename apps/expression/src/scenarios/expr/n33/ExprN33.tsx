@@ -60,6 +60,7 @@ export function ExprN33Scenario({ shotState, fixture }: ScenarioProps) {
     rows.probes.length === 0
       ? {
           cause: 'No probes are registered yet.',
+          // oxlint-disable-next-line basalt/inert-control -- the scenario has no probe registry
           action: { label: 'Register a probe', onClick: noop },
         }
       : null
