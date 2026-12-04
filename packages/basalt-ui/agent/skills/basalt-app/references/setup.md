@@ -68,7 +68,7 @@ Only with two or more manifest `locales`. `init --profile app --locales en,de` w
 
 ### Root links
 
-An agent that starts at the repo root reads the root `AGENTS.md` only. Where the app's `AGENTS.md` or `DESIGN.md` sits below the root (an app of a monorepo, a sibling, a manifest with `agents` or `design` in a directory), add one line to the root `AGENTS.md` that links each, outside any basalt block: `Before you edit the app, read [apps/web/AGENTS.md](apps/web/AGENTS.md) and [apps/web/DESIGN.md](apps/web/DESIGN.md).` `doctor` fails until both paths are named.
+A session at the repo root reads only the root `AGENTS.md`. Where the app's `AGENTS.md` or `DESIGN.md` sits below it, link both there, outside any basalt block, with the line `doctor` prints.
 
 ### 2.x install
 
