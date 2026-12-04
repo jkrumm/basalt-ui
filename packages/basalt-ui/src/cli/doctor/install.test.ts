@@ -253,6 +253,24 @@ describe('check 3: peers and ai-major-parity', () => {
     expect(bad.detail).toContain('run npm install --save @tanstack/react-table@~9.3.1')
   })
 
+  it('holds basalt-config as a peer: one copy at the peer range passes, a 1.0.0 copy beside it fails', async () => {
+    const base = JSON.parse(readFileSync(`${makeTree('app')}/package.json`, 'utf8')) as {
+      dependencies: Record<string, string>
+    }
+    const withConfig = (installed: string): Record<string, string | null> => ({
+      'package.json': JSON.stringify({
+        name: 'app',
+        dependencies: { ...base.dependencies, 'basalt-config': '^1.1.1' },
+      }),
+      'node_modules/basalt-config/package.json': JSON.stringify({ version: installed }),
+    })
+    expect((await runCheck(makeTree('app', withConfig('1.1.1')), 3)).status).toBe('pass')
+    const bad = await runCheck(makeTree('app', withConfig('1.0.0')), 3)
+    expect(bad.status).toBe('fail')
+    expect(bad.detail).toContain('basalt-config 1.0.0 is installed but basalt-ui declares ^1.1.1')
+    expect(bad.detail).toContain('run npm install --save-dev basalt-config@^1.1.1')
+  })
+
   it('fails a profile peer installed outside its range and prints the declared spec', async () => {
     const r = await runCheck(
       makeTree('app', {
@@ -370,6 +388,7 @@ describe('check 3: peers and ai-major-parity', () => {
         '@tanstack/react-query': '^5.104.0',
         '@tailwindcss/vite': '4.3.5',
         '@tanstack/router-plugin': '1.168.40',
+        'basalt-config': '^1.1.1',
         ai,
         '@ai-sdk/react': sdk,
       },

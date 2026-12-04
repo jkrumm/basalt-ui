@@ -446,6 +446,7 @@ describe('init: the budget, the install and the seeds', () => {
       '@shadcn/lint',
       'oxfmt',
       '@tailwindcss/vite',
+      'basalt-config',
     ])
 
     const pnpm = repo({ 'pnpm-lock.yaml': '' })
