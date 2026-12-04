@@ -164,6 +164,20 @@ describe('rail blocks: rendering per kind', () => {
   })
 })
 
+describe('rail blocks: placement', () => {
+  test('a custom RailBlock with placement bottom sits at the rail foot', () => {
+    const block: RailBlock = { kind: 'custom', id: 'x', placement: 'bottom', render: () => 'x' }
+    const model = projectRail({
+      nav: { sections: [] },
+      state: NO_STATE,
+      badges: {},
+      blocks: [block as CoreBlock],
+    })
+    expect(model.blocks.bottom.map((row) => row.id)).toEqual(['x'])
+    expect(model.blocks.nav).toEqual([])
+  })
+})
+
 describe('rail blocks: Show more', () => {
   const LONG: CoreBlock = {
     kind: 'list',
