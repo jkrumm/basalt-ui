@@ -33,7 +33,8 @@ function install(roots: Record<string, string> = { src: 'app', site: 'site' }): 
   }
   put('.basalt/hook.mjs', readFileSync(join(packageRoot(), 'agent/templates/hook.mjs.tpl'), 'utf8'))
   put('.basalt/manifest.json', JSON.stringify({ roots }))
-  put('node_modules/.bin/basalt-ui', '#!/bin/sh\nexit 0\n')
+  // The stub reads stdin as the bin does: one that exits first fails the shim's write with EPIPE.
+  put('node_modules/.bin/basalt-ui', '#!/bin/sh\ncat >/dev/null\n')
   chmodSync(join(root, 'node_modules/.bin/basalt-ui'), 0o755)
   put('src/page.tsx', 'export const page = 1\n')
   put('src/chart.tsx', CHART)
@@ -154,7 +155,10 @@ for (const [name, open] of Object.entries(HARNESS)) {
       writeFileSync(join(unread, '.basalt/manifest.json'), '{')
       expect(await (await open(unread))('src/page.tsx')).toContain('the manifest could not be read')
       const crashed = install()
-      writeFileSync(join(crashed, 'node_modules/.bin/basalt-ui'), '#!/bin/sh\nexit 1\n')
+      writeFileSync(
+        join(crashed, 'node_modules/.bin/basalt-ui'),
+        '#!/bin/sh\ncat >/dev/null\nexit 1\n',
+      )
       expect(await (await open(crashed))('src/page.tsx')).toContain('basalt-ui lint did not run')
     })
   })
