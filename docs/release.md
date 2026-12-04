@@ -21,6 +21,10 @@ subjects, and no model runs in CI: text published to npm and GitHub has been rea
    paths, Issue numbers or internal words ("Rows keep their selection after a sort."). A rename or removal names its
    `MIGRATING.md` row as `[MIGRATING.md](MIGRATING.md#<anchor>)`; the link is made absolute in the GitHub release.
    No fragment for a refactor, a test, CI, internal docs or the fix of a bug that never shipped.
+   A change that answers a factory Issue adds `--custom Issues="<ids>"`: the entry ends in a hidden
+   `<!-- upstream: <ids> -->` mark that `doctor` check 15 matches against an app's `upstream:<id>` waivers
+   (named in the release that fixed it, a failure from the next one). The sentence itself stays free of Issue numbers.
+   The marks of 3.1.0 to 3.3.0 were backfilled; 3.0.0 and 2.x have none.
 2. **The gate.** `make check-fast` runs `scripts/check-fragment.sh`: a `feat`, `fix`, `perf` or `revert` commit (the types that release) that changes the
    shipped package (`src`, `configs`, `blocks`, `agent`, `bin`, `docs`, `migrations`, `package.json`; not tests,
    `scripts` or `MAINTAINING.md`) and a branch with no added fragment fails, and the message names the command above.

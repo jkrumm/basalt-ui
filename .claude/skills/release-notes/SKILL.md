@@ -9,7 +9,10 @@ The notes of a release are the changie fragments in `packages/basalt-ui/.changes
 
 ```bash
 bunx changie new --kind <Breaking|Added|Changed|Fixed|Removed|Security> --body "<sentence>" --interactive=false
+bunx changie new ... --custom Issues="4586 4625"   # the factory Issues this change answers
 ```
+
+- `Issues` is set whenever a filed Issue led to the change (a lead names its own, plus any it fixes in passing). It renders as a hidden `<!-- upstream: 4586 4625 -->` mark, and an app's `doctor` retires the waivers that cite one: a missing id leaves them in place for good. Never name an Issue the change does not fix.
 
 - The sentence is for a developer who uses the package and has never seen this repo: what is new, what behaves differently and what they do about it. Present tense, exact names, one line, no file paths, hashes, Issue numbers or internal words. Quote a body that holds `: ` in YAML single quotes (changie does).
 - A rename or removal links its row: `[MIGRATING.md](MIGRATING.md#<anchor>)` (made absolute in the GitHub release).
@@ -27,8 +30,9 @@ git log --format='%h %s' "$tag..origin/master" -- packages/basalt-ui   # only to
 bun scripts/release-plugin.ts notes <next version>                       # what would be published; changes nothing
 ```
 
-1. Read the rendered notes once as the user. Fix a wording, merge two fragments about one change, delete a fragment about something that never shipped (edit the files; they are plain YAML).
-2. A `feat`, `fix`, `perf` or `revert` in that log whose effect an app can notice and that no fragment names gets its fragment now.
-3. Each `Breaking` line's `--from` equals the last tag's version.
-4. A **major** opens with a lead in `packages/basalt-ui/.changes/unreleased/lead.md`: a `# title` line (a few words a user would repeat), then one to three sentences on what the release makes possible. It celebrates what an app can now be built into, not the stack under it, then how to start and what an app on the old major does (`basalt-ui migrate`, MIGRATING.md, the `basalt-app` skill). A minor or patch has no lead and no title; a patch is refused while a lead is pending.
-5. Commit the fixes as `docs: release notes for <version>` (a package commit, its own, with `Changelog: none` only if it is a feat or fix), open the PR. After the merge `make release-dry` prints the notes and leaves every fragment in place.
+1. A fragment that answers an Issue carries `custom: {Issues: "<ids>"}`: the landing branch (`factory/<id>-<n>`) of the commit that added the fragment names it. Merging two fragments keeps both ids.
+2. Read the rendered notes once as the user. Fix a wording, merge two fragments about one change, delete a fragment about something that never shipped (edit the files; they are plain YAML).
+3. A `feat`, `fix`, `perf` or `revert` in that log whose effect an app can notice and that no fragment names gets its fragment now.
+4. Each `Breaking` line's `--from` equals the last tag's version.
+5. A **major** opens with a lead in `packages/basalt-ui/.changes/unreleased/lead.md`: a `# title` line (a few words a user would repeat), then one to three sentences on what the release makes possible. It celebrates what an app can now be built into, not the stack under it, then how to start and what an app on the old major does (`basalt-ui migrate`, MIGRATING.md, the `basalt-app` skill). A minor or patch has no lead and no title; a patch is refused while a lead is pending.
+6. Commit the fixes as `docs: release notes for <version>` (a package commit, its own, with `Changelog: none` only if it is a feat or fix), open the PR. After the merge `make release-dry` prints the notes and leaves every fragment in place.

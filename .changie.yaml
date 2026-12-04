@@ -9,7 +9,12 @@ versionExt: md
 # The heading shape of every entry since 1.0: apps/marketing/src/lib/changelog.ts parses it.
 versionFormat: '## [{{.Version}}](https://github.com/jkrumm/basalt-ui/compare/v{{.PreviousVersion}}...v{{.Version}}) ({{.Time.Format "2006-01-02"}})'
 kindFormat: '### {{.Kind}}'
-changeFormat: '* {{.Body}}'
+changeFormat: '* {{.Body}}{{with .Custom.Issues}} <!-- upstream: {{.}} -->{{end}}'
+# The factory Issues a change answers, space separated: `doctor` retires a waiver that cites one.
+custom:
+  - key: Issues
+    type: string
+    optional: true
 kinds:
   - label: Breaking
   - label: Added
