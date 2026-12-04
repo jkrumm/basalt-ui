@@ -161,7 +161,7 @@ function AsideSheet({ claim }: { claim: AsideClaim }): ReactElement {
  * The document never scrolls: `Main` is the scrollport and the `<main>` landmark. The shell also
  * renders what a repeated block needs and a consumer cannot be trusted to remember: a skip link, a
  * polite announcer that says the new page's title after a pathname change, `document.title` as
- * `page · brand`, and the print rules. A `Page` inside claims the breadcrumb, the aside and
+ * `page · brand` (`documentTitle` formats it, or turns it off with `false`), and the print rules. A `Page` inside claims the breadcrumb, the aside and
  * the title through the shell; `Page` itself renders the one `h1`.
  *
  * While a navigation waits past the router's `defaultPendingMs`, main is `aria-busy` and draws a
@@ -210,6 +210,7 @@ export function AppShell<N extends DefinedNav>({
   storageKey = DEFAULT_STORAGE_KEY,
   compactHeader = 'show',
   titleCount,
+  documentTitle,
   chrome = 'web',
   frame = 'panel',
   layout = 'rail',
@@ -277,8 +278,13 @@ export function AppShell<N extends DefinedNav>({
   // is "Not found", not the nearest nav item.
   const fallbackLabel = missing ? t('shell.notFound') : activeLabel
   const pageTitle = typeof titleClaim === 'string' ? titleClaim : fallbackLabel
-  useDocumentTitle(composeTitle(pageTitle, brand.name, titleCount))
-  const announcement = useRouteAnnouncement(pathname)
+  const composed = composeTitle(pageTitle, brand.name, titleCount)
+  useDocumentTitle(
+    documentTitle === false
+      ? undefined
+      : (documentTitle?.({ page: pageTitle, brand: brand.name, count: titleCount }) ?? composed),
+  )
+  const announcement = useRouteAnnouncement(pathname, composed)
   useRouteFocus(pathname)
 
   const sizeClass = useSizeClass()

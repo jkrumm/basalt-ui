@@ -1,0 +1,5 @@
+kind: Added
+body: "`AppShell` takes `documentTitle`: a function that returns the whole document title (`() => 'Acme'` keeps the tab and browser history neutral) or `false` to write none, while the crumb, heading and route announcer keep naming the page. `PageBar` no longer writes `document.title` itself."
+time: 2026-12-04T22:34:00+01:00
+custom:
+    Issues: "4916"

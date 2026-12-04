@@ -67,13 +67,17 @@ export function RouteAnnouncer({ message }: { message: string }): ReactElement {
 }
 
 /**
- * Says the page title after a pathname change, never on the first render and never for a
- * search-only change. It reads `document.title` one frame later: by then the new page's `PageBar`
- * has claimed its title and the shell has composed it.
+ * Says `title` (the composed page title, whatever `document.title` holds) after a pathname change,
+ * never on the first render and never for a search-only change. It reads the value one frame later:
+ * by then the new page's `PageBar` has claimed its title and the shell has composed it.
  */
-export function useRouteAnnouncement(pathname: string): string {
+export function useRouteAnnouncement(pathname: string, title: string): string {
   const [message, setMessage] = useState('')
   const seen = useRef(pathname)
+  const latest = useRef(title)
+  useIsomorphicLayoutEffect(() => {
+    latest.current = title
+  })
   useEffect(() => {
     if (seen.current === pathname) return undefined
     seen.current = pathname
@@ -81,7 +85,7 @@ export function useRouteAnnouncement(pathname: string): string {
     let second = 0
     const first = requestAnimationFrame(() => {
       setMessage('')
-      second = requestAnimationFrame(() => setMessage(document.title))
+      second = requestAnimationFrame(() => setMessage(latest.current))
     })
     return () => {
       cancelAnimationFrame(first)
@@ -92,13 +96,12 @@ export function useRouteAnnouncement(pathname: string): string {
 }
 
 /**
- * Keeps `document.title` at the composed title. It runs after every render on purpose: a `PageBar`
- * writes its raw title and restores the previous one on unmount, and the shell's write must be the
- * last of the commit.
+ * Keeps `document.title` at `title`; `undefined` leaves it alone. The shell is its one writer. It
+ * runs after every render on purpose, so another write (a route's `head`) does not stay.
  */
-export function useDocumentTitle(title: string): void {
+export function useDocumentTitle(title: string | undefined): void {
   useIsomorphicLayoutEffect(() => {
-    if (document.title !== title) document.title = title
+    if (title !== undefined && document.title !== title) document.title = title
   })
 }
 

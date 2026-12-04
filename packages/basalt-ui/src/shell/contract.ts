@@ -166,6 +166,16 @@ export type AppShellProps<N extends DefinedNav = DefinedNav> = ShellLayoutProps 
   compactHeader?: 'show' | 'hidden'
   /** A live count the shell writes ahead of the document title: `(3) Needs you · Factory`. */
   titleCount?: number | undefined
+  /**
+   * What the shell writes to `document.title`, by default `page · brand` with `titleCount` ahead. A
+   * function returns the whole title, so `() => 'Acme'` keeps the tab and the history fixed (the
+   * count is its to write); `false` writes nothing and leaves the title to the app. The crumb, the
+   * heading and the route announcer name the page either way.
+   */
+  documentTitle?:
+    | false
+    | ((parts: { page: string | undefined; brand: string; count: number | undefined }) => string)
+    | undefined
   children?: ReactNode
 }
 
