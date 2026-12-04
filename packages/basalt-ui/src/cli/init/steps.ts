@@ -631,7 +631,8 @@ export function installPeers(ctx: Ctx): void {
       const ranged = command
         .filter((arg) => /^@?[^@]+@[~^]/.test(arg))
         .map((arg) => arg.slice(0, arg.lastIndexOf('@')))
-      pinResolved(home, ctx.root, ranged)
+      // A sibling's peers may hoist to the repo root's node_modules.
+      pinResolved(home, isSiblingApp(ctx.root) ? findRepoRoot(ctx.root) : ctx.root, ranged)
     }
   }
 }
