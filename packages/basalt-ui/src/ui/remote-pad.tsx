@@ -17,7 +17,7 @@ export const remotePadVariants = cva('flex flex-col gap-6')
 const DPAD = 'grid grid-cols-3 gap-2 pointer-coarse:gap-y-4'
 // The `key` size draws every key at least 56 px, so the keys need no hit area and sit centred in
 // their cell: the round select is wider than an arrow.
-const DPAD_KEY = 'grid grid-cols-3 place-items-center gap-2'
+const DPAD_KEY = 'grid w-max grid-cols-[auto_auto_auto] place-items-center gap-2 self-center'
 const ROW = 'grid auto-cols-fr grid-flow-col gap-2'
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
