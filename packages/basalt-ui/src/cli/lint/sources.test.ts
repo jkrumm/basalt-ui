@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
+import { scan } from './engine'
 import type { Project } from './engine'
 import { syncSources } from './sources'
 
@@ -48,6 +49,12 @@ describe('syncSources', () => {
     expect(fresh).not.toContain('stale')
     syncSources(project)
     expect(readFileSync(join(project.root, SOURCES), 'utf8')).toBe(fresh)
+  })
+
+  it('scan writes it before any scanner runs', () => {
+    const project = app({ 'apps/web/src/index.css': ENTRY })
+    scan(project, [])
+    expect(existsSync(join(project.root, SOURCES))).toBe(true)
   })
 
   it('writes nothing for an app whose stylesheet does not import it', () => {

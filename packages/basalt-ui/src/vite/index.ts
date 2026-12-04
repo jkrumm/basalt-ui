@@ -28,12 +28,11 @@ import {
   packageGraph,
   requiredPeers,
   scanImports,
-  shippedPrimitives,
 } from './graph'
 import { headPlugin, serviceWorkerPlugins } from './head'
 import type { HeadOptions } from './head'
 import { shellWorkerPlugin } from './shell-worker'
-import { renderSources, writeSources } from './sources'
+import { renderAppSources, writeSources } from './sources'
 import { withTableSheet } from './table-sheet'
 
 /** Not exported (the type budget is full): read it as `Parameters<typeof basalt>[0]`. */
@@ -211,13 +210,7 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
       }
 
       if (options.sources === false) return
-      const css = renderSources({
-        appRoot: root,
-        pkgRoot,
-        closure,
-        shipped: shippedPrimitives(pkgRoot),
-        ejected: ejects.ejected.map((e) => e.name),
-      })
+      const css = renderAppSources({ appRoot: root, pkgRoot, closure, ejected: ejects.ejected })
       writeSources(root, css)
     },
   }
