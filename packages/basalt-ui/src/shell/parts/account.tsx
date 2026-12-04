@@ -14,7 +14,6 @@ import { RailControlProvider } from './grid'
 import { useMessages } from '../../core/messages/use-messages'
 import { shell } from '../../core/messages/shell'
 
-const COLLAPSED = '@max-[120px]'
 const ROW =
   'flex h-8 w-full min-w-0 items-center gap-2 rounded-ctrl px-2.5 text-start text-sm text-muted-foreground hover:bg-accent hover:text-foreground'
 
@@ -83,10 +82,10 @@ export function RailAccount({ account }: RailAccountProps): ReactElement | null 
       <div
         data-slot="shell-rail-account"
         aria-hidden="true"
-        className={cn('flex h-8 items-center gap-2 px-2.5', `${COLLAPSED}:justify-center`)}
+        className={cn('flex h-8 items-center gap-2 px-2.5', '@max-[120px]:justify-center')}
       >
         <Skeleton className="size-6 shrink-0 rounded-ctrl" />
-        <Skeleton className={cn('w-24 text-sm', `${COLLAPSED}:hidden`)} />
+        <Skeleton className={cn('w-24 text-sm', '@max-[120px]:hidden')} />
       </div>
     )
   }
@@ -96,21 +95,21 @@ export function RailAccount({ account }: RailAccountProps): ReactElement | null 
         type="button"
         data-slot="shell-rail-account"
         aria-label={t('shell.signIn')}
-        className={cn(ROW, 'focus-ring', `${COLLAPSED}:justify-center`)}
+        className={cn(ROW, 'focus-ring', '@max-[120px]:justify-center')}
         onClick={account.onSignIn}
       >
         <span className="grid size-6 shrink-0 place-items-center">
           <UserGlyph />
         </span>
-        <span className={cn('truncate', `${COLLAPSED}:hidden`)}>{t('shell.signIn')}</span>
+        <span className={cn('truncate', '@max-[120px]:hidden')}>{t('shell.signIn')}</span>
       </button>
     )
   }
   return (
     <Menu>
-      <MenuTrigger className={cn(ROW, `${COLLAPSED}:justify-center`)}>
+      <MenuTrigger className={cn(ROW, '@max-[120px]:justify-center')}>
         <Avatar name={account.name} src={account.avatar} />
-        <span className={cn('flex min-w-0 flex-col leading-tight', `${COLLAPSED}:sr-only`)}>
+        <span className={cn('flex min-w-0 flex-col leading-tight', '@max-[120px]:sr-only')}>
           <span className="truncate text-foreground">{account.name}</span>
           {account.detail !== undefined && (
             <span className="truncate text-xs text-faint">{account.detail}</span>

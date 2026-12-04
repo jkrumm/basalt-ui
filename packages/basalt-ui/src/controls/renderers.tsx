@@ -8,7 +8,7 @@
  * |-|-|-|
  * | enum | `select` | `segmented` |
  * | multi | `combobox` | `segmented` |
- * | string | `input` | `search`, `date-stepper` (`unit`: day, week, month) |
+ * | string | `input` | `select`, `segmented` (with `options`), `search`, `date-stepper` (`unit`: day, week, month) |
  * | number | `number` | `slider` (needs `min` and `max`) |
  * | boolean | `switch` | `checkbox` |
  * | range | `select` | `segmented` |
@@ -200,7 +200,17 @@ function MultiRenderer({
 
 function StringRenderer(props: RendererProps<string>): ReactElement {
   if (props.spec.as === 'date-stepper') return <DateStepRenderer {...props} />
+  if (props.spec.as === 'select' || props.spec.as === 'segmented')
+    return <PickRenderer {...props} />
   return <TextRenderer {...props} />
+}
+
+/** A string whose values come from a runtime catalogue (`options` on the spec or the handle): a pick, not a text box. */
+function PickRenderer(props: RendererProps<string>): ReactElement {
+  const options = optionsOf(props.spec, useFormat())
+  // No catalogue to pick from: the text box is the only form that can take a value.
+  if (options.length === 0) return <TextRenderer {...props} />
+  return <EnumRenderer {...props} />
 }
 
 function DateStepRenderer({

@@ -35,8 +35,11 @@ import type { RailBlockRow } from '../core/projector'
 import { useMessages } from '../../core/messages/use-messages'
 import { shell } from '../../core/messages/shell'
 
-/** The rail is 64 px collapsed and 240 px expanded; the collapsed form keys off this. */
-const COLLAPSED = '@max-[120px]'
+/*
+ * The rail is 64 px collapsed and 240 px expanded; the collapsed form keys off `@max-[120px]`.
+ * Write that variant as a literal in every class string: Tailwind's scanner reads source text, so a
+ * class built by interpolating the variant never reaches the stylesheet.
+ */
 
 /**
  * The box a custom block renders into: one control row (32 px) high, like a header `custom`
@@ -57,7 +60,7 @@ const ROW_BUTTON = 'hover:bg-accent hover:text-foreground focus-ring'
 const RAIL_ICON_BUTTON =
   'relative size-8 place-items-center rounded-ctrl text-muted-foreground hover:bg-accent hover:text-foreground'
 /** The collapsed-rail trigger: absent expanded, a centred 32 px icon button collapsed. */
-const RAIL_TRIGGER = cn('hidden', `${COLLAPSED}:grid`, RAIL_ICON_BUTTON)
+const RAIL_TRIGGER = cn('hidden @max-[120px]:grid', RAIL_ICON_BUTTON)
 
 function Chevron({ open }: { open: boolean }): ReactElement {
   return (
@@ -161,9 +164,9 @@ function ListBlock({ row, block }: { row: RailBlockRow; block: CoreListBlock }):
     <div
       data-slot="shell-rail-block"
       data-rail={row.rail}
-      className={cn('flex flex-col', Icon === undefined && `${COLLAPSED}:hidden`)}
+      className={cn('flex flex-col', Icon === undefined && '@max-[120px]:hidden')}
     >
-      <div className={cn('flex flex-col', Icon !== undefined && `${COLLAPSED}:hidden`)}>
+      <div className={cn('flex flex-col', Icon !== undefined && '@max-[120px]:hidden')}>
         {block.collapsible === true ? (
           <Collapsible open={!folded} onOpenChange={(open) => setFolded(!open)}>
             <CollapsibleTrigger className={cn(ROW, ROW_BUTTON, 'h-6')}>
@@ -224,7 +227,7 @@ function ProgressBlock({
     <div
       data-slot="shell-rail-block"
       data-rail={row.rail}
-      className={cn('flex flex-col', `${COLLAPSED}:hidden`)}
+      className={cn('flex flex-col', '@max-[120px]:hidden')}
     >
       {block.onClick !== undefined ? (
         <button
@@ -270,9 +273,9 @@ function CustomBlock({ row }: { row: RailBlockRow }): ReactElement | null {
     <div
       data-slot="shell-rail-block"
       data-rail={row.rail}
-      className={cn('flex flex-col', !named && `${COLLAPSED}:hidden`)}
+      className={cn('flex flex-col', !named && '@max-[120px]:hidden')}
     >
-      <div className={cn(named && `${COLLAPSED}:hidden`)}>{block.render(box)}</div>
+      <div className={cn(named && '@max-[120px]:hidden')}>{block.render(box)}</div>
       {named && (
         <Popover>
           <PopoverTrigger aria-label={label} className={RAIL_TRIGGER}>

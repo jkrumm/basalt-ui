@@ -126,6 +126,15 @@ describe('buildCrumbs', () => {
     expect(labels(t)).toEqual([undefined, 'Services', 'checkout'])
   })
 
+  test('a section with no label draws no section part', () => {
+    const entries: CrumbNavEntry[] = [
+      { item: item('a', 'Alpha', '/alpha'), ancestors: [], section: '' },
+    ]
+    const t = trail('/alpha', 'a', { entries, fallbackLabel: 'Alpha' })
+    expect(t.section).toBeUndefined()
+    expect(labels(t)).toEqual([undefined, 'Alpha'])
+  })
+
   test('a path no route matched is the leaf alone', () => {
     const t = trail('/fleet/nope', 'fleet', { missing: true, fallbackLabel: 'Not found' })
     expect(labels(t)).toEqual([undefined, 'Not found'])

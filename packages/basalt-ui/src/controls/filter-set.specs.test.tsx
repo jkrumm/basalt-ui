@@ -8,6 +8,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { IntlScope } from '../core/provider-props'
 import { ControlHome } from './control-home'
+import { ControlView } from './control-view'
 import { memoryHandle } from './control-view.handles'
 import { catalogueOf, isActive, withCurrentValue } from './filter-set-census'
 import { fitCount } from './filter-set-fold'
@@ -58,6 +59,31 @@ describe('FilterSet specs', () => {
       </IntlScope>,
     )
     expect(pills(container)).toEqual([{ text: 'Share: 1,5', name: 'Share: 1,5' }])
+  })
+
+  test('a string with runtime options is a pick under as select, a text box otherwise', () => {
+    const options = [
+      { value: 'a', label: 'Alpha' },
+      { value: 'b', label: 'Beta' },
+    ]
+    const picked = spec(memoryHandle('svc', 'a', { kind: 'string', options }), 'Service', {
+      as: 'select',
+    })
+    const view = render(
+      <ControlHome home="form-row">
+        <ControlView spec={picked} />
+      </ControlHome>,
+    )
+    expect(view.container.querySelector('input[type="text"]')).toBeNull()
+    expect(view.getByRole('combobox', { name: 'Service' }).textContent).toContain('Alpha')
+    cleanup()
+    const typed = spec(memoryHandle('svc2', 'a', { kind: 'string' }), 'Service')
+    const text = render(
+      <ControlHome home="form-row">
+        <ControlView spec={typed} />
+      </ControlHome>,
+    )
+    expect(text.container.querySelector('input[type="text"]')).not.toBeNull()
   })
 
   test('a pill names its filter beside the value at its default', () => {

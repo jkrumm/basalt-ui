@@ -13,8 +13,6 @@ import { useRailControl } from './grid'
 import { useMessages } from '../../core/messages/use-messages'
 import { shell } from '../../core/messages/shell'
 
-const COLLAPSED = '@max-[120px]'
-
 function Gear(): ReactElement {
   return (
     <svg
@@ -51,7 +49,7 @@ export function RailSettings({ settings, ring }: RailSettingsProps): ReactElemen
           aria-label={t('shell.settings')}
           className={cn(
             'flex h-8 w-full min-w-0 items-center gap-2 rounded-ctrl px-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground',
-            `${COLLAPSED}:justify-center`,
+            '@max-[120px]:justify-center',
           )}
         >
           <span className="relative grid size-6 shrink-0 place-items-center">
@@ -63,12 +61,12 @@ export function RailSettings({ settings, ring }: RailSettingsProps): ReactElemen
                 className={cn(
                   'absolute inset-0 size-6 [&>span]:hidden',
                   'hidden',
-                  `${COLLAPSED}:inline-grid`,
+                  '@max-[120px]:inline-grid',
                 )}
               />
             )}
           </span>
-          <span className={cn('truncate', `${COLLAPSED}:hidden`)}>{t('shell.settings')}</span>
+          <span className={cn('truncate', '@max-[120px]:hidden')}>{t('shell.settings')}</span>
         </MenuTrigger>
       </Tooltip>
       <MenuContent side={popupSide} align="end">

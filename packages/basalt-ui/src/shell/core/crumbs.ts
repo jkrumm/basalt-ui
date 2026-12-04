@@ -128,5 +128,6 @@ export function buildCrumbs(input: CrumbInput): CrumbTrail {
   }
 
   if (input.compact) return { section: undefined, ancestors: ancestors.slice(-1), leaf }
-  return { section: active?.section, ancestors, leaf }
+  // A section with no label (a nav of one unnamed section) is no part of the trail.
+  return { section: active?.section || undefined, ancestors, leaf }
 }
