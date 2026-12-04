@@ -1,5 +1,5 @@
 kind: Fixed
-body: "A phone card (`phone: 'cards'`) shows every column that names `card: 'meta'`, up to three, the third on its own line; before, a value that named another slot or a third meta column dropped one without a word."
+body: "A phone card (`phone: 'cards'`) shows every column that names `card: 'meta'`, up to three, the third on its own line; they now come before a column that named another slot, which then stays behind the tap."
 time: 2026-12-04T14:20:01.000000+01:00
 custom:
     Issues: "4852"
