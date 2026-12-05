@@ -60,6 +60,11 @@ describe('the branch a 500 must not take', () => {
     expect(screen.getByRole('button', { name: 'Retry' })).toBeDefined()
   })
 
+  test('the error line leads with the error dot', () => {
+    show({ tag: 'error', message: 'x' }, { label: 'things' })
+    expect(screen.getByRole('alert').querySelector('[data-slot="error-dot"]')).not.toBeNull()
+  })
+
   test('a blank label keeps the default error line', () => {
     show(result({ isError: true, error: null }), { label: '   ' })
     expect(screen.getByText('Could not load this. The request failed.')).toBeDefined()
