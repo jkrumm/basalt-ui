@@ -1,0 +1,5 @@
+kind: Fixed
+body: The add command places blocks in the source directory when the selected root contains one.
+time: 2026-12-05T02:38:59.194343+01:00
+custom:
+    Issues: "4952"

@@ -4,7 +4,7 @@
  * the block's later changes three ways. It plans first and writes only when every target is absent:
  * add never overwrites (primitives-distribution section 8, `add --overwrite` lost four of four edits).
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
@@ -74,9 +74,16 @@ function list(pkgRoot: string): string[] {
 
 type Ctx = { installRoot: string; projectDir: string; manifest: Manifest; pkgRoot: string }
 
-/** A block's directory relative to the install root: `--dir`, else `<root>/blocks/<name>`. */
+/** A block's directory relative to the install root, preferring the root's source directory. */
 function targetDir(ctx: Ctx, root: string, name: string, dir: string | undefined): string {
-  if (dir === undefined) return root === '.' ? `blocks/${name}` : `${root}/blocks/${name}`
+  if (dir === undefined) {
+    const source = statSync(join(ctx.installRoot, root, 'src'), {
+      throwIfNoEntry: false,
+    })?.isDirectory()
+      ? join(root, 'src')
+      : root
+    return join(source, 'blocks', name).replaceAll('\\', '/')
+  }
   const rel = relative(ctx.installRoot, resolve(ctx.projectDir, dir)).replaceAll('\\', '/')
   if (rel === '' || rel.startsWith('..'))
     refuse(`--dir ${dir} must name a directory inside the install at ${ctx.installRoot}.`)

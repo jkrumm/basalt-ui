@@ -16,6 +16,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import ts from 'typescript'
 
 import { readManifest } from '../manifest'
 import { sync } from '../sync'
@@ -120,6 +121,48 @@ function added(): Fx {
 }
 
 describe('basalt-ui add', () => {
+  it('places a dot-root block in src so the app typecheck includes it and sync keeps it there', () => {
+    const fx = fixture()
+    const manifestPath = join(fx.app, '.basalt/manifest.json')
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+    manifest.roots = { '.': 'app' }
+    writeFileSync(manifestPath, JSON.stringify(manifest))
+    mkdirSync(join(fx.app, 'src'), { recursive: true })
+    writeFileSync(
+      join(fx.app, 'tsconfig.json'),
+      JSON.stringify({
+        compilerOptions: { noEmit: true, strict: true, types: [] },
+        include: ['src'],
+      }),
+    )
+    expect(runAdd(fx, ['demo']).code).toBe(0)
+    const path = join(fx.app, 'src/blocks/demo/model.ts')
+    expect(readFileSync(path, 'utf8')).toBe(V1['model.ts'])
+    const config = ts.readConfigFile(join(fx.app, 'tsconfig.json'), ts.sys.readFile)
+    const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, fx.app)
+    expect(parsed.fileNames).toContain(path)
+    const program = ts.createProgram(parsed.fileNames, parsed.options)
+    expect(ts.getPreEmitDiagnostics(program)).toEqual([])
+    writeFileSync(path, 'export const wrong: number = "not a number"\n')
+    const changed = ts.createProgram(parsed.fileNames, parsed.options)
+    expect(ts.getPreEmitDiagnostics(changed).some((diagnostic) => diagnostic.code === 2322)).toBe(
+      true,
+    )
+    writePackage(fx.pkg, '3.1.0', { ...V1, 'old.ts': 'export const old = 2\n' })
+    expect(runSync(fx).code).toBe(0)
+    expect(read(fx.app, 'src/blocks/demo/old.ts')).toBe('export const old = 2\n')
+  })
+
+  it('keeps the root blocks default when there is no source directory', () => {
+    const fx = fixture()
+    const manifestPath = join(fx.app, '.basalt/manifest.json')
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+    manifest.roots = { '.': 'app' }
+    writeFileSync(manifestPath, JSON.stringify(manifest))
+    expect(runAdd(fx, ['demo']).code).toBe(0)
+    expect(read(fx.app, 'blocks/demo/model.ts')).toBe(V1['model.ts'])
+  })
+
   it('copies the block byte for byte, writes its bases and one block row, and prints the ports', () => {
     const fx = fixture()
     expect(runSync(fx).code).toBe(0)
