@@ -178,6 +178,43 @@ layout('an article clears the sticky page bar', () => {
       if (geometry.railEnd !== null) expect(geometry.railEnd).toBeLessThanOrEqual(geometry.viewport)
     })
   }
+
+  for (const viewport of [{ ...DESKTOP_1800, height: 900 }, PHONE]) {
+    test(`${viewport.width}: a prose TOC jump clears the sticky bar`, async () => {
+      const spec: FixtureSpec = { ...specOf({ title: 'Article', actions: 1 }), article: 'prose' }
+      const page = await openFixture(spec, viewport, undefined, 'reduce')
+      await page.raw.waitForSelector('nav[aria-label="On this page"] a[href="#prose-details"]', {
+        state: 'attached',
+      })
+      if (viewport.width === PHONE.width) {
+        await page.raw.getByRole('button', { name: 'On this page' }).click()
+      }
+      await page.raw
+        .locator('nav[aria-label="On this page"] a[href="#prose-details"]:visible')
+        .click()
+      const geometry = await page.raw.evaluate(() => {
+        const bar = document.querySelector<HTMLElement>('[data-slot="page-bar"]')
+        const heading = document.getElementById('prose-details')
+        const port = document.querySelector<HTMLElement>('[data-slot="shell-main"]')
+        if (!bar || !heading || !port) throw new Error('LAYOUT: missing bar, heading or scrollport')
+        return {
+          gap: heading.getBoundingClientRect().top - bar.getBoundingClientRect().bottom,
+          bottom: heading.getBoundingClientRect().bottom,
+          viewport: window.innerHeight,
+          scrolled: port.scrollTop,
+          barHeight: bar.getBoundingClientRect().height,
+          scrollPadding: parseFloat(getComputedStyle(port).scrollPaddingBlockStart),
+          rhythm: parseFloat(getComputedStyle(heading).marginBlockStart),
+        }
+      })
+      expect(geometry.scrolled).toBeGreaterThan(100)
+      expect(geometry.barHeight).toBeGreaterThan(0)
+      expect(geometry.scrollPadding).toBeCloseTo(geometry.barHeight, 0)
+      expect(geometry.gap).toBeGreaterThanOrEqual(0)
+      expect(geometry.gap).toBeCloseTo(geometry.rhythm, 0)
+      expect(geometry.bottom).toBeLessThanOrEqual(geometry.viewport)
+    })
+  }
 })
 
 layout('a crumb parent is an in-app link', () => {
