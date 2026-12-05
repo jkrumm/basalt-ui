@@ -1,0 +1,4 @@
+{
+  "by": 1250,
+  "reason": "the chart islands carry the enterDelay path of a bar series (the host's motion-renderer loader and the bar marks' motion option): 384782 B measured in CI (Issue 5087)"
+}
