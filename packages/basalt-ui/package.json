@@ -202,6 +202,11 @@
       "import": "./dist/core/messages/keys.js",
       "default": "./dist/core/messages/keys.js"
     },
+    "./core/messages/lightbox": {
+      "types": "./dist/core/messages/lightbox.d.ts",
+      "import": "./dist/core/messages/lightbox.js",
+      "default": "./dist/core/messages/lightbox.js"
+    },
     "./core/messages/mark": {
       "types": "./dist/core/messages/mark.d.ts",
       "import": "./dist/core/messages/mark.js",
