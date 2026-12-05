@@ -76,8 +76,8 @@ export type EntityTitleProps = Omit<ComponentProps<'div'>, 'className' | 'childr
 
 /**
  * An entity's identity on one row: a face, a title, a subtitle and trailing tags. The title
- * truncates; the face and the tags do not. A `level` makes the title a heading, so a record
- * header names the page once.
+ * truncates; the subtitle wraps; the face and the tags do not. A `level` makes the title a
+ * heading, so a record header names the page once.
  *
  * @useWhen a record, a person or a company is named with a face, a type line or tags: a record header, a person cell, a list row
  * @neverWhen only a label in a pill is needed (use EntityChip), or the name is page chrome (name the page in the nav label)
@@ -129,7 +129,7 @@ export function EntityTitle({
           <span className={titleClass}>{name}</span>
         )}
         {subtitle !== undefined && (
-          <span className={cn('block truncate text-muted-foreground', SUBTITLE[current])}>
+          <span className={cn('block min-w-0 text-muted-foreground', SUBTITLE[current])}>
             {subtitle}
           </span>
         )}

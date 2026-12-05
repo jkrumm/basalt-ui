@@ -40,6 +40,21 @@ describe('EntityTitle', () => {
     expect(container.querySelector('.text-base')).not.toBeNull()
   })
 
+  test('a subtitle wraps under the title instead of being cut', () => {
+    const { container } = render(
+      <EntityTitle
+        title="Acme"
+        subtitle="Difficulty 3 · Kneeling · ~30 min · Partner needed"
+        level={1}
+      />,
+    )
+    const sub = [...container.querySelectorAll<HTMLElement>('span')].find((el) =>
+      el.textContent?.startsWith('Difficulty 3'),
+    )
+    expect(sub?.className).not.toContain('truncate')
+    expect(sub?.textContent).toBe('Difficulty 3 · Kneeling · ~30 min · Partner needed')
+  })
+
   test('tags trail the text', () => {
     const { container } = render(
       <EntityTitle title="Acme" tags={<b data-testid="tag">Customer</b>} />,

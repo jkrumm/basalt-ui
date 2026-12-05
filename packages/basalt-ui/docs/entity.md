@@ -11,8 +11,8 @@ slots: [entity-title, entity-chip]
 # Entity
 
 An entity's identity on one row: a face, a title, a subtitle and trailing tags. The title
-truncates; the face and the tags do not. A `level` makes the title a heading, so a record
-header names the page once.
+truncates; the subtitle wraps; the face and the tags do not. A `level` makes the title a
+heading, so a record header names the page once.
 
 ## Props
 

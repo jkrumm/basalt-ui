@@ -1,0 +1,5 @@
+kind: Fixed
+body: The record header's subtitle wraps onto a second line instead of being cut with an ellipsis, so a facts line reads in full at 390.
+time: 2026-12-05T03:49:18.83602+01:00
+custom:
+    Issues: "4962"
