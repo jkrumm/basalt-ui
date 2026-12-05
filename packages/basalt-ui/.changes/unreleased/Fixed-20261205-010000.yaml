@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A number filter spec with `options` and no `as` draws a pick of them instead of a number field that ignored them; `as: ''number''` or `''slider''` keeps that form. The docs name `defineControlKind` as the route for a one-off control beside other specs, since `filterSlot.custom` is alone in its slot.'
-time: 2026-12-05T01:00:00+01:00
-custom:
-    Issues: "4938"

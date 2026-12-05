@@ -1,5 +1,0 @@
-kind: Added
-body: '`OneTimeCode` takes `autoFocus` to focus its first box on mount; it is off by default.'
-time: 2026-12-04T23:31:09.468099+01:00
-custom:
-    Issues: "4914"

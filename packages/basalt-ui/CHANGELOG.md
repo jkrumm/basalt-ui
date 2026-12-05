@@ -2,6 +2,33 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.8.0](https://github.com/jkrumm/basalt-ui/compare/v3.7.0...v3.8.0) (2026-12-05)
+
+### Added
+
+* `AppShell` takes `documentTitle`: a function that returns the whole document title (`() => 'Acme'` keeps the tab and browser history neutral) or `false` to write none, while the crumb, heading and route announcer keep naming the page. `PageBar` no longer writes `document.title` itself. <!-- upstream: 4916 -->
+* `basalt-ui shot` takes `--cookie name=@env:NAME` (a cookie on the browser for the app origin, so a cookie session opens the gate on the document load) and `--expect-status 401` (a proxied call that answers a status the run wants no longer fails the page, so a lock screen can be shot). The `basalt-app` skill gains a gate reference: a sign-in redirect or an in-place lock, the pages-lane spec behind it and the locked and signed-in frames. <!-- upstream: 4913 -->
+* A `defineNav` item takes `mobile: 'slot'` to be a phone bar slot: the marked items are then the bar (declared order, at most four, plus More) while the rail keeps its section headings. <!-- upstream: 4908 -->
+* `OneTimeCode` takes `autoFocus` to focus its first box on mount; it is off by default. <!-- upstream: 4914 -->
+* Two recipes for library home pages: `media-card` (cover or placeholder, title, meta, the whole card one link) and `media-rail` (a sideways rail that holds its height while loading, empty, failed and ready). <!-- upstream: 4926 -->
+* A bar series takes `colorOf: (d) => pair`, a series color per datum for one series whose categories each have a hue; its default accessible summary names each category with a non-zero value. <!-- upstream: 4927 -->
+* PageBar actions take an href and render an anchor, so a primary navigating action keeps link semantics; onClick still works. <!-- upstream: 4945 -->
+* `EventList` items take `href` or `onClick` and open from anywhere on their row, `at` takes a day (`'2026-07-18'`) that draws no clock time, and `actor: { src }` draws an image without a name. <!-- upstream: 4944 -->
+
+### Fixed
+
+* A sibling install saves exact versions where the repo root's bunfig.toml or .npmrc does, and the `init` session note lists only the sibling's own skills and agents; the migration guide names the root lint step. <!-- upstream: 4912 -->
+* The `CountBadge` text is on the 12 px step (`text-xs`, as `Badge` is), not 11 px micro, so a shipped count beside the 12, 13 and 15 px text is three text sizes and passes `basalt-ui shot detect`. <!-- upstream: 4925 -->
+* A `Bars` stack of two or more series leaves room over its tallest stack, so its total is no longer dropped in a short chart. A `Card` with a `CardLink` shows a hover fill. <!-- upstream: 4932 -->
+* StatCard fills a fixed-width flex parent instead of collapsing. <!-- upstream: 4935 -->
+* basalt-ui lint no longer reads the board.html and metrics.json that basalt-ui shot writes, so bun run check stays green after a shot round. <!-- upstream: 4924 -->
+* `QueryState` reads `empty` by the rule every frame uses: once the query settled, `empty.when(data)` decides, so a `when` that says the rows are not empty renders them, and an unconditional `empty` on array data renders rows. Object data with no `when` and settled `null` data do not hold the empty; a development warning names the frame for object data. <!-- upstream: 4939 -->
+* A number filter spec with `options` and no `as` draws a pick of them instead of a number field that ignored them; `as: 'number'` or `'slider'` keeps that form. The docs name `defineControlKind` as the route for a one-off control beside other specs, since `filterSlot.custom` is alone in its slot. <!-- upstream: 4938 -->
+* A freshly initialised app mounts `ToastHost` in its `_app` layout, so a `notify` toast shows with no hand edit. Before, the scaffold had no host and an error toast was queued and never shown. <!-- upstream: 4941 -->
+* primitive-bypass no longer flags an h2 to h4 among the children of Prose, ArticleLayout or SiteArticle, since long-form text owns its headings; an h1 still reports and so does a heading outside Prose
+* basalt() adds the prose sheet to a module that imports Prose, so a Prose page is styled in an app whose stylesheet is the stock index.css
+* `QueryState` leads its error line with the error dot, as every frame does. <!-- upstream: 4932 -->
+* `basalt-ui shot` crops the first six plain cards of a grid, not every one, and no longer fails a card that a wrapper holding the `data-phase` (`QueryState`) replaces in empty, loading or error: it is `absent`, and the state is shot as the full page. <!-- upstream: 4940 -->
 ## [3.7.0](https://github.com/jkrumm/basalt-ui/compare/v3.6.0...v3.7.0) (2026-12-04)
 
 ### Added

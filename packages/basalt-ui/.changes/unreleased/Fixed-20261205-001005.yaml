@@ -1,5 +1,0 @@
-kind: Fixed
-custom:
-  Issues: "4912"
-body: A sibling install saves exact versions where the repo root's bunfig.toml or .npmrc does, and the `init` session note lists only the sibling's own skills and agents; the migration guide names the root lint step.
-time: 2026-12-05T00:10:05.842444+01:00

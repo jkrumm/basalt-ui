@@ -1,5 +1,0 @@
-kind: Added
-body: 'Two recipes for library home pages: `media-card` (cover or placeholder, title, meta, the whole card one link) and `media-rail` (a sideways rail that holds its height while loading, empty, failed and ready).'
-time: 2026-12-05T00:15:41.707784+01:00
-custom:
-    Issues: "4926"

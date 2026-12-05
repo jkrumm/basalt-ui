@@ -1,7 +1,0 @@
-kind: Added
-body: >-
-  `EventList` items take `href` or `onClick` and open from anywhere on their row, `at` takes a day
-  (`'2026-07-18'`) that draws no clock time, and `actor: { src }` draws an image without a name.
-time: 2026-12-05T01:00:00+01:00
-custom:
-  Issues: "4944"

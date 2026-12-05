@@ -1,5 +1,0 @@
-kind: Fixed
-body: "A freshly initialised app mounts `ToastHost` in its `_app` layout, so a `notify` toast shows with no hand edit. Before, the scaffold had no host and an error toast was queued and never shown."
-time: 2026-12-05T01:45:00+01:00
-custom:
-    Issues: "4941"

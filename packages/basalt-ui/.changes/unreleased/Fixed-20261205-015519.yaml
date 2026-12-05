@@ -1,3 +1,0 @@
-kind: Fixed
-body: basalt() adds the prose sheet to a module that imports Prose, so a Prose page is styled in an app whose stylesheet is the stock index.css
-time: 2026-12-05T01:55:19.145923+01:00

@@ -1,5 +1,0 @@
-kind: Fixed
-body: "`QueryState` reads `empty` by the rule every frame uses: once the query settled, `empty.when(data)` decides, so a `when` that says the rows are not empty renders them, and an unconditional `empty` on array data renders rows. Object data with no `when` and settled `null` data do not hold the empty; a development warning names the frame for object data."
-time: 2026-12-05T01:00:00+01:00
-custom:
-    Issues: "4939"
