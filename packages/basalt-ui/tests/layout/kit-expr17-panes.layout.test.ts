@@ -138,3 +138,42 @@ for (const viewport of [PHONE, DESKTOP]) {
     })
   })
 }
+
+layout('a bleeding card keeps the presets out of the way at every width', () => {
+  test('never between the legend and the strip, and inside the card edge', async () => {
+    const page = await open(DESKTOP)
+    await page.raw.waitForSelector('[data-testid="k17-bleed"] [data-basalt-strip] svg.ts-chart')
+    const places = (await page.raw.evaluate(async () => {
+      const root = document.querySelector<HTMLElement>('[data-testid="k17-bleed"]')!
+      const frame = (): Promise<unknown> => new Promise((done) => requestAnimationFrame(done))
+      const seen: { width: number; between: boolean; onRow: boolean; edge: number }[] = []
+      for (let width = 360; width <= 720; width += 4) {
+        root.style.width = `${width}px`
+        for (let i = 0; i < 4; i++) await frame()
+        const panes = '[data-slot="chart-pane"]'
+        const rect = (selector: string): DOMRect =>
+          root.querySelector(selector)!.getBoundingClientRect()
+        const legend = rect(`${panes}:nth-child(1) [data-basalt-chart-legend]`)
+        const nav = rect(`${panes}:nth-child(2) svg.ts-chart`)
+        const buttons = [
+          ...root.querySelectorAll(
+            '[data-basalt-navigator] button, [data-basalt-legend-end] button',
+          ),
+        ].map((b) => b.getBoundingClientRect())
+        const first = buttons[0]!
+        const onRow = first.top < legend.bottom && first.bottom > legend.top
+        seen.push({
+          width,
+          onRow,
+          between: !onRow && first.top < nav.top,
+          edge: root.getBoundingClientRect().right - buttons.at(-1)!.right,
+        })
+      }
+      return seen
+    })) as { width: number; between: boolean; onRow: boolean; edge: number }[]
+    expect(places.filter((p) => p.between).map((p) => p.width)).toEqual([])
+    // Both homes are met in the sweep, so the widths around the switch are in it.
+    expect(new Set(places.map((p) => p.onRow)).size).toBe(2)
+    expect(Math.min(...places.filter((p) => p.onRow).map((p) => p.edge))).toBeGreaterThanOrEqual(12)
+  })
+})

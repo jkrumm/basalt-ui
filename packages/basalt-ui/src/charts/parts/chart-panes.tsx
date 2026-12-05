@@ -65,7 +65,8 @@ export function paneHeights(outer: number, weights: readonly number[]): number[]
 /**
  * The panes of a `ChartCard` (`panes`): a column that fills the chart box, each pane taking its share
  * by `weight` above a 160 px floor (`h-40`, the `short` box) and its slot called with `height: 'fill'`,
- * 4 px apart. A pane holding a `RangeNavigator` is a strip: its own height, no share and no floor, and
+ * 4 px apart. A pane holding a `RangeNavigator` is a strip: its own height and no share (the box still
+ * reserves a floor per pane, so the plot above takes the strip's unused part), and
  * its presets sit on the legend row of the pane above where they fit, else under it
  * ({@link PaneToolsContext}). The card grows its
  * box to hold every floor ({@link panesFloorPx}), so five panes at 390 stay readable without a floor

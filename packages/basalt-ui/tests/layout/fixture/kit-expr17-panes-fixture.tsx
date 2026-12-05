@@ -3,7 +3,8 @@
  * n84 without the page's hand floor. `k17-n82` is five equal bar panes in a `tall` card with a figure,
  * a legend and a footer, inside the grid cell n82 drew (its `min-h-180` wrapper removed); `k17-n84` is a
  * rolling-total `Lines` pane weighted 3 over a daily `Bars` pane weighted 2 in a `tall` card, in n84's
- * two-of-three column; `k17-nav` is a price pane over a `RangeNavigator` pane that states no `weight`.
+ * two-of-three column; `k17-nav` is a price pane over a `RangeNavigator` pane that states no `weight`, `k17-bleed` the same
+ * on a bleeding card.
  * Entry of `kit-expr17-panes.layout.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
@@ -62,6 +63,59 @@ const rollDay = (d: Roll): Date => d.day
 const SPANS = { '1w': 7, '2w': 14, '3w': 21, '4w': 28, all: 'all' } as const
 const WINDOW: WindowHandle<keyof typeof SPANS> = {
   useValue: () => [{ preset: 'all' }, () => {}],
+}
+
+function NavCard({ bleed = false }: { bleed?: boolean }): ReactElement {
+  return (
+    <ChartCard
+      title="Votes over the month"
+      bleed={bleed}
+      height="tall"
+      panes={[
+        {
+          chart: (box) => (
+            <Lines
+              label="Votes and saves"
+              naming="legend"
+              data={DAYS}
+              height={box.height}
+              x={{ value: dayOf }}
+              series={[
+                {
+                  mark: 'line',
+                  key: 'votes',
+                  label: 'Votes cast on the day',
+                  color: ink,
+                  y: (d) => d.votes,
+                },
+                {
+                  mark: 'line',
+                  key: 'saves',
+                  label: 'Saved for later reading',
+                  color: dim,
+                  y: (d) => d.saves,
+                },
+              ]}
+            />
+          ),
+        },
+        {
+          chart: () => (
+            <RangeNavigator
+              label="History"
+              data={DAYS}
+              x={dayOf}
+              y={(d) => d.votes}
+              color={ink}
+              window={WINDOW}
+              spans={SPANS}
+              height="fill"
+            />
+          ),
+        },
+      ]}
+    />
+  )
 }
 
 function Fixture(): ReactElement {
@@ -141,53 +195,10 @@ function Fixture(): ReactElement {
         </div>
       </div>
       <div data-testid="k17-nav">
-        <ChartCard
-          title="Votes over the month"
-          height="tall"
-          panes={[
-            {
-              chart: (box) => (
-                <Lines
-                  label="Votes and saves"
-                  naming="legend"
-                  data={DAYS}
-                  height={box.height}
-                  x={{ value: dayOf }}
-                  series={[
-                    {
-                      mark: 'line',
-                      key: 'votes',
-                      label: 'Votes cast on the day',
-                      color: ink,
-                      y: (d) => d.votes,
-                    },
-                    {
-                      mark: 'line',
-                      key: 'saves',
-                      label: 'Saved for later reading',
-                      color: dim,
-                      y: (d) => d.saves,
-                    },
-                  ]}
-                />
-              ),
-            },
-            {
-              chart: () => (
-                <RangeNavigator
-                  label="History"
-                  data={DAYS}
-                  x={dayOf}
-                  y={(d) => d.votes}
-                  color={ink}
-                  window={WINDOW}
-                  spans={SPANS}
-                  height="fill"
-                />
-              ),
-            },
-          ]}
-        />
+        <NavCard />
+      </div>
+      <div data-testid="k17-bleed">
+        <NavCard bleed />
       </div>
     </main>
   )

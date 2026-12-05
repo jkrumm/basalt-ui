@@ -102,6 +102,8 @@
 
 .end {
   margin-inline-start: auto;
+  /* On a bleeding card the end keeps the card's edge, as the legend does. */
+  padding-inline-end: var(--basalt-chart-legend-inset, 0px);
 }
 
 .end:empty {
