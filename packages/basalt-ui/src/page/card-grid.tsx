@@ -21,9 +21,11 @@ const NO_LONE_CARD = [
   'has-[>:nth-child(8):last-child]:[--basalt-card-grid-track:min(100%,max((100%_-_1*var(--basalt-card-grid-gap))/2_-_1px,(2*var(--basalt-card-grid-min)_+_1*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_2*var(--basalt-card-grid-gap))/3_-_1px,(3*var(--basalt-card-grid-min)_+_2*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_3*var(--basalt-card-grid-gap))/4_-_1px,(4*var(--basalt-card-grid-min)_+_3*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_4*var(--basalt-card-grid-gap))/5_-_1px,(5*var(--basalt-card-grid-min)_+_4*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_5*var(--basalt-card-grid-gap))/6_-_1px,(6*var(--basalt-card-grid-min)_+_5*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_7*var(--basalt-card-grid-gap))/8_-_1px,(8*var(--basalt-card-grid-min)_+_7*var(--basalt-card-grid-gap)_-_100%)*999))]',
 ]
 
+/** The grid and its gap, written once: the track math of `NO_LONE_CARD` reads the same value. */
+const GRID = 'grid min-w-0 [--basalt-card-grid-gap:--spacing(3)] gap-(--basalt-card-grid-gap)'
+
 /** The tracks of a container tier: `--basalt-card-grid-track` is reset per grid, so none inherits it. */
 const TIER = [
-  '[--basalt-card-grid-gap:--spacing(3)]',
   '[--basalt-card-grid-track:min(100%,var(--basalt-card-grid-min))]',
   'grid-cols-[repeat(auto-fit,minmax(var(--basalt-card-grid-track),1fr))]',
   ...NO_LONE_CARD,
@@ -42,7 +44,7 @@ const TIER = [
  * @example
  * cardGridVariants({ min: 'regular' }) // class string for a hand-built grid
  */
-export const cardGridVariants = cva('grid min-w-0 gap-3', {
+export const cardGridVariants = cva(GRID, {
   variants: {
     min: {
       tile: 'grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--container-narrow)*0.6)),1fr))]',
