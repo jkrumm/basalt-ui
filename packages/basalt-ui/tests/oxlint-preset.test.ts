@@ -280,6 +280,41 @@ describe('jsx-a11y and oxfmt', () => {
     expect(a11yComponents(SLOTS)).toEqual(components)
   })
 
+  it('lets a dialog popup carry a key handler while a bare div still needs a role', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basalt-a11y-dialog-'))
+    writeFileSync(
+      join(dir, 'oxlintrc.json'),
+      JSON.stringify({
+        plugins: ['jsx-a11y'],
+        categories: { correctness: 'off' },
+        rules: {
+          'jsx-a11y/no-static-element-interactions': 'error',
+          'jsx-a11y/no-noninteractive-element-interactions': 'error',
+        },
+        settings: { 'jsx-a11y': read('oxlint-parts.json').settings['jsx-a11y'] },
+      }),
+    )
+    writeFileSync(
+      join(dir, 'probe.tsx'),
+      [
+        'export const a = <DialogContent onKeyDown={() => {}} title="x">b</DialogContent>',
+        'export const b = <AlertDialogContent onKeyDown={() => {}}>b</AlertDialogContent>',
+        'export const c = <SheetContent onKeyDown={() => {}} title="x">b</SheetContent>',
+        'export const d = <div onKeyDown={() => {}}>b</div>',
+        '',
+      ].join('\n'),
+    )
+    const run = Bun.spawnSync(
+      [join(ROOT, 'node_modules/.bin/oxlint'), '--format=json', '-c', 'oxlintrc.json', 'probe.tsx'],
+      { cwd: dir },
+    )
+    const { diagnostics } = JSON.parse(run.stdout.toString()) as {
+      diagnostics: { labels: { span: { line: number } }[] }[]
+    }
+    expect(diagnostics.map((d) => d.labels[0]?.span.line)).toEqual([4])
+    rmSync(dir, { recursive: true, force: true })
+  })
+
   it('enables sortTailwindcss in the oxfmt preset and keeps the base options', () => {
     const preset = JSON.parse(
       readFileSync(join(PKG, 'configs/oxfmt-tailwind.json'), 'utf8'),
