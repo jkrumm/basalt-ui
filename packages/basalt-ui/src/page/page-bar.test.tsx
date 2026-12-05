@@ -396,6 +396,22 @@ describe('PageBar actions', () => {
     expect(screen.queryByRole('button', { name: 'Log' })).toBeNull()
   })
 
+  test('a link action in the overflow menu is a menu item that links to its href', () => {
+    render(
+      <Page>
+        <PageBar
+          actions={[
+            action('a', { primary: true }),
+            { id: 'docs', label: 'Docs', href: 'https://example.com/docs' },
+          ]}
+        />
+      </Page>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    const item = screen.getByRole('menuitem', { name: 'Docs' })
+    expect(item.getAttribute('href')).toBe('https://example.com/docs')
+  })
+
   test('the primary action is the filled variant, the others are not', () => {
     render(
       <Page>
