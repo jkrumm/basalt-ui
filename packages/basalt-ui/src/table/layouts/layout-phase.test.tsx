@@ -10,6 +10,7 @@ import type { Phase } from '../../core/ports'
 import type { BuiltinLayout } from '../contract'
 import { col } from '../core/kinds'
 import { DataTable } from '../parts/data-table'
+import { framedInset } from '../parts/phases'
 import { modelOf, useDataTable } from '../use-data-table'
 
 type Deal = { id: string; name: string; stage: string }
@@ -92,4 +93,10 @@ describe('a table keeps its head over its message', () => {
     expect(document.querySelector('[data-slot="table-head"]')).not.toBeNull()
     expect(document.querySelector('td[data-message] [data-slot="table-empty"]')).not.toBeNull()
   })
+})
+
+test('a short framed body keeps the message high enough for its Retry', () => {
+  expect(framedInset(96)).toBe('pt-2')
+  expect(framedInset(191)).toBe('pt-2')
+  expect(framedInset(192)).toBe('pt-8')
 })

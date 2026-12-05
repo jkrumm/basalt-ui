@@ -1,0 +1,5 @@
+{
+  "by": 40,
+  "consumer": "a page of shipped parts must keep a failed table's Retry whole (Issue 4948): the one inset rule shared by the table, board and gallery message reaches the table chunk, 264576 B measured, 4 B over; the 40 B raise leaves 36 B of headroom",
+  "repo": "rb"
+}

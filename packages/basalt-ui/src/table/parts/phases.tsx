@@ -94,6 +94,9 @@ export function LoadingRows<T>({ model }: { model: TableModel<T> }): ReactElemen
   )
 }
 
+/** The inset above a framed message: a body under 192 px has no room for the deep one above a Retry. */
+export const framedInset = (fit: number): 'pt-2' | 'pt-8' => (fit < 192 ? 'pt-2' : 'pt-8')
+
 /** One full-width row carrying a message and an optional button; the body of every non-row arm. */
 function MessageRow<T>({
   model,
@@ -134,8 +137,7 @@ function MessageRow<T>({
           role={slot === 'table-error' ? 'alert' : undefined}
           className={cn(
             'flex w-[100cqw] max-w-[100cqw] -ms-4 flex-col items-center gap-2 px-4',
-            // A short body (under six dense rows) has no room for the deep inset above a Retry.
-            fit !== undefined && (fit < 192 ? 'pt-2' : 'pt-8'),
+            fit !== undefined && framedInset(fit),
           )}
         >
           {children}
