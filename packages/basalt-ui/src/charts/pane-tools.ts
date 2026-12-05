@@ -21,8 +21,9 @@ const px = (value: string): number => Number.parseFloat(value) || 0
 
 /**
  * Whether `tool` fits on the legend row that `end` closes: the legend's entries in one line, the row's
- * gap and the tool within the row. Read from widths the two keep wherever the tool stands, so moving
- * it cannot change the answer. A row with no drawn legend has no room: the tool would be a row alone.
+ * gap and the tool within the row, with the inline insets a bleeding card gives the legend and the
+ * row's end. Read from widths the two keep wherever the tool stands, so moving it cannot change the
+ * answer. A row with no drawn legend has no room: the tool would be a row alone.
  */
 const fitsRow = (end: HTMLElement, tool: HTMLElement): boolean => {
   const row = end.parentElement
@@ -32,10 +33,14 @@ const fitsRow = (end: HTMLElement, tool: HTMLElement): boolean => {
     .map((entry) => entry.getBoundingClientRect().width)
     .filter((width) => width > 0)
   if (entries.length === 0) return false
+  const style = getComputedStyle(legend)
   const line =
     entries.reduce((sum, width) => sum + width, 0) +
-    px(getComputedStyle(legend).columnGap) * (entries.length - 1)
-  return line + px(getComputedStyle(row).columnGap) + tool.offsetWidth <= row.clientWidth
+    px(style.columnGap) * (entries.length - 1) +
+    px(style.paddingLeft) +
+    px(style.paddingRight)
+  const tail = tool.offsetWidth + px(getComputedStyle(end).paddingInlineEnd)
+  return line + px(getComputedStyle(row).columnGap) + tail <= row.clientWidth
 }
 
 /** The legend row end `tool` is drawn into: `end` while it fits there, else `null`. */
