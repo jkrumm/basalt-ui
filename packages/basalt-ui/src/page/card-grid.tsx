@@ -5,12 +5,39 @@ import { isStatRow } from '../core/stat-row'
 import { ScrollArea } from '../ui/scroll-area'
 
 /**
- * The `CardGrid` cva table: equal tracks that are at least `min` wide and share the row (`auto-fit`: a row of fewer cards than it has tracks collapses the empty ones, so a lone card fills the row), so the
- * column count follows the grid's own width and no breakpoint is read. `min` is a container tier
- * (`narrow` 15rem, `regular` 30rem, `wide` 50rem) or `tile` (9rem, three fifths of `narrow`: two image
- * cards on a phone), and `min(100%, ...)` lets one track shrink below the tier on a container narrower
- * than it, so the grid never overflows. `tile` alone is `auto-fill`: empty tracks stay, so one search
- * result or a catalogue's last row keeps the cover's size instead of growing to the page's width.
+ * No lone card in a last row, for a grid of 3 to 8 cards: it takes the most columns that fit and
+ * leave no remainder of one (3 cards: 3 or 1; 4: 4, 2 or 1; 5: 5, 3 or 1). Each class counts the
+ * grid's own children and sets the track: for every allowed column count `k` the track is a `k`th of
+ * the row when `k` tracks of the tier fit and the whole row when they do not, and `min()` picks the
+ * largest that fits. Tailwind reads literals, so the six are written out. A bigger grid is a catalogue
+ * and keeps its tracks.
+ */
+const NO_LONE_CARD = [
+  'has-[>:nth-child(3):last-child]:[--basalt-card-grid-track:min(100%,max((100%_-_2*var(--basalt-card-grid-gap))/3_-_1px,(3*var(--basalt-card-grid-min)_+_2*var(--basalt-card-grid-gap)_-_100%)*999))]',
+  'has-[>:nth-child(4):last-child]:[--basalt-card-grid-track:min(100%,max((100%_-_1*var(--basalt-card-grid-gap))/2_-_1px,(2*var(--basalt-card-grid-min)_+_1*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_3*var(--basalt-card-grid-gap))/4_-_1px,(4*var(--basalt-card-grid-min)_+_3*var(--basalt-card-grid-gap)_-_100%)*999))]',
+  'has-[>:nth-child(5):last-child]:[--basalt-card-grid-track:min(100%,max((100%_-_2*var(--basalt-card-grid-gap))/3_-_1px,(3*var(--basalt-card-grid-min)_+_2*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_4*var(--basalt-card-grid-gap))/5_-_1px,(5*var(--basalt-card-grid-min)_+_4*var(--basalt-card-grid-gap)_-_100%)*999))]',
+  'has-[>:nth-child(6):last-child]:[--basalt-card-grid-track:min(100%,max((100%_-_1*var(--basalt-card-grid-gap))/2_-_1px,(2*var(--basalt-card-grid-min)_+_1*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_2*var(--basalt-card-grid-gap))/3_-_1px,(3*var(--basalt-card-grid-min)_+_2*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_3*var(--basalt-card-grid-gap))/4_-_1px,(4*var(--basalt-card-grid-min)_+_3*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_5*var(--basalt-card-grid-gap))/6_-_1px,(6*var(--basalt-card-grid-min)_+_5*var(--basalt-card-grid-gap)_-_100%)*999))]',
+  'has-[>:nth-child(7):last-child]:[--basalt-card-grid-track:min(100%,max((100%_-_3*var(--basalt-card-grid-gap))/4_-_1px,(4*var(--basalt-card-grid-min)_+_3*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_4*var(--basalt-card-grid-gap))/5_-_1px,(5*var(--basalt-card-grid-min)_+_4*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_6*var(--basalt-card-grid-gap))/7_-_1px,(7*var(--basalt-card-grid-min)_+_6*var(--basalt-card-grid-gap)_-_100%)*999))]',
+  'has-[>:nth-child(8):last-child]:[--basalt-card-grid-track:min(100%,max((100%_-_1*var(--basalt-card-grid-gap))/2_-_1px,(2*var(--basalt-card-grid-min)_+_1*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_2*var(--basalt-card-grid-gap))/3_-_1px,(3*var(--basalt-card-grid-min)_+_2*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_3*var(--basalt-card-grid-gap))/4_-_1px,(4*var(--basalt-card-grid-min)_+_3*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_4*var(--basalt-card-grid-gap))/5_-_1px,(5*var(--basalt-card-grid-min)_+_4*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_5*var(--basalt-card-grid-gap))/6_-_1px,(6*var(--basalt-card-grid-min)_+_5*var(--basalt-card-grid-gap)_-_100%)*999),max((100%_-_7*var(--basalt-card-grid-gap))/8_-_1px,(8*var(--basalt-card-grid-min)_+_7*var(--basalt-card-grid-gap)_-_100%)*999))]',
+]
+
+/** The tracks of a container tier: `--basalt-card-grid-track` is reset per grid, so none inherits it. */
+const TIER = [
+  '[--basalt-card-grid-gap:--spacing(3)]',
+  '[--basalt-card-grid-track:min(100%,var(--basalt-card-grid-min))]',
+  'grid-cols-[repeat(auto-fit,minmax(var(--basalt-card-grid-track),1fr))]',
+  ...NO_LONE_CARD,
+]
+
+/**
+ * The `CardGrid` cva table: equal tracks that are at least `min` wide and share the row (`auto-fit`: a
+ * row of fewer cards than it has tracks collapses the empty ones), so the column count follows the
+ * grid's own width and no breakpoint is read, and 3 to 8 cards never leave one alone in a last row.
+ * `min` is a container tier (`narrow` 15rem, `regular` 30rem, `wide` 50rem) or `tile` (9rem, three
+ * fifths of `narrow`: two image cards on a phone), and `min(100%, ...)` lets one track shrink below the
+ * tier on a container narrower than it, so the grid never overflows. `tile` alone is `auto-fill`:
+ * empty tracks stay, so one search result or a catalogue's last row keeps the cover's size instead of
+ * growing to the page's width.
  *
  * @example
  * cardGridVariants({ min: 'regular' }) // class string for a hand-built grid
@@ -19,9 +46,9 @@ export const cardGridVariants = cva('grid min-w-0 gap-3', {
   variants: {
     min: {
       tile: 'grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--container-narrow)*0.6)),1fr))]',
-      narrow: 'grid-cols-[repeat(auto-fit,minmax(min(100%,var(--container-narrow)),1fr))]',
-      regular: 'grid-cols-[repeat(auto-fit,minmax(min(100%,var(--container-regular)),1fr))]',
-      wide: 'grid-cols-[repeat(auto-fit,minmax(min(100%,var(--container-wide)),1fr))]',
+      narrow: ['[--basalt-card-grid-min:var(--container-narrow)]', ...TIER],
+      regular: ['[--basalt-card-grid-min:var(--container-regular)]', ...TIER],
+      wide: ['[--basalt-card-grid-min:var(--container-wide)]', ...TIER],
     },
   },
   defaultVariants: { min: 'narrow' },
@@ -69,7 +96,9 @@ function revealCard(event: FocusEvent<HTMLElement>): void {
 /**
  * A grid of cards that decides its columns from its own width: every track is at least `min` wide
  * and the tracks share the row. There is no column count and no breakpoint to choose, so the same
- * grid reads right in a phone column, a docked aside and a 1440 page. Image cards take `min="tile"`,
+ * grid reads right in a phone column, a docked aside and a 1440 page. The cards of one row end on one
+ * line, and 3 to 8 cards never leave one alone in a last row: three are three across or one per row.
+ * Image cards take `min="tile"`,
  * two to a phone row, and hold their loading height with `<Skeleton ratio={1} />` for the cover.
  *
  * @useWhen cards of one kind sit side by side and the column count should follow the space they get

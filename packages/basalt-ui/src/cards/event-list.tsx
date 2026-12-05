@@ -310,7 +310,7 @@ export function EventList(props: EventListProps): ReactElement {
   const standard = useStandardActions()
 
   return (
-    <div data-slot="event-list" className="@container min-w-0">
+    <div data-slot="event-list" className="@container min-w-0 [:where(&:only-child)]:h-full">
       <Card flush>
         <CardBand
           title={title}

@@ -59,6 +59,13 @@ export const cardParts = [
   'card-link',
 ] as const
 
+/**
+ * A card that is its parent's only child takes the parent's height, so a card inside a wrapper ends
+ * on its row's line. `:where` keeps it at no specificity, so a height in `className` wins; a card with
+ * siblings keeps its own height, and two stacked in one cell never claim it twice.
+ */
+const FILL_CELL = '[:where(&:only-child)]:h-full'
+
 export type CardProps = Omit<useRender.ComponentProps<'div'>, 'className'> &
   VariantProps<typeof cardVariants> & {
     /** Layout only (`w-full`, `col-span-2`, `mt-4`). Display and padding belong to `flush` and `edge`. */
@@ -69,7 +76,8 @@ export type CardProps = Omit<useRender.ComponentProps<'div'>, 'className'> &
  * The base card: a surface with a radius and a ring. Works with no provider; polymorphism only
  * through `render`. A card with a header band, a body and a footer is `Card flush` with `CardBand`
  * (or a header row of your own), an `Inset` and `CardFooter` (`basalt-ui/cards`); `CardLink` makes
- * the whole card one link. `edge="compact"` narrows the edge to 8 px at every width, for a card around
+ * the whole card one link. A card that is its parent's only child fills its height, so the cards of
+ * one grid row end on one line whatever wraps them. `edge="compact"` narrows the edge to 8 px at every width, for a card around
  * one control: with a 56 px key it is 72 px high.
  *
  * @useWhen a group of content needs a surface of its own in a hand-built layout
@@ -93,6 +101,7 @@ export function Card({ flush, edge, className, render, ref, ...props }: CardProp
       // body row still covers the whole card. The classes are the part's, not the surface recipe's.
       className: cn(
         cardVariants({ flush, edge }),
+        FILL_CELL,
         'has-[[data-slot=card-link]]:relative has-[[data-slot=card-link]]:transition-colors has-[[data-slot=card-link]]:hover:bg-accent motion-reduce:transition-none',
         className,
       ),

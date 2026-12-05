@@ -322,7 +322,7 @@ function StripGroup({ label, message, children }: BodyProps): ReactElement {
     <div
       data-slot="stat-group"
       data-variant="strip"
-      className="@container min-w-0 in-[.basalt-prose]:mt-(--basalt-rhythm-2)"
+      className="@container min-w-0 [:where(&:only-child)]:h-full in-[.basalt-prose]:mt-(--basalt-rhythm-2)"
     >
       <Card flush>
         {/* The explicit role is deliberate: a `fieldset` carries form semantics and a UA border. */}

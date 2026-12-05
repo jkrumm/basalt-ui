@@ -13,7 +13,8 @@ slots: [card, card-band, icon-tile, inset, card-phase, card-link]
 The base card: a surface with a radius and a ring. Works with no provider; polymorphism only
 through `render`. A card with a header band, a body and a footer is `Card flush` with `CardBand`
 (or a header row of your own), an `Inset` and `CardFooter` (`basalt-ui/cards`); `CardLink` makes
-the whole card one link. `edge="compact"` narrows the edge to 8 px at every width, for a card around
+the whole card one link. A card that is its parent's only child fills its height, so the cards of
+one grid row end on one line whatever wraps them. `edge="compact"` narrows the edge to 8 px at every width, for a card around
 one control: with a 56 px key it is 72 px high.
 
 ## Props
