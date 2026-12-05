@@ -1,5 +1,5 @@
 {
-  "by": 38,
+  "by": 40,
   "consumer": "an app with a catalogue page (a CardGrid of hundreds of Card): `shot` crops six cards per grid, records a card its QueryState replaces as absent and shoots that state's full page (cli/shot/capture.ts, board.ts, help.ts); a round over 654 cards ran over 10 minutes without finishing",
   "repo": "rb"
 }
