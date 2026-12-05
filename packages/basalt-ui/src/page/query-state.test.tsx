@@ -9,7 +9,7 @@
  *  5. A 403 reads forbidden with no retry; a 404 reads not-found.
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, mock, test } from 'bun:test'
+import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
 import type { Phase, QueryStateLike } from '../core/ports'
 import { IntlScope } from '../core/provider-props'
@@ -18,7 +18,7 @@ import type { QueryStateProps } from './query-state'
 
 afterEach(cleanup)
 
-type Result = QueryStateLike & { fetchStatus?: 'fetching' | 'paused' | 'idle' }
+type Result = QueryStateLike & { fetchStatus?: 'fetching' | 'paused' | 'idle'; data?: unknown }
 
 function result(over: Partial<Result>): Result {
   return { isPending: false, isError: false, error: null, refetch: () => undefined, ...over }
@@ -203,7 +203,7 @@ describe('loading', () => {
 
 describe('empty', () => {
   test('a settled query with `empty` renders the empty state', () => {
-    show(result({}), { empty: { cause: 'No images match' } })
+    show(result({ data: [] }), { empty: { cause: 'No images match' } })
     expect(screen.getByText('No images match')).toBeDefined()
     expect(body()).toBeNull()
     expect(tag()).toBe('empty')
@@ -211,14 +211,14 @@ describe('empty', () => {
 
   test('the empty action reaches the empty state', () => {
     const onClick = mock(() => {})
-    show(result({}), { empty: { cause: 'None', action: { label: 'Add one', onClick } } })
+    show(result({ data: [] }), { empty: { cause: 'None', action: { label: 'Add one', onClick } } })
     fireEvent.click(screen.getByRole('button', { name: 'Add one' }))
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
   test('a filtered empty renders Clear filters', () => {
     const reset = mock(() => {})
-    show(result({}), { empty: { cause: 'Filters hid all 12.', filtered: { reset } } })
+    show(result({ data: [1, 2] }), { empty: { cause: 'Filters hid all 12.', filtered: { reset } } })
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(reset).toHaveBeenCalledTimes(1)
   })
@@ -234,7 +234,7 @@ describe('empty', () => {
   })
 
   test('the tier reaches the empty state', () => {
-    show(result({}), { empty: { cause: 'x' }, tier: 'section' })
+    show(result({ data: [] }), { empty: { cause: 'x' }, tier: 'section' })
     expect(document.querySelector<HTMLElement>('[data-slot="empty-state"]')?.dataset['tier']).toBe(
       'section',
     )
@@ -260,7 +260,8 @@ describe('cached data survives a failed refresh', () => {
   })
 
   test('an empty prop still wins over the stale body', () => {
-    show(stale(), { empty: { cause: 'No images' } })
+    const drawn: Result = { ...stale(), data: [] }
+    show(drawn, { empty: { cause: 'No images' } })
     expect(screen.getByText('No images')).toBeDefined()
   })
 
@@ -275,6 +276,58 @@ describe('cached data survives a failed refresh', () => {
     show(result({ isPlaceholderData: true }))
     expect(body()).not.toBeNull()
     expect(tag()).toBe('stale')
+  })
+})
+
+describe('empty reads the data by the frame rule', () => {
+  const rows = [1, 2, 3]
+
+  test('a settled result that its `when` calls not empty renders the children', () => {
+    show(result({ data: rows }), { empty: { cause: 'x', when: () => false } })
+    expect(body()).not.toBeNull()
+    expect(screen.queryByText('x')).toBeNull()
+  })
+
+  test('a settled result that its `when` calls empty renders the empty state', () => {
+    show(result({ data: { runs: [] } }), {
+      empty: { cause: 'No runs', when: (data) => (data as { runs: unknown[] }).runs.length === 0 },
+    })
+    expect(screen.getByText('No runs')).toBeDefined()
+  })
+
+  test('array rows under an unconditional empty render the rows', () => {
+    show(result({ data: rows }), { empty: { cause: 'No rows' } })
+    expect(body()).not.toBeNull()
+    expect(screen.queryByText('No rows')).toBeNull()
+  })
+
+  test('an empty array under an unconditional empty renders the empty state', () => {
+    show(result({ data: [] }), { empty: { cause: 'No rows' } })
+    expect(screen.getByText('No rows')).toBeDefined()
+  })
+
+  test('settled null data does not hold the empty', () => {
+    show(result({ data: null }), { empty: { cause: 'No record' } })
+    expect(body()).not.toBeNull()
+    expect(screen.queryByText('No record')).toBeNull()
+  })
+
+  test('a when that reads its data is never called with settled null data', () => {
+    const when = mock((data: unknown) => (data as { runs: unknown[] }).runs.length === 0)
+    show(result({ data: null }), { empty: { cause: 'No runs', when } })
+    expect(when).not.toHaveBeenCalled()
+    expect(body()).not.toBeNull()
+  })
+
+  test('object data without `when` never holds the empty; a dev warning names the frame', () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      show(result({ data: { runs: [] } }), { empty: { cause: 'No runs' } })
+      expect(body()).not.toBeNull()
+      expect(warn).toHaveBeenCalledTimes(1)
+    } finally {
+      warn.mockRestore()
+    }
   })
 })
 
@@ -302,7 +355,7 @@ describe('data-phase prints every branch it can reach', () => {
     ['stale', 'stale', 'stale'],
     ['error', { tag: 'error' } satisfies Phase, 'error'],
     ['offline', result({ isPending: true, fetchStatus: 'paused' }), 'offline'],
-    ['empty', result({}), 'empty', { empty: { cause: 'x' } }],
+    ['empty', result({ data: [] }), 'empty', { empty: { cause: 'x' } }],
   ]
   for (const [name, phase, expected, extra] of cases) {
     test(name, () => {
