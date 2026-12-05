@@ -226,6 +226,18 @@ export type Series<D> = SeriesBase<D> &
          * { key: 'rated', mark: 'bar', color: SERIES.rated, colorOf: (d) => RUNG_COLORS[d.rung], y: (d) => d.count }
          */
         colorOf?: (d: D) => SeriesColor | undefined
+        /**
+         * When each bar arrives, in ms after the chart mounts: a bar grows from its baseline over the
+         * base step of the motion scale at the delay you return for its datum, so a chart can build in
+         * step with something else on the page. `undefined` draws that bar at once. The chart's other
+         * parts (axes, lines, labels) take no enter, and reduced motion draws every bar at once. A series
+         * that sets it loads the engine's motion renderer, so the chart's first paint waits one module
+         * load. Bars drawn on the canvas (`renderer: 'canvas'`) are drawn at once.
+         *
+         * @example
+         * { key: 'votes', label: 'Votes', color: SERIES.votes, y: (v) => v.count, enterDelay: (v) => wave.delayOf(v.value) }
+         */
+        enterDelay?: (d: D) => number | undefined
       })
     | (Y<D> & {
         mark: 'dot'
