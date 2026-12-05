@@ -53,6 +53,8 @@ Every run it rewrites <root>/.basalt/sources.css (gitignored) when its bytes cha
                                        and primitive -> sibling imports of the installed package
   @source not "<basalt-ui>/ui/<name>.*" per shipped primitive not reached, and per ejected one
                                        (its local file is the app's own source)
+  @source not "../.stylelintrc.basalt.json" and the oxlint preset: the placed presets at the root,
+                                       whose strings would otherwise become utilities
 An import added in dev is picked up on the next start. sources: false skips the file.
 
 Table tiers: a module of the app that imports basalt-ui/table gets `import 'basalt-ui/table.css'`

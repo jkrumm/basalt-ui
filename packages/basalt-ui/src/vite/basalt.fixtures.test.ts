@@ -4,12 +4,15 @@
  * that resolves through it), sources.css and the head.
  */
 import { afterEach, describe, expect, it } from 'bun:test'
+import { symlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
 import { build, resolveConfig } from 'vite'
 import type { InlineConfig, ResolvedConfig } from 'vite'
 
 import { themeScript } from '../css/theme-script'
+import { renderStylelintConfig } from '../lint/stylelint/render'
 import {
   EDIT,
   PARTS_PEERS,
@@ -199,6 +202,46 @@ describe('.basalt/sources.css', () => {
       '@source not "../node_modules/basalt-ui/src/ui/button.*";',
     )
   })
+
+  it('excludes the placed preset files: their strings are not Tailwind candidates', async () => {
+    const app = makeApp('parts')
+    await build(config(app))
+    const sources = read(app.dir, '.basalt/sources.css')
+    expect(sources).toContain('@source not "../.stylelintrc.basalt.json";')
+    expect(sources).toContain('@source not "../.oxlintrc.basalt.json";')
+  })
+
+  it('the built CSS is the same with and without the stylelint preset inside the Vite root', async () => {
+    const app = makeApp('parts')
+    await Bun.write(
+      join(app.dir, 'tw.html'),
+      '<!doctype html><html><head><link rel="stylesheet" href="./tw.css"></head><body><div class="flex p-4"></div></body></html>\n',
+    )
+    await Bun.write(
+      join(app.dir, 'tw.css'),
+      '@import "tailwindcss";\n@import "./.basalt/sources.css";\n',
+    )
+    symlinkSync(
+      join(import.meta.dir, '../../node_modules/tailwindcss'),
+      join(app.dir, 'node_modules/tailwindcss'),
+    )
+    const css = async (): Promise<string> => {
+      const out = (await build(
+        config(app, {
+          build: { write: false, rollupOptions: { input: join(app.dir, 'tw.html') } },
+          plugins: [tailwindcss(), basalt()],
+        }),
+      )) as { output: { type: string; fileName: string; source?: string | Uint8Array }[] }
+      return out.output
+        .filter((chunk) => chunk.type === 'asset' && chunk.fileName.endsWith('.css'))
+        .map((chunk) => String(chunk.source))
+        .join('\n')
+    }
+    const without = await css()
+    expect(without).toContain('.flex')
+    await Bun.write(join(app.dir, '.stylelintrc.basalt.json'), renderStylelintConfig())
+    expect(await css()).toBe(without)
+  }, 60_000)
 
   it('a stale file is rewritten', async () => {
     const app = makeApp('parts')
