@@ -109,17 +109,35 @@ function ActionButton({
   folded: boolean
 }): ReactElement {
   const Icon = action.icon
-  return (
-    <Button
-      variant={action.primary === true ? 'primary' : 'secondary'}
-      data-action-id={action.id}
-      className={cn(folded && FOLDED, Icon !== undefined && 'pointer-coarse:min-w-11')}
-      onClick={action.onClick}
-    >
+  const variant = action.primary === true ? 'primary' : 'secondary'
+  const className = cn(folded && FOLDED, Icon !== undefined && 'pointer-coarse:min-w-11')
+  const content = (
+    <>
       {Icon !== undefined && <Icon className="size-icon" aria-hidden="true" />}
       <span className={Icon === undefined ? undefined : 'sr-only @wide:not-sr-only'}>
         {action.label}
       </span>
+    </>
+  )
+  // A link is an anchor, not a Button: Base UI would stamp role="button" on it.
+  if (action.href !== undefined)
+    return (
+      <AppLink
+        href={action.href}
+        data-action-id={action.id}
+        className={cn(buttonVariants({ variant }), className)}
+      >
+        {content}
+      </AppLink>
+    )
+  return (
+    <Button
+      variant={variant}
+      data-action-id={action.id}
+      className={className}
+      onClick={action.onClick}
+    >
+      {content}
     </Button>
   )
 }
@@ -207,7 +225,11 @@ function MoreMenu({ items }: { items: readonly PageButtonAction[] }): ReactEleme
       </MenuTrigger>
       <MenuContent>
         {items.map((item) => (
-          <MenuItem key={item.id} onClick={item.onClick}>
+          <MenuItem
+            key={item.id}
+            onClick={item.onClick}
+            {...(item.href === undefined ? {} : { render: <AppLink href={item.href} /> })}
+          >
             {item.label}
           </MenuItem>
         ))}

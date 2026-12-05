@@ -26,6 +26,21 @@ export const asideNumericTitle: ReactElement = (
   <PageAside title={7} />
 )
 
+export const linkAction: PageAction = {
+  id: 'log',
+  label: 'Log',
+  primary: true,
+  href: 'https://example.com/library',
+}
+
+// @ts-expect-error an action runs onClick or links to href, never both
+export const linkAndClick: PageAction = {
+  id: 'log',
+  label: 'Log',
+  onClick: () => {},
+  href: 'https://example.com/library',
+}
+
 export const validFiveActions: ReactElement = (
   <PageBar actions={[act('a'), act('b'), act('c'), act('d'), act('e')]} />
 )

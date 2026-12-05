@@ -380,6 +380,22 @@ describe('PageBar actions', () => {
     expect(calls).toEqual(['new'])
   })
 
+  test('a link action renders an anchor to its href, not a button', () => {
+    render(
+      <Page>
+        <PageBar
+          actions={[
+            { id: 'log', label: 'Log', primary: true, href: 'https://example.com/library' },
+          ]}
+        />
+      </Page>,
+    )
+    const link = screen.getByRole('link', { name: 'Log' })
+    expect(link.getAttribute('href')).toBe('https://example.com/library')
+    expect(link.getAttribute('data-action-id')).toBe('log')
+    expect(screen.queryByRole('button', { name: 'Log' })).toBeNull()
+  })
+
   test('the primary action is the filled variant, the others are not', () => {
     render(
       <Page>
