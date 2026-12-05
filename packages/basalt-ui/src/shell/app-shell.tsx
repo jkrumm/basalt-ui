@@ -139,7 +139,9 @@ function AsideSheet({ claim }: { claim: AsideClaim }): ReactElement {
  * brand zone over the rail, the breadcrumb strip beside it with the global controls and the global
  * actions at its end) and the rail; one work surface under the strip carries the page, its `PageBar`
  * band as its first line, with the aside and the dock inside it. `frame="panel"` (the default)
- * insets and rounds that surface from `md` up; `frame="flush"` meets the window's edges, as every phone does. It owns the markup (a CSS grid in
+ * insets and rounds that surface from `md` up; `frame="flush"` meets the window's edges, as every phone does. `html` and `body` take the frame's color
+ * (the card on a phone, where an installed iOS app reads its status bar from them), so the app
+ * paints neither. It owns the markup (a CSS grid in
  * `@layer basalt`), so there is nothing to override and nothing to fight. The crumb trail is the nav
  * section, the active item's nav ancestors, every path prefix a nav item or a matched route's
  * `staticData.title` names, the page's `PageBar` `parent`, then its `title` (`core/crumbs.ts`);

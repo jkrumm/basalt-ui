@@ -21,6 +21,23 @@
     text-size-adjust: 100%;
   }
 
+  /* An installed iOS 26+ app colors its status bar from the document background, so the document
+     carries what the shell shows at its edges: the frame, and on a phone (no rail) the card. */
+  @media screen {
+    html:has([data-slot='shell']),
+    body:has([data-slot='shell']) {
+      background-color: var(--basalt-canvas);
+    }
+  }
+
+  /* stylelint-disable-next-line media-feature-name-disallowed-list -- the document has no container to key on; 840px is the shell's md tier */
+  @media screen and (width < 840px) {
+    html:has([data-slot='shell']),
+    body:has([data-slot='shell']) {
+      background-color: var(--basalt-card);
+    }
+  }
+
   /* Mono data text drops its ligatures: `<>` in a facts line is two characters, not a diamond. Reaches
      the mono stack by element (code, kbd, samp, pre), by contract (`data-numeric`, `data-monospace`),
      by a `monospace` family inline style, and by the stack's own var in an inline style. Body
