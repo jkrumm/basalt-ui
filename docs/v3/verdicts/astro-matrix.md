@@ -60,10 +60,10 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | interval-track | IntervalTrack | differs | client:visible | 203.1 kB | 131.9 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 130.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 45.2 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
 | band-strip | BandStrip | differs | client:visible | 197.3 kB | 126.0 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 124.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 368.9 kB | 297.6 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 297.6 kB further (client:idle above the fold). |
+| data-table | DataTable | clean | client:visible | 369.2 kB | 297.9 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 297.6 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 316.4 kB | 245.2 kB | 42.8 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 245.2 kB further (client:idle above the fold). |
-| data-table-body | DataTableBody | clean | client:visible | 357.2 kB | 286.0 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 286.0 kB further (client:idle above the fold). |
+| data-table-body | DataTableBody | clean | client:visible | 357.3 kB | 286.1 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 286.0 kB further (client:idle above the fold). |
 | markdown | Markdown | clean | client:visible | 217.2 kB | 145.9 kB | 42.8 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 145.9 kB further (client:idle above the fold). |
 | code-block | CodeBlock | clean | client:visible | 173.0 kB | 101.8 kB | 42.8 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 101.8 kB further (client:idle above the fold). |
 | article-layout | ArticleLayout, Prose | clean | client:visible | 138.3 kB | 67.1 kB | 43.3 kB | Static picture first, the island adds behaviour: the scroll-spy TOC and reading progress need JS. client:visible, up to 67.1 kB further (client:idle above the fold). |
@@ -119,7 +119,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 |-|-|-|-|-|-|-|
 | ui | 26 | 0 | 144.0 kB | 262.4 kB | 262.3 kB | 262.3 kB |
 | cards | 9 | 0 | 144.5 kB | 163.5 kB | 163.4 kB | 163.4 kB |
-| table | 4 | 0 | 369.2 kB | 386.7 kB | 386.6 kB | 386.6 kB |
+| table | 4 | 0 | 369.5 kB | 386.9 kB | 386.8 kB | 386.8 kB |
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
 | page | 19 | 0 | 218.7 kB | 315.0 kB | 314.9 kB | 409.6 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
@@ -185,10 +185,10 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - interval-track: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
 - sparkline: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - band-strip: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
-- data-table: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
+- data-table: Issue 5088: the entity and meter width option, nested.blank and the row text tier rule grow the table chunk, measured in CI
 - static-table: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - table-toolbar: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- data-table-body: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
+- data-table-body: Issue 5088: the entity and meter width option, nested.blank and the row text tier rule grow the table chunk, measured in CI
 - markdown: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - code-block: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - article-layout: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
@@ -237,7 +237,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - stepper: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - family ui: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - family cards: Issue 4944: EventList items take href or onClick (link, standard menu actions) and a calendar day (zoned conversion), shared with step-rail through the event model chunk
-- family table: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
+- family table: Issue 5088: the entity and meter width option, nested.blank and the row text tier rule grow the table chunk, measured in CI
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family page: Issue 5081: the fill prop on Card adds a few bytes to the card chunk of the page family
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
