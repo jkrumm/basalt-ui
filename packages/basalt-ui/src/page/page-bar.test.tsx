@@ -317,6 +317,10 @@ describe('PageBar connection', () => {
       </Page>,
     )
     expect(alone.container.querySelector('[data-slot="page-bar"]')).not.toBeNull()
+    // Alone at the bar's end it keeps its word on a phone.
+    const lone = alone.container.querySelector('[data-slot="connection-indicator"]')!
+    expect(lone.className).toContain('max-md:only:[&_[data-word]]:not-sr-only')
+    expect(lone.querySelector('[data-word]')?.textContent).toBeTruthy()
   })
 
   test('without the prop no indicator is drawn', () => {

@@ -82,10 +82,11 @@ export function Card({ flush, className, render, ref, ...props }: CardProps): Re
       ...props,
       'data-slot': 'card',
       'data-surface': 'card',
-      // A `CardLink` child positions the card and gives it a hover fill; the classes are the part's, not the surface recipe's.
+      // A `CardLink` positions the card and gives it a hover fill, at any depth: a link wrapped in a
+      // body row still covers the whole card. The classes are the part's, not the surface recipe's.
       className: cn(
         cardVariants({ flush }),
-        'has-[>[data-slot=card-link]]:relative has-[>[data-slot=card-link]]:transition-colors has-[>[data-slot=card-link]]:hover:bg-accent motion-reduce:transition-none',
+        'has-[[data-slot=card-link]]:relative has-[[data-slot=card-link]]:transition-colors has-[[data-slot=card-link]]:hover:bg-accent motion-reduce:transition-none',
         className,
       ),
     },
@@ -197,7 +198,8 @@ export function CardLink({ href, label, className }: CardLinkProps): ReactElemen
       href={href}
       aria-label={label}
       className={cn(
-        'absolute inset-0 z-1 rounded-[inherit] focus-ring focus-visible:-outline-offset-2',
+        // The card's radius by name: an inherited one is 0 when the link sits in a body row.
+        'absolute inset-0 z-1 rounded-card focus-ring focus-visible:-outline-offset-2',
         className,
       )}
     />

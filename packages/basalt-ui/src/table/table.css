@@ -2299,6 +2299,10 @@
   [data-slot='table-root'][data-variant='grid'][data-fill] [data-slot='table-row'] > :last-child {
     border-inline-end-width: 1px !important;
   }
+  /* a list row's divider is no part of the message row: under a held empty body it floats mid-void */
+  [data-slot='table-root'] [data-slot='table-row']:has(> [data-message]) {
+    box-shadow: none !important;
+  }
   /* an empty or failed grid's message is centred across the scroller, past the columns its cell spans */
   [data-slot='table-root'] [data-slot='table-cell'][data-message] {
     overflow: visible;

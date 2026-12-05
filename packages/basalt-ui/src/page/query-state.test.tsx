@@ -182,15 +182,19 @@ describe('offline', () => {
 })
 
 describe('loading', () => {
-  test('a pending query is a spinner named Loading', () => {
+  test('a pending query is a status named Loading', () => {
     show(result({ isPending: true }))
-    expect(screen.getByRole('status', { name: 'Loading' })).toBeDefined()
+    expect(screen.getByRole('status', { name: 'Loading…' })).toBeDefined()
     expect(body()).toBeNull()
   })
 
-  test('the loading phase is the same spinner', () => {
+  test('without `skeleton` it draws rows, fewer in a section', () => {
     show('loading')
     expect(tag()).toBe('loading')
+    expect(document.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(6)
+    cleanup()
+    show('loading', { tier: 'section' })
+    expect(document.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(3)
   })
 
   test('a pending query is loading even with `empty` set', () => {
@@ -199,7 +203,7 @@ describe('loading', () => {
     expect(tag()).toBe('loading')
   })
 
-  test('`skeleton` replaces the spinner', () => {
+  test('`skeleton` replaces the rows', () => {
     show('loading', { skeleton: <div data-testid="skel" /> })
     expect(screen.getByTestId('skel')).toBeDefined()
     expect(screen.queryByRole('status')).toBeNull()
@@ -386,9 +390,9 @@ describe('the tier', () => {
 })
 
 describe('server render', () => {
-  test('a loading query renders the spinner markup', () => {
+  test('a loading query renders the skeleton markup', () => {
     expect(renderToString(<QueryState phase="loading">{BODY}</QueryState>)).toContain(
-      'data-slot="spinner"',
+      'data-slot="skeleton"',
     )
   })
 

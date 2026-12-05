@@ -350,7 +350,7 @@ export function AppShell<N extends DefinedNav>({
   const header = (
     <Header
       brand={brand}
-      breadcrumb={<Crumbs trail={crumbs} />}
+      breadcrumb={<Crumbs trail={crumbs} compact={sizeClass === 'compact'} />}
       globalControls={globalControls}
       globalActions={globalActions}
       asideTrigger={aside}

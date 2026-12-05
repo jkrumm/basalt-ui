@@ -57,12 +57,22 @@ describe('card module', () => {
     const link = getByRole('link', { name: 'Fix the login redirect' })
     expect(link.getAttribute('href')).toBe('https://example.com/4')
     expect(link.className).toContain('absolute inset-0')
+    expect(container.firstElementChild?.className).toContain('has-[[data-slot=card-link]]:relative')
     expect(container.firstElementChild?.className).toContain(
-      'has-[>[data-slot=card-link]]:relative',
+      'has-[[data-slot=card-link]]:hover:bg-accent',
     )
-    expect(container.firstElementChild?.className).toContain(
-      'has-[>[data-slot=card-link]]:hover:bg-accent',
+  })
+
+  test('a link wrapped in a body row keeps the card radius on its ring', () => {
+    const { getByRole } = render(
+      <Card flush>
+        <div>
+          <CardLink href="https://example.com/4" label="Open 4" />
+        </div>
+      </Card>,
     )
+    expect(getByRole('link').className).toContain('rounded-card')
+    expect(getByRole('link').className).not.toContain('rounded-[inherit]')
   })
 
   test('flush drops the padding', () => {

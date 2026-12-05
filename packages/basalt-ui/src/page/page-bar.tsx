@@ -716,7 +716,11 @@ export function PageBar<K extends string = string, L extends string = string>({
               </div>
             )}
             {connection !== undefined && (
-              <ConnectionIndicator connection={connection} className="shrink-0" />
+              // Alone at the bar's end the phone has room for the word: a lone ring says nothing.
+              <ConnectionIndicator
+                connection={connection}
+                className="shrink-0 max-md:only:[&_[data-word]]:not-sr-only"
+              />
             )}
             {refresh !== undefined && <RefreshButton {...refresh} />}
             {layout !== undefined && <LayoutToggle layout={layout} />}

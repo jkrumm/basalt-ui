@@ -9,7 +9,7 @@ import { resolveFrame, retryOf as retryOfRefetch } from '../core/phase'
 import type { Empty } from '../core/phase'
 import type { Phase, QueryStateLike } from '../core/ports'
 import { buttonVariants } from '../ui/button'
-import { Spinner } from '../ui/skeleton'
+import { Skeleton } from '../ui/skeleton'
 import { EmptyState } from './empty-state'
 import { errorCause, RETRY_KEY } from './error-cause'
 
@@ -37,7 +37,7 @@ export type QueryStateProps = {
    * which keep their own line.
    */
   label?: string
-  /** Replaces the default spinner while loading, e.g. a skeleton in the loaded shape. */
+  /** Replaces the default rows while loading: a skeleton in the loaded shape. */
   skeleton?: ReactNode
   /** Rendered when there is data worth showing. */
   children?: ReactNode
@@ -51,6 +51,17 @@ const isQueryResult = (phase: QueryStateProps['phase']): phase is QueryResultLik
 const retryOf = (phase: QueryStateProps['phase']): (() => void) | undefined => {
   if (!isQueryResult(phase) || phase.refetch === undefined) return undefined
   return retryOfRefetch(phase.refetch)
+}
+
+/** The loading default: rows, since the wrapper cannot know the loaded shape. */
+function LoadingRows({ tier, label }: { tier: 'page' | 'section'; label: string }): ReactElement {
+  return (
+    <output aria-label={label} aria-busy="true" className="flex min-w-0 flex-col gap-2">
+      {Array.from({ length: tier === 'page' ? 6 : 3 }, (_, i) => (
+        <Skeleton key={i} className="h-11 w-full" />
+      ))}
+    </output>
+  )
 }
 
 function Notice({
@@ -122,11 +133,7 @@ export function QueryState({
       </Notice>
     )
   } else if (resolved.tag === 'loading') {
-    body = skeleton ?? (
-      <div className={cn('flex justify-center', tier === 'page' ? 'py-16' : 'py-8')}>
-        <Spinner />
-      </div>
-    )
+    body = skeleton ?? <LoadingRows tier={tier} label={t('common.loading')} />
   } else if (resolved.tag === 'error') {
     const { kind, message, retry } = resolved
     const { key, detail } = errorCause(kind, message)

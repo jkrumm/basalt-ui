@@ -37,6 +37,13 @@ describe('table.css', () => {
     expect(rule?.[1]).toContain('position: relative')
   })
 
+  test('the empty or failed message row draws no list divider', () => {
+    const rule = withoutComments.match(
+      /\[data-slot='table-row'\]:has\(> \[data-message\]\) \{([^}]*)\}/,
+    )
+    expect(rule?.[1]).toContain('box-shadow: none !important')
+  })
+
   test('a pinned or tick cell takes the surface the table sits on, never the bare canvas', () => {
     const rule = withoutComments.match(
       /\[data-slot='table-cell'\]:is\(\[data-pin\], \[data-kind='tick'\], \[data-kind='row-number'\]\) \{([^}]*)\}/,
@@ -102,7 +109,8 @@ describe('table.css', () => {
   // 10,485 with a walked spark's reading floating over its mark on a phone card in the four tiers (Issue 4062).
   // 10,682 with a phone card's third meta value on a line of its own in the four tiers (Issue 4852).
   // 10,815 with a loading phone row's bars sized and on their value's line in the four tiers (Issue 4891).
-  test('stays small: under 10,850 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(10_850)
+  // 10,878 with the message row of an empty or failed phone list drawing no divider (Issue 4948).
+  test('stays small: under 10,900 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(10_900)
   })
 })

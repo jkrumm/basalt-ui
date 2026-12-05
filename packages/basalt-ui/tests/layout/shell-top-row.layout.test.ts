@@ -159,13 +159,26 @@ layout('the frame top row on the playground', () => {
     ])
   })
 
-  test('390: the phone header keeps the nearest ancestor and the leaf', async () => {
-    const trail = await trailOf(await open('/ref/suppliers/sup-1', PHONE, SUPPLIER))
-    expect(trail).toEqual([
+  test('390: the phone header keeps a way back and a leaf it does not cut', async () => {
+    const page = await open('/ref/suppliers/sup-1', PHONE, SUPPLIER)
+    // The ancestor is a chevron named by its label, so no separator.
+    expect(await trailOf(page)).toEqual([
       { text: 'Parts', link: '/ref/parts' },
-      { text: '/', link: null },
       { text: SUPPLIER, link: null },
     ])
+    const cut = await page.raw.evaluate(() => {
+      const leaf = document.querySelector<HTMLElement>('[data-slot="page-breadcrumb-leaf"]')!
+      const back = document.querySelector<HTMLElement>('a[data-slot="page-breadcrumb-parent"]')!
+      return {
+        x: leaf.scrollWidth - leaf.clientWidth,
+        y: leaf.scrollHeight - leaf.clientHeight,
+        back: back.getBoundingClientRect().width,
+      }
+    })
+    expect(cut.x, 'the leaf is not cut across').toBeLessThanOrEqual(0)
+    // 1 px of line-box rounding; a third, clamped line would overflow by 18.
+    expect(cut.y, 'the leaf is not cut down').toBeLessThanOrEqual(1)
+    expect(cut.back, 'the way back is the chevron alone').toBe(24)
   })
 
   test("1800: the strip's trailing slot holds the app's typed global actions", async () => {
