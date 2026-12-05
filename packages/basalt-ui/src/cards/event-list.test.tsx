@@ -160,6 +160,33 @@ describe('EventList period groups, faces, rail and folding', () => {
   })
 })
 
+describe('EventList entries read whole', () => {
+  const note =
+    'Dressed it twice.\nThe first try slipped under load. The second held for ten minutes.'
+
+  test('an entry with no title is its body, whole, with a verdict and no fold', () => {
+    const { container, queryByRole } = draw({
+      items: [{ id: 'n', at: '2026-09-02', body: note, status: { tone: 'good', label: 'Held' } }],
+    })
+    const line = container.querySelector('[data-slot="event-list-line"]')!
+    expect(line.textContent).toBe(note)
+    expect(line.className).toContain('whitespace-pre-line')
+    expect(line.className).not.toContain('truncate')
+    expect(container.querySelector('[data-slot="status"]')?.textContent).toBe('Held')
+    expect(container.querySelector('[data-slot="event-list-body"]')).toBeNull()
+    expect(queryByRole('button', { name: 'More' })).toBeNull()
+  })
+
+  test('a body-only entry that opens keeps its text whole inside the control', () => {
+    const { getByRole } = draw({
+      items: [{ id: 'n', at: '2026-09-02', body: note, onClick: () => {} }],
+    })
+    const target = getByRole('button', { name: /Dressed it twice/ })
+    expect(target.className).toContain('whitespace-pre-line')
+    expect(target.className).not.toContain('truncate')
+  })
+})
+
 describe('EventList', () => {
   test('groups by day with Today, Yesterday and dated headers, counts and list semantics', () => {
     const { container, getAllByRole } = draw()

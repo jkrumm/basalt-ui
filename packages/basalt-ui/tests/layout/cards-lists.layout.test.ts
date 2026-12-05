@@ -296,6 +296,23 @@ layout('BarList and EventList', () => {
         )
       })
 
+      test('an event with no title reads whole: nothing clipped, its paragraphs on their own lines', async () => {
+        const page = await open(viewport)
+        const read = await page.raw.evaluate(() => {
+          const line = document.querySelector<HTMLElement>(
+            '[data-testid="cl-event-note"] [data-slot="event-list-line"]',
+          )!
+          return {
+            clipped:
+              line.scrollWidth > line.clientWidth + 1 || line.scrollHeight > line.clientHeight + 1,
+            lines:
+              line.getBoundingClientRect().height / parseFloat(getComputedStyle(line).lineHeight),
+          }
+        })
+        expect(read.clipped).toBe(false)
+        expect(read.lines).toBeGreaterThanOrEqual(2)
+      })
+
       test('the active RowList row is one surface under its link and its buttons, without moving them', async () => {
         const page = await open(viewport)
         const row = within('cl-row-active', '[data-slot="row-list-row"]')

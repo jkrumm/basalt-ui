@@ -640,6 +640,17 @@
       "manual": true,
       "note": "a query whose settled data is an object cannot measure an empty that has no when: the cell draws its figure and a development warning names the cell, so an unconditional empty over an object result never replaces the figure; a filtered empty and a frame given a Phase still apply as given",
       "verify": "a cell whose object result has rows draws its figure"
+    },
+    {
+      "id": "cards-eventlist-title-optional",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/cards#EventList.items",
+      "to": "item.title is optional: read item.title ?? item.body ?? '' where the app reads an entry's text back",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "an entry without a title is its body, printed whole, so EventListItem requires title or body; code that reads title from an item (an action's run, a label) now gets string | undefined",
+      "verify": "tsc"
     }
   ],
   "tokens": {
