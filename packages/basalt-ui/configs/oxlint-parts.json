@@ -78,6 +78,7 @@
         "InputGroup": "div",
         "Inset": "div",
         "Kbd": "kbd",
+        "Lightbox": "div",
         "MenuCheckboxItem": "MenuCheckboxItem",
         "MenuContent": "div",
         "MenuGroup": "div",
@@ -518,6 +519,12 @@
             "allow": ["layout"],
             "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
             "message": "Kbd owns its height and display: eject it (basalt-ui eject kbd) to change them."
+          },
+          {
+            "pattern": "^Lightbox$",
+            "allow": ["layout"],
+            "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+            "message": "Lightbox owns its height and display: eject it (basalt-ui eject lightbox) to change them."
           },
           {
             "pattern": "^MenuContent$",

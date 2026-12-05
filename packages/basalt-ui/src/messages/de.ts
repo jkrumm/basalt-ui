@@ -94,6 +94,8 @@ export const de: BasaltMessages = {
   'toast.viewport': 'Benachrichtigungen',
   'toast.undo': 'Rückgängig',
   'toast.details': 'Details',
+  'lightbox.pictures': 'Bilder',
+  'lightbox.position': (f, n, total) => `${f.number(n)} von ${f.number(total)}`,
 
   // base
   'base.spinner.loading': 'Lädt',

@@ -53,6 +53,7 @@ export const SLOTS = {
   'info-hint': ['info-hint'],
   input: ['input'],
   kbd: ['kbd'],
+  lightbox: ['lightbox'],
   menu: [
     'menu-trigger',
     'menu-content',

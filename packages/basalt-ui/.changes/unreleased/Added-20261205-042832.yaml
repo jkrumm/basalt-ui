@@ -1,0 +1,5 @@
+kind: Added
+body: '`Lightbox` (`basalt-ui/ui/lightbox`): a full-screen picture viewer with caption, counter, previous and next buttons, thumbnails, arrow-key and swipe paging; the caller holds `open` and `index`.'
+time: 2026-12-05T04:28:32.74407+01:00
+custom:
+    Issues: "4973"

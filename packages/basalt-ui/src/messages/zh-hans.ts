@@ -93,6 +93,8 @@ export const zhHans: BasaltMessages = {
   'toast.viewport': '通知',
   'toast.undo': '撤销',
   'toast.details': '详情',
+  'lightbox.pictures': '图片',
+  'lightbox.position': (f, n, total) => `第 ${f.number(n)} 张，共 ${f.number(total)} 张`,
 
   // base
   'base.spinner.loading': '加载中',

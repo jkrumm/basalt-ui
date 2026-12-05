@@ -1,0 +1,43 @@
+---
+name: Lightbox
+use when: 'a picture, a step photo or a gallery opens full size and pages by key, button, swipe or thumbnail'
+never when: 'the content is not pictures (use `Dialog` with `size='wide'`) or the pictures sit in the page and need no full-screen (use a `CardGrid`)'
+instead: [Dialog, CardGrid]
+subpath: basalt-ui/ui/lightbox
+peers: []
+slots: [lightbox]
+---
+
+# Lightbox
+
+A full-screen picture viewer: one picture at a time with its caption, a "3 of 12" counter,
+previous and next buttons, a strip of thumbnails, and Escape or the corner close to leave. It
+pages by the arrow keys (Home and End jump to the ends) and by a sideways swipe, in reading
+direction, and it stops at the first and last picture. The caller holds `open` and `index`, so
+a grid of thumbnails opens it on the one that was tapped. Built on `Dialog`: focus is trapped,
+the page behind is inert, and the neighbours of the shown picture are fetched ahead.
+
+## Props
+
+### `Lightbox`
+
+```ts
+Lightbox({ items, index, onIndexChange, open, onOpenChange, label, thumbnails, }: LightboxProps): ReactElement | null
+  items: readonly LightboxItem[]  // The pictures, in order
+  index: number  // The picture shown
+  onIndexChange: (index: number) => void
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  label: string  // The viewer's accessible name and its visible title: "Step photos"
+  thumbnails?: boolean  // The strip of thumbnails under the picture
+```
+
+## `lightboxVariants`
+
+Part `lightbox`.
+
+No variant axes.
+
+## Slots
+
+- `lightbox`
