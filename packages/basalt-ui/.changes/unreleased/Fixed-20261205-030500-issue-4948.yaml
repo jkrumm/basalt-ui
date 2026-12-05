@@ -1,0 +1,5 @@
+kind: Fixed
+body: "Shipped parts pass the shipped design reviewer: `QueryState` loads as a column of rows instead of a spinner; a `CardLink` that sits in a body row still gives its card the hover fill and a rounded focus ring; on a phone the header draws the parent as a back chevron and wraps the page title onto two lines, and a `ConnectionIndicator` alone at the page bar's end keeps its word; an empty or failed phone list table draws no stray rule. The reviewer rubric no longer charges a held table body, the phone nav's badges or a stat's one-line error."
+time: 2026-12-05T03:05:00+01:00
+custom:
+    Issues: "4948"
