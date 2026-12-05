@@ -75,7 +75,7 @@ Tailwind-only aliases: `primary`/`primary-foreground` = ink/canvas; `secondary` 
 | canvas | `bg`                         | 15.7 `#27272a` | 94.5 `#efeff3` | Page, table head                        |
 | inset  | `field`                      | 15.7 `#27272a` | 94.5 `#efeff3` | The reading surface: data, rows, charts |
 | field  | `FIELD_TONE_V3`              | 22.7 `#363639` | 99 `#fcfcff`   | The fill of a form field                |
-| card   | `subtle` dark, `panel` light | 20.9 `#323235` | 97 `#f6f6fa`   | Ringed frame, header and footer bands   |
+| card   | `subtle` dark, `panel` light | 20.9 `#323235` | 97 `#f6f6fa`   | Lifted frame, header and footer bands   |
 | raised | `elevated`                   | 23.6 `#38383b` | 97.8 `#f8f8fc` | Controls, tiles, popovers, chips        |
 
 ```
