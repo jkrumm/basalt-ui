@@ -4,11 +4,27 @@
  * caller (the provider's time zone), passed in as `dayOf`.
  */
 
-export const toInstant = (at: Date | number): Date => (at instanceof Date ? at : new Date(at))
+import type { CalendarDate } from '../core/format'
+import { isCalendarDate, zonedInstant } from '../core/zoned'
+
+/** An instant, or a day with no time of day: `2026-07-18`. */
+export type EventWhen = Date | number | CalendarDate
+
+/**
+ * The instant an entry is read at. A day is its noon in `timeZone`, so it falls on itself in the
+ * formatter's zone whatever the offset; a string that names no day is an invalid date.
+ */
+export function toInstant(at: EventWhen, timeZone?: string): Date {
+  if (typeof at !== 'string') return at instanceof Date ? at : new Date(at)
+  if (!isCalendarDate(at)) return new Date(Number.NaN)
+  const zone =
+    timeZone === 'host' ? new Intl.DateTimeFormat().resolvedOptions().timeZone : (timeZone ?? 'UTC')
+  return new Date(zonedInstant(at, zone, 12 * 60))
+}
 
 export const isInstant = (at: Date): boolean => Number.isFinite(at.getTime())
 
-export type EventGroup<T extends { readonly at: Date | number }> = {
+export type EventGroup<T extends { readonly at: EventWhen }> = {
   /** The run's first real instant, or an invalid date for a list with none. */
   readonly day: Date
   /** The day key plus the run's occurrence, so a same-day prepend keeps every group's identity. */
@@ -21,14 +37,15 @@ export type EventGroup<T extends { readonly at: Date | number }> = {
  * of its own: it joins the run before it, or (leading) the first real run that follows. A list with
  * no real instant at all is one group on an invalid day, which renders without a header.
  */
-export function groupByDay<T extends { readonly at: Date | number }>(
+export function groupByDay<T extends { readonly at: EventWhen }>(
   items: readonly T[],
   dayOf: (at: Date) => string,
+  timeZone?: string,
 ): EventGroup<T>[] {
   const runs: { day: Date; key: string; items: T[] }[] = []
   const leading: T[] = []
   for (const item of items) {
-    const at = toInstant(item.at)
+    const at = toInstant(item.at, timeZone)
     const last = runs[runs.length - 1]
     if (!isInstant(at)) {
       if (last === undefined) leading.push(item)

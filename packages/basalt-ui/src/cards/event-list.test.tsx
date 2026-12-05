@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
+import { IntlScope } from '../core/provider-props'
 import { EventList } from './event-list'
 import type { EventListProps } from './event-list'
 import { resetLargeFeedWarning } from './event-list-model'
@@ -299,5 +300,60 @@ describe('EventList on the server', () => {
     expect(html).not.toContain('Yesterday')
     expect(html).toContain('data-slot="event-list-row"')
     expect(html).not.toContain('tabindex')
+  })
+})
+
+describe('EventList dated records with a target', () => {
+  const entry = { id: 'j1', at: '2026-07-18', title: 'Bowline' } as const
+
+  test('a day draws no time and is headed by that day in any zone', () => {
+    for (const timeZone of ['Pacific/Kiritimati', 'Pacific/Pago_Pago', 'Europe/Berlin']) {
+      const { container } = render(
+        <IntlScope timeZone={timeZone}>
+          <EventList title="Journal" items={[entry]} now={NOW} />
+        </IntlScope>,
+      )
+      expect(container.querySelector('[data-slot="event-list-time"]')).toBeNull()
+      expect(container.querySelector('[data-slot="event-list-header"]')?.textContent).toBe(
+        'Sat, Jul 18, 2026· 1 event',
+      )
+      cleanup()
+    }
+  })
+
+  test('under a period heading a day names itself, without a time', () => {
+    const { container } = draw({ items: [entry], group: 'period' })
+    const time = container.querySelector('[data-slot="event-list-time"]')
+    expect(time?.textContent).toBe('Jul 18')
+    expect(time?.getAttribute('datetime')).toBe('2026-07-18')
+  })
+
+  test('a string that names no day is a dash', () => {
+    const { container } = draw({ items: [{ ...entry, at: '2026-02-31' }] })
+    expect(container.querySelector('[data-slot="event-list-time"]')?.textContent).toBe('—')
+  })
+
+  test('href makes the title a link over the row; onClick a button', () => {
+    let opened = 0
+    const { getByRole } = draw({
+      items: [
+        { ...entry, href: 'https://example.com/journal/1' },
+        { id: 'j2', at: '2026-07-17', title: 'Hitch', onClick: () => opened++ },
+      ],
+    })
+    const link = getByRole('link', { name: 'Bowline' })
+    expect(link.getAttribute('href')).toBe('https://example.com/journal/1')
+    expect(link.className).toContain('after:inset-0')
+    fireEvent.click(getByRole('button', { name: 'Hitch' }))
+    expect(opened).toBe(1)
+  })
+
+  test('an image with no name draws the face alone', () => {
+    const { container } = draw({
+      items: [{ ...entry, actor: { src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' } }],
+    })
+    // A rounded square, not a person's circle: there is no person.
+    expect(container.querySelector('[data-slot="avatar"]')?.className).toContain('rounded-chip')
+    expect(container.querySelector('[data-slot="event-list-line"]')?.textContent).toBe('Bowline')
   })
 })

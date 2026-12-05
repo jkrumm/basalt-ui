@@ -259,6 +259,43 @@ layout('BarList and EventList', () => {
         expectNoHorizontalOverflow(await page.horizontalOverflow(), 'the inline actions', viewport)
       })
 
+      test('an event with a target opens from its whole row and by Enter, its fold stays above', async () => {
+        const page = await open(viewport)
+        const probe = within('cl-event-link', '[data-slot="event-list-row"]')
+        await page.raw.evaluate(
+          (selector) => document.querySelector(selector)!.scrollIntoView({ block: 'center' }),
+          probe,
+        )
+        // What a tap lands on: the row's bare bottom corner, its body text and its fold.
+        const read = await page.raw.evaluate((selector) => {
+          const slotAt = (el: Element, x: number, y: number): string | null =>
+            document.elementFromPoint(x, y)?.closest('[data-slot]')?.getAttribute('data-slot') ??
+            (el.contains(document.elementFromPoint(x, y)) ? 'row' : null)
+          return [...document.querySelectorAll(selector)].map((row) => {
+            const box = row.getBoundingClientRect()
+            const body = row.querySelector('[data-slot="event-list-body"]')!.getBoundingClientRect()
+            const fold = row.querySelector('[data-slot="event-list-fold"]')?.getBoundingClientRect()
+            return {
+              corner: slotAt(row, box.left + 4, box.bottom - 4),
+              body: slotAt(row, body.left + 4, body.top + body.height / 2),
+              fold: fold && slotAt(row, fold.left + fold.width / 2, fold.top + fold.height / 2),
+              time: row.querySelector('[data-slot="event-list-time"]') !== null,
+            }
+          })
+        }, probe)
+        const target = 'event-list-target'
+        expect(read).toEqual([
+          { corner: target, body: target, fold: undefined, time: false },
+          { corner: target, body: target, fold: 'event-list-fold', time: false },
+        ])
+        const button = within('cl-event-link', 'button[data-slot="event-list-target"]')
+        await page.raw.focus(button)
+        await page.raw.keyboard.press('Enter')
+        expect(await page.raw.evaluate(() => document.body.getAttribute('data-opened'))).toBe(
+          'button',
+        )
+      })
+
       test('the active RowList row is one surface under its link and its buttons, without moving them', async () => {
         const page = await open(viewport)
         const row = within('cl-row-active', '[data-slot="row-list-row"]')
