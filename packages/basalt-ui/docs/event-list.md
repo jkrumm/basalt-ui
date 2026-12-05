@@ -5,19 +5,21 @@ never when: 'the rows are compared by columns (use a table) or ranked by one num
 instead: [Schedule, IntervalTrack, DataTable]
 subpath: basalt-ui/cards
 peers: []
-slots: [event-list, event-list-body, event-list-chip, event-list-connector, event-list-day, event-list-fold, event-list-header, event-list-line, event-list-more, event-list-pin, event-list-row, event-list-time]
+slots: [event-list, event-list-body, event-list-chip, event-list-connector, event-list-day, event-list-fold, event-list-header, event-list-line, event-list-more, event-list-pin, event-list-row, event-list-target, event-list-time]
 ---
 
 # EventList
 
 A feed of things that happened, headed by day or (`group="period"`) by This week, Earlier this month,
 month and year: a leading glyph or the actor's face joined to the next entry by a connector, the
-actor and a sentence on line one, the time, a body and chips on line two. A long body folds to one
-line with an expander. It reads in order; a table compares rows. It holds one
+actor and a sentence on line one, the time, a body and chips on line two. An item with `href` or
+`onClick` opens from anywhere on its row, and one dated by a day (`at: '2026-07-18'`) draws no time.
+A long body folds to one line with an expander. It reads in order; a table compares rows. It holds one
 body height at every phase and scrolls past `bodyRows`. It never windows: it shows `pageSize` rows
 and a "Show more" control, and warns once in development above 200 rows.
-Context menu: a right click, a long press or Shift+F10 on an event lists its `actions`; without
-any the browser menu stays.
+Context menu: a right click, a long press or Shift+F10 on an event lists its `actions`, then Open
+for one with `href` or `onClick`, Open in new tab and Copy link for one with `href`; an event with
+none of them keeps the browser's menu.
 
 ## Signature
 
@@ -53,4 +55,5 @@ EventList(props: EventListProps): ReactElement
   items={[{ id: 'e1', at: Date.now(), actor: 'Ada', title: 'merged #482', chips: ['main'] }]}
   phase={query}
 />
+<EventList title="Journal" items={[{ id: 'j1', at: '2026-07-18', title: 'Bowline', href: 'https://example.com/j/1' }]} />
 ```

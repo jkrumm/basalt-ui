@@ -139,7 +139,6 @@ const EXEMPT: Exemption[] = [
   { file: 'cards/flow-canvas.tsx', text: 'bad', reason: 'a tone name' },
   { file: 'cards/event-list.tsx', text: 'weekday', reason: 'an Intl option value' },
   { file: 'cards/event-list.tsx', text: 'short', reason: 'an Intl option value' },
-  { file: 'cards/event-list.tsx', text: 'day', reason: 'an Intl option value' },
   { file: 'cards/mail-thread.tsx', text: 'day', reason: 'an Intl option value' },
   { file: 'cards/data-panel.tsx', text: 'button, select, input', reason: 'a CSS selector' },
   { file: 'cards/stat-cell.tsx', text: 'href', reason: 'a discriminant of an action union' },

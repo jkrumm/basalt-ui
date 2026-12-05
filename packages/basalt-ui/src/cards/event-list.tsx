@@ -1,12 +1,15 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import type { LiHTMLAttributes, MouseEvent, PointerEvent, ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { AppLink } from '../core/link'
+import type { CalendarDate } from '../core/format'
 import { NO_STORE, scopeOf, storeOf } from '../core/focus-store'
 import { indexById, markedRow } from '../core/list-link'
 import type { Action } from '../core/action'
 import { ObjectMenu } from '../core/object-menu'
 import type { ObjectMenuTrigger } from '../core/object-menu'
-import { bindActions } from '../core/standard-actions'
+import { bindActions, elementTarget } from '../core/standard-actions'
+import { useStandardActions } from '../core/use-standard-actions'
 import { useFormat } from '../core/format'
 import { useIntl } from '../core/provider-props'
 import { lists } from '../core/messages/lists'
@@ -19,7 +22,7 @@ import { Avatar } from '../ui/avatar'
 import { Card, CardBand, CardPhase, Inset } from '../ui/card'
 import { bodyHeight, listRows, ScrollRegion } from './bar-list-scroll'
 import type { ListRows } from './bar-list-scroll'
-import type { FrameHead } from './contract'
+import type { CardTarget, FrameHead } from './contract'
 import {
   groupByDay,
   isInstant,
@@ -31,21 +34,35 @@ import {
 import type { Period } from './event-list-model'
 import { usePeriodLabel } from './period-label'
 
-/** Who did it, with a face: the name prints beside it, the face is drawn in the lead column. */
-export type EventActor = {
-  name: string
-  /** An image URL; until it loads, and if it fails, the initials or the icon stay. */
-  src?: string
+/**
+ * Who did it, with a face: the name prints beside it, the face is drawn in the lead column. An image
+ * with no name is the entry's own picture: only the face draws.
+ */
+export type EventActor = (
+  | {
+      name: string
+      /** An image URL; until it loads, and if it fails, the initials or the icon stay. */
+      src?: string
+    }
+  | { name?: never; src: string }
+) & {
   icon?: IconComponent
-  /** `person` (default) is a circle, `object` a rounded square: a system or a company. */
+  /** `person` (default with a name) is a circle, `object` (default without) a rounded square. */
   shape?: 'person' | 'object'
 }
 
-/** One event. Declared here because `src/cards/contract.ts` has no `EventList` entry yet. */
-export type EventListItem = {
+/**
+ * One event: a link, a button or inert. Declared here because `src/cards/contract.ts` has no
+ * `EventList` entry yet.
+ */
+export type EventListItem = CardTarget & {
   /** The row's identity: unique and stable. */
   id: string
-  at: Date | number
+  /**
+   * An instant, or a day (`'2026-07-18'`) for a record with no time of day: it is headed by that day
+   * in every time zone and draws no clock time.
+   */
+  at: Date | number | CalendarDate
   /** A name, or a name with a face (an `Avatar` leads the row, in place of `icon`). */
   actor?: string | EventActor
   /** What happened, one line; it truncates, never wraps. */
@@ -123,9 +140,13 @@ function usePinned(focus: ListFocus<{ readonly id: string }> | undefined): numbe
   )
 }
 
-/** The row's share of the `focus`, and the button that makes a pinning row reachable by key. */
+/**
+ * The row's share of the `focus`: its props, what its own link or button does on focus and blur, and
+ * the button that makes a pinning row reachable by key.
+ */
 type RowLink = {
   props: LiHTMLAttributes<HTMLLIElement> & { ref: (element: Element | null) => void }
+  focus: { enter: () => void; leave: () => void } | undefined
   pin: { pinned: boolean; enter: () => void; leave: () => void } | undefined
 }
 
@@ -136,14 +157,17 @@ type RowLink = {
 function rowLinks(
   focus: ListFocus<{ readonly id: string }>,
   pinned: number | null,
-): (id: string) => RowLink {
+): (id: string, opens: boolean) => RowLink {
   const store = storeOf(focus)
   const indexes = indexById(scopeOf(focus).items, idOf)
   const release = (): void => store.release(() => store.set(null))
-  return (id) => {
+  // A row that opens something is that link or button: its click never pins as well.
+  return (id, opens) => {
     const index = indexes.get(id)
     const item = markedRow(store, index === undefined ? [] : [index], true)
-    const click = item.onClick
+    const click = opens ? undefined : item.onClick
+    const focusOf =
+      index === undefined ? undefined : { enter: () => store.set(index), leave: release }
     return {
       props: {
         'data-chart-mark': '',
@@ -165,13 +189,18 @@ function rowLinks(
           },
         }),
       } as RowLink['props'],
+      focus: focusOf,
       pin:
-        click === undefined || index === undefined
+        click === undefined || focusOf === undefined
           ? undefined
-          : { pinned: pinned === index, enter: () => store.set(index), leave: release },
+          : { pinned: pinned === index, ...focusOf },
     }
   }
 }
+
+/** A title that is a control (a link, a button, the pin): one truncated line with its own ring. */
+const TITLE =
+  'm-0 min-h-6 max-w-full cursor-pointer truncate rounded-chip border-0 bg-transparent p-0 text-left text-sm text-foreground focus-ring focus-visible:-outline-offset-2'
 
 const MORE =
   'relative inline-flex h-6 items-center rounded-ctrl border-0 bg-secondary px-2 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11'
@@ -195,12 +224,14 @@ function EventSkeleton({ rows }: { rows: number }): ReactElement {
 /**
  * A feed of things that happened, headed by day or (`group="period"`) by This week, Earlier this month,
  * month and year: a leading glyph or the actor's face joined to the next entry by a connector, the
- * actor and a sentence on line one, the time, a body and chips on line two. A long body folds to one
- * line with an expander. It reads in order; a table compares rows. It holds one
+ * actor and a sentence on line one, the time, a body and chips on line two. An item with `href` or
+ * `onClick` opens from anywhere on its row, and one dated by a day (`at: '2026-07-18'`) draws no time.
+ * A long body folds to one line with an expander. It reads in order; a table compares rows. It holds one
  * body height at every phase and scrolls past `bodyRows`. It never windows: it shows `pageSize` rows
  * and a "Show more" control, and warns once in development above 200 rows.
- * Context menu: a right click, a long press or Shift+F10 on an event lists its `actions`; without
- * any the browser menu stays.
+ * Context menu: a right click, a long press or Shift+F10 on an event lists its `actions`, then Open
+ * for one with `href` or `onClick`, Open in new tab and Copy link for one with `href`; an event with
+ * none of them keeps the browser's menu.
  *
  * @useWhen a card lists activity, history or an audit trail in the order it happened
  * @neverWhen the rows are compared by columns (use a table) or ranked by one number (use a bar list)
@@ -212,6 +243,7 @@ function EventSkeleton({ rows }: { rows: number }): ReactElement {
  *   items={[{ id: 'e1', at: Date.now(), actor: 'Ada', title: 'merged #482', chips: ['main'] }]}
  *   phase={query}
  * />
+ * <EventList title="Journal" items={[{ id: 'j1', at: '2026-07-18', title: 'Bowline', href: 'https://example.com/j/1' }]} />
  */
 export function EventList(props: EventListProps): ReactElement {
   const { items, pageSize = DEFAULT_PAGE, now, phase, empty } = props
@@ -238,7 +270,7 @@ export function EventList(props: EventListProps): ReactElement {
       days: false,
       ...(props.weekStartsOn !== undefined && { weekStartsOn: props.weekStartsOn }),
     })
-  const groups = groupByDay(shown, byPeriod ? (at) => periodFor(at).key : dayOf)
+  const groups = groupByDay(shown, byPeriod ? (at) => periodFor(at).key : dayOf, timeZone)
   const headed = groups.some((g) => isInstant(g.day))
   const lead = items.some((item) => item.icon !== undefined || faceOf(item.actor) !== undefined)
   const yesterday = today === null ? null : new Date(today.getTime() - 86_400_000)
@@ -255,6 +287,7 @@ export function EventList(props: EventListProps): ReactElement {
   const pinned = usePinned(props.focus)
   const linkOf = props.focus === undefined ? undefined : rowLinks(props.focus, pinned)
   const actions = props.actions ?? []
+  const standard = useStandardActions()
 
   return (
     <div data-slot="event-list" className="@container min-w-0">
@@ -298,26 +331,36 @@ export function EventList(props: EventListProps): ReactElement {
                         {...(headed ? { 'aria-labelledby': headerId } : { 'aria-label': title })}
                         className="m-0 list-none p-0"
                       >
-                        {g.items.map((item, i) => (
-                          <ObjectMenu
-                            key={item.id}
-                            enabled={actions.length > 0}
-                            groups={() => [bindActions(actions, item)]}
-                          >
-                            {(menu) => (
-                              <Row
-                                menu={menu}
-                                actionable={actions.length > 0}
-                                link={linkOf?.(item.id)}
-                                item={item}
-                                lead={lead}
-                                first={i === 0}
-                                dated={byPeriod}
-                                last={i === g.items.length - 1}
-                              />
-                            )}
-                          </ObjectMenu>
-                        ))}
+                        {g.items.map((item, i) => {
+                          const opens = item.href !== undefined || item.onClick !== undefined
+                          return (
+                            <ObjectMenu
+                              key={item.id}
+                              enabled={actions.length > 0 || opens}
+                              groups={({ host }) => [
+                                bindActions(actions, item),
+                                standard(
+                                  elementTarget(
+                                    host.querySelector('[data-slot="event-list-target"]'),
+                                  ),
+                                ),
+                              ]}
+                            >
+                              {(menu) => (
+                                <Row
+                                  menu={menu}
+                                  actionable={actions.length > 0}
+                                  link={linkOf?.(item.id, opens)}
+                                  item={item}
+                                  lead={lead}
+                                  first={i === 0}
+                                  dated={byPeriod}
+                                  last={i === g.items.length - 1}
+                                />
+                              )}
+                            </ObjectMenu>
+                          )
+                        })}
                       </ol>
                     </section>
                   )
@@ -366,13 +409,59 @@ function Row({
   const f = useFormat()
   const t = useMessages(lists, common)
   const bodyId = useId()
+  const { timeZone } = useIntl()
   const [open, setOpen] = useState(false)
-  const at = toInstant(item.at)
+  const at = toInstant(item.at, timeZone)
   const valid = isInstant(at)
+  const day = typeof item.at === 'string' ? item.at : undefined
+  // A day has no time of day to print; under a period heading it still names which day.
+  const time = !valid
+    ? '—'
+    : day === undefined
+      ? dated
+        ? `${f.date(at, 'day')}, ${f.time(at)}`
+        : f.time(at)
+      : dated
+        ? f.date(at, 'day')
+        : undefined
+  const opens = item.href !== undefined || item.onClick !== undefined
   const Icon = item.icon
   const face = faceOf(item.actor)
   const name = typeof item.actor === 'string' ? item.actor : item.actor?.name
   const folds = item.body !== undefined && isLongBody(item.body)
+  const inline = folds ? undefined : item.body
+  const text = (
+    <>
+      {name !== undefined && <span className="font-medium">{name} </span>}
+      {item.title}
+    </>
+  )
+  // The target's hit area is stretched over the row; the fold, drawn later, stays above it.
+  const target = {
+    'data-slot': 'event-list-target',
+    className: cn(TITLE, 'no-underline after:absolute after:inset-0'),
+  }
+  const title =
+    item.href !== undefined ? (
+      <AppLink href={item.href} {...target}>
+        {text}
+      </AppLink>
+    ) : item.onClick !== undefined ? (
+      <button type="button" onClick={item.onClick} {...target}>
+        {text}
+      </button>
+    ) : link?.pin !== undefined ? (
+      <button
+        type="button"
+        data-slot="event-list-pin"
+        aria-pressed={link.pin.pinned}
+        className={TITLE}
+        onFocus={link.pin.enter}
+        onBlur={link.pin.leave}
+      >
+        {text}
+      </button>
+    ) : undefined
   return (
     <li
       data-slot="event-list-row"
@@ -380,11 +469,18 @@ function Row({
       {...menu}
       {...link?.props}
       // An event with actions and nothing to focus is its own tab stop, for the menu key.
-      {...(actionable && link?.pin === undefined && !folds && { tabIndex: 0 })}
+      {...(actionable && title === undefined && !folds && { tabIndex: 0 })}
+      // The target's focus bubbles to the row: it marks the row's record, as pointing at it does.
+      {...(opens &&
+        link?.focus !== undefined && {
+          onFocus: link.focus.enter,
+          onBlur: link.focus.leave,
+        })}
       className={cn(
         'relative flex min-h-14 items-start gap-3 py-1.5 data-popup-open:rounded-ctrl data-popup-open:bg-accent',
         actionable && 'focus-ring focus-visible:-outline-offset-2',
         link !== undefined && 'rounded-ctrl data-focused:bg-accent',
+        opens && 'rounded-ctrl hover:bg-accent',
         link?.pin !== undefined && 'cursor-pointer',
       )}
     >
@@ -409,11 +505,11 @@ function Row({
             {face !== undefined ? (
               <Avatar
                 size="sm"
-                name={face.name}
+                name={face.name ?? item.title}
+                shape={face.shape ?? (face.name === undefined ? 'object' : 'person')}
                 aria-hidden="true"
                 {...(face.src !== undefined && { src: face.src })}
                 {...(face.icon !== undefined && { icon: face.icon })}
-                {...(face.shape !== undefined && { shape: face.shape })}
               />
             ) : (
               Icon !== undefined && <Icon className="size-icon" aria-hidden="true" />
@@ -424,51 +520,38 @@ function Row({
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span
           data-slot="event-list-line"
-          // The pinning button truncates itself: a clipping line would cut its focus ring.
-          className={cn('text-sm', link?.pin === undefined ? 'truncate' : 'flex min-w-0')}
+          // A control truncates itself: a clipping line would cut its focus ring.
+          className={cn('text-sm', title === undefined ? 'truncate' : 'flex min-w-0')}
         >
-          {link?.pin === undefined ? (
-            <>
-              {name !== undefined && <span className="font-medium">{name} </span>}
-              {item.title}
-            </>
-          ) : (
-            <button
-              type="button"
-              data-slot="event-list-pin"
-              aria-pressed={link.pin.pinned}
-              className="m-0 min-h-6 max-w-full cursor-pointer truncate rounded-chip border-0 bg-transparent p-0 text-left text-sm text-foreground focus-ring focus-visible:-outline-offset-2"
-              onFocus={link.pin.enter}
-              onBlur={link.pin.leave}
-            >
-              {name !== undefined && <span className="font-medium">{name} </span>}
-              {item.title}
-            </button>
-          )}
+          {title ?? text}
         </span>
-        <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-          <time
-            data-slot="event-list-time"
-            className="shrink-0 tabular-nums"
-            {...(valid && { dateTime: at.toISOString() })}
-          >
-            {valid ? (dated ? `${f.date(at, 'day')}, ${f.time(at)}` : f.time(at)) : '—'}
-          </time>
-          {item.body !== undefined && !folds && (
-            <span data-slot="event-list-body" className="min-w-0 truncate">
-              {item.body}
-            </span>
-          )}
-          {item.chips?.map((chip) => (
-            <span
-              key={chip}
-              data-slot="event-list-chip"
-              className="shrink-0 rounded-chip bg-selected px-1.5 text-xs text-foreground"
-            >
-              {chip}
-            </span>
-          ))}
-        </span>
+        {(time !== undefined || inline !== undefined || (item.chips?.length ?? 0) > 0) && (
+          <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+            {time !== undefined && (
+              <time
+                data-slot="event-list-time"
+                className="shrink-0 tabular-nums"
+                {...(valid && { dateTime: day ?? at.toISOString() })}
+              >
+                {time}
+              </time>
+            )}
+            {inline !== undefined && (
+              <span data-slot="event-list-body" className="min-w-0 truncate">
+                {inline}
+              </span>
+            )}
+            {item.chips?.map((chip) => (
+              <span
+                key={chip}
+                data-slot="event-list-chip"
+                className="shrink-0 rounded-chip bg-selected px-1.5 text-xs text-foreground"
+              >
+                {chip}
+              </span>
+            ))}
+          </span>
+        )}
         {item.body !== undefined && folds && (
           <span className="flex min-w-0 items-baseline gap-2 text-xs text-muted-foreground">
             <span
