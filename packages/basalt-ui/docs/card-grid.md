@@ -13,7 +13,8 @@ slots: [card-grid]
 A grid of cards that decides its columns from its own width: every track is at least `min` wide
 and the tracks share the row. There is no column count and no breakpoint to choose, so the same
 grid reads right in a phone column, a docked aside and a 1440 page. The cards of one row end on one
-line, and 3 to 8 cards never leave one alone in a last row: three are three across or one per row.
+line. Except with `min="tile"`, 3 to 8 cards never leave one alone in a last row: three are three
+across or one per row.
 Image cards take `min="tile"`,
 two to a phone row, and hold their loading height with `<Skeleton ratio={1} />` for the cover.
 

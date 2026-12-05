@@ -5,7 +5,7 @@ import { isStatRow } from '../core/stat-row'
 import { ScrollArea } from '../ui/scroll-area'
 
 /**
- * No lone card in a last row, for a grid of 3 to 8 cards: it takes the most columns that fit and
+ * No lone card in a last row, for a container-tier grid of 3 to 8 cards: it takes the most columns that fit and
  * leave no remainder of one (3 cards: 3 or 1; 4: 4, 2 or 1; 5: 5, 3 or 1). Each class counts the
  * grid's own children and sets the track: for every allowed column count `k` the track is a `k`th of
  * the row when `k` tracks of the tier fit and the whole row when they do not, and `min()` picks the
@@ -34,7 +34,8 @@ const TIER = [
 /**
  * The `CardGrid` cva table: equal tracks that are at least `min` wide and share the row (`auto-fit`: a
  * row of fewer cards than it has tracks collapses the empty ones), so the column count follows the
- * grid's own width and no breakpoint is read, and 3 to 8 cards never leave one alone in a last row.
+ * grid's own width and no breakpoint is read; on a container tier 3 to 8 cards never leave one alone in
+ * a last row.
  * `min` is a container tier (`narrow` 15rem, `regular` 30rem, `wide` 50rem) or `tile` (9rem, three
  * fifths of `narrow`: two image cards on a phone), and `min(100%, ...)` lets one track shrink below the
  * tier on a container narrower than it, so the grid never overflows. `tile` alone is `auto-fill`:
@@ -99,7 +100,8 @@ function revealCard(event: FocusEvent<HTMLElement>): void {
  * A grid of cards that decides its columns from its own width: every track is at least `min` wide
  * and the tracks share the row. There is no column count and no breakpoint to choose, so the same
  * grid reads right in a phone column, a docked aside and a 1440 page. The cards of one row end on one
- * line, and 3 to 8 cards never leave one alone in a last row: three are three across or one per row.
+ * line. Except with `min="tile"`, 3 to 8 cards never leave one alone in a last row: three are three
+ * across or one per row.
  * Image cards take `min="tile"`,
  * two to a phone row, and hold their loading height with `<Skeleton ratio={1} />` for the cover.
  *
