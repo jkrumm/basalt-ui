@@ -1,0 +1,5 @@
+kind: Fixed
+body: ArticleLayout keeps its table of contents visible below a sticky PageBar while scrolling.
+time: 2026-12-05T12:53:18.945757+01:00
+custom:
+    Issues: "5044"

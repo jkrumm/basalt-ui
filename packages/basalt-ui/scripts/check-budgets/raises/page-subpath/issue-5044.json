@@ -1,0 +1,5 @@
+{
+  "by": 40,
+  "consumer": "rb (issue_5027, Issue 5044): ArticleLayout's TOC rail and On this page button stick below a sticky PageBar; 166268 B measured, 30 B over the prior ceiling of 166238",
+  "repo": "rb"
+}

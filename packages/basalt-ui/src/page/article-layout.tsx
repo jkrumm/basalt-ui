@@ -184,7 +184,10 @@ export function ArticleLayout({
 
           <div className="col-start-1 row-start-2 min-w-0" ref={articleRef}>
             {toc && (
-              <div ref={triggerRef} className="sticky top-2 z-sticky flex justify-end @wide:hidden">
+              <div
+                ref={triggerRef}
+                className="sticky top-[calc(var(--basalt-page-sticky-top,0px)_+_--spacing(2))] z-sticky flex justify-end @wide:hidden"
+              >
                 <Popover open={tocOpen} onOpenChange={setTocOpen}>
                   <PopoverTrigger className="relative rounded-ctrl bg-popover px-2 py-1 text-xs font-medium text-muted-foreground shadow-raised after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 hover:text-foreground pointer-coarse:after:min-h-11 forced-colors:border">
                     {tocLabel}
@@ -208,7 +211,7 @@ export function ArticleLayout({
           </div>
 
           {toc && (
-            <div className="col-start-2 row-start-2 sticky top-6 -m-1 hidden max-h-[calc(100vh-6rem)] self-start overflow-y-auto p-1 @wide:block">
+            <div className="col-start-2 row-start-2 sticky top-[calc(var(--basalt-page-sticky-top,0px)_+_--spacing(6))] -m-1 hidden max-h-[calc(100vh-var(--basalt-page-sticky-top,0px)-6rem)] self-start overflow-y-auto p-1 @wide:block">
               <Toc containerRef={articleRef} items={tocItems} startAt={tocItems?.[0]?.id} />
             </div>
           )}
