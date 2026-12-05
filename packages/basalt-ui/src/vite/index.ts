@@ -10,6 +10,8 @@
  *   it sets none of these.
  * - A module of the app that imports `basalt-ui/table` gets `import 'basalt-ui/table.css'` appended,
  *   so the table tiers (cards below the phone width) need no second import from the app.
+ * - A module that imports the prose part from `basalt-ui/page` gets `import 'basalt-ui/prose.css'` appended,
+ *   so the stock stylesheet styles it with no second import.
  * - It regenerates `<root>/.basalt/sources.css` each run.
  * - It owns the head: the theme script, the theme-color pair and, with an app config, the manifest.
  */
@@ -26,6 +28,7 @@ import { headPlugin, serviceWorkerPlugins } from './head'
 import type { HeadOptions } from './head'
 import { shellWorkerPlugin } from './shell-worker'
 import { renderAppSources, writeSources } from './sources'
+import { withProseSheet } from './prose-sheet'
 import { withTableSheet } from './table-sheet'
 
 /** Not exported (the type budget is full): read it as `Parameters<typeof basalt>[0]`. */
@@ -183,8 +186,9 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
       root = config.root
     },
     transform(code, id) {
-      const next = withTableSheet(code, id)
-      return next === null ? null : { code: next, map: null }
+      const tiers = withTableSheet(code, id) ?? code
+      const next = withProseSheet(tiers, id) ?? tiers
+      return next === code ? null : { code: next, map: null }
     },
     buildStart() {
       const pkgRoot = installedPackage(root)

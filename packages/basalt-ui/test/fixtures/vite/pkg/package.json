@@ -2,18 +2,20 @@
   "name": "basalt-ui",
   "version": "3.0.0-fixture",
   "type": "module",
+  "exports": {
+    "./core/*": "./src/core/*.ts",
+    "./ui/*": "./src/ui/*.tsx",
+    "./cards": "./src/cards/index.tsx",
+    "./table": "./src/table/index.ts",
+    "./table.css": "./src/table/table.css",
+    "./page": "./src/page/index.ts",
+    "./prose.css": "./src/page/prose.css"
+  },
   "dependencies": {
     "@base-ui/react": "~1.9.0"
   },
   "peerDependencies": {
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
-  },
-  "exports": {
-    "./core/*": "./src/core/*.ts",
-    "./ui/*": "./src/ui/*.tsx",
-    "./cards": "./src/cards/index.tsx",
-    "./table": "./src/table/index.ts",
-    "./table.css": "./src/table/table.css"
   }
 }

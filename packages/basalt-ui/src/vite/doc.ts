@@ -62,6 +62,11 @@ appended (the tier sheet: cards below the phone width, in @layer basalt.table), 
 import of its own. A module that already imports the sheet, and anything under node_modules, is left
 alone. Without basalt() the app imports basalt-ui/table.css itself.
 
+Prose sheet: a module of the app that imports Prose from basalt-ui/page gets \`import 'basalt-ui/prose.css'\`
+appended, so the stock stylesheet (basalt-ui/tailwind.css) styles .basalt-prose with no import of its own.
+A module that already imports the sheet, and anything under node_modules, is left alone. Without basalt()
+the app imports basalt-ui/prose.css itself.
+
 The head (transformIndexHtml), replacing 2.x basaltAppPlugin:
   <meta charset> hoisted first, a viewport meta when the shell has none, the theme script from
   basalt-ui/theme-script (once; options: themeScript, false to omit), and the theme-color pair
