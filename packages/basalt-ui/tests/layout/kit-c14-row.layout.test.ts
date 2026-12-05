@@ -135,6 +135,29 @@ layout('a card fills its cell and no card is left alone', () => {
     expect(perRow(await cards(page, 'fill-edge'))).toEqual([1, 1, 1])
   })
 
+  test('3 to 8 cards strand none under a fuller row at any width around a column threshold', async () => {
+    const page = await open(DESKTOP)
+    const stranded = await page.raw.evaluate(() => {
+      const found: string[] = []
+      for (let count = 3; count <= 8; count++) {
+        const host = document.querySelector<HTMLElement>(`[data-testid="fill-sweep-${count}"]`)!
+        const cells = [...host.querySelectorAll<HTMLElement>('[data-testid="fill-cell"]')]
+        // `k` narrow tracks (240 px) and their 12 px gaps, a pixel either side.
+        for (let k = 2; k <= count; k++) {
+          for (let off = -1; off <= 1; off += 0.125) {
+            host.style.width = `${k * 252 - 12 + off}px`
+            const tops = cells.map((cell) => Math.round(cell.getBoundingClientRect().top))
+            const rows = [...new Set(tops)].map((top) => tops.filter((t) => t === top).length)
+            if (rows.at(-1) === 1 && rows[0]! > 1) found.push(`${count}@${host.style.width}`)
+          }
+        }
+        host.style.width = ''
+      }
+      return found
+    })
+    expect(stranded).toEqual([])
+  })
+
   test('four cards where three fit take two per row', async () => {
     const page = await open(DESKTOP)
     expect(perRow(await cards(page, 'fill-three'))).toEqual([2, 2])

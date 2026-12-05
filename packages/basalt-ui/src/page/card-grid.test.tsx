@@ -42,6 +42,10 @@ describe('CardGrid', () => {
         Array.from({ length: n - 1 }, (_, i) => i + 2).filter((k) => n % k !== 1),
       ]),
     )
+    // A smaller step leaves a window under a threshold where the track fits one column fewer.
+    expect(new Set([...rules.join(' ').matchAll(/\*(\d+)\)/g)].map((m) => m[1]))).toEqual(
+      new Set(['999999']),
+    )
     expect(cardGridVariants({ min: 'tile' })).not.toContain('has-')
   })
 
