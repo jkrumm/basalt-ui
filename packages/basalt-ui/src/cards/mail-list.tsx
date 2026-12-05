@@ -214,7 +214,7 @@ function MailRow({
               shape="object"
               size="xs"
               aria-hidden="true"
-              className="absolute -end-1.5 -bottom-1.5 ring-2 ring-card-face"
+              className="absolute -end-1.5 -bottom-1.5 ring-2 ring-surface"
             />
           )}
         </span>
@@ -528,7 +528,7 @@ export function MailList({
                       <div
                         role="presentation"
                         data-slot="mail-list-header"
-                        className="sticky top-0 z-2 flex h-8 items-center gap-1 border-b border-border bg-card px-4 text-xs font-medium text-muted-foreground"
+                        className="sticky top-0 z-2 flex h-8 items-center gap-1 border-b border-border bg-surface px-4 text-xs font-medium text-muted-foreground"
                       >
                         {e.label}
                         <span className="font-normal tabular-nums">· {f.number(e.count)}</span>

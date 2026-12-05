@@ -189,9 +189,10 @@ export function FormSection({
       >
         <div
           data-slot="form-section-box"
+          data-surface="card"
           {...(isLocked && { inert: true })}
           className={cn(
-            'min-w-0 overflow-clip rounded-card border border-border bg-card text-foreground forced-colors:border-current',
+            'min-w-0 overflow-clip rounded-card border border-border bg-card-face text-foreground forced-colors:border-current',
             isLocked && 'opacity-50',
           )}
         >
