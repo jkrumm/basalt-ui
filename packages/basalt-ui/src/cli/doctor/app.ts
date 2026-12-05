@@ -11,7 +11,16 @@ import { resolveAppDir } from '../index'
 import { hasSiteUrl } from '../init/site'
 import { isCodeRoutedApp } from '../router-wiring'
 import { routePatterns, typechecksBeforeTree } from '../route-tree'
-import { filesUnder, need, readJson, readText, rootFiles, rootsOf, verdictOf } from './types'
+import {
+  filesUnder,
+  need,
+  owningRoot,
+  readJson,
+  readText,
+  rootFiles,
+  rootsOf,
+  verdictOf,
+} from './types'
 import type { Check, Ctx } from './types'
 import { isSiteManifest } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
@@ -155,9 +164,11 @@ function htmlHosts(
 
 /** The profile of the deepest declared root holding `file`. */
 function profileOf(declared: readonly [string, Profile][], file: string): Profile | undefined {
-  return declared
-    .filter(([root]) => root === '.' || file.startsWith(`${root}/`))
-    .toSorted(([a], [b]) => b.length - a.length)[0]?.[1]
+  const owner = owningRoot(
+    declared.map(([root]) => root),
+    file,
+  )
+  return declared.find(([root]) => root === owner)?.[1]
 }
 
 const htmlTag = (text: string): string => /<html\b[^>]*>/s.exec(text)?.[0] ?? ''

@@ -111,7 +111,7 @@ export function filesUnder(base: string, dir: string, pattern: RegExp): string[]
 export function owningRoot(roots: readonly string[], rel: string): string | undefined {
   return roots
     .filter((r) => r === '.' || rel === r || rel.startsWith(`${r}/`))
-    .toSorted((a, b) => b.length - a.length)[0]
+    .toSorted((a, b) => (b === '.' ? 0 : b.length) - (a === '.' ? 0 : a.length))[0]
 }
 
 /** Every file under the declared roots matching `pattern`, relative to the install root. */
