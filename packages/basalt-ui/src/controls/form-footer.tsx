@@ -180,6 +180,13 @@ export function FormFooter<const A extends readonly FormAction[]>({
         )}
         {(actions as readonly FormAction[]).map((action) => {
           const primary = action.primary === true
+          const Icon = action.icon
+          const content = (
+            <>
+              {Icon !== undefined && <Icon className="size-icon" aria-hidden="true" />}
+              {action.label}
+            </>
+          )
           return primary ? (
             <Button
               key={action.label}
@@ -191,11 +198,11 @@ export function FormFooter<const A extends readonly FormAction[]>({
                 focusFirstInvalid(event.currentTarget)
               }}
             >
-              {action.label}
+              {content}
             </Button>
           ) : (
             <Button key={action.label} type="button" variant="secondary" onClick={action.onClick}>
-              {action.label}
+              {content}
             </Button>
           )
         })}
