@@ -144,7 +144,8 @@
         "Tree": "div",
         "VirtualList": "div",
         "RemotePad": "div",
-        "CardLink": "div"
+        "CardLink": "div",
+        "Lightbox": "div"
       }
     }
   }
