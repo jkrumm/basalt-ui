@@ -7,7 +7,14 @@
  * types live in `src/core/ports.ts`.
  */
 import type { ReactNode } from 'react'
-import type { ControlBinding, ControlHandle, ControlKind, FieldLike, FormLike } from '../core/ports'
+import type {
+  ControlBinding,
+  ControlHandle,
+  ControlKind,
+  FieldLike,
+  FormLike,
+  IconComponent,
+} from '../core/ports'
 
 // ---- Binding (reach-controls) -------------------------------------------------------------
 // The binding and the declared kind live in `src/core/ports.ts`, so a page or card part draws a
@@ -168,9 +175,10 @@ export type UseFormDraftOptions<V> = {
 
 export type UseFormDraftResult = { status: 'none' | 'restored'; clear(): void }
 
-/** `actions` slot: max 5, one `primary` = submit. */
+/** `actions` slot: max 5, one `primary` = submit. `icon` draws before the label. */
 export type FormAction = {
   label: string
+  icon?: IconComponent
   onClick?: () => void
   primary?: boolean
 }
