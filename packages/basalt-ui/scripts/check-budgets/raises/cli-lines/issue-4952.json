@@ -1,0 +1,5 @@
+{
+  "by": 3,
+  "consumer": "rb apps/web-v3 (rb Issue 4921): `add` wrote a block outside src/, so the app's typecheck never saw it (Issue 4952): a root with src/ takes blocks there (cli/add/index.ts)",
+  "repo": "rb"
+}

@@ -7,7 +7,7 @@ Copies a block, a product-shaped page the package ships as source, into the app.
 copy and edits it; sync carries the block's upstream changes into it with a three-way merge.
 
 add <block> writes:
-  <root>/blocks/<block>/<file>             every file of the block, byte for byte
+  <root>/[src/]blocks/<block>/<file>       every file, byte for byte (src/ if the root has one)
   .basalt/base/<root-dashed>/blocks/<block>/<file>  the merge base sync merges against
   .basalt/manifest.json                    ejected["<root>#block:<block>"] = { origin: "block", path, files, fromVersion, seedDigest }
 and prints the block's ports (the props and exports the app wires) and any peer it imports that
@@ -15,7 +15,7 @@ package.json does not declare. A block imports only published basalt-ui specifie
 own files, so it compiles where it lands. Its data comes in through those ports; nothing is fetched.
 
 --list            One line per shipped block: name, archetype, summary.
---dir <path>      Installs into <path> (relative to where you run it) instead of <root>/blocks/<block>.
+--dir <path>      Installs into <path> (relative to where you run it) instead of the default.
                   One block per run.
 --app <root>      Required when the manifest declares 2+ roots; names one of them.
 

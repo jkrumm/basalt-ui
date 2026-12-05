@@ -1,0 +1,5 @@
+kind: Fixed
+body: "`basalt-ui add` installs a block into `src/blocks/` when the root has a `src/` directory, so the app's own typecheck includes it."
+time: 2026-12-05T02:38:59.194343+01:00
+custom:
+    Issues: "4952"
