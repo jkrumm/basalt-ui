@@ -2,8 +2,9 @@
 # (Ubuntu 24.04, git, make, bun) plus what the suites also run: Node (the oxlint RuleTester suites and the
 # plugin's JS runtime run under `node`), jq (the release tests run scripts/release.sh, which reads `gh`'s JSON with
 # it), Google Chrome (the shot harness's real-Chrome tests launch the `chrome` channel, which playwright-core
-# resolves to /opt/google/chrome/chrome) and Playwright's chromium-headless-shell (the layout, quality-matrix and
-# Astro-matrix suites launch it by default, tests/support/test-browser.ts). The step host builds this once per content,
+# resolves to /opt/google/chrome/chrome), Playwright's chromium-headless-shell (the layout, quality-matrix and
+# Astro-matrix suites launch it by default, tests/support/test-browser.ts) and its WebKit (the layout suite's
+# `*-webkit.layout.test.ts` files). The step host builds this once per content,
 # from stdin: there is no build context, so nothing here is COPYed.
 # It builds for linux/amd64 and linux/arm64: each download names its build by `dpkg --print-architecture`, which the base
 # image of the build's platform answers with BuildKit or without (`TARGETARCH` is BuildKit's alone). An arm64 host runs
@@ -39,5 +40,6 @@ RUN curl -fsSL -o /tmp/chrome.deb "https://dl.google.com/linux/direct/google-chr
 # `monospace` resolved to a CJK face and a layout test measured 18 px off.
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
 RUN npx -y "playwright-core@$PLAYWRIGHT" install --with-deps --only-shell chromium \
+ && npx -y "playwright-core@$PLAYWRIGHT" install --with-deps webkit \
  && apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/* /root/.npm

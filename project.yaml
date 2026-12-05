@@ -32,7 +32,7 @@ lanes:
     leads: 64
 # A step may run on the factory's step host when the mini's test line would make it wait longer (each name is a
 # Makefile `$(call slot,<name>)`). Measured 2026-11-17: the unit suite took 187 s on the host in parallel against 412 s
-# on the mini. The repo's image carries Node, Chrome and the headless shell (tools/step-image/Dockerfile). `carry`: every
+# on the mini. The repo's image carries Node, Chrome, the headless shell and WebKit (tools/step-image/Dockerfile). `carry`: every
 # suite reads the built package (`make build`) from dist, and the layout suite serves a built app where one lies (it
 # builds a missing one itself). The host sends no file back, so a step's verdict is made inside its slot.
 # `network`: tests/live/poller/query-5101 (unit) installs its own pinned Query core with `bun install --frozen-lockfile`

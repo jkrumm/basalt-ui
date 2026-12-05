@@ -56,7 +56,7 @@ passes `--bail`: within a job it reports every failure, and a master or dispatch
 ## Steps off the mini
 
 Seven steps may run off the mini (`project.yaml` `steps`, each a Makefile `$(call slot,<name>)`): the factory's step host builds `tools/step-image/Dockerfile`
-(Ubuntu 24.04, bun, the `.nvmrc` Node, jq, Chrome, `playwright-core`'s chromium-headless-shell, DejaVu as the fallback
+(Ubuntu 24.04, bun, the `.nvmrc` Node, jq, Chrome, `playwright-core`'s chromium-headless-shell and WebKit, DejaVu as the fallback
 face, as on ubuntu-latest; it builds for linux/amd64 and linux/arm64) and runs the step's command in it with its `carry`
 paths brought along. The make recipe's other lines (builds, `browser-shell`, the test picks) run on the caller's host, and
 the host sends no file back.
@@ -188,7 +188,9 @@ A reached set runs whole while its cells fit 60 (its parts 24 in the Astro matri
 - **The layout suite needs the headless shell.** It runs in CI and `make check` (in a slot: the files the branch reaches, as `make layout-fast`), never in `pre` or `make check-fast`.
   The layout suite, the quality matrix and the print controls run on Playwright's chromium-headless-shell
   (`make browser-shell` installs it, a no-op when cached; CI caches it); `BASALT_TEST_BROWSER=chrome` runs them on
-  installed Chrome instead (`tests/support/test-browser.ts`). Screenshots a person judges (`scripts/evidence`,
+  installed Chrome instead (`tests/support/test-browser.ts`). A `*-webkit.layout.test.ts` file drives Playwright's WebKit
+  instead, for an engine defect Chromium does not show: it fetches the browser where one is missing, the step image carries
+  it, and CI installs it with its system libraries only in a layout job whose files carry that suffix. Screenshots a person judges (`scripts/evidence`,
   `src/cli/shot`, the playground shots) stay on installed Chrome.
 - **The spacing guard** (`tests/layout/spacing-guard.layout.test.ts`, measurements in `spacing-guard/geometry.ts`) opens every stop of the playground's tour (read from the nav model, so a new stop needs no edit) at 1800 and at 390 with classic 11 px scrollbars, which the headless shell and a trackpad Mac hide, and fails on real geometry, tolerance 1 px: a surface or a scroll region inside it with unequal insets left and right (scrollbar included), a node drawn over a scrollbar, a scrollbar for four pixels of overflow or none (an always-on `overflow: scroll`, except the empty vertical track of a reserved gutter), siblings in a row on different top edges, a declared gap off the spacing ladder, and a framed child that starts 1 to 7 px off the plain sibling above it. It launches its own browser without Playwright's `--hide-scrollbars`. A scroller with inset content takes `[scrollbar-gutter:stable_both-edges]`; `ScrollArea` and `VirtualList` reserve the bar's room by default. Each rule has a seeded offender in the same file; a rule that finds nothing on a tour page is proved by that offender, not by the pages. A chart legend's gap is its hit-target arithmetic and is exempt. The classic bars go on after the page settled, and an element that declares `scrollbar-width: none` gets none (`markBarless`): forced onto the segmented track, Chrome added a stray horizontal bar or not depending on which layout pass met the track's vertical one.
 - **The layout suite is a memory budget.** The harness closes each test's browser context in `afterEach`
