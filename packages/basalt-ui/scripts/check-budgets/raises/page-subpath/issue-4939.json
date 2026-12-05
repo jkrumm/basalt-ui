@@ -1,0 +1,5 @@
+{
+  "by": 100,
+  "consumer": "rb's library page (Issue 4939): QueryState reads empty through the frame rule (settledEmpty), which joins the page barrel; the page barrel measures 165695 B, 79 B over the prior ceiling; the 100 B raise leaves 21 B of headroom",
+  "repo": "rb"
+}
