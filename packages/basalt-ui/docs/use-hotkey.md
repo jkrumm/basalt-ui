@@ -14,6 +14,8 @@ A key of the app's own that is no command: `useHotkey(key, handler, options)`, t
 An app with the shell imports it from `basalt-ui/shell`, never from the engine
 (`basalt/import-boundary` at `app`), so the app and the palette share one key manager and an open
 palette suspends the app's keys. A key that runs an action is a `defineCommands` entry instead.
+Inside a `Dialog` or another popup, pass `capture: true` with the popup as `target`: the popup
+stops the arrow, Home, End and Page keys before a default listener sees them.
 
 ## Signature
 
@@ -25,4 +27,11 @@ useHotkey<T extends AppHotkey>(hotkey: T | null | undefined, callback: HotkeyCal
 
 ```tsx
 useHotkey('D', () => setOpen(true), { target: ref })
+```
+
+## Example
+
+```tsx
+// Arrow keys in a dialog: the popup ref is the target, `capture` runs before the popup's handler
+useHotkey('ArrowRight', next, { target: popupRef, capture: true, enabled: open })
 ```
