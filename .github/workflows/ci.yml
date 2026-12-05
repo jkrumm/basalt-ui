@@ -126,6 +126,11 @@ jobs:
         if: contains(fromJSON('["site","layout","astro-matrix"]'), matrix.kind)
         run: make browser-shell
 
+      # A `*-webkit.layout.test.ts` file drives Playwright's WebKit, which needs system libraries a runner lacks.
+      - name: Install WebKit
+        if: matrix.kind == 'layout' && contains(matrix.lanes, '-webkit.layout.test.ts')
+        run: bunx playwright-core install --with-deps webkit
+
       # ---- checks ----
       # Static gates, build, typecheck and the theme/coverage/budget gates. Whole on every run.
       # A dispatch and the nightly lint nothing: their commits were linted when they were pushed.
