@@ -1,0 +1,5 @@
+{
+  "by": 7,
+  "consumer": "home (Issue 5014): the lower phone section bar (51 px row, inset less 12 px) in its classes and the drawer's bottom offset; CI measured shell-subpath at 202353 B",
+  "repo": "home"
+}
