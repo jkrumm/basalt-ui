@@ -45,4 +45,4 @@ not guarded:
 - Run `basalt-ui docs <Name>` before guessing an import or a prop (`basalt-ui parts --json` lists every part). Where no part fits, climb the ladder (`basalt-design`, `references/ladder.md`): a shipped part, a typed seam, a frame built from the card parts, then a report that names what you built in its place. A recipe in `docs/recipes/` often covers the step; never a local copy of a part.
 - Never `shadcn add` a primitive basalt ships; to change one, eject it with `basalt-ui eject <name> --reason`.
 - Run `bun run check` before reporting done; the editor hook is a floor, not the gate.
-- A field names its `autoComplete` token and a numeric one its `inputMode`; it validates on blur and on submit (`validators.onBlur`), never on every change.
+- A field names its `autoComplete` token and a numeric one its `inputMode`; its schema uses `validators.onDynamic` to validate on blur, on submit and on every change after a submit.
