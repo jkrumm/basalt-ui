@@ -156,6 +156,19 @@ describe('lightbox', () => {
     expect(position()).toBe('3 of 3')
   })
 
+  test('thumbnails load lazily and decode async; the shown picture is not lazy', () => {
+    render(<Page />)
+    const thumbs = [...document.querySelectorAll<HTMLImageElement>('ul[aria-label="Pictures"] img')]
+    expect(thumbs).toHaveLength(3)
+    for (const img of thumbs) {
+      expect(img.getAttribute('loading')).toBe('lazy')
+      expect(img.getAttribute('decoding')).toBe('async')
+    }
+    expect(
+      document.querySelector('[data-slot="lightbox"] figure img')?.getAttribute('loading'),
+    ).toBeNull()
+  })
+
   test('the strip and the buttons are off for a single picture; thumbnails={false} hides the strip', () => {
     render(
       <Lightbox

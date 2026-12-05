@@ -256,6 +256,8 @@ export function Lightbox({
                       <img
                         src={thumb.thumb ?? thumb.src}
                         alt=""
+                        loading="lazy"
+                        decoding="async"
                         draggable={false}
                         className="size-full object-cover"
                       />
