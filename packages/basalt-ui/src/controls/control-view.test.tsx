@@ -239,6 +239,48 @@ describe('one renderer per kind', () => {
     expect(container.querySelector('[data-slot="slider"]')?.textContent).toContain('5')
   })
 
+  const DIFFICULTY = [
+    { value: 0, label: 'Any' },
+    { value: 1, label: '1 of 5' },
+  ]
+
+  test('number: a catalogue draws a pick that writes a number', async () => {
+    const handle = memoryHandle('d', 0, { kind: 'number' })
+    const { container, getByRole } = show(
+      <ControlView spec={spec(handle, 'Difficulty', { options: DIFFICULTY })} />,
+    )
+    expect(container.querySelector('[data-slot="number-field"]')).toBeNull()
+    expect(container.textContent).toContain('Any')
+    await act(async () => {
+      fireEvent.click(getByRole('combobox', { name: 'Difficulty' }))
+    })
+    const item = getByRole('option', { name: '1 of 5' })
+    // Base UI selects on pointer up after a pointer down on the item.
+    await act(async () => {
+      fireEvent.pointerDown(item)
+      fireEvent.pointerUp(item)
+      fireEvent.click(item)
+    })
+    expect(handle.writes).toEqual([1])
+  })
+
+  test('number: a clearable catalogue pick clears the handle from its clear button', () => {
+    const handle = memoryHandle('d', 1, { kind: 'number' })
+    const { container } = show(
+      <ControlView spec={spec(handle, 'Difficulty', { options: DIFFICULTY, clearable: true })} />,
+    )
+    fireEvent.click(container.querySelector<HTMLElement>('[data-control-clear]')!)
+    expect(handle.clears.count).toBe(1)
+  })
+
+  test('number: an `as` that names a form keeps it over the catalogue', () => {
+    const handle = memoryHandle('d', 0, { kind: 'number', bounds: { min: 0, max: 5 } })
+    const { container } = show(
+      <ControlView spec={spec(handle, 'Difficulty', { options: DIFFICULTY, as: 'slider' })} />,
+    )
+    expect(container.querySelector('[data-slot="slider"]')).not.toBeNull()
+  })
+
   test('string: a date stepper steps from the clock it is given, in its zone', () => {
     const handle = memoryHandle('day', '', { kind: 'string' })
     // 23:30 UTC on the 1st is already the 2nd in Berlin.
