@@ -336,6 +336,8 @@ export type FixtureSpec = {
   colorScheme?: 'light' | 'dark'
   /** Filler height in px above the `[data-testid="content-end"]` sentinel. */
   bodyHeight?: number
+  /** The page body is an `ArticleLayout body="sections"` of tall `Section`s, with its TOC. */
+  article?: true
   /** `--basalt-shell-safe-bottom` on `<html>` in px: the home indicator a headless browser never has. */
   safeBottom?: number
   /** A text field (`data-testid="field"`) after the filler, for the keyboard checks. */
