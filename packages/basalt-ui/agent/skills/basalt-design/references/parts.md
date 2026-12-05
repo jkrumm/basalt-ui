@@ -25,7 +25,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 
 ## Lay out a page, a panel or a record view
 
-- `ArticleLayout` (`basalt-ui/page`): a docs or note page needs a title header, a table of contents and prev/next links around its body
+- `ArticleLayout` (`basalt-ui/page`): a docs, note or article page needs a title header, a table of contents and prev/next links around text or sections
 - `BarTitle` (`basalt-ui/page`): a game, kiosk or other single-screen app draws its own top bar and needs to name the screen with a heading
 - `Callout` (`basalt-ui/page`): an article or reply carries a note, tip, warning or error beside its prose
 - `CardGrid` (`basalt-ui/page`): cards of one kind sit side by side and the column count should follow the space they get

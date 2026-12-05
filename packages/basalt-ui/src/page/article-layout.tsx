@@ -34,6 +34,8 @@ export type ArticleNavTarget = {
 export type ArticleLayoutProps = {
   /** The article body, typically `Markdown` output or plain HTML. */
   children: ReactNode
+  /** `'prose'` (default) sets the children in `Prose` at a 72ch measure; `'sections'` takes `Section`s, cards and grids at the width the rail leaves. */
+  body?: 'prose' | 'sections'
   meta?: ArticleLayoutMeta
   /** Scroll-spy TOC collected from the body: a sticky rail in a container of `@wide` (50rem) or more, a popover below. Default `true`. */
   toc?: boolean
@@ -91,9 +93,11 @@ function NavCell({
  * container of `@wide` (50rem) or more the TOC is a sticky right rail; below it an "On this page"
  * button opens the same TOC in a popover. A container query picks the one, so the server HTML is the
  * final layout and a page in static HTML shifts nothing on hydrate. The meta row renders only when
- * `meta.date` or `meta.readingTime` is given.
+ * `meta.date` or `meta.readingTime` is given. An article of `Section`s, cards and grids beside the rail
+ * passes `body="sections"`: no `Prose` wraps the children and the 72ch measure goes, so running text
+ * sits in its own `Prose` (`density` then sets nothing) and the TOC lists each `Section` by its anchor.
  *
- * @useWhen a docs or note page needs a title header, a table of contents and prev/next links around its body
+ * @useWhen a docs, note or article page needs a title header, a table of contents and prev/next links around text or sections
  * @neverWhen the page is a dashboard or a form (use Page)
  * @instead Page, SiteArticle
  *
@@ -109,6 +113,7 @@ function NavCell({
  */
 export function ArticleLayout({
   children,
+  body = 'prose',
   meta,
   toc = true,
   tocItems,
@@ -147,8 +152,12 @@ export function ArticleLayout({
       <div data-slot="article-layout" className={cn('@container', className)}>
         <div
           className={cn(
-            'grid justify-center gap-x-12 grid-cols-[minmax(0,72ch)]',
-            toc && '@wide:grid-cols-[minmax(0,72ch)_14rem]',
+            'grid justify-center gap-x-12',
+            body === 'prose' ? 'grid-cols-[minmax(0,72ch)]' : 'grid-cols-[minmax(0,1fr)]',
+            toc &&
+              (body === 'prose'
+                ? '@wide:grid-cols-[minmax(0,72ch)_14rem]'
+                : '@wide:grid-cols-[minmax(0,1fr)_14rem]'),
           )}
         >
           {meta !== undefined && (
@@ -191,7 +200,11 @@ export function ArticleLayout({
                 </Popover>
               </div>
             )}
-            <Prose density={density}>{children}</Prose>
+            {body === 'prose' ? (
+              <Prose density={density}>{children}</Prose>
+            ) : (
+              <div className="flex min-w-0 flex-col gap-4">{children}</div>
+            )}
           </div>
 
           {toc && (
