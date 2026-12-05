@@ -453,7 +453,9 @@ const insideProse = (node: Node): boolean => {
     if (at.type === 'JSXAttribute') return false
     const open = at.type === 'JSXElement' ? child(at, 'openingElement') : undefined
     const tag = open && tagOf(open)
-    if (tag !== undefined && PROSE_FRAMES.has(tag)) return true
+    // `body="sections"` wraps nothing in Prose.
+    const bare = tag === 'ArticleLayout' && open && attributeText(open, 'body') === 'sections'
+    if (tag !== undefined && PROSE_FRAMES.has(tag) && !bare) return true
   }
   return false
 }

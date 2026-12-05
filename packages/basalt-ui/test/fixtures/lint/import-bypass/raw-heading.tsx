@@ -81,6 +81,10 @@ const a = <Prose><section><h2>Setup</h2></section></Prose>
 const a = <Prose><h1>Settings</h1></Prose>
 // @valid
 const a = <ArticleLayout><h2 id="setup">Setup</h2></ArticleLayout>
+// @invalid
+const a = <ArticleLayout body="sections"><h2 id="setup">Setup</h2></ArticleLayout>
+// @valid
+const a = <ArticleLayout body="sections"><Prose><h2 id="setup">Setup</h2></Prose></ArticleLayout>
 // @valid
 const a = <SiteArticle title="Setup"><h3>Steps</h3></SiteArticle>
 // @invalid
