@@ -125,8 +125,10 @@ Worked rule: a multi-toggle bar chart colours bars `isMulti ? series.x : BASALT.
   dock inside it, clipped to its corners. `AppShell frame="panel"` (the default) insets the surface
   6 px from the window on its end and bottom (its top meets the strip, its start the rail), rounds it
   at `radius-card` and draws its hairline, from the `md` shell tier up; `frame="flush"` draws it edge
-  to edge with one hairline toward the rail and one under the strip. A phone keeps its own header,
-  the strip in the surface's colour closing on a rule. No hairline cuts one colour in two: the rail
+  to edge with one hairline toward the rail and one under the strip. A phone has no rail and one
+  plane: its frame, safe areas and header strip take the surface's colour, the strip closing on a
+  rule. `html` and `body` carry the frame's colour at every width (an installed iOS app takes its
+  status bar from them). No hairline cuts one colour in two: the rail
   and the surface differ in plane. Under `chrome="native-overlay"` the header is the window's title
   bar, a frame row above both.
   `tokens/gates.ts` holds the planes apart (`plane-step-*`) and the hairline visible on both
