@@ -14,15 +14,19 @@ The base card: a surface with a radius and a ring. Works with no provider; polym
 through `render`. A card with a header band, a body and a footer is `Card flush` with `CardBand`
 (or a header row of your own), an `Inset` and `CardFooter` (`basalt-ui/cards`); `CardLink` makes
 the whole card one link. `edge="compact"` narrows the edge to 8 px at every width, for a card around
-one control: with a 56 px key it is 72 px high.
+one control: with a 56 px key it is 72 px high. `pane` makes the card a region of a split instead of a
+card on the page: the same fill with no radius and no ring, filling the height of its box, for a
+`ResizablePanel` or a column flush with the page edges. Give it `flush`, a `CardBand` as its head and a
+`ScrollArea` as its body, which needs no class to scroll.
 
 ## Props
 
 ### `Card`
 
 ```ts
-Card({ flush, edge, className, render, ref, ...props }: CardProps): ReactElement
+Card({ flush, pane, edge, className, render, ref, ...props }: CardProps): ReactElement
   flush?: boolean | null
+  pane?: boolean | null
   edge?: "default" | "compact" | null
   className?: string  // Layout only (`w-full`, `col-span-2`, `mt-4`)
 ```
@@ -113,6 +117,7 @@ CardPhase({ phase, empty, height, skeleton, children, arms, staleLine, className
 Part `card`.
 
 - `flush`: `true`, `false` (default `false`)
+- `pane`: `true`, `false` (default `false`)
 - `edge`: `default`, `compact` (default `default`)
 
 ## Slots

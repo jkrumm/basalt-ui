@@ -1,0 +1,5 @@
+kind: Added
+body: "`Card pane` draws the card fill with no radius and no ring and fills its box: a full-height region of a `ResizablePanelGroup` or a column flush with the page edges, with `CardBand` as its head and a `ScrollArea` as its body."
+time: 2026-12-05T11:10:00.000Z
+custom:
+    Issues: "5030"

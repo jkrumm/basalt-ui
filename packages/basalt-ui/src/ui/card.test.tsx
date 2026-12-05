@@ -86,6 +86,22 @@ describe('card module', () => {
     expect(getByText('flush').className).toContain('p-0')
   })
 
+  test('pane keeps the card fill and fills its box, with no radius and no ring', () => {
+    const { getByText } = render(
+      <>
+        <Card>card</Card>
+        <Card pane>pane</Card>
+        <Card pane={null}>unset</Card>
+      </>,
+    )
+    const classes = (text: string): string[] => getByText(text).className.split(' ')
+    expect(classes('card')).toEqual(expect.arrayContaining(['rounded-card', 'shadow-card']))
+    expect(classes('pane')).toEqual(expect.arrayContaining(['bg-card', 'h-full', 'min-h-0']))
+    expect(classes('pane')).not.toContain('rounded-card')
+    expect(classes('pane')).not.toContain('shadow-card')
+    expect(classes('unset')).toEqual(expect.arrayContaining(['rounded-card', 'shadow-card']))
+  })
+
   test('edge="compact" swaps the edge token at every width; the default keeps its two tiers', () => {
     const { getByText } = render(
       <>
