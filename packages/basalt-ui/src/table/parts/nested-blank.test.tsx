@@ -10,6 +10,10 @@ import { useDataTable } from '../use-data-table'
 import { DataTable } from './data-table'
 
 type Row = { id: string; name: string; note?: string; qty?: number; parent?: string }
+const SAID: readonly Row[] = [
+  { id: 'a', name: 'Alpha', qty: 3, note: 'x' },
+  { id: 'a1', name: '', parent: 'a' },
+]
 const ROWS: readonly Row[] = [
   { id: 'a', name: 'Alpha', qty: 3 },
   { id: 'a1', name: '', note: 'Ana, Ben, Cy', parent: 'a' },
@@ -17,12 +21,16 @@ const ROWS: readonly Row[] = [
 const c = col<Row>()
 const columns = [c.entity('name'), c.text('note'), c.number('qty')]
 
-function Subject({ blank }: { blank: boolean }): ReactElement {
+function Subject({ blank, said = false }: { blank: boolean; said?: boolean }): ReactElement {
   const t = useDataTable<Row>({
     id: `nested-blank-${blank}`,
     label: 'Rows',
     columns,
-    data: ROWS,
+    data: said ? SAID : ROWS,
+    ...(said && {
+      rowState: (r: Row) =>
+        r.parent === undefined ? undefined : { state: 'muted' as const, text: 'Closed' },
+    }),
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
     nested: { parentOf: (r) => r.parent, blank },
@@ -45,5 +53,14 @@ describe('nested rows without a value', () => {
     expect(dashes(1)).toBe(1)
     expect(dashes(2)).toBe(0)
     expect(document.querySelector('tbody tr:nth-child(2)')?.textContent).toContain('Ana, Ben, Cy')
+  })
+
+  test('a blank cell that speaks a row text is no card-hidden cell', () => {
+    render(<Subject blank said />)
+    const speaker = document.querySelector(
+      'tbody tr:nth-child(2) [data-slot="table-row-text"]:not([data-rest])',
+    )
+    expect(speaker?.textContent).toBe('Closed')
+    expect(speaker?.closest('[data-slot="table-cell"]')?.hasAttribute('data-card')).toBe(false)
   })
 })

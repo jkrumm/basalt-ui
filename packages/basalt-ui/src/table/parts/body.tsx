@@ -351,6 +351,7 @@ export function DataRow<T>({
         const speaks = replaced && index === firstValue
         // A continuation row of a nested table draws nothing where it has no value, never the dash.
         const blank =
+          !replaced &&
           model.blankAbsent &&
           tree !== undefined &&
           tree.level > 1 &&
