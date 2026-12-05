@@ -1,0 +1,5 @@
+{
+  "by": 369,
+  "consumer": "software-factory (Issue 5020): CardGrid counts its cards in CSS and never strands one of 3 to 8 under a fuller row (six track rules); 166602 B measured",
+  "repo": "software-factory"
+}
