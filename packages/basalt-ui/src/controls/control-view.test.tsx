@@ -281,6 +281,14 @@ describe('one renderer per kind', () => {
     expect(container.querySelector('[data-slot="slider"]')).not.toBeNull()
   })
 
+  test('number: `as: number` keeps the field over the catalogue', () => {
+    const handle = memoryHandle('d', 0, { kind: 'number' })
+    const { container } = show(
+      <ControlView spec={spec(handle, 'Difficulty', { options: DIFFICULTY, as: 'number' })} />,
+    )
+    expect(container.querySelector('[data-slot="number-field"]')).not.toBeNull()
+  })
+
   test('string: a date stepper steps from the clock it is given, in its zone', () => {
     const handle = memoryHandle('day', '', { kind: 'string' })
     // 23:30 UTC on the 1st is already the 2nd in Berlin.
