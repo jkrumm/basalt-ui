@@ -1,5 +1,6 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
+import type { FactRow, FactsProps } from './index'
 import { Facts } from './facts'
 
 afterEach(cleanup)
@@ -54,4 +55,10 @@ describe('Facts', () => {
     expect(grid).toContain('@regular:grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)]')
     expect(grid).not.toMatch(/(^|\s)(sm|md|lg|xl):/)
   })
+})
+
+test('the row and props types come from the page barrel', () => {
+  const row = { label: 'Version', value: '1.4.0' } satisfies FactRow
+  const props = { rows: [row] } satisfies FactsProps
+  expect(props.rows).toHaveLength(1)
 })

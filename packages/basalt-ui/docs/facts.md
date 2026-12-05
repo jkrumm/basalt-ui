@@ -25,6 +25,8 @@ Facts({ rows, layout, columns }: FactsProps): ReactElement
   columns?: 2 | 3 | 4  [with layout="stacked"]  // The most columns a stacked list takes; a narrower list takes fewer; default 3
 ```
 
+`FactRow`, `FactsProps` import from `basalt-ui/page`: `import type { FactRow, FactsProps } from 'basalt-ui/page'`.
+
 ## Example
 
 ```tsx

@@ -1,0 +1,5 @@
+{
+  "by": 2,
+  "consumer": "rb apps/web-v3 types a Facts helper's rows (Issue 4961): `FactRow` and `FactsProps` from `./page`",
+  "repo": "rb"
+}
