@@ -1,7 +1,7 @@
 ---
 name: Lightbox
 use when: 'a picture, a step photo or a gallery opens full size and pages by key, button, swipe or thumbnail'
-never when: 'the content is not pictures (use `Dialog` with `size='wide'`) or the pictures sit in the page and need no full-screen (use a `CardGrid`)'
+never when: 'the content is not pictures (use `Dialog`) or the pictures sit in the page and need no full-screen (use a `CardGrid`)'
 instead: [Dialog, CardGrid]
 subpath: basalt-ui/ui/lightbox
 peers: []
