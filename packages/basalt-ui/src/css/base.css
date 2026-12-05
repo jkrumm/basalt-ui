@@ -107,6 +107,19 @@
     background-color: var(--basalt-scrollbar-thumb-hover);
   }
 
+  /* A touch device draws no bar: styling `::-webkit-scrollbar` at all turns off the overlay scrollbar
+     it would otherwise use, so a phone app's main kept a permanent 9 px bar on its edge. Hidden under
+     the primary pointer's coarse axis only; a fine pointer keeps the bar above. */
+  @media (pointer: coarse) {
+    * {
+      scrollbar-width: none;
+    }
+
+    *::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
   /* Pointer tier: an invisible hit-area expansion to at least `--basalt-hit` (44px coarse, 24px fine),
      no layout change. `::after`, not `::before` (a button may own `::before` for its loading overlay).
      `overflow: visible` is load-bearing: a control root that clips to its box would clip the
