@@ -177,6 +177,42 @@ layout('CardGrid shares the row among its cards', () => {
   })
 })
 
+layout('CardGrid min tile holds image cards', () => {
+  const read = async (media: 'loading' | 'ready', cards: number, viewport: Viewport) => {
+    const spec: PageKitSpec = { ...base, pageKit: { grid: 'tile', cards, media } }
+    const page = await openFixture(spec, viewport)
+    const boxes = await page.raw.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('[data-testid="grid-card"]')].map((card) => {
+        const r = card.getBoundingClientRect()
+        const cover = card.firstElementChild!.getBoundingClientRect()
+        return { top: r.top, width: r.width, height: r.height, cover: cover.height }
+      }),
+    )
+    return { boxes, overflow: await page.horizontalOverflow() }
+  }
+
+  test('390px: two per row, and the skeleton is as high as the loaded card', async () => {
+    const loading = await read('loading', 6, PHONE)
+    const ready = await read('ready', 6, PHONE)
+    expect(new Set(ready.boxes.map((b) => b.top)).size, 'three rows of two').toBe(3)
+    const half = (PHONE.width - 2 * PAD - GAP) / 2
+    for (const [i, card] of ready.boxes.entries()) {
+      expect(card.width).toBeCloseTo(half, 0)
+      expect(card.cover, 'the cover is square').toBeCloseTo(half, 0)
+      expect(loading.boxes[i]!.cover).toBeCloseTo(card.cover, 0)
+      expect(loading.boxes[i]!.height).toBeCloseTo(card.height, 0)
+      expect(loading.boxes[i]!.top).toBeCloseTo(card.top, 0)
+    }
+    expectNoHorizontalOverflow(ready.overflow, 'CardGrid tile at 390', PHONE)
+  })
+
+  test('1440px: a lone card keeps the track width of a full row', async () => {
+    const full = await read('ready', 12, DESKTOP_1440)
+    const lone = await read('ready', 1, DESKTOP_1440)
+    expect(lone.boxes[0]!.width).toBeCloseTo(full.boxes[0]!.width, 0)
+  })
+})
+
 layout('A stat row scrolls sideways in a narrow container', () => {
   const read = async (viewport: Viewport) => {
     const spec = { ...base, pageKit: { grid: 'narrow', cards: 4, stat: true } } as PageKitSpec

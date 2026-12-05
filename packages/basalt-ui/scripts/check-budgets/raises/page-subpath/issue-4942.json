@@ -1,0 +1,5 @@
+{
+  "by": 36,
+  "consumer": "a phone image catalogue shows two covers per row: `CardGrid min=\"tile\"` and `Skeleton ratio` for the cover while it loads (Issue 4942)",
+  "repo": "rb"
+}

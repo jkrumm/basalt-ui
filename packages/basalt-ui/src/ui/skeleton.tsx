@@ -37,13 +37,19 @@ export type SkeletonProps = Omit<ComponentProps<'div'>, 'className' | 'children'
   className?: string
   /**
    * The final height in px of a block that is not a line of text (a chart, a card), so nothing
-   * moves when it lands. Without it the height is one line of the surrounding text style.
+   * moves when it lands. Without it or `ratio` the height is one line of the surrounding text style.
    */
   height?: number
+  /**
+   * Width over height of a block whose height follows its width (a cover, a poster): `1`,
+   * `2 / 3`, `16 / 9`. It holds an image's box in a fluid track at every container width.
+   * `height` wins over it.
+   */
+  ratio?: number
 }
 
 /**
- * A placeholder for one line of loading content, or with `height` for a block of that height. Match the content's text style on the skeleton or
+ * A placeholder for one line of loading content, with `height` for a block of that height, or with `ratio` for a block shaped by its width. Match the content's text style on the skeleton or
  * its parent (`text-sm`, `text-lg`) and its height equals the content's; set the width with
  * `className`. Stack several for a paragraph. It is hidden from assistive tech: name the loading
  * region with `aria-busy` and a status, not each box.
@@ -54,14 +60,22 @@ export type SkeletonProps = Omit<ComponentProps<'div'>, 'className' | 'children'
  * @example
  * <Skeleton className="w-40 text-lg" />
  */
-export function Skeleton({ className, height, style, ...props }: SkeletonProps): ReactElement {
+export function Skeleton({
+  className,
+  height,
+  ratio,
+  style,
+  ...props
+}: SkeletonProps): ReactElement {
+  const shaped = height === undefined && ratio !== undefined
+  const size = height !== undefined ? { height } : shaped ? { aspectRatio: ratio } : undefined
   return (
     <div
       {...props}
-      style={height === undefined ? style : { ...style, height }}
+      style={size === undefined ? style : { ...style, ...size }}
       aria-hidden="true"
       data-slot="skeleton"
-      className={cn(skeletonVariants(), className)}
+      className={cn(skeletonVariants(), shaped && 'h-auto', className)}
     />
   )
 }
