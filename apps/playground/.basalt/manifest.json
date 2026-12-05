@@ -9,7 +9,7 @@
   "managed": {
     "repo:.claude/agents/basalt-v3-playground-design-reviewer.md": "d27b2a267431e56f668efd706025b8dd0ee41c063d0ebdcdbcc6a42e59f49cf2",
     "repo:.claude/rules/basalt-v3-playground-charts.md": "6afd28adbc8fac7e83a290f0df9d771cbb9932d60bd4629b1fef07e1efa7fad0",
-    "repo:.claude/rules/basalt-v3-playground-page.md": "50e52c4f60378c13c677bab0c836b5d33f0237f0bba8a93914aa647f4d1cb652",
+    "repo:.claude/rules/basalt-v3-playground-page.md": "8bfb40aa3113f46dad0269d8a6ad8f91df7d1f761734be51e5e1a2ad16b48a61",
     "repo:.claude/rules/basalt-v3-playground-state.md": "560c08ba2755330edd4df3f55e7deca973339cf6c29bd87ecd707ec66df76163",
     "repo:.claude/rules/basalt-v3-playground-tokens.md": "461e475af9f4310dd5d90824a3657eabfe5d63a2ad5f0ac0be6aabb7bff724e9",
     "repo:.claude/rules/basalt-v3-playground-ui.md": "215ae4c19090bdd615c31a1945043d45552e866f0cf17e7daac693be05c35ae6",
