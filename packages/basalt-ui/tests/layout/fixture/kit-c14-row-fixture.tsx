@@ -126,6 +126,9 @@ function Fill(): ReactElement {
       <section data-testid="fill-two" className="w-[600px]">
         <Wrapped count={3} lines={[1]} />
       </section>
+      <section data-testid="fill-edge" className="w-[743.75px]">
+        <Wrapped count={3} lines={[1]} />
+      </section>
       <section data-testid="fill-three" className="w-[800px]">
         <Wrapped count={4} lines={[1]} />
       </section>

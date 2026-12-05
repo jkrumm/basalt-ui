@@ -130,6 +130,11 @@ layout('a card fills its cell and no card is left alone', () => {
     expect(perRow(await cards(page, 'fill-two'))).toEqual([1, 1, 1])
   })
 
+  test('a quarter pixel under the width for three still takes one row each', async () => {
+    const page = await open(DESKTOP)
+    expect(perRow(await cards(page, 'fill-edge'))).toEqual([1, 1, 1])
+  })
+
   test('four cards where three fit take two per row', async () => {
     const page = await open(DESKTOP)
     expect(perRow(await cards(page, 'fill-three'))).toEqual([2, 2])
