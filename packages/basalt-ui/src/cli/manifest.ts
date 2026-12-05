@@ -79,7 +79,8 @@ export type Manifest = {
   /**
    * Directories (relative to the install root) that draw their own surface, a game table or a
    * seating plan: `primitive-bypass` lets positioned geometry and hand-drawn marks through there,
-   * and stylelint lets status, chart and brand color paint a surface and a grid track be a length.
+   * and stylelint lets status, chart and brand color paint a surface, `color-mix` run over the app's own
+   * custom properties, and a grid track, an inset and a shadow take lengths.
    */
   bespoke?: string[]
   /**
