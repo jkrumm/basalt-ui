@@ -265,7 +265,7 @@ belongs here is the properties that are easy to break:
    built-ins and pure-JavaScript dependencies (`yaml`), no `Bun` global on any CLI path, because `init` installs with npm, pnpm or yarn
    and the edit hook runs the bin on every edit. A fix-it line renders its install command from the
    lockfile (`src/cli/package-manager.ts`).
-5. **A block is copied once and merged after.** `add` installs `blocks/<name>/` into the app and
+5. **A block is copied once and merged after.** `add` installs `[src/]blocks/<name>/` into the app and
    records an `origin: 'block'` row beside the eject rows; `sync` merges each file three ways
    (`src/cli/sync/blocks.ts`). `add` never overwrites a file: the shadcn registry's
    `add --overwrite` lost four of four edits (primitives-distribution section 8). A block imports
