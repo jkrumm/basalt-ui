@@ -33,7 +33,7 @@ Score per anchor, then one line per page for the page items. One failed item fai
 1. **[measured]** Every inset, gap and radius is a step in `metrics.json` `scale`. No `scale` → `unverified`.
 2. Prose reads as one ladder: body text of one size and one measure (about 45 to 80 characters a line at 1800), headings that step down in order, no heading smaller than the body it leads. Any number of sizes passes if they step in order; two near-equal sizes (under 2 px apart) in one block do not.
 3. A short page ends where its content ends: a void beneath the content that the page shot shows as an unfinished layout fails; a short tag or list page does not.
-4. One ring per surface, no accent on chrome, no colored edge stripe down a callout or card. A callout is told by its label and its icon, not only by color.
+4. One edge per surface, no accent on chrome, no colored edge stripe down a callout or card. A callout is told by its label and its icon, not only by color.
 5. Nothing is told apart only by color, judged from the crops in both schemes (contrast is axe's).
 6. Nothing overflows or hides a value at 1800 or at 390. **[measured]** `overlaps`, `small` and a page `overflowX` above 0 fail. A code block or table wider than the column scrolls inside its own box at 390 and the page itself does not: that is not a clip. Text in a closed `details` is not overlap. **[mobile]** a control on a code block (copy) never covers its first line.
 7. Links, nav entries and controls show a focus ring (the 2 px outline) in the focus crop; a link is told from body text by more than color.

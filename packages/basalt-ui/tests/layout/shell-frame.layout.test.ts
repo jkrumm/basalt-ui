@@ -514,7 +514,7 @@ layout('the two planes: the rail on the frame, one work surface for the page', (
     }
   })
 
-  test('a padded page keeps the gutter and its card reads by its tone and a hairline ring on the surface', async () => {
+  test('a padded page keeps the gutter and its card reads by its tone and a lit edge on the surface', async () => {
     const p = await openFixture(specOf({ card: true }), DESKTOP_1440)
     const card = await p.raw.evaluate(() => {
       const el = document.querySelector<HTMLElement>('[data-slot="card"]')
@@ -530,13 +530,18 @@ layout('the two planes: the rail on the frame, one work surface for the page', (
         face,
         surface: getComputedStyle(surface).backgroundColor,
         shadow: s.boxShadow,
+        lit: getComputedStyle(el, '::after').backgroundImage,
+        under: [getComputedStyle(el, '::after').zIndex, s.isolation],
         border: parseFloat(s.borderTopWidth) || 0,
       }
     })
     expect(card.bg, 'the card paints its face').toBe(card.face)
     expect(card.bg, 'the card is a tone of its own on the surface').not.toBe(card.surface)
-    expect(card.shadow, 'the ring is the card shadow').toMatch(/0px 0px 0px 1px/)
-    expect(card.border, 'one edge: no border beside the ring').toBe(0)
+    expect(card.shadow, 'the card shadow is a drop').toMatch(/0px 1px 2px/)
+    expect(card.shadow, 'and draws no ring').not.toMatch(/0px 0px 0px 1px/)
+    expect(card.lit, 'the utility paints the lit edge').toMatch(/^linear-gradient/)
+    expect(card.under, 'behind the content, so no focus ring is covered').toEqual(['-1', 'isolate'])
+    expect(card.border, 'one edge: no border beside it').toBe(0)
     expect(parseFloat(await p.computed(PAGE_MAIN, 'padding-left'))).toBe(16)
   })
 })

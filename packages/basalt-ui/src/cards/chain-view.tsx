@@ -454,7 +454,8 @@ export function ChainView<T>({
           blocked && BLOCKED,
           own.planned && 'border border-dashed',
           own.planned && !blocked && 'border-line',
-          own.selected && 'ring-1 ring-inset ring-brand',
+          // The lit edge paints above the node's own inset ring: a selected node draws the ring alone.
+          own.selected && 'ring-1 ring-inset ring-brand after:hidden',
           interactive && 'hover:bg-accent group-data-focused/node:bg-accent',
         )}
         data-blocked={blocked ? '' : undefined}

@@ -10,14 +10,14 @@ slots: [card, card-band, icon-tile, inset, card-phase, card-link]
 
 # Card
 
-The base card: a surface with a radius and a ring. Works with no provider; polymorphism only
+The base card: a surface with a radius and a soft lit edge, no ring. Works with no provider; polymorphism only
 through `render`. A card with a header band, a body and a footer is `Card flush` with `CardBand`
 (or a header row of your own), an `Inset` and `CardFooter` (`basalt-ui/cards`); `CardLink` makes
 the whole card one link. A card that is its parent's only child fills its height and is never
 shorter than its content, so the cards of one grid row end on one line whatever wraps them;
 `fill={false}` keeps the content height, for a card its parent centres. `edge="compact"` narrows the edge to 8 px at every
 width, for a card around one control: with a 56 px key it is 72 px high. `pane` makes the card a
-region of a split instead of a card on the page: the same fill with no radius and no ring, filling the
+region of a split instead of a card on the page: the same fill with no radius and no edge, filling the
 height of its box, for a `ResizablePanel` or a column flush with the page edges. Give it `flush`, a
 `CardBand` as its head and a `ScrollArea` as its body, which needs no class to scroll.
 

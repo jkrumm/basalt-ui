@@ -39,7 +39,7 @@ describe('FormSection heading row', () => {
     expect(header.textContent).toContain('Enterprise')
     expect(header.contains(getByRole('button', { name: 'See plans' }))).toBe(true)
     expect(getByRole('group', { name: 'Audit log' })).toBeTruthy()
-    expect(box.className).toContain('border-border')
+    expect(box.className).toContain('shadow-card')
   })
 
   test('locked dims the box, disables its fields, says why and keeps the action enabled', () => {

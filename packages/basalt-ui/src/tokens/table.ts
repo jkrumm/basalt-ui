@@ -83,6 +83,9 @@ const color =
   (derived: DerivedV3): SchemePair =>
     derived.colors[name]
 const scalar = (value: string) => (): string => value
+/** The two stops keep a short card inside its upper third, and a tall one inside 6rem. */
+const litEdge = (top: string, side: string): string =>
+  `linear-gradient(to bottom, ${top}, ${side} min(14px, 20%), transparent min(33%, 6rem))`
 
 const STATUS_NAMES = ['good', 'warn', 'bad', 'info'] as const
 const TEXT_RUNGS = [
@@ -145,7 +148,7 @@ export const TOKENS: readonly TokenDef[] = [
   {
     name: 'card-face',
     family: 'surface',
-    role: 'A card on the surface: ringed frame, header and footer bands; a step under card',
+    role: 'A card on the surface: its frame, header and footer bands; a step under card',
     value: color('card-face'),
     tw: ['--color-card-face'],
   },
@@ -349,18 +352,33 @@ export const TOKENS: readonly TokenDef[] = [
     fillOnly: true,
   })),
   // ── Shadow ────────────────────────────────────────────────────────────────────────────────────
-  // The card ring is `Card::after`, not part of this value (an inset shadow paints under a flush
-  // opaque child). Dark cards cast no drop.
+  // A card draws no ring: its face tone, a lit edge and a soft drop tell it from its surface. The lit
+  // edge is `card-lit`, painted by the `shadow-card` utility's `::after` (css/generate.ts), since an
+  // inset shadow stops at the corner. It sits behind the card's content: no focus ring or state is ever
+  // covered, and a flush opaque child hides it. Very subtle is the point: the edge is felt more than
+  // seen (invariants.test.ts holds the bounds).
   {
     name: 'shadow-card',
     family: 'shadow',
-    role: 'Card edge: a 1 px hairline ring and no drop, so a card reads on a ground of its own color',
+    role: 'Card drop: soft, at most 3 px below the card and no ring; its utility also paints card-lit',
     value: () => ({
-      light: '0 0 0 1px var(--basalt-hairline)',
-      dark: '0 0 0 1px var(--basalt-hairline)',
+      light: '0 1px 2px rgba(0, 0, 0, 0.08)',
+      dark: '0 1px 2px rgba(0, 0, 0, 0.3)',
     }),
     tw: ['--shadow-card'],
     from: ['shadow-card'],
+  },
+  {
+    name: 'card-lit',
+    family: 'shadow',
+    role: 'Card lit edge: 1 px, lightest at the top, gone within the upper third of the sides',
+    value: () => ({
+      light: litEdge('#ffffff', 'color-mix(in srgb, #ffffff 70%, transparent)'),
+      dark: litEdge(
+        'color-mix(in srgb, #ffffff 6%, transparent)',
+        'color-mix(in srgb, #ffffff 3.5%, transparent)',
+      ),
+    }),
   },
   // THE TWO SCHEMES ARE SHAPED DIFFERENTLY, and the asymmetry is the whole design — do NOT "tidy"
   // them into one shape (2.x d9). Dark = drop + a full inset rim: its edge is a lightening, so it

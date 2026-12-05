@@ -2698,7 +2698,7 @@
       flex: 1 1 100%;
     }
   }
-  /* the card's 1 px inset keeps its outer ring inside the paint containment */
+  /* the card's 1 px inset keeps a pixel of its drop inside the paint containment */
   [data-slot='table-gallery-card'] {
     content-visibility: auto;
     contain-intrinsic-size: auto 9.5rem;
