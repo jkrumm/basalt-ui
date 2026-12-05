@@ -3,22 +3,9 @@
  * parts, deals, events, jobs, services, categories, rooms), brands, code names, acronyms and units.
  * `english.ts` reads every other Latin word as English.
  */
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { PLAYGROUND } from './routes'
-
-/** The part names under each line of the landing: code identifiers, read from its own lists. */
-const landingParts = (): string[] =>
-  ['src/demo/tour.ts', 'src/routes/index.tsx'].flatMap((file) =>
-    [...readFileSync(join(PLAYGROUND, file), 'utf8').matchAll(/parts:\s*'([^']+)'/g)].map(
-      (match) => match[1] as string,
-    ),
-  )
-
 const names = (list: string): string[] => list.trim().split(/\s*\|\s*/)
 
 export const FIXTURE_NAMES: readonly string[] = [
-  ...landingParts(),
   // brands, products and code names
   ...names(
     `Basalt | basalt-ui | ReUI | TanStack Form | FormField | toSubmitErrors | bun | npm | demo | Bitcoin`,
