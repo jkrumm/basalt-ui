@@ -1,0 +1,5 @@
+{
+  "by": 60,
+  "consumer": "PageBar's href action (Issue 4945): the anchor branch and the overflow menu's link join the barrel (165660 B measured, 44 B over the prior ceiling); the 60 B raise leaves 16 B of headroom",
+  "repo": "basalt-ui"
+}
