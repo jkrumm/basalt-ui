@@ -1,0 +1,4 @@
+{
+  "by": 500,
+  "reason": "the same pane legend row and RangeNavigator strip code in the shared chart chunk of the MDX islands: 383299 B measured in CI (Issue 5018)"
+}
