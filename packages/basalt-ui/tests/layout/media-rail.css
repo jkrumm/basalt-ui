@@ -1,0 +1,11 @@
+/*
+ * The `media-rail` fixture's Tailwind v4 entry: compiled WITH preflight, like a Tailwind consumer. The
+ * layout test compiles it into a temp directory; nothing generated lands in the repo.
+ */
+@import '../../src/css/tailwind.css' source(none);
+@source '../../../../apps/playground/src/recipes/media-card.tsx';
+@source '../../../../apps/playground/src/recipes/media-rail.tsx';
+@source '../../../../apps/playground/src/recipes/media-rail-fixture.tsx';
+@source '../../src/page';
+@source '../../src/ui';
+@source '../../src/core';
