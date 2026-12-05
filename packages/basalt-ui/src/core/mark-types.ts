@@ -97,4 +97,14 @@ export type MiniBarsProps = Omit<
     common?: Tone
     /** The lit item, at full strength. Default `'last'` for untoned bars, none otherwise. */
     highlight?: number | 'last'
+    /**
+     * When each item arrives, in ms after the strip mounts: an item fades in and rises 4 px at the
+     * delay you return for its point and its place in `points` (a bar that stands for a run of
+     * pooled items takes the delay of the item it shows). `undefined` leaves the item there at
+     * once. Reduced motion shows every item at once.
+     *
+     * @example
+     * <MiniBars points={perDay} sentence="Shipped 41 this week" height={72} enterDelay={(_, i) => 40 * i} />
+     */
+    enterDelay?: ((point: MiniBarPoint, index: number) => number | undefined) | undefined
   }

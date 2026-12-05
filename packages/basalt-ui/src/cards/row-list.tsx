@@ -12,6 +12,8 @@ import type { FrameState } from '../core/phase'
 import type { Tone } from '../core/ports'
 import type { IdLink } from '../core/list-link'
 import { useRowsShown } from '../core/rows-shown'
+import { enterOf } from '../core/enter'
+import type { EnterDelay } from '../core/enter'
 import { useMessages } from '../core/messages/use-messages'
 import { lists } from '../core/messages/lists'
 import { FrameHeadBand } from '../core/frame-head'
@@ -79,6 +81,16 @@ export type RowListProps<I = unknown> = FrameHead &
      * <RowList title="Rooms" items={rooms} actions={[pin, remove]} inlineActions={2} />
      */
     inlineActions?: 1 | 2 | 3 | undefined
+    /**
+     * When each row arrives, in ms after the list mounts: a row fades in and rises 4 px at the delay
+     * you return, so a list can build in step with something else on the page. `undefined` leaves
+     * that row there at once. Reduced motion shows every row at once. It times a row's first draw: a
+     * row that appears later enters on its delay too.
+     *
+     * @example
+     * <RowList title="Votes" items={votes} enterDelay={(vote) => wave.delayOf(vote.key)} />
+     */
+    enterDelay?: EnterDelay<RowListItem> | undefined
     /** Lines per row, 1 or 2 (a row with a `detail` or `valueDetail` is two). Sets the body height. Default 1. */
     lines?: 1 | 2
     /** Draw every label in the mono face with tabular figures: ids, hashes, paths. */
@@ -357,57 +369,62 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- with a shared focus the list is the one tab stop that steps it
                     {...(link !== undefined && linkedList(link, at, setAt))}
                   >
-                    {items.map((item, i) => (
-                      <ObjectMenu
-                        key={item.key ?? `${item.label}-${i}`}
-                        enabled={
-                          actions.length > 0 ||
-                          item.href !== undefined ||
-                          item.onClick !== undefined
-                        }
-                        groups={({ host }) => [
-                          bindActions(actions, item),
-                          standard({
-                            ...elementTarget(host.querySelector('[data-slot="row-list-target"]')),
-                            value: item.value,
-                          }),
-                        ]}
-                      >
-                        {(menu) => (
-                          <li
-                            data-slot="row-list-row"
-                            {...menu}
-                            {...(link !== undefined && linkedRow(link, i, enter))}
-                            // A row of plain text with actions is its own tab stop, for the menu key.
-                            {...(actions.length > 0 &&
-                              link === undefined &&
-                              item.href === undefined &&
-                              item.onClick === undefined && { tabIndex: 0 })}
-                            className={cn(
-                              'rounded-chip focus-ring focus-visible:-outline-offset-2',
-                              // The surface follows `aria-current`, whoever wrote it: `active` or the
-                              // router's link. The negative margin matches the target's bleed.
-                              'has-[>[aria-current]]:-mx-2 has-[>[aria-current]]:rounded-ctrl has-[>[aria-current]]:bg-accent has-[>[aria-current]]:px-2',
-                              // A ghost button's hover is the accent surface, invisible on a current row.
-                              inline.length > 0 &&
-                                'has-[>[aria-current]]:[&_[data-slot=button]]:hover:bg-card',
-                              inline.length > 0 && 'flex items-center',
-                              'data-popup-open:[&>:first-child]:bg-accent',
-                              link !== undefined && '[&[data-focused]>:first-child]:bg-accent',
-                              hairline && 'border-b border-grid last:border-b-0',
-                            )}
-                          >
-                            <Row
-                              item={item}
-                              mono={mono}
-                              lines={lines}
-                              current={keyOf(item) === active}
-                            />
-                            {inline.length > 0 && <RowButtons item={item} actions={inline} />}
-                          </li>
-                        )}
-                      </ObjectMenu>
-                    ))}
+                    {items.map((item, i) => {
+                      const arrival = enterOf(props.enterDelay?.(item))
+                      return (
+                        <ObjectMenu
+                          key={item.key ?? `${item.label}-${i}`}
+                          enabled={
+                            actions.length > 0 ||
+                            item.href !== undefined ||
+                            item.onClick !== undefined
+                          }
+                          groups={({ host }) => [
+                            bindActions(actions, item),
+                            standard({
+                              ...elementTarget(host.querySelector('[data-slot="row-list-target"]')),
+                              value: item.value,
+                            }),
+                          ]}
+                        >
+                          {(menu) => (
+                            <li
+                              data-slot="row-list-row"
+                              {...menu}
+                              {...(link !== undefined && linkedRow(link, i, enter))}
+                              // A row of plain text with actions is its own tab stop, for the menu key.
+                              {...(actions.length > 0 &&
+                                link === undefined &&
+                                item.href === undefined &&
+                                item.onClick === undefined && { tabIndex: 0 })}
+                              className={cn(
+                                'rounded-chip focus-ring focus-visible:-outline-offset-2',
+                                // The surface follows `aria-current`, whoever wrote it: `active` or the
+                                // router's link. The negative margin matches the target's bleed.
+                                'has-[>[aria-current]]:-mx-2 has-[>[aria-current]]:rounded-ctrl has-[>[aria-current]]:bg-accent has-[>[aria-current]]:px-2',
+                                // A ghost button's hover is the accent surface, invisible on a current row.
+                                inline.length > 0 &&
+                                  'has-[>[aria-current]]:[&_[data-slot=button]]:hover:bg-card',
+                                inline.length > 0 && 'flex items-center',
+                                'data-popup-open:[&>:first-child]:bg-accent',
+                                link !== undefined && '[&[data-focused]>:first-child]:bg-accent',
+                                hairline && 'border-b border-grid last:border-b-0',
+                                arrival?.className,
+                              )}
+                              style={arrival?.style}
+                            >
+                              <Row
+                                item={item}
+                                mono={mono}
+                                lines={lines}
+                                current={keyOf(item) === active}
+                              />
+                              {inline.length > 0 && <RowButtons item={item} actions={inline} />}
+                            </li>
+                          )}
+                        </ObjectMenu>
+                      )
+                    })}
                   </ul>
                 </ScrollRegion>
               )}

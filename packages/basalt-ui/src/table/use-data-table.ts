@@ -8,6 +8,7 @@
  */
 import { createElement, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
+import type { EnterDelay } from '../core/enter'
 import { useFormat } from '../core/format'
 import { LeaveScope, createLeaveGuard } from '../core/leave-guard'
 import type { LeaveGuard } from '../core/leave-guard'
@@ -133,6 +134,8 @@ export type TableModel<T> = {
   groupBy: string | null
   /** How a row draws apart (`useDataTable`'s `rowState`); absent, every row is plain. */
   rowState: ((row: T) => RowState | undefined) | undefined
+  /** When a row arrives (`useDataTable`'s `enterDelay`); absent, every row is there at once. */
+  enterDelay: EnterDelay<T> | undefined
   /** Whether the rows may be grouped by the column (client mode, a kind that groups). */
   groupable(id: string): boolean
   /** Writes the view's grouping: a column id, `null` for none, `undefined` for the declared `group`. */
@@ -1079,6 +1082,7 @@ export function useDataTable<
     rowActions: rowActions ?? NO_ACTIONS,
     headerIcons: options.headerIcons ?? variant === 'grid',
     rowState: options.rowState,
+    enterDelay: options.enterDelay,
     phone,
     cardsBelow: options.cardsBelow ?? 'regular',
     cursor: server && 'cursor' in mode ? mode.cursor : undefined,

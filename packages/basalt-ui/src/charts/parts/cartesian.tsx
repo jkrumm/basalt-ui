@@ -416,6 +416,17 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
       ),
     [stable.series],
   )
+  // A bar series that times its arrival takes the engine's motion renderer (the canvas paints at once).
+  const enterDelayOf = useMemo(
+    () =>
+      new Map(
+        stable.series.flatMap((s) =>
+          s.mark === 'bar' && s.enterDelay ? [[s.key, s.enterDelay] as const] : [],
+        ),
+      ),
+    [stable.series],
+  )
+  const enters = enterDelayOf.size > 0 && canvas === undefined
   const spec = useMemo(() => {
     const bars = shadeBars(
       base.series.filter((s, i) => stable.series[i]?.mark === 'bar'),
@@ -522,6 +533,9 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
             layout: stable.layout,
             ...(opacityOf.size > 0 && {
               opacityOf: (d: D, key: string) => opacityOf.get(key)?.(d),
+            }),
+            ...(enters && {
+              enterDelayOf: (d: D, key: string) => enterDelayOf.get(key)?.(d),
             }),
             emptyTicks: stable.bare && floorIsZero(spec.y?.domain),
             ...(canvas !== undefined && { bodies: paintOn }),
@@ -685,7 +699,19 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
       }
       return out
     },
-    [stable, spec, effective, controller, indexOf, opacityOf, held, canvas, t],
+    [
+      stable,
+      spec,
+      effective,
+      controller,
+      indexOf,
+      opacityOf,
+      enters,
+      enterDelayOf,
+      held,
+      canvas,
+      t,
+    ],
   )
 
   // The largest radius each dot series draws: the plot keeps that much room at its edge.
@@ -768,6 +794,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
         stack: stable.layout === 'grouped' ? undefined : stable.layout,
       }),
       ...(stable.bare && { bare: true, tooltipBelow: true }),
+      ...(enters && { enters: true }),
       ...(stable.axes === 'x' && { yAxis: false }),
       ...(controls !== undefined && {
         controls,
@@ -798,6 +825,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     hideAtNarrow,
     ownsKeys,
     hasBars,
+    enters,
     stable.layout,
     stable.bare,
     stable.axes,
@@ -883,6 +911,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
               height={height}
               idPrefix={idPrefixOf(chartId)}
               coarse={coarse}
+              enters={enters}
               onPlot={onPlot}
               onPlotLeft={reportLeft}
             />

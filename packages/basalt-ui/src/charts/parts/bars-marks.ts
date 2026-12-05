@@ -9,6 +9,7 @@ import { group } from '@tanstack/charts/group'
 import { decorative } from '@tanstack/charts/mark/decorative'
 import { stack } from '@tanstack/charts/stack'
 import { CV } from '../core/theme'
+import { MOTION_DURATION_MS } from '../../tokens/motion'
 import { INK_STEP_DIM, dimmedPaint, emphasis, focusedPaint, isInkStep } from '../marks'
 import { rowX } from '../types'
 import type { ChartMarks, ChartSeries, ChartX, PlotContext, PlotRow } from '../types'
@@ -167,6 +168,7 @@ function zeroTicks<D>(
   paint: BarPaint<D>,
   layout: BarLayout,
   order: readonly string[],
+  timing: { motion?: BarMotion<D> },
 ): ChartMarks {
   if (layout === 'normalized' || !floorIsZero(plot.yDomain)) return []
   const valued = rows.filter((row) => row.y !== null && Number.isFinite(row.y))
@@ -189,6 +191,7 @@ function zeroTicks<D>(
     decorative(
       barY(drawn, {
         id: 'zero-ticks',
+        ...timing,
         x: rowX,
         y: 'y',
         z: 'series',
@@ -215,6 +218,7 @@ function minBars<D>(
   paint: BarPaint<D>,
   layout: BarLayout,
   order: readonly string[],
+  timing: { motion?: BarMotion<D> },
 ): ChartMarks {
   if (layout === 'normalized' || !floorIsZero(plot.yDomain) || plot.plotHeight <= 0) return []
   const [lo, hi] = [Math.min(...plot.yDomain), Math.max(...plot.yDomain)]
@@ -244,6 +248,7 @@ function minBars<D>(
     decorative(
       barY(drawn, {
         id: 'min-bars',
+        ...timing,
         x: rowX,
         y: 'y',
         z: 'series',
@@ -253,6 +258,40 @@ function minBars<D>(
       }),
     ),
   ]
+}
+
+/** What the engine's motion renderer asks of a bar's `motion` option: its phase and the row it draws. */
+type BarMotionContext<D> = { phase: string; datum?: PlotRow<D, ChartX> | undefined }
+
+/** A bar's arrival: the delay the app gave its datum, the base step of the motion scale, `false` for a bar that is there at once. */
+type BarMotion<D> = (context: BarMotionContext<D>) =>
+  | false
+  | undefined
+  | {
+      delay: number
+      transition: { type: 'tween'; duration: number; easing: 'ease-out' }
+    }
+
+/**
+ * The `motion` option of every bar mark of a chart whose series carry `enterDelay`. Only the enter is
+ * timed (the chart's own `motion` is off, so nothing else moves): a datum with no delay, or a bad one,
+ * is drawn at once. The engine's renderer honours reduced motion itself.
+ */
+export function barMotion<D>(delayOf: ((d: D, key: string) => number | undefined) | undefined): {
+  motion?: BarMotion<D>
+} {
+  if (delayOf === undefined) return {}
+  return {
+    motion: ({ phase, datum }) => {
+      if (phase !== 'enter') return undefined
+      const delay = datum === undefined ? undefined : delayOf(datum.datum, datum.series)
+      if (delay === undefined || !Number.isFinite(delay) || delay < 0) return false
+      return {
+        delay,
+        transition: { type: 'tween', duration: MOTION_DURATION_MS.base, easing: 'ease-out' },
+      }
+    },
+  }
 }
 
 /** How a bar row paints: at rest and dimmed (`fill`), at full strength on hover (`solid`). */
@@ -267,6 +306,8 @@ export type BarMarksInput<D> = {
   layout: BarLayout
   /** Per-datum opacity by series key; absent, the series' own `fillOpacity` draws. */
   opacityOf?: (d: D, key: string) => number | undefined
+  /** The delay each bar arrives at, by datum and series key (`Series.enterDelay`); absent, the bars take no enter. */
+  enterDelayOf?: (d: D, key: string) => number | undefined
   /** In a visual slot, with the baseline on the plot: empty bins get a hover tick. */
   emptyTicks: boolean
   /** Moves the bar bodies to another paint path (the canvas, `../canvas`); ticks stay where they are. */
@@ -275,6 +316,7 @@ export type BarMarksInput<D> = {
 
 export function barMarks<D>(plot: PlotContext<D, ChartX>, input: BarMarksInput<D>): ChartMarks {
   const { bars, layout, opacityOf, emptyTicks, bodies = (mark) => mark } = input
+  const timing = barMotion<D>(input.enterDelayOf)
   const sharedColor = bars.some((b, i) => bars.findIndex((o) => o.color === b.color) !== i)
   const byKey = new Map(bars.map((b) => [b.key, b]))
   const visibleBars = plot.visible.filter((s) => byKey.has(s.key))
@@ -317,6 +359,7 @@ export function barMarks<D>(plot: PlotContext<D, ChartX>, input: BarMarksInput<D
       bodies(
         barY(rows, {
           id: 'bars',
+          ...timing,
           x: rowX,
           y1: (row: PlotRow<D, ChartX>) => base(row.datum),
           y2: 'y',
@@ -333,6 +376,7 @@ export function barMarks<D>(plot: PlotContext<D, ChartX>, input: BarMarksInput<D
     bodies(
       barY(drawn, {
         id: 'bars',
+        ...timing,
         x: rowX,
         y: 'y',
         z: 'series',
@@ -349,8 +393,8 @@ export function barMarks<D>(plot: PlotContext<D, ChartX>, input: BarMarksInput<D
     ),
     ...(emptyTicks
       ? emptyBinTicks(rows, plot.focused)
-      : zeroTicks(plot, rows, { fill, solid }, layout, order)),
-    ...minBars(plot, rows, { fill, solid }, layout, order),
+      : zeroTicks(plot, rows, { fill, solid }, layout, order, timing)),
+    ...minBars(plot, rows, { fill, solid }, layout, order, timing),
   ]
 }
 

@@ -1,0 +1,5 @@
+kind: Added
+body: '`enterDelay` times when a row or a bar arrives, on the app''s own clock: `RowList` and `useDataTable` take `enterDelay: (row) => ms`, `MiniBars` `(point, index) => ms`, and a bar series of `Bars` and `CartesianChart` `enterDelay: (datum) => ms`. A row fades in and rises 4 px, a bar grows from its baseline over the base step; `undefined` draws the item at once, and reduced motion draws every item at once. A chart that sets it loads the engine''s motion renderer on first use (a separate chunk, no cost to other charts) and times no other part of the chart. A windowed table (`virtual`) ignores it.'
+time: 2026-12-05T20:55:00.000Z
+custom:
+    Issues: "5087"
