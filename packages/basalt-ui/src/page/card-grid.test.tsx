@@ -80,6 +80,12 @@ describe('a Card in a cell', () => {
     },
   )
 
+  test('keeps its content height with fill={false}, and the prop stays off the element', () => {
+    const html = renderToString(<Card fill={false} />)
+    expect(html).not.toContain('only-child')
+    expect(html).not.toContain('fill=')
+  })
+
   test('fills its parent otherwise, never shorter than its content', () => {
     const html = renderToString(<Card className="col-span-2" />)
     expect(html).toContain('[:where(&amp;:only-child)]:h-full')

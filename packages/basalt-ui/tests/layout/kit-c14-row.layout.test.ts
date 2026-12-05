@@ -163,6 +163,12 @@ layout('a card fills its cell and no card is left alone', () => {
     expect(perRow(await cards(page, 'fill-three'))).toEqual([2, 2])
   })
 
+  test('a centred lone card with fill={false} keeps its content height', async () => {
+    const page = await open(DESKTOP)
+    const [centred] = await rects(page, ['[data-testid="fill-centred"] [data-slot="card"]'])
+    expect(centred!.height).toBeLessThan(100)
+  })
+
   test('a card under a sized parent is never shorter than its content', async () => {
     const page = await open(DESKTOP)
     const [short] = await rects(page, ['[data-testid="fill-short"] > [data-slot="card"]'])

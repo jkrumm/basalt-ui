@@ -142,6 +142,13 @@ function Fill(): ReactElement {
           <div className="h-20">Taller than its sized parent</div>
         </Card>
       </div>
+      <div data-testid="fill-centred" className="flex">
+        <div className="flex min-h-96 w-full items-center justify-center">
+          <Card fill={false} className="w-full max-w-sm">
+            <p>Join</p>
+          </Card>
+        </div>
+      </div>
       <section data-testid="fill-beside" className="w-[1100px]">
         <Beside />
       </section>

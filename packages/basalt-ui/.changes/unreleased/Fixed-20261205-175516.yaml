@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`Card` takes `fill={false}` to keep its content height where its parent centres it: since 3.12.0 a card that was an only child stretched to the parent''s height, and the lint refused a height class. The lint message now names the prop.'
+time: 2026-12-05T17:55:16.789Z
+custom:
+    Issues: "5081"
