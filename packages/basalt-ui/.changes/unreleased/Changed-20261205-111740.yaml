@@ -1,5 +1,0 @@
-kind: Changed
-body: Cards paint a new `--basalt-card-face` tone (`bg-card-face`), a step darker than the shell surface in both schemes, the inset sits a step under the canvas (and brand, good, warn and bad ink darken by a hair in light to hold 4.5:1 on it); a hand-built card surface in an app takes `Card`, or `bg-card-face` in place of `bg-card`. The shell surface keeps `--basalt-card` and its `data-surface` is now `shell`.
-time: 2026-12-05T11:17:40.029121+01:00
-custom:
-    Issues: "5016"
