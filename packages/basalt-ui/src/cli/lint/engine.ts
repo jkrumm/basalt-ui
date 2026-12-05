@@ -18,7 +18,7 @@ import type { Manifest, Profile } from '../manifest'
 import { findManifestAbove } from '../install-root'
 import { installAllCommand } from '../package-manager'
 import { readPackageJson } from '../source-text'
-import { filesUnder, rootsOf, SKIPPED_DIRS } from '../doctor/types'
+import { filesUnder, owningRoot, rootsOf, SKIPPED_DIRS } from '../doctor/types'
 import { findBin, STYLELINT_IGNORE_ARGS } from '../../lint/bin'
 import { dropMisreadDirectives } from '../../lint/rules/structure/waiver-needs-reason'
 import { styleReasonLines, UPSTREAM_FIX, UPSTREAM_SUBJECT } from '../../lint/upstream'
@@ -107,10 +107,11 @@ export function inRoots(project: Project, rel: string): boolean {
 
 /** The profile of the declared root that holds `rel`; `tokens` roots run no oxlint. */
 function profileOf(project: Project, rel: string): Profile {
-  const hit = project.roots
-    .filter(([r]) => r === '.' || rel === r || rel.startsWith(`${r}/`))
-    .toSorted(([a], [b]) => b.length - a.length)[0]
-  return hit?.[1] ?? 'app'
+  const owner = owningRoot(
+    project.roots.map(([r]) => r),
+    rel,
+  )
+  return project.roots.find(([r]) => r === owner)?.[1] ?? 'app'
 }
 
 type Run = { status: number | null; stdout: string; stderr: string }

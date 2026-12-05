@@ -1,0 +1,5 @@
+{
+  "by": 10,
+  "consumer": "free-planning-poker (Issue 5086): a parts or site root nested under a tokens root owns its files, so doctor check 1 no longer fails the parent for what the nested directory imports (cli/doctor/types.ts owningRoot, install.ts, lint/engine.ts)",
+  "repo": "free-planning-poker"
+}

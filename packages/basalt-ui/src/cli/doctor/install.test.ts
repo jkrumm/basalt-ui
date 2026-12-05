@@ -111,6 +111,31 @@ describe('check 1: declared roots', () => {
   })
 })
 
+describe('check 1: nested roots', () => {
+  const part = "import { Card } from 'basalt-ui/cards'\nexport const x = Card\n"
+
+  it('lets the most specific root own a file, so a parent tokens root skips it', async () => {
+    const dir = makeTree('tokens', {
+      'arena/entries/a/panel.tsx': part,
+      'arena/entries/b/x.ts': '',
+    })
+    editManifest(dir, (m) => {
+      m.roots = { 'arena/entries': 'tokens', 'arena/entries/a': 'site' }
+    })
+    expect((await runCheck(dir, 1, { ...HEALTHY, baseRef: null })).status).toBe('pass')
+  })
+
+  it('still fails a file that only the parent root owns', async () => {
+    const dir = makeTree('tokens', { 'arena/entries/b/panel.tsx': part })
+    editManifest(dir, (m) => {
+      m.roots = { 'arena/entries': 'tokens', 'arena/entries/a': 'site' }
+    })
+    const r = await runCheck(dir, 1, { ...HEALTHY, baseRef: null })
+    expect(r.status).toBe('fail')
+    expect(r.detail).toContain('arena/entries declares tokens')
+  })
+})
+
 describe('check 2: installed against declared version', () => {
   it('passes when they match', async () => {
     expect((await runCheck(makeTree('app'), 2)).status).toBe('pass')

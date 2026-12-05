@@ -20,6 +20,7 @@ import {
   filesUnder,
   majorOf,
   need,
+  owningRoot,
   pass,
   PROFILE_RANK,
   readJson,
@@ -77,6 +78,7 @@ const check1 = (name: string): Check => ({
     }
 
     const budget = readBudget(ctx.root)
+    const declared = rootsOf(manifest).map(([r]) => r)
     for (const [root, profile] of rootsOf(manifest)) {
       const floor =
         'budget' in budget ? (budget.budget.rootFloors?.[root] ?? budget.budget.profileFloor) : null
@@ -86,6 +88,7 @@ const check1 = (name: string): Check => ({
       let needed: Profile = 'tokens'
       let named = ''
       for (const file of filesUnder(ctx.root, root, /\.(?:[cm]?[jt]sx?|css|astro)$/)) {
+        if (owningRoot(declared, file) !== root) continue
         const text = readText(ctx.root, file) ?? ''
         for (const [, spec = ''] of text.matchAll(IMPORT_SPECIFIER)) {
           const minimum = profileFor(spec, profile)
