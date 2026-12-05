@@ -25,6 +25,16 @@ describe('base.css heading width', () => {
   })
 })
 
+describe('base.css touch scrollbars', () => {
+  it('hides the custom scrollbar under pointer: coarse and keeps the fine-pointer rules above it', () => {
+    const coarse = css.indexOf('@media (pointer: coarse) {')
+    expect(coarse).toBeGreaterThan(css.indexOf('*::-webkit-scrollbar-thumb:hover'))
+    const hidden = css.slice(coarse)
+    expect(hidden).toContain('scrollbar-width: none;')
+    expect(hidden).toContain('*::-webkit-scrollbar {\n      display: none;')
+  })
+})
+
 describe('base.css !important budget', () => {
   it('uses !important nowhere: base.css and css/touch.css carry none', () => {
     expect([...declarations.matchAll(/!important/g)]).toHaveLength(0)
