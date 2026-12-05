@@ -3,7 +3,7 @@ name: media-rail
 use-when: a library home page shows rails of image cards that scroll sideways and must not jump between loading, empty, error and ready
 ---
 
-`MediaCard` and `Media` come from the [media-card](media-card.md) recipe: save it beside the rail and import them. The rail is a horizontal `ScrollArea` under `QueryState`. An unseen row of skeletons in the same grid cell holds the height in every phase, so none is named. The `p-0.5` on the row keeps the scroller from clipping a card's ring. Do not add autoplay or paging dots; use `CardGrid` where the cards should wrap.
+`MediaCard` and `Media` come from the [media-card](media-card.md) recipe: save it beside the rail and import them. The rail is a horizontal `ScrollArea` under `QueryState`. An unseen row of skeletons in the same grid cell holds the height in every phase, so none is named. The `p-0.5` on the row keeps the scroller from clipping a card's drop. Do not add autoplay or paging dots; use `CardGrid` where the cards should wrap.
 
 ```tsx
 import type { QueryStateLike } from 'basalt-ui/cards'
