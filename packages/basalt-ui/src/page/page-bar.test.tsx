@@ -317,10 +317,28 @@ describe('PageBar connection', () => {
       </Page>,
     )
     expect(alone.container.querySelector('[data-slot="page-bar"]')).not.toBeNull()
-    // Alone at the bar's end it keeps its word on a phone.
-    const lone = alone.container.querySelector('[data-slot="connection-indicator"]')!
-    expect(lone.className).toContain('max-md:only:[&_[data-word]]:not-sr-only')
-    expect(lone.querySelector('[data-word]')?.textContent).toBeTruthy()
+    // Alone in the bar row it keeps its word on a phone; a search box, hidden there, does not count.
+    const word = 'max-md:[&_[data-word]]:not-sr-only'
+    const indicatorOf = (root: HTMLElement): Element =>
+      root.querySelector('[data-slot="connection-indicator"]')!
+    expect(indicatorOf(alone.container).className).toContain(word)
+    cleanup()
+    const searched = render(
+      <Page>
+        <PageBar
+          connection={view}
+          search={{ state: memoryHandle<string>('q', '', { kind: 'string' }), label: 'Find' }}
+        />
+      </Page>,
+    )
+    expect(indicatorOf(searched.container).className).toContain(word)
+    cleanup()
+    const crowded = render(
+      <Page>
+        <PageBar connection={view} refresh={{ scope: 'page', syncing: false, onSync: () => {} }} />
+      </Page>,
+    )
+    expect(indicatorOf(crowded.container).className).not.toContain(word)
   })
 
   test('without the prop no indicator is drawn', () => {

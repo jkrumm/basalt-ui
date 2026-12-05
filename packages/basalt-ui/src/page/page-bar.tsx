@@ -621,6 +621,16 @@ export function PageBar<K extends string = string, L extends string = string>({
   const bandActions = list.length > 0
   const hasControls = hasRow || list.length > 0 || records !== undefined || favorite !== undefined
   const named = identity !== undefined && title !== undefined
+  // Nothing else shows on the phone's bar row (the search box there is `@wide` only).
+  const loneConnection =
+    isEmptySlot(controls) &&
+    isEmptyTabs(tabs) &&
+    refresh === undefined &&
+    layout === undefined &&
+    recordNav === null &&
+    favorite === undefined &&
+    settings === undefined &&
+    !bandActions
   const bandHasContent = hasControls || named || (!inShell && title !== undefined)
 
   // An identity names the page visibly, in the band, with its face; the heading is then its `h1`.
@@ -716,10 +726,10 @@ export function PageBar<K extends string = string, L extends string = string>({
               </div>
             )}
             {connection !== undefined && (
-              // Alone at the bar's end the phone has room for the word: a lone ring says nothing.
+              // Alone in the bar row the phone has room for the word: a lone ring says nothing.
               <ConnectionIndicator
                 connection={connection}
-                className="shrink-0 max-md:only:[&_[data-word]]:not-sr-only"
+                className={cn('shrink-0', loneConnection && 'max-md:[&_[data-word]]:not-sr-only')}
               />
             )}
             {refresh !== undefined && <RefreshButton {...refresh} />}
