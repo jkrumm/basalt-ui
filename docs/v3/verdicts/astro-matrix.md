@@ -198,7 +198,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - site-post-list: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - site-changelog: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - callout: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- prose: Issue 5081: the fill prop on Card adds a few bytes to the card chunk of the page family
+- prose: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - page: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - empty-state: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - facts: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
@@ -239,7 +239,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: Issue 4944: EventList items take href or onClick (link, standard menu actions) and a calendar day (zoned conversion), shared with step-rail through the event model chunk
 - family table: common.retryOn joins the shared message table the table error arm reads (Issue 4315)
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family page: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
+- family page: Issue 5081: the fill prop on Card adds a few bytes to the card chunk of the page family
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family charts: Issue 4860: the readout chips are measured against each tick
 
