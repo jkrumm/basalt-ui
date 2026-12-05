@@ -1,0 +1,4 @@
+{
+  "by": 32,
+  "reason": "A `CardLink` card answers a hover at any depth, the phone crumb takes two lines and a lone connection word shows (Issue 4948: 47211 B measured in CI, 16 B over)"
+}
