@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`doctor` check 1 gives a file to the most specific declared root: a `parts` or `site` root nested under a `tokens` root no longer fails the parent for the cards, charts and table the nested directory imports.'
-time: 2026-12-05T20:00:00.000000+00:00
-custom:
-    Issues: "5086"

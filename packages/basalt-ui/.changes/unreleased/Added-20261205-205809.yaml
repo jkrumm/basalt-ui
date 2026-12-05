@@ -1,5 +1,0 @@
-kind: Added
-body: RowList and BarList items take detailLines, a detail that wraps onto 2 to 6 lines or all of it, so a row of names is read whole; BarList items take a detail line between the label and the bar.
-time: 2026-12-05T20:58:09.250118+01:00
-custom:
-    Issues: "5088"
