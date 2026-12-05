@@ -453,6 +453,17 @@
       "manual": true,
       "note": "import-boundary refuses the engine import at app; a parts root, which has no shell, keeps the engine import; the signature is the same, and every other key is a defineCommands entry",
       "verify": "lint"
+    },
+    {
+      "id": "shell-data-surface",
+      "since": "next",
+      "kind": "manual",
+      "from": "data-surface=\"card\"",
+      "to": "data-surface=\"shell\" where it means the shell surface",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "only a selector or query for the shell surface (data-slot=\"shell-surface\") changes; a card keeps data-surface=\"card\"",
+      "verify": "the page: a style or query aimed at the shell surface still applies"
     }
   ],
   "tokens": {
@@ -483,11 +494,6 @@
       "from": "data-slot=\"shell-favourite-remove\"",
       "since": "3.0.0",
       "to": "data-slot=\"shell-favorite-remove\""
-    },
-    {
-      "from": "data-surface=\"card\" on the shell surface (data-slot=\"shell-surface\")",
-      "since": "next",
-      "to": "data-surface=\"shell\""
     }
   ],
   "rules": []
