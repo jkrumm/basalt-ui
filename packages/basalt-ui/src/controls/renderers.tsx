@@ -103,6 +103,34 @@ function ClearButton({
   )
 }
 
+/** The Select form of a pick, over an enum's strings or a number's catalogue. */
+function PickSelect<V>({
+  spec,
+  options,
+  value,
+  onChange,
+  size,
+  className,
+}: Pick<RendererProps<V>, 'value' | 'onChange' | 'size'> & {
+  spec: Pick<FilterSpec<unknown>, 'label' | 'placeholder'>
+  options: readonly { value: V; label: string }[]
+  className?: string
+}): ReactElement {
+  return (
+    <Select<V>
+      aria-label={spec.label}
+      size={size}
+      {...(className !== undefined && { className })}
+      options={options}
+      value={value}
+      onValueChange={(next) => {
+        if (next !== null) onChange(next)
+      }}
+      {...(spec.placeholder !== undefined && { placeholder: spec.placeholder })}
+    />
+  )
+}
+
 // ---- enum --------------------------------------------------------------------------------
 
 function EnumRenderer({
@@ -126,16 +154,13 @@ function EnumRenderer({
     )
   }
   return (
-    <Select<string>
-      aria-label={spec.label}
-      size={size}
-      className={className}
+    <PickSelect<string>
+      spec={spec}
       options={options}
       value={value}
-      onValueChange={(next) => {
-        if (next !== null) onChange(next)
-      }}
-      {...(spec.placeholder !== undefined && { placeholder: spec.placeholder })}
+      onChange={onChange}
+      size={size}
+      className={className}
     />
   )
 }
@@ -312,15 +337,12 @@ function NumberRenderer({
   if (spec.as === undefined && options.length > 0) {
     return (
       <div className={`flex items-center gap-1 ${className}`}>
-        <Select<number>
-          aria-label={spec.label}
-          size={size}
+        <PickSelect<number>
+          spec={spec}
           options={options}
-          value={value ?? null}
-          onValueChange={(next) => {
-            if (next !== null) onChange(next)
-          }}
-          {...(spec.placeholder !== undefined && { placeholder: spec.placeholder })}
+          value={value}
+          onChange={onChange}
+          size={size}
         />
         {spec.clearable === true && field.draft !== null && (
           <ClearButton label={t('common.clear')} clear={field.clearProps} />
