@@ -1,5 +1,5 @@
 {
-  "by": 159,
-  "consumer": "home (Issue 5002): the focus the shell hands to main after a tap draws no ring in WebKit (input modality in common/focus.ts); shell-subpath measured 202339 B",
+  "by": 166,
+  "consumer": "home (Issue 5002): the focus the shell hands to main after a tap draws no ring in WebKit (input modality in common/focus.ts); CI measured shell-subpath at 202346 B",
   "repo": "home"
 }
