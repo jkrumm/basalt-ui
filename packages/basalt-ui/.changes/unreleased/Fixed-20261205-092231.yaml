@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A touch device no longer draws the custom 9 px scrollbar: under pointer coarse the base sheet hides the scrollbar, shell main included, and a fine pointer keeps it. ScrollArea and VirtualList keep their own thin bar.'
+time: 2026-12-05T09:22:31.57448+01:00
+custom:
+    Issues: "5003"
