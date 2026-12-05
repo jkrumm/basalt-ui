@@ -33,7 +33,7 @@ type WidgetMemberHandle<T, M> = MemberHandle<T, M> & { readonly scope: 'widget' 
  * multi's `'a'`, a range's `'7d'`), the way its handle lists them.
  *
  * @useWhen you bind a global, page or widget field to a filter slot
- * @neverWhen you need a control the kinds do not cover (use `filterSlot.custom`)
+ * @neverWhen you need a control the kinds do not cover (use `defineControlKind`, or `filterSlot.custom` for one alone in its slot)
  * @instead filterSlot, defineControlKind
  *
  * @example

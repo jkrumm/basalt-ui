@@ -224,10 +224,11 @@ export function filterSlot<
 /**
  * The counted escape: one control bound to `handle`, its input drawn by `render`. The slot keeps the
  * label, the `Local` cue and the reset, so the escape cannot drop the override. Every use is a
- * line of the app's record (`lint --stats`).
+ * line of the app's record (`lint --stats`). The slot is the control alone: beside other specs in a
+ * filter list, a one-off control is a `defineControlKind` used once (`spec(handle, label, { as: kind })`).
  *
- * @useWhen no kind draws the input you need and the control still has to keep its URL state and cue
- * @neverWhen a kind or an `as` hint draws it: use `filterSlot` with a `spec`
+ * @useWhen no kind draws the input you need and the control still has to keep its URL state and cue, alone in its slot
+ * @neverWhen a kind or an `as` hint draws it (use `filterSlot` with a `spec`), or the control shares a filter list (use `defineControlKind`)
  *
  * @example
  * filterSlot.custom(globals.field.range, 'Range', (bind) => <MyPicker {...bind} />)

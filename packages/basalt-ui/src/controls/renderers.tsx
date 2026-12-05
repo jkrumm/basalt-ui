@@ -9,7 +9,7 @@
  * | enum | `select` | `segmented` |
  * | multi | `combobox` | `segmented` |
  * | string | `input` | `select`, `segmented` (with `options`), `search`, `date-stepper` (`unit`: day, week, month) |
- * | number | `number` | `slider` (needs `min` and `max`) |
+ * | number | `number` | `slider` (needs `min` and `max`); `options` and no `as` draw a pick |
  * | boolean | `switch` | `checkbox` |
  * | range | `select` | `segmented` |
  */
@@ -278,6 +278,11 @@ function NumberRenderer({
   className,
 }: RendererProps<number>): ReactElement {
   const t = useMessages(controls, common)
+  // A number handle's catalogue holds numbers, which `Option` types as strings.
+  const options = optionsOf(spec, useFormat()) as unknown as readonly {
+    value: number
+    label: string
+  }[]
   const bounds = boundsOf(spec.handle)
   const field = useCommittedField<number | null>({
     value,
@@ -301,6 +306,26 @@ function NumberRenderer({
           onChange(next)
         }}
       />
+    )
+  }
+  // A catalogue is a pick of its numbers; an `as` that names a form keeps that form.
+  if (spec.as === undefined && options.length > 0) {
+    return (
+      <div className={`flex items-center gap-1 ${className}`}>
+        <Select<number>
+          aria-label={spec.label}
+          size={size}
+          options={options}
+          value={value ?? null}
+          onValueChange={(next) => {
+            if (next !== null) onChange(next)
+          }}
+          {...(spec.placeholder !== undefined && { placeholder: spec.placeholder })}
+        />
+        {spec.clearable === true && field.draft !== null && (
+          <ClearButton label={t('common.clear')} clear={field.clearProps} />
+        )}
+      </div>
     )
   }
   return (
