@@ -1,0 +1,5 @@
+kind: Added
+body: 'The design reviewer takes a page plan''s `## Fixed content` section as the source''s content: it holds those section names, their order and repeated facts instead of charging them, and lists each as held.'
+time: 2026-12-05T04:47:23.624444+01:00
+custom:
+    Issues: "4981"

@@ -91,13 +91,13 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
  */
 export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/SKILL.md': 10_359, // + the gate reference (Issue 4913);  + the docs and parts verbs (reach-guidance); setup and migration moved to references/setup.md and references/migrate.md
-  'agent/skills/basalt-design/SKILL.md': 7_741, // + the data lines, the ladder, which surface and the plan the reviewer reads (reach-guidance); + the command-feedback row (Issue 4549)
+  'agent/skills/basalt-design/SKILL.md': 7_779, // + the data lines, the ladder, which surface and the plan the reviewer reads (reach-guidance); + the command-feedback row (Issue 4549); + the growth line (Issue 4981)
   'agent/skills/basalt-charts/SKILL.md': 7_987, // + Waterfall, RangeNavigator and the advanced pointer (Issue 3300); under the 8,000 bar
   'agent/templates/AGENTS-block.md.tpl': 1_069, // the rule list, skill descriptions and reviewer purpose are the shipped files' own; + the feedback and icons paragraph (Issue 4549); + the waiver pointer to the basalt-ui rule (Issue 4947)
   'agent/skills/basalt-site/SKILL.md': 4_112,
   'agent/templates/AGENTS-block.site.md.tpl': 831, // + the waiver condition, self-contained: a site install holds no basalt-ui rule (Issue 4947)
   'agent/reviewer/rubric-site.md': 8_125, // the content rubric: a site's article, section and block (rc-t3-shot)
-  'agent/reviewer/rubric.md': 20_723, // + the page plan as input and the seam defects (reach-guidance); + the figure ladder, control radius and header-state accent (reach-fix-frame-checks); + the phone row name (Issue 4297)
+  'agent/reviewer/rubric.md': 20_888, // + the page plan as input and the seam defects (reach-guidance); + the figure ladder, control radius and header-state accent (reach-fix-frame-checks); + the phone row name (Issue 4297); + the plan's fixed content (Issue 4981)
 }
 
 /**
@@ -118,7 +118,7 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-charts/references/custom-marks.md': 3_881, // + the custom series (Issue 3615)
   'agent/skills/basalt-charts/references/linked-parts.md': 7_448, // + the sparkline's held run (Issue 4313); + small marks (Issue 3614); + the focus hook before the query settles (Issue 4057)
   'agent/skills/basalt-design/references/ai.md': 7_092,
-  'agent/skills/basalt-design/references/anti-defaults.md': 7_305, // + the ladder check (reach-guidance)
+  'agent/skills/basalt-design/references/anti-defaults.md': 7_347, // + the ladder check (reach-guidance); + the shipped-label note on mono (Issue 4981)
   'agent/skills/basalt-design/references/cards.md': 8_596, // card words: an empty slot over a repeat (reach-guidance); + one head and typed regions (Issue 3650); + the phone row name (Issue 4297)
   'agent/skills/basalt-design/references/chart-color.md': 3_397, // + small marks (Issue 3614)
   'agent/skills/basalt-design/references/chart-form.md': 4_746, // its chooser moved to the form table (reach-guidance); + small marks (Issue 3614)
@@ -126,7 +126,7 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-design/references/chart-labels.md': 4_103, // + small marks (Issue 3614)
   'agent/skills/basalt-design/references/chart-view.md': 5_322, // + the phone inset, bleed and end labels (Issue 3211)
   'agent/skills/basalt-design/references/charts.md': 1_642, // + the form table pointer (reach-guidance)
-  'agent/skills/basalt-design/references/concept.md': 7_445, // + which surface (reach-guidance); + the Inset as the second level and the card-kit ladder (Issue 3650)
+  'agent/skills/basalt-design/references/concept.md': 7_674, // + which surface (reach-guidance); + the Inset as the second level and the card-kit ladder (Issue 3650); + the fixed-content section (Issue 4981)
   'agent/skills/basalt-design/references/controls.md': 4_057, // + declared kinds, the one-off binding, counted tabs and tiles and the date stepper (Issue 3745); + toolbar fields and the stepper clock (Issue 4030); + the command home (Issue 4446)
   'agent/skills/basalt-design/references/copy.md': 6_981, // + how to read the fact count (Issue 4057)
   'agent/skills/basalt-design/references/encoding.md': 13_077, // + the six data lines and the one form table over nine relationships, in place of five choosers (reach-guidance); + small marks (Issue 3614)
