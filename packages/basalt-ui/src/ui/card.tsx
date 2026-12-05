@@ -34,7 +34,7 @@ import type { Box, BoxSlot, LinkHref } from '../core/ports'
  * cardVariants({ flush: true }) // class string for a non-`Card` element
  */
 export const cardVariants = cva(
-  'flex flex-col overflow-clip bg-card text-foreground data-popup-open:bg-accent [--basalt-card-gutter:calc(var(--radius-card)_-_var(--radius-inset))] [--basalt-card-inset-x:calc(var(--basalt-card-edge)_-_var(--basalt-card-gutter))] [--basalt-card-region-x:var(--basalt-card-inset-x)]',
+  'flex flex-col overflow-clip bg-card-face text-foreground data-popup-open:bg-accent [--basalt-card-gutter:calc(var(--radius-card)_-_var(--radius-inset))] [--basalt-card-inset-x:calc(var(--basalt-card-edge)_-_var(--basalt-card-gutter))] [--basalt-card-region-x:var(--basalt-card-inset-x)]',
   {
     variants: {
       flush: {
@@ -469,7 +469,7 @@ export function CardPhase({
             <Slot body={children} box={box} />
           </PhaseBoundary>
           {resolved.tag === 'stale' && staleLine === 'corner' && (
-            <output className="absolute top-0 right-(--basalt-card-edge) rounded-chip bg-card px-1.5 text-micro text-muted-foreground">
+            <output className="absolute top-0 right-(--basalt-card-edge) rounded-chip bg-card-face px-1.5 text-micro text-muted-foreground">
               {resolved.refreshFailed ? t('common.refreshFailed') : t('common.updating')}
             </output>
           )}

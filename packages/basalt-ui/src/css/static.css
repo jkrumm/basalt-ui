@@ -32,6 +32,7 @@
   --color-inset: var(--basalt-inset);
   --color-field: var(--basalt-field);
   --color-card: var(--basalt-card);
+  --color-card-face: var(--basalt-card-face);
   --color-popover: var(--basalt-raised);
   --color-segment: var(--basalt-segment);
   --color-surface: var(--basalt-surface);
@@ -187,8 +188,11 @@
   [data-surface='canvas'] {
     --basalt-surface: var(--basalt-canvas);
   }
-  [data-surface='card'] {
+  [data-surface='shell'] {
     --basalt-surface: var(--basalt-card);
+  }
+  [data-surface='card'] {
+    --basalt-surface: var(--basalt-card-face);
   }
   [data-surface='inset'] {
     --basalt-surface: var(--basalt-inset);

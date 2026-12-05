@@ -241,9 +241,9 @@ describe('IntervalTrack color', () => {
     )
     const fills = spanFills(el)
     expect(fills.length).toBeGreaterThan(0)
-    expect(fills.every((f) => f?.includes('#2871c7') && f.includes('var(--basalt-card)'))).toBe(
-      true,
-    )
+    expect(
+      fills.every((f) => f?.includes('#2871c7') && f.includes('var(--basalt-card-face)')),
+    ).toBe(true)
   })
 })
 

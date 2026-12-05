@@ -75,7 +75,7 @@ export type ChainViewProps<T> = {
 }
 
 const NODE =
-  'relative isolate flex h-full min-w-0 flex-col justify-center gap-1 overflow-hidden rounded-card bg-card px-3 py-2 text-start text-foreground shadow-card'
+  'relative isolate flex h-full min-w-0 flex-col justify-center gap-1 overflow-hidden rounded-card bg-card-face px-3 py-2 text-start text-foreground shadow-card'
 const TARGET =
   'absolute inset-0 z-1 rounded-card border-0 bg-transparent p-0 focus-ring focus-visible:-outline-offset-2'
 /** A node waiting on an open blocker is outlined in the warn tone, its whole border, never one edge. */

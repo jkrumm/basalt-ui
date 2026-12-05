@@ -84,7 +84,7 @@ A fifth, opt-in entry themes an [archify](https://github.com/tt-a1i/archify) dia
 `basalt-ui/archify.css` after `tokens.css` and set `data-preset="basalt"` on the inline `<svg>` or its
 wrapper. The one `[data-preset='basalt']` block maps all 32 archify variables to `--basalt-*` tokens, so the
 diagram follows the page's light and dark scheme with no second palette. The diagram's background reads
-`--basalt-surface` (the canvas); on a card, set `--basalt-surface: var(--basalt-card)` on the card, or
+`--basalt-surface` (the canvas); on a card, set `--basalt-surface: var(--basalt-card-face)` on the card, or
 `data-surface='card'` where `tailwind.css` is loaded (it owns that attribute rule). The file is unlayered on purpose (archify's
 own theme blocks are, and an unlayered rule out-ranks a layered one); it needs `tokens.css` loaded, since
 it carries no fallback colors.

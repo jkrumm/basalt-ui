@@ -75,7 +75,7 @@ export function FlowChecklist({ flow, issues }: FlowChecklistProps): ReactElemen
                 data-slot="flow-checklist-item"
                 data-anchor={anchorOf(issue)}
                 onClick={() => flow.reveal(anchorOf(issue))}
-                className="flex w-full items-start gap-2.5 rounded-inset border bg-card p-3 text-left text-foreground shadow-card hover:bg-accent focus-ring"
+                className="flex w-full items-start gap-2.5 rounded-inset border bg-card-face p-3 text-left text-foreground shadow-card hover:bg-accent focus-ring"
               >
                 <Mark d={WARN} className={TONE_TEXT[tone]} />
                 <span className="flex min-w-0 flex-col gap-0.5">

@@ -175,9 +175,10 @@ export const BASALT = {
   // The pointer-tier hit floor: 44px under `(pointer: coarse)` (WCAG 2.5.5), 24px otherwise (2.5.8).
   hit: 'var(--basalt-hit)',
 
-  // Surfaces, back to front: the page, a card on it, a raised layer, then the two row states.
+  // Surfaces: the page, the shell surface (`card`), a card on it, a raised layer, then the two row states.
   canvas: 'var(--basalt-canvas)',
   card: 'var(--basalt-card)',
+  cardFace: 'var(--basalt-card-face)',
   raised: 'var(--basalt-raised)',
   hover: 'var(--basalt-hover)',
   selected: 'var(--basalt-selected)',

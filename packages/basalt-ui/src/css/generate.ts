@@ -111,7 +111,14 @@ const block = (at: string, lines: readonly string[]): string =>
 
 const RESETS = ['color', 'shadow', 'radius', 'text', 'breakpoint'] as const
 
-const SURFACES = ['canvas', 'card', 'inset', 'raised'] as const
+/** `data-surface` value to the token it paints: a card is its face, the shell surface is `card`. */
+const SURFACES = [
+  ['canvas', 'canvas'],
+  ['shell', 'card'],
+  ['card', 'card-face'],
+  ['inset', 'inset'],
+  ['raised', 'raised'],
+] as const
 
 /**
  * A mark a page draws through `useChartFocus` (`focus.item(i)` sets `data-chart-mark`) dims as the
@@ -201,7 +208,8 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
   const link = '@utility link {\n  color: var(--basalt-brand);\n  text-underline-offset: 2px;\n}\n'
 
   const surfaceRules = SURFACES.map(
-    (s) => `  [data-surface='${s}'] {\n    --basalt-surface: var(--basalt-${s});\n  }\n`,
+    ([name, token]) =>
+      `  [data-surface='${name}'] {\n    --basalt-surface: var(--basalt-${token});\n  }\n`,
   ).join('')
 
   const base =

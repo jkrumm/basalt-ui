@@ -176,6 +176,14 @@ function deriveCategorical(seed: ChartSeed): ColorPair[] {
   return placed
 }
 
+/** Whether every pair of `chart-1..5` stays {@link CHART_CVD_MIN} apart in one scheme. */
+export function separates(vars: Record<VizColorName, ColorPair>, side: Side): boolean {
+  const series = ([1, 2, 3, 4, 5] as const).map((n) => vars[`chart-${n}`][side])
+  return series.every((a, i) =>
+    series.slice(i + 1).every((b) => cvdSeparation(a, b) >= CHART_CVD_MIN),
+  )
+}
+
 /**
  * The opaque Viz roles for one seed. Pure and deterministic; it never validates (that is
  * {@link chartPairs}), so a failing seed still derives and the emitter names the gate.

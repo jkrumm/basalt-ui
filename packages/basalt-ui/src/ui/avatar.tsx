@@ -52,7 +52,7 @@ export const avatarStackVariants = cva('inline-flex shrink-0 items-center', {
     },
     ground: {
       surface: '[&>*]:ring-surface',
-      card: '[&>*]:ring-card',
+      card: '[&>*]:ring-card-face',
       popover: '[&>*]:ring-popover',
     },
   },

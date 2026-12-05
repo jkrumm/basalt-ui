@@ -22,6 +22,7 @@ export const BASALT_NAMES: readonly string[] = [
   '--basalt-card',
   '--basalt-card-bar-row',
   '--basalt-card-edge',
+  '--basalt-card-face',
   '--basalt-card-gutter',
   '--basalt-card-inset-x',
   '--basalt-card-region-x',

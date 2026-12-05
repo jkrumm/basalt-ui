@@ -158,6 +158,7 @@ describe('token invariants (docs/v3/evidence/self-tokens-theme.md §d)', () => {
           canvas: colors.canvas[side],
           inset: colors.inset[side],
           card: colors.card[side],
+          'card-face': colors['card-face'][side],
           raised: colors.raised[side],
         }
         for (const tone of ['good', 'warn', 'bad', 'info'] as const) {

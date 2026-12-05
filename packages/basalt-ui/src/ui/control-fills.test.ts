@@ -19,6 +19,10 @@ const ALLOWED: Readonly<Record<string, { count: number; why: string }>> = {
   'ui/card.tsx': { count: 1, why: 'the card\'s inset band (data-surface="inset"), a region' },
   'ui/kbd.tsx': { count: 1, why: 'a key cap, printed text that takes no input' },
   'ui/table.tsx': { count: 1, why: 'the sticky table head, which must cover the rows under it' },
+  'ui/tree.tsx': {
+    count: 1,
+    why: 'the sticky ancestor rows, painted in the surface under them to cover the rows they pass',
+  },
   'controls/form-footer.tsx': {
     count: 1,
     why: 'the sticky footer band, which covers the form under it',

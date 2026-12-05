@@ -214,7 +214,7 @@ function MailRow({
               shape="object"
               size="xs"
               aria-hidden="true"
-              className="absolute -end-1.5 -bottom-1.5 ring-2 ring-card"
+              className="absolute -end-1.5 -bottom-1.5 ring-2 ring-card-face"
             />
           )}
         </span>
