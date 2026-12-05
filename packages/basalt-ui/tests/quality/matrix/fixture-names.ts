@@ -18,6 +18,10 @@ export const FIXTURE_NAMES: readonly string[] = [
   ...names(
     `Hex bolt M8 x 40, A2 stainless | Hex nut M12, zinc plated | Socket cap screw M6 x 20 | Spring washer M10, DIN 127 | Threaded insert M5, brass | Deep groove ball bearing 6204-2RS | Deep groove ball bearing 6206-ZZ | Tapered roller bearing 32010 | Linear bearing LM20UU | Pillow block UCP205 | O-ring 32 x 3, NBR 70 | Shaft seal 45 x 62 x 8, FKM | Gasket sheet 1.5 mm, aramid | Rod wiper 40 mm, PU | Hydraulic hose DN10, 2 m | Quick coupling 1/2 in, ISO A | Gear pump 8 cc/rev | Hydraulic oil HLP 46, 20 l | Pressure gauge 0 to 250 bar | Contactor 3-pole, 24 V coil | Proximity sensor M12, PNP | Cable gland M20, IP68 | Lithium cell 18650, 3.5 Ah | Terminal block 4 mm², grey`,
   ),
+  // the titles of the latest supplier notes, on the start page
+  ...names(
+    `Gear pump lead time slips to week 51 | Q1 price review | Shaft seals leaking at 3 bar | Bearing certificates for the audit | Probation review: on-time rate 71 % | Sensor substitute approved | Customs hold on lithium cells | Consignment stock for fasteners | Pillow block casting marks | New contact for Atlas orders`,
+  ),
   ...names(
     `Brenner Verbindungstechnik | Kaneda Precision | Nordlager Bearings | Atlas Seal Co. | Fluidra Hydraulik | Voltera Components | Mara Okafor | Tomás Ferreira | Priya Raman | Jonas Lindqvist | Katrin Brenner | Key account manager | Stuttgart, Germany`,
   ),
