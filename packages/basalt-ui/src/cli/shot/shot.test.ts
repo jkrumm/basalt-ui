@@ -4,7 +4,8 @@ import { get as httpGet } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { unknownFlag } from '../help'
+import { unknownFlag, USAGE } from '../help'
+import { run } from '../index'
 import { buildBoard, buildSheet } from './board'
 import {
   capture,
@@ -338,6 +339,36 @@ describe('parseShotArgs', () => {
     expect(unknownFlag('shot', ['/', '/dashboard', '--dist', 'd', '--states', 'rest'])).toBeNull()
     expect(unknownFlag('shot', ['/', '--out', 'o'])).toBeNull()
     expect(unknownFlag('shot', ['/', '--bogus'])).toBe('--bogus')
+  })
+  test('every flag in shot usage passes the dispatcher gate', () => {
+    let usage = ''
+    try {
+      parseShotArgs([], src())
+    } catch (error) {
+      if (!(error instanceof ShotError)) throw error
+      usage = error.message.split('\n').at(-1) ?? ''
+    }
+    const shotHelp = USAGE.split('\nshot <route…>')[1]?.split('\n\nshot detect')[0] ?? ''
+    const detectUsage = USAGE.split('\nshot detect ')[1]?.split('\n')[0] ?? ''
+    const flags = [...`${usage}\n${shotHelp}\n${detectUsage}`.matchAll(/--[a-z][a-z-]*/g)].map(
+      ([flag]) => flag,
+    )
+    expect(flags).toContain('--cookie')
+    expect(flags).toContain('--expect-status')
+    expect(flags).toContain('--lint')
+    expect(flags).toContain('--facts')
+    for (const flag of flags) {
+      expect(unknownFlag('shot', [flag, 'value'])).toBeNull()
+    }
+  })
+  test.each([
+    ['--cookie', 'session=@env:TOKEN'],
+    ['--expect-status', '401'],
+  ])('%s reaches shot argument validation', async (flag, value) => {
+    const { result, lines } = await errors(async () => run(['shot', flag, value], tmp()))
+    expect(result).toBe(1)
+    expect(lines.join('\n')).toContain('no route given')
+    expect(lines.join('\n')).not.toContain('unrecognized flag')
   })
 
   describe('manifest viewports', () => {

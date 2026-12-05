@@ -90,6 +90,8 @@ export const COMMAND_OPTIONS: Record<
     'local-storage': { type: 'string', multiple: true },
     api: { type: 'string', multiple: true },
     header: { type: 'string', multiple: true },
+    cookie: { type: 'string', multiple: true },
+    'expect-status': { type: 'string', multiple: true },
     wait: { type: 'string' },
     'auto-anchors': { type: 'boolean' },
     'api-allow-writes': { type: 'boolean' },
