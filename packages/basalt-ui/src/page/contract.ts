@@ -276,8 +276,9 @@ export type SplitPageProps = {
   /** The back link's text; names the list (`Settings`). Defaults to the catalogue's `common.back`. */
   backLabel?: string
   list: () => ReactNode
+  /** The chosen thing's pane. While `selected` is false, what it returns is the empty detail (a hint, a default pane) beside the list; returning nothing (`null`, `undefined`, a boolean or `''`) gives the list the whole row at the wide tier. */
   detail: () => ReactNode
-  /** The list column's width becomes the reader's: a separator on its end edge (pointer, arrows, Home and End, Enter or a double click to reset), remembered on the device per id. Only at the wide tier; below it one pane shows. `initial`, `min` and `max` default to 320, 240 and 640 px. */
+  /** The list column's width becomes the reader's: a separator on its end edge (pointer, arrows, Home and End, Enter or a double click to reset), remembered on the device per id. Only at the wide tier; below it one pane shows. `initial`, `min` and `max` default to 320, 240 and 640 px; without `resize` the column is a fixed 320 px. */
   resize?: { id: string; initial?: number; min?: number; max?: number }
   /** Who scrolls: 'page' (default) the list in its own ScrollArea and the detail with the page; 'panes' both panes are bounded to the page's height and each brings its own scroller (a virtual list, a ScrollArea), for a fill page such as a mailbox. */
   scroll?: 'page' | 'panes'
