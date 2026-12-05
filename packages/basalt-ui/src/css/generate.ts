@@ -205,6 +205,11 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
   const utilityCss = utilities.map(([name, lines]) => block(`@utility ${name}`, lines)).join('')
   const focusRing =
     '@utility focus-ring {\n  /* Focus scrolls the element flush to its scrollport; the margin keeps the 2px ring + 2px offset in view. */\n  scroll-margin: 4px;\n  &:focus-visible {\n    outline: 2px solid var(--basalt-brand);\n    outline-offset: 2px;\n  }\n}\n'
+  // Merged with the theme's `shadow-card` box shadow, so every card surface gets both from one class.
+  // `:where` keeps the position under any `absolute` or `sticky` the element names. The card is its
+  // own stacking context so the edge at -1 stays above the card's fill and below everything in it.
+  const cardEdge =
+    "@utility shadow-card {\n  /* The lit edge of a card (--basalt-card-lit): a 1 px frame behind its content, so it covers no focus ring or state. */\n  :where(&) {\n    position: relative;\n    isolation: isolate;\n  }\n  &::after {\n    content: '';\n    position: absolute;\n    inset: 0;\n    z-index: -1;\n    padding: 1px;\n    border-radius: inherit;\n    pointer-events: none;\n    background: var(--basalt-card-lit);\n    mask:\n      linear-gradient(black 0 0) content-box exclude,\n      linear-gradient(black 0 0);\n  }\n}\n"
   const link = '@utility link {\n  color: var(--basalt-brand);\n  text-underline-offset: 2px;\n}\n'
 
   const surfaceRules = SURFACES.map(
@@ -279,6 +284,7 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     utilityCss +
     focusRing +
     link +
+    cardEdge +
     base +
     hanUtilities
   )

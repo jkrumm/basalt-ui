@@ -28,6 +28,7 @@ export const siteClasses = [
   'rounded-chip',
   'rounded-ctrl',
   'rounded-inset',
+  'shadow-card',
   'size-ctl',
   'size-icon',
   'stagger',

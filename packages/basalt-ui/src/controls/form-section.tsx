@@ -1,6 +1,6 @@
 /**
  * `FormSection`: a titled group of settings rows. The heading row (title, an optional badge and
- * action, one muted line) stands above one hairline-bordered box; the box holds the rows, divided by
+ * action, one muted line) stands above one card box; the box holds the rows, divided by
  * hairlines (`FormField` takes the section's `layout`, `row` by default). The box is a fieldset
  * named by the title: `disabled` disables every field inside, whatever the control kind, and
  * `locked` does the same, dims the box and says why in the heading row.
@@ -99,7 +99,7 @@ function Padlock(): ReactElement {
 }
 
 /**
- * A titled group of settings rows: the heading row, then one bordered box of rows divided by
+ * A titled group of settings rows: the heading row, then one card box of rows divided by
  * hairlines, with an optional footer band. Its fields default to the settings row: label and
  * description at the start, the control at the end, stacked when the section is narrow.
  *
@@ -192,7 +192,7 @@ export function FormSection({
           data-surface="card"
           {...(isLocked && { inert: true })}
           className={cn(
-            'min-w-0 overflow-clip rounded-card border border-border bg-card-face text-foreground forced-colors:border-current',
+            'min-w-0 overflow-clip rounded-card bg-card-face text-foreground shadow-card',
             isLocked && 'opacity-50',
           )}
         >

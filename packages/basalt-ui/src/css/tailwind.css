@@ -167,6 +167,26 @@
   color: var(--basalt-brand);
   text-underline-offset: 2px;
 }
+@utility shadow-card {
+  /* The lit edge of a card (--basalt-card-lit): a 1 px frame behind its content, so it covers no focus ring or state. */
+  :where(&) {
+    position: relative;
+    isolation: isolate;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--basalt-card-lit);
+    mask:
+      linear-gradient(black 0 0) content-box exclude,
+      linear-gradient(black 0 0);
+  }
+}
 @layer basalt {
   /* A border with no color utility is the hairline, not ink (Tailwind 4 defaults to currentColor). */
   *,

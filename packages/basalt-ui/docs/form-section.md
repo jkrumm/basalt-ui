@@ -10,7 +10,7 @@ slots: [form-section, form-section-action, form-section-body, form-section-box, 
 
 # FormSection
 
-A titled group of settings rows: the heading row, then one bordered box of rows divided by
+A titled group of settings rows: the heading row, then one card box of rows divided by
 hairlines, with an optional footer band. Its fields default to the settings row: label and
 description at the start, the control at the end, stacked when the section is narrow.
 

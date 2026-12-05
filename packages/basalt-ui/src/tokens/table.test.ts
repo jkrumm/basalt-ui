@@ -1,7 +1,7 @@
 /**
  * The v3 table (tokens-visual 3.2): the emitted public `--basalt-*` name set is the 74 booked names
  * plus `--basalt-input`, the one name the S3 spike added (docs/v3/spikes/token-surfaces.md), and stays
- * under the 95 ceiling. Values come from the derivation; this file pins the shape, not a hex.
+ * under the 96 ceiling. Values come from the derivation; this file pins the shape, not a hex.
  */
 import { describe, expect, test } from 'bun:test'
 import { deriveV3 } from './derive'
@@ -103,6 +103,9 @@ const SCALES_ADDED = [
   ...['sticky', 'bar', 'panel', 'chrome', 'overlay', 'toast'].map((name) => `z-${name}`),
 ].map((name) => `--basalt-${name}`)
 
+/** The lit edge of a card, beside its drop (Issue 5070). */
+const EDGE_ADDED = ['--basalt-card-lit']
+
 /** The Han faces of a Chinese page (Issue 3945). */
 const HAN_ADDED = ['--basalt-font-han']
 
@@ -112,7 +115,7 @@ describe('public names', () => {
     expect(new Set(BOOKED_74).size).toBe(74)
   })
 
-  test('the emitted --basalt-* name set equals the 74 names of 3.2, --basalt-input, the motion scale, the scrim wash, the field fill, the segment and card faces, the Han faces and the spacing, tracking and layer scales, and is at most 95', () => {
+  test('the emitted --basalt-* name set equals the 74 names of 3.2, --basalt-input, the motion scale, the scrim wash, the field fill, the segment and card faces, the Han faces, the card lit edge and the spacing, tracking and layer scales, and is at most 96', () => {
     const css = emitTokensCss({ version: '3.0.0' })
     const emitted = new Set([...css.matchAll(/(--basalt-[a-z0-9-]+)\s*:/g)].map((m) => m[1]!))
     expect([...emitted].sort()).toEqual(
@@ -124,12 +127,13 @@ describe('public names', () => {
         ...FIELD_ADDED,
         '--basalt-segment',
         '--basalt-card-face',
+        ...EDGE_ADDED,
         ...SCALES_ADDED,
         ...HAN_ADDED,
       ].sort(),
     )
-    expect(emitted.size).toBe(95)
-    expect(emitted.size).toBeLessThanOrEqual(95)
+    expect(emitted.size).toBe(96)
+    expect(emitted.size).toBeLessThanOrEqual(96)
     expect([...tokenNames()].sort()).toEqual([...emitted].sort())
   })
 

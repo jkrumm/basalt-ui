@@ -118,7 +118,7 @@ function FileCard({ file }: { file: MailAttachment }): ReactElement {
 }
 
 /**
- * A conversation in a reader: one bordered column of messages, oldest first. A message that is not
+ * A conversation in a reader: one card of messages in a column, oldest first. A message that is not
  * open is one row of face, sender, a line of its text and its day; opening one closes the one that
  * was open, and the latest is open at first. The open message shows the sender's address, who it
  * went to, the full time, the body with its line breaks and the attachments as file cards with a
@@ -148,7 +148,7 @@ export function MailThread({
     <section aria-label={label} data-slot="mail-thread" className="flex min-w-0 flex-col gap-3">
       <div
         data-surface="card"
-        className="min-w-0 overflow-clip rounded-card border border-border bg-card-face"
+        className="min-w-0 overflow-clip rounded-card bg-card-face shadow-card"
       >
         <Accordion
           value={open}

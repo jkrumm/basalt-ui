@@ -175,7 +175,8 @@ describe('FormSection phase', () => {
   test('the footer band keeps the card surface and the frame keeps an edge under forced colors', () => {
     const { container } = render(section())
     const frame = container.querySelector('[data-slot="form-section-box"]')!
-    expect(frame.className).toContain('forced-colors:border')
+    // The base rule borders every `[data-surface]` under forced colors.
+    expect(frame.getAttribute('data-surface')).toBe('card')
     const footer = container.querySelector('[data-slot="form-section-footer"]')!
     // The inset token is the page color in dark: a band painted with it reads as the page.
     expect(footer.className).not.toContain('bg-inset')

@@ -33,7 +33,7 @@ import {
 import type { DeriveConfig, DeriveV3Config, FillFamily, SurfaceKey } from './derive'
 import { GENERATED_HEADER_LINE, emitTokensCss } from './emit'
 import { PAIRS } from './gates'
-import { FOREGROUND_PAIRS } from './table'
+import { FOREGROUND_PAIRS, tokenByName } from './table'
 import { contrastRatio, hexToHct, relativeLuminance } from './hct'
 import { buildPaletteData, SHADOW } from './palette'
 import { deriveStatusHexes, STATUS_TEXT_SURFACES } from './status-text'
@@ -215,7 +215,7 @@ describe('token invariants (docs/v3/evidence/self-tokens-theme.md §d)', () => {
     }
   })
 
-  test('v3 hairline: --hairline is an ink alpha (the 2.x divider, 9% both schemes) and the card ring is drawn once, by shadow-card', () => {
+  test('v3 hairline: --hairline is an ink alpha (the 2.x divider, 9% both schemes)', () => {
     const css = emitTokensCss({ version: '3.0.0' })
     expect(css).toContain(
       `--basalt-hairline: color-mix(in srgb, var(--basalt-ink) ${INK_MIX_PCT.hairline.light}%, transparent);`,
@@ -223,16 +223,34 @@ describe('token invariants (docs/v3/evidence/self-tokens-theme.md §d)', () => {
     expect(css).toContain(
       `--basalt-hairline: color-mix(in srgb, var(--basalt-ink) ${INK_MIX_PCT.hairline.dark}%, transparent);`,
     )
-    // The card ring is the card shadow, a hairline and nothing else, in both schemes: a card on the
-    // work surface (its own color) reads by this edge. No other shadow role embeds the hairline: a
-    // second ring is a second edge (d8).
-    const cards = [...css.matchAll(/--basalt-shadow-card: ([^;]+);/g)].map(([, value]) => value)
-    expect(cards.length).toBeGreaterThan(0)
-    for (const value of cards) expect(value).toBe('0 0 0 1px var(--basalt-hairline)')
-    expect(css).not.toMatch(/--basalt-shadow-(?!card)[a-z]+:[^;]*var\(--basalt-hairline\)/)
+    // No shadow role embeds the hairline: a card draws no ring (Issue 5070).
+    expect(css).not.toMatch(/--basalt-shadow-[a-z]+:[^;]*var\(--basalt-hairline\)/)
     // The input boundary is a deliberate heavier line, never a scaled hairline (S3).
     expect(INK_MIX_PCT.input.light).toBeGreaterThan(INK_MIX_PCT.hairline.light * 3)
     expect(INK_MIX_PCT.input.dark).toBeGreaterThan(INK_MIX_PCT.hairline.dark * 3)
+  })
+
+  test('the card edge stays very subtle: a drop of at most 3 px and no ring, a lit edge that is at most 6% white in dark and gone within the upper third', () => {
+    const scheme = (name: string): { light: string; dark: string } => {
+      const value = tokenByName(name).value(deriveV3())
+      if (typeof value === 'string') throw new Error(`${name} is not a pair`)
+      return value
+    }
+    const drop = scheme('shadow-card')
+    for (const [side, ceiling] of [
+      ['light', 0.08],
+      ['dark', 0.3],
+    ] as const) {
+      const parts = /^0 (\d+)px (\d+)px rgba\(0, 0, 0, ([\d.]+)\)$/.exec(drop[side])
+      expect(parts).not.toBeNull()
+      expect(Number(parts![1]) + Number(parts![2])).toBeLessThanOrEqual(3)
+      expect(Number(parts![3])).toBeLessThanOrEqual(ceiling)
+    }
+    const lit = scheme('card-lit')
+    for (const side of SIDES) expect(lit[side]).toEndWith('transparent min(33%, 6rem))')
+    const whites = [...lit.dark.matchAll(/#ffffff ([\d.]+)%/g)].map(([, pct]) => Number(pct))
+    expect(Math.max(...whites)).toBeLessThanOrEqual(6)
+    expect(lit.light).toStartWith('linear-gradient(to bottom, #ffffff,')
   })
 
   test('d8 one edge per surface: the card ring lives inside the card shadow and the control shadow draws none', () => {

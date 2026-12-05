@@ -24,8 +24,8 @@ import { RetryElsewhere, useRetryRole } from '../core/retry-owner'
 import type { Box, BoxSlot, LinkHref } from '../core/ports'
 
 /**
- * The `Card` cva table: the ringed card surface, or with `pane` the same fill as a region without radius
- * or ring. `flush` drops the padding so a band sits on the
+ * The `Card` cva table: the card surface with its soft lit edge, or with `pane` the same fill as a region
+ * without radius or edge. `flush` drops the padding so a band sits on the
  * shell and an `Inset` takes the gutter. The gutter is the radius difference (card 14 minus inset
  * 10), so the inset corner is concentric with the card's by construction. `edge` sets
  * `--basalt-card-edge`, which the padding, the bands and the inset all read.
@@ -86,14 +86,14 @@ export type CardProps = Omit<useRender.ComponentProps<'div'>, 'className'> &
   }
 
 /**
- * The base card: a surface with a radius and a ring. Works with no provider; polymorphism only
+ * The base card: a surface with a radius and a soft lit edge, no ring. Works with no provider; polymorphism only
  * through `render`. A card with a header band, a body and a footer is `Card flush` with `CardBand`
  * (or a header row of your own), an `Inset` and `CardFooter` (`basalt-ui/cards`); `CardLink` makes
  * the whole card one link. A card that is its parent's only child fills its height and is never
  * shorter than its content, so the cards of one grid row end on one line whatever wraps them;
  * `fill={false}` keeps the content height, for a card its parent centres. `edge="compact"` narrows the edge to 8 px at every
  * width, for a card around one control: with a 56 px key it is 72 px high. `pane` makes the card a
- * region of a split instead of a card on the page: the same fill with no radius and no ring, filling the
+ * region of a split instead of a card on the page: the same fill with no radius and no edge, filling the
  * height of its box, for a `ResizablePanel` or a column flush with the page edges. Give it `flush`, a
  * `CardBand` as its head and a `ScrollArea` as its body, which needs no class to scroll.
  *
@@ -135,7 +135,7 @@ export function Card({
       // A `CardLink` positions the card and gives it a hover fill, at any depth: a link wrapped in a
       // body row still covers the whole card. The classes are the part's, not the surface recipe's.
       className: cn(
-        // cva drops a whole group on null: without the default a card would lose its radius and ring.
+        // cva drops a whole group on null: without the default a card would lose its radius and edge.
         cardVariants({ flush, pane: pane ?? false, edge }),
         !pane && fill !== false && !OWN_HEIGHT.test(className ?? '') && FILL_CELL,
         'has-[[data-slot=card-link]]:relative has-[[data-slot=card-link]]:transition-colors has-[[data-slot=card-link]]:hover:bg-accent motion-reduce:transition-none',

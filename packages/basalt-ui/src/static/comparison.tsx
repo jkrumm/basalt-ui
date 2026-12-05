@@ -102,66 +102,68 @@ export function SiteComparison({
       <div className={cn(BLOCK_FRAME, 'flex flex-col gap-8 py-12 @[64rem]:py-16')}>
         <BlockHead title={title} description={description} />
         <div className="flex min-w-0 flex-col gap-3">
-          <section
-            aria-label={caption}
-            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region must be keyboard reachable (axe scrollable-region-focusable)
-            tabIndex={0}
-            className="focus-ring relative min-w-0 overflow-x-auto rounded-card border border-border bg-card-face"
-            data-surface="card"
-          >
-            <table className="w-full border-collapse text-sm">
-              <caption className="sr-only">{caption}</caption>
-              <thead>
-                <tr className="border-b border-border">
-                  <th
-                    scope="col"
-                    className="sticky start-0 bg-card-face px-4 py-3 text-start font-mono text-micro font-normal tracking-wider text-faint uppercase"
-                  >
-                    {rowHeader}
-                  </th>
-                  {columns.map((column) => (
+          {/* The card is the frame around the scroller: its lit edge stays put while the table pans. */}
+          <div className="min-w-0 rounded-card bg-card-face shadow-card" data-surface="card">
+            <section
+              aria-label={caption}
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region must be keyboard reachable (axe scrollable-region-focusable)
+              tabIndex={0}
+              className="focus-ring relative min-w-0 overflow-x-auto rounded-card"
+            >
+              <table className="w-full border-collapse text-sm">
+                <caption className="sr-only">{caption}</caption>
+                <thead>
+                  <tr className="border-b border-border">
                     <th
-                      key={column.key}
                       scope="col"
-                      className={cn(
-                        'px-4 py-3 text-center font-head text-sm font-semibold whitespace-nowrap text-foreground',
-                        ours(column),
-                      )}
+                      className="sticky start-0 bg-card-face px-4 py-3 text-start font-mono text-micro font-normal tracking-wider text-faint uppercase"
                     >
-                      {column.label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.label} className="border-b border-border last:border-b-0">
-                    <th
-                      scope="row"
-                      className="sticky start-0 min-w-36 bg-card-face px-4 py-3 text-start font-normal text-foreground"
-                    >
-                      {row.label}
+                      {rowHeader}
                     </th>
                     {columns.map((column) => (
-                      <td
+                      <th
                         key={column.key}
+                        scope="col"
                         className={cn(
-                          'min-w-28 px-4 py-3 text-center text-muted-foreground',
+                          'px-4 py-3 text-center font-head text-sm font-semibold whitespace-nowrap text-foreground',
                           ours(column),
                         )}
                       >
-                        <Cell
-                          value={row.values[column.key]}
-                          yesLabel={yesLabel}
-                          noLabel={noLabel}
-                        />
-                      </td>
+                        {column.label}
+                      </th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={row.label} className="border-b border-border last:border-b-0">
+                      <th
+                        scope="row"
+                        className="sticky start-0 min-w-36 bg-card-face px-4 py-3 text-start font-normal text-foreground"
+                      >
+                        {row.label}
+                      </th>
+                      {columns.map((column) => (
+                        <td
+                          key={column.key}
+                          className={cn(
+                            'min-w-28 px-4 py-3 text-center text-muted-foreground',
+                            ours(column),
+                          )}
+                        >
+                          <Cell
+                            value={row.values[column.key]}
+                            yesLabel={yesLabel}
+                            noLabel={noLabel}
+                          />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          </div>
           {footnote !== undefined && <p className="text-xs text-muted-foreground">{footnote}</p>}
         </div>
       </div>
