@@ -1,0 +1,5 @@
+{
+  "by": 25,
+  "consumer": "rb's single-pane settings page (issue_4921): SettingsLayout's title is optional and its header renders only when there is a title or a description (165789 B measured, 13 B over the prior ceiling of 165776; the 25 B raise leaves 12 B of headroom)",
+  "repo": "basalt-ui"
+}

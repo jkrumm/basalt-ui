@@ -59,6 +59,27 @@ describe('SettingsLayout', () => {
     expect(scrolled).toEqual(['row-name', 'row-email'])
   })
 
+  test('without a title there is no second heading, and the sections still render', () => {
+    const { queryByRole, getByText, container } = render(
+      <SettingsLayout>
+        <div id="row-name">Name</div>
+      </SettingsLayout>,
+    )
+    expect(queryByRole('heading', { level: 2 })).toBeNull()
+    expect(container.querySelector('[data-slot="settings-layout-header"]')).toBeNull()
+    expect(getByText('Name')).toBeTruthy()
+  })
+
+  test('a false title (the cond && name idiom) is no title either', () => {
+    const { queryByRole, container } = render(
+      <SettingsLayout title={false}>
+        <div id="row-name">Name</div>
+      </SettingsLayout>,
+    )
+    expect(queryByRole('heading', { level: 2 })).toBeNull()
+    expect(container.querySelector('[data-slot="settings-layout-header"]')).toBeNull()
+  })
+
   test('an unknown row is ignored', () => {
     render(page('row-missing'))
     expect(scrolled).toEqual([])

@@ -20,7 +20,7 @@ navigation beside it in a `SplitPage` with an `InnerNav`; a hit on a setting's n
 
 ```ts
 SettingsLayout({ title, description, row, className, children, }: SettingsLayoutProps): ReactElement
-  title: NonNullable<ReactNode>  // The pane's name (`Profile`): an `h2`, which a `SplitPage` hands focus to when the pane opens
+  title?: ReactNode  // The pane's name (`Profile`): an `h2`, which a `SplitPage` hands focus to when the pane opens
   description?: ReactNode  // One line under the title saying what the pane settles
   row?: string  // The id of the row to scroll to and mark, when the app reads it from somewhere the layout cannot (the router's hash)
   className?: string  // Layout only (`w-full`)
