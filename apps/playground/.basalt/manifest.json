@@ -26,7 +26,7 @@
     "repo:.claude/skills/basalt-v3-playground-charts/references/linked-parts.md": "dbbd04736e32769bc4aef2711923ad108fcb1465b73142c3df424ee968b82129",
     "repo:.claude/skills/basalt-v3-playground-charts/SKILL.md": "ca61859bf54d7faaa07743ae2ca28fe224793ac64cc1d1c7ce25857ddccd541a",
     "repo:.claude/skills/basalt-v3-playground-design/references/ai.md": "b721eeb4bd573b0300812fb43ea635720b7c932164fa3566756a865ad39ce798",
-    "repo:.claude/skills/basalt-v3-playground-design/references/anti-defaults.md": "3225dd158650e7411e275d0ed3343c990895b0e724aebeb527229acda5e89c01",
+    "repo:.claude/skills/basalt-v3-playground-design/references/anti-defaults.md": "1ebc48c51fe88a85fc306843c19351c511184f977d94a9d1d8c95dfef27746f5",
     "repo:.claude/skills/basalt-v3-playground-design/references/cards.md": "ddadd37e2b6286d2eb4de3e77de4d55cd2a16607dfd78de7c7cdfa8d7dd3041a",
     "repo:.claude/skills/basalt-v3-playground-design/references/chart-color.md": "d1df1ef348523f1119254f53c66e1181b14280789375e81c3fd111d2e2e5b0b0",
     "repo:.claude/skills/basalt-v3-playground-design/references/chart-form.md": "e98df9fd640b6597525d8204c50af3b6800121798b38e697c0e16426b2924d65",
@@ -34,7 +34,7 @@
     "repo:.claude/skills/basalt-v3-playground-design/references/chart-labels.md": "c8d9149f24bc55e76f53c944afee6935e1072301aa4af9a16e2ffeb8be8d9a71",
     "repo:.claude/skills/basalt-v3-playground-design/references/chart-view.md": "ef7ed760ca6d9727a779a01ed83a0614f94a6899354095933fb10f8d305a766b",
     "repo:.claude/skills/basalt-v3-playground-design/references/charts.md": "21427ff116bff59003634fd4c256bbd122d5732f3020a0cc705cae88f5aff909",
-    "repo:.claude/skills/basalt-v3-playground-design/references/concept.md": "781102ff7ad698e8a968982db2b35432e1f59a77ead930484dffb7d64a46b55f",
+    "repo:.claude/skills/basalt-v3-playground-design/references/concept.md": "7a954491b9323c59bd29de673a6970c2618cae49b5a39db0d33b9ae4b13e0c8d",
     "repo:.claude/skills/basalt-v3-playground-design/references/controls.md": "ce9757424270d81654cd9fc0085b10233c70a0896d141b5fb0b4ade952e45aef",
     "repo:.claude/skills/basalt-v3-playground-design/references/copy.md": "a922eeeecc67f59822a0b705593d7bd9666cc7c4df404a721773c961ebc3ecd1",
     "repo:.claude/skills/basalt-v3-playground-design/references/encoding.md": "dd05a36bb4795804306f35e702819ef6130bbfb5562128538518364becfbe1f4",
@@ -47,7 +47,7 @@
     "repo:.claude/skills/basalt-v3-playground-design/references/state.md": "5656a8e50b0a551ba5c02d67a86b8057fc0ac7eb46a95028c9fbdc04ee9a9e68",
     "repo:.claude/skills/basalt-v3-playground-design/references/states.md": "d6a406366cf882820dcf711a73ad051affb808de4324567e6700a2dc15a9ee3a",
     "repo:.claude/skills/basalt-v3-playground-design/references/table.md": "25aec29630f186903fb08b7a1f702af9c7552987f1421bf515c2fc9fa126febd",
-    "repo:.claude/skills/basalt-v3-playground-design/SKILL.md": "0adc21cc90e4e2040c93f21fac63c11ee05616ef60220eb157a2dbc08ada8782"
+    "repo:.claude/skills/basalt-v3-playground-design/SKILL.md": "edfe7cd69e8d5354cc3de908291229748343cf0515636777815d6ffb8610074a"
   },
   "deepRender": [],
   "authoredContent": [],
