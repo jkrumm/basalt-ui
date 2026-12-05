@@ -1,5 +1,5 @@
 kind: Changed
-body: 'Cards draw no ring: a soft top-lit edge (--basalt-card-lit) and a faint drop (--basalt-shadow-card) tell a card from its surface, in every frame that carries shadow-card, form sections and mail threads included. A card is now its own stacking context. Regenerate your tokens file with basalt-ui tokens:css.'
+body: 'Cards draw no ring: a soft top-lit edge (--basalt-card-lit) and a faint drop (--basalt-shadow-card) tell a card from its surface, in every frame that carries shadow-card, form sections and mail threads included. A card is now positioned and its own stacking context. Regenerate your tokens file with basalt-ui tokens:css.'
 time: 2026-12-05T19:43:00.000000+01:00
 custom:
     Issues: "5070"

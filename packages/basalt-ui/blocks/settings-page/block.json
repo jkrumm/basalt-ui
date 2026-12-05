@@ -1,7 +1,7 @@
 {
   "name": "settings-page",
   "archetype": "settings page",
-  "summary": "Inventory settings: an inner nav of panes, each a column of bordered sections with forms and a danger zone.",
+  "summary": "Inventory settings: an inner nav of panes, each a column of card sections with forms and a danger zone.",
   "files": ["SettingsPage.tsx", "model.ts", "words.ts"],
   "imports": [
     "basalt-ui",

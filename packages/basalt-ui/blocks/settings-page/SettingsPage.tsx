@@ -348,7 +348,7 @@ export type SettingsPageProps = {
   words?: SettingsPageWords
 }
 
-/** The reference settings page: an inner nav of panes, each a column of bordered sections of rows. */
+/** The reference settings page: an inner nav of panes, each a column of card sections of rows. */
 export function SettingsPage({
   hash,
   accents = [],
