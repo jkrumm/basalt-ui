@@ -20,6 +20,7 @@ import type {
   TableVirtualLike,
 } from '../core/ports'
 import type { CalendarDate } from '../core/format'
+import type { EnterDelay } from '../core/enter'
 import type { Empty } from '../core/phase'
 import type { FocusLink } from '../core/list-link'
 
@@ -562,6 +563,16 @@ export type UseDataTable<
    * rowState: (p) => (p.sales === 0 ? { state: 'muted', text: 'No sales' } : undefined)
    */
   rowState?: (row: T) => RowState | undefined
+  /**
+   * When each row arrives, in ms after it mounts: a row fades in and rises 4 px at the delay you
+   * return, so a table can build in step with something else on the page. `undefined` leaves that
+   * row there at once. Reduced motion shows every row at once. A windowed table (`virtual`) ignores
+   * it, since its rows mount again on every scroll.
+   *
+   * @example
+   * enterDelay: (vote) => wave.delayOf(vote.id)
+   */
+  enterDelay?: EnterDelay<T>
   selection?: { bulk: Action<BulkTarget<T>>[]; selectAll?: boolean }
   views?: { store?: ViewStore }
   /**
