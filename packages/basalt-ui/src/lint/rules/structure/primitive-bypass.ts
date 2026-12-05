@@ -370,7 +370,8 @@ function isMapCallback(fn: Node): boolean {
 
 /**
  * A raw heading reports, with two allowances. An `h2` to `h4` among the children of `Prose`,
- * `ArticleLayout` or `SiteArticle` passes: long-form text owns its headings. So does a heading whose nearest enclosing element is a
+ * `ArticleLayout` (not with `body="sections"`) or `SiteArticle` passes: long-form text owns its
+ * headings. So does a heading whose nearest enclosing element is a
  * lowercase `section` or `li` that a `.map` callback returns: it titles one repeated group (a
  * board column), and no frame owns that title. An `<h1>` in a page body or an `<h3>` in a card
  * still reports.
@@ -444,7 +445,8 @@ const DISPLAY_TABLE_PART = /^(?:[\w-]+:)*table-(?:row|cell|row-group|header-grou
 /** Headings long-form text may hold; an `h1` is the page's name and stays a finding. */
 const PROSE_HEADINGS: ReadonlySet<string> = new Set(['h2', 'h3', 'h4'])
 
-/** The elements whose children are long-form text: `Prose` and the two frames that wrap them in it. */
+/** The elements whose children are long-form text: `Prose` and the two frames that wrap them in it
+ * (`ArticleLayout body="sections"` does not). */
 const PROSE_FRAMES: ReadonlySet<string> = new Set(['Prose', 'ArticleLayout', 'SiteArticle'])
 
 /** True when `node` is a child of a prose frame; a node passed in a prop (a `footer`) is not one. */
