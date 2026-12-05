@@ -168,7 +168,6 @@ msgid "Where receipts go."
 msgstr "收据发送到哪里。"
 
 #: src/cycle/dogfood-5/overview-fixtures.ts
-#: src/demo/start/company.tsx
 #: src/routes/cards.tsx
 msgid "Open"
 msgstr "打开"
@@ -291,10 +290,6 @@ msgstr "登录"
 msgid "Receivables"
 msgstr "应收账款"
 
-#: src/demo/tour.ts
-msgid "A list page with counted views, a summary strip, a grouped table and a board view."
-msgstr "包含计数视图、摘要条、分组表格和看板视图的列表页。"
-
 #: src/cycle/dogfood-5/Overview.tsx
 #: src/routes/overview.tsx
 msgid "Overview"
@@ -390,10 +385,6 @@ msgstr "该地址已有账户，请直接登录。"
 msgid "Getting started"
 msgstr "快速开始"
 
-#: src/routes/index.tsx
-msgid "Company"
-msgstr "公司"
-
 #: src/demo/kit-projects.ts
 msgid "Personal"
 msgstr "个人"
@@ -426,10 +417,6 @@ msgstr "由谁接收哪些通知。"
 msgid "Fleet health"
 msgstr "集群健康"
 
-#: src/demo/tour.ts
-msgid "Settings in panes with one save, and the reader’s appearance."
-msgstr "设置分栏展示，一次保存，并可调整阅读外观。"
-
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Customer"
 msgstr "客户"
@@ -445,10 +432,6 @@ msgstr "页面未找到"
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Invoiced (EUR)"
 msgstr "已开票（EUR）"
-
-#: src/demo/tour.ts
-msgid "An authored MDX article with an on-this-page rail and links to the next stop."
-msgstr "一篇 MDX 撰写的文章，带页内导航栏和通往下一站的链接。"
 
 #: src/cycle/state-4/invoices-api.ts
 msgid "A paid invoice needs its payment reference."
@@ -803,10 +786,6 @@ msgstr "逾期"
 msgid "Cancel"
 msgstr "取消"
 
-#: src/demo/tour.ts
-msgid "Every chart kind once, each card asking its own question, and five thousand requests on the canvas path."
-msgstr "每种图表各出现一次，每张卡片提出自己的问题，画布路径上还有五千次请求。"
-
 #: src/demo/commands.ts
 msgid "Hello from a sequence!"
 msgstr "来自序列的问候。"
@@ -1066,10 +1045,6 @@ msgstr "实例 · 经由 sg-prod-web"
 msgid "Export"
 msgstr "导出"
 
-#: src/demo/tour.ts
-msgid "A record page: identity in the band, properties edited in place, tabs and a feed."
-msgstr "记录页：顶部展示身份信息，属性可就地编辑，并包含标签页和动态流。"
-
 #: src/routes/cards.tsx
 msgid "vs last week"
 msgstr "对比上周"
@@ -1089,6 +1064,11 @@ msgstr "部署步骤"
 #: src/demo/nav-model.tsx
 msgid "Buttons"
 msgstr "按钮"
+
+#: src/demo/start/company.tsx
+msgctxt "purchase order"
+msgid "Open"
+msgstr "未结"
 
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "Wed 07:00 – 11:00"
@@ -1592,10 +1572,6 @@ msgstr "工厂未响应"
 msgid "Infrastructure"
 msgstr "基础设施"
 
-#: src/demo/tour.ts
-msgid "A server table in the reading look: filters, totals, selection and a record panel."
-msgstr "阅读样式的服务器表格：包含筛选、合计、选择和记录面板。"
-
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "Longest past typical first"
 msgstr "超出典型值最多者优先"
@@ -1688,10 +1664,6 @@ msgstr "出错了"
 #: src/cycle/shell-6/services-page.tsx
 msgid "This team has no services yet. Register one to see its deploys."
 msgstr "该团队尚无服务。注册一项服务即可查看其部署记录。"
-
-#: src/demo/tour.ts
-msgid "One list loading, empty and failed; the connection and the age of the data; overlays."
-msgstr "一个列表的加载、空与失败状态；连接状态与数据时效；浮层。"
 
 #: src/auth/register-page.tsx
 #: src/auth/sign-in-page.tsx
@@ -2054,10 +2026,6 @@ msgstr "金丝雀"
 msgid "Latest notes"
 msgstr "最新备注"
 
-#: src/demo/tour.ts
-msgid "Bitcoin on a log axis colored by the CBBI, its metrics and cycles on one hover."
-msgstr "比特币对数轴图，按 CBBI 着色，其指标与周期在同一悬停中呈现。"
-
 #: src/cycle/shell-6/overview-page.tsx
 msgid "Deploys per day, stacked by outcome"
 msgstr "每日部署数，按结果堆叠"
@@ -2085,10 +2053,6 @@ msgstr "检查器侧栏"
 #: src/routes/cards.tsx
 msgid "Shipped per day, {days} days"
 msgstr "每日发布数，{days}天"
-
-#: src/demo/tour.ts
-msgid "Work in stages: drag a card between columns, or move it from its menu."
-msgstr "分阶段推进：将卡片拖到其他列，或通过其菜单移动。"
 
 #: src/demo/start/company.tsx
 msgid "Purchase orders"
@@ -2133,10 +2097,6 @@ msgstr "回滚到上一版本"
 #: src/auth/register-page.tsx
 msgid "Use at least 8 characters."
 msgstr "请至少使用 8 个字符。"
-
-#: src/demo/tour.ts
-msgid "Four whole forms: a create dialog, a settings page, a multi-step flow and a wizard."
-msgstr "四种完整表单：创建对话框、设置页、多步骤流程与向导。"
 
 #: src/scenarios/scenario-info.ts
 msgid "Each window row holds the hours it spans: point at it or step onto it to hold the run."
@@ -2242,10 +2202,6 @@ msgstr "开始"
 #: src/routes/settings.tsx
 msgid "Settings"
 msgstr "设置"
-
-#: src/routes/index.tsx
-msgid "Gallery"
-msgstr "画廊"
 
 #: src/demo/tree-files.ts
 msgid "{count, plural, one {# changed file} other {# changed files}}"
@@ -2655,10 +2611,6 @@ msgstr "四种行样式，默认安静：仅靠间距与底色，细线仅在需
 #: src/cycle/dogfood-5/flow-fixtures.ts
 msgid "Feedback"
 msgstr "反馈"
-
-#: src/routes/index.tsx
-msgid "Start page variant"
-msgstr "起始页变体"
 
 #: src/demo/commands.ts
 msgid "Switch to dark theme"

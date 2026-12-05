@@ -1,6 +1,6 @@
 /**
- * Start page, variant b: the demo company at a glance, built from the kit. Every part links to the
- * tour stop that shows it in full.
+ * The start page's body: the demo company at a glance, built from the kit. A part links to the page
+ * that shows it in full, where one does.
  */
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
@@ -196,7 +196,6 @@ export function StartCompany(): ReactElement {
         />
         <StatCell
           phase={query}
-          href={chartsHref}
           title={t`Open order value`}
           value={
             openValue === null
@@ -259,7 +258,7 @@ export function StartCompany(): ReactElement {
                   {
                     mark: 'bar',
                     key: 'open',
-                    label: t`Open`,
+                    label: t({ message: 'Open', context: 'purchase order' }),
                     color: ACCENT,
                     y: (w) => w.open,
                     format: eur,
