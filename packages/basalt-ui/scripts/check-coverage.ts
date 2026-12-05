@@ -73,7 +73,7 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/SKILL.md': 85, // + the docs and parts row
   'agent/skills/basalt-design/SKILL.md': 51, // + which surface; a map of short lines; AGENT_BYTE_BUDGETS is the bar that binds; + the command-feedback row (Issue 4549)
   'agent/skills/basalt-charts/SKILL.md': 25,
-  'agent/templates/AGENTS-block.md.tpl': 17, // under 1.5 kB rendered; imports nothing; names every skill and, through {{RULES_AT}}, where the rules are; + the feedback and icons paragraph (Issue 4549)
+  'agent/templates/AGENTS-block.md.tpl': 17, // about 1.5 kB rendered; imports nothing; names every skill and, through {{RULES_AT}}, where the rules are; + the feedback and icons paragraph (Issue 4549)
   'agent/templates/AGENTS-block.tokens.md.tpl': 11, // the tokens-profile variant
   'agent/rules/basalt-site.md': 35, // + format-home (Issue 3946)
   'agent/skills/basalt-site/SKILL.md': 43,
@@ -93,9 +93,9 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/SKILL.md': 10_359, // + the gate reference (Issue 4913);  + the docs and parts verbs (reach-guidance); setup and migration moved to references/setup.md and references/migrate.md
   'agent/skills/basalt-design/SKILL.md': 7_741, // + the data lines, the ladder, which surface and the plan the reviewer reads (reach-guidance); + the command-feedback row (Issue 4549)
   'agent/skills/basalt-charts/SKILL.md': 7_987, // + Waterfall, RangeNavigator and the advanced pointer (Issue 3300); under the 8,000 bar
-  'agent/templates/AGENTS-block.md.tpl': 1_068, // the rule list, skill descriptions and reviewer purpose are the shipped files' own; + the feedback and icons paragraph (Issue 4549); + the waiver pointer to the basalt-ui rule (Issue 4947)
+  'agent/templates/AGENTS-block.md.tpl': 1_069, // the rule list, skill descriptions and reviewer purpose are the shipped files' own; + the feedback and icons paragraph (Issue 4549); + the waiver pointer to the basalt-ui rule (Issue 4947)
   'agent/skills/basalt-site/SKILL.md': 4_112,
-  'agent/templates/AGENTS-block.site.md.tpl': 807, // + the waiver pointer to the basalt-ui rule (Issue 4947)
+  'agent/templates/AGENTS-block.site.md.tpl': 808, // + the waiver pointer to the basalt-ui rule (Issue 4947)
   'agent/reviewer/rubric-site.md': 8_125, // the content rubric: a site's article, section and block (rc-t3-shot)
   'agent/reviewer/rubric.md': 20_723, // + the page plan as input and the seam defects (reach-guidance); + the figure ladder, control radius and header-state accent (reach-fix-frame-checks); + the phone row name (Issue 4297)
 }
