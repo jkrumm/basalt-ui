@@ -309,7 +309,7 @@ export function ShellGrid({
       data-column={column ? '' : undefined}
       style={style}
       className={cn(
-        'group/shell grid h-dvh w-full grid-cols-[var(--basalt-shell-rail-w)_var(--basalt-shell-column-w)_minmax(0,1fr)] grid-rows-[var(--basalt-shell-top-h)_minmax(0,1fr)_auto] bg-background font-sans text-foreground',
+        'group/shell grid h-dvh w-full grid-cols-[var(--basalt-shell-rail-w)_var(--basalt-shell-column-w)_minmax(0,1fr)] grid-rows-[var(--basalt-shell-top-h)_minmax(0,1fr)_auto] bg-card font-sans text-foreground md:bg-background',
         // The device's safe areas (`viewport-fit=cover`): the frame pads top, left and right. The bottom is the
         // section bar's on a phone and the root's from `md`.
         'pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-(--basalt-shell-safe-b) pl-[env(safe-area-inset-left)] [--basalt-shell-safe-b:0px] md:[--basalt-shell-safe-b:env(safe-area-inset-bottom)]',

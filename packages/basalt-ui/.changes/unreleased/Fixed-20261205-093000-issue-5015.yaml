@@ -1,0 +1,5 @@
+kind: Fixed
+body: "`AppShell` colors `html` and `body` with what it shows at the screen edges (the card on a phone, the canvas from `md`), and its phone safe areas with the card, so an installed iOS 26+ app no longer has a black or white status bar. Remove an app's own `html`/`body` background stand-in."
+time: 2026-12-05T09:30:00Z
+custom:
+    Issues: "5015"
