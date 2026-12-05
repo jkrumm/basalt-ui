@@ -96,7 +96,7 @@ describe('card module', () => {
     )
     const classes = (text: string): string[] => getByText(text).className.split(' ')
     expect(classes('card')).toEqual(expect.arrayContaining(['rounded-card', 'shadow-card']))
-    expect(classes('pane')).toEqual(expect.arrayContaining(['bg-card', 'h-full', 'min-h-0']))
+    expect(classes('pane')).toEqual(expect.arrayContaining(['bg-card-face', 'h-full', 'min-h-0']))
     expect(classes('pane')).not.toContain('rounded-card')
     expect(classes('pane')).not.toContain('shadow-card')
     expect(classes('unset')).toEqual(expect.arrayContaining(['rounded-card', 'shadow-card']))
