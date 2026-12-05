@@ -40,7 +40,8 @@ function focusIn(pane: HTMLElement, target: HTMLElement | null): void {
  * detail, an `InnerNav` choice with the list, and focus falls to `<body>`. This moves it to the pane
  * the page now shows: on select the detail's heading (it takes focus without joining the tab
  * order), else its first focusable; on back the list's current item. At `wide` both panes stay
- * visible and focus stays where it is, and a first render (a deep link) never moves it.
+ * visible and focus stays where it is (unless unselecting leaves nothing for the detail, which hides
+ * it), and a first render (a deep link) never moves it.
  */
 function useSplitFocus(
   selected: boolean,
