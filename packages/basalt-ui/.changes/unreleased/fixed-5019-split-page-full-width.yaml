@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`SplitPage`: while nothing is selected and `detail` returns nothing (`null`, `false`, `undefined` or an empty string), the list now takes the whole row instead of a narrow column beside an empty one, and the list column without `resize` is 320 px (it was at most 16rem).'
-time: 2026-12-05T10:00:00+01:00
-custom:
-    Issues: "5019"

@@ -2,6 +2,17 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.10.0](https://github.com/jkrumm/basalt-ui/compare/v3.9.0...v3.10.0) (2026-12-05)
+
+### Changed
+
+* ChoiceCard marks selected cards with a brand-colored border and inset ring. <!-- upstream: 5017 -->
+* The phone section bar is 52 px plus its bottom inset less 12 px, never under 8 px: 74 px over a 34 px home indicator and 60 px without, down from 99 px. Its targets stay 44 px and nothing changes from md up. <!-- upstream: 5014 -->
+
+### Fixed
+
+* `SplitPage`: while nothing is selected and `detail` returns nothing (`null`, `false`, `undefined` or an empty string), the list now takes the whole row instead of a narrow column beside an empty one, and the list column without `resize` is 320 px (it was at most 16rem). <!-- upstream: 5019 -->
+* `AppShell` colors `html` and `body` with what it shows at the screen edges (the card on a phone, the canvas from `md`), and its phone safe areas with the card, so an installed iOS 26+ app no longer has a black or white status bar. Remove an app's own `html`/`body` background stand-in. <!-- upstream: 5015 -->
 ## [3.9.0](https://github.com/jkrumm/basalt-ui/compare/v3.8.0...v3.9.0) (2026-12-05)
 
 ### Added

@@ -1,4 +1,0 @@
-kind: Changed
-body: ChoiceCard marks selected cards with a brand-colored border and inset ring.
-custom:
-  Issues: "5017"
