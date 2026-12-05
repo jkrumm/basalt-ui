@@ -86,6 +86,19 @@ describe('card module', () => {
     expect(getByText('flush').className).toContain('p-0')
   })
 
+  test('edge="compact" swaps the edge token at every width; the default keeps its two tiers', () => {
+    const { getByText } = render(
+      <>
+        <Card>default</Card>
+        <Card edge="compact">compact</Card>
+      </>,
+    )
+    expect(getByText('default').className).toContain('@max-regular:[--basalt-card-edge:0.75rem]')
+    expect(getByText('compact').className).toContain('[--basalt-card-edge:0.5rem]')
+    expect(getByText('compact').className).not.toContain('--basalt-card-edge:1rem')
+    expect(getByText('compact').className).not.toContain('--basalt-card-edge:0.75rem')
+  })
+
   test('className merges and DOM props pass through', () => {
     const { getByLabelText } = render(
       <Card aria-label="Orders" className="col-span-2">
