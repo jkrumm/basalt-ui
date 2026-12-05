@@ -128,8 +128,13 @@ export function Toc({
     update()
 
     const observer = new MutationObserver(update)
-    // `id` too: a retitled Section rewrites its anchor in place.
-    observer.observe(container, { childList: true, subtree: true, attributeFilter: ['id'] })
+    // Text and `id` too: a retitled Section rewrites its label and anchor in place.
+    observer.observe(container, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributeFilter: ['id'],
+    })
     return () => observer.disconnect()
   }, [items, containerRef, levels])
 

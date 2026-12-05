@@ -1,5 +1,5 @@
 {
-  "by": 69,
+  "by": 81,
   "consumer": "rb apps/web-v3 (Issue 4975): ArticleLayout body=\"sections\" for an article of sections and cards beside the rail, and a Toc that links a Section's anchor",
   "repo": "rb"
 }
