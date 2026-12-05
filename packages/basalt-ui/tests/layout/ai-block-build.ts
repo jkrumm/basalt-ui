@@ -1,5 +1,5 @@
 /**
- * Node side of the `ai-block` layout suite: compiles `ai-block.css` with the Tailwind CLI, bundles a
+ * Node side of the `ai-block` layout suite: compiles `ai-block.css` (or the sheet named) with the Tailwind CLI, bundles a
  * fixture entry in memory and returns a self-contained document, so no shared fixture file carries
  * a line for these suites. Call `dispose` in `afterAll`.
  */
@@ -32,11 +32,12 @@ const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/
 export async function buildAiBlockDocument(
   entry: string,
   title: string,
+  sheet = 'ai-block.css',
 ): Promise<{ html: string; dispose(): void }> {
   const scratch = mkdtempSync(join(tmpdir(), 'ai-block-'))
   const cssOut = join(scratch, 'ai-block.generated.css')
   const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync([cli, '--input', join(HERE, 'ai-block.css'), '--output', cssOut], {
+  const css = Bun.spawnSync([cli, '--input', join(HERE, sheet), '--output', cssOut], {
     cwd: REPO_ROOT,
     stdout: 'pipe',
     stderr: 'pipe',
