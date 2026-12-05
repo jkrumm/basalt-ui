@@ -1,5 +1,0 @@
-kind: Changed
-body: A `RangeNavigator` pane of a `ChartCard` is now a slim 56 px strip and the plot above takes the rest of the box, with no `weight` from the page. Its span presets sit on that plot's legend row where they fit and under the strip where not.
-time: 2026-12-05T10:30:00.000000+02:00
-custom:
-  Issues: "5018"

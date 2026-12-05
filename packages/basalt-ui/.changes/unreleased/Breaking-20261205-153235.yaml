@@ -1,5 +1,0 @@
-kind: Breaking
-body: 'A hand-built card that keeps `bg-card` now reads lighter than the kit cards: cards paint `--basalt-card-face`, a step darker than the shell surface, so use `Card` or `bg-card-face` in its place. The shell surface keeps `--basalt-card`, and a selector aimed at it moves from `data-surface="card"` to `data-surface="shell"`. Light `inset`, `brand`, `good`, `warn` and `bad` darken by a hair. Run `basalt-ui migrate --from 3.10.0 --profile <profile>`.'
-time: 2026-12-05T15:32:35.827635+01:00
-custom:
-    Issues: "5016"

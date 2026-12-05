@@ -456,7 +456,7 @@
     },
     {
       "id": "shell-data-surface",
-      "since": "next",
+      "since": "3.11.0",
       "kind": "manual",
       "from": "data-surface=\"card\"",
       "to": "data-surface=\"shell\" where it means the shell surface",
