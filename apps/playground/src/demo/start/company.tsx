@@ -136,7 +136,11 @@ export function StartCompany(): ReactElement {
     id: 'start-orders',
     label: t`Open orders`,
     columns: [
-      order.entity('number', { header: t`Order`, href: () => ledgerHref, mono: true }),
+      order.entity('number', {
+        header: t`Order`,
+        href: (o) => supplierHref(o.supplierId),
+        mono: true,
+      }),
       order.text('supplierId', {
         header: t`Supplier`,
         labels: Object.fromEntries(SUPPLIERS.map((s) => [s.id, s.name])),
