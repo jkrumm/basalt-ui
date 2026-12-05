@@ -8,6 +8,7 @@
  *   with more rows than the body holds, so `ready` scrolls;
  * - `cl-bar-short`, `cl-event-short`: three rows, nothing to scroll;
  * - `cl-bar-link`: rows that are a link, a button and plain text;
+ * - `cl-event-note`: one entry with no title, three sentences over two paragraphs, with a status;
  * - `cl-event-link`: events dated by a day, one a link and one a button with a folding body;
  * - `cl-row-actions`: link rows that end in two icon buttons (`inlineActions`), one label long enough to truncate;
  * - `cl-row-active`: the same with the second row `active`.
@@ -166,6 +167,20 @@ function Fixture(): ReactElement {
         </div>
         <div data-testid="cl-event-short">
           <EventList title="Latest three" now={NOW} items={EVENTS.slice(0, 3)} />
+        </div>
+        <div data-testid="cl-event-note">
+          <EventList
+            title="Notes"
+            now={NOW}
+            items={[
+              {
+                id: 'note',
+                at: '2026-09-02',
+                body: 'Dressed the knot twice before it sat flat against the post.\nThe first try slipped as soon as it took load. The second held for ten minutes without creeping.',
+                status: { tone: 'good', label: 'Held' },
+              },
+            ]}
+          />
         </div>
         <div data-testid="cl-event-link">
           <EventList

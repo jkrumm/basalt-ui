@@ -14,9 +14,11 @@ A feed of things that happened, headed by day or (`group="period"`) by This week
 month and year: a leading glyph or the actor's face joined to the next entry by a connector, the
 actor and a sentence on line one, the time, a body and chips on line two. An item with `href` or
 `onClick` opens from anywhere on its row, and one dated by a day (`at: '2026-07-18'`) draws no time.
-A long body folds to one line with an expander. It reads in order; a table compares rows. It holds one
-body height at every phase and scrolls past `bodyRows`. It never windows: it shows `pageSize` rows
-and a "Show more" control, and warns once in development above 200 rows.
+A long body under a title folds to one line with an expander; an entry with no `title` is its body,
+printed whole with its line breaks. A `status` is the entry's verdict beside its time. It reads in
+order; a table compares rows. It holds one body height at every phase and scrolls past `bodyRows`. It
+never windows: it shows `pageSize` rows and a "Show more" control, and warns once in development
+above 200 rows.
 Context menu: a right click, a long press or Shift+F10 on an event lists its `actions`, then Open
 for one with `href` or `onClick`, Open in new tab and Copy link for one with `href`; an event with
 none of them keeps the browser's menu.
@@ -56,4 +58,5 @@ EventList(props: EventListProps): ReactElement
   phase={query}
 />
 <EventList title="Journal" items={[{ id: 'j1', at: '2026-07-18', title: 'Bowline', href: 'https://example.com/j/1' }]} />
+<EventList title="Notes" items={[{ id: 'n1', at: '2026-07-18', body: 'Dressed it twice. The second try held.', status: { tone: 'good', label: 'Held' } }]} />
 ```

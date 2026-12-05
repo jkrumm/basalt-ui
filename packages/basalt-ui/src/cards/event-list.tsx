@@ -17,9 +17,10 @@ import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { itemsEmpty } from '../core/phase'
 import type { FrameState } from '../core/phase'
-import type { IconComponent, ListFocus } from '../core/ports'
+import type { IconComponent, ListFocus, Tone } from '../core/ports'
 import { Avatar } from '../ui/avatar'
 import { Card, CardBand, CardPhase, Inset } from '../ui/card'
+import { Status } from '../ui/status'
 import { bodyHeight, listRows, ScrollRegion } from './bar-list-scroll'
 import type { ListRows } from './bar-list-scroll'
 import type { CardTarget, FrameHead } from './contract'
@@ -52,25 +53,38 @@ export type EventActor = (
 }
 
 /**
+ * What an entry says. With a `title`, one line that truncates and a `body` under it that folds when
+ * long. Without one the `body` is the entry (a note, a journal line): it prints whole, wrapped, its
+ * line breaks kept.
+ */
+type EventText =
+  | {
+      /** What happened, one line; it truncates, never wraps. */
+      title: string
+      body?: string
+    }
+  | { title?: never; body: string }
+
+/**
  * One event: a link, a button or inert. Declared here because `src/cards/contract.ts` has no
  * `EventList` entry yet.
  */
-export type EventListItem = CardTarget & {
-  /** The row's identity: unique and stable. */
-  id: string
-  /**
-   * An instant, or a day (`'2026-07-18'`) for a record with no time of day: it is headed by that day
-   * in every time zone and draws no clock time.
-   */
-  at: Date | number | CalendarDate
-  /** A name, or a name with a face (an `Avatar` leads the row, in place of `icon`). */
-  actor?: string | EventActor
-  /** What happened, one line; it truncates, never wraps. */
-  title: string
-  body?: string
-  icon?: IconComponent
-  chips?: readonly string[]
-}
+export type EventListItem = CardTarget &
+  EventText & {
+    /** The row's identity: unique and stable. */
+    id: string
+    /**
+     * An instant, or a day (`'2026-07-18'`) for a record with no time of day: it is headed by that day
+     * in every time zone and draws no clock time.
+     */
+    at: Date | number | CalendarDate
+    /** A name, or a name with a face (an `Avatar` leads the row, in place of `icon`). */
+    actor?: string | EventActor
+    icon?: IconComponent
+    /** A dot and a word for the entry's verdict, beside its time. */
+    status?: { tone: Tone; label: string }
+    chips?: readonly string[]
+  }
 
 export type EventListProps = FrameHead &
   FrameState & {
@@ -198,9 +212,12 @@ function rowLinks(
   }
 }
 
-/** A title that is a control (a link, a button, the pin): one truncated line with its own ring. */
+/** A title that is a control (a link, a button, the pin), with its own ring. */
 const TITLE =
-  'm-0 min-h-6 max-w-full cursor-pointer truncate rounded-chip border-0 bg-transparent p-0 text-left text-sm text-foreground focus-ring focus-visible:-outline-offset-2'
+  'm-0 min-h-6 max-w-full cursor-pointer rounded-chip border-0 bg-transparent p-0 text-left text-sm text-foreground focus-ring focus-visible:-outline-offset-2'
+
+/** An entry's text printed whole: its line breaks kept, a long word broken rather than clipped. */
+const WHOLE = 'whitespace-pre-line [overflow-wrap:anywhere]'
 
 const MORE =
   'relative inline-flex h-6 items-center rounded-ctrl border-0 bg-secondary px-2 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11'
@@ -226,9 +243,11 @@ function EventSkeleton({ rows }: { rows: number }): ReactElement {
  * month and year: a leading glyph or the actor's face joined to the next entry by a connector, the
  * actor and a sentence on line one, the time, a body and chips on line two. An item with `href` or
  * `onClick` opens from anywhere on its row, and one dated by a day (`at: '2026-07-18'`) draws no time.
- * A long body folds to one line with an expander. It reads in order; a table compares rows. It holds one
- * body height at every phase and scrolls past `bodyRows`. It never windows: it shows `pageSize` rows
- * and a "Show more" control, and warns once in development above 200 rows.
+ * A long body under a title folds to one line with an expander; an entry with no `title` is its body,
+ * printed whole with its line breaks. A `status` is the entry's verdict beside its time. It reads in
+ * order; a table compares rows. It holds one body height at every phase and scrolls past `bodyRows`. It
+ * never windows: it shows `pageSize` rows and a "Show more" control, and warns once in development
+ * above 200 rows.
  * Context menu: a right click, a long press or Shift+F10 on an event lists its `actions`, then Open
  * for one with `href` or `onClick`, Open in new tab and Copy link for one with `href`; an event with
  * none of them keeps the browser's menu.
@@ -244,6 +263,7 @@ function EventSkeleton({ rows }: { rows: number }): ReactElement {
  *   phase={query}
  * />
  * <EventList title="Journal" items={[{ id: 'j1', at: '2026-07-18', title: 'Bowline', href: 'https://example.com/j/1' }]} />
+ * <EventList title="Notes" items={[{ id: 'n1', at: '2026-07-18', body: 'Dressed it twice. The second try held.', status: { tone: 'good', label: 'Held' } }]} />
  */
 export function EventList(props: EventListProps): ReactElement {
   const { items, pageSize = DEFAULT_PAGE, now, phase, empty } = props
@@ -428,18 +448,22 @@ function Row({
   const Icon = item.icon
   const face = faceOf(item.actor)
   const name = typeof item.actor === 'string' ? item.actor : item.actor?.name
-  const folds = item.body !== undefined && isLongBody(item.body)
-  const inline = folds ? undefined : item.body
+  // Without a title the body is the entry: it takes line one, whole.
+  const whole = item.title === undefined
+  const under = whole ? undefined : item.body
+  const folds = under !== undefined && isLongBody(under)
+  const inline = folds ? undefined : under
   const text = (
     <>
       {name !== undefined && <span className="font-medium">{name} </span>}
-      {item.title}
+      {item.title ?? item.body}
     </>
   )
+  const control = cn(TITLE, whole ? WHOLE : 'truncate')
   // The target's hit area is stretched over the row; the fold, drawn later, stays above it.
   const target = {
     'data-slot': 'event-list-target',
-    className: cn(TITLE, 'no-underline after:absolute after:inset-0'),
+    className: cn(control, 'no-underline after:absolute after:inset-0'),
   }
   const title =
     item.href !== undefined ? (
@@ -455,7 +479,7 @@ function Row({
         type="button"
         data-slot="event-list-pin"
         aria-pressed={link.pin.pinned}
-        className={TITLE}
+        className={control}
         onFocus={link.pin.enter}
         onBlur={link.pin.leave}
       >
@@ -505,7 +529,7 @@ function Row({
             {face !== undefined ? (
               <Avatar
                 size="sm"
-                name={face.name ?? item.title}
+                name={face.name ?? item.title ?? item.body ?? ''}
                 shape={face.shape ?? (face.name === undefined ? 'object' : 'person')}
                 aria-hidden="true"
                 {...(face.src !== undefined && { src: face.src })}
@@ -521,11 +545,17 @@ function Row({
         <span
           data-slot="event-list-line"
           // A control truncates itself: a clipping line would cut its focus ring.
-          className={cn('text-sm', title === undefined ? 'truncate' : 'flex min-w-0')}
+          className={cn(
+            'text-sm',
+            title !== undefined ? 'flex min-w-0' : whole ? WHOLE : 'truncate',
+          )}
         >
           {title ?? text}
         </span>
-        {(time !== undefined || inline !== undefined || (item.chips?.length ?? 0) > 0) && (
+        {(time !== undefined ||
+          item.status !== undefined ||
+          inline !== undefined ||
+          (item.chips?.length ?? 0) > 0) && (
           <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
             {time !== undefined && (
               <time
@@ -535,6 +565,11 @@ function Row({
               >
                 {time}
               </time>
+            )}
+            {item.status !== undefined && (
+              <Status tone={item.status.tone} className="shrink-0 text-xs">
+                {item.status.label}
+              </Status>
             )}
             {inline !== undefined && (
               <span data-slot="event-list-body" className="min-w-0 truncate">
@@ -552,7 +587,7 @@ function Row({
             ))}
           </span>
         )}
-        {item.body !== undefined && folds && (
+        {folds && (
           <span className="flex min-w-0 items-baseline gap-2 text-xs text-muted-foreground">
             <span
               id={bodyId}
@@ -560,7 +595,7 @@ function Row({
               data-folded={open ? undefined : ''}
               className={cn('min-w-0 flex-1', open ? 'whitespace-pre-line' : 'truncate')}
             >
-              {item.body}
+              {under}
             </span>
             <button
               type="button"
