@@ -514,21 +514,27 @@ layout('the two planes: the rail on the frame, one work surface for the page', (
     }
   })
 
-  test('a padded page keeps the gutter and its card reads by a hairline ring on the surface color', async () => {
+  test('a padded page keeps the gutter and its card reads by its tone and a hairline ring on the surface', async () => {
     const p = await openFixture(specOf({ card: true }), DESKTOP_1440)
     const card = await p.raw.evaluate(() => {
       const el = document.querySelector<HTMLElement>('[data-slot="card"]')
       const surface = document.querySelector<HTMLElement>('[data-slot="shell-surface"]')
       if (el === null || surface === null) throw new Error('LAYOUT: no card')
       const s = getComputedStyle(el)
+      const probe = el.appendChild(document.createElement('div'))
+      probe.style.backgroundColor = 'var(--basalt-card-face)'
+      const face = getComputedStyle(probe).backgroundColor
+      probe.remove()
       return {
         bg: s.backgroundColor,
+        face,
         surface: getComputedStyle(surface).backgroundColor,
         shadow: s.boxShadow,
         border: parseFloat(s.borderTopWidth) || 0,
       }
     })
-    expect(card.bg, 'no ground contrast: the card is the surface color').toBe(card.surface)
+    expect(card.bg, 'the card paints its face').toBe(card.face)
+    expect(card.bg, 'the card is a tone of its own on the surface').not.toBe(card.surface)
     expect(card.shadow, 'the ring is the card shadow').toMatch(/0px 0px 0px 1px/)
     expect(card.border, 'one edge: no border beside the ring').toBe(0)
     expect(parseFloat(await p.computed(PAGE_MAIN, 'padding-left'))).toBe(16)

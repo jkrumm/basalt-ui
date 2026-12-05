@@ -90,7 +90,7 @@ describe('the tint cap', () => {
   ]
   for (const scheme of SCHEMES) {
     test(`${scheme}: ink holds 4.5:1 on any color mixed in at the cap`, () => {
-      const card = token('card', scheme)
+      const card = token('card-face', scheme)
       for (const c of [...corners, ...kit]) {
         expect(
           contrastRatio(token('ink', scheme), mix(c, card, TINT_CAP[scheme])),

@@ -66,7 +66,7 @@ function evaluate(expr: string, scheme: Scheme): Rgba {
 /** The color a paint shows on the card of a scheme. */
 function onCard(paint: string, scheme: Scheme): string {
   const { rgb, a } = evaluate(paint, scheme)
-  const card = hexToRgb(token('card', scheme))
+  const card = hexToRgb(token('card-face', scheme))
   return toHex(rgb.map((v, i) => v * a + card[i]! * (1 - a)))
 }
 
@@ -123,7 +123,7 @@ describe('the focused mark rises as the rest fall', () => {
 
     test(`${name}: a focused accent mark stays above the card more than its resting color and its dimmed neighbours`, () => {
       const accent = '#4374a6'
-      const card = token('card', scheme)
+      const card = token('card-face', scheme)
       const focused = contrastRatio(onCard(focusedPaint(accent), scheme), card)
       expect(focused).toBeGreaterThan(contrastRatio(onCard(accent, scheme), card))
       expect(focused).toBeGreaterThan(contrastRatio(onCard(dimmedPaint(accent), scheme), card))

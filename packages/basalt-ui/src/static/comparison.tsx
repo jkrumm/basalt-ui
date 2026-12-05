@@ -106,7 +106,8 @@ export function SiteComparison({
             aria-label={caption}
             // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region must be keyboard reachable (axe scrollable-region-focusable)
             tabIndex={0}
-            className="focus-ring relative min-w-0 overflow-x-auto rounded-card border border-border bg-card"
+            className="focus-ring relative min-w-0 overflow-x-auto rounded-card border border-border bg-card-face"
+            data-surface="card"
           >
             <table className="w-full border-collapse text-sm">
               <caption className="sr-only">{caption}</caption>
@@ -114,7 +115,7 @@ export function SiteComparison({
                 <tr className="border-b border-border">
                   <th
                     scope="col"
-                    className="sticky start-0 bg-card px-4 py-3 text-start font-mono text-micro font-normal tracking-wider text-faint uppercase"
+                    className="sticky start-0 bg-card-face px-4 py-3 text-start font-mono text-micro font-normal tracking-wider text-faint uppercase"
                   >
                     {rowHeader}
                   </th>
@@ -137,7 +138,7 @@ export function SiteComparison({
                   <tr key={row.label} className="border-b border-border last:border-b-0">
                     <th
                       scope="row"
-                      className="sticky start-0 min-w-36 bg-card px-4 py-3 text-start font-normal text-foreground"
+                      className="sticky start-0 min-w-36 bg-card-face px-4 py-3 text-start font-normal text-foreground"
                     >
                       {row.label}
                     </th>

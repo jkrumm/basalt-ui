@@ -146,7 +146,10 @@ export function MailThread({
   })
   return (
     <section aria-label={label} data-slot="mail-thread" className="flex min-w-0 flex-col gap-3">
-      <div className="min-w-0 overflow-clip rounded-card border border-border bg-card">
+      <div
+        data-surface="card"
+        className="min-w-0 overflow-clip rounded-card border border-border bg-card-face"
+      >
         <Accordion
           value={open}
           onValueChange={(next) => setOpen(next.map(String))}
