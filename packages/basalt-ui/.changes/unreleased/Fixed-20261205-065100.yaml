@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`Toc` links a `Section` heading to the section''s own anchor, not to a generated id.'
+time: 2026-12-05T06:51:00.079165+01:00
+custom:
+    Issues: "4975"
