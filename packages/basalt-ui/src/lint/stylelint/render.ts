@@ -1,5 +1,8 @@
 import { disallowedValueList, STYLELINT_RULES } from './rules'
 
+/** The stylelint preset file `sync` places at the install root. */
+export const STYLELINT_PRESET_FILE = '.stylelintrc.basalt.json'
+
 /** HTML-ish hosts whose `<style>` blocks `postcss-html` extracts. */
 export const HTML_STYLE_FILES = ['**/*.astro', '**/*.mdx', '**/*.html']
 

@@ -13,7 +13,7 @@ import plugin from '../lint'
 import { tableOf } from '../lint/factory'
 import type { Contract } from '../lint/preset'
 import { APP_BASE_PRESET, buildPreset, isTranslated, overBase } from '../lint/preset'
-import { renderStylelintConfig } from '../lint/stylelint/render'
+import { renderStylelintConfig, STYLELINT_PRESET_FILE } from '../lint/stylelint/render'
 import { rootsOf } from './doctor/types'
 import { PRESET_FILE } from '../lint/weakened'
 import { SLOTS } from '../ui/slots'
@@ -22,7 +22,7 @@ import { packageRoot } from './index'
 import type { Manifest, Profile } from './manifest'
 import type { PresetFiles, Unit } from './sync/render'
 
-export const STYLELINT_PRESET_FILE = '.stylelintrc.basalt.json'
+export { STYLELINT_PRESET_FILE }
 export const OXLINT_PRESET_FILE = PRESET_FILE
 
 type Preset = {
