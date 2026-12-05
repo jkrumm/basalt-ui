@@ -49,6 +49,15 @@ describe('pickActive', () => {
     expect(pickActive(els, new Set(['b', 'c']), metrics())).toBe('b')
   })
 
+  test("a section's box yields to the sub-section reached inside it", () => {
+    const outer = heading('outer', -400)
+    const inner = heading('inner', 40)
+    outer.append(inner)
+    expect(pickActive([outer, inner], new Set(['outer', 'inner']), metrics())).toBe('inner')
+    inner.getBoundingClientRect = () => ({ top: 300 }) as DOMRect
+    expect(pickActive([outer, inner], new Set(['outer', 'inner']), metrics())).toBe('outer')
+  })
+
   test('nothing intersecting: the last heading at or above the activation line', () => {
     expect(pickActive(els, none, metrics())).toBe('b')
   })

@@ -53,9 +53,15 @@ export function pickActive(
 ): string | undefined {
   if (!canScroll(m)) return elements[0]?.id
   if (isAtBottom(m)) return elements[elements.length - 1]?.id
-  const topmost = elements.find((el) => intersecting.has(el.id))
-  if (topmost) return topmost.id
   const line = m.top + ACTIVATION_TOP_PX
+  const topmost = elements.find((el) => intersecting.has(el.id))
+  if (topmost) {
+    // A target may be a section's box, which holds its sub-sections: the innermost one reached wins.
+    const inner = elements.filter(
+      (el) => el !== topmost && topmost.contains(el) && el.getBoundingClientRect().top <= line,
+    )
+    return (inner[inner.length - 1] ?? topmost).id
+  }
   const passed = elements.filter((el) => el.getBoundingClientRect().top <= line)
   return (passed[passed.length - 1] ?? elements[0])?.id
 }

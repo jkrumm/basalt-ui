@@ -50,11 +50,21 @@ function headingLabel(node: HTMLElement): string {
   return (clone.textContent ?? '').trim()
 }
 
+/**
+ * Where a link to a heading lands. A `Section` keeps its address on its box (the slug of its title,
+ * with the scroll margin) and gives its heading a generated id, so the box is the target.
+ */
+function anchorId(heading: HTMLElement): string {
+  const section = heading.closest<HTMLElement>('[data-slot="section"]')
+  const own = section !== null && section.getAttribute('aria-labelledby') === heading.id
+  return own && section.id !== '' ? section.id : heading.id
+}
+
 function collectHeadings(container: HTMLElement, levels: readonly [number, number]): TocItem[] {
   const selector = levels.map((level) => `h${level}[id]`).join(',')
   const nodes = Array.from(container.querySelectorAll<HTMLElement>(selector))
   return nodes.map((node) => ({
-    id: node.id,
+    id: anchorId(node),
     label: headingLabel(node),
     level: Number(node.tagName.slice(1)),
   }))
