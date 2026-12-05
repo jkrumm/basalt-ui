@@ -142,6 +142,37 @@ describe('ArticleLayout: body="sections"', () => {
   })
 })
 
+describe('ArticleLayout: Section anchors in the rail', () => {
+  const rail = (): HTMLElement => screen.getByRole('navigation', { name: 'On this page' })
+  const hrefs = (): (string | null)[] =>
+    within(rail())
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'))
+
+  test('two Sections of one title keep two targets', async () => {
+    render(
+      <ArticleLayout body="sections">
+        <Section title="Example">a</Section>
+        <Section title="Example">b</Section>
+      </ArticleLayout>,
+    )
+    await waitFor(() => expect(new Set(hrefs()).size).toBe(2))
+    expect(hrefs()).not.toContain('#example')
+  })
+
+  test('a retitled Section moves its link', async () => {
+    const article = (title: string): ReactElement => (
+      <ArticleLayout body="sections">
+        <Section title={title}>a</Section>
+      </ArticleLayout>
+    )
+    const view = render(article('Results'))
+    await waitFor(() => expect(hrefs()).toEqual(['#results']))
+    view.rerender(article('Results 12'))
+    await waitFor(() => expect(hrefs()).toEqual(['#results-12']))
+  })
+})
+
 describe('ArticleLayout: the header', () => {
   test('the title renders once, as the only h1', () => {
     const { container } = render(
