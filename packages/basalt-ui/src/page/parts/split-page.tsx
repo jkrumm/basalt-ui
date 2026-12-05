@@ -80,9 +80,10 @@ type SplitStyle = CSSProperties & {
 const clamp = (px: number, min: number, max: number): number => Math.min(Math.max(px, min), max)
 
 /**
- * A master and a detail on one page. From the `wide` container tier the list is a sticky column
- * beside the detail; below it one pane shows, the list while `selected` is false and the detail
- * once it is true. Both render props always mount and CSS alone hides the other pane, so there is
+ * A master and a detail on one page. From the `wide` container tier the list is a sticky column,
+ * 320 px wide, beside the detail; while `selected` is false and `detail` returns nothing (`null`,
+ * `undefined`, a boolean or `''`) the list takes the whole row instead. Below that tier one pane
+ * shows, the list while `selected` is false and the detail once it is true. Both render props always mount and CSS alone hides the other pane, so there is
  * no viewport read and no second tree. The list column scrolls on its own (`ScrollArea`); the
  * detail grows with the page, so the page's own scrollport (the shell's main region) stays the one
  * that scrolls the detail. With `scroll="panes"` both panes fill the page's height instead, and each brings its own scroller.
@@ -118,6 +119,11 @@ export function SplitPage({
   const detailPane = useRef<HTMLDivElement>(null)
   useSplitFocus(selected, listPane, detailPane)
   const panes = scroll === 'panes'
+  const content = detail()
+  // Nothing chosen and nothing to say about it: no second column, the list takes the row.
+  const blank =
+    !selected &&
+    (content === undefined || content === null || content === '' || typeof content === 'boolean')
   const id = resize?.id ?? ''
   const min = resize?.min ?? SPLIT_MIN
   const max = resize?.max ?? SPLIT_MAX
@@ -134,9 +140,10 @@ export function SplitPage({
       style={style}
       className={cn(
         'grid min-w-0 grid-cols-1 gap-4',
-        resize === undefined
-          ? '@wide:grid-cols-[minmax(12rem,16rem)_minmax(0,1fr)]'
-          : '@wide:grid-cols-[var(--split-w)_minmax(0,1fr)]',
+        !blank &&
+          (resize === undefined
+            ? '@wide:grid-cols-[320px_minmax(0,1fr)]'
+            : '@wide:grid-cols-[var(--split-w)_minmax(0,1fr)]'),
         !panes && '@wide:items-start',
         // In a fill page the panes meet the surface's edges: no gap, each pane takes the gutter
         // inside itself and a hairline divides them beside each other.
@@ -151,14 +158,18 @@ export function SplitPage({
           'min-w-0',
           !panes && '@wide:sticky @wide:top-(--basalt-page-sticky-top)',
           panes && 'flex min-h-0 flex-col',
-          resize !== undefined && 'relative @wide:min-w-(--split-min) @wide:max-w-(--split-max)',
-          panes
-            ? '@wide:border-e @wide:border-border'
-            : 'in-data-fill:p-(--basalt-page-gutter) in-data-fill:@wide:border-e in-data-fill:@wide:border-border',
+          resize !== undefined &&
+            !blank &&
+            'relative @wide:min-w-(--split-min) @wide:max-w-(--split-max)',
+          !panes && 'in-data-fill:p-(--basalt-page-gutter)',
+          !blank &&
+            (panes
+              ? '@wide:border-e @wide:border-border'
+              : 'in-data-fill:@wide:border-e in-data-fill:@wide:border-border'),
           selected && (panes ? 'hidden @wide:flex' : 'hidden @wide:block'),
         )}
       >
-        {resize !== undefined && (
+        {resize !== undefined && !blank && (
           <div className="hidden @wide:block">
             <PanelHandle
               panel={listPane}
@@ -192,6 +203,7 @@ export function SplitPage({
           !panes && 'in-data-fill:p-(--basalt-page-gutter)',
           panes && 'flex min-h-0 flex-col',
           !selected && (panes ? 'hidden @wide:flex' : 'hidden @wide:block'),
+          blank && '@wide:hidden',
           // The back link sits above the detail in one column; beside the list the pane is plain block.
           !panes &&
             selected &&
@@ -221,7 +233,7 @@ export function SplitPage({
             {backLabel ?? t('common.back')}
           </Button>
         )}
-        {panes ? <div className="flex min-h-0 flex-1 flex-col">{detail()}</div> : detail()}
+        {panes ? <div className="flex min-h-0 flex-1 flex-col">{content}</div> : content}
       </div>
     </div>
   )

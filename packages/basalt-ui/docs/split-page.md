@@ -10,9 +10,10 @@ slots: [split-page, split-page-detail, split-page-list]
 
 # SplitPage
 
-A master and a detail on one page. From the `wide` container tier the list is a sticky column
-beside the detail; below it one pane shows, the list while `selected` is false and the detail
-once it is true. Both render props always mount and CSS alone hides the other pane, so there is
+A master and a detail on one page. From the `wide` container tier the list is a sticky column,
+320 px wide, beside the detail; while `selected` is false and `detail` returns nothing (`null`,
+`undefined`, a boolean or `''`) the list takes the whole row instead. Below that tier one pane
+shows, the list while `selected` is false and the detail once it is true. Both render props always mount and CSS alone hides the other pane, so there is
 no viewport read and no second tree. The list column scrolls on its own (`ScrollArea`); the
 detail grows with the page, so the page's own scrollport (the shell's main region) stays the one
 that scrolls the detail. With `scroll="panes"` both panes fill the page's height instead, and each brings its own scroller.
@@ -25,7 +26,7 @@ SplitPage({ selected, onBack, backLabel, list, detail, resize, scroll, }: SplitP
   onBack?: () => void  // The way back below the `wide` tier, written from the same field that `selected` reads: the pane field's `clear`
   backLabel?: string  // The back link's text; names the list (`Settings`)
   list: () => ReactNode
-  detail: () => ReactNode
+  detail: () => ReactNode  // The chosen thing's pane
   resize?: { id: string; initial?: number; min?: number; max?: number; }  // The list column's width becomes the reader's: a separator on its end edge (pointer, arrows, Home and End, Enter or a double click to reset), remembered on the device per id
   scroll?: "page" | "panes"  // Who scrolls: 'page' (default) the list in its own ScrollArea and the detail with the page; 'panes' both panes are bounded to the page's height and each brings its own scroller (a virtual list, a ScrollArea), for a fill page such as a mailbox
 ```
