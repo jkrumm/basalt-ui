@@ -1,0 +1,5 @@
+@layer basalt.prose {
+  :where(.basalt-prose h3) {
+    font-size: 1.25em;
+  }
+}

@@ -91,6 +91,20 @@ describe('table tiers', () => {
   })
 })
 
+describe('prose sheet', () => {
+  it('an app importing Prose from basalt-ui/page builds with the prose sheet', async () => {
+    const app = makeApp('prose')
+    const out = (await build(config(app, { build: { write: false } }))) as {
+      output: { type: string; fileName: string; source?: string | Uint8Array }[]
+    }
+    const css = out.output
+      .filter((file) => file.fileName.endsWith('.css'))
+      .map((file) => String(file.source))
+      .join('\n')
+    expect(css).toContain('.basalt-prose h3')
+  })
+})
+
 describe('seed gate', () => {
   it('an unchanged digest builds; a bumped one fails naming basalt-ui sync', async () => {
     const app = makeApp('parts')

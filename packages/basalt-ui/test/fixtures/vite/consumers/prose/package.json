@@ -1,0 +1,11 @@
+{
+  "name": "prose-app",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@base-ui/react": "*",
+    "basalt-ui": "3.0.0-fixture",
+    "react": "*",
+    "react-dom": "*"
+  }
+}
