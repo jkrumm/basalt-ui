@@ -1,5 +1,5 @@
 kind: Changed
-body: A rowState text is spoken once, by the first value cell a narrow tier keeps and wrapped, and the other value cells stay empty; it used to repeat in every value cell.
-time: 2026-12-05T20:58:08.371379+01:00
+body: In a narrow tier a rowState text is spoken once, wrapped, by the first value cell the tier keeps, and the other value cells stay empty; it used to be printed in every value cell. A table wider than the card threshold draws it as before.
+time: 2026-12-05T20:58:08.250118+01:00
 custom:
     Issues: "5088"
