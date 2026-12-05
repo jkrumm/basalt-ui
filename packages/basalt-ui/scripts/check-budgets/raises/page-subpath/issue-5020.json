@@ -1,5 +1,5 @@
 {
-  "by": 300,
-  "consumer": "software-factory (Issue 5020): CardGrid counts its cards in CSS and never leaves one of 3 to 8 alone in a last row (six track rules); 166525 B measured",
+  "by": 340,
+  "consumer": "software-factory (Issue 5020): CardGrid counts its cards in CSS and never leaves one of 3 to 8 alone in a last row (six track rules); 166566 B measured on 3.10.0",
   "repo": "software-factory"
 }
