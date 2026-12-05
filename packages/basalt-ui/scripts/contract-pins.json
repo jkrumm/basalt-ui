@@ -18,5 +18,5 @@
   "packages/basalt-ui/src/shell/contract.ts": "dfb7a4daecd8418142528ec588716951d440fe3e1ca64921ed7c3afe6287ddfe",
   "packages/basalt-ui/src/shell/index.ts": "2d7675a5337aa1f59b26b4e6662ee36d6943795ec2dcc2b3d7a697f2b4dd512f",
   "packages/basalt-ui/src/table/contract.ts": "91c9de893d916d89c5e1e332c2254895ead6e140aa2821e1d114544c97581935",
-  "packages/basalt-ui/src/ui/slots.ts": "491557f91c977745a98580747b31783fa449b8dd6e05868df5628f758d4c7ba7"
+  "packages/basalt-ui/src/ui/slots.ts": "b4d19b16198fff1d1cf3558fc12e6aac78c8b54024d79533de73f172d717f5c0"
 }
