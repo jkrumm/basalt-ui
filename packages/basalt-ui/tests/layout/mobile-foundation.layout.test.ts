@@ -19,7 +19,7 @@ import { providedSlots } from './fixture/v3/registry'
 import type { ShellFrameSpec } from './fixture/v3/scenarios/shell-frame'
 import { LAYOUT_TARGET, S } from './shell-slots'
 import { DESKTOP_1440, PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
-import type { LayoutPage } from './harness'
+import type { LayoutPage, Viewport } from './harness'
 import { slot } from './harness/slots'
 
 acquireShellTarget()
@@ -47,13 +47,21 @@ const GRABBER = '[data-panel="grabber"]'
 
 const INSETS = { top: 47, left: 20, bottom: 34, right: 30 } as const
 
+/** The section bar's phone size: 52 px (the row and its hairline) plus the inset less 12 px, never under 8. */
+const PHONE_393: Viewport = { name: 'iPhone 15 Pro', width: 393, height: 852 }
+
 /** Frames of the Sheet at 390, for the pull request (`FRAMES_DIR`). */
 const FRAMES_DIR = process.env['FRAMES_DIR']
 
 /** The safe areas a notched phone reports, emulated: `env(safe-area-inset-*)` reads them. */
-async function emulateInsets(p: LayoutPage): Promise<void> {
+async function emulateInsets(
+  p: LayoutPage,
+  insets: typeof INSETS | { bottom: number } = INSETS,
+): Promise<void> {
   const session = await p.raw.context().newCDPSession(p.raw)
-  await session.send('Emulation.setSafeAreaInsetsOverride', { insets: INSETS })
+  await session.send('Emulation.setSafeAreaInsetsOverride', {
+    insets: { top: 0, left: 0, right: 0, ...insets },
+  })
   await p.settle()
 }
 
@@ -85,10 +93,27 @@ layout('Mobile foundation — safe areas', () => {
     const header = await boxOf(p, HEADER)
     expect(header!.top).toBeGreaterThanOrEqual(INSETS.top)
     const bar = await boxOf(p, BAR)
-    // the bar's own row ends INSETS.bottom above the screen edge, its footer fills the inset
-    expect(PHONE.height - bar!.bottom).toBeCloseTo(INSETS.bottom, 0)
+    // the bar's row ends its inset less 12 px above the screen edge; its footer holds the rest
+    expect(PHONE.height - bar!.bottom).toBeCloseTo(INSETS.bottom - 12, 0)
     expect(bar!.left).toBeGreaterThanOrEqual(INSETS.left)
     expect(bar!.right).toBeLessThanOrEqual(PHONE.width - INSETS.right)
+  })
+
+  test('the section bar is 52 px plus its bottom padding: 74 px over a home indicator, 60 px without', async () => {
+    const lit = await openFixture(specOf({ pageField: true }), PHONE_393)
+    await emulateInsets(lit, { bottom: 34 })
+    expect((await boxOf(lit, FOOTER))!.height).toBeCloseTo(74, 0)
+    const tabs = await lit.raw.evaluate(
+      (sel) =>
+        [...document.querySelectorAll<HTMLElement>(`${sel} > *`)].map(
+          (el) => el.getBoundingClientRect().height,
+        ),
+      BAR,
+    )
+    expect(tabs.length).toBeGreaterThan(0)
+    expect(Math.min(...tabs)).toBeGreaterThanOrEqual(44)
+    const bare = await openFixture(specOf({ pageField: true }), PHONE_393)
+    expect((await boxOf(bare, FOOTER))!.height).toBeCloseTo(60, 0)
   })
 
   test('from md the root owns the bottom inset', async () => {

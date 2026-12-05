@@ -83,12 +83,12 @@ export function SectionBar({
       data-hidden={hidden ? '' : undefined}
       className={cn('relative z-chrome flex flex-col data-hidden:hidden')}
     >
-      <div className="border-t border-border bg-card pb-(--basalt-phone-safe-b) ps-(--basalt-phone-safe-l) pe-(--basalt-phone-safe-r)">
-        {/* The row is 64 px around 47 px of content: the 17 px left over go above the labels, so under a home indicator they land on its line. */}
+      {/* The row is 51 px (with the 1 px hairline, 52): its labels centre in it. Below it, the home indicator's inset less 12 px, never under 8 px. */}
+      <div className="border-t border-border bg-card pb-[max(8px,calc(var(--basalt-phone-safe-b)_-_12px))] ps-(--basalt-phone-safe-l) pe-(--basalt-phone-safe-r)">
         <nav
           data-slot="shell-phone-bar"
           aria-label={t('common.primary')}
-          className="flex h-16 items-stretch px-1 pt-[min(var(--basalt-phone-safe-b),17px)]"
+          className="flex h-[51px] items-stretch px-1"
         >
           {model.sections.map((section) => {
             const face = (
