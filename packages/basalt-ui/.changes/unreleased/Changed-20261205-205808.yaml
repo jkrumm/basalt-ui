@@ -1,0 +1,5 @@
+kind: Changed
+body: A rowState text is spoken once, by the first value cell a narrow tier keeps and wrapped, and the other value cells stay empty; it used to repeat in every value cell.
+time: 2026-12-05T20:58:08.371379+01:00
+custom:
+    Issues: "5088"

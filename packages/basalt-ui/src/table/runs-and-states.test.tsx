@@ -121,9 +121,18 @@ describe('cell tint and row state', () => {
   test('a row text replaces its value cells and drops their tint; the name stays', () => {
     render(<Subject />)
     expect(cell(3, 'name')?.textContent).toBe('Gamma')
-    expect(cell(3, 'day.2026-11-02')?.textContent).toBe('Closed')
+    expect(cell(3, 'day.2026-11-02')?.textContent).toBe('')
     expect(cell(3, 'day.2026-11-02')?.hasAttribute('data-tint')).toBe(false)
-    expect(cell(3, 'state')?.textContent).toBe('Closed')
+    expect(cell(3, 'day.2026-11-02')?.querySelector('[data-slot="table-absent"]')).toBeNull()
+  })
+
+  test('the row text is spoken once, by the first value cell', () => {
+    render(<Subject />)
+    expect(cell(3, 'day.2026-10-31')?.textContent).toBe('Closed')
+    expect(cell(3, 'state')?.textContent).toBe('')
+    expect(
+      document.querySelectorAll('tbody tr:nth-child(3) [data-slot="table-row-text"]').length,
+    ).toBe(1)
   })
 })
 

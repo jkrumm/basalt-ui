@@ -22,7 +22,7 @@ import { useRowTag } from './live-row-actions'
 import { useRowMenu } from './row-menu'
 import type { Action } from '../../core/action'
 import type { DataTableInstance } from '../contract'
-import { cellAttributes, tintTone } from '../core/kinds-cells'
+import { cellAttributes, isAbsent, tintTone } from '../core/kinds-cells'
 import type { CellEnv, KindSpec } from '../core/kinds-spec'
 import type { PlannedColumn } from '../core/plan'
 import { modelOf } from '../use-data-table'
@@ -251,6 +251,22 @@ export function DataRow<T>({
   const { selection, keyboard } = model
   const columns = visibleColumns(model.specs, model.plan.columns)
   const offset = model.lead.cols + 1
+  // The cell that speaks a row state's text: the first value column a narrow tier keeps.
+  const values = columns.flatMap(({ spec, planned }, index) =>
+    planned.identity || spec.kind === 'actions' ? [] : [index],
+  )
+  const shown = ({ planned }: (typeof columns)[number]): boolean =>
+    model.phone === 'columns'
+      ? planned.phoneKeep
+      : model.phone === 'cards'
+        ? planned.phoneValue || planned.phoneMeta !== null
+        : true
+  const firstValue =
+    values.find((i) => columns[i]!.planned.priority !== 3 && shown(columns[i]!)) ??
+    values.find((i) => shown(columns[i]!)) ??
+    values.find((i) => columns[i]!.planned.priority !== 3) ??
+    values[0] ??
+    -1
   const ticked = selection?.isSelected(row.id) === true
   const active = model.activeId === row.id
   const rowProps = useRowFocusProps(row.id, row.original, keyboard.rowProps(row.id))
@@ -323,6 +339,17 @@ export function DataRow<T>({
         const { numeric, className } = alignProps(spec)
         const label = labelOf(planned, spec)
         const replaced = stateText !== undefined && !planned.identity && spec.kind !== 'actions'
+        // One text, in the first value cell: the others stay empty, so a phone card prints it once.
+        const speaks = replaced && index === firstValue
+        // A continuation row of a nested table draws nothing where it has no value, never the dash.
+        const blank =
+          model.blankAbsent &&
+          tree !== undefined &&
+          tree.level > 1 &&
+          !planned.identity &&
+          spec.kind !== 'actions' &&
+          spec.kind !== 'spark' &&
+          (spec.absent ?? isAbsent)(spec.value(row.original))
         const tint = replaced ? undefined : tintTone(spec.tint?.(row.original))
         return (
           <TableCell
@@ -333,13 +360,14 @@ export function DataRow<T>({
             {...cellAttributes(spec)}
             // A cell a row state replaced shows other text, so it names no column to copy from.
             {...(!replaced && { 'data-column': spec.id })}
+            {...((blank || (replaced && !speaks)) && { 'data-card': 'hidden' })}
             {...(planned.identity && { 'data-record-name': '' })}
             {...tierAttributes(planned, model.detailListed)}
             {...pinEdge(planned)}
             style={pinStyle(planned)}
             data-tint={tint}
             data-current={spec.current === true ? '' : undefined}
-            {...(label !== '' && { 'data-label': label })}
+            {...(label !== '' && !replaced && { 'data-label': label })}
             numeric={numeric}
             className={spec.wrap ? `${className ?? ''} whitespace-normal` : className}
           >
@@ -362,8 +390,12 @@ export function DataRow<T>({
                 <ExpandButton onOpen={() => model.openDetails(row.id)} tabbable={tabbable} />
               </div>
             ) : replaced ? (
-              <span data-slot="table-row-text">{stateText}</span>
-            ) : (
+              speaks ? (
+                <span data-slot="table-row-text" className="whitespace-normal wrap-break-word">
+                  {stateText}
+                </span>
+              ) : null
+            ) : blank ? null : (
               content(spec, row.original, env, tabbable, grid)
             )}
           </TableCell>

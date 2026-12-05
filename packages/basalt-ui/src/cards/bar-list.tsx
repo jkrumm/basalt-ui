@@ -16,8 +16,15 @@ import { useMessages } from '../core/messages/use-messages'
 import { lists } from '../core/messages/lists'
 import { FrameHeadBand } from '../core/frame-head'
 import { Card, CardPhase, Inset } from '../ui/card'
-import { bodyHeight, listRows, ROW_STEP, ScrollRegion } from './bar-list-scroll'
-import type { ListRows } from './bar-list-scroll'
+import {
+  bodyHeight,
+  detailClass,
+  growsBody,
+  listRows,
+  ROW_STEP,
+  ScrollRegion,
+} from './bar-list-scroll'
+import type { DetailLines, ListRows } from './bar-list-scroll'
 import type { CardTarget, FrameHead, LegendEntry } from './contract'
 import { Legend } from './data-panel'
 import { linkedList, linkedRow, useRowsLink, useStands } from './list-focus'
@@ -33,6 +40,17 @@ export type BarListItem = CardTarget & {
   value: number
   /** A muted second figure or word after the label (a share, a status word). */
   secondary?: string | undefined
+  /**
+   * A muted line between the label and the bar, for words that must all be read (the names behind a
+   * count). One line that truncates unless `detailLines` lets it wrap.
+   */
+  detail?: string | undefined
+  /**
+   * Let the `detail` wrap onto 2 to 6 lines, ending in an ellipsis past them, or onto as many as it
+   * needs (`'all'`). A list whose rows all fit `bodyRows` grows to hold them; a longer one keeps its
+   * height and scrolls.
+   */
+  detailLines?: DetailLines | undefined
   /**
    * The row's segments by series key (`BarListProps.series`), stacked in the series' order on the
    * list's one scale. `value` stays the printed total, so the parts sum to it.
@@ -231,7 +249,7 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
         )}
         <Inset
           className={cn('flex grow flex-col', ROW_STEP)}
-          style={bodyHeight(rows, 'var(--basalt-card-bar-row)')}
+          style={bodyHeight(rows, 'var(--basalt-card-bar-row)', growsBody(items, rows))}
         >
           <HostTitleContext.Provider value={title}>
             <CardPhase
@@ -414,6 +432,15 @@ function Row({ item, mono, percent, segments, value, secondary }: RowProps): Rea
           {value}
         </span>
       </span>
+      {item.detail !== undefined && (
+        <span
+          data-slot="bar-list-detail"
+          className={cn('text-xs text-muted-foreground', detailClass(item.detailLines))}
+          {...(item.detailLines !== undefined && { title: item.detail })}
+        >
+          {item.detail}
+        </span>
+      )}
       {segments === undefined ? (
         <span
           data-slot="bar-list-track"

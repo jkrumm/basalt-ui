@@ -1,0 +1,5 @@
+kind: Added
+body: c.entity and c.meter take a width in ch, the column's floor in a narrow card, so a name, a text cell and a meter fit 352 px without a sideways scroll; nested tables take blank, which draws nothing in a continuation row's empty cells.
+time: 2026-12-05T20:58:08.250118+01:00
+custom:
+    Issues: "5088"
