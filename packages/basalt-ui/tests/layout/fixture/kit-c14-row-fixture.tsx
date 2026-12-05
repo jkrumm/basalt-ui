@@ -129,6 +129,11 @@ function Fill(): ReactElement {
       <section data-testid="fill-edge" className="w-[743.75px]">
         <Wrapped count={3} lines={[1]} />
       </section>
+      {[3, 4, 5, 6, 7, 8].map((count) => (
+        <section key={count} data-testid={`fill-sweep-${count}`} className="w-[600px]">
+          <Wrapped count={count} lines={[1]} />
+        </section>
+      ))}
       <section data-testid="fill-three" className="w-[800px]">
         <Wrapped count={4} lines={[1]} />
       </section>
