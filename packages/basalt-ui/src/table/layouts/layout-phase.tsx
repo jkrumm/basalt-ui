@@ -13,7 +13,7 @@ import type { FrameArm } from '../../core/frame-arm'
 import { OfflineLine } from '../../core/offline-line'
 import type { ResolvedPhase } from '../../core/phase'
 import { Skeleton } from '../../ui/skeleton'
-import { EmptyContent, ErrorContent } from '../parts/phases'
+import { EmptyContent, ErrorContent, framedInset } from '../parts/phases'
 import type { TableModel } from '../use-data-table'
 import { boardAxis } from './model'
 
@@ -114,7 +114,7 @@ function Message({
       style={fit === undefined ? undefined : { minHeight: fit }}
       className={cn(
         'flex min-w-0 flex-col items-center justify-center gap-2 px-4 text-center text-muted-foreground',
-        fit === undefined ? 'min-h-24' : 'justify-start pt-8',
+        fit === undefined ? 'min-h-24' : cn('justify-start', framedInset(fit)),
       )}
     >
       {children}
