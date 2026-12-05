@@ -5,6 +5,9 @@
  * focuses the tapped link and shows none of this, so these tests drive Playwright's own WebKit. The
  * harness's Chromium page only gives the fixture's address.
  *
+ * Safari focuses no link on a tap; Playwright's WebKit for Linux, which CI runs, does. Every page here
+ * prevents a link's `mousedown`, so both builds leave focus where an iPhone leaves it.
+ *
  * Each tap starts on a fresh page: WebKit stops matching `:focus-visible` once anything has taken
  * focus by a click, which would hide the defect for every later tap.
  *
@@ -86,6 +89,18 @@ suite('main takes focus after a navigation, in WebKit on a phone', () => {
       await p.waitForFunction(() => typeof window.basaltMountFixture === 'function')
       await p.evaluate((s) => window.basaltMountFixture(s as FixtureSpec), spec)
       await p.waitForSelector(BAR)
+      await p.evaluate(() => {
+        document.addEventListener(
+          'mousedown',
+          (event) => {
+            if ((event.target as Element).closest('a') === null) return
+            event.preventDefault()
+            // What Safari does instead of focusing the link: whatever held focus loses it.
+            ;(document.activeElement as HTMLElement | null)?.blur()
+          },
+          true,
+        )
+      })
       await run(p)
     } finally {
       await context.close()
