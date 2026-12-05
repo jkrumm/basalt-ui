@@ -293,7 +293,7 @@ function GroupMessage({
   return variant === 'strip' ? (
     <div
       data-slot="stat-group-message"
-      className="absolute inset-x-0 top-7 mt-px flex h-8 min-w-0 items-center px-(--basalt-card-edge) @regular:h-9"
+      className="absolute inset-x-0 top-7 mt-px flex min-h-8 min-w-0 items-center px-(--basalt-card-edge) @regular:min-h-9"
     >
       {line}
     </div>

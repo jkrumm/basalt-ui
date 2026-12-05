@@ -1,0 +1,5 @@
+kind: Fixed
+body: "A StatGroup strip whose cells fail alike draws its one message, when it wraps at a phone width, below the captions instead of over them."
+time: 2026-12-05T02:21:45.472Z
+custom:
+    Issues: "4955"
