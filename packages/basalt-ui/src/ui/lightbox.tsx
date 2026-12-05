@@ -1,6 +1,6 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { cva } from 'class-variance-authority'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { ControlScopeProvider } from '../core/control-scope'
@@ -94,7 +94,7 @@ const clamp = (n: number, last: number): number => Math.min(Math.max(n, 0), last
  * the page behind is inert, and the neighbours of the shown picture are fetched ahead.
  *
  * @useWhen a picture, a step photo or a gallery opens full size and pages by key, button, swipe or thumbnail
- * @neverWhen the content is not pictures (use `Dialog` with `size="wide"`) or the pictures sit in the page and need no full-screen (use a `CardGrid`)
+ * @neverWhen the content is not pictures (use `Dialog`) or the pictures sit in the page and need no full-screen (use a `CardGrid`)
  * @instead Dialog, CardGrid
  * @example
  * const [shown, setShown] = useState<number | null>(null)
@@ -118,7 +118,8 @@ export function Lightbox({
 }: LightboxProps): ReactElement | null {
   const t = useMessages(lightbox, common)
   const start = useRef<{ x: number; y: number; id: number } | null>(null)
-  const strip = useRef<HTMLUListElement | null>(null)
+  // A state, not a ref: the strip mounts inside the portal, and its arrival must run the scroll effect.
+  const [strip, setStrip] = useState<HTMLUListElement | null>(null)
   const last = items.length - 1
   const at = clamp(index, last)
   const item = items[at]
@@ -134,8 +135,8 @@ export function Lightbox({
   // Keep the shown thumbnail in view of the strip it scrolls in.
   useEffect(() => {
     if (!open) return
-    strip.current?.children[at]?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
-  }, [open, at])
+    strip?.children[at]?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
+  }, [open, at, strip])
 
   if (item === undefined) return null
 
@@ -236,12 +237,12 @@ export function Lightbox({
             </div>
             {showStrip && (
               <ul
-                ref={strip}
+                ref={setStrip}
                 aria-label={t('lightbox.pictures')}
                 className="m-0 flex shrink-0 list-none gap-2 overflow-x-auto p-1"
               >
                 {items.map((thumb, i) => (
-                  <li key={thumb.src} className="shrink-0">
+                  <li key={`${i}-${thumb.src}`} className="shrink-0">
                     <button
                       type="button"
                       aria-label={thumb.alt}
