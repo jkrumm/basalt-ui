@@ -1,0 +1,4 @@
+{
+  "by": 200,
+  "reason": "The card's lit edge rule on shadow-card and its token grow the shared sheet (Issue 5070: 47578 B measured in CI, 151 B over)"
+}
