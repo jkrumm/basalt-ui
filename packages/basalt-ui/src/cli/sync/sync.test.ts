@@ -441,6 +441,26 @@ describe('the manifest', () => {
     expect(parseManifest(serializeManifest(after))).toEqual({ manifest: after, format: 1 })
   })
 
+  it('tells the skills and the reviewer where the app is when its design record sits in a package', () => {
+    const dir = consumer('single-root')
+    const note =
+      'The app is `apps/web`: `DESIGN.md` and `docs/design/` are relative to that directory'
+    const placed = [
+      '.claude/skills/basalt-design/SKILL.md',
+      '.claude/agents/basalt-design-reviewer.md',
+    ]
+    const keys = { roots: { 'apps/web/src': 'app' as const }, design: 'apps/web/DESIGN.md' }
+    writeManifest(dir, { ...manifestOf(dir), ...keys })
+    run(dir)
+    for (const path of placed) expect(read(dir, path)).toContain(note)
+    expect(run(dir, { check: true }).code).toBe(0)
+
+    // A root outside that directory: the record is no app's, so no note.
+    writeManifest(dir, { ...manifestOf(dir), roots: { 'apps/web/src': 'app', src: 'app' } })
+    run(dir)
+    for (const path of placed) expect(read(dir, path)).not.toContain('The app is `')
+  })
+
   it('records the digest of the raw bytes it wrote', () => {
     const dir = consumer('single-root')
     run(dir)

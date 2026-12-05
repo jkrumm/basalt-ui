@@ -1,0 +1,5 @@
+{
+  "by": 31,
+  "consumer": "rb (rb Issue 4982): its sibling cutover left a root install whose skills and reviewer did not say where the app is, and no root ignore rules for `shot` output (Issue 4985; cli/sync/render.ts, cli/init/steps.ts)",
+  "repo": "rb"
+}

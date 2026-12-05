@@ -1,0 +1,9 @@
+kind: Fixed
+body: >-
+    The sibling-app cutover in `basalt-app` (references/migrate.md) is now a list of exact commands that
+    ends with one install at the repo root. `init` there also ignores the `shot` output at the root when
+    the app sits below it, and a root install whose `design` record sits in a workspace package tells its
+    skills and reviewer where the app is (run `basalt-ui sync`).
+time: 2026-12-05T06:00:00.000000+01:00
+custom:
+    Issues: "4985"

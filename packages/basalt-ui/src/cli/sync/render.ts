@@ -13,7 +13,7 @@
  * sheet the manifest records (`renderInstallUnits`), so a later release reaches each of them.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join, relative, resolve, sep } from 'node:path'
+import { join, posix, relative, resolve, sep } from 'node:path'
 
 import { renderRulePaths } from '../index'
 import { HARNESS_NAMES, HOOK_ADAPTERS, HOOK_TARGETS, harnessesOf, placementFor } from '../harness'
@@ -147,6 +147,24 @@ function skillNames(pkgRoot: string): string[] {
 }
 
 /**
+ * The app directory of a root install that keeps its design record beside an app below the root
+ * (`--design apps/web/DESIGN.md` with every code root inside `apps/web`), else null.
+ */
+function appBelow(manifest: Manifest): string | null {
+  const dir = posix.dirname(designPath(manifest))
+  const holds = ([root]: [string, Profile]): boolean => root === dir || root.startsWith(`${dir}/`)
+  return dir !== '.' && profiledRoots(manifest).every(holds) ? dir : null
+}
+
+/** `note` as the first paragraph after the frontmatter. */
+const withNote = (text: string, note: string): string =>
+  text.replace(/^---\n[\s\S]*?\n---\n/, (front) => `${front}\n${note}\n`)
+
+/** Where the paths of a skill's or subagent's text are, for a root session of a monorepo. */
+const rootInstallNote = (app: string): string =>
+  `The app is \`${app}\`: \`DESIGN.md\` and \`docs/design/\` are relative to that directory; \`node_modules/\` and \`.basalt/\` are at the repo root, where \`basalt-ui\` runs (\`--dist ${app}/dist\`).`
+
+/**
  * The managed agent files, in path order. Empty when every root is `tokens` or no harness is listed:
  * no agent layer. Each file goes to every directory of the placement that takes its kind. A
  * `sibling` install places its rules, skills and subagents at the repo root under its prefix
@@ -167,6 +185,9 @@ export function renderManaged(
         ? sibling.appRel
         : `${sibling.appRel}/${root}`
   const siteOff = offLintIds(pkgRoot, 'site')
+  const below = sibling === null ? appBelow(manifest) : null
+  const located = (text: string): string =>
+    below === null ? text : withNote(text, rootInstallNote(below))
   /** The text a rule renders to: keyed on the roots that receive it, the site-off tags gone where every one is a site. */
   const ruleText = (text: string, receivers: readonly [string, Profile][]): string => {
     const roots = [...new Set(receivers.map(([root]) => placed(root)))].toSorted()
@@ -183,7 +204,7 @@ export function renderManaged(
       const source = `${from}/${rel}`
       if (kind === 'agents') {
         const body =
-          sibling === null ? text : siblingText(text, sibling, skillNames(pkgRoot), false)
+          sibling === null ? located(text) : siblingText(text, sibling, skillNames(pkgRoot), false)
         const stemmed = rel.replace(/\.md$/, '')
         const name = sibling === null ? stemmed : siblingName(stemmed, sibling.prefix)
         return placement.agents.map(({ dir, format }) => {
@@ -206,7 +227,10 @@ export function renderManaged(
         if (sibling === null) {
           return {
             path: `${dir}/${rel}`,
-            content: kind === 'rules' ? ruleText(text, receivers) : portable(text),
+            content:
+              kind === 'rules'
+                ? ruleText(text, receivers)
+                : portable(rel.endsWith('/SKILL.md') ? located(text) : text),
             source,
           }
         }
@@ -245,10 +269,7 @@ function siblingText(text: string, sibling: Sibling, skills: readonly string[], 
   const where = skill ? 'in this skill and its references' : 'below'
   const bin = skill ? " Run `basalt-ui` there: the repo root's bin can be another app's." : ''
   const note = `The app is \`${sibling.appRel}\`: every path ${where} (\`node_modules/\`, \`.basalt/\`, \`docs/design/\`) is relative to that directory.${bin}`
-  return renameRefs(text, sibling.prefix, skills).replace(
-    /^---\n[\s\S]*?\n---\n/,
-    (front) => `${front}\n${note}\n`,
-  )
+  return withNote(renameRefs(text, sibling.prefix, skills), note)
 }
 
 /** The AGENTS block, markers included, or null when the package ships no template. */
