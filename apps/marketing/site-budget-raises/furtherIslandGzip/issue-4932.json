@@ -1,0 +1,4 @@
+{
+  "by": 300,
+  "reason": "the card's hover fill classes and the error dot of QueryState (Issue 4932) enter the shared island chunks"
+}
