@@ -125,6 +125,14 @@ describe('check 1: nested roots', () => {
     expect((await runCheck(dir, 1, { ...HEALTHY, baseRef: null })).status).toBe('pass')
   })
 
+  it('ranks a named root over the install root', async () => {
+    const dir = makeTree('tokens', { 'a/panel.tsx': part })
+    editManifest(dir, (m) => {
+      m.roots = { '.': 'tokens', a: 'site' }
+    })
+    expect((await runCheck(dir, 1, { ...HEALTHY, baseRef: null })).status).toBe('pass')
+  })
+
   it('still fails a file that only the parent root owns', async () => {
     const dir = makeTree('tokens', { 'arena/entries/b/panel.tsx': part })
     editManifest(dir, (m) => {
