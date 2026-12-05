@@ -13,15 +13,17 @@ slots: [card, card-band, icon-tile, inset, card-phase, card-link]
 The base card: a surface with a radius and a ring. Works with no provider; polymorphism only
 through `render`. A card with a header band, a body and a footer is `Card flush` with `CardBand`
 (or a header row of your own), an `Inset` and `CardFooter` (`basalt-ui/cards`); `CardLink` makes
-the whole card one link.
+the whole card one link. `edge="compact"` narrows the edge to 8 px at every width, for a card around
+one control: with a 56 px key it is 72 px high.
 
 ## Props
 
 ### `Card`
 
 ```ts
-Card({ flush, className, render, ref, ...props }: CardProps): ReactElement
+Card({ flush, edge, className, render, ref, ...props }: CardProps): ReactElement
   flush?: boolean | null
+  edge?: "default" | "compact" | null
   className?: string  // Layout only (`w-full`, `col-span-2`, `mt-4`)
 ```
 
@@ -111,6 +113,7 @@ CardPhase({ phase, empty, height, skeleton, children, arms, staleLine, className
 Part `card`.
 
 - `flush`: `true`, `false` (default `false`)
+- `edge`: `default`, `compact` (default `default`)
 
 ## Slots
 

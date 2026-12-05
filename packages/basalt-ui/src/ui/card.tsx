@@ -26,21 +26,26 @@ import type { Box, BoxSlot, LinkHref } from '../core/ports'
 /**
  * The `Card` cva table: the ringed card surface. `flush` drops the padding so a band sits on the
  * shell and an `Inset` takes the gutter. The gutter is the radius difference (card 14 minus inset
- * 10), so the inset corner is concentric with the card's by construction.
+ * 10), so the inset corner is concentric with the card's by construction. `edge` sets
+ * `--basalt-card-edge`, which the padding, the bands and the inset all read.
  *
  * @example
  * cardVariants({ flush: true }) // class string for a non-`Card` element
  */
 export const cardVariants = cva(
-  'flex flex-col overflow-clip rounded-card bg-card text-foreground shadow-card data-popup-open:bg-accent [--basalt-card-edge:1rem] @max-regular:[--basalt-card-edge:0.75rem] [--basalt-card-gutter:calc(var(--radius-card)_-_var(--radius-inset))] [--basalt-card-inset-x:calc(var(--basalt-card-edge)_-_var(--basalt-card-gutter))] [--basalt-card-region-x:var(--basalt-card-inset-x)]',
+  'flex flex-col overflow-clip rounded-card bg-card text-foreground shadow-card data-popup-open:bg-accent [--basalt-card-gutter:calc(var(--radius-card)_-_var(--radius-inset))] [--basalt-card-inset-x:calc(var(--basalt-card-edge)_-_var(--basalt-card-gutter))] [--basalt-card-region-x:var(--basalt-card-inset-x)]',
   {
     variants: {
       flush: {
         true: 'p-0',
         false: 'p-(--basalt-card-edge)',
       },
+      edge: {
+        default: '[--basalt-card-edge:1rem] @max-regular:[--basalt-card-edge:0.75rem]',
+        compact: '[--basalt-card-edge:0.5rem]',
+      },
     },
-    defaultVariants: { flush: false },
+    defaultVariants: { flush: false, edge: 'default' },
   },
 )
 
@@ -56,7 +61,7 @@ export const cardParts = [
 
 export type CardProps = Omit<useRender.ComponentProps<'div'>, 'className'> &
   VariantProps<typeof cardVariants> & {
-    /** Layout only (`w-full`, `col-span-2`, `mt-4`). Display and padding belong to `flush`. */
+    /** Layout only (`w-full`, `col-span-2`, `mt-4`). Display and padding belong to `flush` and `edge`. */
     className?: string
   }
 
@@ -64,7 +69,8 @@ export type CardProps = Omit<useRender.ComponentProps<'div'>, 'className'> &
  * The base card: a surface with a radius and a ring. Works with no provider; polymorphism only
  * through `render`. A card with a header band, a body and a footer is `Card flush` with `CardBand`
  * (or a header row of your own), an `Inset` and `CardFooter` (`basalt-ui/cards`); `CardLink` makes
- * the whole card one link.
+ * the whole card one link. `edge="compact"` narrows the edge to 8 px at every width, for a card around
+ * one control: with a 56 px key it is 72 px high.
  *
  * @useWhen a group of content needs a surface of its own in a hand-built layout
  * @neverWhen a part already frames the content (ChartCard, StatCard, Section), or the content is page text (no surface)
@@ -72,8 +78,9 @@ export type CardProps = Omit<useRender.ComponentProps<'div'>, 'className'> &
  * @example
  * <Card>Revenue</Card>
  * <Card flush render={<section aria-label="Orders" />}>…</Card>
+ * <Card edge="compact"><Button size="key">Lamp</Button></Card>
  */
-export function Card({ flush, className, render, ref, ...props }: CardProps): ReactElement {
+export function Card({ flush, edge, className, render, ref, ...props }: CardProps): ReactElement {
   return useRender({
     render,
     ref,
@@ -85,7 +92,7 @@ export function Card({ flush, className, render, ref, ...props }: CardProps): Re
       // A `CardLink` positions the card and gives it a hover fill, at any depth: a link wrapped in a
       // body row still covers the whole card. The classes are the part's, not the surface recipe's.
       className: cn(
-        cardVariants({ flush }),
+        cardVariants({ flush, edge }),
         'has-[[data-slot=card-link]]:relative has-[[data-slot=card-link]]:transition-colors has-[[data-slot=card-link]]:hover:bg-accent motion-reduce:transition-none',
         className,
       ),

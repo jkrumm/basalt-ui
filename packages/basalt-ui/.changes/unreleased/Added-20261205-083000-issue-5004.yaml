@@ -1,0 +1,5 @@
+kind: Added
+body: '`Card` takes `edge="compact"`: an 8 px edge at every width, so a card around one 56 px key is 72 px high.'
+time: 2026-12-05T08:30:00Z
+custom:
+    Issues: "5004"

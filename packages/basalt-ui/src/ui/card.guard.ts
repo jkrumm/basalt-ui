@@ -13,3 +13,5 @@ export const requires = (c: Called): Pick<CardProps, 'flush'> => c
 // basalt:guard closed
 // @ts-expect-error flush is a boolean, not a free string
 export const closedFlush: Pick<CardProps, 'flush'> = { flush: 'unknown' }
+// @ts-expect-error edge is a closed set, not a free string
+export const closedEdge: Pick<CardProps, 'edge'> = { edge: 'unknown' }
