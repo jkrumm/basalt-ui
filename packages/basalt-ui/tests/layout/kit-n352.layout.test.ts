@@ -82,13 +82,23 @@ layout('a nested row of names in a 352 px column', () => {
     expect(rows[0]!.dashes).toBeGreaterThan(0)
   })
 
-  test('a row state speaks once and its other value cells stay empty', async () => {
+  test('a row state is spoken once at 352 px, the copies hidden, and wide it is as it was', async () => {
     const page = await open()
+    const { visible, copies } = await page.raw.evaluate(() => {
+      const row = document.querySelectorAll(
+        '[data-testid="n352-state"] tbody [data-slot="table-row"]',
+      )[1]!
+      const spans = [...row.querySelectorAll('[data-slot="table-row-text"]')]
+      return {
+        visible: spans.filter((s) => getComputedStyle(s).display !== 'none').length,
+        copies: spans.filter((s) => s.hasAttribute('data-rest')).length,
+      }
+    })
+    expect(visible).toBe(1)
+    expect(copies).toBeGreaterThan(0)
     const { rows } = await table(page, 'n352-state')
-    expect(rows[1]!.texts).toBe(1)
     expect(rows[1]!.dashes).toBe(0)
     expect(rows[1]!.text).toContain('Hugo Santos')
-    expect(rows[1]!.text.split('Hugo Santos').length).toBe(2)
   })
 })
 

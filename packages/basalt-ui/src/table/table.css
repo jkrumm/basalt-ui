@@ -2774,6 +2774,47 @@
     border-inline-start: 1px solid var(--basalt-hairline);
   }
 
+  @container table (max-width: 479.9px) {
+    /* a row state's text is spoken once: the first value cell the tier keeps wraps it, the copies go */
+    [data-slot='table-root'][data-below='480'] [data-slot='table-row-text'][data-rest] {
+      display: none;
+    }
+    [data-slot='table-root'][data-below='480'] [data-slot='table-row-text']:not([data-rest]) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+  @container table (max-width: 699.9px) {
+    /* a row state's text is spoken once: the first value cell the tier keeps wraps it, the copies go */
+    [data-slot='table-root'][data-below='700'] [data-slot='table-row-text'][data-rest] {
+      display: none;
+    }
+    [data-slot='table-root'][data-below='700'] [data-slot='table-row-text']:not([data-rest]) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+  @container table (max-width: 799.9px) {
+    /* a row state's text is spoken once: the first value cell the tier keeps wraps it, the copies go */
+    [data-slot='table-root'][data-below='800'] [data-slot='table-row-text'][data-rest] {
+      display: none;
+    }
+    [data-slot='table-root'][data-below='800'] [data-slot='table-row-text']:not([data-rest]) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+  @container table (width >= 0px) {
+    /* a row state's text is spoken once: the first value cell the tier keeps wraps it, the copies go */
+    [data-slot='table-root'][data-below='always'] [data-slot='table-row-text'][data-rest] {
+      display: none;
+    }
+    [data-slot='table-root'][data-below='always'] [data-slot='table-row-text']:not([data-rest]) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
   @media print {
     [data-slot='table-scroller'] {
       overflow: visible;

@@ -15,7 +15,8 @@ word, and a figure at the end. Quiet by default: rows are separated by spacing, 
 focused row takes a surface, and `separator="hairline"` opts in to a rule in the grid token. Each
 row is a link, a button or plain text. Pass the chart's `useChartFocus` as `focus` and a row and
 its mark are one item. Beside a detail, `active` marks the open row. It holds one body height at
-every phase, scrolls past `bodyRows` and its loading skeleton draws the rows it will become.
+every phase (a row with `detailLines` makes it a floor that grows while every row fits `bodyRows`),
+scrolls past `bodyRows` and its loading skeleton draws the rows it will become.
 Context menu: a right click, a long press or Shift+F10 on a row lists its `actions`, then Open for
 a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value
 for one with a `value`.

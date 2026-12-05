@@ -121,18 +121,21 @@ describe('cell tint and row state', () => {
   test('a row text replaces its value cells and drops their tint; the name stays', () => {
     render(<Subject />)
     expect(cell(3, 'name')?.textContent).toBe('Gamma')
-    expect(cell(3, 'day.2026-11-02')?.textContent).toBe('')
+    expect(cell(3, 'day.2026-11-02')?.textContent).toBe('Closed')
     expect(cell(3, 'day.2026-11-02')?.hasAttribute('data-tint')).toBe(false)
-    expect(cell(3, 'day.2026-11-02')?.querySelector('[data-slot="table-absent"]')).toBeNull()
+    expect(cell(3, 'state')?.textContent).toBe('Closed')
   })
 
-  test('the row text is spoken once, by the first value cell', () => {
+  test('the first value cell speaks the text; the copies are marked for the narrow tiers to hide', () => {
     render(<Subject />)
-    expect(cell(3, 'day.2026-10-31')?.textContent).toBe('Closed')
-    expect(cell(3, 'state')?.textContent).toBe('')
+    const text = 'tbody tr:nth-child(3) [data-slot="table-row-text"]'
+    expect(document.querySelectorAll(`${text}:not([data-rest])`).length).toBe(1)
     expect(
-      document.querySelectorAll('tbody tr:nth-child(3) [data-slot="table-row-text"]').length,
-    ).toBe(1)
+      cell(3, 'day.2026-10-31')?.querySelector('[data-slot="table-row-text"]:not([data-rest])')
+        ?.textContent,
+    ).toBe('Closed')
+    expect(cell(3, 'state')?.querySelector('[data-rest]')).not.toBeNull()
+    expect(cell(3, 'state')?.getAttribute('data-card')).toBe('hidden')
   })
 })
 

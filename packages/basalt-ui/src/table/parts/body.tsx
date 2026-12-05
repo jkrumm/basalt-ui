@@ -255,12 +255,17 @@ export function DataRow<T>({
   const values = columns.flatMap(({ spec, planned }, index) =>
     planned.identity || spec.kind === 'actions' ? [] : [index],
   )
-  const shown = ({ planned }: (typeof columns)[number]): boolean =>
+  // A column the phone card leaves off (hidden, or listed in the detail) cannot speak.
+  const onCard = ({ planned }: (typeof columns)[number]): boolean =>
+    planned.place !== 'hidden' && !(planned.place === 'detail' && model.detailListed)
+  const shown = (column: (typeof columns)[number]): boolean =>
     model.phone === 'columns'
-      ? planned.phoneKeep
+      ? column.planned.phoneKeep
       : model.phone === 'cards'
-        ? planned.phoneValue || planned.phoneMeta !== null
-        : true
+        ? column.planned.phoneValue || column.planned.phoneMeta !== null
+        : model.phone === 'fields'
+          ? onCard(column)
+          : true
   const firstValue =
     values.find((i) => columns[i]!.planned.priority !== 3 && shown(columns[i]!)) ??
     values.find((i) => shown(columns[i]!)) ??
@@ -339,7 +344,8 @@ export function DataRow<T>({
         const { numeric, className } = alignProps(spec)
         const label = labelOf(planned, spec)
         const replaced = stateText !== undefined && !planned.identity && spec.kind !== 'actions'
-        // One text, in the first value cell: the others stay empty, so a phone card prints it once.
+        // One text, in the first value cell the narrow tier keeps: the table.css tiers hide the copies
+        // in the others, so a phone card prints it once and a wide table is as it was.
         const speaks = replaced && index === firstValue
         // A continuation row of a nested table draws nothing where it has no value, never the dash.
         const blank =
@@ -360,9 +366,9 @@ export function DataRow<T>({
             {...cellAttributes(spec)}
             // A cell a row state replaced shows other text, so it names no column to copy from.
             {...(!replaced && { 'data-column': spec.id })}
-            {...((blank || (replaced && !speaks)) && { 'data-card': 'hidden' })}
             {...(planned.identity && { 'data-record-name': '' })}
             {...tierAttributes(planned, model.detailListed)}
+            {...((blank || (replaced && !speaks)) && { 'data-card': 'hidden' })}
             {...pinEdge(planned)}
             style={pinStyle(planned)}
             data-tint={tint}
@@ -390,11 +396,9 @@ export function DataRow<T>({
                 <ExpandButton onOpen={() => model.openDetails(row.id)} tabbable={tabbable} />
               </div>
             ) : replaced ? (
-              speaks ? (
-                <span data-slot="table-row-text" className="whitespace-normal wrap-break-word">
-                  {stateText}
-                </span>
-              ) : null
+              <span data-slot="table-row-text" {...(!speaks && { 'data-rest': '' })}>
+                {stateText}
+              </span>
             ) : blank ? null : (
               content(spec, row.original, env, tabbable, grid)
             )}

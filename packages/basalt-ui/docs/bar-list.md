@@ -13,7 +13,8 @@ slots: [bar-list, bar-list-detail, bar-list-fill, bar-list-label, bar-list-live,
 A ranked list on one shared scale: label, a thin bar against the largest value, the value as
 text and an optional muted second figure (`secondary`: a share, a status word, or the counts a
 stacked row's segments carry, "11 gained, 9 dropped"). Each row is a link, a button or plain text. It holds
-one body height at every phase, scrolls past `bodyRows`, and its loading skeleton draws the rows it
+one body height at every phase (a row with `detailLines` makes it a floor that grows while every row
+fits `bodyRows`), scrolls past `bodyRows`, and its loading skeleton draws the rows it
 will become. Color belongs to a verdict, so a single bar is neutral; a row with `parts` stacks
 them in the colors of `series`, and the name stays on its own line above the bar at every width.
 Context menu: a right click, a long press or Shift+F10 on a row lists its `actions`, then Open for

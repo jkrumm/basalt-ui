@@ -207,9 +207,10 @@ export type ColumnKeysOf<C extends readonly KindColumn<never, string, string>[]>
 
 /**
  * How a row draws apart from the rest, which the table CSS reads: `muted` draws its ink as secondary
- * (a paused, closed or empty record), `error` grounds its cells in the bad tint. With `text` the
- * first value cell shows that one text in place of its value (`No sales`), wrapped onto as many lines
- * as it needs, and the other value cells stay empty; the name and actions stay. The common row has none.
+ * (a paused, closed or empty record), `error` grounds its cells in the bad tint. With `text` each
+ * value cell shows that one text in place of its value (`No sales`); the name and actions stay. In the
+ * narrow tiers (below the table's card threshold) the first value cell the tier keeps speaks it, wrapped
+ * onto as many lines as it needs, and the other value cells stay empty. The common row has none.
  */
 export type RowState = 'muted' | 'error' | { state: 'muted' | 'error'; text: string }
 
@@ -562,8 +563,8 @@ export type UseDataTable<
   nested?: { parentOf: (row: T) => string | null | undefined; blank?: boolean }
   /**
    * A row that draws apart from the rest, closed to the tone set: `muted` or `error`, with an
-   * optional `text` that replaces its value cells. Return `undefined` for the common row, which
-   * stays plain.
+   * optional `text` that replaces its value cells (spoken once, wrapped, in a narrow tier). Return
+   * `undefined` for the common row, which stays plain.
    *
    * @example
    * rowState: (p) => (p.sales === 0 ? { state: 'muted', text: 'No sales' } : undefined)
