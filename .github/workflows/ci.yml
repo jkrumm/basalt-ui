@@ -459,8 +459,9 @@ jobs:
       # The factory reads the checks of master's newest head only (signals.github.checks), and a run takes long enough that a newer
       # merge is often that head by the time it ends. So a run on master also writes its verdict as a commit status on the
       # newest master head: red is filed while later runs are still queued, and the next green run of its kind heals it. A push run
-      # writes `full-suite`; the nightly and a dispatch of master's own newest head write `nightly-matrix`, because both run the whole matrices
-      # (a push does not, so it cannot heal the night, and a red night waits for the next schedule unless a dispatch heals it).
+      # writes `full-suite`; the nightly and a dispatch write `nightly-matrix`, because both run the whole matrices (a push does not, so it
+      # cannot heal the night, and a red night waits for the next schedule unless a dispatch heals it). A dispatch with no `sha` input runs
+      # master's tip and reports like the nightly, whatever merged meanwhile; one that names a `sha` reports only while that is still the tip.
       - name: Mark the newest master head with this run's verdict
         if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref_name == 'master')) }}
         env:
@@ -468,9 +469,10 @@ jobs:
           STATE: ${{ job.status == 'success' && 'success' || 'failure' }}
           CONTEXT: ${{ github.event_name == 'push' && 'full-suite' || 'nightly-matrix' }}
           RUN_SHA: ${{ inputs.sha || github.sha }}
+          ASKED_SHA: ${{ inputs.sha }}
         run: |
           head="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)"
-          # A dispatch of an older commit says nothing about the newest head.
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$RUN_SHA" != "$head" ]; then exit 0; fi
+          # A dispatch that names an older commit (the release gate, a bisect) says nothing about the newest head.
+          if [ -n "$ASKED_SHA" ] && [ "$ASKED_SHA" != "$head" ]; then exit 0; fi
           gh api "repos/$GITHUB_REPOSITORY/statuses/$head" -f state="$STATE" -f context="$CONTEXT" \
             -f description="$CONTEXT run of ${RUN_SHA:0:8}" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

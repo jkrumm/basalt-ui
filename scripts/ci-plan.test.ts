@@ -310,6 +310,42 @@ describe('the workflow and the job list', () => {
   })
 })
 
+describe("the workflow's verdict on the newest master head", () => {
+  const workflow = readFileSync(join(import.meta.dir, '../.github/workflows/ci.yml'), 'utf8')
+  const step = workflow.slice(
+    workflow.indexOf("- name: Mark the newest master head with this run's"),
+  )
+  const script = step.slice(step.indexOf('run: |\n') + 'run: |\n'.length).replace(/^ {10}/gm, '')
+
+  // `gh` answers the tip and echoes the status it would write.
+  const writes = (askedSha: string) => {
+    const gh = 'gh() { case "$2" in */commits/master) echo tip ;; *) echo "$2" ;; esac; }'
+    const run = Bun.spawnSync(['bash', '-ec', `${gh}\n${script}`], {
+      env: {
+        PATH: process.env['PATH'] ?? '',
+        GITHUB_EVENT_NAME: 'workflow_dispatch',
+        GITHUB_REPOSITORY: 'o/r',
+        GITHUB_REF_NAME: 'master',
+        RUN_SHA: askedSha || 'older-tip',
+        ASKED_SHA: askedSha,
+        STATE: 'success',
+        CONTEXT: 'nightly-matrix',
+      },
+    })
+    expect(run.exitCode).toBe(0)
+    return run.stdout.toString().trim()
+  }
+
+  it('is written by a run that names no commit, though master moved during it', () => {
+    expect(writes('')).toBe('repos/o/r/statuses/tip')
+  })
+
+  it('is written by a dispatch that names a commit only while that is the tip', () => {
+    expect(writes('tip')).toBe('repos/o/r/statuses/tip')
+    expect(writes('older')).toBe('')
+  })
+})
+
 describe('outputs', () => {
   it('gives each layout job its shards with ./-prefixed files, and the planned count of every shard', () => {
     const plan = buildPlan(input({ layoutSelected: [SUITE[10] as string, SUITE[11] as string] }))
