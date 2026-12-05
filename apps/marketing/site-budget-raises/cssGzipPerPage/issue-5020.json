@@ -1,0 +1,4 @@
+{
+  "by": 200,
+  "reason": "CardGrid's lone-card track rules and the only-child card fill grow the shared sheet (Issue 5020: 47382 B measured in CI, 155 B over)"
+}
