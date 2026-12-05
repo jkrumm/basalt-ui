@@ -44,49 +44,52 @@ describe('PAIRS', () => {
     expect(names).toContain('input-on-raised')
   })
 
-  test('the measured numbers on the 2.x anchor: fill 3.04 on the dark page, brand ink 5.25 on the light page', () => {
+  test('the measured numbers on the 2.x anchor: fill 3.04 on the dark page, brand ink 5.41 on the light page', () => {
     const { colors } = deriveV3()
     const ratio = (fg: string, bg: string, side: 'light' | 'dark'): number =>
       contrastRatio(
         colors[fg as keyof typeof colors][side],
         colors[bg as keyof typeof colors][side],
       )
-    // Dark inset is the 2.x field, which is the 2.x page: one value, one ratio.
     expect(ratio('brand-fill', 'canvas', 'dark')).toBeCloseTo(3.04, 2)
-    expect(ratio('brand-fill', 'inset', 'dark')).toBeCloseTo(3.04, 2)
+    // The dark inset sits a step under the page, so the fill reads a little better on it.
+    expect(ratio('brand-fill', 'inset', 'dark')).toBeCloseTo(3.12, 2)
     // The fill on a dark card is 2.61 BY DESIGN: blue never fills on card, so it is no pair.
     expect(ratio('brand-fill', 'card', 'dark')).toBeCloseTo(2.61, 2)
     // The ink is solved on the selected wash too, so on the bare page it clears 4.5 with room (it was 4.59).
-    expect(ratio('brand', 'canvas', 'light')).toBeCloseTo(5.25, 2)
+    expect(ratio('brand', 'canvas', 'light')).toBeCloseTo(5.41, 2)
     expect(ratio('brand', 'canvas', 'dark')).toBeCloseTo(8.23, 2)
     expect(ratio('ink-faint', 'raised', 'dark')).toBeCloseTo(4.87, 2)
     expect(ratio('on-brand', 'brand-fill', 'light')).toBeCloseTo(4.9, 2)
   })
 
-  test('the card steps away from the inset by its scheme floor (.044 over .03 dark, .014 light)', () => {
+  test('the ladder runs surface, card face, inset, each step over its scheme floor', () => {
     const { colors } = deriveV3()
-    const step = (side: 'light' | 'dark'): number =>
-      Math.abs(hexToOklab(colors.inset[side]).L - hexToOklab(colors.card[side]).L)
-    expect(step('dark')).toBeGreaterThan(0.03)
-    expect(step('light')).toBeGreaterThanOrEqual(0.014)
-    expect(step('dark')).toBeCloseTo(0.044, 3)
-    expect(step('light')).toBeCloseTo(0.021, 3)
+    const step = (over: 'card' | 'card-face', side: 'light' | 'dark'): number =>
+      hexToOklab(colors[over][side]).L -
+      hexToOklab(colors[over === 'card' ? 'card-face' : 'inset'][side]).L
+    expect(step('card', 'dark')).toBeCloseTo(0.02, 3)
+    expect(step('card', 'light')).toBeCloseTo(0.009, 3)
+    expect(step('card-face', 'dark')).toBeCloseTo(0.033, 3)
+    expect(step('card-face', 'light')).toBeCloseTo(0.021, 3)
   })
 
-  test('the card step gate holds .03 in dark and .014 in light', () => {
-    const floors = PAIRS.filter((row) => row.gate.startsWith('card-step-')).map((row) => [
-      row.only,
+  test('the step gates hold their floors in both schemes', () => {
+    const floors = PAIRS.filter((row) => /^(face|card)-step-/.test(row.gate)).map((row) => [
+      row.gate,
       row.min,
     ])
     expect(floors).toEqual([
-      ['dark', 0.03],
-      ['light', 0.014],
+      ['face-step-dark', 0.018],
+      ['face-step-light', 0.0085],
+      ['card-step-dark', 0.028],
+      ['card-step-light', 0.0105],
     ])
   })
 
   test('the input boundary reaches 3:1 on every surface, which the hairline (1.19 / 1.24) did not', () => {
     const derived = deriveV3()
-    for (const bg of ['canvas', 'inset', 'card', 'raised']) {
+    for (const bg of ['canvas', 'inset', 'card', 'card-face', 'raised']) {
       const row = PAIRS.find((r) => r.gate === `input-on-${bg}`)!
       for (const side of ['light', 'dark'] as const) {
         expect(row.measure(derived, side)).toBeGreaterThanOrEqual(3)
@@ -114,6 +117,7 @@ describe('status backgrounds', () => {
       canvas: colors.canvas.light,
       inset: colors.inset.light,
       card: colors.card.light,
+      'card-face': colors['card-face'].light,
       raised: colors.raised.light,
     }
     const labels = statusBackgrounds({

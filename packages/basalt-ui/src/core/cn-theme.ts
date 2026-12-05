@@ -6,6 +6,7 @@ export const CN_THEME = {
     'inset',
     'field',
     'card',
+    'card-face',
     'popover',
     'segment',
     'surface',

@@ -16,8 +16,8 @@ import { hexToOklab } from './oklab'
 export type GateScheme = 'light' | 'dark'
 const SCHEMES: readonly GateScheme[] = ['light', 'dark']
 
-type Surface = 'canvas' | 'inset' | 'field' | 'card' | 'raised'
-const SURFACES: readonly Surface[] = ['canvas', 'inset', 'field', 'card', 'raised']
+type Surface = 'canvas' | 'inset' | 'field' | 'card' | 'card-face' | 'raised'
+const SURFACES: readonly Surface[] = ['canvas', 'inset', 'field', 'card', 'card-face', 'raised']
 
 export type PairRow = {
   /** `<role>-on-<surface>`, the word a failure leads with. */
@@ -62,6 +62,7 @@ const surfaces = (derived: DerivedV3, scheme: GateScheme): Record<Surface, strin
   inset: hex(derived, 'inset', scheme),
   field: hex(derived, 'field', scheme),
   card: hex(derived, 'card', scheme),
+  'card-face': hex(derived, 'card-face', scheme),
   raised: hex(derived, 'raised', scheme),
 })
 
@@ -78,9 +79,9 @@ function contrast(fg: ColorNameV3, bg: Surface | ColorNameV3, min: number, fix: 
 
 function buildPairs(): PairRow[] {
   const rows: PairRow[] = []
-  const text: readonly Surface[] = ['canvas', 'inset', 'field', 'card']
+  const text: readonly Surface[] = ['canvas', 'inset', 'field', 'card', 'card-face']
 
-  // Inks and brand ink >= 4.5 on canvas, inset, field, card; faint is not gated on raised (a control
+  // Inks and brand ink >= 4.5 on canvas, inset, field, card, card face; faint is not gated on raised (a control
   // surface, not a text one).
   for (const fg of ['ink', 'ink-muted', 'ink-faint', 'brand'] as const)
     for (const bg of text) rows.push(contrast(fg, bg, 4.5, FIX_NEUTRAL))
@@ -89,7 +90,7 @@ function buildPairs(): PairRow[] {
 
   // The brand ink also paints the selected wash (an accent Badge, an active row), over canvas, inset
   // and card: the ink at INK_MIX_PCT.selected over the surface, composited as the CSS paints it.
-  for (const bg of ['canvas', 'inset', 'card'] as const)
+  for (const bg of ['canvas', 'inset', 'card', 'card-face'] as const)
     rows.push({
       gate: `brand-on-selected-${bg}`,
       surface: `selected-${bg}`,
@@ -153,22 +154,24 @@ function buildPairs(): PairRow[] {
       },
     })
 
-  // Card vs inset step in OKLCH L: the surface law reads against the parent (3.3). Dark holds .03;
-  // light holds .014, because the light shell is the 2.x panel, raised off the canvas like the
-  // console card (Issue 863), and the inset sits at the page tone, that close to it.
-  for (const [scheme, min] of [
-    ['dark', 0.03],
-    ['light', 0.014],
+  // The surface ladder in OKLCH L, signed so the order holds too: the shell surface (card), then the
+  // card face on it, then the inset in the card (Issue 5016). Light has 2.5 tones from the surface to
+  // the canvas, so its steps are the smaller ones.
+  for (const [gate, over, under, scheme, min] of [
+    ['face-step', 'card', 'card-face', 'dark', 0.018],
+    ['face-step', 'card', 'card-face', 'light', 0.0085],
+    ['card-step', 'card-face', 'inset', 'dark', 0.028],
+    // The light floor covers the inset held at the canvas (`deriveV3`, the lowest vibrancies).
+    ['card-step', 'card-face', 'inset', 'light', 0.0105],
   ] as const)
     rows.push({
-      gate: `card-step-${scheme}`,
-      surface: 'inset',
+      gate: `${gate}-${scheme}`,
+      surface: under,
       min,
       digits: 3,
       fix: FIX_NEUTRAL,
       only: scheme,
-      measure: (d, s) =>
-        Math.abs(hexToOklab(hex(d, 'inset', s)).L - hexToOklab(hex(d, 'card', s)).L),
+      measure: (d, s) => hexToOklab(hex(d, over, s)).L - hexToOklab(hex(d, under, s)).L,
     })
 
   // The shell's two planes: the frame (canvas, under the rail) and the work surface (card) read as
@@ -191,7 +194,7 @@ function buildPairs(): PairRow[] {
 
   // The hairline on both planes: the card ring and the panel's edge on the surface, the surface's own
   // edge on the frame. The divider floor (1.15:1, DESIGN-SPEC section 5).
-  for (const bg of ['card', 'canvas'] as const)
+  for (const bg of ['card', 'card-face', 'canvas'] as const)
     rows.push({
       gate: `hairline-on-${bg}`,
       surface: bg,

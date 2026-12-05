@@ -378,7 +378,7 @@ function StackedTrack({ segments }: { segments: readonly Segment[] }): ReactElem
             data-series={s.key}
             // The divider is a border inside the part's own width, so the parts sum to the scale; a part that is
             // not zero keeps a width the eye reads as a mark, the track clips what the minimum adds.
-            className="block h-full min-w-1.5 shrink-0 border-card bg-(--swatch-light) not-first:border-l dark:bg-(--swatch-dark)"
+            className="block h-full min-w-1.5 shrink-0 border-card-face bg-(--swatch-light) not-first:border-l dark:bg-(--swatch-dark)"
             style={
               {
                 width: `${s.percent}%`,
