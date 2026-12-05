@@ -16,6 +16,7 @@ import { LinkContext } from '../core/link'
 import type { LinkComponent } from '../core/ports'
 import { ArticleLayout } from './article-layout'
 import type { ArticleNavTarget } from './article-layout'
+import { Section } from './section'
 
 afterEach(cleanup)
 
@@ -116,6 +117,28 @@ describe('ArticleLayout: the popover overlay', () => {
       fireEvent.click(trigger)
     })
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
+  })
+})
+
+describe('ArticleLayout: body="sections"', () => {
+  test('no Prose, no measure, the rail stays and lists each Section by its anchor', async () => {
+    const { container } = render(
+      <ArticleLayout body="sections">
+        <Section title="Why it holds">
+          <p>Body.</p>
+        </Section>
+      </ArticleLayout>,
+    )
+    const grid = container.querySelector('[data-slot="article-layout"]')?.firstElementChild
+    expect(grid?.className).toContain('@wide:grid-cols-[minmax(0,1fr)_14rem]')
+    expect(grid?.className).not.toContain('72ch')
+    expect(container.querySelector('[data-slot="prose"]')).toBeNull()
+    const rail = screen.getByRole('navigation', { name: 'On this page' })
+    await waitFor(() => {
+      expect(within(rail).getByRole('link', { name: 'Why it holds' }).getAttribute('href')).toBe(
+        '#why-it-holds',
+      )
+    })
   })
 })
 
