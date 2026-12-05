@@ -32,7 +32,11 @@ export const RADIUS_PROPERTIES = '/^border(?:-[a-z]+)*-radius$/'
 // color-mix(in <space> [<hue-method> hue], <basalt var|transparent> [pct], <basalt var|transparent> [pct])
 const MIX_COLOR = `(?:${BASALT_VAR}|transparent)`
 const MIX_STOP = `${MIX_COLOR}(?:\\s+[\\d.]+%)?`
-const CLEAN_MIX_BODY = `\\s*in\\s+[a-z0-9-]+(?:\\s+(?:shorter|longer|increasing|decreasing)\\s+hue)?\\s*,\\s*${MIX_STOP}\\s*,\\s*${MIX_STOP}\\s*\\)`
+// A `bespoke` directory mixes its own custom properties too (a game's felt and card tokens). A stop is
+// still a bare `var()`: a literal color, a fallback or a nested function stays out.
+const OWN_MIX_STOP = `(?:var\\(--[A-Za-z0-9_-]+\\)|transparent)(?:\\s+[\\d.]+%)?`
+const mixBody = (stop: string): string =>
+  `\\s*in\\s+[a-z0-9-]+(?:\\s+(?:shorter|longer|increasing|decreasing)\\s+hue)?\\s*,\\s*${stop}\\s*,\\s*${stop}\\s*\\)`
 
 // Tailwind v4 exposes every token as `--color-<role>`; a value list reads that spelling beside `--basalt-<role>`.
 const TOKEN_PREFIX = '--(?:basalt|color)-'
@@ -46,9 +50,10 @@ const FILL_ONLY_ROLE = `var\\(\\s*${TOKEN_PREFIX}(?:${zoneAFillOnly.join('|')}|[
 // The class rule `fixed-width`: above 384px or from 25rem (`w-[385px]`, `w-[25rem]`).
 export const FIXED_WIDTH = `(?<![\\w.])(?:(?:38[5-9]|39\\d|[4-9]\\d{2}|\\d{4,})(?:\\.\\d+)?px|(?:2[5-9]|[3-9]\\d|\\d{3,})(?:\\.\\d+)?rem)(?![\\w%])`
 
-// The class rules' spacing set: padding, margin, gap, the inset and its four sides.
-export const SPACING_PROPERTIES =
-  '/^(?:scroll-)?(?:padding|margin)(?:-[a-z]+)*$|^(?:grid-)?(?:row-|column-)?gap$|^inset(?:-[a-z]+)*$|^(?:top|right|bottom|left)$/'
+// The class rules' spacing set: padding, margin, gap, the inset and its four sides. A `bespoke`
+// directory keeps the first three on the ladder and places by the inset freely.
+const FLOW_SPACING = '^(?:scroll-)?(?:padding|margin)(?:-[a-z]+)*$|^(?:grid-)?(?:row-|column-)?gap$'
+export const SPACING_PROPERTIES = `/${FLOW_SPACING}|^inset(?:-[a-z]+)*$|^(?:top|right|bottom|left)$/`
 export const FONT_SIZE_PROPERTIES = '/^font(?:-size)?$/'
 // The one `calc()` spacing takes: the unit times a ladder step (integers, and halves below four),
 // the same ladder the spacing classes read (`p-4` is `calc(var(--basalt-space) * 4)`).
@@ -60,6 +65,8 @@ const RAW_LAYER = '^\\s*[+-]?0*(?:[4-9]|[1-9]\\d+)\\s*$'
 const LAYER_NAMES = LAYERS.map(([name]) => `--basalt-z-${name}`).join(', ')
 export const SHAPE_PROPERTIES =
   '/^(?:border(?:-[a-z]+)*-radius|box-shadow|line-height|letter-spacing)$/'
+// `bespoke` layers its shadows by length; their colors stay with the hex, name and function rules.
+const BESPOKE_SHAPE_PROPERTIES = '/^(?:border(?:-[a-z]+)*-radius|line-height|letter-spacing)$/'
 export const DECORATION_PROPERTIES =
   '/^(?:background(?:-[a-z]+)*|border(?:-[a-z]+)*|outline(?:-[a-z]+)*|box-shadow)$/'
 // `overlay` is the deprecated alias of `auto`; `hidden`, `clip` and `visible` do not scroll.
@@ -102,6 +109,8 @@ type ValueGroup = {
   scrollOnly?: true
   /** Off in a `bespoke` directory, which draws its own surface. */
   surfaceOff?: true
+  /** What a `bespoke` directory runs in the group's place. */
+  bespoke?: Pick<ValueGroup, 'properties' | 'values' | 'clause'>
 }
 
 /** A transition or animation timing longhand, or the shorthands that carry one. */
@@ -129,6 +138,12 @@ const VALUE_GROUPS: readonly ValueGroup[] = [
     values: [`/${RAW_LENGTH}/i`, `/${OFF_LADDER_CALC}/i`],
     clause:
       'padding, margin, gap and inset (top, right, bottom, left) take calc(var(--basalt-space) * n), n a ladder step (integers, and halves below 4: p-4 is calc(var(--basalt-space) * 4)), a --basalt-rhythm-* token in prose, 0, auto or %, never a raw length or another calc()',
+    bespoke: {
+      properties: `/${FLOW_SPACING}/`,
+      values: [`/${RAW_LENGTH}/i`, `/${OFF_LADDER_CALC}/i`],
+      clause:
+        'padding, margin and gap take calc(var(--basalt-space) * n), n a ladder step (integers, and halves below 4), a --basalt-rhythm-* token in prose, 0, auto or %, never a raw length or another calc()',
+    },
   },
   {
     properties: FONT_SIZE_PROPERTIES,
@@ -163,8 +178,14 @@ const VALUE_GROUPS: readonly ValueGroup[] = [
   {
     // color mixing is only legal over tokens or transparent
     properties: '/.*/',
-    values: [`/color-mix\\((?!${CLEAN_MIX_BODY})/i`],
+    values: [`/color-mix\\((?!${mixBody(MIX_STOP)})/i`],
     clause: 'color-mix runs over --basalt tokens or transparent only',
+    bespoke: {
+      properties: '/.*/',
+      values: [`/color-mix\\((?!${mixBody(OWN_MIX_STOP)})/i`],
+      clause:
+        'color-mix in a bespoke directory runs over custom properties or transparent only, never a literal color or a var() fallback',
+    },
   },
   {
     // a fill-only role as text and a fixed track length (the class rules' twins, every profile)
@@ -205,7 +226,7 @@ const VALUE_GROUPS: readonly ValueGroup[] = [
 const groupsFor = (scroll: boolean, bespoke: boolean): readonly ValueGroup[] =>
   VALUE_GROUPS.filter(
     (group) => (scroll || group.scrollOnly !== true) && (!bespoke || group.surfaceOff !== true),
-  )
+  ).map((group) => (bespoke && group.bespoke ? { ...group, ...group.bespoke } : group))
 
 /**
  * `%s` takes the property, then the value. The rendered config is JSON, so the message cannot be a
@@ -219,8 +240,9 @@ const fullMessage = (scroll: boolean, bespoke: boolean): string =>
 
 /**
  * The value-disallowed list. `scroll` adds the bans that hold from `parts` up; a `tokens` or
- * `bridge` file omits both. `bespoke` drops the status, chart and brand color ban and the raw-track
- * ban: a surface the app draws itself (a felt, a seating plan) spends them. Colors stay tokens.
+ * `bridge` file omits both. `bespoke` drops the status, chart and brand color ban, the raw-track
+ * ban and the inset ladder, and lets `color-mix` run over the directory's own custom properties: a
+ * surface the app draws itself (a felt, a seating plan) spends them. A literal color stays banned.
  */
 export function disallowedValueList(
   scroll: boolean,
@@ -229,6 +251,25 @@ export function disallowedValueList(
   return [
     Object.fromEntries(groupsFor(scroll, bespoke).map((group) => [group.properties, group.values])),
     { message: fullMessage(scroll, bespoke) },
+  ]
+}
+
+const SHAPE_MESSAGE =
+  'Disallowed `%s: %s`. Radius, shadow, line height and letter spacing take a `--basalt-*` token, `0`, `none` or `inherit`; a radius also takes `50%` or `9999px` for a circle or a pill (`rounded-full` in a class).'
+
+/** The shape allowed-list; `bespoke` leaves `box-shadow` out of it. */
+export function allowedShapeList(
+  bespoke = false,
+): readonly [Record<string, string[]>, { message: string }] {
+  return [
+    {
+      // radius first: stylelint reads the first property key that matches
+      [RADIUS_PROPERTIES]: [`/${ALLOWED_RADIUS}/i`],
+      [bespoke ? BESPOKE_SHAPE_PROPERTIES : SHAPE_PROPERTIES]: [`/${ALLOWED_SHAPE}/i`],
+    },
+    {
+      message: bespoke ? SHAPE_MESSAGE.replace('Radius, shadow,', 'Radius,') : SHAPE_MESSAGE,
+    },
   ]
 }
 
@@ -251,17 +292,24 @@ export function valueListMessage(text: string): string {
   const match = REPORTED.exec(text)
   if (!match) return text
   const [head, property = '', value = ''] = match
-  // The configured message holds the spacing clause always, and a ban only where it runs: a bespoke
-  // directory's report must not quote the bans that are off there.
-  const configured = text.includes(VALUE_GROUPS[0]?.clause ?? '')
-  const clauses = VALUE_GROUPS.filter(
-    (group) =>
-      (group.surfaceOff !== true || !configured || text.includes(group.clause)) &&
-      regexOf(group.properties).test(property) &&
-      group.values.some((pattern) => regexOf(pattern).test(value)),
-  ).map(
-    (group) => group.roles?.find((role) => regexOf(role.value).test(value))?.clause ?? group.clause,
+  // The configured message quotes the groups that run, so a bespoke directory's report never reads a
+  // ban that is off there; a text that quotes none reads every group.
+  const quoted = [...groupsFor(true, false), ...groupsFor(true, true)].filter((group) =>
+    text.includes(group.clause),
   )
+  // both lists hold the shared groups, so one entry per clause
+  const groups =
+    quoted.length > 0 ? [...new Map(quoted.map((g) => [g.clause, g])).values()] : VALUE_GROUPS
+  const clauses = groups
+    .filter(
+      (group) =>
+        regexOf(group.properties).test(property) &&
+        group.values.some((pattern) => regexOf(pattern).test(value)),
+    )
+    .map(
+      (group) =>
+        group.roles?.find((role) => regexOf(role.value).test(value))?.clause ?? group.clause,
+    )
   if (clauses.length === 0) return text
   const body = clauses.join('; ')
   return `${head} ${body.charAt(0).toUpperCase()}${body.slice(1)}.`
@@ -291,17 +339,7 @@ export const STYLELINT_RULES = {
     },
   ],
   'declaration-property-value-disallowed-list': disallowedValueList(true),
-  'declaration-property-value-allowed-list': [
-    {
-      // radius first: stylelint reads the first property key that matches
-      [RADIUS_PROPERTIES]: [`/${ALLOWED_RADIUS}/i`],
-      [SHAPE_PROPERTIES]: [`/${ALLOWED_SHAPE}/i`],
-    },
-    {
-      message:
-        'Disallowed `%s: %s`. Radius, shadow, line height and letter spacing take a `--basalt-*` token, `0`, `none` or `inherit`; a radius also takes `50%` or `9999px` for a circle or a pill (`rounded-full` in a class).',
-    },
-  ],
+  'declaration-property-value-allowed-list': allowedShapeList(),
   'property-disallowed-list': [
     [TOKEN_PROPERTY, THEME_PROPERTY],
     {

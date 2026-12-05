@@ -1,4 +1,4 @@
-import { disallowedValueList, STYLELINT_RULES } from './rules'
+import { allowedShapeList, disallowedValueList, STYLELINT_RULES } from './rules'
 
 /** The stylelint preset file `sync` places at the install root. */
 export const STYLELINT_PRESET_FILE = '.stylelintrc.basalt.json'
@@ -34,7 +34,7 @@ export type RenderOptions = {
    * files outside every root, and each root's own flag. Absent, the ban holds everywhere.
    */
   scroll?: { base: boolean; roots: Record<string, boolean> }
-  /** The manifest's `bespoke` directories: no status, chart or brand color ban and no raw-track ban. */
+  /** The manifest's `bespoke` directories: the surface bans of `disallowedValueList` and the shadow shape are off. */
   bespoke?: readonly string[]
   /** Generated token sheets (the manifest's `tokens[].out` paths, css only): stylelint cannot read a line-1 marker. */
   ignoreFiles?: readonly string[]
@@ -83,6 +83,7 @@ function bespokeOverrides(
           root === undefined ? base : (roots[root] ?? base),
           true,
         ),
+        'declaration-property-value-allowed-list': allowedShapeList(true),
       },
     }
   })

@@ -1,0 +1,5 @@
+kind: Added
+body: A `bespoke` directory may mix its own custom properties in `color-mix`, place by `inset`, `top` or `left` lengths and layer a `box-shadow` by lengths without a waiver; literal colors stay rejected.
+time: 2026-12-05T13:49:42.947566+01:00
+custom:
+    Issues: "5039"

@@ -473,3 +473,56 @@ describe('a bespoke directory', () => {
     }
   })
 })
+
+describe('a game surface in a bespoke directory', () => {
+  // the reproduction of the report: two own tokens mixed with a basalt one, a placed rail, a layered shadow
+  const sheet = [
+    '.table { --paper: color-mix(in srgb, var(--fpp-card-face) 12%, var(--basalt-on-brand)); }',
+    '.back { --edge: color-mix(in oklab, var(--fpp-felt) 40%, var(--fpp-card-back)); }',
+    '.rail { position: absolute; top: 12px; inset-inline-start: calc(50% - 40px); }',
+    '.card { box-shadow: 0 1px 0 var(--fpp-card-back), 0 8px 24px color-mix(in oklab, var(--basalt-ink) 20%, transparent); }',
+  ]
+  const literal = [
+    '.a { --paper: color-mix(in srgb, var(--fpp-card-face) 12%, white); }',
+    '.b { --paper: color-mix(in srgb, var(--fpp-card-face, #fff) 12%, transparent); }',
+    '.c { box-shadow: 0 8px 24px #000; }',
+    '.d { box-shadow: 0 8px 24px rgb(0 0 0 / 20%); }',
+    '.e { box-shadow: 0 8px 24px black; }',
+    '.f { padding: 13px; }',
+    '.g { border-radius: 13px; }',
+  ]
+
+  const lint = async (code: string, codeFilename: string): Promise<[number, string][]> => {
+    const { results } = await stylelint.lint({
+      code,
+      codeFilename,
+      config: stylelintConfig({
+        bespoke: ['arena/entries'],
+        scroll: { base: true, roots: { 'arena/entries': false } },
+      }),
+    })
+    return (results[0]?.warnings ?? []).map((w) => [w.line, w.rule])
+  }
+
+  it('mixes own tokens, places by the inset and layers a token shadow', async () => {
+    expect(await lint(sheet.join('\n'), join(process.cwd(), 'arena/entries/a.css'))).toEqual([])
+  })
+
+  it('keeps every one of them out of an app directory', async () => {
+    const found = await lint(sheet.join('\n'), join(process.cwd(), 'src/a.css'))
+    expect([...new Set(found.map(([line]) => line))].toSorted()).toEqual([1, 2, 3, 4])
+  })
+
+  it('still rejects a literal color, an off-ladder padding and a raw radius', async () => {
+    const found = await lint(literal.join('\n'), join(process.cwd(), 'arena/entries/a.css'))
+    expect([...new Set(found.map(([line]) => line))].toSorted()).toEqual([1, 2, 3, 4, 5, 6, 7])
+  })
+
+  it('reports the bespoke clause of a bad mix', () => {
+    const message = valueListMessage(
+      `Disallowed \`color: color-mix(in srgb, red 40%, transparent)\`. ${disallowedValueList(false, true)[1].message}`,
+    )
+    expect(message).toContain('in a bespoke directory')
+    expect(message).not.toContain('--basalt tokens or transparent')
+  })
+})
