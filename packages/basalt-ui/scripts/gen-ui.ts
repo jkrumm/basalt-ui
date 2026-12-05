@@ -364,10 +364,12 @@ function renderSlots(modules: readonly UiModule[]): string {
 }
 
 /**
- * The class fix a primitive's own doc gives for a denied height or display, by part: named before
- * "eject" so the message never skips the doc's answer (docs/skeleton.md, docs/scroll-area.md).
+ * The class or prop fix a primitive's own doc gives for a denied height or display, by part: named
+ * before "eject" so the message never skips the doc's answer (docs/card.md, docs/skeleton.md,
+ * docs/scroll-area.md).
  */
 const CLASS_FIX: Readonly<Record<string, string>> = {
+  card: 'pass fill={false} to keep its content height',
   skeleton: 'match the text style it stands in for (text-sm, text-lg) on it or its parent',
   'scroll-area': 'bound it with max-h-*',
 }
