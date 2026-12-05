@@ -1,6 +1,8 @@
 @layer basalt.prose {
-  :where(.basalt-prose) {
+  :where(.basalt-prose:not([data-measure='none'])) {
     max-inline-size: var(--basalt-measure);
+  }
+  :where(.basalt-prose) {
     font-size: var(--basalt-text-base);
     /* stylelint-disable-next-line declaration-property-value-allowed-list -- this text's own leading, which no type rung carries */
     line-height: 1.7;

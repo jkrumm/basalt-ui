@@ -1,6 +1,7 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
+import { generateCss } from '../css/generate'
 import { Prose } from './prose'
 
 afterEach(cleanup)
@@ -30,9 +31,21 @@ describe('Prose', () => {
     expect(el.className).toContain('leading-[1.55]')
   })
 
-  test('measure={false} drops the max-width', () => {
+  test('measure={false} drops the max-width class and marks the sheet off', () => {
     const el = root(render(<Prose measure={false}>x</Prose>).container)
     expect(el.className).not.toContain('max-w-')
+    expect(el.getAttribute('data-measure')).toBe('none')
+  })
+
+  test('the sheet caps the measure except where the mark says none', () => {
+    expect(generateCss()['prose.css']).toContain(
+      ":where(.basalt-prose:not([data-measure='none'])) {\n    max-inline-size: var(--basalt-measure);",
+    )
+  })
+
+  test('the default measure leaves the sheet cap on', () => {
+    const el = root(render(<Prose>x</Prose>).container)
+    expect(el.hasAttribute('data-measure')).toBe(false)
   })
 
   test('server render keeps the slot', () => {

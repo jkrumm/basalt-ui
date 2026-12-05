@@ -37,6 +37,7 @@ export function Prose({
   return (
     <div
       data-slot="prose"
+      data-measure={measure ? undefined : 'none'}
       className={cn(
         'basalt-prose',
         density === 'chat' ? 'text-[15px] leading-[1.55]' : 'text-base leading-[1.7]',
