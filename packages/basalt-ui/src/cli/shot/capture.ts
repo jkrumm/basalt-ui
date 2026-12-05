@@ -93,6 +93,10 @@ type PageFacts = {
   states: Record<string, string[]>
   /** Anchor → the states it declares itself absent in (`data-shot-absent`). */
   absent: Record<string, string[]>
+  /** Anchors whose URL states come only from a `data-phase` above them: that wrapper may draw a state in their place. */
+  inherited?: string[]
+  /** Plain `card` slots past the sibling cap: no anchor, in the full-page shot only. */
+  capped?: number
   content: string
   /** px the document is wider than the viewport. */
   overflowX: number
@@ -257,7 +261,8 @@ export function tagAutoAnchors(mainOnly = false): void {
 /**
  * Runs in the page: names every anchor (`data-shot="<name>"`, else the outermost public slot as
  * `<slot>-<n>` in DOM order; an entry of `slots` in angle brackets is an element, named by its tag) with
- * `data-shot-anchor`, and reads what each declares.
+ * `data-shot-anchor`, and reads what each declares. Of the plain cards of one `card-grid` (else of one
+ * parent) only the first six are anchors: a catalogue repeats one shape hundreds of times.
  */
 export function readFactsInPage(slots: string[]): PageFacts {
   const words = (el: Element | null, attr: string): string[] =>
@@ -271,6 +276,8 @@ export function readFactsInPage(slots: string[]): PageFacts {
   const nestOverlay = selector(slots.filter(overlay)).join(', ')
   const all = [nest, nestOverlay].filter(Boolean).join(', ')
   const counts: Record<string, number> = {}
+  const siblings = new Map<Element, number>()
+  const inherited: string[] = []
   const facts: PageFacts = { anchors: [], states: {}, absent: {}, content: '', overflowX: 0 }
   for (const el of Array.from(document.querySelectorAll(all))) {
     let name = el.getAttribute('data-shot')
@@ -281,6 +288,15 @@ export function readFactsInPage(slots: string[]): PageFacts {
       if (!slots.includes(slot)) continue
       const outer = overlay(slot) ? nestOverlay : nest
       if (el.parentElement?.closest(outer)) continue
+      const group = slot === 'card' && (el.closest('[data-slot="card-grid"]') ?? el.parentElement)
+      if (group) {
+        const seen = siblings.get(group) ?? 0
+        siblings.set(group, seen + 1)
+        if (seen >= 6) {
+          facts.capped = (facts.capped ?? 0) + 1
+          continue
+        }
+      }
       // A DataTable's root is `table-root`; the anchor carries the name the help gives it.
       const base = slot === 'table-root' ? 'data-table' : tagged(slot) ? slot.slice(1, -1) : slot
       counts[base] = (counts[base] ?? 0) + 1
@@ -297,7 +313,9 @@ export function readFactsInPage(slots: string[]): PageFacts {
         ? ['empty', 'loading', 'error']
         : []
     facts.absent[name] = words(el, 'data-shot-absent')
+    if (!own && phased && !el.contains(phased)) inherited.push(name)
   }
+  facts.inherited = inherited
   const root = document.documentElement
   facts.content = document.body ? document.body.innerText : ''
   facts.overflowX = Math.max(0, root.scrollWidth - root.clientWidth)
@@ -735,6 +753,8 @@ const digest = (dir: string, file: string): string | null => {
   }
 }
 
+const REPLACED_NOTE = 'replaced by the wrapper that holds its data-phase'
+
 /** `empty`/`loading`/`error`: reload with `shot-state=<state>` once an anchor declares it and crop each that does; a crop identical to its ready crop is `ignored`. */
 async function captureUrlState(c: Ctx, state: ShotState): Promise<void> {
   const rest = c.facts
@@ -783,7 +803,9 @@ async function captureUrlState(c: Ctx, state: ShotState): Promise<void> {
       // The declaration lives on the element, which is gone in this state: it is read from the rest render.
       const gone = rest.absent[name]?.includes(state)
         ? { status: 'absent', note: 'declared absent in this state' }
-        : { status: 'error', note: 'anchor absent in this state' }
+        : rest.inherited?.includes(name)
+          ? { status: 'absent', note: REPLACED_NOTE }
+          : { status: 'error', note: 'anchor absent in this state' }
       record(c, { name, state, ...gone } as Outcome)
     } else {
       const note = inRest ? undefined : 'anchor only present in this state'
@@ -795,6 +817,9 @@ async function captureUrlState(c: Ctx, state: ShotState): Promise<void> {
       }
     }
   }
+  // The wrapper's own state is in no anchor's crop: the full page is its frame.
+  if (c.shots.some((s) => s.state === state && s.note === REPLACED_NOTE))
+    await attempt(c, PAGE_ANCHOR, state, (path) => fullPage(c, path))
   c.facts = rest
 }
 
@@ -893,8 +918,12 @@ async function capturePage(
   }
   const usable = c.facts.anchors.filter((n) => slug(n) !== '' && n !== PAGE_ANCHOR)
   c.facts.anchors = usable
-  if (usable.length === 0 && scheme === 'light' && spec === input.viewports[0])
-    input.log(`[shot] no anchors on ${route}`)
+  const first = scheme === 'light' && spec === input.viewports[0]
+  if (usable.length === 0 && first) input.log(`[shot] no anchors on ${route}`)
+  if (c.facts.capped && first)
+    input.log(
+      `[shot] ${route}: ${c.facts.capped} more sibling cards are not cropped (six per grid); the full-page shot holds them`,
+    )
   if (input.states.includes('rest'))
     await attempt(c, PAGE_ANCHOR, 'rest', (path) => fullPage(c, path))
   flagProblems(c)

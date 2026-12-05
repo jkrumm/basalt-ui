@@ -91,7 +91,14 @@ export function buildBoard(m: ShotMetrics): string {
         `<p class="bad">${p.scheme}/${p.viewport}: document ${p.overflowX}px wider than the viewport</p>`,
     )
     const body = anchors.join('') || '<p class="mut">no anchors on this route</p>'
-    return `<h2>${esc(route)}</h2><h3>full page</h3>${grid(m, route, PAGE_ANCHOR, 'rest')}${overflow.join('')}${body}`
+    const pages = m.states
+      .filter(
+        (state) =>
+          state === 'rest' ||
+          m.shots.some((s) => s.route === route && s.name === PAGE_ANCHOR && s.state === state),
+      )
+      .map((state) => grid(m, route, PAGE_ANCHOR, state))
+    return `<h2>${esc(route)}</h2><h3>full page</h3>${pages.join('')}${overflow.join('')}${body}`
   })
   const scale = m.scale[0]
   const steps = scale
