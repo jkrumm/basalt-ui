@@ -1,0 +1,4 @@
+{
+  "by": 32,
+  "reason": "`CardGrid min=\"tile\"` adds one grid-template class and `Skeleton` takes a `ratio` (Issue 4942: two image covers per phone row, held while loading)"
+}
