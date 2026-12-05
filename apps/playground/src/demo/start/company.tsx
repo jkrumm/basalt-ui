@@ -51,7 +51,6 @@ const partsHref = navTarget(linkOptions({ to: '/ref/parts' }))
 const chartsHref = navTarget(linkOptions({ to: '/charts' }))
 const ledgerHref = navTarget(linkOptions({ to: '/table' }))
 const boardLink = linkOptions({ to: '/kit/board' })
-const boardHref = navTarget(boardLink)
 const supplierHref = (id: string) =>
   navTarget(linkOptions({ to: '/ref/suppliers/$id', params: { id } }))
 
@@ -185,7 +184,7 @@ export function StartCompany(): ReactElement {
         />
         <StatCell
           phase={query}
-          href={boardHref}
+          href={partsHref}
           title={t`Parts short`}
           value={short}
           status={{ tone: 'bad', label: plural(out, { one: '# out', other: '# out' }) }}
@@ -345,7 +344,7 @@ export function StartCompany(): ReactElement {
             <KanbanCard
               id={part.id}
               title={part.title}
-              href={boardHref}
+              href={partsHref}
               meta={[`${part.sku} · ${part.supplier}`]}
               move={move}
             />
