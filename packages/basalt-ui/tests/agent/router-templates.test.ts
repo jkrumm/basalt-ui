@@ -155,6 +155,11 @@ describe('router templates', () => {
     expect(filled('_app.tpl')).not.toContain('only-export-components')
   })
 
+  test('the app layout mounts ToastHost, so a notify toast shows in a fresh app', () => {
+    expect(filled('_app.tpl')).toContain("import { ToastHost } from 'basalt-ui/page'")
+    expect(filled('_app.tpl')).toContain('<ToastHost />')
+  })
+
   test('init seeds every template to the destination the others import from', () => {
     const seeds = new Map(seedPlan('', false).map(([, dest, tpl]) => [tpl, dest]))
     for (const [tpl, dest] of Object.entries(SEEDS)) expect(seeds.get(tpl), tpl).toBe(dest)
