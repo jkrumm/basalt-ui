@@ -179,9 +179,10 @@ function ChartExpand({
       <dialog
         ref={dialog}
         data-slot="chart-expand-dialog"
+        data-surface="card"
         aria-label={title}
         onClose={() => setOpen(false)}
-        className="m-auto w-[min(72rem,calc(100vw-2rem))] max-w-none rounded-card border-0 bg-card p-0 text-foreground shadow-overlay backdrop:bg-foreground/40"
+        className="m-auto w-[min(72rem,calc(100vw-2rem))] max-w-none rounded-card border-0 bg-card-face p-0 text-foreground shadow-overlay backdrop:bg-foreground/40"
       >
         <div className="@container flex h-[min(48rem,calc(100dvh-4rem))] flex-col">
           <div className="flex items-center gap-2 px-(--basalt-card-edge) pt-3 pb-2 [--basalt-card-edge:1rem]">
