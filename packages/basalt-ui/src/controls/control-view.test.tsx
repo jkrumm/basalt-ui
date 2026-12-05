@@ -250,6 +250,19 @@ describe('one renderer per kind', () => {
     expect(container.textContent).toContain('Any')
   })
 
+  test('number: a clearable catalogue pick clears the handle from its clear button', () => {
+    const handle = memoryHandle('d', 1, { kind: 'number' })
+    const options = [
+      { value: 0, label: 'Any' },
+      { value: 1, label: '1 of 5' },
+    ]
+    const { container } = show(
+      <ControlView spec={spec(handle, 'Difficulty', { options, clearable: true })} />,
+    )
+    fireEvent.click(container.querySelector<HTMLElement>('[data-control-clear]')!)
+    expect(handle.clears.count).toBe(1)
+  })
+
   test('string: a date stepper steps from the clock it is given, in its zone', () => {
     const handle = memoryHandle('day', '', { kind: 'string' })
     // 23:30 UTC on the 1st is already the 2nd in Berlin.

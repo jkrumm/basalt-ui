@@ -9,7 +9,7 @@
  * | enum | `select` | `segmented` |
  * | multi | `combobox` | `segmented` |
  * | string | `input` | `select`, `segmented` (with `options`), `search`, `date-stepper` (`unit`: day, week, month) |
- * | number | `number` | `slider` (needs `min` and `max`) |
+ * | number | `number` | `slider` (needs `min` and `max`), `select` (with `options`) |
  * | boolean | `switch` | `checkbox` |
  * | range | `select` | `segmented` |
  */
@@ -343,32 +343,50 @@ function NumberRenderer({
 }
 
 /**
- * A number drawn from its catalogue. The items key by string, so each number is written as its
- * string and read back with `Number`.
+ * A number drawn from its catalogue: the enum pick over the numbers written as strings, read back
+ * with `Number`. A clearable one keeps the clear button a number field draws.
  */
 function NumberPickRenderer({
   spec,
   value,
   onChange,
+  onClear,
   size,
   className,
 }: RendererProps<number>): ReactElement {
-  const options = optionsOf(spec, useFormat()).map((o) => ({
-    value: String(o.value),
-    label: o.label,
-  }))
+  const t = useMessages(controls, common)
+  const pick = {
+    ...spec,
+    options: optionsOf(spec, useFormat()).map((o) => ({ value: String(o.value), label: o.label })),
+    facets: undefined,
+  } as unknown as FilterSpec<string>
   return (
-    <Select<string>
-      aria-label={spec.label}
-      size={size}
-      className={className}
-      options={options}
-      value={String(value)}
-      onValueChange={(next) => {
-        if (next !== null) onChange(Number(next))
-      }}
-      {...(spec.placeholder !== undefined && { placeholder: spec.placeholder })}
-    />
+    <div className={`flex items-center gap-1 ${className}`}>
+      <EnumRenderer
+        spec={pick}
+        value={String(value)}
+        onChange={(next) => {
+          onChange(Number(next))
+        }}
+        onClear={onClear}
+        size={size}
+        className=""
+      />
+      {spec.clearable === true && (
+        <ClearButton
+          label={t('common.clear')}
+          clear={{
+            onMouseDown(event) {
+              event.preventDefault()
+              onClear()
+            },
+            onClick(event) {
+              if (event.detail === 0) onClear()
+            },
+          }}
+        />
+      )}
+    </div>
   )
 }
 
