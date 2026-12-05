@@ -57,7 +57,10 @@ function headingLabel(node: HTMLElement): string {
 function anchorId(heading: HTMLElement): string {
   const section = heading.closest<HTMLElement>('[data-slot="section"]')
   const own = section !== null && section.getAttribute('aria-labelledby') === heading.id
-  return own && section.id !== '' ? section.id : heading.id
+  if (!own || section.id === '') return heading.id
+  // Two Sections of one title share a slug: the generated id still names this heading alone.
+  const shared = heading.ownerDocument.querySelectorAll(`[id="${section.id}"]`).length > 1
+  return shared ? heading.id : section.id
 }
 
 function collectHeadings(container: HTMLElement, levels: readonly [number, number]): TocItem[] {
@@ -125,7 +128,8 @@ export function Toc({
     update()
 
     const observer = new MutationObserver(update)
-    observer.observe(container, { childList: true, subtree: true })
+    // `id` too: a retitled Section rewrites its anchor in place.
+    observer.observe(container, { childList: true, subtree: true, attributeFilter: ['id'] })
     return () => observer.disconnect()
   }, [items, containerRef, levels])
 
