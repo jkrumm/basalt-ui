@@ -5,7 +5,7 @@ never when: 'the rows have several columns to compare (use a table) or the list 
 instead: [DataTable, EventList, RowList]
 subpath: basalt-ui/cards
 peers: []
-slots: [bar-list, bar-list-fill, bar-list-label, bar-list-live, bar-list-row, bar-list-scroll-cue, bar-list-secondary, bar-list-segment, bar-list-target, bar-list-track, bar-list-value]
+slots: [bar-list, bar-list-detail, bar-list-fill, bar-list-label, bar-list-live, bar-list-row, bar-list-scroll-cue, bar-list-secondary, bar-list-segment, bar-list-target, bar-list-track, bar-list-value]
 ---
 
 # BarList
