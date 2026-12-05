@@ -72,7 +72,7 @@ export const cardParts = [
 const FILL_CELL = '[:where(&:only-child)]:h-full [:where(&:only-child)]:min-h-fit'
 
 /** A height in `className` is the card's own: the fill stays off it (`min-h-fit` would beat a max). */
-const OWN_HEIGHT = /(?:^|[\s:])(?:h|max-h|size)-/
+const OWN_HEIGHT = /(?:^|[\s:])(?:h|min-h|max-h|size)-/
 
 export type CardProps = Omit<useRender.ComponentProps<'div'>, 'className'> &
   VariantProps<typeof cardVariants> & {

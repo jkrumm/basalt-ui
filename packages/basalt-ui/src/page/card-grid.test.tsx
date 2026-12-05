@@ -2,6 +2,7 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
 import { StatCard } from '../cards/stat-card'
+import { Card } from '../ui/card'
 import { CardGrid, cardGridVariants } from './card-grid'
 
 afterEach(cleanup)
@@ -68,6 +69,21 @@ describe('CardGrid', () => {
   test('the container tiers auto-fit: empty tracks collapse, no column count is written anywhere', () => {
     for (const min of ['narrow', 'regular', 'wide'] as const)
       expect(cardGridVariants({ min })).toContain('repeat(auto-fit,')
+  })
+})
+
+describe('a Card in a cell', () => {
+  test.each(['h-20', 'min-h-40', 'max-h-80', 'size-24', '@regular:h-40'])(
+    'keeps its own %s: no fill class beside it',
+    (height) => {
+      expect(renderToString(<Card className={height} />)).not.toContain('only-child')
+    },
+  )
+
+  test('fills its parent otherwise, never shorter than its content', () => {
+    const html = renderToString(<Card className="col-span-2" />)
+    expect(html).toContain('[:where(&amp;:only-child)]:h-full')
+    expect(html).toContain('[:where(&amp;:only-child)]:min-h-fit')
   })
 })
 
