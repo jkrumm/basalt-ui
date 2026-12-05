@@ -52,15 +52,15 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | kanban-card | KanbanCard | clean | client:visible | 103.0 kB | 31.7 kB | 42.8 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 31.7 kB further (client:idle above the fold). |
 | row-list | RowList | clean | client:visible | 112.9 kB | 41.7 kB | 42.8 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 41.7 kB further (client:idle above the fold). |
 | step-rail | StepRail | clean | no directive | 82.6 kB | 11.4 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: bars scaled to the longest step are drawn at rest; it never animates. |
-| lines | Lines | differs | client:visible | 208.9 kB | 137.7 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 137.7 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| bars | Bars | differs | client:visible | 208.8 kB | 137.6 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 137.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| cartesian-chart | CartesianChart | differs | client:visible | 208.8 kB | 137.5 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 137.5 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| chart-card | ChartCard | differs | client:visible | 232.9 kB | 161.7 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 161.7 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| heatmap | Heatmap | differs | client:visible | 199.3 kB | 128.1 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| interval-track | IntervalTrack | differs | client:visible | 201.2 kB | 130.0 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 130.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| lines | Lines | differs | client:visible | 209.2 kB | 138.0 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 137.7 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| bars | Bars | differs | client:visible | 209.1 kB | 137.9 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 137.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| cartesian-chart | CartesianChart | differs | client:visible | 209.1 kB | 137.9 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 137.5 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| chart-card | ChartCard | differs | client:visible | 233.7 kB | 162.5 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 161.7 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| heatmap | Heatmap | differs | client:visible | 201.3 kB | 130.0 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| interval-track | IntervalTrack | differs | client:visible | 203.1 kB | 131.9 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 130.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 45.2 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
-| band-strip | BandStrip | differs | client:visible | 195.4 kB | 124.1 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 124.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 368.8 kB | 297.6 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 297.6 kB further (client:idle above the fold). |
+| band-strip | BandStrip | differs | client:visible | 197.3 kB | 126.0 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 124.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| data-table | DataTable | clean | client:visible | 368.9 kB | 297.6 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 297.6 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 316.4 kB | 245.2 kB | 42.8 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 245.2 kB further (client:idle above the fold). |
 | data-table-body | DataTableBody | clean | client:visible | 357.2 kB | 286.0 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 286.0 kB further (client:idle above the fold). |
@@ -119,11 +119,11 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 |-|-|-|-|-|-|-|
 | ui | 26 | 0 | 144.0 kB | 262.4 kB | 262.3 kB | 262.3 kB |
 | cards | 9 | 0 | 144.5 kB | 163.5 kB | 163.4 kB | 163.4 kB |
-| table | 4 | 0 | 369.1 kB | 386.7 kB | 386.6 kB | 386.6 kB |
+| table | 4 | 0 | 369.2 kB | 386.7 kB | 386.6 kB | 386.6 kB |
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
 | page | 19 | 0 | 218.7 kB | 315.0 kB | 314.9 kB | 409.6 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
-| charts | 8 | 0 | 233.9 kB | 253.6 kB | 253.5 kB | 253.5 kB |
+| charts | 8 | 0 | 234.7 kB | 254.4 kB | 254.3 kB | 254.3 kB |
 
 ## Charts: is the static picture correct?
 
@@ -131,14 +131,14 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 
 | Kind | Static picture | Hover on top |
 |-|-|-|
-| lines | correct at the declared width only | client:visible, up to 137.7 kB further |
-| bars | correct at the declared width only | client:visible, up to 137.6 kB further |
-| cartesian-chart | correct at the declared width only | client:visible, up to 137.5 kB further |
-| chart-card | correct at the declared width only | client:visible, up to 161.7 kB further |
-| heatmap | correct at the declared width only | client:visible, up to 128.1 kB further |
-| interval-track | correct at the declared width only | client:visible, up to 130.0 kB further |
+| lines | correct at the declared width only | client:visible, up to 138.0 kB further |
+| bars | correct at the declared width only | client:visible, up to 137.9 kB further |
+| cartesian-chart | correct at the declared width only | client:visible, up to 137.9 kB further |
+| chart-card | correct at the declared width only | client:visible, up to 162.5 kB further |
+| heatmap | correct at the declared width only | client:visible, up to 130.0 kB further |
+| interval-track | correct at the declared width only | client:visible, up to 131.9 kB further |
 | sparkline | correct | client:visible, up to 18.4 kB further |
-| band-strip | correct at the declared width only | client:visible, up to 124.1 kB further |
+| band-strip | correct at the declared width only | client:visible, up to 126.0 kB further |
 
 ## Raised budgets
 
@@ -177,15 +177,15 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - kanban-card: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - row-list: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - step-rail: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- lines: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- bars: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- cartesian-chart: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- chart-card: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- heatmap: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- interval-track: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
+- lines: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
+- bars: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
+- cartesian-chart: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
+- chart-card: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
+- heatmap: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
+- interval-track: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
 - sparkline: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- band-strip: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- data-table: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
+- band-strip: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
+- data-table: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
 - static-table: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - table-toolbar: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - data-table-body: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
@@ -237,11 +237,11 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - stepper: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - family ui: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - family cards: Issue 4944: EventList items take href or onClick (link, standard menu actions) and a calendar day (zoned conversion), shared with step-rail through the event model chunk
-- family table: common.retryOn joins the shared message table the table error arm reads (Issue 4315)
+- family table: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family page: Issue 5081: the fill prop on Card adds a few bytes to the card chunk of the page family
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family charts: Issue 4860: the readout chips are measured against each tick
+- family charts: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
 
 ## Findings
 
