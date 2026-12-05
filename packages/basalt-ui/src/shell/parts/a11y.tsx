@@ -17,6 +17,7 @@ import {
   focusMainWhenClear,
   overlayOpen,
   takeMainFocusRequest,
+  trackInputModality,
 } from '../../common/focus'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
 import { useMessages } from '../../core/messages/use-messages'
@@ -109,6 +110,7 @@ export function useDocumentTitle(title: string | undefined): void {
  * Hands focus to `Main` after a pathname change that left it on `<body>`: the control that was
  * focused (a page action, a row) went away with the old page, and without this the next Tab starts
  * at the skip link. Focus that is somewhere real (the rail link just activated) stays where it is.
+ * The hand-off draws a ring only when a key was used last (`focusMain`).
  *
  * A navigation that started from the palette or the section tray asked for the hand-off
  * (`requestMainFocus`): focus is then on a control the overlay returned it to, not on the new page,
@@ -151,6 +153,8 @@ export function useRouteFocus(pathname: string): void {
     // True from a hand-off navigation's start to the router's next resolution.
     let jumping = false
     const r = router as AnyRouter | undefined
+    // Registered before `holdTab`, so the Tab it holds already counts as a key when main takes focus.
+    const stopModality = trackInputModality()
     // A navigation to another page that asked for the hand-off: main takes focus as the overlay
     // leaves, not when the page arrives, so a pending loader never leaves focus on `<body>`.
     const stopStart = r?.subscribe('onBeforeNavigate', (event) => {
@@ -183,6 +187,7 @@ export function useRouteFocus(pathname: string): void {
       stopStart?.()
       stopDone?.()
       stop?.()
+      stopModality()
       document.removeEventListener('keydown', holdTab, true)
       early()
       cancelAnimationFrame(first.id)
