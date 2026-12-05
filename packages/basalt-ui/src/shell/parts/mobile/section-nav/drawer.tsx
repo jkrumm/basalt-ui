@@ -211,7 +211,8 @@ export function PhoneDrawer(props: PhoneNavProps): ReactElement {
               ref={areaRef}
               className={cn(
                 SAFE,
-                'pointer-events-none fixed inset-x-0 top-0 bottom-[calc(--spacing(16)+1px+var(--basalt-phone-safe-b))] z-panel flex flex-col justify-end overflow-hidden md:hidden',
+                // The bottom is the section bar's height (`section-bar.tsx`).
+                'pointer-events-none fixed inset-x-0 top-0 bottom-[calc(51px_+_1px_+_max(8px,var(--basalt-phone-safe-b)_-_12px))] z-panel flex flex-col justify-end overflow-hidden md:hidden',
               )}
             >
               <BaseDrawer.Popup

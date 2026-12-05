@@ -158,8 +158,8 @@ afterEach(() => {
 })
 
 describe('the drawer sizes', () => {
-  // A 390x844 phone: 99 px of bar (64 + seam + 34 home indicator), so 745 px above it.
-  const phone = { area: 745, bar: 99 }
+  // A 390x844 phone with a 34 px home indicator: a 74 px bar (52 + 22), so 770 px above it.
+  const phone = { area: 770, bar: 74 }
 
   test('a list that fits above the middle of the screen has one rest', () => {
     const sizes = drawerSizes({ ...phone, natural: 240 })
@@ -178,8 +178,9 @@ describe('the drawer sizes', () => {
   })
 
   test('a list a few px over the short height rests whole, not clipped', () => {
-    const sizes = drawerSizes({ ...phone, natural: 330 })
-    expect(sizes).toMatchObject({ short: 330, tall: 330, snaps: false })
+    // The short height here is 348 px (770 of area less half of 844).
+    const sizes = drawerSizes({ ...phone, natural: 355 })
+    expect(sizes).toMatchObject({ short: 355, tall: 355, snaps: false })
   })
 
   test('nothing is sized before the rows are measured', () => {
