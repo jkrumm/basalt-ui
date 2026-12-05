@@ -7,6 +7,7 @@
  *   agent/skills/basalt-<name>/ (every file)             -> each skills directory (.claude/skills, .agents/skills)
  *   agent/agents/basalt-*.md, agent/reviewer/basalt-*.md -> each subagent directory, in its harness's form
  *   agent/templates/AGENTS-block.md.tpl                  -> the block in AGENTS.md
+ *   agent/templates/AGENTS-block.tokens.md.tpl           -> the block of a tokens-only install
  *   agent/templates/hook.mjs.tpl                         -> .basalt/hook.mjs (generated)
  *   agent/templates/hook-run.js.tpl + one per harness    -> that harness's plugin file (generated)
  * and, from the install itself, the merged hook entries of each harness's hook file and every token
@@ -281,7 +282,7 @@ export function renderBlock(
 ): string | null {
   const profiles = profiledRoots(manifest).map(([, profile]) => profile)
   const site = isSiteManifest(manifest)
-  const template = resolve(pkgRoot, site ? SITE_BLOCK_TEMPLATE : BLOCK_TEMPLATE)
+  const template = resolve(pkgRoot, blockTemplate(manifest, site))
   if (!existsSync(template)) return null
   const vars: Record<string, string> = {
     BASALT_VERSION: version,
@@ -417,6 +418,13 @@ export function renderAdapter(pkgRoot: string, adapter: HookAdapter): string | n
 const BLOCK_TEMPLATE = 'agent/templates/AGENTS-block.md.tpl'
 /** The block of an install whose every root is a `site`: it names the site set only. */
 const SITE_BLOCK_TEMPLATE = 'agent/templates/AGENTS-block.site.md.tpl'
+/** The block of a tokens-only install: it places no rules or skills, so it names none. */
+const TOKENS_BLOCK_TEMPLATE = 'agent/templates/AGENTS-block.tokens.md.tpl'
+
+const blockTemplate = (manifest: Manifest, site: boolean): string => {
+  if (site) return SITE_BLOCK_TEMPLATE
+  return tokensOnly(manifest) ? TOKENS_BLOCK_TEMPLATE : BLOCK_TEMPLATE
+}
 
 /**
  * What `init` places beside the agent files, rendered for `sync` so a later release reaches it: the
@@ -535,6 +543,7 @@ export function shippedSources(pkgRoot: string): string[] {
       ...sources,
       BLOCK_TEMPLATE,
       SITE_BLOCK_TEMPLATE,
+      TOKENS_BLOCK_TEMPLATE,
       HOOK_TEMPLATE,
       ADAPTER_RUNNER_TEMPLATE,
       ...HOOK_ADAPTERS.map(adapterTemplate),

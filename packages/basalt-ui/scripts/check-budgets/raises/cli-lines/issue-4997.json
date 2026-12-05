@@ -1,0 +1,5 @@
+{
+  "by": 9,
+  "consumer": "tokens-only installs (Issue 4997): the AGENTS block of a tokens profile is its own tokens template, not the full layer that names rules and skills the install does not place (sync/render.ts +9)",
+  "repo": "basalt-ui"
+}
