@@ -309,7 +309,6 @@ function DashboardRoute(): ReactElement {
           height="fill"
           panes={[
             {
-              weight: 3,
               chart: () =>
                 view === undefined || view.data.length === 0 ? null : (
                   <CartesianChart
