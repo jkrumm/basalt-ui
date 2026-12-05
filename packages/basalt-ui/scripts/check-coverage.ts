@@ -95,7 +95,7 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-charts/SKILL.md': 7_987, // + Waterfall, RangeNavigator and the advanced pointer (Issue 3300); under the 8,000 bar
   'agent/templates/AGENTS-block.md.tpl': 1_069, // the rule list, skill descriptions and reviewer purpose are the shipped files' own; + the feedback and icons paragraph (Issue 4549); + the waiver pointer to the basalt-ui rule (Issue 4947)
   'agent/skills/basalt-site/SKILL.md': 4_112,
-  'agent/templates/AGENTS-block.site.md.tpl': 808, // + the waiver pointer to the basalt-ui rule (Issue 4947)
+  'agent/templates/AGENTS-block.site.md.tpl': 831, // + the waiver condition, self-contained: a site install holds no basalt-ui rule (Issue 4947)
   'agent/reviewer/rubric-site.md': 8_125, // the content rubric: a site's article, section and block (rc-t3-shot)
   'agent/reviewer/rubric.md': 20_723, // + the page plan as input and the seam defects (reach-guidance); + the figure ladder, control radius and header-state accent (reach-fix-frame-checks); + the phone row name (Issue 4297)
 }
