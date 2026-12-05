@@ -17,7 +17,7 @@
  * "Most recently written" is the newest file under a directory, not the directory's own mtime: a run
  * that rewrites files in place does not bump the directory's mtime, and it must still count as new.
  */
-import { readdir, rm, stat } from 'node:fs/promises'
+import { readFile, readdir, rm, stat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
@@ -40,10 +40,14 @@ export function newestNames(items: readonly Dated[], keep: number): string[] {
     .map((item) => item.name)
 }
 
-/** Label directories to remove: all but `keel` and the `keep` most recently written. */
-export function labelsToRemove(labels: readonly Dated[], keep: number): string[] {
+/** Label directories to remove: all but `keel`, the `pinned` label and the `keep` most recently written. */
+export function labelsToRemove(
+  labels: readonly Dated[],
+  keep: number,
+  pinned: ReadonlySet<string> = new Set(),
+): string[] {
   const candidates = labels.filter((label) => label.name !== KEEL)
-  const kept = new Set(newestNames(candidates, keep))
+  const kept = new Set([...newestNames(candidates, keep), ...pinned])
   return candidates
     .map((label) => label.name)
     .filter((name) => !kept.has(name))
@@ -57,6 +61,25 @@ export function foldersToTrim(folders: readonly Dated[], keep: number): string[]
 }
 
 type File = { readonly path: string; readonly size: number; readonly mtimeMs: number }
+
+/** The label the shot pointer (`.basalt/last-shot.json`) names, which a diff-mode round still reads; none when absent. */
+async function pinnedLabels(root: string): Promise<Set<string>> {
+  const text = await readFile(join(root, '.basalt/last-shot.json'), 'utf8').catch(
+    (error: unknown) => {
+      if (isMissing(error)) return null
+      throw error
+    },
+  )
+  if (text === null) return new Set()
+  const out = (JSON.parse(text) as { out?: unknown }).out
+  const label = typeof out === 'string' ? labelOf(out) : null
+  return new Set(label ? [label] : [])
+}
+
+/** The label a shot out dir sits under: `.design-parity/w53/trial-v7` gives `w53`. */
+export function labelOf(out: string): string | null {
+  return /^\.design-parity\/([^/]+)/.exec(out)?.[1] ?? null
+}
 
 function isMissing(error: unknown): boolean {
   return (error as NodeJS.ErrnoException).code === 'ENOENT'
@@ -117,7 +140,7 @@ export async function retainOutput(
       return { name, mtimeMs: newestMtime(files), files }
     }),
   )
-  const labelRemovals = labelsToRemove(labels, keep)
+  const labelRemovals = labelsToRemove(labels, keep, await pinnedLabels(root))
   const labelFiles = labels
     .filter((label) => labelRemovals.includes(label.name))
     .flatMap((label) => label.files)

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
-import { mkdir, mkdtemp, utimes, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, symlink, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { foldersToTrim, labelsToRemove, newestNames, retainOutput } from './retain'
+import { foldersToTrim, labelOf, labelsToRemove, newestNames, retainOutput } from './retain'
 
 const day = (n: number) => Date.UTC(2026, 10, n)
 const dated = (name: string, n: number) => ({ name, mtimeMs: day(n) })
@@ -102,6 +102,37 @@ describe('retainOutput', () => {
     await utimes(join(root, '.design-parity/w1/x.png'), Date.now() / 1000, Date.now() / 1000)
     const report = await retainOutput(root, { keep: 2, apply: false })
     expect(report.labelsRemoved).toEqual(['w2', 'w3'])
+  })
+
+  test('the label the shot pointer names is kept, whatever its age', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'retain-pin-'))
+    for (const [rel, n] of [
+      ['.design-parity/w1/x.png', 1],
+      ['.design-parity/w2/x.png', 2],
+      ['.design-parity/w3/x.png', 3],
+    ] as const) {
+      await mkdir(dirname(join(root, rel)), { recursive: true })
+      await writeFile(join(root, rel), 'x')
+      await utimes(join(root, rel), day(n) / 1000, day(n) / 1000)
+    }
+    await mkdir(join(root, '.basalt'), { recursive: true })
+    await writeFile(
+      join(root, '.basalt/last-shot.json'),
+      JSON.stringify({ out: '.design-parity/w1/trial' }),
+    )
+    expect((await retainOutput(root, { keep: 1, apply: false })).labelsRemoved).toEqual(['w2'])
+    expect(labelOf('shots-2')).toBeNull()
+  })
+
+  test('an entry a concurrent run removed is skipped, not an error', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'retain-race-'))
+    await mkdir(join(root, '.design-parity/w1'), { recursive: true })
+    await mkdir(join(root, '.design-parity/w2'), { recursive: true })
+    await writeFile(join(root, '.design-parity/w2/x.png'), 'x')
+    // A dangling link: listed by readdir, gone by stat, as if removed between the two calls.
+    await symlink(join(root, 'vanished'), join(root, '.design-parity/w1/gone.png'))
+    const report = await retainOutput(root, { keep: 1, apply: false })
+    expect(report.labelsRemoved).toEqual(['w1'])
   })
 
   test('an empty repo has nothing to remove', async () => {
