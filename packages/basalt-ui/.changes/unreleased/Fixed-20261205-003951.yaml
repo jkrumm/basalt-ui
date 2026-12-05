@@ -1,0 +1,5 @@
+kind: Fixed
+body: StatCard fills a fixed-width flex parent instead of collapsing.
+time: 2026-12-05T00:39:51.794475+01:00
+custom:
+    Issues: "4935"

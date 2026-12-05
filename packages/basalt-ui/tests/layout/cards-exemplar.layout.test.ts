@@ -59,6 +59,27 @@ const titleOf = (id: string): string => within(id, '[data-slot="card-band"] p')
 const controlsOf = (id: string): string => within(id, '[data-slot="stat-controls"]')
 
 layout('StatCard exemplar', () => {
+  test('fills a fixed-width flex parent', async () => {
+    const page = await open(DESKTOP, 'light')
+    const widths = await page.raw.evaluate(() => {
+      const card = document.querySelector('[data-testid="cx-bare"] [data-slot="stat-card"]')!
+      const parent = document.createElement('li')
+      parent.style.display = 'flex'
+      parent.style.width = '160px'
+      parent.style.flexShrink = '0'
+      card.parentElement!.append(parent)
+      parent.append(card)
+      return {
+        parent: parent.getBoundingClientRect().width,
+        root: card.getBoundingClientRect().width,
+        card: card.querySelector('[data-slot="card"]')!.getBoundingClientRect().width,
+      }
+    })
+    expect(widths.parent).toBe(160)
+    expect(widths.root).toBeCloseTo(160, 1)
+    expect(widths.card).toBeCloseTo(160, 1)
+  })
+
   for (const scheme of ['light', 'dark'] as const) {
     for (const viewport of VIEWPORTS) {
       describe(`${viewport.name}, ${scheme}`, () => {
