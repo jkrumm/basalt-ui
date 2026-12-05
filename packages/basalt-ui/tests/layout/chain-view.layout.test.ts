@@ -390,6 +390,10 @@ layout('ChainView and nested rows', () => {
     expect(lit).toBeGreaterThan(1)
     expect(lit).toBeLessThan(120)
     const focus = root.getByRole('button', { name: 'Focus on Task 6.5' })
+    // Bringing the button into view can scroll the graph under the resting pointer, and the trace would
+    // then follow whichever node lands there: rest on the node again once the button is in view.
+    await focus.scrollIntoViewIfNeeded()
+    await node.hover()
     await focus.click()
     expect(await graph.getAttribute('data-held')).toBe('n5-4')
     expect(await dimmed()).toBe(120 - lit)
