@@ -22,7 +22,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | alert | Alert | clean | no directive | 77.5 kB | 6.3 kB | 41.7 kB | The static HTML is the whole part, 0 bytes of JavaScript: a message at rest; its role follows the tone. |
 | badge | Badge, CountBadge, DeltaBadge | clean | no directive | 80.2 kB | 9.0 kB | 41.7 kB | The static HTML is the whole part, 0 bytes of JavaScript: chips carry their word and number at rest. |
 | pressable | Pressable | clean | no directive | 82.8 kB | 11.6 kB | 41.7 kB | The static HTML is the whole part, 0 bytes of JavaScript: a native button; its handler is the page's own. |
-| card | Card, CardBand, CardPhase, IconTile, Inset | clean | no directive | 95.9 kB | 24.7 kB | 41.7 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static surface; its info glyph opens on a press without page JS. |
+| card | Card, CardBand, CardPhase, IconTile, Inset | clean | no directive | 96.9 kB | 25.7 kB | 41.7 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static surface; its info glyph opens on a press without page JS. |
 | collapsible | Collapsible, CollapsibleTrigger, CollapsibleContent | clean | client:visible | 90.0 kB | 18.8 kB | 41.7 kB | Static picture first, the island adds behaviour: the trigger is static; JS opens the hidden region. client:visible, up to 18.8 kB further (client:idle above the fold). |
 | dialog | Dialog, DialogTrigger, DialogContent, DialogClose | clean | client:visible | 119.0 kB | 47.8 kB | 41.7 kB | Needs the island to work: a modal opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 47.8 kB further. |
 | alert-dialog | AlertDialog, AlertDialogTrigger, AlertDialogContent | clean | client:visible | 119.0 kB | 47.8 kB | 41.7 kB | Needs the island to work: a confirm opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 47.8 kB further. |
@@ -121,7 +121,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | cards | 9 | 0 | 144.5 kB | 163.5 kB | 163.4 kB | 163.4 kB |
 | table | 4 | 0 | 369.1 kB | 386.7 kB | 386.6 kB | 386.6 kB |
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
-| page | 19 | 0 | 218.7 kB | 313.9 kB | 313.9 kB | 409.6 kB |
+| page | 19 | 0 | 218.7 kB | 315.0 kB | 314.9 kB | 409.6 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
 | charts | 8 | 0 | 233.9 kB | 253.6 kB | 253.5 kB | 253.5 kB |
 
@@ -147,7 +147,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - alert: Issue 4948: the card link classes at any depth, the phone crumb and the lone connection word add 38 B to the shared sheet
 - badge: Issue 4948: the card link classes at any depth, the phone crumb and the lone connection word add 38 B to the shared sheet
 - pressable: Issue 4948: the card link classes at any depth, the phone crumb and the lone connection word add 38 B to the shared sheet
-- card: Issue 4948: the card link classes at any depth, the phone crumb and the lone connection word add 38 B to the shared sheet
+- card: Card pane (Issue 5030): a pane variant on Card
 - collapsible: Issue 4948: the card link classes at any depth, the phone crumb and the lone connection word add 38 B to the shared sheet
 - dialog: Issue 4948: the card link classes at any depth, the phone crumb and the lone connection word add 38 B to the shared sheet
 - alert-dialog: Issue 4948: the card link classes at any depth, the phone crumb and the lone connection word add 38 B to the shared sheet
@@ -239,7 +239,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: Issue 4944: EventList items take href or onClick (link, standard menu actions) and a calendar day (zoned conversion), shared with step-rail through the event model chunk
 - family table: common.retryOn joins the shared message table the table error arm reads (Issue 4315)
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family page: the phone More predicate and its favorites read add 34 B to the shared page family's JavaScript when every page of the family loads together (issue_4706)
+- family page: Card pane (Issue 5030): a pane variant on Card
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family charts: Issue 4860: the readout chips are measured against each tick
 
