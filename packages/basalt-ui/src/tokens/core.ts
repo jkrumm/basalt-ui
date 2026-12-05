@@ -327,7 +327,7 @@ function frameworkPrimitives(side: Side, data: PaletteData): string {
     decl('accent-fill-hover', ac.accentFillHover[side]),
     decl('on-accent', ac.onAccent[side]),
     decl('divider', su.divider[side]),
-    decl('shadow-card', SHADOW.card[side]),
+    // `shadow-card` is the v3 sheet's: its card is borderless, and `SHADOW.card` still carries the 2.x ring.
     decl('shadow-ctrl', SHADOW.ctrl[side]),
     decl('shadow-raised', SHADOW.raised[side]),
     decl('shadow-overlay', SHADOW.overlay[side]),
@@ -869,6 +869,9 @@ function mobileLadderBlock(space: SpaceValues): string {
  *
  * Dark is the default (`:root`) since the framework defaults to dark; the
  * `[data-theme]` selectors track the scheme toggle on `<html>`.
+ *
+ * The output omits `--basalt-shadow-card`: the v3 sheet (`tokens.css`) owns it, and the 2.x ring
+ * would win over its borderless card when an app injects this at runtime (Issue 5093).
  *
  * A consumer on another attribute retargets all three of those choices — the attribute, which scheme rides
  * the bare `:root`, and whether the OS preference is honoured — via `opts.scheme` /

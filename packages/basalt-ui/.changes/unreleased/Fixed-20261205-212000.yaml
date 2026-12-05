@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`buildPaletteCss` no longer declares `--basalt-shadow-card`, so an app that injects its output at runtime no longer gets the 2.x card ring back over the borderless card of `tokens.css`.'
+time: 2026-12-05T21:20:00.000Z
+custom:
+    Issues: "5093"
