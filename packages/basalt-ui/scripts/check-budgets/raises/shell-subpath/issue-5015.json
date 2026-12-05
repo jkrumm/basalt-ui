@@ -1,0 +1,5 @@
+{
+  "by": 7,
+  "consumer": "home (Issue 5015): the shell frame is the card below md so an installed iOS app's safe areas and status bar match the page; CI measured shell-subpath at 202353 B",
+  "repo": "home"
+}
