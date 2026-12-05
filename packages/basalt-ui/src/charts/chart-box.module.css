@@ -455,7 +455,7 @@
 @container (max-width: 479.9px) {
   :global(.ts-chart text[data-ts-key^='y-tick-label']) {
     paint-order: stroke;
-    stroke: var(--basalt-chart-guide-halo, var(--basalt-card-face));
+    stroke: var(--basalt-chart-guide-halo, var(--basalt-surface));
     stroke-width: 4px;
     stroke-linejoin: round;
   }
