@@ -403,11 +403,12 @@ layout('the two planes: the rail on the frame, one work surface for the page', (
 
   for (const scheme of ['light', 'dark'] as const) {
     for (const { viewport, rail } of VIEWPORTS) {
-      test(`${scheme} ${viewport.name}: ${rail === 0 ? 'flush' : 'a panel'} on a frame of another color, no hairline on the rail`, async () => {
+      test(`${scheme} ${viewport.name}: ${rail === 0 ? 'flush' : 'a panel'}, no hairline on the rail`, async () => {
         const p = await openFixture(specOf(), viewport)
         await p.raw.evaluate((s) => document.documentElement.setAttribute('data-theme', s), scheme)
         const g = await surfaceOf(p)
-        expect(g.surface, 'the surface and the frame are two colors').not.toBe(g.frame)
+        if (rail === 0) expect(g.surface, 'the phone frame matches the surface').toBe(g.frame)
+        else expect(g.surface, 'the surface and the frame are two colors').not.toBe(g.frame)
         expect(g.railEdge, 'the rail draws no hairline: the planes divide it').toBe(0)
         const header = (await p.box('header', HEADER)).box
         expect(header.left, 'the strip starts past the rail, over the surface').toBe(g.left)
@@ -428,6 +429,27 @@ layout('the two planes: the rail on the frame, one work surface for the page', (
       })
     }
   }
+
+  test('the phone document and safe-area frame match the card in both schemes', async () => {
+    const p = await openFixture(specOf(), { name: 'iPhone', width: 393, height: 852 })
+    for (const scheme of ['light', 'dark'] as const) {
+      const colors = await p.raw.evaluate((value) => {
+        document.documentElement.setAttribute('data-theme', value)
+        const shell = document.querySelector<HTMLElement>('[data-slot="shell"]')
+        const surface = document.querySelector<HTMLElement>('[data-slot="shell-surface"]')
+        if (shell === null || surface === null) throw new Error('LAYOUT: no shell surface')
+        return {
+          html: getComputedStyle(document.documentElement).backgroundColor,
+          body: getComputedStyle(document.body).backgroundColor,
+          shell: getComputedStyle(shell).backgroundColor,
+          card: getComputedStyle(surface).backgroundColor,
+        }
+      }, scheme)
+      expect(colors.html).toBe(colors.card)
+      expect(colors.body).toBe(colors.card)
+      expect(colors.shell).toBe(colors.card)
+    }
+  })
 
   test('flush meets the window on every free side, with one hairline toward the rail and the strip', async () => {
     const p = await openFixture(specOf({ frame: 'flush' }), DESKTOP_1440)

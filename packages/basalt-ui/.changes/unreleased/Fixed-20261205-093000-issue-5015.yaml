@@ -1,0 +1,5 @@
+kind: Fixed
+body: "AppShell matches the phone's document and safe-area backgrounds to its card surface."
+time: 2026-12-05T09:30:00Z
+custom:
+    Issues: "5015"
