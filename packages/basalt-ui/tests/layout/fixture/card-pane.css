@@ -1,0 +1,8 @@
+/*
+ * The `card-pane` fixture's Tailwind v4 entry, compiled by `card-pane.layout.test.ts` into a temp
+ * directory; nothing generated lands in the repo.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './card-pane-fixture.tsx';
+@source '../../../src/ui/{card,resizable,scroll-area}.tsx';
+@source '../../../src/core/{frame-head,info-hint}.tsx';
