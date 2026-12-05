@@ -1,0 +1,5 @@
+{
+  "by": 6,
+  "consumer": "rb apps/web-v3 (Issue 4975): a sibling install's skills name the app directory and its bin, and its AGENTS block says why no edit hook runs",
+  "repo": "rb"
+}

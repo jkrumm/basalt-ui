@@ -182,7 +182,8 @@ export function renderManaged(
       const text = readFileSync(resolve(pkgRoot, from, rel), 'utf8')
       const source = `${from}/${rel}`
       if (kind === 'agents') {
-        const body = sibling === null ? text : siblingAgent(text, sibling, skillNames(pkgRoot))
+        const body =
+          sibling === null ? text : siblingText(text, sibling, skillNames(pkgRoot), false)
         const stemmed = rel.replace(/\.md$/, '')
         const name = sibling === null ? stemmed : siblingName(stemmed, sibling.prefix)
         return placement.agents.map(({ dir, format }) => {
@@ -214,7 +215,9 @@ export function renderManaged(
         const renamed = [siblingName(head.replace(/\.md$/, ''), sibling.prefix), ...tail].join('/')
         const content = rules
           ? ruleText(text, receivers)
-          : renameRefs(text, sibling.prefix, skillNames(pkgRoot))
+          : tail.join('/') === 'SKILL.md'
+            ? siblingText(text, sibling, skillNames(pkgRoot), true)
+            : renameRefs(text, sibling.prefix, skillNames(pkgRoot))
         return {
           source,
           path: `${REPO}${dir}/${renamed}${rules ? '.md' : ''}`,
@@ -235,13 +238,17 @@ export function renderManaged(
 }
 
 /**
- * A sibling's subagent as a root session reads it: renamed with the skills, and told which directory
- * the paths in its text are relative to.
+ * A sibling's skill or subagent as a root session reads it: renamed with the skills, and told under
+ * its front matter which directory its paths are relative to.
  */
-function siblingAgent(text: string, sibling: Sibling, skills: readonly string[]): string {
-  const renamed = renameRefs(text, sibling.prefix, skills)
-  const note = `The app is \`${sibling.appRel}\`: every path below (\`node_modules/\`, \`.basalt/\`, \`docs/design/\`) is relative to that directory.`
-  return renamed.replace(/^---\n[\s\S]*?\n---\n/, (front) => `${front}\n${note}\n`)
+function siblingText(text: string, sibling: Sibling, skills: readonly string[], skill: boolean) {
+  const where = skill ? 'in this skill and its references' : 'below'
+  const bin = skill ? " Run `basalt-ui` there: the repo root's bin can be another app's." : ''
+  const note = `The app is \`${sibling.appRel}\`: every path ${where} (\`node_modules/\`, \`.basalt/\`, \`docs/design/\`) is relative to that directory.${bin}`
+  return renameRefs(text, sibling.prefix, skills).replace(
+    /^---\n[\s\S]*?\n---\n/,
+    (front) => `${front}\n${note}\n`,
+  )
 }
 
 /** The AGENTS block, markers included, or null when the package ships no template. */
@@ -258,11 +265,7 @@ export function renderBlock(
   const vars: Record<string, string> = {
     BASALT_VERSION: version,
     PROFILE: manifest.profile,
-    ...layerVars(
-      renderManaged(pkgRoot, manifest, sibling),
-      manifest,
-      sibling !== null || tokensOnly(manifest),
-    ),
+    ...layerVars(renderManaged(pkgRoot, manifest, sibling), manifest, sibling),
   }
   const fill = (_: string, key: string): string => vars[key] ?? `{{${key}}}`
   let block = readFileSync(template, 'utf8')
@@ -298,8 +301,7 @@ const SKILL_READERS: Record<string, readonly Harness[]> = {
 function layerVars(
   units: readonly Unit[],
   manifest: Manifest,
-  /** A sibling or tokens-only install wires no hook (`renderInstallUnits`), so the block names none. */
-  unhookedInstall: boolean,
+  sibling: Sibling | null,
 ): Record<string, string> {
   const harnesses = harnessesOf(manifest)
   const placement = placementFor(manifest)
@@ -325,32 +327,36 @@ function layerVars(
       u.source?.startsWith('agent/reviewer/') === true &&
       (u.source.includes('basalt-site-reviewer') === true) === site,
   )
-  const hooked: Harness[] = unhookedInstall
-    ? []
-    : [...placement.hooks, ...placement.adapters]
-        .map((t) => t.harness)
-        .toSorted((a, b) => harnesses.indexOf(a) - harnesses.indexOf(b))
+  // A sibling or tokens-only install wires no hook (`renderInstallUnits`), so the block names none.
+  const hooked: Harness[] =
+    sibling !== null || tokensOnly(manifest)
+      ? []
+      : [...placement.hooks, ...placement.adapters]
+          .map((t) => t.harness)
+          .toSorted((a, b) => harnesses.indexOf(a) - harnesses.indexOf(b))
   const unhooked = harnesses.filter((h) => !hooked.includes(h))
   const lintFirst = 'run `basalt-ui lint --changed` before reporting done'
   const hook =
     manifest.hook === false
       ? `Off (\`hook: false\` in \`.basalt/manifest.json\`): ${lintFirst}.`
-      : [
-          hooked.length === 0
-            ? ''
-            : `\`.basalt/hook.mjs\` lints each edit in ${names(hooked)} as it is written and refuses an edit of a managed file.`,
-          hooked.includes('codex') ? 'Codex runs it once you trust it in `/hooks`.' : '',
-          hooked.includes('pi') ? 'Pi runs it once you trust the project.' : '',
-          hooked.includes('opencode')
-            ? `OpenCode 1 loads no hook and OpenCode 2 has no end-of-turn re-check: there, ${lintFirst}.`
-            : '',
-          unhooked.length === 0
-            ? ''
-            : `${names(unhooked)} ${unhooked.length === 1 ? 'runs' : 'run'} no edit hook here: ${lintFirst}.`,
-          '`bun run check` is the gate.',
-        ]
-          .filter((s) => s !== '')
-          .join(' ')
+      : sibling !== null
+        ? `None: a sibling install registers none, since the repo root's hooks are the other install's. Run \`basalt-ui lint --changed\` in \`${sibling.appRel}\` after each edit; \`bun run check\` there is the gate.`
+        : [
+            hooked.length === 0
+              ? ''
+              : `\`.basalt/hook.mjs\` lints each edit in ${names(hooked)} as it is written and refuses an edit of a managed file.`,
+            hooked.includes('codex') ? 'Codex runs it once you trust it in `/hooks`.' : '',
+            hooked.includes('pi') ? 'Pi runs it once you trust the project.' : '',
+            hooked.includes('opencode')
+              ? `OpenCode 1 loads no hook and OpenCode 2 has no end-of-turn re-check: there, ${lintFirst}.`
+              : '',
+            unhooked.length === 0
+              ? ''
+              : `${names(unhooked)} ${unhooked.length === 1 ? 'runs' : 'run'} no edit hook here: ${lintFirst}.`,
+            '`bun run check` is the gate.',
+          ]
+            .filter((s) => s !== '')
+            .join(' ')
   const load = harnesses.includes('claude-code')
     ? 'Claude Code loads each by its paths; any other agent reads the one whose paths match before it edits'
     : 'each names its paths: read the one that matches before you edit'
