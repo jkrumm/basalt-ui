@@ -168,7 +168,6 @@ msgid "Where receipts go."
 msgstr "Dónde se envían los recibos."
 
 #: src/cycle/dogfood-5/overview-fixtures.ts
-#: src/demo/start/company.tsx
 #: src/routes/cards.tsx
 msgid "Open"
 msgstr "Abierto"
@@ -291,10 +290,6 @@ msgstr "Iniciar sesión"
 msgid "Receivables"
 msgstr "Cuentas por cobrar"
 
-#: src/demo/tour.ts
-msgid "A list page with counted views, a summary strip, a grouped table and a board view."
-msgstr "Una página de lista con vistas contadas, una tira de resumen, una tabla agrupada y una vista de tablero."
-
 #: src/cycle/dogfood-5/Overview.tsx
 #: src/routes/overview.tsx
 msgid "Overview"
@@ -390,10 +385,6 @@ msgstr "Ya existe una cuenta con esta dirección. Inicia sesión en su lugar."
 msgid "Getting started"
 msgstr "Primeros pasos"
 
-#: src/routes/index.tsx
-msgid "Company"
-msgstr "Empresa"
-
 #: src/demo/kit-projects.ts
 msgid "Personal"
 msgstr "Personal"
@@ -426,10 +417,6 @@ msgstr "Quién recibe qué avisos."
 msgid "Fleet health"
 msgstr "Estado de la flota"
 
-#: src/demo/tour.ts
-msgid "Settings in panes with one save, and the reader’s appearance."
-msgstr "Ajustes en paneles con un solo guardado y la apariencia del lector."
-
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Customer"
 msgstr "Cliente"
@@ -445,10 +432,6 @@ msgstr "Página no encontrada"
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Invoiced (EUR)"
 msgstr "Facturado (EUR)"
-
-#: src/demo/tour.ts
-msgid "An authored MDX article with an on-this-page rail and links to the next stop."
-msgstr "Un artículo MDX con índice lateral y enlaces a la siguiente parada."
 
 #: src/cycle/state-4/invoices-api.ts
 msgid "A paid invoice needs its payment reference."
@@ -803,10 +786,6 @@ msgstr "Vencida"
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/demo/tour.ts
-msgid "Every chart kind once, each card asking its own question, and five thousand requests on the canvas path."
-msgstr "Cada tipo de gráfico una vez, cada tarjeta con su propia pregunta y cinco mil peticiones por la ruta de canvas."
-
 #: src/demo/commands.ts
 msgid "Hello from a sequence!"
 msgstr "Hola desde una secuencia"
@@ -1066,10 +1045,6 @@ msgstr "instancia · vía sg-prod-web"
 msgid "Export"
 msgstr "Exportar"
 
-#: src/demo/tour.ts
-msgid "A record page: identity in the band, properties edited in place, tabs and a feed."
-msgstr "Una página de registro: identidad en la banda, propiedades editables en su sitio, pestañas y un feed."
-
 #: src/routes/cards.tsx
 msgid "vs last week"
 msgstr "frente a la semana pasada"
@@ -1089,6 +1064,11 @@ msgstr "Pasos del despliegue"
 #: src/demo/nav-model.tsx
 msgid "Buttons"
 msgstr "Botones"
+
+#: src/demo/start/company.tsx
+msgctxt "purchase order"
+msgid "Open"
+msgstr "Pendiente"
 
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "Wed 07:00 – 11:00"
@@ -1592,10 +1572,6 @@ msgstr "La fábrica no respondió"
 msgid "Infrastructure"
 msgstr "Infraestructura"
 
-#: src/demo/tour.ts
-msgid "A server table in the reading look: filters, totals, selection and a record panel."
-msgstr "Una tabla de servidor con aspecto de lectura: filtros, totales, selección y un panel de registro."
-
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "Longest past typical first"
 msgstr "Primero las más largas por encima de lo habitual"
@@ -1688,10 +1664,6 @@ msgstr "Algo salió mal"
 #: src/cycle/shell-6/services-page.tsx
 msgid "This team has no services yet. Register one to see its deploys."
 msgstr "Este equipo aún no tiene servicios. Registra uno para ver sus despliegues."
-
-#: src/demo/tour.ts
-msgid "One list loading, empty and failed; the connection and the age of the data; overlays."
-msgstr "Una lista en carga, vacía y fallida; la conexión y la antigüedad de los datos; superposiciones."
 
 #: src/auth/register-page.tsx
 #: src/auth/sign-in-page.tsx
@@ -2054,10 +2026,6 @@ msgstr "Canary"
 msgid "Latest notes"
 msgstr "Últimas notas"
 
-#: src/demo/tour.ts
-msgid "Bitcoin on a log axis colored by the CBBI, its metrics and cycles on one hover."
-msgstr "Bitcoin en eje logarítmico coloreado por el CBBI, con sus métricas y ciclos al pasar el cursor."
-
 #: src/cycle/shell-6/overview-page.tsx
 msgid "Deploys per day, stacked by outcome"
 msgstr "Despliegues por día, apilados por resultado"
@@ -2085,10 +2053,6 @@ msgstr "Panel lateral de inspección"
 #: src/routes/cards.tsx
 msgid "Shipped per day, {days} days"
 msgstr "Desplegado por día, {days} días"
-
-#: src/demo/tour.ts
-msgid "Work in stages: drag a card between columns, or move it from its menu."
-msgstr "Trabaja por etapas: arrastra una tarjeta entre columnas o muévela desde su menú."
 
 #: src/demo/start/company.tsx
 msgid "Purchase orders"
@@ -2133,10 +2097,6 @@ msgstr "Revertir a la versión anterior"
 #: src/auth/register-page.tsx
 msgid "Use at least 8 characters."
 msgstr "Usa al menos 8 caracteres."
-
-#: src/demo/tour.ts
-msgid "Four whole forms: a create dialog, a settings page, a multi-step flow and a wizard."
-msgstr "Cuatro formularios completos: un diálogo de creación, una página de ajustes, un flujo de varios pasos y un asistente."
 
 #: src/scenarios/scenario-info.ts
 msgid "Each window row holds the hours it spans: point at it or step onto it to hold the run."
@@ -2242,10 +2202,6 @@ msgstr "Inicio"
 #: src/routes/settings.tsx
 msgid "Settings"
 msgstr "Ajustes"
-
-#: src/routes/index.tsx
-msgid "Gallery"
-msgstr "Galería"
 
 #: src/demo/tree-files.ts
 msgid "{count, plural, one {# changed file} other {# changed files}}"
@@ -2655,10 +2611,6 @@ msgstr "Cuatro formas de fila, sobrias por defecto: espaciado y superficie; una 
 #: src/cycle/dogfood-5/flow-fixtures.ts
 msgid "Feedback"
 msgstr "Opiniones"
-
-#: src/routes/index.tsx
-msgid "Start page variant"
-msgstr "Variante de la página de inicio"
 
 #: src/demo/commands.ts
 msgid "Switch to dark theme"

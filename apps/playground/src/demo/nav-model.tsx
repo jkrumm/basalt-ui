@@ -7,7 +7,7 @@
  * generated route tree. It is PURE (no registration, no global), so this file imports nothing from
  * `routes/` and either side can read it without a cycle.
  *
- * Destinations: the Tour first (the landing page and its stops, in order; `demo/tour.ts` holds each stop's line),
+ * Destinations: the Tour first (the landing page, then one stop per way of using v3, in order),
  * then the Reference pages and the Kit (one page per capability), each folded until opened. The Forms stop opens a section column: the controls in their states and the
  * route-backed account settings. Trial builds and test fixtures have no entry (apps/playground/src/AGENTS.md);
  * /kit/avatars, /kit/cells, /kit/frames, /kit/prospects and /kit/top-layout have none either, to hold the 30-entry cap, and are reached by URL. /sign-in and /register
@@ -42,7 +42,7 @@ import { label } from './i18n'
 
 export const NAV = defineNav({
   sections: [
-    // The tour: the landing page, then one page per way of using v3, in the order the landing lists them.
+    // The tour: the landing page, then one page per way of using v3.
     {
       id: 'tour',
       label: label(msg`Tour`),
