@@ -1,0 +1,5 @@
+{
+  "by": 120,
+  "consumer": "FormFooter's action icon (Issue 4953): the Icon render joins the form barrel (41751 B measured, 101 B over the prior ceiling 41650); the 120 B raise leaves 19 B of headroom",
+  "repo": "basalt-ui"
+}
