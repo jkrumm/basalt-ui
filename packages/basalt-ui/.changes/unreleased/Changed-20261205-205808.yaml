@@ -1,5 +1,5 @@
 kind: Changed
-body: In a narrow tier a rowState text is spoken once, wrapped, by the first value cell the tier keeps, and the other value cells stay empty; it used to be printed in every value cell. A table wider than the card threshold draws it as before.
+body: In a narrow tier a rowState text is spoken once, wrapped, by the first value cell the tier keeps, without its column label, and the other value cells stay empty; it used to be printed in every value cell. A table wider than the card threshold draws it as before.
 time: 2026-12-05T20:58:08.250118+01:00
 custom:
     Issues: "5088"
