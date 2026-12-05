@@ -334,7 +334,11 @@ export function StatCell(props: StatCellProps): ReactElement {
       <div
         {...element}
         data-surface="card"
-        className={cn(cardVariants({ flush: true }), root, 'px-(--basalt-card-edge) py-3')}
+        className={cn(
+          cardVariants({ flush: true }),
+          root,
+          'px-(--basalt-card-edge) py-3 [:where(&:only-child)]:h-full [:where(&:only-child)]:min-h-fit',
+        )}
       >
         {inner}
         {targetMenu}

@@ -64,6 +64,16 @@ export const cardParts = [
   'card-link',
 ] as const
 
+/**
+ * A card that is its parent's only child takes the parent's height, so a card inside a wrapper ends
+ * on its row's line. `min-h-fit` keeps it never shorter than its content, so a sized parent cannot
+ * clip it; a card with siblings keeps its own height, and two stacked in one cell never claim it twice.
+ */
+const FILL_CELL = '[:where(&:only-child)]:h-full [:where(&:only-child)]:min-h-fit'
+
+/** A height in `className` is the card's own: the fill stays off it (`min-h-fit` would beat a max). */
+const OWN_HEIGHT = /(?:^|[\s:])(?:h|max-h|size)-/
+
 export type CardProps = Omit<useRender.ComponentProps<'div'>, 'className'> &
   VariantProps<typeof cardVariants> & {
     /** Layout only (`w-full`, `col-span-2`, `mt-4`). Display and padding belong to `flush` and `edge`. */
@@ -74,11 +84,13 @@ export type CardProps = Omit<useRender.ComponentProps<'div'>, 'className'> &
  * The base card: a surface with a radius and a ring. Works with no provider; polymorphism only
  * through `render`. A card with a header band, a body and a footer is `Card flush` with `CardBand`
  * (or a header row of your own), an `Inset` and `CardFooter` (`basalt-ui/cards`); `CardLink` makes
- * the whole card one link. `edge="compact"` narrows the edge to 8 px at every width, for a card around
- * one control: with a 56 px key it is 72 px high. `pane` makes the card a region of a split instead of a
- * card on the page: the same fill with no radius and no ring, filling the height of its box, for a
- * `ResizablePanel` or a column flush with the page edges. Give it `flush`, a `CardBand` as its head and a
- * `ScrollArea` as its body, which needs no class to scroll.
+ * the whole card one link. A card that is its parent's only child fills its height and is never
+ * shorter than its content, so the cards of one grid row end on one line whatever wraps them (a
+ * height in `className` is kept). `edge="compact"` narrows the edge to 8 px at every
+ * width, for a card around one control: with a 56 px key it is 72 px high. `pane` makes the card a
+ * region of a split instead of a card on the page: the same fill with no radius and no ring, filling the
+ * height of its box, for a `ResizablePanel` or a column flush with the page edges. Give it `flush`, a
+ * `CardBand` as its head and a `ScrollArea` as its body, which needs no class to scroll.
  *
  * @useWhen a group of content needs a surface of its own in a hand-built layout
  * @neverWhen a part already frames the content (ChartCard, StatCard, Section), or the content is page text (no surface)
@@ -118,6 +130,7 @@ export function Card({
       className: cn(
         // cva drops a whole group on null: without the default a card would lose its radius and ring.
         cardVariants({ flush, pane: pane ?? false, edge }),
+        !pane && !OWN_HEIGHT.test(className ?? '') && FILL_CELL,
         'has-[[data-slot=card-link]]:relative has-[[data-slot=card-link]]:transition-colors has-[[data-slot=card-link]]:hover:bg-accent motion-reduce:transition-none',
         className,
       ),

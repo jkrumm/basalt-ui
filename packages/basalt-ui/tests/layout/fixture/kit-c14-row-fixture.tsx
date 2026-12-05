@@ -7,6 +7,7 @@
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
 import { DataPanel } from '../../../src/cards/data-panel'
+import { RowList } from '../../../src/cards/row-list'
 import { StatCard } from '../../../src/cards/stat-card'
 import { ChartCard } from '../../../src/charts/parts/chart-card'
 import { Lines } from '../../../src/charts/parts/lines'
@@ -14,6 +15,7 @@ import { CardGrid } from '../../../src/page/card-grid'
 import { col } from '../../../src/table/core/kinds'
 import { DataTable } from '../../../src/table/parts/data-table'
 import { useDataTable } from '../../../src/table/use-data-table'
+import { Card } from '../../../src/ui/card'
 
 type Day = { day: Date; load: number; score: number; rest: number }
 const DAY_MS = 86_400_000
@@ -76,6 +78,69 @@ function Panel({ id, count }: { id: string; count: number }): ReactElement {
   )
 }
 
+/** Plain cards of unequal content, each inside a wrapper of its own, as a page's components return them. */
+function Wrapped({ count, lines }: { count: number; lines: readonly number[] }): ReactElement {
+  return (
+    <CardGrid>
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} data-testid="fill-cell">
+          <Card>
+            {Array.from({ length: lines[i % lines.length] ?? 1 }, (_, line) => (
+              <p key={line}>Line {line + 1}</p>
+            ))}
+          </Card>
+        </div>
+      ))}
+    </CardGrid>
+  )
+}
+
+/** A tall card beside a wrapped `RowList`, a card with a height of its own and two cards stacked in one cell. */
+function Beside(): ReactElement {
+  return (
+    <CardGrid>
+      <Card data-testid="fill-tall">
+        <div className="h-96">Tall</div>
+      </Card>
+      <div data-testid="fill-list">
+        <RowList title="Waits" items={[{ label: 'One' }]} bodyRows={3} />
+      </div>
+      <div data-testid="fill-own">
+        <Card className="h-20">Own height</Card>
+      </div>
+      <div data-testid="fill-stack" className="flex flex-col gap-3">
+        <Card>Upper</Card>
+        <Card>Lower</Card>
+      </div>
+    </CardGrid>
+  )
+}
+
+/** The host widths are the containers the grids key on, inside one wide viewport. */
+function Fill(): ReactElement {
+  return (
+    <>
+      <section data-testid="fill-row" className="w-[900px]">
+        <Wrapped count={3} lines={[1, 6, 3]} />
+      </section>
+      <section data-testid="fill-two" className="w-[600px]">
+        <Wrapped count={3} lines={[1]} />
+      </section>
+      <section data-testid="fill-three" className="w-[800px]">
+        <Wrapped count={4} lines={[1]} />
+      </section>
+      <div data-testid="fill-short" className="h-10">
+        <Card>
+          <div className="h-20">Taller than its sized parent</div>
+        </Card>
+      </div>
+      <section data-testid="fill-beside" className="w-[1100px]">
+        <Beside />
+      </section>
+    </>
+  )
+}
+
 function Fixture(): ReactElement {
   return (
     <main className="flex flex-col gap-8 p-4 text-foreground">
@@ -107,6 +172,7 @@ function Fixture(): ReactElement {
       <section data-testid="c14-lone" className="max-w-[880px]">
         <Chart testId="c14-lone-chart" />
       </section>
+      <Fill />
     </main>
   )
 }

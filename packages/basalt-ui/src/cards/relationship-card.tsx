@@ -99,7 +99,11 @@ export function RelationshipCard({
   const t = useMessages(cards)
   const standard = useStandardActions()
   return (
-    <div data-slot="relationship-card" data-context-trigger="" className="flex min-w-0 flex-col">
+    <div
+      data-slot="relationship-card"
+      data-context-trigger=""
+      className="flex min-w-0 flex-col [:where(&:only-child)]:h-full"
+    >
       <TargetMenu
         enabled
         standard={(host) =>

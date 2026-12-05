@@ -101,3 +101,59 @@ layout('cards of one grid row end at one height', () => {
     expect(Math.abs(inRow!.height - lone!.height)).toBeLessThanOrEqual(1)
   })
 })
+
+/** The card of every `fill-cell` of one host, as rounded rects. */
+const cards = (page: LayoutPage, host: string): Promise<{ top: number; bottom: number }[]> =>
+  page.raw.evaluate(
+    (sel: string) =>
+      [...document.querySelectorAll(sel)].map((el) => {
+        const r = el.getBoundingClientRect()
+        return { top: Math.round(r.top), bottom: Math.round(r.bottom) }
+      }),
+    `[data-testid="${host}"] [data-testid="fill-cell"] > [data-slot="card"]`,
+  ) as Promise<{ top: number; bottom: number }[]>
+
+/** How many cards each row holds, top to bottom. */
+const perRow = (boxes: readonly { top: number }[]): number[] =>
+  [...new Set(boxes.map((b) => b.top))].map((top) => boxes.filter((b) => b.top === top).length)
+
+layout('a card fills its cell and no card is left alone', () => {
+  test('three wrapped Cards of unequal content end at one bottom edge', async () => {
+    const page = await open(DESKTOP)
+    const boxes = await cards(page, 'fill-row')
+    expect(perRow(boxes)).toEqual([3])
+    expect(new Set(boxes.map((b) => b.bottom)).size).toBe(1)
+  })
+
+  test('three cards where two fit take one row each', async () => {
+    const page = await open(DESKTOP)
+    expect(perRow(await cards(page, 'fill-two'))).toEqual([1, 1, 1])
+  })
+
+  test('four cards where three fit take two per row', async () => {
+    const page = await open(DESKTOP)
+    expect(perRow(await cards(page, 'fill-three'))).toEqual([2, 2])
+  })
+
+  test('a card under a sized parent is never shorter than its content', async () => {
+    const page = await open(DESKTOP)
+    const [short] = await rects(page, ['[data-testid="fill-short"] > [data-slot="card"]'])
+    expect(short!.height).toBeGreaterThan(80)
+  })
+
+  test('a wrapped RowList fills the row; an own height and a stack keep theirs', async () => {
+    const page = await open(DESKTOP)
+    const [tall, list, own, upper, lower, stack] = await rects(page, [
+      '[data-testid="fill-tall"]',
+      '[data-testid="fill-list"] [data-slot="card"]',
+      '[data-testid="fill-own"] > [data-slot="card"]',
+      '[data-testid="fill-stack"] > :first-child',
+      '[data-testid="fill-stack"] > :last-child',
+      '[data-testid="fill-stack"]',
+    ])
+    expect(Math.abs(list!.bottom - tall!.bottom)).toBeLessThanOrEqual(1)
+    expect(own!.height).toBeCloseTo(80, 0)
+    expect(upper!.height + lower!.height).toBeLessThan(stack!.height / 2)
+    expect(lower!.bottom).toBeLessThanOrEqual(stack!.bottom)
+  })
+})
