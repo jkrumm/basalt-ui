@@ -1,0 +1,5 @@
+kind: Changed
+body: 'The phone section bar is 52 px plus its bottom inset less 12 px, never under 8 px: 74 px over a 34 px home indicator and 60 px without, down from 99 px. Its targets stay 44 px and nothing changes from md up.'
+time: 2026-12-05T09:16:39.578+00:00
+custom:
+    Issues: "5014"

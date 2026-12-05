@@ -28,6 +28,8 @@ const suite = ready && LAYOUT_TARGET === 'v3' ? describe : describe.skip
 
 const PHONE_430: Viewport = { name: 'iPhone Pro Max', width: 430, height: 932 }
 const INSET = 34
+/** The section bar's bottom padding: the inset less 12 px, never under 8 px (`section-bar.tsx`). */
+const barPad = (inset: number): number => Math.max(8, inset - 12)
 const FLOOR = 44
 
 const items = (prefix: string, n: number) =>
@@ -128,21 +130,23 @@ for (const viewport of [PHONE, PHONE_430] as const) {
       const found = await targets(p, BAR)
       expect(found.length).toBe(5)
       expect(small(found)).toEqual([])
-      expect(found.filter((t) => t.bottom > viewport.height - INSET + 0.5)).toEqual([])
+      expect(found.filter((t) => t.bottom > viewport.height - barPad(INSET) + 0.5)).toEqual([])
     })
 
-    test('under a home indicator the labels sit on its line; with none they stay centred in the row', async () => {
+    test('under a home indicator the row stands its inset less 12 px above the edge, its labels centred in it', async () => {
       const lit = await openFixture(spec(), viewport)
       await lit.waitFor(MORE)
       const litBar = await lit.box('bar', BAR)
       const litLabel = await lit.box('label', `${BAR} > * > span:last-child`)
       const litPill = await lit.box('pill', `${BAR} > * > span:first-child`)
       expect(Math.abs(litPill.box.height - 32)).toBeLessThan(1)
-      expect(Math.abs(litBar.box.bottom - litLabel.box.bottom)).toBeLessThan(1)
-      expect(Math.abs(viewport.height - INSET - litBar.box.bottom)).toBeLessThan(1)
+      expect(Math.abs(viewport.height - barPad(INSET) - litBar.box.bottom)).toBeLessThan(1)
+      const gapAbove = litPill.box.top - litBar.box.top
+      const gapBelow = litBar.box.bottom - litLabel.box.bottom
+      expect(Math.abs(gapAbove - gapBelow)).toBeLessThan(1)
     })
 
-    test('with no home indicator the bar is the row alone: its labels are centred in it', async () => {
+    test('with no home indicator the row stands 8 px above the edge, its labels centred in it', async () => {
       const bare = await openFixture(spec({ safeBottom: 0 }), viewport)
       await bare.waitFor(MORE)
       const bareBar = await bare.box('bar', BAR)
@@ -151,7 +155,7 @@ for (const viewport of [PHONE, PHONE_430] as const) {
       const gapAbove = barePill.box.top - bareBar.box.top
       const gapBelow = bareBar.box.bottom - bareLabel.box.bottom
       expect(Math.abs(gapAbove - gapBelow)).toBeLessThan(1)
-      expect(Math.abs(viewport.height - bareBar.box.bottom)).toBeLessThan(1)
+      expect(Math.abs(viewport.height - barPad(0) - bareBar.box.bottom)).toBeLessThan(1)
     })
 
     for (const section of ['Kit', 'Reference'] as const) {

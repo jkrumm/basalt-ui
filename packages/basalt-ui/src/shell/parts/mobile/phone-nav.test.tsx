@@ -158,8 +158,8 @@ afterEach(() => {
 })
 
 describe('the drawer sizes', () => {
-  // A 390x844 phone: 99 px of bar (64 + seam + 34 home indicator), so 745 px above it.
-  const phone = { area: 745, bar: 99 }
+  // A 390x844 phone with a 34 px home indicator: a 74 px bar (52 + 22), so 770 px above it.
+  const phone = { area: 770, bar: 74 }
 
   test('a list that fits above the middle of the screen has one rest', () => {
     const sizes = drawerSizes({ ...phone, natural: 240 })
