@@ -121,6 +121,8 @@ const rootStyle: CSSProperties = {
   containerType: 'inline-size',
 }
 
+const END_INSET: CSSProperties = { paddingInlineEnd: 'var(--basalt-chart-legend-inset, 0px)' }
+
 // In a card the plot sits on the inset: the hover's axis labels wear its color as their halo.
 const cardRootStyle = { ...rootStyle, '--basalt-chart-guide-halo': CV.inset } as CSSProperties
 
@@ -894,7 +896,13 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
           // In a pane the legend's row also takes what the pane below puts there (`pane-tools.ts`).
           <div className={legendClasses.line}>
             {legendNode}
-            <div className={legendClasses.end} data-basalt-legend-end="" ref={paneTools.offer} />
+            <div
+              className={legendClasses.end}
+              // On a bleeding card the end keeps the card's edge, as the legend does.
+              style={END_INSET}
+              data-basalt-legend-end=""
+              ref={paneTools.offer}
+            />
           </div>
         )}
       </div>
