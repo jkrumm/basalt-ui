@@ -10,7 +10,7 @@ slots: [skeleton, spinner]
 
 # Skeleton
 
-A placeholder for one line of loading content, or with `height` for a block of that height. Match the content's text style on the skeleton or
+A placeholder for one line of loading content, with `height` for a block of that height, or with `ratio` for a block shaped by its width. Match the content's text style on the skeleton or
 its parent (`text-sm`, `text-lg`) and its height equals the content's; set the width with
 `className`. Stack several for a paragraph. It is hidden from assistive tech: name the loading
 region with `aria-busy` and a status, not each box.
@@ -20,9 +20,10 @@ region with `aria-busy` and a status, not each box.
 ### `Skeleton`
 
 ```ts
-Skeleton({ className, height, style, ...props }: SkeletonProps): ReactElement
+Skeleton({ className, height, ratio, style, ...props }: SkeletonProps): ReactElement
   className?: string  // Layout only (`w-32`, `w-2/3`)
   height?: number  // The final height in px of a block that is not a line of text (a chart, a card), so nothing moves when it lands
+  ratio?: number  // Width over height of a block whose height follows its width (a cover, a poster): `1`, `2 / 3`, `16 / 9`
 ```
 
 ### `Spinner`

@@ -46,6 +46,21 @@ describe('skeleton floor', () => {
     )
   })
 
+  test('a ratio shapes the block by its width: no line height, and a height wins over it', () => {
+    const { container } = render(
+      <>
+        <Skeleton ratio={2 / 3} />
+        <Skeleton ratio={1} height={40} />
+      </>,
+    )
+    const [shaped, fixed] = [...container.querySelectorAll<HTMLElement>('[data-slot="skeleton"]')]
+    expect(shaped!.style.aspectRatio).toStartWith('0.66')
+    expect(shaped!.className.split(' ')).toContain('h-auto')
+    expect(shaped!.className.split(' ')).not.toContain('h-lh')
+    expect(fixed!.style.height).toBe('40px')
+    expect(fixed!.style.aspectRatio).toBe('')
+  })
+
   test('layout classes narrow it and the height stays', () => {
     const { container } = render(<Skeleton className="w-40 text-lg" />)
     const el = container.firstElementChild as HTMLElement

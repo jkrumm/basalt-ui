@@ -12,13 +12,14 @@ slots: [card-grid]
 
 A grid of cards that decides its columns from its own width: every track is at least `min` wide
 and the tracks share the row. There is no column count and no breakpoint to choose, so the same
-grid reads right in a phone column, a docked aside and a 1440 page.
+grid reads right in a phone column, a docked aside and a 1440 page. Image cards take `min="tile"`,
+two to a phone row, and hold their loading height with `<Skeleton ratio={1} />` for the cover.
 
 ## Signature
 
 ```ts
 CardGrid({ min, narrow, children }: CardGridProps): ReactElement
-  min?: "regular" | "wide" | "narrow"  // The narrowest a card may get
+  min?: "regular" | "wide" | "tile" | "narrow"  // The narrowest a card may get
   narrow?: "stack" | "scroll"  // What a row of stat cards does in a container narrower than `regular`: `scroll` lays the cards on one line that scrolls sideways with snap points, one card and the next one's edge per screen; `stack` keeps the tracks
   children?: ReactNode
 ```
@@ -30,4 +31,5 @@ CardGrid({ min, narrow, children }: CardGridProps): ReactElement
   <ChartCard title="Latency" chart={...} />
   <ChartCard title="Errors" chart={...} />
 </CardGrid>
+<CardGrid min="tile">{albums.map((album) => <AlbumCard key={album.id} album={album} />)}</CardGrid>
 ```

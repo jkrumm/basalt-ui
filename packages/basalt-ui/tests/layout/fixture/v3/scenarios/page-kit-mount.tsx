@@ -16,6 +16,8 @@ import { StatCard } from '../../../../../src/cards/stat-card'
 import { CardGrid } from '../../../../../src/page/card-grid'
 import { Facts } from '../../../../../src/page/facts'
 import { PageSummary } from '../../../../../src/page/page-summary'
+import { Card } from '../../../../../src/ui/card'
+import { Skeleton } from '../../../../../src/ui/skeleton'
 import type { FixtureSpec } from '../../spec'
 import type { PageKitSpec } from './page-kit'
 
@@ -46,6 +48,27 @@ function linkStylesheet(): Promise<void> {
     )
     document.head.append(link)
   })
+}
+
+const COVER = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="gray"/></svg>')}`
+
+/** An image card and its skeleton: the cover takes its shape from the track, so no height is named. */
+function MediaCard({ loading }: { loading: boolean }) {
+  return (
+    <Card flush data-testid="grid-card">
+      {loading ? (
+        <Skeleton ratio={1} />
+      ) : (
+        <img src={COVER} alt="" className="aspect-square w-full object-cover" />
+      )}
+      <div className="p-3">
+        <div className="truncate text-sm">{loading ? <Skeleton /> : 'Square knot'}</div>
+        <div className="truncate text-xs text-muted-foreground">
+          {loading ? <Skeleton /> : 'Difficulty 2 of 5'}
+        </div>
+      </div>
+    </Card>
+  )
 }
 
 let root: Root | null = null
@@ -95,9 +118,13 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
     ) : (
       <div data-testid="grid-host" className="p-4">
         <CardGrid min={grid.grid}>
-          {Array.from({ length: grid.cards ?? 12 }, (_, i) => (
-            <div key={i} data-testid="grid-card" className="h-20 min-w-0 rounded-card bg-card" />
-          ))}
+          {Array.from({ length: grid.cards ?? 12 }, (_, i) =>
+            grid.media === undefined ? (
+              <div key={i} data-testid="grid-card" className="h-20 min-w-0 rounded-card bg-card" />
+            ) : (
+              <MediaCard key={i} loading={grid.media === 'loading'} />
+            ),
+          )}
         </CardGrid>
       </div>
     ),

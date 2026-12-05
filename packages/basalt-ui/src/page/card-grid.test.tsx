@@ -26,6 +26,12 @@ describe('CardGrid', () => {
     expect(cardGridVariants({ min })).toContain(`minmax(min(100%,var(${token})),1fr)`)
   })
 
+  test('min tile is three fifths of the narrow tier and keeps empty tracks', () => {
+    const classes = cardGridVariants({ min: 'tile' })
+    expect(classes).toContain('minmax(min(100%,calc(var(--container-narrow)*0.6)),1fr)')
+    expect(classes).toContain('repeat(auto-fill,')
+  })
+
   test('the default min is narrow', () => {
     const html = renderToString(<CardGrid />)
     expect(html).toContain('--container-narrow')
@@ -36,7 +42,7 @@ describe('CardGrid', () => {
       expect(cardGridVariants({ min })).toContain('min(100%,')
   })
 
-  test('the tracks auto-fit: empty tracks collapse, no column count is written anywhere', () => {
+  test('the container tiers auto-fit: empty tracks collapse, no column count is written anywhere', () => {
     for (const min of ['narrow', 'regular', 'wide'] as const)
       expect(cardGridVariants({ min })).toContain('repeat(auto-fit,')
   })

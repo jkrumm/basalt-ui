@@ -10,7 +10,13 @@ import type { Scenario } from '../registry'
 
 /** The grid's tier and how many cards it holds (`stat`: stat cards in a page-like `@container`); or a `Facts` list in a host of `factsWidth` px. */
 export type PageKitSpec = FixtureSpec & {
-  pageKit?: { grid: 'narrow' | 'regular' | 'wide'; cards?: number; stat?: boolean }
+  pageKit?: {
+    grid: 'tile' | 'narrow' | 'regular' | 'wide'
+    cards?: number
+    stat?: boolean
+    /** Image cards instead of plain ones: `loading` draws their skeletons. */
+    media?: 'loading' | 'ready'
+  }
   pageKitFacts?: { width: number; rows?: number }
 }
 
