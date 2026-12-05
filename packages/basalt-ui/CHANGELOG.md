@@ -2,6 +2,11 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.12.1](https://github.com/jkrumm/basalt-ui/compare/v3.12.0...v3.12.1) (2026-12-05)
+
+### Fixed
+
+* `Card` takes `fill={false}` to keep its content height where its parent centres it: since 3.12.0 a card that was an only child stretched to the parent's height, and the lint refused a height class. The lint message now names the prop. <!-- upstream: 5081 -->
 ## [3.12.0](https://github.com/jkrumm/basalt-ui/compare/v3.11.0...v3.12.0) (2026-12-05)
 
 ### Changed
