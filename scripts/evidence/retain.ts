@@ -8,14 +8,16 @@
  *   bun scripts/evidence/retain.ts [--root <repo>] [--keep <n>] [--apply]
  *
  * The rule, with `keep` = 3 by default:
- * - `.design-parity/`: `keel/` (the Keel reference every board reads) stays, and so does the label
- *   that `.basalt/shots/last.json` names. Of the other label directories the `keep` most recently
- *   changed stay; the rest are removed.
- * - `.evidence/v3-shots/`: the `keep` most recently changed folders that hold PNGs keep everything;
+ * - `.design-parity/`: `keel/` (the Keel reference every board reads) always stays. Of the other
+ *   label directories the `keep` most recently written stay; the rest are removed.
+ * - `.evidence/v3-shots/`: the `keep` most recently written folders that hold PNGs keep everything;
  *   in the other folders the PNGs and the `dist/` build trees go. Text beside them (prompts, scripts,
  *   reviews) stays, and top-level PNGs (overwritten by name on each run) stay.
+ *
+ * "Most recently written" is the newest file under a directory, not the directory's own mtime: a run
+ * that rewrites files in place does not bump the directory's mtime, and it must still count as new.
  */
-import { readFile, readdir, rm, stat } from 'node:fs/promises'
+import { readdir, rm, stat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
@@ -30,7 +32,7 @@ export type RetainReport = {
   readonly bytesRemoved: number
 }
 
-/** The `keep` most recently changed names, newest first; equal times sort by name. */
+/** The `keep` most recently written names, newest first; equal times sort by name. */
 export function newestNames(items: readonly Dated[], keep: number): string[] {
   return items
     .toSorted((a, b) => b.mtimeMs - a.mtimeMs || a.name.localeCompare(b.name))
@@ -38,77 +40,67 @@ export function newestNames(items: readonly Dated[], keep: number): string[] {
     .map((item) => item.name)
 }
 
-/** Label directories to remove: all but `keel`, the pinned labels and the `keep` newest. */
-export function labelsToRemove(
-  labels: readonly Dated[],
-  keep: number,
-  pinned: ReadonlySet<string>,
-): string[] {
+/** Label directories to remove: all but `keel` and the `keep` most recently written. */
+export function labelsToRemove(labels: readonly Dated[], keep: number): string[] {
   const candidates = labels.filter((label) => label.name !== KEEL)
-  const kept = new Set([...newestNames(candidates, keep), ...pinned])
-  return candidates.map((label) => label.name).filter((name) => !kept.has(name))
+  const kept = new Set(newestNames(candidates, keep))
+  return candidates
+    .map((label) => label.name)
+    .filter((name) => !kept.has(name))
+    .toSorted()
 }
 
-/** Shot folders whose PNGs go: every folder but the `keep` most recently changed. */
+/** Shot folders whose PNGs and dist builds go: every folder but the `keep` most recently written. */
 export function foldersToTrim(folders: readonly Dated[], keep: number): string[] {
   const kept = new Set(newestNames(folders, keep))
   return folders.map((folder) => folder.name).filter((name) => !kept.has(name))
 }
 
-/** The label a `.basalt/shots` out dir sits under: `.design-parity/w53/trial-v7` gives `w53`. */
-export function labelOf(out: string): string | null {
-  return /^\.design-parity\/([^/]+)/.exec(out)?.[1] ?? null
-}
-
-type File = { readonly path: string; readonly size: number }
+type File = { readonly path: string; readonly size: number; readonly mtimeMs: number }
 
 function isMissing(error: unknown): boolean {
   return (error as NodeJS.ErrnoException).code === 'ENOENT'
 }
 
-/** Every file under `dir`, recursively; a missing directory has none. */
-async function filesUnder(dir: string): Promise<File[]> {
-  const names = await readdir(dir).catch((error: unknown) => {
+/** The names in `dir`; a missing directory has none. */
+async function namesIn(dir: string): Promise<string[]> {
+  return readdir(dir).catch((error: unknown) => {
     if (isMissing(error)) return [] as string[]
     throw error
   })
+}
+
+/** Every file under `dir`, recursively. An entry a concurrent run removed in the meantime is skipped. */
+async function filesUnder(dir: string): Promise<File[]> {
   const files: File[] = []
-  for (const name of names) {
+  for (const name of await namesIn(dir)) {
     const path = join(dir, name)
-    const info = await stat(path)
+    const info = await stat(path).catch((error: unknown) => {
+      if (isMissing(error)) return null
+      throw error
+    })
+    if (info === null) continue
     if (info.isDirectory()) files.push(...(await filesUnder(path)))
-    else files.push({ path, size: info.size })
+    else files.push({ path, size: info.size, mtimeMs: info.mtimeMs })
   }
   return files
 }
 
-/** The directories directly under `dir`; a missing `dir` has none. */
-async function subdirs(dir: string): Promise<(Dated & { readonly path: string })[]> {
-  const names = await readdir(dir).catch((error: unknown) => {
-    if (isMissing(error)) return [] as string[]
-    throw error
-  })
-  const dirs: (Dated & { readonly path: string })[] = []
-  for (const name of names) {
-    const path = join(dir, name)
-    const info = await stat(path)
-    if (info.isDirectory()) dirs.push({ name, path, mtimeMs: info.mtimeMs })
-  }
-  return dirs
+/** The newest file's mtime; an empty directory has none, so it ranks oldest. */
+function newestMtime(files: readonly File[]): number {
+  return files.reduce((newest, file) => Math.max(newest, file.mtimeMs), 0)
 }
 
-/** The label `.basalt/shots/last.json` names, which a run still reads; none when the file is absent. */
-async function pinnedLabels(root: string): Promise<Set<string>> {
-  const text = await readFile(join(root, '.basalt/shots/last.json'), 'utf8').catch(
-    (error: unknown) => {
+async function childDirs(dir: string): Promise<string[]> {
+  const dirs: string[] = []
+  for (const name of await namesIn(dir)) {
+    const info = await stat(join(dir, name)).catch((error: unknown) => {
       if (isMissing(error)) return null
       throw error
-    },
-  )
-  if (text === null) return new Set()
-  const out = (JSON.parse(text) as { out?: unknown }).out
-  const label = typeof out === 'string' ? labelOf(out) : null
-  return new Set(label ? [label] : [])
+    })
+    if (info?.isDirectory()) dirs.push(name)
+  }
+  return dirs
 }
 
 export async function retainOutput(
@@ -119,31 +111,34 @@ export async function retainOutput(
   const parity = join(root, '.design-parity')
   const shots = join(root, '.evidence', 'v3-shots')
 
-  const labelRemovals = labelsToRemove(await subdirs(parity), keep, await pinnedLabels(root))
-  const labelFiles = (
-    await Promise.all(labelRemovals.map((name) => filesUnder(join(parity, name))))
-  ).flat()
+  const labels = await Promise.all(
+    (await childDirs(parity)).map(async (name) => {
+      const files = await filesUnder(join(parity, name))
+      return { name, mtimeMs: newestMtime(files), files }
+    }),
+  )
+  const labelRemovals = labelsToRemove(labels, keep)
+  const labelFiles = labels
+    .filter((label) => labelRemovals.includes(label.name))
+    .flatMap((label) => label.files)
 
-  const folders: (Dated & {
-    readonly path: string
-    readonly pngs: File[]
-    readonly dist: File[]
-  })[] = []
-  for (const dir of await subdirs(shots)) {
-    const files = await filesUnder(dir.path)
+  const folders: (Dated & { readonly pngs: File[]; readonly dist: File[] })[] = []
+  for (const name of await childDirs(shots)) {
+    const files = await filesUnder(join(shots, name))
     const pngs = files.filter((file) => file.path.endsWith('.png'))
-    const dist = files.filter((file) => file.path.startsWith(join(dir.path, 'dist') + '/'))
-    if (pngs.length > 0 || dist.length > 0) folders.push({ ...dir, pngs, dist })
+    const dist = files.filter((file) => file.path.startsWith(join(shots, name, 'dist') + '/'))
+    if (pngs.length > 0 || dist.length > 0) {
+      folders.push({ name, mtimeMs: newestMtime(files), pngs, dist })
+    }
   }
   const trimmed = new Set(foldersToTrim(folders, keep))
   const trimmedFolders = folders.filter((folder) => trimmed.has(folder.name))
   const shotFiles = trimmedFolders.flatMap((folder) => [...folder.pngs, ...folder.dist])
-  const distDirs = trimmedFolders.map((folder) => join(folder.path, 'dist'))
 
   if (opts.apply) {
     for (const name of labelRemovals) await rm(join(parity, name), { recursive: true, force: true })
-    for (const dir of distDirs) await rm(dir, { recursive: true, force: true })
     for (const folder of trimmedFolders) {
+      await rm(join(shots, folder.name, 'dist'), { recursive: true, force: true })
       for (const png of folder.pngs) await rm(png.path, { force: true })
     }
   }
