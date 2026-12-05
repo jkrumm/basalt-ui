@@ -117,7 +117,8 @@ describe('table.css', () => {
   // 10,815 with a loading phone row's bars sized and on their value's line in the four tiers (Issue 4891).
   // 10,878 with the message row of an empty or failed phone list drawing no divider (Issue 4948).
   // 10,889 with the kit ring on a focused row (Issue 4948).
-  test('stays small: under 10,900 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(10_900)
+  // 11,011 with a row state's text spoken once and its copies hidden in the four tiers (Issue 5088).
+  test('stays small: under 11,050 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(11_050)
   })
 })
