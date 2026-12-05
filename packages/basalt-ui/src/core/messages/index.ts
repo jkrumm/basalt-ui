@@ -48,6 +48,8 @@ import { kanban } from './kanban'
 import type { KanbanMessages } from './kanban'
 import { lists } from './lists'
 import type { ListsMessages } from './lists'
+import { lightbox } from './lightbox'
+import type { LightboxMessages } from './lightbox'
 import { live } from './live'
 import type { LiveMessages } from './live'
 import { mark } from './mark'
@@ -73,6 +75,7 @@ export type BasaltMessages = SelectMessages &
   MenuMessages &
   MarkMessages &
   DialogsMessages &
+  LightboxMessages &
   BaseMessages &
   DateMessages &
   CardsMessages &
@@ -103,6 +106,7 @@ export type BasaltMessages = SelectMessages &
 export const en: BasaltMessages = {
   ...select,
   ...dialogs,
+  ...lightbox,
   ...base,
   ...date,
   ...cards,

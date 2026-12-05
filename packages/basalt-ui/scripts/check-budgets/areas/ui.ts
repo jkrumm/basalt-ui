@@ -60,6 +60,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   field: 15000, // 13972 B
   input: 10000, // 9326 B
   kbd: 5500, // 5000 B
+  lightbox: 33500, // 32002 B: the viewer, the Dialog title and close it composes, and the Button
   menu: 92500, // 92351 B with the built-in strings in the message catalogue (Issue 3945); 92400 -> 92500 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
   // 10500 -> 12100 (Issue 3614): 12026 B measured, +~1.5 KB gz: the target tick, the segments and parts forms and their share of the focus store.
   meter: 12500, // 12403 B with `segment` in the cn theme (Issue 4250)

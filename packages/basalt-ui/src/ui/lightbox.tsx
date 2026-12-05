@@ -5,7 +5,7 @@ import type { KeyboardEvent, PointerEvent, ReactElement, ReactNode } from 'react
 import { cn } from '../core/cn'
 import { ControlScopeProvider } from '../core/control-scope'
 import { common } from '../core/messages/common'
-import { dialogs } from '../core/messages/dialogs'
+import { lightbox } from '../core/messages/lightbox'
 import { useMessages } from '../core/messages/use-messages'
 import { Button } from './button'
 import { DialogClose, DialogTitle } from './dialog'
@@ -116,7 +116,7 @@ export function Lightbox({
   label,
   thumbnails,
 }: LightboxProps): ReactElement | null {
-  const t = useMessages(dialogs, common)
+  const t = useMessages(lightbox, common)
   const start = useRef<{ x: number; y: number; id: number } | null>(null)
   const strip = useRef<HTMLUListElement | null>(null)
   const last = items.length - 1

@@ -10,6 +10,7 @@ const SRC = join(MESSAGES, '..', '..')
 const AREAS = [
   'select',
   'dialogs',
+  'lightbox',
   'base',
   'date',
   'cards',
@@ -76,7 +77,7 @@ const KEPT_APART: { keys: string[]; reason: string }[] = [
 
 /** An area whose keys carry component prefixes (`dialog.close`, `combobox.create`) rather than the area's own name. */
 const PREFIXES: Record<string, string[]> = {
-  dialogs: ['dialog', 'sheet', 'toast', 'lightbox'],
+  dialogs: ['dialog', 'sheet', 'toast'],
   select: ['combobox'],
 }
 
