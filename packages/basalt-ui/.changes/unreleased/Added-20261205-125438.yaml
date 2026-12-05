@@ -1,0 +1,5 @@
+kind: Added
+body: 'EventList takes bodyRows: ''fit'': the body is as tall as its entries, with no fixed height and no inner scroll, so a short note list draws no empty space and a long one reads whole in the page''s own scroll'
+time: 2026-12-05T12:54:38.384482+01:00
+custom:
+    Issues: "5045"

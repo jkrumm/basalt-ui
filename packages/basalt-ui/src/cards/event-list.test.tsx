@@ -278,6 +278,26 @@ describe('EventList', () => {
   })
 })
 
+describe("EventList body 'fit'", () => {
+  test('a fit body has no fixed height: a short feed draws no empty space, a long one every row', () => {
+    const short = draw({ items: EVENTS.slice(0, 2), bodyRows: 'fit' })
+    expect(short.container.querySelector<HTMLElement>('[data-slot="inset"]')?.style.height).toBe('')
+    const long = draw({ items: many(12), bodyRows: 'fit' })
+    expect(long.container.querySelector<HTMLElement>('[data-slot="inset"]')?.style.height).toBe('')
+    expect(rowIds(long.container)).toHaveLength(12)
+  })
+
+  test('a fit body has no inner scroll; the default body still scrolls inside its box', () => {
+    const fit = draw({ items: many(12), bodyRows: 'fit' })
+    const scroll = fit.container.querySelector('[data-slot="list-scroll"]')
+    expect(scroll?.className).not.toContain('overflow-y-auto')
+    const fixed = draw({ items: many(12) })
+    expect(fixed.container.querySelector('[data-slot="list-scroll"]')?.className).toContain(
+      'overflow-y-auto',
+    )
+  })
+})
+
 describe('EventList paging', () => {
   test('shows pageSize rows, then "Show more" adds a page and counts what is left', () => {
     const { container, getByRole } = draw({ items: many(60), pageSize: 25 })

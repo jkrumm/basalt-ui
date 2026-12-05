@@ -16,9 +16,9 @@ actor and a sentence on line one, the time, a body and chips on line two. An ite
 `onClick` opens from anywhere on its row, and one dated by a day (`at: '2026-07-18'`) draws no time.
 A long body under a title folds to one line with an expander; an entry with no `title` is its body,
 printed whole with its line breaks. A `status` is the entry's verdict beside its time. It reads in
-order; a table compares rows. It holds one body height at every phase and scrolls past `bodyRows`. It
+order; a table compares rows. By default it holds one body height at every phase and scrolls past `bodyRows`. It
 never windows: it shows `pageSize` rows and a "Show more" control, and warns once in development
-above 200 rows.
+above 200 rows. `bodyRows: 'fit'` drops the fixed body for a feed as tall as its entries.
 Context menu: a right click, a long press or Shift+F10 on an event lists its `actions`, then Open
 for one with `href` or `onClick`, Open in new tab and Copy link for one with `href`; an event with
 none of them keeps the browser's menu.
@@ -37,7 +37,7 @@ EventList(props: EventListProps): ReactElement
   empty?: Empty | null
   items: readonly EventListItem[]  // Events in display order: the list never re-sorts
   actions?: readonly Action<EventListItem>[]  // What an event offers: a right click, a long press and Shift+F10 on it list these
-  bodyRows?: number  // The body holds this many rows of height at every phase; more rows scroll
+  bodyRows?: number | "fit"  // A number holds that many rows of height at every phase; more rows scroll
   pageSize?: number  // Rows shown before, and added by each "Show more"
   group?: "day" | "period"  // How the feed is headed: `day` (default) is one header per day, Today and Yesterday first; `period` is This week, Earlier this month, then each month by name and each earlier year
   weekStartsOn?: 0 | 2 | 3 | 1 | 4 | 5 | 6  // The first day of the week for `group="period"`, 0 for Sunday

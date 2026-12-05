@@ -95,8 +95,12 @@ export type EventListProps = FrameHead &
      * an event keeps the browser's menu.
      */
     actions?: readonly Action<EventListItem>[] | undefined
-    /** The body holds this many rows of height at every phase; more rows scroll. Default 5. */
-    bodyRows?: ListRows
+    /**
+     * A number holds that many rows of height at every phase; more rows scroll. Default 5. `'fit'` sizes
+     * the body to its entries instead: no fixed height and no inner scroll, so a short feed draws no
+     * empty space and a long one reads whole in the page's own scroll.
+     */
+    bodyRows?: ListRows | 'fit'
     /** Rows shown before, and added by each "Show more". Default 25. */
     pageSize?: number
     /**
@@ -245,9 +249,9 @@ function EventSkeleton({ rows }: { rows: number }): ReactElement {
  * `onClick` opens from anywhere on its row, and one dated by a day (`at: '2026-07-18'`) draws no time.
  * A long body under a title folds to one line with an expander; an entry with no `title` is its body,
  * printed whole with its line breaks. A `status` is the entry's verdict beside its time. It reads in
- * order; a table compares rows. It holds one body height at every phase and scrolls past `bodyRows`. It
+ * order; a table compares rows. By default it holds one body height at every phase and scrolls past `bodyRows`. It
  * never windows: it shows `pageSize` rows and a "Show more" control, and warns once in development
- * above 200 rows.
+ * above 200 rows. `bodyRows: 'fit'` drops the fixed body for a feed as tall as its entries.
  * Context menu: a right click, a long press or Shift+F10 on an event lists its `actions`, then Open
  * for one with `href` or `onClick`, Open in new tab and Copy link for one with `href`; an event with
  * none of them keeps the browser's menu.
@@ -267,7 +271,8 @@ function EventSkeleton({ rows }: { rows: number }): ReactElement {
  */
 export function EventList(props: EventListProps): ReactElement {
   const { items, pageSize = DEFAULT_PAGE, now, phase, empty } = props
-  const rows = listRows(props.bodyRows)
+  const fit = props.bodyRows === 'fit'
+  const rows = listRows(typeof props.bodyRows === 'number' ? props.bodyRows : undefined)
   const { title, subtitle, icon, info, headingLevel } = props
   const f = useFormat()
   const { timeZone } = useIntl()
@@ -319,7 +324,7 @@ export function EventList(props: EventListProps): ReactElement {
           {...(info !== undefined && { info })}
           {...(headingLevel !== undefined && { headingLevel })}
         />
-        <Inset className="flex grow flex-col" style={bodyHeight(rows, 14)}>
+        <Inset className="flex grow flex-col" style={fit ? undefined : bodyHeight(rows, 14)}>
           <CardPhase
             phase={phase}
             empty={emptyState}
@@ -327,7 +332,7 @@ export function EventList(props: EventListProps): ReactElement {
             className="flex flex-1 flex-col"
           >
             {() => (
-              <ScrollRegion label={title}>
+              <ScrollRegion label={title} fit={fit}>
                 {groups.map((g) => {
                   const headerId = `${labelId}-${g.id}`
                   return (
