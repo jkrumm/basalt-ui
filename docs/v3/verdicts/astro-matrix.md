@@ -48,10 +48,10 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | bar-list | BarList | clean | no directive | 112.1 kB | 40.9 kB | 40.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
 | chain-view | ChainView | clean | client:visible | 100.2 kB | 29.0 kB | 40.6 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 27.9 kB further (client:idle above the fold). |
 | data-panel | DataPanel | clean | no directive | 109.5 kB | 38.3 kB | 40.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: the card frame and its body list are drawn at rest. |
-| event-list | EventList | clean | client:visible | 106.6 kB | 35.4 kB | 40.6 kB | Static picture first, the island adds behaviour: "Show more" pages the feed; the first page is the static picture. client:visible, up to 35.4 kB further (client:idle above the fold). |
+| event-list | EventList | clean | client:visible | 108.9 kB | 37.6 kB | 40.6 kB | Static picture first, the island adds behaviour: "Show more" pages the feed; the first page is the static picture. client:visible, up to 37.6 kB further (client:idle above the fold). |
 | kanban-card | KanbanCard | clean | client:visible | 103.0 kB | 31.7 kB | 40.6 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 31.7 kB further (client:idle above the fold). |
 | row-list | RowList | clean | client:visible | 112.9 kB | 41.7 kB | 40.6 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 41.7 kB further (client:idle above the fold). |
-| step-rail | StepRail | clean | no directive | 81.2 kB | 10.0 kB | 40.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: bars scaled to the longest step are drawn at rest; it never animates. |
+| step-rail | StepRail | clean | no directive | 82.6 kB | 11.4 kB | 40.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: bars scaled to the longest step are drawn at rest; it never animates. |
 | lines | Lines | differs | client:visible | 207.8 kB | 136.6 kB | 43.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | bars | Bars | differs | client:visible | 207.7 kB | 136.5 kB | 43.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.5 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | cartesian-chart | CartesianChart | differs | client:visible | 207.7 kB | 136.5 kB | 43.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.5 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
@@ -118,7 +118,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
 | ui | 26 | 0 | 144.0 kB | 262.4 kB | 262.3 kB | 262.3 kB |
-| cards | 9 | 0 | 144.5 kB | 161.5 kB | 161.4 kB | 161.4 kB |
+| cards | 9 | 0 | 144.5 kB | 163.5 kB | 163.4 kB | 163.4 kB |
 | table | 4 | 0 | 369.1 kB | 386.7 kB | 386.6 kB | 386.6 kB |
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
 | page | 19 | 0 | 218.7 kB | 313.9 kB | 313.9 kB | 409.6 kB |
@@ -173,10 +173,10 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - bar-list: the budgets of the whole run, measured on CI after ee93c77d2 raised only the parts it reached: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts (Issue 4532)
 - chain-view: the Button cva table gained the key and pad sizes and the round shape, 101571 B and 28647 B gzip measured on CI (Issue 4708)
 - data-panel: the budgets of the whole run, measured on CI after ee93c77d2 raised only the parts it reached: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts (Issue 4532)
-- event-list: the budgets of the whole run, measured on CI after ee93c77d2 raised only the parts it reached: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts (Issue 4532)
+- event-list: Issue 4944: EventList items take href or onClick (link, standard menu actions) and a calendar day (zoned conversion), shared with step-rail through the event model chunk
 - kanban-card: the budgets of the whole run, measured on CI after ee93c77d2 raised only the parts it reached: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts (Issue 4532)
 - row-list: RowList inlineActions: icon buttons at a row's end bring the Button primitive (Base UI button) into the row-list island, +4.9 KB gzip; the rest of the change is about 0.3 KB
-- step-rail: the budgets of the whole run, measured on CI after ee93c77d2 raised only the parts it reached: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts (Issue 4532)
+- step-rail: Issue 4944: EventList items take href or onClick (link, standard menu actions) and a calendar day (zoned conversion), shared with step-rail through the event model chunk
 - lines: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - bars: the budgets of the whole run, measured on CI after ee93c77d2 raised only the parts it reached: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts (Issue 4532)
 - cartesian-chart: the budgets of the whole run, measured on CI after ee93c77d2 raised only the parts it reached: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts (Issue 4532)
@@ -236,7 +236,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - form-layout: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts reach the form and host parts too (Issue 4532, measured on CI)
 - stepper: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts reach the form and host parts too (Issue 4532, measured on CI)
 - family ui: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
-- family cards: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
+- family cards: Issue 4944: EventList items take href or onClick (link, standard menu actions) and a calendar day (zoned conversion), shared with step-rail through the event model chunk
 - family table: common.retryOn joins the shared message table the table error arm reads (Issue 4315)
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family page: the phone More predicate and its favorites read add 34 B to the shared page family's JavaScript when every page of the family loads together (issue_4706)
