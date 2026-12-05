@@ -139,6 +139,7 @@ describe('zero false drift', () => {
     run(dir)
     expect(existsSync(join(dir, '.claude'))).toBe(false)
     expect(read(dir, 'AGENTS.md')).toContain('Profile: tokens')
+    expect(read(dir, 'AGENTS.md')).toContain('tokens only')
   })
 
   it('renders rule paths from the declared roots, sorted, and `.` as **', () => {
