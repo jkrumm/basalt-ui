@@ -89,6 +89,7 @@
         "InputGroup": "div",
         "Inset": "div",
         "Kbd": "kbd",
+        "Lightbox": "div",
         "MenuCheckboxItem": "MenuCheckboxItem",
         "MenuContent": "div",
         "MenuGroup": "div",
