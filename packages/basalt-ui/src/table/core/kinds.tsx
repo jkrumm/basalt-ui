@@ -160,9 +160,11 @@ export type EntityOptions<T> = CommonOptions & {
   /**
    * `'content'` sizes the column to its widest loaded value, name or sub line (floor 18ch, cap
    * 40ch), instead of a flexible share of what the other columns leave. As the table's identity column
-   * it narrows to 24ch before another column leaves a narrow table.
+   * it narrows to 24ch before another column leaves a narrow table. A number is the column's floor
+   * in `ch` (default 18, never under its header): it still takes a share of the free width, so a
+   * name column in a 350 px card asks for 8 and the columns beside it keep their room.
    */
-  width?: 'content'
+  width?: 'content' | number
 }
 export type TextOptions = CommonOptions & {
   filter?: 'text'
@@ -365,6 +367,11 @@ export type MeterPartOption<T> = {
  * the share (0 to 1); `filter: 'range'` otherwise filters over the meter's own scale, 0 to `max`.
  */
 export type MeterOptions<T = unknown> = CommonOptions & {
+  /**
+   * The column's width in `ch` (default 14, never under its header). A meter that must share a
+   * 350 px card with a name and a text column asks for 8.
+   */
+  width?: number
   max?: number | ((row: T) => number | null | undefined)
   format?: (value: number) => string
   sentence?: (row: T) => string
@@ -859,6 +866,7 @@ const OPTION_KEYS: Readonly<
   meter: {
     allowed: [
       ...COMMON,
+      'width',
       'max',
       'format',
       'sentence',
@@ -1010,6 +1018,17 @@ function validate(kind: KindName, id: string, options: object | undefined): void
   for (const key of required) {
     if (given[key] === undefined) fail(kind, id, `needs the option "${key}"`)
   }
+  const width = given['width']
+  const widthOk =
+    width === undefined ||
+    (width === 'content' && kind === 'entity') ||
+    (typeof width === 'number' && Number.isFinite(width) && width > 0)
+  if (!widthOk)
+    fail(
+      kind,
+      id,
+      `got width=${JSON.stringify(width)}; expected ${kind === 'entity' ? '"content" or ' : ''}a width in ch above 0`,
+    )
   if (
     (kind === 'date' || kind === 'relativeTime' || kind === 'countdown') &&
     given['filter'] === 'range'
@@ -1458,6 +1477,9 @@ export function col<T>(): Col<T> {
           ...(o?.href !== undefined && { address: o.href }),
           filter: o?.filter === 'text' ? 'contains' : null,
           ...(o?.sub !== undefined && { sub: true }),
+          ...(typeof o?.width === 'number' && {
+            width: floorOf({ ch: o.width, flex: true }, labelOf(o.header) ?? humanize(o.id ?? key)),
+          }),
           ...(o?.width === 'content' && {
             content: {
               measure: (row: T) =>
@@ -2079,6 +2101,7 @@ export function col<T>(): Col<T> {
             ...((strip || o?.fraction === true || o?.target !== undefined) && {
               width: floorOf({ ch: o?.parts === undefined ? 13 : 14, flex: false }, label),
             }),
+            ...(o?.width !== undefined && { width: floorOf({ ch: o.width, flex: false }, label) }),
             ...(o?.filter === 'range' &&
               rangeFilter<T>({
                 filter: 'range',

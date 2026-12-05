@@ -23,8 +23,15 @@ import { useLocale } from '../core/use-locale'
 import { Button } from '../ui/button'
 import { Card, CardPhase, Inset } from '../ui/card'
 import { Status } from '../ui/status'
-import { bodyHeight, listRows, ROW_STEP, ScrollRegion } from './bar-list-scroll'
-import type { ListRows } from './bar-list-scroll'
+import {
+  bodyHeight,
+  detailClass,
+  growsBody,
+  listRows,
+  ROW_STEP,
+  ScrollRegion,
+} from './bar-list-scroll'
+import type { DetailLines, ListRows } from './bar-list-scroll'
 import type { CardTarget, FrameHead } from './contract'
 import { linkedList, linkedRow, useRowsLink } from './list-focus'
 
@@ -39,8 +46,20 @@ export type RowListItem = CardTarget & {
   label: string
   /** A muted word after the label on the same line (a stage, a kind). */
   meta?: string
-  /** A muted second line under the label; it truncates. Use `lines={2}` on the list. */
+  /**
+   * A muted second line under the label. One line that truncates unless `detailLines` lets it wrap;
+   * use `lines={2}` on the list.
+   */
   detail?: string
+  /**
+   * Let the `detail` wrap onto 2 to 6 lines, ending in an ellipsis past them, or onto as many as it
+   * needs (`'all'`): a row of names that must all be read. A list whose rows all fit `bodyRows`
+   * grows to hold them; a longer one keeps its height and scrolls.
+   *
+   * @example
+   * { label: '5', detail: 'Ana, Ben, Cy, Dee, Eli, Fay, Gus, Hal', detailLines: 'all' }
+   */
+  detailLines?: DetailLines
   /** The figure at the row's end, printed as given (format it yourself). */
   value?: string
   /** A muted second line under `value`. Use `lines={2}` on the list. */
@@ -217,7 +236,11 @@ function Row({ item, mono, lines, current }: RowProps): ReactElement {
           )}
         </span>
         {item.detail !== undefined && (
-          <span data-slot="row-list-detail" className="truncate text-xs text-muted-foreground">
+          <span
+            data-slot="row-list-detail"
+            className={cn('text-xs text-muted-foreground', detailClass(item.detailLines))}
+            {...(item.detailLines !== undefined && { title: item.detail })}
+          >
             {item.detail}
           </span>
         )}
@@ -239,7 +262,7 @@ function Row({ item, mono, lines, current }: RowProps): ReactElement {
       )}
     </>
   )
-  const row = cn(ROW_BASE, ROW_HEIGHT[lines])
+  const row = cn(ROW_BASE, ROW_HEIGHT[lines], item.detailLines !== undefined && 'py-1.5')
   if (item.href !== undefined) {
     return (
       <AppLink
@@ -349,7 +372,11 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
         />
         <Inset
           className={cn('flex grow flex-col', lines === 1 && ROW_STEP)}
-          style={bodyHeight(rows, lines === 1 ? 'var(--basalt-card-bar-row)' : 12)}
+          style={bodyHeight(
+            rows,
+            lines === 1 ? 'var(--basalt-card-bar-row)' : 12,
+            growsBody(items, rows),
+          )}
         >
           <HostTitleContext.Provider value={title}>
             <CardPhase

@@ -164,6 +164,8 @@ export type TableModel<T> = {
   toggleGroup(value: string): void
   /** Nested rows (`nested`, client mode): the items carry their `tree` place and the table is a tree grid. */
   nested: boolean
+  /** Nested rows below the root draw nothing where a value is absent (`nested.blank`), not the dash. */
+  blankAbsent: boolean
   /** Opens or closes a nested row. */
   toggleRow(id: string): void
   server: boolean
@@ -1055,6 +1057,7 @@ export function useDataTable<
       state.setDisplay({ collapsed: toggled(display.collapsed, value) })
     },
     nested: nestedRows,
+    blankAbsent: nestedRows && options.nested?.blank === true,
     toggleRow(id) {
       const tree = treeOf(id)
       if (tree === undefined || tree.pinned) return
