@@ -33,3 +33,25 @@
 - A plan row whose facts are only `brief: <path>` (and an optional `note`): that file on master is your complete
   brief. Read it first, ship by stating each of its `acceptance` lines met or not met, and where it conflicts with
   `docs/v3/ARCHITECTURE.md`, the architecture wins and the PR says so.
+
+## Screenshots and visual checks without a dev server
+
+A "screenshot", "before/after picture" or "visual check" acceptance line is met by `basalt-ui shot` on a built playground. Nothing here starts a server: `--dist` serves the built directory itself.
+
+```bash
+make build                                              # the package; the playground reads its dist
+bun --filter @basalt-ui/playground build                # apps/playground/dist
+cd apps/playground && ./node_modules/.bin/basalt-ui shot /kit/forms/choices --dist dist --out shots-<n>
+./node_modules/.bin/basalt-ui shot detect --out shots-<n>   # no browser: the deterministic pass
+```
+
+Run the builds and the shot in a slot (`factory slot run --name '<label>' -- <cmd>`). Rebuild before each round: the playground shows the package's dist, not its source.
+
+- `--out` must not exist yet; each round takes a fresh `shots-<n>` (gitignored by `apps/playground/.gitignore`).
+- Pictures land in `apps/playground/shots-<n>/png/`, named `<route>__<section or anchor>__<light|dark>__<viewport>__<state>.png`: `rest`, `hover`, `focus` for each anchor at 1800x1200 and 390x844, plus a `sheet.png` per section. `board.html` and `metrics.json` sit beside them; `detect.json` lands there from the detect pass.
+- ChoiceCard, as proof: the route `/kit/forms/choices` shows the `card` variant in its "Choice cards" section (the fourth section), so the focus ring is `apps/playground/shots-<n>/png/kit-forms-choices-0db3ad__section-4-562f24__light__1800x1200__focus.png` (and the `dark` and `390x844` siblings).
+- A before/after pair: shoot before the change (`--out shots-before`), change and rebuild, shoot again (`--out shots-after`). Name both paths in the ship.
+- `shot detect` exits 2 on a P0 or P1 finding (an off-scale value, document overflow, a state crop equal to rest); P2 and P3 are listed and do not fail.
+- A route that needs a real app is `--api` and `--local-storage` on the same command (see `basalt-ui shot --help`); the playground needs neither.
+
+If a route cannot be shot this way, a visual acceptance line is met by the layout test for the file (`packages/basalt-ui/tests/layout/*.layout.test.ts`, run with `make layout-fast`) and the quality matrix (`make quality-matrix BASALT_MATRIX_ROUTES=<route>`), and the ship says which.
