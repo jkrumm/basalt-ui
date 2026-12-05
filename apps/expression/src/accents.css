@@ -2,7 +2,7 @@
 /* basalt-ui 3.10.0 — `basalt-ui tokens:css --accents violet,rose,orange,green,teal` */
 :root[data-accent='violet']:not([data-theme]),
 :root[data-accent='violet'][data-theme='light'] {
-  --basalt-brand: #7848c2;
+  --basalt-brand: #7646c0;
   --basalt-brand-fill: #8856d2;
   --basalt-info: #7343bd;
   --basalt-chart-1: #8856d2;
@@ -48,7 +48,7 @@
 }
 :root[data-accent='rose']:not([data-theme]),
 :root[data-accent='rose'][data-theme='light'] {
-  --basalt-brand: #b23544;
+  --basalt-brand: #b03343;
   --basalt-brand-fill: #c34551;
   --basalt-info: #ad2f40;
   --basalt-chart-1: #c34551;
@@ -100,7 +100,7 @@
 }
 :root[data-accent='orange']:not([data-theme]),
 :root[data-accent='orange'][data-theme='light'] {
-  --basalt-brand: #a84415;
+  --basalt-brand: #a54212;
   --basalt-brand-fill: #b95222;
   --basalt-info: #a23f0f;
   --basalt-chart-1: #b95222;
@@ -152,7 +152,7 @@
 }
 :root[data-accent='green']:not([data-theme]),
 :root[data-accent='green'][data-theme='light'] {
-  --basalt-brand: #1b7135;
+  --basalt-brand: #187034;
   --basalt-brand-fill: #2d8043;
   --basalt-info: #146d31;
   --basalt-chart-1: #2d8043;
@@ -204,7 +204,7 @@
 }
 :root[data-accent='teal']:not([data-theme]),
 :root[data-accent='teal'][data-theme='light'] {
-  --basalt-brand: #066f66;
+  --basalt-brand: #016d64;
   --basalt-brand-fill: #217e74;
   --basalt-info: #006b61;
   --basalt-chart-1: #217e74;

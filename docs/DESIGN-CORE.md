@@ -136,19 +136,20 @@ Worked rule: a multi-toggle bar chart colours bars `isMulti ? series.x : BASALT.
 - **A page is padded or `fill`.** A dashboard, a form and a settings page keep the gutter and sit
   their cards on the surface. A list, a split page and a canvas fill: no gutter, the band flush, the
   one main part (a `DataTable`, a `SplitPage`, a map) edge to edge with no card around it.
-- **Depth = one hairline ring, never a ground contrast.** Elevation tiers:
+- **Depth = one hairline ring and one surface step.** Elevation tiers:
 
-  | Level        | Treatment                                              | Use                                    |
-  | ------------ | ------------------------------------------------------ | -------------------------------------- |
-  | 0 (flat)     | No edge                                                | Body text, the frame, the work surface |
-  | 1 (card)     | `card` + `shadow-card` (a 1 px hairline ring, no drop) | Cards, sections' frames, chart cards   |
-  | 2 (floating) | `raised` + `shadow-raised` or `shadow-overlay`         | Menus, popovers, tooltips, open panels |
-  | 3 (focus)    | 2px primary outline                                    | Focused input / control                |
+  | Level        | Treatment                                          | Use                                    |
+  | ------------ | -------------------------------------------------- | -------------------------------------- |
+  | 0 (flat)     | No edge                                            | Body text, the frame, the work surface |
+  | 1 (card)     | `card-face` + `shadow-card` (a 1 px ring, no drop) | Cards, sections' frames, chart cards   |
+  | 2 (floating) | `raised` + `shadow-raised` or `shadow-overlay`     | Menus, popovers, tooltips, open panels |
+  | 3 (focus)    | 2px primary outline                                | Focused input / control                |
 
   `Card` and every frame on it default to the `shadow-card` token: the 1 px ring lives in the shadow,
-  so it costs no geometry and a card's inset stays concentric. A card on the work surface has the
-  surface's own colour, so it reads by that ring and never by a grey ground behind it; inside a
-  card a sub-panel is `inset`. Never add a `border` beside `shadow-card`: two edges.
+  so it costs no geometry and a card's inset stays concentric. A card on the work surface paints
+  `card-face`, a small step darker than the surface in both schemes; inside a card a sub-panel is `inset`,
+  a step darker again (`face-step-*`, `card-step-*` in `tokens/gates.ts`). Never add a `border` beside
+  `shadow-card`: two edges.
 
 - **Tight radii.** Small radii read precise, not soft; nested surfaces step by at least 3 px. Fixed values with no
   knob. Values: § Scales.
