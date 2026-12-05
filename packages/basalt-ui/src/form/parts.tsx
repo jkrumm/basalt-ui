@@ -18,6 +18,21 @@ import { useFieldContext, useFormContext } from './contexts'
 export type BoundFormFieldProps<T> = Omit<FormFieldProps<T>, 'field' | 'control'>
 
 /**
+ * The messages a field shows. A form-level schema checks every field when one is left, so its blur or
+ * dynamic verdict on a field that was not left itself waits for that field's own blur or a submit.
+ */
+function useOwnErrors(field: ReturnType<typeof useFieldContext>): unknown[] {
+  const submitted = useStore(field.form.store, (state) => state.submissionAttempts > 0)
+  const { errors, errorMap, errorSourceMap, isBlurred } = field.state.meta
+  if (submitted || isBlurred) return errors
+  const painted = (['onBlur', 'onDynamic'] as const).filter((key) => errorSourceMap[key] === 'form')
+  if (painted.length === 0) return errors
+  return Object.entries(errorMap)
+    .filter(([key, error]) => error !== undefined && !(painted as string[]).includes(key))
+    .map(([, error]) => error as unknown)
+}
+
+/**
  * The label, the description and the first error of the enclosing `form.AppField`'s field.
  *
  * @example
@@ -25,7 +40,17 @@ export type BoundFormFieldProps<T> = Omit<FormFieldProps<T>, 'field' | 'control'
  */
 export function BoundFormField<T>(props: BoundFormFieldProps<T>): ReactElement {
   const field = useFieldContext<T>()
-  return <FormField<T> {...props} field={field} />
+  const errors = useOwnErrors(field as ReturnType<typeof useFieldContext>)
+  return (
+    <FormField<T>
+      {...props}
+      field={{
+        state: { value: field.state.value, meta: { errors } },
+        handleChange: (next: T) => field.handleChange(next),
+        handleBlur: () => field.handleBlur(),
+      }}
+    />
+  )
 }
 
 export type FormProps = {

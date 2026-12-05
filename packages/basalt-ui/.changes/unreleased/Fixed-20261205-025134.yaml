@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A form''s first press on Save is no longer lost: a field or form error line that appears or leaves when a field is left now waits for the pointer to be released, and a form-level schema no longer shows an error under a field that was not left yet.'
+time: 2026-12-05T02:51:34.79735+01:00
+custom:
+    Issues: "4951"
