@@ -156,7 +156,14 @@ layout('an article clears the sticky page bar', () => {
         )
         const box = target.getBoundingClientRect()
         const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+        // The rail scrolls its own overflow, so its last entry is reachable only if it ends on screen.
+        const rail = wide
+          ? document.querySelector('nav[aria-label="On this page"]')?.parentElement
+          : null
         return {
+          railEnd: rail
+            ? rail.getBoundingClientRect().top + parseFloat(getComputedStyle(rail).maxHeight)
+            : null,
           scrolled: port.scrollTop,
           gap: box.top - bar.getBoundingClientRect().bottom,
           bottom: box.bottom,
@@ -168,6 +175,7 @@ layout('an article clears the sticky page bar', () => {
       expect(geometry.gap).toBeGreaterThanOrEqual(0)
       expect(geometry.bottom).toBeLessThanOrEqual(geometry.viewport)
       expect(geometry.visible).toBe(true)
+      if (geometry.railEnd !== null) expect(geometry.railEnd).toBeLessThanOrEqual(geometry.viewport)
     })
   }
 })
