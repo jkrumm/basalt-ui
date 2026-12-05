@@ -70,7 +70,7 @@ function evaluate(expr: string, scheme: Scheme): Rgba {
 
 function onCard(expr: string, scheme: Scheme): string {
   const { rgb, a } = evaluate(expr, scheme)
-  const card = hexToRgb(token('card', scheme))
+  const card = hexToRgb(token('card-face', scheme))
   return toHex(rgb.map((v, i) => v * a + card[i]! * (1 - a)))
 }
 

@@ -27,12 +27,12 @@ const TOKEN = {
 
 const TONES = Object.keys(TOKEN) as Tone[]
 
-describe('mark tones on card and inset', () => {
+describe('mark tones on card, card face and inset', () => {
   for (const neutral of NEUTRALS) {
     const { colors } = deriveV3({ ...DEFAULT_DERIVE_V3_CONFIG, neutral })
     for (const side of ['light', 'dark'] as const) {
       for (const tone of TONES) {
-        for (const surface of ['card', 'inset'] as const) {
+        for (const surface of ['card', 'card-face', 'inset'] as const) {
           test(`${neutral} ${side} ${tone} on ${surface}`, () => {
             const over = colors[surface][side]
             const ink = colors[TOKEN[tone]][side]

@@ -114,8 +114,8 @@
   padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 1) 0;
   /* The axis baseline: a 1px line painted under the ghosts, not a border (the divider law inventories those). */
   background: linear-gradient(
-      color-mix(in srgb, var(--basalt-ink) 24%, var(--basalt-card)),
-      color-mix(in srgb, var(--basalt-ink) 24%, var(--basalt-card))
+      color-mix(in srgb, var(--basalt-ink) 24%, var(--basalt-card-face)),
+      color-mix(in srgb, var(--basalt-ink) 24%, var(--basalt-card-face))
     )
     bottom / 100% 1px no-repeat;
 }
@@ -124,7 +124,7 @@
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: color-mix(in srgb, var(--basalt-ink) 24%, var(--basalt-card));
+  stroke: color-mix(in srgb, var(--basalt-ink) 24%, var(--basalt-card-face));
   stroke-width: 2px;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -138,7 +138,7 @@
   margin-bottom: var(--basalt-ghost-band-axis, calc(var(--basalt-space) * 6));
   /* stylelint-disable-next-line declaration-property-value-allowed-list -- a mark's corner, below the smallest radius token */
   border-radius: 3px;
-  background: color-mix(in srgb, var(--basalt-ink) 18%, var(--basalt-card));
+  background: color-mix(in srgb, var(--basalt-ink) 18%, var(--basalt-card-face));
 }
 
 /* A pending `Heatmap`: a grid of quiet cells over the plot, the loaded chart's own shape. */
@@ -155,7 +155,7 @@
 .ghostCell {
   /* stylelint-disable-next-line declaration-property-value-allowed-list -- a mark's corner, below the smallest radius token */
   border-radius: 2px;
-  background: color-mix(in srgb, var(--basalt-ink) 12%, var(--basalt-card));
+  background: color-mix(in srgb, var(--basalt-ink) 12%, var(--basalt-card-face));
 }
 
 .ghostBar {
@@ -163,7 +163,7 @@
   min-width: 0;
   /* stylelint-disable-next-line declaration-property-value-allowed-list -- a mark's corner, below the smallest radius token */
   border-radius: 3px 3px 0 0;
-  background: color-mix(in srgb, var(--basalt-ink) 18%, var(--basalt-card));
+  background: color-mix(in srgb, var(--basalt-ink) 18%, var(--basalt-card-face));
 }
 
 /*
@@ -455,7 +455,7 @@
 @container (max-width: 479.9px) {
   :global(.ts-chart text[data-ts-key^='y-tick-label']) {
     paint-order: stroke;
-    stroke: var(--basalt-chart-guide-halo, var(--basalt-card));
+    stroke: var(--basalt-chart-guide-halo, var(--basalt-card-face));
     stroke-width: 4px;
     stroke-linejoin: round;
   }

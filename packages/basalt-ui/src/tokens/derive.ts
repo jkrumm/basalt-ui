@@ -10,7 +10,7 @@
  * vibrancy step, four surfaces, three inks, and a refusal in `gates.ts` instead of a silent bad
  * accent. Nothing in the v3 half imports `palette.ts` or `core.ts`.
  */
-import { deriveChartVars } from './chart-vars'
+import { deriveChartVars, separates } from './chart-vars'
 import { contrastRatio, hctToHex, hexToHct, yToTone } from './hct'
 import { deriveStatusHexes, solveStatusV3, STATUS_HUE, STATUS_STOP } from './status-text'
 import type { ColorPair } from './core'
@@ -544,8 +544,8 @@ type SurfaceStop2x = Exclude<SurfaceKey, RowSurfaceKey>
 
 /**
  * Which 2.x surface stop each v3 surface is, per scheme. Canvas is the 2.x page, so the shell and a
- * v3 page share one ground; inset is the 2.x field (at the page tone in light, recessed in dark: the
- * reading surface); raised is the 2.x elevated control surface. The card shell is the 2.x panel in light,
+ * v3 page share one ground; inset starts at the 2.x field and steps under the canvas
+ * (`INSET_STEP_V3`: the reading surface); raised is the 2.x elevated control surface. The card shell is the 2.x panel in light,
  * the surface the factory console raises its cards on (1.07:1 on the canvas; the subtle band sat
  * 1.02:1 on it, so a light card read as the page), and the 2.x subtle band in dark (DPO 5c).
  */
@@ -566,6 +566,16 @@ export const INK_FROM_2X = {
 /** The 2.x range less its bottom step: at -5 (x0.29) the categorical series no longer separate
  * under protanopia and deuteranopia (`chart-N-cvd-*`), so the emitter would refuse the default seed. */
 export const VIBRANCY_RANGE_V3 = { min: -4, max: 5 } as const
+
+/**
+ * The face of a card: the tone halfway from the shell surface (`card`) to the canvas, so a card reads
+ * off the surface it sits on by lightness and not by its ring alone (owner 2026-12-05, Issue 5016).
+ * Halfway is as far as light goes: a darker face drops muted ink under 7:1.
+ */
+const CARD_FACE_SHARE = 0.5
+
+/** Tones the inset sits under the canvas, so a card's inset body stays apart from the darker card face. */
+const INSET_STEP_V3: Record<Side, number> = { light: 1, dark: 0.75 }
 
 /**
  * The fill of a form field, effective tone (v3 has no level knob). Dark sits two tones above the
@@ -590,6 +600,7 @@ export const COLOR_NAMES_V3 = [
   'inset',
   'field',
   'card',
+  'card-face',
   'raised',
   'segment',
   'ink',
@@ -653,8 +664,14 @@ function clampVibrancy(level: number): number {
   return Number.isFinite(level) ? clamp(level, VIBRANCY_RANGE_V3.min, VIBRANCY_RANGE_V3.max) : 0
 }
 
-export type TextSurfaceV3 = 'canvas' | 'inset' | 'card' | 'raised'
-const TEXT_SURFACES_V3: readonly TextSurfaceV3[] = ['canvas', 'inset', 'card', 'raised']
+export type TextSurfaceV3 = 'canvas' | 'inset' | 'card' | 'card-face' | 'raised'
+const TEXT_SURFACES_V3: readonly TextSurfaceV3[] = [
+  'canvas',
+  'inset',
+  'card',
+  'card-face',
+  'raised',
+]
 
 /** Names of every background a v3 status ink is painted on, in `statusBackgrounds` order. A
  * literal on purpose: a computed module-level constant is a side effect the provider bundle keeps. */
@@ -662,6 +679,7 @@ export const STATUS_BACKGROUND_LABELS: readonly string[] = [
   'canvas',
   'inset',
   'card',
+  'card-face',
   'raised',
   'hover-canvas',
   'selected-canvas',
@@ -669,9 +687,12 @@ export const STATUS_BACKGROUND_LABELS: readonly string[] = [
   'selected-inset',
   'hover-card',
   'selected-card',
+  'hover-card-face',
+  'selected-card-face',
   'tint-canvas',
   'tint-inset',
   'tint-card',
+  'tint-card-face',
   'tint-raised',
 ]
 
@@ -689,7 +710,7 @@ export function statusBackgrounds(args: {
 }): { surface: string; hex: string }[] {
   const { side, surfaces, ink, tone } = args
   const list = TEXT_SURFACES_V3.map((s) => ({ surface: s as string, hex: surfaces[s] }))
-  for (const s of ['canvas', 'inset', 'card'] as const) {
+  for (const s of ['canvas', 'inset', 'card', 'card-face'] as const) {
     list.push({
       surface: `hover-${s}`,
       hex: mixHex(surfaces[s], ink, INK_MIX_PCT.hover[side] / 100),
@@ -741,6 +762,16 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
   for (const [key, from] of Object.entries(INK_FROM_2X))
     colors[key as keyof typeof INK_FROM_2X] = base.ink[from]
   const neutralFamily = NEUTRAL_PRESETS[config.neutral]
+  colors['card-face'] = pair((side) =>
+    mixHex(colors.card[side], colors.canvas[side], CARD_FACE_SHARE),
+  )
+  colors.inset = pair((side) =>
+    hctToHex({
+      hue: neutralFamily.hue,
+      chroma: neutralFamily.chroma,
+      tone: hexToHct(colors.canvas[side]).tone - INSET_STEP_V3[side],
+    }),
+  )
   colors.field = pair((side) =>
     hctToHex({ hue: neutralFamily.hue, chroma: neutralFamily.chroma, tone: FIELD_TONE_V3[side] }),
   )
@@ -762,7 +793,12 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
     const dark = side === 'dark'
     const chroma = dark ? ACCENT_INK_DARK_CHROMA * mult : fillChroma
     const step = dark ? BRAND_INK_TONE_STEP : -BRAND_INK_TONE_STEP
-    const surfaces = [colors.canvas[side], colors.inset[side], colors.card[side]]
+    const surfaces = [
+      colors.canvas[side],
+      colors.inset[side],
+      colors.card[side],
+      colors['card-face'][side],
+    ]
     // The ink also paints the `selected` wash (an accent Badge, an active row): the status inks walk
     // to their floor on it, so the brand ink does too. Selected is the deepest of the row mixes.
     const backgrounds = [
@@ -806,6 +842,7 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
               canvas: colors.canvas[side],
               inset: colors.inset[side],
               card: colors.card[side],
+              'card-face': colors['card-face'][side],
               raised: colors.raised[side],
             },
           }).map((b) => b.hex),
@@ -813,8 +850,7 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
     )
   }
 
-  Object.assign(
-    colors,
+  const viz = (lightInset: string) =>
     deriveChartVars({
       hue: seed.hue,
       fillChroma,
@@ -823,15 +859,22 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
       neutral: NEUTRAL_PRESETS[config.neutral],
       brandFill: colors['brand-fill'],
       surfaces: {
-        light: { canvas: colors.canvas.light, inset: colors.inset.light },
+        light: { canvas: colors.canvas.light, inset: lightInset },
         dark: { canvas: colors.canvas.dark, inset: colors.inset.dark },
       },
       fill: (family) => ({
         hue: FILL_HUE[family],
         chroma: clamp(FILL_CHROMA[family], FILL_CHROMA_MIN, FILL_CHROMA_MAX),
       }),
-    }),
-  )
+    })
+  // The light page has no tone to spare under the marks: where the series no longer separate against
+  // the stepped inset (the lowest vibrancies), the light inset stays at the canvas.
+  let marks = viz(colors.inset.light)
+  if (!separates(marks, 'light')) {
+    colors.inset = { light: colors.canvas.light, dark: colors.inset.dark }
+    marks = viz(colors.inset.light)
+  }
+  Object.assign(colors, marks)
 
   return { accent: config.accent.toLowerCase(), colors }
 }

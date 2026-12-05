@@ -19,9 +19,12 @@ import {
 import { contrastRatio } from './hct'
 
 type Side = 'light' | 'dark'
-type TextSurface = keyof typeof SURFACE_FROM_2X
+type TextSurface = 'canvas' | 'card' | 'card-face' | 'inset'
+/** The text surfaces that are a 2.x stop: the card face and the inset are steps of their own. */
+type Anchored = 'canvas' | 'card'
+const ANCHORED: readonly Anchored[] = ['canvas', 'card']
 const SIDES: readonly Side[] = ['light', 'dark']
-const TEXT: readonly Exclude<TextSurface, 'raised'>[] = ['canvas', 'card', 'inset']
+const TEXT: readonly TextSurface[] = ['canvas', 'card', 'card-face', 'inset']
 const TONES = ['good', 'warn', 'bad'] as const
 
 const v3 = deriveV3().colors
@@ -40,9 +43,12 @@ describe('every v3 role is its 2.x counterpart', () => {
   })
 
   test('surfaces and inks are the 2.x stops, in both schemes', () => {
-    for (const [role, from] of Object.entries(SURFACE_FROM_2X))
+    for (const [role, from] of Object.entries(SURFACE_FROM_2X)) {
+      // The inset starts at the 2.x field and steps under the canvas (Issue 5016).
+      if (role === 'inset') continue
       for (const side of SIDES)
-        expect(v3[role as TextSurface][side]).toBe(x2.surface[from[side]][side])
+        expect(v3[role as Anchored | 'raised'][side]).toBe(x2.surface[from[side]][side])
+    }
     for (const [role, from] of Object.entries(INK_FROM_2X))
       expect(v3[role as keyof typeof INK_FROM_2X]).toEqual(x2.ink[from])
   })
@@ -55,7 +61,7 @@ describe('every v3 role is its 2.x counterpart', () => {
     expect(floor2(console)).toBe(1.06)
     expect(shell).toBeGreaterThanOrEqual(console)
     // The inset stays a distinct step inside the shell.
-    expect(floor2(contrastRatio(v3.inset.light, v3.card.light))).toBe(1.06)
+    expect(floor2(contrastRatio(v3.inset.light, v3.card.light))).toBe(1.09)
   })
 
   test('the brand fill and its label are the 2.x accent fill and on-accent', () => {
@@ -77,10 +83,10 @@ describe('every v3 role is its 2.x counterpart', () => {
 })
 
 describe('text contrast is at least the 2.x pair and never under 4.5:1', () => {
-  test('ink and ink-muted on canvas, card and inset', () => {
+  test('ink and ink-muted on canvas and card', () => {
     for (const side of SIDES)
       for (const [role, from] of Object.entries(INK_FROM_2X))
-        for (const bg of TEXT) {
+        for (const bg of ANCHORED) {
           const now = contrastRatio(v3[role as keyof typeof INK_FROM_2X][side], v3[bg][side])
           const then = contrastRatio(
             x2.ink[from][side],
@@ -91,9 +97,9 @@ describe('text contrast is at least the 2.x pair and never under 4.5:1', () => {
         }
   })
 
-  test('status inks on canvas, card and inset, and the brand ink against the 2.x accent ink', () => {
+  test('status inks on canvas and card, and the brand ink against the 2.x accent ink', () => {
     for (const side of SIDES)
-      for (const bg of TEXT) {
+      for (const bg of ANCHORED) {
         const surface2x = x2.surface[SURFACE_FROM_2X[bg][side]][side]
         for (const tone of TONES) {
           const now = contrastRatio(v3[tone][side], v3[bg][side])
@@ -115,33 +121,43 @@ describe('text contrast is at least the 2.x pair and never under 4.5:1', () => {
           ).toBeGreaterThanOrEqual(4.5)
   })
 
-  // Measured on the default config, floored to two decimals: [canvas, card, inset].
+  test('every ink and tone reads on the card face and the inset', () => {
+    for (const side of SIDES)
+      for (const bg of ['card-face', 'inset'] as const)
+        for (const fg of ['ink', 'ink-muted', 'ink-faint', 'brand', ...TONES] as const)
+          expect(contrastRatio(v3[fg][side], v3[bg][side])).toBeGreaterThanOrEqual(4.5)
+    // Muted ink keeps the class it has on the surface: 7:1 on the card face (Issue 5016).
+    for (const side of SIDES)
+      expect(contrastRatio(v3['ink-muted'][side], v3['card-face'][side])).toBeGreaterThanOrEqual(7)
+  })
+
+  // Measured on the default config, floored to two decimals: [canvas, card, card-face, inset].
   const MEASURED: Record<Side, Record<string, readonly number[]>> = {
     light: {
-      ink: [13.15, 13.99, 13.15],
-      'ink-muted': [6.78, 7.22, 6.78],
-      brand: [5.24, 5.58, 5.24],
-      good: [5.32, 5.66, 5.32],
-      'good-tint': [4.54, 4.8, 4.54],
-      warn: [5.34, 5.68, 5.34],
-      'warn-tint': [4.54, 4.81, 4.54],
-      bad: [5.42, 5.77, 5.42],
-      'bad-tint': [4.54, 4.81, 4.54],
-      info: [5.66, 6.02, 5.66],
-      'info-tint': [4.8, 5.08, 4.8],
+      ink: [13.15, 13.99, 13.63, 12.8],
+      'ink-muted': [6.78, 7.22, 7.03, 6.6],
+      brand: [5.41, 5.75, 5.6, 5.26],
+      good: [5.48, 5.83, 5.67, 5.33],
+      'good-tint': [4.63, 4.94, 4.8, 4.53],
+      warn: [5.44, 5.79, 5.64, 5.3],
+      'warn-tint': [4.63, 4.9, 4.76, 4.5],
+      bad: [5.56, 5.92, 5.76, 5.41],
+      'bad-tint': [4.66, 4.93, 4.8, 4.53],
+      info: [5.66, 6.02, 5.87, 5.51],
+      'info-tint': [4.8, 5.08, 4.94, 4.67],
     },
     dark: {
-      ink: [11.85, 10.17, 11.85],
-      'ink-muted': [10.07, 8.64, 10.07],
-      brand: [8.22, 7.05, 8.22],
-      good: [7.98, 6.84, 7.98],
-      'good-tint': [5.64, 4.9, 5.64],
-      warn: [7.93, 6.81, 7.93],
-      'warn-tint': [5.64, 4.9, 5.64],
-      bad: [7.88, 6.76, 7.88],
-      'bad-tint': [5.6, 4.87, 5.6],
-      info: [8.22, 7.05, 8.22],
-      'info-tint': [5.74, 4.99, 5.74],
+      ink: [11.85, 10.17, 10.92, 12.16],
+      'ink-muted': [10.07, 8.64, 9.28, 10.34],
+      brand: [8.22, 7.05, 7.58, 8.44],
+      good: [7.98, 6.84, 7.35, 8.19],
+      'good-tint': [5.64, 4.9, 5.22, 5.81],
+      warn: [7.93, 6.81, 7.31, 8.14],
+      'warn-tint': [5.64, 4.9, 5.22, 5.81],
+      bad: [7.88, 6.76, 7.26, 8.08],
+      'bad-tint': [5.6, 4.87, 5.18, 5.77],
+      info: [8.22, 7.05, 7.58, 8.44],
+      'info-tint': [5.74, 4.99, 5.31, 5.92],
     },
   }
 

@@ -308,9 +308,9 @@
     --ts-chart-tooltip-border: var(--basalt-hairline);
     --ts-chart-tooltip-shadow: var(--basalt-shadow-overlay);
     --ts-chart-tooltip-border-radius: var(--basalt-radius-ctrl);
-    --ts-chart-crosshair-label-halo: var(--basalt-card);
-    --ts-chart-crosshair-marker-fill: var(--basalt-card);
-    --ts-chart-focus-fill: var(--basalt-card);
+    --ts-chart-crosshair-label-halo: var(--basalt-card-face);
+    --ts-chart-crosshair-marker-fill: var(--basalt-card-face);
+    --ts-chart-focus-fill: var(--basalt-card-face);
   }
 }
 /* chart-engine:end */

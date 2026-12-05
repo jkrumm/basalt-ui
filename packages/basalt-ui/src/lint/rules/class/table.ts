@@ -310,7 +310,7 @@ export const CLASS_RULES = defineRules({
           zonesOff: ZONE_COLOR,
           // A `dark:` token is `dark-fork`'s: one fix at a time, and the recipe fires once it is gone.
           pattern: new RegExp(
-            `^(?!.*(?:^|:)${DARK_VARIANT})(?:.*:)?!?(?:bg-(?:card|inset)|shadow-card|rounded-card)(?:\\/[^\\s!]+)?!?$`,
+            `^(?!.*(?:^|:)${DARK_VARIANT})(?:.*:)?!?(?:bg-(?:card|card-face|inset)|shadow-card|rounded-card)(?:\\/[^\\s!]+)?!?$`,
           ),
           fix: 'Card or Inset own the surface recipe',
           next: 'A reasoned waiver',
