@@ -74,6 +74,8 @@ layout('the media-rail recipe holds its height in every phase', () => {
           ringRoom: Math.min(first.left - box.left, first.top - box.top, box.bottom - first.bottom),
           scrolls: scroller.scrollWidth > scroller.clientWidth + 1,
           pageOverflows: document.documentElement.scrollWidth > window.innerWidth,
+          sizer: getComputedStyle(rail('empty').querySelector('[data-slot="scroll-area"]')!)
+            .visibility,
         }
       })
 
@@ -91,6 +93,7 @@ layout('the media-rail recipe holds its height in every phase', () => {
       expect(probe.ringRoom, 'room for the ring').toBeGreaterThanOrEqual(1)
       expect(probe.scrolls).toBe(true)
       expect(probe.pageOverflows).toBe(false)
+      expect(probe.sizer, 'the sizer row is unseen').toBe('hidden')
 
       await page.raw.focus('[data-rail="ready"] a[href="#item-0"]')
       // Every stop, not only the last: a card that only peeks must be scrolled in whole.
