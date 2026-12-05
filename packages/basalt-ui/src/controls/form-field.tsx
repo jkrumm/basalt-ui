@@ -2,7 +2,8 @@
  * `FormField`: one labelled control with its description and its error, by construction. The label
  * is required by type; the error region is always mounted, so a message that appears is announced;
  * the required mark is a `*` glyph beside the control's own `aria-required`, never color alone; a
- * disabled fieldset around it disables every control kind inside.
+ * disabled fieldset around it disables every control kind inside. An error that appears or leaves while
+ * a pointer is down waits for the release, so the line never moves the button being pressed.
  *
  * The value comes from one of two sources, never both: `field` (a `FieldLike`, the submit forms'
  * TanStack Form field) or `control` (a `ControlHandle`, an instant-apply preference). The child is a
@@ -21,6 +22,7 @@ import { bindingOf } from '../core/binding'
 import type { ControlBinding } from './contract'
 import { RowIcon } from './row-icon'
 import { useShownError } from './submit'
+import { useHeldWhilePressed } from './use-held-while-pressed'
 import { Field, FieldDescription, FieldError } from '../ui/field'
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
@@ -277,7 +279,7 @@ function SubmitField<T>({
   className,
   children,
 }: FormFieldProps<T> & { field: FieldLike<T> }): ReactElement {
-  const error = useShownError(firstError(field.state.meta.errors))
+  const error = useHeldWhilePressed(useShownError(firstError(field.state.meta.errors)))
   const bind = bindingOf(
     field.state.value,
     (next) => {

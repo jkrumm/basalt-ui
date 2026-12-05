@@ -87,6 +87,58 @@ describe('useAppForm', () => {
     await waitFor(() => expect(fieldset.disabled).toBe(false))
   })
 
+  test('an error that changes under a pressed pointer shows once the press is released', async () => {
+    const { getByRole, getByText, queryByText } = render(<NameForm onSubmit={() => {}} />)
+    const button = getByRole('button', { name: 'Save' })
+    fireEvent.mouseDown(button)
+    fireEvent.blur(getByRole('textbox'))
+    await act(() => Bun.sleep(5))
+    expect(queryByText('Enter a name.')).toBeNull()
+    fireEvent.mouseUp(button)
+    await waitFor(() => expect(getByText('Enter a name.')).toBeTruthy())
+  })
+
+  test('a pointer that moves with no button down ends a press whose release never came', async () => {
+    const { getByRole, getByText, queryByText } = render(<NameForm onSubmit={() => {}} />)
+    const button = getByRole('button', { name: 'Save' })
+    fireEvent.mouseDown(button)
+    fireEvent.blur(getByRole('textbox'))
+    await act(() => Bun.sleep(5))
+    expect(queryByText('Enter a name.')).toBeNull()
+    fireEvent.pointerMove(button, { buttons: 0 })
+    await waitFor(() => expect(getByText('Enter a name.')).toBeTruthy())
+  })
+
+  test('a form-level error waits for its own field to be left, or for a submit', async () => {
+    function Two(): ReactElement {
+      const form = useAppForm({
+        defaultValues: { first: '', second: '' },
+        validators: {
+          onDynamic: () => ({ fields: { first: 'Enter the first.', second: 'Enter the second.' } }),
+        },
+      })
+      return (
+        <form.AppForm>
+          <form.Form>
+            <form.AppField name="first">
+              {(f) => <f.FormField label="First">{(bind) => <Input {...bind} />}</f.FormField>}
+            </form.AppField>
+            <form.AppField name="second">
+              {(f) => <f.FormField label="Second">{(bind) => <Input {...bind} />}</f.FormField>}
+            </form.AppField>
+            <form.Footer actions={[{ label: 'Save', primary: true }]} />
+          </form.Form>
+        </form.AppForm>
+      )
+    }
+    const { getByRole, getByText, queryByText } = render(<Two />)
+    fireEvent.blur(getByRole('textbox', { name: 'First' }))
+    await waitFor(() => expect(getByText('Enter the first.')).toBeTruthy())
+    expect(queryByText('Enter the second.')).toBeNull()
+    fireEvent.click(getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(getByText('Enter the second.')).toBeTruthy())
+  })
+
   test('form.Form passes its meta to onSubmit', async () => {
     const steps: number[] = []
     function Stepped(): ReactElement {

@@ -1,0 +1,9 @@
+/*
+ * The `form-field-press` fixture's Tailwind v4 entry; `form-field-press.layout.test.ts` compiles it into
+ * a temp directory.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './form-field-press-fixture.tsx';
+@source '../../../src/ui';
+@source '../../../src/controls';
+@source '../../../src/form';

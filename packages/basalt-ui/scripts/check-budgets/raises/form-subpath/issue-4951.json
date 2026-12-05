@@ -1,0 +1,5 @@
+{
+  "by": 500,
+  "consumer": "rb's first press on Save sent nothing, because the error line moved the button before the release (Issue 4951); the form parts hold a changed error until the release and keep a form-level verdict off a field not yet left",
+  "repo": "rb"
+}
