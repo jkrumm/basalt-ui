@@ -278,6 +278,7 @@ function NumberRenderer({
   className,
 }: RendererProps<number>): ReactElement {
   const t = useMessages(controls, common)
+  const format = useFormat()
   const bounds = boundsOf(spec.handle)
   const field = useCommittedField<number | null>({
     value,
@@ -303,6 +304,19 @@ function NumberRenderer({
       />
     )
   }
+  // A catalogue on the spec (`options`) makes a pick of the numbers, as a string handle's does.
+  if (optionsOf(spec, format).length > 0) {
+    return (
+      <NumberPickRenderer
+        spec={spec}
+        value={value}
+        onChange={onChange}
+        onClear={onClear}
+        size={size}
+        className={className}
+      />
+    )
+  }
   return (
     <div className={`flex items-center gap-1 ${className}`}>
       <NumberField
@@ -325,6 +339,36 @@ function NumberRenderer({
         <ClearButton label={t('common.clear')} clear={field.clearProps} />
       )}
     </div>
+  )
+}
+
+/**
+ * A number drawn from its catalogue. The items key by string, so each number is written as its
+ * string and read back with `Number`.
+ */
+function NumberPickRenderer({
+  spec,
+  value,
+  onChange,
+  size,
+  className,
+}: RendererProps<number>): ReactElement {
+  const options = optionsOf(spec, useFormat()).map((o) => ({
+    value: String(o.value),
+    label: o.label,
+  }))
+  return (
+    <Select<string>
+      aria-label={spec.label}
+      size={size}
+      className={className}
+      options={options}
+      value={String(value)}
+      onValueChange={(next) => {
+        if (next !== null) onChange(Number(next))
+      }}
+      {...(spec.placeholder !== undefined && { placeholder: spec.placeholder })}
+    />
   )
 }
 

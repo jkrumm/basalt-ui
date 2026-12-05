@@ -11,8 +11,10 @@ import type { ControlBinding, ControlKind, ControlKindContext } from './contract
  * Declares a control kind once: `render` draws the input from the home's binding and context (label,
  * size, width, options, clear). Pass the result as `as` in a spec of a handle of value `T`.
  *
- * @useWhen a control no built-in form draws recurs in filter slots, a page bar or a card head (a swatch, a rating)
- * @neverWhen a built-in form draws it (`as: 'segmented'`, `'search'`, `'date-stepper'`), or it is used once (`filterSlot.custom`)
+ * A one-off control beside other specs in a filter list is a kind used once: `filterSlot.custom` is alone in its slot, so it cannot share a list.
+ *
+ * @useWhen a control no built-in form draws recurs in filter slots, a page bar or a card head (a swatch, a rating), or one sits in a filter list beside other specs
+ * @neverWhen a built-in form draws it (`as: 'segmented'`, `'search'`, `'date-stepper'`)
  * @instead spec, filterSlot
  *
  * @example

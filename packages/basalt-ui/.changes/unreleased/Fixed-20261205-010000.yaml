@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A number filter spec with `options` draws a pick of them, as a string spec does, instead of a number field that ignored them. `defineControlKind` and `filterSlot.custom` name the route for a one-off control beside other specs.'
+time: 2026-12-05T01:00:00+01:00
+custom:
+    Issues: "4938"
