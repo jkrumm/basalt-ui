@@ -45,6 +45,7 @@ import { isMissing, mappingFor } from './compare-patterns'
 import { IMG_KEEL, IMG_ROOT, PARITY_DIR, REPO_ROOT, assertOutDir } from './paths'
 import type { FoundMapping, Metrics } from './compare-patterns'
 import { stableStringify } from './index'
+import { retainAfterWrite } from './retain'
 import { withTimeout } from './perf-util'
 
 const ROOT = REPO_ROOT
@@ -503,6 +504,7 @@ async function main(): Promise<number> {
       `${entries.length - found.length} missing; keel inventory ${inventory.patterns.length ? 'present' : 'absent'}`,
   )
   console.log(`[compare] wrote ${outDir} (compare.json: ${jsonDir})`)
+  await retainAfterWrite(ROOT)
   // A pattern absent at one viewport is a finding, not a broken run; nothing captured at all is.
   return ok.length === 0 && found.length > 0 ? 1 : 0
 }
