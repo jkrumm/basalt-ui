@@ -157,6 +157,28 @@ layout('BarList and EventList', () => {
     }
   })
 
+  // 1800 is the wide desktop an entry must also read whole on; the other checks stop at 1440.
+  for (const viewport of [{ ...DESKTOP_1440, width: 1800 }, ...VIEWPORTS]) {
+    test(`an event with no title reads whole at ${viewport.width}: nothing clipped, its line breaks kept`, async () => {
+      const page = await open(viewport)
+      const read = await page.raw.evaluate(() => {
+        const line = document.querySelector<HTMLElement>(
+          '[data-testid="cl-event-note"] [data-slot="event-list-line"]',
+        )!
+        const style = getComputedStyle(line)
+        return {
+          clipped:
+            line.scrollWidth > line.clientWidth + 1 || line.scrollHeight > line.clientHeight + 1,
+          whiteSpace: style.whiteSpace,
+          lines: line.getBoundingClientRect().height / parseFloat(style.lineHeight),
+        }
+      })
+      expect(read.clipped).toBe(false)
+      expect(read.whiteSpace).toBe('pre-line')
+      expect(read.lines).toBeGreaterThanOrEqual(2)
+    })
+  }
+
   for (const viewport of VIEWPORTS) {
     describe(`${viewport.name} ${viewport.width}`, () => {
       for (const kind of KINDS) {
@@ -294,23 +316,6 @@ layout('BarList and EventList', () => {
         expect(await page.raw.evaluate(() => document.body.getAttribute('data-opened'))).toBe(
           'button',
         )
-      })
-
-      test('an event with no title reads whole: nothing clipped, its paragraphs on their own lines', async () => {
-        const page = await open(viewport)
-        const read = await page.raw.evaluate(() => {
-          const line = document.querySelector<HTMLElement>(
-            '[data-testid="cl-event-note"] [data-slot="event-list-line"]',
-          )!
-          return {
-            clipped:
-              line.scrollWidth > line.clientWidth + 1 || line.scrollHeight > line.clientHeight + 1,
-            lines:
-              line.getBoundingClientRect().height / parseFloat(getComputedStyle(line).lineHeight),
-          }
-        })
-        expect(read.clipped).toBe(false)
-        expect(read.lines).toBeGreaterThanOrEqual(2)
       })
 
       test('the active RowList row is one surface under its link and its buttons, without moving them', async () => {
