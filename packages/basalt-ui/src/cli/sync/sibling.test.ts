@@ -266,6 +266,10 @@ describe('init --profile app in a declared sibling', () => {
     // The shipped file keeps its own name wherever a skill points at it.
     expect(skill).toContain('agent/reviewer/basalt-design-reviewer.md')
     expect(skill).toContain('The `basalt-v3-design-reviewer` subagent')
+    // A root session reads the skill and the block: both name the app directory.
+    expect(skill).toContain('The app is `apps/x-v3`')
+    expect(agents).toContain('a sibling install registers none')
+    expect(agents).toContain('`basalt-ui lint --changed` in `apps/x-v3` after each edit')
     const parsed = parseManifest(readFileSync(join(dir, 'apps/x-v3/.basalt/manifest.json'), 'utf8'))
     expect('manifest' in parsed && parsed.manifest.sibling).toBe('basalt-v3-')
   })
