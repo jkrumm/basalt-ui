@@ -80,6 +80,12 @@ const a = <Prose><section><h2>Setup</h2></section></Prose>
 // @invalid
 const a = <Prose><h1>Settings</h1></Prose>
 // @valid
+const a = <ArticleLayout><h2 id="setup">Setup</h2></ArticleLayout>
+// @valid
+const a = <SiteArticle title="Setup"><h3>Steps</h3></SiteArticle>
+// @invalid
+const a = <SiteArticle title="Setup" footer={<h3>More</h3>}><p>x</p></SiteArticle>
+// @valid
 const Tag = 'div'
 const a = <Tag>Title</Tag>
 // @invalid

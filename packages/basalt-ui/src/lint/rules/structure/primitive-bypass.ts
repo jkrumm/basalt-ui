@@ -11,6 +11,8 @@
  * (`svg-data-marks`, `html-data-marks`) are off there and every other form still runs.
  *
  * Known limits (syntactic rule, no type information, no cross-file reads):
+ * - `raw-heading`: a prose frame is read by its tag, so a renamed import, `<P.Prose>` or a wrapper
+ *   of your own around `Prose` still reports.
  * - `table-rows`: rows built by a helper or a hook (`rowsOf(data).map(...)`) read as data too; a
  *   fixed table is an UPPER_CASE constant or an array literal. A `.map` nested in a row is the
  *   row's cells, never a second report.
@@ -367,8 +369,8 @@ function isMapCallback(fn: Node): boolean {
 }
 
 /**
- * A raw heading reports, with two allowances. An `h2` to `h4` inside a `Prose` element passes:
- * long-form text owns its headings. So does a heading whose nearest enclosing element is a
+ * A raw heading reports, with two allowances. An `h2` to `h4` among the children of `Prose`,
+ * `ArticleLayout` or `SiteArticle` passes: long-form text owns its headings. So does a heading whose nearest enclosing element is a
  * lowercase `section` or `li` that a `.map` callback returns: it titles one repeated group (a
  * board column), and no frame owns that title. An `<h1>` in a page body or an `<h3>` in a card
  * still reports.
@@ -442,11 +444,16 @@ const DISPLAY_TABLE_PART = /^(?:[\w-]+:)*table-(?:row|cell|row-group|header-grou
 /** Headings long-form text may hold; an `h1` is the page's name and stays a finding. */
 const PROSE_HEADINGS: ReadonlySet<string> = new Set(['h2', 'h3', 'h4'])
 
-/** True when an element of `node` sits inside a `Prose` element: long-form text owns its headings. */
+/** The elements whose children are long-form text: `Prose` and the two frames that wrap them in it. */
+const PROSE_FRAMES: ReadonlySet<string> = new Set(['Prose', 'ArticleLayout', 'SiteArticle'])
+
+/** True when `node` is a child of a prose frame; a node passed in a prop (a `footer`) is not one. */
 const insideProse = (node: Node): boolean => {
-  for (let at = enclosingElement(parentOf(node) as Node); at; at = enclosingElement(at)) {
-    const open = child(at, 'openingElement')
-    if (open && tagOf(open) === 'Prose') return true
+  for (let at = parentOf(node); at; at = parentOf(at)) {
+    if (at.type === 'JSXAttribute') return false
+    const open = at.type === 'JSXElement' ? child(at, 'openingElement') : undefined
+    const tag = open && tagOf(open)
+    if (tag !== undefined && PROSE_FRAMES.has(tag)) return true
   }
   return false
 }
