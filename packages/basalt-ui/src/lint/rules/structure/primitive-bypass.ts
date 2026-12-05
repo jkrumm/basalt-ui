@@ -367,10 +367,10 @@ function isMapCallback(fn: Node): boolean {
 }
 
 /**
- * A raw heading reports, with one allowance: a heading whose nearest enclosing element is a
- * lowercase `section` or `li` that a `.map` callback returns titles one repeated group (a board
- * column), and no frame owns that title. An `<h1>` in a page body or an `<h3>` in a card still
- * reports.
+ * A raw heading reports, with two allowances: an `h2` to `h4` inside a `Prose` element (long-form text
+ * owns its headings), and a heading whose nearest enclosing element is a lowercase `section` or
+ * `li` that a `.map` callback returns titles one repeated group (a board column), and no frame
+ * owns that title. An `<h1>` in a page body or an `<h3>` in a card still reports.
  */
 const rawHeading = form(
   'raw-heading',
@@ -424,6 +424,7 @@ function rawHeadingOpening(
       return report(node, `<${tag} role="heading">`)
     }
     if (tag === undefined || !HEADINGS.has(tag)) return
+    if (PROSE_HEADINGS.has(tag) && insideProse(node)) return
     const group = enclosingElement(parentOf(node) as Node)
     const groupTag = group ? tagOf(child(group, 'openingElement') as Node) : undefined
     if (group && groupTag !== undefined && GROUP_ELEMENTS.has(groupTag) && returnedFromMap(group)) {
@@ -436,6 +437,18 @@ function rawHeadingOpening(
 /** Tailwind's whole-table display utility, and the parts that sit in one. */
 const DISPLAY_TABLE = /^(?:[\w-]+:)*(?:inline-)?table$/
 const DISPLAY_TABLE_PART = /^(?:[\w-]+:)*table-(?:row|cell|row-group|header-group|footer-group)$/
+
+/** Headings long-form text may hold; an `h1` is the page's name and stays a finding. */
+const PROSE_HEADINGS: ReadonlySet<string> = new Set(['h2', 'h3', 'h4'])
+
+/** True when an element of `node` sits inside a `Prose` element: long-form text owns its headings. */
+const insideProse = (node: Node): boolean => {
+  for (let at = enclosingElement(parentOf(node) as Node); at; at = enclosingElement(at)) {
+    const open = child(at, 'openingElement')
+    if (open && tagOf(open) === 'Prose') return true
+  }
+  return false
+}
 
 /** True when an ancestor element of `node` carries the whole-table display class. */
 const insideDisplayTable = (node: Node): boolean => {
