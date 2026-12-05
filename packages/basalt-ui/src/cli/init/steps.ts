@@ -1212,10 +1212,16 @@ export const SHOTS_IGNORE = 'shots-*/'
 
 /**
  * `<viteDir>/.gitignore` lists `.basalt/sources.css` (regenerated on every run) and the `shot`
- * rounds (`SHOTS_IGNORE`), each once; the file is created when it is missing.
+ * rounds (`SHOTS_IGNORE`, `LAST_SHOT`). An app below the install root gets the `shot` lines at the
+ * root too: `shot` writes them where it runs, and doctor reads the root's.
  */
 export function ignoreGenerated(ctx: Ctx, viteDir: string, extra: readonly string[] = []): void {
-  const entries = [SOURCES_PATH, SHOTS_IGNORE, LAST_SHOT, ...extra]
+  ignoreLines(ctx, viteDir, [SOURCES_PATH, SHOTS_IGNORE, LAST_SHOT, ...extra])
+  if (viteDir !== '.') ignoreLines(ctx, '.', [SHOTS_IGNORE, LAST_SHOT])
+}
+
+/** `<dir>/.gitignore` gains each of `entries` it lacks; the file is created when it is missing. */
+function ignoreLines(ctx: Ctx, viteDir: string, entries: readonly string[]): void {
   const file = viteDir === '.' ? '.gitignore' : `${viteDir}/.gitignore`
   const text = readText(ctx.root, file) ?? ''
   const lines = text.split('\n').map((line) => line.trim())

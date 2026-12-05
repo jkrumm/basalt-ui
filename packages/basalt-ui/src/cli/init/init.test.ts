@@ -1015,6 +1015,8 @@ describe('init: the budget, the install and the seeds', () => {
     expect(read(below, 'apps/web/.gitignore')).toBe(
       '.basalt/sources.css\nshots-*/\n.basalt/last-shot.json\n',
     )
+    // `shot` run at the install root writes there too.
+    expect(read(below, '.gitignore')).toStartWith('shots-*/\n.basalt/last-shot.json\n')
   })
 
   it('points the css at the .basalt/sources.css next to the Vite config, below the repo root', async () => {
