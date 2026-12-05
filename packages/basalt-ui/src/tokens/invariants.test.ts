@@ -253,15 +253,14 @@ describe('token invariants (docs/v3/evidence/self-tokens-theme.md §d)', () => {
     expect(lit.light).toStartWith('linear-gradient(to bottom, #ffffff,')
   })
 
-  test('d8 one edge per surface: the card ring lives inside the card shadow and the control shadow draws none', () => {
-    expect(SHADOW.card.light).toContain('0 0 0 1px var(--basalt-surface-hairline)')
-    expect(SHADOW.card.dark).toContain('inset 0 0 0 1px')
+  test('d8 the control shadow draws no ring, and the 2.x emitter leaves the card shadow to the v3 sheet', () => {
     for (const side of SIDES) {
       expect(SHADOW.ctrl[side]).not.toMatch(/inset|0 0 0 1px/)
     }
     const css = buildPaletteCss()
-    expect(css).toContain(`--basalt-shadow-card: ${SHADOW.card.dark}`)
-    expect(css).toContain(`--basalt-shadow-card: ${SHADOW.card.light}`)
+    expect(css).toContain(`--basalt-shadow-ctrl: ${SHADOW.ctrl.dark}`)
+    // Issue 5093: the card's 2.x ring came back over tokens.css when an app injected this at runtime.
+    expect(css).not.toContain('--basalt-shadow-card:')
   })
 
   test.todo('v3 card: Card carries no border, the src/ui scan finds none (tok-t4)', pending)
