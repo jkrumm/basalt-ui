@@ -9,7 +9,7 @@
  * | enum | `select` | `segmented` |
  * | multi | `combobox` | `segmented` |
  * | string | `input` | `select`, `segmented` (with `options`), `search`, `date-stepper` (`unit`: day, week, month) |
- * | number | `number` | `slider` (needs `min` and `max`), `select` (with `options`) |
+ * | number | `number` | `slider` (needs `min` and `max`; a spec with `options` draws a pick whatever `as`) |
  * | boolean | `switch` | `checkbox` |
  * | range | `select` | `segmented` |
  */
@@ -372,7 +372,7 @@ function NumberPickRenderer({
         size={size}
         className=""
       />
-      {spec.clearable === true && (
+      {spec.clearable === true && value !== null && value !== undefined && (
         <ClearButton
           label={t('common.clear')}
           clear={{
