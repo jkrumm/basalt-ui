@@ -1,0 +1,4 @@
+{
+  "by": 200,
+  "reason": "the table chunk of the islands carries the entity and meter width option, nested.blank and the row text tier rule (Issue 5088: 385103 B measured in CI, 183 B over)"
+}
