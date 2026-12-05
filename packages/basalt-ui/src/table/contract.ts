@@ -207,9 +207,9 @@ export type ColumnKeysOf<C extends readonly KindColumn<never, string, string>[]>
 
 /**
  * How a row draws apart from the rest, which the table CSS reads: `muted` draws its ink as secondary
- * (a paused, closed or empty record), `error` grounds its cells in the bad tint. With `text` each
- * value cell shows that one text in place of its value (`No sales`); the name and actions stay.
- * The common row has none.
+ * (a paused, closed or empty record), `error` grounds its cells in the bad tint. With `text` the
+ * first value cell shows that one text in place of its value (`No sales`), wrapped onto as many lines
+ * as it needs, and the other value cells stay empty; the name and actions stay. The common row has none.
  */
 export type RowState = 'muted' | 'error' | { state: 'muted' | 'error'; text: string }
 
@@ -552,8 +552,14 @@ export type UseDataTable<
    *
    * @example
    * nested: { parentOf: (issue) => issue.waitsOn[0] }
+   *
+   * With `blank`, a row below the root draws nothing in a cell with no value, where the root rows draw the
+   * dash: the continuation rows of a list (the names behind a count) carry a value in one column only.
+   *
+   * @example
+   * nested: { parentOf: (vote) => vote.parent, blank: true }
    */
-  nested?: { parentOf: (row: T) => string | null | undefined }
+  nested?: { parentOf: (row: T) => string | null | undefined; blank?: boolean }
   /**
    * A row that draws apart from the rest, closed to the tone set: `muted` or `error`, with an
    * optional `text` that replaces its value cells. Return `undefined` for the common row, which
