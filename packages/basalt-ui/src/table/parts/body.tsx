@@ -8,6 +8,7 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- explicit roles keep the table a table under CSS projection (concept section 6, Roselli) */
 import { useState } from 'react'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
+import { enterOf } from '../../core/enter'
 import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
 import { PhaseBoundary } from '../../core/phase-boundary'
@@ -275,9 +276,12 @@ export function DataRow<T>({
       {actionMenuItems(standard, undefined)}
     </ContextMenuContent>
   ) : null
+  // A window remounts its rows on every scroll, so only the plain body times an arrival.
+  const arrival = rowIndex === undefined ? enterOf(model.enterDelay?.(row.original)) : undefined
   const line = (
     <TableRow
       role="row"
+      {...(arrival !== undefined && { className: arrival.className })}
       data-selected={ticked || active ? '' : undefined}
       data-row-state={stateName}
       aria-current={active ? 'true' : undefined}
@@ -288,9 +292,16 @@ export function DataRow<T>({
         'aria-posinset': tree.posInSet,
         ...(tree.parent && { 'aria-expanded': tree.open }),
         'data-level': String(tree.level),
-        style: { '--basalt-table-level': tree.level } as CSSProperties,
         ...(tree.context && { 'data-context': '' }),
       })}
+      style={
+        tree === undefined && arrival === undefined
+          ? undefined
+          : {
+              ...(tree !== undefined && ({ '--basalt-table-level': tree.level } as CSSProperties)),
+              ...arrival?.style,
+            }
+      }
       {...rowProps}
       ref={rowTag}
     >

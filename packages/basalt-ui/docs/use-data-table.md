@@ -51,6 +51,7 @@ useDataTable<T, const F extends readonly unknown[] = readonly [], C extends read
   group?: { by: ColumnIdOf<C>; summary?: (rows: readonly T[], box: Box) => ReactNode; fold?: boolean; }  // The rows grouped by a column, until a reader picks another column or none in a view
   nested?: { parentOf: (row: T) => string | null | undefined; }  // Nested rows (client mode only, never with `group`): each row is drawn under the row `parentOf` names, one level deeper, with the indent and the expander the table draws in its first column; a row whose parent is absent, itself or below it is a root
   rowState?: (row: T) => RowState  // A row that draws apart from the rest, closed to the tone set: `muted` or `error`, with an optional `text` that replaces its value cells
+  enterDelay?: EnterDelay<T>  // When each row arrives, in ms after it mounts: a row fades in and rises 4 px at the delay you return, so a table can build in step with something else on the page
   selection?: { bulk: Action<BulkTarget<T>>[]; selectAll?: boolean; }
   views?: { store?: ViewStore; }
   layouts?: readonly (BuiltinLayout | TableLayoutSpec<T>)[]  // The layouts a reader may pick in the view row, in toggle order; the view saves the pick's id; default ['table']

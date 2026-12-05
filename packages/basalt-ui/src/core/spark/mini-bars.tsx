@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import { cn } from '../cn'
+import { enterOf } from '../enter'
 import { markItem } from '../mark-focus'
 import { MARK_COMMON, MARK_FULL, isQuietTone, markFill } from '../mark-tone'
 import type { Tone } from '../ports'
@@ -175,40 +176,48 @@ export function MiniBarsView(
             )}
             style={{ columnGap: gapOf(form, rows.length) }}
           >
-            {rows.map((row, i) => (
-              <span
-                // Rows are positional and never reorder.
-                // oxlint-disable-next-line react/no-array-index-key
-                key={i}
-                data-index={i}
-                {...markItem(focus, i)}
-                className={cn(
-                  'relative h-full min-w-0 flex-1',
-                  SLOT[form],
-                  dimsOthers && i !== active && 'opacity-40',
-                )}
-              >
-                <Mark
-                  form={form}
-                  row={row}
-                  rect={rects[i] ?? null}
-                  share={peak === 0 || values[i] === null ? null : Math.abs(values[i]!) / peak}
-                  toned={toned}
-                  common={common}
-                  on={i === on}
-                />
-                {capped.has(i) && rects[i] !== null && rects[i] !== undefined && (
-                  <span
-                    data-slot="spark-caret"
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-full text-[6px] leading-none text-muted-foreground"
-                    style={{ top: form === 'bars' ? `${rects[i]!.y}%` : 0 }}
-                  >
-                    {OFF_SCALE_CARET}
-                  </span>
-                )}
-              </span>
-            ))}
+            {rows.map((row, i) => {
+              const point = props.points[row.n - 1]
+              const arrival = enterOf(
+                point === undefined ? undefined : props.enterDelay?.(point, row.n - 1),
+              )
+              return (
+                <span
+                  // Rows are positional and never reorder.
+                  // oxlint-disable-next-line react/no-array-index-key
+                  key={i}
+                  data-index={i}
+                  {...markItem(focus, i)}
+                  className={cn(
+                    'relative h-full min-w-0 flex-1',
+                    SLOT[form],
+                    dimsOthers && i !== active && 'opacity-40',
+                    arrival?.className,
+                  )}
+                  style={arrival?.style}
+                >
+                  <Mark
+                    form={form}
+                    row={row}
+                    rect={rects[i] ?? null}
+                    share={peak === 0 || values[i] === null ? null : Math.abs(values[i]!) / peak}
+                    toned={toned}
+                    common={common}
+                    on={i === on}
+                  />
+                  {capped.has(i) && rects[i] !== null && rects[i] !== undefined && (
+                    <span
+                      data-slot="spark-caret"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-full text-[6px] leading-none text-muted-foreground"
+                      style={{ top: form === 'bars' ? `${rects[i]!.y}%` : 0 }}
+                    >
+                      {OFF_SCALE_CARET}
+                    </span>
+                  )}
+                </span>
+              )
+            })}
           </div>
         )
       }}

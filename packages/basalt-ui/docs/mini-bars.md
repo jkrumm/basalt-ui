@@ -41,6 +41,7 @@ MiniBars(props: MiniBarsProps): ReactElement
   form?: "ticks" | "bars" | "capsules"  // `bars` (default) from a zero baseline; `ticks`, one per item, whose height ranks its state (a fleet by state); `capsules` whose height is the value (each run's duration), an item without one a dot
   common?: Tone  // The tone drawn quiet, with `neutral`; every other tone is full
   highlight?: number | "last"  // The lit item, at full strength
+  enterDelay?: ((point: MiniBarPoint, index: number) => number | undefined)  // When each item arrives, in ms after the strip mounts: an item fades in and rises 4 px at the delay you return for its point and its place in `points` (a bar that stands for a run of pooled items takes the delay of the item it shows)
 ```
 
 `Tone` import from `basalt-ui/cards`: `import type { Tone } from 'basalt-ui/cards'`.

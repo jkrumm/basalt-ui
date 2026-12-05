@@ -193,6 +193,8 @@ export type CartesianInput<T, X extends ChartX> = Pick<
   focusRing?: boolean
   /** No axes, grid or margin: the plot is the whole box (a visual slot's bars, as `Sparkline`). */
   bare?: boolean
+  /** A bar series times its own arrival (`Series.enterDelay`): nothing else of the chart moves, so the engine's motion is off for the rest. */
+  enters?: boolean
   /** `y.gutter` (the seam): a fixed left margin in px, so stacked panes share one plot x. */
   yGutter?: number
   /**
@@ -3380,6 +3382,7 @@ export function compileCartesian<T, X extends ChartX>(
     focus: 'group-x',
     ...(input.focusRing === false && { focusRing: false as const }),
     ...(input.keyboard === false && { keyboard: false as const }),
+    ...(input.enters === true && { motion: false as const }),
     maxFocusDistance: Number.POSITIVE_INFINITY,
     cursor: cursorBinding({
       group: input.cursorGroup,

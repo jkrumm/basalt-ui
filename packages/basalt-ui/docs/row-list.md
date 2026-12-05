@@ -37,6 +37,7 @@ RowList<I = unknown>(props: RowListProps<I>): ReactElement
   bodyRows?: number  // The body holds this many rows of height at every phase; more rows scroll
   actions?: readonly Action<RowListItem>[]  // What a row offers: a right click, a long press and Shift+F10 on it list these, then Open for a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value for one with a `value`
   inlineActions?: 2 | 3 | 1  // How many of the `actions` that carry an `icon` also draw as icon buttons at the row's end, in order, so a reader on a touch screen reaches them without a long press: 1, 2 or 3
+  enterDelay?: EnterDelay<RowListItem>  // When each row arrives, in ms after the list mounts: a row fades in and rises 4 px at the delay you return, so a list can build in step with something else on the page
   lines?: 2 | 1  // Lines per row, 1 or 2 (a row with a `detail` or `valueDetail` is two)
   mono?: boolean  // Draw every label in the mono face with tabular figures: ids, hashes, paths
   separator?: "none" | "hairline"  // What sits between rows

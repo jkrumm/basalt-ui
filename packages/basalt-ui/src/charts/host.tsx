@@ -11,10 +11,10 @@
  * scaled into it; once hydrated the engine measures the box again. Text is measured from
  * basalt's label widths on both sides ({@link measureChartText}), so the gutters agree.
  */
-import { Chart } from '@tanstack/charts/react/tooltip'
-import type { ChartProps } from '@tanstack/charts/react/tooltip'
+import { Chart, RendererChart } from '@tanstack/charts/react/tooltip'
+import type { ChartProps, RendererChartProps } from '@tanstack/charts/react/tooltip'
 import type { ChartValue } from '@tanstack/charts/types/core'
-import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import type { CartesianDefinition } from './core/compile'
 import {
@@ -42,6 +42,12 @@ export type ChartEngineProps = {
   idPrefix: string
   /** `touch-action: pan-y`: a vertical swipe across the chart still scrolls the page. */
   coarse: boolean
+  /**
+   * A mark of the definition times its own arrival (`motion` on the mark): the chart draws through the
+   * engine's motion renderer, which loads on first use and is no part of any other chart's bundle.
+   * Until it has loaded the box stays empty, so the final picture never shows before the enter.
+   */
+  enters?: boolean
   /** The laid-out plot area of every pane after each layout, in px; fires only for a definition
    * whose `marks` read it (and once more for a read that comes after the measurement). */
   onPlot?: (sizes: PlotSizes) => void
@@ -53,6 +59,15 @@ export type ChartEngineProps = {
 
 /** The engine props of a basalt definition (`CartesianDefinition`'s datum and value types). */
 type EngineProps = ChartProps<unknown, ChartValue, number>
+
+type MotionRenderer = RendererChartProps<unknown, ChartValue, number>['renderer']
+
+/** What the static and the motion chart take alike: `onRender` reads the scene only. */
+type ChartCommon = Omit<EngineProps, 'onRender'> & {
+  onRender?: (context: {
+    scene: Parameters<NonNullable<EngineProps['onRender']>>[0]['scene']
+  }) => void
+}
 
 /** `currentColor` is the axis ink. The font is the proportional sans with tabular figures (Wave 35
  * law: tabular in axis ticks, mono only for captions, times and code); `--basalt-chart-font` retunes
@@ -66,6 +81,22 @@ const HOST_STYLE: CSSProperties = {
   fontVariantNumeric: 'tabular-nums',
 }
 const COARSE_STYLE: CSSProperties = { ...HOST_STYLE, touchAction: 'pan-y' }
+
+/** The engine's motion renderer, loaded once, when a chart times its own arrival; `null` until then. */
+function useMotionRenderer(wanted: boolean): MotionRenderer | null {
+  const [renderer, setRenderer] = useState<MotionRenderer | null>(null)
+  useEffect(() => {
+    if (!wanted || renderer !== null) return
+    let live = true
+    void import('@tanstack/charts/motion').then(({ motion }) => {
+      if (live) setRenderer(motion<unknown, ChartValue, number>())
+    })
+    return () => {
+      live = false
+    }
+  }, [wanted, renderer])
+  return renderer
+}
 
 const subscribeNever = (): (() => void) => () => {}
 /** `true` on the server and through the hydration pass, `false` from the first client render on. */
@@ -82,6 +113,7 @@ export function ChartEngine({
   height,
   idPrefix,
   coarse,
+  enters = false,
   onPlot,
   onPlotLeft,
   onFocusDatum,
@@ -98,7 +130,7 @@ export function ChartEngine({
     return () => watchPlotReads(definition, undefined)
   }, [definition, onPlot])
   // Stable, so the engine does not re-register its render hook on every chart render.
-  const onRender = useMemo<EngineProps['onRender']>(
+  const onRender = useMemo<ChartCommon['onRender']>(
     () =>
       onPlot &&
       ((context) => {
@@ -111,26 +143,35 @@ export function ChartEngine({
     [onPlot, onPlotLeft, definition],
   )
   const frame = useServerFrame()
-  const serverHeight = useServerPass()
-    ? (boxHeightAt(height, frame.width) ?? frame.height)
-    : undefined
+  const serverPass = useServerPass()
+  const serverHeight = serverPass ? (boxHeightAt(height, frame.width) ?? frame.height) : undefined
+  // The server and the hydration pass draw the final picture; the client takes the motion renderer.
+  const motionRenderer = useMotionRenderer(enters && !serverPass)
+  const props: ChartCommon = {
+    definition,
+    ariaLabel,
+    initialWidth: frame.width,
+    ...(serverHeight !== undefined && { height: serverHeight }),
+    measureText: measureChartText,
+    idPrefix,
+    className: 'basalt-chart',
+    ...(onRender && { onRender }),
+    ...(onFocusDatum && {
+      onFocusChange: (point: { datum: unknown } | null) => onFocusDatum(point?.datum ?? null),
+    }),
+    ...(isRich(definition) && { renderTooltipBody: richBody }),
+    style: coarse ? COARSE_STYLE : HOST_STYLE,
+  }
+  if (enters && !serverPass) {
+    return (
+      <ChartBox height={height}>
+        {motionRenderer !== null && <RendererChart {...props} renderer={motionRenderer} />}
+      </ChartBox>
+    )
+  }
   return (
     <ChartBox height={height}>
-      <Chart
-        definition={definition}
-        ariaLabel={ariaLabel}
-        initialWidth={frame.width}
-        {...(serverHeight !== undefined && { height: serverHeight })}
-        measureText={measureChartText}
-        idPrefix={idPrefix}
-        className="basalt-chart"
-        {...(onRender && { onRender })}
-        {...(onFocusDatum && {
-          onFocusChange: (point: { datum: unknown } | null) => onFocusDatum(point?.datum ?? null),
-        })}
-        {...(isRich(definition) && { renderTooltipBody: richBody })}
-        style={coarse ? COARSE_STYLE : HOST_STYLE}
-      />
+      <Chart {...props} />
     </ChartBox>
   )
 }
