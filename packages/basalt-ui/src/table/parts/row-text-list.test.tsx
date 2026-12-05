@@ -32,6 +32,8 @@ function Subject(): ReactElement {
     mode: { kind: 'client' },
     phone: 'fields',
     layouts: ['table', 'list'],
+    // A custom detail leaves the column behind the tap out of the detail sheet, so `owner` is no card place.
+    detail: () => null,
     rowState: () => ({ state: 'muted', text: 'Closed' }),
   })
   const model = modelOf(t)
