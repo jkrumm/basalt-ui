@@ -52,16 +52,18 @@ export type PageProps = {
 // minimal; concept elides it
 export type PageActionMobile = 'bar' | 'more' | 'hidden'
 
-/** Items sharing a `group` render joined and fold together. */
+/**
+ * Items sharing a `group` render joined and fold together. An action runs `onClick`, or with `href`
+ * it is a link (a typed route or a URL that leaves the app): middle-click, copy link and the link role.
+ */
 export type PageButtonAction = {
   id: string
   label: string
   icon?: IconComponent
   primary?: boolean
   group?: string
-  onClick: () => void
   mobile?: PageActionMobile
-}
+} & ({ onClick: () => void; href?: never } | { href: LinkHref; onClick?: never })
 
 export type PageTextAction = {
   kind: 'text'
