@@ -483,6 +483,11 @@
       "from": "data-slot=\"shell-favourite-remove\"",
       "since": "3.0.0",
       "to": "data-slot=\"shell-favorite-remove\""
+    },
+    {
+      "from": "data-surface=\"card\" on the shell surface (data-slot=\"shell-surface\")",
+      "since": "next",
+      "to": "data-surface=\"shell\""
     }
   ],
   "rules": []
