@@ -1,0 +1,4 @@
+{
+  "by": 20,
+  "reason": "the table sheet carries the row text tier rules (Issue 5088: 47433 B measured in CI, 6 B over)"
+}
