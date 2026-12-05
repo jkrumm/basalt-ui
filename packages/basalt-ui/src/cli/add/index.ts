@@ -5,7 +5,7 @@
  * add never overwrites (primitives-distribution section 8, `add --overwrite` lost four of four edits).
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, posix, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { noteRelocation, packageRoot, readFrameworkVersion, resolveProjectDir } from '../index'
@@ -74,9 +74,12 @@ function list(pkgRoot: string): string[] {
 
 type Ctx = { installRoot: string; projectDir: string; manifest: Manifest; pkgRoot: string }
 
-/** A block's directory relative to the install root: `--dir`, else `<root>/blocks/<name>`. */
+/** A block's directory relative to the install root: `--dir`, else `blocks/<name>` in the root's `src/`, if any. */
 function targetDir(ctx: Ctx, root: string, name: string, dir: string | undefined): string {
-  if (dir === undefined) return root === '.' ? `blocks/${name}` : `${root}/blocks/${name}`
+  if (dir === undefined) {
+    const src = existsSync(join(ctx.installRoot, root, 'src')) ? 'src' : ''
+    return posix.join(root, src, 'blocks', name)
+  }
   const rel = relative(ctx.installRoot, resolve(ctx.projectDir, dir)).replaceAll('\\', '/')
   if (rel === '' || rel.startsWith('..'))
     refuse(`--dir ${dir} must name a directory inside the install at ${ctx.installRoot}.`)
