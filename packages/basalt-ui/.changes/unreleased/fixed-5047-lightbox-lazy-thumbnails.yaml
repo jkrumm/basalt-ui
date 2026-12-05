@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`Lightbox`: the thumbnail strip loads its pictures lazily and decodes them async, so opening a long set no longer requests every full-size picture at once.'
+time: 2026-12-05T12:00:00+01:00
+custom:
+    Issues: "5047"
