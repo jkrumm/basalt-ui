@@ -2,6 +2,42 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.9.0](https://github.com/jkrumm/basalt-ui/compare/v3.8.0...v3.9.0) (2026-12-05)
+
+### Added
+
+* `CardGrid min="tile"` puts two image cards on a phone row and keeps their width on a short row, and `Skeleton ratio` holds a cover at the shape its track gives it. <!-- upstream: 4942 -->
+* A form action takes an `icon`, drawn before its label in `FormFooter` and `form.Footer`, so a Save can carry the icon the rules ask for. `Button` takes its icon as a leading child. <!-- upstream: 4953 -->
+* SettingsLayout's title is optional. A single-pane settings page under a PageBar no longer invents a second heading: with no title the header renders only its description. <!-- upstream: 4954 -->
+* `Lightbox` (`basalt-ui/ui/lightbox`): a full-screen picture viewer with caption, counter, previous and next buttons, thumbnails, arrow-key and swipe paging; the caller holds `open` and `index`. <!-- upstream: 4973 -->
+* An `EventList` entry without a `title` is its `body`, printed whole with its line breaks, and an entry takes a `status` (a verdict dot and word). `title` is therefore optional on `EventListItem`: code that reads it from an item handles `undefined`. <!-- upstream: 4960 -->
+* The design reviewer takes a page plan's `## Fixed content` section as the source's content: it holds those section names, their order and repeated facts instead of charging them, and lists each as held. <!-- upstream: 4981 -->
+* `ArticleLayout body="sections"`: an article of sections, cards and grids beside the on-this-page rail, without the `Prose` measure. <!-- upstream: 4975 -->
+* `Card` takes `edge="compact"`: an 8 px edge at every width, so a card around one 56 px key is 72 px high. <!-- upstream: 5004 -->
+
+### Fixed
+
+* `basalt-ui add` installs a block into `src/blocks/` when the root has a `src/` directory, so the app's own typecheck includes it. <!-- upstream: 4952 -->
+* A form's first press on Save is no longer lost: a field or form error line that appears or leaves when a field is left now waits for the pointer to be released, and a form-level schema no longer shows an error under a field that was not left yet. <!-- upstream: 4951 -->
+* Shipped parts pass the shipped design reviewer: `QueryState` loads as a column of rows instead of a spinner; a `CardLink` that sits in a body row still gives its card the hover fill and a rounded focus ring; on a phone the header draws the parent as a back chevron and wraps the page title onto two lines, and a `ConnectionIndicator` alone at the page bar's end keeps its word; an empty or failed phone list table draws no stray rule. The reviewer rubric no longer charges a held table body, the phone nav's badges or a stat's one-line error. <!-- upstream: 4948 -->
+* A StatGroup strip whose cells fail alike draws its one message, when it wraps at a phone width, below the captions instead of over them. <!-- upstream: 4955 -->
+* The record header's subtitle wraps onto a second line instead of being cut with an ellipsis, so a facts line reads in full at 390. <!-- upstream: 4962 -->
+* The `basalt-ui/page` barrel exports the `FactRow` and `FactsProps` types of `Facts`, so a page that builds its rows in a helper can type them; `docs/facts.md` shows the import. <!-- upstream: 4961 -->
+* `Prose measure={false}` fills its container once `basalt-ui/prose.css` is imported: the sheet caps the line length only where the mark does not say `none`, so the measure prop now holds with the sheet on. <!-- upstream: 4972 -->
+* Arrow keys inside a `Dialog`: `useHotkey` with the popup as `target` and `capture: true` now has a documented, tested path (Base UI's popup stops those keys before a default listener runs), and `DialogContent`, `AlertDialogContent` and `SheetContent` read as a `dialog` to jsx-a11y, so a key handler on them passes lint with no waiver. <!-- upstream: 4974 -->
+* Tailwind no longer scans the placed `.stylelintrc.basalt.json` and `.oxlintrc.basalt.json`: their strings became dead utilities and theme variables in the built CSS. <!-- upstream: 4986 -->
+* The sibling-app cutover in `basalt-app` (references/migrate.md) is now a list of exact commands that ends with one install at the repo root. `init` there also ignores the `shot` output at the root when the app sits below it, and a root install whose `design` record sits in a workspace package tells its skills and reviewer where the app is (run `basalt-ui sync`). <!-- upstream: 4985 -->
+* A record header's subtitle breaks a word too long for its row at the row's edge instead of running under the tags beside it, so a supplier's city and country stay clear at 390 in German and Spanish. <!-- upstream: 4996 -->
+* A focused `DataTable` row draws the kit's 2 px ring instead of the browser's, and a failed table in a short `DataPanel` keeps its Retry whole. <!-- upstream: 4948 -->
+* The shipped guidance names the `cn()` import (`basalt-ui/core/cn`) and states one waiver rule for a basalt-ui defect. <!-- upstream: 4975 -->
+* In a sibling install the skills name the app directory their paths and bin are relative to, and the AGENTS block says why no edit hook runs there and when to lint. <!-- upstream: 4975 -->
+* `Toc` links a `Section` heading to the section's own anchor, not to a generated id. <!-- upstream: 4975 -->
+* A phone's `PageBar` keeps its connection word when the indicator is alone in the bar row, also when a search box that shows only on a wide screen shares the row.
+* basalt-ui add reports missing peers required by the basalt-ui subpaths a block imports. <!-- upstream: 4995 -->
+* A tokens-only install's AGENTS block names only what it places: its profile places no rules or skills, so the block now takes the tokens template, not the full layer. <!-- upstream: 4997 -->
+* A `DataPanel` keeps its height when its table is empty on a phone, and its loading bars no longer cut the last one. <!-- upstream: 4948 -->
+* A touch device no longer draws the custom 9 px scrollbar: under pointer coarse the base sheet hides the scrollbar, shell main included, and a fine pointer keeps it. ScrollArea and VirtualList keep their own thin bar. <!-- upstream: 5003 -->
+* On an iPhone, a tap on the phone section bar no longer rings the whole page. The focus `AppShell` hands to main draws its ring only when a key was used last; drop an app stylesheet that hid it. <!-- upstream: 5002 -->
 ## [3.8.0](https://github.com/jkrumm/basalt-ui/compare/v3.7.0...v3.8.0) (2026-12-05)
 
 ### Added

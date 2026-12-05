@@ -1,5 +1,0 @@
-kind: Fixed
-body: "A `DataPanel` keeps its height when its table is empty on a phone, and its loading bars no longer cut the last one."
-time: 2026-12-05T08:30:00+01:00
-custom:
-    Issues: "4948"

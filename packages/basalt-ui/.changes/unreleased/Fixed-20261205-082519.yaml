@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A tokens-only install''s AGENTS block names only what it places: its profile places no rules or skills, so the block now takes the tokens template, not the full layer.'
-time: 2026-12-05T08:25:19.054185+01:00
-custom:
-    Issues: "4997"

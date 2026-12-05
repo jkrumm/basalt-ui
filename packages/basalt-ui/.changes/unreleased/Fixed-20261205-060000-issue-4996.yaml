@@ -1,5 +1,0 @@
-kind: Fixed
-body: A record header's subtitle breaks a word too long for its row at the row's edge instead of running under the tags beside it, so a supplier's city and country stay clear at 390 in German and Spanish.
-time: 2026-12-05T06:00:00.000000+01:00
-custom:
-    Issues: "4996"

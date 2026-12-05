@@ -1,5 +1,0 @@
-kind: Fixed
-body: "Tailwind no longer scans the placed `.stylelintrc.basalt.json` and `.oxlintrc.basalt.json`: their strings became dead utilities and theme variables in the built CSS."
-time: 2026-12-05T05:47:00+01:00
-custom:
-    Issues: "4986"

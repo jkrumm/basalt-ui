@@ -1,5 +1,0 @@
-kind: Added
-body: '`CardGrid min="tile"` puts two image cards on a phone row and keeps their width on a short row, and `Skeleton ratio` holds a cover at the shape its track gives it.'
-time: 2026-12-05T01:31:11.357626+01:00
-custom:
-    Issues: "4942"

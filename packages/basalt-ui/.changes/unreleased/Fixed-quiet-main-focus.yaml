@@ -1,5 +1,0 @@
-kind: Fixed
-body: On an iPhone, a tap on the phone section bar no longer rings the whole page. The focus `AppShell` hands to main draws its ring only when a key was used last; drop an app stylesheet that hid it.
-time: 2026-12-05T08:24:52.469Z
-custom:
-    Issues: "5002"

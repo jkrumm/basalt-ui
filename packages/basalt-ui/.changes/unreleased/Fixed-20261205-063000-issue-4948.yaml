@@ -1,5 +1,0 @@
-kind: Fixed
-body: "A focused `DataTable` row draws the kit's 2 px ring instead of the browser's, and a failed table in a short `DataPanel` keeps its Retry whole."
-time: 2026-12-05T06:30:00+01:00
-custom:
-    Issues: "4948"

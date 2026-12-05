@@ -1,5 +1,0 @@
-kind: Fixed
-body: "Arrow keys inside a `Dialog`: `useHotkey` with the popup as `target` and `capture: true` now has a documented, tested path (Base UI's popup stops those keys before a default listener runs), and `DialogContent`, `AlertDialogContent` and `SheetContent` read as a `dialog` to jsx-a11y, so a key handler on them passes lint with no waiver."
-time: 2026-12-05T05:35:00+01:00
-custom:
-    Issues: "4974"

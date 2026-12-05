@@ -1,8 +1,0 @@
-kind: Added
-body: >-
-  An `EventList` entry without a `title` is its `body`, printed whole with its line breaks, and an
-  entry takes a `status` (a verdict dot and word). `title` is therefore optional on `EventListItem`:
-  code that reads it from an item handles `undefined`.
-time: 2026-12-05T04:45:00+01:00
-custom:
-  Issues: "4960"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: "`Prose measure={false}` fills its container once `basalt-ui/prose.css` is imported: the sheet caps the line length only where the mark does not say `none`, so the measure prop now holds with the sheet on."
-time: 2026-12-05T04:36:00+01:00
-custom:
-    Issues: "4972"
