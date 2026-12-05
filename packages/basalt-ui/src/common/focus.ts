@@ -7,9 +7,47 @@ export function focusLost(): boolean {
   return active === null || active === document.body
 }
 
-/** Puts focus on the shell's main (it has `tabindex="-1"`); without a shell there is nothing to do. */
+/** Set on a main that took a hand-off after a pointer or touch: `ShellMain` draws no ring on it. */
+const QUIET_FOCUS = 'data-quiet-focus'
+
+/** Whether the last input was a key. Neither at load nor after a tap or a click. */
+let keyboardLast = false
+
+const byKey = (): void => {
+  keyboardLast = true
+}
+const byPointer = (): void => {
+  keyboardLast = false
+}
+
+/** Follows whether a key or a pointer was used last, which `focusMain` reads. Returns the stop. */
+export function trackInputModality(): () => void {
+  // key-listener: which input was used last, for the focus ring on main; no key is read, no command
+  document.addEventListener('keydown', byKey, true)
+  document.addEventListener('pointerdown', byPointer, true)
+  return () => {
+    document.removeEventListener('keydown', byKey, true)
+    document.removeEventListener('pointerdown', byPointer, true)
+  }
+}
+
+/** Takes the mark off once focus has left; a window that loses focus keeps main the active element. */
+function dropQuiet(event: Event): void {
+  const main = event.target as Element
+  if (document.activeElement !== main) main.removeAttribute(QUIET_FOCUS)
+}
+
+/**
+ * Puts focus on the shell's main (it has `tabindex="-1"`); without a shell there is nothing to do.
+ * The ring is drawn only when a key was used last. WebKit focuses no link on a tap and then matches
+ * `:focus-visible` for this programmatic focus, which would ring the whole work surface.
+ */
 export function focusMain(): void {
-  document.getElementById(SHELL_MAIN_ID)?.focus({ preventScroll: true })
+  const main = document.getElementById(SHELL_MAIN_ID)
+  if (main === null) return
+  main.toggleAttribute(QUIET_FOCUS, !keyboardLast)
+  main.addEventListener('blur', dropQuiet)
+  main.focus({ preventScroll: true })
 }
 
 /** An overlay still on screen: the palette's dialog or the section tray, in or on its way out. */

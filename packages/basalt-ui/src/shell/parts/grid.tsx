@@ -459,8 +459,9 @@ export function ShellMain({
         // A sticky page bar covers the top of the scrollport: focus scrolled into view lands below it.
         'has-[[data-slot=page-bar][data-sticky]]:scroll-pt-(--basalt-page-bar-h)',
         // The ring is inset: a panel surface clips at its corners, so an outset ring would be cut off.
+        // A hand-off after a tap or a click marks main (`focusMain`) and draws none.
         scrolls
-          ? 'outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand focus-visible:outline-solid'
+          ? 'outline-none not-data-quiet-focus:focus-visible:outline-2 not-data-quiet-focus:focus-visible:-outline-offset-2 not-data-quiet-focus:focus-visible:outline-brand not-data-quiet-focus:focus-visible:outline-solid'
           : 'outline-none',
         // Under a shell the gutter is the shell's: `Page` declares its own default for use without one.
         '[&_[data-slot=page]]:[--basalt-page-gutter:var(--basalt-shell-gutter)]',
