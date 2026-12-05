@@ -1164,6 +1164,18 @@ describe('buildBoard', () => {
     expect(html).toContain('empty skipped">skipped: touch viewport')
     expect(html).toContain('anchor only present in this state')
   })
+  test('the full page shows rest and each state that shot one, no other', () => {
+    const m = fakeMetrics()
+    m.states = ['rest', 'empty', 'error']
+    m.shots = [
+      record({ name: '_page', file: 'png/p.png' }),
+      record({ name: '_page', state: 'empty', file: 'png/e.png' }),
+    ]
+    const out = buildBoard(m)
+    expect(out).toContain('<h4>empty</h4>')
+    expect(out).toContain('src="png/e.png"')
+    expect(out).not.toContain('<h4>error</h4>')
+  })
   test('a state shot that ignored the state says so', () => {
     const m = fakeMetrics()
     m.shots = [record({ state: 'rest', file: 'png/a.png', ignored: true })]
