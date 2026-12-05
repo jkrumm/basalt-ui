@@ -131,6 +131,25 @@ const near = (a: number, b: number, label: string): void => {
   expect(Math.abs(a - b), `${label}: ${a} against ${b}`).toBeLessThanOrEqual(TOLERANCE)
 }
 
+layout('StatGroup shared failure on a phone', () => {
+  test('one message that wraps keeps clear of every caption in the strip', async () => {
+    const page = await open(PHONE)
+    const [message] = await rects(page, 'cg-strip-failed-long', '[data-slot="stat-group-message"]')
+    const error = await rects(page, 'cg-strip-failed-long', '[data-slot="stat-error"]')
+    const captions = await rects(page, 'cg-strip-failed-long', '[data-slot="stat-caption"]')
+    expect(message, 'the group draws its one message').toBeDefined()
+    expect(error).toHaveLength(1)
+    expect(captions.length).toBeGreaterThanOrEqual(4)
+    for (const caption of captions) {
+      const meets = error[0]!.top < caption.bottom && caption.top < error[0]!.bottom
+      expect(
+        meets,
+        `the message at ${error[0]!.top}-${error[0]!.bottom} meets a caption at ${caption.top}-${caption.bottom}`,
+      ).toBe(false)
+    }
+  })
+})
+
 layout('StatGroup strip on a phone', () => {
   test('the strip lays out two stats per row at 390', async () => {
     const page = await open(PHONE)

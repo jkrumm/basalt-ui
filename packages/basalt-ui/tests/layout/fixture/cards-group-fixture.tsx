@@ -12,6 +12,8 @@
  *   base or a verdict, and a trend: the structured strip at the page's own width;
  * - `cg-cards`, `cg-cards-one`: the cards variant with five cells and with one;
  * - `cg-strip-three`, `cg-cards-three`: three cells each, whose last line two tracks leave half empty;
+ * - `cg-strip-failed-long`: the six cells failing alike under a group label long enough to wrap the
+ *   one shared message at a phone width;
  * - `cg-panel-<ready|loading|stale|empty|error|forbidden|not-found|throw>`: one panel per phase,
  *   `throw` being a body slot that throws.
  */
@@ -229,6 +231,14 @@ function Fixture(): ReactElement {
             {cells('ready')}
           </StatGroup>
         </div>
+      </div>
+      <div data-testid="cg-strip-failed-long">
+        <StatGroup
+          variant="strip"
+          label="Cross-region link health for every edge location in the fleet"
+        >
+          {cells('error')}
+        </StatGroup>
       </div>
       <div data-testid="cg-strip-fleet">
         <StatGroup variant="strip" label="Fleet health">
