@@ -1,0 +1,3 @@
+kind: Fixed
+body: primitive-bypass no longer flags an h2 to h4 inside a Prose element, the long-form text owns its headings; an h1 still reports and so does a heading outside Prose
+time: 2026-12-05T01:49:23.330112+01:00

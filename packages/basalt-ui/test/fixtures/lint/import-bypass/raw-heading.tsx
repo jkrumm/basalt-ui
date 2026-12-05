@@ -74,6 +74,12 @@ const a = <Tag>Title</Tag>
 const H = `h${level}`
 const a = <H>Title</H>
 // @valid
+const a = <Prose><h3>x</h3></Prose>
+// @valid
+const a = <Prose><section><h2>Setup</h2></section></Prose>
+// @invalid
+const a = <Prose><h1>Settings</h1></Prose>
+// @valid
 const Tag = 'div'
 const a = <Tag>Title</Tag>
 // @invalid

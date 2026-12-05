@@ -17,7 +17,7 @@ Compose the shipped surface; each bullet names the lint id or type that holds it
 
 ## Primitives
 
-- Use the primitive for a control, a checkable input, a heading and a table; never the raw element. [lint:primitive-bypass]
+- Use the primitive for a control, a checkable input, a heading and a table; never the raw element. An `h2` to `h4` of long-form text inside `Prose` is the one raw heading. [lint:primitive-bypass]
 - A static table is the table primitive; data is `DataTable`; hand-drawn chart marks are a chart kind. [lint:primitive-bypass]
 - A surface the app draws itself (a game table, a seating plan) lives in one directory listed under `bespoke` in `.basalt/manifest.json`, then `basalt-ui sync`; there a mark is placed from state through a custom property a class reads (`style={{ '--x': … }}` with `left-(--x)`) or drawn as SVG, a stylesheet may paint a background, border, outline or shadow with a status, chart or brand token and size a grid track by a length, and every other rule still runs, so an inline `left`, a raw control or a hex still fails. [lint:primitive-bypass]
 - A scroll region is the scroll primitive, or the page owns the scroll; never a raw overflow box. [lint:raw-scroll]
