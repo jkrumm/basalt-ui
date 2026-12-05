@@ -65,6 +65,8 @@ const under = (path: string, root: string): boolean => path === root || path.sta
 
 /** The groups `path` reads besides `shell`. */
 export function groupsOf(path: string): Group[] {
+  // The start page's company reads the inventory domain's words.
+  if (path === '/') return ['ref']
   if (TOUR_PATHS.some((root) => under(path, root))) return ['tour']
   if (under(path, '/ref')) return ['ref']
   if (under(path, '/kit/forms')) return ['forms']

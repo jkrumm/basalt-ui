@@ -32,6 +32,7 @@ msgid "Other"
 msgstr "Autre"
 
 #: src/demo/part-facts.ts
+#: src/demo/start/company.tsx
 msgid "On order"
 msgstr "En commande"
 
@@ -48,7 +49,7 @@ msgstr "Projets"
 msgid "On track"
 msgstr "Dans les temps"
 
-#: src/routes/index.tsx
+#: src/demo/start/more-pages.tsx
 msgid "Rebuilt references"
 msgstr "Références reconstruites"
 
@@ -71,10 +72,6 @@ msgstr "En retard"
 #: src/demo/overlays.tsx
 msgid "The previous version takes the traffic again; you can deploy this one later."
 msgstr "La version précédente reprend le trafic ; vous pourrez déployer celle-ci plus tard."
-
-#: src/routes/index.tsx
-msgid "Counted intent tiles that filter a table of companies."
-msgstr "Tuiles d’intention comptées qui filtrent un tableau d’entreprises."
 
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Internal note"
@@ -100,6 +97,10 @@ msgstr "Livré cette semaine"
 msgid "Density"
 msgstr "Densité"
 
+#: src/demo/start/more-pages.tsx
+msgid "The demo signs in with demo and demo."
+msgstr "La démo se connecte avec demo et demo."
+
 #: src/routes/overview.tsx
 msgid "own range"
 msgstr "Plage propre"
@@ -116,10 +117,6 @@ msgstr "Déploiements"
 #: src/routes/peek.$id.tsx
 msgid "No such record."
 msgstr "Fiche introuvable."
-
-#: src/routes/index.tsx
-msgid "Drawn outside the shell. The demo signs in with demo and demo."
-msgstr "Dessiné hors du shell. La démo se connecte avec demo et demo."
 
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Issues"
@@ -171,6 +168,7 @@ msgid "Where receipts go."
 msgstr "Où vont les reçus."
 
 #: src/cycle/dogfood-5/overview-fixtures.ts
+#: src/demo/start/company.tsx
 #: src/routes/cards.tsx
 msgid "Open"
 msgstr "Ouvert"
@@ -191,11 +189,12 @@ msgstr "Suivre le thème du système"
 msgid "Export CSV"
 msgstr "Exporter le CSV"
 
-#: src/routes/index.tsx
+#: src/demo/start/more-pages.tsx
 msgid "Inbound leads"
 msgstr "Prospects entrants"
 
 #: src/demo/part-facts.ts
+#: src/demo/start/company.tsx
 msgid "Stock value"
 msgstr "Valeur du stock"
 
@@ -226,6 +225,10 @@ msgstr "30 derniers jours"
 #: src/cycle/shell-6/settings-page.tsx
 msgid "Blue-green"
 msgstr "Bleu-vert"
+
+#: src/demo/start/company.tsx
+msgid "Open order value"
+msgstr "Valeur des commandes ouvertes"
 
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "an hour"
@@ -259,10 +262,6 @@ msgstr "Tableau"
 msgid "Failing services"
 msgstr "Services en échec"
 
-#: src/routes/index.tsx
-msgid "A spread band, a recolored floor under an alert line, a figure strip."
-msgstr "Une bande d’écart, un plancher recoloré sous une ligne d’alerte, une bande de chiffres."
-
 #: src/demo/charts-gallery.ts
 msgid "Rank in day"
 msgstr "Rang du jour"
@@ -283,7 +282,7 @@ msgstr "Fiche {id}"
 #: src/auth/register-page.tsx
 #: src/auth/sign-in-page.tsx
 #: src/components/route-error.tsx
-#: src/routes/index.tsx
+#: src/demo/start/more-pages.tsx
 #: src/routes/sign-in.tsx
 msgid "Sign in"
 msgstr "Se connecter"
@@ -329,6 +328,10 @@ msgstr "Plage"
 msgid "At risk"
 msgstr "À risque"
 
+#: src/demo/start/company.tsx
+msgid "vs prior 5 weeks"
+msgstr "vs les 5 semaines précédentes"
+
 #: src/routes/__root.tsx
 msgid "Manage workspaces"
 msgstr "Gérer les espaces de travail"
@@ -346,6 +349,10 @@ msgstr "Nom"
 #: src/components/route-error.tsx
 msgid "You do not have access to this page."
 msgstr "Vous n’avez pas accès à cette page."
+
+#: src/demo/start/company.tsx
+msgid "Total"
+msgstr "Total"
 
 #: src/routes/__root.tsx
 msgid "Whole forms"
@@ -383,6 +390,10 @@ msgstr "Un compte existe déjà avec cette adresse. Connectez-vous plutôt."
 msgid "Getting started"
 msgstr "Premiers pas"
 
+#: src/routes/index.tsx
+msgid "Company"
+msgstr "Entreprise"
+
 #: src/demo/kit-projects.ts
 msgid "Personal"
 msgstr "Personnel"
@@ -394,6 +405,10 @@ msgstr "Tableau de bord"
 #: src/auth/sign-in-page.tsx
 msgid "Username"
 msgstr "Nom d’utilisateur"
+
+#: src/demo/start/company.tsx
+msgid "{worstName} at {worstShare}"
+msgstr "{worstName} à {worstShare}"
 
 #: src/demo/kit-photos.ts
 msgid "Unrated"
@@ -484,6 +499,10 @@ msgstr "Émise"
 msgid "Reorder at"
 msgstr "Réapprovisionner à"
 
+#: src/demo/start/company.tsx
+msgid "Parts short"
+msgstr "Pièces sous seuil"
+
 #: src/demo/kit-marks.ts
 msgid "Skipped"
 msgstr "Ignoré"
@@ -505,6 +524,7 @@ msgid "Search"
 msgstr "Rechercher"
 
 #: src/demo/nav-model.tsx
+#: src/demo/start/company.tsx
 msgid "Charts"
 msgstr "Graphiques"
 
@@ -554,6 +574,10 @@ msgstr "{count} sur {total} activés"
 msgid "Staging"
 msgstr "Préproduction"
 
+#: src/demo/start/company.tsx
+msgid "Replenishment"
+msgstr "Réapprovisionnement"
+
 #: src/routes/cards.tsx
 msgid "Shipped"
 msgstr "Livré"
@@ -598,10 +622,6 @@ msgstr "Exiger SSO"
 msgid "Fail next call"
 msgstr "Échouer au prochain appel"
 
-#: src/routes/index.tsx
-msgid "A six-figure strip over a table of sparklines, bullets and toned changes."
-msgstr "Une bande à six chiffres au-dessus d’un tableau de mini-graphiques, de puces et de variations colorées."
-
 #: src/routes/cards.tsx
 msgid "Most since March"
 msgstr "Le plus haut depuis mars"
@@ -633,6 +653,10 @@ msgstr "Contestée"
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "Thin cloud after 02:00"
 msgstr "Nuages fins après 02:00"
+
+#: src/demo/start/company.tsx
+msgid "Order value by week, received and open"
+msgstr "Valeur des commandes par semaine, reçues et ouvertes"
 
 #: src/auth/register-page.tsx
 #: src/auth/sign-in-page.tsx
@@ -693,7 +717,7 @@ msgstr "Brume"
 msgid "Cards"
 msgstr "Cartes"
 
-#: src/routes/index.tsx
+#: src/demo/start/more-pages.tsx
 msgid "Service visits"
 msgstr "Visites de services"
 
@@ -704,6 +728,10 @@ msgstr "Dates et nombres"
 #: src/cycle/dogfood-5/overview-fixtures.ts
 msgid "Now"
 msgstr "Maintenant"
+
+#: src/demo/start/company.tsx
+msgid "No order is open."
+msgstr "Aucune commande n'est ouverte."
 
 #: src/demo/nav-model.tsx
 msgid "Forms"
@@ -721,6 +749,10 @@ msgstr "Prêt"
 #: src/cycle/dogfood-5/overview-fixtures.ts
 msgid "Last day"
 msgstr "Dernier jour"
+
+#: src/demo/start/company.tsx
+msgid "soonest due first"
+msgstr "échéance la plus proche d'abord"
 
 #: src/auth/register-page.tsx
 msgid "Create your account"
@@ -802,6 +834,10 @@ msgstr "Aucune règle de déploiement n’est définie. Partez des valeurs par d
 #: src/routes/cards.tsx
 msgid "Healthy services per day"
 msgstr "Services sains par jour"
+
+#: src/demo/start/company.tsx
+msgid "Open orders"
+msgstr "Commandes ouvertes"
 
 #: src/demo/router-week.ts
 msgid "Summary"
@@ -924,7 +960,7 @@ msgid "Hosting"
 msgstr "Hébergement"
 
 #: src/auth/sign-in-page.tsx
-#: src/routes/index.tsx
+#: src/demo/start/more-pages.tsx
 #: src/routes/register.tsx
 msgid "Register"
 msgstr "S’inscrire"
@@ -934,6 +970,7 @@ msgid "Check out the commit"
 msgstr "Extraire le commit"
 
 #: src/demo/part-facts.ts
+#: src/demo/start/company.tsx
 msgid "On hold"
 msgstr "En attente"
 
@@ -953,9 +990,9 @@ msgstr "Origine"
 msgid "Email alerts"
 msgstr "Alertes par e-mail"
 
-#: src/routes/index.tsx
-msgid "Ten ReUI blocks built from the public exports alone, each with its query, URL state and phone layout."
-msgstr "Dix blocs ReUI construits à partir des seuls exports publics, chacun avec sa requête, son état d’URL et sa mise en page téléphone."
+#: src/demo/start/company.tsx
+msgid "Received"
+msgstr "Reçu"
 
 #: src/cycle/shell-6/server.ts
 msgid "The fleet server did not answer."
@@ -1017,6 +1054,10 @@ msgstr "vs précédent"
 msgid "Enterprise"
 msgstr "Entreprise"
 
+#: src/demo/start/company.tsx
+msgid "Due"
+msgstr "Échéance"
+
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "instance · via sg-prod-web"
 msgstr "instance · via sg-prod-web"
@@ -1066,6 +1107,10 @@ msgstr "Envoyée"
 msgid "No merges in this range"
 msgstr "Aucune fusion sur cette plage"
 
+#: src/demo/start/company.tsx
+msgid "of {partCount} parts"
+msgstr "sur {partCount} pièces"
+
 #: src/routes/settings.tsx
 msgid "{name} · {sectionName}"
 msgstr "{name} · {sectionName}"
@@ -1074,9 +1119,18 @@ msgstr "{name} · {sectionName}"
 msgid "{successDelta} pts"
 msgstr "{successDelta} pts"
 
+#. placeholder {0}: s.leadDays
+#: src/demo/start/company.tsx
+msgid "{0, plural, one {# day lead} other {# days lead}}"
+msgstr "{0, plural, one {# jour de délai} other {# jours de délai}}"
+
 #: src/demo/commands.ts
 msgid "Greet user"
 msgstr "Saluer l’utilisateur"
+
+#: src/demo/start/company.tsx
+msgid "Supplier punctuality"
+msgstr "Ponctualité des fournisseurs"
 
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Amount"
@@ -1173,10 +1227,6 @@ msgstr "Notes d’incident"
 msgid "security group"
 msgstr "groupe de sécurité"
 
-#: src/routes/index.tsx
-msgid "Four stat tiles over the jobs they summarise."
-msgstr "Quatre tuiles de chiffres au-dessus des tâches qu’elles résument."
-
 #: src/auth/register-page.tsx
 msgid "Try demo@example.com to see a server error."
 msgstr "Essayez demo@example.com pour voir une erreur serveur."
@@ -1222,7 +1272,7 @@ msgstr "Facture"
 msgid "Fades replace slides and zooms."
 msgstr "Les fondus remplacent les glissements et les zooms."
 
-#: src/routes/index.tsx
+#: src/demo/start/more-pages.tsx
 msgid "Floor price"
 msgstr "Prix plancher"
 
@@ -1273,10 +1323,6 @@ msgstr "Si un compte existe pour {sentTo}, un lien de réinitialisation vous est
 #: src/cycle/shell-6/settings-page.tsx
 msgid "A deploy rolled back"
 msgstr "Un déploiement a été annulé"
-
-#: src/routes/index.tsx
-msgid "A three-week day grid per kitchen with a coverage meter."
-msgstr "Une grille de jours sur trois semaines par cuisine, avec un indicateur de couverture."
 
 #: src/demo/overlays.tsx
 msgid "Steps of {service} {version}"
@@ -1407,6 +1453,10 @@ msgstr "Tickets, jamais des sessions : le maximum à tout instant de {span} et l
 msgid "You"
 msgstr "Vous"
 
+#: src/demo/start/company.tsx
+msgid "in {orderCount} orders"
+msgstr "dans {orderCount} commandes"
+
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "Best"
 msgstr "Meilleur"
@@ -1481,15 +1531,11 @@ msgstr "près d'un creux"
 msgid "The next call will fail. Refresh to see it."
 msgstr "Le prochain appel échouera. Actualisez pour le voir."
 
-#: src/routes/index.tsx
-msgid "This year against last, with a fitted trend."
-msgstr "Cette année face à la précédente, avec une tendance ajustée."
-
 #: src/routes/overview.tsx
 msgid "Overview view"
 msgstr "Vue d'ensemble"
 
-#: src/routes/index.tsx
+#: src/demo/start/more-pages.tsx
 msgid "Product KPIs"
 msgstr "Indicateurs produit"
 
@@ -1558,6 +1604,10 @@ msgstr "Les plus longs au-delà de la norme d’abord"
 msgid "Views per day of {title}, 14 days"
 msgstr "Vues par jour de {title}, 14 jours"
 
+#: src/demo/start/company.tsx
+msgid "drag a part to change its plan"
+msgstr "Faites glisser une pièce pour modifier son plan"
+
 #: src/cycle/dogfood-5/overview-fixtures.ts
 msgid "Not started"
 msgstr "Non démarré"
@@ -1566,17 +1616,9 @@ msgstr "Non démarré"
 msgid "No such photo."
 msgstr "Photo introuvable."
 
-#: src/routes/index.tsx
-msgid "A table of SLOs beside a ranked budget chart, one focus for both."
-msgstr "Un tableau de SLO à côté d’un graphique de budget classé, avec un seul point de focus pour les deux."
-
 #: src/cycle/shell-6/settings-page.tsx
 msgid "Time zone"
 msgstr "Fuseau horaire"
-
-#: src/routes/index.tsx
-msgid "Revenue, profit and a weekly promo strip per product, scored against guardrails."
-msgstr "Chiffre d’affaires, bénéfice et une bande de promotions hebdomadaire par produit, évalués selon des garde-fous."
 
 #: src/demo/nav-model.tsx
 msgid "Reference"
@@ -1657,13 +1699,13 @@ msgstr "Une liste en chargement, vide et en échec ; la connexion et l’ancienn
 msgid "Email"
 msgstr "E-mail"
 
-#: src/routes/index.tsx
-msgid "Each job’s last runs as a tracker: height is duration, color the outcome."
-msgstr "Les dernières exécutions de chaque tâche en suivi : la hauteur est la durée, la couleur le résultat."
-
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Customer or invoice id"
 msgstr "ID client ou de facture"
+
+#: src/demo/start/company.tsx
+msgid "value by week placed"
+msgstr "valeur commandée par semaine"
 
 #: src/demo/commands.ts
 msgid "Hello from the command bus!"
@@ -1769,6 +1811,7 @@ msgstr "Requêtes"
 
 #: src/demo/nav-model.tsx
 #: src/demo/palette-sources.ts
+#: src/demo/start/company.tsx
 msgid "Supplier"
 msgstr "Fournisseur"
 
@@ -1781,7 +1824,7 @@ msgstr "Collection"
 msgid "Preferences"
 msgstr "Préférences"
 
-#: src/routes/index.tsx
+#: src/demo/start/more-pages.tsx
 msgid "Job health tiles"
 msgstr "Tuiles de santé des tâches"
 
@@ -1789,7 +1832,7 @@ msgstr "Tuiles de santé des tâches"
 msgid "Option lists"
 msgstr "Listes d’options"
 
-#: src/routes/index.tsx
+#: src/demo/start/more-pages.tsx
 msgid "Campaign performance"
 msgstr "Performance des campagnes"
 
@@ -1810,11 +1853,16 @@ msgstr "SEPA- suivi de cinq chiffres ou plus, comme SEPA-41017."
 msgid "Metres"
 msgstr "Mètres"
 
+#: src/demo/start/company.tsx
+msgid "Parts by replenishment plan"
+msgstr "Pièces par plan de réapprovisionnement"
+
 #: src/routes/overview.tsx
 msgid "All regions"
 msgstr "Toutes les régions"
 
 #: src/demo/nav-model.tsx
+#: src/demo/start/company.tsx
 msgid "Board"
 msgstr "Tableau"
 
@@ -1842,10 +1890,6 @@ msgstr "en file"
 msgid "Moon sets 21:40"
 msgstr "Coucher de la lune 21:40"
 
-#: src/routes/index.tsx
-msgid "A name, an email and a new password; the server refuses one address, on the field."
-msgstr "Un nom, un e-mail et un nouveau mot de passe ; le serveur refuse une adresse, directement sur le champ."
-
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "Mon 17:00 – 19:00"
 msgstr "lun. 17:00 – 19:00"
@@ -1861,6 +1905,10 @@ msgstr "factures"
 #: src/cycle/dogfood-5/overview-fixtures.ts
 msgid "Issues, vs 7 days ago"
 msgstr "Tickets, vs il y a 7 jours"
+
+#: src/demo/start/company.tsx
+msgid "{out, plural, one {# out} other {# out}}"
+msgstr "{out, plural, one {# pièce en rupture} other {# pièces en rupture}}"
 
 #: src/routes/cards.tsx
 msgid "empty"
@@ -1881,6 +1929,10 @@ msgstr "Rien en cours"
 #: src/demo/kit-projects.ts
 msgid "Idle"
 msgstr "Inactif"
+
+#: src/demo/start/company.tsx
+msgid "Company figures"
+msgstr "Chiffres de l'entreprise"
 
 #: src/cycle/shell-6/settings-page.tsx
 msgid "A freeze starts"
@@ -1971,8 +2023,13 @@ msgstr "Garder {version}"
 msgid "Taken"
 msgstr "Pris"
 
+#: src/demo/start/company.tsx
+msgid "last 5 weeks"
+msgstr "5 dernières semaines"
+
 #: src/cycle/dogfood-5/Overview.tsx
 #: src/demo/peek-layer.tsx
+#: src/demo/start/company.tsx
 #: src/routes/peek.$id.tsx
 msgid "State"
 msgstr "État"
@@ -1992,6 +2049,10 @@ msgstr "Voir les offres"
 #: src/cycle/shell-6/settings-page.tsx
 msgid "Canary"
 msgstr "Canary"
+
+#: src/demo/start/company.tsx
+msgid "Latest notes"
+msgstr "Dernières notes"
 
 #: src/demo/tour.ts
 msgid "Bitcoin on a log axis colored by the CBBI, its metrics and cycles on one hover."
@@ -2029,6 +2090,10 @@ msgstr "Livré par jour, {days} jours"
 msgid "Work in stages: drag a card between columns, or move it from its menu."
 msgstr "Travail par étapes : faites glisser une carte entre les colonnes ou déplacez-la depuis son menu."
 
+#: src/demo/start/company.tsx
+msgid "Purchase orders"
+msgstr "Commandes d'achat"
+
 #: src/demo/nav-model.tsx
 msgid "Projects (monitoring)"
 msgstr "Projets (surveillance)"
@@ -2041,9 +2106,17 @@ msgstr "{name} relu"
 msgid "Payroll"
 msgstr "Paie"
 
+#: src/demo/start/company.tsx
+msgid "On-time deliveries"
+msgstr "Livraisons à l'heure"
+
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "Cloud cover 90 %"
 msgstr "Couverture nuageuse 90 %"
+
+#: src/demo/start/company.tsx
+msgid "{weak, plural, one {# weak} other {# weak}}"
+msgstr "{weak, plural, one {# faible} other {# faibles}}"
 
 #: src/auth/sign-in-page.tsx
 msgid "Reset your password"
@@ -2136,7 +2209,7 @@ msgstr "Saisissez une adresse, comme oncall@example.com."
 msgid "Uptime"
 msgstr "Disponibilité"
 
-#: src/routes/index.tsx
+#: src/demo/start/more-pages.tsx
 msgid "Run history"
 msgstr "Historique des exécutions"
 
@@ -2149,6 +2222,7 @@ msgid "{held} h held"
 msgstr "{held} h figées"
 
 #: src/demo/part-facts.ts
+#: src/demo/start/company.tsx
 msgid "Reorder"
 msgstr "Réapprovisionner"
 
@@ -2168,6 +2242,10 @@ msgstr "Démarrer"
 #: src/routes/settings.tsx
 msgid "Settings"
 msgstr "Paramètres"
+
+#: src/routes/index.tsx
+msgid "Gallery"
+msgstr "Galerie"
 
 #: src/demo/tree-files.ts
 msgid "{count, plural, one {# changed file} other {# changed files}}"
@@ -2196,10 +2274,6 @@ msgstr "Utiliser les valeurs par défaut"
 #: src/routes/settings.tsx
 msgid "Saving"
 msgstr "Enregistrement"
-
-#: src/routes/index.tsx
-msgid "Charge plan, price and self-sufficiency as three small chart cards."
-msgstr "Plan de charge, prix et autonomie en trois petites cartes graphiques."
 
 #: src/routes/overview.tsx
 msgid "Errors"
@@ -2292,6 +2366,10 @@ msgstr "{at} : {0} m"
 msgid "{OPEN} open, {CLOSED} closed in the last day"
 msgstr "{OPEN} ouverts, {CLOSED} clôturés au cours du dernier jour"
 
+#: src/demo/start/company.tsx
+msgid "Order"
+msgstr "Commande"
+
 #: src/demo/nav-model.tsx
 msgid "Mail"
 msgstr "Courrier"
@@ -2334,7 +2412,7 @@ msgstr "Supprimé"
 msgid "People talking to you."
 msgstr "Les personnes qui vous écrivent."
 
-#: src/routes/index.tsx
+#: src/demo/start/more-pages.tsx
 msgid "Energy"
 msgstr "Énergie"
 
@@ -2533,15 +2611,23 @@ msgstr "Enregistrer les modifications"
 msgid "Linked windows: a table of runs beside an hourly chart"
 msgstr "Fenêtres liées : un tableau d’exécutions à côté d’un graphique horaire"
 
+#: src/demo/start/company.tsx
+msgid "{late, plural, one {# late} other {# late}}"
+msgstr "{late, plural, one {# en retard} other {# en retard}}"
+
 #: src/routes/cards.tsx
 msgid "Open report"
 msgstr "Ouvrir le rapport"
 
-#: src/routes/index.tsx
+#: src/demo/start/company.tsx
+msgid "on time, last 12 months"
+msgstr "à l'heure, 12 derniers mois"
+
+#: src/demo/start/more-pages.tsx
 msgid "Account pages"
 msgstr "Pages de compte"
 
-#: src/routes/index.tsx
+#: src/demo/start/more-pages.tsx
 msgid "Reliability index"
 msgstr "Indice de fiabilité"
 
@@ -2550,6 +2636,7 @@ msgid "Alert address"
 msgstr "Adresse d’alerte"
 
 #: src/demo/nav-model.tsx
+#: src/demo/start/company.tsx
 msgid "Ledger"
 msgstr "Journal"
 
@@ -2569,6 +2656,10 @@ msgstr "Quatre formes de ligne, sobres par défaut : espacement et surface, file
 msgid "Feedback"
 msgstr "Retour"
 
+#: src/routes/index.tsx
+msgid "Start page variant"
+msgstr "Variante de la page d'accueil"
+
 #: src/demo/commands.ts
 msgid "Switch to dark theme"
 msgstr "Passer au thème sombre"
@@ -2576,10 +2667,6 @@ msgstr "Passer au thème sombre"
 #: src/routes/settings.tsx
 msgid "Upgrade the plan to turn it on."
 msgstr "Passez à une offre supérieure pour l’activer."
-
-#: src/routes/index.tsx
-msgid "A username and a password, a reset link that ends in a sent state, and the demo login."
-msgstr "Un nom d’utilisateur et un mot de passe, un lien de réinitialisation qui se termine par un état envoyé, et la connexion de démo."
 
 #: src/routes/settings.tsx
 msgid "One email on Monday."
@@ -2601,7 +2688,7 @@ msgstr "Heures"
 msgid "Close"
 msgstr "Fermer"
 
-#: src/routes/index.tsx
+#: src/demo/start/more-pages.tsx
 msgid "Prospects"
 msgstr "Prospects"
 
@@ -2624,6 +2711,10 @@ msgstr "Le prix face au Top Cap, une moyenne glissante du prix : élevé signifi
 #: src/cycle/dogfood-5/overview-store.ts
 msgid "All projects"
 msgstr "Tous les projets"
+
+#: src/demo/start/company.tsx
+msgid "vs 30 days ago"
+msgstr "vs il y a 30 jours"
 
 #: src/demo/deploy-menus.tsx
 msgid "Deploy runbook"
