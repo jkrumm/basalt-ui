@@ -306,14 +306,16 @@ export function readFactsInPage(slots: string[]): PageFacts {
     el.setAttribute('data-shot-anchor', name)
     facts.anchors.push(name)
     const own = el.closest('[data-shot-states]') ?? el.querySelector('[data-shot-states]')
-    const phased = el.closest('[data-phase]') ?? el.querySelector('[data-phase]')
+    const above = el.closest('[data-phase]')
+    const phased = above ?? el.querySelector('[data-phase]')
     facts.states[name] = own
       ? words(own, 'data-shot-states')
       : phased
         ? ['empty', 'loading', 'error']
         : []
     facts.absent[name] = words(el, 'data-shot-absent')
-    if (!own && phased && !el.contains(phased)) inherited.push(name)
+    // A frame that prints its phase below its root (a stat card) owns it, wrapped or not.
+    if (!own && above && above !== el && !el.querySelector('[data-phase]')) inherited.push(name)
   }
   facts.inherited = inherited
   const root = document.documentElement

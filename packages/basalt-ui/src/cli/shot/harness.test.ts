@@ -279,13 +279,13 @@ const IGNORED_FIXTURE = `<!doctype html><body style="margin:0">
   if (/shot-state=empty/.test(location.search)) document.querySelector('[data-shot=obeys]').style.background = '#f00'
 </script>`
 
-/** A catalogue: 600 cards a wrapper with the phase replaces, and one stat card with its own phase that goes too. */
+/** A catalogue: a wrapper with the phase replaces 600 cards, and a stat card whose own phase is nested in it. */
 const CATALOGUE_FIXTURE = `<!doctype html><body style="margin:0"><script>
   const state = new URLSearchParams(location.search).get('shot-state')
   const cards = Array.from({ length: 600 }, (_, i) => '<div data-slot="card" style="height:40px">Book ' + i + '</div>').join('')
-  document.body.innerHTML = (state ? '' : '<div data-slot="stat-card" data-phase="ready" style="height:40px">600</div>') +
-    '<div data-slot="query-state" data-phase="' + (state ?? 'ready') + '">' +
-    (state ? '<p>No books</p>' : '<div data-slot="card-grid">' + cards + '</div>') + '</div>'
+  const stat = '<div data-slot="stat-card" style="height:40px"><div data-phase="ready">600</div></div>'
+  document.body.innerHTML = '<div data-slot="query-state" data-phase="' + (state ?? 'ready') + '">' +
+    (state ? '<p>No books</p>' : stat + '<div data-slot="card-grid">' + cards + '</div>') + '</div>'
 </script>`
 
 /** A strip cell holding a nested anchor (at rest and empty), and an `empty-row` that renders only under `empty`. */
@@ -538,7 +538,7 @@ describe('real Chrome', () => {
         expect(empty.filter((s) => s.name.startsWith('card-')).map((s) => s.status)).toEqual(
           Array.from({ length: 24 }, () => 'absent'),
         )
-        // The wrapper's own frame is the page; an anchor that owns its phase and vanishes is still a defect.
+        // The wrapper's own frame is the page; an anchor that owns its phase, nested or not, still fails.
         expect(empty.filter((s) => s.name === '_page' && s.status === 'ok')).toHaveLength(4)
         const errors = shots.filter((s) => s.status === 'error')
         expect(errors.map((s) => `${s.name} ${s.state} ${s.note}`)).toEqual(
