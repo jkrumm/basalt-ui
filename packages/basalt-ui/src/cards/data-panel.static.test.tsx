@@ -5,9 +5,26 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
+import { col } from '../table/core/kinds'
+import { DataTable } from '../table/parts/data-table'
+import { useDataTable } from '../table/use-data-table'
 import { DataPanel } from './data-panel'
 
 afterEach(cleanup)
+
+type Knot = { id: string; name: string }
+
+function NoKnots() {
+  const table = useDataTable<Knot>({
+    id: 'knots',
+    label: 'Knots',
+    columns: [col<Knot>().entity('name', { header: 'Knot' })],
+    data: [],
+    getRowId: (k) => k.id,
+    mode: { kind: 'client' },
+  })
+  return <DataTable table={table} />
+}
 
 const list = () => (
   <ul>
@@ -44,6 +61,24 @@ describe('DataPanel: the server HTML is the final layout', () => {
     )
     const bars = html.match(/@max-regular:flex-1/g) ?? []
     expect(bars).toHaveLength(3)
+  })
+
+  test('the loading bars shrink into the box, so the last one is whole', () => {
+    const html = renderToString(
+      <DataPanel title="Open tasks" phase="loading" bodySize={{ rows: 4 }} body={list} />,
+    )
+    expect(html.match(/h-8 min-h-0/g) ?? []).toHaveLength(4)
+    expect(html).not.toContain('h-8 shrink-0')
+  })
+
+  test("a table's own empty row is not measured, so the box keeps its declared height", () => {
+    const { container } = render(
+      <DataPanel title="Knots" bodySize={{ rows: 6 }} body={() => <NoKnots />} />,
+    )
+    expect(container.querySelector('[data-message]')).not.toBeNull()
+    expect(
+      container.querySelector<HTMLElement>('[data-slot="data-panel-rows"]')?.style.height,
+    ).toBe('')
   })
 
   test('a ready frame holds the declared rows at the row token, whatever the pointer, and the same phone floor as loading', () => {

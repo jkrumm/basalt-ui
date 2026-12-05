@@ -221,7 +221,8 @@ function useWholeRows(
       box.removeAttribute('data-fill')
       const rows = box.querySelectorAll('tbody [data-slot="table-row"]')
       const first = rows[0]
-      if (first === undefined) return
+      // A table's empty or failed message is no data row: measuring it would shrink the held box to it.
+      if (first === undefined || first.querySelector('[data-message]') !== null) return
       // A row's place in the box is its place in the table's own scroll: a focus that scrolls the table to a row must not move where the rows end.
       const scroller = box.querySelector('[data-slot="table-scroller"]')
       const top = box.getBoundingClientRect().top - (scroller?.scrollTop ?? 0)
@@ -315,7 +316,8 @@ function PanelSkeleton({ size }: { size: DataPanelProps['bodySize'] }): ReactEle
             key={i}
             className={cn(
               BAR,
-              'h-8 shrink-0 @max-regular:h-auto @max-regular:min-h-8 @max-regular:flex-1 @max-regular:shrink',
+              // The bars share the box: with their gaps, `rows` full bars are taller than `rows` rows.
+              'h-8 min-h-0 @max-regular:h-auto @max-regular:min-h-8 @max-regular:flex-1',
             )}
           />
         ))}
