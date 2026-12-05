@@ -279,6 +279,15 @@ const IGNORED_FIXTURE = `<!doctype html><body style="margin:0">
   if (/shot-state=empty/.test(location.search)) document.querySelector('[data-shot=obeys]').style.background = '#f00'
 </script>`
 
+/** A catalogue: 600 cards a wrapper with the phase replaces, and one stat card with its own phase that goes too. */
+const CATALOGUE_FIXTURE = `<!doctype html><body style="margin:0"><script>
+  const state = new URLSearchParams(location.search).get('shot-state')
+  const cards = Array.from({ length: 600 }, (_, i) => '<div data-slot="card" style="height:40px">Book ' + i + '</div>').join('')
+  document.body.innerHTML = (state ? '' : '<div data-slot="stat-card" data-phase="ready" style="height:40px">600</div>') +
+    '<div data-slot="query-state" data-phase="' + (state ?? 'ready') + '">' +
+    (state ? '<p>No books</p>' : '<div data-slot="card-grid">' + cards + '</div>') + '</div>'
+</script>`
+
 /** A strip cell holding a nested anchor (at rest and empty), and an `empty-row` that renders only under `empty`. */
 const STRIP_FIXTURE = `<!doctype html><body style="margin:0"><script>
   const empty = /shot-state=(empty|loading)/.test(location.search)
@@ -398,23 +407,25 @@ async function shoot(
   const server = createServer((req, res) => {
     res.setHeader('content-type', 'text/html')
     res.end(
-      req.url?.startsWith('/strip')
-        ? STRIP_FIXTURE
-        : req.url === '/keys'
-          ? KEYS_FIXTURE
-          : req.url === '/reveal'
-            ? REVEAL_FIXTURE
-            : req.url === '/hover'
-              ? HOVER_FIXTURE
-              : req.url === '/slots'
-                ? SLOTS_FIXTURE
-                : req.url?.startsWith('/ignored')
-                  ? IGNORED_FIXTURE
-                  : req.url?.startsWith('/shot-state')
-                    ? SHOT_STATE_FIXTURE
-                    : req.url === '/skeleton'
-                      ? SKELETON_FIXTURE
-                      : FIXTURE,
+      req.url?.startsWith('/catalogue')
+        ? CATALOGUE_FIXTURE
+        : req.url?.startsWith('/strip')
+          ? STRIP_FIXTURE
+          : req.url === '/keys'
+            ? KEYS_FIXTURE
+            : req.url === '/reveal'
+              ? REVEAL_FIXTURE
+              : req.url === '/hover'
+                ? HOVER_FIXTURE
+                : req.url === '/slots'
+                  ? SLOTS_FIXTURE
+                  : req.url?.startsWith('/ignored')
+                    ? IGNORED_FIXTURE
+                    : req.url?.startsWith('/shot-state')
+                      ? SHOT_STATE_FIXTURE
+                      : req.url === '/skeleton'
+                        ? SKELETON_FIXTURE
+                        : FIXTURE,
     )
   })
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
@@ -516,6 +527,27 @@ describe('real Chrome', () => {
       },
     )
   }, 120_000)
+
+  test('a grid of 600 cards crops six, and a wrapper that replaces them is no shot error', async () => {
+    await shoot(
+      ['rest', 'empty'],
+      async ({ shots }) => {
+        const names = [...new Set(shots.map((s) => s.name))].filter((n) => n.startsWith('card-'))
+        expect(names).toEqual(['card-1', 'card-2', 'card-3', 'card-4', 'card-5', 'card-6'])
+        const empty = shots.filter((s) => s.state === 'empty')
+        expect(empty.filter((s) => s.name.startsWith('card-')).map((s) => s.status)).toEqual(
+          Array.from({ length: 24 }, () => 'absent'),
+        )
+        // The wrapper's own frame is the page; an anchor that owns its phase and vanishes is still a defect.
+        expect(empty.filter((s) => s.name === '_page' && s.status === 'ok')).toHaveLength(4)
+        const errors = shots.filter((s) => s.status === 'error')
+        expect(errors.map((s) => `${s.name} ${s.state} ${s.note}`)).toEqual(
+          Array.from({ length: 4 }, () => 'stat-card-1 empty anchor absent in this state'),
+        )
+      },
+      '/catalogue',
+    )
+  }, 240_000)
 
   test('a state crop equal to the ready crop is `ignored`, a state the page obeys is not', async () => {
     await shoot(

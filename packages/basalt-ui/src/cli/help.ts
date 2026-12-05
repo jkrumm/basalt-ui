@@ -155,7 +155,8 @@ export const USAGE =
   '  rest, hover, focus, keys, tooltip, empty, loading, error. `keys` focuses a chart or row host, presses its\n' +
   '  arrow key twice, shoots the frame and logs the live text and focus; a page error is a named defect, under a URL state too (the state and the stack). An anchor is a data-shot element, else the\n' +
   '  outermost stat-card, chart-card, data-table, section, card or board data-slot, plus each open dialog-content,\n' +
-  '  alert-dialog-content, sheet-content or peek panel; a hover, focus, keys or tooltip step under an open overlay is absent. Viewports come from\n' +
+  "  alert-dialog-content, sheet-content or peek panel; a hover, focus, keys or tooltip step under an open overlay is absent. Of one grid's (else\n" +
+  "  parent's) plain card slots only the first six are anchors, the rest are in the full-page shot. Viewports come from\n" +
   '  .basalt/manifest.json (default 1800x1200 and 390x844). --dist serves a built SPA dir itself.\n' +
   "  A manifest whose every root is a `site` anchors each page's article, each section outside an article and each landing block with no data-shot (main when\n" +
   '  there are none), and writes rubric "content" to metrics.json: detect then reads it with no text-size cap and no empty-region rule.\n' +
@@ -201,7 +202,8 @@ export const USAGE =
   '  measured: "nothing measured", no score.\n' +
   '  detect takes --out <dir>, never a positional.\n' +
   '  A component can declare a rest anchor absent in a URL state with data-shot-absent="empty error": that\n' +
-  '  cell is recorded `absent`, not `error`.\n\n' +
+  '  cell is recorded `absent`, not `error`. So is an anchor with no data-phase of its own that is gone because\n' +
+  "  a wrapper holding the data-phase (QueryState) drew the state; shot then adds that state's full-page shot.\n\n" +
   'lint [--file <path>… | --changed | --stats [--rename <old>=<new>…] | --baseline] [--agent]\n' +
   '  oxlint, stylelint and the --basalt-* name check over the declared roots, then the eject ceiling of\n' +
   '  .basalt/budget.json. A finding is "<file>:<line> <rule>: <message and fix>"; exit 1 on a finding or\n' +

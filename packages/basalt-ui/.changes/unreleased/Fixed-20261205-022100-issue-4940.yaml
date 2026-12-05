@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`basalt-ui shot` crops the first six plain cards of a grid, not every one, and no longer fails a card that a wrapper holding the `data-phase` (`QueryState`) replaces in empty, loading or error: it is `absent`, and the state is shot as the full page.'
+time: 2026-12-05T02:21:00.000000+01:00
+custom:
+    Issues: "4940"

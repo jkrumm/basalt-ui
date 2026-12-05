@@ -19,7 +19,7 @@ A shot out dir (the `out` named by `.basalt/last-shot.json`, else the `out` in `
 - `.basalt/record.txt`, when the app has one: the list of waivers and seams (an own cell, own marks or series, own frame content, a hand-built frame). A line whose crop shows what a shipped part draws is a defect (Expression 1). It is a list of uses, not source: still read no source.
 - Reference images, only if the caller supplied them (pictures of the target): rank each screen against them and against the previous round, in prose, before the table. A reference is a bar to measure the shots by, never a source of items; the rubric items below still decide pass or fail. You are given no target score, and you name none.
 
-A shot with status `not-declared`, `absent` (a state unreachable at that viewport, or an anchor missing in that state with `data-shot-absent`) or `skipped` (mobile hover and tooltip: touch has no hover) is not a defect. An `ignored: true` state crop is byte-identical to ready: the page ignored `?shot-state=<state>` and never rendered it; `shot detect` reports `craft-7/states-ignored` (P1). A hidden `rest` anchor is an `error` shot, a defect, never `absent`.
+A shot with status `not-declared`, `absent` (unreachable at that viewport, missing with `data-shot-absent`, or replaced by its `data-phase` wrapper: see `_page`) or `skipped` (mobile hover and tooltip: touch has no hover) is not a defect. An `ignored: true` state crop is byte-identical to ready: the page ignored `?shot-state=<state>` and never rendered it; `shot detect` reports `craft-7/states-ignored` (P1). A hidden `rest` anchor is an `error` shot, a defect, never `absent`.
 
 ## Fail closed
 

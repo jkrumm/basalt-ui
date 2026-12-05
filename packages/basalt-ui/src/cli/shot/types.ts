@@ -136,7 +136,7 @@ export type ShotRecord = {
   viewport: Viewport
   state: ShotState
   file: string | null
-  /** `absent`: the anchor declared itself missing in this state (`data-shot-absent`): not a defect. */
+  /** `absent`: not a defect (declared with `data-shot-absent`, replaced by the wrapper holding its `data-phase`, or unreachable here). */
   status: 'ok' | 'not-declared' | 'absent' | 'skipped' | 'error'
   note?: string
   /** A declared state whose crop is byte-identical to the ready crop: the page ignored `?shot-state`. */
