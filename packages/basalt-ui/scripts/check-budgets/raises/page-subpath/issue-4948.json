@@ -1,0 +1,5 @@
+{
+  "by": 40,
+  "consumer": "a DataPanel with an empty table must keep its height on a phone (Issue 4948): the message-row guard in its measure reaches the page barrel, 166109 B measured, 2 B over; the 40 B raise leaves 38 B of headroom",
+  "repo": "rb"
+}
