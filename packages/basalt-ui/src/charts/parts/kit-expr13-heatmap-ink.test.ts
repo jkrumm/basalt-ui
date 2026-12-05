@@ -42,7 +42,7 @@ const shown = (ink: string, share: number, fill: string): string => mixHex(fill,
 
 /** The fill a value cell draws at `opacity` of its color, over the card. */
 const composite = (color: string, opacity: number, scheme: 0 | 1): string =>
-  mixHex(token('card', scheme), token(color, scheme), opacity)
+  mixHex(token('card-face', scheme), token(color, scheme), opacity)
 
 describe('the label ink of a value cell reads on its ramp step, at rest and dimmed', () => {
   for (const [name, scheme] of SCHEMES) {

@@ -363,7 +363,7 @@ export function ShellSurface({
   return (
     <div
       data-slot="shell-surface"
-      data-surface="card"
+      data-surface="shell"
       className={cn(
         'relative grid min-h-0 min-w-0 bg-card [grid-area:surface]',
         'grid-cols-[minmax(0,1fr)_var(--basalt-shell-aside-w)_var(--basalt-shell-dock-w)]',

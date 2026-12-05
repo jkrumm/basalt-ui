@@ -27,7 +27,7 @@ export const CV = {
   line: 'var(--basalt-line)',
   brand: 'var(--basalt-brand)',
   /** The surface a chart sits on: a card's. A halo, a marker ring and a ghost baseline mix with it. */
-  surface: 'var(--basalt-card)',
+  surface: 'var(--basalt-card-face)',
   inset: 'var(--basalt-inset)',
   raised: 'var(--basalt-raised)',
   hairline: 'var(--basalt-hairline)',
@@ -76,9 +76,9 @@ export const CHART_ENGINE_VARS: Readonly<Record<`--ts-chart-${string}`, string>>
   '--ts-chart-tooltip-border': 'var(--basalt-hairline)',
   '--ts-chart-tooltip-shadow': 'var(--basalt-shadow-overlay)',
   '--ts-chart-tooltip-border-radius': 'var(--basalt-radius-ctrl)',
-  '--ts-chart-crosshair-label-halo': 'var(--basalt-card)',
-  '--ts-chart-crosshair-marker-fill': 'var(--basalt-card)',
-  '--ts-chart-focus-fill': 'var(--basalt-card)',
+  '--ts-chart-crosshair-label-halo': 'var(--basalt-card-face)',
+  '--ts-chart-crosshair-marker-fill': 'var(--basalt-card-face)',
+  '--ts-chart-focus-fill': 'var(--basalt-card-face)',
 }
 
 /**

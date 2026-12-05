@@ -170,7 +170,7 @@ const TONE_FILL: Record<Tone, string> = {
 
 /** The base the tint sits on; `isolate` keeps the tint layer under the event's own text. */
 const FILL_BASE =
-  'isolate bg-card before:absolute before:inset-0 before:-z-1 before:rounded-ctrl before:content-[""]'
+  'isolate bg-surface before:absolute before:inset-0 before:-z-1 before:rounded-ctrl before:content-[""]'
 
 const TONE_DOT: Record<Tone, string> = {
   neutral: 'bg-faint',

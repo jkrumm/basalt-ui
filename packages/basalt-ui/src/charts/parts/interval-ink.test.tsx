@@ -90,7 +90,7 @@ describe('the tint cap', () => {
   ]
   for (const scheme of SCHEMES) {
     test(`${scheme}: ink holds 4.5:1 on any color mixed in at the cap`, () => {
-      const card = token('card', scheme)
+      const card = token('card-face', scheme)
       for (const c of [...corners, ...kit]) {
         expect(
           contrastRatio(token('ink', scheme), mix(c, card, TINT_CAP[scheme])),
@@ -200,8 +200,8 @@ describe('every label against its own ground', () => {
           const liftFill = lift?.getAttribute('fill') ?? 'none'
           if (id === focusId && liftFill !== 'none') grounds.push(liftFill)
         } else {
-          grounds.push('var(--basalt-card)')
-          grounds.push(`color-mix(in srgb, var(--basalt-line) 8%, var(--basalt-card))`)
+          grounds.push('var(--basalt-card-face)')
+          grounds.push(`color-mix(in srgb, var(--basalt-line) 8%, var(--basalt-card-face))`)
         }
         for (const scheme of SCHEMES)
           for (const ground of grounds) {

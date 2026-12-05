@@ -12,7 +12,7 @@ import { DEFAULT_BAR_OPACITY } from './parts/bars-marks'
 
 const tokens = readFileSync(join(import.meta.dirname, '../css/tokens.css'), 'utf8')
 const card = (scheme: 0 | 1): string =>
-  [...tokens.matchAll(/--basalt-card: (#[0-9a-f]{6});/g)][scheme]?.[1] as string
+  [...tokens.matchAll(/--basalt-card-face: (#[0-9a-f]{6});/g)][scheme]?.[1] as string
 
 const channels = (hex: string): number[] =>
   [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
@@ -44,7 +44,7 @@ describe('a dimmed ink-step bar', () => {
   test('is the resting bar at INK_STEP_DIM of its opacity, flattened over the card', () => {
     const color = 'light-dark(#6b6b6b, #a8a8a8)'
     expect(barOnCard(color, DEFAULT_BAR_OPACITY, 'dimmed')).toBe(
-      `color-mix(in srgb, ${color} ${Math.round(DEFAULT_BAR_OPACITY * INK_STEP_DIM * 1000) / 10}%, var(--basalt-card))`,
+      `color-mix(in srgb, ${color} ${Math.round(DEFAULT_BAR_OPACITY * INK_STEP_DIM * 1000) / 10}%, var(--basalt-card-face))`,
     )
   })
 

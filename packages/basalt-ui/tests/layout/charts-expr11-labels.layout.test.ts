@@ -139,7 +139,7 @@ const inkOf = (page: LayoutPage, id: string, source: string) =>
         }
         return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
       }
-      const card = getComputedStyle(svg).getPropertyValue('--basalt-card').trim()
+      const card = getComputedStyle(svg).getPropertyValue('--basalt-card-face').trim()
       const bars = [...svg.querySelectorAll('g.ts-chart__bar-y rect')].map((r) => ({
         rect: r.getBoundingClientRect(),
         fill: rgb(getComputedStyle(r).fill, card),

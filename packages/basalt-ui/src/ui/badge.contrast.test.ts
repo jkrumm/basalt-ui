@@ -1,6 +1,6 @@
 /**
  * The delta pill's and the word chip's text against their own wash, measured from the derived palette at the default
- * config, in both schemes, on the inset (where the stat card draws it) and on the card. The table
+ * config, in both schemes, on the inset (where the stat card draws it), the card face and the shell surface. The table
  * names every measured ratio; a palette retune that moves one fails here with the new value, and
  * no ratio may fall under 4.5:1.
  *
@@ -14,20 +14,22 @@ import { contrastRatio } from '../tokens/hct'
 import { badgeVariants, deltaBadgeVariants } from './badge'
 
 type Scheme = 'light' | 'dark'
-type Surface = 'canvas' | 'inset' | 'card'
+type Surface = 'canvas' | 'inset' | 'card' | 'card-face'
 type Tone = 'good' | 'bad' | 'neutral'
 
 /** Measured ratios, to three decimals. */
 const MEASURED: Record<Scheme, Record<Surface, Record<Tone, number>>> = {
   light: {
-    canvas: { good: 4.541, bad: 4.549, neutral: 11.462 },
-    inset: { good: 4.541, bad: 4.549, neutral: 11.462 },
-    card: { good: 4.804, bad: 4.819, neutral: 12.123 },
+    canvas: { good: 4.639, bad: 4.667, neutral: 11.462 },
+    inset: { good: 4.539, bad: 4.537, neutral: 11.141 },
+    card: { good: 4.943, bad: 4.94, neutral: 12.123 },
+    'card-face': { good: 4.806, bad: 4.805, neutral: 11.9 },
   },
   dark: {
     canvas: { good: 5.643, bad: 5.608, neutral: 9.302 },
-    inset: { good: 5.643, bad: 5.608, neutral: 9.302 },
+    inset: { good: 5.819, bad: 5.777, neutral: 9.587 },
     card: { good: 4.905, bad: 4.874, neutral: 7.972 },
+    'card-face': { good: 5.221, bad: 5.189, neutral: 8.484 },
   },
 }
 
@@ -51,7 +53,7 @@ describe('delta pill contrast', () => {
   })
 
   for (const scheme of ['light', 'dark'] as const)
-    for (const surface of ['canvas', 'inset', 'card'] as const)
+    for (const surface of ['canvas', 'inset', 'card', 'card-face'] as const)
       for (const tone of ['good', 'bad', 'neutral'] as const) {
         const named = MEASURED[scheme][surface][tone]
         test(`${tone} on ${surface}, ${scheme}: ${named.toFixed(2)}:1, at least 4.5:1`, () => {
@@ -83,7 +85,7 @@ describe('word chip contrast', () => {
   })
 
   for (const scheme of ['light', 'dark'] as const)
-    for (const surface of ['canvas', 'inset', 'card'] as const)
+    for (const surface of ['canvas', 'inset', 'card', 'card-face'] as const)
       for (const tone of ['neutral', 'accent', 'good', 'warn', 'bad', 'info'] as const)
         test(`${tone} chip on ${surface}, ${scheme}: at least 4.5:1`, () => {
           expect(measureChip(scheme, surface, tone)).toBeGreaterThanOrEqual(4.5)

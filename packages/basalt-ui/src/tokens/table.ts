@@ -137,10 +137,17 @@ export const TOKENS: readonly TokenDef[] = [
   {
     name: 'card',
     family: 'surface',
-    role: 'Ringed frame, header and footer bands',
+    role: 'The shell surface a page sits on, and the panels beside it',
     value: color('card'),
     tw: ['--color-card'],
     from: ['surface-panel', 'surface-field'],
+  },
+  {
+    name: 'card-face',
+    family: 'surface',
+    role: 'A card on the surface: ringed frame, header and footer bands; a step under card',
+    value: color('card-face'),
+    tw: ['--color-card-face'],
   },
   {
     name: 'raised',

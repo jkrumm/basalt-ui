@@ -1385,7 +1385,7 @@ function StickyParents<T extends { id: string }>({
     <div
       data-tree="sticky"
       aria-hidden="true"
-      className="absolute inset-x-0 top-0 z-sticky flex flex-col bg-card shadow-raised"
+      className="absolute inset-x-0 top-0 z-sticky flex flex-col bg-surface shadow-raised"
     >
       {stuck.map((at) => {
         const row = rows[at]

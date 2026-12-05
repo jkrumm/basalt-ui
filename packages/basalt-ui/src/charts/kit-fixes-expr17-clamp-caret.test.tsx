@@ -27,6 +27,6 @@ describe('a clamp caret', () => {
         series={[{ mark: 'bar', key: 'a', label: 'A', color: INK, y: (d) => d.a }]}
       />,
     )
-    expect(fillOf(html, 'off-scale-a-top')).toBe('var(--basalt-card)')
+    expect(fillOf(html, 'off-scale-a-top')).toBe('var(--basalt-card-face)')
   })
 })

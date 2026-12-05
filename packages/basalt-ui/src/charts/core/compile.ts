@@ -2405,7 +2405,7 @@ const GUIDE_LABEL = {
   fontSize: TICK_FONT,
   fontWeight: 500,
   fill: CV.ink,
-  stroke: 'var(--basalt-chart-guide-halo, var(--basalt-card))',
+  stroke: 'var(--basalt-chart-guide-halo, var(--basalt-surface))',
   strokeWidth: 6,
   offset: 5,
 } as const

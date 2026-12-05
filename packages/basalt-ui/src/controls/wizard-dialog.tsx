@@ -200,7 +200,7 @@ export function WizardDialog<F extends WizardForm>({
       >
         <div
           data-slot="wizard-preview-card"
-          className="w-full max-w-90 rounded-card bg-card p-6 shadow-card"
+          className="w-full max-w-90 rounded-card bg-card-face p-6 shadow-card"
         >
           {preview(values)}
         </div>

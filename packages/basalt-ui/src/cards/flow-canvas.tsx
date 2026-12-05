@@ -258,7 +258,7 @@ function GroupView({
         )}
       >
         <div className="min-h-0 overflow-hidden">
-          <ul className="m-0 flex list-none flex-col divide-y rounded-inset border bg-card p-0 shadow-card">
+          <ul className="m-0 flex list-none flex-col divide-y rounded-inset border bg-card-face p-0 shadow-card">
             {group.rows.map((row) => (
               <RowView key={row.id} row={row} issues={rowIssues.get(row.id)} />
             ))}
