@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
+import { cn } from '../core/cn'
 
 /**
  * How many rows of body a list card holds; anything beyond scrolls inside the card. A whole number,
@@ -73,17 +74,23 @@ function useScrollable(): [(el: HTMLDivElement | null) => void, boolean] {
 export function ScrollRegion({
   label,
   children,
+  fit = false,
 }: {
   label: string
   children: ReactNode
+  /** The region takes its content's height and never scrolls: the page owns the scroll. */
+  fit?: boolean
 }): ReactElement {
   const [ref, scrollable] = useScrollable()
   return (
     <div
       ref={ref}
       data-slot="list-scroll"
-      {...(scrollable && { role: 'region', 'aria-label': label, tabIndex: 0 })}
-      className="-mx-2 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-2 [scrollbar-gutter:stable_both-edges] focus-ring focus-visible:-outline-offset-2"
+      {...(scrollable && !fit && { role: 'region', 'aria-label': label, tabIndex: 0 })}
+      className={cn(
+        '-mx-2 flex flex-col px-2 [scrollbar-gutter:stable_both-edges] focus-ring focus-visible:-outline-offset-2',
+        !fit && 'min-h-0 flex-1 overflow-y-auto overscroll-contain',
+      )}
     >
       {/* Grows to the region, so a list in a card a grid row stretched can share the extra height among its rows. */}
       <div className="flex flex-1 flex-col">{children}</div>
