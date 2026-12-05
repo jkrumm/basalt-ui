@@ -129,7 +129,12 @@ export function EntityTitle({
           <span className={titleClass}>{name}</span>
         )}
         {subtitle !== undefined && (
-          <span className={cn('block min-w-0 text-muted-foreground', SUBTITLE[current])}>
+          <span
+            className={cn(
+              'block min-w-0 text-muted-foreground [overflow-wrap:anywhere]',
+              SUBTITLE[current],
+            )}
+          >
             {subtitle}
           </span>
         )}
