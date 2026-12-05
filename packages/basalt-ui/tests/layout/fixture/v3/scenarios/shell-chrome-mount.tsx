@@ -23,6 +23,7 @@ import { globalControls } from '../../../../../src/controls/globals'
 import { spec as filterSpec } from '../../../../../src/controls/spec'
 import { LinkContext } from '../../../../../src/core/link'
 import type { ControlsSlot, IconComponent } from '../../../../../src/core/ports'
+import { ArticleLayout } from '../../../../../src/page/article-layout'
 import { Page } from '../../../../../src/page/page'
 import { PageAside } from '../../../../../src/page/page-aside'
 import { PageBar } from '../../../../../src/page/page-bar'
@@ -227,7 +228,7 @@ function LocationProbe(): ReactElement {
   return <output data-testid="location">{href}</output>
 }
 
-function Body({ spec }: { spec: FixtureSpec }): ReactElement {
+function Body({ spec }: { spec: FixtureSpec & { article?: boolean } }): ReactElement {
   const { bar, aside } = spec
   const actions =
     bar?.actions === undefined
@@ -254,9 +255,19 @@ function Body({ spec }: { spec: FixtureSpec }): ReactElement {
         />
       )}
       {bar?.parent !== undefined && <LocationProbe />}
-      <Section title="Overview">
-        <div style={{ height: spec.bodyHeight ?? 200 }} data-testid="content-end" />
-      </Section>
+      {spec.article ? (
+        <ArticleLayout body="sections">
+          {['Overview', 'Details', 'Results'].map((title) => (
+            <Section key={title} title={title}>
+              <div style={{ height: 700 }}>{title} content</div>
+            </Section>
+          ))}
+        </ArticleLayout>
+      ) : (
+        <Section title="Overview">
+          <div style={{ height: spec.bodyHeight ?? 200 }} data-testid="content-end" />
+        </Section>
+      )}
       {aside !== undefined && <PageAside title={aside.title} dock="always" />}
     </Page>
   )

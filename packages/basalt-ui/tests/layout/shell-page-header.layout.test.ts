@@ -133,6 +133,44 @@ layout('content starts one gutter under the chrome', () => {
   })
 })
 
+layout('an article clears the sticky page bar', () => {
+  for (const viewport of [{ ...DESKTOP_1800, height: 900 }, PHONE]) {
+    test(`${viewport.width}: the table of contents stays visible while scrolling`, async () => {
+      const spec = { ...specOf({ title: 'Article', actions: 1 }), article: true }
+      const page = await openFixture(spec, viewport)
+      await page.raw.waitForSelector('[data-slot="article-layout"]')
+      await page.raw.waitForSelector('nav[aria-label="On this page"] a')
+      const geometry = await page.raw.evaluate(async (wide) => {
+        const port = document.querySelector<HTMLElement>('[data-slot="shell-main"]')
+        const bar = document.querySelector<HTMLElement>('[data-slot="page-bar"]')
+        const target = wide
+          ? document.querySelector<HTMLElement>('nav[aria-label="On this page"] > div')
+          : [...document.querySelectorAll<HTMLButtonElement>('button')].find(
+              (button) => button.textContent === 'On this page',
+            )
+        if (!port || !bar || !target) throw new Error('LAYOUT: missing article, bar or scrollport')
+        port.scrollTop = 500
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        )
+        const box = target.getBoundingClientRect()
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+        return {
+          scrolled: port.scrollTop,
+          gap: box.top - bar.getBoundingClientRect().bottom,
+          bottom: box.bottom,
+          viewport: window.innerHeight,
+          visible: box.width > 0 && box.height > 0 && (hit === target || target.contains(hit)),
+        }
+      }, viewport.width > 800)
+      expect(geometry.scrolled).toBeGreaterThan(400)
+      expect(geometry.gap).toBeGreaterThanOrEqual(0)
+      expect(geometry.bottom).toBeLessThanOrEqual(geometry.viewport)
+      expect(geometry.visible).toBe(true)
+    })
+  }
+})
+
 layout('a crumb parent is an in-app link', () => {
   for (const viewport of [DESKTOP_1800, PHONE]) {
     test(`${viewport.name}: a click keeps the document and the page's other search params`, async () => {
