@@ -3,8 +3,11 @@ import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 
 export type SettingsLayoutProps = {
-  /** The pane's name (`Profile`): an `h2`, which a `SplitPage` hands focus to when the pane opens. */
-  title: NonNullable<ReactNode>
+  /**
+   * The pane's name (`Profile`): an `h2`, which a `SplitPage` hands focus to when the pane opens. Omit it on a
+   * single-pane page: the page's `PageBar` already names it, and a second heading would repeat that name.
+   */
+  title?: ReactNode
   /** One line under the title saying what the pane settles. */
   description?: ReactNode
   /**
@@ -109,6 +112,7 @@ export function SettingsLayout({
   const root = useRef<HTMLDivElement>(null)
   const hash = useSyncExternalStore(subscribeHash, readHash, noHash)
   useRowTarget(row ?? decode(hash), root)
+  const hasTitle = title !== undefined && title !== null && title !== '' && title !== false
   const hasDescription = description !== undefined && description !== null && description !== ''
   return (
     <div
@@ -116,12 +120,16 @@ export function SettingsLayout({
       data-slot="settings-layout"
       className={cn('mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-10', className)}
     >
-      <header data-slot="settings-layout-header" className="flex min-w-0 flex-col gap-1">
-        <h2 className="m-0 font-head text-xl font-semibold text-foreground">{title}</h2>
-        {hasDescription && (
-          <p className="m-0 max-w-prose text-sm text-muted-foreground">{description}</p>
-        )}
-      </header>
+      {(hasTitle || hasDescription) && (
+        <header data-slot="settings-layout-header" className="flex min-w-0 flex-col gap-1">
+          {hasTitle && (
+            <h2 className="m-0 font-head text-xl font-semibold text-foreground">{title}</h2>
+          )}
+          {hasDescription && (
+            <p className="m-0 max-w-prose text-sm text-muted-foreground">{description}</p>
+          )}
+        </header>
+      )}
       {children}
     </div>
   )

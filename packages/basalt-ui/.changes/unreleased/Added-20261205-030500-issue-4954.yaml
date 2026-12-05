@@ -1,0 +1,5 @@
+kind: Added
+body: "SettingsLayout's title is optional. A single-pane settings page under a PageBar no longer invents a second heading: with no title the header renders only its description."
+time: 2026-12-05T03:05:00+01:00
+custom:
+    Issues: "4954"
