@@ -258,12 +258,14 @@ export function DataRow<T>({
   // A column the phone card leaves off (hidden, or listed in the detail) cannot speak.
   const onCard = ({ planned }: (typeof columns)[number]): boolean =>
     planned.place !== 'hidden' && !(planned.place === 'detail' && model.detailListed)
+  // The list layout is drawn as the phone list row whatever `phone` says.
+  const form = model.layout === 'list' ? 'cards' : model.phone
   const shown = (column: (typeof columns)[number]): boolean =>
-    model.phone === 'columns'
+    form === 'columns'
       ? column.planned.phoneKeep
-      : model.phone === 'cards'
+      : form === 'cards'
         ? column.planned.phoneValue || column.planned.phoneMeta !== null
-        : model.phone === 'fields'
+        : form === 'fields'
           ? onCard(column)
           : true
   const firstValue =
