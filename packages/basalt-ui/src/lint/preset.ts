@@ -397,7 +397,8 @@ const OWN_ROLE_SLOTS: ReadonlySet<string> = new Set([
 /**
  * The native element a part renders as, for the slots that render one jsx-a11y reads differently
  * from a `div`. Every other part maps to `div`, which keeps the interaction rules on a wrapper.
- * `field-label` stays a `div`: its `Field` associates it with the control, which
+ * The three overlay popups map to `dialog`, which jsx-a11y lets carry a key handler (a page's own
+ * arrow keys in a lightbox). `field-label` stays a `div`: its `Field` associates it with the control, which
  * `label-has-associated-control` cannot read.
  */
 const NATIVE_ELEMENT: Readonly<Record<string, string>> = {
@@ -410,6 +411,9 @@ const NATIVE_ELEMENT: Readonly<Record<string, string>> = {
   'native-select': 'select',
   'number-field': 'input',
   form: 'form',
+  'dialog-content': 'dialog',
+  'alert-dialog-content': 'dialog',
+  'sheet-content': 'dialog',
   fieldset: 'fieldset',
   'fieldset-legend': 'legend',
   kbd: 'kbd',

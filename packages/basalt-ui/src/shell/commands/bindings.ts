@@ -16,6 +16,8 @@ import { currentArea } from './area'
  * An app with the shell imports it from `basalt-ui/shell`, never from the engine
  * (`basalt/import-boundary` at `app`), so the app and the palette share one key manager and an open
  * palette suspends the app's keys. A key that runs an action is a `defineCommands` entry instead.
+ * Inside a `Dialog` or another popup, pass `capture: true` with the popup as `target`: the popup
+ * stops the arrow, Home, End and Page keys before a default listener sees them.
  *
  * @useWhen a key does something no command lists: moving within a view, opening a local panel
  * @neverWhen the key runs an action a reader should find in the palette (use `defineCommands`)
@@ -23,6 +25,10 @@ import { currentArea } from './area'
  *
  * @example
  * useHotkey('D', () => setOpen(true), { target: ref })
+ *
+ * @example
+ * // Arrow keys in a dialog: the popup ref is the target, `capture` runs before the popup's handler
+ * useHotkey('ArrowRight', next, { target: popupRef, capture: true, enabled: open })
  */
 export const useHotkey: typeof engineUseHotkey = engineUseHotkey
 
