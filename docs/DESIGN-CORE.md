@@ -24,7 +24,7 @@ to match (or update both deliberately) — this file is the source those rules a
 ## Identity
 
 Modern zinc. Cool-neutral zinc surfaces, low-contrast panel lift on a slightly darker page, depth
-via a whisper shadow + 1px ring baked into the shadow (never a bare hairline), one saturated
+via a tone step, a soft lit edge and a whisper shadow (no ring, never a bare hairline), one saturated
 sky-blue accent (no hex here — the derive engine at `DEFAULT_DERIVE_CONFIG` is ground truth, never
 a prose table), and a three-font typographic system: body (`'Nunito Sans Variable'`), head
 (`'Hubot Sans Variable'`, `font-stretch: 88%`, headings/brand/card titles), mono
@@ -136,20 +136,22 @@ Worked rule: a multi-toggle bar chart colours bars `isMulti ? series.x : BASALT.
 - **A page is padded or `fill`.** A dashboard, a form and a settings page keep the gutter and sit
   their cards on the surface. A list, a split page and a canvas fill: no gutter, the band flush, the
   one main part (a `DataTable`, a `SplitPage`, a map) edge to edge with no card around it.
-- **Depth = one hairline ring and one surface step.** Elevation tiers:
+- **Depth = one surface step and a soft lit edge.** Elevation tiers:
 
-  | Level        | Treatment                                          | Use                                    |
-  | ------------ | -------------------------------------------------- | -------------------------------------- |
-  | 0 (flat)     | No edge                                            | Body text, the frame, the work surface |
-  | 1 (card)     | `card-face` + `shadow-card` (a 1 px ring, no drop) | Cards, sections' frames, chart cards   |
-  | 2 (floating) | `raised` + `shadow-raised` or `shadow-overlay`     | Menus, popovers, tooltips, open panels |
-  | 3 (focus)    | 2px primary outline                                | Focused input / control                |
+  | Level        | Treatment                                         | Use                                    |
+  | ------------ | ------------------------------------------------- | -------------------------------------- |
+  | 0 (flat)     | No edge                                           | Body text, the frame, the work surface |
+  | 1 (card)     | `card-face` + `shadow-card` (lit edge, soft drop) | Cards, sections' frames, chart cards   |
+  | 2 (floating) | `raised` + `shadow-raised` or `shadow-overlay`    | Menus, popovers, tooltips, open panels |
+  | 3 (focus)    | 2px primary outline                               | Focused input / control                |
 
-  `Card` and every frame on it default to the `shadow-card` token: the 1 px ring lives in the shadow,
-  so it costs no geometry and a card's inset stays concentric. A card on the work surface paints
+  `Card` and every frame on it carry the `shadow-card` utility: a drop of at most 3 px, and on its
+  `::after` the `card-lit` gradient, 1 px lightest at the top and gone within the upper third, behind
+  the content (the card is its own stacking context). It draws no ring and costs no geometry, so a card's inset stays concentric. A card on the work surface paints
   `card-face`, a small step darker than the surface in both schemes; inside a card a sub-panel is `inset`,
   a step darker again (`face-step-*`, `card-step-*` in `tokens/gates.ts`). Never add a `border` beside
-  `shadow-card`: two edges.
+  `shadow-card`: two edges. A frame that scrolls puts `shadow-card` on a wrapper, or its edge scrolls
+  away.
 
 - **Tight radii.** Small radii read precise, not soft; nested surfaces step by at least 3 px. Fixed values with no
   knob. Values: § Scales.
