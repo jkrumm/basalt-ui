@@ -77,10 +77,12 @@ function walkGraph(entry, { staticOnly = false } = {}) {
 // half stays UI-free as a repo-local lint boundary).
 // visx is gone (2.0): banned on every graph. `onlyBare` pins a graph's external imports to a set.
 // The v3 `ChartCard` (v3 state-1 wiring) composes `ui/badge` (cva + `cn`, no Base UI) and `cn`'s `clsx`.
+// `react-dom` is `createPortal` alone: a pane's `RangeNavigator` draws its presets on the legend row above.
 const CHART_BARE = [
   /^@tanstack\/charts\//,
   /^d3-scale$/,
   /^react(\/jsx-runtime)?$/,
+  /^react-dom$/,
   /^basalt-ui\/ui\/badge$/,
   /^clsx$/,
 ]

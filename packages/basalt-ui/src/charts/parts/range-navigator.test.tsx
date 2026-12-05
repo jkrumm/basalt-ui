@@ -1,6 +1,7 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import type { RangeValue } from '../../router/controls/codec'
+import { ChartPanes } from './chart-panes'
 import { RangeNavigator } from './range-navigator'
 
 afterEach(cleanup)
@@ -46,5 +47,42 @@ describe('RangeNavigator ink', () => {
       <Window value={{ preset: 'custom', from: '2025-03-01', to: '2025-06-01' }} />,
     )
     expect(brushInk(container)).toContain('--basalt-brand')
+  })
+})
+
+const ALL: RangeValue<'6m' | 'all' | 'custom'> = { preset: 'all' }
+
+const asPane = (height?: 'fill') => (
+  <RangeNavigator
+    label="Price"
+    data={data}
+    x={(d) => d.t}
+    y={(d) => d.v}
+    color={{ light: '#000', dark: '#fff' }}
+    window={{ useValue: () => [ALL, () => {}] }}
+    spans={{ '6m': 182, all: 'all' }}
+    {...(height !== undefined && { height })}
+  />
+)
+
+const rows = (el: HTMLElement): string[] =>
+  [...el.querySelector('[data-basalt-navigator]')!.children].map((child) => child.tagName)
+
+describe('RangeNavigator as a pane', () => {
+  test('on its own the presets stand over the strip', () => {
+    const { container } = render(asPane())
+    expect(rows(container)).toEqual(['FIELDSET', 'DIV'])
+    expect(container.querySelector('[data-basalt-strip]')).toBeNull()
+  })
+
+  test('in a card pane it is a strip, its presets under it while no legend row has room', () => {
+    const { container } = render(
+      <ChartPanes
+        box={{ height: 'fill', phase: 'ready' }}
+        panes={[{ chart: () => null }, { chart: () => asPane('fill') }]}
+      />,
+    )
+    expect(container.querySelector('[data-basalt-strip]')).not.toBeNull()
+    expect(rows(container)).toEqual(['DIV', 'FIELDSET'])
   })
 })

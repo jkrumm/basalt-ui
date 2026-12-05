@@ -34,6 +34,7 @@ import { labelTieMarks } from '../core/label-ties'
 import { samePlots } from '../core/plot-context'
 import type { PlotSizes } from '../core/plot-context'
 import { ChartEngine, idPrefixOf } from '../host'
+import legendClasses from '../chart-legend.module.css'
 import { ChartLegend, isolatableKeys, isolatedKeys, legendEntries, toggledKeys } from '../legend'
 import { useChartSize, useServerFrame } from '../sizing'
 import { ChartPlaceholder, resolveChartState } from '../state'
@@ -42,6 +43,7 @@ import type { ChartMarks, ChartSeries, ChartX, PlotContext } from '../types'
 import type { CartesianChartProps, ChartZone, Paint, Series } from '../contract'
 import { takeLabelTies } from '../label-obstacles'
 import { PaneGutterContext } from '../pane-gutter'
+import { PaneToolsContext } from '../pane-tools'
 import { applySeams } from '../seams'
 import {
   asMarks,
@@ -324,6 +326,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   const focus = useFocusHandle(props.focus)
   // Panes of one card share the widest y gutter unless the page fixed its own (`y.gutter`).
   const pane = useContext(PaneGutterContext)
+  const paneTools = useContext(PaneToolsContext)
   const ownGutter = props.y?.gutter !== undefined
   const sharedGutter = ownGutter ? undefined : pane?.gutter
   const y = useMemo(
@@ -885,7 +888,15 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
         ) : (
           <ChartPlaceholder state={state} height={height} />
         )}
-        {legendNode}
+        {paneTools === undefined ? (
+          legendNode
+        ) : (
+          // In a pane the legend's row also takes what the pane below puts there (`pane-tools.ts`).
+          <div className={legendClasses.line}>
+            {legendNode}
+            <div className={legendClasses.end} data-basalt-legend-end="" ref={paneTools.offer} />
+          </div>
+        )}
       </div>
       {resolved === null && text !== '' && (
         <p data-basalt-chart-summary="" style={srOnly}>

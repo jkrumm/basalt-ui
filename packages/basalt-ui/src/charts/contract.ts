@@ -604,7 +604,9 @@ export type {
 /**
  * One pane of a `ChartCard` stacked on one x (`panes`): its share of the chart box by `weight`
  * (default 1) above a 160 px floor (the `short` box), and the chart, called with `height: 'fill'` so
- * it takes the pane. The card grows its box to hold every pane's floor.
+ * it takes the pane. The card grows its box to hold every pane's floor. A pane holding a
+ * `RangeNavigator` is a strip instead: its own slim height whatever the `weight`, no share of the box,
+ * its presets on the legend row of the pane above where they fit and under the strip where not.
  */
 export type ChartPane = {
   /** The pane's share of the box against the others' weights. Default 1. */

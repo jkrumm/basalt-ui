@@ -7,5 +7,7 @@ declare const classes: {
   readonly dot: string
   readonly chip: string
   readonly toggle: string
+  readonly line: string
+  readonly end: string
 }
 export default classes

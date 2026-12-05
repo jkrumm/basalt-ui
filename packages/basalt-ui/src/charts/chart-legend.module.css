@@ -84,6 +84,30 @@
   outline-offset: -2px !important;
 }
 
+/*
+ * A card pane's legend row, shared with what the pane below puts at its end (a `RangeNavigator`'s
+ * presets, only where they fit). With neither there is no row.
+ */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: calc(var(--basalt-space) * 2);
+  min-width: 0;
+}
+
+.line:has(> .end:only-child:empty) {
+  display: none;
+}
+
+.end {
+  margin-inline-start: auto;
+}
+
+.end:empty {
+  display: none;
+}
+
 @media (forced-colors: active) {
   .toggle:focus-visible {
     outline-color: Highlight !important;
