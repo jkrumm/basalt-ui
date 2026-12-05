@@ -18,8 +18,11 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 
+import { SURFACES } from '../../surfaces'
+import type { SurfaceSpec } from '../../surfaces'
 import { readManifest } from '../manifest'
 import { sync } from '../sync'
+import { blockNames, readBlock } from './catalog'
 import { add } from './index'
 import { renderAddDoc } from './help'
 
@@ -121,6 +124,46 @@ function added(): Fx {
 }
 
 describe('basalt-ui add', () => {
+  it.each(blockNames(PKG_ROOT))('reports the missing surface peers of %s', (name) => {
+    const fx = fixture()
+    writeFileSync(join(fx.app, 'package.json'), JSON.stringify({ name: 'app' }))
+    const block = readBlock(PKG_ROOT, name)
+    if (block === null || 'error' in block) throw new Error(`invalid block: ${name}`)
+    const result = capture(() => add([name], fx.app, { pkgRoot: PKG_ROOT }))
+    expect(result.code).toBe(0)
+    const peers = result.log.match(/  peers ([^:]+):/)?.[1]?.split(' ') ?? []
+    for (const [key, surface] of Object.entries(SURFACES) as [string, SurfaceSpec][]) {
+      const imported = key === '.' ? 'basalt-ui' : `basalt-ui/${key.slice(2)}`
+      if (
+        block.imports.some((spec) =>
+          key.endsWith('/*') ? spec.startsWith(imported.slice(0, -1)) : spec === imported,
+        )
+      ) {
+        for (const peer of surface.optionalPeers ?? []) expect(peers).toContain(peer)
+      }
+    }
+    if (name === 'settings-page') expect(peers).toContain('@tanstack/react-form')
+  })
+
+  it('does not report declared surface peers or duplicate a direct import', () => {
+    const fx = fixture()
+    writeFileSync(
+      join(fx.app, 'package.json'),
+      JSON.stringify({
+        name: 'app',
+        devDependencies: { '@tanstack/react-router': '*' },
+      }),
+    )
+    const descriptorPath = join(fx.pkg, 'blocks/demo/block.json')
+    const descriptor = JSON.parse(readFileSync(descriptorPath, 'utf8'))
+    descriptor.imports = ['basalt-ui/form', '@tanstack/react-form', 'basalt-ui/router']
+    writeFileSync(descriptorPath, JSON.stringify(descriptor))
+    const result = runAdd(fx, ['demo'])
+    expect(result.code).toBe(0)
+    expect(result.log).toContain('peers @tanstack/react-form: not in package.json')
+    expect(result.log).not.toContain('@tanstack/react-router')
+  })
+
   it('places a dot-root block in src so the app typecheck includes it and sync keeps it there', () => {
     const fx = fixture()
     const manifestPath = join(fx.app, '.basalt/manifest.json')

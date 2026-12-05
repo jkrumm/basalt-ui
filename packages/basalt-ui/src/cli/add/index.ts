@@ -8,6 +8,8 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, posix, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
+import { SURFACES } from '../../surfaces'
+import type { SurfaceSpec } from '../../surfaces'
 import { noteRelocation, packageRoot, readFrameworkVersion, resolveProjectDir } from '../index'
 import { DEFAULT_ROOT } from '../config'
 import { locateInstall, pickDeclaredRoot } from '../install-root'
@@ -86,16 +88,26 @@ function targetDir(ctx: Ctx, root: string, name: string, dir: string | undefined
   return rel
 }
 
-/** Specifiers a block imports that are not basalt-ui and that package.json does not declare. */
+/** Direct imports and the peers of imported basalt-ui surfaces that package.json does not declare. */
 function missingPeers(projectDir: string, block: Block): string[] {
-  const pkgs = block.imports
-    .filter((spec) => spec !== 'basalt-ui' && !spec.startsWith('basalt-ui/'))
-    .map((spec) =>
+  const surfaces: Record<string, SurfaceSpec> = SURFACES
+  const pkgs = block.imports.flatMap((spec) => {
+    if (spec === 'basalt-ui' || spec.startsWith('basalt-ui/')) {
+      const key = spec === 'basalt-ui' ? '.' : `./${spec.slice('basalt-ui/'.length)}`
+      const surface =
+        surfaces[key] ??
+        Object.entries(surfaces).find(
+          ([pattern]) => pattern.endsWith('/*') && key.startsWith(pattern.slice(0, -1)),
+        )?.[1]
+      return surface?.optionalPeers ?? []
+    }
+    return [
       spec
         .split('/')
         .slice(0, spec.startsWith('@') ? 2 : 1)
         .join('/'),
-    )
+    ]
+  })
   return [...new Set(pkgs)].filter((pkg) => !hasDependency(projectDir, pkg))
 }
 

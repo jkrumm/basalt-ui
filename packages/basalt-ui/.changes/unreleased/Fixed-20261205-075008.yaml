@@ -1,0 +1,5 @@
+kind: Fixed
+body: basalt-ui add reports missing peers required by the basalt-ui subpaths a block imports.
+time: 2026-12-05T07:50:08.45896+01:00
+custom:
+    Issues: "4995"
