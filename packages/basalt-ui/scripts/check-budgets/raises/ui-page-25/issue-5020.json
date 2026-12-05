@@ -1,0 +1,5 @@
+{
+  "by": 15,
+  "consumer": "software-factory (Issue 5020): a card that is its parent's only child fills its height (one zero-specificity class), so wrapped cards of a grid row end on one line; 187159 B measured",
+  "repo": "software-factory"
+}
