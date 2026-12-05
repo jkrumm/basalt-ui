@@ -28,7 +28,11 @@ describe('ChartPanes', () => {
       ),
     )
     const panes = [...el.querySelectorAll<HTMLElement>('[data-slot="chart-pane"]')]
-    expect(panes.map((p) => p.style.flexGrow)).toEqual(['3', '1', '0'])
+    expect(panes.map((p) => p.style.getPropertyValue('--basalt-chart-pane-grow'))).toEqual([
+      '3',
+      '1',
+      '0',
+    ])
     expect(el.querySelector('[data-slot="chart-panes"]')?.className).toContain('h-full')
   })
 

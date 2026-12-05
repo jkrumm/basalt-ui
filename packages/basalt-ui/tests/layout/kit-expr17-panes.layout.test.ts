@@ -91,3 +91,50 @@ for (const viewport of [PHONE, DESKTOP]) {
     })
   })
 }
+
+type StripGeometry = {
+  box: number
+  plot: number
+  strip: number
+  legendToStrip: number
+  onLegendRow: boolean
+  underStrip: boolean
+}
+
+/** The price plot, the navigator's strip, and where its presets stand. */
+const strip = (page: LayoutPage): Promise<StripGeometry> =>
+  page.raw.evaluate(() => {
+    const root = document.querySelector('[data-testid="k17-nav"]')!
+    const rect = (selector: string): DOMRect =>
+      root.querySelector(selector)!.getBoundingClientRect()
+    const panes = '[data-slot="chart-pane"]'
+    const plot = rect(`${panes}:nth-child(1) svg.ts-chart`)
+    const nav = rect(`${panes}:nth-child(2) svg.ts-chart`)
+    const legend = rect(`${panes}:nth-child(1) [data-basalt-chart-legend]`)
+    const presets = rect('[data-basalt-navigator] button, [data-basalt-legend-end] button')
+    return {
+      box: rect('[data-slot="chart-box"]').height,
+      plot: plot.height,
+      strip: nav.height,
+      legendToStrip: nav.top - legend.bottom,
+      onLegendRow: presets.top < legend.bottom && presets.bottom > legend.top,
+      underStrip: presets.top >= nav.bottom,
+    }
+  }) as Promise<StripGeometry>
+
+for (const viewport of [PHONE, DESKTOP]) {
+  layout(`a navigator pane is a slim strip at ${viewport.width}`, () => {
+    test('the plot takes the box, nothing stands between its legend and the strip', async () => {
+      const page = await open(viewport)
+      await page.raw.waitForSelector('[data-testid="k17-nav"] [data-basalt-strip] svg.ts-chart')
+      await page.settle()
+      const g = await strip(page)
+      expect(g.strip).toBeLessThanOrEqual(72)
+      expect(g.plot).toBeGreaterThanOrEqual(3 * g.strip)
+      // The legend row and the 4 px pane gap: no preset row in between.
+      expect(g.legendToStrip).toBeLessThanOrEqual(12)
+      expect(g.onLegendRow).toBe(viewport.width !== PHONE.width)
+      expect(g.underStrip).toBe(viewport.width === PHONE.width)
+    })
+  })
+}

@@ -12,14 +12,16 @@
 import { brushX } from '@tanstack/charts/interaction/brush'
 import type { BrushRange, BrushXChange } from '@tanstack/charts/interaction/brush'
 import { controlledSignal } from '@tanstack/charts/interaction/signal'
-import { useId, useMemo, useState } from 'react'
+import { useContext, useId, useMemo, useState } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
+import { createPortal } from 'react-dom'
 import type { RangeValue } from '../../router/controls/codec'
 import { handleOptions } from '../../core/label'
 import { useIntl } from '../../core/provider-props'
 import { alpha } from '../../tokens'
 import type { ChartName, SeriesColor } from '../contract'
 import { CV } from '../core/theme'
+import { PaneToolsContext, useLegendRowEnd } from '../pane-tools'
 import { shortDate } from './tooltip'
 import { CartesianPlot } from './cartesian'
 import classes from './range-navigator.module.css'
@@ -97,14 +99,14 @@ export type RangeNavigatorProps<D, P extends string> = ChartName & {
   /** The window: a `field.range({ presets, custom: true })` handle; the presets are `spans`' keys. */
   window: WindowHandle<P>
   spans: ChartWindowSpans<P>
-  /** The strip's height in px (default 64), or `'fill'`: the preset row and the strip take the parent's height (a `ChartCard` pane). */
+  /** The strip's height in px (default 64, as a `ChartCard` pane 56), or `'fill'`: the preset row and the strip take the parent's height, except as a pane, where it is the default and the other panes take the box. */
   height?: number | 'fill' | undefined
   /** `log` for a history over orders of magnitude, as the main chart draws it. */
   scale?: 'linear' | 'log' | undefined
   /** Writes the handles' values for assistive tech. Default: the short date (`Sep 14, 2026`). */
   format?: ((d: Date) => string) | undefined
   /**
-   * The preset row above the strip, one option per key of `spans` labelled as the handle labels it.
+   * The preset row (over the strip; as a card pane on the legend row above or under the strip), one option per key of `spans` labelled as the handle labels it.
    * `false` leaves the presets to a control elsewhere on the page. Default: shown.
    */
   presets?: false | undefined
@@ -112,10 +114,15 @@ export type RangeNavigatorProps<D, P extends string> = ChartName & {
 
 const NAVIGATOR_HEIGHT = 64
 
+/** The strip's height as a `ChartCard` pane: at 390 the plot above it stays three times as tall. */
+const PANE_STRIP_HEIGHT = 56
+
 /**
  * The overview of a long series with its window held by a brush, and the preset row above it.
  * `RangeNavigator.window(data, x, value, spans)` is the window the main chart draws: its `x.domain`
- * and the rows that reach into it.
+ * and the rows that reach into it. As the pane under a chart in a `ChartCard` it is a slim strip that
+ * takes no share of the box, its presets on the end of that chart's legend row where they fit and
+ * under the strip where they do not.
  *
  * @useWhen a series spans far more time than one plot can show (years of daily data) and the reader picks the window
  * @neverWhen the history fits the plot (draw it whole), or the window is a table filter (use the range field's own control)
@@ -158,7 +165,17 @@ export function RangeNavigator<D, P extends string>(
       handleStyle: { fill: ink, stroke: 'none', strokeWidth: 0 },
     }),
   ]
-  const fill = props.height === 'fill'
+  // In a card's pane the navigator is a strip: its own slim height, whatever share was asked for.
+  const pane = useContext(PaneToolsContext)
+  const fill = props.height === 'fill' && pane === undefined
+  const [presetRow, setPresetRow] = useState<HTMLFieldSetElement | null>(null)
+  const rowEnd = useLegendRowEnd(pane?.above ?? null, presetRow)
+  const stripHeight =
+    typeof props.height === 'number'
+      ? props.height
+      : pane === undefined
+        ? NAVIGATOR_HEIGHT
+        : PANE_STRIP_HEIGHT
   const keys = Object.keys(spans) as P[]
   // A preset's label from the field's `.labels()`, read at the provider's locale (it may be lazy).
   const labelOf = (key: string): string =>
@@ -180,7 +197,7 @@ export function RangeNavigator<D, P extends string>(
           ...(props.scale !== 'log' && { area: 'fade' as const }),
         },
       ]}
-      height={fill ? 'fill' : (props.height ?? NAVIGATOR_HEIGHT)}
+      height={fill ? 'fill' : stripHeight}
       tooltip={false}
       cursor={group}
       naming="legend"
@@ -189,24 +206,43 @@ export function RangeNavigator<D, P extends string>(
   )
   // A filled strip takes what the preset row leaves: its chart root is stretched as a pane's is. The
   // side insets hold the brush's handles, drawn half past the plot, inside the card's clipping box.
-  const body = <div className={fill ? `${FILL_SLOT} ${HANDLE_ROOM}` : HANDLE_ROOM}>{strip}</div>
-  if (props.presets === false) return fill ? <div style={fillColumn}>{body}</div> : body
+  // The strip's own plot offers its legend row to nobody.
+  const body = (
+    <div className={fill ? `${FILL_SLOT} ${HANDLE_ROOM}` : HANDLE_ROOM}>
+      <PaneToolsContext value={undefined}>{strip}</PaneToolsContext>
+    </div>
+  )
+  const presets = props.presets !== false && (
+    <fieldset
+      ref={setPresetRow}
+      aria-label={t('charts.windowOf', props.label)}
+      className={classes.presets}
+    >
+      {keys.map((key) => (
+        <button
+          key={key}
+          type="button"
+          className={classes.preset}
+          aria-pressed={value.preset === key}
+          onClick={() => setValue({ preset: key })}
+        >
+          {labelOf(key)}
+        </button>
+      ))}
+    </fieldset>
+  )
+  // Over the strip on its own; as a pane under it, or on the legend row above where they fit.
   return (
-    <div style={fill ? fillColumn : column} data-basalt-navigator="">
-      <fieldset aria-label={t('charts.windowOf', props.label)} className={classes.presets}>
-        {keys.map((key) => (
-          <button
-            key={key}
-            type="button"
-            className={classes.preset}
-            aria-pressed={value.preset === key}
-            onClick={() => setValue({ preset: key })}
-          >
-            {labelOf(key)}
-          </button>
-        ))}
-      </fieldset>
+    <div
+      style={fill ? fillColumn : column}
+      data-basalt-navigator=""
+      {...(pane !== undefined && { 'data-basalt-strip': '' })}
+    >
+      {pane === undefined && presets}
       {body}
+      {pane !== undefined &&
+        presets !== false &&
+        (rowEnd === null ? presets : createPortal(presets, rowEnd))}
     </div>
   )
 }

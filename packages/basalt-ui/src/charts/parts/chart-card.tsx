@@ -247,7 +247,8 @@ function ChartExpand({
  * (default 1) above a 160 px floor (the `short` box), 4 px apart, and its slot is called with
  * `height: 'fill'`, so no pane states a pixel height at any width. The box grows to hold every floor
  * (five panes take 816 px at any width), so a page never wraps the card in a floor of its own. One cursor group, one `y.gutter` and `x.ticks: []` on every pane
- * but the bottom stay the page's (the two-pane recipe).
+ * but the bottom stay the page's (the two-pane recipe). A `RangeNavigator` pane is the exception to the
+ * shares: a slim strip under a plot that takes the rest of the box, so the page passes no `weight`.
  *
  * `layout: 'side'` puts the figure left of the chart from the card's `regular` class up (two parts to
  * three, the figure column its own container, so its readout takes its own line); narrower it stacks.

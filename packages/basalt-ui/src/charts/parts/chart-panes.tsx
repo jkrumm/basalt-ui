@@ -3,6 +3,8 @@ import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import type { Box, BoxSlot } from '../../core/ports'
 import type { ChartPane } from '../contract'
 import { PaneGutterContext } from '../pane-gutter'
+import { PaneToolsContext } from '../pane-tools'
+import type { PaneTools } from '../pane-tools'
 import { ServerFrameContext, useServerFrame } from '../sizing'
 
 /** A pane's floor: the `short` chart box (`h-40`), the smallest chart the card draws alone. */
@@ -17,6 +19,23 @@ export const panesFloorPx = (count: number): number => Math.max(0, count * (FLOO
 /** Calls a pane's slot as a component, so a throw lands in the card's boundary and hooks keep their order. */
 function PaneSlot({ chart, phase }: { chart: BoxSlot; phase: Box['phase'] }): ReactNode {
   return chart({ height: 'fill', phase })
+}
+
+/** One pane's tools: its own legend row's end under its index, and the one the pane above offered. */
+function PaneToolsProvider({
+  index,
+  above,
+  offer,
+  children,
+}: {
+  index: number
+  above: HTMLElement | null
+  offer: (index: number, end: HTMLElement | null) => void
+  children: ReactNode
+}): ReactElement {
+  const own = useCallback((end: HTMLElement | null) => offer(index, end), [index, offer])
+  const tools = useMemo<PaneTools>(() => ({ offer: own, above }), [own, above])
+  return <PaneToolsContext value={tools}>{children}</PaneToolsContext>
 }
 
 /** A weight below zero or not finite counts as none: the pane keeps no share. */
@@ -46,8 +65,11 @@ export function paneHeights(outer: number, weights: readonly number[]): number[]
 /**
  * The panes of a `ChartCard` (`panes`): a column that fills the chart box, each pane taking its share
  * by `weight` above a 160 px floor (`h-40`, the `short` box) and its slot called with `height: 'fill'`,
- * 4 px apart. The card grows its box to hold every floor ({@link panesFloorPx}), so five panes at 390
- * stay readable without a floor in the page. Not exported: `ChartCard` is the one way in, so
+ * 4 px apart. A pane holding a `RangeNavigator` is a strip: its own height, no share and no floor, and
+ * its presets sit on the legend row of the pane above where they fit, else under it
+ * ({@link PaneToolsContext}). The card grows its
+ * box to hold every floor ({@link panesFloorPx}), so five panes at 390 stay readable without a floor
+ * in the page. Not exported: `ChartCard` is the one way in, so
  * `./charts` keeps its 13 value symbols (docs/v3/ARCHITECTURE.md section 3).
  */
 export function ChartPanes({
@@ -64,6 +86,13 @@ export function ChartPanes({
     setGutter((was) => (was !== undefined && was >= left - 0.01 ? was : left))
   }, [])
   const shared = useMemo(() => ({ gutter, report }), [gutter, report])
+  // The end of each pane's legend row, by pane: a navigator draws its presets in the one above it.
+  const [ends, setEnds] = useState<readonly (HTMLElement | null)[]>([])
+  const offer = useCallback((index: number, end: HTMLElement | null) => {
+    setEnds((was) =>
+      (was[index] ?? null) === end ? was : Object.assign([...was], { [index]: end }),
+    )
+  }, [])
   // Each pane's share of the box above its floor, the height its server picture is drawn at.
   const outer = box.height === 'fill' ? frame.height : box.height
   const heights =
@@ -93,8 +122,9 @@ export function ChartPanes({
             // oxlint-disable-next-line react/no-array-index-key -- a pane is its position in the stack; panes are never reordered
             key={index}
             data-slot="chart-pane"
-            className="min-h-40 min-w-0 basis-0 [&>[data-basalt-chart]]:h-full"
-            style={{ flexGrow: shareOf(pane.weight) }}
+            // A strip (a `RangeNavigator`) keeps its own height and the other panes take the rest.
+            className="min-h-40 min-w-0 grow-(--basalt-chart-pane-grow) basis-0 has-data-basalt-strip:min-h-0 has-data-basalt-strip:shrink-0 has-data-basalt-strip:grow-0 has-data-basalt-strip:basis-auto [&>[data-basalt-chart]]:h-full"
+            style={{ '--basalt-chart-pane-grow': shareOf(pane.weight) } as CSSProperties}
           >
             <ServerFrameContext
               value={
@@ -103,7 +133,9 @@ export function ChartPanes({
                   : { width: frame.width, height: heights[index]! }
               }
             >
-              <PaneSlot chart={pane.chart} phase={box.phase} />
+              <PaneToolsProvider index={index} above={ends[index - 1] ?? null} offer={offer}>
+                <PaneSlot chart={pane.chart} phase={box.phase} />
+              </PaneToolsProvider>
             </ServerFrameContext>
           </div>
         ))}

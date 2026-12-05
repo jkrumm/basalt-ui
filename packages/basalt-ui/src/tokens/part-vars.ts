@@ -21,6 +21,7 @@ export const PART_VARS: readonly string[] = [
   '--basalt-chart-legend-row-gap',
   '--basalt-chart-micro',
   '--basalt-chart-narrow',
+  '--basalt-chart-pane-grow',
   '--basalt-chart-regular',
   '--basalt-chart-wide',
   '--basalt-chrome-lead-inset',
