@@ -1,0 +1,5 @@
+{
+  "by": 3,
+  "consumer": "rb's step photos and media gallery (Issue 4973): Lightbox, lightboxParts and lightboxVariants from ui/lightbox replace a Dialog, ScrollArea and Pressable composition in apps/web-v3/src/components/lightbox.tsx",
+  "repo": "rb"
+}
