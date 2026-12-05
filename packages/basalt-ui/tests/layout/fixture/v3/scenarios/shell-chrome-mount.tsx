@@ -5,6 +5,7 @@
  */
 import '../../tailwind-layers.css'
 import '../../tailwind.generated.css'
+import '../../../../../src/css/prose.css'
 import {
   Outlet,
   RouterProvider,
@@ -255,7 +256,16 @@ function Body({ spec }: { spec: FixtureSpec }): ReactElement {
         />
       )}
       {bar?.parent !== undefined && <LocationProbe />}
-      {spec.article ? (
+      {spec.article === 'prose' ? (
+        <ArticleLayout>
+          {['Overview', 'Details', 'Results'].map((title) => (
+            <div key={title}>
+              <h2 id={`prose-${title.toLowerCase()}`}>{title}</h2>
+              <div style={{ height: 700 }}>{title} content</div>
+            </div>
+          ))}
+        </ArticleLayout>
+      ) : spec.article ? (
         <ArticleLayout body="sections">
           {['Overview', 'Details', 'Results'].map((title) => (
             <Section key={title} title={title}>
