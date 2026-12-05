@@ -4,7 +4,7 @@ import { home } from '../core/messages/home'
 import { common } from '../core/messages/common'
 import { useMessages } from '../core/messages/use-messages'
 import { OfflineLine } from '../core/offline-line'
-import { resolvePhase, retryOf as retryOfRefetch } from '../core/phase'
+import { resolveFrame, retryOf as retryOfRefetch } from '../core/phase'
 import type { Empty } from '../core/phase'
 import type { Phase, QueryStateLike } from '../core/ports'
 import { buttonVariants } from '../ui/button'
@@ -23,7 +23,7 @@ type QueryResultLike = QueryStateLike & {
 export type QueryStateProps = {
   /** A `Phase` or the app's query object, as every frame takes it. */
   phase: Phase | QueryStateLike
-  /** The measured-empty state; it applies once the query settled and shows `EmptyState`. */
+  /** The measured-empty state, read by the frame rule: once the query settled, `when(data)` decides; a `filtered` empty holds; array data is empty at length 0. Object data with no `when` does not hold it. */
   empty?: Empty | null
   /**
    * `page` for a route body, `section` for a region in a card or panel.
@@ -104,7 +104,7 @@ export function QueryState({
 }: QueryStateProps): ReactElement {
   const t = useMessages(home, common)
   const offline = isQueryResult(phase) && phase.isPending && phase.fetchStatus === 'paused'
-  const resolved = offline ? null : resolvePhase({ phase, empty })
+  const resolved = offline ? null : resolveFrame({ phase, empty }, 'QueryState')
   const tag = resolved === null ? 'offline' : resolved.tag
   const retryBtn = (retry: (() => void) | undefined): ReactNode =>
     retry === undefined ? null : (

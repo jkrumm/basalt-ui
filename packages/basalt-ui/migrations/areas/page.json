@@ -64,6 +64,16 @@
       "note": "loading is a boolean on Button and PageSummary; the pending node takes its own name"
     },
     {
+      "id": "page-querystate-empty-object",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/page#QueryState.empty",
+      "to": "empty={{ cause, when: (data) => ... }} for a query whose data is an object",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "QueryState reads empty by the frame rule, as every frame does: once the query settled, a when decides, so rows it calls not empty draw, and array rows under an unconditional empty draw. Object data with no when does not hold the empty (the body draws and a development warning names the frame), and settled null data does not hold it either"
+    },
+    {
       "profiles": ["parts", "app"],
       "manual": true,
       "verify": "tsc",
