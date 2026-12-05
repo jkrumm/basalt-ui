@@ -15,6 +15,7 @@ import { mkdir } from 'node:fs/promises'
 import { join, resolve, sep } from 'node:path'
 import { chromium } from 'playwright-core'
 import type { Browser, BrowserServer } from 'playwright-core'
+import { retainAfterWrite } from '../../../scripts/evidence/retain'
 
 export type Scheme = 'light' | 'dark'
 export type ShotViewport = { readonly width: number; readonly height: number }
@@ -176,6 +177,7 @@ if (import.meta.main) {
   try {
     const files = await capture(parseArgs(Bun.argv.slice(2)))
     console.log(files.join('\n'))
+    await retainAfterWrite(REPO_ROOT)
   } catch (error) {
     console.error(error instanceof UsageError ? `shots: ${error.message}` : error)
     process.exit(1)
