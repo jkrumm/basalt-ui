@@ -5,7 +5,7 @@ import { cn } from '../core/cn'
 
 /**
  * The `ChoiceCard` cva table: a bordered, clickable frame around one radio or checkbox. The
- * selected card is drawn by its border (ink, one pixel thicker through an inset ring), never by a
+ * selected card is drawn by its border (brand, one pixel thicker through an inset ring), never by a
  * fill alone; hover tints the surface, focus-visible on the control outlines the whole card, an
  * invalid control turns the border red and a disabled one fades the card. At least 64 px high.
  *
@@ -13,7 +13,7 @@ import { cn } from '../core/cn'
  * choiceCardVariants() // class string for a hand-built card
  */
 export const choiceCardVariants = cva(
-  'relative flex min-h-16 min-w-0 flex-col gap-3 rounded-card border border-input bg-field p-3 transition-colors has-data-checked:border-foreground has-data-checked:ring-1 has-data-checked:ring-foreground has-data-checked:ring-inset has-data-invalid:border-bad has-data-invalid:has-data-checked:ring-bad has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50 not-has-data-disabled:hover:bg-accent pointer-coarse:min-h-11',
+  'relative flex min-h-16 min-w-0 flex-col gap-3 rounded-card border border-input bg-field p-3 transition-colors has-data-checked:border-brand has-data-checked:ring-1 has-data-checked:ring-brand has-data-checked:ring-inset has-data-invalid:border-bad has-data-invalid:has-data-checked:ring-bad has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50 not-has-data-disabled:hover:bg-accent pointer-coarse:min-h-11',
 )
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
