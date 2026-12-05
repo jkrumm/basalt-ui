@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import { ErrorDot } from '../core/error-dot'
 import { home } from '../core/messages/home'
 import { common } from '../core/messages/common'
 import { useMessages } from '../core/messages/use-messages'
@@ -133,7 +134,10 @@ export function QueryState({
     const line = noun && kind === undefined ? t('common.couldNotLoad', noun) : t(key)
     body = (
       <Notice tier={tier} alert>
-        <p className="m-0 text-sm text-foreground">{line}</p>
+        <p className="m-0 flex max-w-full items-center gap-2 text-sm text-foreground">
+          <ErrorDot />
+          <span className="min-w-0">{line}</span>
+        </p>
         {detail !== undefined && <p className="m-0 text-xs text-muted-foreground">{detail}</p>}
         {retryBtn(retry)}
       </Notice>

@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`QueryState` leads its error line with the error dot, as every frame does.'
+time: 2026-12-05T02:00:07.663379+01:00
+custom:
+    Issues: "4932"
