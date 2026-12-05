@@ -1,5 +1,0 @@
-kind: Fixed
-body: The `basalt-ui shot` command accepts its documented `--cookie` and `--expect-status` flags.
-time: 2026-12-05T16:30:31.526785+01:00
-custom:
-    Issues: "5075"

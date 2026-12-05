@@ -2,6 +2,15 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.12.0](https://github.com/jkrumm/basalt-ui/compare/v3.11.0...v3.12.0) (2026-12-05)
+
+### Changed
+
+* A card that is its parent's only child fills its height and is never shorter than its content, so the cards of one grid row end on one line whatever wraps them (a height in className is kept); CardGrid, except with min="tile", never strands one of 3 to 8 cards under a fuller row: three cards are three across or one per row. <!-- upstream: 5020 -->
+
+### Fixed
+
+* The `basalt-ui shot` command accepts its documented `--cookie` and `--expect-status` flags. <!-- upstream: 5075 -->
 ## [3.11.0](https://github.com/jkrumm/basalt-ui/compare/v3.10.0...v3.11.0) (2026-12-05)
 
 ### Breaking

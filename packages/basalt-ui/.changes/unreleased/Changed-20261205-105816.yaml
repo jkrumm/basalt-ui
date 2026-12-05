@@ -1,5 +1,0 @@
-kind: Changed
-body: 'A card that is its parent''s only child fills its height and is never shorter than its content, so the cards of one grid row end on one line whatever wraps them (a height in className is kept); CardGrid, except with min="tile", never strands one of 3 to 8 cards under a fuller row: three cards are three across or one per row.'
-time: 2026-12-05T10:58:16.578619+01:00
-custom:
-    Issues: "5020"
