@@ -54,6 +54,13 @@ describe('the step image', () => {
     for (const line of downloads) expect(line).not.toMatch(/x64|x86_64|amd64|aarch64|arm64/)
   })
 
+  test('the browsers directory is writable by any user, in the RUN that installs them', () => {
+    const installs = dockerfile
+      .split(/^RUN /m)
+      .find((run) => run.includes('install --with-deps webkit'))
+    expect(installs).toMatch(/chmod -R a\+rwX \/opt\/ms-playwright/)
+  })
+
   test('it has no build context to copy from', () => {
     expect(dockerfile).not.toMatch(/^(COPY|ADD)\b/m)
   })

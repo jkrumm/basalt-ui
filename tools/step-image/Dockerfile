@@ -41,5 +41,6 @@ RUN curl -fsSL -o /tmp/chrome.deb "https://dl.google.com/linux/direct/google-chr
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
 RUN npx -y "playwright-core@$PLAYWRIGHT" install --with-deps --only-shell chromium \
  && npx -y "playwright-core@$PLAYWRIGHT" install --with-deps webkit \
+ && chmod -R a+rwX /opt/ms-playwright \
  && apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/* /root/.npm
