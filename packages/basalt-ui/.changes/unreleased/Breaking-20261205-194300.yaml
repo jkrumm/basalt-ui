@@ -1,0 +1,5 @@
+kind: Breaking
+body: 'Cards draw no ring: a soft top-lit edge (`--basalt-card-lit`) and a faint drop (`--basalt-shadow-card`) tell a card from its surface, in every frame that carries `shadow-card`, form sections and mail threads included. A card is positioned and its own stacking context. A hand-built card that outlines itself with a border now reads outlined: use `bg-card-face shadow-card` with no border, or `Card`, and regenerate your tokens file with `basalt-ui tokens:css`. Run `basalt-ui migrate --from 3.12.1 --profile <profile>` to list the cards it touches.'
+time: 2026-12-05T19:43:00.000000+01:00
+custom:
+    Issues: "5070"
