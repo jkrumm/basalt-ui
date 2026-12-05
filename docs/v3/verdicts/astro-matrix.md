@@ -52,9 +52,9 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | kanban-card | KanbanCard | clean | client:visible | 103.0 kB | 31.7 kB | 41.7 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 31.7 kB further (client:idle above the fold). |
 | row-list | RowList | clean | client:visible | 112.9 kB | 41.7 kB | 41.7 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 41.7 kB further (client:idle above the fold). |
 | step-rail | StepRail | clean | no directive | 82.6 kB | 11.4 kB | 41.7 kB | The static HTML is the whole part, 0 bytes of JavaScript: bars scaled to the longest step are drawn at rest; it never animates. |
-| lines | Lines | differs | client:visible | 207.8 kB | 136.6 kB | 44.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
-| bars | Bars | differs | client:visible | 207.7 kB | 136.5 kB | 44.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.5 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
-| cartesian-chart | CartesianChart | differs | client:visible | 207.7 kB | 136.5 kB | 44.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 136.5 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| lines | Lines | differs | client:visible | 208.9 kB | 137.7 kB | 44.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 137.7 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| bars | Bars | differs | client:visible | 208.8 kB | 137.6 kB | 44.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 137.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| cartesian-chart | CartesianChart | differs | client:visible | 208.8 kB | 137.5 kB | 44.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 137.5 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | chart-card | ChartCard | differs | client:visible | 232.9 kB | 161.7 kB | 44.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 161.7 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | heatmap | Heatmap | differs | client:visible | 199.3 kB | 128.1 kB | 44.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | interval-track | IntervalTrack | differs | client:visible | 201.2 kB | 130.0 kB | 44.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 130.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
@@ -131,9 +131,9 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 
 | Kind | Static picture | Hover on top |
 |-|-|-|
-| lines | correct at the declared width only | client:visible, up to 136.6 kB further |
-| bars | correct at the declared width only | client:visible, up to 136.5 kB further |
-| cartesian-chart | correct at the declared width only | client:visible, up to 136.5 kB further |
+| lines | correct at the declared width only | client:visible, up to 137.7 kB further |
+| bars | correct at the declared width only | client:visible, up to 137.6 kB further |
+| cartesian-chart | correct at the declared width only | client:visible, up to 137.5 kB further |
 | chart-card | correct at the declared width only | client:visible, up to 161.7 kB further |
 | heatmap | correct at the declared width only | client:visible, up to 128.1 kB further |
 | interval-track | correct at the declared width only | client:visible, up to 130.0 kB further |
@@ -177,9 +177,9 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - kanban-card: Issue 4948: the card link classes at any depth, the phone crumb and the lone connection word add 38 B to the shared sheet
 - row-list: Issue 4948: the card link classes at any depth, the phone crumb and the lone connection word add 38 B to the shared sheet
 - step-rail: Issue 4948: the card link classes at any depth, the phone crumb and the lone connection word add 38 B to the shared sheet
-- lines: Issue 4948: the card link classes at any depth, the phone crumb and the lone connection word add 38 B to the shared sheet
-- bars: Issue 4948: the card link classes at any depth, the phone crumb and the lone connection word add 38 B to the shared sheet
-- cartesian-chart: Issue 4948: the card link classes at any depth, the phone crumb and the lone connection word add 38 B to the shared sheet
+- lines: a card pane offers its legend row's end to the pane below (the RangeNavigator strip): about 70 B in the chart island (Issue 5018)
+- bars: a card pane offers its legend row's end to the pane below (the RangeNavigator strip): about 70 B in the chart island (Issue 5018)
+- cartesian-chart: a card pane offers its legend row's end to the pane below (the RangeNavigator strip): about 70 B in the chart island (Issue 5018)
 - chart-card: Issue 4948: the card link classes at any depth, the phone crumb and the lone connection word add 38 B to the shared sheet
 - heatmap: Issue 4948: the card link classes at any depth, the phone crumb and the lone connection word add 38 B to the shared sheet
 - interval-track: Issue 4948: the card link classes at any depth, the phone crumb and the lone connection word add 38 B to the shared sheet

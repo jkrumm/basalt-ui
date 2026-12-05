@@ -1,0 +1,4 @@
+{
+  "by": 300,
+  "reason": "a chart pane offers its legend row's end and the legend row measure ships with the chart island: 158814 B measured in CI (Issue 5018)"
+}
