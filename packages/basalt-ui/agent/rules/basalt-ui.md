@@ -12,7 +12,7 @@ Compose the shipped surface; each bullet names the lint id or type that holds it
 ## Imports
 
 - Import a primitive from `basalt-ui/ui/<name>`; never `@base-ui/react`, Radix, cmdk, sonner, streamdown or tailwind-merge. [lint:import-boundary]
-- Compose classes with `cn()`; a chart kind, a table and a command palette come from their basalt subpath, never the library under them. [lint:import-boundary]
+- Compose classes with `cn()` from `basalt-ui/core/cn`; a chart kind, a table and a command palette come from their basalt subpath, never the library under them. [lint:import-boundary]
 - A hook that owns a stream or a client is created outside the hook and passed in: `useChat({ chat })`. [lint:import-boundary]
 
 ## Primitives

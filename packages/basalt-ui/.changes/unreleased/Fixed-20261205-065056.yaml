@@ -1,0 +1,5 @@
+kind: Fixed
+body: The shipped guidance names the `cn()` import (`basalt-ui/core/cn`) and states one waiver rule for a basalt-ui defect.
+time: 2026-12-05T06:50:56.011807+01:00
+custom:
+    Issues: "4975"
