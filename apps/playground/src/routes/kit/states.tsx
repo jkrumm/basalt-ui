@@ -182,7 +182,8 @@ function StatesRoute(): ReactElement {
             {
               id: 'copy-title',
               label: t`Copy summary`,
-              run: (incident) => void navigator.clipboard?.writeText(incident.title),
+              run: (incident) =>
+                void navigator.clipboard?.writeText(incident.title ?? incident.body ?? ''),
             },
           ]}
         />

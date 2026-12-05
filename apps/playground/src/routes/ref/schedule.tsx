@@ -100,7 +100,8 @@ function ScheduleRoute(): ReactElement {
                   {
                     id: 'copy-title',
                     label: t`Copy summary`,
-                    run: (entry) => void navigator.clipboard?.writeText(entry.title),
+                    run: (entry) =>
+                      void navigator.clipboard?.writeText(entry.title ?? entry.body ?? ''),
                   },
                 ]}
                 pageSize={150}
