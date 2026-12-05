@@ -107,6 +107,13 @@ export function filesUnder(base: string, dir: string, pattern: RegExp): string[]
   return found.toSorted()
 }
 
+/** The declared root that owns `rel`: the most specific one holding it, so a nested root takes its files from its parent. */
+export function owningRoot(roots: readonly string[], rel: string): string | undefined {
+  return roots
+    .filter((r) => r === '.' || rel === r || rel.startsWith(`${r}/`))
+    .toSorted((a, b) => b.length - a.length)[0]
+}
+
 /** Every file under the declared roots matching `pattern`, relative to the install root. */
 export function rootFiles(ctx: Ctx, manifest: Manifest, pattern: RegExp): string[] {
   const generated = new Set(manifest.tokens.map((t) => t.out))
