@@ -369,6 +369,7 @@ export const SHIPPED_PRIMITIVES: ReadonlySet<string> = new Set([
   'info-hint',
   'input',
   'kbd',
+  'lightbox',
   'menu',
   'meter',
   'num',
