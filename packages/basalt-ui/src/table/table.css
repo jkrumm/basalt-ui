@@ -2318,6 +2318,7 @@
     --basalt-table-row-h: var(--basalt-row-h);
   }
   /* the focused cell of the grid: the kit's ring, inset so the pinned columns never clip it */
+  [data-slot='table-root'] [data-slot='table-row']:focus-visible,
   [data-slot='table-root'][data-variant='grid'] [data-slot='table-cell']:focus-visible {
     /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the focus ring, the one brand outline, drawn by the part that owns the control */
     outline: 2px solid var(--basalt-brand);

@@ -134,7 +134,8 @@ function MessageRow<T>({
           role={slot === 'table-error' ? 'alert' : undefined}
           className={cn(
             'flex w-[100cqw] max-w-[100cqw] -ms-4 flex-col items-center gap-2 px-4',
-            fit !== undefined && 'pt-8',
+            // A short body (under six dense rows) has no room for the deep inset above a Retry.
+            fit !== undefined && (fit < 192 ? 'pt-2' : 'pt-8'),
           )}
         >
           {children}

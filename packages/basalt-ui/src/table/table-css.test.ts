@@ -44,6 +44,12 @@ describe('table.css', () => {
     expect(rule?.[1]).toContain('box-shadow: none !important')
   })
 
+  test('a focused row draws the kit ring, never the browser default', () => {
+    expect(withoutComments).toMatch(
+      /\[data-slot='table-row'\]:focus-visible,[^{}]*\{\s*outline: 2px solid var\(--basalt-brand\)/,
+    )
+  })
+
   test('a pinned or tick cell takes the surface the table sits on, never the bare canvas', () => {
     const rule = withoutComments.match(
       /\[data-slot='table-cell'\]:is\(\[data-pin\], \[data-kind='tick'\], \[data-kind='row-number'\]\) \{([^}]*)\}/,
