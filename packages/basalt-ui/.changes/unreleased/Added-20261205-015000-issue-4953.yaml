@@ -1,0 +1,5 @@
+kind: Added
+body: "A form action takes an `icon`, drawn before its label in `FormFooter` and `form.Footer`, so a Save can carry the icon the rules ask for. `Button` takes its icon as a leading child."
+time: 2026-12-05T01:50:00+01:00
+custom:
+    Issues: "4953"

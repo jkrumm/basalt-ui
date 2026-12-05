@@ -6,6 +6,10 @@ import { FormFooter } from './form-footer'
 
 afterEach(cleanup)
 
+function Glyph(props: { className?: string }) {
+  return <svg data-testid="glyph" className={props.className} />
+}
+
 function fakeForm() {
   let state = {
     values: {},
@@ -52,6 +56,23 @@ describe('FormFooter', () => {
     fireEvent.click(getByText('Cancel'))
     expect(cancelled).toBe(1)
     expect(getByText('Cancel').closest('button')!.getAttribute('type')).toBe('button')
+  })
+
+  test('an action icon draws before its label, on the primary and on the others', () => {
+    const form = fakeForm()
+    const { getByText } = render(
+      <FormFooter
+        form={form}
+        actions={[
+          { label: 'Cancel', icon: Glyph },
+          { label: 'Save', icon: Glyph, primary: true },
+        ]}
+      />,
+    )
+    for (const label of ['Cancel', 'Save']) {
+      const button = getByText(label).closest('button')!
+      expect(button.firstElementChild?.tagName.toLowerCase()).toBe('svg')
+    }
   })
 
   test('the primary stays enabled on !canSubmit, so a click shows the errors; aria-busy tracks isSubmitting', () => {
