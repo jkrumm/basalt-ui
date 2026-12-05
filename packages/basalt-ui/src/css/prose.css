@@ -1,8 +1,10 @@
 /* @generated basalt-ui — do not edit; regenerate with the command on the next line */
 /* basalt-ui 3.0.0 — `bun packages/basalt-ui/src/css/generate.ts` */
 @layer basalt.prose {
-  :where(.basalt-prose) {
+  :where(.basalt-prose:not([data-measure='none'])) {
     max-inline-size: var(--basalt-measure);
+  }
+  :where(.basalt-prose) {
     font-size: var(--basalt-text-base);
     line-height: 1.7;
     text-wrap: pretty;
