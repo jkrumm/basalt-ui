@@ -10,6 +10,6 @@ Refreshed by `basalt-ui sync`, profile `site`. Edit `{{DESIGN}}`, not this block
 
 **Run the local bin** (`./node_modules/.bin/basalt-ui`; in a workspace the app package's), never `bunx`, `init` included. **The edit hook.** {{HOOK}}
 
-**A defect in basalt-ui:** {{REPORT}} Never patch it locally: no edit under `node_modules`, no local copy of a part, and a waiver only where the `basalt-ui` rule allows one.
+**A defect in basalt-ui:** {{REPORT}} Never patch it locally: no edit under `node_modules`, no local copy of a part, and a waiver only where the `basalt-*ui` rule allows one.
 
 <!-- basalt:end -->
