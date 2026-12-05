@@ -46,6 +46,6 @@ Refreshed by `basalt-ui sync`, profile `site`. Edit `DESIGN.md`, not this block.
 
 **Run the local bin** (`./node_modules/.bin/basalt-ui`; in a workspace the app package's), never `bunx`, `init` included. **The edit hook.** Claude Code runs no edit hook here: run `basalt-ui lint --changed` before reporting done. `bun run check` is the gate.
 
-**A defect in basalt-ui:** send it with a minimal reproduction (file, command, output) to the tracker in `bugs.url` of `node_modules/basalt-ui/package.json`. Never patch it locally: no edit under `node_modules`, no local copy of a part, and a waiver only where the `basalt-*ui` rule allows one.
+**A defect in basalt-ui:** send it with a minimal reproduction (file, command, output) to the tracker in `bugs.url` of `node_modules/basalt-ui/package.json`. Never patch it locally: no edit under `node_modules`, no local copy of a part, and a waiver only where no shipped part fits, its reason citing `upstream:<id>`.
 
 <!-- basalt:end -->
