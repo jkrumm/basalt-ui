@@ -43,6 +43,30 @@ describe('SplitPage', () => {
     }
   })
 
+  test('unset with nothing in the pane: one column, no pane at any width, no handle', () => {
+    for (const nothing of [null, undefined, false, '']) {
+      render(
+        <SplitPage
+          selected={false}
+          resize={{ id: 'blank' }}
+          list={() => <p>list</p>}
+          detail={() => nothing}
+        />,
+      )
+      expect(part('split-page').className).not.toContain('grid-cols-[')
+      expect(part('split-page-detail').className).toContain('@wide:hidden')
+      expect(part('split-page-list').className).not.toContain('max-w-')
+      expect(screen.queryByRole('separator')).toBeNull()
+      cleanup()
+    }
+  })
+
+  test('selected with an empty pane (still loading) keeps the split', () => {
+    render(<SplitPage selected list={() => <p>list</p>} detail={() => null} />)
+    expect(part('split-page').className).toContain('@wide:grid-cols-[320px_minmax(0,1fr)]')
+    expect(part('split-page-detail').className).not.toContain('@wide:hidden')
+  })
+
   test('the list column is a ScrollArea; the detail is not a scroller', () => {
     render(<SplitPage selected list={() => <p>list</p>} detail={() => <p>pane</p>} />)
     expect(part('split-page-list').querySelector('[data-slot="scroll-area"]')).not.toBeNull()

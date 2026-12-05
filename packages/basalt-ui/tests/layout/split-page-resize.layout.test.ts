@@ -1,5 +1,7 @@
 /**
- * `SplitPage` with `resize` in real Chrome at 1440 and 390: the list column is 320 px by default, a drag by +100 px
+ * `SplitPage` in real Chrome at 1440 and 390. With nothing for the pane and no selection the list spans the
+ * page; with a selection, or a hint in the pane, it is a 320 px column beside the detail. With `resize` the
+ * list column is 320 px by default, a drag by +100 px
  * widens it by 100 and survives a reload, a drag past the widest clamps at 640 px, a double click returns it to 320 px,
  * ArrowRight and ArrowLeft on the focused separator move it 16 px, and below the wide tier one pane shows and no
  * separator is drawn.
@@ -153,6 +155,49 @@ layout('SplitPage resize at 1440', () => {
     await page.raw.keyboard.press('ArrowLeft')
     await page.settle()
     expect(near(await listWidth(page), DEFAULT_PX)).toBe(true)
+  })
+})
+
+/** The page's content box and the two panes of one `data-case`, as laid out. */
+async function boxes(
+  page: LayoutPage,
+  name: string,
+): Promise<{ page: number; list: number; detail: number; detailX: number; listRight: number }> {
+  return page.raw.evaluate((id) => {
+    const root = document.querySelector(`[data-case="${id}"] [data-slot="split-page"]`)!
+    const list = root.querySelector('[data-slot="split-page-list"]')!.getBoundingClientRect()
+    const detail = root.querySelector('[data-slot="split-page-detail"]')!.getBoundingClientRect()
+    return {
+      page: root.parentElement!.getBoundingClientRect().width,
+      list: list.width,
+      detail: detail.width,
+      detailX: detail.x,
+      listRight: list.right,
+    }
+  }, name)
+}
+
+layout('SplitPage columns at 1440', () => {
+  test('no selection and nothing for the pane: the list spans the page', async () => {
+    const page = await open(DESKTOP_1440)
+    for (const name of ['blank', 'blank-resize', 'blank-panes']) {
+      const box = await boxes(page, name)
+      expect({ name, spans: near(box.list, box.page), detail: box.detail }).toEqual({
+        name,
+        spans: true,
+        detail: 0,
+      })
+    }
+  })
+
+  test('a selection, or a hint in the pane: a 320 px list beside the detail', async () => {
+    const page = await open(DESKTOP_1440)
+    for (const name of ['chosen', 'hint']) {
+      const box = await boxes(page, name)
+      expect({ name, list: Math.round(box.list) }).toEqual({ name, list: DEFAULT_PX })
+      expect(box.detailX).toBeGreaterThan(box.listRight)
+      expect(box.detail).toBeGreaterThan(box.page / 2)
+    }
   })
 })
 
