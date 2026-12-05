@@ -171,7 +171,6 @@ function PriceCycle(): ReactElement {
       height="tall"
       panes={[
         {
-          weight: 3,
           chart: () =>
             rows === undefined || view === undefined ? null : (
               <CartesianChart
