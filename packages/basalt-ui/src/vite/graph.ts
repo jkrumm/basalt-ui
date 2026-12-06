@@ -95,6 +95,17 @@ function resolveDependency(from: string, name: string): string | null {
   }
 }
 
+/** The nearest directory at or above `from` with a `package.json`: where a nested Vite root's app declares its dependencies. */
+function manifestDir(from: string): string {
+  let dir = resolve(from)
+  for (;;) {
+    if (existsSync(join(dir, 'package.json'))) return dir
+    const up = dirname(dir)
+    if (up === dir) return resolve(from)
+    dir = up
+  }
+}
+
 /** The dependency names a `package.json` declares; empty when it has none or is unreadable. */
 function declaredDependencies(dir: string): string[] {
   try {
@@ -111,14 +122,15 @@ function declaredDependencies(dir: string): string[] {
 }
 
 /**
- * The workspace libraries `root` reaches: its declared dependencies that resolve outside any
+ * The workspace libraries `root` reaches: the dependencies declared by the nearest `package.json` at or above it that resolve outside any
  * `node_modules` (a linked workspace package, source in the repo), and theirs in turn. An npm copy
  * is never listed: it is installed output, and `basalt-ui` itself is the package being scanned for.
  */
 export function workspaceLibraries(root: string): string[] {
-  const seen = new Set<string>([resolve(root)])
+  const start = manifestDir(root)
+  const seen = new Set<string>([start])
   const libraries: string[] = []
-  const queue = [resolve(root)]
+  const queue = [start]
   for (let dir = queue.shift(); dir !== undefined; dir = queue.shift()) {
     for (const name of declaredDependencies(dir)) {
       if (name === 'basalt-ui') continue
