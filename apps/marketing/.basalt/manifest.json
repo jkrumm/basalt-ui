@@ -8,8 +8,8 @@
   "ejected": {},
   "managed": {
     "repo:.claude/agents/basalt-v3-site-reviewer.md": "dc2aee22ba58daa0a678aeb65ebbbe462c0760d7f55104229f69cb60e141903d",
-    "repo:.claude/rules/basalt-v3-site.md": "dc3859822e9a82ac3d1b72fef1d9fa291dc157d97175006e53d9ae6ff9055fbc",
-    "repo:.claude/rules/basalt-v3-tokens.md": "fa09025a0f1e081e831b8cd319cfa359049e6131935cb1e65a3973dda596740f",
+    "repo:.claude/rules/basalt-v3-site.md": "884ac98dd2c544cb7b0b42e180ba871cb4e9fd5ec4b9b18d86099cb28000bc80",
+    "repo:.claude/rules/basalt-v3-tokens.md": "fbc16a80ac4c80e50ea2c93c3583a50402ee11b15d4a5114da70670aa89b6c27",
     "repo:.claude/skills/basalt-v3-site/references/content.md": "42325b508b8f20e4e6d49a7d57be91177fb0f4c1b4d3f9b69e94ab6a6c021b51",
     "repo:.claude/skills/basalt-v3-site/SKILL.md": "3e6de223914fdd05dbb66ec609783fa7f6cdcd113e7dad081233ee4cfc6489d2"
   },
