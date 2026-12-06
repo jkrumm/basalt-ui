@@ -194,12 +194,15 @@ export function FrameFooterRow({
   legend,
   phase = 'other',
   slot,
+  enter,
 }: {
   footer: FrameFooter | undefined
   /** The legend the frame moved here (`legendAt: 'foot'`), drawn first. */
   legend?: ReactNode
   phase?: RegionPhase
   slot: string
+  /** The class and delay of a row that arrives on the app's clock (`enterOf`); absent, it is there at once. */
+  enter?: { className: string; style: CSSProperties } | undefined
 }): ReactElement | null {
   const t = useMessages(cards, common)
   const line = footer !== undefined && isLine(footer) ? footer : undefined
@@ -219,7 +222,9 @@ export function FrameFooterRow({
         // phase (a bar for a value, a held line) wraps differently from the ready frame.
         stacked &&
           '@max-regular:flex-col @max-regular:flex-nowrap @max-regular:items-stretch @max-regular:justify-start @max-regular:py-2',
+        enter?.className,
       )}
+      style={enter?.style}
     >
       {legend !== undefined && <div className="flex min-h-6 min-w-0 items-center">{legend}</div>}
       {line !== undefined && (

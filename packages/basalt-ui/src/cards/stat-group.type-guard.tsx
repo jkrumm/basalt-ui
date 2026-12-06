@@ -54,6 +54,26 @@ export const validPanelHeight: ReactElement = (
   <DataPanel title="Board" bodySize={{ height: 240 }} body={() => null} />
 )
 
+export const validPanelChart: ReactElement = (
+  <DataPanel
+    title="Result"
+    bodySize={{ rows: 4 }}
+    body={() => null}
+    chart={{ label: 'Votes', height: 72, chart: (box) => <svg height={box.height} /> }}
+    footerEnterDelay={600}
+  />
+)
+
+export const panelChartNeedsLabel: ReactElement = (
+  <DataPanel
+    title="Result"
+    bodySize={{ rows: 4 }}
+    body={() => null}
+    // @ts-expect-error the chart names itself: its error says which chart could not load
+    chart={{ chart: () => null }}
+  />
+)
+
 export const cellClassName: ReactElement = (
   // @ts-expect-error a composite takes no styling channel
   <StatCell title="Recovery" className="p-8" />

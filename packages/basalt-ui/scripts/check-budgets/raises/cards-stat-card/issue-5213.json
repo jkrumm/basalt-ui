@@ -1,0 +1,5 @@
+{
+  "by": 20,
+  "consumer": "free-planning-poker (Issue 5213): the frame footer row takes the class and delay of an enter, so a DataPanel footer can arrive with its rows; measured 2 B over",
+  "repo": "free-planning-poker"
+}
