@@ -141,8 +141,25 @@ export type DataPanelProps = FrameHead &
     strip?: FrameStrip
     /** A chart pane beside the body from the wide class, under it below; it shares the panel's phase. */
     pane?: FramePane
+    /**
+     * A short chart over the body, in the panel's own phase: a box of `height` px (default 72) at the top of
+     * the body column, with no title of its own. It sits outside the body box, so the body stays a bare table that
+     * sizes itself and the panel is the chart's height plus the body's. While the panel loads the box draws a
+     * skeleton; in its empty, error and offline phases it holds its height and says nothing, since the panel
+     * says the cause once. `label` names the chart in its error ("Could not load Votes.").
+     *
+     * @example
+     * chart={{ label: 'Votes', height: 72, chart: (box) => <Bars … height={box.height} /> }}
+     */
+    chart?: { label: string; height?: number | undefined; chart: BoxSlot } | undefined
     /** Two facts, or a status line with one fact at its end. */
     footer?: FrameFooter
+    /**
+     * When the footer arrives, in ms after the panel shows its data (the rows' `enterDelay` clock): absent, it
+     * is there at once. It fades in with the rows' enter, and under `prefers-reduced-motion: reduce` it is there
+     * at once. A negative or non-finite number counts as absent.
+     */
+    footerEnterDelay?: number | undefined
     /** Where the legend sits: under the head (`head`, default) or in the footer (`foot`). */
     legendAt?: 'head' | 'foot'
     menu?: CardMenu
