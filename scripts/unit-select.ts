@@ -72,7 +72,7 @@ const SURFACE: readonly RegExp[] = [
   /^tests\/agent-doc-drift\.test\.ts$/,
 ]
 
-/** A change to one of these can alter what every SURFACE test reads. */
+/** A change to one of these can alter what every SURFACE test reads; Markdown under them counts through DOCUMENTS alone. */
 const SURFACE_INPUTS: readonly RegExp[] = [
   /^llms\.txt$|\/llms\.txt$/,
   /^packages\/basalt-ui\/(scripts|agent|docs|migrations|configs|blocks)\//,
@@ -140,7 +140,8 @@ export function selectUnit({
   if (trigger) return { mode: 'all', always: [], reasons: ['whole suite: ' + trigger + ' changed'] }
 
   const surface =
-    exportsChanged || changed.some((file) => SURFACE_INPUTS.some((re) => re.test(file)))
+    exportsChanged ||
+    changed.some((file) => !file.endsWith('.md') && SURFACE_INPUTS.some((re) => re.test(file)))
   const why = new Map<string, string>()
   for (const test of tests) if (isAlwaysOn(test, surface)) why.set(test, '')
   for (const [reader, document] of DOCUMENTS) {

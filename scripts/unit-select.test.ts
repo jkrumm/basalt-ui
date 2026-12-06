@@ -192,7 +192,12 @@ describe('the surface tests', () => {
       return SURFACE_TESTS.filter((t) => always.includes(t))
     }
     const drift = 'tests/agent-doc-drift.test.ts'
-    for (const file of ['README.md', 'docs/v3/x.md', 'apps/playground/AGENTS.md']) {
+    for (const file of [
+      'README.md',
+      'docs/v3/x.md',
+      'packages/basalt-ui/docs/code-block.md',
+      'packages/basalt-ui/agent/rules/basalt-ui.md',
+    ]) {
       expect(picked(file), file).toEqual([drift])
     }
     expect(picked('packages/basalt-ui/MIGRATING.md')).toEqual([
