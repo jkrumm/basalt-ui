@@ -32,6 +32,7 @@ import type {
   LegendEntry,
   StripStat,
 } from './phase'
+import { legendColor } from './phase'
 import type { Tone } from './ports'
 
 /** What a region draws in place of its values. `other` is ready or stale. */
@@ -107,8 +108,8 @@ export function FrameLegend({
             aria-hidden="true"
             style={
               {
-                '--swatch-light': entry.color.light,
-                '--swatch-dark': entry.color.dark,
+                '--swatch-light': legendColor(entry).light,
+                '--swatch-dark': legendColor(entry).dark,
               } as CSSProperties
             }
             data-swatch={entry.swatch ?? 'solid'}

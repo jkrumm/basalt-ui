@@ -1,0 +1,5 @@
+{
+  "by": 80,
+  "consumer": "free-planning-poker (Issue 5133): a legend entry takes a tone in place of a color, so the table's row bar can be named in the DataPanel legend; the swatch color resolves through legendColor; measured 70 B over",
+  "repo": "free-planning-poker"
+}

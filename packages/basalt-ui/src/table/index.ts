@@ -49,6 +49,7 @@ export type {
   PageFilter,
   PageFilters,
   RowState,
+  RowTone,
   Scrollport,
   Selection,
   StateHandle,

@@ -318,6 +318,7 @@ export const BASALT_NAMES: readonly string[] = [
   '--basalt-surface-subtle',
   '--basalt-table-app-ctl-h',
   '--basalt-table-app-row-h',
+  '--basalt-table-bar',
   '--basalt-table-edge-x',
   '--basalt-table-edit-chevron',
   '--basalt-table-edit-ground',

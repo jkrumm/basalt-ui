@@ -7,7 +7,7 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import type { ReactElement } from 'react'
-import type { RowState } from './contract'
+import type { RowState, RowTone } from './contract'
 import { tableCodec } from './core/codec'
 import { col } from './core/kinds'
 import { DataTable } from './parts/data-table'
@@ -47,6 +47,11 @@ const columns = [
   c.status('state', { header: 'State', options: ['open', 'paused', 'closed'], filter: 'multi' }),
 ]
 
+const TONE: Record<string, RowTone | undefined> = {
+  open: 'accent',
+  paused: { tone: 'warn', label: 'Paused for review' },
+}
+
 const STATE: Record<string, RowState | undefined> = {
   paused: 'muted',
   closed: { state: 'muted', text: 'Closed' },
@@ -62,6 +67,7 @@ function Subject({ variant = 'grid' }: { variant?: 'grid' | 'reading' }): ReactE
     mode: { kind: 'client' },
     variant,
     rowState: (r) => STATE[r.state],
+    rowTone: (r) => TONE[r.state],
   })
   return <DataTable table={t} />
 }
@@ -136,6 +142,40 @@ describe('cell tint and row state', () => {
     ).toBe('Closed')
     expect(cell(3, 'state')?.querySelector('[data-rest]')).not.toBeNull()
     expect(cell(3, 'state')?.getAttribute('data-card')).toBe('hidden')
+  })
+})
+
+describe('row tone', () => {
+  test('a row carries its tone; a row with none carries no bar', () => {
+    render(<Subject />)
+    const rows = [...document.querySelectorAll('tbody tr')]
+    expect(rows.map((r) => r.getAttribute('data-row-tone'))).toEqual(['accent', 'warn', null])
+    expect(rows.map((r) => r.querySelectorAll('[data-slot="table-row-tone"]').length)).toEqual([
+      1, 1, 0,
+    ])
+  })
+
+  test('the bar hangs on the name cell, aria-hidden, once per row', () => {
+    render(<Subject />)
+    const bar = cell(1, 'name')?.querySelector('[data-slot="table-row-tone"]')
+    expect(bar?.getAttribute('aria-hidden')).toBe('true')
+    expect(
+      document.querySelectorAll('tbody tr:nth-child(1) [data-slot="table-row-tone"]').length,
+    ).toBe(1)
+  })
+
+  test('a label is spoken once, in the name cell; a bare tone speaks nothing', () => {
+    render(<Subject />)
+    expect(cell(2, 'name')?.querySelector('.sr-only')?.textContent).toBe('Paused for review. ')
+    expect(document.querySelectorAll('tbody tr:nth-child(2) .sr-only').length).toBe(1)
+    expect(cell(1, 'name')?.querySelector('.sr-only')).toBeNull()
+  })
+
+  test('it stays beside a row state', () => {
+    render(<Subject />)
+    const row = document.querySelector('tbody tr:nth-child(2)')
+    expect(row?.getAttribute('data-row-state')).toBe('muted')
+    expect(row?.getAttribute('data-row-tone')).toBe('warn')
   })
 })
 

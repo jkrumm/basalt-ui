@@ -291,6 +291,16 @@ export function DataRow<T>({
   const state = model.rowState?.(row.original)
   const stateName = typeof state === 'object' ? state.state : state
   const stateText = typeof state === 'object' ? state.text : undefined
+  // A row that carries a bar at its start edge: the tone for the CSS, and the one label it speaks.
+  const tone = model.rowTone?.(row.original)
+  const toneName = typeof tone === 'object' ? tone.tone : tone
+  const toneLabel = typeof tone === 'object' ? tone.label : undefined
+  // The bar hangs on the name cell, which every tier keeps, and is placed from the row, so it runs
+  // the row's whole height from its start edge however far the cells wrap.
+  const toneHost = Math.max(
+    0,
+    columns.findIndex(({ planned }) => planned.identity),
+  )
   // The popup sits in the first cell: a tbody or tr cannot hold the portal's focus guards.
   const popup = rowMenu.enabled ? (
     <ContextMenuContent>
@@ -307,6 +317,7 @@ export function DataRow<T>({
       {...(arrival !== undefined && { className: arrival.className })}
       data-selected={ticked || active ? '' : undefined}
       data-row-state={stateName}
+      data-row-tone={toneName}
       aria-current={active ? 'true' : undefined}
       {...(rowIndex !== undefined && { 'aria-rowindex': rowIndex })}
       {...(tree !== undefined && {
@@ -381,6 +392,12 @@ export function DataRow<T>({
             className={spec.wrap ? `${className ?? ''} whitespace-normal` : className}
           >
             {index === 0 && popup}
+            {index === toneHost && toneName !== undefined && (
+              <>
+                <span data-slot="table-row-tone" aria-hidden="true" />
+                {toneLabel !== undefined && <span className="sr-only">{toneLabel}. </span>}
+              </>
+            )}
             {planned.identity && tree !== undefined ? (
               <div className="flex min-w-0 items-center gap-1">
                 <TreeLead tree={tree} onToggle={() => model.toggleRow(row.id)} />

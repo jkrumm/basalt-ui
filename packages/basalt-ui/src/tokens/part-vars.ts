@@ -63,6 +63,7 @@ export const PART_VARS: readonly string[] = [
   '--basalt-spark-now',
   '--basalt-table-app-ctl-h',
   '--basalt-table-app-row-h',
+  '--basalt-table-bar',
   '--basalt-table-edge-x',
   '--basalt-table-edit-chevron',
   '--basalt-table-edit-ground',

@@ -82,15 +82,18 @@ export type Fact = {
  */
 export type FootFacts = readonly [Fact | null | undefined, (Fact | null | undefined)?]
 
+/** A series color: the pair a scheme switch picks from. */
+export type LegendColor = { light: string; dark: string }
+
 /**
  * A legend entry: the key of a series, or of a mark a page draws through the seam (no fake series).
  * One declaration for `./charts` (`ChartCard legend`) and `./cards` (`DataPanel legend`, `BarList
- * series`), so one array types both.
+ * series`), so one array types both. Its swatch is a series `color` (a `{ light, dark }` pair) or, for
+ * a mark drawn in a status tone (a table row's bar by `rowTone`), that `tone`; exactly one of the two.
  */
 export type LegendEntry = {
   key: string
   label: string
-  color: { light: string; dark: string }
   /**
    * `dot` is a filled dot, `ring` a hollow one; a `mark: 'dot'` series legends as `dot`. `bar` is a
    * filled square and `hollow` an outlined one: the keys of marks a page draws through the seam.
@@ -99,6 +102,23 @@ export type LegendEntry = {
   failed?: boolean
   /** The entry's reading, drawn after its label in tabular figures: a count (`Healthy 10`) or a total. */
   value?: string | number | undefined
+} & ({ color: LegendColor; tone?: undefined } | { tone: Tone; color?: undefined })
+
+/** The color a tone draws in, the one the status dot and a table row's bar use. */
+const TONE_COLOR: Record<Tone, string> = {
+  good: 'var(--basalt-good)',
+  warn: 'var(--basalt-warn)',
+  bad: 'var(--basalt-bad)',
+  info: 'var(--basalt-info)',
+  accent: 'var(--basalt-brand-fill)',
+  neutral: 'var(--basalt-ink-muted)',
+}
+
+/** The `{ light, dark }` pair an entry draws in: its `color`, or its `tone`'s variable for both schemes. */
+export function legendColor(entry: Pick<LegendEntry, 'color' | 'tone'>): LegendColor {
+  if (entry.color !== undefined) return entry.color
+  const value = TONE_COLOR[entry.tone ?? 'neutral']
+  return { light: value, dark: value }
 }
 
 /**

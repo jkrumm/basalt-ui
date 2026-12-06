@@ -7,8 +7,8 @@ import { ObjectMenu } from '../core/object-menu'
 import { useStandardActions } from '../core/use-standard-actions'
 import { bindActions, elementTarget } from '../core/standard-actions'
 import { HostTitleContext } from '../core/could-not-load'
-import { itemsEmpty, resolveFrame } from '../core/phase'
-import type { FrameState } from '../core/phase'
+import { itemsEmpty, legendColor, resolveFrame } from '../core/phase'
+import type { FrameState, LegendColor } from '../core/phase'
 import type { FocusLink } from '../core/list-link'
 import { useFormat } from '../core/format'
 import { useRowsShown } from '../core/rows-shown'
@@ -333,7 +333,7 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
 type Segment = {
   key: string
   label: string
-  color: LegendEntry['color']
+  color: LegendColor
   percent: number
   text: string
 }
@@ -352,7 +352,7 @@ function segmentsOf(
       {
         key: s.key,
         label: s.label,
-        color: s.color,
+        color: legendColor(s),
         percent: percentOf(value, scale),
         text: show(value),
       },

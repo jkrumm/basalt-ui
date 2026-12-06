@@ -13,6 +13,7 @@ import { common } from '../../core/messages/common'
 import { useFormat } from '../../core/format'
 import type { Format } from '../../core/format'
 import { formatValue } from '../../core/frame-figure'
+import { legendColor } from '../../core/phase'
 import type { LegendEntry } from '../contract'
 import { ChartLegend } from '../legend'
 import type { ChartSeries } from '../types'
@@ -49,7 +50,7 @@ function asSeries(entry: LegendEntry, unavailable: string, format: Format): Char
   return {
     key: entry.key,
     label: entry.label,
-    color: cssColor(entry.color),
+    color: cssColor(legendColor(entry)),
     getValue: () => null,
     mark: SWATCH_MARK[entry.swatch ?? 'solid'],
     ...(entry.swatch === 'dashed' && { dash: 'dashed' as const }),
