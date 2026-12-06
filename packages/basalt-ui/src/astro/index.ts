@@ -66,7 +66,7 @@ export type BasaltAstroOptions = {
   /**
    * Register basalt's faces with the Astro Fonts API (Fontsource provider). Default `true`; `false`
    * leaves fonts to the site, which then sets `--basalt-font-sans`, `--basalt-font-head` and
-   * `--basalt-font-mono` itself. `{ subsets }` loads the faces for the scripts the site writes in.
+   * `--basalt-font-mono` itself, through the `fonts` key of its series file. `{ subsets }` loads the faces for the scripts the site writes in.
    */
   fonts?: boolean | BasaltFontsOptions
   /**
