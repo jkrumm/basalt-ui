@@ -51,7 +51,8 @@ its own, and a library build (build.lib) is left alone.
 
 Every run it rewrites <root>/.basalt/sources.css (gitignored) when its bytes change:
   @source "<basalt-ui>/<dir>"           per reached subpath: the imports scanned from this
-                                       root, closed over declared edges, composite -> primitive
+                                       root and from the workspace libraries it depends on
+                                       (linked packages outside node_modules), closed over declared edges, composite -> primitive
                                        and primitive -> sibling imports of the installed package
   @source not "<basalt-ui>/ui/<name>.*" per shipped primitive not reached, and per ejected one
                                        (its local file is the app's own source)

@@ -4,8 +4,9 @@
  * that resolves through it), sources.css and the head.
  */
 import { afterEach, describe, expect, it } from 'bun:test'
-import { symlinkSync } from 'node:fs'
-import { join } from 'node:path'
+import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { build, resolveConfig } from 'vite'
@@ -192,6 +193,37 @@ describe('.basalt/sources.css', () => {
     for (const unused of ['accordion', 'dialog', 'select', 'tabs']) {
       expect(first).toContain(`@source not "${ui}/${unused}.*";`)
     }
+  })
+
+  it('scans a linked workspace library, not an npm copy', async () => {
+    const app = makeApp('parts')
+    const library = (name: string, linkAt: string): void => {
+      const dir = join(realpathSync(mkdtempSync(join(tmpdir(), 'basalt-lib-'))), name)
+      mkdirSync(join(dir, 'src'), { recursive: true })
+      writeFileSync(join(dir, 'package.json'), JSON.stringify({ name }))
+      writeFileSync(
+        join(dir, 'src/view.tsx'),
+        `import { Accordion } from 'basalt-ui/ui/accordion'\n`,
+      )
+      mkdirSync(dirname(linkAt), { recursive: true })
+      symlinkSync(dir, linkAt)
+    }
+    library('ui-lib', join(app.dir, 'node_modules/ui-lib'))
+    const pkgPath = join(app.dir, 'package.json')
+    const declare = (names: string[]): void =>
+      writeFileSync(
+        pkgPath,
+        JSON.stringify({ dependencies: Object.fromEntries(names.map((n) => [n, '*'])) }),
+      )
+    const ui = '../node_modules/basalt-ui/src/ui'
+
+    declare([])
+    await build(config(app))
+    expect(read(app.dir, '.basalt/sources.css')).toContain(`@source not "${ui}/accordion.*";`)
+
+    declare(['ui-lib'])
+    await build(config(app))
+    expect(read(app.dir, '.basalt/sources.css')).not.toContain(`@source not "${ui}/accordion.*";`)
   })
 
   it('excludes the npm copy of an ejected module', async () => {

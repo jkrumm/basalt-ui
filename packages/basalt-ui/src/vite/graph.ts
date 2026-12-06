@@ -1,5 +1,5 @@
 /**
- * What an app reaches through `basalt-ui`: its own imports (a scan of the Vite root, every run) and
+ * What an app reaches through `basalt-ui`: its own imports (a scan of the Vite root and of the workspace libraries it depends on, every run) and
  * the import graph of the INSTALLED package (which primitive imports which sibling, which composite
  * imports which primitive), read from the package files each run so it cannot go stale. The peer
  * and subpath allotment is the generated `ALLOTMENT`; this module adds only what the files say.
@@ -83,10 +83,63 @@ export function subpathOf(specifier: string): string | null {
   return ALLOTMENT.subpaths[rest] === undefined || rest === 'ui' ? null : rest
 }
 
-/** Every gated `basalt-ui` subpath the app's own source imports, sorted. */
+/** The directory `node_modules/<name>` resolves to from `from` upward, real path; null when absent. */
+function resolveDependency(from: string, name: string): string | null {
+  let dir = resolve(from)
+  for (;;) {
+    const candidate = join(dir, 'node_modules', name)
+    if (existsSync(join(candidate, 'package.json'))) return realpathSync(candidate)
+    const up = dirname(dir)
+    if (up === dir) return null
+    dir = up
+  }
+}
+
+/** The dependency names a `package.json` declares; empty when it has none or is unreadable. */
+function declaredDependencies(dir: string): string[] {
+  try {
+    const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as Record<
+      string,
+      Record<string, string> | undefined
+    >
+    return ['dependencies', 'devDependencies', 'peerDependencies'].flatMap((key) =>
+      Object.keys(pkg[key] ?? {}),
+    )
+  } catch {
+    return []
+  }
+}
+
+/**
+ * The workspace libraries `root` reaches: its declared dependencies that resolve outside any
+ * `node_modules` (a linked workspace package, source in the repo), and theirs in turn. An npm copy
+ * is never listed: it is installed output, and `basalt-ui` itself is the package being scanned for.
+ */
+export function workspaceLibraries(root: string): string[] {
+  const seen = new Set<string>([resolve(root)])
+  const libraries: string[] = []
+  const queue = [resolve(root)]
+  for (let dir = queue.shift(); dir !== undefined; dir = queue.shift()) {
+    for (const name of declaredDependencies(dir)) {
+      if (name === 'basalt-ui') continue
+      const real = resolveDependency(dir, name)
+      if (real === null || seen.has(real) || real.split(sep).includes('node_modules')) continue
+      seen.add(real)
+      libraries.push(real)
+      queue.push(real)
+    }
+  }
+  return libraries.toSorted()
+}
+
+/**
+ * Every gated `basalt-ui` subpath the app's own source and the source of the workspace libraries it
+ * depends on import, sorted: a library's parts need their utilities in the app's stylesheet too.
+ */
 export function scanImports(root: string): string[] {
   const found = new Set<string>()
-  for (const file of walk(root, [], SKIP_DIRS)) {
+  const files = [root, ...workspaceLibraries(root)].flatMap((dir) => walk(dir, [], SKIP_DIRS))
+  for (const file of files) {
     const text = readFileSync(file, 'utf8')
     if (!text.includes('basalt-ui')) continue
     for (const [, , specifier] of text.matchAll(SPECIFIER)) {
