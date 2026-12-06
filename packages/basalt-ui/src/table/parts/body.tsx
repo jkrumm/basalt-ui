@@ -12,6 +12,7 @@ import { enterOf } from '../../core/enter'
 import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
 import { PhaseBoundary } from '../../core/phase-boundary'
+import { toneColor } from '../../core/phase'
 import type { DetailHost } from '../../core/ports'
 import { Button } from '../../ui/button'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '../../ui/context-menu'
@@ -329,10 +330,12 @@ export function DataRow<T>({
         ...(tree.context && { 'data-context': '' }),
       })}
       style={
-        tree === undefined && arrival === undefined
+        tree === undefined && arrival === undefined && toneName === undefined
           ? undefined
           : {
               ...(tree !== undefined && ({ '--basalt-table-level': tree.level } as CSSProperties)),
+              ...(toneName !== undefined &&
+                ({ '--basalt-table-bar': toneColor(toneName) } as CSSProperties)),
               ...arrival?.style,
             }
       }
