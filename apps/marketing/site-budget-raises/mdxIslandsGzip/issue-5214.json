@@ -1,0 +1,4 @@
+{
+  "by": 80,
+  "reason": "A fill chart's root takes its parent's height and compact() skips Intl for small whole numbers in the MDX islands: 385488 B measured in CI (Issue 5214)"
+}
