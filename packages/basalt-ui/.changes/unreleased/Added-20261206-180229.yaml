@@ -1,0 +1,5 @@
+kind: Added
+body: 'themeScript.file takes a directory under the out dir (file: ''assets/theme''), so a host that serves only /assets/* needs no extra route'
+time: 2026-12-06T18:02:29.615051+01:00
+custom:
+    Issues: "5210"
