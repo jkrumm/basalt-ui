@@ -1,5 +1,0 @@
-kind: Added
-body: tokens:css --extra takes a fonts key (sans, head, mono) in the series file, so a Tailwind app keeps its own faces through the generated token sheet with no app theme block, no --font-* or --basalt-font-* declaration and no waiver.
-time: 2026-12-06T18:02:20.947289+01:00
-custom:
-    Issues: "5199"

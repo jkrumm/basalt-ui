@@ -1,5 +1,0 @@
-kind: Added
-body: DataPanel takes a chart over its body in the panel's own phase (a 72 px box that leaves the body a self-sizing bare table), and footerEnterDelay, which brings the footer in on the rows' clock
-time: 2026-12-06T19:05:38.084406+01:00
-custom:
-    Issues: "5213"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: A Bars chart with height fill now follows its parent when the parent shrinks or grows (its root took the engine's 320 px fallback in a parent that set no h-full on it), and the first chart of a page no longer builds the compact number formatter for the counts of its summary.
-time: 2026-12-06T19:11:04.865451+01:00
-custom:
-    Issues: "5214"

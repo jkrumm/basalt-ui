@@ -1,5 +1,0 @@
-kind: Fixed
-body: basalt() and basalt-ui lint now scan the workspace libraries an app depends on for basalt-ui imports, so a library's own parts (such as basalt-ui/content) get their Tailwind utilities with no hand-written @source line.
-time: 2026-12-06T18:46:28.325289+01:00
-custom:
-    Issues: "5204"

@@ -2,6 +2,23 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.15.0](https://github.com/jkrumm/basalt-ui/compare/v3.14.0...v3.15.0) (2026-12-06)
+
+### Added
+
+* tokens:css --extra takes a fonts key (sans, head, mono) in the series file, so a Tailwind app keeps its own faces through the generated token sheet with no app theme block, no --font-* or --basalt-font-* declaration and no waiver. <!-- upstream: 5199 -->
+* themeScript.file takes a directory under the out dir (file: 'assets/theme'), so a host that serves only /assets/* needs no extra route <!-- upstream: 5210 -->
+* DataPanel takes a chart over its body in the panel's own phase (a 72 px box that leaves the body a self-sizing bare table), and footerEnterDelay, which brings the footer in on the rows' clock <!-- upstream: 5213 -->
+
+### Changed
+
+* The dialog docs say how keyboard capture works: the popup stops Arrow, Home and End keydown events, so a viewer key takes useHotkey with capture: true and enabled: open, and a window listener misses it otherwise. <!-- upstream: 5212 -->
+
+### Fixed
+
+* MenuRadioItem closes the menu on click on every pointer, as its docs say; it stayed open under touch emulation because Base UI defaults a radio item to closeOnClick false. <!-- upstream: 5211 -->
+* basalt() and basalt-ui lint now scan the workspace libraries an app depends on for basalt-ui imports, so a library's own parts (such as basalt-ui/content) get their Tailwind utilities with no hand-written @source line. <!-- upstream: 5204 -->
+* A Bars chart with height fill now follows its parent when the parent shrinks or grows (its root took the engine's 320 px fallback in a parent that set no h-full on it), and the first chart of a page no longer builds the compact number formatter for the counts of its summary. <!-- upstream: 5214 -->
 ## [3.14.0](https://github.com/jkrumm/basalt-ui/compare/v3.13.0...v3.14.0) (2026-12-06)
 
 ### Added

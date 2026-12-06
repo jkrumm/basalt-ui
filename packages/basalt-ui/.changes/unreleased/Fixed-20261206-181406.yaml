@@ -1,5 +1,0 @@
-kind: Fixed
-body: MenuRadioItem closes the menu on click on every pointer, as its docs say; it stayed open under touch emulation because Base UI defaults a radio item to closeOnClick false.
-time: 2026-12-06T18:14:06.456166+01:00
-custom:
-    Issues: "5211"
