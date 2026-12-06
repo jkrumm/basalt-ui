@@ -1,0 +1,4 @@
+{
+  "by": 40,
+  "reason": "The frame footer row takes the class and delay of an enter, and DataPanel passes it: 385436 B measured in CI, 16 B over (Issue 5213)"
+}
