@@ -389,6 +389,24 @@ describe('head', () => {
     expect(html.indexOf('<script src')).toBeLessThan(html.indexOf('type="module"'))
   })
 
+  it('themeScript.file takes a directory under the out dir', async () => {
+    const app = makeApp('parts')
+    await build(
+      config(
+        app,
+        { base: '/v3/' },
+        { themeScript: { file: 'assets/theme', key: 'console-theme' } },
+      ),
+    )
+    const html = read(app.dir, 'dist/index.html')
+    const src =
+      /<script src="\/v3\/(assets\/theme\/basalt-theme\.[0-9a-f]{8}\.js)"\s*><\/script>/.exec(
+        html,
+      )?.[1]
+    expect(src).toBeDefined()
+    expect(read(app.dir, `dist/${src ?? ''}`)).toBe(themeScript({ key: 'console-theme' }))
+  })
+
   it('themeScript: false leaves the script out', async () => {
     const app = makeApp('parts', PARTS_PEERS)
     await build(config(app, {}, { themeScript: false, themeColor: false }))

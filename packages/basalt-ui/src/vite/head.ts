@@ -62,11 +62,12 @@ export type BasaltAppOptions = {
 export type HeadOptions = {
   /**
    * Options for the pre-paint scheme script (`key` is the storage key it reads), or `false` to leave it
-   * out. `file: true` emits it as `basalt-theme.<hash>.js` and loads it with a blocking `<script src>`
-   * in place of the inline script, so a page under `script-src 'self'` (no hash, no
-   * `'unsafe-inline'`) runs it and it still stamps before first paint.
+   * out. `file: true` emits it as `basalt-theme.<hash>.js` at the out dir root; a string names a directory
+   * under the out dir instead (`file: 'assets/theme'`), so a host that serves only `/assets/*` needs no route.
+   * Either way the script loads with a blocking `<script src>` in place of the inline script, so a page under
+   * `script-src 'self'` (no hash, no `'unsafe-inline'`) runs it and it still stamps before first paint.
    */
-  themeScript?: (ThemeScriptOptions & { file?: boolean | undefined }) | false
+  themeScript?: (ThemeScriptOptions & { file?: boolean | string | undefined }) | false
   /** `'auto'` (default): the `--basalt-canvas` pair of the default palette; or a flat pair; `false`: none. */
   themeColor?: 'auto' | ColorPair | false
   app?: BasaltAppOptions
@@ -75,6 +76,15 @@ export type HeadOptions = {
 /** Flat colors for `<meta name="theme-color">`: the default palette's canvas. */
 export function canvasPair(): ColorPair {
   return deriveV3().colors.canvas
+}
+
+/** A `themeScript.file` directory: relative to the out dir, no leading, trailing or repeated slash, no `..`. */
+function scriptDirectory(dir: string): string {
+  const segments = dir.split('/').filter((segment) => segment !== '' && segment !== '.')
+  if (segments.includes('..')) {
+    throw new Error(`basalt(): themeScript.file "${dir}" must stay inside the build output`)
+  }
+  return segments.join('/')
 }
 
 const CHARSET_META =
@@ -180,10 +190,13 @@ export function manifestJson(app: BasaltAppOptions, base: string, color: string)
 export function headPlugin(options: HeadOptions): Plugin {
   const { file: scriptAsFile, ...scriptOptions } = options.themeScript || {}
   const script = options.themeScript === false ? null : themeScript(scriptOptions)
-  const scriptFile =
-    script !== null && scriptAsFile === true
+  const scriptName =
+    script !== null && scriptAsFile !== undefined && scriptAsFile !== false
       ? `basalt-theme.${createHash('sha256').update(script).digest('hex').slice(0, 8)}.js`
       : null
+  const scriptDir = typeof scriptAsFile === 'string' ? scriptDirectory(scriptAsFile) : ''
+  const scriptFile =
+    scriptName === null ? null : scriptDir === '' ? scriptName : `${scriptDir}/${scriptName}`
   const colors =
     options.themeColor === false
       ? null
