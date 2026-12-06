@@ -662,6 +662,68 @@ export const c = tv({ base: 'rounded-huge' })`
     }
   })
 
+  it('Pressable takes flex-1 and a token radius, size fill fills a box, and a display or height class still fails', () => {
+    const ok = `import { Pressable } from 'basalt-ui/ui/button'
+export const a = <Pressable className="flex-1 rounded-ctrl" />
+export const b = <Pressable size="fill" className="rounded-chip" />`
+    const bad = `import { Pressable } from 'basalt-ui/ui/button'
+export const a = <Pressable className="block" />
+export const b = <Pressable className="size-full" />
+export const c = <Pressable className="h-8" />
+export const d = <Pressable className="rounded-full" />`
+    for (const profile of ['parts', 'app'] as const) {
+      const dir = join(tmp, `pressable-${profile}`)
+      write(
+        join(dir, '.oxlintrc.json'),
+        JSON.stringify({ extends: [`../${extend(profile).slice(2)}`] }),
+      )
+      write(join(dir, 'src/ok.tsx'), ok)
+      write(join(dir, 'src/bad.tsx'), bad)
+      const found = lint(dir).filter((d) => d.code === 'shadcn(no-restyle)')
+      expect(found.filter((d) => d.filename === 'src/ok.tsx')).toEqual([])
+      expect(found.filter((d) => d.filename === 'src/bad.tsx')).toHaveLength(4)
+    }
+  })
+
+  it('no-inline-styles reads vars() from basalt-ui/core/cn as the custom-property literal, and nothing else that is dynamic', () => {
+    const ok = `import { vars } from 'basalt-ui/core/cn'
+export const a = (x: number) => <span className="left-(--x)" style={vars({ '--x': x })} />
+export const b = (x: number) => <span style={{ ...vars({ '--x': x }), '--y': 1 }} />`
+    const bad = `import { vars } from './vars'
+const at = (x: number): Record<string, string> => ({ '--x': String(x) })
+export const a = (x: number) => <span style={at(x)} />
+export const b = (x: number) => <span style={{ ...at(x) }} />
+export const c = (x: number) => <span style={vars({ '--x': x })} />`
+    for (const profile of ['parts', 'app'] as const) {
+      const dir = join(tmp, `vars-${profile}`)
+      write(
+        join(dir, '.oxlintrc.json'),
+        JSON.stringify({ extends: [`../${extend(profile).slice(2)}`] }),
+      )
+      write(join(dir, 'src/ok.tsx'), ok)
+      write(join(dir, 'src/bad.tsx'), bad)
+      const found = lint(dir).filter((d) => d.code === 'shadcn(no-inline-styles)')
+      expect(found.filter((d) => d.filename === 'src/ok.tsx')).toEqual([])
+      expect(found.filter((d) => d.filename === 'src/bad.tsx')).toHaveLength(3)
+    }
+  })
+
+  it('no-unknown-classes knows the package radii where no sheet is found, at parts and app', () => {
+    for (const profile of ['parts', 'app'] as const) {
+      const dir = join(tmp, `radius-${profile}`)
+      write(
+        join(dir, '.oxlintrc.json'),
+        JSON.stringify({ extends: [`../${extend(profile).slice(2)}`] }),
+      )
+      write(
+        join(dir, 'src/a.tsx'),
+        'export const a = <div className="rounded-ctrl rounded-chip" />',
+      )
+      const found = lint(dir).filter((d) => d.code === 'shadcn(no-unknown-classes)')
+      expect(found).toEqual([])
+    }
+  })
+
   it('no-use-before-define fails a closure that reads a later const, at parts and app, never at bridge', () => {
     // n18's round-0 shape: the `announce` callback reads a `const` three lines below it.
     const reads = [
