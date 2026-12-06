@@ -30,12 +30,14 @@ Button({ variant, size, shape, loading, disabled, focusableWhenDisabled, classNa
 ### `Pressable`
 
 A whole row, chip or disclosure that is one button. Styled by the caller; it owns focus, the
-pointer-tier hit floor and `size` layout, and nothing else.
+pointer-tier hit floor and `size` layout, and nothing else. `size="fill"` makes it the whole box of a
+positioned parent (a card face that is one button): the parent places and sizes the box, the button
+keeps its own radius, so the focus ring follows it.
 
 ```ts
 Pressable({ size, className, ...props }: PressableProps): ReactElement
-  className?: string  // Layout only (`w-full`, `flex-1`, `mt-2`)
-  size?: "none" | "row" | "chip" | null
+  size?: "none" | "row" | "chip" | "fill" | null
+  className?: string  // Layout only (`w-full`, `flex-1`, `mt-2`), and a radius (`rounded-ctrl`, `rounded-chip`)
 ```
 
 ## `buttonVariants`
@@ -50,7 +52,7 @@ Part `button`.
 
 Part `pressable`.
 
-- `size`: `none`, `row`, `chip` (default `none`)
+- `size`: `none`, `row`, `chip`, `fill` (default `none`)
 
 ## Slots
 

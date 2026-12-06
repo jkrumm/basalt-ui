@@ -15,7 +15,7 @@ type Called = {
   shape?: 'default' | 'icon'
   loading?: boolean
 }
-type CalledPressable = { size?: 'none' | 'row' | 'chip' }
+type CalledPressable = { size?: 'none' | 'row' | 'chip' | 'fill' }
 
 export const requires = (c: Called): Pick<ButtonProps, 'variant' | 'size' | 'shape' | 'loading'> =>
   c

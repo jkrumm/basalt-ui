@@ -259,7 +259,7 @@ export const SHADCN_MESSAGES: Readonly<
     // `basalt/primitive-bypass`'s html-data-marks, so this text claims no custom-property route
     // (lint-5.6, lint-10.4).
     'no-inline-styles':
-      'An inline style sets a value outside the design system. A bar, column or mark sized from data is BarList from basalt-ui/cards, ui/progress, ui/meter or a chart kind; any other value is a class, or a theme token in CSS.',
+      'An inline style sets a value outside the design system. A bar, column or mark sized from data is BarList from basalt-ui/cards, ui/progress, ui/meter or a chart kind; a mark placed from state is a custom property a class reads (style={vars({ "--x": v })}, vars from basalt-ui/core/cn); any other value is a class, or a theme token in CSS.',
     // One string for the unknown class and the unknown variant; `rounded-card` is surface-recipe's to report.
     'no-unknown-classes': `"{{className}}" is no class or variant this project's Tailwind knows. ${TOKEN_CLASSES} Nearest spelling: {{suggestions|none}}. A radius is rounded-ctrl or rounded-chip; a card surface is owned by Card and Inset; no class or variant is declared per app.`,
   }
@@ -484,9 +484,11 @@ function shadcnRule(profile: PresetProfile, rule: string, inputs: PresetInputs):
   if (rule === 'no-raw-colors') options['allow'] = [...SHADOW_SIZES, ...PREMIXED_ALPHA]
   if (rule === 'no-unknown-classes') {
     const prefixes = inputs.classPrefixes ?? []
-    // A site has no stylesheet of its own that imports Tailwind for the rule to read: the package's
-    // own utilities and theme names are allowed by list (`gen-site-classes.ts`).
-    const own = profile === 'site' ? siteClasses : []
+    // The rule reads the Tailwind sheet its file's own root imports. A site has none (the integration
+    // injects it), and a parts root nested in an app's has none beside it (the sheet sits in the sibling
+    // root), so the rule falls back to a grammar that lacks the package's own utilities and theme names
+    // (`rounded-ctrl`): they are allowed by list (`gen-site-classes.ts`). Bridge brings its own sheet.
+    const own = profile === 'bridge' ? [] : siteClasses
     options['allow'] = [...VIEWPORT_ALLOW, ...own, ...prefixes.flatMap((p) => [`${p}*`, `*:${p}*`])]
   }
   if (message !== undefined) options['message'] = message

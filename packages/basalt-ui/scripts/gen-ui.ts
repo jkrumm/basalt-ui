@@ -84,8 +84,21 @@ export const fixtureRoots = (dir: string): UiRoots => ({ pkgRoot: dir, peers: ()
 export const SLOTS_FILE = 'src/ui/slots.ts'
 export const CONTRACTS_FILE = 'src/ui/no-restyle.generated.json'
 
-/** Classes no primitive accepts through `className`: height and display belong to the table. */
-export const DENY = ['h-*', 'min-h-*', 'size-*', 'hidden', 'flex', 'block', 'grid', 'inline-flex']
+/**
+ * Classes no primitive accepts through `className`: height and display belong to the table. `display`
+ * is the bought rule's class group of that name (`flex`, `block`, `grid`, `hidden`, `inline-flex`...), not an
+ * entry per class: a bare `flex` entry also names the `flex` group (`flex-1`, `flex-none`), which the
+ * docs call layout, so it refused what `className` is for.
+ */
+export const DENY = ['h-*', 'min-h-*', 'size-*', 'display']
+
+/**
+ * What a part's `className` takes beyond layout. `Pressable` carries no look of its own, so a caller
+ * that makes it a card face states the face's radius: the two token radii, never another.
+ */
+export const ALLOW_EXTRA: Readonly<Record<string, readonly string[]>> = {
+  pressable: ['rounded-ctrl', 'rounded-chip'],
+}
 
 // ── Names ────────────────────────────────────────────────────────────────────────────────────────
 
@@ -404,7 +417,7 @@ function renderContracts(modules: readonly UiModule[]): string {
         `      "module": ${json(m.name)},`,
         `      "part": ${json(t.part)},`,
         `      "pattern": ${json(`^${pascal(t.part)}$`)},`,
-        array(['layout'], json, '      "allow": ', ','),
+        array(['layout', ...(ALLOW_EXTRA[t.part] ?? [])], json, '      "allow": ', ','),
         array(DENY, json, '      "deny": ', ','),
         `      "message": ${json(contractMessage(m.name, t))}`,
         '    }',

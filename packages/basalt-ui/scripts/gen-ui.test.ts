@@ -102,16 +102,7 @@ describe('the real tree', () => {
     expect(contracts.length).toBeGreaterThan(0)
     for (const c of contracts) {
       expect(c.deny).toEqual(DENY)
-      expect(c.deny).toEqual([
-        'h-*',
-        'min-h-*',
-        'size-*',
-        'hidden',
-        'flex',
-        'block',
-        'grid',
-        'inline-flex',
-      ])
+      expect(c.deny).toEqual(['h-*', 'min-h-*', 'size-*', 'display'])
       expect(c.deny.some((d) => /(^|-)w-/.test(d))).toBe(false)
       expect(c.allow.length).toBeGreaterThan(0)
       expect(c.pattern).toMatch(/^\^[A-Z]\w*\$$/)

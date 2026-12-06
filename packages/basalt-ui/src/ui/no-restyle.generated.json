@@ -5,7 +5,7 @@
       "part": "alert",
       "pattern": "^Alert$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Alert owns its height and display: eject it (basalt-ui eject alert) to change them."
     },
     {
@@ -13,7 +13,7 @@
       "part": "avatar",
       "pattern": "^Avatar$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Avatar owns its height and display: use size (xs, sm, md, lg) and shape (person, object), or eject it (basalt-ui eject avatar)."
     },
     {
@@ -21,7 +21,7 @@
       "part": "avatar-stack",
       "pattern": "^AvatarStack$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "AvatarStack owns its height and display: use size (xs, sm, md, lg), or eject it (basalt-ui eject avatar)."
     },
     {
@@ -29,7 +29,7 @@
       "part": "badge",
       "pattern": "^Badge$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Badge owns its height and display: eject it (basalt-ui eject badge) to change them."
     },
     {
@@ -37,7 +37,7 @@
       "part": "count-badge",
       "pattern": "^CountBadge$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "CountBadge owns its height and display: eject it (basalt-ui eject badge) to change them."
     },
     {
@@ -45,7 +45,7 @@
       "part": "delta-badge",
       "pattern": "^DeltaBadge$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "DeltaBadge owns its height and display: eject it (basalt-ui eject badge) to change them."
     },
     {
@@ -53,23 +53,23 @@
       "part": "button",
       "pattern": "^Button$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Button owns its height and display: use size (md, sm, key, pad) and shape (default, icon, round), or eject it (basalt-ui eject button)."
     },
     {
       "module": "button",
       "part": "pressable",
       "pattern": "^Pressable$",
-      "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
-      "message": "Pressable owns its height and display: use size (none, row, chip), or eject it (basalt-ui eject button)."
+      "allow": ["layout", "rounded-ctrl", "rounded-chip"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
+      "message": "Pressable owns its height and display: use size (none, row, chip, fill), or eject it (basalt-ui eject button)."
     },
     {
       "module": "calendar",
       "part": "calendar",
       "pattern": "^Calendar$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Calendar owns its height and display: use size (md, sm), or eject it (basalt-ui eject calendar)."
     },
     {
@@ -77,7 +77,7 @@
       "part": "card",
       "pattern": "^Card$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Card owns its height and display: pass fill={false} to keep its content height, or eject it (basalt-ui eject card)."
     },
     {
@@ -85,7 +85,7 @@
       "part": "checkbox-matrix",
       "pattern": "^CheckboxMatrix$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "CheckboxMatrix owns its height and display: eject it (basalt-ui eject checkbox-matrix) to change them."
     },
     {
@@ -93,7 +93,7 @@
       "part": "checkbox-group",
       "pattern": "^CheckboxGroup$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "CheckboxGroup owns its height and display: eject it (basalt-ui eject checkbox) to change them."
     },
     {
@@ -101,7 +101,7 @@
       "part": "checkbox",
       "pattern": "^Checkbox$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Checkbox owns its height and display: eject it (basalt-ui eject checkbox) to change them."
     },
     {
@@ -109,7 +109,7 @@
       "part": "choice-card",
       "pattern": "^ChoiceCard$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "ChoiceCard owns its height and display: eject it (basalt-ui eject choice-card) to change them."
     },
     {
@@ -117,7 +117,7 @@
       "part": "combobox",
       "pattern": "^Combobox$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Combobox owns its height and display: eject it (basalt-ui eject combobox) to change them."
     },
     {
@@ -125,7 +125,7 @@
       "part": "combobox-input",
       "pattern": "^ComboboxInput$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "ComboboxInput owns its height and display: use size (md, sm), or eject it (basalt-ui eject combobox)."
     },
     {
@@ -133,7 +133,7 @@
       "part": "combobox-content",
       "pattern": "^ComboboxContent$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "ComboboxContent owns its height and display: eject it (basalt-ui eject combobox) to change them."
     },
     {
@@ -141,7 +141,7 @@
       "part": "combobox-item",
       "pattern": "^ComboboxItem$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "ComboboxItem owns its height and display: use size (sm, md, lg), or eject it (basalt-ui eject combobox)."
     },
     {
@@ -149,7 +149,7 @@
       "part": "combobox-chips",
       "pattern": "^ComboboxChips$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "ComboboxChips owns its height and display: use size (md, sm), or eject it (basalt-ui eject combobox)."
     },
     {
@@ -157,7 +157,7 @@
       "part": "combobox-chip",
       "pattern": "^ComboboxChip$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "ComboboxChip owns its height and display: eject it (basalt-ui eject combobox) to change them."
     },
     {
@@ -165,7 +165,7 @@
       "part": "autocomplete",
       "pattern": "^Autocomplete$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Autocomplete owns its height and display: eject it (basalt-ui eject combobox) to change them."
     },
     {
@@ -173,7 +173,7 @@
       "part": "autocomplete-input",
       "pattern": "^AutocompleteInput$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "AutocompleteInput owns its height and display: use size (md, sm), or eject it (basalt-ui eject combobox)."
     },
     {
@@ -181,7 +181,7 @@
       "part": "autocomplete-content",
       "pattern": "^AutocompleteContent$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "AutocompleteContent owns its height and display: eject it (basalt-ui eject combobox) to change them."
     },
     {
@@ -189,7 +189,7 @@
       "part": "autocomplete-item",
       "pattern": "^AutocompleteItem$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "AutocompleteItem owns its height and display: eject it (basalt-ui eject combobox) to change them."
     },
     {
@@ -197,7 +197,7 @@
       "part": "button-group",
       "pattern": "^ButtonGroup$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "ButtonGroup owns its height and display: eject it (basalt-ui eject control-group) to change them."
     },
     {
@@ -205,7 +205,7 @@
       "part": "control-group",
       "pattern": "^ControlGroup$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "ControlGroup owns its height and display: eject it (basalt-ui eject control-group) to change them."
     },
     {
@@ -213,7 +213,7 @@
       "part": "input-group",
       "pattern": "^InputGroup$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "InputGroup owns its height and display: eject it (basalt-ui eject control-group) to change them."
     },
     {
@@ -221,7 +221,7 @@
       "part": "input-addon",
       "pattern": "^InputAddon$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "InputAddon owns its height and display: use size (md, sm), or eject it (basalt-ui eject control-group)."
     },
     {
@@ -229,7 +229,7 @@
       "part": "date-picker",
       "pattern": "^DatePicker$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "DatePicker owns its height and display: use size (md, sm), or eject it (basalt-ui eject date-picker)."
     },
     {
@@ -237,7 +237,7 @@
       "part": "dialog-content",
       "pattern": "^DialogContent$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "DialogContent owns its height and display: use size (sm, md, lg, wide), or eject it (basalt-ui eject dialog)."
     },
     {
@@ -245,7 +245,7 @@
       "part": "alert-dialog-content",
       "pattern": "^AlertDialogContent$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "AlertDialogContent owns its height and display: eject it (basalt-ui eject dialog) to change them."
     },
     {
@@ -253,7 +253,7 @@
       "part": "entity-title",
       "pattern": "^EntityTitle$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "EntityTitle owns its height and display: use size (sm, md, lg), or eject it (basalt-ui eject entity)."
     },
     {
@@ -261,7 +261,7 @@
       "part": "entity-chip",
       "pattern": "^EntityChip$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "EntityChip owns its height and display: eject it (basalt-ui eject entity) to change them."
     },
     {
@@ -269,7 +269,7 @@
       "part": "field",
       "pattern": "^Field$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Field owns its height and display: eject it (basalt-ui eject field) to change them."
     },
     {
@@ -277,7 +277,7 @@
       "part": "fieldset",
       "pattern": "^Fieldset$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Fieldset owns its height and display: eject it (basalt-ui eject field) to change them."
     },
     {
@@ -285,7 +285,7 @@
       "part": "form",
       "pattern": "^Form$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Form owns its height and display: eject it (basalt-ui eject field) to change them."
     },
     {
@@ -293,7 +293,7 @@
       "part": "file-upload",
       "pattern": "^FileUpload$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "FileUpload owns its height and display: eject it (basalt-ui eject file-upload) to change them."
     },
     {
@@ -301,7 +301,7 @@
       "part": "input",
       "pattern": "^Input$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Input owns its height and display: use size (md, sm), or eject it (basalt-ui eject input)."
     },
     {
@@ -309,7 +309,7 @@
       "part": "kbd",
       "pattern": "^Kbd$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Kbd owns its height and display: eject it (basalt-ui eject kbd) to change them."
     },
     {
@@ -317,7 +317,7 @@
       "part": "lightbox",
       "pattern": "^Lightbox$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Lightbox owns its height and display: eject it (basalt-ui eject lightbox) to change them."
     },
     {
@@ -325,7 +325,7 @@
       "part": "menu-content",
       "pattern": "^MenuContent$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "MenuContent owns its height and display: eject it (basalt-ui eject menu) to change them."
     },
     {
@@ -333,7 +333,7 @@
       "part": "menu-item",
       "pattern": "^MenuItem$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "MenuItem owns its height and display: eject it (basalt-ui eject menu) to change them."
     },
     {
@@ -341,7 +341,7 @@
       "part": "meter",
       "pattern": "^Meter$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Meter owns its height and display: eject it (basalt-ui eject meter) to change them."
     },
     {
@@ -349,7 +349,7 @@
       "part": "num",
       "pattern": "^Num$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Num owns its height and display: eject it (basalt-ui eject num) to change them."
     },
     {
@@ -357,7 +357,7 @@
       "part": "number-field",
       "pattern": "^NumberField$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "NumberField owns its height and display: use size (md, sm), or eject it (basalt-ui eject number-field)."
     },
     {
@@ -365,7 +365,7 @@
       "part": "one-time-code",
       "pattern": "^OneTimeCode$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "OneTimeCode owns its height and display: eject it (basalt-ui eject one-time-code) to change them."
     },
     {
@@ -373,7 +373,7 @@
       "part": "popover-content",
       "pattern": "^PopoverContent$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "PopoverContent owns its height and display: eject it (basalt-ui eject popover) to change them."
     },
     {
@@ -381,7 +381,7 @@
       "part": "progress",
       "pattern": "^Progress$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Progress owns its height and display: eject it (basalt-ui eject progress) to change them."
     },
     {
@@ -389,7 +389,7 @@
       "part": "ring",
       "pattern": "^Ring$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Ring owns its height and display: eject it (basalt-ui eject progress) to change them."
     },
     {
@@ -397,7 +397,7 @@
       "part": "quick-picks",
       "pattern": "^QuickPicks$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "QuickPicks owns its height and display: eject it (basalt-ui eject quick-picks) to change them."
     },
     {
@@ -405,7 +405,7 @@
       "part": "radio-group",
       "pattern": "^RadioGroup$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "RadioGroup owns its height and display: eject it (basalt-ui eject radio-group) to change them."
     },
     {
@@ -413,7 +413,7 @@
       "part": "radio",
       "pattern": "^Radio$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Radio owns its height and display: eject it (basalt-ui eject radio-group) to change them."
     },
     {
@@ -421,7 +421,7 @@
       "part": "remote-pad",
       "pattern": "^RemotePad$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "RemotePad owns its height and display: eject it (basalt-ui eject remote-pad) to change them."
     },
     {
@@ -429,7 +429,7 @@
       "part": "scroll-area",
       "pattern": "^ScrollArea$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "ScrollArea owns its height and display: bound it with max-h-*, or eject it (basalt-ui eject scroll-area)."
     },
     {
@@ -437,7 +437,7 @@
       "part": "segmented",
       "pattern": "^Segmented$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Segmented owns its height and display: use size (md, sm), or eject it (basalt-ui eject segmented)."
     },
     {
@@ -445,7 +445,7 @@
       "part": "segmented-item",
       "pattern": "^SegmentedItem$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "SegmentedItem owns its height and display: use size (md, sm), or eject it (basalt-ui eject segmented)."
     },
     {
@@ -453,7 +453,7 @@
       "part": "select",
       "pattern": "^Select$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Select owns its height and display: eject it (basalt-ui eject select) to change them."
     },
     {
@@ -461,7 +461,7 @@
       "part": "select-trigger",
       "pattern": "^SelectTrigger$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "SelectTrigger owns its height and display: use size (md, sm), or eject it (basalt-ui eject select)."
     },
     {
@@ -469,7 +469,7 @@
       "part": "select-content",
       "pattern": "^SelectContent$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "SelectContent owns its height and display: eject it (basalt-ui eject select) to change them."
     },
     {
@@ -477,7 +477,7 @@
       "part": "select-item",
       "pattern": "^SelectItem$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "SelectItem owns its height and display: use size (sm, md), or eject it (basalt-ui eject select)."
     },
     {
@@ -485,7 +485,7 @@
       "part": "native-select",
       "pattern": "^NativeSelect$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "NativeSelect owns its height and display: use size (md, sm), or eject it (basalt-ui eject select)."
     },
     {
@@ -493,7 +493,7 @@
       "part": "separator",
       "pattern": "^Separator$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Separator owns its height and display: eject it (basalt-ui eject separator) to change them."
     },
     {
@@ -501,7 +501,7 @@
       "part": "sheet-content",
       "pattern": "^SheetContent$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "SheetContent owns its height and display: eject it (basalt-ui eject sheet) to change them."
     },
     {
@@ -509,7 +509,7 @@
       "part": "skeleton",
       "pattern": "^Skeleton$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Skeleton owns its height and display: match the text style it stands in for (text-sm, text-lg) on it or its parent, or eject it (basalt-ui eject skeleton)."
     },
     {
@@ -517,7 +517,7 @@
       "part": "spinner",
       "pattern": "^Spinner$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Spinner owns its height and display: eject it (basalt-ui eject skeleton) to change them."
     },
     {
@@ -525,7 +525,7 @@
       "part": "slider",
       "pattern": "^Slider$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Slider owns its height and display: eject it (basalt-ui eject slider) to change them."
     },
     {
@@ -533,7 +533,7 @@
       "part": "sortable-list",
       "pattern": "^SortableList$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "SortableList owns its height and display: eject it (basalt-ui eject sortable-list) to change them."
     },
     {
@@ -541,7 +541,7 @@
       "part": "status",
       "pattern": "^Status$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Status owns its height and display: eject it (basalt-ui eject status) to change them."
     },
     {
@@ -549,7 +549,7 @@
       "part": "swatch",
       "pattern": "^Swatch$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Swatch owns its height and display: eject it (basalt-ui eject status) to change them."
     },
     {
@@ -557,7 +557,7 @@
       "part": "swatch-picker",
       "pattern": "^SwatchPicker$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "SwatchPicker owns its height and display: eject it (basalt-ui eject swatch-picker) to change them."
     },
     {
@@ -565,7 +565,7 @@
       "part": "switch",
       "pattern": "^Switch$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Switch owns its height and display: eject it (basalt-ui eject switch) to change them."
     },
     {
@@ -573,7 +573,7 @@
       "part": "table",
       "pattern": "^Table$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Table owns its height and display: use size (md, sm), or eject it (basalt-ui eject table)."
     },
     {
@@ -581,7 +581,7 @@
       "part": "tabs",
       "pattern": "^Tabs$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Tabs owns its height and display: use size (md, sm), or eject it (basalt-ui eject tabs)."
     },
     {
@@ -589,7 +589,7 @@
       "part": "tag-input",
       "pattern": "^TagInput$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "TagInput owns its height and display: eject it (basalt-ui eject tag-input) to change them."
     },
     {
@@ -597,7 +597,7 @@
       "part": "textarea",
       "pattern": "^Textarea$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Textarea owns its height and display: use size (md, sm), or eject it (basalt-ui eject textarea)."
     },
     {
@@ -605,7 +605,7 @@
       "part": "toast-viewport",
       "pattern": "^ToastViewport$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "ToastViewport owns its height and display: eject it (basalt-ui eject toast) to change them."
     },
     {
@@ -613,7 +613,7 @@
       "part": "toast",
       "pattern": "^Toast$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Toast owns its height and display: eject it (basalt-ui eject toast) to change them."
     },
     {
@@ -621,7 +621,7 @@
       "part": "toolbar",
       "pattern": "^Toolbar$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Toolbar owns its height and display: eject it (basalt-ui eject toolbar) to change them."
     },
     {
@@ -629,7 +629,7 @@
       "part": "toolbar-group",
       "pattern": "^ToolbarGroup$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "ToolbarGroup owns its height and display: eject it (basalt-ui eject toolbar) to change them."
     },
     {
@@ -637,7 +637,7 @@
       "part": "toolbar-separator",
       "pattern": "^ToolbarSeparator$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "ToolbarSeparator owns its height and display: eject it (basalt-ui eject toolbar) to change them."
     },
     {
@@ -645,7 +645,7 @@
       "part": "tooltip",
       "pattern": "^Tooltip$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Tooltip owns its height and display: eject it (basalt-ui eject tooltip) to change them."
     },
     {
@@ -653,7 +653,7 @@
       "part": "tree",
       "pattern": "^Tree$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "Tree owns its height and display: eject it (basalt-ui eject tree) to change them."
     },
     {
@@ -661,7 +661,7 @@
       "part": "virtual-list",
       "pattern": "^VirtualList$",
       "allow": ["layout"],
-      "deny": ["h-*", "min-h-*", "size-*", "hidden", "flex", "block", "grid", "inline-flex"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
       "message": "VirtualList owns its height and display: eject it (basalt-ui eject virtual-list) to change them."
     }
   ]
