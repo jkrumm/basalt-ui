@@ -1,0 +1,5 @@
+{
+  "by": 27,
+  "consumer": "rollhook (Issue 5199): a Tailwind app keeps its own faces through the series file's fonts key, which tokens:css --extra writes as the --basalt-font-* stacks (cli/tokens-css-extra.ts validates the slots and reuses buildFontsCss)",
+  "repo": "rollhook"
+}
