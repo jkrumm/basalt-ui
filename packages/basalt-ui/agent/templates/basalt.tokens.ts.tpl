@@ -10,6 +10,10 @@
 //       },
 //     },
 //   } as const
+//
+// `fonts` re-points the three faces (a full font-family stack each; the app declares its own @font-face):
+//
+//   fonts: { sans: "'Instrument Sans Variable', ui-sans-serif, sans-serif" },
 export default {
   series: {},
 } as const

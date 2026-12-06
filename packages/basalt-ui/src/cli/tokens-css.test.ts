@@ -338,6 +338,41 @@ describe('tokens:css --extra', () => {
     expect(existsSync(resolve(dir, 'app-tokens.css.d.ts'))).toBe(false)
   })
 
+  it('emits fonts as the three --basalt-font-* names on :root, beside series and vars', () => {
+    write({
+      series: { usage: SERIES },
+      fonts: { sans: "'Instrument Sans', sans-serif", mono: 'JetBrains Mono, monospace' },
+    })
+    expect(tokensCss(extra(), dir)).toBe(0)
+    const css = read('app-tokens.css')
+    expect(css).toContain(
+      ":root {\n  --basalt-font-sans: 'Instrument Sans', sans-serif;\n  --basalt-font-mono: JetBrains Mono, monospace;\n}\n",
+    )
+    expect(css).not.toContain('--basalt-font-head')
+    expect(css).toContain('--basalt-usage-hrv: #38bdf8;')
+  })
+
+  it('emits a fonts-only file, and a check agrees with it', () => {
+    write({ fonts: { head: 'Poppins, sans-serif' } })
+    expect(tokensCss(extra(), dir)).toBe(0)
+    expect(read('app-tokens.css')).toMatch(
+      /\n:root \{\n  --basalt-font-head: Poppins, sans-serif;\n\}\n$/,
+    )
+    expect(tokensCss([...extra(), '--check'], dir)).toBe(0)
+  })
+
+  it.each([
+    [{ fonts: { serif: 'Georgia' } }, 'the slots are sans, head, mono'],
+    [{ fonts: { sans: '' } }, 'font-family stack string'],
+    [{ fonts: { sans: 'Inter; } body { color: red' } }, 'Invalid fonts.sans'],
+    [{ fonts: 'Inter' }, 'must be { sans?, head?, mono? }'],
+  ])('%j exits 1 with %s', (data, message) => {
+    write(data)
+    const { value, log } = capture(() => tokensCss(extra(), dir))
+    expect(value).toBe(1)
+    expect(log).toContain(message)
+  })
+
   it('writes the two-line provenance header', () => {
     write({ series: { usage: SERIES } })
     tokensCss(extra(), dir)

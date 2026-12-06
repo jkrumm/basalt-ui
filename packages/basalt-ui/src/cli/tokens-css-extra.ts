@@ -5,8 +5,11 @@
  *   series: { <group>: { <key>: { hue, light?, dark? } | { light: '#hex', dark: '#hex' } } }
  *   vars:   { <name>: '<css value>' }
  *
+ *   fonts:  { sans?: '<font-family stack>', head?: …, mono?: … }
+ *
  * `series` emits `--basalt-<group>-<key>` per scheme (ramp steps resolve through `rampPair`), `vars`
- * emits `--basalt-<name>` once on `:root`. Keys are written verbatim: an app's existing
+ * emits `--basalt-<name>` once on `:root`, `fonts` re-points `--basalt-font-sans|head|mono` (the one
+ * package names an app may set, and only here: the sheet is generated, so lint never reads it). Keys are written verbatim: an app's existing
  * `--basalt-usage-*` names stay byte-identical. No `.d.ts` is written: a chart reads the pair from
  * the file itself (`tokens.series.<group>.<key>`), so its keys are typed by the import.
  *
@@ -16,6 +19,8 @@
  */
 import { createRequire } from 'node:module'
 
+import { buildFontsCss } from '../tokens/core'
+import type { BasaltFontsConfig } from '../tokens/core'
 import { tokenNames } from '../tokens/emit'
 import { block, schemeBlocks } from '../tokens/emit-fallback'
 import type { Decl } from '../tokens/emit-fallback'
@@ -33,6 +38,7 @@ const SELECTORS = {
 } as const
 
 const NAME = /^[A-Za-z0-9][A-Za-z0-9-]*$/
+const FONT_SLOTS = ['sans', 'head', 'mono'] as const
 const HEX = /^#[0-9a-fA-F]{3,8}$/
 const BASALT_REF = /--basalt-[A-Za-z0-9_-]+/g
 
@@ -139,12 +145,24 @@ function editDistance(a: string, b: string): number {
 export function emitExtra(data: unknown, file: string, header: string): ExtraResult {
   const fail = (error: string): ExtraResult => ({ ok: false, error: `${file}: ${error}` })
   if (!isRecord(data)) return fail('the default export must be an object { series?, vars? }')
-  const { series = {}, vars = {}, ...rest } = data
+  const { series = {}, vars = {}, fonts = {}, ...rest } = data
   if (Object.keys(rest).length > 0) {
-    return fail(`unknown keys (${Object.keys(rest).join(', ')}); the file is { series?, vars? }`)
+    return fail(
+      `unknown keys (${Object.keys(rest).join(', ')}); the file is { series?, vars?, fonts? }`,
+    )
   }
   if (!isRecord(series)) return fail('`series` must be { <group>: { <key>: entry } }')
   if (!isRecord(vars)) return fail('`vars` must be { <name>: "<css value>" }')
+  if (!isRecord(fonts))
+    return fail('`fonts` must be { sans?, head?, mono? }, each a font-family stack')
+  for (const [slot, stack] of Object.entries(fonts)) {
+    if (!(FONT_SLOTS as readonly string[]).includes(slot)) {
+      return fail(`fonts.${slot}: the slots are ${FONT_SLOTS.join(', ')}`)
+    }
+    if (typeof stack !== 'string' || stack.trim() === '') {
+      return fail(`fonts.${slot} must be a font-family stack string`)
+    }
+  }
 
   const packageNames = new Set(tokenNames())
   const emitted = new Set<string>()
@@ -196,10 +214,19 @@ export function emitExtra(data: unknown, file: string, header: string): ExtraRes
     }
   }
 
+  let fontCss: string
+  try {
+    const built = buildFontsCss(fonts as BasaltFontsConfig)
+    fontCss = built === '' ? '' : `${built}\n`
+  } catch (err) {
+    return fail(err instanceof Error ? err.message : String(err))
+  }
+
   const css =
     header +
     (light.length === 0 ? '' : schemeBlocks(SELECTORS, light, dark)) +
-    (varDecls.length === 0 ? '' : block(':root', varDecls))
+    (varDecls.length === 0 ? '' : block(':root', varDecls)) +
+    fontCss
 
   return { ok: true, css }
 }
