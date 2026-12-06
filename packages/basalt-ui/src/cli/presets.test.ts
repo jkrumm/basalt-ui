@@ -294,6 +294,13 @@ describe('renderOxlintPreset', () => {
     )
   })
 
+  it('no-unknown-classes allows the package radii, for a root that finds no sheet of its own', () => {
+    const rule = rulesOf(manifest({}))['shadcn/no-unknown-classes'] as [string, { allow: string[] }]
+    expect(rule[1].allow).toEqual(
+      expect.arrayContaining(['rounded-ctrl', 'rounded-chip', 'rounded-*-ctrl', 'focus-ring']),
+    )
+  })
+
   it('no-raw-colors passes a shadow size and a pre-mixed theme class, which alpha-on-premixed owns', () => {
     const rule = rulesOf(manifest({}))['shadcn/no-raw-colors'] as [string, { allow: string[] }]
     expect(rule[1].allow).toEqual(expect.arrayContaining(['shadow-sm', '*-accent', '*-scrim']))

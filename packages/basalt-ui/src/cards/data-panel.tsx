@@ -363,6 +363,10 @@ function PanelSkeleton({ size }: { size: DataPanelProps['bodySize'] }): ReactEle
  * toolbar's and the pager's controls keep the control radius (8 px) on the 10 px inset: a control is held to the
  * radius scale, never stepped against the surface it sits on (rubric Craft 1). `shot detect` holds a frame to three
  * text sizes and two figure sizes (rubric Craft 2).
+ * Floor and strip: the body box is never shorter than 96 px (`MIN_BODY`, the height the empty and error arms are laid out for), so a card
+ * whose body is one line of names is no DataPanel: build it from `Card` (`flush`), `CardBand` and `Inset`. A
+ * `strip` takes one row of cells from the `regular` container class up and two columns below it, so in a card
+ * narrower than that (350 px) three stats wrap as two and one: give a narrow card an even count, or none.
  *
  * @useWhen a page needs the card frame around a table, a row list or a board, with a header, controls and a legend
  * @neverWhen the body is a chart (use a chart card) or a single figure (use a stat card or a stat cell)

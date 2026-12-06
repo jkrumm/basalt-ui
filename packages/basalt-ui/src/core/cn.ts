@@ -1,5 +1,6 @@
 import { clsx } from 'clsx'
 import type { ClassValue } from 'clsx'
+import type { CSSProperties } from 'react'
 import { CN_THEME } from './cn-theme'
 
 /**
@@ -408,4 +409,23 @@ function merge(joined: string): string {
 export function cn(...inputs: ClassValue[]): string {
   const joined = clsx(inputs)
   return merge(joined)
+}
+
+/** A custom property name, `--x`. */
+export type CustomProperty = `--${string}`
+
+/**
+ * A `style` object of custom properties, typed: React's `CSSProperties` has no `--*` keys, so a bare
+ * literal needs a cast. A class reads each one (`left-(--x)`), which is how a mark is placed from state;
+ * the lint knows this call (`shadcn/no-inline-styles` takes it where it refuses a spread or a helper's
+ * return), so write it at the prop: `style={vars({ '--x': x })}`. Only custom properties: a regular
+ * property is a class.
+ *
+ * @example
+ * <span className="absolute left-(--x) top-(--y)" style={vars({ '--x': `${x}px`, '--y': `${y}px` })} />
+ */
+export function vars(
+  properties: Readonly<Record<CustomProperty, string | number | undefined>>,
+): CSSProperties {
+  return properties as CSSProperties
 }

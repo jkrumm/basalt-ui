@@ -72,7 +72,7 @@ export const buttonVariants = cva(
 
 /**
  * The `Pressable` cva table. No color axis: `Pressable` has no look of its own, it owns focus,
- * the hit area and a layout rhythm (`row`, `chip`).
+ * the hit area and a layout rhythm (`row`, `chip`) or the whole box of a positioned parent (`fill`).
  *
  * @example
  * pressableVariants({ size: 'chip' })
@@ -85,6 +85,9 @@ export const pressableVariants = cva(
         none: '',
         row: 'flex min-h-row items-center gap-2 px-2',
         chip: 'inline-flex h-6 items-center gap-1 rounded-chip px-2',
+        // The whole box its parent places: the caller sizes and positions a wrapper, the button fills it
+        // and keeps a radius of its own, so the focus ring follows a rounded face.
+        fill: 'block size-full rounded-ctrl',
       },
     },
     defaultVariants: { size: 'none' },
@@ -200,11 +203,17 @@ export function Button({
   )
 }
 
-export type PressableProps = BaseProps & VariantProps<typeof pressableVariants>
+export type PressableProps = Omit<BaseProps, 'className'> &
+  VariantProps<typeof pressableVariants> & {
+    /** Layout only (`w-full`, `flex-1`, `mt-2`), and a radius (`rounded-ctrl`, `rounded-chip`). Height and display belong to `size`. */
+    className?: string
+  }
 
 /**
  * A whole row, chip or disclosure that is one button. Styled by the caller; it owns focus, the
- * pointer-tier hit floor and `size` layout, and nothing else.
+ * pointer-tier hit floor and `size` layout, and nothing else. `size="fill"` makes it the whole box of a
+ * positioned parent (a card face that is one button): the parent places and sizes the box, the button
+ * keeps its own radius, so the focus ring follows it.
  *
  * @example
  * <Pressable size="chip" aria-pressed={active} className="text-xs aria-pressed:bg-selected" onClick={toggle}>

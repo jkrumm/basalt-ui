@@ -219,9 +219,14 @@ const contracts = (
 ).contracts
 
 const glob = (g: string): RegExp => new RegExp(`^${g.replace(/\*/g, '.*')}$`)
+/** The bought rule's `display` class group, as the deny list names it. */
+const DISPLAY = ['block', 'inline-block', 'inline', 'flex', 'inline-flex', 'grid', 'hidden']
 const denied = (component: string, cls: string): boolean => {
   const contract = contracts.find((c) => new RegExp(c.pattern).test(component))
-  return contract?.deny.some((g) => glob(g).test(cls)) ?? false
+  return (
+    contract?.deny.some((g) => (g === 'display' ? DISPLAY.includes(cls) : glob(g).test(cls))) ??
+    false
+  )
 }
 
 describe('select no-restyle contract', () => {
