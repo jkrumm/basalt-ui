@@ -12,6 +12,9 @@ export { NON_FINITE }
  * prefix that happens to contain one (`HK$`) survives the lowercasing. */
 const COMPACT_K = /(\d\s?)K/
 
+const isEnglish = (locale = 'en'): boolean =>
+  (locale === 'en' || locale.startsWith('en-')) && !locale.toLowerCase().includes('-u-')
+
 export type CompactOptions = LocaleOption & {
   /** Fraction digits on the compacted number. Default 1 (`1.2k`, `3.4M`). */
   digits?: number
@@ -28,6 +31,10 @@ export type CompactOptions = LocaleOption & {
 export function compact(value: Numeric, options: CompactOptions = {}): string {
   if (!isFiniteNumber(value)) return NON_FINITE
   const { digits = 1, locale } = options
+  // A whole number under a thousand reads as itself in every English locale. Skipping `Intl` there
+  // keeps the first chart of a page (whose summary formats a few such counts) from paying the
+  // compact formatter's cold construction, a long task on a slow CPU.
+  if (Number.isInteger(value) && Math.abs(value) < 1000 && isEnglish(locale)) return String(value)
   return numberFormat(locale, {
     // `negative` hides the sign of `-0` and of a negative that rounds to zero.
     signDisplay: 'negative',

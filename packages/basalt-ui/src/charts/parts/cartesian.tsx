@@ -901,7 +901,12 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
         data-chart-id={chartId}
         data-in-card={inCard ? '' : undefined}
         data-renderer={canvas === undefined ? 'svg' : 'canvas'}
-        style={inCard ? cardRootStyle : rootStyle}
+        // A fill chart's root takes its parent's height too: the box inside is `height: 100%` of it,
+        // and a root left at `auto` hands the engine its 320 px fallback (a card body sets h-full itself).
+        style={{
+          ...(inCard ? cardRootStyle : rootStyle),
+          ...(height === 'fill' && { blockSize: '100%', minBlockSize: 0 }),
+        }}
       >
         {resolved === null ? (
           <FocusWrap props={hostFocus} live={focus?.live}>

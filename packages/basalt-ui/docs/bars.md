@@ -11,7 +11,11 @@ slots: []
 # Bars
 
 `CartesianChart` with the series narrowed to bars, plus line overlays: stacked, grouped or
-normalised by `layout`.
+normalised by `layout`. `height="fill"` takes the parent's height and follows it as it changes; the
+parent needs a height of its own (a block size, a flex basis or a grid track), or the chart draws at the
+engine's 320 px fallback. A chart's first mount makes the browser restyle and lay out the page, a
+long task on a slow CPU; inside a staged reveal that has a frame budget, mount it at rest with
+every `y` returning `null` and give it values when the stage opens.
 
 ## Signature
 
