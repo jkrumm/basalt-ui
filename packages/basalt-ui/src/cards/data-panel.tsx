@@ -5,6 +5,7 @@ import { FrameArmContext } from '../core/frame-arm'
 import { PhaseBoundary } from '../core/phase-boundary'
 import { resolveFrame } from '../core/phase'
 import { cn } from '../core/cn'
+import { enterOf } from '../core/enter'
 import { Facts, FrameHeadBand, HeadTool } from '../core/frame-head'
 import { FrameFooterRow, FrameLegend, FrameStripRow, FrameTabsRow } from '../core/frame-regions'
 import { FrameTilesRow } from '../core/frame-tiles'
@@ -102,6 +103,50 @@ function Pane({
     </section>
   )
 }
+
+/**
+ * The short chart over a panel's body (`chart`): a box of its own height at the top of the body column,
+ * outside the body box, so the body stays a bare table that sizes itself. It shares the panel's phase:
+ * a skeleton while loading, the chart in ready and stale. In the empty, error and offline phases it holds
+ * its height and says nothing, since the body's own arm says the cause once.
+ */
+function HeadChart({
+  chart,
+  state,
+}: {
+  chart: NonNullable<DataPanelProps['chart']>
+  state: FrameState
+}): ReactElement {
+  const resolved = resolveFrame(state, 'DataPanel')
+  const height = Math.max(0, Math.round(chart.height ?? HEAD_CHART_HEIGHT))
+  if (!resolved.body && resolved.tag !== 'loading') {
+    return (
+      <div
+        data-slot="card-phase"
+        data-phase={resolved.tag}
+        style={{ height }}
+        className="relative min-w-0 shrink-0 overflow-clip"
+      />
+    )
+  }
+  return (
+    <HostTitleContext.Provider value={chart.label}>
+      <CardPhase phase={state.phase} empty={state.empty} height={height} staleLine="body">
+        {(box) => (
+          <div
+            data-slot="data-panel-chart"
+            className="h-full min-h-0 [&>[data-basalt-chart]]:h-full"
+          >
+            {chart.chart(box)}
+          </div>
+        )}
+      </CardPhase>
+    </HostTitleContext.Provider>
+  )
+}
+
+/** The height of the chart over the body when `chart` names none. */
+const HEAD_CHART_HEIGHT = 72
 
 /** The focus ring's reach past a control (outline width plus offset): a paged body ends this far under its pager's controls, and the pager is inset this far on each side (`px-1`), since the box and the card phase clip at the table's edges. */
 const RING_ROOM_PX = 4
@@ -363,6 +408,9 @@ function PanelSkeleton({ size }: { size: DataPanelProps['bodySize'] }): ReactEle
  * toolbar's and the pager's controls keep the control radius (8 px) on the 10 px inset: a control is held to the
  * radius scale, never stepped against the surface it sits on (rubric Craft 1). `shot detect` holds a frame to three
  * text sizes and two figure sizes (rubric Craft 2).
+ * Chart over the body: `chart` puts a short chart (72 px by default) at the top of the body column, in the panel's phase and
+ * outside the body box, so the panel is the chart's height plus the body's and a bare table body still sizes itself with no
+ * `bodySize` arithmetic for the chart. `footerEnterDelay` makes the footer arrive on the rows' clock (ms after the data shows).
  * Floor and strip: the body box is never shorter than 96 px (`MIN_BODY`, the height the empty and error arms are laid out for), so a card
  * whose body is one line of names is no DataPanel: build it from `Card` (`flush`), `CardBand` and `Inset`. A
  * `strip` takes one row of cells from the `regular` container class up and two columns below it, so in a card
@@ -383,7 +431,7 @@ function PanelSkeleton({ size }: { size: DataPanelProps['bodySize'] }): ReactEle
  * />
  */
 export function DataPanel(props: DataPanelProps): ReactElement {
-  const { title, controls, toolbar, legend, tiles, tabs, strip, pane, footer } = props
+  const { title, controls, toolbar, legend, tiles, tabs, strip, pane, footer, chart } = props
   const { phase, empty, bodySize, body, legendAt = 'head' } = props
   const bodyId = useId()
   const depth = useContext(FrameDepthContext)
@@ -495,6 +543,7 @@ export function DataPanel(props: DataPanelProps): ReactElement {
             )}
           >
             <div className="flex min-w-0 grow flex-col">
+              {chart !== undefined && <HeadChart chart={chart} state={{ phase, empty }} />}
               <HostTitleContext.Provider value={title}>
                 <FrameDepthContext.Provider value={depth + 1}>
                   {!claimed && (
@@ -554,7 +603,10 @@ export function DataPanel(props: DataPanelProps): ReactElement {
           </div>
         </Inset>
         <FrameFooterRow
+          // a footer on a clock restarts it when the data arrives, so it never names the outcome before the rows do
+          key={props.footerEnterDelay === undefined || !resolved.body ? 'at-once' : 'on-data'}
           slot="data-panel"
+          enter={resolved.body ? enterOf(props.footerEnterDelay) : undefined}
           footer={footer}
           phase={regionPhase}
           legend={legendAt === 'foot' ? legendRow : undefined}

@@ -39,6 +39,8 @@ const ROWS: readonly Row[] = Array.from({ length: 30 }, (_, i) => {
 })
 const c = col<Row>()
 
+const SHORT: readonly Row[] = ROWS.slice(0, 3)
+
 function Fixture(): ReactElement {
   const table = useDataTable<Row>({
     id: 'panel-rows',
@@ -58,6 +60,14 @@ function Fixture(): ReactElement {
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
   })
+  const short = useDataTable<Row>({
+    id: 'panel-rows-short',
+    label: 'Short rows',
+    columns: [c.entity('name'), c.text('a')],
+    data: SHORT,
+    getRowId: (r) => r.id,
+    mode: { kind: 'client' },
+  })
   return (
     <main data-testid="pr-root" className="p-4">
       <div data-testid="pr-panel">
@@ -66,6 +76,20 @@ function Fixture(): ReactElement {
           phase="ready"
           bodySize={{ rows: 6 }}
           body={() => <DataTable table={table} />}
+        />
+      </div>
+      <div data-testid="pr-chart-panel" className="mt-4">
+        <DataPanel
+          title="Result"
+          phase="ready"
+          bodySize={{ rows: 6 }}
+          chart={{
+            label: 'Votes',
+            chart: (box) => <div data-testid="pr-chart" style={{ height: box.height }} />,
+          }}
+          footer={{ line: 'Everyone voted' }}
+          footerEnterDelay={600}
+          body={() => <DataTable table={short} />}
         />
       </div>
     </main>

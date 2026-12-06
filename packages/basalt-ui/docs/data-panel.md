@@ -5,7 +5,7 @@ never when: 'the body is a chart (use a chart card) or a single figure (use a st
 instead: [ChartCard, StatCard, StatCell]
 subpath: basalt-ui/cards
 peers: []
-slots: [card-phase, chart-readout, data-panel, data-panel-pane, data-panel-rows, data-panel-toolbar]
+slots: [card-phase, chart-readout, data-panel, data-panel-chart, data-panel-pane, data-panel-rows, data-panel-toolbar]
 ---
 
 # DataPanel
@@ -41,6 +41,9 @@ figure size, 18 px (`text-lg`: a strip stat, a tile count). A pane's chart text 
 toolbar's and the pager's controls keep the control radius (8 px) on the 10 px inset: a control is held to the
 radius scale, never stepped against the surface it sits on (rubric Craft 1). `shot detect` holds a frame to three
 text sizes and two figure sizes (rubric Craft 2).
+Chart over the body: `chart` puts a short chart (72 px by default) at the top of the body column, in the panel's phase and
+outside the body box, so the panel is the chart's height plus the body's and a bare table body still sizes itself with no
+`bodySize` arithmetic for the chart. `footerEnterDelay` makes the footer arrive on the rows' clock (ms after the data shows).
 Floor and strip: the body box is never shorter than 96 px (`MIN_BODY`, the height the empty and error arms are laid out for), so a card
 whose body is one line of names is no DataPanel: build it from `Card` (`flush`), `CardBand` and `Inset`. A
 `strip` takes one row of cells from the `regular` container class up and two columns below it, so in a card
@@ -65,7 +68,9 @@ DataPanel(props: DataPanelProps): ReactElement
   tabs?: FrameTabs  // Counted tabs under the tiles, bound to an enum handle (`frameTabs`)
   strip?: FrameStrip  // A stat strip inside the inset, under the tabs
   pane?: FramePane  // A chart pane beside the body from the wide class, under it below; it shares the panel's phase
+  chart?: { label: string; height?: number | undefined; chart: BoxSlot; }  // A short chart over the body, in the panel's own phase: a box of `height` px (default 72) at the top of the body column, with no title of its own
   footer?: FrameFooter  // Two facts, or a status line with one fact at its end
+  footerEnterDelay?: number  // When the footer arrives, in ms after the panel shows its data (the rows' `enterDelay` clock): absent, it is there at once
   legendAt?: "head" | "foot"  // Where the legend sits: under the head (`head`, default) or in the footer (`foot`)
   menu?: CardMenu
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens its menu at the pointer

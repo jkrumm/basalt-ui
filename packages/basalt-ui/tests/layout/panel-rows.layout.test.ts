@@ -135,3 +135,33 @@ layout('a DataPanel sized by rows shows whole rows', () => {
     expect(cells.every(Boolean)).toBe(true)
   })
 })
+
+layout('a DataPanel chart over a bare table body', () => {
+  for (const viewport of [DESKTOP, PHONE]) {
+    test(`the panel body is exactly the chart plus the table's rows at ${viewport.name} ${viewport.width}`, async () => {
+      const page = await open(viewport)
+      const g = await page.raw.evaluate(() => {
+        const panel = document.querySelector('[data-testid="pr-chart-panel"]')!
+        const chart = panel.querySelector('[data-testid="pr-chart"]')!.getBoundingClientRect()
+        const box = panel.querySelector('[data-slot="data-panel-rows"]')!.getBoundingClientRect()
+        const rows = [...panel.querySelectorAll('tbody [data-slot="table-row"]')].map(
+          (row) => row.getBoundingClientRect().bottom,
+        )
+        const footer = panel.querySelector<HTMLElement>('[data-slot="data-panel-footer"]')!
+        return {
+          chart: { top: chart.top, bottom: chart.bottom, height: chart.height },
+          box: { top: box.top, bottom: box.bottom },
+          lastRow: Math.max(...rows),
+          rowCount: rows.length,
+          footerDelay: footer.style.animationDelay,
+        }
+      })
+      expect(g.chart.height).toBe(72)
+      // The table starts under the chart with no band between them, and ends at its last row.
+      expect(Math.abs(g.box.top - g.chart.bottom)).toBeLessThan(1)
+      expect(g.rowCount).toBe(3)
+      expect(Math.abs(g.box.bottom - g.lastRow)).toBeLessThan(1)
+      expect(g.footerDelay).toBe('600ms')
+    })
+  }
+})
