@@ -190,8 +190,9 @@ export function manifestJson(app: BasaltAppOptions, base: string, color: string)
 export function headPlugin(options: HeadOptions): Plugin {
   const { file: scriptAsFile, ...scriptOptions } = options.themeScript || {}
   const script = options.themeScript === false ? null : themeScript(scriptOptions)
+  const filed = scriptAsFile === true || (typeof scriptAsFile === 'string' && scriptAsFile !== '')
   const scriptName =
-    script !== null && scriptAsFile !== undefined && scriptAsFile !== false
+    script !== null && filed
       ? `basalt-theme.${createHash('sha256').update(script).digest('hex').slice(0, 8)}.js`
       : null
   const scriptDir = typeof scriptAsFile === 'string' ? scriptDirectory(scriptAsFile) : ''

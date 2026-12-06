@@ -407,6 +407,13 @@ describe('head', () => {
     expect(read(app.dir, `dist/${src ?? ''}`)).toBe(themeScript({ key: 'console-theme' }))
   })
 
+  it('themeScript.file refuses a directory outside the out dir', () => {
+    const app = makeApp('parts')
+    expect(() => config(app, {}, { themeScript: { file: '../outside' } })).toThrow(
+      'must stay inside',
+    )
+  })
+
   it('themeScript: false leaves the script out', async () => {
     const app = makeApp('parts', PARTS_PEERS)
     await build(config(app, {}, { themeScript: false, themeColor: false }))
