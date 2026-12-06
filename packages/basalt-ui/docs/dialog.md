@@ -12,7 +12,12 @@ slots: [dialog-trigger, dialog-content, dialog-title, dialog-description, dialog
 
 A modal dialog on Base UI: focus is trapped, Escape and the corner close dismiss it, and it is
 always portalled above the page. Open state stays with the caller (`open`/`onOpenChange`) or the
-trigger. Works with no provider.
+trigger. Works with no provider. The popup stops Arrow, Home and End keydown events, so a window
+bubble listener misses them. For viewer keys use `useHotkey` with `capture: true` and `enabled:
+open`: an app with the shell imports it from `basalt-ui/shell`; a parts-profile app declares
+`@tanstack/react-hotkeys` at basalt's pinned version and imports it from there. Target the popup
+ref for keys after focus enters it; use `target: window` if a key must also work before focus
+moves into the popup. Leave Escape to the dialog's dismissal.
 
 ## Props
 
