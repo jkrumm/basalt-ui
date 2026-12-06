@@ -60,7 +60,7 @@ async function pick(name: string): Promise<void> {
   const item = await screen.findByRole(sort ? 'menuitemradio' : 'menuitem', { name })
   fireEvent.click(item)
   await settled()
-  // a sort radio item keeps the menu open (Base UI closes a radio item only when asked): Escape closes it
+  // a sort radio item closes the menu on click (closeOnClick); Escape covers a menu that stayed open
   if (sort) {
     fireEvent.keyDown(item, { key: 'Escape' })
     await settled()
