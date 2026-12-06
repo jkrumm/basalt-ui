@@ -1,0 +1,5 @@
+kind: Changed
+body: 'The dialog docs say how keyboard capture works: the popup stops Arrow, Home and End keydown events, so a viewer key takes useHotkey with capture: true and enabled: open, and a window listener misses it otherwise.'
+time: 2026-12-06T22:20:08.925932+01:00
+custom:
+    Issues: "5212"
