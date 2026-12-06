@@ -47,23 +47,23 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | stat-group | StatGroup, StatCell | clean | no directive | 115.0 kB | 43.8 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
 | bar-list | BarList | clean | no directive | 112.1 kB | 40.9 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
 | chain-view | ChainView | clean | client:visible | 100.2 kB | 29.0 kB | 42.8 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 29.0 kB further (client:idle above the fold). |
-| data-panel | DataPanel | clean | no directive | 109.5 kB | 38.3 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: the card frame and its body list are drawn at rest. |
-| event-list | EventList | clean | client:visible | 108.9 kB | 37.6 kB | 42.8 kB | Static picture first, the island adds behaviour: "Show more" pages the feed; the first page is the static picture. client:visible, up to 37.6 kB further (client:idle above the fold). |
-| kanban-card | KanbanCard | clean | client:visible | 103.0 kB | 31.7 kB | 42.8 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 31.7 kB further (client:idle above the fold). |
+| data-panel | DataPanel | clean | no directive | 110.6 kB | 39.4 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: the card frame and its body list are drawn at rest. |
+| event-list | EventList | clean | client:visible | 109.9 kB | 38.7 kB | 42.8 kB | Static picture first, the island adds behaviour: "Show more" pages the feed; the first page is the static picture. client:visible, up to 38.7 kB further (client:idle above the fold). |
+| kanban-card | KanbanCard | clean | client:visible | 104.0 kB | 32.8 kB | 42.8 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 32.8 kB further (client:idle above the fold). |
 | row-list | RowList | clean | client:visible | 112.9 kB | 41.7 kB | 42.8 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 41.7 kB further (client:idle above the fold). |
 | step-rail | StepRail | clean | no directive | 82.6 kB | 11.4 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: bars scaled to the longest step are drawn at rest; it never animates. |
-| lines | Lines | differs | client:visible | 209.2 kB | 138.0 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 137.7 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| bars | Bars | differs | client:visible | 209.1 kB | 137.9 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 137.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| cartesian-chart | CartesianChart | differs | client:visible | 209.1 kB | 137.9 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 137.5 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| chart-card | ChartCard | differs | client:visible | 233.7 kB | 162.5 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 161.7 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| heatmap | Heatmap | differs | client:visible | 201.3 kB | 130.0 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| interval-track | IntervalTrack | differs | client:visible | 203.1 kB | 131.9 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 130.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| lines | Lines | differs | client:visible | 210.3 kB | 139.1 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| bars | Bars | differs | client:visible | 210.2 kB | 139.0 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| cartesian-chart | CartesianChart | differs | client:visible | 210.2 kB | 139.0 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| chart-card | ChartCard | differs | client:visible | 234.8 kB | 163.6 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 163.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| heatmap | Heatmap | differs | client:visible | 202.4 kB | 131.2 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 131.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| interval-track | IntervalTrack | differs | client:visible | 204.2 kB | 133.0 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 133.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 45.2 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
-| band-strip | BandStrip | differs | client:visible | 197.3 kB | 126.0 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 124.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 369.2 kB | 298.0 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 298.0 kB further (client:idle above the fold). |
+| band-strip | BandStrip | differs | client:visible | 198.4 kB | 127.2 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 127.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| data-table | DataTable | clean | client:visible | 370.4 kB | 299.2 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 299.2 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 316.4 kB | 245.2 kB | 42.8 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 245.2 kB further (client:idle above the fold). |
-| data-table-body | DataTableBody | clean | client:visible | 357.4 kB | 286.1 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 286.1 kB further (client:idle above the fold). |
+| data-table-body | DataTableBody | clean | client:visible | 358.6 kB | 287.4 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 287.4 kB further (client:idle above the fold). |
 | markdown | Markdown | clean | client:visible | 217.2 kB | 145.9 kB | 42.8 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 145.9 kB further (client:idle above the fold). |
 | code-block | CodeBlock | clean | client:visible | 173.0 kB | 101.8 kB | 42.8 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 101.8 kB further (client:idle above the fold). |
 | article-layout | ArticleLayout, Prose | clean | client:visible | 138.3 kB | 67.1 kB | 43.3 kB | Static picture first, the island adds behaviour: the scroll-spy TOC and reading progress need JS. client:visible, up to 67.1 kB further (client:idle above the fold). |
@@ -74,7 +74,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | site-changelog | SiteChangelog | clean | no directive | 77.2 kB | 6.0 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: anchored release notes; the version column is CSS-sticky. |
 | callout | Callout | clean | no directive | 80.9 kB | 9.7 kB | 43.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static note; no behaviour. |
 | prose | Prose | clean | no directive | 76.7 kB | 5.5 kB | 43.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: typography only. |
-| page | Page, PageBar, PageSummary, Section, CardGrid | clean | client:visible | 216.2 kB | 145.0 kB | 43.3 kB | Static picture first, the island adds behaviour: action buttons need JS; the frame, title, summary and figures are the static picture. client:visible, up to 145.0 kB further (client:idle above the fold). |
+| page | Page, PageBar, PageSummary, Section, CardGrid | clean | client:visible | 217.3 kB | 146.1 kB | 43.3 kB | Static picture first, the island adds behaviour: action buttons need JS; the frame, title, summary and figures are the static picture. client:visible, up to 146.1 kB further (client:idle above the fold). |
 | empty-state | EmptyState | clean | no directive | 87.7 kB | 16.4 kB | 43.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: the cause line and the link action are drawn at rest; the filtered reset needs JS and is not shown. |
 | facts | Facts | clean | no directive | 77.2 kB | 6.0 kB | 43.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: a definition list is drawn at rest. |
 | inner-nav | InnerNav | fails | none works | 177.4 kB | 106.3 kB | 43.3 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
@@ -119,11 +119,11 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 |-|-|-|-|-|-|-|
 | ui | 26 | 0 | 144.0 kB | 262.4 kB | 262.3 kB | 262.3 kB |
 | cards | 9 | 0 | 144.5 kB | 163.5 kB | 163.4 kB | 163.4 kB |
-| table | 4 | 0 | 369.5 kB | 386.9 kB | 386.8 kB | 386.8 kB |
+| table | 4 | 0 | 370.7 kB | 388.2 kB | 388.1 kB | 388.1 kB |
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
-| page | 19 | 0 | 218.8 kB | 315.0 kB | 314.9 kB | 409.6 kB |
+| page | 19 | 0 | 219.9 kB | 315.0 kB | 314.9 kB | 410.7 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
-| charts | 8 | 0 | 234.7 kB | 254.4 kB | 254.3 kB | 254.3 kB |
+| charts | 8 | 0 | 235.8 kB | 255.5 kB | 255.4 kB | 255.4 kB |
 
 ## Charts: is the static picture correct?
 
@@ -131,14 +131,14 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 
 | Kind | Static picture | Hover on top |
 |-|-|-|
-| lines | correct at the declared width only | client:visible, up to 138.0 kB further |
-| bars | correct at the declared width only | client:visible, up to 137.9 kB further |
-| cartesian-chart | correct at the declared width only | client:visible, up to 137.9 kB further |
-| chart-card | correct at the declared width only | client:visible, up to 162.5 kB further |
-| heatmap | correct at the declared width only | client:visible, up to 130.0 kB further |
-| interval-track | correct at the declared width only | client:visible, up to 131.9 kB further |
+| lines | correct at the declared width only | client:visible, up to 139.1 kB further |
+| bars | correct at the declared width only | client:visible, up to 139.0 kB further |
+| cartesian-chart | correct at the declared width only | client:visible, up to 139.0 kB further |
+| chart-card | correct at the declared width only | client:visible, up to 163.6 kB further |
+| heatmap | correct at the declared width only | client:visible, up to 131.2 kB further |
+| interval-track | correct at the declared width only | client:visible, up to 133.0 kB further |
 | sparkline | correct | client:visible, up to 18.4 kB further |
-| band-strip | correct at the declared width only | client:visible, up to 126.0 kB further |
+| band-strip | correct at the declared width only | client:visible, up to 127.2 kB further |
 
 ## Raised budgets
 
@@ -172,23 +172,23 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - stat-group: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - bar-list: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - chain-view: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- data-panel: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- event-list: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- kanban-card: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
+- data-panel: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
+- event-list: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
+- kanban-card: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 - row-list: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - step-rail: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- lines: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
-- bars: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
-- cartesian-chart: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
-- chart-card: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
-- heatmap: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
-- interval-track: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
+- lines: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
+- bars: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
+- cartesian-chart: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
+- chart-card: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
+- heatmap: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
+- interval-track: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 - sparkline: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- band-strip: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
-- data-table: Issue 5134: Pressable's fill size adds a few bytes to the table chunk, measured in CI
+- band-strip: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
+- data-table: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 - static-table: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - table-toolbar: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- data-table-body: Issue 5134: Pressable's fill size adds a few bytes to the table chunk, measured in CI
+- data-table-body: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 - markdown: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - code-block: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - article-layout: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
@@ -199,7 +199,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - site-changelog: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - callout: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - prose: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- page: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
+- page: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 - empty-state: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - facts: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - inner-nav: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
@@ -237,11 +237,11 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - stepper: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - family ui: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - family cards: Issue 4944: EventList items take href or onClick (link, standard menu actions) and a calendar day (zoned conversion), shared with step-rail through the event model chunk
-- family table: Issue 5134: Pressable's fill size adds a few bytes to the table chunk, measured in CI
+- family table: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family page: Issue 5134: Pressable's fill size adds a few bytes to the page family's visible page, measured in CI
+- family page: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family charts: Issue 5087: a chart host carries the motion-renderer branch of a bar series' enterDelay (RendererChart and the lazy loader)
+- family charts: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 
 ## Findings
 
