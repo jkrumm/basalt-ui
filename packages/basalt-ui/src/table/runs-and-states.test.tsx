@@ -155,6 +155,12 @@ describe('row tone', () => {
     ])
   })
 
+  test('the row carries its tone color for the bar', () => {
+    render(<Subject />)
+    const row = document.querySelector<HTMLElement>('tbody tr:nth-child(2)')
+    expect(row?.style.getPropertyValue('--basalt-table-bar')).toBe('var(--basalt-warn)')
+  })
+
   test('the bar hangs on the name cell, aria-hidden, once per row', () => {
     render(<Subject />)
     const bar = cell(1, 'name')?.querySelector('[data-slot="table-row-tone"]')

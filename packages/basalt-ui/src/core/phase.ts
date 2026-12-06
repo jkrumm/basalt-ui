@@ -104,7 +104,6 @@ export type LegendEntry = {
   value?: string | number | undefined
 } & ({ color: LegendColor; tone?: undefined } | { tone: Tone; color?: undefined })
 
-/** The color a tone draws in, the one the status dot and a table row's bar use. */
 const TONE_COLOR: Record<Tone, string> = {
   good: 'var(--basalt-good)',
   warn: 'var(--basalt-warn)',
@@ -114,10 +113,15 @@ const TONE_COLOR: Record<Tone, string> = {
   neutral: 'var(--basalt-ink-muted)',
 }
 
+/** The color a tone draws in, the one a legend entry by `tone` and a table row's bar share. */
+export function toneColor(tone: Tone): string {
+  return TONE_COLOR[tone]
+}
+
 /** The `{ light, dark }` pair an entry draws in: its `color`, or its `tone`'s variable for both schemes. */
 export function legendColor(entry: Pick<LegendEntry, 'color' | 'tone'>): LegendColor {
   if (entry.color !== undefined) return entry.color
-  const value = TONE_COLOR[entry.tone ?? 'neutral']
+  const value = toneColor(entry.tone ?? 'neutral')
   return { light: value, dark: value }
 }
 
