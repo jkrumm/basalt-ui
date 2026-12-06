@@ -183,13 +183,26 @@ describe('the surface tests', () => {
     // the rest of the always-on set stays
     expect(always).toContain('tests/oxlint-preset-sync.test.ts')
     expect(always).toContain('packages/basalt-ui/tests/drift.test.ts')
-    expect(reasons[0]).toContain('the surface tests: no export or document changed')
+    expect(reasons[0]).toContain('the surface tests: no export or surface input changed')
   })
 
-  test('come back for a document, a script, the agent layer, the CLI or an export line', () => {
+  test('come back one by one for the documents they read', () => {
+    const picked = (file: string) => {
+      const { always } = pickSurface([file], false)
+      return SURFACE_TESTS.filter((t) => always.includes(t))
+    }
+    const drift = 'tests/agent-doc-drift.test.ts'
+    for (const file of ['README.md', 'docs/v3/x.md', 'apps/playground/AGENTS.md']) {
+      expect(picked(file), file).toEqual([drift])
+    }
+    expect(picked('packages/basalt-ui/MIGRATING.md')).toEqual([
+      'packages/basalt-ui/scripts/migrating-imports.test.ts',
+      drift,
+    ])
+  })
+
+  test('come back for llms.txt, a script, the agent layer, the CLI or an export line', () => {
     for (const file of [
-      'docs/v3/x.md',
-      'packages/basalt-ui/MIGRATING.md',
       'packages/basalt-ui/llms.txt',
       'packages/basalt-ui/agent/rules/x.json',
       'packages/basalt-ui/scripts/export-surface/charts.json',

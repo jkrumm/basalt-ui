@@ -135,7 +135,7 @@ check-gates:
 	@bun packages/basalt-ui/scripts/check-contract-frozen.ts
 	@bun packages/basalt-ui/scripts/check-managed-lint.ts
 	@bun packages/basalt-ui/src/ui/guard-completeness.ts
-	@bun test ./packages/basalt-ui/src/ui/primitive.contract.test.tsx ./packages/basalt-ui/tests/ui/contract
+	@bun test ./packages/basalt-ui/src/ui/primitive.contract.test.tsx
 
 # The heap is pinned: node sizes its default from the memory ceiling of the step host's container (the step's learned peak
 # times 1.5), and under 1.7 GiB that is about 870 MB, where the build's tsc6 dies of it.

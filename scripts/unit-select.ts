@@ -61,7 +61,7 @@ const SLOW: readonly RegExp[] = [
  * Always-on tests that read the package's published surface and its documents, not the code a branch usually touches: each parses
  * the whole package with ts-morph or the TypeScript checker (1.2 to 1.75 GiB, 12 to 22 s alone on the mini, ~57 s of the ~100 s
  * the always-on set costs, and the processes that keep the step to one heavy file at a time). They are always on only when
- * a change can reach what they read (SURFACE_INPUTS, or an `export` line of the package's `src/`; a `package.json` change
+ * a change can reach what they read (SURFACE_INPUTS, each one's own DOCUMENTS, or an `export` line of the package's `src/`; a `package.json` change
  * already selects the whole suite); otherwise they run when `--changed` or a file name selects them, like the SLOW ones. Their
  * duty is that the generated llms.txt, MIGRATING.md and agent docs agree with the package's export surface, which only an
  * export or a document change moves; the agent-doc half is also held by `check-agent-doc-drift` in `make check-fast`. A
@@ -72,12 +72,23 @@ const SURFACE: readonly RegExp[] = [
   /^tests\/agent-doc-drift\.test\.ts$/,
 ]
 
-/** A change to one of these can alter what the SURFACE tests read. */
+/** A change to one of these can alter what every SURFACE test reads. */
 const SURFACE_INPUTS: readonly RegExp[] = [
-  /\.md$/,
   /^llms\.txt$|\/llms\.txt$/,
   /^packages\/basalt-ui\/(scripts|agent|docs|migrations|configs|blocks)\//,
   /^packages\/basalt-ui\/src\/(surfaces\.ts|cli\/)/,
+]
+
+/**
+ * The Markdown a SURFACE test reads itself: a change to it brings back that test alone. gen-llms and gen-llms-assert read
+ * none; agent-doc-drift walks every Markdown file of the repo for citations of deleted docs.
+ */
+const DOCUMENTS: readonly (readonly [test: RegExp, document: RegExp])[] = [
+  [/^tests\/agent-doc-drift\.test\.ts$/, /\.md$/],
+  [
+    /^packages\/basalt-ui\/scripts\/migrating-imports\.test\.ts$/,
+    /^packages\/basalt-ui\/MIGRATING\.md$/,
+  ],
 ]
 
 /** A test that lists a directory sweeps files its imports never name (every message key read once, no raw hex). */
@@ -132,6 +143,13 @@ export function selectUnit({
     exportsChanged || changed.some((file) => SURFACE_INPUTS.some((re) => re.test(file)))
   const why = new Map<string, string>()
   for (const test of tests) if (isAlwaysOn(test, surface)) why.set(test, '')
+  for (const [reader, document] of DOCUMENTS) {
+    const file = changed.find((f) => document.test(f))
+    if (!file) continue
+    for (const test of tests) {
+      if (reader.test(test) && !why.has(test)) why.set(test, 'reads ' + file)
+    }
+  }
 
   // what a test's text can name: a changed file's name ('styles.css') or its folder ('test/fixtures/hook'): the last
   // two folders, never one folder alone ('src' would name every test)
@@ -181,7 +199,7 @@ export function selectUnit({
       files.length -
         named.length +
         ' always-on files (outside apps/, the src/ folders and the slow ones' +
-        (surface ? '' : ', the surface tests: no export or document changed') +
+        (surface ? '' : ', the surface tests: no export or surface input changed') +
         ')',
       ...named.map((f) => f + '  <- ' + why.get(f)),
     ],
