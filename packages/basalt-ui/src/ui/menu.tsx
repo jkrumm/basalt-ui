@@ -341,10 +341,16 @@ export function MenuRadioGroup({ className, ...props }: MenuRadioGroupProps): Re
  * @example
  * <MenuRadioItem value="name">Name</MenuRadioItem>
  */
-export function MenuRadioItem({ className, children, ...props }: MenuRadioItemProps): ReactElement {
+export function MenuRadioItem({
+  className,
+  children,
+  closeOnClick = true,
+  ...props
+}: MenuRadioItemProps): ReactElement {
   return (
     <BaseMenu.RadioItem
       {...props}
+      closeOnClick={closeOnClick}
       data-slot="menu-radio-item"
       className={cn(menuItemVariants(), className)}
     >

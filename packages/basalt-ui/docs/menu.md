@@ -91,7 +91,7 @@ One choice of a `MenuRadioGroup`; the chosen one carries a dot. It closes the me
 default (`closeOnClick={false}` keeps it open).
 
 ```ts
-MenuRadioItem({ className, children, ...props }: MenuRadioItemProps): ReactElement
+MenuRadioItem({ className, children, closeOnClick, ...props }: MenuRadioItemProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`)
 ```
 

@@ -1,0 +1,5 @@
+{
+  "by": 16,
+  "consumer": "shutterflow (Issue 5211): MenuRadioItem closes on click as its docs say (the wrapper defaults closeOnClick to true, as MenuItem does); local measure was 2 B over the ceiling",
+  "repo": "shutterflow"
+}

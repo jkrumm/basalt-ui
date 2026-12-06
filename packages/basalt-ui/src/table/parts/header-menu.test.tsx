@@ -61,7 +61,7 @@ const SORT_ITEMS = ['Sort ascending', 'Sort descending', 'No sorting']
 const item = (name: string): HTMLElement =>
   screen.getByRole(SORT_ITEMS.includes(name) ? 'menuitemradio' : 'menuitem', { name })
 
-// Opens a header's menu and picks one item by pointer. A sort radio keeps the menu open, so Escape closes it.
+// Opens a header's menu and picks one item by pointer. A sort radio closes the menu on click; Escape covers a menu that stayed open.
 function pick(header: string, name: string): void {
   fireEvent.click(headerButton(header))
   const target = item(name)

@@ -1,4 +1,4 @@
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import {
   Menu,
@@ -73,6 +73,23 @@ describe('menu module', () => {
     )
     const items = [...document.querySelectorAll('[data-slot="menu-checkbox-item"]')]
     expect(items.map((i) => i.getAttribute('aria-checked'))).toEqual(['true', 'false'])
+  })
+
+  test('a radio item closes the menu on click, whatever the pointer', async () => {
+    render(
+      <Menu defaultOpen>
+        <MenuContent>
+          <MenuRadioGroup defaultValue="a">
+            <MenuRadioItem value="a">Name</MenuRadioItem>
+            <MenuRadioItem value="b">Date</MenuRadioItem>
+          </MenuRadioGroup>
+        </MenuContent>
+      </Menu>,
+    )
+    const item = document.querySelector('[data-slot="menu-radio-item"]') as HTMLElement
+    fireEvent.pointerDown(item, { pointerType: 'touch' })
+    fireEvent.click(item)
+    await waitFor(() => expect(document.querySelector('[role="menu"]')).toBeNull())
   })
 
   test('a controlled menu with a virtual anchor needs no trigger', () => {

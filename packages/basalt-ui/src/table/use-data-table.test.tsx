@@ -66,7 +66,7 @@ const headerButton = (header: string): HTMLElement => {
   const escaped = header.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return screen.getByRole('button', { name: new RegExp(`^${escaped}(, |$)`) })
 }
-// Opens a header's menu and picks one sort item. A radio item keeps the menu open, so Escape closes it.
+// Opens a header's menu and picks one sort item. A sort radio closes the menu on click; Escape covers a menu that stayed open.
 const sortBy = (
   header: string,
   item: 'Sort ascending' | 'Sort descending' | 'No sorting',
