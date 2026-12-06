@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "consumer": "free-planning-poker (Issue 5133): useDataTable takes rowTone to draw a row's tone as a bar at its start edge, and the RowTone type names it",
+  "repo": "free-planning-poker"
+}

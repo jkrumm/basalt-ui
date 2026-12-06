@@ -2753,6 +2753,39 @@
   :is([data-slot='table-row-text'], [data-slot='table-head-sub']) {
     color: var(--basalt-ink-muted);
   }
+  /* a row tone: a bar the row's full height at its start edge. The row is its containing block (a cell
+     that wraps stretches the row, never the bar), so it stays whole in the card tiers, which make the
+     row a grid, and it ignores the cell's padding and its clip. */
+  [data-slot='table-row'][data-row-tone] {
+    position: relative;
+  }
+  [data-slot='table-row-tone'] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: calc(var(--basalt-space) * 0.75);
+    background: var(--basalt-table-bar);
+    pointer-events: none;
+    z-index: 2;
+  }
+  [data-row-tone='good'] {
+    --basalt-table-bar: var(--basalt-good);
+  }
+  [data-row-tone='warn'] {
+    --basalt-table-bar: var(--basalt-warn);
+  }
+  [data-row-tone='bad'] {
+    --basalt-table-bar: var(--basalt-bad);
+  }
+  [data-row-tone='info'] {
+    --basalt-table-bar: var(--basalt-info);
+  }
+  [data-row-tone='accent'] {
+    --basalt-table-bar: var(--basalt-brand-fill);
+  }
+  [data-row-tone='neutral'] {
+    --basalt-table-bar: var(--basalt-ink-muted);
+  }
   /* the current column (today): an ink rule under its head, a quiet ground under its cells */
   [data-slot='table-head'][data-current] {
     color: var(--basalt-ink);

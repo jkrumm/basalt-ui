@@ -34,6 +34,7 @@ import type {
   PageFilter,
   RowHeight,
   RowState,
+  RowTone,
   StateHandle,
   TableDisplay,
   TableEscape,
@@ -134,6 +135,8 @@ export type TableModel<T> = {
   groupBy: string | null
   /** How a row draws apart (`useDataTable`'s `rowState`); absent, every row is plain. */
   rowState: ((row: T) => RowState | undefined) | undefined
+  /** The bar a row carries at its start edge (`useDataTable`'s `rowTone`); absent, no row has one. */
+  rowTone: ((row: T) => RowTone | undefined) | undefined
   /** When a row arrives (`useDataTable`'s `enterDelay`); absent, every row is there at once. */
   enterDelay: EnterDelay<T> | undefined
   /** Whether the rows may be grouped by the column (client mode, a kind that groups). */
@@ -1085,6 +1088,7 @@ export function useDataTable<
     rowActions: rowActions ?? NO_ACTIONS,
     headerIcons: options.headerIcons ?? variant === 'grid',
     rowState: options.rowState,
+    rowTone: options.rowTone,
     enterDelay: options.enterDelay,
     phone,
     cardsBelow: options.cardsBelow ?? 'regular',

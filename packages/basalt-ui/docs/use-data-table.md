@@ -51,6 +51,7 @@ useDataTable<T, const F extends readonly unknown[] = readonly [], C extends read
   group?: { by: ColumnIdOf<C>; summary?: (rows: readonly T[], box: Box) => ReactNode; fold?: boolean; }  // The rows grouped by a column, until a reader picks another column or none in a view
   nested?: { parentOf: (row: T) => string | null | undefined; blank?: boolean; }  // Nested rows (client mode only, never with `group`): each row is drawn under the row `parentOf` names, one level deeper, with the indent and the expander the table draws in its first column; a row whose parent is absent, itself or below it is a root
   rowState?: (row: T) => RowState  // A row that draws apart from the rest, closed to the tone set: `muted` or `error`, with an optional `text` that replaces its value cells (spoken once, wrapped, in a narrow tier)
+  rowTone?: (row: T) => RowTone  // A tone each row carries as a bar at its start edge, the full height of the row (a row whose names wrap onto three lines has a bar of three), drawn in every tier
   enterDelay?: EnterDelay<T>  // When each row arrives, in ms after it mounts: a row fades in and rises 4 px at the delay you return, so a table can build in step with something else on the page
   selection?: { bulk: Action<BulkTarget<T>>[]; selectAll?: boolean; }
   views?: { store?: ViewStore; }
@@ -67,7 +68,7 @@ useDataTable<T, const F extends readonly unknown[] = readonly [], C extends read
 
 `Empty`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Empty, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`Action`, `BuiltinLayout`, `BulkTarget`, `ColumnIdOf`, `ColumnKeysOf`, `DataTableInstance`, `KindColumn`, `Mode`, `PageFilters`, `RowHeight`, `RowState`, `StateHandle`, `TableLayoutSpec`, `TableState`, `UseDataTable`, `ViewStore` import from `basalt-ui/table`: `import type { Action, BuiltinLayout, BulkTarget, ColumnIdOf, ColumnKeysOf, DataTableInstance, KindColumn, Mode, PageFilters, RowHeight, RowState, StateHandle, TableLayoutSpec, TableState, UseDataTable, ViewStore } from 'basalt-ui/table'`.
+`Action`, `BuiltinLayout`, `BulkTarget`, `ColumnIdOf`, `ColumnKeysOf`, `DataTableInstance`, `KindColumn`, `Mode`, `PageFilters`, `RowHeight`, `RowState`, `RowTone`, `StateHandle`, `TableLayoutSpec`, `TableState`, `UseDataTable`, `ViewStore` import from `basalt-ui/table`: `import type { Action, BuiltinLayout, BulkTarget, ColumnIdOf, ColumnKeysOf, DataTableInstance, KindColumn, Mode, PageFilters, RowHeight, RowState, RowTone, StateHandle, TableLayoutSpec, TableState, UseDataTable, ViewStore } from 'basalt-ui/table'`.
 
 `Box`, `ControlHandle` import from `basalt-ui`: `import type { Box, ControlHandle } from 'basalt-ui'`.
 

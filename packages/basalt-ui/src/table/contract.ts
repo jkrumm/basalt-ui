@@ -18,6 +18,7 @@ import type {
   Phase,
   QueryStateLike,
   TableVirtualLike,
+  Tone,
 } from '../core/ports'
 import type { CalendarDate } from '../core/format'
 import type { EnterDelay } from '../core/enter'
@@ -214,6 +215,13 @@ export type ColumnKeysOf<C extends readonly KindColumn<never, string, string>[]>
  */
 export type RowState = 'muted' | 'error' | { state: 'muted' | 'error'; text: string }
 
+/**
+ * The tone a row carries as a bar at its start edge, the full height of the row however many lines its
+ * cells wrap onto. A bare tone is a mark for the eye; `{ tone, label }` also speaks `label` once, to a
+ * screen reader, in the row's name cell. The bar has no copy of its own: name its tones in a legend
+ * (`LegendEntry` takes a `tone`).
+ */
+export type RowTone = Tone | { tone: Tone; label: string }
 /** Structural state handle (a `ControlHandle` of `table: field.composite(...)` satisfies it). */
 export type StateHandle<S> = { useValue(): [S, (next: S) => void] }
 
@@ -570,6 +578,17 @@ export type UseDataTable<
    * rowState: (p) => (p.sales === 0 ? { state: 'muted', text: 'No sales' } : undefined)
    */
   rowState?: (row: T) => RowState | undefined
+  /**
+   * A tone each row carries as a bar at its start edge, the full height of the row (a row whose names
+   * wrap onto three lines has a bar of three), drawn in every tier. Return `undefined` for a row with
+   * no bar. `{ tone, label }` speaks `label` once per row; pair the tones with a legend entry by
+   * `tone` so a reader can name them. It combines with `rowState` and `enterDelay`: the bar arrives
+   * with its row.
+   *
+   * @example
+   * rowTone: (v) => (v.outlier ? { tone: 'warn', label: 'Outlier' } : v.suggested ? 'accent' : 'neutral')
+   */
+  rowTone?: (row: T) => RowTone | undefined
   /**
    * When each row arrives, in ms after it mounts: a row fades in and rises 4 px at the delay you
    * return, so a table can build in step with something else on the page. `undefined` leaves that
