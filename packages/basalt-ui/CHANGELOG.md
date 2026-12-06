@@ -2,6 +2,12 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.14.0](https://github.com/jkrumm/basalt-ui/compare/v3.13.0...v3.14.0) (2026-12-06)
+
+### Added
+
+* DataTable takes `rowTone` on `useDataTable`: a tone per row (or `{ tone, label }`, which speaks the label once), drawn as a bar at the row's start edge that runs the row's full height in every tier. A `LegendEntry` takes a `tone` in place of a `color`, so a legend can name the bar's tones. <!-- upstream: 5133 -->
+* Pressable takes size="fill" (the whole box of a positioned parent, with its own radius) and a rounded-ctrl or rounded-chip className; className flex-1 and the other flex-grow classes apply layout on every primitive again. vars({ '--x': v }) from basalt-ui/core/cn types a style of custom properties and shadcn/no-inline-styles accepts it at the prop or spread into a literal. no-unknown-classes allows the package radii and utilities at parts and app where a root finds no sheet. DataPanel docs name the 96 px body floor and the narrow strip's two columns. <!-- upstream: 5134 -->
 ## [3.13.0](https://github.com/jkrumm/basalt-ui/compare/v3.12.1...v3.13.0) (2026-12-05)
 
 ### Breaking

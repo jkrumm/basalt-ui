@@ -1,5 +1,0 @@
-kind: Added
-body: 'Pressable takes size="fill" (the whole box of a positioned parent, with its own radius) and a rounded-ctrl or rounded-chip className; className flex-1 and the other flex-grow classes apply layout on every primitive again. vars({ ''--x'': v }) from basalt-ui/core/cn types a style of custom properties and shadcn/no-inline-styles accepts it at the prop or spread into a literal. no-unknown-classes allows the package radii and utilities at parts and app where a root finds no sheet. DataPanel docs name the 96 px body floor and the narrow strip''s two columns.'
-time: 2026-12-06T10:53:36.82192+01:00
-custom:
-    Issues: "5134"

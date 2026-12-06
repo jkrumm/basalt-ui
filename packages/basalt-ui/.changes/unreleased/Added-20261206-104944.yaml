@@ -1,5 +1,0 @@
-kind: Added
-body: 'DataTable takes `rowTone` on `useDataTable`: a tone per row (or `{ tone, label }`, which speaks the label once), drawn as a bar at the row''s start edge that runs the row''s full height in every tier. A `LegendEntry` takes a `tone` in place of a `color`, so a legend can name the bar''s tones.'
-time: 2026-12-06T10:49:44.697742+01:00
-custom:
-    Issues: "5133"
