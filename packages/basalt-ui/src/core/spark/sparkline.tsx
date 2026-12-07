@@ -29,6 +29,11 @@ const FILL_INSET = 5
 const FILL_UNITS = 100
 /** The unit width a plot is drawn in when `width` is not given: the box stretches it. */
 const FLUID_UNITS = 100
+/** The now dot's radius, px: a 6 px dot on the last point, so the line runs in from each edge by it. */
+const DOT_RADIUS = 3
+/** A horizontal place on the plot as CSS: `x` of `plotW` units, kept `DOT_RADIUS` px in from each edge. */
+const xAcross = (x: number, plotW: number): string =>
+  `calc(${DOT_RADIUS}px + ${(x / plotW).toFixed(4)} * (100% - ${2 * DOT_RADIUS}px))`
 /** The room over the plot an off-scale caret takes: px, and units of a `'fill'` plot's 100. */
 const CARET_ROOM = 6
 const FILL_CARET_ROOM = 8
@@ -205,7 +210,8 @@ export function SparklineView(
       announce={(row) => reading(row, rows.indexOf(row!), (r, fm, ff) => announceOf(r, fm, ff, t))}
       indexAt={(clientX, plot) => {
         const box = plot.getBoundingClientRect()
-        const fraction = box.width === 0 ? 1 : (clientX - box.left) / box.width
+        const reach = box.width - 2 * DOT_RADIUS
+        const fraction = reach <= 0 ? 1 : (clientX - box.left - DOT_RADIUS) / reach
         return Math.min(rows.length - 1, Math.max(0, Math.round(fraction * (rows.length - 1))))
       }}
     >
@@ -224,7 +230,8 @@ export function SparklineView(
               focusable="false"
               viewBox={`0 0 ${plotW} ${plotH}`}
               preserveAspectRatio="none"
-              className="absolute inset-0 size-full overflow-visible text-muted-foreground"
+              style={{ left: `${DOT_RADIUS}px`, right: `${DOT_RADIUS}px` }}
+              className="absolute inset-y-0 overflow-visible text-muted-foreground"
             >
               {form === 'area' && (
                 <>
@@ -360,7 +367,7 @@ export function SparklineView(
                   MARK_FULL[threshold?.tone ?? 'warn'],
                 )}
                 style={{
-                  left: `${(g.x(i) / plotW) * 100}%`,
+                  left: xAcross(g.x(i), plotW),
                   top: `${(g.y(values[i]!) / plotH) * 100}%`,
                 }}
               />
@@ -372,7 +379,7 @@ export function SparklineView(
                 aria-hidden="true"
                 className="pointer-events-none absolute -translate-x-1/2 -translate-y-full text-[6px] leading-none text-muted-foreground"
                 style={{
-                  left: `${(g.x(i) / plotW) * 100}%`,
+                  left: xAcross(g.x(i), plotW),
                   top: `${(g.y(cap ?? 0) / plotH) * 100}%`,
                 }}
               >
@@ -385,7 +392,7 @@ export function SparklineView(
                 aria-hidden="true"
                 className="pointer-events-none absolute size-1.5 -translate-1/2 rounded-full"
                 style={{
-                  left: `${(now.x / plotW) * 100}%`,
+                  left: xAcross(now.x, plotW),
                   top: `${(now.y / plotH) * 100}%`,
                   background: `var(--basalt-spark-now, ${SPARK_NOW[tone]})`,
                 }}
