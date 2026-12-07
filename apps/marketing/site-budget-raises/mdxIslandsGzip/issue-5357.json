@@ -1,0 +1,4 @@
+{
+  "by": 800,
+  "reason": "Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max: 386227 B measured (Issue 5357)"
+}
