@@ -8,6 +8,8 @@
 @source '../../../src/ui/toolbar.tsx';
 @source '../../../src/ui/button.tsx';
 @source '../../../src/ui/select.tsx';
+@source '../../../src/ui/native-select.tsx';
+@source '../../../src/core/chevron.tsx';
 @source '../../../src/ui/segmented.tsx';
 @source '../../../src/ui/num.tsx';
 @source '../../../src/ui/virtual-list.tsx';

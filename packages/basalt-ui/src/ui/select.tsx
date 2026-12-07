@@ -2,7 +2,8 @@ import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
-import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
+import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
 import { select } from '../core/messages/select'
 import { useMessages } from '../core/messages/use-messages'
@@ -38,6 +39,9 @@ export type {
 } from '../core/list/options'
 export type { RankFn, Rankable } from '../core/list/rank'
 export type { ListVirtual } from '../core/list/engine'
+// `NativeSelect` lives in `./native-select`, so a bundler can load it without this module.
+export { NativeSelect, nativeSelectVariants } from './native-select'
+export type { NativeSelectProps } from './native-select'
 
 /**
  * The `Select` cva table: the box a trigger fills. A width class on `Select` sizes the box and the
@@ -93,27 +97,6 @@ export const selectItemVariants = cva(
       size: {
         sm: 'min-h-6 gap-1.5 px-1.5 py-0.5 text-xs',
         md: 'min-h-ctl gap-2 px-2 py-1 text-sm',
-      },
-    },
-    defaultVariants: { size: 'md' },
-  },
-)
-
-/**
- * The `NativeSelect` cva table: the platform `<select>` drawn like `Input`, for a row-level choice
- * or the OS picker on a phone. It strips the platform chrome (`appearance-none`) and draws its own
- * chevron. A coarse pointer keeps the density's height and text size.
- *
- * @example
- * nativeSelectVariants({ size: 'sm' })
- */
-export const nativeSelectVariants = cva(
-  'relative block w-full min-w-0 [&_select]:w-full [&_select]:min-w-0 [&_select]:appearance-none [&_select]:rounded-ctrl [&_select]:border [&_select]:border-input [&_select]:bg-field [&_select]:text-foreground [&_select]:focus-ring [&_select]:transition-colors [&_select]:aria-invalid:border-bad [&_select]:disabled:opacity-50',
-  {
-    variants: {
-      size: {
-        md: '[&_select]:h-ctl [&_select]:pr-8 [&_select]:pl-3 [&_select]:text-sm',
-        sm: '[&_select]:h-6 [&_select]:pr-6 [&_select]:pl-2 [&_select]:text-xs',
       },
     },
     defaultVariants: { size: 'md' },
@@ -217,25 +200,6 @@ function TriggerLabel({ option }: { option: Pick<SelectOption, 'label' | 'icon'>
       )}
       <span className="truncate">{label}</span>
     </span>
-  )
-}
-
-function Chevron(): ReactElement {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      className="size-icon shrink-0 text-muted-foreground"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M4 6l4 4 4-4"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   )
 }
 
@@ -700,66 +664,5 @@ export function SelectGroup({
       </BaseSelect.GroupLabel>
       {children}
     </BaseSelect.Group>
-  )
-}
-
-export type NativeSelectProps = Omit<ComponentPropsWithoutRef<'select'>, 'className' | 'size'> &
-  Layout &
-  VariantProps<typeof nativeSelectVariants> & {
-    /** The choices; omit it to write `<option>` children. */
-    options?: readonly SelectOption<string>[]
-    /** Fires with the picked value, so a form field's value writer takes it. `onChange` still fires. */
-    onValueChange?: (value: string) => void
-  }
-
-/**
- * The platform `<select>` with the design's box and chevron: appearance stripped, height from
- * `size`, focus ring, the field's text size on every pointer. Use it for a row-level choice or where the OS
- * picker is the better phone UI. Name it with a wrapping `<label>` or `aria-label`.
- *
- * @useWhen a row-level choice, or the OS picker beats a popup on a phone
- * @neverWhen options need their own layout (Select)
- *
- * @example
- * <NativeSelect aria-label="Status" value={v} onChange={(e) => setV(e.target.value)} options={options} />
- */
-export function NativeSelect({
-  size,
-  className,
-  options,
-  onValueChange,
-  onChange,
-  children,
-  ...props
-}: NativeSelectProps): ReactElement {
-  const scope = useControlScope()
-  return (
-    <div
-      data-slot="native-select"
-      className={cn(
-        nativeSelectVariants({ size: size ?? scope?.size }),
-        scopeClass(scope),
-        className,
-      )}
-    >
-      <select
-        {...props}
-        onChange={(event) => {
-          onChange?.(event)
-          onValueChange?.(event.target.value)
-        }}
-      >
-        {options === undefined
-          ? children
-          : options.map((o) => (
-              <option key={o.value} value={o.value} disabled={o.disabled ?? false}>
-                {o.label}
-              </option>
-            ))}
-      </select>
-      <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center">
-        <Chevron />
-      </span>
-    </div>
   )
 }

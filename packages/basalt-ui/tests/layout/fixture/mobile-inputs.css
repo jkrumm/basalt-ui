@@ -9,6 +9,8 @@
 @source '../../../src/ui/input.tsx';
 @source '../../../src/ui/textarea.tsx';
 @source '../../../src/ui/select.tsx';
+@source '../../../src/ui/native-select.tsx';
+@source '../../../src/core/chevron.tsx';
 @source '../../../src/ui/combobox.tsx';
 @source '../../../src/ui/date-picker.tsx';
 @source '../../../src/ui/calendar.tsx';

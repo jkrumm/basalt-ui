@@ -91,6 +91,7 @@ export const ALLOTMENT: Allotment = {
     'textarea',
     'number-field',
     'select',
+    'native-select',
     'combobox',
     'checkbox',
     'radio-group',

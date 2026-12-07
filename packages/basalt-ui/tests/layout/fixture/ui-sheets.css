@@ -10,6 +10,8 @@
 @source '../../../src/ui/list-sheet.ts';
 @source '../../../src/ui/sheet.tsx';
 @source '../../../src/ui/select.tsx';
+@source '../../../src/ui/native-select.tsx';
+@source '../../../src/core/chevron.tsx';
 @source '../../../src/ui/menu.tsx';
 @source '../../../src/ui/combobox.tsx';
 @source '../../../src/ui/popover.tsx';

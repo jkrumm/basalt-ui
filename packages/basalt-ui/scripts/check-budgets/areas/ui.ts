@@ -65,6 +65,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   // 10500 -> 12100 (Issue 3614): 12026 B measured, +~1.5 KB gz: the target tick, the segments and parts forms and their share of the focus store.
   meter: 12500, // 12403 B with `segment` in the cn theme (Issue 4250)
   num: 7000, // 6236 B
+  'native-select': 6000, // 5409 B
   'number-field': 18000, // 16912 B
   'password-input': 14000, // 12984 B, the message catalog for the reveal button's name
   popover: 77200, // 77037 B with the built-in strings in the message catalogue (Issue 3945); 77100 -> 77200 (Issue 4315): `common.retryOn` joins the shared table
