@@ -53,7 +53,9 @@ describe('Playwright in a workspace', () => {
   it('resolves @playwright/test installed in the directory itself', () => {
     pkg('.', '@playwright/test')
     expect(resolvePlaywright(root)).not.toBeNull()
-    expect(launchLine(root)).toContain('needs Playwright')
+    expect(launchLine(root)).toBe(
+      'basalt-ui shot found Playwright but no browser launched: npx playwright install chromium',
+    )
   })
 
   it('is null when no package of the workspace declares it', () => {

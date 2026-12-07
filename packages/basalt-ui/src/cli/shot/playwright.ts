@@ -3,7 +3,7 @@
  * minimal structural surface `shot` uses: the package never imports it at build time.
  */
 import { createRequire } from 'node:module'
-import { join, relative, resolve } from 'node:path'
+import { join, relative } from 'node:path'
 
 import { execCommand, playwrightInstall } from '../package-manager'
 import { findPlaywright } from '../playwright-home'
@@ -112,14 +112,15 @@ const locate = (cwd: string): { found: Playwright; dir: string } | null =>
 export const resolvePlaywright: PlaywrightResolver = (cwd) => locate(cwd)?.found ?? null
 
 /**
- * The line a failed launch leads with. Playwright from another workspace package needs its browser
- * installed from THERE: an `add` in the app would pin a second version.
+ * The line a failed launch leads with. A Playwright that resolved needs only its browser, installed
+ * from the directory that holds it: an `add` would pin a second version.
  */
 export function launchLine(cwd: string): string {
   const home = locate(cwd)?.dir
-  if (home === undefined || home === resolve(cwd)) return installLine(cwd)
-  const at = relative(cwd, home) || '.'
-  return `basalt-ui shot found Playwright in ${at} but no browser launched: cd ${at} && ${execCommand(home)} playwright install chromium`
+  if (home === undefined) return installLine(cwd)
+  const at = relative(cwd, home)
+  const [where, cd] = at ? [` in ${at}`, `cd ${at} && `] : ['', '']
+  return `basalt-ui shot found Playwright${where} but no browser launched: ${cd}${execCommand(home)} playwright install chromium`
 }
 
 const firstLine = (error: unknown): string =>
