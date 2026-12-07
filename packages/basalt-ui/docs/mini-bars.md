@@ -1,11 +1,11 @@
 ---
 name: MiniBars
 use when: 'a card, a table row or a strip shows a state or a count per item: runs, hosts, days'
-never when: 'the items need axes, a legend or several series (use a bar chart), or one share of a limit (use Meter)'
+never when: 'the items need axes, a legend or more than two series (use a bar chart), or one share of a limit (use Meter)'
 instead: [Sparkline, Bars]
 subpath: basalt-ui/charts
 peers: []
-slots: [spark-bar, spark-caret]
+slots: [spark-bar, spark-caret, spark-stack]
 ---
 
 # MiniBars
@@ -17,7 +17,10 @@ never reads as a dropped run (a gap, `null`, draws nothing). A `tone` on a point
 and the `common` one (default `good`) are drawn quiet, every other tone at full strength, so the
 exception stands out of the texture. Untoned bars are dim ink with the `highlight` item (default
 the last) lit; the lit bar is drawn in the foreground ink, and a host may set `--basalt-spark-now` to recolor it. No
-`color`. `sentence` says what the strip shows and is its name; the marks are hidden from it.
+`color`. A point's `stack` puts a second series on its `value` (`bars` only): the value in firm
+ink from the baseline, the stack faint on it, both in the readout ("5 + 2") and neither lit at
+rest; name the two in `sentence`. `max` sets the top of the scale, so the strips of a list compare.
+`sentence` says what the strip shows and is its name; the marks are hidden from it.
 Past 120 `bars` each bar stands for a run of items (the `highlight` one first, then an exception
 one), so a count belongs in the sentence; `ticks` and `capsules` draw every item. A tick tells its
 state by height as well as hue: `neutral` is the shortest, the common tone next, `bad` the full strip.
@@ -40,6 +43,7 @@ MiniBars(props: MiniBarsProps): ReactElement
   points: readonly MiniBarPoint[]
   form?: "ticks" | "bars" | "capsules"  // `bars` (default) from a zero baseline; `ticks`, one per item, whose height ranks its state (a fleet by state); `capsules` whose height is the value (each run's duration), an item without one a dot
   common?: Tone  // The tone drawn quiet, with `neutral`; every other tone is full
+  max?: number  // The value at the top of the strip, in `bars` and `capsules`: several strips given one `max` share a scale
   highlight?: number | "last"  // The lit item, at full strength
   enterDelay?: ((point: MiniBarPoint, index: number) => number | undefined)  // When each item arrives, in ms after the strip mounts: an item fades in and rises 4 px at the delay you return for its point and its place in `points` (a bar that stands for a run of pooled items takes the delay of the item it shows)
 ```
@@ -52,6 +56,13 @@ MiniBars(props: MiniBarsProps): ReactElement
 
 ```tsx
 <MiniBars points={perDay} height={72} axisLabels={['Mon', 'Today', 'Sun']} sentence="Shipped 41 this week, most on Friday" />
+<MiniBars
+  points={week.map((d) => ({ value: d.planned, stack: d.upkeep, label: d.day }))}
+  max={busiestDay}
+  height={20}
+  width={48}
+  sentence="12 shipped in 7 days: 9 planned, 3 upkeep"
+/>
 <MiniBars
   form="capsules"
   points={runs.map((r) => ({ value: r.seconds, tone: r.tone, label: r.at, text: r.outcome }))}

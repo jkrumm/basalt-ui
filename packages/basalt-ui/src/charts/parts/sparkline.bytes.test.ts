@@ -33,9 +33,10 @@ const S2 = { sparkline: 40_699, bar: 42_344 } as const
  * 2026-12-01 (Issue 3945): the marks' words come from the `mark` message area (+~0.45 KB).
  * 2026-12-02 (Issue 4313): the frame reads a held run (`useMarkSpan`) and the sparkline draws it as a band (+~0.3 KB).
  * 2026-12-05 (Issue 5087): the mini bars time an item's arrival (`enterDelay`, `core/enter`) (+~0.4 KB).
+ * 2026-12-07 (Issue 5357): the mini bars stack a second series and take a caller's `max` (+~0.45 KB).
  */
-const MEASURED = { sparkline: 12034, miniBars: 11415, both: 13883 }
-const CEILING_KB = { sparkline: 12, miniBars: 11.5, both: 14 }
+const MEASURED = { sparkline: 12212, miniBars: 11875, both: 14284 }
+const CEILING_KB = { sparkline: 12, miniBars: 12, both: 14 }
 
 async function gzOf(entry: string): Promise<number> {
   const result = await build({

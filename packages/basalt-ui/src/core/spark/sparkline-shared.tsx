@@ -41,6 +41,8 @@ export type Row = {
   n: number
   tone?: Tone | undefined
   text?: string | undefined
+  /** A stacked item's two parts; `v` is then their sum. */
+  parts?: { base: number; stack: number } | undefined
   /** The point was given `label: ''`: its readout adds no stamp. */
   unstamped?: boolean | undefined
 }
@@ -52,13 +54,22 @@ const toDate = (at: Date | number): Date | null => {
   return Number.isNaN(d.getTime()) ? null : d
 }
 
-/** A non-finite value is a gap (`null`), never a zero. */
-export function toRows(series: readonly (SparkPoint | MiniBarPoint)[]): Row[] {
+/** A stacked item's value and parts: a gap with a stack stands on zero, a negative takes none. */
+function stackedOf(value: number | null, stack: number | null): Pick<Row, 'v' | 'parts'> {
+  const top = finite(stack) && stack > 0 ? stack : 0
+  if (value === null && top === 0) return { v: finite(stack) ? 0 : null }
+  if (value !== null && value < 0) return { v: value }
+  return { v: (value ?? 0) + top, parts: { base: value ?? 0, stack: top } }
+}
+
+/** A non-finite value is a gap (`null`), never a zero. `stacked` adds each item's `stack` to it. */
+export function toRows(series: readonly (SparkPoint | MiniBarPoint)[], stacked = false): Row[] {
   return series.map((p, i) => {
     if (typeof p === 'object' && p !== null) {
       const item = p as Exclude<MiniBarPoint, number | null>
+      const value = finite(item.value ?? null) ? (item.value as number) : null
       return {
-        v: finite(item.value ?? null) ? (item.value as number) : null,
+        ...(stacked && item.stack !== undefined ? stackedOf(value, item.stack) : { v: value }),
         at: item.at === undefined ? null : toDate(item.at),
         label: item.label === undefined || item.label === '' ? null : item.label,
         // `label: ''`: the point's `text` carries its own stamp, so none is added.
@@ -173,9 +184,15 @@ export function pointName(row: Row | undefined, f: Format): string | null {
   return row.n > 0 ? `#${f.number(row.n)}` : null
 }
 
+/** A value as printed: a stacked item says both parts (`5 + 2`). */
+const printed = (row: Row & { v: number }, format: (v: number) => string): string =>
+  row.parts === undefined ? format(row.v) : `${format(row.parts.base)} + ${format(row.parts.stack)}`
+
 /** `42 · W41` for a named point, `42 · 12 Oct` for a dated one, `42 · #8` for a plain one, an em dash for a gap. */
 export function readoutOf(row: Row | undefined, format: (v: number) => string, f: Format): string {
-  const value = row?.text ?? (row !== undefined && finite(row.v) ? format(row.v) : undefined)
+  const value =
+    row?.text ??
+    (row !== undefined && finite(row.v) ? printed({ ...row, v: row.v }, format) : undefined)
   if (row === undefined || value === undefined) return NON_FINITE
   const name = pointName(row, f)
   return name === null ? value : `${value} · ${name}`
@@ -193,7 +210,10 @@ export function announceOf(
 ): string {
   const name = pointName(row, f)
   const value =
-    row?.text ?? (row === undefined || !finite(row.v) ? text('mark.noValue') : format(row.v))
+    row?.text ??
+    (row === undefined || !finite(row.v)
+      ? text('mark.noValue')
+      : printed({ ...row, v: row.v }, format))
   return name === null ? value : `${name}: ${value}`
 }
 

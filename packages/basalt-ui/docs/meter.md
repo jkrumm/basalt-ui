@@ -13,7 +13,10 @@ slots: [meter]
 A value against a scale, in three forms. A **scale** (`value`, `max`): with `zones` the track is
 tinted by zone, a marker sits at the value and the active zone's word is printed under it, so a
 verdict is never color alone (every zone must carry a `label`); without zones it is a bar, and a
-`target` draws a bullet bar with its readout beside it. **Segments** (`segments`): several states
+`target` draws a bullet bar with its readout beside it. `bands` (one or two ends, never with
+`zones`) shades two or three qualitative ranges behind a thinner bar, darkest at the low end, in a
+12 px track; a value past `max` fills the track and adds a caret past its end, and the readout
+keeps the true number. **Segments** (`segments`): several states
 side by side under a count ("2/3 met") and a verdict word. **Parts** (`parts`): parts of a total,
 each as wide as its share, with an optional `legend`. In segments and parts the `common` tone
 (default `good`) and `neutral` are quiet and every other tone is full. `sentence` says what the
@@ -24,7 +27,8 @@ a value (default the page locale's number) and `caption` the words after it that
 says why in a line under the readout. `bare` draws a scale as the track alone, with no readout
 and no zones, for a table cell or a status strip whose words sit elsewhere; a value above the
 minimum always keeps a 4 px stub of fill. A part's `quiet` overrides the strength its tone gets
-from the rule above, so two parts of one hue read apart. A stacked scale is an 8 px track and a 16 px readout under a
+from the rule above, so two parts of one hue read apart, and its `outline` draws it unfilled, a
+state not started yet. A stacked scale is an 8 px track and a 16 px readout under a
 4 px gap, so 28 px (a tick row adds 20, a `cause` its lines); a `StatCard` `height` below that
 clips the readout, so a meter in its chart slot sets `height={28}` at least. A list of meters
 joins one `useChartFocus` through the seam: the list spreads `focus.target`, each meter
@@ -36,7 +40,7 @@ joins one `useChartFocus` through the seam: the list spreads `focus.target`, eac
 
 ```ts
 Meter(props: MeterProps): ReactElement
-  // either value + max, value + max + bare, segments + caption or parts
+  // either value + max, value + max + bands, value + max + bare, segments + caption or parts
   sentence: string  // What the meter shows, in one sentence ("ROAS 4.3x against a 2.5x target"): its accessible name
   value?: number | null  [with bare]
   min?: number  [with bare]
@@ -44,6 +48,7 @@ Meter(props: MeterProps): ReactElement
   zones?: readonly [MeterZone, MeterZone, ...MeterZone[]]
   format?: (v: number) => string  [with bare | parts]
   caption?: string  [with segments | parts]  // Words after the value that name it on screen: "spent", "of 150 listed"
+  bands?: MeterBands  [with bare]
   className?: string  // Layout only (`max-w-xs`, `mt-2`)
   cause?: string  [with segments | parts]  // Why the meter reads as it does, one muted line under the readout ("70 % under 0.40")
   tone?: "neutral" | "accent" | "good" | "warn" | "bad" | "info" | null  [with bare]

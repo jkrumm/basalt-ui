@@ -63,6 +63,15 @@ export const bareCaption: MeterProps = {
   caption: 'spent',
 }
 
+export const zonesAndBands: MeterProps = {
+  sentence: 'Load',
+  value: 1,
+  max: 2,
+  zones: FINE_HIGH,
+  // @ts-expect-error zones and bands are two readings of one track
+  bands: [1],
+}
+
 // @ts-expect-error a meter needs its sentence
 export const unnamed: MeterProps = { value: 1, max: 2 }
 

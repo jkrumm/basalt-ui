@@ -119,18 +119,20 @@ export type BarInput = {
   gap: number
   /** A bar's widest, px; a narrower set is centred in the box. */
   maxWidth?: number
+  /** The value the box's top stands for at least, so several sets share one scale. */
+  top?: number | undefined
 }
 
 export type BarRect = { x: number; y: number; width: number; height: number }
 
 /** One rect per value from a zero baseline; `null` for an absent value (no zero-height bar). */
 export function barGeometry(input: BarInput): (BarRect | null)[] {
-  const { values, width, height, gap, maxWidth = Infinity } = input
+  const { values, width, height, gap, maxWidth = Infinity, top: ceiling } = input
   const n = values.length
   if (n === 0) return []
   const band = Math.min(maxWidth, Math.max(0, (width - gap * (n - 1)) / n))
   const offset = (width - (band * n + gap * (n - 1))) / 2
-  const [lo, hi] = extent([0, ...values.filter(finite)]) ?? [0, 1]
+  const [lo, hi] = extent([0, ...values.filter(finite), ...(ceiling ? [ceiling] : [])]) ?? [0, 1]
   const scale = (v: number): number =>
     hi === lo ? height : height - ((v - lo) / (hi - lo)) * height
   const zero = scale(0)

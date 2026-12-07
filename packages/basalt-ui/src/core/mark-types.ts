@@ -25,6 +25,12 @@ export type MiniBarPoint =
       label?: string | undefined
       /** What the readout says in place of the value ("Failed", "Skipped"). */
       text?: string | undefined
+      /**
+       * A second series stacked on `value`, in `bars` only: `value` is the bar from the baseline in
+       * firm ink, this one the faint part on it. Pass it on every point (`0` for none). Counts only:
+       * a negative `value` takes no stack.
+       */
+      stack?: number | null | undefined
     }
 // A point's readout is its value, then its stamp: its `label`, else its day, else its place (`#8`).
 // `label: ''` adds none, for a `text` that carries its own.
@@ -95,6 +101,12 @@ export type MiniBarsProps = Omit<
     form?: 'bars' | 'ticks' | 'capsules'
     /** The tone drawn quiet, with `neutral`; every other tone is full. Default `good`. */
     common?: Tone
+    /**
+     * The value at the top of the strip, in `bars` and `capsules`: several strips given one `max`
+     * share a scale. An item past it (its stack included) is held there under the off-scale caret.
+     * Default the strip's own peak.
+     */
+    max?: number | undefined
     /** The lit item, at full strength. Default `'last'` for untoned bars, none otherwise. */
     highlight?: number | 'last'
     /**
