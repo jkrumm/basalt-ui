@@ -2,7 +2,7 @@
  * `data-motion="reduced"` for what the stylesheet cannot reach: scrolling and engine animation started
  * from JavaScript (`docs/motion.md`).
  */
-const STILL_SUBTREE = "[data-motion='reduced']"
+export const STILL_SUBTREE = "[data-motion='reduced']"
 
 /** Whether `element` sits in a subtree the app stilled. */
 export const inStillSubtree = (element: Element | null): boolean =>
