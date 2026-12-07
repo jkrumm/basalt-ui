@@ -3,9 +3,10 @@
  * minimal structural surface `shot` uses: the package never imports it at build time.
  */
 import { createRequire } from 'node:module'
-import { join } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 
-import { playwrightInstall } from '../package-manager'
+import { execCommand, playwrightInstall } from '../package-manager'
+import { findPlaywright } from '../playwright-home'
 import type { Scheme } from './types'
 
 /** The line naming the install, for the package manager `dir` uses. */
@@ -98,17 +99,27 @@ export const isPlaywright = (mod: unknown): mod is Playwright => {
   )
 }
 
-export const resolvePlaywright: PlaywrightResolver = (cwd) => {
-  const require = createRequire(join(cwd, 'package.json'))
-  for (const name of ['playwright', 'playwright-core']) {
+const locate = (cwd: string): { found: Playwright; dir: string } | null =>
+  findPlaywright(cwd, (dir, name) => {
     try {
-      const mod: unknown = require(name)
-      if (isPlaywright(mod)) return mod
+      const mod: unknown = createRequire(join(dir, 'package.json'))(name)
+      return isPlaywright(mod) ? mod : null
     } catch {
-      // not installed under this name: try the next
+      return null // not installed under this name here: try the next
     }
-  }
-  return null
+  })
+
+export const resolvePlaywright: PlaywrightResolver = (cwd) => locate(cwd)?.found ?? null
+
+/**
+ * The line a failed launch leads with. Playwright from another workspace package needs its browser
+ * installed from THERE: an `add` in the app would pin a second version.
+ */
+export function launchLine(cwd: string): string {
+  const home = locate(cwd)?.dir
+  if (home === undefined || home === resolve(cwd)) return installLine(cwd)
+  const at = relative(cwd, home) || '.'
+  return `basalt-ui shot found Playwright in ${at} but no browser launched: cd ${at} && ${execCommand(home)} playwright install chromium`
 }
 
 const firstLine = (error: unknown): string =>

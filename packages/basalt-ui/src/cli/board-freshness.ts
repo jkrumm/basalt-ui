@@ -1,11 +1,12 @@
-// Doctor's design-loop section: the stale-board notice and the optional-Playwright probe. A leaf:
-// imports nothing from `./index`. Stat-walk only — never reads a file body, never throws.
+// Doctor's design-loop section: the stale-board notice and the optional-Playwright probe. The notice
+// is a stat-walk only — it never reads a file body, never throws.
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import type { Dirent } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 
 import { playwrightInstall } from './package-manager'
+import { findPlaywright } from './playwright-home'
 
 const LAST_SHOT = join('.basalt', 'last-shot.json')
 const SKIPPED_DIRS = new Set(['node_modules', 'dist', '.git', '.basalt'])
@@ -94,22 +95,22 @@ export function staleBoardNotice(
   return at === null || newest > at ? notice : null
 }
 
-/** Loads `<id>/package.json` from the consumer; throws when unresolvable. Injectable for tests. */
+/** Loads `<id>/package.json` from one directory; throws when unresolvable. */
 export type PackageLoader = (id: string) => { version?: string }
 
-/** The consumer's Playwright version (`playwright`, then `playwright-core`), or null when absent. */
+/** The consumer's Playwright version, found where `shot` finds it, or null when absent. */
 export function playwrightVersion(
   cwd: string,
-  load: PackageLoader = createRequire(resolve(cwd, 'package.json')),
+  loaderAt: (dir: string) => PackageLoader = (dir) => createRequire(resolve(dir, 'package.json')),
 ): string | null {
-  for (const name of ['playwright', 'playwright-core']) {
+  const hit = findPlaywright(cwd, (dir, name) => {
     try {
-      return load(`${name}/package.json`).version ?? 'unknown'
+      return loaderAt(dir)(`${name}/package.json`).version ?? 'unknown'
     } catch {
-      // try the next candidate
+      return null // try the next candidate
     }
-  }
-  return null
+  })
+  return hit?.found ?? null
 }
 
 /** Test seams for {@link designLoopLines}. */

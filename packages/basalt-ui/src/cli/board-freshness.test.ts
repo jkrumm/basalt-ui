@@ -94,18 +94,18 @@ describe('staleBoardNotice', () => {
 
 describe('playwrightVersion', () => {
   it('reports the resolved version', () => {
-    expect(playwrightVersion(dir, () => ({ version: '1.64.1' }))).toBe('1.64.1')
+    expect(playwrightVersion(dir, () => () => ({ version: '1.64.1' }))).toBe('1.64.1')
   })
   it('falls back to playwright-core', () => {
     const load = (id: string) => {
       if (id.startsWith('playwright-core')) return { version: '1.63.0' }
       throw new Error('missing')
     }
-    expect(playwrightVersion(dir, load)).toBe('1.63.0')
+    expect(playwrightVersion(dir, () => load)).toBe('1.63.0')
   })
   it('is null when absent', () => {
     expect(
-      playwrightVersion(dir, () => {
+      playwrightVersion(dir, () => () => {
         throw new Error('missing')
       }),
     ).toBeNull()

@@ -152,7 +152,8 @@ export const USAGE =
   '  One line per part: name, import specifier, use when. --json prints an array of\n' +
   '  {name, useWhen, neverWhen, instead, import, doc}.\n\n' +
   'shot <route…> (--base <url> | --dist <dir>) --out <dir> [--states <list>]\n' +
-  '  Render routes in Chromium (Playwright from YOUR project, a dev dependency) and write\n' +
+  '  Render routes in Chromium (Playwright from YOUR project: playwright, @playwright/test or playwright-core,\n' +
+  '  here or in any workspace package that declares it) and write\n' +
   '  board.html, metrics.json and png/* — every anchor × light/dark × the manifest viewports ×\n' +
   '  rest, hover, focus, keys, tooltip, empty, loading, error. `keys` focuses a chart or row host, presses its\n' +
   '  arrow key twice, shoots the frame and logs the live text and focus; a page error is a named defect, under a URL state too (the state and the stack). An anchor is a data-shot element, else the\n' +
