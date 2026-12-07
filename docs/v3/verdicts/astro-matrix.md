@@ -185,7 +185,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - interval-track: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 - sparkline: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - band-strip: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
-- data-table: Issue 5533: the sparkline's now dot inset (line inset 3 px, points by calc) adds 21-64 B gzip JS to the parts and families that draw a Sparkline
+- data-table: Issue 5451: a string filter spec with options draws a pick
 - static-table: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - table-toolbar: Issue 5357: Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max
 - data-table-body: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
@@ -237,7 +237,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - stepper: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - family ui: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - family cards: Issue 5357: Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max
-- family table: Issue 5533: the sparkline's now dot inset (line inset 3 px, points by calc) adds 21-64 B gzip JS to the parts and families that draw a Sparkline
+- family table: Issue 5451: a string filter spec with options draws a pick
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family page: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
