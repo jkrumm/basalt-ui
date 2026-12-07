@@ -168,7 +168,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - scroll-area: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - resizable: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - virtual-list: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- stat-card: Issue 5533: the sparkline's now dot inset (line inset 3 px, points by calc) adds 21-64 B gzip JS to the parts and families that draw a Sparkline
+- stat-card: the sparkline svg sets its height and width, so its line sits on its plot again
 - stat-group: Issue 5357: Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max
 - bar-list: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - chain-view: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
