@@ -398,6 +398,8 @@ const NOT_PACKAGE_APIS: Readonly<Record<string, string>> = {
   calc: 'CSS function',
   minmax: 'CSS function',
   var: 'CSS function',
+  env: 'CSS function',
+  max: 'CSS function',
   rgb: 'CSS function',
   rgba: 'CSS function',
   hsl: 'CSS function',
