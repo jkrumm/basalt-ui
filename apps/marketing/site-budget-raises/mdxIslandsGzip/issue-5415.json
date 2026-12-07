@@ -1,0 +1,4 @@
+{
+  "by": 200,
+  "reason": "NativeSelect and the chevron are modules of their own, so an island that draws them loads one more chunk each: 386358 B measured in CI (Issue 5415)"
+}
