@@ -12,8 +12,11 @@ import { GROUPED_SMALL_BUTTON, buttonScopeClass, useControlScope } from '../core
  * `sm` icon button also takes 10 px of inline margin under a coarse pointer, so its 44 px wide
  * `::after` sits inside the button's own margin box and adds no scrollable overflow to the scroller
  * it ends (a row of links, a code frame); an `md` icon button keeps its gap and lets the overlay
- * reach into it. `key` and `pad` are the phone-remote sizes: both are at least 56 px, so the 44 px
- * coarse floor is met by the button itself and they draw no `::after`.
+ * reach into it. Outside a fused group, space neighbouring buttons with `gap-2 pointer-coarse:gap-5`
+ * on their flex or grid parent, including when rows wrap: the larger gap keeps both hit areas apart
+ * without changing the drawn buttons. Give a text button narrower than 44 px `pointer-coarse:min-w-11`.
+ * Keep the expanded areas clear of other controls and clipping edges too. `key` and `pad` are the
+ * phone-remote sizes: both are at least 56 px, so they meet the coarse floor without an `::after`.
  *
  * @example
  * buttonVariants({ variant: 'ghost', size: 'sm', shape: 'icon' }) // class string for a non-`Button` element
@@ -164,6 +167,10 @@ export type ButtonProps = BaseProps &
  * @example
  * <Button variant="primary" onClick={save}>Save</Button>
  * <Button shape="icon" aria-label="Close" render={<a href="/home" />} nativeButton={false} />
+ * <div className="flex flex-wrap gap-2 pointer-coarse:gap-5">
+ *   <Button shape="icon" aria-label="Previous" />
+ *   <Button shape="icon" aria-label="Next" />
+ * </div>
  */
 export function Button({
   variant,
