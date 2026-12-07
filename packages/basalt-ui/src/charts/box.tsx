@@ -3,7 +3,7 @@
  * out around. A chart, its pending placeholder and a `ChartCard` fallback all render inside one, so a
  * `<Suspense>` fallback occupies exactly the box the chart will. Knows no engine, no legend, no card.
  */
-import type { CSSProperties, ReactElement, ReactNode } from 'react'
+import type { CSSProperties, ReactElement, ReactNode, Ref } from 'react'
 import { cx } from '../common/props'
 import classes from './chart-box.module.css'
 import { resolveContainerClass } from '../tokens/size-classes'
@@ -105,14 +105,17 @@ export const isShortChart = (height: ChartBoxHeight): boolean =>
 export function ChartBox(props: {
   height?: ChartBoxHeight
   className?: string
+  /** The outer frame element: the engine host reads the app's stilled subtree from it. */
+  ref?: Ref<HTMLDivElement>
   children: ReactNode
 }): ReactElement {
-  const { height, className, children } = props
+  const { height, className, ref, children } = props
   const fill = height === 'fill'
   return (
     // `data-basalt-box` is the hook `ChartCard` uses to tell a chart body from a measured one; a
     // fill box states no height of its own, so it reads `fill` and the card still measures.
     <div
+      ref={ref}
       className={cx(classes.frame, fill && classes.fillFrame)}
       data-basalt-box={fill ? 'fill' : ''}
       {...(isShortChart(height) && { 'data-basalt-chart-short': '' })}

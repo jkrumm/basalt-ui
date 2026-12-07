@@ -59,6 +59,7 @@ export function ArticleProgress({ target }: ArticleProgressProps = {}): ReactEle
       className="pointer-events-none fixed inset-x-0 top-0 z-overlay hidden h-0.5 supports-[animation-timeline:auto]:block"
     >
       <div
+        data-scroll-driven
         className="h-full origin-left bg-brand will-change-transform"
         style={{
           // The resting state until a timeline is in scope: an unresolved name leaves the bar at 0.

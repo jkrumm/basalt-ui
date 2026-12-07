@@ -1,6 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import { prefersStill } from '../common/motion-still'
 
 export type SettingsLayoutProps = {
   /**
@@ -66,8 +67,7 @@ function useRowTarget(target: string | undefined, root: { current: HTMLElement |
     const reveal = (): boolean => {
       const el = root.current === null ? null : findRow(root.current, target)
       if (el === null) return false
-      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })
+      el.scrollIntoView({ block: 'center', behavior: prefersStill(el) ? 'auto' : 'smooth' })
       el.setAttribute('data-flash', '')
       marked = el
       timer = setTimeout(() => {

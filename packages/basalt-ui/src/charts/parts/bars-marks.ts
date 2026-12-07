@@ -275,7 +275,8 @@ type BarMotion<D> = (context: BarMotionContext<D>) =>
 /**
  * The `motion` option of every bar mark of a chart whose series carry `enterDelay`. Only the enter is
  * timed (the chart's own `motion` is off, so nothing else moves): a datum with no delay, or a bad one,
- * is drawn at once. The engine's renderer honours reduced motion itself.
+ * is drawn at once. The engine's renderer honours the reduced-motion setting
+ * itself; the host draws a chart under `data-motion="reduced"` without it.
  */
 export function barMotion<D>(delayOf: ((d: D, key: string) => number | undefined) | undefined): {
   motion?: BarMotion<D>

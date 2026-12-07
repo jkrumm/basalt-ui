@@ -29,6 +29,7 @@ import type { PlotSizes } from './core/plot-context'
 import { boxHeightAt, ChartBox } from './box'
 import type { ChartBoxHeight } from './box'
 import { useServerFrame } from './sizing'
+import { inStillSubtree } from '../common/motion-still'
 import { measureChartText } from './text-measure'
 import { isRich } from './core/rich-tooltip'
 import { RichTooltipBody } from './tooltip-body'
@@ -99,6 +100,23 @@ function useMotionRenderer(wanted: boolean): MotionRenderer | null {
 }
 
 const subscribeNever = (): (() => void) => () => {}
+/** Tells when the app sets or lifts `data-motion` anywhere in the document. */
+function subscribeStill(onChange: () => void): () => void {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, { subtree: true, attributeFilter: ['data-motion'] })
+  return () => observer.disconnect()
+}
+/**
+ * Whether the app stilled the subtree this chart sits in. The engine's motion renderer reads only the
+ * media query, so a stilled chart is drawn by the static one. Watches only for a chart that `enters`.
+ */
+function useStillBox(box: HTMLElement | null, enters: boolean): boolean {
+  return useSyncExternalStore(
+    enters ? subscribeStill : subscribeNever,
+    () => inStillSubtree(box),
+    () => false,
+  )
+}
 /** `true` on the server and through the hydration pass, `false` from the first client render on. */
 const useServerPass = (): boolean =>
   useSyncExternalStore(
@@ -145,8 +163,12 @@ export function ChartEngine({
   const frame = useServerFrame()
   const serverPass = useServerPass()
   const serverHeight = serverPass ? (boxHeightAt(height, frame.width) ?? frame.height) : undefined
-  // The server and the hydration pass draw the final picture; the client takes the motion renderer.
-  const motionRenderer = useMotionRenderer(enters && !serverPass)
+  // The server and the hydration pass draw the final picture; the client takes the motion renderer,
+  // once the box is mounted and unless the app stilled it.
+  const [box, setBox] = useState<HTMLDivElement | null>(null)
+  const still = useStillBox(box, enters)
+  const animates = enters && !serverPass && !still
+  const motionRenderer = useMotionRenderer(animates && box !== null)
   const props: ChartCommon = {
     definition,
     ariaLabel,
@@ -162,16 +184,13 @@ export function ChartEngine({
     ...(isRich(definition) && { renderTooltipBody: richBody }),
     style: coarse ? COARSE_STYLE : HOST_STYLE,
   }
-  if (enters && !serverPass) {
-    return (
-      <ChartBox height={height}>
-        {motionRenderer !== null && <RendererChart {...props} renderer={motionRenderer} />}
-      </ChartBox>
-    )
-  }
   return (
-    <ChartBox height={height}>
-      <Chart {...props} />
+    <ChartBox height={height} ref={setBox}>
+      {animates ? (
+        motionRenderer !== null && <RendererChart {...props} renderer={motionRenderer} />
+      ) : (
+        <Chart {...props} />
+      )}
     </ChartBox>
   )
 }

@@ -66,3 +66,17 @@ describe('CSS motion presets under reduced motion', () => {
     }
   })
 })
+
+describe('data-motion="reduced"', () => {
+  for (const sheet of ['tailwind.css', 'static.css', 'typography.css'] as const) {
+    test(`${sheet} removes what zeroed tokens leave behind`, () => {
+      const css = generated[sheet]
+      expect(css).toContain(
+        "[data-motion='reduced'] *:not(:-webkit-autofill, [data-scroll-driven])",
+      )
+      expect(css).toContain('animation: none !important;')
+      expect(css).toContain('transition: none !important;')
+      expect(css).toContain(":root[data-motion='reduced']::view-transition-old(*)")
+    })
+  }
+})
