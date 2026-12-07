@@ -5,7 +5,7 @@ never when: 'the figure stands alone as a card (use a stat card) or the rows are
 instead: [StatCard, RowList]
 subpath: basalt-ui/cards
 peers: []
-slots: [stat-base, stat-caption, stat-cell, stat-chart, stat-empty, stat-figure, stat-foot, stat-meter, stat-row, stat-swatch, stat-target]
+slots: [stat-base, stat-caption, stat-cell, stat-chart, stat-empty, stat-figure, stat-foot, stat-meter, stat-row, stat-row-trend, stat-swatch, stat-target]
 ---
 
 # StatCell
@@ -13,7 +13,9 @@ slots: [stat-base, stat-caption, stat-cell, stat-chart, stat-empty, stat-figure,
 One cell of a `StatGroup`, or a lone cell on its own tracks: a caption (icon, title, subtitle,
 definition glyph), the figure with its verdict, the delta pill on the line under it beside the base
 it names ("vs prior 7 days", from `delta.label`), then the meter, chart, rows and foot line it
-declares. Inside a group its tracks are shared with its neighbours; a track a cell does
+declares. A row with `points` draws them as a micro trend between its label and its value, and a
+cell with such a row takes a whole line of a group two tracks wide (a phone).
+Inside a group its tracks are shared with its neighbours; a track a cell does
 not declare is left empty, and one nobody declares collapses. It owns its height at every phase
 and its loading skeleton draws the declared shape; `chart` is called only in `ready` and `stale`,
 in a 28 px box.
@@ -60,7 +62,7 @@ StatCell(props: StatCellProps): ReactElement
   unit="%"
   status={{ tone: 'good', label: 'Optimal' }}
   meter={{ sentence: 'Recovery 82 of 100', value: 82, max: 100 }}
-  rows={[{ label: 'HRV', value: '64 ms' }, { label: 'Resting', value: '48 bpm' }]}
+  rows={[{ label: 'HRV', value: '64 ms', points: hrv }, { label: 'Resting', value: '48 bpm' }]}
   phase={query}
 />
 ```

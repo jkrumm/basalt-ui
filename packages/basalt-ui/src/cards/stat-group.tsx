@@ -43,13 +43,17 @@ export type StatGroupProps = {
 }
 
 /**
- * Two tracks and an odd count leave the last cell alone on its line beside a dead half cell: the
- * first cell takes both tracks of the first line instead (a lone cell counts too), so every line
- * is full. `of [data-slot=stat-cell]` counts the cells only, not the group's message, and the rule
- * applies from `@narrow` (two tracks) to `@regular`, where the tracks turn auto-fit.
+ * The two tracks of a narrow container (`@narrow` to `@regular`, where the tracks turn auto-fit). A
+ * cell whose rows carry a micro trend takes a whole line: half a phone cuts the row's label or value.
+ * Two tracks and an odd count of the other cells leave one alone beside a dead half cell: the first of
+ * them takes a whole line (a lone cell counts too), and the dense flow fills the gap a wide cell would
+ * leave, so every line is full. `of [data-slot=stat-cell]` counts the cells only, not the group's message.
  */
-const ODD_FIRST_SPANS =
-  '@narrow:@max-regular:[&>[data-slot=stat-cell]:first-child:nth-last-child(odd_of_[data-slot=stat-cell])]:col-span-2'
+const TWO_TRACKS = cn(
+  '@narrow:@max-regular:grid-flow-row-dense',
+  '@narrow:@max-regular:[&>[data-row-trend]]:col-span-2',
+  '@narrow:@max-regular:[&>[data-slot=stat-cell]:nth-child(1_of_[data-slot=stat-cell]:not([data-row-trend])):nth-last-child(odd_of_[data-slot=stat-cell]:not([data-row-trend]))]:col-span-2',
+)
 
 /**
  * Every cell's tracks are one set of rows: ten, in the order caption, figure, the delta with its base,
@@ -62,7 +66,7 @@ const ODD_FIRST_SPANS =
  */
 const STRIP = cn(
   'relative -mt-px -ml-px grid grid-cols-1 @narrow:grid-cols-2 @regular:grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))]',
-  ODD_FIRST_SPANS,
+  TWO_TRACKS,
 )
 
 /**
@@ -72,7 +76,7 @@ const STRIP = cn(
  */
 const CARDS = cn(
   'relative grid -mx-1 -mt-1 -mb-4 grid-cols-1 p-1 gap-x-3 @narrow:grid-cols-2 @regular:grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]',
-  ODD_FIRST_SPANS,
+  TWO_TRACKS,
 )
 
 /**

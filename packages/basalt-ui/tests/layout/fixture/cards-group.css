@@ -8,4 +8,5 @@
 @source '../../../src/ui';
 @source '../../../src/core/panel.tsx';
 @source '../../../src/cards';
+@source '../../../src/core/spark';
 @source '../../../src/core/{frame-head,frame-regions,frame-figure,info-hint}.tsx';

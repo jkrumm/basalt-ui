@@ -20,6 +20,7 @@ import { DeltaBadge } from '../ui/badge'
 import { InfoGlyph } from '../core/info-hint'
 import { cardVariants } from '../ui/card'
 import { Meter } from '../ui/meter'
+import { Sparkline } from '../core/spark/sparkline'
 import type { CardTarget, StatCellProps as ContractProps, StatRow } from './contract'
 import { StatusMark, formatValue, useStaleText } from './stat-card-parts'
 import {
@@ -38,6 +39,8 @@ export type StatCellProps = ContractProps
 
 /** The chart box: the one track a cell gives a trend. */
 const CHART_HEIGHT = 28
+/** A row's micro trend: inside the row's 20 px track, so a row with one is as tall as any other. */
+const ROW_TREND_HEIGHT = 16
 
 // One class string per track, written out so the scanner sees each. The figure's 4 px top padding keeps its text box (taller than its line at the display size) clear of the caption above. A track holds one fixed height
 // whatever the phase, so a loading, empty or error cell is exactly as tall as a ready one. The figure
@@ -111,7 +114,9 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
  * One cell of a `StatGroup`, or a lone cell on its own tracks: a caption (icon, title, subtitle,
  * definition glyph), the figure with its verdict, the delta pill on the line under it beside the base
  * it names ("vs prior 7 days", from `delta.label`), then the meter, chart, rows and foot line it
- * declares. Inside a group its tracks are shared with its neighbours; a track a cell does
+ * declares. A row with `points` draws them as a micro trend between its label and its value, and a
+ * cell with such a row takes a whole line of a group two tracks wide (a phone).
+ * Inside a group its tracks are shared with its neighbours; a track a cell does
  * not declare is left empty, and one nobody declares collapses. It owns its height at every phase
  * and its loading skeleton draws the declared shape; `chart` is called only in `ready` and `stale`,
  * in a 28 px box.
@@ -137,7 +142,7 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
  *   unit="%"
  *   status={{ tone: 'good', label: 'Optimal' }}
  *   meter={{ sentence: 'Recovery 82 of 100', value: 82, max: 100 }}
- *   rows={[{ label: 'HRV', value: '64 ms' }, { label: 'Resting', value: '48 bpm' }]}
+ *   rows={[{ label: 'HRV', value: '64 ms', points: hrv }, { label: 'Resting', value: '48 bpm' }]}
  *   phase={query}
  * />
  */
@@ -311,6 +316,8 @@ export function StatCell(props: StatCellProps): ReactElement {
   const targeted = href !== undefined || onClick !== undefined
   const element = {
     ...common,
+    // Read from the props, so the group's lines hold in every phase.
+    ...(rows.some((row) => row.points !== undefined) && { 'data-row-trend': '' }),
     ...(targeted && { 'data-context-trigger': '' }),
   }
   const targetMenu = targeted && (
@@ -446,9 +453,20 @@ function ChartSlot({ slot, box }: { slot: BoxSlot; box: Box }): ReactNode {
 function Row({ row }: { row: StatRow }): ReactElement {
   const numbers = useFormat()
   const value = typeof row.value === 'number' ? formatValue(row.value, numbers) : row.value
+  const trend = row.points !== undefined
   return (
-    <div className="flex h-full min-w-0 items-center gap-2 text-xs">
-      <span className="min-w-0 flex-1 truncate text-muted-foreground">{row.label}</span>
+    <div className={cn('flex h-full min-w-0 items-center text-xs', trend ? 'gap-1.5' : 'gap-2')}>
+      <span className={cn('min-w-0 truncate text-muted-foreground', !trend && 'flex-1')}>
+        {row.label}
+      </span>
+      {/* The trend takes what the label and the value leave, so it gives way before either is cut. */}
+      {row.points !== undefined && (
+        <span data-slot="stat-row-trend" className="flex min-w-4 flex-1 justify-end">
+          <span className="block w-full max-w-16">
+            <Sparkline points={row.points} height={ROW_TREND_HEIGHT} sentence={row.label} />
+          </span>
+        </span>
+      )}
       {row.bar !== undefined && (
         <span aria-hidden="true" className="block h-1 w-10 shrink-0 rounded-full bg-selected">
           <span
