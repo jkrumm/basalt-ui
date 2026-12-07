@@ -142,6 +142,7 @@ describe('search row', () => {
     expect(search.hasAttribute('data-slot')).toBe(true)
     expect(search.getAttribute('data-slot')).toBe('shell-rail-search')
     expect(search.querySelectorAll('[data-slot="kbd"]')).toHaveLength(2)
+    expect(search.querySelector('[aria-hidden="true"] [data-slot="kbd"]')).not.toBeNull()
     fireEvent.click(search)
     expect(onOpen).toHaveBeenCalledTimes(1)
     const rows = [...document.querySelectorAll('[data-slot="shell-rail-row"]')]
