@@ -20,7 +20,13 @@ import { isApplePlatform } from '../../core/chord'
 import { ChordKeys } from '../../core/chord-keys'
 import { LabelText } from '../../core/label-text'
 import { useChordBindings, usePaletteKeys } from './bindings'
-import { SHELL_PALETTE, commandLabel, groupName, paletteName } from './define-commands'
+import {
+  SHELL_PALETTE,
+  SHELL_TOGGLE_RAIL,
+  commandLabel,
+  groupName,
+  paletteName,
+} from './define-commands'
 import type { CommandSet } from './define-commands'
 import { openResult, rememberRecent, useSourceRows } from './palette-sources'
 import type { PaletteSource, ShownResult } from './palette-sources'
@@ -171,11 +177,14 @@ export function CommandPalette({
 
   const rows = useMemo<readonly PaletteItem[]>(() => {
     if (!open) return []
+    // Toggle sidebar acts on the rail: with no shell, or in the top layout that draws none, it is not listed.
+    const railDrawn = rail !== null && rail.drawn !== false
     const listed = runnable.filter(
       (item) =>
         item.listed !== false &&
         item.enabled?.() !== false &&
-        (item.area === undefined || item.area === area),
+        (item.area === undefined || item.area === area) &&
+        (item.id !== SHELL_TOGGLE_RAIL || railDrawn),
     )
     // Built-in labels and groups are translated before the rank, so a reader finds them by the
     // words the list shows.
@@ -185,7 +194,7 @@ export function CommandPalette({
       ...(item.group !== undefined && { group: groupName(t, item.group) }),
     }))
     return rank(query, shown)
-  }, [open, runnable, area, rank, query, t])
+  }, [open, runnable, area, rail, rank, query, t])
 
   const choose = (item: PaletteItem): void => {
     setOpen(false)

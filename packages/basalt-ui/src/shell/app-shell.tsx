@@ -291,6 +291,7 @@ export function AppShell<N extends DefinedNav>({
 
   const sizeClass = useSizeClass()
   const rail = useRailState(storageKey, sizeClass)
+  const railControl = useMemo(() => ({ ...rail, drawn: !top }), [rail, top])
   const railWidth = useRailWidthState(storageKey)
   const favoritesApi = useFavoritesApi(favorites, storageKey)
   const claim = readAsideClaim(asideNode)
@@ -366,7 +367,7 @@ export function AppShell<N extends DefinedNav>({
 
   return (
     <ChromeHost chrome={chrome} host={shellHost.host}>
-      <RailControlProvider value={rail}>
+      <RailControlProvider value={railControl}>
         <RailWidthProvider value={railWidth}>
           <FavoritesContext value={top ? null : favoritesApi}>
             <ShellOverlayContext value={overlaySlot}>

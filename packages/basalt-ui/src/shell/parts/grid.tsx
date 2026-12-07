@@ -75,6 +75,8 @@ export type RailControl = {
    * where the part sits in the top layout's header (`bottom`), so it never lands on the next tool.
    */
   readonly popupSide?: 'right' | 'bottom'
+  /** Whether a rail part is drawn in this shell: false in the top layout, which draws none. */
+  readonly drawn?: boolean
 }
 
 export const RAIL_EXPANDED_PX = 240
