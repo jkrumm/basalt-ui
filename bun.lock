@@ -70,7 +70,7 @@
         "@types/react-dom": "^19.3.0",
         "@typescript/native": "npm:typescript@7.0.2",
         "@vitejs/plugin-react": "^6.1.1",
-        "basalt-config": "^1.1.1",
+        "basalt-config": "^1.1.2",
         "motion": "14.14.0",
         "oxfmt": "0.80.0",
         "oxlint": "1.95.0",
@@ -107,7 +107,7 @@
         "@types/react": "^19.2.13",
         "@types/react-dom": "^19.2.3",
         "@typescript/native": "npm:typescript@7.0.2",
-        "basalt-config": "^1.1.1",
+        "basalt-config": "^1.1.2",
         "oxfmt": "0.80.0",
         "oxlint": "1.95.0",
         "postcss-html": "2.0.1",
@@ -156,7 +156,7 @@
         "@typescript/native": "npm:typescript@7.0.2",
         "@vitejs/plugin-react": "^6.1.1",
         "ai": "7.0.166",
-        "basalt-config": "^1.1.1",
+        "basalt-config": "^1.1.2",
         "motion": "14.14.0",
         "oxfmt": "0.80.0",
         "oxlint": "1.95.0",
@@ -212,7 +212,7 @@
     },
     "packages/basalt-ui": {
       "name": "basalt-ui",
-      "version": "3.1.0",
+      "version": "3.16.1",
       "bin": {
         "basalt-ui": "./bin/basalt-ui.mjs",
       },
@@ -260,7 +260,7 @@
         "@types/react-dom": "^19.3.0",
         "@typescript/native": "npm:typescript@7.0.2",
         "ai": "7.0.166",
-        "basalt-config": "1.1.1",
+        "basalt-config": "1.1.2",
         "eslint": "10.14.0",
         "motion": "14.14.0",
         "oxfmt": "0.80.0",
@@ -1688,7 +1688,7 @@
 
     "balanced-match": ["balanced-match@4.0.4", "", {}, "sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA=="],
 
-    "basalt-config": ["basalt-config@1.1.1", "", {}, "sha512-Z8Mo3d0WHtIa592FWVhbCv0znPaHV+G/AeLGKzqK6MB6p6lQ/adb7nNmJOwubo1nuO03L1hhksHQWo722Oumdg=="],
+    "basalt-config": ["basalt-config@1.1.2", "", {}, "sha512-SOgZ8aC2Z2Xz+UcDrgkPbe6NFfP4i/jUVvpO9zyv8Ip7LutCU3zxmACge77NR+n/wGovsgKolqnRxH6XPbHTFg=="],
 
     "basalt-ui": ["basalt-ui@workspace:packages/basalt-ui"],
 
