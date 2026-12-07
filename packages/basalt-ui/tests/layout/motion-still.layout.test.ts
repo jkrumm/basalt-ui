@@ -80,6 +80,15 @@ const animations = (page: LayoutPage): Promise<string[]> =>
     })
   })
 
+const barHeights = (page: LayoutPage, id: string): Promise<number[]> =>
+  page.raw.evaluate(
+    (testid) =>
+      [...document.querySelectorAll(`[data-testid="${testid}"] svg rect`)]
+        .map((bar) => Math.round(bar.getBoundingClientRect().height))
+        .filter((height) => height > 1),
+    id,
+  )
+
 async function change(page: LayoutPage, menu: boolean): Promise<string[]> {
   const seen = await animations(page)
   await page.raw.hover('[data-testid="ms-change"]')
@@ -104,8 +113,11 @@ layout('data-motion="reduced" with the system setting off', () => {
 
   test('on <html>, nothing is in getAnimations() and the bars are drawn at once', async () => {
     const page = await open('html')
+    // Every bar waits 2 s to arrive: the same boxes as the chart with no arrival means none waited.
+    const timed = await barHeights(page, 'ms-enters')
+    expect(timed.length).toBeGreaterThanOrEqual(4)
+    expect(timed).toEqual(await barHeights(page, 'ms-bars'))
     expect(await change(page, true)).toEqual([])
-    expect(await page.raw.locator('[data-testid="ms-enters"] svg rect').count()).toBeGreaterThan(0)
   })
 
   test('on a subtree, what stays inside it holds still', async () => {

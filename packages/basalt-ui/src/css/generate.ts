@@ -20,6 +20,7 @@ import {
 import { MOTION_ENTER_FROM } from '../tokens/motion'
 import { SITE_TEXT_STEPS } from '../tokens/site-text'
 import type { MotionPresetName } from '../tokens/motion'
+import { STILL_SUBTREE } from '../common/motion-still'
 
 export type CssFileName =
   | 'tokens.css'
@@ -105,21 +106,19 @@ export const ENTER_KEYFRAMES =
  * moves. The view-transition pseudo-elements hang off the root, so only `<html data-motion="reduced">`
  * reaches them, in a rule of their own: an engine without them drops the whole selector list.
  */
-const STILL_AT = "[data-motion='reduced']"
-
 const STILL_RULES =
   [
-    STILL_AT,
-    `${STILL_AT}::before`,
-    `${STILL_AT}::after`,
-    `${STILL_AT} *:not(:-webkit-autofill, [data-scroll-driven])`,
-    `${STILL_AT} ::before`,
-    `${STILL_AT} ::after`,
-    `${STILL_AT} ::backdrop`,
+    STILL_SUBTREE,
+    `${STILL_SUBTREE}::before`,
+    `${STILL_SUBTREE}::after`,
+    `${STILL_SUBTREE} *:not(:-webkit-autofill, [data-scroll-driven])`,
+    `${STILL_SUBTREE} ::before`,
+    `${STILL_SUBTREE} ::after`,
+    `${STILL_SUBTREE} ::backdrop`,
   ].join(',\n') +
   ' {\n  animation: none !important;\n  transition: none !important;\n  scroll-behavior: auto !important;\n}\n' +
   ['group', 'old', 'new']
-    .map((part) => `:root${STILL_AT}::view-transition-${part}(*)`)
+    .map((part) => `:root${STILL_SUBTREE}::view-transition-${part}(*)`)
     .join(',\n') +
   ' {\n  animation: none !important;\n}\n'
 
