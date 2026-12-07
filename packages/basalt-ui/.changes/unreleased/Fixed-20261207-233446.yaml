@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`basalt/import-boundary` accepts TanStack Query''s persist client and persisters, so the first-paint cache snapshot recipe lints clean without a waiver.'
+time: 2026-12-07T23:34:46.932651+01:00
+custom:
+    Issues: "5562"

@@ -31,6 +31,7 @@ type Exports = Record<string, string | { import?: string } | null>
 
 /** Backticked names that are not package exports: third-party or platform names only, never a missing name. */
 export const NON_EXPORT_NAMES: ReadonlyMap<string, string> = new Map<string, string>([
+  ['PersistQueryClientProvider', '@tanstack/react-query-persist-client'],
   ...['useState', 'useMemo', 'useCallback'].map((name): [string, string] => [name, 'react']),
   ...['Intl', 'Date', 'Infinity', 'TypeError'].map((name): [string, string] => [
     name,

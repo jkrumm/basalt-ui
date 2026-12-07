@@ -75,7 +75,11 @@ export const ENGINE_FAMILIES: readonly string[] = ['scales/', 'transform/']
 
 const ENGINE = '@tanstack/charts'
 
-/** Packages whose import is a persistence route of its own (any specifier). */
+/**
+ * Packages whose import is a persistence route of its own (any specifier). TanStack Query's persist
+ * client and persisters are not here: they snapshot the query cache for the first paint, which
+ * `persisted(key)` (one keyed value) cannot hold, and the live recipe composes them.
+ */
 const STORAGE_PACKAGES: ReadonlySet<string> = new Set([
   'use-local-storage',
   'use-local-storage-state',
@@ -83,9 +87,6 @@ const STORAGE_PACKAGES: ReadonlySet<string> = new Set([
   'redux-persist',
   'zustand-persist',
   '@nanostores/persistent',
-  '@tanstack/query-sync-storage-persister',
-  '@tanstack/query-async-storage-persister',
-  '@tanstack/react-query-persist-client',
   'idb-keyval',
   'localforage',
 ])
