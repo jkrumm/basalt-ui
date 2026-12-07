@@ -1,0 +1,5 @@
+kind: Added
+body: 'MailList: selection is optional (without onSelectedChange the list has no checkbox, no x key and no bulk bar), and unreadLabel names the unread mark in each row''s accessible name.'
+time: 2026-12-07T23:54:21.516021+01:00
+custom:
+    Issues: "5603"

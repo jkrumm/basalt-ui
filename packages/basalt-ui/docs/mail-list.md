@@ -12,18 +12,19 @@ slots: [mail-list, mail-list-bulk, mail-list-header, mail-row, mail-row-actions,
 
 A mailbox's list: each row a face (the organisation as a corner badge), the sender, a star, the
 time, the subject, a snippet and the record it is about; an unread row carries a dot and the
-heavier weight. The face turns into a checkbox while the row is hovered or holds focus, and on
+heavier weight. With `onSelectedChange`, the face turns into a checkbox while the row is hovered or holds focus, and on
 every row while any is selected; the selection is the caller's, and `bulk` floats at the foot
 inside the list's box. Rows sit under sticky period headers and are windowed, so a mailbox of
 thousands mounts a screenful. ArrowUp, ArrowDown, Home and End move between rows; `x` selects
-the focused one. The list fills its parent's height and scrolls itself: place it in a bounded
+the focused one. Without `onSelectedChange` the list has no selection: no checkbox, no `x`, no `bulk`.
+The list fills its parent's height and scrolls itself: place it in a bounded
 pane (`SplitPage scroll="panes"`).
 Context menu: a right click or a long press on a row lists its `actions`, then Open.
 
 ## Signature
 
 ```ts
-MailList({ label, items, now, weekStartsOn, active, onActiveChange, selected, onSelectedChange, onStar, actions, virtual, bulk, phase, empty, }: MailListProps): ReactElement
+MailList({ label, items, now, weekStartsOn, active, onActiveChange, selected, onSelectedChange, unreadLabel, onStar, actions, virtual, bulk, phase, empty, }: MailListProps): ReactElement
   phase?: Phase | QueryStateLike
   empty?: Empty | null
   label: string  // Names the list for assistive tech: the folder (`Inbox`)
@@ -32,8 +33,9 @@ MailList({ label, items, now, weekStartsOn, active, onActiveChange, selected, on
   weekStartsOn?: 0 | 2 | 3 | 1 | 4 | 5 | 6  // The first day of the week for the This week header, 0 for Sunday
   active?: string | null  // The id shown in the reader: its row is marked current
   onActiveChange: (id: string) => void  // A click, Enter or Space on a row
-  selected: readonly string[]  // The selected ids
-  onSelectedChange: (ids: readonly string[]) => void
+  selected?: readonly string[]  // The selected ids
+  onSelectedChange?: ((ids: readonly string[]) => void)  // Makes the selection
+  unreadLabel?: string  // The word the unread mark carries in a row's accessible name, in place of "Unread"
   onStar?: ((item: MailItem, starred: boolean) => void)  // Draws the star as a button
   actions?: readonly MailRowAction[]  // At most three actions on the hovered or focused row (archive, mark unread)
   virtual: VirtualLike  // The window the rows render through: `VirtualList` from `basalt-ui/ui/virtual-list`, passed in so `./cards` needs no virtual peer
