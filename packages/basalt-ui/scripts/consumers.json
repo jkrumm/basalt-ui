@@ -2,6 +2,7 @@
   "de": "basalt-ui:apps/playground/src/demo/i18n.ts (the playground language switch loads the pack the reader picks)",
   "es": "basalt-ui:apps/playground/src/demo/i18n.ts (the playground language switch loads the pack the reader picks)",
   "fr": "basalt-ui:apps/playground/src/demo/i18n.ts (the playground language switch loads the pack the reader picks)",
+  "ptBR": "free-planning-poker:apps/room/src/basalt-root.tsx (the room in pt-BR passes the pack to the provider; basalt-ui#5447)",
   "zhHans": "basalt-ui:apps/playground/src/demo/i18n.ts (the playground language switch loads the pack the reader picks)",
   "CardFigure": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the quota frame built by hand from the card kit)",
   "CardFooter": "basalt-ui:apps/playground/src/routes/kit/frames.tsx (the quota frame built by hand from the card kit)",

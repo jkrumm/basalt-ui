@@ -20,8 +20,8 @@ export type BasaltIntlProps = {
   timeZone?: string | undefined
   /**
    * Overrides over the English defaults, by key; a missing key keeps its English text. A whole
-   * language is a shipped pack with its `locale`: `de`, `es`, `fr` and `zhHans` from
-   * `basalt-ui/messages/{de,es,fr,zh-hans}` (`locale="zh-Hans"`). Import the one the reader needs
+   * language is a shipped pack with its `locale`: `de`, `es`, `fr`, `ptBR` and `zhHans` from
+   * `basalt-ui/messages/{de,es,fr,pt-br,zh-hans}` (`locale="zh-Hans"`). Import the one the reader needs
    * (`await import('basalt-ui/messages/de')` to switch), so an app that imports none ships none;
    * spread it under your own overrides: `{ ...de, 'common.save': 'Sichern' }`.
    */

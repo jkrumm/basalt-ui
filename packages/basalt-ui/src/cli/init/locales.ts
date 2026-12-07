@@ -68,12 +68,15 @@ export function keptCatalogs(
 
 const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-/** The language a tag reads words in: its base language, and `zh-hans` for Chinese in the simplified script (`zh`, `zh-CN`, not `zh-TW`). */
+/**
+ * The language a tag reads words in: its base language, `zh-hans` for Chinese in the simplified
+ * script (`zh`, `zh-CN`, not `zh-TW`) and `pt-br` for Brazilian Portuguese (`pt`, `pt-BR`, not `pt-PT`).
+ */
 const languageOf = (locale: string): string => {
   const language = locale.toLowerCase().split('-')[0] ?? locale
-  return language === 'zh' && new Intl.Locale(locale).maximize().script === 'Hans'
-    ? 'zh-hans'
-    : language
+  if (language === 'zh' && new Intl.Locale(locale).maximize().script === 'Hans') return 'zh-hans'
+  if (language === 'pt' && new Intl.Locale(locale).maximize().region === 'BR') return 'pt-br'
+  return language
 }
 
 /** A declared language tag as the package's own message pack names it, for the languages it ships. */
@@ -81,6 +84,7 @@ const PACKS: Readonly<Record<string, { specifier: string; key: string }>> = {
   de: { specifier: 'basalt-ui/messages/de', key: 'de' },
   es: { specifier: 'basalt-ui/messages/es', key: 'es' },
   fr: { specifier: 'basalt-ui/messages/fr', key: 'fr' },
+  'pt-br': { specifier: 'basalt-ui/messages/pt-br', key: 'ptBR' },
   'zh-hans': { specifier: 'basalt-ui/messages/zh-hans', key: 'zhHans' },
 }
 

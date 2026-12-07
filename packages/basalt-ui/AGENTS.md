@@ -33,6 +33,7 @@ Everything else is internal: `./guard`, `./data/virtual`, `./llms.txt` and `./pa
 | `basalt-ui/messages/de`      | headless      |
 | `basalt-ui/messages/es`      | headless      |
 | `basalt-ui/messages/fr`      | headless      |
+| `basalt-ui/messages/pt-br`   | headless      |
 | `basalt-ui/messages/zh-hans` | headless      |
 | `basalt-ui/shell`            | ui            |
 | `basalt-ui/lint`             | build-tooling |

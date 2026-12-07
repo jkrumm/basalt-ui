@@ -1,0 +1,5 @@
+{
+  "by": 4,
+  "consumer": "free-planning-poker (Issue 5447): `init --locales` reads `pt` and `pt-BR` as the pt-br pack (cli/init/locales.ts)",
+  "repo": "free-planning-poker"
+}

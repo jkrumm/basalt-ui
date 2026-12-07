@@ -1997,6 +1997,17 @@ describe('init --locales: a bilingual scaffold passes its own gate', () => {
     expect(keptCatalogs(['apps/*/{locale}.po'], 'apps/web')).toEqual(['apps/*/{locale}.po'])
   })
 
+  it('reads a Brazilian tag as the pt-br pack and leaves European Portuguese untranslated', async () => {
+    const dir = createVite()
+    const { log } = await runInit(['--profile', 'app', '--root', 'src', '--locales', 'en,pt'], dir)
+    expect(read(dir, 'src/locales/pt.po')).toContain('msgstr "Início"')
+    expect(read(dir, 'src/lib/i18n.ts')).toContain(
+      "'pt': () => import('basalt-ui/messages/pt-br').then((pack) => pack.ptBR)",
+    )
+    expect(log).not.toContain("translate the seeds' messages")
+    expect(untranslated(['en', 'pt-BR', 'pt-PT'])).toEqual(['pt-PT'])
+  })
+
   it('produces no diff on a second run, and keeps an edited catalogue', async () => {
     const dir = createVite()
     expect((await runInit(argv, dir)).code).toBe(0)
