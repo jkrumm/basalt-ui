@@ -58,6 +58,11 @@ describe('Playwright in a workspace', () => {
     )
   })
 
+  it('names the playwright-core bin when only the core is installed', () => {
+    pkg('.', 'playwright-core')
+    expect(launchLine(root)).toContain('npx playwright-core install chromium')
+  })
+
   it('is null when no package of the workspace declares it', () => {
     const app = workspace()
     put('e2e/package.json', '{}')
