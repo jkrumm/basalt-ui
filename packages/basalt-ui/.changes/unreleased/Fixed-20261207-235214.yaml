@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'The command palette lists Toggle sidebar only where a rail is drawn: not without an AppShell, nor in the top layout.'
-time: 2026-12-07T23:52:14.305383+01:00
-custom:
-    Issues: "5597"

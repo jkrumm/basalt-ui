@@ -1,5 +1,0 @@
-kind: Fixed
-body: MiniBars and Sparkline in a narrow chart box show the whole focused reading and keep the end labels clear of the focus ring; a failed EventList names itself in its error.
-time: 2026-12-07T21:16:21.680626+01:00
-custom:
-    Issues: "5468"

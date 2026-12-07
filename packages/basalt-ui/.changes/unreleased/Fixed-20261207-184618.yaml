@@ -1,5 +1,0 @@
-kind: Fixed
-body: A Sparkline's now dot stays inside its plot box, on the line's last point, at every width.
-time: 2026-12-07T18:46:18.755779+01:00
-custom:
-    Issues: "5533"

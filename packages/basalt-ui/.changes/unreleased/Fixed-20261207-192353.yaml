@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'Every `c.meter` track in a column has one length: the readout beside it keeps the width of the scale''s end, not of its own value.'
-time: 2026-12-07T19:23:53.898132+01:00
-custom:
-    Issues: "5448"

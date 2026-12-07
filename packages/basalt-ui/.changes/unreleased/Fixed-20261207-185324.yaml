@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`basalt-ui doctor` and an eject --adopt no longer report a dropped data-slot on an unedited `card` or `info-hint` eject: a slot a core module renders counts as kept when the ejected file imports that module.'
-time: 2026-12-07T18:53:24.113817+01:00
-custom:
-    Issues: "5442"

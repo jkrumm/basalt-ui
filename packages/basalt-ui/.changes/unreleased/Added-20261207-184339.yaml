@@ -1,5 +1,0 @@
-kind: Added
-body: basalt() takes app.statusBarStyle ('default', 'black' or 'black-translucent') for the iOS apple-mobile-web-app-status-bar-style meta; the default is unchanged.
-time: 2026-12-07T18:43:39.866208+01:00
-custom:
-    Issues: "5532"

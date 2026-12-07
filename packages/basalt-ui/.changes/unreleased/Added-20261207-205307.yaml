@@ -1,5 +1,0 @@
-kind: Added
-body: A StatCell row takes points and draws them as a micro trend between its label and value. On a phone a cell with such a row takes a whole line of its StatGroup.
-time: 2026-12-07T20:53:07.207196+01:00
-custom:
-    Issues: "5462"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: A spec on a string field with options and no as now draws a select, and its filter pill prints the picked option's label instead of the raw value. A page bar with a single enum filter puts it behind the Filters button on a narrow page, so the view tabs stay visible on a phone.
-time: 2026-12-07T19:37:40.263683+01:00
-custom:
-    Issues: 5451 5503

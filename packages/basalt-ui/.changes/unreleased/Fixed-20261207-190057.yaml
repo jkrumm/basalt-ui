@@ -1,5 +1,0 @@
-kind: Fixed
-body: data-motion="reduced" now stops every CSS animation, transition and smooth scroll under it, and a bar chart with enterDelay draws at once there, so a calm mode needs no rule of its own; put it on <html> to reach portaled popups.
-time: 2026-12-07T19:00:57.185991+01:00
-custom:
-    Issues: "5436"

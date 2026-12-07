@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`shotState` keeps a pending query with no data pending in the empty shot phase, so a query restoring from a persisted cache no longer reads as a loaded empty array.'
-time: 2026-12-07T19:13:42.601344+01:00
-custom:
-    Issues: "5550"

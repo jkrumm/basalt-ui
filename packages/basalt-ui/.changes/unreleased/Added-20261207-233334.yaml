@@ -1,5 +1,0 @@
-kind: Added
-body: 'Status takes `truncate`: its word stays on one line and ends in an ellipsis, and the full word is still read by a screen reader. The default still wraps.'
-time: 2026-12-07T23:33:34.821803+01:00
-custom:
-    Issues: "5561"

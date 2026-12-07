@@ -1,5 +1,0 @@
-kind: Added
-body: basalt-ui/content re-exports the ExtraProps type of react-markdown, so a Markdown component override types its hast node prop without importing react-markdown
-time: 2026-12-07T18:34:09.512887+01:00
-custom:
-    Issues: "5531"

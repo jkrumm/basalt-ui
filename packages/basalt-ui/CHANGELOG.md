@@ -2,6 +2,33 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.17.0](https://github.com/jkrumm/basalt-ui/compare/v3.16.1...v3.17.0) (2026-12-07)
+
+### Added
+
+* basalt-ui/content re-exports the ExtraProps type of react-markdown, so a Markdown component override types its hast node prop without importing react-markdown <!-- upstream: 5531 -->
+* basalt() takes app.statusBarStyle ('default', 'black' or 'black-translucent') for the iOS apple-mobile-web-app-status-bar-style meta; the default is unchanged. <!-- upstream: 5532 -->
+* A Brazilian Portuguese message pack: `ptBR` from `basalt-ui/messages/pt-br`. `init --locales` reads `pt` and `pt-BR` as it; `pt-PT` gets no pack. <!-- upstream: 5447 -->
+* A StatCell row takes points and draws them as a micro trend between its label and value. On a phone a cell with such a row takes a whole line of its StatGroup. <!-- upstream: 5462 -->
+* Status takes `truncate`: its word stays on one line and ends in an ellipsis, and the full word is still read by a screen reader. The default still wraps. <!-- upstream: 5561 -->
+
+### Changed
+
+* The default error line keeps the title's own casing: a card titled "Cloudflare" reads "Could not load Cloudflare.", and one titled "Revenue" reads "Could not load Revenue.". <!-- upstream: 5448 -->
+
+### Fixed
+
+* basalt-ui shot finds Playwright installed as @playwright/test, or in another workspace package, instead of asking to add it to the app. <!-- upstream: 5439 -->
+* `basalt/router-search` accepts a literal search whose only key is `redirect`, the return target a guard hands the sign-in route. Drop a waiver on that line: `basalt-ui lint --stats` fails on one that suppresses nothing. <!-- upstream: 5511 -->
+* A Sparkline's now dot stays inside its plot box, on the line's last point, at every width. <!-- upstream: 5533 -->
+* `basalt-ui doctor` and an eject --adopt no longer report a dropped data-slot on an unedited `card` or `info-hint` eject: a slot a core module renders counts as kept when the ejected file imports that module. <!-- upstream: 5442 -->
+* data-motion="reduced" now stops every CSS animation, transition and smooth scroll under it, and a bar chart with enterDelay draws at once there, so a calm mode needs no rule of its own; put it on <html> to reach portaled popups. <!-- upstream: 5436 -->
+* `shotState` keeps a pending query with no data pending in the empty shot phase, so a query restoring from a persisted cache no longer reads as a loaded empty array. <!-- upstream: 5550 -->
+* A `StatGroup` strip with one shared failure or cause draws no column divider through its message and its Retry. <!-- upstream: 5448 -->
+* Every `c.meter` track in a column has one length: the readout beside it keeps the width of the scale's end, not of its own value. <!-- upstream: 5448 -->
+* A spec on a string field with options and no as now draws a select, and its filter pill prints the picked option's label instead of the raw value. A page bar with a single enum filter puts it behind the Filters button on a narrow page, so the view tabs stay visible on a phone. <!-- upstream: 5451 5503 -->
+* MiniBars and Sparkline in a narrow chart box show the whole focused reading and keep the end labels clear of the focus ring; a failed EventList names itself in its error. <!-- upstream: 5468 -->
+* The command palette lists Toggle sidebar only where a rail is drawn: not without an AppShell, nor in the top layout. <!-- upstream: 5597 -->
 ## [3.16.1](https://github.com/jkrumm/basalt-ui/compare/v3.16.0...v3.16.1) (2026-12-07)
 
 ### Fixed
