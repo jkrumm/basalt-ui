@@ -47,6 +47,31 @@ describe('status module', () => {
     expect(el.className).toContain('before:mt-[calc(0.5lh_-_0.25rem)]')
   })
 
+  test('truncate keeps the word on one line and cuts it; the full word stays in the text', () => {
+    const word = 'A different room now ooooooooooooooooo'
+    const { container, getByText } = render(
+      <Status tone="warn" truncate>
+        {word}
+      </Status>,
+    )
+    const el = container.firstElementChild as HTMLElement
+    const text = getByText(word)
+    expect(el.className).toContain('min-w-0')
+    expect(text.className).toContain('truncate')
+    expect(text.className).not.toContain('break-words')
+    expect(text.textContent).toBe(word)
+    expect(text.closest('[aria-hidden="true"]')).toBeNull()
+  })
+
+  test('the default word keeps wrapping and the outer box keeps its own width', () => {
+    const { container } = render(
+      <Status tone="warn">A different room now ooooooooooooooooo</Status>,
+    )
+    const el = container.firstElementChild as HTMLElement
+    expect(el.className).not.toContain('min-w-0')
+    expect(el.firstElementChild?.className).not.toContain('truncate')
+  })
+
   test('Swatch carries its color as a variable and is hidden from assistive tech', () => {
     const { container } = render(<Swatch color={BASALT.good} />)
     const el = container.firstElementChild as HTMLElement
