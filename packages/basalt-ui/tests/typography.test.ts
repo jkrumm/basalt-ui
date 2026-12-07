@@ -23,8 +23,9 @@ describe('typography.css', () => {
     for (const selector of selectors(typography)) expect(selector, selector).not.toMatch(/\.[a-z]/i)
   })
 
-  test('uses !important only inside the reduced-motion block', () => {
-    const body = strip(typography)
+  test('uses !important only for reduced motion: the media block and data-motion', () => {
+    // The app's own reduced-motion setting (`data-motion="reduced"`) is forced the same way.
+    const body = strip(typography).replace(/[^{}]*\[data-motion='reduced'\][^{}]*\{[^{}]*\}/g, '')
     const reduced = body.slice(body.indexOf('@media (prefers-reduced-motion'))
     const end = reduced.indexOf('@media print')
     const outside = body.replace(end < 0 ? reduced : reduced.slice(0, end), '')
