@@ -257,7 +257,7 @@ const pct = (fraction: number): string => `${fraction * 100}%`
  * minimum always keeps a 4 px stub of fill. A part's `quiet` overrides the strength its tone gets
  * from the rule above, so two parts of one hue read apart, and its `outline` draws it unfilled, a
  * state not started yet. A stacked scale is an 8 px track and a 16 px readout under a
- * 4 px gap, so 28 px (a tick row adds 20, a `cause` its lines); a `StatCard` `height` below that
+ * 4 px gap, so 28 px (`bands` adds 4, a tick row 20, a `cause` its lines); a `StatCard` `height` below that
  * clips the readout, so a meter in its chart slot sets `height={28}` at least. A list of meters
  * joins one `useChartFocus` through the seam: the list spreads `focus.target`, each meter
  * `focus.item(i)`, and the page renders `focus.live` once.
