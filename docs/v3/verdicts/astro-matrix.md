@@ -33,7 +33,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | tabs | Tabs, TabsList, TabsTrigger, TabsContent | clean | client:visible | 106.0 kB | 34.8 kB | 42.8 kB | Static picture first, the island adds behaviour: the default panel is static; JS switches tabs. client:visible, up to 34.8 kB further (client:idle above the fold). |
 | toolbar | Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator | clean | client:visible | 93.0 kB | 21.8 kB | 42.8 kB | Static picture first, the island adds behaviour: the buttons are static; JS adds roving arrow-key focus. client:visible, up to 21.8 kB further (client:idle above the fold). |
 | kbd | Kbd | clean | no directive | 77.2 kB | 6.0 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: key caps are static text. |
-| meter | Meter | clean | no directive | 85.9 kB | 14.6 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: the zone and its word are drawn at rest. |
+| meter | Meter | clean | no directive | 87.0 kB | 15.8 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: the zone and its word are drawn at rest. |
 | num | Num | clean | no directive | 79.6 kB | 8.4 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: the figure is formatted at render. |
 | progress | Progress, Ring | clean | no directive | 83.6 kB | 12.4 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: the value is drawn at rest. |
 | separator | Separator | clean | no directive | 78.8 kB | 7.6 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: a hairline needs no behaviour. |
@@ -44,7 +44,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | resizable | ResizablePanelGroup, ResizablePanel, ResizableHandle | clean | client:visible | 91.7 kB | 20.5 kB | 42.8 kB | Static picture first, the island adds behaviour: sizes render as static flex ratios; JS drags the divider. client:visible, up to 20.5 kB further (client:idle above the fold). |
 | virtual-list | VirtualList | clean | client:visible | 84.9 kB | 13.7 kB | 42.8 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 13.7 kB further (client:idle above the fold). |
 | stat-card | StatCard | clean | no directive | 110.9 kB | 39.7 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
-| stat-group | StatGroup, StatCell | clean | no directive | 115.0 kB | 43.8 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
+| stat-group | StatGroup, StatCell | clean | no directive | 116.3 kB | 45.1 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
 | bar-list | BarList | clean | no directive | 112.1 kB | 40.9 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
 | chain-view | ChainView | clean | client:visible | 100.2 kB | 29.0 kB | 42.8 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 29.0 kB further (client:idle above the fold). |
 | data-panel | DataPanel | clean | no directive | 110.6 kB | 39.4 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: the card frame and its body list are drawn at rest. |
@@ -62,7 +62,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | band-strip | BandStrip | differs | client:visible | 198.4 kB | 127.2 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 127.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | data-table | DataTable | clean | client:visible | 370.4 kB | 299.2 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 299.2 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
-| table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 316.4 kB | 245.2 kB | 42.8 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 245.2 kB further (client:idle above the fold). |
+| table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 42.8 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
 | data-table-body | DataTableBody | clean | client:visible | 358.6 kB | 287.4 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 287.4 kB further (client:idle above the fold). |
 | markdown | Markdown | clean | client:visible | 217.2 kB | 145.9 kB | 42.8 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 145.9 kB further (client:idle above the fold). |
 | code-block | CodeBlock | clean | client:visible | 173.0 kB | 101.8 kB | 42.8 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 101.8 kB further (client:idle above the fold). |
@@ -118,7 +118,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
 | ui | 26 | 0 | 144.0 kB | 262.4 kB | 262.3 kB | 262.3 kB |
-| cards | 9 | 0 | 144.5 kB | 163.5 kB | 163.4 kB | 163.4 kB |
+| cards | 9 | 0 | 146.0 kB | 164.9 kB | 164.8 kB | 164.8 kB |
 | table | 4 | 0 | 370.7 kB | 388.2 kB | 388.1 kB | 388.1 kB |
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
 | page | 19 | 0 | 219.9 kB | 315.0 kB | 314.9 kB | 410.7 kB |
@@ -158,7 +158,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - tabs: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - toolbar: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - kbd: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- meter: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
+- meter: Issue 5357: Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max
 - num: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - progress: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - separator: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
@@ -169,7 +169,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - resizable: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - virtual-list: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - stat-card: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- stat-group: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
+- stat-group: Issue 5357: Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max
 - bar-list: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - chain-view: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - data-panel: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
@@ -187,7 +187,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - band-strip: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 - data-table: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 - static-table: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- table-toolbar: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
+- table-toolbar: Issue 5357: Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max
 - data-table-body: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 - markdown: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - code-block: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
@@ -236,7 +236,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - form-layout: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - stepper: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - family ui: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
-- family cards: Issue 4944: EventList items take href or onClick (link, standard menu actions) and a calendar day (zoned conversion), shared with step-rail through the event model chunk
+- family cards: Issue 5357: Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max
 - family table: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family page: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
