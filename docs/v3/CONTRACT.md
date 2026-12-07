@@ -65,6 +65,7 @@ One import path per symbol. The generated docs under `node_modules/basalt-ui/doc
 | `basalt-ui/messages/de` | headless | none |
 | `basalt-ui/messages/es` | headless | none |
 | `basalt-ui/messages/fr` | headless | none |
+| `basalt-ui/messages/pt-br` | headless | none |
 | `basalt-ui/messages/zh-hans` | headless | none |
 | `basalt-ui/shell` | ui | `@tanstack/react-router` |
 | `basalt-ui/lint` | build-tooling | none |
