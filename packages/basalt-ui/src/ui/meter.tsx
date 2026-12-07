@@ -7,7 +7,7 @@ import { cn } from '../core/cn'
 import { NON_FINITE, useFormat } from '../core/format'
 import { AppLink } from '../core/link'
 import { markItem, markTarget, useMarkIndex } from '../core/mark-focus'
-import { markFill } from '../core/mark-tone'
+import { MARK_OUTLINE, markFill } from '../core/mark-tone'
 import { mark } from '../core/messages/mark'
 import { useText } from '../core/messages/use-text'
 import type { LinkHref, ListFocus, MeterSpec, MeterZone, Tone } from '../core/ports'
@@ -46,6 +46,12 @@ const ZONE_FILL: Record<Tone, string> = {
   info: 'fill-info/30',
 }
 
+/** The shades of a bullet bar's bands by their count, darkest at the low end. */
+const BAND_SHADES: Record<number, readonly string[]> = {
+  2: ['fill-muted-foreground/50', 'fill-transparent'],
+  3: ['fill-muted-foreground/50', 'fill-muted-foreground/24', 'fill-transparent'],
+}
+
 const ZONE_WORD: Record<Tone, string> = {
   neutral: 'text-muted-foreground',
   accent: 'text-brand',
@@ -62,8 +68,12 @@ type MeterShared = {
   cause?: string
 }
 
-/** A value on a scale: a fill or zones, with an optional target. */
+/** Where one band ends and the next begins, ascending, in the scale's own unit. */
+type MeterBands = readonly [number] | readonly [number, number]
+
+/** A value on a scale: a fill, zones or bands, with an optional target. */
 export type MeterScaleProps = MeterSpec &
+  ({ bands?: never } | { zones?: never; bands: MeterBands | undefined }) &
   MeterShared &
   VariantProps<typeof meterVariants> & {
     bare?: never
@@ -99,6 +109,8 @@ export type MeterBareProps = Omit<MeterSpec, 'zones' | 'caption'> &
     bare: true
     /** The bar a value is read against: one tall tick across the track. */
     target?: number | undefined
+    /** Qualitative bands behind a thinner bar: where each ends, in the scale's unit. */
+    bands?: MeterBands | undefined
     zones?: never
     caption?: never
     ticks?: never
@@ -130,6 +142,7 @@ type MeterStripShared = MeterShared & {
   zones?: never
   ticks?: never
   target?: never
+  bands?: never
   tone?: never
   bare?: never
 }
@@ -151,14 +164,17 @@ export type MeterSegmentsProps = MeterStripShared & {
 /**
  * One part of a whole: its name, its size and its state. `quiet` sets the strength of its tone
  * against the rule (the `common` tone and `neutral` quiet, the rest full): `true` draws any tone at
- * the quiet strength, so two parts of one hue read apart; `false` draws it at full strength. `href`
- * links the part to what it counts.
+ * the quiet strength, so two parts of one hue read apart; `false` draws it at full strength.
+ * `outline` draws the part as its tone's outline with no fill (not started, beside the filled part in
+ * work). `href` links the part to what it counts.
  */
 export type MeterPart = {
   label: string
   value: number
   tone: Tone
   quiet?: boolean | undefined
+  /** An outline in the tone's full ink instead of a fill; `quiet` is not read. */
+  outline?: boolean | undefined
   href?: LinkHref | undefined
 }
 
@@ -205,6 +221,10 @@ function segmentsOf(zones: readonly MeterZone[], min: number, max: number): Segm
 const zoneOf = (zones: readonly MeterZone[], value: number): MeterZone =>
   zones.find((zone) => value <= zone.to) ?? zones[zones.length - 1]!
 
+/** One part's paint: its outline, else its fill by the quiet rule. */
+const partPaint = (part: MeterPart, common: Tone | undefined): string =>
+  part.outline === true ? MARK_OUTLINE[part.tone] : markFill(part.tone, common, part.quiet)
+
 /** A tick label near an end aligns to that end, so it never leaves the track's width. */
 const edgeOf = (fraction: number): 'start' | 'middle' | 'end' =>
   fraction < 0.1 ? 'start' : fraction > 0.9 ? 'end' : 'middle'
@@ -221,7 +241,10 @@ const pct = (fraction: number): string => `${fraction * 100}%`
  * A value against a scale, in three forms. A **scale** (`value`, `max`): with `zones` the track is
  * tinted by zone, a marker sits at the value and the active zone's word is printed under it, so a
  * verdict is never color alone (every zone must carry a `label`); without zones it is a bar, and a
- * `target` draws a bullet bar with its readout beside it. **Segments** (`segments`): several states
+ * `target` draws a bullet bar with its readout beside it. `bands` (one or two ends, never with
+ * `zones`) shades two or three qualitative ranges behind a thinner bar, darkest at the low end, in a
+ * 12 px track; a value past `max` fills the track and adds a caret past its end, and the readout
+ * keeps the true number. **Segments** (`segments`): several states
  * side by side under a count ("2/3 met") and a verdict word. **Parts** (`parts`): parts of a total,
  * each as wide as its share, with an optional `legend`. In segments and parts the `common` tone
  * (default `good`) and `neutral` are quiet and every other tone is full. `sentence` says what the
@@ -232,7 +255,8 @@ const pct = (fraction: number): string => `${fraction * 100}%`
  * says why in a line under the readout. `bare` draws a scale as the track alone, with no readout
  * and no zones, for a table cell or a status strip whose words sit elsewhere; a value above the
  * minimum always keeps a 4 px stub of fill. A part's `quiet` overrides the strength its tone gets
- * from the rule above, so two parts of one hue read apart. A stacked scale is an 8 px track and a 16 px readout under a
+ * from the rule above, so two parts of one hue read apart, and its `outline` draws it unfilled, a
+ * state not started yet. A stacked scale is an 8 px track and a 16 px readout under a
  * 4 px gap, so 28 px (a tick row adds 20, a `cause` its lines); a `StatCard` `height` below that
  * clips the readout, so a meter in its chart slot sets `height={28}` at least. A list of meters
  * joins one `useChartFocus` through the seam: the list spreads `focus.target`, each meter
@@ -253,6 +277,16 @@ const pct = (fraction: number): string => `${fraction * 100}%`
  *   ]}
  * />
  * <Meter sentence="ROAS 4.3x against a 2.5x target" value={4.3} max={6} target={2.5} format={(v) => `${v}x`} />
+ * <Meter sentence="Supply for 45 days, past the 30 shown, target 14" value={45} max={30} target={14} bands={[7, 14]} format={(v) => `${v} d`} />
+ * <Meter
+ *   sentence="Plan: 4 done, 2 in work, 3 ready"
+ *   layout="inline"
+ *   parts={[
+ *     { label: 'Done', value: 4, tone: 'neutral' },
+ *     { label: 'In work', value: 2, tone: 'accent' },
+ *     { label: 'Ready', value: 3, tone: 'accent', outline: true },
+ *   ]}
+ * />
  * <Meter
  *   sentence="2 of 3 goals met, revenue behind"
  *   verdict="At risk"
@@ -404,11 +438,17 @@ function PartMeter({
               key={part.label}
               data-part={part.label}
               data-tone={part.tone}
+              data-outline={part.outline === true ? '' : undefined}
               aria-hidden={part.href === undefined ? undefined : 'true'}
               onMouseDown={part.href === undefined ? undefined : (event) => event.preventDefault()}
               {...markItem(focus, i)}
               style={{ '--part': pct(drawn[i]! / scale) } as CSSProperties}
-              className={cn('h-full w-(--part) shrink-0', markFill(part.tone, common, part.quiet))}
+              className={cn(
+                'h-full w-(--part) shrink-0',
+                // The track clips square corners off a border: an outlined part rounds its own.
+                part.outline === true && 'rounded-full',
+                partPaint(part, common),
+              )}
             >
               {part.href !== undefined && (
                 <AppLink href={part.href} tabIndex={-1} className="block size-full" />
@@ -441,9 +481,7 @@ function PartMeter({
           {parts.map((part, i) => {
             const content = (
               <>
-                <span
-                  className={cn('size-1.5 rounded-full', markFill(part.tone, common, part.quiet))}
-                />
+                <span className={cn('size-1.5 rounded-full', partPaint(part, common))} />
                 <span className="tabular-nums">{print(drawn[i]!)}</span> {part.label}
               </>
             )
@@ -505,6 +543,7 @@ function ScaleMeter({
   caption,
   ticks,
   target,
+  bands,
   layout,
   cause,
   tone,
@@ -529,6 +568,8 @@ function ScaleMeter({
   const fraction = present && span > 0 ? Math.min(1, Math.max(0, (value - min) / span)) : 0
   const active = present && zones !== undefined ? zoneOf(zones, value) : undefined
   const marker = Math.min(0.99, Math.max(0.01, fraction))
+  const over = present && span > 0 && value > max
+  const bullet = bands !== undefined && zones === undefined
   // A zone word needs its own line, so a zoned meter stays stacked unless the page says otherwise.
   const inline =
     bare !== true &&
@@ -548,18 +589,45 @@ function ScaleMeter({
       className={cn(
         meterVariants({ tone }),
         inline && 'flex-row flex-wrap items-center gap-x-2',
+        // A bar over bands: the indicator keeps the track's height and paints its middle third.
+        bullet && '**:data-fill:bg-clip-content **:data-fill:py-1',
+        bullet && (tone ?? 'neutral') === 'neutral' && '**:data-fill:bg-foreground',
         className,
       )}
     >
       <div aria-hidden="true" className={cn('relative', inline && 'min-w-6 flex-1')}>
-        <BaseMeter.Track className="relative block h-2 w-full overflow-hidden rounded-full bg-selected">
+        <BaseMeter.Track
+          className={cn(
+            'relative block w-full overflow-hidden bg-selected',
+            bullet ? 'h-3 rounded-chip' : 'h-2 rounded-full',
+          )}
+        >
+          {bullet && (
+            <svg
+              className="absolute inset-0 size-full"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              {[min, ...bands].map((from, i) => (
+                <rect
+                  key={from}
+                  data-meter-band=""
+                  x={pct(at(from))}
+                  width={pct(Math.max(0, at(bands[i] ?? max) - at(from)))}
+                  height="100%"
+                  className={BAND_SHADES[bands.length + 1]?.[i]}
+                />
+              ))}
+            </svg>
+          )}
           {zones === undefined ? (
             present && (
               <BaseMeter.Indicator
                 data-fill=""
                 // A bare bar has no readout to say the value, so a few percent of a narrow one keeps a stub.
                 className={cn(
-                  'block h-full rounded-full',
+                  'relative block h-full',
+                  !bullet && 'rounded-full',
                   bare === true && fraction > 0 && 'min-w-1',
                 )}
               />
@@ -605,8 +673,23 @@ function ScaleMeter({
           <span
             data-meter-target=""
             style={{ '--tick': pct(at(target)) } as CSSProperties}
-            className="absolute -inset-y-1 left-(--tick) w-0.5 -translate-x-1/2 rounded-full bg-foreground"
+            className={cn(
+              'absolute -inset-y-1 left-(--tick) w-0.5 -translate-x-1/2 rounded-full bg-foreground',
+              // The bar under it is the same ink: a surface edge keeps the tick apart.
+              bullet && 'ring-1 ring-card',
+            )}
           />
+        )}
+        {over && (
+          // Past the end of the track, in the gap beside it, so rows keep one scale width.
+          <svg
+            data-meter-over=""
+            viewBox="0 0 6 8"
+            aria-hidden="true"
+            className="absolute start-full top-1/2 ms-0.5 h-2 w-1.5 -translate-y-1/2 fill-foreground rtl:rotate-180"
+          >
+            <path d="M0 0L6 4L0 8Z" />
+          </svg>
         )}
       </div>
       {bare !== true && ticks !== undefined && (

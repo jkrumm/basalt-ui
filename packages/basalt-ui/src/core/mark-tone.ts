@@ -30,6 +30,19 @@ export const MARK_QUIET: Readonly<Record<Tone, string>> = {
   info: 'bg-info/55',
 }
 
+/**
+ * Each tone drawn as a 1 px outline with no fill (a state that has not started). Always the full
+ * ink: a hairline at the quiet strength would not clear 3:1.
+ */
+export const MARK_OUTLINE: Readonly<Record<Tone, string>> = {
+  neutral: 'border border-muted-foreground',
+  accent: 'border border-brand',
+  good: 'border border-good',
+  warn: 'border border-warn',
+  bad: 'border border-bad',
+  info: 'border border-info',
+}
+
 /** The common state of a set of marks unless the page names another. */
 export const MARK_COMMON: Tone = 'good'
 

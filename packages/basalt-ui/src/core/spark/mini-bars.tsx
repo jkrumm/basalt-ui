@@ -71,7 +71,10 @@ const CAPSULE_FLOOR = 'min-h-2'
  * and the `common` one (default `good`) are drawn quiet, every other tone at full strength, so the
  * exception stands out of the texture. Untoned bars are dim ink with the `highlight` item (default
  * the last) lit; the lit bar is drawn in the foreground ink, and a host may set `--basalt-spark-now` to recolor it. No
- * `color`. `sentence` says what the strip shows and is its name; the marks are hidden from it.
+ * `color`. A point's `stack` puts a second series on its `value` (`bars` only): the value in firm
+ * ink from the baseline, the stack faint on it, both in the readout ("5 + 2") and neither lit at
+ * rest; name the two in `sentence`. `max` sets the top of the scale, so the strips of a list compare.
+ * `sentence` says what the strip shows and is its name; the marks are hidden from it.
  * Past 120 `bars` each bar stands for a run of items (the `highlight` one first, then an exception
  * one), so a count belongs in the sentence; `ticks` and `capsules` draw every item. A tick tells its
  * state by height as well as hue: `neutral` is the shortest, the common tone next, `bad` the full strip.
@@ -80,11 +83,18 @@ const CAPSULE_FLOOR = 'min-h-2'
  * `focus.readout`. A `StatCard` or a `StatCell` chart slot draws it as it is.
  *
  * @useWhen a card, a table row or a strip shows a state or a count per item: runs, hosts, days
- * @neverWhen the items need axes, a legend or several series (use a bar chart), or one share of a limit (use Meter)
+ * @neverWhen the items need axes, a legend or more than two series (use a bar chart), or one share of a limit (use Meter)
  * @instead Sparkline, Bars
  *
  * @example
  * <MiniBars points={perDay} height={72} axisLabels={['Mon', 'Today', 'Sun']} sentence="Shipped 41 this week, most on Friday" />
+ * <MiniBars
+ *   points={week.map((d) => ({ value: d.planned, stack: d.upkeep, label: d.day }))}
+ *   max={busiestDay}
+ *   height={20}
+ *   width={48}
+ *   sentence="12 shipped in 7 days: 9 planned, 3 upkeep"
+ * />
  * <MiniBars
  *   form="capsules"
  *   points={runs.map((r) => ({ value: r.seconds, tone: r.tone, label: r.at, text: r.outcome }))}
@@ -107,7 +117,15 @@ export function MiniBarsView(
   const { points, height, width, axisLabels, format, cap, focus, form = 'bars' } = props
   const common = props.common ?? MARK_COMMON
   const { f, fmt } = useSparkFormat(format)
-  const all = toRows(points)
+  const all = toRows(points, form === 'bars')
+  // By the key, not by a positive part: a strip whose stacks are all zero still reads as the others.
+  const stacked =
+    form === 'bars' &&
+    points.some((p) => typeof p === 'object' && p !== null && p.stack !== undefined)
+  const max =
+    form !== 'ticks' && props.max !== undefined && props.max > 0 && Number.isFinite(props.max)
+      ? props.max
+      : undefined
   // A numeric highlight indexes the points as given, so it names an item by its 1-based `n`.
   const picked = typeof props.highlight === 'number' ? props.highlight + 1 : undefined
   // Only bars pool: a tick or a capsule is an item. A shared focus indexes the points as given.
@@ -122,16 +140,17 @@ export function MiniBarsView(
         )
       : all
   const toned = form !== 'bars' || rows.some((r) => r.tone !== undefined)
-  const highlight = props.highlight ?? (toned ? -1 : 'last')
+  const highlight = props.highlight ?? (toned || stacked ? -1 : 'last')
   const lit = highlight === 'last' ? rows.length - 1 : rows.findIndex((r) => r.n === highlight + 1)
   const { values, over } = capValues(
     rows.map((r) => r.v),
-    cap,
+    max === undefined ? cap : Math.min(max, cap ?? max),
   )
   const capped = new Set(over)
   // Percent space: only the vertical part is read, the flex row places the items across.
-  const rects = barGeometry({ values, width: 100, height: 100, gap: 0 })
-  const peak = values.reduce<number>((m, v) => (v === null ? m : Math.max(m, Math.abs(v))), 0)
+  const rects = barGeometry({ values, width: 100, height: 100, gap: 0, top: max })
+  const peak =
+    max ?? values.reduce<number>((m, v) => (v === null ? m : Math.max(m, Math.abs(v))), 0)
 
   return (
     <SparkFrame
@@ -164,7 +183,7 @@ export function MiniBarsView(
       {(active) => {
         const on = active ?? lit
         // A toned strip keeps each item's paint, so a walk dims the others instead.
-        const dimsOthers = toned && focus === undefined && active !== null
+        const dimsOthers = (toned || stacked) && focus === undefined && active !== null
         return (
           <div
             data-form={form}
@@ -202,6 +221,8 @@ export function MiniBarsView(
                     rect={rects[i] ?? null}
                     share={peak === 0 || values[i] === null ? null : Math.abs(values[i]!) / peak}
                     toned={toned}
+                    stacked={stacked}
+                    held={values[i] ?? null}
                     common={common}
                     on={i === on}
                   />
@@ -248,10 +269,13 @@ function Mark(props: {
   /** The value against the strip's peak, `null` for an item without one. */
   share: number | null
   toned: boolean
+  stacked: boolean
+  /** The value as drawn, after the cap. */
+  held: number | null
   common: Tone
   on: boolean
 }): ReactElement | null {
-  const { form, row, rect, share, toned, common, on } = props
+  const { form, row, rect, share, toned, stacked, held, common, on } = props
   const tone: Tone = row.tone ?? 'neutral'
   const paint = toned ? (on ? MARK_FULL[tone] : markFill(tone, common)) : undefined
   const shared = {
@@ -294,6 +318,38 @@ function Mark(props: {
   if (rect === null) return null
   // A counted zero is a 2 px mark on the zero line in a firmer ink, so it reads as a count, not a gap.
   const zero = rect.height === 0
+  if (stacked && !zero && row.parts !== undefined) {
+    // The held height is shared from the bottom: the first series keeps its size, the second gives way.
+    const total = held ?? 0
+    const base = Math.min(row.parts.base, total)
+    const below = total > 0 ? (rect.height * base) / total : 0
+    const above = rect.height - below
+    return (
+      <>
+        {above > 0 && (
+          <span
+            data-slot="spark-stack"
+            className={cn(
+              'absolute inset-x-0 rounded-t-[3px]',
+              on ? 'bg-foreground/55' : 'bg-foreground/34 dark:bg-foreground/38',
+            )}
+            style={{ top: `${rect.y}%`, height: `${above}%` }}
+          />
+        )}
+        {below > 0 && (
+          <span
+            {...shared}
+            className={cn(
+              'absolute inset-x-0',
+              above === 0 && 'rounded-t-[3px]',
+              paint ?? (on ? 'bg-foreground' : 'bg-foreground/80'),
+            )}
+            style={{ top: `${rect.y + above}%`, height: `${below}%` }}
+          />
+        )}
+      </>
+    )
+  }
   return (
     <span
       {...shared}
@@ -302,7 +358,7 @@ function Mark(props: {
         // The data end is rounded: the top of a bar above zero, the bottom of one below.
         zero ? 'h-0.5 rounded-full' : (row.v ?? 0) < 0 ? 'rounded-b-[3px]' : 'rounded-t-[3px]',
         paint ??
-          (on
+          (on && !stacked
             ? ''
             : zero
               ? 'bg-foreground/60 dark:bg-foreground/64'
@@ -312,7 +368,9 @@ function Mark(props: {
         // A zero's tick ends on the zero line and never starts above the strip's top edge.
         top: zero ? `max(0px, calc(${rect.y}% - 2px))` : `${rect.y}%`,
         height: zero ? undefined : `${rect.height}%`,
-        ...(on && !toned ? { background: 'var(--basalt-spark-now, var(--color-foreground))' } : {}),
+        ...(on && !toned && !stacked
+          ? { background: 'var(--basalt-spark-now, var(--color-foreground))' }
+          : {}),
       }}
     />
   )
