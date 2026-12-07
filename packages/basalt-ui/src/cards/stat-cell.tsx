@@ -461,7 +461,7 @@ function Row({ row }: { row: StatRow }): ReactElement {
       </span>
       {/* The trend takes what the label and the value leave, so it gives way before either is cut. */}
       {row.points !== undefined && (
-        <span data-slot="stat-row-trend" className="flex min-w-4 flex-1 justify-end">
+        <span data-slot="stat-row-trend" className="flex min-w-0 flex-1 justify-end overflow-clip">
           <span className="block w-full max-w-16">
             <Sparkline points={row.points} height={ROW_TREND_HEIGHT} sentence={row.label} />
           </span>

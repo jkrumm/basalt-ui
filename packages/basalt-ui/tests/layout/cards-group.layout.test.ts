@@ -275,6 +275,17 @@ layout('StatGroup strip: ruled cells at 1800 and 390', () => {
 })
 
 layout('StatCell rows with a micro trend', () => {
+  test('in a tight row the trend gives way before the label', async () => {
+    const page = await open(PHONE)
+    const cut = await page.raw.evaluate(() => {
+      const label = document.querySelector(
+        '[data-testid="cg-trend-tight"] [data-slot="stat-row"] > div > span',
+      )!
+      return label.scrollWidth - label.clientWidth
+    })
+    expect(cut).toBeLessThanOrEqual(0)
+  })
+
   test('on two tracks the cell takes a whole line and every line stays full', async () => {
     const page = await open(PHONE)
     const cells = await rects(page, 'cg-strip-trends', CELL)
