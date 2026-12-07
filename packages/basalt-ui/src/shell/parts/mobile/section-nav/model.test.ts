@@ -26,6 +26,17 @@ describe('barModel', () => {
     expect(model.more.active).toBe(false)
   })
 
+  test("an item slot's caption is its short name, and the label stays whole", () => {
+    const nav: CoreNavConfig = {
+      sections: [{ id: 'main', label: 'Main', items: [{ ...item('a'), short: 'Ay' }, item('b')] }],
+    }
+    const model = barModel(input(nav), nav.sections)
+    expect(model.sections.map((s) => [s.caption, s.label])).toEqual([
+      ['Ay', 'A'],
+      ['B', 'B'],
+    ])
+  })
+
   test('a page with children opens them as its tray', () => {
     const nav: CoreNavConfig = {
       sections: [

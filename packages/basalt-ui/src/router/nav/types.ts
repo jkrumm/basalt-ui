@@ -51,7 +51,7 @@ export type NavItemMeta = {
   id: string
   /** The item's name: a string, or a function of the locale the shell calls with the provider's locale. */
   label: LazyLabel
-  /** The collapsed rail's glyph letters. Falls back to `label`. */
+  /** The short name: the phone bar writes it under an item's slot, and the collapsed rail takes its glyph letters from it. Falls back to `label`. */
   short?: LazyLabel
   icon?: IconComponent
   disabled?: boolean

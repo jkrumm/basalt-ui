@@ -57,6 +57,8 @@ export function phoneHidesDestinations(nav: CoreNavConfig): boolean {
 export type BarSection = {
   readonly id: string
   readonly label: string
+  /** What the bar writes under the glyph: an item slot's `short`, else `label`. */
+  readonly caption: string
   readonly icon: IconComponent | undefined
   readonly rows: readonly PhoneRow[]
   readonly active: boolean
@@ -81,6 +83,7 @@ function itemSlot(row: PhoneRow): BarSection {
   return {
     id: row.id,
     label: row.label,
+    caption: row.item.short ?? row.label,
     icon: row.icon ?? all.find((r) => r.icon !== undefined)?.icon,
     rows: [row],
     active: groupActive([row]),
@@ -126,9 +129,11 @@ export function barModel(
     }
     const all = flatten(group.rows)
     const mobile = section.mobile === false ? undefined : section.mobile
+    const label = mobile?.label ?? section.label
     picked.push({
       id: group.id,
-      label: mobile?.label ?? section.label,
+      label,
+      caption: label,
       icon: mobile?.icon ?? section.icon ?? all.find((row) => row.icon !== undefined)?.icon,
       rows: group.rows,
       active: groupActive(group.rows),

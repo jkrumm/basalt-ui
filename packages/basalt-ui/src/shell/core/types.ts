@@ -23,7 +23,7 @@ export type BadgeMap = Readonly<Partial<Record<string, NavBadge>>>
 export type CoreNavItem = {
   id: string
   label: string
-  /** The collapsed rail's glyph letters; falls back to `label`. */
+  /** The phone bar's name for an item slot and the collapsed rail's glyph letters; falls back to `label`. */
   short?: string
   icon?: IconComponent
   disabled?: boolean

@@ -19,6 +19,9 @@ order, and a nav of one section makes its items the slots. Mark items `mobile: '
 slots yourself while the rail keeps its section headings: the marked items are then the slots, in
 declared order (sections, then pinned), and every unmarked destination is behind More. A fifth
 marked item is behind More too, and an item in a `mobile: false` section is never a slot.
+A bar slot is narrow (about 70 px with five). An item slot writes the item's `short` when it has one,
+else its `label`, which truncates; a section slot writes `mobile.label`, else the section's `label`.
+The collapsed rail takes its glyph letters from `short` too, so write a word there, not a code.
 
 ## Signature
 

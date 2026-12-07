@@ -46,6 +46,11 @@ function Face({
   )
 }
 
+/** The slot's accessible name: the full label, and the caption where the label does not hold it (label-in-name). */
+function spokenName({ label, caption }: BarSection): string {
+  return label.toLowerCase().includes(caption.toLowerCase()) ? label : `${caption}, ${label}`
+}
+
 export type SectionBarProps = {
   model: BarModel
   /** The section whose list is open, if any. */
@@ -93,12 +98,12 @@ export function SectionBar({
           {model.sections.map((section) => {
             const face = (
               <Face
-                glyph={<DestinationGlyph icon={section.icon} short={section.label} />}
-                label={section.label}
+                glyph={<DestinationGlyph icon={section.icon} short={section.caption} />}
+                label={section.caption}
                 badge={section.badge}
               />
             )
-            const label = badgedLabel(section.label, section.badge, t, format)
+            const label = badgedLabel(spokenName(section), section.badge, t, format)
             if (section.only !== undefined) {
               return (
                 <SlotLink key={section.id} row={section.only} label={label} className={TAB}>

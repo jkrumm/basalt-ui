@@ -296,6 +296,25 @@ describe('the section bar', () => {
     await menuOn(slot('shell-sheet-rows')!)
   })
 
+  test("a slot writes an item's short name, and its accessible name holds both", async () => {
+    const nav: CoreNavConfig = {
+      sections: [
+        section('main', [
+          item('strength', { label: 'Strength Training', short: 'Strength' }),
+          item('finance', { short: 'Money' }),
+        ]),
+      ],
+    }
+    await mount([], { nav, account: null })
+    const bar = await found('shell-phone-bar')
+    expect([...bar.querySelectorAll('a')].map((el) => el.textContent)).toEqual([
+      'Strength',
+      'Money',
+    ])
+    expect(screen.getByRole('link', { name: 'Strength Training' })).not.toBeNull()
+    expect(screen.getByRole('link', { name: 'Money, Finance' })).not.toBeNull()
+  })
+
   test('marked items are four slots plus More, and the rail behind More keeps both headings', async () => {
     const slot = (id: string): CoreNavItem => item(id, { mobile: 'slot' })
     const nav: CoreNavConfig = {
