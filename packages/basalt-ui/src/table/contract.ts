@@ -411,8 +411,7 @@ export type UseDataTable<
   label: string
   /**
    * The error arm's line, printed as written. Without it the line names the enclosing card's title,
-   * else `label`, as running text ("Could not load issues." for `Issues`: a one-word or sentence-case
-   * name loses its capital). Pass it where the noun keeps its capital ("Could not load Issues.").
+   * else `label`, in its own casing ("Could not load Issues."). Pass it for another sentence.
    */
   errorTitle?: string | undefined
   /**
