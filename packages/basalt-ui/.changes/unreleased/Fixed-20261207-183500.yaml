@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`basalt/router-search` accepts a literal search whose only key is `redirect`, the return target a guard hands the sign-in route. Drop a waiver on that line: `basalt-ui lint --stats` fails on one that suppresses nothing.'
+time: 2026-12-07T18:35:00.000000+01:00
+custom:
+    Issues: "5511"

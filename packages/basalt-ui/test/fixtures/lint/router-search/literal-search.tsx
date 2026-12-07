@@ -125,3 +125,32 @@ const go = () => other.pushState({}, '', '/runs?a=1')
 
 // @valid
 const a = <a href="/runs?status=failed" />
+
+// @valid
+const route = {
+  beforeLoad: ({ location }) => {
+    const redirectTo = location.href
+    throw redirect({ to: '/login', search: { redirect: redirectTo } })
+  },
+}
+
+// @valid
+const go = (redirect) => router.navigate({ to: '/login', search: { redirect } })
+
+// @valid
+const a = <Navigate to="/login" search={{ redirect: pathname }} />
+
+// @valid
+const a = <Link to="/login" search={() => ({ redirect: pathname })} />
+
+// @invalid
+const go = () => redirect({ to: '/login', search: { redirect, tab: 'all' } })
+
+// @invalid
+const go = () => redirect({ to: '/login', search: (prev) => ({ ...prev, redirect }) })
+
+// @invalid
+const go = () => redirect({ to: '/login', search: { [redirect]: '/runs' } })
+
+// @invalid
+const go = () => redirect({ to: '/login', search: {} })
