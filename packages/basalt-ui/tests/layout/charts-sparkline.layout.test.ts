@@ -145,8 +145,13 @@ layout('Sparkline and MiniBars', () => {
               dot.bottom - plot.bottom,
             ),
             centreOffset: Math.abs((dot.left + dot.right) / 2 - line.right),
+            stretch: Math.abs(
+              root.querySelector('[data-slot="spark-plot"] svg')!.getBoundingClientRect().height -
+                plot.height,
+            ),
           }
         })
+        expect(probe.stretch, 'px between the drawing and its plot box').toBeLessThanOrEqual(0.5)
         expect(probe.overhang, 'px the dot hangs over the plot').toBeLessThanOrEqual(0.5)
         expect(
           probe.centreOffset,
