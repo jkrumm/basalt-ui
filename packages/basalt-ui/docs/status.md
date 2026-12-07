@@ -12,16 +12,18 @@ slots: [status, swatch]
 
 A dot and a word for a verdict: `Healthy`, `Degraded`. The dot is a pseudo-element and not read
 out; the word is the state. A word wider than its box wraps onto the next line; the dot stays on the first line.
+`truncate` keeps the word on one line and ends it in an ellipsis instead.
 
 ## Props
 
 ### `Status`
 
 ```ts
-Status({ tone, className, children, ...props }: StatusProps): ReactElement
+Status({ tone, truncate, className, children, ...props }: StatusProps): ReactElement
   className?: string  // Layout only (`ml-auto`, `shrink-0`)
   tone?: "neutral" | "accent" | "good" | "warn" | "bad" | "info" | null
   children: string  // The word
+  truncate?: boolean  // Keeps the word on one line and cuts it with an ellipsis; the full word stays in the text for a screen reader
 ```
 
 ### `Swatch`

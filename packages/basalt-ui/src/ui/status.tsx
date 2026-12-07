@@ -50,11 +50,14 @@ export type StatusProps = Layout &
   VariantProps<typeof statusVariants> & {
     /** The word. A status never carries color alone. */
     children: string
+    /** Keeps the word on one line and cuts it with an ellipsis; the full word stays in the text for a screen reader. Set it where the row has a fixed width. */
+    truncate?: boolean | undefined
   }
 
 /**
  * A dot and a word for a verdict: `Healthy`, `Degraded`. The dot is a pseudo-element and not read
  * out; the word is the state. A word wider than its box wraps onto the next line; the dot stays on the first line.
+ * `truncate` keeps the word on one line and ends it in an ellipsis instead.
  *
  * @useWhen one entity has a verdict word with a dot (Healthy, Degraded) in a row or a header
  * @neverWhen the word carries a count or a change (use CountBadge or DeltaBadge), or no word fits (a dot alone never ships)
@@ -62,10 +65,20 @@ export type StatusProps = Layout &
  * @example
  * <Status tone="good">Healthy</Status>
  */
-export function Status({ tone, className, children, ...props }: StatusProps): ReactElement {
+export function Status({
+  tone,
+  truncate,
+  className,
+  children,
+  ...props
+}: StatusProps): ReactElement {
   return (
-    <span {...props} data-slot="status" className={cn(statusVariants({ tone }), className)}>
-      <span className="min-w-0 break-words">{children}</span>
+    <span
+      {...props}
+      data-slot="status"
+      className={cn(statusVariants({ tone }), truncate && 'min-w-0', className)}
+    >
+      <span className={cn('min-w-0', truncate ? 'truncate' : 'break-words')}>{children}</span>
     </span>
   )
 }
