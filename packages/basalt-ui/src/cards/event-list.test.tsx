@@ -241,7 +241,7 @@ describe('EventList', () => {
 
   test('a failed query names the list in its error', () => {
     const { getByRole } = draw({ phase: { tag: 'error' } })
-    expect(getByRole('alert').textContent).toBe('Could not load activity.')
+    expect(getByRole('alert').textContent).toBe('Could not load Activity.')
   })
 
   test('a list with no real instant has no headers and is named by the card', () => {
