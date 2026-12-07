@@ -144,3 +144,9 @@ export const ROUTE = { id: 'home', path: '/home', tone: 'brand' }
 // @valid
 // @filename blocks/mailbox/words.ts
 export const WORDS = { search: { label: 'Search mail' } }
+// @valid
+import { landing } from './strings.landing.en.ts'
+const { topic: TOPIC } = landing.demo
+export const steps = [{ do: 'title', seat: 0, title: TOPIC }, { do: 'title', seat: 0, title: landing.demo.topic }]
+// @invalid
+export const steps = [{ do: 'title', seat: 0, title: 'Checkout: pay with a saved card' }]
