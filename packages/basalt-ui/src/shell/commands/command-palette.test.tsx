@@ -64,6 +64,7 @@ function press(key: string, init: { mod?: boolean; target?: Element } = {}): Key
 
 type Mount = {
   commands: CommandSet
+  layout?: 'top'
   rank?: CommandPaletteProps['rank']
   body?: ReactElement
   area?: string
@@ -71,10 +72,10 @@ type Mount = {
   present?: CommandPaletteProps['present']
 }
 
-async function mountShell({ commands, rank, body, area, onOpenChange, present }: Mount) {
+async function mountShell({ commands, layout, rank, body, area, onOpenChange, present }: Mount) {
   const root = createRootRoute({
     component: () => (
-      <AppShell nav={NAV} brand={{ name: 'Basalt' }}>
+      <AppShell nav={NAV} brand={{ name: 'Basalt' }} {...(layout !== undefined && { layout })}>
         <Outlet />
         <CommandPalette
           commands={commands}
@@ -226,6 +227,26 @@ describe('shell commands', () => {
   })
 })
 
+/** The palette with no `AppShell` around it: no rail is drawn, so Toggle sidebar has nothing to act on. */
+async function mountBare(commands: CommandSet) {
+  const root = createRootRoute({
+    component: () => (
+      <>
+        <Outlet />
+        <CommandPalette commands={commands} />
+      </>
+    ),
+  })
+  const router = createRouter({
+    routeTree: root.addChildren([
+      createRoute({ getParentRoute: () => root, path: '/', component: () => <div>page</div> }),
+    ]),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  })
+  await router.load()
+  render(<RouterProvider router={router} />)
+}
+
 function Under(): ReactElement {
   const [open, setOpen] = useState(true)
   return (
@@ -254,6 +275,20 @@ describe('palette', () => {
     expect(rows).not.toContain('Secret')
     expect(rows).not.toContain('Off')
     expect(rows).not.toContain('Command palette')
+  })
+
+  test('lists no Toggle sidebar where no rail is drawn: without an AppShell, or in the top layout', async () => {
+    await mountBare(COMMANDS)
+    press('k', { mod: true })
+    await waitFor(() => expect(labels().length).toBeGreaterThan(0))
+    expect(labels()).toContain('Deploy now')
+    expect(labels()).not.toContain('Toggle sidebar')
+    cleanup()
+    await mountShell({ commands: COMMANDS, layout: 'top' })
+    press('k', { mod: true })
+    await waitFor(() => expect(labels().length).toBeGreaterThan(0))
+    expect(labels()).toContain('Deploy now')
+    expect(labels()).not.toContain('Toggle sidebar')
   })
 
   test('the list popup is inline in the palette dialog: no second, unnamed dialog', async () => {
