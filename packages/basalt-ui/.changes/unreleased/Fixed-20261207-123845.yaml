@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'The rail search row is named by its visible text: its shortcut keycaps are hidden from assistive technology, so an axe scan no longer reports label-content-name-mismatch on it.'
+time: 2026-12-07T12:38:45.241922+01:00
+custom:
+    Issues: "5361"

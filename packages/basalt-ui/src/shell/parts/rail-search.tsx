@@ -20,7 +20,6 @@ export function RailSearch({ onOpen }: { onOpen: () => void }): ReactElement {
         <button
           type="button"
           data-slot="shell-rail-search"
-          aria-label={t('common.search')}
           onClick={onOpen}
           className="flex h-8 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 text-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-ring"
         >
@@ -44,7 +43,7 @@ export function RailSearch({ onOpen }: { onOpen: () => void }): ReactElement {
           <span className="min-w-0 flex-1 truncate text-start @max-[120px]:sr-only">
             {t('common.search')}
           </span>
-          <span className="flex shrink-0 gap-0.5 @max-[120px]:hidden">
+          <span aria-hidden="true" className="flex shrink-0 gap-0.5 @max-[120px]:hidden">
             <Kbd>Mod</Kbd>
             <Kbd>K</Kbd>
           </span>
