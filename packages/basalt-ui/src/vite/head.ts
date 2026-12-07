@@ -45,6 +45,8 @@ export type BasaltAppOptions = {
   backgroundColor?: string
   /** The icons this app has; omitted or empty: no icon links and no manifest `icons` member. */
   icons?: readonly BasaltAppIcon[]
+  /** `<meta name="apple-mobile-web-app-status-bar-style">` on iOS. Default: `'default'`. */
+  statusBarStyle?: 'default' | 'black' | 'black-translucent'
   /** `<meta name="darkreader-lock">` unless `false`. */
   darkreader?: 'lock' | false
   /** Site-wide SEO; only the keys given are emitted. */
@@ -155,7 +157,13 @@ function appTags(app: BasaltAppOptions, base: string, manifestHref: string): Htm
     { tag: 'meta', attrs: { name: 'apple-mobile-web-app-title', content: shortName } },
     { tag: 'meta', attrs: { name: 'apple-mobile-web-app-capable', content: 'yes' } },
     { tag: 'meta', attrs: { name: 'mobile-web-app-capable', content: 'yes' } },
-    { tag: 'meta', attrs: { name: 'apple-mobile-web-app-status-bar-style', content: 'default' } },
+    {
+      tag: 'meta',
+      attrs: {
+        name: 'apple-mobile-web-app-status-bar-style',
+        content: app.statusBarStyle ?? 'default',
+      },
+    },
   )
   if (app.darkreader !== false) tags.push({ tag: 'meta', attrs: { name: 'darkreader-lock' } })
   if (app.manifest !== false)
