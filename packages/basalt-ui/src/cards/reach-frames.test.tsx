@@ -92,7 +92,7 @@ describe('the pane', () => {
       <DataPanel title="SLOs" phase={failed} pane={pane('x')} bodySize={{ rows: 3 }} body={list} />,
     )
     expect(q('[data-slot="data-panel-pane"]')?.textContent).toContain(
-      'Could not load budget index.',
+      'Could not load Budget index.',
     )
     expect(q('[data-slot="data-panel-pane"] [data-slot="chart-readout"]')?.textContent).toBe('')
   })
@@ -177,7 +177,7 @@ describe('the footer line', () => {
 describe('StatCard', () => {
   test('a failed card names itself', () => {
     render(<StatCard title="Success rate" value={null} phase={failed} />)
-    expect(document.body.textContent).toContain('Could not load success rate.')
+    expect(document.body.textContent).toContain('Could not load Success rate.')
   })
 
   test('a number written as text keeps the display size; a word or a long figure steps down', () => {

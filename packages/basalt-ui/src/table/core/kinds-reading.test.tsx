@@ -392,13 +392,23 @@ describe('the small marks as cell data', () => {
     expect(() => marks.meter('open', { segments: () => [], filter: 'range' })).toThrow(/max/)
   })
 
-  test('progress and target meters keep one readout width down the column', () => {
-    const fixed = (td: HTMLElement): boolean =>
-      (within(td).getByRole('meter').className ?? '').includes('min-w-12')
-    expect(fixed(cell(marks.progress('open'), ARGO))).toBe(true)
-    cleanup()
+  test('every meter of a column keeps one readout width, whatever its value reads', () => {
+    const room = (column: Parameters<typeof cell>[0], row: Parameters<typeof cell>[1]): string => {
+      const width = within(cell(column, row)).getByRole('meter').style.getPropertyValue('--readout')
+      cleanup()
+      return width
+    }
+    const plain = marks.meter('open', { max: 100, format: (v) => `${v} %` })
+    expect(room(plain, { ...ARGO, open: 4 })).toBe('6ch')
+    expect(room(plain, { ...ARGO, open: 90 })).toBe('6ch')
+    // a value past the scale does not move its row's track, and rows with their own `max` keep 3rem
+    expect(room(plain, { ...ARGO, open: 12000 })).toBe('6ch')
+    const own = marks.meter('open', { max: () => 9 })
+    expect(room(own, ARGO)).toContain('max(3rem,')
+    // progress and target columns keep at least 3rem
+    expect(room(marks.progress('open'), ARGO)).toContain('max(3rem,')
     const untargeted = marks.meter('planDone', { max: 500, target: () => undefined })
-    expect(fixed(cell(untargeted, BASALT))).toBe(true)
+    expect(room(untargeted, BASALT)).toContain('max(3rem,')
   })
 
   test('a walked tracker writes the focused run in the figure beside it', () => {

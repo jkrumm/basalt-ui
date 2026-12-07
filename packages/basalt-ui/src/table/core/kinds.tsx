@@ -2043,6 +2043,7 @@ export function col<T>(): Col<T> {
                 format={o.format ?? env.format.number}
                 sentence={o.sentence?.(row)}
                 common={o.common}
+                fixed={perRow || max === undefined}
                 parts={o.parts.map((part) => {
                   const value = part.value(row)
                   return {
@@ -2071,7 +2072,7 @@ export function col<T>(): Col<T> {
               sentence={o?.sentence?.(row)}
               write={write}
               // per column, so a row without a target keeps the track's end where the others have it
-              fixed={o?.fraction === true || o?.target !== undefined}
+              fixed={perRow || o?.fraction === true || o?.target !== undefined}
             />
           )
         },

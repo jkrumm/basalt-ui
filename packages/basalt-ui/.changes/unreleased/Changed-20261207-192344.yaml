@@ -1,0 +1,5 @@
+kind: Changed
+body: 'The default error line keeps the title''s own casing: a card titled "Cloudflare" reads "Could not load Cloudflare.", and one titled "Revenue" reads "Could not load Revenue.".'
+time: 2026-12-07T19:23:44.826811+01:00
+custom:
+    Issues: "5448"

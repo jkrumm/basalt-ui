@@ -149,6 +149,6 @@ describe('a body that draws no table in an empty or failed panel', () => {
       />,
     )
     console.error = original
-    expect(getByRole('alert').textContent).toContain('Could not load board.')
+    expect(getByRole('alert').textContent).toContain('Could not load Board.')
   })
 })

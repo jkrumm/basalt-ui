@@ -34,7 +34,7 @@ const alert = (container: HTMLElement): string | null | undefined =>
 describe('table error title', () => {
   test('a table in error names its label', () => {
     const { container } = render(<Table label="Open pull requests" />)
-    expect(alert(container)).toBe('Could not load open pull requests.')
+    expect(alert(container)).toBe('Could not load Open pull requests.')
   })
 
   test('a blank label keeps the bare sentence', () => {
@@ -51,7 +51,7 @@ describe('table error title', () => {
         body={() => <Table label="Open pull requests" />}
       />,
     )
-    expect(alert(container)).toBe('Could not load pipeline.')
+    expect(alert(container)).toBe('Could not load Pipeline.')
   })
 })
 
@@ -65,7 +65,7 @@ describe('panel error title', () => {
         body={() => null}
       />,
     )
-    expect(alert(container)).toBe('Could not load open pull requests.')
+    expect(alert(container)).toBe('Could not load Open pull requests.')
   })
 
   test('a kind keeps its own sentence', () => {

@@ -55,6 +55,7 @@ export const INSTANCE_INPUTS: ReadonlySet<string> = new Set([
   '--part',
   '--peek-drawer-h',
   '--peek-w',
+  '--readout',
   '--sheet-rest-h',
   '--site-dir',
   '--split-max',

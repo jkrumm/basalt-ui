@@ -4,9 +4,9 @@
  * polarity (concept section 5); alignment, numerals and wrapping are attributes the parts put on
  * the cell (`cellAttributes`), so a renderer draws content only.
  */
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { cn } from '../../core/cn'
+import { cn, vars } from '../../core/cn'
 import { useFormat } from '../../core/format'
 import type { CalendarDate, DateStyle, Format } from '../../core/format'
 import { AppLink } from '../../core/link'
@@ -431,6 +431,20 @@ export function deltaText(formatted: string, value: number): string {
   return value > 0 ? `+${value}` : String(value)
 }
 
+/**
+ * The room the readout beside a meter's track keeps, in `ch` of its own text: the wider of the
+ * scale's end and the one-decimal value under it (a decimal the end does not show). Rows of one
+ * `max` share it, so their tracks have one length; a figure that prints longer than both (past the
+ * scale, or with more digits) is shown whole and shortens its own track. `floor` keeps at least 3rem,
+ * for rows whose scales differ and for a progress, whose `write` prints the row's own percent.
+ */
+function readoutRoom(write: (value: number) => string, max: number, floor: boolean): CSSProperties {
+  const ch = `${Math.max(write(max).length, write((Math.round(max * 10) - 1) / 10).length)}ch`
+  return vars({ '--readout': floor ? `max(3rem,${ch})` : ch })
+}
+
+const READOUT = '**:data-readout:min-w-(--readout) **:data-readout:justify-end'
+
 export function MeterCell({
   label,
   value,
@@ -452,7 +466,7 @@ export function MeterCell({
   target?: number | undefined
   /** The mark's name; default the column and the value, and the target where there is one. */
   sentence?: string | undefined
-  /** The readout keeps one width down the column, so every track ends at one x. */
+  /** The readout keeps at least 3rem: a fraction or target column, or rows with their own `max`. */
   fixed?: boolean
 }): ReactNode {
   const t = useMessages(table)
@@ -472,10 +486,8 @@ export function MeterCell({
       format={write}
       {...(target !== undefined && { target })}
       {...(tone !== undefined && { tone })}
-      className={cn(
-        'flex-nowrap',
-        fixed && '[&_[data-readout]]:min-w-12 [&_[data-readout]]:justify-end',
-      )}
+      style={readoutRoom(write, max, fixed)}
+      className={cn('flex-nowrap', READOUT)}
     />
   )
 }
@@ -915,7 +927,10 @@ export function PartsCell({
   format,
   sentence,
   common,
+  fixed,
 }: {
+  /** The readout keeps at least 3rem: the column declares no one `max`. */
+  fixed: boolean
   label: string
   parts: readonly MeterPart[]
   total: number
@@ -936,6 +951,8 @@ export function PartsCell({
         format={format}
         caption={format(total)}
         layout="inline"
+        style={readoutRoom(format, max, fixed)}
+        className={READOUT}
         {...(common !== undefined && { common })}
       />
       {/* the parts in words, which the mark's name already says: read on the phone field beside it */}
