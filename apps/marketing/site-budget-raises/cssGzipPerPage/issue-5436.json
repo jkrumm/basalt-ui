@@ -1,0 +1,4 @@
+{
+  "by": 60,
+  "reason": "the data-motion=\"reduced\" rules that stop every animation and transition under the attribute (Issue 5436); 47904 B measured in CI"
+}

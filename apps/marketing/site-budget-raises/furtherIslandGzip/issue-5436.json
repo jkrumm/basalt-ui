@@ -1,0 +1,4 @@
+{
+  "by": 130,
+  "reason": "a chart host watches data-motion=\"reduced\" so a calm mode stills its arrival (Issue 5436); 160467 B measured in CI"
+}
