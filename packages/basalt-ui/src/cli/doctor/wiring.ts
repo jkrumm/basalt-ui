@@ -12,6 +12,7 @@ import { readFrameworkVersion, resolveAppDir } from '../index'
 import { scanBlock } from '../sync/block'
 import { AGENTS_FILE, differences, planSync, shadowNote } from '../sync/engine'
 import { agentsPath } from '../manifest'
+import type { Manifest } from '../manifest'
 import { REPO, siblingOf, siblingName, unitPath } from '../sync/sibling'
 import { harnessesOf } from '../harness'
 import { placesBlock, renderBlock, renderManaged } from '../sync/render'
@@ -20,6 +21,7 @@ import type { Unit } from '../sync/render'
 import {
   lintRoots,
   readJson,
+  rootsOf,
   readText,
   rootFiles,
   Skip,
@@ -105,6 +107,24 @@ export const INVOKERS = [
 ]
 export const LINT_INVOCATION = /basalt-ui\s+lint\b/
 
+/**
+ * Where an invocation may sit: the INVOKERS files, and the `package.json` of each declared root's
+ * package and of every directory above it, so a workspace script reached through `bun run --filter`
+ * counts.
+ */
+export function invokerFiles(manifest: Manifest | null): string[] {
+  if (manifest === null) return INVOKERS
+  const packages = rootsOf(manifest).flatMap(([root]) => {
+    const files: string[] = []
+    for (let at = root; ; at = dirname(at)) {
+      files.push(join(at, 'package.json'))
+      if (at === '.' || dirname(at) === at) break
+    }
+    return files
+  })
+  return [...INVOKERS, ...packages]
+}
+
 const check5 = (name: string): Check => ({
   id: 5,
   name,
@@ -122,7 +142,7 @@ const check5 = (name: string): Check => ({
     if (rootFiles(ctx, manifest, /\.(?:css|astro)$/).length === 0) {
       findings.push('stylelint scans 0 css or astro files under the declared roots')
     }
-    if (!INVOKERS.some((f) => LINT_INVOCATION.test(readText(ctx.root, f) ?? ''))) {
+    if (!invokerFiles(manifest).some((f) => LINT_INVOCATION.test(readText(ctx.root, f) ?? ''))) {
       findings.push(
         'nothing invokes `basalt-ui lint` (add it to lefthook, a package script or make check) (basalt-app setup: Lint script)',
       )

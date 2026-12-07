@@ -1,0 +1,5 @@
+{
+  "by": 22,
+  "consumer": "rollhook (Issue 5410): doctor check 5 counts a lint call reached through a workspace filter or a package script of an app under a declared root, and init's lint-script step reads the same list (cli/doctor/wiring.ts invokerFiles, cli/init/steps.ts wireLintScript, net +22)",
+  "repo": "rollhook"
+}

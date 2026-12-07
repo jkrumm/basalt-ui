@@ -110,6 +110,39 @@ describe('check 5: lint scans files and something invokes it', () => {
     expect((await runCheck(dir, 5)).status).toBe('pass')
   })
 
+  it('accepts a lint call reached through a workspace filter in the package under a declared root', async () => {
+    const dir = makeTree('bridge', {
+      'lefthook.yml': null,
+      'package.json': JSON.stringify({
+        name: 'a',
+        scripts: { check: 'make check', 'check:basalt': "bun run --filter '*' check:theme" },
+      }),
+      'apps/web/package.json': JSON.stringify({
+        name: 'web',
+        scripts: { 'check:theme': 'basalt-ui lint' },
+      }),
+      'apps/web/src/main.tsx': 'export const page = 1\n',
+      'apps/web/src/styles.css': 'a {}\n',
+    })
+    editManifest(dir, (m) => {
+      m.roots = { 'apps/web/src': 'bridge' }
+    })
+    expect((await runCheck(dir, 5)).status).toBe('pass')
+  })
+
+  it('fails when the package under a declared root holds no lint call', async () => {
+    const dir = makeTree('bridge', {
+      'lefthook.yml': null,
+      'package.json': JSON.stringify({ name: 'a', scripts: { check: 'make check' } }),
+      'apps/web/package.json': JSON.stringify({ name: 'web', scripts: { 'check:theme': 'tsc' } }),
+    })
+    editManifest(dir, (m) => {
+      m.roots = { 'apps/web/src': 'bridge' }
+    })
+    const r = await runCheck(dir, 5)
+    expect(r.detail).toContain('nothing invokes `basalt-ui lint`')
+  })
+
   it('fails when no package.json has a check script, naming the Gate step', async () => {
     const dir = makeTree('bridge', {
       'package.json': JSON.stringify({ name: 'a', scripts: { lint: 'basalt-ui lint' } }),

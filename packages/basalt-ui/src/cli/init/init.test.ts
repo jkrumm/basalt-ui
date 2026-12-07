@@ -1080,6 +1080,20 @@ describe('init: the budget, the install and the seeds', () => {
     expect(JSON.parse(read(made, 'package.json')).scripts?.lint).toBeUndefined()
   })
 
+  it('adds no root lint script when an app package under the declared root already lints', async () => {
+    const dir = repo({
+      'apps/web/package.json': JSON.stringify({
+        name: 'web',
+        scripts: { lint: 'basalt-ui lint', build: 'vite build' },
+        dependencies: { 'basalt-ui': '3.0.0' },
+      }),
+      'apps/web/index.html': '<!doctype html>\n',
+    })
+    put(dir, 'package.json', JSON.stringify({ name: 'root', workspaces: ['apps/*'] }))
+    expect((await runInit(['--profile', 'app', '--root', 'apps/web/src'], dir)).code).toBe(0)
+    expect(JSON.parse(read(dir, 'package.json')).scripts?.lint).toBeUndefined()
+  })
+
   it('names the gate `check`, keeps one the app has, and lints alone where nothing builds', async () => {
     const withScripts = async (
       scripts: Record<string, string>,
