@@ -102,6 +102,25 @@ function Fixture(): ReactElement {
   return (
     <main className="flex flex-col gap-8 p-4 text-foreground">
       <h1 className="text-sm">Control vocabulary</h1>
+      {(['md', 'sm'] as const).map((size) => (
+        <div key={size} className="flex flex-col items-start gap-8 p-6">
+          <div data-testid={`hit-icons-${size}`} className="flex gap-2 pointer-coarse:gap-5">
+            <Button size={size} shape="icon" aria-label={`Previous ${size}`} />
+            <Button size={size} shape="icon" aria-label={`Next ${size}`} />
+          </div>
+          <div
+            data-testid={`hit-wrap-${size}`}
+            className="flex w-20 flex-wrap gap-2 pointer-coarse:gap-5"
+          >
+            <Button size={size} className="pointer-coarse:min-w-11">
+              Save
+            </Button>
+            <Button size={size} className="pointer-coarse:min-w-11">
+              Save
+            </Button>
+          </div>
+        </div>
+      ))}
       <div data-testid="row-md" className="flex flex-wrap items-center gap-2">
         <Controls size="md" tag="md" />
       </div>

@@ -173,6 +173,60 @@ async function keyboardFocus(page: LayoutPage, selector: string): Promise<void> 
 }
 
 layout('control vocabulary and groups', () => {
+  test('documented button spacing keeps each 44 px square on coarse pointers', async () => {
+    const page = await open(PHONE, 'coarse')
+    for (const density of ['dense', 'normal', 'comfortable']) {
+      await page.raw.evaluate(
+        (value) => document.documentElement.setAttribute('data-density', value),
+        density,
+      )
+      for (const id of ['hit-icons-md', 'hit-icons-sm', 'hit-wrap-md', 'hit-wrap-sm']) {
+        const parent = page.raw.locator(`[data-testid="${id}"]`)
+        await parent.scrollIntoViewIfNeeded()
+        const result = await parent.evaluate((group) => {
+          const buttons = [...group.querySelectorAll('button')]
+          const boxes = buttons.map((button) => button.getBoundingClientRect())
+          const targets = buttons.map((button) => {
+            const style = getComputedStyle(button, '::after')
+            return { width: parseFloat(style.width), height: parseFloat(style.height) }
+          })
+          const misses: string[] = []
+          for (const [index, button] of buttons.entries()) {
+            const box = boxes[index]!
+            const cx = box.left + box.width / 2
+            const cy = box.top + box.height / 2
+            for (let x = -21; x <= 21; x++) {
+              for (let y = -21; y <= 21; y++) {
+                const hit = document.elementFromPoint(cx + x, cy + y)
+                if (hit !== button && !button.contains(hit)) {
+                  misses.push(`${index}: ${x},${y}`)
+                  break
+                }
+              }
+              if (misses.length) break
+            }
+          }
+          return {
+            misses,
+            targets,
+            heights: boxes.map((box) => box.height),
+            wrapped: boxes[1]!.top > boxes[0]!.top,
+          }
+        })
+        expect(result.misses, `${density} ${id}`).toEqual([])
+        for (const target of result.targets) {
+          expect(target.width, `${density} ${id} hit width`).toBeGreaterThanOrEqual(44)
+          expect(target.height, `${density} ${id} hit height`).toBeGreaterThanOrEqual(44)
+        }
+        expect(result.wrapped, `${density} ${id}`).toBe(id.startsWith('hit-wrap'))
+        expect(
+          result.heights.every((height) => height < 44),
+          `${density} ${id} drawn heights`,
+        ).toBe(true)
+      }
+    }
+  })
+
   for (const viewport of VIEWPORTS) {
     describe(`${viewport.name} ${viewport.width}`, () => {
       test('fine pointer: every control at a size has one height, md above sm', async () => {
