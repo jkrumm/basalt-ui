@@ -9,7 +9,7 @@
   "managed": {
     "repo:.claude/agents/basalt-v3-expression-design-reviewer.md": "fd583e77fa9d754457ed645327d21922774a2b95a286e9ebd6747c8d30a4ef48",
     "repo:.claude/rules/basalt-v3-expression-charts.md": "847e4dffa52ffb45fbcd277f68dc5e4040a0838b35c41abdad2310ce3075fd69",
-    "repo:.claude/rules/basalt-v3-expression-page.md": "fc9e3d48c29dece205298df0d0404242104018ca1c9cc0d8a8174386f897071f",
+    "repo:.claude/rules/basalt-v3-expression-page.md": "ed13597b67c3461d6cbf874117ae3687882e0d4492be3680a9820736948f6d01",
     "repo:.claude/rules/basalt-v3-expression-state.md": "f3003a6a4080b63a82c5bbaf262388514fad3a75945056b422bd5880b62a0ce7",
     "repo:.claude/rules/basalt-v3-expression-tokens.md": "f4efeab91ecab88c670f91b516e17e4d2c9990d8c54d0281c76007abe1f11903",
     "repo:.claude/rules/basalt-v3-expression-ui.md": "92e6ccf315422b4cb2246e7cbf154a586358d950d52c190acde76b0312416586",
