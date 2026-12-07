@@ -8,7 +8,7 @@
  * |-|-|-|
  * | enum | `select` | `segmented` |
  * | multi | `combobox` | `segmented` |
- * | string | `input` | `select`, `segmented` (with `options`), `search`, `date-stepper` (`unit`: day, week, month) |
+ * | string | `input`; `options` and no `as` draw a pick | `select`, `segmented` (with `options`), `search`, `date-stepper` (`unit`: day, week, month) |
  * | number | `number` | `slider` (needs `min` and `max`); `options` and no `as` draw a pick |
  * | boolean | `switch` | `checkbox` |
  * | range | `select` | `segmented` |
@@ -224,18 +224,38 @@ function MultiRenderer({
 // ---- string ------------------------------------------------------------------------------
 
 function StringRenderer(props: RendererProps<string>): ReactElement {
+  const format = useFormat()
   if (props.spec.as === 'date-stepper') return <DateStepRenderer {...props} />
-  if (props.spec.as === 'select' || props.spec.as === 'segmented')
-    return <PickRenderer {...props} />
+  if (isPick(props.spec, format)) return <PickRenderer {...props} />
   return <TextRenderer {...props} />
+}
+
+/**
+ * Whether a string spec is drawn as a pick of its catalogue: `as: 'select'` or `'segmented'`, or no
+ * `as` at all, as long as there is something to pick from. With no catalogue the text box is the only
+ * form that can take a value.
+ */
+export function isPick<T>(spec: FilterSpec<T>, format: Format): boolean {
+  if (spec.as !== undefined && spec.as !== 'select' && spec.as !== 'segmented') return false
+  return optionsOf(spec, format).length > 0
 }
 
 /** A string whose values come from a runtime catalogue (`options` on the spec or the handle): a pick, not a text box. */
 function PickRenderer(props: RendererProps<string>): ReactElement {
-  const options = optionsOf(props.spec, useFormat())
-  // No catalogue to pick from: the text box is the only form that can take a value.
-  if (options.length === 0) return <TextRenderer {...props} />
-  return <EnumRenderer {...props} />
+  const t = useMessages(controls, common)
+  const { spec, value, onClear, className } = props
+  // An empty string is "nothing picked", so the closed select says so.
+  const named = { ...spec, placeholder: spec.placeholder ?? t('common.any') }
+  if (spec.clearable !== true || value === '') return <EnumRenderer {...props} spec={named} />
+  return (
+    <div className={`flex items-center gap-1 ${className}`}>
+      <EnumRenderer {...props} spec={named} />
+      <ClearButton
+        label={t('common.clear')}
+        clear={{ onMouseDown: (event) => event.preventDefault(), onClick: onClear }}
+      />
+    </div>
+  )
 }
 
 function DateStepRenderer({

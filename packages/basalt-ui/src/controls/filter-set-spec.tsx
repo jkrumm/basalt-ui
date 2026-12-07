@@ -32,7 +32,7 @@ import type { AnySpec } from './filter-set-census'
 import { useFold } from './filter-set-fold'
 import { FilterMenu, MENU_FROM } from './filter-set-menu'
 import type { Match } from './filter-set-menu'
-import { describeValue } from './renderers'
+import { describeValue, isPick } from './renderers'
 
 type T = Translate<typeof filters & typeof common>
 
@@ -56,10 +56,7 @@ function pillText(spec: AnySpec, value: unknown, t: T, format: Format): string {
       return typeof value === 'number' && Number.isFinite(value)
         ? describeValue(spec, value, format)
         : empty
-    case 'string':
-      if (typeof value !== 'string' || value === '') return empty
-      // Typed text prints as it is; a stepper's value is a day, written as the locale does.
-      return spec.as === 'date-stepper' ? describeValue(spec, value, format) : value
+    // A string too: an option's label, a stepper's day as the locale writes it, typed text as it is.
     default:
       return describeValue(spec, value, format) || empty
   }
@@ -97,9 +94,11 @@ function RowView({ spec }: { spec: AnySpec }): ReactElement {
 
 type Census = { count: number; reset(): void }
 
-/** What a pill's popover closes on: an enum's value, a range's preset; a custom range and the rest never close it. */
-function pickKey(kind: AnySpec['handle']['kind'], value: unknown): unknown {
-  if (kind === 'enum') return value
+/** What a pill's popover closes on: an enum's or a picked string's value, a range's preset; a custom range and the rest never close it. */
+function pickKey(spec: AnySpec, value: unknown, format: Format): unknown {
+  const kind = spec.handle.kind
+  if (kind === 'enum' || (kind === 'string' && typeof spec.as !== 'object' && isPick(spec, format)))
+    return value
   if (kind !== 'range') return undefined
   const preset = (value as { preset?: string } | null | undefined)?.preset
   return preset === 'custom' ? undefined : preset
@@ -116,7 +115,7 @@ function Pill({ spec, size }: { spec: AnySpec; size: 'sm' | 'md' }): ReactElemen
   // A single-value choice is the whole job of its popover: it closes on the pick. An enum is one choice;
   // a range is one only while it picks a preset, its custom dates take two edits and stay open.
   const [open, setOpen] = useState(false)
-  const picked = pickKey(spec.handle.kind, value)
+  const picked = pickKey(spec, value, format)
   const [pickedAtOpen, setPickedAtOpen] = useState(picked)
   if (open && picked !== undefined && picked !== pickedAtOpen) setOpen(false)
   return (
@@ -192,18 +191,20 @@ function Fold({
   )
 }
 
-function PhoneSheet({
+export function PhoneSheet({
   specs,
   census,
   size,
+  className = '@regular:hidden',
 }: {
   specs: readonly AnySpec[]
   census: Census
   size: 'sm' | 'md'
+  className?: string
 }): ReactElement {
   const t = useMessages(filters, common)
   return (
-    <div className="@regular:hidden">
+    <div className={className}>
       <Sheet>
         <SheetTrigger render={<Button variant="secondary" size={size} />}>
           <span data-slot="filter-count">{t('common.filtersCount', census.count)}</span>

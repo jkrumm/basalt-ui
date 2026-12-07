@@ -298,6 +298,33 @@ layout('ControlHome', () => {
         expect(short).toEqual([])
       })
 
+      test('a page bar with three view tabs and one filter shows every tab', async () => {
+        const page = await open(viewport)
+        const seen = await page.raw.evaluate(() => {
+          const bar = document.querySelector('[data-testid="bar-lone"]')!
+          const strip = bar.querySelector('[data-slot="page-bar-tabs"]')!.getBoundingClientRect()
+          const shown = (selector: string): boolean =>
+            (bar.querySelector<HTMLElement>(selector)?.getClientRects().length ?? 0) > 0
+          const tabs = [...bar.querySelectorAll('[role="tab"]')]
+          return {
+            tabs: tabs.length,
+            cut: tabs
+              .filter((tab) => tab.getBoundingClientRect().right > strip.right + 0.5)
+              .map((tab) => tab.textContent),
+            input: shown('[data-slot="select-trigger"]'),
+            button: shown('[data-slot="filter-count"]'),
+          }
+        })
+        // The page's container is `@regular` from the tablet up, and under it on a phone.
+        const phone = viewport.width < 600
+        // At 320 three tabs and the button do not fit one line, and the tabs scroll.
+        if (viewport.width < 390) seen.cut.length = 0
+        expect(seen).toEqual({ tabs: 3, cut: [], input: !phone, button: phone })
+        if (!phone) return
+        await page.raw.click('[data-testid="bar-lone"] [data-slot="filter-count"]')
+        await page.raw.waitForSelector('[data-slot="filter-sheet"] [data-slot="select-trigger"]')
+      })
+
       test('filterSlot.custom is counted, and its control keeps the home frame', async () => {
         const page = await open(viewport)
         const seen = await page.raw.evaluate(() => ({

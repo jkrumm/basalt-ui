@@ -3,7 +3,8 @@
  * (`PageBar`, `Section`, `StatCard`, `ChartCard`, `DataPanel`, `AppShell globalControls`) gets a
  * `ControlsSlot`, never children, so a page author cannot hand it a raw `Select`. The slot draws
  * each spec with `ControlView`, which reads its presentation from the home around it; a pill home
- * folds several filters into a `FilterSet` and draws a lone enum filter as its input.
+ * folds several filters into a `FilterSet` and draws a lone enum filter as its input (in the page
+ * bar, below the `@regular` container, behind the `Filters (n)` button).
  *
  * `filterSlot.custom(handle, label, render)` is the one escape: the author draws the input from the
  * slot's `ControlBinding`, the slot keeps the label, the override cue and the reset. It is a seam:
@@ -29,7 +30,8 @@ import type {
   FilterSpec,
 } from './contract'
 import { ControlPresentationContext, ControlView } from './control-view'
-import { SpecFilterSet } from './filter-set-spec'
+import { useCensus } from './filter-set-census'
+import { PhoneSheet, SpecFilterSet } from './filter-set-spec'
 import { describeValue } from './renderers'
 import type { ControlSize } from './renderers'
 
@@ -79,6 +81,23 @@ function ResetAll({ specs }: { specs: readonly AnySpec[] }): ReactElement | null
   )
 }
 
+/**
+ * A lone enum in the page bar: its input, and below the `@regular` container the `Filters (n)` button
+ * and sheet in its place. Keyed on `@max-regular`, so with no container around the input stays.
+ */
+function LoneInBar({ spec }: { spec: AnySpec }): ReactElement {
+  const specs = [spec]
+  const census = useCensus(specs)
+  return (
+    <>
+      <div className="contents @max-regular:hidden">
+        <ControlView spec={spec} />
+      </div>
+      <PhoneSheet specs={specs} census={census} size="md" className="hidden @max-regular:block" />
+    </>
+  )
+}
+
 function SlotView({
   specs,
   match,
@@ -96,6 +115,10 @@ function SlotView({
     specs.length === 1 && (specs[0]?.handle.kind === 'enum' || specs[0]?.as === 'date-stepper')
   if (home !== undefined && presentation === 'pill' && !lone)
     return <SpecFilterSet specs={specs} match={match} />
+  // The page bar shares its one line with the view tabs, which a lone enum's input would push off a
+  // narrow page.
+  if (home === 'page-bar' && specs.length === 1 && specs[0]?.handle.kind === 'enum')
+    return <LoneInBar key={specs[0].handle.key} spec={specs[0]} />
   return (
     <>
       {specs.map((s) => (
@@ -189,7 +212,8 @@ export type FilterSlotOptions = {
  * Typed data a composite takes its controls through. Specs render with `ControlView` in the
  * presentation of the home around them; in a pill home (`page-bar`, `section-header`) they draw as
  * `FilterSet`, so the measured fold and the phone's `Filters (n)` sheet apply (three or more in the
- * page bar: one `Filter` trigger, its popover counting `match`); a `row` home with
+ * page bar: one `Filter` trigger, its popover counting `match`; one enum there stays its input and
+ * folds behind `Filters (n)` on a narrow page); a `row` home with
  * several specs adds `Reset all`. No specs, nothing drawn. The slot keeps its specs' scope in its type: a card (`StatCard`, `ChartCard`,
  * `DataPanel`) takes widget specs only, so a global or page spec in a card slot is a type error.
  *

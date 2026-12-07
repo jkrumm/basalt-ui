@@ -61,7 +61,32 @@ describe('FilterSet specs', () => {
     expect(pills(container)).toEqual([{ text: 'Share: 1,5', name: 'Share: 1,5' }])
   })
 
-  test('a string with runtime options is a pick under as select, a text box otherwise', () => {
+  test("a string with options draws a pick with no as, and its pill prints the option's label", () => {
+    const options = [{ value: 'a', label: 'Alpha' }]
+    const site = (value: string, key: string, as?: 'select' | 'search') =>
+      spec(memoryHandle(key, value, { kind: 'string' }), 'Site', {
+        options,
+        ...(as !== undefined && { as }),
+      })
+    for (const [value, as, text] of [
+      ['a', 'select', 'Site: Alpha'],
+      ['a', undefined, 'Site: Alpha'],
+      ['typed words', 'search', 'Site: typed words'],
+    ] as const) {
+      const { container } = render(<FilterSet specs={[site(value, `${value}.${as}`, as)]} />)
+      expect(pills(container)).toEqual([{ text, name: text }])
+      cleanup()
+    }
+    const view = render(
+      <ControlHome home="form-row">
+        <ControlView spec={site('', 'site.rest')} />
+      </ControlHome>,
+    )
+    expect(view.container.querySelector('input[type="text"]')).toBeNull()
+    expect(view.getByRole('combobox', { name: 'Site' }).textContent).toContain('Any')
+  })
+
+  test('a string with runtime options is a pick under as select, and a text box with none', () => {
     const options = [
       { value: 'a', label: 'Alpha' },
       { value: 'b', label: 'Beta' },
