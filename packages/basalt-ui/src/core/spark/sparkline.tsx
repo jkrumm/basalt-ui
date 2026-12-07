@@ -230,8 +230,9 @@ export function SparklineView(
               focusable="false"
               viewBox={`0 0 ${plotW} ${plotH}`}
               preserveAspectRatio="none"
-              style={{ left: `${DOT_RADIUS}px`, right: `${DOT_RADIUS}px` }}
-              className="absolute inset-y-0 overflow-visible text-muted-foreground"
+              // An svg is a replaced element: both sizes are set, or its height follows the viewBox's ratio.
+              style={{ left: `${DOT_RADIUS}px`, width: `calc(100% - ${2 * DOT_RADIUS}px)` }}
+              className="absolute top-0 h-full overflow-visible text-muted-foreground"
             >
               {form === 'area' && (
                 <>
