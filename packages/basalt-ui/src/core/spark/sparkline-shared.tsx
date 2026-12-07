@@ -387,7 +387,7 @@ export function SparkFrame(props: SparkFrameProps): ReactElement {
           data-slot="spark-labels"
           aria-hidden="true"
           className={cn(
-            '@container grid h-4 shrink-0 grid-cols-[1fr_2fr_1fr] items-end text-xs leading-4 text-muted-foreground tabular-nums',
+            '@container relative grid h-4 shrink-0 grid-cols-[1fr_2fr_1fr] items-end text-xs leading-4 text-muted-foreground tabular-nums',
             // A stat's chart box rings inside: the labels keep clear of the ring's two pixels.
             "[[data-slot='stat-chart']_&]:px-1 [[data-slot='stat-chart']_&]:pb-0.5 [[data-slot='stat-chart']_&]:leading-3.5",
           )}
@@ -395,17 +395,23 @@ export function SparkFrame(props: SparkFrameProps): ReactElement {
           <span className={cn('col-start-1 row-start-1 truncate', active !== null && SIDE_YIELDS)}>
             {axisLabels[0]}
           </span>
-          {/* The readout's column is half the row, so a reading never moves the labels beside it. A row
-              too narrow for that half gives the reading the whole line and hides them in place. */}
+          {/* The readout's box is half the row at every moment, so nothing beside it moves. In a row too
+              narrow for that half, a reading is drawn over the whole line and the end labels hide in place. */}
           <span
             data-slot="chart-readout"
             className={cn(
-              'col-start-2 row-start-1 truncate px-1 text-center',
-              active !== null &&
-                'text-foreground @max-[18rem]:col-span-3 @max-[18rem]:col-start-1 @max-[18rem]:px-0',
+              'col-start-2 row-start-1 h-full min-w-0 text-center',
+              active !== null && 'text-foreground',
             )}
           >
-            {active === null ? axisLabels[1] : readout(rows[active])}
+            <span
+              className={cn(
+                'block truncate px-1',
+                active !== null && '@max-[18rem]:absolute @max-[18rem]:inset-x-0',
+              )}
+            >
+              {active === null ? axisLabels[1] : readout(rows[active])}
+            </span>
           </span>
           <span
             className={cn(

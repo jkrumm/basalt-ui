@@ -232,27 +232,34 @@ layout('Sparkline and MiniBars', () => {
           const [left, middle, right] = [...row.children] as HTMLElement[]
           const frame = host.getBoundingClientRect()
           const text = document.createRange()
-          text.selectNodeContents(middle!)
+          const said = middle!.firstElementChild as HTMLElement
+          text.selectNodeContents(said)
           const ink = text.getBoundingClientRect()
           return {
             text: middle!.textContent,
-            cut: middle!.scrollWidth > middle!.clientWidth,
+            cut: said.scrollWidth > said.clientWidth,
+            // The readout's own box never widens: the reading is drawn over the line instead.
+            box: middle!.getBoundingClientRect().width,
             sides: [left, right].map((el) => getComputedStyle(el!).visibility),
             // The ring is the frame's innermost two pixels.
             clear: Math.min(ink.left - frame.left, frame.right - ink.right) >= 2,
             floor: frame.bottom - row.children[1]!.getBoundingClientRect().bottom,
           }
         })
+      const widths = new Set<number>()
       for (const key of [null, 'ArrowLeft']) {
         if (key !== null) await page.raw.keyboard.press(key)
         const read = await probe()
+        widths.add(read.box)
         expect(read.cut, read.text ?? '').toBe(false)
         expect(read.sides).toEqual(['hidden', 'hidden'])
         expect(read.clear).toBe(true)
         expect(read.floor).toBeGreaterThanOrEqual(2)
       }
       await page.raw.keyboard.press('Tab')
-      expect((await probe()).sides).toEqual(['visible', 'visible'])
+      const rest = await probe()
+      expect(rest.sides).toEqual(['visible', 'visible'])
+      expect([...widths]).toEqual([rest.box])
     })
   })
 
