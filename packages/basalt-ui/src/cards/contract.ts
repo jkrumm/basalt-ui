@@ -32,6 +32,7 @@ import type {
   MeterSpec,
   Verdict,
 } from '../core/ports'
+import type { SparkPoint } from '../core/mark-types'
 
 // ---- Frame types the sketch files under ports (absent from ports.ts) ----------------------
 
@@ -97,6 +98,8 @@ export type StatRow = {
   value: string | number
   delta?: Delta
   bar?: { value: number; max: number }
+  /** A micro trend drawn as a sparkline between the label and the value, in the row's own height. The label names it. */
+  points?: readonly SparkPoint[] | undefined
   /** The value is a time or an id: drawn in the mono face with tabular numerals. */
   mono?: boolean | undefined
 }
