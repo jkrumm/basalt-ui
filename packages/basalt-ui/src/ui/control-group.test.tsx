@@ -13,7 +13,7 @@ import {
 import { Input } from './input'
 import { PasswordInput } from './password-input'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
-import { NativeSelect } from './select'
+import { NativeSelect } from './native-select'
 
 afterEach(cleanup)
 

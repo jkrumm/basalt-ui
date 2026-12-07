@@ -372,6 +372,7 @@ export const SHIPPED_PRIMITIVES: ReadonlySet<string> = new Set([
   'lightbox',
   'menu',
   'meter',
+  'native-select',
   'num',
   'number-field',
   'one-time-code',

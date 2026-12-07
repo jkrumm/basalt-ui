@@ -11,6 +11,8 @@
 @source '../../../src/ui/copy-button.tsx';
 @source '../../../src/ui/password-input.tsx';
 @source '../../../src/ui/select.tsx';
+@source '../../../src/ui/native-select.tsx';
+@source '../../../src/core/chevron.tsx';
 @source '../../../src/ui/combobox.tsx';
 @source '../../../src/ui/number-field.tsx';
 @source '../../../src/ui/date-picker.tsx';

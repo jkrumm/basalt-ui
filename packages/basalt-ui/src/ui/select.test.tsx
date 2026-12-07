@@ -2,11 +2,9 @@ import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react
 import { afterEach, describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import {
-  NativeSelect,
   Select,
   SelectContent,
   SelectItem,
@@ -28,13 +26,6 @@ function Mark(props: {
   'aria-hidden'?: boolean | 'true' | 'false'
 }): ReactElement {
   return <svg data-testid="mark" className={props.className} aria-hidden={props['aria-hidden']} />
-}
-
-function Controlled(): ReactElement {
-  const [value, setValue] = useState('a')
-  return (
-    <NativeSelect aria-label="Status" options={OPTIONS} value={value} onValueChange={setValue} />
-  )
 }
 
 const slots = (root: ParentNode): string[] =>
@@ -153,64 +144,6 @@ describe('Select read-only look', () => {
   })
 })
 
-describe('NativeSelect', () => {
-  test('renders a native select with options and a decorative chevron', () => {
-    const { container, getByRole } = render(
-      <NativeSelect aria-label="Status" options={OPTIONS} defaultValue="b" className="w-40" />,
-    )
-    const select = getByRole('combobox', { name: 'Status' }) as HTMLSelectElement
-    expect(select.tagName).toBe('SELECT')
-    expect(select.value).toBe('b')
-    expect([...select.options].map((o) => o.disabled)).toEqual([false, false, true])
-    expect(container.querySelector('[data-slot="native-select"]')?.className).toContain('w-40')
-    expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
-  })
-
-  test('option children work and onChange fires with the native event', () => {
-    let seen = ''
-    const { getByRole } = render(
-      <NativeSelect aria-label="Status" onChange={(e) => (seen = e.target.value)}>
-        <option value="x">X</option>
-        <option value="y">Y</option>
-      </NativeSelect>,
-    )
-    fireEvent.change(getByRole('combobox'), { target: { value: 'y' } })
-    expect(seen).toBe('y')
-  })
-
-  test('onValueChange fires with the picked value, and onChange still fires', () => {
-    let picked = ''
-    let changed = ''
-    const { getByRole } = render(
-      <NativeSelect
-        aria-label="Status"
-        options={OPTIONS}
-        onValueChange={(value) => (picked = value)}
-        onChange={(e) => (changed = e.target.value)}
-      />,
-    )
-    fireEvent.change(getByRole('combobox'), { target: { value: 'b' } })
-    expect(picked).toBe('b')
-    expect(changed).toBe('b')
-  })
-
-  test('the picked value reaches a controlled select through onValueChange', () => {
-    const { getByRole } = render(<Controlled />)
-    fireEvent.change(getByRole('combobox'), { target: { value: 'b' } })
-    expect((getByRole('combobox') as HTMLSelectElement).value).toBe('b')
-  })
-
-  test('aria-invalid and disabled carry their look on the native select', () => {
-    const { getByRole, container } = render(
-      <NativeSelect aria-label="Status" options={OPTIONS} aria-invalid="true" disabled />,
-    )
-    expect(getByRole('combobox').getAttribute('aria-invalid')).toBe('true')
-    const wrapper = container.querySelector('[data-slot="native-select"]')?.className ?? ''
-    expect(wrapper).toContain('[&_select]:aria-invalid:border-bad')
-    expect(wrapper).toContain('[&_select]:disabled:opacity-50')
-  })
-})
-
 type Contract = { pattern: string; allow: string[]; deny: string[] }
 const contracts = (
   JSON.parse(readFileSync(join(import.meta.dirname, 'no-restyle.generated.json'), 'utf8')) as {
@@ -230,7 +163,7 @@ const denied = (component: string, cls: string): boolean => {
 }
 
 describe('select no-restyle contract', () => {
-  test('a width class on Select, NativeSelect and SelectTrigger passes; height and display are denied', () => {
+  test('a width class on Select, NativeSelect (ui/native-select) and SelectTrigger passes; height and display are denied', () => {
     for (const component of ['Select', 'SelectTrigger', 'NativeSelect']) {
       for (const ok of ['w-40', 'w-full', 'flex-1', 'min-w-0', 'mt-2']) {
         expect(denied(component, ok)).toBe(false)

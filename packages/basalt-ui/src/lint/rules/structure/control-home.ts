@@ -35,6 +35,7 @@ import { defineRules } from '../../rule-table'
 
 const CONTROL_PRIMITIVES: ReadonlySet<string> = new Set([
   'select',
+  'native-select',
   'combobox',
   'segmented',
   'number-field',

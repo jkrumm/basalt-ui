@@ -87,6 +87,11 @@
       "import": "./dist/core/card-menu.js",
       "default": "./dist/core/card-menu.js"
     },
+    "./core/chevron": {
+      "types": "./dist/core/chevron.d.ts",
+      "import": "./dist/core/chevron.js",
+      "default": "./dist/core/chevron.js"
+    },
     "./core/clipboard": {
       "types": "./dist/core/clipboard.d.ts",
       "import": "./dist/core/clipboard.js",

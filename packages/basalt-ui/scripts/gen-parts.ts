@@ -75,6 +75,7 @@ export const SUBPATH_QUESTIONS: Record<string, string> = {
   'basalt-ui/ui/context-menu': PRIMITIVE,
   'basalt-ui/ui/menu': PRIMITIVE,
   'basalt-ui/ui/meter': PRIMITIVE,
+  'basalt-ui/ui/native-select': PRIMITIVE,
   'basalt-ui/ui/num': PRIMITIVE,
   'basalt-ui/ui/number-field': PRIMITIVE,
   'basalt-ui/ui/one-time-code': PRIMITIVE,

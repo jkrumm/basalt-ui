@@ -12,7 +12,7 @@ import { common } from '../core/messages/common'
 import { Avatar } from '../ui/avatar'
 import type { AvatarProps } from '../ui/avatar'
 import { Input } from '../ui/input'
-import { NativeSelect } from '../ui/select'
+import { NativeSelect } from '../ui/native-select'
 import type { SelectOption } from '../ui/select'
 import { FACTS_GRID, FACTS_TERM, FACTS_VALUE } from './facts'
 

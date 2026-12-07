@@ -6,14 +6,13 @@
  */
 import { describe, expect, test } from 'bun:test'
 import {
-  nativeSelectVariants,
   selectContentVariants,
   selectItemVariants,
   selectTriggerVariants,
   selectVariants,
 } from './select'
 import type { SelectProps } from './select'
-import { requiresNativeSelect, requiresSelect, requiresSelectTrigger } from './select.guard'
+import { requiresSelect, requiresSelectTrigger } from './select.guard'
 
 type CalledTrigger = Parameters<typeof requiresSelectTrigger>[0]
 type Accepts<P> = (c: CalledTrigger) => P
@@ -42,16 +41,9 @@ describe('select guard', () => {
   test('every called prop is accepted and the tables resolve', () => {
     expect(requiresSelect({ size: 'sm' })).toEqual({ size: 'sm' })
     expect(requiresSelectTrigger({ 'aria-label': 'Stage' })).toEqual({ 'aria-label': 'Stage' })
-    expect(requiresNativeSelect({ name: 'stage', disabled: true })).toEqual({
-      name: 'stage',
-      disabled: true,
-    })
     expect(selectVariants()).toContain('w-full')
     expect(selectTriggerVariants({ size: 'sm' })).toContain('h-6')
     expect(selectContentVariants()).toContain('max-h-(--available-height)')
     expect(selectItemVariants()).toContain('pointer-coarse:min-h-11')
-    expect(nativeSelectVariants()).toContain('appearance-none')
-    expect(nativeSelectVariants()).toContain('h-ctl')
-    expect(nativeSelectVariants()).not.toContain('pointer-coarse:text-base')
   })
 })

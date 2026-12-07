@@ -66,6 +66,7 @@ export const SLOTS = {
     'menu-separator',
   ],
   meter: ['meter'],
+  'native-select': ['native-select'],
   num: ['num'],
   'number-field': ['number-field'],
   'one-time-code': ['one-time-code'],

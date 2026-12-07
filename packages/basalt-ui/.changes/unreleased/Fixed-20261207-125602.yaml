@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`NativeSelect` is a module of its own (`basalt-ui/ui/native-select`, still exported by `ui/select`), so an entry that draws only the native control no longer loads `Select` when a lazy chunk uses it. An app that ejected `select` to restyle `NativeSelect` ejects `native-select` too: the table pager and `PropertyList` take it from the new module.'
+time: 2026-12-07T12:56:02.373829+01:00
+custom:
+    Issues: "5415"

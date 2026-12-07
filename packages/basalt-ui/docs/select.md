@@ -90,20 +90,6 @@ SelectGroup({ className, label, children, ...props }: SelectGroupProps): ReactEl
   label: ReactNode  // The group heading; it names the group for assistive tech
 ```
 
-### `NativeSelect`
-
-The platform `<select>` with the design's box and chevron: appearance stripped, height from
-`size`, focus ring, the field's text size on every pointer. Use it for a row-level choice or where the OS
-picker is the better phone UI. Name it with a wrapping `<label>` or `aria-label`.
-
-```ts
-NativeSelect({ size, className, options, onValueChange, onChange, children, ...props }: NativeSelectProps): ReactElement
-  className?: string  // Layout only (`w-full`, `w-40`, `flex-1`)
-  size?: "sm" | "md" | null
-  options?: readonly SelectOption<string>[]  // The choices; omit it to write `<option>` children
-  onValueChange?: (value: string) => void  // Fires with the picked value, so a form field's value writer takes it
-```
-
 ## `selectVariants`
 
 Part `select`.
@@ -127,12 +113,6 @@ No variant axes.
 Part `select-item`.
 
 - `size`: `sm`, `md` (default `md`)
-
-## `nativeSelectVariants`
-
-Part `native-select`.
-
-- `size`: `md`, `sm` (default `md`)
 
 ## Slots
 
