@@ -6,6 +6,7 @@
  *   `navigate({ ... })` (`navigate`, `x.navigate`, so `router.navigate` and a `useNavigate()` result bound to that name) or of
  *   `redirect({ ... })` (`throw redirect(...)` in `beforeLoad`; `redirect` or `x.redirect`). A literal pins a default and hits the router traps reproduced on Router 1.170.46;
  *   the link of a store-backed route is `field.link()`.
+ *   An object whose only key is `redirect` passes: the sign-in route's return target.
  *   A `?` in the literal text of `to` (a `Link`/`Navigate` attribute, or `navigate({ to })` /
  *   `redirect({ to })`; string or template) and a `history.pushState` / `replaceState` (also
  *   `window.history.`, `globalThis.history.`) whose URL argument holds a `?` are the same form: the query is
@@ -179,9 +180,21 @@ function someDescendant(root: Node, test: (node: Node) => boolean): boolean {
   return false
 }
 
+/**
+ * `{ redirect }` and nothing else: the return target a guard hands the sign-in route. It pins no
+ * default and no search store owns it. A second key or a spread is a literal search again.
+ */
+const isReturnTarget = (object: Node): boolean => {
+  const [only, ...rest] = children(object, 'properties')
+  return rest.length === 0 && only?.type === 'Property' && keyOf(only) === 'redirect'
+}
+
+const isPinnedObject = (node: Node): boolean =>
+  node.type === 'ObjectExpression' && !isReturnTarget(node)
+
 const isLiteralSearch = (expression: Node): boolean =>
-  expression.type === 'ObjectExpression' ||
-  (isFunction(expression) && returned(expression).some((r) => r.type === 'ObjectExpression'))
+  isPinnedObject(expression) ||
+  (isFunction(expression) && returned(expression).some(isPinnedObject))
 
 /** `navigate(...)` / `redirect(...)`, bare or `x.`-qualified, not `x['navigate']`; the callee name. */
 const navigationCallee = (node: Node): 'navigate' | 'redirect' | undefined => {
