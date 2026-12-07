@@ -1,0 +1,4 @@
+{
+  "by": 220,
+  "reason": "Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max, whose classes join the shared sheet: 47810 B measured (Issue 5357)"
+}
