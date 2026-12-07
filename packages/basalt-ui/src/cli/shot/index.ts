@@ -12,7 +12,7 @@ import { isSiteManifest, readManifest } from '../manifest'
 import { buildBoard } from './board'
 import { capture } from './capture'
 import { detect } from './detect'
-import { installLine, ShotError, resolvePlaywright, withBrowser } from './playwright'
+import { installLine, launchLine, ShotError, resolvePlaywright, withBrowser } from './playwright'
 import type { Playwright, PlaywrightResolver } from './playwright'
 import {
   apiProxy,
@@ -298,7 +298,7 @@ export async function shot(
           log,
         })
       },
-      { stops, install: installLine(cwd) },
+      { stops, install: launchLine(cwd) },
     ).catch((error: unknown) => {
       rmSync(outDir, { recursive: true, force: true })
       throw error

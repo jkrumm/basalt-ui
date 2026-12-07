@@ -1,0 +1,5 @@
+kind: Fixed
+body: basalt-ui shot finds Playwright installed as @playwright/test, or in another workspace package, instead of asking to add it to the app.
+time: 2026-12-07T18:12:35.740096+01:00
+custom:
+    Issues: "5439"
