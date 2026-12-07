@@ -1,0 +1,5 @@
+kind: Fixed
+body: A `StatGroup` strip with one shared failure or cause draws no column divider through its message and its Retry.
+time: 2026-12-07T19:23:45.285165+01:00
+custom:
+    Issues: "5448"

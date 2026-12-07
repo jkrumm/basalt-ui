@@ -71,7 +71,7 @@ describe.each(['board', 'gallery'] as const)('a %s with no cards', (layout) => {
     await waitFor(() => expect(root().getAttribute('data-layout')).toBe(layout))
     const alert = document.querySelector<HTMLElement>('[data-slot="table-error"]')!
     expect(alert.getAttribute('role')).toBe('alert')
-    expect(alert.textContent).toContain('Could not load deals.')
+    expect(alert.textContent).toContain('Could not load Deals.')
     expect(document.querySelector('[data-slot="table-head"]')).toBeNull()
     alert.querySelector('button')!.click()
     expect(retried).toBe(1)

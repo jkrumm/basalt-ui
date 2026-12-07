@@ -304,7 +304,7 @@ describe('anatomy', () => {
 
   test('a failed card names its title in the default error text', () => {
     const named = html(<ChartCard title="Revenue" chart={() => null} phase={{ tag: 'error' }} />)
-    expect(named.querySelector('[role="alert"] p')?.textContent).toBe('Could not load revenue.')
+    expect(named.querySelector('[role="alert"] p')?.textContent).toBe('Could not load Revenue.')
     const kpi = html(<ChartCard title="MRR" chart={() => null} phase={{ tag: 'error' }} />)
     expect(kpi.querySelector('[role="alert"] p')?.textContent).toBe('Could not load MRR.')
     const bare = html(<ChartCard title=" " chart={() => null} phase={{ tag: 'error' }} />)

@@ -320,7 +320,7 @@ export type FrameTiles = {
  * From the wide class it sits right of the body; narrower, under it. The page links it to the body's
  * focus with one `useChartFocus`; the focused item's reading goes in `readout`, the one line of the
  * head a hover may change. In the panel's empty phase the pane holds its box and says nothing (the
- * panel says the cause); its error names the pane ("Could not load budget index.").
+ * panel says the cause); its error names the pane ("Could not load Budget index.").
  *
  * @example
  * pane={{ title: 'Budget index', subtitle: 'Worst first', readout: focus.readout('', (r) => `${r.name} ${r.left}`), chart: (box) => <CartesianChart … /> }}

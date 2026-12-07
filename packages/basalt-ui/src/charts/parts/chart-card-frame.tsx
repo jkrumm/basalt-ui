@@ -42,7 +42,7 @@ function ErrorArm({
   resolved?: Extract<ResolvedPhase, { tag: 'error' }>
   retry?: (() => void) | undefined
   caught?: boolean
-  /** The card's title: the default text names it ("Could not load revenue."). */
+  /** The card's title: the default text names it ("Could not load Revenue."). */
   title?: string | undefined
 }): ReactElement {
   const t = useMessages(common)

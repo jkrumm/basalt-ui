@@ -25,7 +25,7 @@ const PANE_READOUT =
 /**
  * The chart pane beside a panel's body: a small head (title, facts and the readout, one button), the
  * chart box and its legend. It shares the panel's phase, so a loading panel draws a loading pane, and
- * a failed one names the pane ("Could not load budget index."); in the panel's empty phase the pane
+ * a failed one names the pane ("Could not load Budget index."); in the panel's empty phase the pane
  * holds its box and says nothing, since the panel says the cause once. From the wide class it fills
  * the body's height right of it, behind a hairline; narrower it sits under the body, 240 px tall.
  */

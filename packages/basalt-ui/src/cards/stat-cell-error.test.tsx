@@ -27,7 +27,7 @@ describe('StatCell error title', () => {
 
   test('a blank message and a kind keep their own text', () => {
     const blank = render(<StatCell title="Recovery" phase={{ tag: 'error', message: '  ' }} />)
-    expect(text(blank.container)).toBe('Could not load recovery.')
+    expect(text(blank.container)).toBe('Could not load Recovery.')
     cleanup()
     const forbidden = render(
       <StatCell title="Recovery" phase={{ tag: 'error', kind: 'forbidden', message: 'No.' }} />,
@@ -35,11 +35,11 @@ describe('StatCell error title', () => {
     expect(text(forbidden.container)).toBe('You do not have access to this.')
   })
 
-  test('a lowercased plain label and a kind keep their text', () => {
+  test('a plain label and a kind keep their text', () => {
     const named = render(
       <StatCell title="Recovery" phase={{ tag: 'error', retry: () => undefined }} />,
     )
-    expect(text(named.container)).toBe('Could not load recovery.')
+    expect(text(named.container)).toBe('Could not load Recovery.')
     cleanup()
     const forbidden = render(
       <StatCell title="Recovery" phase={{ tag: 'error', kind: 'forbidden' }} />,

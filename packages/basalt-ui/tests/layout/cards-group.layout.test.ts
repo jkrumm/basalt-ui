@@ -150,6 +150,53 @@ layout('StatGroup shared failure on a phone', () => {
   })
 })
 
+layout('StatGroup strip errors on a phone', () => {
+  test('the shared message and its Retry cross no visible column divider', async () => {
+    const page = await open(PHONE)
+    const crossed = await page.raw.evaluate(() => {
+      const root = document.querySelector('[data-testid="cg-strip-lifts"]')!
+      const parts = [...root.querySelectorAll('[data-slot="stat-error"] :is(p > span, button)')]
+      const dividers = [...root.querySelectorAll('[data-slot="stat-cell"]')]
+        .filter((cell) => getComputedStyle(cell).borderLeftWidth !== '0px')
+        .map((cell) => cell.getBoundingClientRect())
+      return parts.flatMap((part) => {
+        const r = part.getBoundingClientRect()
+        return dividers
+          .filter(
+            (d) => r.left < d.left && r.right > d.left && r.top < d.bottom && r.bottom > d.top,
+          )
+          .map((d) => `${part.textContent} crosses ${d.left}`)
+      })
+    })
+    expect(crossed).toEqual([])
+  })
+
+  test("a cell's own error line and Retry stay inside the cell and apart", async () => {
+    const page = await open(PHONE)
+    const wrong = await page.raw.evaluate(() =>
+      [
+        ...document.querySelectorAll('[data-testid="cg-strip-own-errors"] [data-slot="stat-cell"]'),
+      ].flatMap((cell) => {
+        const box = cell.getBoundingClientRect()
+        const line = cell.querySelector('[data-slot="stat-error"] p')!
+        const text = line.querySelector('span > span:last-child')!.getBoundingClientRect()
+        const retry = cell.querySelector('[data-slot="stat-error"] button')!.getBoundingClientRect()
+        const out = [text, retry].some((r) => r.left < box.left || r.right > box.right + 0.5)
+        const over =
+          text.left < retry.right &&
+          retry.left < text.right &&
+          text.top < retry.bottom &&
+          retry.top < text.bottom
+        const spills = line.scrollWidth > line.clientWidth + 1
+        return out || over || spills
+          ? [`${cell.textContent} out=${out} over=${over} spills=${spills}`]
+          : []
+      }),
+    )
+    expect(wrong).toEqual([])
+  })
+})
+
 layout('StatGroup strip on a phone', () => {
   test('the strip lays out two stats per row at 390', async () => {
     const page = await open(PHONE)

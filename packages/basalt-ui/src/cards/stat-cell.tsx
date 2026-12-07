@@ -182,9 +182,10 @@ export function StatCell(props: StatCellProps): ReactElement {
     variant === 'cards' && 'row-span-10 mb-3 grid-rows-subgrid',
     // The group draws one message over the cells: a strip keeps each caption, cards hold only their size.
     collapsed && variant === 'cards' && 'invisible',
+    // The group's message runs across the row: no column divider may cross its words or its Retry.
     collapsed &&
       variant === 'strip' &&
-      '[&>:not([data-slot=stat-caption]):not([data-slot=stat-target]):not([data-slot=target-menu])]:invisible',
+      'border-l-0 pl-[calc(var(--basalt-card-edge)+1px)] [&>:not([data-slot=stat-caption]):not([data-slot=stat-target]):not([data-slot=target-menu])]:invisible',
   )
   const inner = (
     <>

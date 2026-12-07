@@ -28,7 +28,7 @@ describe('StatGroup shared failure', () => {
       )
       expect(container.querySelectorAll('[role="alert"]').length).toBe(1)
       expect(container.querySelector('[role="alert"]')?.textContent).toContain(
-        'Could not load link health.',
+        'Could not load Link health.',
       )
       const buttons = getAllByRole('button', { name: 'Retry' })
       expect(buttons.length).toBe(1)

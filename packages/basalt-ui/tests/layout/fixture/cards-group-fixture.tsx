@@ -15,6 +15,8 @@
  * - `cg-strip-three`, `cg-cards-three`: three cells each, whose last line two tracks leave half empty;
  * - `cg-strip-failed-long`: the six cells failing alike under a group label long enough to wrap the
  *   one shared message at a phone width;
+ * - `cg-strip-lifts`: four cells failing alike, two to a line on a phone, under one message;
+ * - `cg-strip-own-errors`: four cells each with its own error line and Retry;
  * - `cg-panel-<ready|loading|stale|empty|error|forbidden|not-found|throw>`: one panel per phase,
  *   `throw` being a body slot that throws.
  */
@@ -231,6 +233,8 @@ const panelProps = (probe: Probe): DataPanelProps => ({
   ...phaseOf(probe),
 })
 
+const LIFTS = ['Bench Press', 'Squat', 'Deadlift', 'Overhead Press'] as const
+
 function Fixture(): ReactElement {
   return (
     // theme-allow -- the wrappers are the probe's payload (composites in a responsive page)
@@ -263,6 +267,25 @@ function Fixture(): ReactElement {
           label="Cross-region link health for every edge location in the fleet"
         >
           {cells('error')}
+        </StatGroup>
+      </div>
+      <div data-testid="cg-strip-lifts">
+        <StatGroup variant="strip" label="Estimated 1RM per lift">
+          {LIFTS.map((lift) => (
+            <StatCell key={lift} title={lift} phase={{ tag: 'error', retry }} />
+          ))}
+        </StatGroup>
+      </div>
+      <div data-testid="cg-strip-own-errors">
+        <StatGroup variant="strip" label="Lifts that fail apart">
+          {LIFTS.map((lift) => (
+            <StatCell
+              key={lift}
+              title={lift}
+              // Its own retry function: cells that share one draw one button between them.
+              phase={{ tag: 'error', retry: () => {}, message: `The ${lift} sheet timed out` }}
+            />
+          ))}
         </StatGroup>
       </div>
       <div data-testid="cg-strip-fleet">
