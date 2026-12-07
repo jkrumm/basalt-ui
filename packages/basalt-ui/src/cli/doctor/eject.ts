@@ -87,7 +87,7 @@ function rowFindings(ctx: Ctx, root: string, name: string, row: EjectedRow): str
       row.origin === 'adopted'
         ? `, or \`basalt-ui eject ${name} --undo\`, delete it and import basalt-ui/ui/${name}`
         : ''
-    for (const slot of droppedSlots(name, text)) {
+    for (const slot of droppedSlots(name, text, ctx.pkgRoot)) {
       findings.push(
         `${row.path} dropped the data-slot "${slot}" SLOTS lists for ${name}: render it again (slot names are frozen)${leave}`,
       )

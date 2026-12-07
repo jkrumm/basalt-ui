@@ -444,15 +444,15 @@ function planAdopt(ctx: Context, args: Args): Plan {
     ...(raised === undefined ? {} : { budget: raised }),
     report: [
       `basalt-ui eject: adopted ${rel} as origin "${origin}"${origin === 'local' ? ' (no base, no guard, no merge)' : ` (base ${basePath(root, name)} = seed)`}.`,
-      ...droppedSlotsReport(name, rel, body),
+      ...droppedSlotsReport(name, rel, body, ctx.pkgRoot),
       ...ceilingReport(root, counts, raised ?? budget),
     ],
   }
 }
 
 /** Adopting does not add slots, so say now what `doctor` will refuse. */
-function droppedSlotsReport(name: string, rel: string, body: string): string[] {
-  const dropped = droppedSlots(name, body)
+function droppedSlotsReport(name: string, rel: string, body: string, pkgRoot: string): string[] {
+  const dropped = droppedSlots(name, body, pkgRoot)
   return dropped.length === 0
     ? []
     : [
