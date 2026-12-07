@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "consumer": "basalt-ui-obsidian types the hast node prop of its Markdown component overrides without importing react-markdown (Issue 5531): `ExtraProps` from `./content`",
+  "repo": "basalt-ui-obsidian"
+}
