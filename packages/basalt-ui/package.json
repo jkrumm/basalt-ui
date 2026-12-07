@@ -417,6 +417,11 @@
       "import": "./dist/messages/fr.js",
       "default": "./dist/messages/fr.js"
     },
+    "./messages/pt-br": {
+      "types": "./dist/messages/pt-br.d.ts",
+      "import": "./dist/messages/pt-br.js",
+      "default": "./dist/messages/pt-br.js"
+    },
     "./messages/zh-hans": {
       "types": "./dist/messages/zh-hans.d.ts",
       "import": "./dist/messages/zh-hans.js",

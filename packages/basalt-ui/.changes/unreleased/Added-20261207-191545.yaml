@@ -1,0 +1,5 @@
+kind: Added
+body: 'A Brazilian Portuguese message pack: `ptBR` from `basalt-ui/messages/pt-br`. `init --locales` reads `pt` and `pt-BR` as it; `pt-PT` gets no pack.'
+time: 2026-12-07T19:15:45.683066+01:00
+custom:
+    Issues: "5447"

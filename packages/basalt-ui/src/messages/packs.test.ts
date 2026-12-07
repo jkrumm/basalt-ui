@@ -1,5 +1,5 @@
 /**
- * The four language packs. Their completeness is the type (`: BasaltMessages`, which this repo's
+ * The language packs. Their completeness is the type (`: BasaltMessages`, which this repo's
  * typecheck holds); here every key is called with sample arguments, and each pack is a leaf that
  * imports types only, so no app ships English twice or a pack it did not ask for.
  */
@@ -12,12 +12,14 @@ import type { BasaltMessages } from '../core/messages'
 import { de } from './de'
 import { es } from './es'
 import { fr } from './fr'
+import { ptBR } from './pt-br'
 import { zhHans } from './zh-hans'
 
 const PACKS: readonly [string, string, BasaltMessages][] = [
   ['de', 'de', de],
   ['es', 'es', es],
   ['fr', 'fr', fr],
+  ['pt-br', 'pt-BR', ptBR],
   ['zh-hans', 'zh-Hans', zhHans],
 ]
 
@@ -36,7 +38,7 @@ function shipped(dir: string): string[] {
 
 /** An app ships a pack only by importing it: no module of the package may. */
 test('no module of the package imports a pack, so an English app builds without one', () => {
-  const pack = /(?:from\s+|import\s*\(\s*)['"][^'"]*messages\/(?:de|es|fr|zh-hans)['"]/
+  const pack = /(?:from\s+|import\s*\(\s*)['"][^'"]*messages\/(?:de|es|fr|pt-br|zh-hans)['"]/
   const code = (file: string): string =>
     readFileSync(file, 'utf8').replace(/^\s*(\*|\/\/|\/\*).*$/gm, '')
   const importers = shipped(SRC).filter((file) => pack.test(code(file)))
