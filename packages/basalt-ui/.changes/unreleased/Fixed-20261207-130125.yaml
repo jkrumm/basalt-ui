@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`basalt-ui doctor` check 5 (lint-scan) counts a `basalt-ui lint` call reached through a workspace filter or through a package script of an app under a declared root, so a monorepo that runs the lint in its apps no longer fails the check.'
-time: 2026-12-07T13:01:25.952221+01:00
-custom:
-    Issues: "5410"

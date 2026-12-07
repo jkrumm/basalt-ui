@@ -2,6 +2,12 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.16.1](https://github.com/jkrumm/basalt-ui/compare/v3.16.0...v3.16.1) (2026-12-07)
+
+### Fixed
+
+* `NativeSelect` is a module of its own (`basalt-ui/ui/native-select`, still exported by `ui/select`), so an entry that draws only the native control no longer loads `Select` when a lazy chunk uses it. An app that ejected `select` to restyle `NativeSelect` ejects `native-select` too: the table pager and `PropertyList` take it from the new module. <!-- upstream: 5415 -->
+* `basalt-ui doctor` check 5 (lint-scan) counts a `basalt-ui lint` call reached through a workspace filter or through a package script of an app under a declared root, so a monorepo that runs the lint in its apps no longer fails the check. <!-- upstream: 5410 -->
 ## [3.16.0](https://github.com/jkrumm/basalt-ui/compare/v3.15.0...v3.16.0) (2026-12-07)
 
 ### Added
