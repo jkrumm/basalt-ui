@@ -474,6 +474,42 @@ describe('a bespoke directory', () => {
   })
 })
 
+const lintCss = async (code: string): Promise<[string, string][]> => {
+  const { results } = await stylelint.lint({
+    code,
+    codeFilename: join(process.cwd(), 'src/a.css'),
+    configFile: SHIPPED_CONFIG,
+  })
+  return (results[0]?.warnings ?? []).map((w) => [w.rule, w.text])
+}
+
+describe('a safe-area inset is no ladder step', () => {
+  it('lets the env() forms the clause names through', async () => {
+    const sheet = [
+      '.a { padding-top: env(safe-area-inset-top, 0px); }',
+      '.b { padding-top: env(safe-area-inset-top); }',
+      '.c { padding-bottom: max(env(safe-area-inset-bottom), calc(var(--basalt-space) * 4)); }',
+      '.d { padding-bottom: calc(env(safe-area-inset-bottom) + var(--basalt-space) * 4); }',
+      '.e { margin-top: calc(var(--basalt-space) * 2 + env(safe-area-inset-top)); }',
+    ]
+    expect(await lintCss(sheet.join('\n'))).toEqual([])
+  })
+
+  it('still refuses a raw length, a non-zero fallback and a scaled inset', async () => {
+    const sheet = [
+      '.a { padding-top: 12px; }',
+      '.b { padding-top: env(safe-area-inset-top, 12px); }',
+      '.c { padding-top: calc(env(safe-area-inset-top) + 12px); }',
+      '.d { padding-top: calc(env(safe-area-inset-top) * 2); }',
+    ]
+    const found = await lintCss(sheet.join('\n'))
+    expect(found.map(([rule]) => rule)).toEqual(
+      Array(4).fill('declaration-property-value-disallowed-list'),
+    )
+    for (const [, text] of found) expect(text).toContain('env(safe-area-inset-*)')
+  })
+})
+
 describe('a game surface in a bespoke directory', () => {
   // the reproduction of the report: two own tokens mixed with a basalt one, a placed rail, a layered shadow
   const sheet = [

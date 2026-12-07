@@ -59,6 +59,16 @@ export const FONT_SIZE_PROPERTIES = '/^font(?:-size)?$/'
 // the same ladder the spacing classes read (`p-4` is `calc(var(--basalt-space) * 4)`).
 const LADDER_STEP = '(?:\\d+|(?:[0-3])?\\.5)'
 const OFF_LADDER_CALC = `calc\\((?!\\s*var\\(--basalt-space\\)\\s*\\*\\s*-?${LADDER_STEP}\\s*\\))`
+// A safe-area inset is set by the device, so no ladder step stands for it. The spacing ban lets through
+// these forms only: an env() inset with a 0 fallback, alone, in max() with a ladder calc(), or summed
+// with a ladder step in calc(). The whole value must be one of them, so a raw length beside one still fails.
+const SAFE_INSET =
+  '(?:env\\(\\s*safe-area-inset-(?:top|right|bottom|left)\\s*(?:,\\s*0(?:px)?\\s*)?\\))'
+const LADDER_TERM = `var\\(--basalt-space\\)\\s*\\*\\s*${LADDER_STEP}`
+const SAFE_AREA_FORM = `(?:${SAFE_INSET}|max\\(\\s*(?:${SAFE_INSET}\\s*,\\s*calc\\(\\s*${LADDER_TERM}\\s*\\)|calc\\(\\s*${LADDER_TERM}\\s*\\)\\s*,\\s*${SAFE_INSET})\\s*\\)|calc\\(\\s*(?:${SAFE_INSET}\\s*\\+\\s*${LADDER_TERM}|${LADDER_TERM}\\s*\\+\\s*${SAFE_INSET})\\s*\\))`
+/** A spacing value pattern that holds unless the whole value is a safe-area form. */
+const unlessSafeArea = (pattern: string): string =>
+  `^(?!\\s*${SAFE_AREA_FORM}\\s*$)[\\s\\S]*?${pattern}`
 // A layer number above 3 (or below -3): 0 to 3 is local order inside one part.
 export const LAYER_PROPERTIES = '/^z-index$/'
 const RAW_LAYER = '^\\s*[+-]?0*(?:[4-9]|[1-9]\\d+)\\s*$'
@@ -135,14 +145,14 @@ const VALUE_GROUPS: readonly ValueGroup[] = [
   {
     // raw lengths and any other calc() on spacing (D0: tokens, 0, auto, %)
     properties: SPACING_PROPERTIES,
-    values: [`/${RAW_LENGTH}/i`, `/${OFF_LADDER_CALC}/i`],
+    values: [`/${unlessSafeArea(RAW_LENGTH)}/i`, `/${unlessSafeArea(OFF_LADDER_CALC)}/i`],
     clause:
-      'padding, margin, gap and inset (top, right, bottom, left) take calc(var(--basalt-space) * n), n a ladder step (integers, and halves below 4: p-4 is calc(var(--basalt-space) * 4)), a --basalt-rhythm-* token in prose, 0, auto or %, never a raw length or another calc()',
+      'padding, margin, gap and inset (top, right, bottom, left) take calc(var(--basalt-space) * n), n a ladder step (integers, and halves below 4: p-4 is calc(var(--basalt-space) * 4)), a --basalt-rhythm-* token in prose, 0, auto or %, never a raw length or another calc(); an env(safe-area-inset-*) takes a 0 or 0px fallback, alone, in max() with a ladder calc(), or summed with a ladder step in calc()',
     bespoke: {
       properties: `/${FLOW_SPACING}/`,
-      values: [`/${RAW_LENGTH}/i`, `/${OFF_LADDER_CALC}/i`],
+      values: [`/${unlessSafeArea(RAW_LENGTH)}/i`, `/${unlessSafeArea(OFF_LADDER_CALC)}/i`],
       clause:
-        'padding, margin and gap take calc(var(--basalt-space) * n), n a ladder step (integers, and halves below 4), a --basalt-rhythm-* token in prose, 0, auto or %, never a raw length or another calc()',
+        'padding, margin and gap take calc(var(--basalt-space) * n), n a ladder step (integers, and halves below 4), a --basalt-rhythm-* token in prose, 0, auto or %, never a raw length or another calc(); an env(safe-area-inset-*) takes a 0 or 0px fallback, alone, in max() with a ladder calc(), or summed with a ladder step in calc()',
     },
   },
   {
