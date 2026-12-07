@@ -34,7 +34,8 @@ afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
 const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
-const VIEWPORTS: Viewport[] = [DESKTOP_1440, TABLET_768, PHONE, PHONE_SMALL]
+const DESKTOP_1280: Viewport = { name: 'desktop', width: 1280, height: 800 }
+const VIEWPORTS: Viewport[] = [DESKTOP_1440, DESKTOP_1280, TABLET_768, PHONE, PHONE_SMALL]
 const EMPTY_SPEC = { sections: [] } as FixtureSpec
 
 let documentPath = ''
@@ -127,6 +128,30 @@ layout('Sparkline and MiniBars', () => {
           )
         })
         expect(inside).toBe(true)
+      })
+
+      test('the now dot sits inside the plot box and on the last point of the line', async () => {
+        const page = await open(viewport)
+        const probe = await page.raw.evaluate(() => {
+          const root = document.querySelector('[data-testid="cs-line"]')!
+          const plot = root.querySelector('[data-slot="spark-plot"]')!.getBoundingClientRect()
+          const dot = root.querySelector('[data-slot="spark-now"]')!.getBoundingClientRect()
+          const line = root.querySelector('[data-slot="spark-line"]')!.getBoundingClientRect()
+          return {
+            overhang: Math.max(
+              plot.left - dot.left,
+              dot.right - plot.right,
+              plot.top - dot.top,
+              dot.bottom - plot.bottom,
+            ),
+            centreOffset: Math.abs((dot.left + dot.right) / 2 - line.right),
+          }
+        })
+        expect(probe.overhang, 'px the dot hangs over the plot').toBeLessThanOrEqual(0.5)
+        expect(
+          probe.centreOffset,
+          'px between the dot centre and the line end',
+        ).toBeLessThanOrEqual(0.5)
       })
 
       test('nothing pushes the page sideways', async () => {

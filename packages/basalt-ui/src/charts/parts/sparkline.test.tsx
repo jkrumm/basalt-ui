@@ -207,7 +207,7 @@ describe('Sparkline drawing', () => {
   test('the now dot sits on the last finite point and falls back to the foreground ink', () => {
     const el = dom(<Sparkline points={[1, 2, null]} sentence="S" height={30} />)
     const dot = el.querySelector<HTMLElement>('[data-slot="spark-now"]')
-    expect(dot?.style.left).toBe('50%')
+    expect(dot?.style.left).toBe('calc(3px + 0.5000 * (100% - 6px))')
     expect(dot?.getAttribute('style')).toContain('var(--basalt-spark-now, var(--color-foreground))')
   })
 
