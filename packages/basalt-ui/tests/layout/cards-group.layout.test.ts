@@ -274,6 +274,64 @@ layout('StatGroup strip: ruled cells at 1800 and 390', () => {
   }
 })
 
+layout('StatCell rows with a micro trend', () => {
+  test('on two tracks the cell takes a whole line and every line stays full', async () => {
+    const page = await open(PHONE)
+    const cells = await rects(page, 'cg-strip-trends', CELL)
+    expect(cells).toHaveLength(4)
+    const [wide, first, second, third] = cells as [Rect, Rect, Rect, Rect]
+    near(wide.width, first.width, 'the first of an odd rest takes a whole line too')
+    near(second.top, third.top, 'the last two cells share a line')
+    near(second.width + third.width, wide.width, 'which they fill')
+  })
+
+  for (const viewport of [DESKTOP_1800, PHONE]) {
+    for (const id of ['cg-strip-trends', 'cg-trend-lone']) {
+      test(`${id} at ${viewport.width}: two rows draw a trend, no label or value is cut`, async () => {
+        const page = await open(viewport)
+        const rows = await page.raw.evaluate(
+          (probe) =>
+            [...document.querySelectorAll(`[data-testid="${probe}"] [aria-label="Fitness"]`)]
+              .flatMap((cell) => [...cell.querySelectorAll('[data-slot="stat-row"]')])
+              .map((row) => {
+                const box = row.getBoundingClientRect()
+                const texts = [...row.querySelectorAll<HTMLElement>(':scope > div > span')]
+                  .filter((el) => el.dataset['slot'] === undefined)
+                  .map((el) => ({
+                    text: el.textContent,
+                    cut: el.scrollWidth > el.clientWidth,
+                    past: el.getBoundingClientRect().right > box.right + 0.5,
+                  }))
+                const line = row.querySelector('[data-slot="spark-line"]')
+                const end = line?.getBoundingClientRect()
+                const dot = row.querySelector('[data-slot="spark-now"]')?.getBoundingClientRect()
+                const offDot =
+                  end && dot
+                    ? Math.max(
+                        end.top - (dot.top + dot.bottom) / 2,
+                        (dot.top + dot.bottom) / 2 - end.bottom,
+                      )
+                    : 0
+                return { height: box.height, texts, trend: end?.width, offDot }
+              }),
+          id,
+        )
+        expect(rows).toHaveLength(3)
+        expect(rows.map((r) => r.trend !== undefined)).toEqual([true, true, false])
+        for (const row of rows) {
+          near(row.height, 20, 'row height')
+          expect(row.offDot, 'px the now dot sits off its line').toBeLessThanOrEqual(0.5)
+          if (row.trend !== undefined) expect(row.trend).toBeGreaterThanOrEqual(40)
+          for (const t of row.texts) {
+            expect(t.cut, `${t.text} is cut`).toBe(false)
+            expect(t.past, `${t.text} runs past its row`).toBe(false)
+          }
+        }
+      })
+    }
+  }
+})
+
 layout('StatGroup, StatCell and DataPanel', () => {
   for (const viewport of VIEWPORTS) {
     describe(`${viewport.name} ${viewport.width}`, () => {

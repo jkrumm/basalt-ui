@@ -10,6 +10,7 @@
  *   card, so it is 1380), so each is 230 px, inside a horizontal scroller so the page does not widen;
  * - `cg-strip-fleet`: the owner's four fleet figures, each with an icon, a delta that names its
  *   base or a verdict, and a trend: the structured strip at the page's own width;
+ * - `cg-strip-trends`, `cg-trend-lone`: a cell whose rows carry micro trends, in a strip and alone;
  * - `cg-cards`, `cg-cards-one`: the cards variant with five cells and with one;
  * - `cg-strip-three`, `cg-cards-three`: three cells each, whose last line two tracks leave half empty;
  * - `cg-strip-failed-long`: the six cells failing alike under a group label long enough to wrap the
@@ -111,6 +112,30 @@ const fleet = (): StatCellElement[] => [
     chart={trend}
   />,
 ]
+
+/** A Fitness cell: three rows, two with a micro trend (Issue 5462). */
+const fitness = (
+  <StatCell
+    key="fitness"
+    title="Fitness"
+    value={53.2}
+    rows={[
+      {
+        label: 'RHR',
+        value: '44 bpm',
+        delta: { value: '-3 bpm', polarity: 'up-bad' },
+        points: [48, 47, 47, 46, 45, 45, 44],
+      },
+      {
+        label: 'HRV',
+        value: '68 ms',
+        delta: { value: '+4 ms', polarity: 'up-good' },
+        points: [61, 63, 62, 66, 65, 67, 68],
+      },
+      { label: 'Load', value: 412 },
+    ]}
+  />
+)
 
 const boom = (): ReactElement => {
   throw new Error('the slot threw')
@@ -245,6 +270,12 @@ function Fixture(): ReactElement {
           {fleet()}
         </StatGroup>
       </div>
+      <div data-testid="cg-strip-trends">
+        <StatGroup variant="strip" label="Fitness trends">
+          {[fitness, ...fleet().slice(1)]}
+        </StatGroup>
+      </div>
+      <div data-testid="cg-trend-lone">{fitness}</div>
       <div data-testid="cg-strip-three">
         <StatGroup variant="strip" label="Three figures">
           {fleet().slice(0, 3)}
