@@ -169,6 +169,35 @@ describe('MailList', () => {
     render(<Harness items={[]} />)
     expect(screen.getByText('No mail here')).toBeTruthy()
   })
+
+  test('without onSelectedChange the list has no checkbox, no x and no bulk bar', () => {
+    const { container } = render(
+      <MailList
+        label="Inbox"
+        items={ITEMS}
+        now={NOW}
+        onActiveChange={() => undefined}
+        selected={['m1']}
+        bulk={<button type="button">Archive</button>}
+        virtual={VirtualList}
+      />,
+    )
+    expect(container.querySelector('[data-slot="checkbox"]')).toBeNull()
+    expect(container.querySelector('[data-slot="mail-list-bulk"]')).toBeNull()
+    const first = screen.getByRole('button', { name: 'Unread, Lena Brandt, PO-1042 confirmed' })
+    expect(fireEvent.keyDown(first, { key: 'x' })).toBe(true)
+    expect(container.querySelector('[data-slot="mail-list"]')?.hasAttribute('data-selecting')).toBe(
+      false,
+    )
+    expect(container.querySelector('[data-slot="checkbox"]')).toBeNull()
+  })
+
+  test('the unread mark carries the caller word in the row name', () => {
+    render(<Harness unreadLabel="Needs you" />)
+    expect(
+      screen.getByRole('button', { name: 'Needs you, Lena Brandt, PO-1042 confirmed' }),
+    ).toBeTruthy()
+  })
 })
 
 describe('BulkBar list form', () => {

@@ -82,9 +82,15 @@ export type MailListProps = FrameState & {
   active?: string | null | undefined
   /** A click, Enter or Space on a row. */
   onActiveChange: (id: string) => void
-  /** The selected ids. While any is selected every row shows its checkbox. */
-  selected: readonly string[]
-  onSelectedChange: (ids: readonly string[]) => void
+  /**
+   * The selected ids. Read with `onSelectedChange`: without it the list has no selection, no row
+   * checkbox, no `x` key and no `bulk`.
+   */
+  selected?: readonly string[] | undefined
+  /** Makes the selection. While any is selected every row shows its checkbox; omit it for a read-only list. */
+  onSelectedChange?: ((ids: readonly string[]) => void) | undefined
+  /** The word the unread mark carries in a row's accessible name, in place of "Unread". */
+  unreadLabel?: string | undefined
   /** Draws the star as a button. Without it a starred row shows the star as a mark. */
   onStar?: ((item: MailItem, starred: boolean) => void) | undefined
   /** At most three actions on the hovered or focused row (archive, mark unread). */
@@ -148,8 +154,9 @@ type RowProps = {
   current: boolean
   checked: boolean
   time: string
+  unreadWord: string
   onOpen: (id: string) => void
-  onToggle: (id: string) => void
+  onToggle?: ((id: string) => void) | undefined
   onStar: MailListProps['onStar']
   actions: readonly MailRowAction[]
 }
@@ -159,6 +166,7 @@ function MailRow({
   current,
   checked,
   time,
+  unreadWord,
   onOpen,
   onToggle,
   onStar,
@@ -170,7 +178,7 @@ function MailRow({
   const { locale } = useIntl()
   const unread = item.unread === true
   const starred = item.starred === true
-  const name = `${unread ? `${t('lists.mailUnread')}, ` : ''}${item.from.name}, ${item.subject}`
+  const name = `${unread ? `${unreadWord}, ` : ''}${item.from.name}, ${item.subject}`
   return (
     <div
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a windowed row among spacer divs, which an li cannot sit beside
@@ -205,7 +213,11 @@ function MailRow({
       <span className="relative size-7 shrink-0">
         <span
           aria-hidden="true"
-          className="pointer-events-none group-focus-within/row:invisible group-hover/row:invisible group-data-selecting/mail:invisible"
+          className={cn(
+            'pointer-events-none',
+            onToggle !== undefined &&
+              'group-focus-within/row:invisible group-hover/row:invisible group-data-selecting/mail:invisible',
+          )}
         >
           <Avatar {...faceOf(item.from)} aria-hidden="true" />
           {item.from.org !== undefined && (
@@ -218,13 +230,15 @@ function MailRow({
             />
           )}
         </span>
-        <span className="invisible absolute inset-0 z-1 flex items-center justify-center group-focus-within/row:visible group-hover/row:visible group-data-selecting/mail:visible">
-          <Checkbox
-            checked={checked}
-            onCheckedChange={() => onToggle(item.id)}
-            aria-label={t('common.selectNamed', item.subject)}
-          />
-        </span>
+        {onToggle !== undefined && (
+          <span className="invisible absolute inset-0 z-1 flex items-center justify-center group-focus-within/row:visible group-hover/row:visible group-data-selecting/mail:visible">
+            <Checkbox
+              checked={checked}
+              onCheckedChange={() => onToggle?.(item.id)}
+              aria-label={t('common.selectNamed', item.subject)}
+            />
+          </span>
+        )}
       </span>
       <span className="pointer-events-none flex min-w-0 flex-1 flex-col">
         <span className="flex h-5 min-w-0 shrink-0 items-center gap-1.5">
@@ -361,11 +375,12 @@ function MailSkeleton(): ReactElement {
 /**
  * A mailbox's list: each row a face (the organisation as a corner badge), the sender, a star, the
  * time, the subject, a snippet and the record it is about; an unread row carries a dot and the
- * heavier weight. The face turns into a checkbox while the row is hovered or holds focus, and on
+ * heavier weight. With `onSelectedChange`, the face turns into a checkbox while the row is hovered or holds focus, and on
  * every row while any is selected; the selection is the caller's, and `bulk` floats at the foot
  * inside the list's box. Rows sit under sticky period headers and are windowed, so a mailbox of
  * thousands mounts a screenful. ArrowUp, ArrowDown, Home and End move between rows; `x` selects
- * the focused one. The list fills its parent's height and scrolls itself: place it in a bounded
+ * the focused one. Without `onSelectedChange` the list has no selection: no checkbox, no `x`, no `bulk`.
+ * The list fills its parent's height and scrolls itself: place it in a bounded
  * pane (`SplitPage scroll="panes"`).
  * Context menu: a right click or a long press on a row lists its `actions`, then Open.
  *
@@ -393,8 +408,9 @@ export function MailList({
   weekStartsOn,
   active,
   onActiveChange,
-  selected,
+  selected = [],
   onSelectedChange,
+  unreadLabel,
   onStar,
   actions = [],
   virtual,
@@ -405,6 +421,7 @@ export function MailList({
   const f = useFormat()
   const t = useMessages(lists, common)
   const standard = useStandardActions()
+  const unreadWord = unreadLabel || t('lists.mailUnread')
   const periodLabel = usePeriodLabel()
   const { timeZone } = useIntl()
   const labelId = useId()
@@ -431,10 +448,10 @@ export function MailList({
   const headers = entries.flatMap((e, i) => (e.kind === 'header' ? [i] : []))
   const rowAt = (i: number): number | undefined => (entries[i]?.kind === 'row' ? i : undefined)
   const picked = new Set(selected)
-  const selecting = picked.size > 0
+  const selecting = onSelectedChange !== undefined && picked.size > 0
 
   const toggle = (id: string): void =>
-    onSelectedChange(picked.has(id) ? selected.filter((s) => s !== id) : [...selected, id])
+    onSelectedChange?.(picked.has(id) ? selected.filter((s) => s !== id) : [...selected, id])
 
   // Keys move a cursor of entry indexes; the row it lands on takes focus once it is mounted.
   const [pending, setPending] = useState<{ id: string } | null>(null)
@@ -451,7 +468,13 @@ export function MailList({
     const target = event.target as HTMLElement
     const id = target.dataset['mailOpen']
     if (id === undefined) return
-    if (event.key === 'x' && !event.metaKey && !event.ctrlKey && !event.altKey) {
+    if (
+      event.key === 'x' &&
+      onSelectedChange !== undefined &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey
+    ) {
       event.preventDefault()
       toggle(id)
       return
@@ -548,10 +571,11 @@ export function MailList({
                           menu={menu}
                           item={e.item}
                           current={active === e.item.id}
-                          checked={picked.has(e.item.id)}
+                          checked={onSelectedChange !== undefined && picked.has(e.item.id)}
                           time={stamp(e.item.at)}
+                          unreadWord={unreadWord}
                           onOpen={onActiveChange}
-                          onToggle={toggle}
+                          onToggle={onSelectedChange === undefined ? undefined : toggle}
                           onStar={onStar}
                           actions={actions}
                         />
