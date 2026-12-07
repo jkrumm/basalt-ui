@@ -8,7 +8,8 @@
  * - `ch-<pill|row|inline>-<bound|override>`: one widget control per presentation, once following
  *   its global and once overriding it;
  * - `ch-fold`: a page-bar home whose fold opens a popover holding the same controls;
- * - `ch-custom`: a `filterSlot.custom` control, counted in `window.basaltEscapes`.
+ * - `ch-custom`: a `filterSlot.custom` control, counted in `window.basaltEscapes`;
+ * - `bar-lone`: a real `PageBar` with three view tabs and one enum filter.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement, ReactNode } from 'react'
@@ -17,6 +18,8 @@ import { ControlHome, FoldedControls } from '../../../src/controls/control-home'
 import { memoryHandle, widgetHandle } from '../../../src/controls/control-view.handles'
 import { countEscapes, filterSlot } from '../../../src/controls/filter-slot'
 import { spec } from '../../../src/controls/spec'
+import { Page } from '../../../src/page/page'
+import { PageBar } from '../../../src/page/page-bar'
 import { Button } from '../../../src/ui/button'
 import { Input } from '../../../src/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '../../../src/ui/popover'
@@ -148,6 +151,22 @@ function Fold(): ReactElement {
   )
 }
 
+const viewHandle = memoryHandle('bar.view', 'overview', {
+  kind: 'enum',
+  options: [
+    { value: 'overview', label: 'Overview' },
+    { value: 'activity', label: 'Activity' },
+    { value: 'licences', label: 'Licences' },
+  ],
+})
+const tagHandle = memoryHandle('bar.tag', 'all', {
+  kind: 'enum',
+  options: [
+    { value: 'all', label: 'All departments' },
+    { value: 'ops', label: 'Operations' },
+  ],
+})
+
 function Fixture(): ReactElement {
   return (
     <main lang="en" className="flex flex-col gap-4 p-4 text-foreground">
@@ -172,6 +191,14 @@ function Fixture(): ReactElement {
         </Frame>,
       ])}
       <Fold />
+      <div data-testid="bar-lone">
+        <Page>
+          <PageBar
+            tabs={{ state: viewHandle, label: 'Views' }}
+            controls={filterSlot([spec(tagHandle, 'Department')])}
+          />
+        </Page>
+      </div>
       <Frame testid="ch-custom">
         <ControlHome home="card-header">{customSlot.render()}</ControlHome>
       </Frame>

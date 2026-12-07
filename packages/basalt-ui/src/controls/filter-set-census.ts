@@ -78,7 +78,8 @@ export function withCurrentValue(spec: AnySpec, value: unknown, locale?: string)
   const kind = spec.handle.kind
   let held: unknown[]
   if (kind === 'multi') held = Array.isArray(value) ? value : []
-  else if (kind === 'enum') held = value === '' || value === undefined ? [] : [value]
+  else if (kind === 'enum' || kind === 'string')
+    held = value === '' || value === undefined ? [] : [value]
   else if (kind === 'range') held = [(value as { preset?: unknown } | undefined)?.preset]
   else return spec
   const missing = held.filter((v) => typeof v === 'string' && !catalogue.some((o) => o.value === v))
