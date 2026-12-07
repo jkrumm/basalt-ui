@@ -74,11 +74,13 @@ describe('shotState', () => {
     expect(shotState(failed).data).toEqual([])
   })
 
-  test('empty is [] for a query that never ran or returns a scalar, and waits only for a fetch in flight', () => {
+  test('empty is [] for a scalar, and a pending query with no data stays pending, idle or fetching', () => {
     mark(true)
     at('?shot-state=empty')
+    // a persisted query restoring from the cache: pending, idle, no data; it must not read as a loaded []
     const idle = { ...ready, isPending: true, data: undefined as unknown, fetchStatus: 'idle' }
-    expect(shotState(idle).data).toEqual([])
+    expect(shotState(idle)).toBe(idle)
+    expect(shotState(idle).isPending).toBe(true)
     const fetching = {
       ...ready,
       isPending: true,
