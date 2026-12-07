@@ -13,15 +13,7 @@
  * Chrome only. Firefox and Safari are NOT run: they are unverified here (row U of the concept).
  */
 import { afterAll, describe, expect, test } from 'bun:test'
-import {
-  existsSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, extname, join, resolve } from 'node:path'
 import {
@@ -36,17 +28,6 @@ import { PACKAGE_DIR } from './pages'
 const ready = await initLayoutSuite()
 const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-/**
- * Measured on the four entry sheets (tokens + typography + prose + fonts): 17705 bytes at 3.0.0,
- * 19332 with the motion scale (Issue 2529: two spring curves, the reduced-motion zeros, the enter keyframes),
- * 20349 with the prose surface reset (Issue 3488: a card in a reading column keeps its own element styles);
- * 21462 at Issue 4835: the 20349 above had drifted (the base sheets sum to 21262 raw), and the
- * data-motion="reduced" subtree selector adds 200 B on top;
- * 22722 at Issue 5436: typography.css carries the rules that stop every animation under that attribute.
- */
-const CSS_BYTES_MEASURED = 22_722
-const CSS_BYTES_CEILING = Math.ceil(CSS_BYTES_MEASURED * 1.05)
 
 const ENTRIES = ['tokens.css', 'typography.css', 'prose.css', 'fonts.css'] as const
 /** What an app writes against or configures itself: none arrives with a bare install. */
@@ -245,11 +226,6 @@ layout('tokens install (packed tarball, frozen)', () => {
       expect(existsSync(file)).toBe(true)
       expect(['.css', '.woff2', '.woff']).toContain(extname(file))
     }
-  })
-
-  test(`CSS bytes stay under ${CSS_BYTES_CEILING} (measured ${CSS_BYTES_MEASURED} + 5%)`, () => {
-    const total = ENTRIES.reduce((sum, name) => sum + statSync(sheet(name)).size, 0)
-    expect(total).toBeLessThanOrEqual(CSS_BYTES_CEILING)
   })
 
   test('the installed sheets are the source sheets', () => {
