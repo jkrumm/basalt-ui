@@ -276,6 +276,13 @@ function Fixture(): ReactElement {
         </StatGroup>
       </div>
       <div data-testid="cg-trend-lone">{fitness}</div>
+      <div data-testid="cg-trend-tight" className="w-43">
+        <StatCell
+          title="Tight"
+          value={48}
+          rows={[{ label: 'Resting heart rate', value: '48 bpm', points: [51, 50, 49, 48] }]}
+        />
+      </div>
       <div data-testid="cg-strip-three">
         <StatGroup variant="strip" label="Three figures">
           {fleet().slice(0, 3)}
