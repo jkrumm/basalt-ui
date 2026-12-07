@@ -1,0 +1,5 @@
+kind: Changed
+body: The phone section bar writes an item slot's `short` under its icon when it has one, in place of the truncated `label`. `short` also still gives the collapsed rail its glyph letters.
+time: 2026-12-07T12:39:49.850778+01:00
+custom:
+    Issues: "5358"

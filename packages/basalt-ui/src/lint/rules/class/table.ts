@@ -447,7 +447,9 @@ export const CLASS_RULES = defineRules({
       },
       {
         id: 'margin',
-        pattern: /(?:^|:)!?-?m[xytrblse]?-(?!(?:auto|0)!?$)[^\s]/,
+        // A margin needs a value shape (a number, `px`, `[…]`, `(…)`, `${…}`): the walker also reads
+        // class-shaped strings in constants, where a data id such as `me-sub` is no class.
+        pattern: /(?:^|:)!?-?m[xytrblse]?-(?!0!?$)(?:(?:\d+(?:\.\d+)?|px)(?:!?$|\$\{)|\[|\(|\$\{)/,
         fix: 'gap-* on the parent; Page for page offsets; ml-auto is legal',
         next: 'A reasoned waiver for an optical offset',
         fixture: 'class/app-spacing/margin.tsx',
