@@ -1,0 +1,4 @@
+{
+  "by": 100,
+  "reason": "Issue 5468: the narrow label row of Sparkline and MiniBars in the MDX islands (386616 measured)"
+}
