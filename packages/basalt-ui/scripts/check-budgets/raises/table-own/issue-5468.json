@@ -1,0 +1,5 @@
+{
+  "by": 130,
+  "consumer": "Defect fix of the shipped label row: a narrow Sparkline or MiniBars shows the whole focused reading clear of the focus ring: 266907 B gz measured (Issue 5468)",
+  "repo": "basalt-ui"
+}
