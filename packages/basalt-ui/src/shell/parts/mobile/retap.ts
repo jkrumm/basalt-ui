@@ -13,6 +13,7 @@
  */
 import type { MouseEvent } from 'react'
 import { SHELL_MAIN_ID } from '../a11y'
+import { prefersStill } from '../../../common/motion-still'
 
 /** What a tap needs to know about the row it landed on. */
 export type RetapTarget = { readonly active: boolean; readonly disabled: boolean }
@@ -40,15 +41,10 @@ export function deepestScrolledDescendant(root: ParentNode | null): HTMLElement 
   return best
 }
 
-function prefersReducedMotion(): boolean {
-  // a reduced-motion read (the scroll behaviour), not a viewport read
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
 /** Scrolls `target` only if it has somewhere to go; the return value is "it scrolled". */
 function scrollElementToTop(target: Element | null | undefined): boolean {
   if (target === null || target === undefined || target.scrollTop <= 0) return false
-  target.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  target.scrollTo({ top: 0, behavior: prefersStill(target) ? 'auto' : 'smooth' })
   return true
 }
 

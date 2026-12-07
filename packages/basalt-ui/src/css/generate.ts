@@ -57,7 +57,7 @@ function typographyCss(): string {
     .map(({ def, value }) => decl(`--basalt-${def.name}`, String(value)))
     .join('')
   const scale = `@layer basalt.type {\n${rule(':where(:root)', vars).replace(/^(?=.)/gm, '  ')}}\n`
-  const motion = `@layer basalt.type {\n${indent(ENTER_KEYFRAMES)}}\n`
+  const motion = `@layer basalt.type {\n${indent(ENTER_KEYFRAMES + STILL_RULES)}}\n`
   return header() + scale + template('typography') + motion
 }
 
@@ -96,6 +96,32 @@ export const ENTER_KEYFRAMES =
       .join(''),
   ) +
   '}\n'
+
+/**
+ * Nothing under `data-motion="reduced"` moves. The zeroed tokens of `tokens.css` are not enough: a
+ * `transition-colors` with no duration class, a spinner and a 0 ms enter with `both` fill all stay in
+ * `getAnimations()`. Two things keep theirs: an autofilled field (its endless transition is what holds the
+ * browser's fill off) and a scroll-driven bar (`data-scroll-driven`), which the reader's own scrolling
+ * moves. The view-transition pseudo-elements hang off the root, so only `<html data-motion="reduced">`
+ * reaches them, in a rule of their own: an engine without them drops the whole selector list.
+ */
+const STILL_AT = "[data-motion='reduced']"
+
+const STILL_RULES =
+  [
+    STILL_AT,
+    `${STILL_AT}::before`,
+    `${STILL_AT}::after`,
+    `${STILL_AT} *:not(:-webkit-autofill, [data-scroll-driven])`,
+    `${STILL_AT} ::before`,
+    `${STILL_AT} ::after`,
+    `${STILL_AT} ::backdrop`,
+  ].join(',\n') +
+  ' {\n  animation: none !important;\n  transition: none !important;\n  scroll-behavior: auto !important;\n}\n' +
+  ['group', 'old', 'new']
+    .map((part) => `:root${STILL_AT}::view-transition-${part}(*)`)
+    .join(',\n') +
+  ' {\n  animation: none !important;\n}\n'
 
 /** A staggered item's delay: `--i` (its index) steps of `--basalt-stagger`, at most `--basalt-dur-slow`. */
 const STAGGER_DELAY = 'min(calc(var(--i, 0) * var(--basalt-stagger)), var(--basalt-dur-slow))'
@@ -233,6 +259,7 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     hyphenRules +
     articleProgressRules +
     indent(ENTER_KEYFRAMES) +
+    indent(STILL_RULES) +
     '}\n'
 
   return (

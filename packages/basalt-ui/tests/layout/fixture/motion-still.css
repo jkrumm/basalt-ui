@@ -1,0 +1,7 @@
+/*
+ * The `motion-still` fixture's Tailwind v4 entry: the shipped sheet and the classes of the parts the
+ * fixture renders. `motion-still.layout.test.ts` compiles it into a temp directory.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './motion-still-fixture.tsx';
+@source '../../../src/ui/{button,menu,skeleton}.tsx';

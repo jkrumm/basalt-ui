@@ -1,0 +1,122 @@
+/**
+ * `data-motion="reduced"` in real Chrome, with the system's reduced-motion setting off: nothing is in
+ * `document.getAnimations()` while a Button, a Menu and Bars charts change state. Asserted here
+ * because happy-dom has no animations. The menu popup is portaled to `<body>`, so the whole-app case
+ * puts the attribute on `<html>`; the subtree case covers what stays inside the subtree.
+ */
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import {
+  CLOSE_BUDGET_MS,
+  DESKTOP_1440,
+  closeLayoutSuite,
+  initLayoutSuite,
+  openDocument,
+} from './harness'
+import type { LayoutPage } from './harness'
+
+const ready = await initLayoutSuite()
+const layout = ready ? describe : describe.skip
+
+afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
+
+const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
+const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
+
+let css = ''
+let js = ''
+let scratch = ''
+
+beforeAll(async () => {
+  scratch = mkdtempSync(join(tmpdir(), 'motion-still-'))
+  const cssOut = join(scratch, 'motion-still.generated.css')
+  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
+  const built = Bun.spawnSync(
+    [cli, '--input', join(FIXTURE_DIR, 'motion-still.css'), '--output', cssOut],
+    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
+  )
+  if (built.exitCode !== 0)
+    throw new Error(`motion-still: tailwind failed:\n${built.stderr.toString()}`)
+  const build = await Bun.build({
+    entrypoints: [join(FIXTURE_DIR, 'motion-still-fixture.tsx')],
+    target: 'browser',
+    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
+  })
+  if (!build.success)
+    throw new Error(`motion-still: the fixture did not build:\n${build.logs.join('\n')}`)
+  css = readFileSync(cssOut, 'utf8')
+  js = (await build.outputs[0]!.text()).replaceAll('</script', '<\\/script')
+})
+
+afterAll(() => {
+  if (scratch) rmSync(scratch, { recursive: true, force: true })
+})
+
+async function open(still: 'html' | 'subtree' | 'off'): Promise<LayoutPage> {
+  const attribute = ' data-motion="reduced"'
+  const page = await openDocument(
+    `<!doctype html><html lang="en"${still === 'html' ? attribute : ''}><head><meta charset="utf-8" />` +
+      `<title>motion-still</title><style>${css}</style></head><body>` +
+      `<div id="root"${still === 'subtree' ? attribute : ''}></div>` +
+      `<script type="module">${js}</script></body></html>`,
+    DESKTOP_1440,
+    { reducedMotion: 'no-preference', pointer: 'fine' },
+  )
+  await page.raw.waitForSelector('[data-testid="ms-enters"] svg')
+  return page
+}
+
+/** What is in `getAnimations()` right after the next two frames, as readable names. */
+const animations = (page: LayoutPage): Promise<string[]> =>
+  page.raw.evaluate(async () => {
+    await new Promise<void>((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => done())),
+    )
+    return document.getAnimations().map((animation) => {
+      const target = (animation.effect as KeyframeEffect | null)?.target
+      return `${animation.constructor.name} ${target?.tagName ?? ''}`
+    })
+  })
+
+async function change(page: LayoutPage, menu: boolean): Promise<string[]> {
+  const seen = await animations(page)
+  await page.raw.hover('[data-testid="ms-change"]')
+  seen.push(...(await animations(page)))
+  await page.raw.click('[data-testid="ms-change"]')
+  seen.push(...(await animations(page)))
+  if (menu) {
+    await page.raw.click('[data-testid="ms-menu"]')
+    await page.raw.waitForSelector('[role="menuitem"]')
+    seen.push(...(await animations(page)))
+    await page.raw.keyboard.press('Escape')
+    seen.push(...(await animations(page)))
+  }
+  return seen
+}
+
+layout('data-motion="reduced" with the system setting off', () => {
+  test('without the attribute the same page animates', async () => {
+    const page = await open('off')
+    expect((await change(page, true)).length).toBeGreaterThan(0)
+  })
+
+  test('on <html>, nothing is in getAnimations() and the bars are drawn at once', async () => {
+    const page = await open('html')
+    expect(await change(page, true)).toEqual([])
+    expect(await page.raw.locator('[data-testid="ms-enters"] svg rect').count()).toBeGreaterThan(0)
+  })
+
+  test('on a subtree, what stays inside it holds still', async () => {
+    const page = await open('subtree')
+    expect(await change(page, false)).toEqual([])
+  })
+
+  test('set after mount, a bar that arrives later holds still', async () => {
+    const page = await open('off')
+    await page.raw.evaluate(() => document.documentElement.setAttribute('data-motion', 'reduced'))
+    await page.settle()
+    expect(await change(page, true)).toEqual([])
+  })
+})

@@ -230,7 +230,8 @@ export type Series<D> = SeriesBase<D> &
          * When each bar arrives, in ms after the chart mounts: a bar grows from its baseline over the
          * base step of the motion scale at the delay you return for its datum, so a chart can build in
          * step with something else on the page. `undefined` draws that bar at once. The chart's other
-         * parts (axes, lines, labels) take no enter, and reduced motion draws every bar at once. A series
+         * parts (axes, lines, labels) take no enter, and reduced motion (the system's, or `data-motion="reduced"`
+         * on an ancestor) draws every bar at once. A series
          * that sets it loads the engine's motion renderer, so the chart's first paint waits one module
          * load. Bars drawn on the canvas (`renderer: 'canvas'`) are drawn at once.
          *

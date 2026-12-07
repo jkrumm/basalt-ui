@@ -7,6 +7,7 @@ import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { useClickPin } from './toc-click-pin'
 import { OBSERVER_ROOT_MARGIN, pickActive, scrollMetrics } from './toc-spy'
+import { prefersStill } from '../common/motion-still'
 
 export type TocItem = {
   id: string
@@ -33,12 +34,6 @@ export type TocProps = {
 }
 
 const DEFAULT_LEVELS: readonly [number, number] = [2, 3]
-
-function prefersReducedMotion(): boolean {
-  // a motion preference, not a width
-  // a motion preference, not a width
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
 
 /** What sits in a heading's DOM and is no part of its text: a legacy `#` glyph, a definition's panel. */
 const NOT_HEADING_TEXT = '[data-heading-anchor],[data-info-panel]'
@@ -208,7 +203,7 @@ export function Toc({
     if (el) {
       setActiveId(id)
       pin.click(id, event.currentTarget, scrollerOf())
-      el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+      el.scrollIntoView({ behavior: prefersStill(el) ? 'auto' : 'smooth' })
       history.replaceState(null, '', `#${id}`)
     }
     onNavigate?.(id)
