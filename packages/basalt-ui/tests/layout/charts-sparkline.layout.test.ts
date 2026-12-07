@@ -221,6 +221,43 @@ layout('Sparkline and MiniBars', () => {
     })
   }
 
+  describe('a labelled strip in a two-column StatCell', () => {
+    for (const viewport of [PHONE, PHONE_SMALL]) {
+      test(`the reading is whole and the labels clear the focus ring at ${viewport.width}`, async () => {
+        const page = await open(viewport)
+        await page.raw.focus(IN('cs-cell', '[aria-roledescription="chart"]'))
+        const probe = () =>
+          page.raw.evaluate(() => {
+            const host = document.querySelector('[data-testid="cs-cell"] [data-slot="mini-bars"]')!
+            const row = host.querySelector('[data-slot="spark-labels"]')!
+            const [left, middle, right] = [...row.children] as HTMLElement[]
+            const frame = host.getBoundingClientRect()
+            const text = document.createRange()
+            text.selectNodeContents(middle!)
+            const ink = text.getBoundingClientRect()
+            return {
+              text: middle!.textContent,
+              cut: middle!.scrollWidth > middle!.clientWidth,
+              sides: [left, right].map((el) => getComputedStyle(el!).visibility),
+              // The ring is the frame's innermost two pixels.
+              clear: Math.min(ink.left - frame.left, frame.right - ink.right) >= 2,
+              floor: frame.bottom - row.children[1]!.getBoundingClientRect().bottom,
+            }
+          })
+        for (const key of [null, 'ArrowLeft']) {
+          if (key !== null) await page.raw.keyboard.press(key)
+          const read = await probe()
+          expect(read.cut, read.text ?? '').toBe(false)
+          expect(read.sides).toEqual(['hidden', 'hidden'])
+          expect(read.clear).toBe(true)
+          expect(read.floor).toBeGreaterThanOrEqual(2)
+        }
+        await page.raw.keyboard.press('Tab')
+        expect((await probe()).sides).toEqual(['visible', 'visible'])
+      })
+    }
+  })
+
   describe('keyboard and pointer, desktop', () => {
     const slider = IN('cs-line', '[aria-roledescription="chart"]')
     const middle = (page: LayoutPage): Promise<string> =>

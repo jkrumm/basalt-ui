@@ -11,10 +11,13 @@
  * - `cs-image`: a bare `Sparkline` with no `axisLabels` (an image, no tab stop);
  * - `cs-wide`: five `MiniBars` in a wide box (the 24 px bar cap and the 3 px gap);
  * - `cs-dense`: 168 hourly `MiniBars` with a focus in a 320 px box (the phone's padding narrows it
- *   to the container), zeros among them.
+ *   to the container), zeros among them;
+ * - `cs-cell`: `MiniBars` with `axisLabels` in a `StatCell` of a two-column strip.
  */
 import { createRoot } from 'react-dom/client'
 import { StatCard } from '../../../src/cards/stat-card'
+import { StatCell } from '../../../src/cards/stat-cell'
+import { StatGroup } from '../../../src/cards/stat-group'
 import { useChartFocus } from '../../../src/charts/focus'
 import { MiniBars } from '../../../src/core/spark/mini-bars'
 import { Sparkline } from '../../../src/core/spark/sparkline'
@@ -114,6 +117,26 @@ function Fixture() {
             />
           )}
         />
+      </div>
+      <div data-testid="cs-cell">
+        <StatGroup variant="strip" label="Walking">
+          <StatCell
+            title="Walked"
+            value={3}
+            chart={(box) => (
+              <MiniBars
+                height={box.height}
+                axisLabels={['Mon', 'Thu', 'Sun']}
+                sentence="Walks this week"
+                points={[
+                  { value: 0, at: new Date('2026-12-07'), text: 'no walk' },
+                  { value: null, at: new Date('2026-12-12'), text: 'upcoming' },
+                ]}
+              />
+            )}
+          />
+          <StatCell title="Distance" value={12} unit="km" />
+        </StatGroup>
       </div>
       <div data-testid="cs-image" className="w-48">
         <Sparkline points={DAYS} height={32} sentence="Latency, last 14 days" />

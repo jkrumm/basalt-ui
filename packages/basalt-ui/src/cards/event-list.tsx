@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import type { LiHTMLAttributes, MouseEvent, PointerEvent, ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { HostTitleContext } from '../core/could-not-load'
 import { AppLink } from '../core/link'
 import type { CalendarDate } from '../core/format'
 import { NO_STORE, scopeOf, storeOf } from '../core/focus-store'
@@ -325,86 +326,88 @@ export function EventList(props: EventListProps): ReactElement {
           {...(headingLevel !== undefined && { headingLevel })}
         />
         <Inset className="flex grow flex-col" style={fit ? undefined : bodyHeight(rows, 14)}>
-          <CardPhase
-            phase={phase}
-            empty={emptyState}
-            skeleton={<EventSkeleton rows={rows} />}
-            className="flex flex-1 flex-col"
-          >
-            {() => (
-              <ScrollRegion label={title} fit={fit}>
-                {groups.map((g) => {
-                  const headerId = `${labelId}-${g.id}`
-                  return (
-                    <section key={g.id} data-slot="event-list-day">
-                      {headed && (
-                        <h3
-                          id={headerId}
-                          data-slot="event-list-header"
-                          className="sticky top-0 z-sticky m-0 flex h-6 items-center gap-1 bg-inset text-xs font-medium text-muted-foreground"
+          <HostTitleContext.Provider value={title}>
+            <CardPhase
+              phase={phase}
+              empty={emptyState}
+              skeleton={<EventSkeleton rows={rows} />}
+              className="flex flex-1 flex-col"
+            >
+              {() => (
+                <ScrollRegion label={title} fit={fit}>
+                  {groups.map((g) => {
+                    const headerId = `${labelId}-${g.id}`
+                    return (
+                      <section key={g.id} data-slot="event-list-day">
+                        {headed && (
+                          <h3
+                            id={headerId}
+                            data-slot="event-list-header"
+                            className="sticky top-0 z-sticky m-0 flex h-6 items-center gap-1 bg-inset text-xs font-medium text-muted-foreground"
+                          >
+                            {isInstant(g.day) ? heading(g.day) : ''}
+                            <span className="font-normal">
+                              · {t('lists.eventCount', g.items.length)}
+                            </span>
+                          </h3>
+                        )}
+                        <ol
+                          // The explicit role is deliberate: `list-style: none` makes Safari drop the implicit one.
+                          // oxlint-disable-next-line jsx-a11y/no-redundant-roles
+                          role="list"
+                          {...(headed ? { 'aria-labelledby': headerId } : { 'aria-label': title })}
+                          className="m-0 list-none p-0"
                         >
-                          {isInstant(g.day) ? heading(g.day) : ''}
-                          <span className="font-normal">
-                            · {t('lists.eventCount', g.items.length)}
-                          </span>
-                        </h3>
-                      )}
-                      <ol
-                        // The explicit role is deliberate: `list-style: none` makes Safari drop the implicit one.
-                        // oxlint-disable-next-line jsx-a11y/no-redundant-roles
-                        role="list"
-                        {...(headed ? { 'aria-labelledby': headerId } : { 'aria-label': title })}
-                        className="m-0 list-none p-0"
-                      >
-                        {g.items.map((item, i) => {
-                          const opens = item.href !== undefined || item.onClick !== undefined
-                          return (
-                            <ObjectMenu
-                              key={item.id}
-                              enabled={actions.length > 0 || opens}
-                              groups={({ host }) => [
-                                bindActions(actions, item),
-                                standard(
-                                  elementTarget(
-                                    host.querySelector('[data-slot="event-list-target"]'),
+                          {g.items.map((item, i) => {
+                            const opens = item.href !== undefined || item.onClick !== undefined
+                            return (
+                              <ObjectMenu
+                                key={item.id}
+                                enabled={actions.length > 0 || opens}
+                                groups={({ host }) => [
+                                  bindActions(actions, item),
+                                  standard(
+                                    elementTarget(
+                                      host.querySelector('[data-slot="event-list-target"]'),
+                                    ),
                                   ),
-                                ),
-                              ]}
-                            >
-                              {(menu) => (
-                                <Row
-                                  menu={menu}
-                                  actionable={actions.length > 0}
-                                  link={linkOf?.(item.id, opens)}
-                                  item={item}
-                                  lead={lead}
-                                  first={i === 0}
-                                  dated={byPeriod}
-                                  last={i === g.items.length - 1}
-                                />
-                              )}
-                            </ObjectMenu>
-                          )
-                        })}
-                      </ol>
-                    </section>
-                  )
-                })}
-                {remaining > 0 && (
-                  <div className="flex justify-center py-2">
-                    <button
-                      type="button"
-                      data-slot="event-list-more"
-                      className={MORE}
-                      onClick={() => setPages((n) => n + 1)}
-                    >
-                      {t('lists.showMore', remaining)}
-                    </button>
-                  </div>
-                )}
-              </ScrollRegion>
-            )}
-          </CardPhase>
+                                ]}
+                              >
+                                {(menu) => (
+                                  <Row
+                                    menu={menu}
+                                    actionable={actions.length > 0}
+                                    link={linkOf?.(item.id, opens)}
+                                    item={item}
+                                    lead={lead}
+                                    first={i === 0}
+                                    dated={byPeriod}
+                                    last={i === g.items.length - 1}
+                                  />
+                                )}
+                              </ObjectMenu>
+                            )
+                          })}
+                        </ol>
+                      </section>
+                    )
+                  })}
+                  {remaining > 0 && (
+                    <div className="flex justify-center py-2">
+                      <button
+                        type="button"
+                        data-slot="event-list-more"
+                        className={MORE}
+                        onClick={() => setPages((n) => n + 1)}
+                      >
+                        {t('lists.showMore', remaining)}
+                      </button>
+                    </div>
+                  )}
+                </ScrollRegion>
+              )}
+            </CardPhase>
+          </HostTitleContext.Provider>
         </Inset>
       </Card>
     </div>
