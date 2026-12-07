@@ -1,0 +1,5 @@
+{
+  "by": 130,
+  "consumer": "free-planning-poker's calm mode: a chart under `data-motion=\"reduced\"` is drawn by the static renderer, so the host watches the attribute (Issue 5436)",
+  "repo": "free-planning-poker"
+}
