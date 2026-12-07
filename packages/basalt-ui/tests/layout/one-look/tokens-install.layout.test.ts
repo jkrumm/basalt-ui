@@ -42,9 +42,10 @@ afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
  * 19332 with the motion scale (Issue 2529: two spring curves, the reduced-motion zeros, the enter keyframes),
  * 20349 with the prose surface reset (Issue 3488: a card in a reading column keeps its own element styles);
  * 21462 at Issue 4835: the 20349 above had drifted (the base sheets sum to 21262 raw), and the
- * data-motion="reduced" subtree selector adds 200 B on top.
+ * data-motion="reduced" subtree selector adds 200 B on top;
+ * 22722 at Issue 5436: typography.css carries the rules that stop every animation under that attribute.
  */
-const CSS_BYTES_MEASURED = 21_462
+const CSS_BYTES_MEASURED = 22_722
 const CSS_BYTES_CEILING = Math.ceil(CSS_BYTES_MEASURED * 1.05)
 
 const ENTRIES = ['tokens.css', 'typography.css', 'prose.css', 'fonts.css'] as const
