@@ -2,6 +2,20 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.16.0](https://github.com/jkrumm/basalt-ui/compare/v3.15.0...v3.16.0) (2026-12-07)
+
+### Added
+
+* Meter draws an outlined part, qualitative bands behind a bar with a target, and a caret for a value past max; MiniBars stacks a second series on each bar and takes max for a shared scale. <!-- upstream: 5357 -->
+
+### Changed
+
+* The phone section bar writes an item slot's `short` under its icon when it has one, in place of the truncated `label`. `short` also still gives the collapsed rail its glyph letters. <!-- upstream: 5358 -->
+
+### Fixed
+
+* The rail search row is named by its visible text: its shortcut keycaps are hidden from assistive technology, so an axe scan no longer reports label-content-name-mismatch on it. <!-- upstream: 5361 -->
+* `basalt/app-spacing` no longer reports a data string such as `me-sub` as a margin class: a margin needs a value (a number, `px`, `[…]` or `(…)`). <!-- upstream: 5358 -->
 ## [3.15.0](https://github.com/jkrumm/basalt-ui/compare/v3.14.0...v3.15.0) (2026-12-06)
 
 ### Added

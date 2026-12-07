@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`basalt/app-spacing` no longer reports a data string such as `me-sub` as a margin class: a margin needs a value (a number, `px`, `[…]` or `(…)`).'
-time: 2026-12-07T12:39:50.021584+01:00
-custom:
-    Issues: "5358"
