@@ -426,6 +426,29 @@ describe('parseShotArgs', () => {
       })
       expect(a.site).toBe(true)
     })
+    test('the root the shot runs under decides the rubric, not every root of a mixed manifest', () => {
+      const repo = tmp()
+      mkdirSync(join(repo, '.basalt'))
+      writeFileSync(
+        join(repo, '.basalt/manifest.json'),
+        JSON.stringify({
+          profile: 'app',
+          version: '3.0.0',
+          roots: { 'apps/site/src': 'site', 'apps/room/src': 'app' },
+          viewports: [],
+        }),
+      )
+      const site = join(repo, 'apps/site')
+      const room = join(repo, 'apps/room')
+      mkdirSync(site, { recursive: true })
+      mkdirSync(room, { recursive: true })
+      expect(manifestIsSite(site)).toBe(true)
+      expect(manifestIsSite(room)).toBe(false)
+      expect(manifestIsSite(repo)).toBe(false)
+      expect(parseShotArgs(['/', '--dist', 'd', '--out', 'o'], { env: {}, cwd: site }).site).toBe(
+        true,
+      )
+    })
     test('--wait is ms of settle, or networkidle for a best-effort idle wait; the default is neither', () => {
       const parse = (...wait: string[]) =>
         parseShotArgs(['/', '--dist', 'd', '--out', 'o', ...wait], { env: {}, cwd: tmp() })

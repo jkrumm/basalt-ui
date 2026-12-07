@@ -42,6 +42,20 @@ export function isSiteManifest(manifest: Pick<Manifest, 'profile' | 'roots'>): b
   )
 }
 
+/** Whether the directory at `scope` (relative to the manifest's, `''` for its own) is a site: the roots under it, else the deepest root above it, else the profile. */
+export function isSiteScope(manifest: Pick<Manifest, 'profile' | 'roots'>, scope: string): boolean {
+  const roots = Object.entries(manifest.roots)
+    .filter(([, profile]) => profile !== 'tokens')
+    .map(([root, profile]) => [cleanRoot(root).replace(/^\.$/, ''), profile] as const)
+  const under = roots.filter(([root]) => within(root, scope))
+  const above = roots
+    .filter(([root]) => within(scope, root))
+    .toSorted(([a], [b]) => b.length - a.length)
+  const owners = under.length > 0 ? under : above.slice(0, 1)
+  if (owners.length === 0) return manifest.profile === 'site'
+  return owners.every(([, profile]) => profile === 'site')
+}
+
 /** One committed `tokens:css` output and the flags that reproduce it. */
 export type TokenOutput = { out: string; format: 'css' | 'json'; flags: string[] }
 
