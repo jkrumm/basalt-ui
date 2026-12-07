@@ -1,0 +1,5 @@
+{
+  "by": 18,
+  "consumer": "every app with an unedited card or info-hint eject (Issue 5442): doctor counts a slot a core module renders when the ejected file imports that module (cli/eject/dropped-slots.ts coreSlots, cli/eject/index.ts and cli/doctor/eject.ts pass pkgRoot, net +18)",
+  "repo": "basalt-ui"
+}
