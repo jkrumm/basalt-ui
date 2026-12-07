@@ -32,7 +32,7 @@ export * from 'jotai/utils'
 const mod = await import('zustand/middleware')
 // @invalid
 export { persist } from 'zustand/middleware'
-// @invalid
+// @valid
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister'
 export const persister = createSyncStoragePersister({ storage: window.localStorage })
 // @invalid
@@ -42,7 +42,7 @@ import { get, set } from 'idb-keyval'
 export const backend = { kind: StorageLike, get, set }
 // @invalid
 import localforage from 'localforage'
-// @invalid
+// @valid
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
-// @invalid
+// @valid
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
