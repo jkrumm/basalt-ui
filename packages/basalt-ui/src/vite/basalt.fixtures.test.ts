@@ -49,6 +49,9 @@ const failure = async (run: Promise<unknown>): Promise<string> => {
   throw new Error('expected the build to fail')
 }
 
+/** A service worker's URL, resolved against the worker's own location under `/v3/`. */
+const inWorker = (url: string): string => new URL(url, 'https://app.test/v3/sw.js').pathname
+
 /** The alias entries, `ssr.noExternal` and `optimizeDeps.exclude` that name basalt-ui. */
 function basaltConfig(resolved: ResolvedConfig): {
   alias: string[]
@@ -331,12 +334,28 @@ describe('head', () => {
     expect(manifest['icons']).toEqual([{ src: '/favicon.svg', sizes: 'any' }])
   })
 
+  it('app.statusBarStyle sets the iOS status-bar meta, and the default stays "default"', async () => {
+    const styled = makeApp('parts')
+    await build(
+      config(styled, {}, { app: { name: 'Fixture', statusBarStyle: 'black-translucent' } }),
+    )
+    const tag = /<meta name="apple-mobile-web-app-status-bar-style"[^>]*>/g
+    const set = read(styled.dir, 'dist/index.html').match(tag) ?? []
+    expect(set).toEqual([
+      '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
+    ])
+
+    const plain = makeApp('parts')
+    await build(config(plain, {}, { app: { name: 'Fixture' } }))
+    const unset = read(plain.dir, 'dist/index.html').match(tag) ?? []
+    expect(unset).toEqual(['<meta name="apple-mobile-web-app-status-bar-style" content="default">'])
+  })
+
   it('under a base, the service worker falls back to the shell it precached there', async () => {
     const app = makeApp('parts')
     await build(config(app, { base: '/v3/' }, { app: { name: 'Fixture', serviceWorker: true } }))
     const sw = read(app.dir, 'dist/sw.js')
     const fallback = /createHandlerBoundToURL\("([^"]+)"\)/.exec(sw)?.[1] ?? ''
-    const inWorker = (url: string): string => new URL(url, 'https://app.test/v3/sw.js').pathname
     expect(inWorker(fallback)).toBe('/v3/index.html')
     // workbox throws on a fallback it did not precache, and the worker never installs.
     expect(sw).toContain(`"url": ${JSON.stringify(fallback)}`)
