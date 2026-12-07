@@ -60,7 +60,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | interval-track | IntervalTrack | differs | client:visible | 204.2 kB | 133.0 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 133.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 45.2 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
 | band-strip | BandStrip | differs | client:visible | 198.4 kB | 127.2 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 127.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 370.8 kB | 299.5 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 300.5 kB further (client:idle above the fold). |
+| data-table | DataTable | clean | client:visible | 370.9 kB | 299.7 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 300.5 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 42.8 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
 | data-table-body | DataTableBody | clean | client:visible | 358.6 kB | 287.4 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 287.4 kB further (client:idle above the fold). |
@@ -119,7 +119,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 |-|-|-|-|-|-|-|
 | ui | 26 | 0 | 144.0 kB | 262.4 kB | 262.3 kB | 262.3 kB |
 | cards | 9 | 0 | 146.0 kB | 164.9 kB | 164.8 kB | 164.8 kB |
-| table | 4 | 0 | 371.1 kB | 388.5 kB | 388.5 kB | 388.5 kB |
+| table | 4 | 0 | 371.2 kB | 388.6 kB | 388.5 kB | 388.5 kB |
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
 | page | 19 | 0 | 219.9 kB | 315.0 kB | 314.9 kB | 410.7 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
@@ -185,7 +185,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - interval-track: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 - sparkline: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - band-strip: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
-- data-table: Issue 5451: a string filter spec with options draws a pick
+- data-table: Issue 5468: the narrow label row of Sparkline and MiniBars, ~110 B gz
 - static-table: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - table-toolbar: Issue 5357: Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max
 - data-table-body: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
@@ -237,7 +237,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - stepper: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - family ui: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - family cards: Issue 5357: Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max
-- family table: Issue 5448: c.meter reserves the readout beside its track (397821 B idle measured in CI)
+- family table: Issue 5468: the narrow label row of Sparkline and MiniBars, ~110 B gz
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family page: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
