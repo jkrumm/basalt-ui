@@ -1,0 +1,5 @@
+kind: Fixed
+body: shot reads the content rubric and anchors a page by the root it runs under, so a site package beside an app root in one manifest gets its article and sections
+time: 2026-12-08T00:08:49.249534+01:00
+custom:
+    Issues: "5595"

@@ -161,7 +161,7 @@ export const USAGE =
   "  alert-dialog-content, sheet-content or peek panel; a hover, focus, keys or tooltip step under an open overlay is absent. Of one grid's (else\n" +
   "  parent's) plain card slots only the first six are anchors, the rest are in the full-page shot. Viewports come from\n" +
   '  .basalt/manifest.json (default 1800x1200 and 390x844). --dist serves a built SPA dir itself.\n' +
-  "  A manifest whose every root is a `site` anchors each page's article, each section outside an article and each landing block with no data-shot (main when\n" +
+  "  A round run in a root that is a `site` (the directory it runs in, or the manifest's roots under it) anchors each page's article, each section outside an article and each landing block with no data-shot (main when\n" +
   '  there are none), and writes rubric "content" to metrics.json: detect then reads it with no text-size cap and no empty-region rule.\n' +
   '  --out must resolve inside the project (the app dir in a monorepo, not the repo root); routes are\n' +
   '  separate arguments (zsh does not word-split $ROUTES).\n' +

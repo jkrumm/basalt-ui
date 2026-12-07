@@ -1,0 +1,5 @@
+{
+  "by": 15,
+  "consumer": "free-planning-poker (Issue 5595): a monorepo's site root beside an app root, where shot read the content rubric only when every root was a site (cli/manifest.ts isSiteScope, cli/shot/index.ts)",
+  "repo": "free-planning-poker"
+}

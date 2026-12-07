@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { isSiteManifest, readManifest } from '../manifest'
+import { isSiteScope, readManifest } from '../manifest'
 import { buildBoard } from './board'
 import { capture } from './capture'
 import { detect } from './detect'
@@ -66,29 +66,30 @@ export type ShotArgs = {
   wait: number
   /** `--wait networkidle`: also wait, best effort, for the network to go idle. */
   networkIdle: boolean
-  /** The manifest declares every root a `site`: the round is read by the content rubric. */
+  /** The root the command runs under is a `site` (`isSiteScope`): read by the content rubric, anchored as content. */
   site: boolean
   allowWrites: boolean
   autoAnchors: boolean
 }
 
-/** The manifest at or above `cwd` as read (a parse error included); null when none exists up to the root. */
-function manifestAbove(cwd: string): ReturnType<typeof readManifest> {
+/** The manifest at or above `cwd` as read (a parse error included; null when none exists up to the root), and its directory. */
+function manifestAbove(cwd: string): { dir: string; read: ReturnType<typeof readManifest> } {
   for (let dir = resolve(cwd); ; dir = dirname(dir)) {
     const read = readManifest(dir)
-    if (read || dirname(dir) === dir) return read
+    if (read || dirname(dir) === dir) return { dir, read }
   }
 }
 
-/** Whether the manifest at or above `cwd` is a content site's (`isSiteManifest`), not an app's. */
+/** Whether the root `cwd` runs under, in the manifest at or above it, is a content site's (`isSiteScope`), not an app's. */
 export function manifestIsSite(cwd: string): boolean {
-  const read = manifestAbove(cwd)
-  return read !== null && 'manifest' in read && isSiteManifest(read.manifest)
+  const { dir, read } = manifestAbove(cwd)
+  if (read === null || !('manifest' in read)) return false
+  return isSiteScope(read.manifest, relative(dir, resolve(cwd)).split(sep).join('/'))
 }
 
 /** The viewports `.basalt/manifest.json` declares at or above `cwd`; the defaults when it declares none. */
 export function manifestViewports(cwd: string): ViewportSpec[] {
-  const read = manifestAbove(cwd)
+  const { read } = manifestAbove(cwd)
   const declared = read && 'manifest' in read ? read.manifest.viewports : []
   const specs = (declared.length ? declared : DEFAULT_VIEWPORTS).map(
     (v) => [v, parseViewport(v)] as const,
