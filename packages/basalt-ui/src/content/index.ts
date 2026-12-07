@@ -9,6 +9,7 @@
  */
 export { Markdown } from './markdown'
 export type { MarkdownProps } from './markdown'
+export type { ExtraProps } from 'react-markdown'
 export { CodeBlock } from './code-block'
 export type {
   CodeBlockProps,
