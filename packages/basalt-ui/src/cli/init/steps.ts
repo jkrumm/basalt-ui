@@ -23,7 +23,7 @@ import {
 import { lintSettingsUnits } from '../lint-settings'
 import { addCommand, packageManager } from '../package-manager'
 import { aboveRange, BUILD_PEERS, peerAddLine, RUNTIME_PEERS, satisfiesRange } from '../peers'
-import { INVOKERS, LINT_INVOCATION } from '../doctor/wiring'
+import { invokerFiles, LINT_INVOCATION } from '../doctor/wiring'
 import { parseJsonc, readIfExists } from '../source-text'
 import { collectWorkspacePackages, findRepoRoot, readBasaltConfig, resolveAppDir } from '../index'
 import { ROUTER_PLUGIN_OPTIONS } from '../route-tree'
@@ -912,7 +912,9 @@ export function wireFormatterAndLint(ctx: Ctx): void {
  */
 export function wireLintScript(ctx: Ctx): void {
   if (ctx.args.profile === 'tokens') return
-  if (INVOKERS.some((f) => LINT_INVOCATION.test(readText(ctx.root, f) ?? ''))) return
+  const read = readManifest(ctx.root)
+  const manifest = read === null || 'error' in read ? null : read.manifest
+  if (invokerFiles(manifest).some((f) => LINT_INVOCATION.test(readText(ctx.root, f) ?? ''))) return
   const text = readText(ctx.root, 'package.json')
   const pkg = readPackage(ctx.root) as (PackageJson & { scripts?: Record<string, string> }) | null
   if (text === null || pkg === null) {
