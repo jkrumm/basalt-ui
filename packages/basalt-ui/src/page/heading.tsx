@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import { BAR_TITLE } from './bar-title'
 
 const SIZES = {
   headline: 'text-lg',
@@ -48,15 +49,7 @@ export function Heading({
 }: HeadingProps): ReactElement {
   const Tag = `h${level}` as const
   return (
-    <Tag
-      data-slot="heading"
-      id={id}
-      className={cn(
-        'm-0 min-w-0 font-head font-semibold tracking-tight word-head text-balance text-foreground [overflow-wrap:anywhere]',
-        SIZES[size],
-        className,
-      )}
-    >
+    <Tag data-slot="heading" id={id} className={cn(BAR_TITLE, 'word-head', SIZES[size], className)}>
       {children}
     </Tag>
   )
