@@ -980,10 +980,15 @@ type Rival = {
  * name ending in the part's word reports, a lower-case function import (`markdownEscape`, `google`
  * from calendar-link) is a utility.
  */
-const rivalOf = (node: Node, source: string): Rival | undefined => {
+const rivalOf = (
+  node: Node,
+  source: string,
+  reads: (part: RivalPart) => boolean,
+): Rival | undefined => {
   const pkg = packageOf(source)
   const byWord = BY_WORD.find(([word]) => word.test(pkg))?.[1]
   if (byWord?.except?.test(pkg) === true) return undefined
+  if (byWord && !reads(byWord)) return undefined
   if (byWord) {
     // A storage route renders nothing: its lower-case `store` is the route itself.
     const bound = byWord.storage === true ? undefined : boundNames(node)
@@ -993,7 +998,7 @@ const rivalOf = (node: Node, source: string): Rival | undefined => {
     return { part: byWord, by: 'its name', locals, shape }
   }
   for (const name of importedNames(node)) {
-    const part = RIVAL_PARTS.find((p) => namesPart(p, name, pkg))
+    const part = RIVAL_PARTS.find((p) => reads(p) && namesPart(p, name, pkg))
     if (part) return { part, by: `its ${name}`, shape: true }
   }
   return undefined
@@ -1115,8 +1120,8 @@ const detectRivals =
       ...sourceVisitor((node, source) => {
         if (!isUnscopedPackage(source) || isStack(source) || isIconSet(source) || isOnAList(source))
           return
-        const rival = rivalOf(node, source)
-        if (!rival || !reads(rival.part)) return
+        const rival = rivalOf(node, source, reads)
+        if (!rival) return
         const subject = `${source}, a ${rival.part.kind} package by ${rival.by}; basalt's is ${rival.part.part}`
         found.push({ node, subject, rival })
       }),

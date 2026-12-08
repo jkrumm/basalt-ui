@@ -197,6 +197,13 @@ describe('contract rows', () => {
     expect(lint("import x from 'cmdk'", options).map((m) => m.messageId)).toEqual(['cmdk'])
   })
 
+  it('with rival-chart off, a chart name does not hide another rival of the same import', () => {
+    const options = [{ formsOff: ['rival-chart'] }]
+    const mixed = "import { PieChart, Modal } from 'acme-kit'"
+    expect(lint(mixed, options).map((m) => m.messageId)).toEqual(['rival-signature'])
+    expect(lint(mixed).map((m) => m.messageId)).toEqual(['rival-signature', 'rival-chart'])
+  })
+
   it('@/components/ui/button fires unless the ejected option lists it', () => {
     const code = "import { Button } from '@/components/ui/button'"
     expect(lint(code).map((m) => m.messageId)).toEqual(['ui-path'])
