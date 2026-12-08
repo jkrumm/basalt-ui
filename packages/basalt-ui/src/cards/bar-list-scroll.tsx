@@ -97,9 +97,11 @@ function useScrollable(): [(el: HTMLDivElement | null) => void, boolean] {
 }
 
 /**
- * The scroll node of a list card. It is a keyboard stop only while it scrolls, named by the card's
- * title, so a short list adds no tab stop and a long one stays reachable without a pointer. A classic
- * scrollbar takes its room on both edges, so the rows keep equal insets left and right.
+ * The scroll node of a list card. It reads as a region named by the card's title, whether or not it
+ * scrolls, as a named `ScrollArea` does; it is a keyboard stop only while it scrolls, so a short list
+ * adds no tab stop and a long one stays reachable without a pointer. A classic scrollbar takes its
+ * room on both edges, so the rows keep equal insets left and right. A `fit` region has no role and
+ * no name: the page owns its scroll.
  */
 export function ScrollRegion({
   label,
@@ -116,7 +118,8 @@ export function ScrollRegion({
     <div
       ref={ref}
       data-slot="list-scroll"
-      {...(scrollable && !fit && { role: 'region', 'aria-label': label, tabIndex: 0 })}
+      {...(!fit && { role: 'region', 'aria-label': label })}
+      {...(scrollable && !fit && { tabIndex: 0 })}
       className={cn(
         '-mx-2 flex flex-col px-2 [scrollbar-gutter:stable_both-edges] focus-ring focus-visible:-outline-offset-2',
         !fit && 'min-h-0 flex-1 overflow-y-auto overscroll-contain',
