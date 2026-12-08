@@ -27,6 +27,9 @@ const STEPS: readonly StepRailRow[] = [
 const draw = (props: Partial<StepRailProps> = {}): ReturnType<typeof render> =>
   render(<StepRail label="Deploy steps" steps={STEPS} {...props} />)
 
+const LONG =
+  'Rebuild each full search index, verify each against the catalogue, then cut over the fleet'
+
 const widthOf = (container: HTMLElement, id: string): string | undefined =>
   container.querySelector<HTMLElement>(`[data-step-id="${id}"] [data-slot="step-rail-fill"]`)?.style
     .width
@@ -37,6 +40,17 @@ describe('StepRail', () => {
     expect(widthOf(container, 'build')).toBe('100%')
     expect(widthOf(container, 'push')).toBe('25%')
     expect(widthOf(container, 'probe')).toBe('50%')
+  })
+
+  test('a 90-character label renders in full, two lines at most, with its seconds', () => {
+    expect(LONG).toHaveLength(90)
+    const { container } = draw({ steps: [{ id: 'long', label: LONG, durationMs: 42_000, at: AT }] })
+    const row = container.querySelector('[data-step-id="long"]')
+    const label = row?.querySelector('[data-slot="step-rail-label"]')
+    expect(label?.textContent).toBe(LONG)
+    expect(label?.className).toContain('line-clamp-2')
+    expect(label?.className).not.toContain('truncate')
+    expect(row?.querySelector('[data-slot="step-rail-bar"]')?.textContent).toContain('42.0 s')
   })
 
   test('a null duration draws no bar and no duration text', () => {
