@@ -1,0 +1,5 @@
+kind: Fixed
+body: StepRail wraps a step's label to two lines and keeps its duration in seconds
+time: 2026-12-08T09:55:09.102663+01:00
+custom:
+    Issues: "5790"

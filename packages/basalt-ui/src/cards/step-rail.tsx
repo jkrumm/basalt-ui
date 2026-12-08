@@ -9,7 +9,7 @@ import { isInstant, toInstant } from './event-list-model'
 /** One step. The row's `id` is its identity: unique and stable. */
 export type StepRailRow = {
   id: string
-  /** What the step did, one line; it truncates, never wraps. */
+  /** What the step did: it wraps to two lines at most, then clips. */
   label: string
   /** The step's working time. `null` draws no bar and no duration text. */
   durationMs: number | null
@@ -117,7 +117,7 @@ function Row({ step, longest }: { step: StepRailRow; longest: number }): ReactEl
             <Icon className="size-icon" aria-hidden="true" />
           )}
         </span>
-        <span data-slot="step-rail-label" className="min-w-0 flex-1 truncate text-sm">
+        <span data-slot="step-rail-label" className="min-w-0 flex-1 line-clamp-2 text-sm">
           {step.label}
         </span>
         {ms !== null && (
