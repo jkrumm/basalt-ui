@@ -26,11 +26,14 @@
   "SplitPage",
   "ToastHost",
   "Toc",
+  "asideDockQuery",
   "controlProperty",
   "createRunQueue",
   "defineOverlays",
   "mdxComponents",
+  "resolveAsideDocking",
   "useFavorite",
   "useRuns",
-  "useSizeClass"
+  "useSizeClass",
+  "widthStore"
 ]

@@ -6,7 +6,14 @@
  * `breakpoint-literals.test.ts` pins every literal to these tables.
  */
 
-/** Viewport classes — shell chrome only (bottom bar / rail / sidebar, aside docking). */
+/**
+ * The viewport classes, each by its minimum width in px: shell chrome only (bottom bar, rail,
+ * sidebar, aside docking).
+ *
+ * @useWhen a panel presentation of your own resolves a class from a width outside React
+ * @neverWhen a component needs the current class (`useSizeClass`) or page content lays out by width (a container tier)
+ * @instead useSizeClass
+ */
 export const SIZE_CLASSES = { compact: 0, medium: 840, expanded: 1200 } as const
 
 /** A component's own inline size — card chrome, chart tier, forms. No CSS reads it yet. */

@@ -1,4 +1,8 @@
 {
+  "SIZE_CLASSES": "free-planning-poker:apps/room/src/shell/panel-rail/panel-store.ts (the room's side panel copies the viewport thresholds; basalt-ui#5809)",
+  "asideDockQuery": "free-planning-poker:apps/room/src/shell/panel-rail/panel-store.ts (the room's side panel copies the 720 px main floor it docks by; basalt-ui#5809)",
+  "resolveAsideDocking": "free-planning-poker:apps/room/src/shell/panel-rail/panel-store.ts (the room's side panel mirrors the docking rule by hand; basalt-ui#5809)",
+  "widthStore": "free-planning-poker:apps/room/src/shell/panel-rail/panel-store.ts (the room's side panel keeps the dragged width on the device; basalt-ui#5809)",
   "de": "basalt-ui:apps/playground/src/demo/i18n.ts (the playground language switch loads the pack the reader picks)",
   "es": "basalt-ui:apps/playground/src/demo/i18n.ts (the playground language switch loads the pack the reader picks)",
   "fr": "basalt-ui:apps/playground/src/demo/i18n.ts (the playground language switch loads the pack the reader picks)",
