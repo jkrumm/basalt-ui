@@ -15,8 +15,10 @@ export type PaletteResult = {
   /** Unique within its source. */
   id: string
   title: string
-  /** A short noun drawn as a chip: 'Supplier', 'Invoice'. */
+  /** A short noun for the row's last column: 'Supplier', 'Invoice'. */
   kind?: string
+  /** A short code in the column before `kind`: '#1204', 'INV-88', '3 open'. */
+  reference?: string
   /** One muted line after the title. */
   detail?: string
   icon?: IconComponent
@@ -31,6 +33,18 @@ export type PaletteResult = {
  * router built when it was opened (stored as text, so it comes back as one).
  */
 export type ShownResult = Omit<PaletteResult, 'to'> & { to: string | NavTarget }
+
+/** A row of one of the app's own groups: it opens `to` or calls `run`, never both. */
+export type PaletteRow = Omit<PaletteResult, 'to'> &
+  ({ to: LinkHref; run?: never } | { run: () => void | Promise<void>; to?: never })
+
+/** A group the app names and fills itself: 'Recent', 'This page'. */
+export type PaletteGroup = {
+  /** The group heading, unique within the list. */
+  label: string
+  /** Drawn in this order; each `id` is unique within its group. */
+  rows: readonly PaletteRow[]
+}
 
 /** A place the palette searches records in. */
 export type PaletteSource = {
@@ -51,7 +65,14 @@ const DEFAULT_LIMIT = 8
 const DEFAULT_RECENTS = 5
 
 /** What a recent keeps: no function, no icon, and a `to` that is text. */
-type Recent = { id: string; title: string; kind?: string; detail?: string; to: string }
+type Recent = {
+  id: string
+  title: string
+  kind?: string
+  reference?: string
+  detail?: string
+  to: string
+}
 
 const NONE: readonly unknown[] = []
 
@@ -68,13 +89,14 @@ const opensSafely = (href: string): boolean =>
 
 function isRecent(value: unknown): value is Recent {
   if (typeof value !== 'object' || value === null) return false
-  const { id, title, kind, detail, to } = value as Record<string, unknown>
+  const { id, title, kind, reference, detail, to } = value as Record<string, unknown>
   return (
     typeof id === 'string' &&
     typeof title === 'string' &&
     typeof to === 'string' &&
     opensSafely(to) &&
     (kind === undefined || typeof kind === 'string') &&
+    (reference === undefined || typeof reference === 'string') &&
     (detail === undefined || typeof detail === 'string')
   )
 }
@@ -100,6 +122,7 @@ export function rememberRecent(
     id: result.id,
     title: result.title,
     ...(result.kind !== undefined && { kind: result.kind }),
+    ...(result.reference !== undefined && { reference: result.reference }),
     ...(result.detail !== undefined && { detail: result.detail }),
     to,
   }

@@ -18,6 +18,7 @@ export type PaletteItem = Pick<
 > & {
   readonly label: string
   readonly group?: string | undefined
+  readonly kind?: string | undefined
   readonly keywords?: readonly string[] | undefined
   /** A live action on the reader's record (a table's row): it beats a command on the same chord. */
   readonly bound?: boolean | undefined
@@ -25,11 +26,12 @@ export type PaletteItem = Pick<
 
 /** A command entry as a palette row, its label, group and keywords read at `locale`. */
 export function paletteItemOf(entry: CommandEntry, locale?: string): PaletteItem {
-  const { label, group, keywords, ...rest } = entry
+  const { label, group, kind, keywords, ...rest } = entry
   return {
     ...rest,
     label: readLabel(label, locale),
     group: readOptionalLabel(group, locale),
+    kind: readOptionalLabel(kind, locale),
     keywords: keywords?.map((word) => readLabel(word, locale)),
   }
 }
