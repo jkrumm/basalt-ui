@@ -119,7 +119,7 @@ const TICK_GAP = 8
 
 const DEFAULT_GAP = 4
 
-const DEFAULT_SIZE: number = BASALT.text.xs
+const DEFAULT_SIZE: number = BASALT.text.micro
 
 type Measure = (text: string, size: number) => number
 
@@ -174,7 +174,7 @@ export function trackAxis<V extends TrackValue>(
   measure: Measure,
 ): TrackAxis<V> {
   const { nice = true, share = 1 } = options
-  const size = options.size ?? DEFAULT_SIZE
+  const size = options.size ?? BASALT.text.xs
   const dates = options.domain[0] instanceof Date
   const scale = dates
     ? scaleUtc().domain(options.domain as readonly [Date, Date])

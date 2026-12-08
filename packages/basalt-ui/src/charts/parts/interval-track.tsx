@@ -131,6 +131,8 @@ const ROW_PAD = 0.15
 const SPAN_INSET = 0.08
 const MARGIN_TOP = 4
 const LABEL_SIZE = BASALT.text.xs
+/** A span's own label: a data label, so it keeps the micro size and drops out before it crowds the spans. */
+const SPAN_LABEL_SIZE = BASALT.text.micro
 /** The x tick row under the plot, and the axis title under it. */
 const X_AXIS_PX = LABEL_SIZE + 14
 const X_TITLE_PX = LABEL_SIZE + 8
@@ -437,7 +439,7 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
           const x1 = Math.max(lo, Math.min(mid - minSpan / 2, hi - minSpan))
           return [x1, x1 + minSpan]
         }
-        const labelsFit = plotH / total >= LABEL_SIZE + 2
+        const labelsFit = plotH / total >= SPAN_LABEL_SIZE + 2
 
         const boxOf = (it: Item<T>): Box<T> => {
           const [b0, b1] = rowBand(it.row)
@@ -550,7 +552,7 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
             })
             const { placed } = placeLaneLabels(labels, marksOn, {
               width: plotW,
-              size: LABEL_SIZE,
+              size: SPAN_LABEL_SIZE,
               gap: LABEL_GAP,
             })
             for (const p of placed) {
@@ -571,7 +573,7 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
                 fill: (t: Text) => t.fill,
                 anchor: (t: Text) => t.anchor,
                 dx: (t: Text) => t.dx,
-                fontSize: LABEL_SIZE,
+                fontSize: SPAN_LABEL_SIZE,
               }),
             ),
           )
