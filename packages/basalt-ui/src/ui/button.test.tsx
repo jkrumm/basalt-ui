@@ -133,3 +133,12 @@ describe('button loading spinner', () => {
     expect(getByRole('button').querySelector('svg')).toBeNull()
   })
 })
+
+test('the link variant has no box: no control height or padding, brand ink, a 24 px hit floor', () => {
+  for (const size of ['md', 'sm'] as const) {
+    const classes = buttonVariants({ variant: 'link', size })
+    expect(classes).toContain('text-brand')
+    expect(classes).toContain('after:min-h-6')
+    expect(classes).not.toMatch(/(^|\s)(h-ctl|h-6|px-2|px-3)(\s|$)/)
+  }
+})

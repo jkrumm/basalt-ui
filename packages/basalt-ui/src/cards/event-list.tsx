@@ -102,6 +102,12 @@ export type EventListProps = FrameHead &
      * empty space and a long one reads whole in the page's own scroll.
      */
     bodyRows?: ListRows | 'fit'
+    /**
+     * `fold` (default) keeps a title to one line and folds a long body behind an expander. `whole`
+     * prints every title and body in full, wrapped, line breaks kept: for a feed that is read, not
+     * scanned. Pair it with `bodyRows: 'fit'`, so the entries scroll with the page.
+     */
+    text?: 'fold' | 'whole'
     /** Rows shown before, and added by each "Show more". Default 25. */
     pageSize?: number
     /**
@@ -248,8 +254,8 @@ function EventSkeleton({ rows }: { rows: number }): ReactElement {
  * month and year: a leading glyph or the actor's face joined to the next entry by a connector, the
  * actor and a sentence on line one, the time, a body and chips on line two. An item with `href` or
  * `onClick` opens from anywhere on its row, and one dated by a day (`at: '2026-07-18'`) draws no time.
- * A long body under a title folds to one line with an expander; an entry with no `title` is its body,
- * printed whole with its line breaks. A `status` is the entry's verdict beside its time. It reads in
+ * A long body under a title folds to one line with an expander (`text="whole"` prints every title and
+ * body in full instead); an entry with no `title` is its body, printed whole with its line breaks. A `status` is the entry's verdict beside its time. It reads in
  * order; a table compares rows. By default it holds one body height at every phase and scrolls past `bodyRows`. It
  * never windows: it shows `pageSize` rows and a "Show more" control, and warns once in development
  * above 200 rows. `bodyRows: 'fit'` drops the fixed body for a feed as tall as its entries.
@@ -267,6 +273,7 @@ function EventSkeleton({ rows }: { rows: number }): ReactElement {
  *   items={[{ id: 'e1', at: Date.now(), actor: 'Ada', title: 'merged #482', chips: ['main'] }]}
  *   phase={query}
  * />
+ * <EventList title="How it came to be" text="whole" bodyRows="fit" items={signals} />
  * <EventList title="Journal" items={[{ id: 'j1', at: '2026-07-18', title: 'Bowline', href: 'https://example.com/j/1' }]} />
  * <EventList title="Notes" items={[{ id: 'n1', at: '2026-07-18', body: 'Dressed it twice. The second try held.', status: { tone: 'good', label: 'Held' } }]} />
  */
@@ -379,6 +386,7 @@ export function EventList(props: EventListProps): ReactElement {
                                     actionable={actions.length > 0}
                                     link={linkOf?.(item.id, opens)}
                                     item={item}
+                                    full={props.text === 'whole'}
                                     lead={lead}
                                     first={i === 0}
                                     dated={byPeriod}
@@ -423,7 +431,10 @@ function Row({
   link,
   menu,
   actionable,
+  full,
 }: {
+  /** Print the title and the body whole: nothing truncates or folds. */
+  full: boolean
   menu: ObjectMenuTrigger
   actionable: boolean
   link: RowLink | undefined
@@ -459,15 +470,18 @@ function Row({
   // Without a title the body is the entry: it takes line one, whole.
   const whole = item.title === undefined
   const under = whole ? undefined : item.body
-  const folds = under !== undefined && isLongBody(under)
-  const inline = folds ? undefined : under
+  const folds = !full && under !== undefined && isLongBody(under)
+  // A whole body takes its own block under the meta line; a short folding one sits in it.
+  const block = full ? under : undefined
+  const inline = folds || full ? undefined : under
+  const wraps = whole || full
   const text = (
     <>
       {name !== undefined && <span className="font-medium">{name} </span>}
       {item.title ?? item.body}
     </>
   )
-  const control = cn(TITLE, whole ? WHOLE : 'truncate')
+  const control = cn(TITLE, wraps ? WHOLE : 'truncate')
   // The target's hit area is stretched over the row; the fold, drawn later, stays above it.
   const target = {
     'data-slot': 'event-list-target',
@@ -555,7 +569,7 @@ function Row({
           // A control truncates itself: a clipping line would cut its focus ring.
           className={cn(
             'text-sm',
-            title !== undefined ? 'flex min-w-0' : whole ? WHOLE : 'truncate',
+            title !== undefined ? 'flex min-w-0' : wraps ? WHOLE : 'truncate',
           )}
         >
           {title ?? text}
@@ -593,6 +607,11 @@ function Row({
                 {chip}
               </span>
             ))}
+          </span>
+        )}
+        {block !== undefined && (
+          <span data-slot="event-list-body" className={cn('text-xs text-muted-foreground', WHOLE)}>
+            {block}
           </span>
         )}
         {folds && (

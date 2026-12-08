@@ -409,3 +409,19 @@ describe('EventList dated records with a target', () => {
     expect(container.querySelector('[data-slot="event-list-line"]')?.textContent).toBe('Bowline')
   })
 })
+
+test('text="whole" prints a long title and body in full, with no expander', () => {
+  const body = `${'A long line of what happened. '.repeat(8)}\nand a second one`
+  const items: EventListProps['items'] = [
+    { id: 'w', at: NOW, title: 'A title that wraps', body, href: 'https://example.com' },
+  ]
+  const { container } = draw({ items, text: 'whole' })
+  expect(container.querySelector('[data-slot="event-list-fold"]')).toBeNull()
+  const printed = container.querySelector('[data-slot="event-list-body"]')!
+  expect(printed.textContent).toBe(body)
+  expect(printed.className).toContain('whitespace-pre-line')
+  expect(printed.className).not.toContain('truncate')
+  expect(container.querySelector('[data-slot="event-list-target"]')?.className).not.toContain(
+    'truncate',
+  )
+})

@@ -1,0 +1,5 @@
+kind: Added
+body: EventList takes text="whole", which prints every title and body in full, wrapped, with no fold.
+time: 2026-12-08T13:14:44.254681+01:00
+custom:
+    Issues: "5798"

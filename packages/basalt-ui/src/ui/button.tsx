@@ -31,6 +31,8 @@ export const buttonVariants = cva(
           'bg-secondary text-foreground shadow-raised hover:bg-accent active:bg-accent active:brightness-95 forced-colors:border forced-colors:border-current',
         ghost: 'text-foreground hover:bg-accent active:bg-accent active:brightness-95',
         danger: 'bg-bad-tint text-bad hover:brightness-90 active:brightness-80',
+        // A text action inside running copy ("Show all"): no face and no box, the words are the control.
+        link: 'text-brand underline-offset-4 hover:underline',
       },
       size: {
         md: 'after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11',
@@ -44,8 +46,20 @@ export const buttonVariants = cva(
       shape: { default: '', icon: '', round: 'rounded-full' },
     },
     compoundVariants: [
-      { size: 'md', shape: 'default', class: 'h-ctl px-3' },
-      { size: 'sm', shape: 'default', class: 'h-6 px-2' },
+      {
+        variant: ['primary', 'secondary', 'ghost', 'danger'],
+        size: 'md',
+        shape: 'default',
+        class: 'h-ctl px-3',
+      },
+      {
+        variant: ['primary', 'secondary', 'ghost', 'danger'],
+        size: 'sm',
+        shape: 'default',
+        class: 'h-6 px-2',
+      },
+      // A link is as tall as its line; its hit area keeps the 24 px floor (44 px under a coarse pointer).
+      { variant: 'link', size: ['md', 'sm'], shape: 'default', class: 'after:min-h-6' },
       {
         size: 'md',
         shape: 'icon',
@@ -159,13 +173,15 @@ export type ButtonProps = BaseProps &
   )
 
 /**
- * A button on Base UI. Works with no provider; polymorphism only through `render`.
+ * A button on Base UI. Works with no provider; polymorphism only through `render`. `variant="link"`
+ * is a text action that reads as a link (unclamp, "Show all"): brand ink, underlined on hover, no box.
  *
  * @useWhen an action the user takes: save, delete, open
  * @neverWhen the target is another page (use a link, or `render` a link through Button), or the control is a choice (use Switch, Segmented or Select)
  * @instead Switch, Segmented, Select
  * @example
  * <Button variant="primary" onClick={save}>Save</Button>
+ * <Button variant="link" size="sm" aria-expanded={all} onClick={toggle}>Show all</Button>
  * <Button shape="icon" aria-label="Close" render={<a href="/home" />} nativeButton={false} />
  * <div className="flex flex-wrap gap-2 pointer-coarse:gap-5">
  *   <Button shape="icon" aria-label="Previous" />
