@@ -40,10 +40,11 @@ export type PageProps = {
   /** Scopes commands. */
   area?: string
   /**
-   * Fills the work surface: a definite height, no gutter and no gap, so the one main part (a table,
-   * a split page, a canvas) meets the surface's edges; `{ min }` keeps a floor in px.
+   * `true` fills the work surface (a definite height, no gutter, no gap: one main part such as a table
+   * or canvas meets its edges, `{ min }` keeps a floor in px); `'last'` keeps the padded page and gives
+   * its last block the height left over, at least 320 px or `{ last: true, min }`, then scrolls.
    */
-  fill?: boolean | { min: number }
+  fill?: boolean | 'last' | { min: number; last?: boolean }
   /** Renders `<main>` with no `PageHost`. */
   landmark?: boolean
   children?: ReactNode
