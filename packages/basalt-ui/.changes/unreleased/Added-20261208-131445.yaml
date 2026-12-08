@@ -1,0 +1,5 @@
+kind: Added
+body: Facts takes layout="figures" (right-aligned mono figures at a row's end, as wide as the figures) and layout="inline" (one wrapping line).
+time: 2026-12-08T13:14:45.778707+01:00
+custom:
+    Issues: "5798"

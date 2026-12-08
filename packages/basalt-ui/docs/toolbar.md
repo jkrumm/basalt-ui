@@ -45,7 +45,7 @@ look: `render={<SelectTrigger aria-label="Zoom" />}`.
 ```ts
 ToolbarButton({ variant, size, shape, className, render, ...props }: ToolbarButtonProps): ReactElement
   // either aria-label + shape or neither
-  variant?: "primary" | "secondary" | "ghost" | "danger" | null
+  variant?: "link" | "primary" | "secondary" | "ghost" | "danger" | null
   size?: "sm" | "md" | null  // Control height; the remote sizes `key` and `pad` are `Button`'s alone
   className?: string  // Layout only (`ml-auto`)
   shape?: "default" | "icon"

@@ -10,7 +10,8 @@ slots: [button, pressable]
 
 # Button
 
-A button on Base UI. Works with no provider; polymorphism only through `render`.
+A button on Base UI. Works with no provider; polymorphism only through `render`. `variant="link"`
+is a text action that reads as a link (unclamp, "Show all"): brand ink, underlined on hover, no box.
 
 ## Props
 
@@ -21,7 +22,7 @@ Button({ variant, size, shape, loading, disabled, focusableWhenDisabled, classNa
   // either aria-label + shape, shape or neither
   className?: string  // Layout only (`w-full`, `flex-1`, `mt-2`)
   size?: "key" | "sm" | "md" | "pad" | null
-  variant?: "primary" | "secondary" | "ghost" | "danger" | null
+  variant?: "link" | "primary" | "secondary" | "ghost" | "danger" | null
   loading?: boolean  // Disables interaction, sets `aria-busy` and draws a spinner over the label; the label keeps its place (transparent, still the accessible name), so the button never changes width
   shape?: "default" | "icon" | "round"
   aria-label: string  [with shape="icon"]
@@ -44,7 +45,7 @@ Pressable({ size, className, ...props }: PressableProps): ReactElement
 
 Part `button`.
 
-- `variant`: `primary`, `secondary`, `ghost`, `danger` (default `secondary`)
+- `variant`: `primary`, `secondary`, `ghost`, `danger`, `link` (default `secondary`)
 - `size`: `md`, `sm`, `key`, `pad` (default `md`)
 - `shape`: `default`, `icon`, `round` (default `default`)
 

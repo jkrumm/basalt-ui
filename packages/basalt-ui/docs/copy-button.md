@@ -21,7 +21,7 @@ word. Works on plain http too.
 
 ```ts
 CopyButton({ value, label, showLabel, onCopied, variant, size, className, onPointerLeave, onBlur, ...props }: CopyButtonProps): ReactElement
-  variant?: "primary" | "secondary" | "ghost" | "danger" | null
+  variant?: "link" | "primary" | "secondary" | "ghost" | "danger" | null
   size?: "sm" | "md" | null  // Control height; the remote sizes `key` and `pad` are `Button`'s alone
   value: string  // The text written to the clipboard
   label?: string  // What is copied, for the accessible name: "Copy API key"

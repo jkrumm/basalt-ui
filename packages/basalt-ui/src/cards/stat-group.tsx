@@ -26,9 +26,11 @@ export type StatGroupProps = {
    * the bands aligned across them, two to a line when the container is narrow. `flush` is the strip
    * with no card: cells split by hairlines and a rule below, edge to edge under the view row of a
    * fill page. A ready or stale flush cell with no sub-line, delta, status, meter, chart or rows
-   * does not render; a loading, empty, failed or offline cell keeps its slot.
+   * does not render; a loading, empty, failed or offline cell keeps its slot. `tiles` is one tinted
+   * tile per cell, for figures that stand for themselves (the numbers of a proposal or an exhibit):
+   * no cell needs a base.
    */
-  variant: 'strip' | 'cards' | 'flush'
+  variant: 'strip' | 'cards' | 'flush' | 'tiles'
   /** Names the group for assistive tech (`Recovery`). */
   label?: string
   /**
@@ -85,8 +87,9 @@ const CARDS = cn(
  * them, two to a line in a narrow container. A cell fills the tracks it declares and the rest
  * collapse, so a loading cell is already its final height. Cells that all fail alike, or are all empty
  * for one cause, say it once and the others stand blank by design; `states="cell"` has each cell say
- * it. Every cell carries a baseline: a delta naming its base, a verdict, a meter or a trend; a group
- * of bare numbers warns in development.
+ * it. Every cell of a `strip`, `cards` or `flush` group carries a baseline: a delta naming its base, a
+ * verdict, a meter or a trend; a group of bare numbers warns in development. `tiles` takes figures
+ * with no base, each on its own tinted tile.
  *
  * `flush` is the summary strip of a list page: it sits under the `PageBar` of a fill page, with no
  * card, and every cell carries the line that gives its figure a base. A bare number does not
@@ -94,10 +97,13 @@ const CARDS = cn(
  * `status`, `meter`, `chart` or `rows` is dropped, with a development warning; a loading, empty, failed or offline cell keeps its slot.
  *
  * @useWhen a page shows several headline figures side by side, a status bar or a row of KPIs
- * @neverWhen there is one figure (use a stat card), the figures are bare counts (put them in the footer of the card they belong to) or need a chart each (use chart cards)
+ * @neverWhen there is one figure (use a stat card), the figures are bare counts of what a card lists (put them in its footer) or need a chart each (use chart cards)
  * @instead StatCard, ChartCard
  *
  * @example
+ * <StatGroup variant="tiles" label="The change in numbers">
+ *   <StatCell title="Build time" value={42} unit="s" />
+ * </StatGroup>
  * <StatGroup variant="strip" label="Fleet health">
  *   <StatCell icon={Rocket} title="Deploys" value={164} delta={{ value: '+12%', polarity: 'up-good', label: 'vs prior 7 days' }} chart={(box) => <Sparkline points={perDay} height={box.height} sentence="Deploys per day" />} phase={query} />
  *   <StatCell icon={Clock} title="Median duration" value={174} unit="s" delta={{ value: '-14 s', polarity: 'up-bad', label: 'vs prior 7 days' }} phase={query} />
@@ -119,8 +125,8 @@ export function StatGroup({
   const cells = variant === 'flush' ? withContext(children) : children
   // A flush strip with every cell dropped draws nothing, not an empty rule under the view row.
   if (variant === 'flush' && Array.isArray(cells) && cells.length === 0) return null
-  // A flush strip has already dropped every cell without context.
-  if (variant !== 'flush') warnBare(cells)
+  // A flush strip has already dropped every cell without context; tiles take figures with no base.
+  if (variant !== 'flush' && variant !== 'tiles') warnBare(cells)
   const shared = states === 'group' ? sharedFailure(cells) : null
   // A flush strip is the strip's cells and message without its card.
   const drawn = variant === 'flush' ? 'strip' : variant
@@ -138,6 +144,10 @@ export function StatGroup({
             <StripGroup label={label} message={message}>
               {children}
             </StripGroup>
+          ) : variant === 'tiles' ? (
+            <TilesGroup label={label} message={message}>
+              {children}
+            </TilesGroup>
           ) : (
             <CardsGroup label={label} message={message}>
               {children}
@@ -304,11 +314,15 @@ function GroupMessage({
   ) : (
     <div
       data-slot="stat-group-message"
-      className={cn(
-        cardVariants({ flush: true }),
-        // The cells are `mb-3` above the group's own bottom: the banner stops where their cards do.
-        'absolute inset-x-1 top-1 bottom-4 justify-center px-(--basalt-card-edge)',
-      )}
+      className={
+        // The cells are `mb-3` above the group's own bottom: the banner stops where they do.
+        variant === 'tiles'
+          ? 'absolute inset-x-0 top-0 bottom-3 flex items-center rounded-card bg-inset px-4'
+          : cn(
+              cardVariants({ flush: true }),
+              'absolute inset-x-1 top-1 bottom-4 justify-center px-(--basalt-card-edge)',
+            )
+      }
     >
       {line}
     </div>
@@ -350,6 +364,29 @@ function FlushGroup({ label, message, children }: BodyProps): ReactElement {
       {/* The explicit role is deliberate: a `fieldset` carries form semantics and a UA border. */}
       {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
       <div role="group" aria-label={label} className={STRIP}>
+        {children}
+        {message}
+      </div>
+    </div>
+  )
+}
+
+/** The cards' tracks with no card chrome to make room for: each cell is its own tinted tile. */
+const TILES = cn(
+  'relative -mb-3 grid grid-cols-1 gap-x-3 @narrow:grid-cols-2 @regular:grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]',
+  TWO_TRACKS,
+)
+
+function TilesGroup({ label, message, children }: BodyProps): ReactElement {
+  return (
+    <div
+      data-slot="stat-group"
+      data-variant="tiles"
+      className="@container min-w-0 in-[.basalt-prose]:mt-(--basalt-rhythm-2)"
+    >
+      {/* The explicit role is deliberate: it names the group. */}
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role */}
+      <div role="group" aria-label={label} className={TILES}>
         {children}
         {message}
       </div>

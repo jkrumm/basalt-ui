@@ -14,8 +14,8 @@ A feed of things that happened, headed by day or (`group="period"`) by This week
 month and year: a leading glyph or the actor's face joined to the next entry by a connector, the
 actor and a sentence on line one, the time, a body and chips on line two. An item with `href` or
 `onClick` opens from anywhere on its row, and one dated by a day (`at: '2026-07-18'`) draws no time.
-A long body under a title folds to one line with an expander; an entry with no `title` is its body,
-printed whole with its line breaks. A `status` is the entry's verdict beside its time. It reads in
+A long body under a title folds to one line with an expander (`text="whole"` prints every title and
+body in full instead); an entry with no `title` is its body, printed whole with its line breaks. A `status` is the entry's verdict beside its time. It reads in
 order; a table compares rows. By default it holds one body height at every phase and scrolls past `bodyRows`. It
 never windows: it shows `pageSize` rows and a "Show more" control, and warns once in development
 above 200 rows. `bodyRows: 'fit'` drops the fixed body for a feed as tall as its entries.
@@ -38,6 +38,7 @@ EventList(props: EventListProps): ReactElement
   items: readonly EventListItem[]  // Events in display order: the list never re-sorts
   actions?: readonly Action<EventListItem>[]  // What an event offers: a right click, a long press and Shift+F10 on it list these
   bodyRows?: number | "fit"  // A number holds that many rows of height at every phase; more rows scroll
+  text?: "fold" | "whole"  // `fold` (default) keeps a title to one line and folds a long body behind an expander
   pageSize?: number  // Rows shown before, and added by each "Show more"
   group?: "day" | "period"  // How the feed is headed: `day` (default) is one header per day, Today and Yesterday first; `period` is This week, Earlier this month, then each month by name and each earlier year
   weekStartsOn?: 0 | 2 | 3 | 1 | 4 | 5 | 6  // The first day of the week for `group="period"`, 0 for Sunday
@@ -57,6 +58,7 @@ EventList(props: EventListProps): ReactElement
   items={[{ id: 'e1', at: Date.now(), actor: 'Ada', title: 'merged #482', chips: ['main'] }]}
   phase={query}
 />
+<EventList title="How it came to be" text="whole" bodyRows="fit" items={signals} />
 <EventList title="Journal" items={[{ id: 'j1', at: '2026-07-18', title: 'Bowline', href: 'https://example.com/j/1' }]} />
 <EventList title="Notes" items={[{ id: 'n1', at: '2026-07-18', body: 'Dressed it twice. The second try held.', status: { tone: 'good', label: 'Held' } }]} />
 ```

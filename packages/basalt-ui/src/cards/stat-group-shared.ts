@@ -1,7 +1,7 @@
 import { createContext } from 'react'
 
 /** Which layout the surrounding `StatGroup` draws; `null` outside a group (a lone `StatCell`). */
-export type StatGroupVariant = 'strip' | 'cards'
+export type StatGroupVariant = 'strip' | 'cards' | 'tiles'
 
 export const StatGroupContext = createContext<StatGroupVariant | null>(null)
 

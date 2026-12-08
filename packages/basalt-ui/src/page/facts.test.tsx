@@ -62,3 +62,21 @@ test('the row and props types come from the page barrel', () => {
   const props = { rows: [row] } satisfies FactsProps
   expect(props.rows).toHaveLength(1)
 })
+
+test('figures sizes itself to its figures: no containment, no grid, right-aligned mono values', () => {
+  const { container } = render(<Facts rows={ROWS} layout="figures" />)
+  const root = container.querySelector('[data-slot="facts"]')!
+  expect(root.className).not.toContain('@container')
+  expect(root.className).toContain('w-max')
+  expect(container.querySelector('dl')?.className).toContain('text-end')
+  expect(container.querySelector('dd')?.className).toContain('font-mono')
+  expect(container.querySelector('[data-slot="facts-row"]')?.className).toContain('flex-col')
+})
+
+test('inline is one wrapping line, each value running on from its label', () => {
+  const { container } = render(<Facts rows={ROWS} layout="inline" />)
+  expect(container.querySelector('dl')?.className).toContain('flex-wrap')
+  const row = container.querySelector('[data-slot="facts-row"]')!
+  expect(row.className).toContain('items-baseline')
+  expect(row.className).not.toContain('flex-col')
+})

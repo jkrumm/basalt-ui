@@ -123,3 +123,16 @@ describe('dev assertions', () => {
     }
   })
 })
+
+test('tiles takes figures with no base: no warning, one tinted tile per cell', () => {
+  const { container } = render(
+    <StatGroup variant="tiles" label="The change in numbers">
+      <StatCell title="Build time" value={42} unit="s" />
+      <StatCell title="Bundle" value={118} unit="kB" />
+    </StatGroup>,
+  )
+  expect(warn).not.toHaveBeenCalled()
+  const cells = [...container.querySelectorAll('[data-slot="stat-cell"]')]
+  expect(cells).toHaveLength(2)
+  for (const cell of cells) expect(cell.className).toContain('bg-inset')
+})

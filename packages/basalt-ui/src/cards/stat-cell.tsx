@@ -180,8 +180,9 @@ export function StatCell(props: StatCellProps): ReactElement {
     variant === null && 'grid-rows-[repeat(10,auto)]',
     variant === 'strip' && STRIP_CELL,
     variant === 'cards' && 'row-span-10 mb-3 grid-rows-subgrid',
+    variant === 'tiles' && 'row-span-10 mb-3 grid-rows-subgrid rounded-card bg-inset px-4 py-3',
     // The group draws one message over the cells: a strip keeps each caption, cards hold only their size.
-    collapsed && variant === 'cards' && 'invisible',
+    collapsed && (variant === 'cards' || variant === 'tiles') && 'invisible',
     // The group's message runs across the row: no column divider may cross its words or its Retry.
     collapsed &&
       variant === 'strip' &&
