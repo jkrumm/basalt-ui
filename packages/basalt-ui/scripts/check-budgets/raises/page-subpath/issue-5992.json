@@ -1,0 +1,5 @@
+{
+  "by": 20,
+  "consumer": "free-planning-poker gates its screens on axe and needs an error toast without the serious `aria-hidden-focus` finding (Issue 5992); the `Toast` parts override Base UI's `aria-hidden`",
+  "repo": "free-planning-poker"
+}

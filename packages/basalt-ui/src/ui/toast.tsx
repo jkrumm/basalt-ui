@@ -100,8 +100,16 @@ export function ToastViewport({ className, ...props }: ToastViewportProps): Reac
  * <Toast toast={toast} tone="good"><ToastTitle /><ToastClose /></Toast>
  */
 export function Toast({ tone, className, ...props }: ToastProps): ReactElement {
+  // Base UI hides an urgent toast that is not focused (`aria-hidden`), because the viewport already
+  // mirrors it into a `role=alert`, but leaves it focusable: axe's serious `aria-hidden-focus`. It
+  // stays exposed here, and `aria-live="off"` keeps the polite viewport from announcing it twice.
+  const urgent =
+    props.toast.priority === 'high'
+      ? ({ 'aria-hidden': undefined, 'aria-live': 'off' } as const)
+      : undefined
   return (
     <BaseToast.Root
+      {...urgent}
       {...props}
       data-slot="toast"
       className={cn(toastVariants({ tone }), className)}
@@ -150,9 +158,16 @@ export function ToastDescription({ className, ...props }: ToastDescriptionProps)
  */
 export function ToastClose({ className, children, ...props }: ToastCloseProps): ReactElement {
   const t = useMessages(dialogs, common)
+  // Base UI sets `aria-hidden` on the close button of a stack that is not hovered or focused. This
+  // stack always shows the button and it stays focusable, so it is never hidden.
   if (children !== undefined) {
     return (
-      <BaseToast.Close {...props} data-slot="toast-close" className={cn('focus-ring', className)}>
+      <BaseToast.Close
+        aria-hidden={undefined}
+        {...props}
+        data-slot="toast-close"
+        className={cn('focus-ring', className)}
+      >
         {children}
       </BaseToast.Close>
     )
@@ -160,6 +175,7 @@ export function ToastClose({ className, children, ...props }: ToastCloseProps): 
   return (
     <BaseToast.Close
       aria-label={t('common.dismiss')}
+      aria-hidden={undefined}
       {...props}
       data-slot="toast-close"
       className={cn(buttonVariants({ variant: 'ghost', size: 'sm', shape: 'icon' }), className)}

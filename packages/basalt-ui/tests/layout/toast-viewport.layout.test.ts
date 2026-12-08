@@ -171,6 +171,47 @@ layout('toast viewport', () => {
         expect(violations).toEqual([])
       })
 
+      test('axe finds nothing serious or critical with one error toast alone', async () => {
+        const page = await open(viewport)
+        // The queued info toast is a `role=dialog`, which axe reads as an open modal and then reports
+        // `aria-hidden-focus` as incomplete instead of a violation: it has to be gone.
+        await page.raw.evaluate(() => {
+          document.querySelector<HTMLElement>('[data-slot="toast-close"]')?.click()
+        })
+        await page.raw.waitForSelector('[data-slot="toast"]', { state: 'detached' })
+        await press(page, 'tv-error')
+        await page.raw.addScriptTag({ content: axeSource })
+        const state = await page.raw.evaluate(async () => {
+          const axe = (
+            window as unknown as {
+              axe: {
+                run: () => Promise<{
+                  violations: { id: string; impact: string; nodes: { html: string }[] }[]
+                }>
+              }
+            }
+          ).axe
+          const result = await axe.run()
+          const root = document.querySelector('[data-slot="toast"]')!
+          return {
+            toasts: document.querySelectorAll('[data-slot="toast"]').length,
+            live: root.getAttribute('aria-live'),
+            hidden: root.querySelectorAll('[aria-hidden="true"] button, button[aria-hidden="true"]')
+              .length,
+            alert: document.querySelector('[role="alert"]')?.textContent ?? '',
+            violations: result.violations
+              .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+              .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`),
+          }
+        })
+        expect(state.violations).toEqual([])
+        expect(state.toasts).toBe(1)
+        expect(state.hidden).toBe(0)
+        // The urgent announcement is the mirrored alert alone: the polite region skips this toast.
+        expect(state.alert).toContain('Upload failed')
+        expect(state.live).toBe('off')
+      })
+
       test('adding, replacing and closing toasts shift no layout (CLS)', async () => {
         const page = await open(viewport)
         await page.raw.evaluate(() => {
