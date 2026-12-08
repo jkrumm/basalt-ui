@@ -617,7 +617,8 @@ function profileOfPath(path: string, inputs: PresetInputs): PresetProfile {
  * `bespoke` (positioned geometry, hand-drawn marks, a chart package no kind covers) go off in
  * `formsOff` for its files, per the profile its files lint at.
  * Every other rule and form stays on, `shadcn/no-inline-styles` included: a mark is placed through a
- * custom property a class reads (`left-(--x)`), not an inline `left`.
+ * custom property a class reads (`left-(--x)`), not an inline `left`. `shadcn/require-static-classes` is
+ * the one bought rule off here: it refuses a CSS-module member as a class (`className={styles.reset}`).
  */
 function bespokeZones(dirs: readonly string[], inputs: PresetInputs): Override[] {
   const input = presetInput(inputs.table)
@@ -629,6 +630,10 @@ function bespokeZones(dirs: readonly string[], inputs: PresetInputs): Override[]
       if (!input.profiles[profile].includes(name)) continue
       rules[name] = [levelOf(input, name), zoneOptions(input, { profile, name, ids })]
     }
+    // The bought rule reads only a static class string or a one-hop variable: a CSS-module member
+    // (`className={styles.reset}`) is refused. A surface the app draws itself owns its ink, so the
+    // design-system component's class is not read here; the class-token rules still run on strings.
+    rules[qualified('require-static-classes')] = 'off'
     return Object.keys(rules).length > 0 ? [{ files: [rootGlob(dir)], rules }] : []
   })
 }
