@@ -222,6 +222,21 @@ function useRowPx(ref: RefObject<HTMLElement | null>, enabled: boolean): number 
 }
 
 /**
+ * The height the layout gives the body box when it asks for `asked`: more only where a grid row
+ * stretches the panel. The box states the height the last measure chose, so it asks for `asked` while
+ * it is read: comparing against its own last answer flips between the two for good where a row ends on
+ * the box's edge (React #185).
+ */
+function roomOf(phaseBox: HTMLElement | null, asked: number): number {
+  if (phaseBox === null) return asked
+  const stated = phaseBox.style.height
+  phaseBox.style.height = `${asked}px`
+  const room = phaseBox.clientHeight
+  phaseBox.style.height = stated
+  return room
+}
+
+/**
  * A `{ rows }` body shows whole rows. As a table its rows run past the declared height, the rows
  * are cut after the last one that fits, so no row is clipped through its text; a table that fits
  * takes the height of its rows, so no blank row is left under the last one; in a grid row that stretches the panel
@@ -298,23 +313,21 @@ function useWholeRows(
         )
         return
       }
-      // A panel stretched by its grid row has more room than it declared: cut at the box it has. Only a
-      // box taller than its own stated height is stretched; a loading estimate is not room.
-      const phaseBox = box.parentElement
-      // the frame's own height is CSS (a calc on the row token) until a list is measured: that is `declared`
-      const parsed = Number.parseFloat(phaseBox?.style.height ?? '')
-      const stated = Number.isFinite(parsed) ? parsed : declared
-      const grown = phaseBox !== null && phaseBox.clientHeight > stated + 0.5
-      const limit = grown ? Math.max(declared, phaseBox.clientHeight) : declared
+      const last = rows[rows.length - 1]!.getBoundingClientRect().bottom - top
+      // A panel stretched by its grid row has more room than its rows or its declared height ask for:
+      // cut at the box it has. A loading estimate is not room.
+      const asked = Math.max(MIN_BODY, Math.min(declared, Math.ceil(last)))
+      const room = roomOf(box.parentElement, asked)
+      const grown = room > asked + 0.5
+      const limit = grown ? Math.max(declared, room) : declared
       let fit: number | undefined
-      let last = 0
       for (const row of rows) {
-        last = row.getBoundingClientRect().bottom - top
-        if (last <= limit + 0.5) fit = last
+        const bottom = row.getBoundingClientRect().bottom - top
+        if (bottom <= limit + 0.5) fit = bottom
       }
       const next = fit === undefined ? undefined : Math.ceil(fit)
       // Every row fits and the stretched grid row left room under them: the table takes the box, so no blank band is left.
-      const fills = grown && last <= limit + 0.5 && phaseBox.clientHeight > Math.ceil(last) + 1
+      const fills = grown && last <= limit + 0.5 && room > Math.ceil(last) + 1
       if (fills) box.setAttribute('data-fill', '')
       setSnapped((was) =>
         !was.cards && was.fit === next && was.measured && was.fills === fills

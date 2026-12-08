@@ -1,0 +1,5 @@
+kind: Fixed
+body: A DataPanel table in a stretched grid row no longer crashes the page with React error 185 when a row ends exactly on the edge of the box.
+time: 2026-12-08T03:41:17.422888+01:00
+custom:
+    Issues: "5628"
