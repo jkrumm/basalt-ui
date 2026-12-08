@@ -14,7 +14,8 @@ const STEPS: readonly StepRailRow[] = [
   { id: 'build', label: 'Build image', durationMs: 40_000, at: AT },
   {
     id: 'long',
-    label: 'a-very-long-step-name-that-must-truncate-at-every-width-and-never-widen-the-rail',
+    label:
+      'a very long step name that must wrap to two lines at most at every width and never widen the rail',
     durationMs: 10_000,
     at: AT + 40_000,
   },

@@ -1,7 +1,7 @@
 /**
  * `StepRail` in real Chrome at 1440 and 390. Geometry happy-dom cannot hold: the bar sits on the
  * label's line in a wide container and drops under it in a narrow one (the container decides, not
- * the viewport), a bar's width is its duration over the longest, a long label truncates and never
+ * the viewport), a bar's width is its duration over the longest, a long label wraps to two lines at most and never
  * widens the rail, a null duration draws no bar, and the page has no sideways scroll.
  *
  * Self-contained like `cards-lists`: `fixture/step-rail.css` is compiled with the Tailwind CLI into a
@@ -131,19 +131,22 @@ layout('StepRail', () => {
         }
       })
 
-      test('a long label truncates and never widens the rail', async () => {
+      test('a long label wraps to two lines at most and never widens the rail', async () => {
         const page = await open(viewport)
         const rail = await rectOf(page, '[data-testid="sr-narrow"] [data-slot="step-rail"]')
         const label = await rectOf(page, row('sr-narrow', 'long', 'step-rail-label'))
         const time = await rectOf(page, row('sr-narrow', 'long', 'step-rail-time'))
         expect(label.right).toBeLessThanOrEqual(rail.right + TOLERANCE)
         expect(time.right).toBeLessThanOrEqual(rail.right + TOLERANCE)
-        const truncated = await page.raw.evaluate(() =>
-          [...document.querySelectorAll<HTMLElement>('[data-slot="step-rail-label"]')].some(
-            (el) => el.scrollWidth > el.clientWidth,
-          ),
-        )
-        expect(truncated).toBe(true)
+        const lineHeight = await page.raw.evaluate(() => {
+          const el = document.querySelector<HTMLElement>(
+            '[data-testid="sr-narrow"] [data-step-id="long"] [data-slot="step-rail-label"]',
+          )
+          return parseFloat(getComputedStyle(el ?? document.body).lineHeight)
+        })
+        const height = label.bottom - label.top
+        expect(height).toBeGreaterThan(lineHeight + TOLERANCE)
+        expect(height).toBeLessThanOrEqual(2 * lineHeight + TOLERANCE)
       })
 
       test('the page has no sideways scroll', async () => {
