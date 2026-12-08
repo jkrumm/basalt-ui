@@ -3,7 +3,7 @@ name: dated-axis
 use-when: items that wait for a date (no value, no end) on a time axis from now, drawn as your own marks or cards
 ---
 
-`chartLabels.axis({ domain: [now, end], nice: false, format })` is the dated axis: a `Date` domain ticks at dates, and each tick carries a `label` and a gridline `line` to spread. `nice: false` starts it at `now` and ends it at `end`, both as ticks, so `format` may call the first one by a word. Ticks fall on UTC days, so format them in UTC. `axis.at(date)` places a mark or a card of your own as a share of the track (a past date clamps to 0); set it as a custom property inside the `focus.item(i)` seam. The track sits under an `@container`; pass `share` when it is narrower than it. Where points and labels are enough, `IntervalTrack` with no `getEnd` draws them with no code of your own.
+`chartLabels.axis({ domain: [now, end], nice: false, format })` is the dated axis: a `Date` domain ticks at dates, and each tick carries a `label` and a gridline `line` to spread. `nice: false` starts it at `now` and ends it at `end`, both as ticks, so `format` may call the first one by a word. Ticks fall on UTC days, so format them in UTC. The day format needs a window of ten days or more: a shorter one ticks by the half day, so format the clock too. `axis.at(date)` places a mark or a card of your own as a share of the track (a past date clamps to 0); set it as a custom property inside the `focus.item(i)` seam. The track sits under an `@container`; pass `share` when it is narrower than it. Where points and labels are enough, `IntervalTrack` with no `getEnd` draws them with no code of your own.
 
 ```tsx
 import { useFormat } from 'basalt-ui'
