@@ -1,0 +1,4 @@
+{
+  "by": 120,
+  "reason": "Button variant=\"link\" and the new Facts, EventList and StatGroup shapes add a few bytes to the shared islands (Issue 5798)"
+}
