@@ -18,8 +18,8 @@ export const listRows = (rows: number | undefined): number =>
     ? DEFAULT_ROWS
     : Math.max(FEWEST_ROWS, Math.floor(rows))
 
-/** The spacing steps of one row: `h-10` (40 px) for a one-line row, `h-12` for two lines, `h-14` for an event. A row that can be a target and is 40 px passes `var(--basalt-card-bar-row)` instead, with `ROW_STEP`. */
-export type RowSteps = 10 | 12 | 14
+/** The spacing steps of one row: `h-10` (40 px) for a one-line row, `h-12` for two lines, `h-14` for an event, `min-h-16` for a `BarList` row with a detail. A row that can be a target and is 40 px passes `var(--basalt-card-bar-row)` instead, with `ROW_STEP`. */
+export type RowSteps = 10 | 12 | 14 | 16
 
 /** The body's step for a 40 px row that grows to 44 px on a touch pointer, so a full list never scrolls by the difference: 10 on a fine pointer, 11 on a coarse one. */
 export const ROW_STEP = '[--basalt-card-bar-row:10] pointer-coarse:[--basalt-card-bar-row:11]'

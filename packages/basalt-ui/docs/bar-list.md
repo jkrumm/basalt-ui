@@ -5,7 +5,7 @@ never when: 'the rows have several columns to compare (use a table) or the list 
 instead: [DataTable, EventList, RowList]
 subpath: basalt-ui/cards
 peers: []
-slots: [bar-list, bar-list-detail, bar-list-fill, bar-list-label, bar-list-live, bar-list-row, bar-list-scroll-cue, bar-list-secondary, bar-list-segment, bar-list-target, bar-list-track, bar-list-value]
+slots: [bar-list, bar-list-detail, bar-list-fill, bar-list-label, bar-list-live, bar-list-row, bar-list-scroll-cue, bar-list-secondary, bar-list-segment, bar-list-skeleton-row, bar-list-target, bar-list-track, bar-list-value]
 ---
 
 # BarList
@@ -15,7 +15,8 @@ text and an optional muted second figure (`secondary`: a share, a status word, o
 stacked row's segments carry, "11 gained, 9 dropped"). Each row is a link, a button or plain text. It holds
 one body height at every phase (a row with `detailLines` makes it a floor that grows while every row
 fits `bodyRows`), scrolls past `bodyRows`, and its loading skeleton draws the rows it
-will become. Color belongs to a verdict, so a single bar is neutral; a row with `parts` stacks
+will become. A row with a `detail` makes each of the `bodyRows` 64 px instead of 40, read off the
+rows passed: a loading, empty or error list given no rows stands at 40. Color belongs to a verdict, so a single bar is neutral; a row with `parts` stacks
 them in the colors of `series`, and the name stays on its own line above the bar at every width.
 Context menu: a right click, a long press or Shift+F10 on a row lists its `actions`, then Open for
 a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value.

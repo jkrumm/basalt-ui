@@ -89,6 +89,7 @@ const heights = (page: LayoutPage): Promise<Heights> =>
     const roots: Record<string, string> = {
       panel: '[data-slot="data-panel"]',
       list: '[data-slot="bar-list"]',
+      detail: '[data-slot="bar-list"]',
       summary: '[data-slot="page-summary"]',
       short: '[data-slot="page-summary"]',
       failed: '[data-slot="page-summary"]',
@@ -103,7 +104,7 @@ const heights = (page: LayoutPage): Promise<Heights> =>
     return out
   })
 
-const FRAMES = ['panel', 'list', 'summary', 'short', 'failed'] as const
+const FRAMES = ['panel', 'list', 'detail', 'summary', 'short', 'failed'] as const
 
 layout('loading frames hold the height of their ready frame', () => {
   for (const viewport of [WIDE, PHONE]) {
@@ -119,6 +120,23 @@ layout('loading frames hold the height of their ready frame', () => {
       expect(
         off.map((name) => `${name} loading ${h[`${name}-loading`]} ready ${h[`${name}-ready`]}`),
       ).toEqual([])
+    })
+
+    test(`a detail row's bar groups with its own text at ${viewport.width}px`, async () => {
+      const page = await open(viewport)
+      const gaps = await page.raw.evaluate(() => {
+        const rows = [
+          ...document.querySelectorAll('[data-testid="ready-detail"] [data-slot="bar-list-row"]'),
+        ]
+        const box = (row: Element, slot: string): DOMRect =>
+          row.querySelector(`[data-slot="bar-list-${slot}"]`)!.getBoundingClientRect()
+        return rows.slice(0, -1).map((row, i) => ({
+          own: box(row, 'track').top - box(row, 'detail').bottom,
+          next: box(rows[i + 1]!, 'label').top - box(row, 'track').bottom,
+        }))
+      })
+      expect(gaps).toHaveLength(7)
+      expect(gaps.filter((gap) => gap.next < gap.own * 2)).toEqual([])
     })
   }
 })

@@ -27,6 +27,21 @@ const ITEMS: readonly BarListItem[] = Array.from({ length: 12 }, (_, i) => ({
   value: 100 - i * 6,
 }))
 
+const SERIES = [
+  { key: 'a', label: 'A', color: { light: 'var(--basalt-info)', dark: 'var(--basalt-info)' } },
+  { key: 'b', label: 'B', color: { light: 'var(--basalt-warn)', dark: 'var(--basalt-warn)' } },
+]
+
+/** Stacked rows with a detail: every other one long enough to take its second line. */
+const DETAILED: readonly BarListItem[] = Array.from({ length: 8 }, (_, i) => ({
+  key: `p${i}`,
+  label: `Project ${i + 1}`,
+  value: 1357 - i * 90,
+  parts: { a: 572 - i * 40, b: 785 - i * 50 },
+  detail: i % 2 === 0 ? 'A $572 · B $785' : 'A $572 on the work plan · B $785 '.repeat(5),
+  detailLines: 2,
+}))
+
 const SHORT = '5,000 photos, 1,200 still in staging'
 const SENTENCE = 'Download fell below the minimum on 3 days, upload on 2 days'
 
@@ -54,6 +69,9 @@ function Frame({ name, phase }: { name: string; phase: 'loading' | 'ready' }): R
         />
       )}
       {name === 'list' && <BarList title="Months" items={ITEMS} phase={phase} bodyRows={5} />}
+      {name === 'detail' && (
+        <BarList title="Projects" series={SERIES} items={DETAILED} phase={phase} bodyRows={8} />
+      )}
       {name === 'summary' &&
         (phase === 'loading' ? (
           <PageSummary phase="loading" sentence={SENTENCE} facts={[]} />
@@ -79,7 +97,7 @@ function Frame({ name, phase }: { name: string; phase: 'loading' | 'ready' }): R
   )
 }
 
-const FRAMES = ['panel', 'list', 'summary', 'short', 'failed'] as const
+const FRAMES = ['panel', 'list', 'detail', 'summary', 'short', 'failed'] as const
 
 function Fixture(): ReactElement {
   return (
