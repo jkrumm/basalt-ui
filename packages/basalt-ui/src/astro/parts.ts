@@ -101,7 +101,13 @@ export const ASTRO_PARTS: readonly AstroPart[] = [
     interaction: 'required',
     best: 'visible',
   },
-  { id: 'tooltip', family: 'ui', covers: ['Tooltip'], interaction: 'required', best: 'visible' },
+  {
+    id: 'tooltip',
+    family: 'ui',
+    covers: ['Tooltip', 'RichTooltip'],
+    interaction: 'required',
+    best: 'visible',
+  },
   {
     id: 'tabs',
     family: 'ui',

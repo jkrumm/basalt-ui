@@ -1,0 +1,5 @@
+{
+  "by": 872,
+  "consumer": "free-planning-poker's room top bar (Issue 5994): `RichTooltip` from ui/tooltip replaces apps/room/src/shell/bar-tip.tsx around the Invite, room switcher and help controls; ui/tooltip measures 39843 B with the shared chord grammar, key caps and focus handling",
+  "repo": "free-planning-poker"
+}

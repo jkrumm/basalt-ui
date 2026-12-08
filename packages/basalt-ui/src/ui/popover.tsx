@@ -68,7 +68,8 @@ export type PopoverContentProps = Layout<Omit<BasePopover.Popup.Props, 'ref'>> &
  *
  * Which job, which part: a modal decision, `Dialog`; edit beside the page, `Sheet`; name an icon,
  * `Tooltip`; a list of actions, `Menu`; anywhere else, `Popover`. Rich content on hover is
- * `PopoverTrigger openOnHover`: it opens on touch press too, so nothing hides from a phone.
+ * `PopoverTrigger openOnHover`: it opens on touch press too, so nothing hides from a phone. A
+ * read-only title, line and key around a control with a panel of its own is `RichTooltip`.
  *
  * @useWhen a panel of any content hangs off one trigger and is not a decision (a filter pill, a rich hover card, a small form)
  * @neverWhen the content is a list of actions (use `Menu`) or a one-line hint on an icon (use `Tooltip`)
