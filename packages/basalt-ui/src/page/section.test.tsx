@@ -17,6 +17,21 @@ afterEach(cleanup)
 const section = (): HTMLElement => document.querySelector<HTMLElement>('[data-slot="section"]')!
 
 describe('Section', () => {
+  test('takes the quiet look apart from the heading level', () => {
+    render(
+      <>
+        <Section title="Waiting" headingLevel={2} quiet />
+        <Section title="Titled" headingLevel={3} quiet={false} />
+      </>,
+    )
+    expect(screen.getByRole('heading', { level: 2, name: 'Waiting' }).className).toContain(
+      'text-muted-foreground',
+    )
+    expect(screen.getByRole('heading', { level: 3, name: 'Titled' }).className).not.toContain(
+      'text-muted-foreground',
+    )
+  })
+
   test('renders an h2 title and its children', () => {
     render(
       <Section title="Latency">

@@ -12,7 +12,7 @@ slots: [section, section-controls, section-summary, section-tabs]
 
 A titled part of a page: an `h2`, an optional controls slot on the same row and the body, or with
 `headingLevel={3}` (or 4) a quiet sub-heading for a part of a section: small and muted, its body
-closer, its `summary` in tabular figures (a count). The
+closer, its `summary` in tabular figures (a count). `quiet` asks for either look at any level. The
 section is a named region and a scroll anchor: its `id` is the slug of `title`, and its scroll
 margin is `--basalt-page-sticky-top`, so a `#hash` jump, a skip link or `scrollIntoView` lands the
 heading just below the page band instead of under it. Outside a `Page` the offset is zero.
@@ -26,6 +26,7 @@ Section<K extends string = string>(props: SectionProps<K>): ReactElement
   controls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(): ReactNode; }
   tabs?: PageTabs<K>  // The section's view switch, beside the title
   headingLevel?: 2 | 3 | 4  // The heading element; default 2
+  quiet?: boolean  // The quiet sub-heading, asked for apart from the level: small, muted, closer to its body, with a `summary` count in tabular figures; default headingLevel > 2
   info?: string | readonly InfoEntry[]  // The title's definition, behind the card head's info glyph; an array is one paragraph per entry, which may end with a link
   divided?: boolean  // A hairline under the heading row
   collapsible?: { defaultOpen?: boolean; state?: ControlHandle<boolean>; }  // The heading is the trigger; open state is uncontrolled or a handle (F2 amendment n5)
