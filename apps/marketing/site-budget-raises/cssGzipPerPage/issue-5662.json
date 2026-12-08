@@ -1,0 +1,4 @@
+{
+  "by": 100,
+  "reason": "Issue 5662: BarList's detail-row classes in the shared sheet (48178 measured in CI)"
+}
