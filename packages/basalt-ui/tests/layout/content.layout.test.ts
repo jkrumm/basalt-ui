@@ -170,6 +170,25 @@ layout('Markdown region', () => {
         expect(found.diagram).toBe(true)
       })
 
+      test('a folded callout keeps its text and opens by keyboard, on the block rhythm', async () => {
+        const page = await open(viewport)
+        const closed = await page.raw.evaluate(() => {
+          const details = document.querySelector<HTMLDetailsElement>('details')!
+          const root = details.closest<HTMLElement>('[data-slot="alert"]')!
+          return {
+            open: details.open,
+            text: details.textContent,
+            gap: Number.parseFloat(getComputedStyle(root).marginTop),
+          }
+        })
+        expect(closed.open).toBe(false)
+        expect(closed.text).toContain('A closed body the keyboard opens.')
+        expect(closed.gap).toBeGreaterThan(0)
+        await page.raw.focus('details > summary')
+        await page.raw.keyboard.press('Enter')
+        expect(await page.raw.evaluate(() => document.querySelector('details')!.open)).toBe(true)
+      })
+
       for (const scheme of [undefined, 'dark'] as const) {
         test(`axe finds nothing serious or critical${scheme ? ` in ${scheme}` : ''}`, async () => {
           const page = await open(viewport, scheme)

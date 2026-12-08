@@ -2,7 +2,7 @@
  * `Callout` — a thin mapping onto `Alert`: the kind picks the tone, the title is the alert's title,
  * and a title-less callout still names its kind for assistive tech.
  */
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { Callout } from './callout'
 
@@ -75,6 +75,40 @@ describe('tone', () => {
 
   test('a plain note takes no screen-reader word', () => {
     const { container } = render(<Callout tone="neutral">body</Callout>)
+    expect(container.querySelector('[data-callout-kind-word]')).toBeNull()
+  })
+})
+
+const folded = (fold: 'open' | 'closed') =>
+  render(
+    <Callout title="Details" fold={fold}>
+      <p>Hidden body.</p>
+    </Callout>,
+  ).container
+
+describe('fold', () => {
+  test('a closed callout keeps the body in the DOM under a summary', () => {
+    const container = folded('closed')
+    expect(container.querySelector('details')?.open).toBe(false)
+    expect(container.querySelector('summary')?.textContent).toBe('Details')
+    expect(container.querySelector('details p')?.textContent).toBe('Hidden body.')
+  })
+
+  test('fold="open" starts open, and the summary toggles it', () => {
+    const container = folded('open')
+    const details = container.querySelector('details')!
+    expect(details.open).toBe(true)
+    fireEvent.click(container.querySelector('summary')!)
+    expect(details.open).toBe(false)
+  })
+
+  test('without a title the tone word is the visible line', () => {
+    const { container } = render(
+      <Callout tone="warn" fold="closed">
+        body
+      </Callout>,
+    )
+    expect(container.querySelector('summary')?.textContent).toBe('Warning')
     expect(container.querySelector('[data-callout-kind-word]')).toBeNull()
   })
 })
