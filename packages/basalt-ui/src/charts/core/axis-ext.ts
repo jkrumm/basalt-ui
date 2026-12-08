@@ -135,7 +135,7 @@ function capValueMarks(
   if (found.top.length === 0 && found.bottom.length === 0) return []
   const frame = opts.frame()
   if (frame.width <= 0 || frame.height <= 0) return []
-  const size = BASALT.text.micro
+  const size = BASALT.text.xs
   const half = lineHeight(size) / 2
   const sides = (['top', 'bottom'] as const).flatMap((side) =>
     found[side].map((m, i) => ({ side, m, key: `${side}:${i}` })),

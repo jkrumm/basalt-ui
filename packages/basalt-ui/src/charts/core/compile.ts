@@ -230,7 +230,7 @@ const insideShift = (position: number): number =>
 const STRONG_TICK_WEIGHT = 600
 
 /** The one tick-label size, at every container width: the caption size, so a card never mixes sizes. */
-const TICK_FONT = BASALT.text.micro
+const TICK_FONT = BASALT.text.xs
 
 /** Tick counts per container class (§ 9.6). */
 const LADDER = {

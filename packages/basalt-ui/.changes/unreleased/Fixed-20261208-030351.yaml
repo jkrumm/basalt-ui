@@ -1,0 +1,5 @@
+kind: Fixed
+body: "Chart axis ticks, axis titles, the legend and hover readouts use the 12 px caption size, so a ChartCard stays within its three text sizes (shot detect craft-2/font-sizes)."
+time: 2026-12-08T03:03:51.71226+01:00
+custom:
+    Issues: "5656"

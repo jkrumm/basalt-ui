@@ -71,7 +71,7 @@ const rowBaseStyle: CSSProperties = {
   alignItems: 'center',
   rowGap: ROW_GAP,
   // The tick step: ticks, legend and tooltip are one size, so a chart card has at most three.
-  fontSize: BASALT.text.micro,
+  fontSize: BASALT.text.xs,
   color: CV.inkMuted,
   lineHeight: 1.35,
 }
@@ -301,7 +301,7 @@ function Swatch({ s, mode }: { s: SwatchStyle; mode: LegendMode }): ReactElement
           placeItems: 'center',
           borderRadius: 2,
           background: alpha(s.color, s.fillOpacity ?? 1),
-          fontSize: BASALT.text.micro,
+          fontSize: BASALT.text.xs,
           fontWeight: 600,
           lineHeight: 1,
           color: s.glyphInk,

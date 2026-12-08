@@ -127,8 +127,8 @@ export const alpha = (token: string, a: number): string =>
  */
 const TEXT = {
   nano: 10, // engraved/graphic label INSIDE a drawn object (a plate face, a dial, a chip) — never UI copy or prose
-  micro: 11, // mono uppercase micro-label (table th, Menu.Label, sidebar/section headers, axis ticks)
-  xs: 12, // delta badges, tooltip meta, dense chrome, StatCard labels — 16px line (`TEXT_LINE.xs`)
+  micro: 11, // mono uppercase micro-label (table th, Menu.Label, sidebar/section headers)
+  xs: 12, // delta badges, tooltip meta, dense chrome, StatCard labels, chart axis ticks/titles/legend — 16px line (`TEXT_LINE.xs`)
   sm: 13, // DENSE ROWS — table cells, nav rows, list/event rows, menu items; numerals, tooltip, legend — 20px line (`TEXT_LINE.sm`)
   md: 15, // BODY — prose and form labels; chart/card titles
   lg: 16, // breadcrumb current — ALSO the iOS input floor (do not lower)
@@ -148,7 +148,7 @@ export const BASALT = {
   // `SPACE_STEP_BASE`'s "charts" group doc in tokens/palette.ts).
   lineWidth: 2.5,
   line2Width: 2,
-  axisFont: TEXT.micro,
+  axisFont: TEXT.xs,
   // A discrete visual footprint (not a stroke weight), so — unlike `lineWidth`/`line2Width` above —
   // it DOES track density; single-sourced from `SPACE_STEP.chartDotR` (see that constant's doc).
   dotR: SPACE_STEP.chartDotR,

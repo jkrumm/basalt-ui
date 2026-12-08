@@ -119,7 +119,7 @@ const TICK_GAP = 8
 
 const DEFAULT_GAP = 4
 
-const DEFAULT_SIZE: number = BASALT.text.micro
+const DEFAULT_SIZE: number = BASALT.text.xs
 
 type Measure = (text: string, size: number) => number
 

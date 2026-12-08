@@ -523,7 +523,7 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
         const ticks = { line: false as const, size: 0 }
         const cls = resolveContainerClass(width)
         const tickLabels = {
-          fontSize: BASALT.text.micro,
+          fontSize: BASALT.text.xs,
           opacity: 1,
           thin: true,
         }
@@ -531,10 +531,10 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
         // room: a note too wide for its cell drops that cell's note alone, never every cell's.
         const cellPx = width / Math.max(cols.length, 1)
         // The plot sits right of the row labels: the ticks step by the columns their widest label spans.
-        const rowPx = Math.max(...rows.map((r) => captionWidth(formatRow(r), BASALT.text.micro)))
+        const rowPx = Math.max(...rows.map((r) => captionWidth(formatRow(r), BASALT.text.xs)))
         const tickRoom: TickRoom = {
           cellPx: (width - rowPx) / cols.length,
-          labelPx: Math.max(...cols.map((c) => captionWidth(formatCol(c), BASALT.text.micro))),
+          labelPx: Math.max(...cols.map((c) => captionWidth(formatCol(c), BASALT.text.xs))),
         }
         const centred = (all: readonly Mark[], id: string, fontSize: number) => {
           const items = all.filter(

@@ -130,7 +130,7 @@ const ROW_PAD = 0.15
 /** A span's share of its lane. */
 const SPAN_INSET = 0.08
 const MARGIN_TOP = 4
-const LABEL_SIZE = BASALT.text.micro
+const LABEL_SIZE = BASALT.text.xs
 /** The x tick row under the plot, and the axis title under it. */
 const X_AXIS_PX = LABEL_SIZE + 14
 const X_TITLE_PX = LABEL_SIZE + 8

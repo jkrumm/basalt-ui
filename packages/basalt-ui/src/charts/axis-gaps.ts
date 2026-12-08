@@ -16,7 +16,7 @@ import type { ChartMarks, ChartX, XRefAt, XRefLine } from './types'
 // ---- axis titles -------------------------------------------------------------------------------
 
 /** The title's text size: the tick font, so a card never mixes sizes. */
-const TITLE_FONT = BASALT.text.micro
+const TITLE_FONT = BASALT.text.xs
 
 /** The x title as the engine's own axis label: centred under the ticks, its row reserved by the margin solver. */
 export const xTitleLabel = (title: string) => ({
