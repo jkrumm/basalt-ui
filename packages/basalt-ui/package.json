@@ -92,6 +92,11 @@
       "import": "./dist/core/chevron.js",
       "default": "./dist/core/chevron.js"
     },
+    "./core/chord-keys": {
+      "types": "./dist/core/chord-keys.d.ts",
+      "import": "./dist/core/chord-keys.js",
+      "default": "./dist/core/chord-keys.js"
+    },
     "./core/clipboard": {
       "types": "./dist/core/clipboard.d.ts",
       "import": "./dist/core/clipboard.js",

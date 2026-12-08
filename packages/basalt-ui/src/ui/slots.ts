@@ -110,7 +110,7 @@ export const SLOTS = {
   textarea: ['textarea'],
   toast: ['toast-viewport', 'toast', 'toast-title', 'toast-description', 'toast-close'],
   toolbar: ['toolbar', 'toolbar-group', 'toolbar-button', 'toolbar-separator'],
-  tooltip: ['tooltip'],
+  tooltip: ['tooltip', 'rich-tooltip'],
   tree: ['tree'],
   'virtual-list': ['virtual-list'],
 } as const

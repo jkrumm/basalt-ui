@@ -24,7 +24,7 @@ describe('tooltip module', () => {
     const popup = document.querySelector('[data-slot="tooltip"]')
     expect(popup?.textContent).toBe('Copy link')
     expect(popup?.parentElement?.className).toContain('z-overlay')
-    expect(tooltipParts).toEqual(['tooltip'])
+    expect(tooltipParts).toEqual(['tooltip', 'rich-tooltip'])
   })
 
   test('the trigger keeps its own name: the popup is a visual label, not the accessible name', () => {
