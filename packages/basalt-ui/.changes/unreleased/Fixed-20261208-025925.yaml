@@ -1,0 +1,5 @@
+kind: Fixed
+body: The oxlint peer and the oxfmt formatter move to the pair basalt-config 1.1.2 pins (oxlint 1.96.0, oxfmt 0.81.0), so basalt-ui doctor's peers and budgets checks pass beside it.
+time: 2026-12-08T02:59:25.713518+01:00
+custom:
+    Issues: "5635"

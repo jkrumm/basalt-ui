@@ -258,7 +258,7 @@ describe('pins', () => {
     const { pins } = read('oxlint-parts.json').settings['basalt'] as {
       pins: Record<string, string>
     }
-    expect(pins).toEqual({ oxlint: '1.95.0', '@shadcn/lint': '0.2.5' })
+    expect(pins).toEqual({ oxlint: '1.96.0', '@shadcn/lint': '0.2.5' })
     const installed = JSON.parse(
       readFileSync(join(ROOT, 'node_modules/oxlint/package.json'), 'utf8'),
     ) as { version: string }

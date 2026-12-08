@@ -126,6 +126,17 @@
       "verify": "basalt-ui doctor and basalt-ui lint pass"
     },
     {
+      "id": "peer-oxlint-pin-1.96",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "1.96.0, with oxfmt 0.81.0 as the formatter init installs",
+      "profiles": ["site", "bridge", "parts", "app"],
+      "manual": true,
+      "note": "the peer pin was `1.95.0`; bump oxlint and run basalt-ui sync (the preset records the pin and doctor compares it); basalt-config 1.1.2 pins the same oxlint and oxfmt",
+      "verify": "basalt-ui doctor passes"
+    },
+    {
       "id": "peer-vite-plugin-pwa-2",
       "since": "3.0.0",
       "kind": "kept",

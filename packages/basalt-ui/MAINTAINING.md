@@ -167,7 +167,7 @@ bun run build   # tsup && tsc6 --emitDeclarationOnly && copy-assets && fix-esm-e
 | `astro`                  | stable | `^7.3.8`             | integration hook and `astro:assets` only                                                                      |
 | `basalt-config`          | stable | `^1.1.1`             | the shared oxlint base the presets extend by path; one copy with the app, a patch needs no release            |
 | `motion`                 | stable | `^14.1.0`            | public animation API                                                                                          |
-| `oxlint`                 | pinned | `1.95.0`             | JS plugin API is alpha and outside semver, so the preset and its rules sit on one version                     |
+| `oxlint`                 | pinned | `1.96.0`             | JS plugin API is alpha and outside semver, so the preset and its rules sit on one version                     |
 | `postcss-html`           | stable | `^2.0.0`             | public stylelint syntax                                                                                       |
 | `react`                  | stable | `^19.3.0`            | React 19 public API                                                                                           |
 | `react-dom`              | stable | `^19.3.0`            | React 19 public API                                                                                           |
