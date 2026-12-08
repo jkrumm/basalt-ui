@@ -126,10 +126,20 @@ jobs:
         if: contains(fromJSON('["site","layout","astro-matrix"]'), matrix.kind)
         run: make browser-shell
 
-      # A `*-webkit.layout.test.ts` file drives Playwright's WebKit, which needs system libraries a runner lacks.
+      # A `*-webkit.layout.test.ts` file drives Playwright's WebKit, which needs system libraries a runner lacks: 176 MB of apt
+      # packages, about 30 s. The runner image ranks a cloud-regional Ubuntu mirror first, and when that one stalls apt waits
+      # 30 s per file before it falls back, which once ran the job into its 30 min limit. Without that line apt uses the
+      # canonical mirrors.
       - name: Install WebKit
         if: matrix.kind == 'layout' && contains(matrix.lanes, '-webkit.layout.test.ts')
-        run: bunx playwright-core install --with-deps webkit
+        timeout-minutes: 10
+        run: |
+          mirrors=/etc/apt/apt-mirrors.txt
+          if [ -f "$mirrors" ]; then
+            sudo sed -i -E '/\/\/[a-z0-9.-]*(ec2|azure)\.archive\.ubuntu\.com/d' "$mirrors"
+            cat "$mirrors"
+          fi
+          bunx playwright-core install --with-deps webkit
 
       # ---- checks ----
       # Static gates, build, typecheck and the theme/coverage/budget gates. Whole on every run.
