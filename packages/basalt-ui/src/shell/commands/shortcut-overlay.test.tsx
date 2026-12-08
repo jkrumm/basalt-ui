@@ -101,6 +101,7 @@ function AppKeys(): ReactElement {
   useHotkey('J', run, { meta: { name: 'Step down' } })
   useHotkey('X', run, { meta: { name: 'Switched off' }, enabled: false })
   useHotkey('Y', run)
+  useHotkey(['G', 'E'], run, { meta: { name: 'Go to the end' } })
   return <button type="button">inside</button>
 }
 
@@ -175,6 +176,7 @@ describe('ShortcutOverlay', () => {
     const text = rows().join('|')
     expect(text).toContain('Narrow the window[')
     expect(text).toContain('Step downJ')
+    expect(text).toContain('Go to the endGthenE')
     expect(text).not.toContain('Switched off')
     expect(rows().some((row) => row.endsWith('Y'))).toBe(false)
     const headings = [...(overlay()?.querySelectorAll('h3') ?? [])].map((h) => h.textContent)
