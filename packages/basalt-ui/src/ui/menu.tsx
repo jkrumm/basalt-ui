@@ -37,7 +37,7 @@ export const menuContentVariants = cva(
  * menuItemVariants({ destructive: true })
  */
 export const menuItemVariants = cva(
-  'relative flex w-full items-center justify-between gap-2 rounded-chip px-2 py-1.5 text-sm outline-none select-none data-highlighted:bg-accent active:bg-accent data-popup-open:bg-accent data-disabled:pointer-events-none data-disabled:opacity-50 pointer-coarse:min-h-11',
+  'relative flex w-full items-center justify-start gap-2 rounded-chip px-2 py-1.5 text-sm outline-none select-none data-highlighted:bg-accent active:bg-accent data-popup-open:bg-accent data-disabled:pointer-events-none data-disabled:opacity-50 pointer-coarse:min-h-11',
   {
     variants: {
       destructive: { true: 'text-bad data-highlighted:bg-bad-tint' },
@@ -317,7 +317,7 @@ export function MenuCheckboxItem({
       className={cn(menuItemVariants(), className)}
     >
       {children}
-      <BaseMenu.CheckboxItemIndicator>
+      <BaseMenu.CheckboxItemIndicator className="ms-auto">
         <Glyph d="M3.5 8.5l3 3 6-7" />
       </BaseMenu.CheckboxItemIndicator>
     </BaseMenu.CheckboxItem>
@@ -355,7 +355,7 @@ export function MenuRadioItem({
       className={cn(menuItemVariants(), className)}
     >
       {children}
-      <BaseMenu.RadioItemIndicator>
+      <BaseMenu.RadioItemIndicator className="ms-auto">
         <svg viewBox="0 0 16 16" className="size-icon" fill="currentColor" aria-hidden="true">
           <circle cx="8" cy="8" r="2.5" />
         </svg>
@@ -397,7 +397,7 @@ export function MenuSub({
           className={cn(menuItemVariants(), className)}
         >
           {label}
-          <Glyph d="M6 4l4 4-4 4" className="text-muted-foreground" />
+          <Glyph d="M6 4l4 4-4 4" className="ms-auto text-muted-foreground" />
         </BaseMenu.SubmenuTrigger>
         {sheet ? (
           <ListSheet name={{ 'aria-label': label }} portal={BaseMenu.Portal}>
