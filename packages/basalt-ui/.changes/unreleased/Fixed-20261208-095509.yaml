@@ -1,5 +1,0 @@
-kind: Fixed
-body: A `StepRail` step label wraps to two lines, then clips, where it truncated to one.
-time: 2026-12-08T09:55:09.102663+01:00
-custom:
-    Issues: "5790"

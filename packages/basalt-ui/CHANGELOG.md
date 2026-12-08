@@ -2,6 +2,31 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.20.0](https://github.com/jkrumm/basalt-ui/compare/v3.19.0...v3.20.0) (2026-12-08)
+
+### Breaking
+
+* `Section` with `headingLevel={3}`, or the new `4`, draws a quiet sub-heading: small and muted, its body closer, a `summary` count in tabular figures. Before, level 3 looked like level 2: a section that needs the title look takes `headingLevel={2}`. Run `basalt-ui migrate --from 3.19.0 --profile <profile>`. <!-- upstream: 5764 -->
+
+### Added
+
+* `Callout` takes `fold="open"` or `fold="closed"`: the body folds under the title as a native disclosure that the keyboard opens and find in page reaches, with no wrapper of your own. <!-- upstream: 5765 -->
+* `RowList` items take `labelLines` to wrap a label onto several lines or show it in full. <!-- upstream: 5791 -->
+* `CardGrid` takes `min="list"`, a 20 rem track for cards that each hold a list: four across a 1800 px page and two on a tablet, and a short row keeps its width. <!-- upstream: 5792 -->
+* Skeleton height takes a percentage of its parent as well as px: height="100%" fills a parent with a set height, so a placeholder needs no waiver. <!-- upstream: 5804 -->
+* Alert takes `floating`: an opaque card over the page, with the card radius and the overlay shadow, so an overlay notice needs no wrapper of its own. <!-- upstream: 5889 -->
+* CommandPalette takes groups: the app's own lists ('Recent', 'This page'), drawn before the command groups, each row with an icon, a reference and a kind column. PaletteResult and Command gain reference and kind, and a result's kind is now a right-aligned column instead of a chip. <!-- upstream: 5793 -->
+* A `dated-axis` recipe shows how to draw items that wait for a date on a time axis: `chartLabels.axis` with `nice: false` ticks the dates, with no lint waiver. <!-- upstream: 5795 -->
+* Button takes variant="link", a text action with no box (Show all, unclamp). <!-- upstream: 5798 -->
+* EventList takes text="whole", which prints every title and body in full, wrapped, with no fold. <!-- upstream: 5798 -->
+* Facts takes layout="figures" (right-aligned mono figures at a row's end, as wide as the figures) and layout="inline" (one wrapping line). <!-- upstream: 5798 -->
+* StatGroup takes variant="tiles", one tinted tile per figure with no base required. <!-- upstream: 5798 -->
+* `basalt-ui/page` exports the panel core (`resolveAsideDocking`, `asideDockQuery`, `widthStore`) and `basalt-ui/tokens` exports `SIZE_CLASSES`, so an app can build its own panel presentation on the shipped docking rules (docs/panel-core.md). <!-- upstream: 5809 -->
+
+### Fixed
+
+* A `StepRail` step label wraps to two lines, then clips, where it truncated to one. <!-- upstream: 5790 -->
+* `basalt/primitive-bypass` allows `<dialog open aria-modal="false">`, the shape of a non-modal panel in an app with its own shell, so it needs no `role="dialog"` waiver. <!-- upstream: 5794 -->
 ## [3.19.0](https://github.com/jkrumm/basalt-ui/compare/v3.18.0...v3.19.0) (2026-12-08)
 
 ### Added

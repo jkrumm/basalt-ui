@@ -1,5 +1,0 @@
-kind: Added
-body: '`basalt-ui/page` exports the panel core (`resolveAsideDocking`, `asideDockQuery`, `widthStore`) and `basalt-ui/tokens` exports `SIZE_CLASSES`, so an app can build its own panel presentation on the shipped docking rules (docs/panel-core.md).'
-time: 2026-12-08T13:25:16.04585+01:00
-custom:
-    Issues: "5809"

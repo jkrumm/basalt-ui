@@ -1,5 +1,0 @@
-kind: Added
-body: 'A `dated-axis` recipe shows how to draw items that wait for a date on a time axis: `chartLabels.axis` with `nice: false` ticks the dates, with no lint waiver.'
-time: 2026-12-08T13:12:01.790312+01:00
-custom:
-    Issues: "5795"

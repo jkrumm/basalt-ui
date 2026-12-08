@@ -1,5 +1,0 @@
-kind: Added
-body: '`CardGrid` takes `min="list"`, a 20 rem track for cards that each hold a list: four across a 1800 px page and two on a tablet, and a short row keeps its width.'
-time: 2026-12-08T10:46:45.273854+01:00
-custom:
-    Issues: "5792"

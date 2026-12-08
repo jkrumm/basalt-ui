@@ -1,5 +1,0 @@
-kind: Added
-body: Button takes variant="link", a text action with no box (Show all, unclamp).
-time: 2026-12-08T13:14:42.882485+01:00
-custom:
-    Issues: "5798"

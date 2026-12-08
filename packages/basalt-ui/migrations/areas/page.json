@@ -251,7 +251,7 @@
     },
     {
       "id": "page-section-subheading",
-      "since": "next",
+      "since": "3.20.0",
       "kind": "manual",
       "from": "basalt-ui/page#Section.headingLevel",
       "to": "headingLevel={3} draws the quiet sub-heading",

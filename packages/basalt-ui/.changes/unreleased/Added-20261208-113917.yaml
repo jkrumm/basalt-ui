@@ -1,5 +1,0 @@
-kind: Added
-body: 'Alert takes `floating`: an opaque card over the page, with the card radius and the overlay shadow, so an overlay notice needs no wrapper of its own.'
-time: 2026-12-08T11:39:17.016422+01:00
-custom:
-    Issues: "5889"

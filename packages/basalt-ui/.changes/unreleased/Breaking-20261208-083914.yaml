@@ -1,5 +1,0 @@
-kind: Breaking
-body: '`Section` with `headingLevel={3}`, or the new `4`, draws a quiet sub-heading: small and muted, its body closer, a `summary` count in tabular figures. Before, level 3 looked like level 2: a section that needs the title look takes `headingLevel={2}`. Run `basalt-ui migrate --from 3.19.0 --profile <profile>`.'
-time: 2026-12-08T08:39:14.063977+01:00
-custom:
-    Issues: "5764"

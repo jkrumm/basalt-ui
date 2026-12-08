@@ -1,5 +1,0 @@
-kind: Added
-body: StatGroup takes variant="tiles", one tinted tile per figure with no base required.
-time: 2026-12-08T13:14:47.09084+01:00
-custom:
-    Issues: "5798"
