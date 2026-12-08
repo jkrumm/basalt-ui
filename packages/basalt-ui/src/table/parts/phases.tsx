@@ -127,7 +127,7 @@ function MessageRow<T>({
         // middle of a box that can fall under the fold; a table of its own centres in its short row.
         className={cn(
           'h-24 text-center whitespace-normal text-muted-foreground',
-          fit !== undefined && 'align-top',
+          fit !== undefined && 'min-h-max align-top',
         )}
       >
         {/* The row is as wide as the table: the message is centred across every column the tier draws, not across
