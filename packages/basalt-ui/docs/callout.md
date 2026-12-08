@@ -14,7 +14,8 @@ A tinted note inside an article, keyed to a semantic tone. A thin mapping onto `
 is the alert's tone, `title` is its title. Without a title the tone is named in a screen-reader
 word instead (`neutral` and `accent` are plain notes and take none). The 2.x `icon` prop is gone;
 the glyph follows the tone. `fold` makes it a native disclosure: the title is its `summary`,
-which the keyboard opens with no script, so it also works in static output.
+which the keyboard opens with no script, so it also works in static output. A folded callout
+without a title shows the tone's word there ("Info" for `neutral` and `accent`).
 
 ## Signature
 
