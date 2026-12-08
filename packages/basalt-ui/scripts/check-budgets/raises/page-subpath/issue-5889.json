@@ -1,0 +1,5 @@
+{
+  "by": 60,
+  "consumer": "Issue 5889: Alert takes `floating` (an opaque overlay card, one more variant in the cva table); Callout, RunList and mdx render Alert, so the page barrel grows: 166780 B measured",
+  "repo": "basalt-ui"
+}

@@ -38,6 +38,28 @@ describe('alert module', () => {
     expect(getByRole('status').className).toContain('bg-selected')
   })
 
+  test('floating is an opaque card over the page: no tint, card radius, overlay shadow', () => {
+    const { getByRole } = render(
+      <Alert tone="warn" floating>
+        Body
+      </Alert>,
+    )
+    const classes = getByRole('alert').className
+    expect(classes).toContain('bg-popover')
+    expect(classes).toContain('rounded-card')
+    expect(classes).toContain('shadow-overlay')
+    expect(classes).not.toContain('bg-warn-tint')
+    expect(classes).not.toContain('rounded-inset')
+  })
+
+  test('inline keeps the tint and the inset radius, with no shadow', () => {
+    const { getByRole } = render(<Alert tone="warn">Body</Alert>)
+    const classes = getByRole('alert').className
+    expect(classes).toContain('bg-warn-tint')
+    expect(classes).toContain('rounded-inset')
+    expect(classes).not.toContain('shadow-overlay')
+  })
+
   test('title and body are both printed', () => {
     const { getByText } = render(
       <Alert tone="warn" title="Heads up">
