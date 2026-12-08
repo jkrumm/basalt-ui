@@ -12,7 +12,7 @@ slots: [card-phase, chart-readout, data-panel, data-panel-chart, data-panel-pane
 
 The frame for a body that is not a chart: the same header and phase handling as the other cards,
 around a table, a list or a board. The body is one box slot at the height the required `bodySize`
-declares, so a loading, empty or error panel is as tall as a ready one; in a grid row the panel
+declares, so a loading, empty or error panel is as tall as a ready one unless a table's message needs more room; in a grid row the panel
 takes the row's height and the box grows past that floor, so the cards of a row end level and a
 table shows the whole rows the taller box holds; a body shorter than the box (fewer rows than it
 holds) takes the height of its rows, and in a stretched grid row it fills the box, its rows sharing the extra height,

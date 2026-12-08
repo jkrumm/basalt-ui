@@ -189,3 +189,59 @@ layout('a windowed table in a narrow DataPanel keeps its column header in empty 
     }
   })
 })
+
+layout('a small DataPanel shows a failed table and its Retry', () => {
+  for (const viewport of [WIDE, PHONE]) {
+    for (const owner of ['table', 'framed']) {
+      for (const kind of ['error', 'empty']) {
+        test(`${owner} ${kind} fits and its action works at ${viewport.width}`, async () => {
+          const page = await open(viewport)
+          const selector = `[data-testid="x12-small-${kind === 'empty' ? 'empty-' : ''}${owner}"]`
+          const retry = page.raw.locator(`${selector} [data-slot="table-${kind}"] button`)
+          await retry.scrollIntoViewIfNeeded()
+          const fits = await retry.evaluate((button) => {
+            const rect = button.getBoundingClientRect()
+            for (
+              let parent = button.parentElement;
+              parent !== null;
+              parent = parent.parentElement
+            ) {
+              const style = getComputedStyle(parent)
+              if (style.overflowY !== 'visible') {
+                const box = parent.getBoundingClientRect()
+                if (rect.top < box.top - 1 || rect.bottom > box.bottom + 1)
+                  return `${parent.dataset['slot']}: button ${rect.top}-${rect.bottom}, box ${box.top}-${box.bottom}`
+              }
+            }
+            return 'fits'
+          })
+          expect(fits).toBe('fits')
+          await retry.click()
+          expect(await page.raw.locator('body').getAttribute('data-retried')).toBe('yes')
+          await page.raw.locator(`${selector} > button`).click()
+          await page.settle()
+          await page.raw.locator(`${selector} > button`).click()
+          await page.settle()
+          expect(
+            await retry.evaluate((button) => {
+              const box = button.closest('[data-slot="card-phase"]')!.getBoundingClientRect()
+              return button.getBoundingClientRect().bottom <= box.bottom + 1
+            }),
+          ).toBe(true)
+        })
+      }
+    }
+  }
+})
+
+layout('a message keeps the phone card height floor', () => {
+  for (const owner of ['table', 'framed']) {
+    test(`${owner} empty message keeps the 200 px floor`, async () => {
+      const page = await open(PHONE)
+      const height = await page.raw
+        .locator(`[data-testid="x12-small-tall-empty-${owner}"] [data-slot="card-phase"]`)
+        .evaluate((box) => box.getBoundingClientRect().height)
+      expect(height).toBeGreaterThanOrEqual(200)
+    })
+  }
+})
