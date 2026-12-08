@@ -63,7 +63,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | data-table | DataTable | clean | client:visible | 371.9 kB | 300.7 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 300.7 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 42.8 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
-| data-table-body | DataTableBody | clean | client:visible | 358.6 kB | 287.4 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 287.4 kB further (client:idle above the fold). |
+| data-table-body | DataTableBody | clean | client:visible | 358.7 kB | 287.5 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 287.4 kB further (client:idle above the fold). |
 | markdown | Markdown | clean | client:visible | 217.2 kB | 145.9 kB | 42.8 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 145.9 kB further (client:idle above the fold). |
 | code-block | CodeBlock | clean | client:visible | 173.0 kB | 101.8 kB | 42.8 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 101.8 kB further (client:idle above the fold). |
 | article-layout | ArticleLayout, Prose | clean | client:visible | 138.3 kB | 67.1 kB | 43.3 kB | Static picture first, the island adds behaviour: the scroll-spy TOC and reading progress need JS. client:visible, up to 67.1 kB further (client:idle above the fold). |
@@ -142,99 +142,99 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 
 ## Raised budgets
 
-- button: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- accordion: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- alert: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- badge: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- pressable: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- card: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- collapsible: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- dialog: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- alert-dialog: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- sheet: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- menu: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- popover: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- tooltip: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- tabs: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- toolbar: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- kbd: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- meter: Issue 5357: Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max
-- num: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- progress: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- separator: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- skeleton: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- status: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- info-hint: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- scroll-area: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- resizable: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- virtual-list: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- stat-card: Issue 5671: the command palette's dialog became its own lazy chunk, which regroups the shared island chunks by 61 B
-- stat-group: Issue 5357: Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max
-- bar-list: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- chain-view: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- data-panel: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
-- event-list: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
-- kanban-card: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
-- row-list: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- step-rail: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- lines: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
-- bars: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
-- cartesian-chart: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
-- chart-card: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
-- heatmap: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
-- interval-track: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
-- sparkline: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- band-strip: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
-- data-table: Issue 5561: Status takes the truncate prop, about 24 B gzip in the shared table code (the table kinds render Status)
-- static-table: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- table-toolbar: Issue 5357: Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max
-- data-table-body: Issue 5671: the command palette's dialog became its own lazy chunk, which regroups the shared island chunks by 6 B
-- markdown: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- code-block: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- article-layout: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- toc: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- site-header: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- site-nav: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- site-post-list: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- site-changelog: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- callout: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- prose: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- page: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
-- empty-state: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- facts: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- inner-nav: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- page-aside: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- split-page: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- dock: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- peek: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- query-state: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- refresh-button: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- connection-indicator: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- overlay-host: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- toast-host: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- app-shell: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- command-palette: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- controls: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- control-home: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- basalt-provider: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- input: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- textarea: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- checkbox: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- radio-group: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- switch: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- select: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- native-select: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- number-field: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- slider: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- segmented: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- date-picker: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- date-range-picker: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- combobox: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- autocomplete: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- file-upload: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- field: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- form-layout: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
-- stepper: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
+- button: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- accordion: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- alert: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- badge: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- pressable: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- card: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- collapsible: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- dialog: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- alert-dialog: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- sheet: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- menu: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- popover: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- tooltip: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- tabs: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- toolbar: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- kbd: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- meter: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- num: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- progress: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- separator: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- skeleton: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- status: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- info-hint: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- scroll-area: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- resizable: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- virtual-list: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- stat-card: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- stat-group: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- bar-list: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- chain-view: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- data-panel: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- event-list: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- kanban-card: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- row-list: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- step-rail: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- lines: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- bars: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- cartesian-chart: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- chart-card: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- heatmap: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- interval-track: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- sparkline: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- band-strip: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- data-table: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- static-table: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- table-toolbar: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- data-table-body: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- markdown: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- code-block: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- article-layout: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- toc: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- site-header: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- site-nav: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- site-post-list: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- site-changelog: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- callout: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- prose: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- page: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- empty-state: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- facts: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- inner-nav: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- page-aside: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- split-page: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- dock: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- peek: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- query-state: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- refresh-button: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- connection-indicator: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- overlay-host: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- toast-host: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- app-shell: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- command-palette: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- controls: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- control-home: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- basalt-provider: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- input: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- textarea: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- checkbox: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- radio-group: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- switch: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- select: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- native-select: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- number-field: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- slider: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- segmented: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- date-picker: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- date-range-picker: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- combobox: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- autocomplete: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- file-upload: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- field: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- form-layout: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- stepper: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
 - family ui: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - family cards: Issue 5357: Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max
 - family table: Issue 5561: Status takes the truncate prop, about 24 B gzip in the shared table code (the table kinds render Status)
