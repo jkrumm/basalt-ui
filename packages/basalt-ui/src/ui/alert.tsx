@@ -23,6 +23,9 @@ export const alertVariants = cva(
         bad: 'bg-bad-tint [&>svg]:text-bad',
         info: 'bg-info-tint [&>svg]:text-info',
       },
+      floating: {
+        true: 'rounded-card bg-popover shadow-overlay',
+      },
     },
     defaultVariants: { tone: 'neutral' },
   },
@@ -66,7 +69,8 @@ export type AlertProps = Omit<ComponentProps<'div'>, 'className' | 'children' | 
 /**
  * An inline message about the page's state. `bad` and `warn` carry `role="alert"` and are announced
  * at once; `good`, `info`, `accent` and `neutral` carry `role="status"` and are announced politely.
- * The role follows the tone and cannot be passed.
+ * The role follows the tone and cannot be passed. `floating` lays it over the page: an opaque surface
+ * (the tone's tint is dropped, its glyph and ink stay), a card radius and the overlay shadow.
  *
  * @useWhen the page must say something about its own state next to the content it concerns: a failed sync, a warning
  * @neverWhen the message is transient feedback after an action (use `notify`) or a card-level state (use `Callout` or a part's own phase)
@@ -74,14 +78,21 @@ export type AlertProps = Omit<ComponentProps<'div'>, 'className' | 'children' | 
  * @example
  * <Alert tone="bad" title="Sync failed">The last run stopped at step 3.</Alert>
  */
-export function Alert({ tone, title, className, children, ...props }: AlertProps): ReactElement {
+export function Alert({
+  tone,
+  floating,
+  title,
+  className,
+  children,
+  ...props
+}: AlertProps): ReactElement {
   const resolved: Tone = tone ?? 'neutral'
   return (
     <div
       {...props}
       role={ROLE[resolved]}
       data-slot="alert"
-      className={cn(alertVariants({ tone }), className)}
+      className={cn(alertVariants({ tone, floating }), className)}
     >
       <svg
         viewBox="0 0 16 16"
