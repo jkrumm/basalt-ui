@@ -66,7 +66,7 @@ const PEERS: Record<string, string> = {
 /** The doctor options a healthy tree needs: a lint runner that fires, oxlint at the pin, no base ref. */
 const HEALTHY: DoctorOptions = {
   runLint: () => ['basalt/color-literal'],
-  installedOxlint: '1.95.0',
+  installedOxlint: '1.96.0',
   baseRef: 'HEAD',
 }
 

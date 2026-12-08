@@ -229,7 +229,7 @@ export function makeTree(profile: Profile = 'app', files: Patch = {}): string {
       '.oxlintrc.basalt.json',
       JSON.stringify({
         jsPlugins: ['basalt-ui/lint', 'basalt-ui/lint/shadcn'],
-        settings: { ...ruleSettings(SLOTS), basalt: { pins: { oxlint: '1.95.0' } } },
+        settings: { ...ruleSettings(SLOTS), basalt: { pins: { oxlint: '1.96.0' } } },
       }),
     )
     put(
@@ -284,7 +284,7 @@ export function commitTree(dir: string): void {
 /** The doctor options a healthy tree needs: a lint runner that fires, oxlint at the pin, a base ref. */
 export const HEALTHY: DoctorOptions = {
   runLint: () => ['basalt/color-literal'],
-  installedOxlint: '1.95.0',
+  installedOxlint: '1.96.0',
   baseRef: 'HEAD',
 }
 
