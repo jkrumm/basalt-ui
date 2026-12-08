@@ -57,9 +57,39 @@ function Form({ ms, height }: { ms: number; height: number }): ReactElement {
   const phase = useAfter(ms) ? 'ready' : 'loading'
   return (
     <Card>
-      <CardPhase phase={phase}>{() => <div style={{ height }}>Form</div>}</CardPhase>
+      <CardPhase phase={phase}>
+        {() => (
+          <div data-form style={{ height }}>
+            Form
+          </div>
+        )}
+      </CardPhase>
     </Card>
   )
+}
+
+const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()))
+
+/** Frames the box holds one height for before the load counts as done. */
+const STILL = 6
+/** The most frames a load is waited for: past them the test reads whatever is there. */
+const FRAMES = 300
+
+/**
+ * Waits for the answer, never for a time: the whole-rows measure runs from a `ResizeObserver`, which a
+ * browser delivers with a frame, and a loaded runner draws none for longer than any fixed sleep.
+ */
+async function settled(mount: HTMLElement, errors: readonly string[]): Promise<void> {
+  let still = 0
+  let last = -1
+  for (let n = 0; n < FRAMES && still < STILL && errors.length === 0; n++) {
+    await frame()
+    const box = mount.querySelector('[data-slot="data-panel-rows"]')
+    if (box === null || mount.querySelector('[data-form]') === null) continue
+    const height = box.getBoundingClientRect().height
+    still = height === last ? still + 1 : 0
+    last = height
+  }
 }
 
 const container = document.getElementById('root')
@@ -88,7 +118,7 @@ host.load = async ({ form, panelMs, formMs, fill }) => {
       </CardGrid>
     </main>,
   )
-  await new Promise((resolve) => setTimeout(resolve, Math.max(panelMs, formMs) + 60))
+  await settled(mount, errors)
   return errors
 }
 document.body.classList.add('bg-background')
