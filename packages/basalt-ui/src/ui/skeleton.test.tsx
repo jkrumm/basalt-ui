@@ -46,6 +46,17 @@ describe('skeleton floor', () => {
     )
   })
 
+  test('a percentage height fills a parent with a set height', () => {
+    const { container } = render(
+      <div style={{ height: '12rem' }}>
+        <Skeleton height="100%" />
+      </div>,
+    )
+    expect(container.querySelector<HTMLElement>('[data-slot="skeleton"]')?.style.height).toBe(
+      '100%',
+    )
+  })
+
   test('a ratio shapes the block by its width: no line height, and a height wins over it', () => {
     const { container } = render(
       <>

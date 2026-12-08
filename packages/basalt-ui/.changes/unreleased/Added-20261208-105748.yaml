@@ -1,0 +1,5 @@
+kind: Added
+body: 'Skeleton height takes a percentage of its parent as well as px: height="100%" fills a parent with a set height, so a placeholder needs no waiver.'
+time: 2026-12-08T10:57:48.046038+01:00
+custom:
+    Issues: "5804"

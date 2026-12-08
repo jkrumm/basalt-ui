@@ -22,7 +22,7 @@ region with `aria-busy` and a status, not each box.
 ```ts
 Skeleton({ className, height, ratio, style, ...props }: SkeletonProps): ReactElement
   className?: string  // Layout only (`w-32`, `w-2/3`)
-  height?: number  // The final height in px of a block that is not a line of text (a chart, a card), so nothing moves when it lands
+  height?: number | `${number}%`  // The final height of a block that is not a line of text (a chart, a card), so nothing moves when it lands: px, or a percentage of the parent's height (`100%` fills a parent that has a set height)
   ratio?: number  // Width over height of a block whose height follows its width (a cover, a poster): `1`, `2 / 3`, `16 / 9`
 ```
 
