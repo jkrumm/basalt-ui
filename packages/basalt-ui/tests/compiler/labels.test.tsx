@@ -76,7 +76,8 @@ describe.each(['on', 'off'] as const)('compiler %s: a language switch relabels',
     await mount(mod)
     await waitFor(() => expect(railRow()).toContain('Runs'))
     expect(header()).toContain('Name')
-    expect(body()).toContain('Start run')
+    // The palette's list loads on its first opening.
+    await waitFor(() => expect(body()).toContain('Start run'))
     expect(body()).toContain('Week')
     expect(body()).toContain('Month')
 

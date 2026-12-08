@@ -1,0 +1,5 @@
+kind: Changed
+body: CommandPalette loads its dialog and the combobox under it on the first opening, so a closed palette costs an app only its key bindings.
+time: 2026-12-08T03:40:19.152846+01:00
+custom:
+    Issues: "5671"
