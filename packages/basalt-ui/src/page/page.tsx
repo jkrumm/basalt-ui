@@ -115,7 +115,7 @@ type FillStyle = CSSProperties & { '--page-fill-min'?: string }
  * line of facts): the parts above keep their own height and the last block takes what is left, with the
  * gutter below it, at least 320 px (`fill={{ last: true, min: 480 }}` sets the floor). Content taller
  * than that grows the page, which scrolls. A `ChartCard height="fill"` takes the block as it is, alone
- * or under a `Section`; inside a hand-built block, pass the height down with `flex flex-col` on each
+ * or under a `Section` that is not `collapsible`; inside a hand-built block, pass the height down with `flex flex-col` on each
  * box and `flex-1` on the one that grows. It needs a parent with a height, which `AppShell` has.
  *
  * @useWhen a route renders a screen: its bar, its sections and an optional aside live under one Page
