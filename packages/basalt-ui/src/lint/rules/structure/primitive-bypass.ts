@@ -223,6 +223,25 @@ const isHiddenFileInput = (node: Node): boolean =>
   (attribute(node, 'hidden') !== undefined ||
     classTokens(node).some((token) => token === 'sr-only' || token === 'hidden'))
 
+/** True for a bare attribute or one set to the literal `value` in braces: `open`, `open={true}`. */
+const attributeIsLiteral = (opening: Node, name: string, value: boolean): boolean => {
+  const attr = attribute(opening, name)
+  if (attr === undefined) return false
+  const set = child(attr, 'value')
+  if (set === undefined) return value
+  const expression = set.type === 'JSXExpressionContainer' ? child(set, 'expression') : set
+  return expression?.type === 'Literal' && String(expression['value']) === String(value)
+}
+
+/**
+ * `<dialog open aria-modal="false">`: a non-modal panel. `showModal()` throws on a dialog whose
+ * `open` is already set, so it cannot become the modal `ui/dialog` stands for.
+ */
+const isNonModalDialog = (node: Node): boolean =>
+  tagOf(node) === 'dialog' &&
+  attributeIsLiteral(node, 'open', true) &&
+  attributeIsLiteral(node, 'aria-modal', false)
+
 /** A `div` or `span` that is a button by role and click handler: `<div role="button" onClick>`. */
 const isFakeButton = (node: Node): boolean => {
   const tag = tagOf(node)
@@ -282,11 +301,12 @@ const isClickableRow = (node: Node): boolean =>
  * (unless the handler only calls `stopPropagation`). A
  * `type="file"` input that is visually hidden (a `hidden` attribute, or a `sr-only` or `hidden`
  * class) passes: it sits behind a label, and no
- * primitive wraps a file input. A visible file input still reports.
+ * primitive wraps a file input. A visible file input still reports. A `<dialog>` with a literal
+ * `open` and `aria-modal="false"` passes too: a non-modal panel is not what `ui/dialog` replaces.
  */
 const rawControl = form(
   'raw-control',
-  'Use ui/button, ui/input, ui/select, ui/textarea, ui/dialog, ui/progress or ui/meter; a details disclosure is ui/collapsible or ui/accordion; a clickable row is a link or a button inside the row',
+  'Use ui/button, ui/input, ui/select, ui/textarea, ui/dialog, ui/progress or ui/meter; a non-modal panel is Peek or <dialog open aria-modal="false">; a details disclosure is ui/collapsible or ui/accordion; a clickable row is a link or a button inside the row',
   'Eject the primitive to change its structure',
   ({ report }) =>
     opening((node) => {
@@ -296,6 +316,7 @@ const rawControl = form(
       if (isClickableRow(node)) return report(node, `<${tag} onClick> without a role`)
       if (tag === undefined || !RAW_CONTROLS.has(tag)) return
       if (tag === 'input' && (isCheckable(node) || isHiddenFileInput(node))) return
+      if (isNonModalDialog(node)) return
       report(node, `<${tag}>`)
     }),
 )

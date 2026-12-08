@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`basalt/primitive-bypass` allows `<dialog open aria-modal="false">`, the shape of a non-modal panel in an app with its own shell, so it needs no `role="dialog"` waiver.'
+time: 2026-12-08T12:35:00.000000+01:00
+custom:
+    Issues: "5794"
