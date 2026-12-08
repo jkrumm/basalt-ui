@@ -1,0 +1,5 @@
+kind: Added
+body: '`Callout` takes `fold="open"` or `fold="closed"`: the body folds under the title as a native disclosure that the keyboard opens and find in page reaches, with no wrapper of your own.'
+time: 2026-12-08T08:40:22.067811+01:00
+custom:
+    Issues: "5765"

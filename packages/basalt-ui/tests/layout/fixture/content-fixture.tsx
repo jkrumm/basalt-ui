@@ -38,6 +38,9 @@ function Fixture() {
         <Callout tone="info" title="Trust">
           Author text may be trusted; text from a model never is.
         </Callout>
+        <Callout tone="warn" title="Folded note" fold="closed">
+          A closed body the keyboard opens.
+        </Callout>
         <Markdown contentTrust="untrusted">{REPLY}</Markdown>
         <div data-testid="content-long-code">
           <CodeBlock lang="ts" code={LONG_LINE} />
