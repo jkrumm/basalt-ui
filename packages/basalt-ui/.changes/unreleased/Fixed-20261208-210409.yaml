@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'An error toast no longer fails axe `aria-hidden-focus`: it is no longer `aria-hidden` while focusable (`aria-live="off"` keeps the `role=alert` mirror as the one announcement), and the toast close button is never `aria-hidden`.'
+time: 2026-12-08T21:04:09.886623+01:00
+custom:
+    Issues: "5992"
