@@ -47,6 +47,16 @@ const a = <div role="button" />
 const a = <div role="group" onClick={open} />
 // @valid
 const a = <Dialog open />
+// @valid
+const a = <dialog open aria-modal="false" aria-label="Issue 12" />
+// @valid
+const a = <dialog open={true} aria-modal={false} />
+// @invalid
+const a = <dialog aria-modal="false" ref={panel} />
+// @invalid
+const a = <dialog open={shown} aria-modal="false" />
+// @invalid
+const a = <dialog open aria-modal="true" />
 // @invalid
 const a = <a onClick={onMore}>More</a>
 // @valid
