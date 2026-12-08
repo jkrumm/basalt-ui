@@ -632,7 +632,9 @@ function bespokeZones(dirs: readonly string[], inputs: PresetInputs): Override[]
     }
     // The bought rule reads only a static class string or a one-hop variable: a CSS-module member
     // (`className={styles.reset}`) is refused. A surface the app draws itself owns its ink, so the
-    // design-system component's class is not read here; the class-token rules still run on strings.
+    // design-system component's class is not read here. The trade-off: a class built at runtime on
+    // that component (a concatenation, a map lookup) is no longer checked in the zone, and Tailwind
+    // never emits it. The class-token rules still run on static strings.
     rules[qualified('require-static-classes')] = 'off'
     return Object.keys(rules).length > 0 ? [{ files: [rootGlob(dir)], rules }] : []
   })

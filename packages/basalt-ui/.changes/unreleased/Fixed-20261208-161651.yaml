@@ -1,3 +1,3 @@
 kind: Fixed
-body: 'Let a bespoke directory hold a Button with a CSS-module class: require-static-classes is off in zone B.'
+body: 'Let a bespoke directory hold a Button with a CSS-module class: require-static-classes is off in zone B, so a class built at runtime on a design-system component there is no longer checked.'
 time: 2026-12-08T16:16:51.098313+01:00
