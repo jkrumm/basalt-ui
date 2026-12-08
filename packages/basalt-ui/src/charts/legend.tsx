@@ -70,8 +70,8 @@ const rowBaseStyle: CSSProperties = {
   flexWrap: 'wrap',
   alignItems: 'center',
   rowGap: ROW_GAP,
-  // The tick step: ticks, legend and tooltip are one size, so a chart card has at most three.
-  fontSize: BASALT.text.micro,
+  // The card's caption step: a card draws its legend outside the plot, where a fourth size breaks its ladder.
+  fontSize: BASALT.text.xs,
   color: CV.inkMuted,
   lineHeight: 1.35,
 }
