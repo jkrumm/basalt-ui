@@ -59,7 +59,18 @@ export type AsideDocking = {
   width: number
 }
 
-/** The `min-width` query that holds while rail + open aside + `MAIN_MIN_WIDTH` fit side by side. */
+/**
+ * The `min-width` query that holds while the left navigation, the open aside and the 720 px main
+ * keeps fit side by side; its match is `resolveAsideDocking`'s `roomToDock`.
+ *
+ * @useWhen a panel presentation of your own asks whether an open panel has room to dock
+ * @neverWhen the panel is a `PageAside` or a `Dock`: the shell asks this itself
+ * @instead PageAside, Dock
+ *
+ * @example
+ * const query = asideDockQuery({ navbarWidth: 56, asideWidth: 400 })
+ * const roomToDock = window.matchMedia(query).matches
+ */
 export function asideDockQuery(input: { navbarWidth: number; asideWidth: number }): string {
   return `(min-width: ${toEm(input.navbarWidth + input.asideWidth + MAIN_MIN_WIDTH)})`
 }
@@ -78,6 +89,24 @@ function canDock(input: AsideDockingInput): boolean {
   return input.sizeClass === 'expanded' && input.roomToDock
 }
 
+/**
+ * Whether an open side panel docks beside main or overlays it, and the width to reserve for it: the
+ * rule `PageAside` follows under the shell.
+ *
+ * @useWhen a panel presentation of your own must dock by the same rule as `PageAside`
+ * @neverWhen a page needs one inspector beside its content (`PageAside`)
+ * @instead PageAside, Dock, Peek
+ *
+ * @example
+ * const { docks, overlay, width } = resolveAsideDocking({
+ *   claimed: true,
+ *   folded: false,
+ *   sizeClass: useSizeClass(),
+ *   roomToDock,
+ *   asideWidth: 400,
+ *   asideRailWidth: 48,
+ * })
+ */
 export function resolveAsideDocking(input: AsideDockingInput): AsideDocking {
   const docks = canDock(input)
   const open = input.claimed && !input.folded

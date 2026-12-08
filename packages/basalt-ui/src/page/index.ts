@@ -1,7 +1,7 @@
 /**
  * `basalt-ui/page` — the v3 page composites and the long-form content parts (`Prose`, `Callout`,
  * `Toc`, `ArticleLayout`). The content parts import nothing from `basalt-ui/content` and no
- * markdown package. Peer: react.
+ * markdown package. The panel core (docking rules and the width store) is `docs/panel-core.md`. Peer: react.
  */
 
 export { PageSummary } from './page-summary'
@@ -47,6 +47,9 @@ export type { DockProps } from './dock'
 export { FavoriteToggle, useFavorite } from './favorites'
 export type { FavoriteToggleProps } from './favorites'
 export type { FavoriteEntry, FavoriteInput, FavoritesStore } from './contract'
+export { asideDockQuery, resolveAsideDocking } from './core/docking'
+export type { AsideDock, AsideDocking, AsideDockingInput } from './core/docking'
+export { widthStore } from './core/panel-store'
 export { Peek } from './peek'
 export type { PeekProps } from './peek'
 export type {

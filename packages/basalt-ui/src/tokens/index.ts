@@ -5,7 +5,12 @@
  */
 export type { AccentName } from './accents'
 export { BP, p } from './palette'
-export { CONTAINER_CLASSES, CONTAINER_GRID_BREAKPOINTS, CONTAINER_KEYS } from './size-classes'
+export {
+  CONTAINER_CLASSES,
+  CONTAINER_GRID_BREAKPOINTS,
+  CONTAINER_KEYS,
+  SIZE_CLASSES,
+} from './size-classes'
 export {
   MOTION_DURATION,
   MOTION_EASE_ENTER,

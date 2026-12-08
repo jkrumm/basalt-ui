@@ -1,7 +1,8 @@
 /**
  * What the side panels remember on the device, one `persisted` key per panel kind: the width the
  * reader dragged a panel to, a record kind's presentation (`peek`, `window` or `page`) and its
- * window's size. Internal: `Peek`, `Dock` and `PageAside` read them.
+ * window's size. `Peek`, `Dock` and `PageAside` read them; `basalt-ui/page` exports `widthStore` alone, for
+ * an app's own panel presentation (`docs/panel-core.md`).
  */
 import { persisted } from '../../core/persisted'
 import type { Persisted, PersistedSchema } from '../../core/persisted'
@@ -39,8 +40,16 @@ const isSize = (value: unknown): value is WindowSize | null =>
     (value as WindowSize).w !== null)
 
 /**
- * The width a panel kind was dragged to: `peek:<record kind>`, `dock`, `aside:<declared width>` (an
- * inspector declared at 360 and an editor at 640 are two kinds). `null` is its default.
+ * The width a panel kind was dragged to, remembered on the device; `null` is its default.
+ * The shipped panels hold `peek:<record kind>`, `dock` and `aside:<declared width>` (an inspector
+ * declared at 360 and an editor at 640 are two kinds).
+ *
+ * @useWhen a panel of your own is resizable and keeps the width the reader chose
+ * @neverWhen the panel is a `PageAside`, a `Dock` or a `Peek`: each keeps its own width
+ * @instead PageAside, Dock, Peek
+ *
+ * @example
+ * const [width, setWidth] = widthStore('rail').useValue()
  */
 export function widthStore(kind: string): Persisted<number | null> {
   return persisted(`panel:${kind}:width`, { version: 1, initial: null, schema: schema(isWidth) })
