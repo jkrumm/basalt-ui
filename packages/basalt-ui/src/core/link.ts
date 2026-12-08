@@ -2,7 +2,8 @@
  * The installed link: the one `LinkComponent` every link prop renders through. `BasaltProvider
  * link={routerDefaults().link}` installs the router's; without it (no provider, no `link`) a target
  * is a plain `<a>`. A leaf renders `<AppLink href={target}>` for a `LinkHref` prop and
- * never builds an anchor of its own.
+ * never builds an anchor of its own, except an outside web link that opens in a new tab: the port
+ * has no `target` prop, so EventList draws that one `<a>` itself.
  *
  * Kept apart from `provider.tsx` so a leaf reads it without the provider, and so the provider
  * chunk pays for a bare context and one function (`provider.budget.test.ts`).

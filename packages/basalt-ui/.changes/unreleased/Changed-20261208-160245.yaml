@@ -1,0 +1,5 @@
+kind: Changed
+body: An outside web link in an EventList item (an href to https:// or http://) opens in a new tab with rel="noopener noreferrer"; an in-app path or a mailto link stays as it was.
+time: 2026-12-08T16:02:45.575745+01:00
+custom:
+    Issues: "5958"

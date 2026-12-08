@@ -132,6 +132,9 @@ export type EventListProps = FrameHead &
 
 const DEFAULT_PAGE = 25
 
+/** An outside web link: it leaves the app, so it opens in a new tab. */
+const OUTSIDE_WEB = /^https?:\/\//i
+
 const subscribeNever = (): (() => void) => () => {}
 
 /** The client clock, read once after mount: a server render never reads `Date.now()`. */
@@ -487,8 +490,14 @@ function Row({
     'data-slot': 'event-list-target',
     className: cn(control, 'no-underline after:absolute after:inset-0'),
   }
+  const external =
+    typeof item.href === 'string' && OUTSIDE_WEB.test(item.href) ? item.href : undefined
   const title =
-    item.href !== undefined ? (
+    external !== undefined ? (
+      <a href={external} target="_blank" rel="noopener noreferrer" {...target}>
+        {text}
+      </a>
+    ) : item.href !== undefined ? (
       <AppLink href={item.href} {...target}>
         {text}
       </AppLink>

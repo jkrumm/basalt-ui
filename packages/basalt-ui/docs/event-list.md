@@ -46,7 +46,7 @@ EventList(props: EventListProps): ReactElement
   focus?: ListFocus<{ readonly id: string; }>  // The focus the rows share with a `Schedule`, a table or a chart beside them: `useChartFocus` from `basalt-ui/charts` over the same records, matched by `id`
 ```
 
-`Action`, `Empty`, `EventListProps`, `FrameBadge`, `FrameFacts`, `InfoEntry`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Action, Empty, EventListProps, FrameBadge, FrameFacts, InfoEntry, Phase, QueryStateLike } from 'basalt-ui/cards'`.
+`Action`, `Empty`, `EventListItem`, `EventListProps`, `FrameBadge`, `FrameFacts`, `InfoEntry`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Action, Empty, EventListItem, EventListProps, FrameBadge, FrameFacts, InfoEntry, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
 `IconComponent` import from `basalt-ui`: `import type { IconComponent } from 'basalt-ui'`.
 
