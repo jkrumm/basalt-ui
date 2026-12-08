@@ -63,7 +63,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | data-table | DataTable | clean | client:visible | 371.9 kB | 300.7 kB | 43.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 300.7 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 43.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 43.8 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
-| data-table-body | DataTableBody | clean | client:visible | 358.7 kB | 287.5 kB | 43.8 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 287.4 kB further (client:idle above the fold). |
+| data-table-body | DataTableBody | clean | client:visible | 359.8 kB | 288.6 kB | 43.8 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 288.6 kB further (client:idle above the fold). |
 | markdown | Markdown | clean | client:visible | 217.2 kB | 145.9 kB | 43.8 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 145.9 kB further (client:idle above the fold). |
 | code-block | CodeBlock | clean | client:visible | 173.0 kB | 101.8 kB | 43.8 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 101.8 kB further (client:idle above the fold). |
 | article-layout | ArticleLayout, Prose | clean | client:visible | 138.3 kB | 67.1 kB | 44.3 kB | Static picture first, the island adds behaviour: the scroll-spy TOC and reading progress need JS. client:visible, up to 67.1 kB further (client:idle above the fold). |
@@ -188,7 +188,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - data-table: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - static-table: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - table-toolbar: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
-- data-table-body: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
+- data-table-body: Issue 5798: Button variant link adds bytes to ui/button, which the table closure carries
 - markdown: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - code-block: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - article-layout: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
