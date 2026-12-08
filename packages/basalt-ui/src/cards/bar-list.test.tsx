@@ -566,3 +566,16 @@ describe('BarList legend, series and body rows', () => {
     }
   })
 })
+
+describe('BarList badge', () => {
+  test('draws its badge beside the title', () => {
+    const { container } = draw({ badge: { label: 'Warn', tone: 'warn' } })
+    const band = container.querySelector('[data-slot="card-band"]')
+    expect(band?.textContent).toContain('Warn')
+  })
+
+  test('a badge with an empty label draws no chip', () => {
+    const { container } = draw({ badge: { label: '' } })
+    expect(container.querySelector('[data-slot="card-band"] [data-slot="badge"]')).toBeNull()
+  })
+})

@@ -1,0 +1,5 @@
+kind: Fixed
+body: BarList and RowList draw their badge beside the title; it was dropped
+time: 2026-12-08T02:46:06.208772+01:00
+custom:
+    Issues: "5608"
