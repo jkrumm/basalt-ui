@@ -583,7 +583,7 @@ describe('release plugin — notes', () => {
 })
 
 describe('the release commit in CI', () => {
-  it('keeps the isolation hook on: the release commit holds the package only', () => {
+  it('keeps the isolation hook on for the release commit', () => {
     const root = join(import.meta.dirname, '..')
     const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8')
     const hooks = Bun.YAML.parse(readFileSync(join(root, 'lefthook.yml'), 'utf8')) as {
@@ -591,6 +591,49 @@ describe('the release commit in CI', () => {
     }
     expect(workflow).not.toContain('LEFTHOOK_EXCLUDE')
     expect(Object.keys(hooks['pre-commit'].commands)).toContain('isolated-basalt-ui')
+  })
+})
+
+describe('the release workspace lock', () => {
+  it('updates and commits the workspace version and remains frozen-installable', () => {
+    const config = JSON.parse(readFileSync(join(root, '.releaserc.json'), 'utf8')) as {
+      plugins: [string, { prepareCmd?: string; assets?: string[] }][]
+    }
+    const exec = config.plugins.find((plugin) => plugin[0] === '@semantic-release/exec')
+    const git = config.plugins.find((plugin) => plugin[0] === '@semantic-release/git')
+    if (!exec?.[1].prepareCmd || !git?.[1].assets) throw new Error('release plugins missing')
+    expect(git[1].assets).toContain('bun.lock')
+
+    const dir = mkdtempSync(join(tmpdir(), 'release-lock-'))
+    const lock = Bun.JSONC.parse(readFileSync(join(root, 'bun.lock'), 'utf8')) as {
+      workspaces: Record<string, unknown>
+    }
+    for (const workspace of Object.keys(lock.workspaces)) {
+      const path = join(workspace, 'package.json')
+      mkdirSync(dirname(join(dir, path)), { recursive: true })
+      writeFileSync(join(dir, path), readFileSync(join(root, path)))
+    }
+    writeFileSync(join(dir, 'bun.lock'), readFileSync(join(root, 'bun.lock')))
+    const version = '3.99.99'
+    const command = exec[1].prepareCmd.replaceAll('${nextRelease.version}', version)
+    // Run the version and lock steps exactly as configured, without building or publishing.
+    const prepare = Bun.spawnSync(['sh', '-c', command.split(' && ').slice(0, 2).join(' && ')], {
+      cwd: dir,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    })
+    expect(prepare.stderr.toString()).not.toContain('error:')
+    expect(prepare.exitCode).toBe(0)
+    const updated = Bun.JSONC.parse(readFileSync(join(dir, 'bun.lock'), 'utf8')) as {
+      workspaces: Record<string, { version?: string }>
+    }
+    expect(updated.workspaces['packages/basalt-ui']?.version).toBe(version)
+    const frozen = Bun.spawnSync(['bun', 'install', '--frozen-lockfile', '--ignore-scripts'], {
+      cwd: dir,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    })
+    expect(frozen.exitCode).toBe(0)
   })
 })
 
