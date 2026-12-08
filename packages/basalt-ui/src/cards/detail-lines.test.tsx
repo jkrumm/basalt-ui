@@ -63,7 +63,51 @@ describe('RowList detail', () => {
   })
 })
 
+describe('RowList label', () => {
+  test('wraps a 300-character label without changing default or hairline rows', () => {
+    const question = 'What needs your attention today? '.repeat(10).slice(0, 300)
+    const { container } = render(
+      <RowList
+        title="Needs"
+        separator="hairline"
+        items={[{ label: question, labelLines: 'all' }, { label: question }]}
+      />,
+    )
+    const labels = container.querySelectorAll<HTMLElement>('[data-slot="row-list-label"]')
+    expect(labels[0]!.textContent).toBe(question)
+    expect(labels[0]!.className).toContain('wrap-break-word')
+    expect(labels[0]!.className).not.toContain('truncate')
+    expect(labels[1]!.className).toContain('truncate')
+    expect(container.querySelector('[data-slot="row-list-row"]')!.className).toContain(
+      'border-grid',
+    )
+    expect(container.querySelector<HTMLElement>('[data-slot="inset"]')!.style.minHeight).not.toBe(
+      '',
+    )
+  })
+
+  test('clamps labels when requested and keeps long lists scrollable', () => {
+    const items = Array.from({ length: 4 }, (_, i) => ({
+      label: `Question ${i}`,
+      labelLines: 3 as const,
+    }))
+    const { container } = render(<RowList title="Needs" bodyRows={3} items={items} />)
+    expect(container.querySelector('[data-slot="row-list-label"]')!.className).toContain(
+      'line-clamp-3',
+    )
+    expect(container.querySelector<HTMLElement>('[data-slot="inset"]')!.style.height).not.toBe('')
+  })
+})
+
 describe('BarList detail', () => {
+  test('ignores RowList label wrapping when given the same items', () => {
+    const items = [{ label: NAMES, value: 8, labelLines: 'all' as const }]
+    const { container } = render(<BarList title="Votes" phase="ready" items={items} />)
+    const inset = container.querySelector<HTMLElement>('[data-slot="inset"]')!
+    expect(inset.style.height).not.toBe('')
+    expect(inset.style.minHeight).toBe('')
+  })
+
   test('a loading list reserves the detail of the rows it is given', () => {
     const rows = [{ label: '5', value: 8, detail: NAMES, detailLines: 2 as const }]
     const { container } = render(

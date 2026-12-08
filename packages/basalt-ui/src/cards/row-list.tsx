@@ -42,8 +42,10 @@ import { linkedList, linkedRow, useRowsLink } from './list-focus'
 export type RowListItem = CardTarget & {
   /** Identity across renders; defaults to the label. */
   key?: string
-  /** The name, one line: it truncates, never wraps. */
+  /** The name, one line that truncates unless `labelLines` lets it wrap. */
   label: string
+  /** Let the label wrap onto 2 to 6 lines, or onto as many as it needs (`'all'`). */
+  labelLines?: DetailLines
   /** A muted word after the label on the same line (a stage, a kind). */
   meta?: string
   /**
@@ -224,7 +226,11 @@ function Row({ item, mono, lines, current }: RowProps): ReactElement {
         <span className="flex min-w-0 items-baseline gap-2">
           <span
             data-slot="row-list-label"
-            className={cn('min-w-0 truncate text-sm', mono && 'font-mono tabular-nums')}
+            className={cn(
+              'min-w-0 text-sm',
+              detailClass(item.labelLines),
+              mono && 'font-mono tabular-nums',
+            )}
             title={item.label}
           >
             {item.label}
@@ -262,7 +268,11 @@ function Row({ item, mono, lines, current }: RowProps): ReactElement {
       )}
     </>
   )
-  const row = cn(ROW_BASE, ROW_HEIGHT[lines], item.detailLines !== undefined && 'py-1.5')
+  const row = cn(
+    ROW_BASE,
+    ROW_HEIGHT[lines],
+    (item.labelLines !== undefined || item.detailLines !== undefined) && 'py-1.5',
+  )
   if (item.href !== undefined) {
     return (
       <AppLink
@@ -301,7 +311,7 @@ function Row({ item, mono, lines, current }: RowProps): ReactElement {
  * focused row takes a surface, and `separator="hairline"` opts in to a rule in the grid token. Each
  * row is a link, a button or plain text. Pass the chart's `useChartFocus` as `focus` and a row and
  * its mark are one item. Beside a detail, `active` marks the open row. It holds one body height at
- * every phase (a row with `detailLines` makes it a floor that grows while every row fits `bodyRows`),
+ * every phase (a row with `labelLines` or `detailLines` makes it a floor that grows while every row fits `bodyRows`),
  * scrolls past `bodyRows` and its loading skeleton draws the rows it will become.
  * Context menu: a right click, a long press or Shift+F10 on a row lists its `actions`, then Open for
  * a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value
@@ -328,6 +338,9 @@ function Row({ item, mono, lines, current }: RowProps): ReactElement {
  *   focus={focus}
  *   phase={query}
  * />
+ *
+ * @example
+ * <RowList title="Needs" items={[{ label: question, labelLines: 'all' }]} />
  */
 export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
   const { items, active, phase, empty, focus, title, subtitle, icon, info, headingLevel, badge } =
@@ -378,7 +391,8 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
           style={bodyHeight(
             rows,
             lines === 1 ? 'var(--basalt-card-bar-row)' : 12,
-            growsBody(items, rows),
+            growsBody(items, rows) ||
+              (items.length <= rows && items.some((item) => item.labelLines !== undefined)),
           )}
         >
           <HostTitleContext.Provider value={title}>
