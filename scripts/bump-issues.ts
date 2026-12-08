@@ -3,7 +3,7 @@
  * The last step of `make release` (docs/release.md § Bump Issues): which 3.x apps the release `from..to` is relevant
  * to, and one factory Issue per relevant app. An app is relevant when the release
  *   - changes a source file an export the app imports reaches,
- *   - changes the shipped agent layer (rules, skills, hook: every app needs `sync`),
+ *   - changes the shipped agent layer (rules, skills, hook: every app is relevant),
  *   - carries a `migrations/` entry that touches the app (the rows `basalt-ui migrate` would print), or
  *   - fixes an Issue the app names in an `upstream:<id>` waiver.
  * An app is a repo under the source root with a package.json on basalt-ui 3.x, read from its default branch on origin
@@ -255,6 +255,7 @@ type App = {
   imports: Map<string, Set<string>>
   waivers: ReturnType<typeof markersOf>
   profiles: Profile[]
+  hasInstallManifest: boolean
 }
 
 /** The default branch on origin, else HEAD (a repo with no remote). */
@@ -351,9 +352,12 @@ export function readApp(repo: string, work: string): (App & { stale: boolean }) 
   }
   for (const module of whole) imports.set(module, new Set())
 
-  const profiles = files
-    .filter((f) => f.endsWith('.basalt/manifest.json'))
-    .map((f) => (JSON.parse(readFileSync(join(dir, f), 'utf8')) as { profile?: string }).profile)
+  const installManifests = files.filter(
+    (f) => f === '.basalt/manifest.json' || f.endsWith('/.basalt/manifest.json'),
+  )
+  const profiles = installManifests.map(
+    (f) => (JSON.parse(readFileSync(join(dir, f), 'utf8')) as { profile?: string }).profile,
+  )
   return {
     repo: basename(repo),
     dir,
@@ -365,6 +369,7 @@ export function readApp(repo: string, work: string): (App & { stale: boolean }) 
       .filter((f) => WAIVER_SOURCE.test(f))
       .flatMap((f) => markersOf(f, readFileSync(join(dir, f), 'utf8'))),
     profiles: PROFILES.filter((p) => profiles.includes(p)),
+    hasInstallManifest: installManifests.length > 0,
     stale,
   }
 }
@@ -439,7 +444,9 @@ function match(app: App, shipped: Shipped, release: Release) {
   const imports = changedImports(app, shipped, release)
   const agent =
     release.agent.length > 0
-      ? [`agent layer changed (needs sync): ${list(release.agent.map((f) => relative(PKG, f)))}`]
+      ? [
+          `agent layer changed${app.hasInstallManifest ? ' (needs sync)' : ''}: ${list(release.agent.map((f) => relative(PKG, f)))}`,
+        ]
       : []
   const migrations = migrationItems(app, shipped, release)
   // Fixed inside this range, so the release is news to the waiver.
@@ -470,17 +477,20 @@ function factsFor(
 ): Facts {
   const rows = found.migrations.length > 0 ? found.migrations.join('; ') : 'none matched this app'
   const waivers = found.waivers.length > 0 ? found.waivers.join('; ') : 'none cited'
+  const steps = [
+    `Pin basalt-ui ${version} in ${app.manifests.join(', ')} and update the lock with bun install, then bun install --frozen-lockfile: the installed package, not only the manifest, is ${version}.`,
+    ...(app.hasInstallManifest
+      ? ['basalt-ui sync in each install, then basalt-ui doctor until green.']
+      : []),
+    `Migrations (basalt-ui migrate --from ${since} --profile <profile>): ${rows}.`,
+    `Drop the waivers this release fixed: ${waivers}.`,
+    'make check, then deploy.',
+  ]
   return {
     why: `basalt-ui ${version} is on npm and is relevant to this app (it pins ${app.pin}): ${found.all.join('; ')}.`,
     what: app.manifests.join(', '),
-    change: [
-      `1. Pin basalt-ui ${version} in ${app.manifests.join(', ')} and update the lock with bun install, then bun install --frozen-lockfile: the installed package, not only the manifest, is ${version}.`,
-      `2. basalt-ui sync in each install, then basalt-ui doctor until green.`,
-      `3. Migrations (basalt-ui migrate --from ${since} --profile <profile>): ${rows}.`,
-      `4. Drop the waivers this release fixed: ${waivers}.`,
-      `5. make check, then deploy.`,
-    ].join('\n'),
-    acceptance: `node_modules/basalt-ui/package.json reads ${version} in every install; basalt-ui doctor passes; basalt-ui migrate --check passes; make check passes; the app is deployed and verified.`,
+    change: steps.map((step, index) => `${index + 1}. ${step}`).join('\n'),
+    acceptance: `node_modules/basalt-ui/package.json reads ${version} in every install; ${app.hasInstallManifest ? 'basalt-ui doctor passes; ' : ''}basalt-ui migrate --check passes; make check passes; the app is deployed and verified.`,
     decided: 'Bump to exactly this version; a later release amends this Issue: the release step.',
     not: 'A 2.x to 3.x port of another package in the repo: its own Issue.',
   }
