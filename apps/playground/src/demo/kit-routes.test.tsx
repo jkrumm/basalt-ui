@@ -328,6 +328,7 @@ describe('the reference pages', () => {
     expect(
       await screen.findByRole('region', { name: 'Re: Thread pitch on the M8 batch' }),
     ).toBeDefined()
+    expect(await screen.findByRole('region', { name: /· \d+ messages?$/ })).toBeDefined()
   })
 
   test('notes: a note named in the address opens beside the list', async () => {
