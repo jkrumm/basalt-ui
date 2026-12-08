@@ -11,6 +11,7 @@ import {
   MenuSeparator,
   MenuSub,
   MenuTrigger,
+  menuItemVariants,
   menuParts,
 } from './menu'
 
@@ -90,6 +91,23 @@ describe('menu module', () => {
     fireEvent.pointerDown(item, { pointerType: 'touch' })
     fireEvent.click(item)
     await waitFor(() => expect(document.querySelector('[role="menu"]')).toBeNull())
+  })
+
+  test('an item lays its children from the start, and a checkbox indicator takes the end', () => {
+    expect(menuItemVariants()).toContain('justify-start')
+    expect(menuItemVariants()).not.toContain('justify-between')
+    render(
+      <Menu defaultOpen>
+        <MenuContent>
+          <MenuCheckboxItem checked>
+            <span>Show grid</span>
+          </MenuCheckboxItem>
+        </MenuContent>
+      </Menu>,
+    )
+    const item = document.querySelector('[data-slot="menu-checkbox-item"]') as HTMLElement
+    const indicator = item.querySelector('svg')?.parentElement
+    expect(indicator?.className).toContain('ms-auto')
   })
 
   test('a controlled menu with a virtual anchor needs no trigger', () => {
