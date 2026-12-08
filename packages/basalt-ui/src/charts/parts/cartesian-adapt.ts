@@ -14,7 +14,7 @@ import type {
   XConfig,
   YConfig,
 } from '../contract'
-import { resolvePhase } from '../../core/phase'
+import { resolveFrame } from '../../core/phase'
 import type { Tone } from '../../core/ports'
 import type { Empty } from '../../core/phase'
 import type {
@@ -262,7 +262,7 @@ export function toChartState(
   phase: CartesianChartProps<unknown>['phase'],
   empty?: Empty | null,
 ): ChartState | undefined {
-  const resolved = resolvePhase({ phase, empty })
+  const resolved = resolveFrame({ phase, empty })
   if (resolved.tag === 'loading' || resolved.tag === 'offline') return { pending: true }
   if (resolved.tag === 'error') return { error: resolved.message ?? true }
   if (resolved.tag === 'empty') return { empty: resolved.empty.cause }

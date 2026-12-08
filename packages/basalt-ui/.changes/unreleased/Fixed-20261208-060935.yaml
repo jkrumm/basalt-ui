@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A chart given `empty` draws its data once the query has settled with rows, as every other frame does; before, an `empty` whose `when` did not hold, or an unconditional one, still showed the empty state over loaded data.'
+time: 2026-12-08T06:09:35.577058+01:00
+custom:
+    Issues: "5672"

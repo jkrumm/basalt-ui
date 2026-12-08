@@ -1,0 +1,5 @@
+{
+  "by": 32,
+  "consumer": "Defect fix: toChartState settles `empty` the way a frame does, so a chart given empty.when that does not hold draws its data; the three-kind fixture carries the settled-empty helpers (186888 B gz measured, Issue 5672)",
+  "repo": "basalt-ui"
+}
