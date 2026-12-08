@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 
-/** The bar's title class: `PageBar` draws it outside a shell and `BarTitle` draws it anywhere. Internal: not in the barrel. */
+/** The title class: `PageBar` draws it outside a shell, `BarTitle` anywhere and `Heading` at its own size. Internal: not in the barrel. */
 export const BAR_TITLE =
   'm-0 min-w-0 font-head text-lg font-semibold tracking-tight text-balance text-foreground [overflow-wrap:anywhere]'
 
