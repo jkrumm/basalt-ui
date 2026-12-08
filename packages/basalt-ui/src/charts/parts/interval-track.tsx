@@ -259,7 +259,7 @@ function trackModel<T>(input: {
 /**
  * Rows of spans and point events on one shared x axis, with labels the kit places or drops.
  *
- * @useWhen spans with a start and an end sit on rows over time: a calendar week by the hour, the steps of a run, outages by day, shifts by person
+ * @useWhen spans or dated points sit on rows over time: a calendar week by the hour, the steps of a run, outages by day, shifts by person, items that wait for a date (no `getEnd`, no value)
  * @neverWhen the spans are one gap-free row of states (use BandStrip), a value is the answer (use Bars or Lines), or tasks depend on each other (a dependency view)
  * @instead Schedule, EventList
  */

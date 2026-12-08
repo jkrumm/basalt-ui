@@ -1,6 +1,6 @@
 ---
 name: chartLabels
-use when: 'a page draws its own marks and needs direct labels that never overlap, or needs to know whether a label fits its segment, with the same answer on the server and in the browser.'
+use when: 'a page draws its own marks and needs direct labels that never overlap, a dated or numeric axis under them, or to know whether a label fits its segment, with the same answer on the server and in the browser.'
 never when: 'the chart is a shipped kind (it labels itself), or the label is HTML in normal flow that the browser lays out.'
 instead: [Lines, Bars, text]
 subpath: basalt-ui/charts
@@ -10,8 +10,10 @@ slots: []
 
 # chartLabels
 
-Label measuring and direct-label placement for marks a page draws itself (custom
-`CartesianChart` marks, a hand-built SVG).
+Label measuring, direct-label placement and a numeric or dated axis for marks a page draws itself
+(custom `CartesianChart` marks, a hand-built SVG, an HTML track). `axis({ domain, format })` ticks a
+`Date` domain at dates and `row(labels)` places an HTML row's labels (recipes `dated-axis`,
+`seam-track`).
 
 ## Signature
 
