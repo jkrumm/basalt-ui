@@ -19,9 +19,10 @@ table behind it says the same, scale included. It has no frame and no phase: com
 ## Signature
 
 ```ts
-StepRail({ label, steps }: StepRailProps): ReactElement
+StepRail({ label, steps, seconds }: StepRailProps): ReactElement
   label: string  // Names the rail for assistive technology; the page already shows its heading
   steps: readonly StepRailRow[]  // Steps in display order: the rail never re-sorts
+  seconds?: boolean  // Write each step's time with its seconds, for steps that follow one another within a minute
 ```
 
 `StepRailProps`, `StepRailRow` import from `basalt-ui/cards`: `import type { StepRailProps, StepRailRow } from 'basalt-ui/cards'`.

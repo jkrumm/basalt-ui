@@ -14,7 +14,10 @@ export type StepRailRow = {
   /** The step's working time. `null` draws no bar and no duration text. */
   durationMs: number | null
   at: Date | number
-  /** The tone of the glyph and the bar. `'bad'` is a failed step. Default `'neutral'`. */
+  /**
+   * The tone of the glyph and the bar. `'bad'` is a failed step: its words and detail take the tone
+   * too. Default `'neutral'`.
+   */
   tone?: Tone
   /** Default: a dot in the tone. */
   icon?: IconComponent
@@ -27,7 +30,11 @@ export type StepRailProps = {
   label: string
   /** Steps in display order: the rail never re-sorts. */
   steps: readonly StepRailRow[]
+  /** Write each step's time with its seconds, for steps that follow one another within a minute. */
+  seconds?: boolean | undefined
 }
+
+const SECONDS: Intl.DateTimeFormatOptions = { second: '2-digit' }
 
 const FILL: Record<Tone, string> = {
   good: 'bg-good',
@@ -73,8 +80,9 @@ const hasDuration = (ms: number | null): ms is number =>
  *   ]}
  * />
  */
-export function StepRail({ label, steps }: StepRailProps): ReactElement {
+export function StepRail({ label, steps, seconds = false }: StepRailProps): ReactElement {
   const t = useMessages(lists)
+  const clock = seconds ? SECONDS : undefined
   let longest = 0
   for (const step of steps) {
     if (hasDuration(step.durationMs) && step.durationMs > longest) longest = step.durationMs
@@ -84,18 +92,27 @@ export function StepRail({ label, steps }: StepRailProps): ReactElement {
     <div data-slot="step-rail" className="@container min-w-0">
       <ol aria-hidden="true" className="m-0 flex list-none flex-col gap-3 p-0">
         {steps.map((step) => (
-          <Row key={step.id} step={step} longest={longest} />
+          <Row key={step.id} step={step} longest={longest} clock={clock} />
         ))}
       </ol>
       <Facts
         steps={steps}
+        clock={clock}
         caption={scaled ? `${label}. ${t('lists.stepScale', longest)}` : label}
       />
     </div>
   )
 }
 
-function Row({ step, longest }: { step: StepRailRow; longest: number }): ReactElement {
+function Row({
+  step,
+  longest,
+  clock,
+}: {
+  step: StepRailRow
+  longest: number
+  clock: Intl.DateTimeFormatOptions | undefined
+}): ReactElement {
   const f = useFormat()
   const t = useMessages(lists)
   const tone = step.tone ?? 'neutral'
@@ -117,7 +134,10 @@ function Row({ step, longest }: { step: StepRailRow; longest: number }): ReactEl
             <Icon className="size-icon" aria-hidden="true" />
           )}
         </span>
-        <span data-slot="step-rail-label" className="min-w-0 flex-1 line-clamp-2 text-sm">
+        <span
+          data-slot="step-rail-label"
+          className={cn('min-w-0 flex-1 line-clamp-2 text-sm', tone === 'bad' && INK.bad)}
+        >
           {step.label}
         </span>
         {ms !== null && (
@@ -141,11 +161,14 @@ function Row({ step, longest }: { step: StepRailRow; longest: number }): ReactEl
           data-slot="step-rail-time"
           className="shrink-0 text-xs tabular-nums text-muted-foreground"
         >
-          {isInstant(at) ? f.time(at) : '—'}
+          {isInstant(at) ? f.time(at, clock) : '—'}
         </span>
       </div>
       {step.detail !== undefined && (
-        <p data-slot="step-rail-detail" className="m-0 ps-8 text-xs text-muted-foreground">
+        <p
+          data-slot="step-rail-detail"
+          className={cn('m-0 ps-8 text-xs', tone === 'bad' ? INK.bad : 'text-muted-foreground')}
+        >
           {step.detail}
         </p>
       )}
@@ -157,9 +180,11 @@ function Row({ step, longest }: { step: StepRailRow; longest: number }): ReactEl
 function Facts({
   steps,
   caption,
+  clock,
 }: {
   steps: readonly StepRailRow[]
   caption: string
+  clock: Intl.DateTimeFormatOptions | undefined
 }): ReactElement {
   const f = useFormat()
   const t = useMessages(lists)
@@ -189,7 +214,9 @@ function Facts({
                 <td>
                   {hasDuration(step.durationMs) ? t('lists.stepDuration', step.durationMs) : ''}
                 </td>
-                <td>{valid ? <time dateTime={at.toISOString()}>{f.time(at)}</time> : '—'}</td>
+                <td>
+                  {valid ? <time dateTime={at.toISOString()}>{f.time(at, clock)}</time> : '—'}
+                </td>
                 {detailed && <td>{step.detail ?? ''}</td>}
               </tr>
             )

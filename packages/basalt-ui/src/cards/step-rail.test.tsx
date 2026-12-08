@@ -35,6 +35,26 @@ const widthOf = (container: HTMLElement, id: string): string | undefined =>
     .width
 
 describe('StepRail', () => {
+  test('writes seconds only when asked', () => {
+    const time = (container: HTMLElement): string | null | undefined =>
+      container.querySelector('[data-slot="step-rail-time"]')?.textContent
+    expect(time(draw().container)).toBe(createFormat().time(AT))
+    cleanup()
+    expect(time(draw({ seconds: true }).container)).toBe(
+      createFormat().time(AT, { second: '2-digit' }),
+    )
+  })
+
+  test('a failed step takes the bad ink on its words and detail', () => {
+    const { container } = draw()
+    const part = (id: string, slot: string): string =>
+      container.querySelector(`[data-step-id="${id}"] [data-slot="step-rail-${slot}"]`)
+        ?.className ?? ''
+    expect(part('probe', 'label')).toContain('text-bad')
+    expect(part('probe', 'detail')).toContain('text-bad')
+    expect(part('build', 'label')).not.toContain('text-bad')
+  })
+
   test('scales each bar against the longest duration', () => {
     const { container } = draw()
     expect(widthOf(container, 'build')).toBe('100%')

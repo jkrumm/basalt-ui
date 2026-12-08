@@ -211,12 +211,19 @@ export type SectionProps<K extends string = string> = {
   /** The section's view switch, beside the title. */
   tabs?: PageTabs<K>
   /**
-   * The heading element. 3 and 4 are a part of a section and draw the quiet sub-heading: small,
-   * muted, closer to its body, with a `summary` count in tabular figures.
+   * The heading element. 3 and 4 are a part of a section and draw the quiet sub-heading unless
+   * `quiet` says otherwise.
    *
    * @default 2
    */
   headingLevel?: 2 | 3 | 4
+  /**
+   * The quiet sub-heading, asked for apart from the level: small, muted, closer to its body, with a
+   * `summary` count in tabular figures. `true` on an `h2` titles a group over cards titled `h3`.
+   *
+   * @default headingLevel > 2
+   */
+  quiet?: boolean | undefined
   /** The title's definition, behind the card head's info glyph; an array is one paragraph per entry, which may end with a link. */
   info?: string | readonly InfoEntry[]
   /** A hairline under the heading row. */

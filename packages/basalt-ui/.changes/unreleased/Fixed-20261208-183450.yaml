@@ -1,0 +1,5 @@
+kind: Fixed
+body: A failed `StepRail` step (`tone="bad"`) draws its words and its detail line in the bad tone, as its glyph and bar already do.
+time: 2026-12-08T18:34:50.927455+01:00
+custom:
+    Issues: "5967"

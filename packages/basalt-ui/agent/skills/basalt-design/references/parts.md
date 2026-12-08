@@ -30,10 +30,13 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `Callout` (`basalt-ui/page`): an article or reply carries a note, tip, warning or error beside its prose
 - `CardGrid` (`basalt-ui/page`): cards of one kind sit side by side and the column count should follow the space they get
 - `ConnectionIndicator` (`basalt-ui/page`): a live surface shows whether its data is streaming, polling or cut off, in the end slot of the page bar
+- `DividedItem` (`basalt-ui/page`): a row of a `DividedList`
+- `DividedList` (`basalt-ui/page`): rows of mixed nodes (words with chips, a whole paragraph over a meta line, a link of several columns) sit under a heading that already exists
 - `Dock` (`basalt-ui/page`): a record chosen from a list should stay open beside the screen while the reader keeps working in it, on any page
 - `EmptyState` (`basalt-ui/page`): a settled query or a filter left a page or region with nothing to list
 - `Facts` (`basalt-ui/page`): the properties of one record are listed as label and value, such as the body of an inspector in a `PageAside`
 - `FavoriteToggle` (`basalt-ui/page`): a record's page or panel should offer to pin it to the rail
+- `Heading` (`basalt-ui/page`): the heading holds a link, sits in a panel or peek with no frame of its own, or shares its row with nodes a frame's head does not take
 - `InnerNav` (`basalt-ui/page`): a page has named sections or panes the URL should remember (settings, the sections of a record)
 - `OverlayHost` (`basalt-ui/page`): an app opens overlays by key through `defineOverlays`
 - `Page` (`basalt-ui/page`): a route renders a screen: its bar, its sections and an optional aside live under one Page

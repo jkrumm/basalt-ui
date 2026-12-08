@@ -399,7 +399,7 @@ function isMapCallback(fn: Node): boolean {
  */
 const rawHeading = form(
   'raw-heading',
-  'Name the area with Section or PageBar; text-display is the title style',
+  'Name the area with Section or PageBar; a heading no frame draws (a link, a popover title, a record headline) is Heading from basalt-ui/page',
   'An h2 to h4 of long-form text sits inside Prose',
   ({ report }) => {
     const headingTags = new Set<string>()
@@ -1226,7 +1226,7 @@ const rowRuleToken = (opening: Node): string | undefined =>
  */
 const listRows = form(
   'list-rows',
-  'Use RowList from basalt-ui/cards: rows are separated by spacing, with a hairline opt-in',
+  'Use RowList from basalt-ui/cards: rows are separated by spacing, with a hairline opt-in; rows of your own nodes are DividedList from basalt-ui/page',
   'Several columns are DataTable; bars against one scale are BarList; a stream of events is EventList',
   ({ report }) => {
     const fixed = new Set<string>()
