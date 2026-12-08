@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-gates check-pack check-pack-fast check-static gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare release release-dry retain-output sync-self regen merge-guard quality-matrix browser-shell
+.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-gates check-pack check-pack-fast check-static check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare release release-dry retain-output sync-self regen merge-guard quality-matrix browser-shell
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -72,12 +72,31 @@ endif
 # otherwise serve them. The pack test runs only when the diff can change the tarball (scripts/pack-select.ts), the selection
 # here and the test as its own step. CI's `gate` job runs it on every pull request head.
 check-fast: ## Local check for a lead: static gates, builds, the unit tests the branch reaches, pack-test when the diff can change the tarball; the browser suites run in the pull request's CI
+	@$(MAKE) --no-print-directory check-unwrapped
 	@$(MAKE) --no-print-directory check-fragment
+	@$(MAKE) --no-print-directory check-cheap
 	@$(call slot,build) $(MAKE) --no-print-directory check-build
 	@rm -rf apps/playground/dist apps/expression/dist
 	@$(call slot,static) $(MAKE) --no-print-directory check-static
 	@$(MAKE) --no-print-directory test-fast
 	@$(MAKE) --no-print-directory check-pack-fast
+
+# `check-fast` takes a slot per step. Inside an outer `factory slot run` those are the outer slot's: the whole check is one
+# run, it queues no step, places none on a step host, and a red anywhere books every minute of it as failed. Refused for a
+# lead only: the factory's own dependency fixer runs it slotted and reads the exit code.
+check-unwrapped:
+	@if [ "$$FACTORY_SLOT_ACTIVE" = 1 ] && [ "$$FACTORY_ROLE" = lead ]; then \
+		echo "check-fast takes its own test slots: run \`make check-fast\` bare, not under \`factory slot run\`" >&2; exit 2; fi
+
+# The gates that take about a second and read only the tree, in front of every slot. All of them run, so one red run names
+# every one that is red.
+check-cheap:
+	@rc=0; \
+	bun run fmt:check || rc=1; \
+	bun run check-literals || rc=1; \
+	bun packages/basalt-ui/scripts/check-coverage.ts --check || rc=1; \
+	bun packages/basalt-ui/scripts/check-contract-frozen.ts || rc=1; \
+	exit $$rc
 
 # The release-notes gate (docs/release.md): a feat or fix commit that changes what an app can notice in packages/basalt-ui
 # adds a changie fragment. The commit check is local; the YAML check also runs in CI, independently of git history.
@@ -110,12 +129,16 @@ check-pre:
 	@$(MAKE) --no-print-directory test
 	@$(call slot,build) $(MAKE) --no-print-directory check-playground-builds
 
-# `check-fast`'s static step (project.yaml `steps.static`): the gates after the build, on the package's built dist.
-check-static: check-pre-static check-gates check-playground-builds
+# `check-fast`'s static step (project.yaml `steps.static`): the gates after the build, on the package's built dist. The
+# budgets and the app doctors fail far more often than lint and typecheck and cost less, so they come first.
+check-static: check-pre-first check-gates check-pre-rest check-playground-builds
 
 # The static parts `check` and `check-fast` share.
-check-pre-static:
-	@bun run pre:static
+check-pre-static: check-pre-first check-pre-rest
+check-pre-first:
+	@bun run pre:first
+check-pre-rest:
+	@bun run pre:rest
 check-playground-builds:
 	@bun --filter @basalt-ui/playground build
 	@bun --filter @basalt-ui/expression build
