@@ -37,7 +37,8 @@ export const MAX_PROSE_LINES = 15
 // 45: localise-app (reach-i18n-labels), the catalogue an app binds itself: basalt binds none.
 // 46: reach-canvas's candlestick, a custom series instead of a kind (no public name for a form one page draws).
 // 48: media-card and media-rail, the image card and its sideways rail as compositions instead of two parts.
-export const MAX_RECIPES = 48
+// 49: dated-axis, the shipped `chartLabels.axis` for what waits for a date (a Chain schedule hand-placed its ticks).
+export const MAX_RECIPES = 49
 const REGION_START = /^\s*\/\/ #region recipe:([\w-]+)\s*$/
 const ANY_REGION_START = /^\s*\/\/ #region\b/
 const REGION_END = /^\s*\/\/ #endregion\b/

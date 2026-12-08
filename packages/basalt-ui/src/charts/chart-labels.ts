@@ -107,8 +107,10 @@ function warnDropped(
 }
 
 /**
- * Label measuring and direct-label placement for marks a page draws itself (custom
- * `CartesianChart` marks, a hand-built SVG).
+ * Label measuring, direct-label placement and a numeric or dated axis for marks a page draws itself
+ * (custom `CartesianChart` marks, a hand-built SVG, an HTML track). `axis({ domain, format })` ticks a
+ * `Date` domain at dates and `row(labels)` places an HTML row's labels (recipes `dated-axis`,
+ * `seam-track`).
  *
  * `width(text, { size, weight })` is the text's width in px; `fits(text, box, { pad })` says
  * whether it fits a box; `place(labels, frame, { gap, obstacles })` puts each label on the first of
@@ -122,8 +124,9 @@ function warnDropped(
  * )
  * placed.map((l) => <text key={l.key} x={l.textX} y={l.baselineY} textAnchor={l.textAnchor}>{l.text}</text>)
  *
- * @useWhen a page draws its own marks and needs direct labels that never overlap, or needs to know
- * whether a label fits its segment, with the same answer on the server and in the browser.
+ * @useWhen a page draws its own marks and needs direct labels that never overlap, a dated or numeric
+ * axis under them, or to know whether a label fits its segment, with the same answer on the server and
+ * in the browser.
  * @neverWhen the chart is a shipped kind (it labels itself), or the label is HTML in normal flow
  * that the browser lays out.
  * @instead Lines, Bars, text
