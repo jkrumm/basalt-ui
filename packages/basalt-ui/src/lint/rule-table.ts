@@ -21,7 +21,8 @@ export const PROFILES: readonly Profile[] = ['bridge', 'parts', 'app', 'repo', '
  * Zones a rule can be off in (section 6). Zone A, app code, switches nothing off. Zone B, `bespoke`,
  * is a directory a consumer names in `manifest.bespoke` for a surface it draws itself (a game table):
  * only the forms that deny positioned geometry, hand-drawn marks and a chart package no kind covers
- * are off there.
+ * are off there, plus the bought `require-static-classes`, which preset.ts writes off for the zone
+ * (not from this table: its `zonesOff.bespoke` stays empty).
  */
 export type Zone = 'ejected' | 'seed' | 'vendored' | 'bespoke'
 export const ZONES: readonly Zone[] = ['ejected', 'seed', 'vendored', 'bespoke']

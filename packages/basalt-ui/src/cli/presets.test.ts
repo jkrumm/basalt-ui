@@ -382,7 +382,7 @@ describe('manifest wordModules', () => {
 })
 
 describe('manifest bespoke (zone B)', () => {
-  it('turns off only the geometry and mark forms of primitive-bypass for the directory', () => {
+  it('turns off the geometry and mark forms of primitive-bypass, and require-static-classes, for the directory', () => {
     const overrides = overridesOf(manifest({ bespoke: ['src/table/'] }))
     const zone = overrides.find((o) => o.files.includes('src/table/**'))
     expect(zone).toEqual({
