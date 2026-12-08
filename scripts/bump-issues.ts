@@ -254,8 +254,32 @@ type App = {
   /** Module specifier -> the names imported from it; an empty set is the whole module. */
   imports: Map<string, Set<string>>
   waivers: ReturnType<typeof markersOf>
-  profiles: Profile[]
+  installs: Install[]
   hasInstallManifest: boolean
+}
+
+/** A directory of the app (repo-relative) `migrate` runs in, and the profile it takes there. */
+type Install = { dir: string; profile: Profile }
+
+/**
+ * Where `migrate` runs: each install's directory, or the 3.x packages under it when it pins none itself (only those hold
+ * the local bin) or holds a package of another major (the scan would take its code in). With no install manifest, the
+ * app profile holds the widest row set.
+ */
+function installsOf(
+  declared: readonly Install[],
+  pinned: readonly string[],
+  others: readonly string[],
+): Install[] {
+  const installs: readonly Install[] =
+    declared.length > 0 ? declared : [{ dir: '.', profile: 'app' }]
+  return installs.flatMap(({ dir, profile }) => {
+    const below = (at: string): boolean => at !== dir && (dir === '.' || at.startsWith(`${dir}/`))
+    // A package with an install of its own is run by that one.
+    const under = pinned.filter((p) => below(p) && !declared.some((i) => i.dir === p))
+    const here = pinned.includes(dir) && !others.some(below)
+    return (here || under.length === 0 ? [dir] : under).map((at) => ({ dir: at, profile }))
+  })
 }
 
 /** The default branch on origin, else HEAD (a repo with no remote). */
@@ -355,9 +379,12 @@ export function readApp(repo: string, work: string): (App & { stale: boolean }) 
   const installManifests = files.filter(
     (f) => f === '.basalt/manifest.json' || f.endsWith('/.basalt/manifest.json'),
   )
-  const profiles = installManifests.map(
-    (f) => (JSON.parse(readFileSync(join(dir, f), 'utf8')) as { profile?: string }).profile,
-  )
+  // A 2.x manifest names no profile.
+  const declared = installManifests.flatMap((f) => {
+    const parsed = JSON.parse(readFileSync(join(dir, f), 'utf8')) as { profile?: string }
+    const profile = PROFILES.find((p) => p === parsed.profile)
+    return profile === undefined ? [] : [{ dir: dirname(dirname(f)), profile }]
+  })
   return {
     repo: basename(repo),
     dir,
@@ -368,7 +395,11 @@ export function readApp(repo: string, work: string): (App & { stale: boolean }) 
     waivers: files
       .filter((f) => WAIVER_SOURCE.test(f))
       .flatMap((f) => markersOf(f, readFileSync(join(dir, f), 'utf8'))),
-    profiles: PROFILES.filter((p) => profiles.includes(p)),
+    installs: installsOf(
+      declared,
+      manifests.map((f) => dirname(f)),
+      others,
+    ),
     hasInstallManifest: installManifests.length > 0,
     stale,
   }
@@ -422,8 +453,7 @@ function migrationItems(app: App, shipped: Shipped, release: Release): string[] 
   const found = new Set<string>()
   const fresh = (since: string | undefined): boolean =>
     since !== undefined && newerThan(since, release.from)
-  // With no install manifest, the app profile holds the widest row set.
-  for (const profile of app.profiles.length > 0 ? app.profiles : (['app'] as const)) {
+  for (const profile of new Set(app.installs.map((i) => i.profile))) {
     const report = buildReport({ from: release.from, profile }, app.dir, shipped.pkgRoot)
     for (const row of report.rows) {
       if (fresh(row.since)) found.add(`migration row ${row.id}: ${row.from} at ${row.at[0]}`)
@@ -477,12 +507,20 @@ function factsFor(
 ): Facts {
   const rows = found.migrations.length > 0 ? found.migrations.join('; ') : 'none matched this app'
   const waivers = found.waivers.length > 0 ? found.waivers.join('; ') : 'none cited'
+  // From the repo root, as written: `--from` and `--profile` are required.
+  const migrate = (flags: string): string =>
+    app.installs
+      .map(({ dir, profile }) => {
+        const cd = dir === '.' ? '' : `cd ${dir} && `
+        return `\`${cd}node_modules/.bin/basalt-ui migrate --from ${since} --profile ${profile}${flags}\``
+      })
+      .join(' and ')
   const steps = [
     `Pin basalt-ui ${version} in ${app.manifests.join(', ')} and update the lock with bun install, then bun install --frozen-lockfile: the installed package, not only the manifest, is ${version}.`,
     ...(app.hasInstallManifest
       ? ['basalt-ui sync in each install, then basalt-ui doctor until green.']
       : []),
-    `Migrations (basalt-ui migrate --from ${since} --profile <profile>): ${rows}.`,
+    `Migrations (${migrate('')}): ${rows}.`,
     `Drop the waivers this release fixed: ${waivers}.`,
     'make check, then deploy.',
   ]
@@ -490,7 +528,7 @@ function factsFor(
     why: `basalt-ui ${version} is on npm and is relevant to this app (it pins ${app.pin}): ${found.all.join('; ')}.`,
     what: app.manifests.join(', '),
     change: steps.map((step, index) => `${index + 1}. ${step}`).join('\n'),
-    acceptance: `node_modules/basalt-ui/package.json reads ${version} in every install; ${app.hasInstallManifest ? 'basalt-ui doctor passes; ' : ''}basalt-ui migrate --check passes; make check passes; the app is deployed and verified.`,
+    acceptance: `node_modules/basalt-ui/package.json reads ${version} in every install; ${app.hasInstallManifest ? 'basalt-ui doctor passes; ' : ''}each of these exits 0 from the repo root: ${migrate(' --check')}; make check passes; the app is deployed and verified.`,
     decided: 'Bump to exactly this version; a later release amends this Issue: the release step.',
     not: 'A 2.x to 3.x port of another package in the repo: its own Issue.',
   }

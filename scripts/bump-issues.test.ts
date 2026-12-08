@@ -2,11 +2,12 @@
  * `bump-issues.ts` through its public `judge` and `run`, over a small basalt-ui repo with two tags and app repos with no
  * remote: each relevance rule, who counts as an app, and one open bump Issue per repo. No factory call leaves the test.
  */
-import { afterAll, describe, expect, it } from 'bun:test'
+import { afterAll, describe, expect, it, spyOn } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
+import { migrate } from '../packages/basalt-ui/src/cli/migrate/index'
 import { Forbidden, TITLE, judge, pinned3, run, signalTitle } from './bump-issues'
 import type { Facts, Factory, SignalAnswer, Verdict } from './bump-issues'
 
@@ -298,7 +299,7 @@ describe('filing', () => {
     expect(bare).not.toContain('sync')
     expect(bare).not.toContain('doctor')
     expect(bare).toContain('2. Migrations')
-    expect(bare).toContain('basalt-ui migrate --check passes')
+    expect(bare).toContain('basalt-ui migrate --from 3.0.0 --profile app --check')
     for (const repo of ['root', 'nested']) {
       const text = calls.find((call) => call.repo === repo)?.text ?? ''
       expect(text).toContain('agent layer changed (needs sync)')
@@ -329,6 +330,51 @@ describe('filing', () => {
     expect(verdicts.get('web')?.matched.join()).not.toContain('ui/button')
     expect(verdicts.get('web')?.facts?.why).toContain('ui/button')
     expect(verdicts.get('web')?.facts?.change).toContain('--from 3.0.0')
+  })
+
+  it('writes a migrate command that runs as written and passes on an app no row matches', () => {
+    const options = world(BUTTON_CHANGE, app)
+    const acceptance = verdictsOf(options).get('web')?.facts?.acceptance ?? ''
+    const [, dir = '', flags = ''] =
+      /`cd (\S+) && node_modules\/\.bin\/basalt-ui migrate ([^`]+)`/.exec(acceptance) ?? []
+    expect(flags).toBe('--from 3.0.0 --profile app --check')
+    const cwd = join(options.root, 'web', dir)
+    const report = spyOn(console, 'log').mockImplementation(() => {})
+    try {
+      expect(migrate(flags.split(' '), cwd, join(import.meta.dirname, '..', PKG))).toBe(0)
+    } finally {
+      report.mockRestore()
+    }
+  })
+
+  it.each([
+    ['.', ['apps/web']],
+    ['apps/web', ['apps/web']],
+  ])('runs migrate with the profile of the install at %s where the bin is', (install, dirs) => {
+    const extra = { [join(install, '.basalt/manifest.json')]: '{"profile":"parts"}' }
+    const options = world(BUTTON_CHANGE, { web: { ...imports('Button'), extra } })
+    const acceptance = verdictsOf(options).get('web')?.facts?.acceptance ?? ''
+    for (const dir of dirs) {
+      expect(acceptance).toContain(
+        `\`cd ${dir} && node_modules/.bin/basalt-ui migrate --from 3.0.0 --profile parts --check\``,
+      )
+    }
+  })
+
+  it.each([
+    ['an install at the root', { '.basalt/manifest.json': '{"profile":"app"}' }],
+    ['no install manifest', {}],
+  ])('keeps migrate out of a package on another major, with %s', (_, installs) => {
+    const pin = (version: string): string => `{"dependencies":{"basalt-ui":"${version}"}}`
+    const extra = {
+      ...installs,
+      'package.json': pin('3.0.0'),
+      'apps/old/package.json': pin('2.29.0'),
+    }
+    const options = world(BUTTON_CHANGE, { web: { ...imports('Button'), extra } })
+    const acceptance = verdictsOf(options).get('web')?.facts?.acceptance ?? ''
+    expect(acceptance).toContain('`cd apps/web && node_modules/.bin/basalt-ui migrate')
+    expect(acceptance).not.toContain('`node_modules/.bin/basalt-ui migrate')
   })
 
   it('reads a merge into an open Issue as done', () => {
