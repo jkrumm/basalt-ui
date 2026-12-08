@@ -209,7 +209,7 @@ and density is the `data-density` attribute (§ Runtime attributes).
 | Meta, caption | `xs` 12 / 16 line; `micro` 11 mono uppercase +0.06em faint; `nano` 10 only inside drawn objects                                             |
 | Hero figure   | `kpi` 22, proportional sans 500, lining, -0.02em; page headline is the `h1` 26 recipe, not a token                                          |
 | Controls      | `ctl` 32, 44 under coarse pointers; dense 28 tier for toolbars at fine pointers only; nav row 32                                            |
-| Aside         | 300 (D53)                                                                                                                                   |
+| Aside         | 360 by default; 320, 480 and 640 are the other sanctioned widths                                                                            |
 
 ## Expression and review
 
