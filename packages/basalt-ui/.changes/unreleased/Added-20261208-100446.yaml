@@ -1,5 +1,5 @@
 kind: Added
-body: RowList items take labelLines to wrap a label onto several lines or show it in full.
+body: '`RowList` items take `labelLines` to wrap a label onto several lines or show it in full.'
 time: 2026-12-08T10:04:46.754073+01:00
 custom:
     Issues: "5791"
