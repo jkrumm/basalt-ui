@@ -31,6 +31,11 @@ function recipes(target: string, args: readonly string[] = [], path = process.en
   return out.stdout
 }
 
+function unwrapped(slot: string, role: string): number | null {
+  const env = { ...process.env, MAKEFLAGS: '', FACTORY_SLOT_ACTIVE: slot, FACTORY_ROLE: role }
+  return spawnSync('make', ['--no-print-directory', 'check-unwrapped'], { cwd: ROOT, env }).status
+}
+
 const BROWSER_SUITES: readonly [string, RegExp][] = [
   ['layout', /test:layout|tests\/layout\/bunfig\.toml/],
   ['quality matrix', /tests\/quality\/matrix/],
@@ -62,6 +67,37 @@ describe('the check tiers', () => {
     }
   })
 
+  test('check-fast runs its one-second gates in front of the build', () => {
+    const fast = recipes('check-fast')
+    const build = fast.indexOf('cd packages/basalt-ui && bun run build')
+    for (const gate of [
+      'bun run fmt:check',
+      'bun run check-literals',
+      'check-coverage.ts',
+      'check-contract-frozen.ts',
+    ]) {
+      const at = fast.indexOf(gate)
+      expect({ gate, before: at > -1 && at < build }).toEqual({ gate, before: true })
+    }
+  })
+
+  test('the static step runs the budgets and the app doctors before lint and typecheck', () => {
+    const step = recipes('check-static')
+    const rest = step.indexOf('bun run pre:rest')
+    for (const gate of ['bun run pre:first', 'sync > /dev/null']) {
+      const at = step.indexOf(gate)
+      expect({ gate, before: at > -1 && at < rest }).toEqual({ gate, before: true })
+    }
+  })
+
+  // inside an outer slot the whole check is one run, and a red anywhere books all of it as failed
+  test('check-fast refuses a lead that wraps it in a slot, and nobody else', () => {
+    expect(recipes('check-fast')).toContain('check-fast takes its own test slots')
+    expect(unwrapped('1', 'lead')).not.toBe(0)
+    expect(unwrapped('', 'lead')).toBe(0)
+    expect(unwrapped('1', '')).toBe(0)
+  })
+
   test('check-fast runs the pack test only when scripts/pack-select.ts says the diff can change the tarball', () => {
     expect(recipes('check-fast')).toContain('check-pack-fast')
     expect(recipes('check-pack-fast')).toContain('scripts/pack-select.ts')
@@ -88,14 +124,14 @@ describe('the check tiers', () => {
     const fast = recipes('check-fast')
     const removed = fast.indexOf('rm -rf apps/playground/dist apps/expression/dist')
     expect(removed).toBeGreaterThan(-1)
-    expect(fast.indexOf('bun run pre:static')).toBeGreaterThan(removed)
+    expect(fast.indexOf('bun run pre:first')).toBeGreaterThan(removed)
   })
 
   test('check-fast builds the package here, before the static step reads its dist', () => {
     const fast = recipes('check-fast')
     const build = fast.indexOf('cd packages/basalt-ui && bun run build')
     expect(build).toBeGreaterThan(-1)
-    expect(fast.indexOf('bun run pre:static')).toBeGreaterThan(build)
+    expect(fast.indexOf('bun run pre:first')).toBeGreaterThan(build)
   })
 
   test('check runs the pack test whole', () => {
