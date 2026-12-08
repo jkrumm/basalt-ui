@@ -85,6 +85,14 @@ function observeWidth(el: HTMLElement | null, notify: () => void): () => void {
 
 const readServer = (): boolean => false
 
+/**
+ * `fill="last"`: the last block's basis is the floor, it grows over the free height and never shrinks;
+ * `min-height: auto` keeps taller content from being cut. The spans and inputs a popup leaves in the
+ * flow (focus guards) are no block. A `Section` hands the height on to its body.
+ */
+const FILL_LAST =
+  '[&>:nth-last-child(1_of_:not(span,input,template,[hidden]))]:flex-[1_0_var(--page-fill-min,20rem)] [&>[data-slot=section]:nth-last-child(1_of_:not(span,input,template,[hidden]))>:last-child]:flex-1'
+
 type FillStyle = CSSProperties & { '--page-fill-min'?: string }
 
 /**
@@ -103,6 +111,13 @@ type FillStyle = CSSProperties & { '--page-fill-min'?: string }
  * surface's edges under the band, with no card around it. A list, a split page and a canvas fill; a
  * dashboard, a form and a settings page keep the padded default.
  *
+ * `fill="last"` is for a padded page whose last part should reach the bottom (a chart under tabs and a
+ * line of facts): the parts above keep their own height and the last block takes what is left, with the
+ * gutter below it, at least 320 px (`fill={{ last: true, min: 480 }}` sets the floor). Content taller
+ * than that grows the page, which scrolls. A `ChartCard height="fill"` takes the block as it is, alone
+ * or under a `Section`; inside a hand-built block, pass the height down with `flex flex-col` on each
+ * box and `flex-1` on the one that grows. It needs a parent with a height, which `AppShell` has.
+ *
  * @useWhen a route renders a screen: its bar, its sections and an optional aside live under one Page
  * @neverWhen the screen is a long-form article (use ArticleLayout) or only a fragment of a screen (use Section)
  * @instead ArticleLayout, SettingsLayout
@@ -111,6 +126,12 @@ type FillStyle = CSSProperties & { '--page-fill-min'?: string }
  * <Page area="runs" fill>
  *   <PageBar title="Runs" actions={[{ id: 'new', label: 'New run', primary: true, onClick: create }]} />
  *   <Section title="Latency">…</Section>
+ * </Page>
+ *
+ * @example
+ * <Page area="depot" fill="last">
+ *   <PageBar title="Depot" />
+ *   <ChartCard title="Price" height="fill" chart={(box) => <Lines height={box.height} {...price} />} />
  * </Page>
  *
  * @example
@@ -144,7 +165,8 @@ export function Page({ area, fill, landmark, children }: PageProps): ReactElemen
     readServer,
   )
   const Root = landmark === true && host === null ? 'main' : 'div'
-  const filled = fill !== undefined && fill !== false
+  const last = fill === 'last' || (typeof fill === 'object' && fill.last === true)
+  const filled = !last && fill !== undefined && fill !== false
   const min = typeof fill === 'object' ? fill.min : undefined
   const style: FillStyle | undefined =
     min === undefined ? undefined : { '--page-fill-min': `${min}px` }
@@ -166,6 +188,8 @@ export function Page({ area, fill, landmark, children }: PageProps): ReactElemen
             // Sticky content clears the band only while the band itself sticks.
             'has-[[data-slot=page-bar][data-sticky]]:[--basalt-page-sticky-top:var(--basalt-page-bar-h,0px)]',
             filled && 'h-full min-h-(--page-fill-min,0px)',
+            // At least the surface's height, never a fixed one: a block that does not fit grows the page.
+            last && 'min-h-full',
           )}
         >
           <div
@@ -179,6 +203,7 @@ export function Page({ area, fill, landmark, children }: PageProps): ReactElemen
               filled
                 ? 'min-h-0 gap-0 p-0 [&>[data-slot=page-bar]]:m-0'
                 : 'gap-4 p-(--basalt-page-gutter)',
+              last && FILL_LAST,
             )}
           >
             {children}

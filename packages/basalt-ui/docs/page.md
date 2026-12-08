@@ -20,7 +20,7 @@ that keep it to one `PageBar` and one `PageAside`.
 ```ts
 Page({ area, fill, landmark, children }: PageProps): ReactElement
   area?: string  // Scopes commands
-  fill?: boolean | { min: number; }  // Fills the work surface: a definite height, no gutter and no gap, so the one main part (a table, a split page, a canvas) meets the surface's edges; `{ min }` keeps a floor in px
+  fill?: boolean | "last" | { min: number; last?: boolean; }  // `true` fills the work surface (a definite height, no gutter, no gap: one main part such as a table or canvas meets its edges, `{ min }` keeps a floor in px); `'last'` keeps the padded page and gives its last block the height left over, at least 320 px or `{ last: true, min }`, then scrolls
   landmark?: boolean  // Renders `<main>` with no `PageHost`
   children?: ReactNode
 ```
@@ -33,6 +33,15 @@ Page({ area, fill, landmark, children }: PageProps): ReactElement
 <Page area="runs" fill>
   <PageBar title="Runs" actions={[{ id: 'new', label: 'New run', primary: true, onClick: create }]} />
   <Section title="Latency">…</Section>
+</Page>
+```
+
+## Example
+
+```tsx
+<Page area="depot" fill="last">
+  <PageBar title="Depot" />
+  <ChartCard title="Price" height="fill" chart={(box) => <Lines height={box.height} {...price} />} />
 </Page>
 ```
 

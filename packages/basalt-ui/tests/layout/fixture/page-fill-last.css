@@ -1,0 +1,10 @@
+/*
+ * The `page-fill-last` fixture's Tailwind v4 entry, compiled by `page-fill-last.layout.test.ts` into
+ * a temp directory; nothing generated lands in the repo.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './page-fill-last-fixture.tsx';
+@source '../../../src/page/{page,section}.tsx';
+@source '../../../src/charts/**/*.tsx';
+@source '../../../src/ui/card.tsx';
+@source '../../../src/core/{frame-head,info-hint}.tsx';
