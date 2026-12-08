@@ -400,6 +400,15 @@ describe('EventList dated records with a target', () => {
     expect(opened).toBe(1)
   })
 
+  test('an outside web link opens in a new tab', () => {
+    const { getByRole } = draw({
+      items: [{ ...entry, href: 'https://example.com/journal/1' }],
+    })
+    const link = getByRole('link', { name: 'Bowline' })
+    expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+  })
+
   test('an image with no name draws the face alone', () => {
     const { container } = draw({
       items: [{ ...entry, actor: { src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' } }],
