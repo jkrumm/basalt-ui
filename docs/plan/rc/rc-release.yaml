@@ -1,0 +1,23 @@
+title: "Release basalt-ui 3.0.0: the readiness page, the owner's go, make release, verify"
+kind: chore
+seat:
+  tier: opus
+  effort: high
+  why: the first publish of the major, owner-gated
+repo: basalt-ui
+checkpoint: gate
+needs:
+  - '#4303'
+  - '#4306'
+  - '#4307'
+  - '#4308'
+  - '#4309'
+  - '#4310'
+  - '#4311'
+  - '#4312'
+  - '#4313'
+  - '#4314'
+  - '#4315'
+  - '#4316'
+facts:
+  brief: docs/v3/issues/rc/rc-release.json
