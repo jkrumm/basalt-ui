@@ -122,7 +122,7 @@ describe('relevance', () => {
     const change = { [`${PKG}/agent/rules/basalt.md`]: 'a new rule\n' }
     const verdicts = verdictsOf(world(change, { one: {}, two: imports('useTheme') }))
     expect(relevant(verdicts)).toEqual(['one', 'two'])
-    expect(verdicts.get('one')?.matched.join()).toContain('needs sync')
+    expect(verdicts.get('one')?.matched.join()).not.toContain('sync')
   })
 
   it('takes the app a new migration row touches', () => {
@@ -216,7 +216,14 @@ describe('apps', () => {
   })
 })
 
-type Call = { verb: string; repo: string; key?: string; facts?: Facts; title?: string }
+type Call = {
+  verb: string
+  repo: string
+  key?: string
+  facts?: Facts
+  title?: string
+  text?: string
+}
 
 const FILED: SignalAnswer = { outcome: 'filed', detail: 'new', issue: 'issue_9', reason: null }
 
@@ -245,8 +252,8 @@ function fakeFactory(
     amend: (id, facts) => {
       calls.push({ verb: 'amend', repo: id, facts })
     },
-    signal: (repo, title) => {
-      calls.push({ verb: 'signal', repo, title })
+    signal: (repo, title, text) => {
+      calls.push({ verb: 'signal', repo, title, text })
       return answer
     },
   }
@@ -276,6 +283,31 @@ describe('filing', () => {
     const { factory, calls } = fakeFactory([], true)
     expect(run({ ...world(BUTTON_CHANGE, app), dryRun: false }, factory, silent)).toBe(true)
     expect(calls.map((c) => [c.verb, c.repo])).toEqual([['signal', 'web']])
+  })
+
+  it('asks for sync and doctor only when a tracked install manifest exists', () => {
+    const change = { [`${PKG}/agent/rules/basalt.md`]: 'a new rule\n' }
+    const apps = {
+      bare: {},
+      root: { extra: { '.basalt/manifest.json': '{}' } },
+      nested: { extra: { 'apps/web/.basalt/manifest.json': '{"profile":"app"}' } },
+    }
+    const { factory, calls } = fakeFactory([], true)
+    expect(run({ ...world(change, apps), dryRun: false }, factory, silent)).toBe(true)
+    const bare = calls.find((call) => call.repo === 'bare')?.text ?? ''
+    expect(bare).not.toContain('sync')
+    expect(bare).not.toContain('doctor')
+    expect(bare).toContain('2. Migrations')
+    expect(bare).toContain('basalt-ui migrate --check passes')
+    for (const repo of ['root', 'nested']) {
+      const text = calls.find((call) => call.repo === repo)?.text ?? ''
+      expect(text).toContain('agent layer changed (needs sync)')
+      expect(text).toContain(
+        '2. basalt-ui sync in each install, then basalt-ui doctor until green.',
+      )
+      expect(text).toContain('basalt-ui doctor passes')
+      expect(text).toContain('3. Migrations')
+    }
   })
 
   it('files nothing on a dry run, and prints the verdict and the facts', () => {
