@@ -5,12 +5,12 @@
  */
 import { useRouter } from '@tanstack/react-router'
 import { lazy, Suspense, useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, ReactElement, ReactNode } from 'react'
 import { requestMainFocus } from '../../common/focus'
+import { cn } from '../../core/cn'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
 import { Autocomplete, AutocompleteInput } from '../../ui/combobox'
 import { useSizeClass } from '../../page/use-size-class'
-import { Badge } from '../../ui/badge'
 import { Button } from '../../ui/button'
 import { Dialog, DialogContent } from '../../ui/dialog'
 import { useSheetPresent } from '../../ui/overlay-presenter'
@@ -24,7 +24,7 @@ import { LabelText } from '../../core/label-text'
 import type { CommandPaletteProps } from './command-palette'
 import { SHELL_TOGGLE_RAIL, commandLabel, groupName, paletteName } from './define-commands'
 import { openResult, rememberRecent, useSourceRows } from './palette-sources'
-import type { PaletteSource, ShownResult } from './palette-sources'
+import type { PaletteRow, PaletteSource, ShownResult } from './palette-sources'
 import { defaultRank } from './rank'
 import type { PaletteItem } from './rank'
 import { groupOf } from './shortcut-rows'
@@ -45,12 +45,15 @@ function focusSearch(): HTMLElement | null {
   return document.querySelector<HTMLElement>('[data-slot="command-palette"] input')
 }
 
-/** A source row's result with the source it came from. */
-type SourceHit = { source: PaletteSource; result: ShownResult }
+/** A record row (a source's result, or a row of an app group) as the list draws and chooses it. */
+type RecordRow = {
+  row: Pick<ShownResult, 'kind' | 'reference' | 'actions'>
+  choose: () => void
+}
 
 type CommandPaletteViewProps = Pick<
   CommandPaletteProps,
-  'rank' | 'placeholder' | 'present' | 'sources'
+  'rank' | 'placeholder' | 'present' | 'sources' | 'groups'
 > & {
   open: boolean
   setOpen: (open: boolean) => void
@@ -71,6 +74,7 @@ export function CommandPaletteView({
   placeholder,
   present,
   sources = NO_SOURCES,
+  groups,
 }: CommandPaletteViewProps): ReactElement {
   const t = useMessages(shell, common)
   const router = useRouter()
@@ -108,14 +112,24 @@ export function CommandPaletteView({
     queueMicrotask(() => void item.run())
   }
 
-  const chooseResult = ({ source, result }: SourceHit): void => {
-    rememberRecent(router, source, result)
-    setRecentsVersion((version) => version + 1)
+  const openRecord = (to: ShownResult['to']): void => {
     setOpen(false)
     queueMicrotask(() => {
       requestMainFocus()
-      openResult(router, result.to)
+      openResult(router, to)
     })
+  }
+
+  const chooseResult = (source: PaletteSource, result: ShownResult): void => {
+    rememberRecent(router, source, result)
+    setRecentsVersion((version) => version + 1)
+    openRecord(result.to)
+  }
+
+  const chooseRow = (row: PaletteRow): void => {
+    if (row.run === undefined) return openRecord(row.to)
+    setOpen(false)
+    queueMicrotask(() => void row.run())
   }
 
   const runAction = (action: Action): void => {
@@ -130,8 +144,7 @@ export function CommandPaletteView({
   // Mod+Enter runs the first action of the highlighted result, before Base UI reads it as a choice.
   const onKeyDownCapture = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
     if (event.key !== 'Enter' || !(isApplePlatform() ? event.metaKey : event.ctrlKey)) return
-    const hit = resultByValue.get(String(highlighted.current))
-    const action = hit?.result.actions?.[0]
+    const action = records.get(String(highlighted.current))?.row.actions?.[0]
     if (action === undefined) return
     event.preventDefault()
     event.stopPropagation()
@@ -140,26 +153,35 @@ export function CommandPaletteView({
 
   const byId = new Map(rows.map((item) => [item.id, item]))
   const sourceRows = useSourceRows(sources, query, open, recentsVersion)
-  const resultByValue = new Map<string, SourceHit>()
+  const records = new Map<string, RecordRow>()
+  const appGroups: ListGroup<string>[] = []
+  for (const group of open ? (groups?.(query.trim()) ?? []) : []) {
+    const options = group.rows.map((row) => {
+      const value = `group:${group.label}:${row.id}`
+      records.set(value, { row, choose: () => chooseRow(row) })
+      return toRecordOption(value, row)
+    })
+    if (options.length > 0) appGroups.push({ label: group.label, options })
+  }
   const sourceGroups: ListGroup<string>[] = []
   for (const { source, results } of sourceRows) {
-    const options = results.map((result): ListOption<string> => {
+    const options = results.map((result) => {
       const value = `source:${source.id}:${result.id}`
-      resultByValue.set(value, { source, result })
-      return {
-        value,
-        label: result.title,
-        ...(result.detail !== undefined && { description: result.detail }),
-        ...(result.icon !== undefined && { icon: result.icon }),
-      }
+      records.set(value, { row: result, choose: () => chooseResult(source, result) })
+      return toRecordOption(value, result)
     })
     if (options.length > 0) sourceGroups.push({ label: source.label, options })
   }
   const list = useOptionList({
-    source: [...toListItems(rows), ...sourceGroups],
+    source: [...appGroups, ...toListItems(rows), ...sourceGroups],
     query: '',
     open,
   })
+  // A column is reserved on every row once one listed row fills it, so the codes and nouns align.
+  const shownRows = [...records.values()].map((record) => record.row)
+  const referenceColumn = shownRows.some((row) => row.reference !== undefined)
+  const kindColumn =
+    shownRows.some((row) => row.kind !== undefined) || rows.some((row) => row.kind !== undefined)
   const highlight = useListHighlight()
   const shown = useOpenAfterMount(open)
   const sizeClass = useSizeClass()
@@ -202,15 +224,28 @@ export function CommandPaletteView({
             virtual={undefined}
             checked={false}
             trailing={(option) => {
-              const hit = resultByValue.get(option.value)
-              if (hit !== undefined)
-                return <ResultTrailing result={hit.result} onAction={runAction} />
-              const steps = byId.get(option.value)?.steps ?? []
-              return steps.length > 0 ? <ChordKeys steps={steps} /> : null
+              const record = records.get(option.value)
+              const command = record === undefined ? byId.get(option.value) : undefined
+              const steps = command?.steps ?? []
+              return (
+                <RowTrailing
+                  actions={record?.row.actions}
+                  reference={
+                    record?.row.reference ??
+                    (steps.length > 0 ? <ChordKeys steps={steps} /> : undefined)
+                  }
+                  kind={record === undefined ? command?.kind : record.row.kind}
+                  referenceColumn={referenceColumn}
+                  kindColumn={kindColumn}
+                  // The sheet is too narrow for fixed columns: its cells take their own width.
+                  aligned={!phoneSheet}
+                  onAction={runAction}
+                />
+              )
             }}
             onRowClick={(option) => {
-              const hit = resultByValue.get(option.value)
-              if (hit !== undefined) return chooseResult(hit)
+              const record = records.get(option.value)
+              if (record !== undefined) return record.choose()
               const item = byId.get(option.value)
               if (item !== undefined) choose(item)
             }}
@@ -247,19 +282,42 @@ export function CommandPaletteView({
   )
 }
 
-/** A result row's end: its kind as a chip, then one small ghost button per action. */
-function ResultTrailing({
-  result,
+/** A record as a list option: its title, with the detail line and icon when it has them. */
+function toRecordOption(
+  value: string,
+  row: Pick<ShownResult, 'title' | 'detail' | 'icon'>,
+): ListOption<string> {
+  return {
+    value,
+    label: row.title,
+    ...(row.detail !== undefined && { description: row.detail }),
+    ...(row.icon !== undefined && { icon: row.icon }),
+  }
+}
+
+/**
+ * A row's end: one small ghost button per action, then the reference column (a record's code or a
+ * command's keys), then the kind column.
+ */
+function RowTrailing({
+  actions,
+  reference,
+  kind,
+  referenceColumn,
+  kindColumn,
+  aligned,
   onAction,
 }: {
-  result: ShownResult
+  actions: readonly Action[] | undefined
+  reference: ReactNode
+  kind: string | undefined
+  referenceColumn: boolean
+  kindColumn: boolean
+  aligned: boolean
   onAction: (action: Action) => void
-}): ReactElement | null {
-  const { kind, actions } = result
-  if (kind === undefined && (actions === undefined || actions.length === 0)) return null
+}): ReactElement {
   return (
     <>
-      {kind !== undefined && <Badge>{kind}</Badge>}
       {actions?.map((action) => (
         <Button
           key={action.id}
@@ -274,6 +332,32 @@ function ResultTrailing({
           <LabelText label={action.label} />
         </Button>
       ))}
+      {referenceColumn ? (
+        <span
+          data-slot="command-palette-reference"
+          className={cn('shrink-0 font-mono text-xs text-muted-foreground', aligned && 'min-w-28')}
+        >
+          {/* A code is cut at the column's width; a command's keys widen it instead. */}
+          {typeof reference === 'string' ? (
+            <span className="block max-w-28 truncate">{reference}</span>
+          ) : (
+            reference
+          )}
+        </span>
+      ) : (
+        reference
+      )}
+      {kindColumn && (
+        <span
+          data-slot="command-palette-kind"
+          className={cn(
+            'shrink-0 truncate text-right text-xs text-muted-foreground',
+            aligned ? 'w-20' : 'max-w-20',
+          )}
+        >
+          {kind}
+        </span>
+      )}
     </>
   )
 }

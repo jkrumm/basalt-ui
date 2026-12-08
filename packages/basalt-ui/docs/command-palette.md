@@ -5,7 +5,7 @@ never when: 'the app has a handful of screens and no actions (the rail is the wh
 instead: [AppShell]
 subpath: basalt-ui/shell
 peers: ['@tanstack/react-router']
-slots: [command-palette, command-palette-list]
+slots: [command-palette, command-palette-kind, command-palette-list, command-palette-reference]
 ---
 
 # CommandPalette
@@ -17,11 +17,13 @@ top layer: the palette, never the dialog it was opened over. Mount it once, insi
 so `shell.toggle-rail` has a rail to toggle and the nav is registered. It is the app's one
 palette: while an `AppShell` is mounted, `BasaltProvider` mounts no Spotlight of its own. Hand
 the shell's search row the same open state (`search={{ onOpen }}`, as in the example).
+Lists the app fills itself ('Recent', 'This page') go in `groups`, drawn first, each row with an
+icon, a `reference` and a `kind` column; never compose a command list of your own for them.
 
 ## Signature
 
 ```ts
-CommandPalette({ commands, rank, open: openProp, onOpenChange, placeholder, present, sources, }: CommandPaletteProps): ReactElement
+CommandPalette({ commands, rank, open: openProp, onOpenChange, placeholder, present, sources, groups, }: CommandPaletteProps): ReactElement
   commands: CommandSet
   rank?: RankFn  // Orders and filters the rows for a query
   open?: boolean  // Controlled state, for `AppShell search={{ onOpen }}`; without it the palette keeps its own
@@ -29,9 +31,10 @@ CommandPalette({ commands, rank, open: openProp, onOpenChange, placeholder, pres
   placeholder?: string
   present?: OverlayPresent  // How it opens: `auto` is a full-height sheet with the field on top on a phone (compact width, coarse pointer) and the centred dialog elsewhere; `popup` and `sheet` force one
   sources?: readonly PaletteSource[]  // Record search beside the commands: one group per source, after the command and nav groups, in this order and headed by the source's `label`
+  groups?: (query: string) => readonly PaletteGroup[]  // The app's own groups ('Recent', 'This page'), before the command groups
 ```
 
-`PaletteSource` import from `basalt-ui/shell`: `import type { PaletteSource } from 'basalt-ui/shell'`.
+`PaletteGroup`, `PaletteSource` import from `basalt-ui/shell`: `import type { PaletteGroup, PaletteSource } from 'basalt-ui/shell'`.
 
 ## Example
 
@@ -40,6 +43,17 @@ CommandPalette({ commands, rank, open: openProp, onOpenChange, placeholder, pres
   <Outlet />
   <CommandPalette commands={COMMANDS} open={open} onOpenChange={setOpen} sources={[SUPPLIERS]} />
 </AppShell>
+```
+
+## Example
+
+```tsx
+<CommandPalette
+  commands={COMMANDS}
+  groups={(query) => [
+    { label: 'This page', rows: pageActions(query).map((a) => ({ id: a.id, title: a.title, kind: 'Action', run: a.run })) },
+  ]}
+/>
 ```
 
 ## Example

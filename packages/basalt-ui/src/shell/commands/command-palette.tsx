@@ -7,7 +7,7 @@ import { currentArea } from './area'
 import { useChordBindings, usePaletteKeys } from './bindings'
 import { SHELL_PALETTE } from './define-commands'
 import type { CommandSet } from './define-commands'
-import type { PaletteSource } from './palette-sources'
+import type { PaletteGroup, PaletteSource } from './palette-sources'
 import type { RankFn } from './rank'
 import { useRunnable } from './runnable'
 import { ShortcutOverlay } from './shortcut-overlay'
@@ -35,6 +35,12 @@ export type CommandPaletteProps = {
    * this order and headed by the source's `label`. See `PaletteSource`.
    */
   sources?: readonly PaletteSource[]
+  /**
+   * The app's own groups ('Recent', 'This page'), before the command groups. Called with the trimmed
+   * query (`''` on opening) while the palette is open; groups and rows are drawn as returned, so the
+   * app filters and orders them, and an empty group is left out.
+   */
+  groups?: (query: string) => readonly PaletteGroup[]
 }
 
 /**
@@ -45,6 +51,8 @@ export type CommandPaletteProps = {
  * so `shell.toggle-rail` has a rail to toggle and the nav is registered. It is the app's one
  * palette: while an `AppShell` is mounted, `BasaltProvider` mounts no Spotlight of its own. Hand
  * the shell's search row the same open state (`search={{ onOpen }}`, as in the example).
+ * Lists the app fills itself ('Recent', 'This page') go in `groups`, drawn first, each row with an
+ * icon, a `reference` and a `kind` column; never compose a command list of your own for them.
  *
  * It also binds every chord of the set: a command fires when its chord is pressed, `enabled()` holds
  * and focus is inside its `area` (or it has none). A chord with no modifier never fires in a text
@@ -63,6 +71,11 @@ export type CommandPaletteProps = {
  * closes the palette, records the recent and opens its `to`. A result's `actions` draw as small
  * trailing buttons, and `Mod+Enter` runs the first action of the highlighted row.
  *
+ * `groups` are lists the app fills itself, drawn first. A row there takes the same icon, `reference`,
+ * `kind`, `detail` and `actions` as a source's result, and opens `to` or calls `run`. Once one
+ * listed row has a `reference` or a `kind`, that column is reserved on every row; a command's keys
+ * sit in the reference column, and a command's `kind` (`defineCommands`) in the kind column.
+ *
  * @useWhen the app has commands, shortcuts or a destination list worth reaching from the keyboard
  * @neverWhen the app has a handful of screens and no actions (the rail is the whole navigation)
  * @instead AppShell
@@ -72,6 +85,14 @@ export type CommandPaletteProps = {
  *   <Outlet />
  *   <CommandPalette commands={COMMANDS} open={open} onOpenChange={setOpen} sources={[SUPPLIERS]} />
  * </AppShell>
+ *
+ * @example
+ * <CommandPalette
+ *   commands={COMMANDS}
+ *   groups={(query) => [
+ *     { label: 'This page', rows: pageActions(query).map((a) => ({ id: a.id, title: a.title, kind: 'Action', run: a.run })) },
+ *   ]}
+ * />
  *
  * @example
  * const SUPPLIERS: PaletteSource = {
@@ -91,6 +112,7 @@ export function CommandPalette({
   placeholder,
   present,
   sources,
+  groups,
 }: CommandPaletteProps): ReactElement {
   const rail = useContext(RailControlProvider)
   const [own, setOwn] = useState(false)
@@ -150,6 +172,7 @@ export function CommandPalette({
             {...(placeholder !== undefined && { placeholder })}
             {...(present !== undefined && { present })}
             {...(sources !== undefined && { sources })}
+            {...(groups !== undefined && { groups })}
           />
         </Suspense>
       )}

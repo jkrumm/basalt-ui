@@ -26,6 +26,8 @@ export type Command = Omit<Extract<Action, { run: unknown }>, 'id' | 'href' | 'l
   area?: string
   /** The palette section it sits under. A function of the locale is read with the provider's. */
   group?: LazyLabel
+  /** A short noun for the palette row's last column ('Command', 'Action'), read like the label. */
+  kind?: LazyLabel
   /** Words the palette also matches besides the label, each read like the label. */
   keywords?: readonly LazyLabel[]
   /** `false` keeps the command out of the palette; the chord still works. Default `true`. */

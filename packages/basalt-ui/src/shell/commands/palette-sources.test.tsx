@@ -16,7 +16,9 @@ import { Page } from '../../page/page'
 import { AppShell } from '../app-shell'
 import { isApplePlatform } from '../../core/chord'
 import { CommandPalette } from './command-palette'
+import type { CommandPaletteProps } from './command-palette'
 import { defineCommands } from './define-commands'
+import type { CommandSet } from './define-commands'
 import { openResult } from './palette-sources'
 import type { PaletteResult, PaletteSource } from './palette-sources'
 import { defineNav, navTarget } from '../../../tests/support/router-nav'
@@ -51,13 +53,24 @@ function press(key: string, init: { mod?: boolean; target?: Element } = {}): voi
   })
 }
 
-async function mount(sources: readonly PaletteSource[]) {
-  const commands = defineCommands({})
+async function mount(
+  sources: readonly PaletteSource[],
+  {
+    groups,
+    commands = defineCommands({}),
+  }: Pick<CommandPaletteProps, 'groups'> & {
+    commands?: CommandSet
+  } = {},
+) {
   const root = createRootRoute({
     component: () => (
       <AppShell nav={NAV} brand={{ name: 'Basalt' }}>
         <Outlet />
-        <CommandPalette commands={commands} sources={sources} />
+        <CommandPalette
+          commands={commands}
+          sources={sources}
+          {...(groups !== undefined && { groups })}
+        />
       </AppShell>
     ),
   })
@@ -249,5 +262,79 @@ describe('openResult', () => {
     openResult(router as never, 'https://example.com/a')
     expect(assign).toHaveBeenCalledWith('https://example.com/a')
     assign.mockRestore()
+  })
+})
+
+/** The text of every row's cell in one column, in row order. */
+const column = (slot: 'reference' | 'kind'): (string | null)[] =>
+  [...document.querySelectorAll('[data-slot="option-row"]')].map(
+    (row) => row.querySelector(`[data-slot="command-palette-${slot}"]`)?.textContent ?? null,
+  )
+
+describe('palette groups', () => {
+  test('lead the commands under their own headings, with a reference and a kind column', async () => {
+    const run = mock(() => {})
+    await mount([], {
+      commands: defineCommands({ reload: { label: 'Reload', kind: 'Command', run: () => {} } }),
+      groups: () => [
+        {
+          label: 'Recent',
+          rows: [
+            {
+              id: '1',
+              title: 'Issue one',
+              reference: '#1',
+              kind: 'Issue',
+              to: navTarget({ to: '/jobs' }),
+            },
+          ],
+        },
+        { label: 'Empty', rows: [] },
+        { label: 'This page', rows: [{ id: '1', title: 'Copy link', kind: 'Action', run }] },
+      ],
+    })
+    press('k', { mod: true })
+    await waitFor(() => expect(labels()).toContain('Issue one'))
+    expect(labels().slice(0, 2)).toEqual(['Issue one', 'Copy link'])
+    expect(screen.getByText('Recent')).toBeTruthy()
+    expect(screen.getByText('This page')).toBeTruthy()
+    expect(screen.queryByText('Empty')).toBeNull()
+    expect(column('reference').slice(0, 2)).toEqual(['#1', ''])
+    expect(column('kind').slice(0, 2)).toEqual(['Issue', 'Action'])
+    expect(column('kind')[labels().indexOf('Reload')]).toBe('Command')
+    await waitFor(() => expect(highlighted()).toBe('Issue one'))
+    fireEvent.click(screen.getByText('Copy link'))
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(1))
+  })
+
+  test('are called with the trimmed query, and a row with `to` navigates and closes', async () => {
+    const asked: string[] = []
+    const { router } = await mount([], {
+      groups: (query) => {
+        asked.push(query)
+        return query === ''
+          ? []
+          : [
+              {
+                label: 'Issues',
+                rows: [{ id: '7', title: `Match ${query}`, to: navTarget({ to: '/jobs' }) }],
+              },
+            ]
+      },
+    })
+    const input = await openAndType('  seven ')
+    await waitFor(() => expect(highlighted()).toBe('Match seven'))
+    expect(asked).toContain('')
+    expect(asked.at(-1)).toBe('seven')
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await waitFor(() => expect(router.state.location.pathname).toBe('/jobs'))
+  })
+
+  test('no row with a reference or a kind: no column is drawn', async () => {
+    await mount([])
+    press('k', { mod: true })
+    await waitFor(() => expect(labels().length).toBeGreaterThan(0))
+    expect(column('reference').every((cell) => cell === null)).toBe(true)
+    expect(column('kind').every((cell) => cell === null)).toBe(true)
   })
 })
