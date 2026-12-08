@@ -144,9 +144,23 @@ function literal(n: ts.Node | undefined): string | undefined {
   return ts.isStringLiteralLike(n) ? n.text : undefined
 }
 
+/** What a `const Name = lazy(…(await import('./file')).Name)` loads; any other declaration is itself. */
+function loadedBy(checker: ts.TypeChecker, decl: ts.Declaration): ts.Declaration {
+  if (!ts.isVariableDeclaration(decl)) return decl
+  const call = decl.initializer
+  if (call === undefined || !ts.isCallExpression(call) || call.expression.getText() !== 'lazy')
+    return decl
+  const name = decl.name.getText()
+  const find = (n: ts.Node): ts.Declaration | undefined =>
+    ts.isPropertyAccessExpression(n) && n.name.text === name
+      ? checker.getSymbolAtLocation(n.name)?.valueDeclaration
+      : ts.forEachChild(n, find)
+  return find(call) ?? decl
+}
+
 /**
  * The declaration a rendered tag draws as part of `part`: `<XView>` a part `X` delegates its drawing
- * to, or a helper component its own file declares and does not export.
+ * to (a `lazy` one included), or a helper component its own file declares and does not export.
  */
 function drawnBy(checker: ts.TypeChecker, n: ts.Node, part: string): ts.Declaration | undefined {
   if (!ts.isJsxOpeningLikeElement(n)) return undefined
@@ -154,7 +168,7 @@ function drawnBy(checker: ts.TypeChecker, n: ts.Node, part: string): ts.Declarat
   if (local === undefined) return undefined
   const symbol = local.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(local) : local
   const decl = symbol.valueDeclaration
-  if (n.tagName.getText() === `${part}View`) return decl
+  if (n.tagName.getText() === `${part}View`) return decl && loadedBy(checker, decl)
   const isHelper =
     decl !== undefined &&
     ts.isFunctionDeclaration(decl) &&

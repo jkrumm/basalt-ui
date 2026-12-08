@@ -1,0 +1,5 @@
+{
+  "by": 5850,
+  "consumer": "free-planning-poker (Issue 5671): the palette loads its dialog and combobox on first open. Static closure of CommandPalette + defineCommands fell 103012 -> 60425 B; this row sums every chunk, and the extra split gzips worse (208314 B measured)",
+  "repo": "free-planning-poker"
+}

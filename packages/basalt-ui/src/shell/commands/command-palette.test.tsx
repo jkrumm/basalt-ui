@@ -107,6 +107,21 @@ const labels = (): string[] =>
     (el) => el.querySelector('[data-slot="option-label"]')?.textContent ?? '',
   )
 
+describe('the first opening', () => {
+  test('draws the enter transition although the dialog loads only then', async () => {
+    await mountShell({ commands: defineCommands({}), present: 'popup' })
+    let started = false
+    const observer = new MutationObserver(() => {
+      started ||= document.querySelector('[role="dialog"][data-starting-style]') !== null
+    })
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true })
+    press('k', { mod: true })
+    await waitFor(() => expect(screen.getByRole('dialog')).not.toBeNull())
+    await waitFor(() => expect(started).toBe(true))
+    observer.disconnect()
+  })
+})
+
 describe('chords', () => {
   test('a chord runs its command and prevents the default', async () => {
     const run = mock(() => {})
