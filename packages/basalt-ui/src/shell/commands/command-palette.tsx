@@ -27,7 +27,7 @@ export type CommandPaletteProps = {
   placeholder?: string
   /**
    * How it opens: `auto` is a full-height sheet with the field on top on a phone (compact width,
-   * coarse pointer) and the centred dialog elsewhere; `popup` and `sheet` force one.
+   * coarse pointer) and a dialog anchored near the top elsewhere; `popup` and `sheet` force one.
    */
   present?: OverlayPresent
   /**
@@ -62,7 +62,8 @@ export type CommandPaletteProps = {
  * `?` (outside a text field) opens the keyboard-shortcut list, drawn from this same `commands` set,
  * the nav's `Mod+1`..`Mod+9` and the shell's own chords, grouped by the command's `group` (else its
  * `area`) and limited to what fires where focus is; a sequence reads `g` then `n`. It is part of the
- * palette, so no chord can be declared and missing from it, and `?` is reserved like `Mod+K`.
+ * palette, so no chord can be declared and missing from it, and `?` is reserved like `Mod+K`. A key
+ * that is no command is listed there too once its `useHotkey` carries `meta: { name }`.
  *
  * `sources` add record search to the same list. While the query is empty each source shows the
  * results opened from it last (its recents, kept per source id); a typed query is sent to every

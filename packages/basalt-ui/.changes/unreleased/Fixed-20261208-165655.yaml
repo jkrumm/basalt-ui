@@ -1,0 +1,5 @@
+kind: Fixed
+body: The command palette's dialog is anchored near the top, so the search field stays put while the query narrows the list.
+time: 2026-12-08T16:56:55.555901+01:00
+custom:
+    Issues: "5964"

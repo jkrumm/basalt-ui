@@ -8,7 +8,8 @@
  *   `app-region` is drag on the header and no-drag on every control in it;
  * - `expectShellInvariants` passes its `native` state;
  * - the palette opens on Mod+K inside the viewport at desktop and phone width, with no sideways
- *   overflow, and Escape closes it while the dialog under it stays.
+ *   overflow, and Escape closes it while the dialog under it stays;
+ * - the search field stays where it is while the query narrows the list.
  *
  * v3 only: the 2.x oracle has no `AppShell`.
  */
@@ -179,6 +180,25 @@ layout('command palette', () => {
       expect(overflow.documentScrollWidth).toBeLessThanOrEqual(overflow.innerWidth)
     })
   }
+
+  test('the search field keeps its position while the list shrinks', async () => {
+    const p = await open(specOf({ chrome: 'web' }), DESKTOP_1800)
+    await p.raw.keyboard.press('ControlOrMeta+k')
+    await p.raw.waitForSelector(ITEMS)
+    const field = `${PALETTE} input`
+    const before = (await p.box('field', field)).box
+    const all = await p.count(ITEMS)
+    await p.raw.keyboard.type('deploy now')
+    await p.raw.waitForFunction(
+      (count) =>
+        document.querySelectorAll('[data-slot="command-palette"] [data-slot="option-row"]').length <
+        count,
+      all,
+    )
+    const after = (await p.box('field', field)).box
+    expect(Math.round(after.top)).toBe(Math.round(before.top))
+    expect(Math.round(before.top)).toBeLessThan(DESKTOP_1800.height / 3)
+  })
 
   test('typing ranks the list and Enter runs the first row', async () => {
     const p = await open(specOf({ chrome: 'web' }), DESKTOP_1800)
