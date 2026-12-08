@@ -118,6 +118,21 @@ describe('Page fill', () => {
     expect(root(container).className).toContain('min-h-(--page-fill-min,0px)')
   })
 
+  test('fill="last" keeps the padded page and is no data-fill', () => {
+    const { container } = render(<Page fill="last" />)
+    expect(root(container).hasAttribute('data-fill')).toBe(false)
+    expect(root(container).classList.contains('min-h-full')).toBe(true)
+    expect(root(container).classList.contains('h-full')).toBe(false)
+    expect(root(container).innerHTML).toContain('p-(--basalt-page-gutter)')
+  })
+
+  test('fill={{ last: true, min }} is the same page with a floor of its own', () => {
+    const { container } = render(<Page fill={{ last: true, min: 480 }} />)
+    expect(root(container).hasAttribute('data-fill')).toBe(false)
+    expect(root(container).classList.contains('min-h-full')).toBe(true)
+    expect(root(container).style.getPropertyValue('--page-fill-min')).toBe('480px')
+  })
+
   test('a partial fill follows its condition across renders', () => {
     const { container, rerender } = render(<Page fill={{ min: 420 }} />)
     rerender(<Page fill={false} />)
