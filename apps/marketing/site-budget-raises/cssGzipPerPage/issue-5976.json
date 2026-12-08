@@ -1,0 +1,4 @@
+{
+  "by": 60,
+  "reason": "the Toolbar's horizontal separator classes (aria-orientation variants, Issue 5976) enter the shared sheet: 48422 B measured in CI, 45 B over the 48377 B ceiling"
+}
