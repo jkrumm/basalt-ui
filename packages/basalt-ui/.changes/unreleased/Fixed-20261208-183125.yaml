@@ -1,0 +1,5 @@
+kind: Fixed
+body: A named ScrollArea that fits its content keeps role region, so axe no longer reports aria-prohibited-attr on it.
+time: 2026-12-08T18:31:25.941869+01:00
+custom:
+    Issues: "5979"
