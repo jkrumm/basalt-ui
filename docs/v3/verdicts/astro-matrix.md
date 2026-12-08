@@ -188,7 +188,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - data-table: Issue 5561: Status takes the truncate prop, about 24 B gzip in the shared table code (the table kinds render Status)
 - static-table: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - table-toolbar: Issue 5357: Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max
-- data-table-body: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
+- data-table-body: Issue 5671: the command palette's dialog became its own lazy chunk, which regroups the shared island chunks by 6 B
 - markdown: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - code-block: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
 - article-layout: Issue 5020: the only-child card fill and CardGrid's lone-card rules grow the shared sheet, measured over the card face on master
