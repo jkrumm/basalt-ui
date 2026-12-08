@@ -10,8 +10,9 @@ import type { SectionProps } from './contract'
 import { isEmptyTabs, renderTabs } from './page-tabs'
 
 /**
- * A titled part of a page: an `h2` (`h3` with `headingLevel={3}`), an optional controls slot on the
- * same row and the body. The
+ * A titled part of a page: an `h2`, an optional controls slot on the same row and the body, or with
+ * `headingLevel={3}` (or 4) a quiet sub-heading for a part of a section: small and muted, its body
+ * closer, its `summary` in tabular figures (a count). The
  * section is a named region and a scroll anchor: its `id` is the slug of `title`, and its scroll
  * margin is `--basalt-page-sticky-top`, so a `#hash` jump, a skip link or `scrollIntoView` lands the
  * heading just below the page band instead of under it. Outside a `Page` the offset is zero.
@@ -93,11 +94,18 @@ function SectionFrame<K extends string>({
 }: SectionProps<K> & { collapse?: Collapse }): ReactElement {
   const headingId = useId()
   const anchor = headingSlug(title)
-  const Heading = headingLevel === 3 ? 'h3' : 'h2'
+  const Heading = `h${headingLevel}` as const
+  const sub = headingLevel > 2
+  const stack = cn('flex min-w-0 flex-col', sub ? 'gap-2' : 'gap-3')
   const heading = (
     <Heading
       id={headingId}
-      className="m-0 min-w-0 font-head text-md font-semibold tracking-tight word-head text-foreground"
+      className={cn(
+        'm-0 min-w-0',
+        sub
+          ? 'text-sm font-medium text-muted-foreground'
+          : 'font-head text-md font-semibold tracking-tight word-head text-foreground',
+      )}
     >
       {collapse === undefined ? (
         title
@@ -116,7 +124,9 @@ function SectionFrame<K extends string>({
         divided === true && 'border-b border-border pb-2',
       )}
     >
-      <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
+      <div
+        className={cn('flex min-w-0 flex-1 flex-wrap items-baseline', sub ? 'gap-x-2' : 'gap-x-3')}
+      >
         {info === undefined || info.length === 0 ? (
           heading
         ) : (
@@ -128,7 +138,10 @@ function SectionFrame<K extends string>({
           </div>
         )}
         {summary !== undefined && summary !== '' && (
-          <p data-slot="section-summary" className="m-0 min-w-0 text-sm text-muted-foreground">
+          <p
+            data-slot="section-summary"
+            className={cn('m-0 min-w-0 text-sm text-muted-foreground', sub && 'tabular-nums')}
+          >
             {summary}
           </p>
         )}
@@ -153,7 +166,7 @@ function SectionFrame<K extends string>({
       id={anchor === '' ? undefined : anchor}
       data-slot="section"
       aria-labelledby={headingId}
-      className="flex min-w-0 scroll-mt-(--basalt-page-sticky-top) flex-col gap-3"
+      className={cn(stack, 'scroll-mt-(--basalt-page-sticky-top)')}
     >
       {collapse === undefined ? (
         <>
@@ -161,7 +174,7 @@ function SectionFrame<K extends string>({
           {children}
         </>
       ) : (
-        <Collapsible {...collapse} className="flex min-w-0 flex-col gap-3">
+        <Collapsible {...collapse} className={stack}>
           {header}
           <CollapsibleContent>{children}</CollapsibleContent>
         </Collapsible>
