@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'The spacing lint allows an env(safe-area-inset-*) inset: alone with a 0 fallback, in max() with a ladder calc(), or summed with a ladder step in calc(). A raw length beside it still fails.'
-time: 2026-12-07T23:48:14.88567+01:00
-custom:
-    Issues: "5569"

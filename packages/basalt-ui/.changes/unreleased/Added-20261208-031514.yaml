@@ -1,5 +1,0 @@
-kind: Added
-body: 'An app may import a chart package no chart kind covers (a trading chart on lightweight-charts) in a directory listed under `bespoke` in `.basalt/manifest.json`, then `basalt-ui sync`; the finding there is now `rival-chart`, and the chart libraries a kind replaces stay banned.'
-time: 2026-12-08T03:15:14.060057+01:00
-custom:
-    Issues: "5607"

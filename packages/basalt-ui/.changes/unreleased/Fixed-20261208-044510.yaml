@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'The chart legend is set at 12 px, so a ChartCard with its own legend has three text sizes and `shot detect` no longer reports craft-2/font-sizes on it.'
-time: 2026-12-08T04:45:10.959605+01:00
-custom:
-    Issues: "5656"

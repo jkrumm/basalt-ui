@@ -1,5 +1,0 @@
-kind: Changed
-body: Button documents coarse-pointer spacing that keeps neighbouring buttons' hit areas apart without making them taller.
-time: 2026-12-07T22:49:00+01:00
-custom:
-    Issues: "5567"

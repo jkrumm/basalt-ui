@@ -127,7 +127,7 @@
     },
     {
       "id": "peer-oxlint-pin-1.96",
-      "since": "next",
+      "since": "3.18.0",
       "kind": "manual",
       "from": "peer:oxlint",
       "to": "1.96.0, with oxfmt 0.81.0 as the formatter init installs",
