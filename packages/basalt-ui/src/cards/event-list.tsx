@@ -256,7 +256,8 @@ function EventSkeleton({ rows }: { rows: number }): ReactElement {
  * A feed of things that happened, headed by day or (`group="period"`) by This week, Earlier this month,
  * month and year: a leading glyph or the actor's face joined to the next entry by a connector, the
  * actor and a sentence on line one, the time, a body and chips on line two. An item with `href` or
- * `onClick` opens from anywhere on its row, and one dated by a day (`at: '2026-07-18'`) draws no time.
+ * `onClick` opens from anywhere on its row (an outside `http(s)` `href` opens in a new tab), and one
+ * dated by a day (`at: '2026-07-18'`) draws no time.
  * A long body under a title folds to one line with an expander (`text="whole"` prints every title and
  * body in full instead); an entry with no `title` is its body, printed whole with its line breaks. A `status` is the entry's verdict beside its time. It reads in
  * order; a table compares rows. By default it holds one body height at every phase and scrolls past `bodyRows`. It
