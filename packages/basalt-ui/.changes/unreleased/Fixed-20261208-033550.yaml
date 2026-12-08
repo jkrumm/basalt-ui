@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'BarList: a row with a detail spaces itself apart so its bar reads with its own label, and the loading skeleton reserves the detail lines of the rows it is given (pass placeholder rows while the query is pending).'
+time: 2026-12-08T03:35:50.716781+01:00
+custom:
+    Issues: "5662"

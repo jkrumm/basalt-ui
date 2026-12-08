@@ -86,7 +86,13 @@ export type BarListFocus<I = unknown> = {
 export type BarListProps<I = unknown> = FrameHead &
   FrameState &
   BarListFocus<I> & {
-    /** Rows in display order: sort them yourself, the list does not reorder. */
+    /**
+     * Rows in display order: sort them yourself, the list does not reorder. While loading, rows with
+     * a `detail` shape the skeleton, so where rows come from the query pass placeholders until it
+     * settles and the card keeps its height: `{ key, label: '', value: 0, detail, detailLines }` with
+     * the rows' `detailLines`, a `detail` of about their length (the skeleton reserves the lines that
+     * text takes) and the same `series`.
+     */
     items: readonly BarListItem[]
     /**
      * What a row offers: a right click, a long press and Shift+F10 on it list these, then Open for a
@@ -126,8 +132,17 @@ export type BarListProps<I = unknown> = FrameHead &
 const keyOf = (item: BarListItem): string => item.key ?? item.label
 
 /** A row of body height, at least 40 px, and 44 px on a touch pointer, where a row can be a target: the label line, a gap and the 4 px track. In a card a grid row stretched, the rows share the extra height. */
-const ROW =
-  'flex min-h-10 w-full min-w-0 flex-1 flex-col justify-center gap-1.5 rounded-ctrl px-2 -mx-2 pointer-coarse:min-h-11'
+const ROW_BOX = 'flex w-full min-w-0 flex-1 flex-col justify-center rounded-ctrl px-2 -mx-2'
+const ROW = cn(ROW_BOX, 'min-h-10 gap-1.5 pointer-coarse:min-h-11')
+
+/**
+ * A row with a detail line is 64 px: the label, the detail and the track sit 4 px apart and 6 px of
+ * padding on each side puts 12 px between rows, so a bar reads with its own label, never the next one.
+ */
+const DETAIL_ROW = cn(ROW_BOX, 'min-h-16 gap-1 py-1.5')
+
+/** The body's step for a detail row, in the spacing scale: `min-h-16`. */
+const DETAIL_STEP = 16
 
 const TARGET =
   'border-0 bg-transparent text-left text-foreground no-underline hover:bg-accent focus-ring focus-visible:-outline-offset-2'
@@ -141,22 +156,60 @@ const isWhole = (items: readonly BarListItem[], max: number | undefined): boolea
 const percentOf = (value: number, scale: number): number =>
   Number.isFinite(value) && scale > 0 ? Math.min(100, Math.max(0, (value / scale) * 100)) : 0
 
-function BarSkeleton({ rows }: { rows: number }): ReactElement {
+const hasDetail = (items: readonly BarListItem[]): boolean =>
+  items.some((item) => item.detail !== undefined)
+
+/**
+ * The loading rows. Given rows with a `detail`, it draws those rows: each reserves its detail's own
+ * lines at this width by laying the text out unseen. Otherwise it draws `rows` one-line rows.
+ */
+function BarSkeleton({
+  rows,
+  items,
+  stacked,
+}: {
+  rows: number
+  items: readonly BarListItem[]
+  stacked: boolean
+}): ReactElement {
   const bar = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
+  const label = (
+    <div className="flex h-5 items-center justify-between gap-6">
+      <div className={cn(bar, 'h-3.5 w-1/3')} />
+      <div className={cn(bar, 'h-3.5 w-10')} />
+    </div>
+  )
   return (
     <div aria-hidden="true" className="flex h-full flex-col overflow-clip">
-      {Array.from({ length: rows }, (_, i) => (
-        <div
-          key={i}
-          className="flex h-10 shrink-0 flex-col justify-center gap-1.5 pointer-coarse:h-11"
-        >
-          <div className="flex items-center justify-between gap-6">
-            <div className={cn(bar, 'h-3.5 w-1/3')} />
-            <div className={cn(bar, 'h-3.5 w-10')} />
-          </div>
-          <div className={cn(bar, 'h-1 w-full')} />
-        </div>
-      ))}
+      {hasDetail(items)
+        ? items.slice(0, rows).map((item, i) => (
+            <div
+              key={i}
+              data-slot="bar-list-skeleton-row"
+              className={item.detail === undefined ? ROW : DETAIL_ROW}
+            >
+              {label}
+              {item.detail !== undefined && (
+                <span className="relative flex flex-col text-xs">
+                  <span className={cn('invisible', detailClass(item.detailLines))}>
+                    {item.detail || '\u00a0'}
+                  </span>
+                  <span className={cn(bar, 'absolute inset-y-0.5 left-0 w-1/2')} />
+                </span>
+              )}
+              <div className={cn(bar, 'w-full', stacked ? 'h-2' : 'h-1')} />
+            </div>
+          ))
+        : Array.from({ length: rows }, (_, i) => (
+            <div
+              key={i}
+              data-slot="bar-list-skeleton-row"
+              className="flex h-10 shrink-0 flex-col justify-center gap-1.5 pointer-coarse:h-11"
+            >
+              {label}
+              <div className={cn(bar, 'h-1 w-full')} />
+            </div>
+          ))}
     </div>
   )
 }
@@ -167,7 +220,8 @@ function BarSkeleton({ rows }: { rows: number }): ReactElement {
  * stacked row's segments carry, "11 gained, 9 dropped"). Each row is a link, a button or plain text. It holds
  * one body height at every phase (a row with `detailLines` makes it a floor that grows while every row
  * fits `bodyRows`), scrolls past `bodyRows`, and its loading skeleton draws the rows it
- * will become. Color belongs to a verdict, so a single bar is neutral; a row with `parts` stacks
+ * will become. A row with a `detail` makes each of the `bodyRows` 64 px instead of 40, read off the
+ * rows passed: a loading, empty or error list given no rows stands at 40. Color belongs to a verdict, so a single bar is neutral; a row with `parts` stacks
  * them in the colors of `series`, and the name stays on its own line above the bar at every width.
  * Context menu: a right click, a long press or Shift+F10 on a row lists its `actions`, then Open for
  * a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value.
@@ -251,13 +305,17 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
         )}
         <Inset
           className={cn('flex grow flex-col', ROW_STEP)}
-          style={bodyHeight(rows, 'var(--basalt-card-bar-row)', growsBody(items, rows))}
+          style={bodyHeight(
+            rows,
+            hasDetail(items) ? DETAIL_STEP : 'var(--basalt-card-bar-row)',
+            growsBody(items, rows),
+          )}
         >
           <HostTitleContext.Provider value={title}>
             <CardPhase
               phase={phase}
               empty={emptyState}
-              skeleton={<BarSkeleton rows={rows} />}
+              skeleton={<BarSkeleton rows={rows} items={items} stacked={series !== undefined} />}
               className="flex flex-1 flex-col"
             >
               {() => (
@@ -460,9 +518,10 @@ function Row({ item, mono, percent, segments, value, secondary }: RowProps): Rea
       )}
     </>
   )
+  const row = item.detail === undefined ? ROW : DETAIL_ROW
   if (item.href !== undefined) {
     return (
-      <AppLink data-slot="bar-list-target" href={item.href} className={cn(ROW, TARGET)}>
+      <AppLink data-slot="bar-list-target" href={item.href} className={cn(row, TARGET)}>
         {content}
       </AppLink>
     )
@@ -473,11 +532,11 @@ function Row({ item, mono, percent, segments, value, secondary }: RowProps): Rea
         data-slot="bar-list-target"
         type="button"
         onClick={item.onClick}
-        className={cn(ROW, TARGET)}
+        className={cn(row, TARGET)}
       >
         {content}
       </button>
     )
   }
-  return <div className={ROW}>{content}</div>
+  return <div className={row}>{content}</div>
 }

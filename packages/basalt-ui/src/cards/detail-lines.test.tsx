@@ -64,6 +64,18 @@ describe('RowList detail', () => {
 })
 
 describe('BarList detail', () => {
+  test('a loading list reserves the detail of the rows it is given', () => {
+    const rows = [{ label: '5', value: 8, detail: NAMES, detailLines: 2 as const }]
+    const { container } = render(
+      <BarList title="Votes" phase="loading" items={rows} bodyRows={3} />,
+    )
+    const drawn = container.querySelectorAll('[data-slot="bar-list-skeleton-row"]')
+    expect(drawn).toHaveLength(1)
+    expect(drawn[0]!.querySelector('.line-clamp-2')!.textContent).toBe(NAMES)
+    const bare = render(<BarList title="Votes" phase="loading" items={[]} bodyRows={3} />)
+    expect(bare.container.querySelectorAll('[data-slot="bar-list-skeleton-row"]')).toHaveLength(3)
+  })
+
   test('draws no line without a detail and a wrapping one with it', () => {
     const none = render(<BarList title="Votes" phase="ready" items={[{ label: '5', value: 8 }]} />)
     expect(none.container.querySelector('[data-slot="bar-list-detail"]')).toBeNull()
