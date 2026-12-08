@@ -388,9 +388,20 @@ describe('manifest bespoke (zone B)', () => {
     expect(zone).toEqual({
       files: ['src/table/**'],
       rules: {
+        'basalt/import-boundary': ['error', { formsOff: ['rival-chart'] }],
         'basalt/primitive-bypass': ['error', { formsOff: ['svg-data-marks', 'html-data-marks'] }],
       },
     })
+  })
+
+  it('lets a chart package through there, and keeps the form a parts root already has off', () => {
+    const zoneAt = (m: ReturnType<typeof manifest>) =>
+      overridesOf(m).find((o) => o.files.includes('src/depot/**'))?.rules['basalt/import-boundary']
+    expect(formsOff(zoneAt(manifest({ bespoke: ['src/depot'] })))).toEqual(['rival-chart'])
+    expect(formsOff(zoneAt(manifest({ profile: 'parts', bespoke: ['src/depot'] })))).toEqual([
+      'hotkeys',
+      'rival-chart',
+    ])
   })
 
   it('writes the block before an ejected file, so a copy inside the directory keeps the rule off', () => {

@@ -78,7 +78,7 @@ describe('oxlint plugins-dev RuleTester', () => {
 })
 
 describe('import-boundary forms', () => {
-  it('has the eighteen forms the contract row names, all live', () => {
+  it('has the nineteen forms the contract row names, all live', () => {
     expect(IMPORT_BOUNDARY.forms.map((form) => form.id)).toEqual([
       'base-ui',
       'radix',
@@ -98,6 +98,7 @@ describe('import-boundary forms', () => {
       'use-chat-chat',
       'persist-storage',
       'rival-signature',
+      'rival-chart',
     ])
     expect(IMPORT_BOUNDARY.forms.every(isEnabled)).toBe(true)
   })

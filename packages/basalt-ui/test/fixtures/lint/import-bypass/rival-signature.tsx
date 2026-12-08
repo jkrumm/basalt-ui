@@ -2,8 +2,6 @@
 // @invalid
 import Modal from 'react-modal'
 // @invalid
-import { createChart } from 'lightweight-charts'
-// @invalid
 import MarkdownView from 'react-markdown-view'
 // @invalid
 import { Tooltip } from 'react-tooltip'
@@ -20,8 +18,6 @@ export { Popover as Pop } from 'overlay-kit'
 // @invalid
 import { useTable } from 'react-table'
 // @invalid
-import { ResponsiveFunnelChart } from 'some-chart-kit'
-// @invalid
 import useLocalStorageState from 'react-localstorage-hook'
 // @invalid
 import { Command } from 'cmdk-lite'
@@ -34,8 +30,6 @@ import { Dialog, DataTable } from '@repo/ui'
 import { Modal } from '@ui/dialog'
 // @valid
 import { Dialog } from 'ui/dialog'
-// @valid
-import { PieChart } from 'react-feather'
 // @valid
 import { Allotment } from 'allotment'
 // @valid
@@ -60,10 +54,6 @@ import { parseDate } from '@internationalized/date'
 import { DataTable } from 'components/data-table'
 // @valid
 import { Dialog } from 'basalt-ui/ui/dialog'
-// @valid
-import { Lines } from 'basalt-ui/charts'
-// @valid
-import { rechartsLike } from 'recharts-like'
 // @invalid
 import Popup from 'reactjs-popup'
 // @invalid
@@ -72,8 +62,6 @@ import { DateRange } from 'react-date-range'
 import Select from 'react-select'
 // @invalid
 import Calendar from 'react-calendar'
-// @valid
-import { Chart as ChartIcon } from 'iconsax-react'
 // @valid
 import { Home } from 'iconoir-react'
 // @valid
@@ -134,9 +122,6 @@ export const saved = () => toast('Saved')
 // @invalid
 import { useDayzed } from 'dayzed'
 export const DZ = useDayzed
-// @invalid
-import { createChart } from 'lightweight-charts'
-export const draw = (el) => createChart(el)
 // @invalid
 import toast from 'toastify-lite'
 export const saved = () => toast.success('Saved')
