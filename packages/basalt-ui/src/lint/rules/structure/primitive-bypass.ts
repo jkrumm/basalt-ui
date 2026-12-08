@@ -728,14 +728,7 @@ const builtChainRoot = (node: Node): Node => {
 }
 
 /** `aria-hidden`, `aria-hidden="true"` or `aria-hidden={true}`: not `"false"` or `{false}`. */
-const isAriaHidden = (opening: Node): boolean => {
-  const attr = attribute(opening, 'aria-hidden')
-  if (!attr) return false
-  const value = child(attr, 'value')
-  if (!value) return true
-  const inner = value.type === 'JSXExpressionContainer' ? child(value, 'expression') : value
-  return inner?.type === 'Literal' && (inner['value'] === true || inner['value'] === 'true')
-}
+const isAriaHidden = (opening: Node): boolean => attributeIsLiteral(opening, 'aria-hidden', true)
 
 /** A mark that is `aria-hidden`, or sits under an `aria-hidden` element: decorative artwork. */
 function isDecorative(mark: Node): boolean {
