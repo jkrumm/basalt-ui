@@ -3,12 +3,12 @@
  * the owned entries. 2.x had these as one hand-copied ban that an `extends` silently replaced; here
  * each route is a form with its own fix token and fixture.
  *
- * Seventeen forms: eleven package bans (`scheme-library` reads next-themes, whose `.dark` class no
+ * Nineteen forms: twelve package bans (`scheme-library` reads next-themes, whose `.dark` class no
  * basalt token reads; BasaltProvider owns the scheme), the engine allowlist, direct `useReactTable` (an import, or a
  * re-export of it from a module; `export *` is not read, it names no hook) or a table engine
  * (`@tanstack/table-core`, AG Grid, react-data-grid, MUI X Data Grid, Material React Table), the
  * un-ejected `@/components/ui/*` path, `useChat()` without a `chat` option, persist libraries
- * outside a `StorageLike` adapter and `rival-signature`. The repo-only rows (layer table, single
+ * outside a `StorageLike` adapter, `rival-signature` and `rival-chart`. The repo-only rows (layer table, single
  * `host.tsx` importer) are not here: a form carries no profile of its own and this rule ships at
  * `parts` and `app`.
  *
@@ -1099,9 +1099,9 @@ const verdictOf = (rival: Rival, uses: ReadonlyMap<string, readonly Use[]>): boo
  * `-util-select` (`select`) and `big-calendar` (`Calendar`) stay except entries, as each binds a
  * shape the test reads.
  */
-const rivalSignature: AstForm = {
-  id: 'rival-signature',
-  detect: ({ report }) => {
+const detectRivals =
+  (reads: (part: RivalPart) => boolean): AstForm['detect'] =>
+  ({ report }) => {
     const found: { node: Node; subject: string; rival: Rival }[] = []
     const uses = new Map<string, Use[]>()
     let adapter = false
@@ -1116,7 +1116,7 @@ const rivalSignature: AstForm = {
         if (!isUnscopedPackage(source) || isStack(source) || isIconSet(source) || isOnAList(source))
           return
         const rival = rivalOf(node, source)
-        if (!rival) return
+        if (!rival || !reads(rival.part)) return
         const subject = `${source}, a ${rival.part.kind} package by ${rival.by}; basalt's is ${rival.part.part}`
         found.push({ node, subject, rival })
       }),
@@ -1132,10 +1132,30 @@ const rivalSignature: AstForm = {
         }
       },
     }
-  },
+  }
+
+const isChart = (part: RivalPart): boolean => part.kind === 'chart'
+
+const rivalSignature: AstForm = {
+  id: 'rival-signature',
+  detect: detectRivals((part) => !isChart(part)),
   fix: "A package outside basalt's stack for a part basalt ships: import basalt's part, which the subject names",
   next: 'A package that only shares the word is waived on its line, with the reason',
   fixture: 'import-bypass/rival-signature.tsx',
+}
+
+/**
+ * The chart half of the signature, off in a `manifest.bespoke` directory (zone B): there an app holds
+ * a canvas renderer no chart kind covers (a trading chart with drawing tools on lightweight-charts).
+ * The chart libraries a kind does replace keep their ban rows, which run in every zone.
+ */
+const rivalChart: AstForm = {
+  id: 'rival-chart',
+  detect: detectRivals(isChart),
+  fix: "A chart package outside basalt's stack: import a chart kind from basalt-ui/charts",
+  next: 'A canvas renderer no kind covers lives in a directory listed under bespoke in .basalt/manifest.json, then basalt-ui sync',
+  fixture: 'import-bypass/rival-chart.tsx',
+  zonesOff: ['bespoke'],
 }
 
 const FORMS: readonly AstForm[] = [
@@ -1148,6 +1168,7 @@ const FORMS: readonly AstForm[] = [
   useChatWithoutChat,
   persistRoute,
   rivalSignature,
+  rivalChart,
 ]
 
 export const IMPORT_BOUNDARY: RuleEntry = {

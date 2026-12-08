@@ -138,6 +138,19 @@ const componentImportsAt = (profile: PresetProfile): readonly string[] =>
     : profile === 'site'
       ? SITE_COMPONENT_IMPORTS
       : PARTS_COMPONENT_IMPORTS
+/** The profile's options for a rule with a zone's `formsOff` added to the profile's own. */
+function zoneOptions(
+  input: ReturnType<typeof presetInput>,
+  {
+    profile,
+    name,
+    ids,
+  }: { profile: Exclude<PresetProfile, 'tokens'>; name: string; ids: readonly string[] },
+): object {
+  const own = input.options[profile][name]?.[0] as { formsOff?: readonly string[] } | undefined
+  return { ...own, formsOff: [...(own?.formsOff ?? []), ...ids] }
+}
+
 /**
  * Zones E and S: a rule that stays on but loses single forms there gets `formsOff` in its options,
  * written per profile so the options the profile gives the rule (`bridge`'s gate) are kept.
@@ -160,10 +173,7 @@ function formZones(files: readonly string[], inputs: PresetInputs): Override[] {
     const rules: Rules = {}
     for (const [name, ids] of Object.entries(formsOff)) {
       if (!input.profiles[profile].includes(name)) continue
-      rules[name] = [
-        levelOf(input, name),
-        { ...(input.options[profile][name]?.[0] as object), formsOff: ids },
-      ]
+      rules[name] = [levelOf(input, name), zoneOptions(input, { profile, name, ids })]
     }
     return Object.keys(rules).length > 0 ? [{ files: group, rules }] : []
   })
@@ -603,8 +613,9 @@ function profileOfPath(path: string, inputs: PresetInputs): PresetProfile {
 
 /**
  * Zone B for `manifest.bespoke`: a directory that draws its own surface (a game table, a seating
- * plan) positions and draws marks from state, so the forms marked off in `bespoke` (positioned
- * geometry, hand-drawn marks) go off in `formsOff` for its files, per the profile its files lint at.
+ * plan, a canvas renderer) positions and draws marks from state, so the forms marked off in
+ * `bespoke` (positioned geometry, hand-drawn marks, a chart package no kind covers) go off in
+ * `formsOff` for its files, per the profile its files lint at.
  * Every other rule and form stays on, `shadcn/no-inline-styles` included: a mark is placed through a
  * custom property a class reads (`left-(--x)`), not an inline `left`.
  */
@@ -616,10 +627,7 @@ function bespokeZones(dirs: readonly string[], inputs: PresetInputs): Override[]
     const rules: Rules = {}
     for (const [name, ids] of Object.entries(input.formsOff.bespoke)) {
       if (!input.profiles[profile].includes(name)) continue
-      rules[name] = [
-        levelOf(input, name),
-        { ...(input.options[profile][name]?.[0] as object), formsOff: ids },
-      ]
+      rules[name] = [levelOf(input, name), zoneOptions(input, { profile, name, ids })]
     }
     return Object.keys(rules).length > 0 ? [{ files: [rootGlob(dir)], rules }] : []
   })
