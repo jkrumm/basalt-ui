@@ -1,5 +1,0 @@
-kind: Added
-body: '`Page fill="last"` gives a padded page''s last block the height left over, at least 320 px (`{ last: true, min }` sets the floor); the page scrolls when it does not fit.'
-time: 2026-12-08T06:11:30.221952+01:00
-custom:
-    Issues: "5697"
