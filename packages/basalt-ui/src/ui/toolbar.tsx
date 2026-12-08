@@ -7,14 +7,23 @@ import { buttonScopeClass, useControlScope } from '../core/control-scope'
 import { buttonVariants } from './button'
 
 /**
- * The `Toolbar` cva table: one row of controls at control height that wraps instead of overflowing.
- * Heights come from the density tokens, the same ones `ui/button` reads, so a `Select` trigger, a
- * `Segmented` and a `ToolbarButton` share a baseline.
+ * The `Toolbar` cva table: one row of controls at control height that wraps instead of overflowing,
+ * or a column when `orientation="vertical"`. Heights come from the density tokens, the same ones
+ * `ui/button` reads, so a `Select` trigger, a `Segmented` and a `ToolbarButton` share a baseline.
  *
  * @example
  * toolbarVariants() // class string for a non-`Toolbar` element
+ * toolbarVariants({ orientation: 'vertical' })
  */
-export const toolbarVariants = cva('flex min-h-ctl flex-wrap items-center gap-2')
+export const toolbarVariants = cva('flex min-h-ctl gap-2', {
+  variants: {
+    orientation: {
+      horizontal: 'flex-row flex-wrap items-center',
+      vertical: 'flex-col items-stretch',
+    },
+  },
+  defaultVariants: { orientation: 'horizontal' },
+})
 
 /**
  * The `ToolbarGroup` cva table: controls that belong together, exactly one `ui/button` high (the
@@ -31,7 +40,9 @@ export const toolbarGroupVariants = cva('inline-flex h-ctl items-center gap-1')
  * @example
  * toolbarSeparatorVariants()
  */
-export const toolbarSeparatorVariants = cva('mx-1 h-5 w-px shrink-0 self-center bg-border')
+export const toolbarSeparatorVariants = cva(
+  'mx-1 h-5 w-px shrink-0 self-center bg-border aria-[orientation=horizontal]:my-1 aria-[orientation=horizontal]:mx-0 aria-[orientation=horizontal]:h-px aria-[orientation=horizontal]:w-5',
+)
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
 export const toolbarParts = [
@@ -53,7 +64,8 @@ export type ToolbarProps = Omit<BaseToolbar.Root.Props, 'className'> &
 /**
  * A row of controls with roving focus: Tab enters the row once, the arrow keys move between its
  * controls (a button, a `Segmented`, a `Select` trigger through `ToolbarButton render`). Works
- * with no provider.
+ * with no provider. `orientation="vertical"` lays the controls out as a column and moves the focus
+ * with ArrowUp and ArrowDown; the layout needs no `className`.
  *
  * @useWhen a row of related controls should be one tab stop with arrow-key movement (a viewer, an editor)
  * @neverWhen the controls are navigation (use InnerNav) or a single choice (use Segmented)
@@ -65,9 +77,14 @@ export type ToolbarProps = Omit<BaseToolbar.Root.Props, 'className'> &
  *   <ToolbarButton>Export</ToolbarButton>
  * </Toolbar>
  */
-export function Toolbar({ className, ...props }: ToolbarProps): ReactElement {
+export function Toolbar({ className, orientation, ...props }: ToolbarProps): ReactElement {
   return (
-    <BaseToolbar.Root {...props} data-slot="toolbar" className={cn(toolbarVariants(), className)} />
+    <BaseToolbar.Root
+      {...props}
+      orientation={orientation}
+      data-slot="toolbar"
+      className={cn(toolbarVariants({ orientation }), className)}
+    />
   )
 }
 

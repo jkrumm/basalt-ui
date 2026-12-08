@@ -9,6 +9,7 @@ import {
   ToolbarSeparator,
   toolbarGroupVariants,
   toolbarParts,
+  toolbarVariants,
 } from './toolbar'
 
 afterEach(cleanup)
@@ -42,6 +43,36 @@ describe('toolbar module', () => {
     expect(
       container.querySelector('[data-slot="toolbar-separator"]')?.getAttribute('aria-orientation'),
     ).toBe('vertical')
+  })
+
+  test('orientation lays the row out as a row or a column, with no className', () => {
+    const column = render(
+      <Toolbar aria-label="Panels" orientation="vertical">
+        <ToolbarButton shape="icon" aria-label="Files">
+          F
+        </ToolbarButton>
+        <ToolbarSeparator />
+        <ToolbarButton shape="icon" aria-label="Search">
+          S
+        </ToolbarButton>
+      </Toolbar>,
+    )
+    const root = column.container.querySelector<HTMLElement>('[data-slot="toolbar"]')!
+    expect(root.className).toContain('flex-col')
+    expect(root.className).not.toContain('flex-row')
+    expect(
+      column.container
+        .querySelector('[data-slot="toolbar-separator"]')
+        ?.getAttribute('aria-orientation'),
+    ).toBe('horizontal')
+    column.unmount()
+
+    const row = render(bar)
+    const rowRoot = row.container.querySelector<HTMLElement>('[data-slot="toolbar"]')!
+    expect(rowRoot.className).toContain('flex-row')
+    expect(rowRoot.className).not.toContain('flex-col')
+    expect(toolbarVariants({ orientation: 'vertical' })).toContain('flex-col')
+    expect(toolbarVariants()).toBe(toolbarVariants({ orientation: 'horizontal' }))
   })
 
   test('a button shares the height classes of ui/button and the group matches its height', () => {

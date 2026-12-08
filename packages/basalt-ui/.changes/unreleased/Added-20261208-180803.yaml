@@ -1,0 +1,5 @@
+kind: Added
+body: A Toolbar takes orientation="vertical" and lays its controls out as a column, so it needs no className or wrapper; its separator turns horizontal.
+time: 2026-12-08T18:08:03.723605+01:00
+custom:
+    Issues: "5976"

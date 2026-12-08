@@ -12,14 +12,15 @@ slots: [toolbar, toolbar-group, toolbar-button, toolbar-separator]
 
 A row of controls with roving focus: Tab enters the row once, the arrow keys move between its
 controls (a button, a `Segmented`, a `Select` trigger through `ToolbarButton render`). Works
-with no provider.
+with no provider. `orientation="vertical"` lays the controls out as a column and moves the focus
+with ArrowUp and ArrowDown; the layout needs no `className`.
 
 ## Props
 
 ### `Toolbar`
 
 ```ts
-Toolbar({ className, ...props }: ToolbarProps): ReactElement
+Toolbar({ className, orientation, ...props }: ToolbarProps): ReactElement
   // either aria-label or aria-labelledby
   aria-label: string
   className?: string  // Layout only (`w-full`, `justify-between`)
@@ -65,7 +66,7 @@ ToolbarSeparator({ className, ...props }: ToolbarSeparatorProps): ReactElement
 
 Part `toolbar`.
 
-No variant axes.
+- `orientation`: `horizontal`, `vertical` (default `horizontal`)
 
 ## `toolbarGroupVariants`
 
