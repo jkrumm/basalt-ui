@@ -95,10 +95,12 @@ export function ScrollArea({
     return () => observer.disconnect()
   }, [])
 
+  // A named area is a region whether or not it scrolls: aria-label on a generic div is prohibited (axe
+  // aria-prohibited-attr), so the role carries the name.
   const named = props['aria-label'] !== undefined || props['aria-labelledby'] !== undefined
   return (
     <div
-      role={scrolls && named ? 'region' : undefined}
+      role={named ? 'region' : undefined}
       {...props}
       ref={own}
       tabIndex={scrolls ? 0 : undefined}

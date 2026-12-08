@@ -291,7 +291,7 @@ function Reader({
   const count = c.messages.length
   return (
     <div className="grid min-h-0 flex-1 grid-rows-1">
-      <ScrollArea aria-label={c.subject}>
+      <ScrollArea>
         <div data-shot="reader" className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-6 py-5">
           <EntityTitle
             size="lg"

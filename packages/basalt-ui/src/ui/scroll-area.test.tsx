@@ -1,3 +1,4 @@
+import axe from 'axe-core'
 import { cleanup, render } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, describe, expect, test } from 'bun:test'
@@ -58,13 +59,30 @@ describe('scroll-area module', () => {
     expect(both?.className).toContain('overflow-auto')
   })
 
-  test('content that fits adds no tab stop', () => {
+  test('content that fits adds no tab stop, and named it still reads as a region', () => {
     withGeometry({ scrollHeight: 100, clientHeight: 100 }, () => {
       const { container } = render(<ScrollArea aria-label="Rows">rows</ScrollArea>)
       const el = container.firstElementChild as HTMLElement
       expect(el.hasAttribute('tabindex')).toBe(false)
-      expect(el.hasAttribute('role')).toBe(false)
+      expect(el.getAttribute('role')).toBe('region')
     })
+  })
+
+  test('a named scroller whose content fits has no serious axe violation', async () => {
+    const { container } = render(
+      <ScrollArea aria-label="People" className="max-h-96">
+        <p>short</p>
+      </ScrollArea>,
+    )
+    const result = await axe.run(container, {
+      // happy-dom has no paint or layout, so contrast cannot be read; region is a page-level rule.
+      rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
+    })
+    // happy-dom cannot settle aria-prohibited-attr: axe reports it as "incomplete" here, a violation in a browser.
+    const serious = [...result.violations, ...result.incomplete]
+      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+    expect(serious).toEqual([])
   })
 
   test('content that overflows takes tabindex 0 and, named, reads as a region', () => {
