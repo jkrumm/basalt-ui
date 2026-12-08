@@ -56,6 +56,13 @@ describe('CardGrid', () => {
     expect(classes).toContain('repeat(auto-fill,')
   })
 
+  test('min list is four thirds of the narrow tier and keeps its tracks for any card count', () => {
+    const classes = cardGridVariants({ min: 'list' })
+    expect(classes).toContain('minmax(min(100%,calc(var(--container-narrow)*4/3)),1fr)')
+    expect(classes).toContain('repeat(auto-fill,')
+    expect(classes).not.toContain('has-')
+  })
+
   test('the default min is narrow', () => {
     const html = renderToString(<CardGrid />)
     expect(html).toContain('var(--container-narrow)')

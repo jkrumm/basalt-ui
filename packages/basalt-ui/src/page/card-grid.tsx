@@ -37,11 +37,12 @@ const TIER = [
  * row of fewer cards than it has tracks collapses the empty ones), so the column count follows the
  * grid's own width and no breakpoint is read; on a container tier 3 to 8 cards never strand one under a
  * fuller row.
- * `min` is a container tier (`narrow` 15rem, `regular` 30rem, `wide` 50rem) or `tile` (9rem, three
- * fifths of `narrow`: two image cards on a phone), and `min(100%, ...)` lets one track shrink below the
- * tier on a container narrower than it, so the grid never overflows. `tile` alone is `auto-fill`:
- * empty tracks stay, so one search result or a catalogue's last row keeps the cover's size instead of
- * growing to the page's width.
+ * `min` is a container tier (`narrow` 15rem, `regular` 30rem, `wide` 50rem), `tile` (9rem, three
+ * fifths of `narrow`: two image cards on a phone) or `list` (20rem, four thirds of `narrow`: four
+ * lists across a 1800 px page, two on a tablet), and `min(100%, ...)` lets one track shrink below the
+ * tier on a container narrower than it, so the grid never overflows. `tile` and `list` are
+ * `auto-fill`: empty tracks stay, so one search result, a catalogue's last row or a band with two of
+ * its seven categories keeps its track's width instead of growing to the page's width.
  *
  * @example
  * cardGridVariants({ min: 'regular' }) // class string for a hand-built grid
@@ -50,6 +51,7 @@ export const cardGridVariants = cva(GRID, {
   variants: {
     min: {
       tile: 'grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--container-narrow)*0.6)),1fr))]',
+      list: 'grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--container-narrow)*4/3)),1fr))]',
       narrow: ['[--basalt-card-grid-min:var(--container-narrow)]', ...TIER],
       regular: ['[--basalt-card-grid-min:var(--container-regular)]', ...TIER],
       wide: ['[--basalt-card-grid-min:var(--container-wide)]', ...TIER],
@@ -73,9 +75,11 @@ const ROW =
 export type CardGridProps = {
   /**
    * The narrowest a card may get. A container tier, never a column count. `tile` is for image cards
-   * (a catalogue of covers): two on a phone, and a short row keeps their width. Default `narrow`.
+   * (a catalogue of covers): two on a phone. `list` is for cards that each hold a list (a band of
+   * categories): four across a 1800 px page, two on a tablet. With both, a short row keeps the track's
+   * width. Default `narrow`.
    */
-  min?: 'tile' | 'narrow' | 'regular' | 'wide'
+  min?: 'tile' | 'narrow' | 'list' | 'regular' | 'wide'
   /**
    * What a row of stat cards does in a container narrower than `regular`: `scroll` lays the cards
    * on one line that scrolls sideways with snap points, one card and the next one's edge per screen;
@@ -101,10 +105,11 @@ function revealCard(event: FocusEvent<HTMLElement>): void {
  * A grid of cards that decides its columns from its own width: every track is at least `min` wide
  * and the tracks share the row. There is no column count and no breakpoint to choose, so the same
  * grid reads right in a phone column, a docked aside and a 1440 page. The cards of one row end on one
- * line. Except with `min="tile"`, 3 to 8 cards never strand one under a fuller row: three are three
+ * line. Except with `min="tile"` and `min="list"`, 3 to 8 cards never strand one under a fuller row: three are three
  * across or one per row, and where no count fits each card takes its own row. The count is of
  * children, so a child spanning columns is outside this rule.
- * Image cards take `min="tile"`,
+ * Cards that each hold a list take `min="list"`: four across a 1800 px page, two on a tablet, and a
+ * short row keeps the track's width. Image cards take `min="tile"`,
  * two to a phone row, and hold their loading height with `<Skeleton ratio={1} />` for the cover.
  *
  * @useWhen cards of one kind sit side by side and the column count should follow the space they get
