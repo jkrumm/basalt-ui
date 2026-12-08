@@ -601,6 +601,30 @@ describe('zones and roots', () => {
     const inline = 'export const a = (x: number) => <div style={{ left: x }} />'
     const inlineDir = project('bespoke-inline', config, { 'src/table/inline.tsx': inline })
     expect(lint(inlineDir, ['src']).map((d) => d.code)).toContain('shadcn(no-inline-styles)')
+    // A CSS-module member is no static class: a bespoke surface may hand a ghost Button its ink from
+    // its own stylesheet. The same snippet outside the declared directory is still refused.
+    const reveal = [
+      "import { Button } from 'basalt-ui/ui/button'",
+      "import styles from './table.module.css'",
+      'export function Reveal() {',
+      '  return (',
+      '    <span className={styles.frame}>',
+      '      <Button variant="ghost" size="sm" className={styles.reset}>Reveal</Button>',
+      '    </span>',
+      '  )',
+      '}',
+    ].join('\n')
+    const revealDir = project('bespoke-reveal', config, {
+      'src/table/reveal.tsx': reveal,
+      'src/room/reveal.tsx': reveal,
+    })
+    const revealFound = lint(revealDir, ['src'])
+    expect(
+      revealFound.filter((d) => d.filename === 'src/table/reveal.tsx').map((d) => d.code),
+    ).not.toContain('shadcn(require-static-classes)')
+    expect(
+      revealFound.filter((d) => d.filename === 'src/room/reveal.tsx').map((d) => d.code),
+    ).toContain('shadcn(require-static-classes)')
   })
 
   it('zone E turns no-restyle off in an ejected file and keeps it on at the call site', () => {
