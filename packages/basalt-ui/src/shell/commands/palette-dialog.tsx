@@ -275,7 +275,12 @@ export function CommandPaletteView({
 
   return (
     <Dialog open={shown} onOpenChange={setOpen}>
-      <DialogContent title={paletteName(t)} initialFocus={focusSearch}>
+      {/* Anchored near the top, not centred: the list changes height with the query, the field stays put. */}
+      <DialogContent
+        title={paletteName(t)}
+        initialFocus={focusSearch}
+        className="mt-[10dvh] max-h-[calc(90dvh-2rem)] self-start"
+      >
         {body}
       </DialogContent>
     </Dialog>

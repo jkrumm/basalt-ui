@@ -16,6 +16,8 @@ An app with the shell imports it from `basalt-ui/shell`, never from the engine
 palette suspends the app's keys. A key that runs an action is a `defineCommands` entry instead.
 Inside a `Dialog` or another popup, pass `capture: true` with the popup as `target`: the popup
 stops the arrow, Home, End and Page keys before a default listener sees them.
+A key with `meta: { name }` is listed under `?` beside the commands while it is mounted and enabled
+(`meta.group` heads it, else General; a key on an element only while focus is inside it).
 
 ## Signature
 
@@ -27,6 +29,13 @@ useHotkey<T extends AppHotkey>(hotkey: T | null | undefined, callback: HotkeyCal
 
 ```tsx
 useHotkey('D', () => setOpen(true), { target: ref })
+```
+
+## Example
+
+```tsx
+// Listed in the keyboard-shortcut list under "Chart"
+useHotkey('[', narrow, { meta: { name: 'Narrow the window', group: 'Chart' } })
 ```
 
 ## Example

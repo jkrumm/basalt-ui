@@ -12,10 +12,12 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { Page } from '../../page/page'
 import { AppShell } from '../app-shell'
 import { isApplePlatform } from '../../core/chord'
+import { useHotkey } from './bindings'
 import { CommandPalette } from './command-palette'
 import { defineCommands } from './define-commands'
 import type { CommandSet } from './define-commands'
@@ -94,6 +96,27 @@ const COMMANDS = defineCommands({
   'runs.next': { label: 'Next run', chord: 'j', area: 'runs', run },
 })
 
+function AppKeys(): ReactElement {
+  useHotkey('[', run, { meta: { name: 'Narrow the window', group: 'Chart' } })
+  useHotkey('J', run, { meta: { name: 'Step down' } })
+  useHotkey('X', run, { meta: { name: 'Switched off' }, enabled: false })
+  useHotkey('Y', run)
+  return <button type="button">inside</button>
+}
+
+function ListKeys(): ReactElement {
+  const [list, setList] = useState<HTMLDivElement | null>(null)
+  useHotkey('J', run, { target: list, meta: { name: 'Next row' } })
+  return (
+    <>
+      <div ref={setList}>
+        <button type="button">in list</button>
+      </div>
+      <button type="button">outside</button>
+    </>
+  )
+}
+
 describe('ShortcutOverlay', () => {
   test('? opens it and ? again closes it', async () => {
     await mount(COMMANDS)
@@ -143,6 +166,34 @@ describe('ShortcutOverlay', () => {
     press('?', { shift: true })
     await waitFor(() => expect(overlay()).not.toBeNull())
     expect(rows().join('|')).not.toContain('Next run')
+  })
+
+  test('lists a useHotkey key that carries meta.name, and only an enabled, named one', async () => {
+    await mount(COMMANDS, { body: <AppKeys /> })
+    press('?', { shift: true })
+    await waitFor(() => expect(overlay()).not.toBeNull())
+    const text = rows().join('|')
+    expect(text).toContain('Narrow the window[')
+    expect(text).toContain('Step downJ')
+    expect(text).not.toContain('Switched off')
+    expect(rows().some((row) => row.endsWith('Y'))).toBe(false)
+    const headings = [...(overlay()?.querySelectorAll('h3') ?? [])].map((h) => h.textContent)
+    expect(headings).toContain('Chart')
+    expect(headings).toContain('General')
+  })
+
+  test('a key bound on an element is listed only while focus is inside it', async () => {
+    await mount(COMMANDS, { body: <ListKeys /> })
+    screen.getByText('outside').focus()
+    press('?', { shift: true })
+    await waitFor(() => expect(overlay()).not.toBeNull())
+    expect(rows().join('|')).not.toContain('Next row')
+    press('?', { shift: true })
+    await waitFor(() => expect(overlay() === null).toBe(true))
+    screen.getByText('in list').focus()
+    press('?', { shift: true })
+    await waitFor(() => expect(overlay()).not.toBeNull())
+    expect(rows().join('|')).toContain('Next row')
   })
 
   test('the palette lists Keyboard shortcuts and its row opens the list', async () => {

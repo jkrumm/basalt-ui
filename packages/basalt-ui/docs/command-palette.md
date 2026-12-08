@@ -29,12 +29,12 @@ CommandPalette({ commands, rank, open: openProp, onOpenChange, placeholder, pres
   open?: boolean  // Controlled state, for `AppShell search={{ onOpen }}`; without it the palette keeps its own
   onOpenChange?: (open: boolean) => void
   placeholder?: string
-  present?: OverlayPresent  // How it opens: `auto` is a full-height sheet with the field on top on a phone (compact width, coarse pointer) and the centred dialog elsewhere; `popup` and `sheet` force one
+  present?: OverlayPresent  // How it opens: `auto` is a full-height sheet with the field on top on a phone (compact width, coarse pointer) and a dialog anchored near the top elsewhere; `popup` and `sheet` force one
   sources?: readonly PaletteSource[]  // Record search beside the commands: one group per source, after the command and nav groups, in this order and headed by the source's `label`
   groups?: (query: string) => readonly PaletteGroup[]  // The app's own groups ('Recent', 'This page'), before the command groups
 ```
 
-`PaletteGroup`, `PaletteSource` import from `basalt-ui/shell`: `import type { PaletteGroup, PaletteSource } from 'basalt-ui/shell'`.
+`CommandPaletteProps`, `PaletteGroup`, `PaletteSource` import from `basalt-ui/shell`: `import type { CommandPaletteProps, PaletteGroup, PaletteSource } from 'basalt-ui/shell'`.
 
 ## Example
 

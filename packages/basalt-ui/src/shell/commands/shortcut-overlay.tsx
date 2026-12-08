@@ -3,6 +3,8 @@ import type { ReactElement } from 'react'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
 import { Dialog, DialogContent } from '../../ui/dialog'
 import { currentArea } from './area'
+import { appShortcuts } from './bindings'
+import type { AppShortcut } from './bindings'
 import { ChordKeys } from '../../core/chord-keys'
 import type { CommandSet } from './define-commands'
 import { useRunnable } from './runnable'
@@ -16,7 +18,8 @@ import { shell } from '../../core/messages/shell'
  * The keyboard-shortcut list `CommandPalette` renders: the same `useRunnable` list its key listener
  * binds (every command with a chord, a sequence as `g` then `n`, the nav's `Mod+1`..`Mod+9`, the
  * shell's own and the live actions of the page), grouped like the palette: `group`, else `area`. It lists what fires where focus is:
- * the global commands plus those of the `Page area` focus is in. The built-in `shell.shortcuts`
+ * the global commands plus those of the `Page area` focus is in, then the app's `useHotkey` keys
+ * that carry `meta.name`. The built-in `shell.shortcuts`
  * (`?`, never in a text field) toggles it. Internal: it is not a public export, so an app cannot
  * mount the palette and forget the list.
  */
@@ -25,15 +28,19 @@ export function ShortcutOverlay({ commands }: { commands: CommandSet }): ReactEl
   const [open, setOpen] = useState(false)
   const [area, setArea] = useState<string | undefined>(undefined)
 
-  // Every opening reads the area focus is in.
+  const [keys, setKeys] = useState<readonly AppShortcut[]>([])
+
+  // Every opening reads the area focus is in and the app's keys, before the dialog takes the focus.
   useIsomorphicLayoutEffect(() => {
-    if (open) setArea(currentArea())
+    if (!open) return
+    setArea(currentArea())
+    setKeys(appShortcuts())
   }, [open])
 
   useEffect(() => commands.bind({ toggleShortcuts: () => setOpen((was) => !was) }), [commands])
 
   const runnable = useRunnable(commands)
-  const groups = open ? shortcutGroups(runnable, area) : []
+  const groups = open ? shortcutGroups([...runnable, ...keys], area) : []
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

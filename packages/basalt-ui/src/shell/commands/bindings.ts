@@ -10,6 +10,7 @@ import { useEffect, useMemo } from 'react'
 import { chordHotkey, sequenceId, yieldsToControls } from '../../core/chord'
 import type { Chord } from '../../core/chord'
 import { currentArea } from './area'
+import type { PaletteItem } from './rank'
 
 /**
  * A key of the app's own that is no command: `useHotkey(key, handler, options)`, the engine's hook.
@@ -18,6 +19,8 @@ import { currentArea } from './area'
  * palette suspends the app's keys. A key that runs an action is a `defineCommands` entry instead.
  * Inside a `Dialog` or another popup, pass `capture: true` with the popup as `target`: the popup
  * stops the arrow, Home, End and Page keys before a default listener sees them.
+ * A key with `meta: { name }` is listed under `?` beside the commands while it is mounted and enabled
+ * (`meta.group` heads it, else General; a key on an element only while focus is inside it).
  *
  * @useWhen a key does something no command lists: moving within a view, opening a local panel
  * @neverWhen the key runs an action a reader should find in the palette (use `defineCommands`)
@@ -27,10 +30,62 @@ import { currentArea } from './area'
  * useHotkey('D', () => setOpen(true), { target: ref })
  *
  * @example
+ * // Listed in the keyboard-shortcut list under "Chart"
+ * useHotkey('[', narrow, { meta: { name: 'Narrow the window', group: 'Chart' } })
+ *
+ * @example
  * // Arrow keys in a dialog: the popup ref is the target, `capture` runs before the popup's handler
  * useHotkey('ArrowRight', next, { target: popupRef, capture: true, enabled: open })
  */
 export const useHotkey: typeof engineUseHotkey = engineUseHotkey
+
+/** A key of the app's own as the shortcut list takes it. */
+export type AppShortcut = Pick<PaletteItem, 'id' | 'label' | 'group' | 'steps'>
+
+type EngineChord =
+  ReturnType<typeof getHotkeyManager>['registrations']['state'] extends Map<string, infer R>
+    ? R extends { parsedChord: infer C }
+      ? C
+      : never
+    : never
+
+/** The engine's parsed chord as basalt draws one; a physical code (`KeyS`) reads as its letter. */
+function toChord(parsed: EngineChord): Chord {
+  const key = (parsed.key ?? parsed.code.replace(/^(Key|Digit)/, '')).toLowerCase()
+  const { ctrl, meta, alt, shift } = parsed
+  return { mod: false, ctrl, meta, alt, shift, key: key === 'space' ? ' ' : key }
+}
+
+/**
+ * The registrations that carry `meta.name`, read at the moment of the call: the app's own
+ * `useHotkey` keys. basalt's command bindings carry none. A disabled one is left out, and one on an
+ * element unless focus is inside it. The same key and name registered twice is one row.
+ */
+export function appShortcuts(): AppShortcut[] {
+  const rows = new Map<string, AppShortcut>()
+  for (const registration of getHotkeyManager().registrations.state.values()) {
+    const { meta, enabled } = registration.options
+    if (meta?.name === undefined || enabled === false) continue
+    const { target } = registration
+    const everywhere =
+      target === document ||
+      target === window ||
+      target === document.body ||
+      target === document.documentElement
+    if (!everywhere && !(target as Node).contains(document.activeElement)) continue
+    const parsed =
+      registration.kind === 'chord' ? [registration.parsedChord] : registration.parsedSequence
+    const steps = parsed.map(toChord)
+    const id = `key:${meta.group ?? ''}:${sequenceId(steps)}:${meta.name}`
+    rows.set(id, {
+      id,
+      label: meta.name,
+      steps,
+      ...(meta.group !== undefined && { group: meta.group }),
+    })
+  }
+  return [...rows.values()]
+}
 
 /** How long a sequence waits for its next step. */
 const SEQUENCE_MS = 1000
