@@ -36,10 +36,11 @@ export type SkeletonProps = Omit<ComponentProps<'div'>, 'className' | 'children'
   /** Layout only (`w-32`, `w-2/3`). */
   className?: string
   /**
-   * The final height in px of a block that is not a line of text (a chart, a card), so nothing
-   * moves when it lands. Without it or `ratio` the height is one line of the surrounding text style.
+   * The final height of a block that is not a line of text (a chart, a card), so nothing moves when
+   * it lands: px, or a percentage of the parent's height (`100%` fills a parent that has a set height).
+   * Without it or `ratio` the height is one line of the surrounding text style.
    */
-  height?: number
+  height?: number | `${number}%`
   /**
    * Width over height of a block whose height follows its width (a cover, a poster): `1`,
    * `2 / 3`, `16 / 9`. It holds an image's box in a fluid track at every container width.
