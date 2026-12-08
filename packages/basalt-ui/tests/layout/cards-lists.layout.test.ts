@@ -212,7 +212,7 @@ layout('BarList and EventList', () => {
           }
         })
 
-        test(`${kind} list: the scroller is a keyboard stop only while it scrolls`, async () => {
+        test(`${kind} list: the scroller is a region, and a keyboard stop only while it scrolls`, async () => {
           const page = await open(viewport)
           const long = within(`cl-${kind}-ready`, '[data-slot="list-scroll"]')
           const short = within(`cl-${kind}-short`, '[data-slot="list-scroll"]')
@@ -227,7 +227,7 @@ layout('BarList and EventList', () => {
           expect(await page.raw.getAttribute(long, 'tabindex')).toBe('0')
           expect(await page.raw.getAttribute(long, 'role')).toBe('region')
           expect(await page.raw.getAttribute(short, 'tabindex')).toBeNull()
-          expect(await page.raw.getAttribute(short, 'role')).toBeNull()
+          expect(await page.raw.getAttribute(short, 'role')).toBe('region')
         })
       }
 
