@@ -390,6 +390,7 @@ describe('manifest bespoke (zone B)', () => {
       rules: {
         'basalt/import-boundary': ['error', { formsOff: ['rival-chart'] }],
         'basalt/primitive-bypass': ['error', { formsOff: ['svg-data-marks', 'html-data-marks'] }],
+        'shadcn/require-static-classes': 'off',
       },
     })
   })
@@ -417,11 +418,12 @@ describe('manifest bespoke (zone B)', () => {
     expect(ejected).toBeGreaterThan(bespoke)
   })
 
-  it('a directory under a bridge root gets no block: primitive-bypass does not run there', () => {
+  it('a directory under a bridge root gets only the require-static-classes block: primitive-bypass does not run there', () => {
     const overrides = overridesOf(
       manifest({ roots: { legacy: 'bridge' }, bespoke: ['legacy/table'] }),
     )
-    expect(overrides.some((o) => o.files.includes('legacy/table/**'))).toBe(false)
+    const zone = overrides.find((o) => o.files.includes('legacy/table/**'))
+    expect(zone?.rules).toEqual({ 'shadcn/require-static-classes': 'off' })
     expect(formsOff(rulesOf(manifest({ bespoke: ['src/table'] }))['basalt/primitive-bypass'])).toBe(
       undefined,
     )
