@@ -45,6 +45,13 @@ describe('Legend', () => {
     expect(row?.style.rowGap).toBe('var(--basalt-chart-legend-row-gap, 4px)')
   })
 
+  test('the row is set at the caption size: the plot ticks are no rung of a card, the legend is', () => {
+    const row = html(<Legend entries={entries} />).querySelector<HTMLElement>(
+      '[data-basalt-chart-legend]',
+    )
+    expect(row?.style.fontSize).toBe('12px')
+  })
+
   test('a failed entry reads unavailable, a healthy one reads nothing extra', () => {
     const el = html(<Legend entries={entries} />)
     expect(el.querySelector('[data-legend-key="b"]')?.textContent).toContain('unavailable')
