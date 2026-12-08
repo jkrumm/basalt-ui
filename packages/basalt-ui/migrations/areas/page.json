@@ -248,6 +248,17 @@
         "before": "'logs:filter': { title: 'Filter', as: 'sheet', render }\n'order:new': { title: 'New order', size: 'split', render }",
         "after": "'logs:filter': { title: 'Filter', present: 'sheet', render }\n'order:new': { title: 'New order', split: true, render }"
       }
+    },
+    {
+      "id": "page-section-subheading",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/page#Section.headingLevel",
+      "to": "headingLevel={3} draws the quiet sub-heading",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "level 3 looked like level 2; it is now small and muted with its body closer, as is the new level 4. A section that needs the title look takes headingLevel={2}; a hand-written muted sub-heading can become a Section",
+      "verify": "a screenshot of each page with a headingLevel={3} Section"
     }
   ],
   "tokens": {

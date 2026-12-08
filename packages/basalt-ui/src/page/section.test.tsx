@@ -127,6 +127,28 @@ describe('Section head', () => {
     expect(screen.getByRole('region', { name: 'Memory' })).toBe(section())
   })
 
+  test('headingLevel 3 and 4 draw the quiet sub-heading, level 2 the title', () => {
+    const look = (level: 2 | 3 | 4): string => {
+      render(<Section title="Memory" headingLevel={level} />)
+      const { className } = screen.getByRole('heading', { level })
+      cleanup()
+      return className
+    }
+    expect(look(2)).toContain('text-md')
+    expect(look(3)).toContain('text-sm')
+    expect(look(3)).toContain('text-muted-foreground')
+    expect(look(3)).not.toContain('text-md')
+    expect(look(4)).toBe(look(3))
+  })
+
+  test('a sub-heading sits closer to its body and counts in tabular figures', () => {
+    render(<Section title="Planned" headingLevel={3} summary="3" />)
+    expect(section().className).toContain('gap-2')
+    expect(section().querySelector('[data-slot="section-summary"]')?.className).toContain(
+      'tabular-nums',
+    )
+  })
+
   test('info draws the definition glyph beside the title, outside the heading', () => {
     render(<Section title="State" info="Where an Issue stands." />)
     expect(screen.getByRole('button', { name: /State/ })).toBeDefined()
