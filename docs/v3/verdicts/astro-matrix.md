@@ -43,8 +43,8 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | scroll-area | ScrollArea | clean | client:visible | 77.6 kB | 6.3 kB | 42.8 kB | Static picture first, the island adds behaviour: native overflow scrolls; JS adds the keyboard tab stop when content overflows. client:visible, up to 6.3 kB further (client:idle above the fold). |
 | resizable | ResizablePanelGroup, ResizablePanel, ResizableHandle | clean | client:visible | 91.7 kB | 20.5 kB | 42.8 kB | Static picture first, the island adds behaviour: sizes render as static flex ratios; JS drags the divider. client:visible, up to 20.5 kB further (client:idle above the fold). |
 | virtual-list | VirtualList | clean | client:visible | 84.9 kB | 13.7 kB | 42.8 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 13.7 kB further (client:idle above the fold). |
-| stat-card | StatCard | clean | no directive | 111.0 kB | 39.8 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
-| stat-group | StatGroup, StatCell | clean | no directive | 116.3 kB | 45.1 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
+| stat-card | StatCard | clean | no directive | 111.0 kB | 39.8 kB | 45.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
+| stat-group | StatGroup, StatCell | clean | no directive | 116.3 kB | 45.1 kB | 45.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
 | bar-list | BarList | clean | no directive | 112.1 kB | 40.9 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
 | chain-view | ChainView | clean | client:visible | 100.2 kB | 29.0 kB | 42.8 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 29.0 kB further (client:idle above the fold). |
 | data-panel | DataPanel | clean | no directive | 110.6 kB | 39.4 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: the card frame and its body list are drawn at rest. |
@@ -52,14 +52,14 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | kanban-card | KanbanCard | clean | client:visible | 104.0 kB | 32.8 kB | 42.8 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 32.8 kB further (client:idle above the fold). |
 | row-list | RowList | clean | client:visible | 112.9 kB | 41.7 kB | 42.8 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 41.7 kB further (client:idle above the fold). |
 | step-rail | StepRail | clean | no directive | 82.6 kB | 11.4 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: bars scaled to the longest step are drawn at rest; it never animates. |
-| lines | Lines | differs | client:visible | 210.3 kB | 139.1 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| bars | Bars | differs | client:visible | 210.2 kB | 139.0 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| cartesian-chart | CartesianChart | differs | client:visible | 210.2 kB | 139.0 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| chart-card | ChartCard | differs | client:visible | 234.8 kB | 163.6 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 163.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| heatmap | Heatmap | differs | client:visible | 202.4 kB | 131.2 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 131.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| interval-track | IntervalTrack | differs | client:visible | 204.2 kB | 133.0 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 133.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
-| sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 45.2 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
-| band-strip | BandStrip | differs | client:visible | 198.4 kB | 127.2 kB | 45.2 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 127.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| lines | Lines | differs | client:visible | 210.3 kB | 139.1 kB | 45.3 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| bars | Bars | differs | client:visible | 210.2 kB | 139.0 kB | 45.3 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| cartesian-chart | CartesianChart | differs | client:visible | 210.2 kB | 139.0 kB | 45.3 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| chart-card | ChartCard | differs | client:visible | 234.8 kB | 163.6 kB | 45.3 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 163.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| heatmap | Heatmap | differs | client:visible | 202.4 kB | 131.2 kB | 45.3 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 131.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| interval-track | IntervalTrack | differs | client:visible | 204.2 kB | 133.0 kB | 45.3 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 133.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 45.3 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
+| band-strip | BandStrip | differs | client:visible | 198.4 kB | 127.2 kB | 45.3 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 127.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | data-table | DataTable | clean | client:visible | 371.9 kB | 300.7 kB | 42.8 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 300.7 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 42.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 42.8 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
@@ -142,99 +142,99 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 
 ## Raised budgets
 
-- button: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- accordion: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- alert: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- badge: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- pressable: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- card: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- collapsible: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- dialog: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- alert-dialog: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- sheet: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- menu: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- popover: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- tooltip: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- tabs: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- toolbar: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- kbd: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- meter: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- num: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- progress: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- separator: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- skeleton: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- status: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- info-hint: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- scroll-area: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- resizable: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- virtual-list: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- stat-card: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- stat-group: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- bar-list: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- chain-view: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- data-panel: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- event-list: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- kanban-card: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- row-list: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- step-rail: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- lines: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- bars: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- cartesian-chart: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- chart-card: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- heatmap: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- interval-track: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- sparkline: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- band-strip: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- data-table: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- static-table: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- table-toolbar: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- data-table-body: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- markdown: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- code-block: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- article-layout: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- toc: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- site-header: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- site-nav: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- site-post-list: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- site-changelog: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- callout: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- prose: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- page: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- empty-state: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- facts: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- inner-nav: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- page-aside: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- split-page: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- dock: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- peek: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- query-state: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- refresh-button: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- connection-indicator: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- overlay-host: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- toast-host: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- app-shell: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- command-palette: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- controls: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- control-home: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- basalt-provider: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- input: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- textarea: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- checkbox: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- radio-group: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- switch: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- select: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- native-select: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- number-field: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- slider: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- segmented: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- date-picker: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- date-range-picker: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- combobox: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- autocomplete: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- file-upload: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- field: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- form-layout: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
-- stepper: Issue 5697: the Page fill="last" classes grow the shared sheet by a few bytes
+- button: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- accordion: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- alert: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- badge: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- pressable: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- card: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- collapsible: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- dialog: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- alert-dialog: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- sheet: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- menu: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- popover: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- tooltip: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- tabs: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- toolbar: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- kbd: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- meter: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- num: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- progress: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- separator: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- skeleton: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- status: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- info-hint: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- scroll-area: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- resizable: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- virtual-list: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- stat-card: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- stat-group: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- bar-list: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- chain-view: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- data-panel: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- event-list: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- kanban-card: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- row-list: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- step-rail: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- lines: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- bars: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- cartesian-chart: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- chart-card: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- heatmap: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- interval-track: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- sparkline: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- band-strip: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- data-table: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- static-table: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- table-toolbar: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- data-table-body: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- markdown: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- code-block: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- article-layout: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- toc: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- site-header: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- site-nav: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- site-post-list: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- site-changelog: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- callout: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- prose: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- page: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- empty-state: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- facts: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- inner-nav: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- page-aside: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- split-page: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- dock: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- peek: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- query-state: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- refresh-button: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- connection-indicator: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- overlay-host: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- toast-host: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- app-shell: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- command-palette: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- controls: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- control-home: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- basalt-provider: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- input: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- textarea: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- checkbox: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- radio-group: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- switch: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- select: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- native-select: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- number-field: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- slider: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- segmented: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- date-picker: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- date-range-picker: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- combobox: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- autocomplete: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- file-upload: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- field: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- form-layout: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
+- stepper: Issue 5765: the folding Callout's classes grow the shared sheet by 19 B
 - family ui: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - family cards: Issue 5357: Meter takes outlined parts, bullet bands and the off-scale caret, and MiniBars a stack and a max
 - family table: Issue 5561: Status takes the truncate prop, about 24 B gzip in the shared table code (the table kinds render Status)
