@@ -113,7 +113,7 @@ export const PARTS: readonly PartEntry[] = [
     id: 'tooltip',
     family: 'ui',
     module: 'ui/tooltip',
-    covers: ['Tooltip'],
+    covers: ['Tooltip', 'RichTooltip'],
     interaction: 'required',
     why: 'the label shows only on hover or focus; the icon button keeps its own name',
   },
