@@ -4,7 +4,7 @@
  * the loaded one (`x12-bills-ready|loading|error|empty`). Entry of `kit-expr12-panel.layout.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import { DataPanel } from '../../../src/cards/data-panel'
 import { useChartFocus } from '../../../src/charts/focus'
@@ -179,6 +179,59 @@ function Virtual({ state }: { state: State }): ReactElement {
   )
 }
 
+const resetSmallMessage = (): void => {
+  document.body.dataset['retried'] = 'yes'
+}
+
+function SmallMessage({
+  framed,
+  empty = false,
+  tall = false,
+}: {
+  framed: boolean
+  empty?: boolean
+  tall?: boolean
+}): ReactElement {
+  const [failed, setFailed] = useState(true)
+  const retry = useCallback(() => resetSmallMessage(), [])
+  const id = `x12-small-${tall ? 'tall-' : ''}${empty ? 'empty-' : ''}${framed ? 'framed' : 'table'}`
+  const failure = {
+    isPending: false,
+    isError: true,
+    error: new Error('The server could not be reached'),
+    data: undefined,
+    refetch: retry,
+  }
+  const noResults = {
+    cause: 'No bills match this selection',
+    action: { label: 'Reset', onClick: resetSmallMessage },
+  }
+  const table = useDataTable<Row>({
+    id,
+    label: 'Bills',
+    columns: [c.entity('name', { header: 'Bill', priority: 1 })],
+    data: failed ? [] : ROWS,
+    getRowId: (r) => r.id,
+    mode: { kind: 'client' },
+    phase: failed && !empty ? failure : 'ready',
+    empty: failed && empty ? noResults : null,
+  })
+  return (
+    <div data-testid={id}>
+      <button type="button" onClick={() => setFailed((was) => !was)}>
+        Switch state
+      </button>
+      <DataPanel
+        title="Bills"
+        phase={framed && failed && !empty ? failure : undefined}
+        empty={framed && failed && empty ? noResults : null}
+        bodySize={{ rows: 1, cardHeight: tall ? 200 : undefined }}
+        body={() => <DataTable table={table} />}
+      />
+    </div>
+  )
+}
+
 function Fixture(): ReactElement {
   return (
     <main lang="en" className="flex flex-col gap-8 p-4 text-foreground">
@@ -199,6 +252,12 @@ function Fixture(): ReactElement {
         />
       </div>
       <Switch />
+      <SmallMessage framed={false} />
+      <SmallMessage framed />
+      <SmallMessage framed={false} empty />
+      <SmallMessage framed empty />
+      <SmallMessage framed={false} empty tall />
+      <SmallMessage framed empty tall />
       <Virtual state="ready" />
       <Virtual state="empty" />
       <Virtual state="error" />

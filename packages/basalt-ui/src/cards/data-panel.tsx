@@ -162,8 +162,8 @@ const MIN_BODY = 96
 
 /**
  * The body box height `bodySize` declares. A `rows` count is table rows at the table's row height
- * (`--basalt-row-h`, the head row included), so it is `rows` times that height. The loading, error,
- * empty and ready body all hold it.
+ * (`--basalt-row-h`, the head row included), so it is `rows` times that height. An error or empty
+ * table may grow beyond it to show its message and action.
  */
 const bodyHeightOf = (size: DataPanelProps['bodySize'], rowPx: number): number => {
   const px = 'rows' in size ? Math.max(0, Math.round(size.rows)) * rowPx : Math.round(size.height)
@@ -392,7 +392,7 @@ function PanelSkeleton({ size }: { size: DataPanelProps['bodySize'] }): ReactEle
 /**
  * The frame for a body that is not a chart: the same header and phase handling as the other cards,
  * around a table, a list or a board. The body is one box slot at the height the required `bodySize`
- * declares, so a loading, empty or error panel is as tall as a ready one; in a grid row the panel
+ * declares, so a loading, empty or error panel is as tall as a ready one unless a table's message needs more room; in a grid row the panel
  * takes the row's height and the box grows past that floor, so the cards of a row end level and a
  * table shows the whole rows the taller box holds; a body shorter than the box (fewer rows than it
  * holds) takes the height of its rows, and in a stretched grid row it fills the box, its rows sharing the extra height,
@@ -555,7 +555,14 @@ export function DataPanel(props: DataPanelProps): ReactElement {
                 '@wide:grid @wide:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @wide:gap-x-(--basalt-card-region-x)',
             )}
           >
-            <div className="flex min-w-0 grow flex-col">
+            <div
+              className={cn(
+                'flex min-w-0 grow flex-col',
+                // A box that grows to a table's message (`has-data-message`) drops its own floor, so the table keeps it.
+                cardsFloor &&
+                  '@max-regular:[&_[data-slot=table-root]:has([data-message])]:min-h-(--panel-cards)',
+              )}
+            >
               {chart !== undefined && <HeadChart chart={chart} state={{ phase, empty }} />}
               <HostTitleContext.Provider value={title}>
                 <FrameDepthContext.Provider value={depth + 1}>
@@ -570,7 +577,7 @@ export function DataPanel(props: DataPanelProps): ReactElement {
                           : undefined
                       }
                       className={cn(
-                        'grow',
+                        'grow has-data-message:min-h-max',
                         fit === undefined && 'rows' in bodySize && 'min-h-24',
                         cardsFloor && '@max-regular:min-h-(--panel-cards)',
                       )}
@@ -579,7 +586,7 @@ export function DataPanel(props: DataPanelProps): ReactElement {
                       {(box) => (
                         <div
                           data-slot="data-panel-rows"
-                          className="h-full overflow-clip [&_[data-slot=table-pager]]:px-1 [&_[data-slot=table-toolbar]]:px-1 [&_[data-slot=table-toolbar]]:pt-1 [&[data-fill]_[data-slot=table-root]]:h-full [&[data-fill]_[data-slot=table-scroller]]:h-full [&[data-fill]_table]:h-full"
+                          className="h-full overflow-clip has-data-message:min-h-max [&_[data-slot=table-pager]]:px-1 [&_[data-slot=table-toolbar]]:px-1 [&_[data-slot=table-toolbar]]:pt-1 [&[data-fill]_[data-slot=table-root]]:h-full [&[data-fill]_[data-slot=table-scroller]]:h-full [&[data-fill]_table]:h-full"
                           style={fit === undefined || fills ? undefined : { height: fit }}
                         >
                           {body(box)}
@@ -596,7 +603,7 @@ export function DataPanel(props: DataPanelProps): ReactElement {
                       data-phase={claimed ? arm.tag : undefined}
                       style={claimed ? { height: boxHeight } : undefined}
                       className={cn(
-                        'relative min-w-0 shrink-0 overflow-clip',
+                        'relative min-w-0 shrink-0 overflow-clip has-data-message:min-h-max',
                         cardsFloor && '@max-regular:min-h-(--panel-cards)',
                       )}
                     >

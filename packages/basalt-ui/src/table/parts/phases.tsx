@@ -125,9 +125,10 @@ function MessageRow<T>({
         }
         // A frame's body is tall (its rows' worth), so the message sits near the head, in view, not at the
         // middle of a box that can fall under the fold; a table of its own centres in its short row.
+        // As a phone card the cell is a block, where `height` would hold it under its message: `min-h-max` does not.
         className={cn(
           'h-24 text-center whitespace-normal text-muted-foreground',
-          fit !== undefined && 'align-top',
+          fit !== undefined && 'min-h-max align-top',
         )}
       >
         {/* The row is as wide as the table: the message is centred across every column the tier draws, not across

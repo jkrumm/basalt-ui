@@ -1,0 +1,5 @@
+kind: Fixed
+body: DataPanel shows the full error or empty message and action of a small table body.
+time: 2026-12-08T02:48:24.322243+01:00
+custom:
+    Issues: "5626"
