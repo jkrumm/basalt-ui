@@ -5,13 +5,14 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "node -e \"const fs=require('fs');const p=JSON.parse(fs.readFileSync('packages/basalt-ui/package.json','utf8'));p.version='${nextRelease.version}';fs.writeFileSync('packages/basalt-ui/package.json',JSON.stringify(p,null,2)+'\\n');\" && bun packages/basalt-ui/scripts/gen-llms.ts && bun packages/basalt-ui/scripts/release-migrating.ts ${nextRelease.version} && (cd packages/basalt-ui && bun run build)"
+        "prepareCmd": "node -e \"const fs=require('fs');const p=JSON.parse(fs.readFileSync('packages/basalt-ui/package.json','utf8'));p.version='${nextRelease.version}';fs.writeFileSync('packages/basalt-ui/package.json',JSON.stringify(p,null,2)+'\\n');\" && bun install --lockfile-only --ignore-scripts && bun packages/basalt-ui/scripts/gen-llms.ts && bun packages/basalt-ui/scripts/release-migrating.ts ${nextRelease.version} && (cd packages/basalt-ui && bun run build)"
       }
     ],
     [
       "@semantic-release/git",
       {
         "assets": [
+          "bun.lock",
           "packages/basalt-ui/.changes",
           "packages/basalt-ui/CHANGELOG.md",
           "packages/basalt-ui/package.json",
