@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`basalt-ui doctor` no longer reads an `<html>` inside a comment as the app''s document: a commented tag without `lang` passes app-wiring, and a real `<html>` without `lang` still fails.'
+time: 2026-12-09T23:05:00.000000+01:00
+custom:
+    Issues: "6346"
