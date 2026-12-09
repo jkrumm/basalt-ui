@@ -43,6 +43,13 @@ const overridesOf = (m: Manifest): Override[] => {
   return (JSON.parse(text ?? '{}') as { overrides: Override[] }).overrides
 }
 
+/** A site repo whose listed folders are parts roots. */
+const partsRoots = (paths: string[]): Manifest =>
+  manifest({
+    profile: 'site',
+    roots: Object.fromEntries(paths.map((path) => [path, 'parts' as const])),
+  })
+
 /** The rules a file of the `src` root lints with: the top level, then the root's own block. */
 const rulesOf = (m: Manifest): Record<string, unknown> => {
   const preset = JSON.parse(renderOxlintPreset(m, packageRoot()) ?? '{}') as {
@@ -203,6 +210,22 @@ describe('renderOxlintPreset', () => {
     // No block reaches a path outside the roots.
     const files = preset.overrides.flatMap((o) => o.files)
     expect(files.filter((f) => !/^(?:apps\/(?:room|site)\/|\*\*\/routes)/.test(f))).toEqual([])
+  })
+
+  it('writes one block for the roots that lint alike, with the rules each had on its own', () => {
+    const paths = ['arena/entries/a', 'arena/entries/b', 'arena/entries/c', 'packages/table/src']
+    const merged = overridesOf(partsRoots(paths)).filter((o) => o.files.length > 1)
+    expect(merged.map((o) => o.files)).toEqual([paths.map((path) => `${path}/**`)])
+    for (const path of paths) {
+      const alone = overridesOf(partsRoots([path])).find((o) => o.files.includes(`${path}/**`))
+      expect(merged[0]?.rules).toEqual(alone?.rules ?? {})
+    }
+    const stylelint = JSON.parse(renderStylelintPreset(partsRoots(paths))) as {
+      overrides: Override[]
+    }
+    expect(stylelint.overrides.slice(1).map((o) => o.files)).toEqual([
+      paths.map((path) => `${path}/**`),
+    ])
   })
 
   it('a root of `.` covers the whole repository, and a nested root comes after it', () => {

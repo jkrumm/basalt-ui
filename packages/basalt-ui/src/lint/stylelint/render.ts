@@ -1,3 +1,4 @@
+import { mergeOverrides } from '../merge-overrides'
 import { allowedShapeList, disallowedValueList, STYLELINT_RULES } from './rules'
 
 /** The stylelint preset file `sync` places at the install root. */
@@ -98,12 +99,12 @@ export function stylelintConfig({
   const base = scroll?.base ?? true
   return {
     ...REPORT_OPTIONS,
-    overrides: [
+    overrides: mergeOverrides<Override>([
       { files: HTML_STYLE_FILES, customSyntax: 'postcss-html' },
       ...(scroll === undefined ? [] : scrollOverrides(scroll)),
       // last: a bespoke directory sits inside a root and wins over its flag
       ...bespokeOverrides(bespoke, scroll ?? { base: true, roots: {} }),
-    ],
+    ]),
     ignoreFiles: [...ignoreFiles],
     rules: base
       ? STYLELINT_RULES
