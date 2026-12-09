@@ -98,14 +98,6 @@ if (typeof document.fonts === 'undefined') {
   })
 }
 
-/**
- * `IntersectionObserver` — happy-dom does not implement it, and `@floating-ui/dom`'s `autoUpdate`
- * mounts one on every open floating element. That means ANY menu, popover or tooltip test
- * throws on open, with an error that reads like a component bug rather than a missing DOM API. A
- * no-op is correct here: the harness never scrolls, so no intersection ever changes, and every
- * position `autoUpdate` would recompute is untestable under happy-dom anyway (`matchMedia` is
- * pinned to `matches: false` and layout is not evaluated).
- */
 // A DOM node in a failed matcher prints as one line: installDomShims owns that printer (tests/dom-inspect.test.ts).
 installDomShims()
 
