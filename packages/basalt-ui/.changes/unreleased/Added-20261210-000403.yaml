@@ -1,0 +1,5 @@
+kind: Added
+body: 'SiteSubmit takes variant: ''primary'' (the default) or ''secondary'', the look of Button''s secondary, so a page can place a second form beside its one primary call to action.'
+time: 2026-12-10T00:04:03.123153+01:00
+custom:
+    Issues: "6349"

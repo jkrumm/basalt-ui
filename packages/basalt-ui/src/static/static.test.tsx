@@ -353,6 +353,18 @@ function words(html: string): string[] {
   return out
 }
 
+describe('SiteSubmit: the look is a variant, primary by default', () => {
+  test('no variant renders the primary look, and secondary renders the secondary one', () => {
+    const primary = renderToStaticMarkup(<SiteSubmit>{S('send')}</SiteSubmit>)
+    const secondary = renderToStaticMarkup(<SiteSubmit variant="secondary">{S('send')}</SiteSubmit>)
+    expect(primary).toContain('bg-primary')
+    expect(primary).not.toContain('bg-secondary')
+    expect(secondary).toContain('bg-secondary')
+    expect(secondary).not.toContain('bg-primary')
+    expect(secondary).toContain('type="submit"')
+  })
+})
+
 describe('SiteField: length limits reach the control', () => {
   test('maxLength and minLength render on the input and on the textarea', () => {
     const input = renderToStaticMarkup(

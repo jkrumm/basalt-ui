@@ -10,18 +10,26 @@ slots: [button]
 
 # SiteSubmit
 
-The submit button, in the primary look.
+The submit button. `primary` (the default) is the one call to action of a page; `secondary` sits
+beside it when the page has a second form to offer, without a second primary.
 
 ## Signature
 
 ```ts
-SiteSubmit({ children, className, }: { children: Slot; className?: string; }): ReactElement
+SiteSubmit({ children, className, variant, }: { children: Slot; className?: string; variant?: "primary" | "secondary"; }): ReactElement
   children: ReactNode
   className?: string
+  variant?: "primary" | "secondary"  // Default `primary`
 ```
 
 ## Example
 
 ```tsx
 <SiteSubmit>Send</SiteSubmit>
+```
+
+## Example
+
+```tsx
+<SiteSubmit variant="secondary">Join</SiteSubmit>
 ```
