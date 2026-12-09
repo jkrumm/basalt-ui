@@ -457,7 +457,11 @@ function ColumnsPage<T>({ c }: { c: ViewsController<T> }): ReactElement {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => model.state.setDisplay({ visibility: {} })}
+          onClick={() =>
+            model.state.setDisplay({
+              visibility: Object.fromEntries(model.declaredHidden.map((id) => [id, true])),
+            })
+          }
         >
           {t('common.showAll')}
         </Button>

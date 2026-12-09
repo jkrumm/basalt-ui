@@ -82,6 +82,15 @@ const hidden = (visibility: Record<string, boolean>): string =>
     .toSorted()
     .join('\u0000')
 
+/** A visibility map with the declared-hidden columns hidden where it says nothing: the map as the table reads it. */
+const withDeclared = (
+  visibility: Record<string, boolean>,
+  declared: readonly string[],
+): Record<string, boolean> => ({
+  ...Object.fromEntries(declared.map((id) => [id, false])),
+  ...visibility,
+})
+
 /** A stored id list as one comparable string; absent and empty are the same. */
 const listKey = (ids: readonly string[] | undefined): string => (ids ?? []).join('\u0000')
 
@@ -99,13 +108,21 @@ const viewKey = (display: TableState['display']): string =>
     display.layout === undefined || display.layout === 'table' ? '' : display.layout,
   ])
 
-/** Whether the table state differs from the view in anything the view carries. The page never counts. */
-export function isViewDirty(view: View, state: TableState): boolean {
+/**
+ * Whether the table state differs from the view in anything the view carries. The page never counts.
+ * `declared` are the columns declared hidden: a view that says nothing of one has it hidden.
+ */
+export function isViewDirty(
+  view: View,
+  state: TableState,
+  declared: readonly string[] = [],
+): boolean {
   const saved = view.state.display
   const now = state.display
   return (
     !sameScope(view.state.request, state.request) ||
-    hidden(saved.visibility) !== hidden(now.visibility) ||
+    hidden(withDeclared(saved.visibility, declared)) !==
+      hidden(withDeclared(now.visibility, declared)) ||
     listKey(saved.order) !== listKey(now.order) ||
     listKey([...(saved.pinned ?? [])].toSorted()) !== listKey([...(now.pinned ?? [])].toSorted()) ||
     viewKey(saved) !== viewKey(now)
@@ -340,15 +357,16 @@ export const defaultView = (views: readonly View[]): View | undefined =>
 
 /**
  * Whether the table differs from its declared self in anything a view carries, the sort aside (the
- * declared sort is the codec's, which the views never see): the base tab reads modified then.
+ * declared sort is the codec's, which the views never see): the base tab reads modified then. The
+ * columns declared hidden (`declared`) are part of the declared table: hiding them is no edit.
  */
-export function isBaseDirty(state: TableState): boolean {
+export function isBaseDirty(state: TableState, declared: readonly string[] = []): boolean {
   const { request, display } = state
   return (
     request.q !== '' ||
     request.filters.length > 0 ||
     Object.keys(request.ranks ?? {}).length > 0 ||
-    hidden(display.visibility) !== '' ||
+    hidden(withDeclared(display.visibility, declared)) !== hidden(withDeclared({}, declared)) ||
     (display.order?.length ?? 0) > 0 ||
     (display.pinned?.length ?? 0) > 0 ||
     viewKey(display) !== viewKey({ visibility: {} })

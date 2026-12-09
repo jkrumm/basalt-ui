@@ -107,6 +107,8 @@ export type TableModel<T> = {
   plan: Omit<TablePlan, 'columns'> & { columns: readonly ArrangedColumn[] }
   /** The ids a reader can move, in drawn order: every column but the identity column and `actions`. */
   movable: readonly string[]
+  /** The columns declared hidden (`show: false`): the table as declared starts without them. */
+  declaredHidden: readonly string[]
   /** Moves a column to index `to` of `movable`; written to `display.order`. */
   moveColumn(id: string, to: number): void
   /** Whether the reader pinned the column (a grid look draws it pinned). */
@@ -481,11 +483,14 @@ function plannedRows(
   return Math.max(1, Math.min(request.pageSize, count - (request.page - 1) * request.pageSize))
 }
 
-/** Drops a folded column's derived hide from a display write, so only a reader's own choice is stored. */
-function withoutFold(patch: Partial<TableDisplay>, id: string): Partial<TableDisplay> {
-  if (patch.visibility?.[id] !== false) return patch
+/** Drops the derived hides (a fold, a `show: false` column) from a display write, so only a reader's own choice is stored. */
+function withoutDerived(
+  patch: Partial<TableDisplay>,
+  derived: readonly string[],
+): Partial<TableDisplay> {
+  if (patch.visibility === undefined) return patch
   const visibility = Object.fromEntries(
-    Object.entries(patch.visibility).filter(([key]) => key !== id),
+    Object.entries(patch.visibility).filter(([key, shown]) => shown || !derived.includes(key)),
   )
   return { ...patch, visibility }
 }
@@ -603,8 +608,16 @@ export function useDataTable<
     groupSpec?.id === options.group.by &&
     display.visibility[groupSpec.id] === undefined
   const folded = folds ? groupSpec.id : undefined
+  // A column declared hidden (`show: false`) starts off until a reader decides, like a fold.
+  const declaredHidden = specs.flatMap((s) => (s.hidden === true ? [s.id] : []))
+  const derived = [
+    ...declaredHidden.filter((id) => display.visibility[id] === undefined),
+    ...(folded === undefined ? [] : [folded]),
+  ]
   const visibility =
-    folded === undefined ? display.visibility : { ...display.visibility, [folded]: false }
+    derived.length === 0
+      ? display.visibility
+      : { ...Object.fromEntries(derived.map((id) => [id, false])), ...display.visibility }
   const visibilityKey = JSON.stringify(visibility)
   const shapeKey = specs
     .map(
@@ -1093,16 +1106,18 @@ export function useDataTable<
     phone,
     cardsBelow: options.cardsBelow ?? 'regular',
     cursor: server && 'cursor' in mode ? mode.cursor : undefined,
-    // A folded column reads as hidden to every part (the columns menu too) until a reader decides; a part
-    // that writes back the visibility it read does not store the fold's hide as the reader's choice.
+    // A folded or declared-hidden column reads as hidden to every part (the columns menu too) until a
+    // reader decides; a part that writes back the visibility it read does not store that hide as the
+    // reader's choice.
     state:
-      folded === undefined
+      derived.length === 0
         ? state
         : {
             ...state,
             display: { ...display, visibility },
-            setDisplay: (patch) => state.setDisplay(withoutFold(patch, folded)),
+            setDisplay: (patch) => state.setDisplay(withoutDerived(patch, derived)),
           },
+    declaredHidden,
     selection: options.selection === undefined ? undefined : selection,
     bulk:
       options.selection === undefined

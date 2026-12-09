@@ -52,6 +52,7 @@ col<T>(): Col<T>
     header?: LazyLabel | ColumnHeader  // Header text, or a label with a second line and a tone
     priority?: Priority  // What survives a narrow tier: 1 always, 2 reduced and up, 3 full only
     card?: CardSlot  // First choice of card slot; the kind's own order follows
+    show?: false  // `false` declares the column hidden: it starts off, the column menu lists it unchecked, and turning it on is no edit of the table
     headerIcon?: false | IconComponent  // The icon drawn before the header text (any component with the `IconComponent` shape), where header icons are on (the grid look, or `headerIcons: true`)
     sentence: (row: T) => string
     value?: (row: T) => number | null  // The total, drawn beside the mark: the column then sorts by it
@@ -76,6 +77,7 @@ col<T>(): Col<T>
     aggregate?: { fn: A; draw?: (value: number, env: CellEnv) => string; }  // The reduce over a `number` value: the footer prints `fn`, the reader may pick another, and a group row reduces its rows
     group?: boolean  // A reader may group the rows by this column, under its `text`
     header?: LazyLabel | ColumnHeader
+    show?: false  // `false` declares the column hidden: it starts off, the column menu lists it unchecked, and turning it on is no edit of the table
     tint?: (value: NoInfer<V>, row: T) => Tone  // The cell's ground in a tone's tint, for the exception; `undefined` or `neutral` for the common value, which stays plain
     headerIcon?: IconComponent  // An icon drawn before the header text, where header icons are on
     info?: LazyLabel  // What the column answers, one or two sentences: one mark after the header label opens it as a hint

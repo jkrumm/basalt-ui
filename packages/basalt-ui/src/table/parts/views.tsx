@@ -308,7 +308,9 @@ function useViewsController<T>(
       ? undefined
       : list.views.find((view) => view.id === param.id)
   const modified =
-    active === undefined ? isBaseDirty(state) : isViewDirty(pruneView(active, known).view, state)
+    active === undefined
+      ? isBaseDirty(state, model.declaredHidden)
+      : isViewDirty(pruneView(active, known).view, state, model.declaredHidden)
 
   // Once the list is known: a named view applies over a pristine request, a bare address takes the
   // default. An id no view holds goes, then and whenever the list loses it.
