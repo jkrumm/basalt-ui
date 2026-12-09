@@ -72,24 +72,39 @@ const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFram
 
 /** Frames the box holds one height for before the load counts as done. */
 const STILL = 6
-/** The most frames a load is waited for: past them the test reads whatever is there. */
-const FRAMES = 300
+/** The longest a load is waited for: a healthy one takes under 1 s on a CI runner. */
+const LOAD_MS = 10_000
 
 /**
  * Waits for the answer, never for a time: the whole-rows measure runs from a `ResizeObserver`, which a
  * browser delivers with a frame, and a loaded runner draws none for longer than any fixed sleep.
+ * A load that never settles is an error that tells the two causes apart: few frames and the browser
+ * drew none, many frames and the box keeps changing height.
  */
-async function settled(mount: HTMLElement, errors: readonly string[]): Promise<void> {
+async function settled(mount: HTMLElement, errors: string[]): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  // a timer, not the frame clock: a page that draws no frame still ends
+  const late = new Promise<'late'>((resolve) => {
+    timer = setTimeout(() => resolve('late'), LOAD_MS)
+  })
+  const heights: number[] = []
+  let frames = 0
   let still = 0
-  let last = -1
-  for (let n = 0; n < FRAMES && still < STILL && errors.length === 0; n++) {
-    await frame()
+  while (still < STILL && errors.length === 0) {
+    if ((await Promise.race([frame(), late])) === 'late') {
+      errors.push(
+        `not settled in ${LOAD_MS} ms: ${frames} frames, box heights ${heights.slice(-8).join(' ') || 'none read'}`,
+      )
+      break
+    }
+    frames++
     const box = mount.querySelector('[data-slot="data-panel-rows"]')
     if (box === null || mount.querySelector('[data-form]') === null) continue
     const height = box.getBoundingClientRect().height
-    still = height === last ? still + 1 : 0
-    last = height
+    still = height === heights.at(-1) ? still + 1 : 0
+    heights.push(height)
   }
+  clearTimeout(timer)
 }
 
 const container = document.getElementById('root')

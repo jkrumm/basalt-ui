@@ -21,6 +21,8 @@ const EMPTY_SPEC = { sections: [] } as FixtureSpec
 const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 /** The dense row pitch: one load per px of it. */
 const ROW = 32
+/** Past the fixture's own bound on a load: only a blocked main thread leaves it unanswered. */
+const ANSWER_MS = 15_000
 
 let doc: Expr12Document | undefined
 beforeAll(async () => {
@@ -40,7 +42,7 @@ layout('a DataPanel table in a stretched grid row', () => {
           formMs: step % 2 === 0 ? 20 : 0,
           fill,
         }
-        const result = await page.raw.evaluate(async (next: Load) => {
+        const answer = page.raw.evaluate(async (next: Load) => {
           const errors = await (window as unknown as { load: (l: Load) => Promise<string[]> }).load(
             next,
           )
@@ -48,6 +50,14 @@ layout('a DataPanel table in a stretched grid row', () => {
           const room = box?.parentElement?.getBoundingClientRect().height ?? 0
           return { errors, room, height: box?.getBoundingClientRect().height ?? 0 }
         }, load)
+        let timer: ReturnType<typeof setTimeout> | undefined
+        const silent = new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () => reject(new Error(`form ${load.form}: no answer in ${ANSWER_MS} ms`)),
+            ANSWER_MS,
+          )
+        })
+        const result = await Promise.race([answer, silent]).finally(() => clearTimeout(timer))
         expect(result.errors, `form ${load.form}`).toEqual([])
         // The box stays cut at the whole rows the stretched room holds.
         expect(result.height, `form ${load.form}`).toBeGreaterThan(result.room - ROW - 1)
