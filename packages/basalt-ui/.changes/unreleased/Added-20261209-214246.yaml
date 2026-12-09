@@ -1,0 +1,5 @@
+kind: Added
+body: '`SiteField` takes `maxLength` and `minLength` and passes them to its input or textarea, so a `SiteForm` can set the length limits its fields enforce.'
+time: 2026-12-09T21:42:46.000000+01:00
+custom:
+    Issues: "6262"

@@ -16,7 +16,7 @@ autofill popover and is read with the field.
 ## Signature
 
 ```ts
-SiteField({ label, name, type, autoComplete, required, description, placeholder, inputMode, rows, className, }: SiteFieldProps): ReactElement
+SiteField({ label, name, type, autoComplete, required, description, placeholder, inputMode, maxLength, minLength, rows, className, }: SiteFieldProps): ReactElement
   label: string  // The visible label
   name: string  // The submitted name; also the id the label points at
   type?: "number" | "text" | "search" | "textarea" | "email" | "url" | "tel"  // Default `text`
@@ -25,6 +25,8 @@ SiteField({ label, name, type, autoComplete, required, description, placeholder,
   description?: string  // A hint under the field, linked to it for a screen reader
   placeholder?: string
   inputMode?: "text" | "search" | "email" | "url" | "tel" | "numeric" | "decimal"  // The on-screen keyboard (`numeric`, `email`) for a field whose `type` is not enough
+  maxLength?: number  // The longest value the browser accepts, in characters
+  minLength?: number  // The shortest value the browser accepts before the form submits
   rows?: number  // Rows of a `textarea`
   className?: string
 ```
