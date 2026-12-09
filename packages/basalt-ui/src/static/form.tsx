@@ -141,8 +141,15 @@ export function SiteField({
   )
 }
 
+/** The two looks of `SiteSubmit`: the same names and colors as `buttonVariants`, restated for the same reason as `CONTROL`. */
+const SUBMIT_LOOK = {
+  primary: 'bg-primary text-primary-foreground hover:bg-primary/90',
+  secondary: 'bg-secondary text-foreground shadow-raised hover:bg-accent',
+} as const
+
 /**
- * The submit button, in the primary look.
+ * The submit button. `primary` (the default) is the one call to action of a page; `secondary` sits
+ * beside it when the page has a second form to offer, without a second primary.
  *
  * @useWhen a `SiteForm` needs its one submit button
  * @neverWhen the button does not submit (use `Button` from `basalt-ui/ui/button` in an island)
@@ -150,20 +157,27 @@ export function SiteField({
  *
  * @example
  * <SiteSubmit>Send</SiteSubmit>
+ *
+ * @example
+ * <SiteSubmit variant="secondary">Join</SiteSubmit>
  */
 export function SiteSubmit({
   children,
   className,
+  variant = 'primary',
 }: {
   children: Slot
   className?: string
+  /** Default `primary`. `secondary` is the look of `Button` variant `secondary`. */
+  variant?: 'primary' | 'secondary'
 }): ReactElement {
   return (
     <button
       type="submit"
       data-slot="button"
       className={cn(
-        'inline-flex h-ctl shrink-0 items-center justify-center gap-1.5 self-start rounded-ctrl bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground select-none focus-ring transition-colors hover:bg-primary/90',
+        'inline-flex h-ctl shrink-0 items-center justify-center gap-1.5 self-start rounded-ctrl px-3 text-sm font-medium whitespace-nowrap select-none focus-ring transition-colors',
+        SUBMIT_LOOK[variant],
         className,
       )}
     >
