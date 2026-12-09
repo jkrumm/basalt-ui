@@ -1,5 +1,5 @@
 {
-  "by": 1,
-  "consumer": "free-planning-poker (Issue 6346): doctor app-wiring reads an <html> inside a comment as no markup, through the string-aware tokenizer the CLI already has (cli/source-text.ts tokenize, net +1)",
+  "by": 5,
+  "consumer": "free-planning-poker (Issue 6346): doctor app-wiring reads an <html> inside a comment as no markup, through the string-aware tokenizer the CLI already has plus one HTML-comment blank (cli/doctor/app.ts markup, cli/source-text.ts tokenize, net +5)",
   "repo": "free-planning-poker"
 }
