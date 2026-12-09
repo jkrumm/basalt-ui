@@ -2,9 +2,14 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
 import { Card, CardBand, CardLink, CardPhase, IconTile, Inset, cardParts } from './card'
+import { HostTitleContext } from '../core/could-not-load'
 import { infoHintParts } from './info-hint'
 
 afterEach(cleanup)
+
+const boom = (): never => {
+  throw new Error('boom')
+}
 
 const slots = (root: ParentNode): string[] =>
   [...root.querySelectorAll('[data-slot]')].map((el) => el.getAttribute('data-slot') ?? '')
@@ -178,5 +183,74 @@ describe('card module', () => {
   test('Inset takes the inset surface role', () => {
     const { container } = render(<Inset>x</Inset>)
     expect(container.firstElementChild?.getAttribute('data-surface')).toBe('inset')
+  })
+})
+
+describe('CardPhase error arm', () => {
+  test('a label names what failed: "Could not load <label>."', () => {
+    const { getByRole } = render(
+      <CardPhase phase={{ tag: 'error' }} label="Revenue">
+        {() => 'x'}
+      </CardPhase>,
+    )
+    expect(getByRole('alert').textContent).toContain('Could not load Revenue.')
+  })
+
+  test('two cards on one page name their own noun', () => {
+    const { getAllByRole } = render(
+      <>
+        <CardPhase phase={{ tag: 'error' }} label="Revenue" height={72}>
+          {() => 'x'}
+        </CardPhase>
+        <CardPhase phase={{ tag: 'error' }} label="Orders" height={72}>
+          {() => 'x'}
+        </CardPhase>
+      </>,
+    )
+    const [first, second] = getAllByRole('alert')
+    expect(first?.textContent).toContain('Could not load Revenue.')
+    expect(second?.textContent).toContain('Could not load Orders.')
+  })
+
+  test('a blank label keeps the default words', () => {
+    const plain = render(<CardPhase phase={{ tag: 'error' }}>{() => 'x'}</CardPhase>)
+    const plainText = plain.getByRole('alert').textContent
+    plain.unmount()
+    const blank = render(
+      <CardPhase phase={{ tag: 'error' }} label="   ">
+        {() => 'x'}
+      </CardPhase>,
+    )
+    expect(blank.getByRole('alert').textContent).toBe(plainText)
+  })
+
+  test('a blank label falls back to the enclosing title noun', () => {
+    const { getByRole } = render(
+      <HostTitleContext.Provider value="Practice record">
+        <CardPhase phase={{ tag: 'error' }} label="  ">
+          {() => 'x'}
+        </CardPhase>
+      </HostTitleContext.Provider>,
+    )
+    expect(getByRole('alert').textContent).toContain('Could not load Practice record.')
+  })
+
+  test('a 403 keeps its own words even with a label', () => {
+    const plain = render(
+      <CardPhase phase={{ tag: 'error', kind: 'forbidden' }}>{() => 'x'}</CardPhase>,
+    )
+    const plainText = plain.getByRole('alert').textContent
+    plain.unmount()
+    const labelled = render(
+      <CardPhase phase={{ tag: 'error', kind: 'forbidden' }} label="Revenue">
+        {() => 'x'}
+      </CardPhase>,
+    )
+    expect(labelled.getByRole('alert').textContent).toBe(plainText)
+  })
+
+  test('a throwing body names its noun in the error arm', () => {
+    const { getByRole } = render(<CardPhase label="Revenue">{boom}</CardPhase>)
+    expect(getByRole('alert').textContent).toContain('Could not load Revenue.')
   })
 })

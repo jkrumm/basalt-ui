@@ -1,0 +1,5 @@
+kind: Added
+body: '`CardPhase` takes a `label` that names what failed in its error arm: "Could not load <label>.", as `QueryState` does. Four cards on one page no longer share the same words.'
+time: 2026-12-09T23:00:00.000000+01:00
+custom:
+    Issues: "6340"
