@@ -91,14 +91,37 @@ function makePointerEvent(win: Win): typeof PointerEvent {
 }
 
 /** Defines `key` on `target` only when it is absent; reports whether it wrote. */
-function define(target: object, key: string, value: unknown): void {
-  if ((target as Record<string, unknown>)[key] !== undefined) return
+function define(target: object, key: PropertyKey, value: unknown): void {
+  if ((target as Record<PropertyKey, unknown>)[key] !== undefined) return
   Object.defineProperty(target, key, { configurable: true, writable: true, value })
+}
+
+const INSPECT = Symbol.for('nodejs.util.inspect.custom')
+const ELEMENT_NODE = 1
+
+/**
+ * A DOM node as one line: `<div id="seats" data-testid="seat">` for an element, its class name otherwise.
+ * Bun's object inspector follows every property, and a mounted element's React fibres reach the whole app state.
+ */
+function describeNode(this: Node): string {
+  if (this.nodeType !== ELEMENT_NODE) return `[${this.constructor.name}]`
+  const element = this as Element
+  const attrs = ['id', 'data-testid']
+    .map((name) => [name, element.getAttribute(name)] as const)
+    .filter(([, value]) => value !== null)
+    .map(([name, value]) => `${name}="${value}"`)
+  return attrs.length === 0 ? `<${element.localName}>` : `<${element.localName} ${attrs.join(' ')}>`
+}
+
+/** Element and Document inherit the inspection from Node's prototype. */
+function inspectOneLine(win: Win): void {
+  define(win.Node.prototype, INSPECT, describeNode)
 }
 
 /**
  * Installs `ResizeObserver`, `IntersectionObserver`, `matchMedia`, `scrollTo` (window and element)
- * and `PointerEvent` on the current `window` and `globalThis`. Call it before the first render.
+ * and `PointerEvent` on the current `window` and `globalThis`, and prints a DOM node as one line.
+ * Call it before the first render.
  *
  * @useWhen a jsdom or happy-dom test mounts a Base UI popup and the runner lacks a browser API it touches
  * @neverWhen the test runs in a real browser, or the runner is neither jsdom nor happy-dom (it throws)
@@ -145,4 +168,5 @@ export function installDomShims(): void {
     'scrollIntoView',
     mark(() => {}),
   )
+  inspectOneLine(win)
 }

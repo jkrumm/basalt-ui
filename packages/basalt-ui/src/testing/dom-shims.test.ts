@@ -1,5 +1,6 @@
 /** `installDomShims`: idempotent, fills the gaps, and refuses a runtime it does not know. */
 import { describe, expect, spyOn, test } from 'bun:test'
+import { inspect } from 'node:util'
 
 import { domRunner, installDomShims } from './dom-shims'
 
@@ -51,6 +52,19 @@ describe('installDomShims', () => {
     expect(event.pointerType).toBe('touch')
     expect(event.pointerId).toBe(7)
     expect(event).toBeInstanceOf(MouseEvent)
+  })
+
+  test('a DOM node inspects as one line, so a failed matcher never prints the state behind it', () => {
+    installDomShims()
+    const seats = document.createElement('div')
+    seats.id = 'seat-list'
+    seats.setAttribute('data-testid', 'seats')
+    Object.assign(seats, { fiber: { deep: { state: 'x' } } })
+    const printed = inspect(seats)
+    expect(printed).toContain('<div id="seat-list" data-testid="seats">')
+    expect(printed).not.toContain('\n')
+    expect(printed).not.toContain('fiber')
+    expect(inspect(document)).not.toContain('\n')
   })
 
   test('scrollTo does not log "not implemented"', () => {

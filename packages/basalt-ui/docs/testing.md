@@ -9,11 +9,11 @@ import { installDomShims, settled, SLOTS } from 'basalt-ui/testing'
 
 ## The kit
 
-| Export              | Does                                                                                                                                                                                                      |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `installDomShims()` | Adds `ResizeObserver`, `IntersectionObserver`, `matchMedia`, `scrollTo` and `PointerEvent` where jsdom or happy-dom lack them. Idempotent: a second call changes nothing. Throws under any other runtime. |
-| `settled(options?)` | Resolves when the Base UI mount tick has passed and the router and query client you pass are idle.                                                                                                        |
-| `SLOTS`             | Every `data-slot` each `ui/*` module renders. Select parts with it, never by class.                                                                                                                       |
+| Export              | Does                                                                                                                                                                                                                                                                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `installDomShims()` | Adds `ResizeObserver`, `IntersectionObserver`, `matchMedia`, `scrollTo` and `PointerEvent` where jsdom or happy-dom lack them, and makes a DOM node inspect as one line (`<div id="seats">`), so a failed matcher does not print the React state behind it. Idempotent: a second call changes nothing. Throws under any other runtime. |
+| `settled(options?)` | Resolves when the Base UI mount tick has passed and the router and query client you pass are idle.                                                                                                                                                                                                                                     |
+| `SLOTS`             | Every `data-slot` each `ui/*` module renders. Select parts with it, never by class.                                                                                                                                                                                                                                                    |
 
 The browser lane takes `quality` ([quality](quality.md)), `expectShellInvariants`, and the pseudo-locale
 below.
