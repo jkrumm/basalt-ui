@@ -26,7 +26,12 @@ field (a `SheetTrigger` cannot name a record), a boolean-bound one also by its t
 Sheet(props: SheetProps): ReactElement
   // either state or neither
   present?: Present  // The edge it opens from
-  snapPoints?: readonly SheetSnap[]  // Where a bottom sheet rests besides its content height, smallest first: `['half', 'full']` opens at half the viewport and drags to 90 %; a drag down from the lowest point dismisses
+  snapPoints?: readonly SheetSnap[]  // Where a bottom sheet rests besides its content height (`peek` 20 %, `third`, `half`, `full` 90 %), smallest first: `['half', 'full']` opens at half the viewport and drags to 90 %; a drag down from the lowest point dismisses
+  defaultSnapPoint?: SheetSnap  // The rest it opens at, one of `snapPoints`; unset, the first
+  snapPoint?: SheetSnap  // The rest it stands at, for a caller that holds it: a drag reports through `onSnapPointChange` and moves the sheet only once this changes
+  onSnapPointChange?: (snapPoint: SheetSnap) => void  // Called with the rest a drag settles on
+  fill?: boolean  // A bottom sheet is as tall as its highest rest (90 % with no `snapPoints`) whatever it holds, so short content has the same rests as long content
+  bottomInset?: string | number  // The height of a pinned bottom bar the sheet stands on, as pixels or a CSS length (`'var(--bar-h, 0px)'`): the sheet and its scrim end above it
   modeless?: boolean  // A drawer over a page that stays live: no scrim, nothing inert, a tap on the page behind passes through, and only Escape or the close button dismisses it
   state?: SheetState  // Open while the handle is `true` (boolean) or non-empty (string); closing calls `clear()`
   open?: never

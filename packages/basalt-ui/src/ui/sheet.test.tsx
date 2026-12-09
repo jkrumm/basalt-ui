@@ -131,6 +131,53 @@ describe('sheet module', () => {
   })
 })
 
+describe('Sheet rests', () => {
+  const popup = (): HTMLElement => document.querySelector('[data-slot="sheet-content"]')!
+
+  test('fill is as tall as the highest rest before any content is measured', () => {
+    render(
+      <Sheet defaultOpen present="bottom" fill>
+        <SheetContent title="People">Short</SheetContent>
+      </Sheet>,
+    )
+    expect(popup().className.split(' ')).toContain('h-[90dvh]')
+  })
+
+  test('bottomInset ends the sheet and its scrim above the bar; a right sheet ignores it', () => {
+    const { rerender } = render(
+      <Sheet defaultOpen present="bottom" bottomInset={56}>
+        <SheetContent title="People">Short</SheetContent>
+      </Sheet>,
+    )
+    expect(popup().parentElement!.style.bottom).toBe('56px')
+    expect(popup().className.split(' ')).toContain('max-h-[90%]')
+    rerender(
+      <Sheet defaultOpen present="right" bottomInset={56}>
+        <SheetContent title="People">Short</SheetContent>
+      </Sheet>,
+    )
+    expect(popup().parentElement!.style.bottom).toBe('')
+  })
+
+  test('a close is not reported as a rest', () => {
+    const seen: string[] = []
+    render(
+      <Sheet
+        defaultOpen
+        present="bottom"
+        fill
+        snapPoints={['peek', 'full']}
+        defaultSnapPoint="full"
+        onSnapPointChange={(snap) => seen.push(snap)}
+      >
+        <SheetContent title="People">Short</SheetContent>
+      </Sheet>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(seen).toEqual([])
+  })
+})
+
 describe('Sheet placement flip', () => {
   test('crossing the width breakpoint keeps the form mounted: no remount, so typed text and focus survive', () => {
     const tree = (present: 'bottom' | 'right') => (
