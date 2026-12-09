@@ -63,15 +63,15 @@ face, as on ubuntu-latest; it builds for linux/amd64 and linux/arm64) and runs t
 paths brought along. The make recipe's other lines (builds, `browser-shell`, the test picks) run on the caller's host, and
 the host sends no file back.
 
-| Step             | Make target                        | In front of the slot                              | In the slot                                                                        |
-| ---------------- | ---------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `static`         | `check-static`                     | the package build (`check-build`, slot `build`)   | `pre:first`, `check-gates`, `pre:rest`, app builds                                 |
-| `pack`           | `check-pack`                       | the pick (`pack-select.ts`, `check-fast` only)    | the pack test                                                                      |
-| `unit`           | `test`                             |                                                   | the whole unit suite                                                               |
-| `unit-fast`      | `test-fast`                        | the pick (`unit-test.ts --changed --pick`)        | the picked run, `bun test --changed=<merge base sha>` for the rest                 |
-| `layout-fast`    | `layout-fast`                      | the pick (`layout-select.ts`), failed files first | the picked files and the harness                                                   |
-| `quality-matrix` | `quality-matrix`                   | the pick (`matrix-select.ts`)                     | the picked cells, two at once, three when the grant has 3 cores and 2560 MiB       |
-| `astro-matrix`   | `astro-matrix`, `astro-matrix-run` | the pick (`--astro`), the Astro build or builds   | measure, judge, site pages (`UPDATE=1` writes the record, so it stays on the mini) |
+| Step             | Make target                        | In front of the slot                              | In the slot                                                                                             |
+| ---------------- | ---------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `static`         | `check-static`                     | the package build (`check-build`, slot `build`)   | `pre:first`, `check-gates`, `pre:rest`, app builds                                                      |
+| `pack`           | `check-pack`                       | the pick (`pack-select.ts`, `check-fast` only)    | the pack test                                                                                           |
+| `unit`           | `test`                             |                                                   | the whole unit suite                                                                                    |
+| `unit-fast`      | `test-fast`                        | the pick (`unit-test.ts --changed --pick`)        | the picked run, `bun test --changed=<merge base sha>` for the rest                                      |
+| `layout-fast`    | `layout-fast`                      | the pick (`layout-select.ts`), failed files first | the picked files and the harness                                                                        |
+| `quality-matrix` | `quality-matrix`                   | the pick (`matrix-select.ts`)                     | the picked cells, two at once, three when the grant has 3 cores and 2560 MiB; one at a time on the mini |
+| `astro-matrix`   | `astro-matrix`, `astro-matrix-run` | the pick (`--astro`), the Astro build or builds   | measure, judge, site pages (`UPDATE=1` writes the record, so it stays on the mini)                      |
 
 A green run on the step host leaves no `.astro-matrix/` or failed-test memory in the caller's checkout; a red there runs
 again on the mini, which leaves both. `quality-matrix` reads each app's `.basalt/sources.css` (gitignored, written by the
