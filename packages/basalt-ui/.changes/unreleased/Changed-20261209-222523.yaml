@@ -1,0 +1,5 @@
+kind: Changed
+body: '`sync` writes one override for the roots that lint alike in `.oxlintrc.basalt.json` and `.stylelintrc.basalt.json`, listing every root in `files`, instead of repeating the same rules per root; the findings are the same. Run `sync` after upgrading.'
+time: 2026-12-09T22:25:23.420635+01:00
+custom:
+    Issues: "6259"

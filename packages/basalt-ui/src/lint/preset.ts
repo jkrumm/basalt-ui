@@ -9,6 +9,7 @@
  */
 import { siteClasses } from './generated/site-classes'
 import { zoneAPremixed, zoneATokenClasses } from './generated/zone-a'
+import { mergeOverrides } from './merge-overrides'
 import type { PresetInput, Profile, RuleTable } from './rule-table'
 import { PLUGIN_NAME, presetInput } from './rule-table'
 import { ALLOWED_STRINGS, RESTRICTED_PROPS } from './rules/structure/label-literal'
@@ -682,8 +683,9 @@ const ROUTE_FILE_OVERRIDE: Override = {
 const depth = (root: string): number => (root === '.' ? 0 : root.split('/').length)
 
 /**
- * The preset for a manifest: the default profile's rules at the top, one `overrides` block per
- * root whose profile differs (E6), then the zone blocks. With `scoped` the top level holds every rule
+ * The preset for a manifest: the default profile's rules at the top, an `overrides` block per
+ * root whose profile differs (E6), then the zone blocks; blocks with equal rules become one that
+ * lists every root in `files` (`mergeOverrides`). With `scoped` the top level holds every rule
  * off and each root, one at the default profile too, carries its rules in its own block. `undefined` when every file lints at
  * `tokens`: that profile ships no oxlint preset.
  */
@@ -735,7 +737,7 @@ export function buildPreset(inputs: PresetInputs): PresetConfig | undefined {
       basalt: { pins: { oxlint: inputs.pins.oxlint, '@shadcn/lint': inputs.pins.shadcnLint } },
     },
     rules: { ...(scoped ? allOff(inputs) : rulesFor(inputs.profile, inputs)), ...A11Y_OFF },
-    overrides,
+    overrides: mergeOverrides(overrides),
   }
 }
 
