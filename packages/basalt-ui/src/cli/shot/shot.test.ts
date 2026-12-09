@@ -10,6 +10,7 @@ import { buildBoard, buildSheet } from './board'
 import {
   capture,
   fileName,
+  isSitePageInPage,
   openContext,
   readFactsInPage,
   sheetName,
@@ -20,7 +21,7 @@ import {
 } from './capture'
 import type { CaptureInput } from './capture'
 import {
-  manifestIsSite,
+  manifestSite,
   manifestViewports,
   parseShotArgs,
   planOut,
@@ -413,13 +414,13 @@ describe('parseShotArgs', () => {
         )
         return cwd
       }
-      expect(manifestIsSite(write('site', {}))).toBe(true)
-      expect(manifestIsSite(write('site', { '.': 'site' }))).toBe(true)
-      expect(manifestIsSite(write('app', { site: 'site', src: 'app' }))).toBe(false)
-      expect(manifestIsSite(write('app', {}))).toBe(false)
+      expect(manifestSite(write('site', {}))).toBe(true)
+      expect(manifestSite(write('site', { '.': 'site' }))).toBe(true)
+      expect(manifestSite(write('app', { site: 'site', src: 'app' }))).toBe('detect')
+      expect(manifestSite(write('app', {}))).toBe(false)
       // a token sheet beside a site does not make it an app
-      expect(manifestIsSite(write('site', { '.': 'site', 'src/tokens': 'tokens' }))).toBe(true)
-      expect(manifestIsSite(tmp())).toBe(false)
+      expect(manifestSite(write('site', { '.': 'site', 'src/tokens': 'tokens' }))).toBe(true)
+      expect(manifestSite(tmp())).toBe(false)
       const a = parseShotArgs(['/', '--dist', 'd', '--out', 'o'], {
         env: {},
         cwd: write('site', {}),
@@ -442,9 +443,9 @@ describe('parseShotArgs', () => {
       const room = join(repo, 'apps/room')
       mkdirSync(site, { recursive: true })
       mkdirSync(room, { recursive: true })
-      expect(manifestIsSite(site)).toBe(true)
-      expect(manifestIsSite(room)).toBe(false)
-      expect(manifestIsSite(repo)).toBe(false)
+      expect(manifestSite(site)).toBe(true)
+      expect(manifestSite(room)).toBe(false)
+      expect(manifestSite(repo)).toBe('detect')
       expect(parseShotArgs(['/', '--dist', 'd', '--out', 'o'], { env: {}, cwd: site }).site).toBe(
         true,
       )
@@ -2438,6 +2439,61 @@ describe('a content site', () => {
     const out = await capture(input(scriptedBrowser(page), { site: true }))
     expect(tagged).toBe(true)
     expect(out.shots.some((s) => s.name === 'auto-01' && s.status === 'ok')).toBe(true)
+  })
+  const detecting = (sitePage: (route: string) => boolean) => {
+    let route = ''
+    const base = evaluating(() => facts({ anchors: ['card'] }))
+    const slots: string[][] = []
+    const lines: string[] = []
+    const page = pageOf({
+      goto: (url: string) => {
+        route = new URL(url).pathname
+        return Promise.resolve()
+      },
+      evaluate: (e: unknown, arg?: unknown) => {
+        if (e === isSitePageInPage) return Promise.resolve(sitePage(route))
+        if (e === readFactsInPage) slots.push(arg as string[])
+        return base(e, arg)
+      },
+    })
+    const run = (routes: string[]) =>
+      capture(
+        input(scriptedBrowser(page), {
+          routes,
+          site: 'detect',
+          measure: () => Promise.resolve(measurement),
+          log: (line) => lines.push(line),
+        }),
+      )
+    return { run, slots, lines }
+  }
+  test('with a site and an app under the root, a site page is anchored and read as content', async () => {
+    const { run, slots, lines } = detecting(() => true)
+    const out = await run(['/guide'])
+    expect(out.rubric).toBe('content')
+    expect(slots.every((s) => s.includes('<article>'))).toBe(true)
+    expect(lines).toContain('[shot] /guide: site page (the roots here hold both): content anchors')
+    expect(lines).toContain('[shot] rubric: content')
+  })
+  test('one app page among them keeps the app rubric, each page anchored as what it is', async () => {
+    const { run, slots, lines } = detecting((route) => route === '/guide')
+    const out = await run(['/guide', '/room'])
+    expect(out.rubric).toBeUndefined()
+    expect(slots.some((s) => s.includes('<article>'))).toBe(true)
+    expect(slots.some((s) => s.includes('stat-card'))).toBe(true)
+    expect(lines).toContain('[shot] /room: app page (the roots here hold both): app anchors')
+    expect(lines).toContain('[shot] rubric: app')
+  })
+  test.each([
+    ['<header data-slot="site-header"></header><article>Words</article>', true],
+    ['<div data-slot="article-layout">Words</div>', true],
+    ['<div data-slot="page"><div data-slot="article-layout"></div></div>', false],
+    ['<div data-slot="shell-main"><article>Words</article></div>', false],
+    ['<main><article>Words</article></main>', false],
+  ])('isSitePageInPage: %s is %p', (html, is) => {
+    document.body.innerHTML = html
+    expect(isSitePageInPage()).toBe(is)
+    document.body.innerHTML = ''
   })
   test('the site fallback tags main alone, never the header or nav chrome', () => {
     document.body.innerHTML =

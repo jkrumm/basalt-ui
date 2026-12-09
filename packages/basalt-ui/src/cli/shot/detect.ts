@@ -22,7 +22,7 @@
  * | lint/basalt/<rule>              | style   | P1 for an error, P2 for a warning           |
  * | communication-5/repeated-* | content | P2 (`--facts`): a word, phrase or constant said in several places |
  *
- * A site round (`metrics.json` `rubric: "content"`, written when the root the shot runs under is a `site`) is read by the content
+ * A site round (`metrics.json` `rubric: "content"`, written when the root the shot runs under is a `site`, or every served page is one in a directory holding a site and an app) is read by the content
  * rubric: no text or figure size cap and no empty region; every other rule stays.
  *
  * Score = 100 − (25·P0 + 10·P1 + 3·P2 + 1·P3), null when no anchor resolved. A score can go below 0, so two rounds compare.

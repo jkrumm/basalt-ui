@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`basalt-ui shot` anchors a site''s pages and reads them by the content rubric when it runs above a site root and an app root: each served page decides, and the run names its choice.'
+time: 2026-12-09T22:25:24.329542+01:00
+custom:
+    Issues: "6269"

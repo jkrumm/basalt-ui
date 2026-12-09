@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { isSiteScope, readManifest } from '../manifest'
+import { readManifest, scopeKind } from '../manifest'
 import { buildBoard } from './board'
 import { capture } from './capture'
 import { detect } from './detect'
@@ -66,8 +66,11 @@ export type ShotArgs = {
   wait: number
   /** `--wait networkidle`: also wait, best effort, for the network to go idle. */
   networkIdle: boolean
-  /** The root the command runs under is a `site` (`isSiteScope`): read by the content rubric, anchored as content. */
-  site: boolean
+  /**
+   * The root the command runs under is a `site` (`scopeKind`): read by the content rubric, anchored as content.
+   * `detect`: it covers a site beside an app, so each served page says which it is.
+   */
+  site: boolean | 'detect'
   allowWrites: boolean
   autoAnchors: boolean
 }
@@ -80,11 +83,12 @@ function manifestAbove(cwd: string): { dir: string; read: ReturnType<typeof read
   }
 }
 
-/** Whether the root `cwd` runs under, in the manifest at or above it, is a content site's (`isSiteScope`), not an app's. */
-export function manifestIsSite(cwd: string): boolean {
+/** What the root `cwd` runs under holds, in the manifest at or above it (`scopeKind`): `detect` for both kinds. */
+export function manifestSite(cwd: string): ShotArgs['site'] {
   const { dir, read } = manifestAbove(cwd)
   if (read === null || !('manifest' in read)) return false
-  return isSiteScope(read.manifest, relative(dir, resolve(cwd)).split(sep).join('/'))
+  const kind = scopeKind(read.manifest, relative(dir, resolve(cwd)).split(sep).join('/'))
+  return kind === 'mixed' ? 'detect' : kind === 'site'
 }
 
 /** The viewports `.basalt/manifest.json` declares at or above `cwd`; the defaults when it declares none. */
@@ -184,7 +188,7 @@ export function parseShotArgs(
     expectStatus,
     wait: wait === 'networkidle' ? 0 : Number(wait),
     networkIdle: wait === 'networkidle',
-    site: manifestIsSite(src.cwd),
+    site: manifestSite(src.cwd),
     allowWrites: values['api-allow-writes'] ?? false,
     autoAnchors: values['auto-anchors'] ?? false,
     ...(values.base ? { base: values.base.replace(/\/+$/, '') } : {}),
@@ -312,7 +316,7 @@ export async function shot(
       viewports: args.viewports.map((v) => v.label),
       schemes: [...SCHEMES],
       states: args.states,
-      ...(args.site && { rubric: 'content' as const }),
+      ...(args.site === true && { rubric: 'content' as const }),
       ...result,
     }
     writeFileSync(join(outDir, SHOT_METRICS), JSON.stringify(metrics, null, 2) + '\n')

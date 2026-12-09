@@ -163,6 +163,8 @@ export const USAGE =
   '  .basalt/manifest.json (default 1800x1200 and 390x844). --dist serves a built SPA dir itself.\n' +
   "  A round run in a root that is a `site` (the directory it runs in, or the manifest's roots under it) anchors each page's article, each section outside an article and each landing block with no data-shot (main when\n" +
   '  there are none), and writes rubric "content" to metrics.json: detect then reads it with no text-size cap and no empty-region rule.\n' +
+  '  Where that directory holds a site beside an app, each served page decides (a static site part marks it) and the run says which it\n' +
+  '  chose; the rubric is "content" only when every page is a site page.\n' +
   '  --out must resolve inside the project (the app dir in a monorepo, not the repo root); routes are\n' +
   '  separate arguments (zsh does not word-split $ROUTES).\n' +
   '  --out is required and must not exist yet: every round writes a fresh dir (shots-1, shots-2, …).\n' +
