@@ -43,7 +43,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | scroll-area | ScrollArea | clean | client:visible | 77.6 kB | 6.3 kB | 43.8 kB | Static picture first, the island adds behaviour: native overflow scrolls; JS adds the keyboard tab stop when content overflows. client:visible, up to 6.3 kB further (client:idle above the fold). |
 | resizable | ResizablePanelGroup, ResizablePanel, ResizableHandle | clean | client:visible | 91.7 kB | 20.5 kB | 43.8 kB | Static picture first, the island adds behaviour: sizes render as static flex ratios; JS drags the divider. client:visible, up to 20.5 kB further (client:idle above the fold). |
 | virtual-list | VirtualList | clean | client:visible | 84.9 kB | 13.7 kB | 43.8 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 13.7 kB further (client:idle above the fold). |
-| stat-card | StatCard | clean | no directive | 111.0 kB | 39.8 kB | 46.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
+| stat-card | StatCard | clean | no directive | 112.0 kB | 40.8 kB | 46.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
 | stat-group | StatGroup, StatCell | clean | no directive | 116.3 kB | 45.1 kB | 46.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
 | bar-list | BarList | clean | no directive | 112.1 kB | 40.9 kB | 43.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
 | chain-view | ChainView | clean | client:visible | 100.2 kB | 29.0 kB | 43.8 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 29.0 kB further (client:idle above the fold). |
@@ -118,7 +118,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
 | ui | 26 | 0 | 144.0 kB | 262.4 kB | 262.3 kB | 262.3 kB |
-| cards | 9 | 0 | 146.0 kB | 164.9 kB | 164.9 kB | 164.9 kB |
+| cards | 9 | 0 | 146.0 kB | 166.0 kB | 165.9 kB | 165.9 kB |
 | table | 4 | 0 | 372.2 kB | 389.6 kB | 389.6 kB | 389.6 kB |
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
 | page | 19 | 0 | 219.9 kB | 315.0 kB | 314.9 kB | 411.8 kB |
@@ -168,7 +168,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - scroll-area: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - resizable: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - virtual-list: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
-- stat-card: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
+- stat-card: Issue 6340: CardPhase takes an optional label that names the failed noun in its error arm; the shared error arm grows the card islands by about 20-25 B gzip
 - stat-group: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - bar-list: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - chain-view: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
@@ -236,7 +236,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - form-layout: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - stepper: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - family ui: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
-- family cards: Issue 5967: StepRail takes seconds and colours a failed step's words, 23 B gzip
+- family cards: Issue 6340: CardPhase takes an optional label that names the failed noun in its error arm; the shared error arm grows the card islands by about 20-25 B gzip
 - family table: Issue 5561: Status takes the truncate prop, about 24 B gzip in the shared table code (the table kinds render Status)
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family page: Issue 6027: Sheet takes a controlled rest, a peek rest, fill and a bottom inset
