@@ -308,6 +308,13 @@ layout('Mobile foundation — the Sheet', () => {
     const peek = (await TOP(p))!
     expect(Math.abs(peek.top - PHONE.height * 0.8)).toBeLessThan(PHONE.height * 0.06)
     await frame(p, 'sheet-fill-peek')
+    // Every open starts at the named rest, not at the one the last open was dragged to.
+    await p.raw.click('[data-slot="sheet-close"]')
+    await p.raw.waitForSelector(SHEET, { state: 'detached' })
+    await p.raw.click('[data-testid="sheet-open"]')
+    await p.raw.waitForSelector(SHEET)
+    await p.settle()
+    expect(Math.abs((await TOP(p))!.top - half.top)).toBeLessThan(2)
   })
 
   test('a Sheet above the section bar ends at its top edge and leaves the bar in reach', async () => {

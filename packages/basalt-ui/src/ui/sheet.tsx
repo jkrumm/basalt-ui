@@ -359,6 +359,13 @@ function PlainSheet({
   const swipe: Swipe = resolved === 'right' ? 'right' : 'down'
   const wanted = resolved !== 'right' && snapPoints !== undefined && snapPoints.length > 0
   const shown = useOpensFromClosed(guarded.open)
+  // The rest an uncontrolled sheet was dragged to; `null` is the default one, which every open starts from.
+  const [dragged, setDragged] = useState<SheetSnap | null>(null)
+  const [wasShown, setWasShown] = useState(shown)
+  if (shown !== wasShown) {
+    setWasShown(shown)
+    if (shown === true) setDragged(null)
+  }
   const [fit, setFit] = useState<Fit>('unknown')
   // Without `fill`, snap points come only with content taller than the first one: content that fits
   // opens at its own height.
@@ -378,12 +385,16 @@ function PlainSheet({
     modeless,
     report: setFit,
   }
-  // Base UI resets the rest to the default as part of a close it runs: that call is not a drag.
+  const standing = wanted ? (snapPoint ?? dragged ?? defaultSnapPoint ?? snapPoints[0]!) : null
+  // Base UI resets the rest as part of a close it runs, one the leave guard then holds back included:
+  // that call is not a drag.
   const closing = useRef(false)
   const rest = (point: unknown): void => {
     if (closing.current) return
     const next = snapPoints?.find((snap) => SNAP_FRACTION[snap] === point)
-    if (next !== undefined) onSnapPointChange?.(next)
+    if (next === undefined) return
+    setDragged(next)
+    onSnapPointChange?.(next)
   }
   return (
     <LeaveGuardContext value={guard}>
@@ -402,11 +413,8 @@ function PlainSheet({
           swipeDirection={swipe}
           {...(modeless && { modal: false, disablePointerDismissal: true })}
           {...(snapped && { snapPoints: snapPoints.map((snap) => SNAP_FRACTION[snap]) })}
-          // Base UI fixes both on the first render, before a sheet knows whether it snaps.
-          {...(wanted && {
-            defaultSnapPoint: SNAP_FRACTION[defaultSnapPoint ?? snapPoints[0]!],
-          })}
-          {...(snapPoint !== undefined && { snapPoint: SNAP_FRACTION[snapPoint] })}
+          // The rest is held here, so Base UI never holds one of its own across an open.
+          snapPoint={snapped && standing !== null ? SNAP_FRACTION[standing] : null}
           onSnapPointChange={rest}
         />
       </FrameContext>
