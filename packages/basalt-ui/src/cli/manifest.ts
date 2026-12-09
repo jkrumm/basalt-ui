@@ -42,8 +42,14 @@ export function isSiteManifest(manifest: Pick<Manifest, 'profile' | 'roots'>): b
   )
 }
 
-/** Whether the directory at `scope` (relative to the manifest's, `''` for its own) is a site: the roots under it, else the deepest root above it, else the profile. */
-export function isSiteScope(manifest: Pick<Manifest, 'profile' | 'roots'>, scope: string): boolean {
+/**
+ * What the directory at `scope` (relative to the manifest's, `''` for its own) holds: the roots under it, else the
+ * deepest root above it, else the profile. `mixed` when it covers a site beside a root that is not one.
+ */
+export function scopeKind(
+  manifest: Pick<Manifest, 'profile' | 'roots'>,
+  scope: string,
+): 'site' | 'app' | 'mixed' {
   const roots = Object.entries(manifest.roots)
     .filter(([, profile]) => profile !== 'tokens')
     .map(([root, profile]) => [cleanRoot(root).replace(/^\.$/, ''), profile] as const)
@@ -52,8 +58,9 @@ export function isSiteScope(manifest: Pick<Manifest, 'profile' | 'roots'>, scope
     .filter(([root]) => within(scope, root))
     .toSorted(([a], [b]) => b.length - a.length)
   const owners = under.length > 0 ? under : above.slice(0, 1)
-  if (owners.length === 0) return manifest.profile === 'site'
-  return owners.every(([, profile]) => profile === 'site')
+  const profiles = owners.length > 0 ? owners.map(([, profile]) => profile) : [manifest.profile]
+  if (profiles.every((profile) => profile === 'site')) return 'site'
+  return profiles.includes('site') ? 'mixed' : 'app'
 }
 
 /** One committed `tokens:css` output and the flags that reproduce it. */

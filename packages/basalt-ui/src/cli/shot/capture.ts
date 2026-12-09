@@ -72,8 +72,11 @@ export type CaptureInput = {
   wait?: number
   /** Also wait for the network to go idle, up to `IDLE_MS`; a page with an open stream never does, and shoots anyway. */
   networkIdle?: boolean
-  /** A content site: anchor the page's article, sections and blocks without `data-shot`, and fall back to `main`. */
-  site?: boolean
+  /**
+   * A content site: anchor the page's article, sections and blocks without `data-shot`, and fall back to `main`.
+   * `detect` asks each served page (`isSitePageInPage`).
+   */
+  site?: boolean | 'detect'
   /** Drains the proxied calls that failed since the last read (401/403, no answer). */
   apiProblems?: () => string[]
   /** On a page with no anchor, tag each large card and table as one. */
@@ -117,6 +120,8 @@ type Ctx = {
   measured: Set<string>
   /** What the data itself got wrong: a failed seed, a 401/403, no API answer. */
   problems: string[]
+  /** The page was read as a content site's. */
+  site?: boolean
 }
 
 type Outcome = Pick<ShotRecord, 'name' | 'state' | 'status'> &
@@ -324,6 +329,19 @@ export function readFactsInPage(slots: string[]): PageFacts {
   return facts
 }
 
+/**
+ * Runs in the page: whether it is a content site's, in a directory that holds a site beside an app. Only static
+ * parts carry a `site-*` slot; `article-layout` is the app's `ArticleLayout` too, so it counts outside a `Page`
+ * and a shell. Static HTML holds both at `load`.
+ */
+export function isSitePageInPage(): boolean {
+  if (document.querySelector('[data-slot^="site-"]')) return true
+  return (
+    document.querySelector('[data-slot="article-layout"]') !== null &&
+    document.querySelector('[data-slot="page"], [data-slot="shell-main"]') === null
+  )
+}
+
 const addProblem = (c: Ctx, problem: string): void => {
   if (!c.problems.includes(problem)) c.problems.push(problem)
 }
@@ -336,7 +354,12 @@ async function visit(c: Ctx, url: string, ready?: string): Promise<PageFacts> {
   const { input, page } = c
   await load(page, url, input.networkIdle)
   await page.mouse.move(PARK.x, PARK.y)
-  const slots = (input.site ? SITE_ANCHORS : ANCHOR_SLOTS) as string[]
+  const site =
+    input.site === 'detect'
+      ? (await page.evaluate(isSitePageInPage, undefined)) === true
+      : input.site === true
+  c.site = site
+  const slots = (site ? SITE_ANCHORS : ANCHOR_SLOTS) as string[]
   const read = (): Promise<PageFacts> => page.evaluate(readFactsInPage, slots)
   // Anchors of a data-driven page render after `load`: wait for the first, then let the page settle.
   let facts = await read()
@@ -351,8 +374,8 @@ async function visit(c: Ctx, url: string, ready?: string): Promise<PageFacts> {
     await sleep(POLL_MS)
   await sleep((input.settleMs ?? LOAD_SETTLE_MS) + (input.wait ?? 0))
   facts = await read()
-  if ((input.autoAnchors || input.site) && facts.anchors.length === 0) {
-    await page.evaluate(tagAutoAnchors, input.site === true)
+  if ((input.autoAnchors || site) && facts.anchors.length === 0) {
+    await page.evaluate(tagAutoAnchors, site)
     facts = await read()
   }
   collect(c)
@@ -921,6 +944,10 @@ async function capturePage(
   const usable = c.facts.anchors.filter((n) => slug(n) !== '' && n !== PAGE_ANCHOR)
   c.facts.anchors = usable
   const first = scheme === 'light' && spec === input.viewports[0]
+  if (input.site === 'detect' && first)
+    input.log(
+      `[shot] ${route}: ${c.site ? 'site' : 'app'} page (the roots here hold both): ${c.site ? 'content' : 'app'} anchors`,
+    )
   if (usable.length === 0 && first) input.log(`[shot] no anchors on ${route}`)
   if (c.facts.capped && first)
     input.log(
@@ -1024,7 +1051,7 @@ async function writeSheets(
 
 export async function capture(
   input: CaptureInput,
-): Promise<Pick<ShotMetrics, 'anchors' | 'shots' | 'scale' | 'pages' | 'scaleError'>> {
+): Promise<Pick<ShotMetrics, 'anchors' | 'shots' | 'scale' | 'pages' | 'scaleError' | 'rubric'>> {
   const out = {
     anchors: [] as AnchorMetrics[],
     shots: [] as ShotRecord[],
@@ -1033,6 +1060,8 @@ export async function capture(
     scaleError: undefined as string | undefined,
   }
   const contents = new Map<string, string>()
+  /** Whether each loaded page was read as a site's: a `detect` round takes the content rubric only when all were. */
+  const sites = new Set<boolean>()
   for (const scheme of SCHEMES) {
     for (const spec of input.viewports) {
       input.apiProblems?.() // a new context starts with a clean queue
@@ -1053,7 +1082,10 @@ export async function capture(
           if (done.scale) out.scale.push({ route, scheme, viewport: spec.label, ...done.scale })
           if (done.content && !contents.has(route)) contents.set(route, done.content)
           out.scaleError ??= done.scaleError
-          if (done.page) out.pages.push(done.page)
+          if (done.page) {
+            out.pages.push(done.page)
+            sites.add(done.c.site === true)
+          }
           out.anchors.push(...done.c.anchors)
           out.shots.push(...done.c.shots)
         }
@@ -1068,8 +1100,11 @@ export async function capture(
   await writeSheets(input, out).catch((error: unknown) =>
     input.log(`[shot] contact sheets not written: ${firstLine(error)}`),
   )
+  const content = input.site === 'detect' && sites.size === 1 && sites.has(true)
+  if (input.site === 'detect') input.log(`[shot] rubric: ${content ? 'content' : 'app'}`)
   // A scale that was read at all is a scale: the error is only for one that never was.
-  const { scaleError, ...rest } = out
+  const { scaleError, ...found } = out
+  const rest = { ...found, ...(content && { rubric: 'content' as const }) }
   if (rest.scale.length > 0 || scaleError === undefined) return rest
   input.log(`[shot] scale unavailable: ${scaleError}`)
   return { ...rest, scaleError }

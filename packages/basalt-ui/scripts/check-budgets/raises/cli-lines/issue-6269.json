@@ -1,0 +1,5 @@
+{
+  "by": 48,
+  "consumer": "free-planning-poker (Issue 6269): shot at a repo root holding a site and an app root anchored no site page and wrote no content rubric; each served page now decides (cli/manifest.ts scopeKind, cli/shot/capture.ts isSitePageInPage)",
+  "repo": "free-planning-poker"
+}
