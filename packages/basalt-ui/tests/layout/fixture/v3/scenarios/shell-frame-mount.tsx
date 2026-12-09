@@ -36,7 +36,7 @@ import { AppShell } from '../../../../../src/shell/app-shell'
 import { Button } from '../../../../../src/ui/button'
 import { Dialog, DialogContent } from '../../../../../src/ui/dialog'
 import { Input } from '../../../../../src/ui/input'
-import { Sheet, SheetContent } from '../../../../../src/ui/sheet'
+import { Sheet, SheetContent, SheetTrigger } from '../../../../../src/ui/sheet'
 import { Card } from '../../../../../src/ui/card'
 import type { AppShellProps } from '../../../../../src/shell/contract'
 import type { FixtureSpec } from '../../spec'
@@ -269,6 +269,7 @@ function SheetHarness({ options }: { options: SheetOptions }): ReactElement {
       {...(defaultSnapPoint !== undefined && { defaultSnapPoint })}
       {...(aboveBar && { modeless: true, bottomInset: 'var(--basalt-phone-bar-h, 0px)' })}
     >
+      {fill && !aboveBar && <SheetTrigger data-testid="sheet-open">Open run</SheetTrigger>}
       <SheetContent
         title="Edit run"
         tag="#12"
