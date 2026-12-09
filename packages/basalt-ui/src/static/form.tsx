@@ -26,6 +26,10 @@ export type SiteFieldProps = {
   placeholder?: string
   /** The on-screen keyboard (`numeric`, `email`) for a field whose `type` is not enough. */
   inputMode?: 'text' | 'numeric' | 'decimal' | 'tel' | 'email' | 'url' | 'search'
+  /** The longest value the browser accepts, in characters. A `number` field ignores it. */
+  maxLength?: number
+  /** The shortest value the browser accepts before the form submits. A `number` field ignores it. */
+  minLength?: number
   /** Rows of a `textarea`. Default 4. */
   rows?: number
   className?: string
@@ -87,6 +91,8 @@ export function SiteField({
   description,
   placeholder,
   inputMode,
+  maxLength,
+  minLength,
   rows = 4,
   className,
 }: SiteFieldProps): ReactElement {
@@ -111,6 +117,8 @@ export function SiteField({
           autoComplete={autoComplete}
           placeholder={placeholder}
           inputMode={inputMode}
+          maxLength={maxLength}
+          minLength={minLength}
           aria-describedby={hint}
           className={cn(CONTROL, 'py-2')}
         />
@@ -123,6 +131,8 @@ export function SiteField({
           autoComplete={autoComplete}
           placeholder={placeholder}
           inputMode={inputMode}
+          maxLength={maxLength}
+          minLength={minLength}
           aria-describedby={hint}
           className={cn(CONTROL, 'h-ctl')}
         />

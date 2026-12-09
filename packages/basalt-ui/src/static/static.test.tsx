@@ -353,6 +353,27 @@ function words(html: string): string[] {
   return out
 }
 
+describe('SiteField: length limits reach the control', () => {
+  test('maxLength and minLength render on the input and on the textarea', () => {
+    const input = renderToStaticMarkup(
+      <SiteField label="Name" name="name" autoComplete="name" maxLength={40} minLength={2} />,
+    )
+    expect(input).toContain('maxLength="40"')
+    expect(input).toContain('minLength="2"')
+    const textarea = renderToStaticMarkup(
+      <SiteField
+        label="Message"
+        name="message"
+        type="textarea"
+        autoComplete="off"
+        maxLength={500}
+      />,
+    )
+    expect(textarea).toContain('maxLength="500"')
+    expect(textarea).not.toContain('minLength')
+  })
+})
+
 describe('basalt-ui/static: (a) static, no hook, no script', () => {
   for (const [name, node] of Object.entries(PARTS)) {
     test(`${name} renders as a pure function of its props`, () => {
