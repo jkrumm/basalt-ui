@@ -78,7 +78,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | empty-state | EmptyState | clean | no directive | 87.7 kB | 16.4 kB | 44.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: the cause line and the link action are drawn at rest; the filtered reset needs JS and is not shown. |
 | facts | Facts | clean | no directive | 77.2 kB | 6.0 kB | 44.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: a definition list is drawn at rest. |
 | inner-nav | InnerNav | fails | none works | 177.4 kB | 106.3 kB | 44.3 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
-| page-aside | PageAside | clean | client:visible | 191.2 kB | 120.0 kB | 44.3 kB | Static picture first, the island adds behaviour: the docked panel is the picture; its open, close and sheet states need JS. client:visible, up to 120.0 kB further (client:idle above the fold). |
+| page-aside | PageAside | clean | client:visible | 192.3 kB | 121.1 kB | 44.3 kB | Static picture first, the island adds behaviour: the docked panel is the picture; its open, close and sheet states need JS. client:visible, up to 121.1 kB further (client:idle above the fold). |
 | split-page | SplitPage | fails | none works | 193.3 kB | 122.2 kB | 44.3 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | dock | Dock | clean | client:visible | 191.5 kB | 120.3 kB | 44.3 kB | Static picture first, the island adds behaviour: the open record panel is the picture; close and focus hand-off need JS. client:visible, up to 120.3 kB further (client:idle above the fold). |
 | peek | Peek | clean | client:visible | 194.6 kB | 123.3 kB | 44.3 kB | Static picture first, the island adds behaviour: the open panel is the picture; Escape, close and the width drag need JS. client:visible, up to 123.3 kB further (client:idle above the fold). |
@@ -121,7 +121,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | cards | 9 | 0 | 146.0 kB | 164.9 kB | 164.9 kB | 164.9 kB |
 | table | 4 | 0 | 372.2 kB | 389.6 kB | 389.6 kB | 389.6 kB |
 | content | 9 | 0 | 275.9 kB | 282.9 kB | 282.8 kB | 282.8 kB |
-| page | 19 | 0 | 219.9 kB | 315.0 kB | 314.9 kB | 410.7 kB |
+| page | 19 | 0 | 219.9 kB | 315.0 kB | 314.9 kB | 411.8 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
 | charts | 8 | 0 | 235.8 kB | 255.5 kB | 255.4 kB | 255.4 kB |
 
@@ -203,7 +203,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - empty-state: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - facts: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - inner-nav: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
-- page-aside: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
+- page-aside: Issue 6027: Sheet takes a controlled rest, a peek rest, fill and a bottom inset
 - split-page: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - dock: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - peek: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
@@ -239,7 +239,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: Issue 5967: StepRail takes seconds and colours a failed step's words, 23 B gzip
 - family table: Issue 5561: Status takes the truncate prop, about 24 B gzip in the shared table code (the table kinds render Status)
 - family content: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family page: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
+- family page: Issue 6027: Sheet takes a controlled rest, a peek rest, fill and a bottom inset
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family charts: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 
