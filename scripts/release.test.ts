@@ -3,7 +3,7 @@
  * version gate (pre-GA: only the owner-flagged 3.0.0; post-GA: non-major 3.x) and the
  * release-notes check; and the semantic-release plugin, `release-plugin.ts`.
  */
-import { describe, expect, it } from 'bun:test'
+import { afterAll, describe, expect, it } from 'bun:test'
 import {
   existsSync,
   mkdirSync,
@@ -11,12 +11,25 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { analyzeCommits, generateNotes, prepare } from './release-plugin.ts'
+
+/** Every scratch dir this file makes; removed once its tests have run. */
+const scratchDirs: string[] = []
+function scratchDir(prefix: string): string {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  scratchDirs.push(dir)
+  return dir
+}
+// The lock test's dir holds a full install (~1 GiB), so its removal outlasts bun's 5 s hook default.
+afterAll(() => {
+  for (const dir of scratchDirs.splice(0)) rmSync(dir, { recursive: true, force: true })
+}, 60_000)
 
 const script = join(import.meta.dirname, 'release.sh')
 
@@ -200,7 +213,7 @@ type Repo = {
 
 /** A throwaway repo whose `origin/master` follows HEAD; `commit` adds a commit touching `paths`. */
 function repoWith(commits: [string, ...string[]][]): Repo {
-  const dir = mkdtempSync(join(tmpdir(), 'release-test-'))
+  const dir = scratchDir('release-test-')
   const git = (...args: string[]) => {
     const r = Bun.spawnSync(
       [
@@ -604,7 +617,7 @@ describe('the release workspace lock', () => {
     if (!exec?.[1].prepareCmd || !git?.[1].assets) throw new Error('release plugins missing')
     expect(git[1].assets).toContain('bun.lock')
 
-    const dir = mkdtempSync(join(tmpdir(), 'release-lock-'))
+    const dir = scratchDir('release-lock-')
     const lock = Bun.JSONC.parse(readFileSync(join(root, 'bun.lock'), 'utf8')) as {
       workspaces: Record<string, unknown>
     }
@@ -634,7 +647,7 @@ describe('the release workspace lock', () => {
       stderr: 'pipe',
     })
     expect(frozen.exitCode).toBe(0)
-  })
+  }, 60_000)
 })
 
 describe('sourcing and direct runs', () => {
