@@ -1,7 +1,7 @@
 import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { cva } from 'class-variance-authority'
 import { useState } from 'react'
-import type { CSSProperties, ReactElement, ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { ControlScopeProvider } from '../core/control-scope'
 import { ListSheet } from './list-sheet'
@@ -15,13 +15,6 @@ import {
 } from './overlay-presenter'
 import type { OverlayPresent } from './overlay-presenter'
 import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from '../core/popup-position'
-
-/**
- * A sheet's positioner is never placed by Base UI (`position: static`), so the anchor gate that holds
- * an unpositioned popup at `opacity: 0` has nothing to wait for: a trigger-less anchored menu in a
- * sheet would stay invisible. The sheet pins its own opacity.
- */
-const SHEET_POSITIONER_VISIBLE: CSSProperties = { ...SHEET_POSITIONER, opacity: 1 }
 
 /**
  * The `MenuContent` cva table: the popup of a list of actions, at least 10 rem wide and never taller
@@ -228,7 +221,7 @@ export function MenuContent({
           : undefined
     return (
       <ListSheet portal={BaseMenu.Portal} name={name}>
-        <BaseMenu.Positioner style={SHEET_POSITIONER_VISIBLE} className={SHEET_POSITIONER_CLASS}>
+        <BaseMenu.Positioner style={SHEET_POSITIONER} className={SHEET_POSITIONER_CLASS}>
           <BaseMenu.Popup
             {...props}
             ref={(el: HTMLDivElement | null) => {

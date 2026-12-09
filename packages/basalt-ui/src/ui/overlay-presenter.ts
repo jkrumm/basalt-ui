@@ -118,9 +118,12 @@ export const OverlayProvider = OverlayContext.Provider
 
 /**
  * The positioner a sheet draws in place of the anchored one: in flow inside the sheet, with none
- * of the floating position Base UI writes.
+ * of the floating position Base UI writes. Base UI holds an unpositioned popup at `opacity: 0`
+ * until its anchor reports a position, which a sheet never waits for (a popover, select, combobox
+ * or menu with an anchor and no trigger would stay invisible), so the sheet pins its own opacity.
  */
 export const SHEET_POSITIONER: CSSProperties = {
+  opacity: 1,
   position: 'static',
   transform: 'none',
   inset: 'auto',

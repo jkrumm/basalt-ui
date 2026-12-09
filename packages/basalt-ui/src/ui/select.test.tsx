@@ -51,6 +51,32 @@ describe('select module', () => {
     expect(wrapper?.className).not.toContain('w-full')
   })
 
+  test('a sheet select, options or parts form, shows its list at full opacity', async () => {
+    const opacityOf = (): string | undefined =>
+      (document.querySelector('[data-slot="select-content"]')?.parentElement as HTMLElement | null)
+        ?.style.opacity
+    const options = render(<Select aria-label="Stage" options={OPTIONS} open present="sheet" />)
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="select-content"]')).not.toBeNull(),
+    )
+    expect(opacityOf()).toBe('1')
+    options.unmount()
+    render(
+      <Select open present="sheet">
+        <SelectTrigger aria-label="Stage">
+          <SelectValue placeholder="Pick" />
+        </SelectTrigger>
+        <SelectContent aria-label="Stage">
+          <SelectItem value="a">Alpha</SelectItem>
+        </SelectContent>
+      </Select>,
+    )
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="select-content"]')).not.toBeNull(),
+    )
+    expect(opacityOf()).toBe('1')
+  })
+
   test('the parts form composes the same trigger', () => {
     const { getByRole } = render(
       <Select defaultValue="a">
