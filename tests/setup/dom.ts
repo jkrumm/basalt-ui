@@ -12,9 +12,8 @@
  *    all of which components touch during mount — `document.fonts` specifically via
  *    textarea autosize implementations, which
  *    calls `document.fonts.addEventListener('loadingdone', ...)` on mount and
- *    `removeEventListener` on unmount to re-measure once web fonts settle. Shimmed here, guarded
- *    by `typeof x === 'undefined'` so a future happy-dom release that ships any of the three wins
- *    over the shim.
+ *    `removeEventListener` on unmount to re-measure once web fonts settle. Installed by
+ *    `installDomShims()` (packages/basalt-ui/src/testing/dom-shims.ts), which only fills what is absent.
  *
  * 3. Testing Library's auto-cleanup silently NO-OPS under `bun test`. RTL registers its
  *    afterEach hook with `if (typeof afterEach === 'function')` checked against the GLOBAL
@@ -84,57 +83,9 @@ globalThis.WritableStream = NativeWritableStream as unknown as typeof WritableSt
 globalThis.AbortController = NativeAbortController
 globalThis.AbortSignal = NativeAbortSignal
 
-if (typeof window.ResizeObserver === 'undefined') {
-  class ResizeObserverShim {
-    observe(): void {}
-    unobserve(): void {}
-    disconnect(): void {}
-  }
-
-  window.ResizeObserver = ResizeObserverShim as unknown as typeof ResizeObserver
-}
-
-/**
- * `IntersectionObserver` — happy-dom does not implement it, and `@floating-ui/dom`'s `autoUpdate`
- * mounts one on every open floating element. That means ANY menu, popover or tooltip test
- * throws on open, with an error that reads like a component bug rather than a missing DOM API. A
- * no-op is correct here: the harness never scrolls, so no intersection ever changes, and every
- * position `autoUpdate` would recompute is untestable under happy-dom anyway (`matchMedia` is
- * pinned to `matches: false` and layout is not evaluated).
- */
-if (typeof window.IntersectionObserver === 'undefined') {
-  class IntersectionObserverShim {
-    readonly root = null
-    readonly rootMargin = '0px'
-    readonly thresholds: ReadonlyArray<number> = []
-    observe(): void {}
-    unobserve(): void {}
-    disconnect(): void {}
-    takeRecords(): IntersectionObserverEntry[] {
-      return []
-    }
-  }
-
-  window.IntersectionObserver = IntersectionObserverShim as unknown as typeof IntersectionObserver
-}
-
-if (typeof window.matchMedia === 'undefined') {
-  window.matchMedia = (query: string): MediaQueryList =>
-    ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addListener: () => {},
-      removeListener: () => {},
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      dispatchEvent: () => false,
-    }) as MediaQueryList
-}
-
 if (typeof document.fonts === 'undefined') {
   // `document.fonts` (the CSS Font Loading API's `FontFaceSet`) is `readonly` on `Document`,
-  // so — unlike `window.matchMedia` above — it cannot be restored with a plain assignment;
+  // so — unlike `window.matchMedia` — it cannot be restored with a plain assignment;
   // `defineProperty` is the only way to install it. Only `addEventListener`/`removeEventListener`
   // are exercised (components never call `check`/`load`/`ready`/etc), so this deliberately stops at
   // those two rather than reimplementing the full `FontFaceSet` interface.
@@ -147,6 +98,14 @@ if (typeof document.fonts === 'undefined') {
   })
 }
 
+/**
+ * `IntersectionObserver` — happy-dom does not implement it, and `@floating-ui/dom`'s `autoUpdate`
+ * mounts one on every open floating element. That means ANY menu, popover or tooltip test
+ * throws on open, with an error that reads like a component bug rather than a missing DOM API. A
+ * no-op is correct here: the harness never scrolls, so no intersection ever changes, and every
+ * position `autoUpdate` would recompute is untestable under happy-dom anyway (`matchMedia` is
+ * pinned to `matches: false` and layout is not evaluated).
+ */
 // A DOM node in a failed matcher prints as one line: installDomShims owns that printer (tests/dom-inspect.test.ts).
 installDomShims()
 
