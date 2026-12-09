@@ -110,6 +110,20 @@ describe('menu module', () => {
     expect(indicator?.className).toContain('ms-auto')
   })
 
+  test('a sheet menu with an anchor and no trigger shows its items at full opacity', async () => {
+    render(
+      <Menu open present="sheet">
+        <MenuContent anchor={{ getBoundingClientRect: () => new DOMRect(10, 20, 0, 0) }}>
+          <MenuItem>Rename</MenuItem>
+        </MenuContent>
+      </Menu>,
+    )
+    await waitFor(() => expect(document.querySelector('[data-slot="menu-content"]')).not.toBeNull())
+    const positioner = document.querySelector('[data-slot="menu-content"]')
+      ?.parentElement as HTMLElement
+    expect(positioner.style.opacity).not.toBe('0')
+  })
+
   test('a controlled menu with a virtual anchor needs no trigger', () => {
     render(
       <Menu open>

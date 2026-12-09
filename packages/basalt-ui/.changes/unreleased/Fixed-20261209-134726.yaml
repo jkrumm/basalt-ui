@@ -1,0 +1,5 @@
+kind: Fixed
+body: A menu with an anchor and no trigger draws its items at full opacity in a sheet, where its positioner is never placed
+time: 2026-12-09T13:47:26.628972+01:00
+custom:
+    Issues: "6160"
