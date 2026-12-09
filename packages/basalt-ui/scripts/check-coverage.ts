@@ -40,7 +40,7 @@ export const SHIPPED_RULES: readonly string[] = [
 export const SITE_RULES: readonly string[] = ['basalt-site']
 
 /** The five rule files together, never more (every session loads them: concept section 6). */
-export const RULES_TOTAL_BUDGET = 237 // the gradient-text, emoji-chrome and inert-control bullets (Issue 4794); + the upstream:<id> bullet (Issue 4792); + basalt-ui.md's `paths:` scope (rc-agents), + the figures and words rules less the line they replace (Issue 3946)
+export const RULES_TOTAL_BUDGET = 238 // the native-title bullet (Issue 6145); the gradient-text, emoji-chrome and inert-control bullets (Issue 4794); + the upstream:<id> bullet (Issue 4792); + basalt-ui.md's `paths:` scope (rc-agents), + the figures and words rules less the line they replace (Issue 3946)
 
 /**
  * A `site` install's whole layer: the tokens and site rules, the site skill and the site block
@@ -66,7 +66,7 @@ export const SITE_LAYER_TOTAL_BUDGET = 138 // the gradient-text bullet (Issue 47
  */
 export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/rules/basalt-tokens.md': 45,
-  'agent/rules/basalt-ui.md': 48, // + emoji-chrome and inert-control (Issue 4794); + the upstream:<id> bullet (Issue 4792); + its `paths:` scope (rc-agents), + format-home and label-literal (Issue 3946)
+  'agent/rules/basalt-ui.md': 49, // + native-title (Issue 6145); + emoji-chrome and inert-control (Issue 4794); + the upstream:<id> bullet (Issue 4792); + its `paths:` scope (rc-agents), + format-home and label-literal (Issue 3946)
   'agent/rules/basalt-page.md': 60,
   'agent/rules/basalt-state.md': 45,
   'agent/rules/basalt-charts.md': 39, // the raw `Intl` line is format-home's now (Issue 3946)
@@ -150,7 +150,7 @@ export const GENERATED_REFERENCES: ReadonlySet<string> = new Set([
  * can be satisfied by adding a sixth rule file or a fourth skill. The seeded `DESIGN.md.tpl` is
  * the consumer's own file after `init`, so it is outside the sum.
  */
-export const AGENT_LAYER_TOTAL_BUDGET = 415 // three lint-id bullets (Issue 4794); rules 237, skills 161, block 17
+export const AGENT_LAYER_TOTAL_BUDGET = 416 // the native-title bullet (Issue 6145); three lint-id bullets (Issue 4794); rules 237, skills 161, block 17
 
 /**
  * Assert the 9 invariants against the live SURFACES + the shipped agent layer.

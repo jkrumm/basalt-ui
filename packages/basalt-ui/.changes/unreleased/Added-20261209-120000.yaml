@@ -1,0 +1,5 @@
+kind: Added
+body: 'basalt/native-title at warn: a native title attribute on a button, link, input, summary or an interactive basalt part (Button, ToolbarButton, Input and the like) is a finding, with Tooltip, RichTooltip and Popover as the instead. title stays a heading prop on Alert, PageBar and the cards. Run basalt-ui sync to take it.'
+time: 2026-12-09T12:00:00.000000+01:00
+custom:
+  Issues: "6145"

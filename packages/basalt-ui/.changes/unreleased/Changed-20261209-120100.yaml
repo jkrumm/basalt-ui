@@ -1,0 +1,5 @@
+kind: Changed
+body: 'The SortableList drag handle no longer carries a native title; its aria-label and hint name it.'
+time: 2026-12-09T12:01:00.000000+01:00
+custom:
+  Issues: "6145"

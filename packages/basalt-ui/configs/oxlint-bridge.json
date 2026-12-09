@@ -195,6 +195,7 @@
     "basalt/label-literal": "off",
     "basalt/emoji-chrome": "warn",
     "basalt/inert-control": "warn",
+    "basalt/native-title": "warn",
     "shadcn/no-raw-colors": [
       "error",
       {
@@ -306,6 +307,7 @@
         "basalt/label-literal": "off",
         "basalt/emoji-chrome": "off",
         "basalt/inert-control": "off",
+        "basalt/native-title": "off",
         "shadcn/no-raw-colors": "off",
         "shadcn/no-arbitrary-values": "off",
         "shadcn/no-unknown-classes": "off",

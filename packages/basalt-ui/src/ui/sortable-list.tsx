@@ -275,7 +275,6 @@ export function SortableList<T extends { id: string }>({
             key={item.id}
             id={item.id}
             scope={scope}
-            name={itemLabel(item)}
             hint={hint}
             handleLabel={t('sortable.handle', itemLabel(item))}
             onKey={(key) => {
@@ -307,7 +306,6 @@ type Key = 'ArrowUp' | 'ArrowDown' | 'Home' | 'End'
 function SortableRow({
   id,
   scope,
-  name,
   hint,
   handleLabel,
   onKey,
@@ -315,7 +313,6 @@ function SortableRow({
 }: {
   id: string
   scope: string
-  name: string
   hint: string
   handleLabel: string
   onKey(key: Key): boolean
@@ -354,7 +351,6 @@ function SortableRow({
         data-sortable="handle"
         aria-label={handleLabel}
         aria-describedby={hint}
-        title={name}
         onKeyDown={(event) => {
           if (event.altKey || event.ctrlKey || event.metaKey) return
           if (onKey(event.key as Key)) event.preventDefault()
