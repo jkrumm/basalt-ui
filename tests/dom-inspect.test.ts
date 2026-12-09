@@ -15,13 +15,16 @@ describe('a DOM node in a failed matcher', () => {
     document.body.innerHTML = '<div id="overlay"><span>open</span></div>'
     const node = document.getElementById('overlay')
     const message = failureOf(() => expect(node).toBeNull())
-    expect(message).toContain('<div id="overlay"><span>open</span></div>')
+    expect(message).toContain('<div id="overlay">')
+    expect(message).not.toContain('<span>')
     expect(message.length).toBeLessThan(500)
   })
 
-  test('is cut when the node is large, so a polling waitFor stays cheap', () => {
+  test('stays one line when the node is large, so a polling waitFor stays cheap', () => {
     document.body.innerHTML = `<ul>${'<li>row</li>'.repeat(500)}</ul>`
     const message = failureOf(() => expect(document.querySelector('ul')).toBeNull())
+    expect(message).toContain('<ul>')
+    expect(message).not.toContain('<li>')
     expect(message.length).toBeLessThan(500)
   })
 })

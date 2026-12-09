@@ -55,25 +55,16 @@ describe('installDomShims', () => {
   })
 
   test('a DOM node inspects as one line, so a failed matcher never prints the state behind it', () => {
-    // The root preload (tests/setup/dom.ts) already owns this printer; take it off for this test only,
-    // so the assertions reach the shim's own printer rather than the preload's.
-    const printer = Symbol.for('nodejs.util.inspect.custom')
-    const preset = Object.getOwnPropertyDescriptor(window.Node.prototype, printer)
-    Reflect.deleteProperty(window.Node.prototype, printer)
-    try {
-      installDomShims()
-      const seats = document.createElement('div')
-      seats.id = 'seat-list'
-      seats.setAttribute('data-testid', 'seats')
-      Object.assign(seats, { fiber: { deep: { state: 'x' } } })
-      const printed = inspect(seats)
-      expect(printed).toContain('<div id="seat-list" data-testid="seats">')
-      expect(printed).not.toContain('\n')
-      expect(printed).not.toContain('fiber')
-      expect(inspect(document)).not.toContain('\n')
-    } finally {
-      if (preset !== undefined) Object.defineProperty(window.Node.prototype, printer, preset)
-    }
+    installDomShims()
+    const seats = document.createElement('div')
+    seats.id = 'seat-list'
+    seats.setAttribute('data-testid', 'seats')
+    Object.assign(seats, { fiber: { deep: { state: 'x' } } })
+    const printed = inspect(seats)
+    expect(printed).toContain('<div id="seat-list" data-testid="seats">')
+    expect(printed).not.toContain('\n')
+    expect(printed).not.toContain('fiber')
+    expect(inspect(document)).not.toContain('\n')
   })
 
   test('scrollTo does not log "not implemented"', () => {

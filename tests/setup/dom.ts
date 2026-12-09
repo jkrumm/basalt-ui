@@ -39,6 +39,8 @@ import {
   WritableStream as NativeWritableStream,
 } from 'node:stream/web'
 
+import { installDomShims } from '../../packages/basalt-ui/src/testing/dom-shims'
+
 // Captured BEFORE `GlobalRegistrator.register()` — `AbortController`/`AbortSignal` are Node
 // GLOBALS (not exports of `node:stream/web` or any other module), so the only way to keep a
 // reference to the native classes is to read them off `globalThis` before happy-dom overwrites it.
@@ -145,21 +147,8 @@ if (typeof document.fonts === 'undefined') {
   })
 }
 
-/**
- * A DOM node in a failed matcher prints as its opening markup, not as an object graph. Bun formats `received`
- * field by field, and one happy-dom element reaches its window and the whole document: 10 MB for a two-element
- * body. A `waitFor` builds that message again on every failed poll, so one
- * `waitFor(() => expect(overlay).toBeNull())` took 38 of its file's 41 s (60 s on the CI runner).
- * `tests/dom-inspect.test.ts` holds it.
- */
-const NODE_PRINT_CHARS = 300
-Object.defineProperty(window.Node.prototype, Symbol.for('nodejs.util.inspect.custom'), {
-  configurable: true,
-  value(this: Node & { outerHTML?: string }): string {
-    const markup = this.outerHTML ?? `${this.nodeName} ${this.textContent ?? ''}`
-    return markup.length > NODE_PRINT_CHARS ? `${markup.slice(0, NODE_PRINT_CHARS)}…` : markup
-  },
-})
+// A DOM node in a failed matcher prints as one line: installDomShims owns that printer (tests/dom-inspect.test.ts).
+installDomShims()
 
 const { cleanup, configure } = await import('@testing-library/react')
 
