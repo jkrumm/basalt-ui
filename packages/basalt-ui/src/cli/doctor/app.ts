@@ -159,7 +159,7 @@ function htmlHosts(
     .filter((f) => readText(ctx.root, f) !== null)
   return [
     ...load(ctx, indexes),
-    ...sources.filter((s) => /<html[\s>]/.test(tokenize(s.text).code) && HTML_HOSTS.test(s.file)),
+    ...sources.filter((s) => /<html[\s>]/.test(markup(s.text)) && HTML_HOSTS.test(s.file)),
   ]
 }
 
@@ -172,7 +172,11 @@ function profileOf(declared: readonly [string, Profile][], file: string): Profil
   return declared.find(([root]) => root === owner)?.[1]
 }
 
-const htmlTag = (text: string): string => /<html\b[^>]*>/s.exec(tokenize(text).code)?.[0] ?? ''
+// An HTML comment is no markup in an index.html, and the JS tokenizer does not know one.
+const HTML_COMMENT = /<!--[\s\S]*?-->/g
+const markup = (text: string): string =>
+  tokenize(text.replace(HTML_COMMENT, (comment) => comment.replace(/[^\n]/g, ' '))).code
+const htmlTag = (text: string): string => /<html\b[^>]*>/s.exec(markup(text))?.[0] ?? ''
 const LITERAL_THEME = /\bdata-theme\s*=\s*(?:"[^"{}]+"|'[^'{}]+')/
 
 /** Whether a route pattern serves the path a nav item links to (`$month` in a link is a param too). */

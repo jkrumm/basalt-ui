@@ -179,6 +179,17 @@ describe('check 12: app wiring', () => {
     expect(r.detail).toContain('src/basalt-root.tsx: <html> has no lang')
   })
 
+  it('reads an <html> inside an HTML comment as no markup', async () => {
+    const commentedLang =
+      '<!-- <html lang="en"> -->\n<html data-theme="dark">\n<body></body>\n</html>\n'
+    const lang = await runCheck(makeTree('app', { 'index.html': commentedLang }), 12)
+    expect(lang.detail).toContain('index.html: <html> has no lang')
+    const commentedTag =
+      '<!-- <html> was the old shell -->\n<html lang="en" data-theme="dark">\n<body></body>\n</html>\n'
+    const tag = await runCheck(makeTree('app', { 'index.html': commentedTag }), 12)
+    expect(tag.detail).not.toContain('has no lang')
+  })
+
   it('fails a real <html> without lang beside a commented one', async () => {
     const tsx =
       '// <html lang="en"> is the document\nexport const Root = () => <html data-theme="dark"><body /></html>\n'
