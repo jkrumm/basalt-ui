@@ -280,6 +280,7 @@ const ARM: Record<Arms, string> = {
 
 function ErrorArm({
   kind,
+  label,
   message,
   raw = false,
   retry,
@@ -287,6 +288,7 @@ function ErrorArm({
   arms = 'stack',
 }: {
   kind?: ErrorKind | undefined
+  label?: string | undefined
   message?: string | undefined
   /** `message` is a failed query's own text, not a sentence the page wrote: a one-line arm names the frame instead. */
   raw?: boolean | undefined
@@ -298,8 +300,9 @@ function ErrorArm({
   const host = useContext(HostTitleContext)?.trim()
   const { owner: showRetry, ownerName } = useRetryRole(retry, host)
   const t = useMessages(common)
+  const noun = label?.trim() || host
   const text =
-    kind === undefined && host ? t('common.couldNotLoad', host) : t(ERROR_KEY[kind ?? 'default'])
+    kind === undefined && noun ? t('common.couldNotLoad', noun) : t(ERROR_KEY[kind ?? 'default'])
   return (
     <div role="alert" data-phase={caught ? 'error' : undefined} className={ARM[arms]}>
       <p
@@ -405,6 +408,8 @@ export type CardPhaseProps = FrameState & {
    * composite's own anatomy (the stat card's figure, sub line and chart).
    */
   skeleton?: { rows: number } | { height: number } | ReactElement
+  /** The noun the error arm names: "Could not load <label>.". A 403 or 404 keeps its own words. Default: the enclosing title's noun, else bare. */
+  label?: string
   /**
    * The body. A box slot is called with the box only in `ready` and `stale`, so a loading, error or
    * empty card never runs it.
@@ -452,6 +457,7 @@ export function CardPhase({
   staleLine = 'corner',
   className,
   style,
+  label,
 }: CardPhaseProps): ReactElement {
   const t = useMessages(common)
   const resolved = resolveFrame({ phase, empty }, 'CardPhase')
@@ -476,6 +482,7 @@ export function CardPhase({
       {resolved.tag === 'error' && (
         <ErrorArm
           kind={resolved.kind}
+          label={label}
           message={resolved.message}
           raw={resolved.raw === true}
           retry={resolved.retry}
@@ -485,7 +492,9 @@ export function CardPhase({
       {resolved.tag === 'empty' && <EmptyArm empty={resolved.empty} arms={arms} />}
       {resolved.body && (
         <>
-          <PhaseBoundary fallback={({ reset }) => <ErrorArm retry={reset} caught arms={arms} />}>
+          <PhaseBoundary
+            fallback={({ reset }) => <ErrorArm retry={reset} caught label={label} arms={arms} />}
+          >
             <Slot body={children} box={box} />
           </PhaseBoundary>
           {resolved.tag === 'stale' && staleLine === 'corner' && (
