@@ -639,7 +639,11 @@ async function focusCrop(c: Ctx, name: string, path: string): Promise<void> {
     'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex^="-"])'
   const target = (el: Element, selector: string): boolean =>
     [el, ...Array.from(el.querySelectorAll(selector))].some(
-      (e) => e.matches(selector) && !e.matches(':disabled') && e.checkVisibility(),
+      (e) =>
+        e.matches(selector) &&
+        !e.matches(':disabled') &&
+        e.checkVisibility() &&
+        e.closest('[inert], [aria-hidden="true"]') === null,
     )
   if (!(await anchor.evaluate(target, reachable))) throw new NotDeclared('no focus target')
   await c.page.evaluate('document.activeElement?.blur(); window.scrollTo(0, 0)')
@@ -667,7 +671,8 @@ export function focusKeysHost(el: Element): { host: string; key: KeyLog['key'] }
   const chartHost = '[data-chart-role], [aria-roledescription="chart"]'
   const rowHost =
     'tr[tabindex="0"], [role="row"][tabindex="0"], [role="grid"][tabindex="0"], [role="treegrid"][tabindex="0"], [role="treeitem"][tabindex="0"], [role="listbox"][tabindex="0"], [role="list"][tabindex="0"]'
-  const visible = (e: Element): boolean => e.checkVisibility()
+  const visible = (e: Element): boolean =>
+    e.checkVisibility() && e.closest('[inert], [aria-hidden="true"]') === null
   const within = (css: string): Element | undefined =>
     [el, ...Array.from(el.querySelectorAll(css))].filter((e) => e.matches(css)).find(visible)
   const chart = within(chartHost)
