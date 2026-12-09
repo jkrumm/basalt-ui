@@ -1,0 +1,5 @@
+{
+  "by": 14,
+  "consumer": "every app whose gate runs `doctor` (Issue 6261): check 9 asks oxfmt about the fenced paths in batches, asking each alone only to name a gap",
+  "repo": "free-planning-poker"
+}

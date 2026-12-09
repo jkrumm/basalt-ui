@@ -367,7 +367,7 @@ describe('checkWeakenedConfig', () => {
     const dir = fixture('healthy')
     let seen = ''
     const results = await run(dir, {
-      runLint: (file) => {
+      runLint: ([file = '']) => {
         seen = file
         expect(existsSync(file)).toBe(true)
         throw new Error('boom')
@@ -381,15 +381,29 @@ describe('checkWeakenedConfig', () => {
   it('seeds every declared root', async () => {
     const dir = fixture('healthy')
     mkdirSync(join(dir, 'other'))
-    const seeded: string[] = []
+    const runs: (readonly string[])[] = []
     await run(dir, {
       roots: ['src', 'other'],
-      runLint: (file) => {
-        seeded.push(file)
-        return ['eslint/no-console']
+      runLint: (files) => {
+        runs.push(files)
+        return files.map(() => ['eslint/no-console'])
       },
     })
-    expect(seeded).toHaveLength(2)
+    // One lint run holds every seed.
+    expect(runs.map((files) => files.length)).toEqual([2])
+  })
+
+  it('a run that fails whole is repeated per file, so the failure names its directory', async () => {
+    const dir = fixture('healthy')
+    mkdirSync(join(dir, 'other'))
+    const results = await run(dir, {
+      roots: ['src', 'other'],
+      runLint: (files) => {
+        if (files.some((file) => file.includes('/other/'))) throw new Error('broken config')
+        return files.map(() => ['eslint/no-console'])
+      },
+    })
+    expect(results[0]?.detail).toBe('other: lint failed (broken config)')
   })
 
   it('a missing oxlint install reads as an unknown version, skipped', async () => {
@@ -408,7 +422,26 @@ describe('checkWeakenedConfig', () => {
     const dir = fixture('healthy')
     const file = join(dir, 'src', 'x.ts')
     writeFileSync(file, 'console.log(1)\n')
-    expect(await oxlintRunner(join(BIN, 'oxlint'))(file, dir)).toContain('eslint/no-console')
+    const clean = join(dir, 'src', 'y.ts')
+    writeFileSync(clean, 'export const y = 1\n')
+    const [first, second] = await oxlintRunner(join(BIN, 'oxlint'))([file, clean], dir)
+    expect(first).toContain('eslint/no-console')
+    expect(second).toEqual([])
+  })
+
+  it('the default runner matches a file named as a file URL (JetBrains terminal)', async () => {
+    const dir = fixture('healthy')
+    const file = join(dir, 'src', 'x.ts')
+    writeFileSync(file, 'console.log(1)\n')
+    const before = process.env['TERMINAL_EMULATOR']
+    process.env['TERMINAL_EMULATOR'] = 'JetBrains-JediTerm'
+    try {
+      const [fired] = await oxlintRunner(join(BIN, 'oxlint'))([file], dir)
+      expect(fired).toContain('eslint/no-console')
+    } finally {
+      if (before === undefined) delete process.env['TERMINAL_EMULATOR']
+      else process.env['TERMINAL_EMULATOR'] = before
+    }
   })
 })
 

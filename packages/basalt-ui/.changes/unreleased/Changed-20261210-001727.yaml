@@ -1,0 +1,5 @@
+kind: Changed
+body: '`basalt-ui doctor` starts oxlint once for the seeded offenders of check 11 and oxfmt twice for check 9, instead of once per directory and per path: on a monorepo with 35 source directories it takes 2.4 s instead of 10 s. It checks the same things.'
+time: 2026-12-10T00:17:27.490126+01:00
+custom:
+    Issues: "6261"
