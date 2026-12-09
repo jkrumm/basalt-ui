@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'installDomShims makes a DOM node inspect as one line (`<div id="seats" data-testid="seats">`), so a failed matcher on a mounted element no longer prints the React fibre graph behind it (70 s and 2.7 GiB for one test file)'
+time: 2026-12-09T21:40:00.000000+01:00
+custom:
+  Issues: "6260"
