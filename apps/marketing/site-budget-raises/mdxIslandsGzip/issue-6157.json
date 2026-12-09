@@ -1,0 +1,4 @@
+{
+  "by": 100,
+  "reason": "A table column declared hidden (show: false) adds the declared-hidden derivation to the table closure; the islands that draw a table grow by about 75 B gzip."
+}
