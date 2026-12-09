@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'SiteQuestionList''s focus ring no longer touches the question text: the summary takes an inline inset with a matching negative margin, so the text stays on the column''s edge.'
+time: 2026-12-09T23:43:52.497301+01:00
+custom:
+    Issues: "6343"
