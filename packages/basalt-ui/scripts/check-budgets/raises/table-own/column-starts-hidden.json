@@ -1,0 +1,5 @@
+{
+  "by": 100,
+  "consumer": "A column declared hidden (show: false) starts off as part of the declared table: 267477 B gz measured (Issue 6157)",
+  "repo": "basalt-ui"
+}

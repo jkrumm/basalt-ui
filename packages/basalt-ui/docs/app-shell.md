@@ -57,7 +57,7 @@ AppShell<N extends DefinedNav>({ nav, brand, badges, blocks, globalControls, glo
   storageKey?: string  // The key the rail's collapse is stored under; the width the reader dragged it to lives beside it under `<storageKey>-width`
   chrome?: ShellChrome
   frame?: ShellFrame  // Default `panel`
-  compactHeader?: "hidden" | "show"
+  compactHeader?: "show" | "hidden"
   titleCount?: number  // A live count the shell writes ahead of the document title: `(3) Needs you · Factory`
   documentTitle?: false | ((parts: { page: string | undefined; brand: string; count: number | undefined; }) => string)  // What the shell writes to `document.title`, by default `page · brand` with `titleCount` ahead
   children?: ReactNode

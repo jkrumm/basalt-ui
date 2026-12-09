@@ -107,6 +107,8 @@ export type CommonOptions = {
   priority?: Priority
   /** First choice of card slot; the kind's own order follows. */
   card?: CardSlot
+  /** `false` declares the column hidden: it starts off, the column menu lists it unchecked, and turning it on is no edit of the table. */
+  show?: false
   /** `false` turns sorting off for this column. */
   sortable?: false
   /**
@@ -525,6 +527,8 @@ export type CellOptions<
   /** A reader may group the rows by this column, under its `text`. */
   group?: boolean
   header?: LazyLabel | ColumnHeader
+  /** `false` declares the column hidden: it starts off, the column menu lists it unchecked, and turning it on is no edit of the table. */
+  show?: false
   /**
    * The cell's ground in a tone's tint, for the exception; `undefined` or `neutral` for the common
    * value, which stays plain. Only `good`, `warn`, `bad` and `info` tint.
@@ -771,7 +775,16 @@ type ColImpl<T> = {
 
 // ---- Dev validation -----------------------------------------------------------------------
 
-const COMMON = ['header', 'id', 'priority', 'card', 'sortable', 'headerIcon', 'info'] as const
+const COMMON = [
+  'header',
+  'id',
+  'priority',
+  'card',
+  'sortable',
+  'show',
+  'headerIcon',
+  'info',
+] as const
 
 /** Allowed and required option keys per kind; anything else throws in dev naming the column. */
 const OPTION_KEYS: Readonly<
@@ -887,6 +900,7 @@ const OPTION_KEYS: Readonly<
   spark: {
     allowed: [
       'header',
+      'show',
       'headerIcon',
       'info',
       'priority',
@@ -922,6 +936,7 @@ const OPTION_KEYS: Readonly<
       'aggregate',
       'group',
       'header',
+      'show',
       'headerIcon',
       'info',
       'card',
@@ -1301,6 +1316,7 @@ function build<T>(b: Base<T>): KindColumn<T> {
     ...(named?.tone !== undefined && { headerTone: named.tone }),
     ...(icon !== undefined && { headerIcon: icon }),
     ...(info !== undefined && { info }),
+    ...(common.show === false && { hidden: true as const }),
     ...(b.kind !== 'spark' && b.kind !== 'actions' && { search: searchOf(b) }),
     value: b.value,
     align: defaults.align,
@@ -2373,6 +2389,7 @@ export function col<T>(): Col<T> {
         common: {
           ...(o.header !== undefined && { header: o.header }),
           headerIcon: o.headerIcon ?? false,
+          ...(o.show === false && { show: false as const }),
           ...(o.card !== undefined && { card: o.card }),
           ...(o.priority !== undefined && { priority: o.priority }),
           ...(o.info !== undefined && { info: o.info }),

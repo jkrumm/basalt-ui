@@ -145,6 +145,8 @@ export type KindSpec<T> = {
   headerIcon?: IconComponent
   /** What the column answers: one mark after the header label opens it as a hint. */
   info?: string
+  /** `show: false`: the column is declared hidden, so a table nobody has touched draws without it. */
+  hidden?: true
   /**
    * The words read in the provider's language, for a column whose header, sub, info or labels are a
    * function of the locale, or which prints built-in words: `useDataTable` applies it with the
