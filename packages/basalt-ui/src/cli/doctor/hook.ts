@@ -329,6 +329,8 @@ function findBin(dir: string, name: string): string | null {
 /** A probe file in a path the formatter must not touch, unformatted on purpose. */
 const UNFORMATTED = '{"a":1,\n"b":   2}\n'
 
+const probeIn = (dir: string): string => `${dir}/basalt-doctor-probe.json`
+
 const check9 = (name: string): Check => ({
   id: 9,
   name,
@@ -339,42 +341,54 @@ const check9 = (name: string): Check => ({
       throw new Skip('oxfmt does not resolve, so the formatter fence cannot be probed')
     // 0: formatted (not ignored, and cannot tell), 1: listed (not ignored), 2: nothing to format
     // because every target was ignored. Only an ignored path is covered.
-    const ignored = (path: string): boolean => {
-      const run = spawnSync(oxfmt, ['--list-different', path], { cwd: ctx.root, encoding: 'utf8' })
+    const ignored = (paths: readonly string[]): boolean => {
+      const run = spawnSync(oxfmt, ['--list-different', ...paths], {
+        cwd: ctx.root,
+        encoding: 'utf8',
+      })
       if (run.error !== undefined) throw new Skip(`oxfmt could not run: ${run.error.message}`)
       return run.status === 2 && /Expected at least one target/.test(`${run.stdout}${run.stderr}`)
     }
+    // One run answers for every path when the fence holds; else each is asked alone, to be named.
+    const unfenced = (paths: readonly string[]): string[] =>
+      paths.length === 0 || ignored(paths) ? [] : paths.filter((path) => !ignored([path]))
     const findings: string[] = []
     const sibling = siblingOf(ctx.root, manifest)
     const layer = renderManaged(ctx.pkgRoot, manifest, sibling).length > 0
     const placement = placementFor(manifest)
     // A sibling's rules, skills and subagents sit at the repo root, which the root install's formatter owns.
     const placed = sibling === null ? placedDirs(placement) : []
-    for (const dir of ['.basalt', ...(layer ? placed : [])]) {
-      const probe = `${dir}/basalt-doctor-probe.json`
-      const made: string[] = []
-      for (let at = resolve(ctx.root, dir); !existsSync(at); at = dirname(at)) made.push(at)
-      try {
+    const dirs = ['.basalt', ...(layer ? placed : [])]
+    const made: string[] = []
+    try {
+      for (const dir of dirs) {
+        for (let at = resolve(ctx.root, dir); !existsSync(at); at = dirname(at)) made.push(at)
         mkdirSync(resolve(ctx.root, dir), { recursive: true })
-        writeFileSync(resolve(ctx.root, probe), UNFORMATTED, 'utf8')
-        if (!ignored(probe)) findings.push(`${dir}/ is not in the formatter ignore list`)
-      } finally {
-        rmSync(resolve(ctx.root, probe), { force: true })
-        for (const dirPath of made) {
-          try {
-            rmdirSync(dirPath)
-          } catch {
-            // not empty: someone else's file, leave it
-          }
+        writeFileSync(resolve(ctx.root, probeIn(dir)), UNFORMATTED, 'utf8')
+      }
+      const open = unfenced(dirs.map(probeIn))
+      for (const dir of dirs) {
+        if (open.includes(probeIn(dir)))
+          findings.push(`${dir}/ is not in the formatter ignore list`)
+      }
+    } finally {
+      for (const dir of dirs) rmSync(resolve(ctx.root, probeIn(dir)), { force: true })
+      // Deepest first, so a parent made for one probe is empty when its turn comes.
+      for (const dirPath of made.toSorted((a, b) => b.length - a.length)) {
+        try {
+          rmdirSync(dirPath)
+        } catch {
+          // not empty: someone else's file, leave it
         }
       }
     }
     // A plugin file is fenced by name, so it is asked about by name.
     const plugins = sibling === null && layer ? placement.adapters.map((a) => a.path) : []
-    for (const preset of [OXLINT_PRESET, STYLELINT_PRESET, ...plugins]) {
-      if (existsSync(resolve(ctx.root, preset)) && !ignored(preset)) {
-        findings.push(`${preset} is not in the formatter ignore list`)
-      }
+    const present = [OXLINT_PRESET, STYLELINT_PRESET, ...plugins].filter((path) =>
+      existsSync(resolve(ctx.root, path)),
+    )
+    for (const path of unfenced(present)) {
+      findings.push(`${path} is not in the formatter ignore list`)
     }
     return verdictOf(
       findings.map((f) => `${f}: add it to ignorePatterns in the oxfmt config or .prettierignore`),

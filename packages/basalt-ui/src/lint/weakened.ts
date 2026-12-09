@@ -7,8 +7,9 @@
  * A required check that cannot run is `skipped`, never `passed`; `doctor` fails on `skipped`.
  */
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { BUDGET_PATH, parseBudget, RAISE_COMMAND } from '../cli/budget'
 import type { Budget } from '../cli/budget'
@@ -30,8 +31,11 @@ export type WeakenedResult = {
   detail: string
 }
 
-/** Lints one file and returns the rule ids it fired, as `basalt/<id>` or oxlint's `basalt(<id>)`. */
-export type RunLint = (file: string, cwd: string) => Promise<readonly string[]> | readonly string[]
+/** Lints `files` in one run: for each, in order, the rule ids it fired, as `basalt/<id>` or oxlint's `basalt(<id>)`. */
+export type RunLint = (
+  files: readonly string[],
+  cwd: string,
+) => Promise<readonly (readonly string[])[]> | readonly (readonly string[])[]
 
 /** What the seeded file holds and which fired id proves the guard is live. */
 export type Offender = { content: string; fired: (id: string) => boolean }
@@ -91,25 +95,34 @@ function exec(
   })
 }
 
-/** The default runner (`bin` is an override for a non-PATH install): `oxlint --format json <file>` from `cwd`, picking up `.oxlintrc.json`. */
+/** The default runner (`bin` is an override for a non-PATH install): `oxlint --format json <files>` from `cwd`, picking up `.oxlintrc.json`. */
 export const oxlintRunner =
   (bin = 'oxlint'): RunLint =>
-  async (file, cwd) => {
+  async (files, cwd) => {
     // oxlint reads `.eslintignore` by default; a root's `.oxlintignore` only counts when the lint
     // verb is told to read it, so the check lints the way that verb does.
     const ignore = existsSync(resolve(cwd, '.oxlintignore'))
       ? ['--ignore-path', '.oxlintignore']
       : []
-    const { out, err } = await exec(bin, ['--format', 'json', ...ignore, relative(cwd, file)], cwd)
-    // An ignored file is "no files found": nothing fired, which is the answer, not a failure.
-    if (/No files found/.test(err + out)) return []
-    let parsed: { diagnostics?: { code?: string }[] }
+    const paths = files.map((file) => relative(cwd, file))
+    const { out, err } = await exec(bin, ['--format', 'json', ...ignore, ...paths], cwd)
+    // Ignored files are "no files found": nothing fired, which is the answer, not a failure.
+    if (/No files found/.test(err + out)) return files.map(() => [])
+    let parsed: { diagnostics?: { code?: string; filename?: string }[] }
     try {
       parsed = JSON.parse(out) as typeof parsed
     } catch {
       throw new Error(`oxlint printed no JSON: ${(err || out).trim().slice(0, 200)}`)
     }
-    return (parsed.diagnostics ?? []).flatMap((d) => (d.code ? [normalizeId(d.code)] : []))
+    const fired = new Map<string, string[]>()
+    for (const { code, filename } of parsed.diagnostics ?? []) {
+      if (!code || !filename) continue
+      // In a JetBrains terminal oxlint names files as `file://` URLs, with symlinks resolved.
+      const file = filename.startsWith('file:') ? fileURLToPath(filename) : resolve(cwd, filename)
+      const key = realpathSync(file)
+      fired.set(key, [...(fired.get(key) ?? []), normalizeId(code)])
+    }
+    return files.map((file) => fired.get(realpathSync(resolve(cwd, file))) ?? [])
   }
 
 /** The runner `basalt-ui lint` would use: the project's own oxlint binary, never a bare PATH lookup. */
@@ -204,6 +217,39 @@ export function rootFindings(input: {
   return findings
 }
 
+type Seed = { root: string; seedDir: string; file: string }
+
+const errorText = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error)
+
+/**
+ * What each seed fired, or why it could not be linted. One run holds them all, because starting
+ * oxlint with its plugins costs more than linting. A run that fails whole (one directory's config
+ * does not load) is repeated per file, so the error names its directory.
+ */
+async function lintSeeds(
+  dir: string,
+  files: readonly string[],
+  runLint: RunLint,
+): Promise<(readonly string[] | Error)[]> {
+  // oxlint given no path lints the whole install.
+  if (files.length === 0) return []
+  try {
+    const fired = await runLint(files, dir)
+    return files.map((_, i) => fired[i] ?? [])
+  } catch {
+    const each: (readonly string[] | Error)[] = []
+    for (const file of files) {
+      try {
+        each.push((await runLint([file], dir))[0] ?? [])
+      } catch (error) {
+        each.push(new Error(errorText(error)))
+      }
+    }
+    return each
+  }
+}
+
 async function seededOffender(
   dir: string,
   roots: readonly string[],
@@ -213,7 +259,7 @@ async function seededOffender(
   const result = verdict(1, 'seeded-offender')
   if (roots.length === 0) return result('skipped', 'no declared root to seed')
   const dead: string[] = []
-  let seeded = 0
+  const seeds: Seed[] = []
   for (const root of roots) {
     if (!isDirectory(resolve(dir, root))) {
       dead.push(`${root}: a declared root must be a directory, not a file or a missing path`)
@@ -224,27 +270,41 @@ async function seededOffender(
       if (existsSync(file)) {
         return result('failed', `${seedDir}/${SEEDED_FILE} already exists; remove it and run again`)
       }
-      seeded += 1
+      // Two declared roots can overlap: one file per directory.
+      if (!seeds.some((seed) => seed.file === file)) seeds.push({ root, seedDir, file })
+    }
+  }
+  const written: Seed[] = []
+  try {
+    for (const seed of seeds) {
       try {
-        writeFileSync(file, offender.content, 'utf8')
-        const fired = (await runLint(file, dir)).map(normalizeId)
-        if (!fired.some(offender.fired)) {
-          dead.push(`${seedDir}: the guard is off here (${blame(dir, root, seedDir)})`)
-        }
+        writeFileSync(seed.file, offender.content, 'utf8')
+        written.push(seed)
       } catch (error) {
-        dead.push(
-          `${seedDir}: lint failed (${error instanceof Error ? error.message : String(error)})`,
-        )
-      } finally {
-        rmSync(file, { force: true })
+        dead.push(`${seed.seedDir}: lint failed (${errorText(error)})`)
       }
     }
+    const outcomes = await lintSeeds(
+      dir,
+      written.map((seed) => seed.file),
+      runLint,
+    )
+    written.forEach(({ root, seedDir }, i) => {
+      const fired = outcomes[i] ?? []
+      if (fired instanceof Error) {
+        dead.push(`${seedDir}: lint failed (${fired.message})`)
+      } else if (!fired.map(normalizeId).some(offender.fired)) {
+        dead.push(`${seedDir}: the guard is off here (${blame(dir, root, seedDir)})`)
+      }
+    })
+  } finally {
+    for (const seed of seeds) rmSync(seed.file, { force: true })
   }
   return dead.length > 0
     ? result('failed', dead.join('; '))
     : result(
         'passed',
-        `the seeded offender fired in ${seeded} directory(ies) of ${roots.length} root(s)`,
+        `the seeded offender fired in ${seeds.length} directory(ies) of ${roots.length} root(s)`,
       )
 }
 
