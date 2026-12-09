@@ -1,5 +1,5 @@
 import axe from 'axe-core'
-import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
@@ -55,6 +55,27 @@ const open = async (ui: ReactElement): Promise<void> => {
 }
 
 describe('combobox module', () => {
+  test('a sheet combobox shows its list at full opacity', async () => {
+    render(
+      <Combobox items={ITEMS} open present="sheet">
+        <ComboboxInput aria-label="City" />
+        <ComboboxContent empty="No results">
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
+        </ComboboxContent>
+      </Combobox>,
+    )
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="combobox-content"]')).not.toBeNull(),
+    )
+    const positioner = document.querySelector('[data-slot="combobox-content"]')
+      ?.parentElement as HTMLElement
+    expect(positioner.style.opacity).toBe('1')
+  })
+
   test('renders closed with no provider; the input is named', () => {
     const { container, getByRole } = render(<Cities />)
     expect(slots(container)).toEqual(['combobox', 'combobox-input'])

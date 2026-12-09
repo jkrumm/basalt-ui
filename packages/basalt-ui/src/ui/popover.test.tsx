@@ -1,4 +1,4 @@
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { Popover, PopoverContent, PopoverTrigger, popoverParts } from './popover'
 
@@ -31,6 +31,25 @@ describe('popover module', () => {
     expect(panel?.getAttribute('aria-label')).toBe('Filters')
     expect(panel?.parentElement?.className).toContain('z-overlay')
     for (const slot of slots()) expect(popoverParts as readonly string[]).toContain(slot)
+  })
+
+  test('a sheet popover with an anchor and no trigger shows its content at full opacity', async () => {
+    render(
+      <Popover open present="sheet">
+        <PopoverContent
+          aria-label="Filters"
+          anchor={{ getBoundingClientRect: () => new DOMRect(10, 20, 0, 0) }}
+        >
+          Body
+        </PopoverContent>
+      </Popover>,
+    )
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="popover-content"]')).not.toBeNull(),
+    )
+    const positioner = document.querySelector('[data-slot="popover-content"]')
+      ?.parentElement as HTMLElement
+    expect(positioner.style.opacity).toBe('1')
   })
 
   test('openOnHover is a trigger prop and a className on the panel is layout only', () => {
