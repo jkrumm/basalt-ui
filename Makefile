@@ -294,9 +294,11 @@ QUALITY_MATRIX ?= $(if $(BASALT_MATRIX_ROUTES),sampled,reached)
 BASALT_MATRIX_SHARD ?=
 BASALT_MATRIX_ROUTES ?=
 BASALT_MATRIX_CORE ?=
-# BASALT_MATRIX_CONCURRENCY=<n> runs n cells at once (CI: 3); unset, two on the mini, and CI's three on a step host whose
-# grant (FACTORY_STEP_CORES, FACTORY_STEP_MEM_MIB) holds them (2055 MiB peak at 3, 1430 MiB at 1). The cells are the same either way.
-MATRIX_GRANT = c="$(BASALT_MATRIX_CONCURRENCY)"; if [ -z "$$c" ]; then c=2; if [ "$${FACTORY_STEP_CORES:-0}" -ge 3 ] && [ "$${FACTORY_STEP_MEM_MIB:-0}" -ge 2560 ]; then c=3; fi; fi
+# BASALT_MATRIX_CONCURRENCY=<n> runs n cells at once (CI: 3). Unset on the mini: one. A heavy page takes a renderer of 0.7
+# to 1 GiB (/charts at 390), so two at once put the core at 1964 to 2243 MiB against the 2048 MiB peak budget, one at
+# 1548 MiB (421 s against 240 s). A step host runs two, or CI's three when its grant (FACTORY_STEP_CORES,
+# FACTORY_STEP_MEM_MIB) holds them. The cells are the same either way.
+MATRIX_GRANT = c="$(BASALT_MATRIX_CONCURRENCY)"; if [ -z "$$c" ]; then c=1; if [ -n "$${FACTORY_STEP_CORES:-}" ]; then c=2; if [ "$$FACTORY_STEP_CORES" -ge 3 ] && [ "$${FACTORY_STEP_MEM_MIB:-0}" -ge 2560 ]; then c=3; fi; fi; fi
 # The cells are picked in front of the slot, on the lead's working tree: the step host's copy is no checkout to diff.
 quality-matrix: browser-shell ## Quality matrix in a real browser: make quality-matrix [QUALITY_MATRIX=reached|sampled|whole|full] [BASALT_MATRIX_ROUTES=<list>] [BASE=<ref>]
 	@run="$(QUALITY_MATRIX)"; pick="BASALT_MATRIX_ROUTES=$(BASALT_MATRIX_ROUTES) BASALT_MATRIX_CORE=$(BASALT_MATRIX_CORE)"; \
