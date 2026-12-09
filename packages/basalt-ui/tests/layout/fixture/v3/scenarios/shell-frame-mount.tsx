@@ -41,6 +41,8 @@ import { Card } from '../../../../../src/ui/card'
 import type { AppShellProps } from '../../../../../src/shell/contract'
 import type { FixtureSpec } from '../../spec'
 import type { ShellFrameSpec } from './shell-frame'
+
+type SheetOptions = Exclude<NonNullable<ShellFrameSpec['shellFrame']>['sheet'], boolean | undefined>
 import { defineNav, navTarget } from '../../../../../tests/support/router-nav'
 import { defineControls } from '../../../../../src/router/controls/define'
 import { field } from '../../../../../src/router/controls/field'
@@ -255,14 +257,18 @@ function DockHarness({ mode }: { mode: true | 'toggle' }): ReactElement {
 }
 
 /** An open `Sheet`; with `form` it holds a field, a body longer than the sheet and a footer button. */
-function SheetHarness({
-  options,
-}: {
-  options: { form?: boolean; snapPoints?: readonly ('half' | 'full')[] }
-}): ReactElement {
-  const { form = false, snapPoints } = options
+function SheetHarness({ options }: { options: SheetOptions }): ReactElement {
+  const { form = false, snapPoints, defaultSnapPoint, fill = false, aboveBar = false } = options
+  const [rest, setRest] = useState('')
   return (
-    <Sheet defaultOpen {...(snapPoints !== undefined && { snapPoints })}>
+    <Sheet
+      defaultOpen
+      fill={fill}
+      onSnapPointChange={setRest}
+      {...(snapPoints !== undefined && { snapPoints })}
+      {...(defaultSnapPoint !== undefined && { defaultSnapPoint })}
+      {...(aboveBar && { modeless: true, bottomInset: 'var(--basalt-phone-bar-h, 0px)' })}
+    >
       <SheetContent
         title="Edit run"
         tag="#12"
@@ -274,7 +280,9 @@ function SheetHarness({
           ),
         })}
       >
-        <p data-testid="sheet-body">Form</p>
+        <p data-testid="sheet-body" data-rest={rest}>
+          Form
+        </p>
         {form && (
           <>
             <Input aria-label="Run name" data-testid="field-sheet" placeholder="Run name" />

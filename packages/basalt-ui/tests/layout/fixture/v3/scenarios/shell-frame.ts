@@ -39,7 +39,13 @@ export type ShellFrameSpec = FixtureSpec & {
           /** A text field (`field-sheet`), a long body and a footer button in the sheet. */
           form?: boolean
           /** The sheet's `snapPoints`. */
-          snapPoints?: readonly ('half' | 'full')[]
+          snapPoints?: readonly ('peek' | 'third' | 'half' | 'full')[]
+          /** The sheet's `defaultSnapPoint`; the rest a drag reports lands in `data-rest` on the body. */
+          defaultSnapPoint?: 'peek' | 'third' | 'half' | 'full'
+          /** The sheet's `fill`. */
+          fill?: boolean
+          /** The sheet is `modeless` and stands on the shell's phone section bar (`bottomInset`). */
+          aboveBar?: boolean
         }
     /**
      * Mounts one open panel around a basalt form (`field-guard`, a Save footer) that closing must ask

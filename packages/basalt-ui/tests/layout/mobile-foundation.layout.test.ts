@@ -285,6 +285,56 @@ layout('Mobile foundation — the Sheet', () => {
     await p.raw.waitForSelector(SHEET, { state: 'detached' })
   })
 
+  test('a filled Sheet opens short content at the named rest and reports the rest a drag takes', async () => {
+    const p = await openFixture(
+      specOf({
+        sheet: { fill: true, snapPoints: ['peek', 'half', 'full'], defaultSnapPoint: 'half' },
+      }),
+      PHONE,
+    )
+    await p.raw.waitForSelector(SHEET)
+    await p.settle()
+    const half = (await TOP(p))!
+    expect(Math.abs(half.top - PHONE.height * 0.5)).toBeLessThan(PHONE.height * 0.06)
+    const x = PHONE.width / 2
+    await p.raw.mouse.move(x, half.top + 12)
+    await p.raw.mouse.down()
+    // Held still before the release: a fling down would skip the lowest stop and dismiss.
+    await p.raw.mouse.move(x, PHONE.height * 0.76, { steps: 8 })
+    await p.raw.waitForTimeout(300)
+    await p.raw.mouse.move(x, PHONE.height * 0.76 + 1)
+    await p.raw.mouse.up()
+    await p.raw.waitForSelector('[data-testid="sheet-body"][data-rest="peek"]')
+    const peek = (await TOP(p))!
+    expect(Math.abs(peek.top - PHONE.height * 0.8)).toBeLessThan(PHONE.height * 0.06)
+    await frame(p, 'sheet-fill-peek')
+  })
+
+  test('a Sheet above the section bar ends at its top edge and leaves the bar in reach', async () => {
+    const p = await openFixture(
+      specOf({ sheet: { fill: true, aboveBar: true, snapPoints: ['third', 'full'] } }),
+      PHONE,
+    )
+    await p.raw.waitForSelector(SHEET)
+    await p.settle()
+    const bar = (await boxOf(p, FOOTER))!
+    // The viewport clips the sheet where the bar starts, and a point on the bar hits the bar.
+    const edge = await p.raw.evaluate(
+      (sel) => document.querySelector(sel)!.parentElement!.getBoundingClientRect().bottom,
+      SHEET,
+    )
+    expect(edge).toBeCloseTo(bar.top, 0)
+    const hit = await p.raw.evaluate(
+      ([sel, y]) =>
+        document.querySelector(sel as string)!.contains(document.elementFromPoint(40, y as number)),
+      [FOOTER, bar.top + 10] as const,
+    )
+    expect(hit).toBe(true)
+    const sheet = (await TOP(p))!
+    expect(Math.abs(sheet.top - (bar.top - bar.top / 3))).toBeLessThan(PHONE.height * 0.06)
+    await frame(p, 'sheet-above-bar')
+  })
+
   test('a drag down on a content-height Sheet past half its height dismisses it', async () => {
     const p = await openFixture(specOf({ sheet: true }), PHONE)
     await p.raw.waitForSelector(SHEET)

@@ -41,13 +41,20 @@ type Present = 'bottom' | 'right' | 'auto'
 type Swipe = 'down' | 'right'
 
 /**
- * A height a bottom sheet rests at besides its content height: `third` is a third of the viewport
- * (a record drawer), `half` is 50 %, `full` is 90 % (the sheet never covers the status bar).
+ * A height a bottom sheet rests at besides its content height: `peek` is a fifth of the viewport (a
+ * result over a page that stays in view), `third` is a third (a record drawer), `half` is 50 %,
+ * `full` is 90 % (the sheet never covers the status bar). Above a `bottomInset` the viewport is
+ * what is left over the bar.
  */
-export type SheetSnap = 'third' | 'half' | 'full'
+export type SheetSnap = 'peek' | 'third' | 'half' | 'full'
 
 /** The viewport fractions Base UI's `snapPoints` takes (a number below 1 is a fraction of the height). */
-const SNAP_FRACTION: Record<SheetSnap, number> = { third: 1 / 3, half: 0.5, full: 0.9 }
+const SNAP_FRACTION: Record<SheetSnap, number> = {
+  peek: 0.2,
+  third: 1 / 3,
+  half: 0.5,
+  full: 0.9,
+}
 
 /** The `auto` flip: bottom below this width, right from it (the `md` breakpoint, 840 px; pinned to `SIZE_CLASSES.medium` by sheet.test.tsx). */
 const WIDE = '(min-width: 840px)'
@@ -57,13 +64,16 @@ type Fit = 'unknown' | 'fits' | 'taller'
 
 /**
  * What the content part reads from `Sheet`: the resolved edge, whether it rests at snap points now,
- * the first snap's viewport fraction when it asked for them (`null` otherwise), whether it leaves the
+ * whether it takes its full height whatever it holds, the CSS length it leaves free below, the first
+ * snap's viewport fraction when it asked for them (`null` otherwise), whether it leaves the
  * page live, and where the content reports whether it is taller than that first snap.
  */
 type SheetFrame = {
   present: Present
   snapped: boolean
   first: number | null
+  fill: boolean
+  inset: string | null
   modeless: boolean
   report: (fit: Fit) => void
 }
@@ -72,6 +82,8 @@ const FrameContext = createContext<SheetFrame>({
   present: 'auto',
   snapped: false,
   first: null,
+  fill: false,
+  inset: null,
   modeless: false,
   report: () => {},
 })
@@ -160,13 +172,35 @@ type SheetBase = Omit<
   /** The edge it opens from. `auto` is the bottom on a phone and the right edge from 840 px. */
   present?: Present
   /**
-   * Where a bottom sheet rests besides its content height, smallest first: `['half', 'full']` opens
+   * Where a bottom sheet rests besides its content height (`peek` 20 %, `third`, `half`, `full`
+   * 90 %), smallest first: `['half', 'full']` opens
    * at half the viewport and drags to 90 %; a drag down from the lowest point dismisses. Content that
    * fits the first point opens at its own height with no drag stops; the points apply only to content
-   * taller than the first. Unset, the sheet has one rest, at its content height capped at 90dvh. A
-   * right sheet ignores it.
+   * taller than the first, or to any content with `fill`. Unset, the sheet has one rest, at its
+   * content height capped at 90dvh. A right sheet ignores it.
    */
   snapPoints?: readonly SheetSnap[]
+  /** The rest it opens at, one of `snapPoints`; unset, the first. */
+  defaultSnapPoint?: SheetSnap
+  /**
+   * The rest it stands at, for a caller that holds it: a drag reports through `onSnapPointChange`
+   * and moves the sheet only once this changes. It stays what the caller holds across a close.
+   */
+  snapPoint?: SheetSnap
+  /** Called with the rest a drag settles on. A close is not a rest: `onOpenChange` reports it. */
+  onSnapPointChange?: (snapPoint: SheetSnap) => void
+  /**
+   * A bottom sheet is as tall as its highest rest (90 % with no `snapPoints`) whatever it holds, so
+   * short content has the same rests as long content.
+   */
+  fill?: boolean
+  /**
+   * The height of a pinned bottom bar the sheet stands on, as pixels or a CSS length
+   * (`'var(--bar-h, 0px)'`): the sheet and its scrim end above it. The shell's own phone section bar is
+   * `'var(--basalt-phone-bar-h, 0px)'`. The bar takes taps under a `modeless` sheet; a modal one keeps
+   * it in view, and a tap on it dismisses. A right sheet ignores it.
+   */
+  bottomInset?: number | string
   /**
    * A drawer over a page that stays live: no scrim, nothing inert, a tap on the page behind passes
    * through, and only Escape or the close button dismisses it. A record drawer under a table.
@@ -236,10 +270,12 @@ const serverWide = (): boolean => false
  * reader discards. A sheet with no dirty form closes at once.
  *
  * A bottom sheet opens in one motion from the edge, at its content's height, and leaves at the same
- * height: nothing resizes after it is on screen. `snapPoints` (`third`, `half`, `full`) apply only to
- * content taller than the first point; shorter content has no drag stops. `modeless` makes it a
+ * height: nothing resizes after it is on screen. `snapPoints` (`peek`, `third`, `half`, `full`) apply
+ * only to content taller than the first point; shorter content has no drag stops, unless `fill` makes
+ * the sheet as tall as its highest rest. `defaultSnapPoint` names the rest it opens at,
+ * `onSnapPointChange` reports the one a drag settles on and `snapPoint` holds it. `modeless` makes it a
  * drawer over a live page: no scrim, nothing inert, a record's short drawer under a table
- * (`snapPoints={['third', 'full']}`).
+ * (`snapPoints={['third', 'full']}`). `bottomInset` stands a bottom sheet on a pinned bottom bar.
  *
  * @useWhen a record is edited or inspected beside the page and the page behind stays in view (modal decision: `Dialog`)
  * @neverWhen the question is a yes or no (use `Dialog`, or `AlertDialog` for a destructive confirm)
@@ -255,6 +291,13 @@ const serverWide = (): boolean => false
  * // The open record is the URL field `edit`: open while it is set, Close clears it.
  * <Sheet state={store.field.edit}>
  *   <SheetContent title="Edit order">Form</SheetContent>
+ * </Sheet>
+ *
+ * @example
+ * // One set of rests whatever opened it, standing on the page's bottom bar, which stays live.
+ * <Sheet open={open} modeless fill bottomInset={barHeight} snapPoints={['peek', 'half', 'full']}
+ *   defaultSnapPoint="half" onSnapPointChange={setRest}>
+ *   <SheetContent title="People">List</SheetContent>
  * </Sheet>
  */
 export function Sheet(props: SheetProps): ReactElement {
@@ -298,6 +341,11 @@ function useOpensFromClosed(open: boolean | undefined): boolean | undefined {
 function PlainSheet({
   present = 'auto',
   snapPoints,
+  defaultSnapPoint,
+  snapPoint,
+  onSnapPointChange,
+  fill = false,
+  bottomInset,
   modeless = false,
   open,
   defaultOpen,
@@ -312,14 +360,30 @@ function PlainSheet({
   const wanted = resolved !== 'right' && snapPoints !== undefined && snapPoints.length > 0
   const shown = useOpensFromClosed(guarded.open)
   const [fit, setFit] = useState<Fit>('unknown')
-  // Snap points come only with content taller than the first one: content that fits opens at its own height.
-  const snapped = wanted && fit === 'taller'
+  // Without `fill`, snap points come only with content taller than the first one: content that fits
+  // opens at its own height.
+  const snapped = wanted && (fill || fit === 'taller')
+  const bottom = resolved !== 'right'
   const frame: SheetFrame = {
     present: resolved,
     snapped,
     first: wanted ? SNAP_FRACTION[snapPoints[0]!] : null,
+    fill: bottom && fill,
+    inset:
+      !bottom || bottomInset === undefined
+        ? null
+        : typeof bottomInset === 'number'
+          ? `${bottomInset}px`
+          : bottomInset,
     modeless,
     report: setFit,
+  }
+  // Base UI resets the rest to the default as part of a close it runs: that call is not a drag.
+  const closing = useRef(false)
+  const rest = (point: unknown): void => {
+    if (closing.current) return
+    const next = snapPoints?.find((snap) => SNAP_FRACTION[snap] === point)
+    if (next !== undefined) onSnapPointChange?.(next)
   }
   return (
     <LeaveGuardContext value={guard}>
@@ -327,13 +391,23 @@ function PlainSheet({
         <BaseDrawer.Root
           {...props}
           open={shown}
-          onOpenChange={guarded.onOpenChange}
+          onOpenChange={(next, details) => {
+            guarded.onOpenChange(next, details)
+            if (next || details.isCanceled) return
+            closing.current = true
+            queueMicrotask(() => {
+              closing.current = false
+            })
+          }}
           swipeDirection={swipe}
           {...(modeless && { modal: false, disablePointerDismissal: true })}
-          {...(snapped && {
-            snapPoints: snapPoints.map((snap) => SNAP_FRACTION[snap]),
-            defaultSnapPoint: SNAP_FRACTION[snapPoints[0]!],
+          {...(snapped && { snapPoints: snapPoints.map((snap) => SNAP_FRACTION[snap]) })}
+          // Base UI fixes both on the first render, before a sheet knows whether it snaps.
+          {...(wanted && {
+            defaultSnapPoint: SNAP_FRACTION[defaultSnapPoint ?? snapPoints[0]!],
           })}
+          {...(snapPoint !== undefined && { snapPoint: SNAP_FRACTION[snapPoint] })}
+          onSnapPointChange={rest}
         />
       </FrameContext>
       {owned && <LeaveConfirm guard={guard} />}
@@ -408,7 +482,7 @@ function SheetFrame({
   children,
   ...props
 }: SheetFrameProps): ReactElement {
-  const { present, snapped, first, modeless, report } = useContext(FrameContext)
+  const { present, snapped, first, fill, inset, modeless, report } = useContext(FrameContext)
   const right = present === 'right'
   return (
     <ControlScopeProvider value={null}>
@@ -418,9 +492,11 @@ function SheetFrame({
             <BaseDrawer.Backdrop
               forceRender
               className="fixed inset-0 z-overlay bg-scrim transition-opacity duration-slow data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none"
+              {...(inset !== null && { style: { bottom: inset } })}
             />
           )}
           <BaseDrawer.Viewport
+            {...(inset !== null && { style: { bottom: inset } })}
             className={cn(
               'fixed inset-0 z-overlay flex overflow-hidden data-ending-style:pointer-events-none',
               // A drawer that leaves the page live lets the taps outside its popup through.
@@ -434,8 +510,14 @@ function SheetFrame({
               style={style}
               className={cn(
                 sheetContentVariants({ present }),
+                fill && 'h-[90dvh]',
                 snapped &&
                   'h-[90dvh] max-h-none pb-[calc(env(safe-area-inset-bottom)+var(--drawer-snap-point-offset,0px))] translate-y-[calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px))]',
+                // The bar below takes the home indicator, and the viewport ends at its top edge, so the
+                // sheet's 90 % is a share of what is above it.
+                inset !== null && 'max-h-[90%] pb-0',
+                inset !== null && (fill || snapped) && 'h-[90%]',
+                inset !== null && snapped && 'max-h-none pb-(--drawer-snap-point-offset,0px)',
                 modeless && 'pointer-events-auto',
                 className,
               )}
