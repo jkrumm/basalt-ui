@@ -1,0 +1,5 @@
+{
+  "by": 10,
+  "consumer": "free-planning-poker (Issue 6346): doctor app-wiring reads an <html> inside a comment as no markup, one comment blanker shared with release-marks (cli/doctor/comments.ts withoutComments, net +10)",
+  "repo": "free-planning-poker"
+}

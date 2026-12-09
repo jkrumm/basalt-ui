@@ -7,6 +7,7 @@
 import { spawnSync } from 'node:child_process'
 import { dirname } from 'node:path'
 import { SOURCES_PATH } from '../../vite/sources'
+import { withoutComments } from './comments'
 import { resolveAppDir } from '../index'
 import { hasSiteUrl } from '../init/site'
 import { isCodeRoutedApp } from '../router-wiring'
@@ -158,7 +159,7 @@ function htmlHosts(
     .filter((f) => readText(ctx.root, f) !== null)
   return [
     ...load(ctx, indexes),
-    ...sources.filter((s) => /<html[\s>]/.test(s.text) && HTML_HOSTS.test(s.file)),
+    ...sources.filter((s) => /<html[\s>]/.test(withoutComments(s.text)) && HTML_HOSTS.test(s.file)),
   ]
 }
 
@@ -171,7 +172,7 @@ function profileOf(declared: readonly [string, Profile][], file: string): Profil
   return declared.find(([root]) => root === owner)?.[1]
 }
 
-const htmlTag = (text: string): string => /<html\b[^>]*>/s.exec(text)?.[0] ?? ''
+const htmlTag = (text: string): string => /<html\b[^>]*>/s.exec(withoutComments(text))?.[0] ?? ''
 const LITERAL_THEME = /\bdata-theme\s*=\s*(?:"[^"{}]+"|'[^'{}]+')/
 
 /** Whether a route pattern serves the path a nav item links to (`$month` in a link is a param too). */

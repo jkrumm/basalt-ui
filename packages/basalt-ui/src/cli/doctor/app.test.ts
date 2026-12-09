@@ -164,6 +164,21 @@ describe('check 12: app wiring', () => {
     expect(r.detail).toContain('<html> has no lang')
   })
 
+  it('reads an <html> inside a comment as no markup', async () => {
+    const commented =
+      '// <html> wraps the app below\n/* <html lang="en"> */\nexport const Root = () => null\n'
+    const r = await runCheck(makeTree('app', { 'src/basalt-root.tsx': commented }), 12)
+    expect(r.status).toBe('pass')
+  })
+
+  it('fails a real <html> without lang beside a commented one', async () => {
+    const tsx =
+      '// <html lang="en"> is the document\nexport const Root = () => <html data-theme="dark"><body /></html>\n'
+    const r = await runCheck(makeTree('app', { 'src/basalt-root.tsx': tsx }), 12)
+    expect(r.status).toBe('fail')
+    expect(r.detail).toContain('src/basalt-root.tsx: <html> has no lang')
+  })
+
   it('fails a legacy scheme-attribute selector', async () => {
     const css = '[data-mantine-color-scheme="dark"] .a { color: red }\n'
     const r = await runCheck(makeTree('app', { 'src/legacy.css': css }), 12)
