@@ -3,6 +3,17 @@
   "area": "lint",
   "rows": [
     {
+      "id": "lint-native-title",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "basalt/native-title at warn",
+      "profiles": ["site", "bridge", "parts", "app"],
+      "manual": true,
+      "note": "run basalt-ui sync to take the rule. A title attribute on a button, link, input or an interactive basalt part is a finding: wrap the control in Tooltip for a one-line name on an icon (the control keeps its aria-label), or in RichTooltip or Popover for more. title stays a heading prop on Alert, PageBar and the cards. basalt-ui lint prints the finding without failing and the edit hook ignores it; a later release may make it an error. A line that has to stay is waived with // oxlint-disable-next-line basalt/native-title -- <why>",
+      "verify": "basalt-ui lint prints no native-title warning"
+    },
+    {
       "id": "lint-grace-rules",
       "since": "3.4.0",
       "kind": "manual",

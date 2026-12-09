@@ -23,6 +23,7 @@ Compose the shipped surface; each bullet names the lint id or type that holds it
 - A scroll region is the scroll primitive, or the page owns the scroll; never a raw overflow box. [lint:raw-scroll]
 - A button, heading, nav item or tab is words, with its icon in the `icon` prop where the part has one (a `FormAction`, a nav item) and as the leading child of a `Button`; never an emoji or pictograph as its text. [lint:emoji-chrome]
 - A control does what it says: give a link its target and a handler its action, or leave the control out; never `href="#"` or an empty `onClick`/`onSelect`. [lint:inert-control]
+- A control's name on hover is `Tooltip` (one line on an icon), `RichTooltip` or `Popover` (more); never a native `title` attribute on a button, link or input: no key, a 1.5 s delay, no touch. `title` stays a heading prop on `Alert`, `PageBar` and the cards. [lint:native-title]
 - An icon prop takes any component with the `IconComponent` shape; the recommended set is `lucide-react`, passed as its component (`icon={Users}`). [type:IconComponent]
 - A figure, date or list a reader sees goes through `useFormat()` (`createFormat` outside React); never `Intl`, `toFixed`, `toLocaleString` or a date library's format call. [lint:format-home]
 - With two or more manifest `locales`, every visible word comes from the app's catalogue, in a declaration's label too; never a literal. A `site` root has no catalogue: its words sit in the `.ts` modules named in manifest `wordModules`. [lint:label-literal]

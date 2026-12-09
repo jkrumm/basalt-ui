@@ -19,6 +19,7 @@ import { importBoundaryRules } from './rules/structure/import-boundary'
 import { inertControlRules } from './rules/structure/inert-control'
 import { labelLiteralRules } from './rules/structure/label-literal'
 import { motionLiteralRules } from './rules/structure/motion-literal'
+import { nativeTitleRules } from './rules/structure/native-title'
 import { pageRootRules } from './rules/structure/page-root'
 import { primitiveBypassRules } from './rules/structure/primitive-bypass'
 import { queryHomeRules } from './rules/structure/query-home'
@@ -44,6 +45,7 @@ const FAMILIES: readonly RuleTable[] = [
   labelLiteralRules,
   emojiChromeRules,
   inertControlRules,
+  nativeTitleRules,
 ]
 
 /** The plugin oxlint loads through `jsPlugins: ["basalt-ui/lint"]`; rules report as `basalt/<id>`. */
