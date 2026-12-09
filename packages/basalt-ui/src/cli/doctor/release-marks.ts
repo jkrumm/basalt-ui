@@ -4,12 +4,13 @@
  * nothing of the CLI's index, so a script can import it.
  */
 import { upstreamIds } from '../../lint/upstream'
-import { COMMENT } from './comments'
 import { compareVersions } from './types'
 
 const HEADING = /^#{1,2} \[(\d+\.\d+\.\d+)\]/
 // Any separator a hand-written Issues value brings (`4586, 4625`, `#4586`): the ids are its digits.
 const RELEASE_MARK = /<!-- upstream: (.*?) -->/g
+// A `//` after a colon is a URL's, not a comment's.
+const COMMENT = /\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|(?<!:)\/\/[^\n]*/g
 
 /** Issue id -> the first release whose notes name it. */
 export function releasedFixes(changelog: string): Map<number, string> {

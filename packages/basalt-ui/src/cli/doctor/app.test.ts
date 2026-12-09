@@ -171,6 +171,14 @@ describe('check 12: app wiring', () => {
     expect(r.status).toBe('pass')
   })
 
+  it('reads a string holding a comment opener as code, not as a comment', async () => {
+    const tsx =
+      'const glob = \'./routes/*.tsx\'\nexport const Root = () => <html data-theme="dark"><body /></html>\n/** doc */\n'
+    const r = await runCheck(makeTree('app', { 'src/basalt-root.tsx': tsx }), 12)
+    expect(r.status).toBe('fail')
+    expect(r.detail).toContain('src/basalt-root.tsx: <html> has no lang')
+  })
+
   it('fails a real <html> without lang beside a commented one', async () => {
     const tsx =
       '// <html lang="en"> is the document\nexport const Root = () => <html data-theme="dark"><body /></html>\n'
