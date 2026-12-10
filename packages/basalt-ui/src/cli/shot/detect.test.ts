@@ -648,6 +648,33 @@ describe('detect command', () => {
     )
   })
 
+  test('--lint names a file that is gone by its path, without a crash', async () => {
+    const { cwd, out } = setup()
+    mkdirSync(join(cwd, 'src'))
+    const lint = join(cwd, 'lint.json')
+    writeFileSync(
+      lint,
+      JSON.stringify({
+        diagnostics: [
+          {
+            message: 'm',
+            code: 'basalt(card-inset)',
+            severity: 'error',
+            filename: pathToFileURL(join(cwd, 'src', 'gone.tsx')).href,
+            labels: [{ span: { line: 1, column: 1 } }],
+          },
+        ],
+      }),
+    )
+    expect((await run(['--out', out, '--lint', lint], cwd)).code).toBe(2)
+    const findings = (
+      JSON.parse(readFileSync(join(out, 'detect.json'), 'utf8')) as {
+        findings: Finding[]
+      }
+    ).findings
+    expect(findings).toContainEqual(expect.objectContaining({ anchor: 'src/gone.tsx' }))
+  })
+
   test('without --out it follows .basalt/last-shot.json', async () => {
     const cwd = tmp()
     const named = join(cwd, 'shots-2')
