@@ -2,9 +2,8 @@
  * Documents for the one-look suite: the static tokens page and the bridge page, built from the
  * package's own CSS, with no bundler between the sheets and Chrome.
  *
- * The harness serves HTML only, so every sheet is inlined. `fonts.css` is left out on purpose: its
- * `url()`s are bare package specifiers that only a CSS bundler (or a copy step) resolves, and no
- * assertion here reads a face.
+ * The harness serves HTML only, so every sheet is inlined; `serveDocument` inlines the faces of
+ * `fonts.css` with them.
  */
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -20,14 +19,13 @@ const bridgeFixture = join(PACKAGE_DIR, 'test/fixtures/bridge')
 
 const read = (path: string): string => readFileSync(path, 'utf8')
 
-/** The tokens fixture page with its sheets inlined (fonts.css dropped) and its boot script swapped. */
+/** The tokens fixture page with its sheets inlined and its boot script swapped. */
 export function tokensPage(
   options: { script?: string | null; head?: string; body?: string; withAtoms?: boolean } = {},
 ): string {
   const { script = themeScript(), head = '', body = '', withAtoms = false } = options
   let html = read(join(tokensFixture, 'index.html'))
   html = html.replace(/<link[^>]*href="([^"]+)"[^>]*>/g, (_, href: string) => {
-    if (href.endsWith('fonts.css')) return ''
     return `<style>${read(resolve(tokensFixture, href))}</style>`
   })
   html = html.replace(/<!-- prettier-ignore -->\s*<script\b[^>]*>[\s\S]*?<\/script>/, '')
@@ -45,7 +43,7 @@ export function tokensPage(
 const require = createRequire(import.meta.url)
 const tailwindIndex = join(dirname(require.resolve('tailwindcss/package.json')), 'index.css')
 
-/** The bridge fixture's `app.css` compiled by Tailwind 4 for the probe markup, `@font-face` dropped. */
+/** The bridge fixture's `app.css` compiled by Tailwind 4 for the probe markup, with the package's faces. */
 async function bridgeCss(markup: string): Promise<string> {
   const candidates = [
     ...new Set(
@@ -62,7 +60,7 @@ async function bridgeCss(markup: string): Promise<string> {
       return { path, base: dirname(path), content: read(path) }
     },
   })
-  return build(candidates).replace(/@font-face\s*\{[^}]*\}/g, '')
+  return read(join(PACKAGE_DIR, 'src/css/fonts.css')) + build(candidates)
 }
 
 /** The bridge page: the same atoms, expressed as Tailwind utilities the bridge maps onto `--basalt-*`. */

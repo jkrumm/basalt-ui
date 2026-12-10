@@ -20,6 +20,7 @@ import { afterEach, beforeEach } from 'bun:test'
 import type { Browser, BrowserContext, Page } from 'playwright-core'
 import { readTestBrowser, testBrowserOptions } from '../../support/test-browser'
 import type { FixtureSpec } from '../fixture/spec'
+import { FACES_LOADED, withFaces } from './faces'
 import { carriedFixture, sharedChrome } from './shared'
 import { MAIN } from './slots'
 
@@ -162,7 +163,7 @@ const extraDocuments = new Map<string, string>()
 /** Registers `html` at its own path and returns it, for `openFixture`'s `documentPath`. */
 export function serveDocument(html: string): string {
   const path = `/doc-${extraDocuments.size}.html`
-  extraDocuments.set(path, html)
+  extraDocuments.set(path, withFaces(html))
   return path
 }
 
@@ -516,6 +517,8 @@ async function openPage({
   page.on('pageerror', (error) => pageErrors.push(error))
 
   await page.goto(origin + documentPath)
+  // The faces of the fixture bundle, and of a document with no module script of its own.
+  await page.evaluate(FACES_LOADED)
   // NOT `waitForSelector('[data-…="ready"]')` — Playwright's default `state: 'visible'` never
   // resolves for <html>, which cost a 30 s timeout the first time. Wait on the actual precondition.
   if (mounted) {

@@ -69,7 +69,8 @@ layout('bar values and y ticks', () => {
       expect(values.length).toBeGreaterThan(0)
       for (const value of values)
         for (const tick of ticks) {
-          const sameRow = value.t < tick.b && tick.t < value.b
+          // 1px: the DOM box is the face's line box, taller than the placer's 1.2 box, and holds no ink.
+          const sameRow = value.t + 1 < tick.b && tick.t + 1 < value.b
           if (sameRow)
             expect(value.l - tick.r, `${value.text} beside ${tick.text}`).toBeGreaterThanOrEqual(48)
         }
