@@ -130,6 +130,7 @@ part in it, for its islands.
 | `SiteComparison` | a versus table: options as columns, traits as rows, a `footnote` slot for the dated sources | nothing |
 | `SiteQuestionList` | questions as data, rendered as `<details>` | the `<details>` element |
 | `SiteCallToAction` | the closing band: heading, line, actions | nothing |
+| `SitePhoneFrame` | a flat phone around a product shot or an island: a 390px screen, as tall as its content | nothing |
 
 Actions are data, `{ href, label, primary? }`, at most one `primary` in a row. A slot takes an island
 too: an island inside a static block's slot hydrates on its own. `SiteHead` writes an article's structured data and

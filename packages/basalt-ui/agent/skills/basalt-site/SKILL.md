@@ -14,7 +14,7 @@ Procedure only. The law is the `basalt-site` and `basalt-tokens` rules; parts an
 
 ## Pick the page type
 
-- **Landing**: `SiteHeader`, `SiteHero`, `SiteBento`, `SiteComparison`, `SiteQuestionList`, `SiteCallToAction`, `SiteFooter`.
+- **Landing**: `SiteHeader`, `SiteHero`, `SiteBento`, `SiteComparison`, `SiteQuestionList`, `SiteCallToAction`, `SiteFooter`; `SitePhoneFrame` around a phone shot.
 - **Guide**: an MDX file in a `guides` collection and one `[...slug].astro`: `SiteArticle`, `SiteNav` as its `nav`, `siteMdxComponents(labels)`, `SitePager` from the collection order.
 - **Article, blog post**: a `posts` collection in `SiteArticle`; the list is `SitePostList`. **Changelog**: `SiteChangelog` over release rows.
 - **Docs with a sidebar and search**: Starlight through `basalt-ui/starlight.css` (`docs/astro.md`, section Starlight).

@@ -30,6 +30,7 @@ import {
   SiteCallToAction,
   SiteComparison,
   SiteFeature,
+  SitePhoneFrame,
   SiteFooter,
   SiteHeader,
   SiteHero,
@@ -222,6 +223,11 @@ const PARTS: Record<string, ReactElement> = {
         { question: S('question-2'), answer: [S('para-1'), S('para-2')] },
       ]}
     />
+  ),
+  SitePhoneFrame: (
+    <SitePhoneFrame>
+      <p>{S('screen')}</p>
+    </SitePhoneFrame>
   ),
   SiteCallToAction: (
     <SiteCallToAction
