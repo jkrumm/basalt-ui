@@ -21,30 +21,32 @@ const clock = (x: unknown): string => `${String((x as Date).getHours()).padStart
 
 function Fixture(): ReactElement {
   return (
-    <main data-testid="chip-ticks" className="flex flex-col gap-4 p-4 text-foreground">
-      <ChartCard
-        title="Load"
-        phase="ready"
-        chart={(box) => (
-          <Lines
-            height={box.height}
-            label="Load for each hour"
-            data={DATA}
-            x={{ value: (d) => new Date(d.at), format: clock }}
-            y={{ domain: [0, 100], format: (v) => `${v} %` }}
-            series={[
-              {
-                mark: 'line',
-                key: 'load',
-                label: 'Load',
-                legend: false,
-                color: GOOD,
-                y: (d) => d.load,
-              },
-            ]}
-          />
-        )}
-      />
+    <main className="flex flex-col gap-4 p-4 text-foreground">
+      <div data-testid="chip-ticks">
+        <ChartCard
+          title="Load"
+          phase="ready"
+          chart={(box) => (
+            <Lines
+              height={box.height}
+              label="Load for each hour"
+              data={DATA}
+              x={{ value: (d) => new Date(d.at), format: clock }}
+              y={{ domain: [0, 100], format: (v) => `${v} %` }}
+              series={[
+                {
+                  mark: 'line',
+                  key: 'load',
+                  label: 'Load',
+                  legend: false,
+                  color: GOOD,
+                  y: (d) => d.load,
+                },
+              ]}
+            />
+          )}
+        />
+      </div>
       <div data-testid="chip-ticks-daily">
         <ChartCard
           title="Daily load"
