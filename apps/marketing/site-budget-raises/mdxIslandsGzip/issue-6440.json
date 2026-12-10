@@ -1,0 +1,4 @@
+{
+  "by": 90,
+  "reason": "Charts take initialSize for their server render (Issue 6440): the MDX chart island grows; CI measured 387258 B against 387239 B"
+}
