@@ -30,7 +30,7 @@ PageBar<K extends string = string, L extends string = string>({ title, identity,
   layout?: PageLayout<L>  // After `refresh`, before `settings`; `undefined` draws none (`useTableViews().layout` with one layout)
   settings?: PageSettings  // After `layout`, before `actions`
   connection?: ConnectionView  // `useConnection()`: draws `ConnectionIndicator` in the end slot, before `refresh`
-  refresh?: { scope: "page" | "global"; } & { syncing: boolean; lastCompletedAt?: number; onSync(): void; error?: string; }
+  refresh?: { scope: "page" | "global"; } & { syncing: boolean; lastCompletedAt?: number; onSync(): void; error?: string; dataAt?: number; dataStale?: boolean; }
   favorite?: FavoriteInput  // The record this page is: a star that adds it to the shell rail's Favorites
   records?: PageRecords  // The list a routed record page was opened from: previous, next and close beside the page's actions, the same steps a `Peek` draws, and `k` and `j` step through it (the shell's `record.previous` and `record.next` commands, listed in the palette and the shortcut list)
   actions?: readonly [PageAction?, PageAction?, PageAction?, PageAction?, PageAction?]  // At most 5, at most one `primary`, none required

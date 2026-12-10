@@ -377,6 +377,24 @@ describe('PageBar refresh', () => {
 })
 
 describe('PageBar refresh age', () => {
+  test('refresh passes dataAt and dataStale to the button', () => {
+    render(
+      <Page>
+        <PageBar
+          refresh={{
+            scope: 'page',
+            syncing: false,
+            onSync: () => {},
+            dataAt: Date.now() - 3 * 86_400_000,
+            dataStale: true,
+          }}
+        />
+      </Page>,
+    )
+    const button = screen.getByRole('button', { name: 'Refresh — Data 3 days ago' })
+    expect(button.querySelector('[data-stale="true"]')).not.toBeNull()
+  })
+
   test('is the RefreshButton: the print line states when the data was taken', () => {
     render(
       <Page>

@@ -34,8 +34,8 @@ const usage = () =>
 function LivePage() {
   const connection = useConnection()
   const freshness = useFreshness([['usage']], {
-    source: () => Date.now() - 1_000,
-    sourceMaxAge: 60_000,
+    source: () => Date.now() - 2 * 60_000,
+    sourceMaxAge: 3_600_000,
   })
   const { data } = useQuery(usage())
   return (
@@ -98,7 +98,8 @@ describe('live views under SSR (P4)', () => {
     const html = renderToString(tree(seeded()))
     const { errors, container } = await hydrate(html, tree(seeded()))
     expect(errors).toEqual([])
-    expect(container.textContent).toContain('5 minutes ago')
+    // The data's own time wins over the five minutes since the fetch.
+    expect(container.textContent).toContain('2 minutes ago')
   })
 
   test('negative control: an age read from the clock in render raises a mismatch', async () => {

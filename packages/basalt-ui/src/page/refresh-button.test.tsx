@@ -84,6 +84,45 @@ describe('age', () => {
   })
 })
 
+describe('data time', () => {
+  const day = 86_400_000
+
+  test("dataAt replaces the run's age beside the label", () => {
+    renderRefresh({ lastCompletedAt: Date.now() - 2 * 60_000, dataAt: Date.now() - 3 * day })
+    expect(button().textContent).toContain('3 days ago')
+    expect(button().textContent).not.toContain('2 minutes ago')
+    expect(button().getAttribute('title')).toBe('3 days ago')
+    expect(document.querySelector('[data-stale]')).toBeNull()
+    expect(button().hasAttribute('aria-label')).toBe(false)
+  })
+
+  test('a stale age carries data-stale and the age in the accessible name of both scopes', () => {
+    const dataAt = new Date(Date.now() - 3 * day)
+    renderRefresh({ dataAt, dataStale: true })
+    const ages = [...document.querySelectorAll('[data-slot="refresh-button-age"]')]
+    expect(ages).toHaveLength(2)
+    for (const age of ages) {
+      expect(age.getAttribute('data-stale')).toBe('true')
+      expect(age.className).toContain('text-bad')
+    }
+    expect(screen.getByRole('button', { name: 'Refresh — Data 3 days ago' })).toBeDefined()
+    cleanup()
+    renderRefresh({ scope: 'global', dataAt, dataStale: true })
+    expect(screen.getByRole('button', { name: 'Refresh — Data 3 days ago' })).toBeDefined()
+    cleanup()
+    renderRefresh({ dataAt, dataStale: true, error: 'Rate limited' })
+    expect(
+      screen.getByRole('button', { name: 'Refresh — Rate limited — Data 3 days ago' }),
+    ).toBeDefined()
+  })
+
+  test('the print line states the data time', () => {
+    renderRefresh({ lastCompletedAt: Date.now(), dataAt: Date.UTC(2020, 10, 13, 9, 30) })
+    const line = document.querySelector('[data-slot="refresh-button-print"]')
+    expect(line?.textContent).toContain('2020')
+  })
+})
+
 describe('syncing', () => {
   test('announces itself and refuses a second press without losing focus', () => {
     let presses = 0

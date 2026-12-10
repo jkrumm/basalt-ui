@@ -13,9 +13,13 @@ export const AGE_REFRESH_MS = 30_000
 export type RefreshButtonProps = {
   /** True while a refresh runs: the button is busy and refuses a second press. */
   syncing: boolean
-  /** Last successful completion. `undefined` or `null` renders no age at all. */
+  /** Last successful completion. Without it and without `dataAt` no age is rendered. */
   lastCompletedAt?: number | Date | null
   onSync: () => void
+  /** When the data itself is from. Given, the age, title and print line show it, not `lastCompletedAt`. */
+  dataAt?: number | Date | null
+  /** The data is too old: the age turns `bad` and the accessible name states it. */
+  dataStale?: boolean
   /**
    * The home, and with it the shape: `'global'` is icon-only at every width (the shell header),
    * `'page'` is labelled with the age beside it from 840 px up, glyph and short age below.
@@ -97,8 +101,9 @@ function Glyph({ spinning }: { spinning: boolean }): ReactElement {
 
 /**
  * The one shape refresh takes: spread `useFreshness().button` for the app's queries, or pass a
- * server job's own `syncing`, `lastCompletedAt`, `onSync` and `error`. The age (`2 min. ago`) is
- * absent on the server and on the first client paint, so it cannot mismatch on hydration. While
+ * server job's own `syncing`, `lastCompletedAt`, `onSync` and `error`. `dataAt` is the data's own
+ * time and wins over `lastCompletedAt`; with `dataStale` the age is marked and the accessible name
+ * reads `Refresh — Data <age>`. The age (`2 min. ago`) is absent on the server and on the first client paint, so it cannot mismatch on hydration. While
  * `syncing` the glyph spins and a second press is refused without losing focus; an `error` is part
  * of the accessible name and the tooltip, never color alone. On paper the button is hidden and a
  * line "Updated <date and time>" states when the data was taken.
@@ -112,11 +117,16 @@ function Glyph({ spinning }: { spinning: boolean }): ReactElement {
  *
  * @example
  * <RefreshButton scope="page" syncing={job.running} lastCompletedAt={job.lastCompletedAt} onSync={job.start} />
+ *
+ * @example
+ * <RefreshButton scope="page" syncing={syncing} onSync={sync} dataAt={lastDataAt} dataStale={isOld} />
  */
 export function RefreshButton({
   syncing,
   lastCompletedAt,
   onSync,
+  dataAt,
+  dataStale,
   scope,
   label,
   error,
@@ -124,13 +134,17 @@ export function RefreshButton({
 }: RefreshButtonProps): ReactElement {
   const t = useMessages(live)
   const f = useFormat()
-  const at = lastCompletedAt instanceof Date ? lastCompletedAt.getTime() : lastCompletedAt
-  const shown = at ?? undefined
+  const at = dataAt ?? lastCompletedAt ?? undefined
+  const shown = at instanceof Date ? at.getTime() : at
   const now = useAgeClock(shown !== undefined)
   const age = now > 0 && shown !== undefined ? f.relative(shown, now) : undefined
   const short = now > 0 && shown !== undefined ? compactAge(f, shown, now) : undefined
   const text = label ?? t('live.refresh')
-  const name = error === undefined ? text : `${text} — ${error}`
+  // In words as well as color; an absent age (server, first paint) adds nothing.
+  const stale = dataStale && age !== undefined
+  const words = error === undefined ? text : `${text} — ${error}`
+  const name = stale ? `${words} — ${t('live.dataAge')} ${age}` : words
+  const ageTone = stale ? 'text-bad' : 'text-muted-foreground'
   const press = (): void => {
     if (!syncing) onSync()
   }
@@ -156,6 +170,7 @@ export function RefreshButton({
           variant="secondary"
           data-slot="refresh-button"
           data-scope={scope}
+          aria-label={stale ? name : undefined}
           title={error ?? age}
           loading={syncing}
           onClick={press}
@@ -171,7 +186,8 @@ export function RefreshButton({
           {age !== undefined && (
             <span
               data-slot="refresh-button-age"
-              className="text-xs text-muted-foreground max-md:hidden"
+              data-stale={stale || undefined}
+              className={cn('text-xs max-md:hidden', ageTone)}
             >
               {age}
             </span>
@@ -180,7 +196,8 @@ export function RefreshButton({
             <span
               data-slot="refresh-button-age"
               data-age="compact"
-              className="text-xs whitespace-nowrap text-muted-foreground md:hidden"
+              data-stale={stale || undefined}
+              className={cn('text-xs whitespace-nowrap md:hidden', ageTone)}
             >
               {short}
             </span>

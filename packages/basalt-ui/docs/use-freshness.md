@@ -14,7 +14,9 @@ The freshness of the data behind `keys` (every active query when omitted) and th
 `RefreshButton`: `{...useFreshness().button}`. `fetch` is `error` over `paused` over `stale` over
 `fresh`, `none` with no active query; `button.onSync` invalidates the keys; `button.error` is
 the failing query's message. `source` reads an upstream timestamp out of the data (a Garmin
-sync time) against `sourceMaxAge`. The server render carries no age, so it hydrates cleanly.
+sync time) against `sourceMaxAge` and returns it as `sourceAt`; the button prints it
+(`button.dataAt`) and marks it once it is too old (`button.dataStale`). The server render carries
+no age, so it hydrates cleanly.
 Needs a client from `createQueryClient`.
 
 ## Signature

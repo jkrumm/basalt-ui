@@ -7,7 +7,7 @@ import type { BasaltMessages } from './index'
  * `live.offline` and `live.unauthorized` are the `ConnectionIndicator` states; `live.name`,
  * `live.stream`, `live.lastEvent`, `live.dataAge`, `live.never` and `live.streamState` label its
  * popover rows; `live.refresh` is the `RefreshButton` default label and `live.updated` the line it
- * prints on paper.
+ * prints on paper; a stale `RefreshButton` names its data age with `live.dataAge`.
  */
 export type LiveMessages = Record<
   | 'live.connected'
