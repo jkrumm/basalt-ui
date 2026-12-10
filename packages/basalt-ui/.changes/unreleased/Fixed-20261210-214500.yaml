@@ -1,0 +1,5 @@
+kind: Fixed
+body: A failed matcher prints a NodeList, HTMLCollection, Event, window or CSSStyleDeclaration as one line, as it already did for a DOM node, instead of its object graph.
+time: 2026-12-10T21:45:00.000000+01:00
+custom:
+    Issues: "6672"
