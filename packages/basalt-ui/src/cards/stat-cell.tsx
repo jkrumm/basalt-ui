@@ -45,16 +45,17 @@ const ROW_TREND_HEIGHT = 16
 
 // One class string per track, written out so the scanner sees each. The figure's 4 px top padding keeps its text box (taller than its line at the display size) clear of the caption above. A track holds one fixed height
 // whatever the phase, so a loading, empty or error cell is exactly as tall as a ready one, except where
-// text wraps (a status dropped under its figure, a solo cause, a long base label). The figure
+// text wraps (a status with no room beside its figure, a solo cause, a long base label). The figure
 // is the card hero's size from `@regular` and a step down in a narrow container, where two cells
 // share a line.
 const T_CAPTION = 'row-start-1 flex h-4 min-w-0 items-center gap-1'
 const T_FIGURE = 'row-start-2 flex h-8 pt-1 min-w-0 items-center gap-2 @regular:h-9'
 // A solo empty cause or an error cause may wrap to more lines than the figure track is tall: the track grows with it.
-// A status that does not fit beside the figure drops under it (and wraps there) and the track grows with it: the figure is never cut for it. The first line keeps the track's height, so a figure stays level with its neighbours'.
-// The two child rules let the status shrink to the cell and wrap there, its dot kept round.
+// The figure is never cut for its status. A status too wide for the room beside the figure wraps there, two 14 px lines
+// inside the track's own height; under 6rem of room it drops below the figure and the track grows. The figure keeps the
+// first line's height, so it stays level with its neighbours'.
 const T_FIGURE_STATUS =
-  'row-start-2 flex min-h-8 pt-1 min-w-0 flex-wrap content-start items-center gap-x-2 @regular:min-h-9 [&>[data-slot=stat-status]]:min-w-0 [&>[data-slot=stat-status]]:shrink [&>[data-slot=stat-status]>span]:shrink-0'
+  'row-start-2 flex min-h-8 pt-1 min-w-0 flex-wrap content-start items-center gap-x-2 @regular:min-h-9 [&>[data-slot=stat-status]]:min-w-0 [&>[data-slot=stat-status]]:max-w-max [&>[data-slot=stat-status]]:shrink [&>[data-slot=stat-status]]:grow [&>[data-slot=stat-status]]:basis-24 [&>[data-slot=stat-status]]:leading-3.5 [&>[data-slot=stat-status]>span]:shrink-0'
 const T_FIGURE_WRAP = 'row-start-2 flex min-h-8 pt-1 min-w-0 items-center gap-2 @regular:min-h-9'
 // The pill and its base label share a line while they fit; a base label too wide for the cell moves whole under the pill and the track grows with it.
 const T_BASE = 'row-start-3 flex min-h-6 min-w-0 flex-wrap items-center gap-x-1.5'
@@ -125,8 +126,8 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
 
 /**
  * One cell of a `StatGroup`, or a lone cell on its own tracks: a caption (icon, title, subtitle,
- * definition glyph), the figure with its verdict (dropped under the figure where both do not fit one line, so the
- * figure is never cut for it), the delta pill on the line under it beside the base
+ * definition glyph), the figure with its verdict (wrapped beside it, or dropped under it where little room is left,
+ * so the figure is never cut for it), the delta pill on the line under it beside the base
  * it names ("vs prior 7 days", from `delta.label`), then the meter, chart, rows and foot line it
  * declares. A row with `points` draws them as a micro trend between its label and its value, and a
  * cell with such a row takes a whole line of a group two tracks wide (a phone). A row's value too long for
@@ -463,7 +464,8 @@ function Figure({
         className={cn(
           'truncate text-lg font-semibold tabular-nums @regular:text-display',
           dash && 'text-muted-foreground',
-          verdict !== undefined && 'leading-7 @regular:leading-8',
+          // At the top of its line, so a status of three lines never pushes the figure down.
+          verdict !== undefined && 'self-start leading-7 @regular:leading-8',
         )}
       >
         {dash ? '–' : figure}
