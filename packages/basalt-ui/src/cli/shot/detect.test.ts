@@ -533,6 +533,44 @@ describe('detect command', () => {
     }
   })
 
+  test('--verdict writes the round into the page plan and keeps the exit code', async () => {
+    const { cwd, out } = setup(metrics({ anchors: [anchor({ overlaps: ['a × b'] })] }))
+    writeFileSync(join(cwd, 'plan.md'), '# Overview\n')
+    const { code, text } = await run(['--out', out, '--verdict', 'plan.md'], cwd)
+    expect(code).toBe(2)
+    expect(text).toContain('[detect] verdict line -> plan.md')
+    const round = '- 2026-10-18 out: detect 90 (P0 0, P1 1); '
+    expect(readFileSync(join(cwd, 'plan.md'), 'utf8')).toBe(
+      `# Overview\n\n## Shot rounds\n\n${round}reviewer not run\n`,
+    )
+    writeFileSync(
+      join(out, 'last.json'),
+      JSON.stringify({ version: 1, degraded: false, counts: { P0: 0, P1: 2 }, score: 80 }),
+    )
+    await run(['--out', out, '--verdict', 'plan.md'], cwd)
+    expect(readFileSync(join(cwd, 'plan.md'), 'utf8')).toBe(
+      `# Overview\n\n## Shot rounds\n\n${round}reviewer 80 (P1 2)\n`,
+    )
+  })
+
+  test('--verdict: no round, no page plan or a broken last.json exits 1', async () => {
+    const { cwd, out } = setup()
+    mkdirSync(join(cwd, 'page'))
+    writeFileSync(join(cwd, 'plan.md'), '# Overview\n')
+    const err = spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      expect((await run(['--facts', 'page', '--verdict', 'plan.md'], cwd)).code).toBe(1)
+      expect(String(err.mock.calls[0]?.[0])).toContain('--verdict needs a shot round')
+      expect((await run(['--out', out, '--verdict', 'gone.md'], cwd)).code).toBe(1)
+      expect(existsSync(join(cwd, 'gone.md'))).toBe(false)
+      writeFileSync(join(out, 'last.json'), '{}')
+      expect((await run(['--out', out, '--verdict', 'plan.md'], cwd)).code).toBe(1)
+      expect(readFileSync(join(cwd, 'plan.md'), 'utf8')).toBe('# Overview\n')
+    } finally {
+      err.mockRestore()
+    }
+  })
+
   test('--facts on a file-routed page: that one .tsx file, not its sibling routes', async () => {
     const cwd = tmp()
     const routes = join(cwd, 'src/routes')

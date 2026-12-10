@@ -97,6 +97,7 @@ export const COMMAND_OPTIONS: Record<
     'api-allow-writes': { type: 'boolean' },
     lint: { type: 'string' },
     facts: { type: 'string' },
+    verdict: { type: 'string' },
   },
 }
 
@@ -187,7 +188,7 @@ export const USAGE =
   "  app holds other people's data. Example:\n" +
   '    basalt-ui shot /overview --dist dist --api /api=https://app.example.com \\\n' +
   '      --local-storage auth-token=@env:APP_TOKEN --header authorization=@env:APP_BEARER --auto-anchors\n\n' +
-  'shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir|file.tsx>]\n' +
+  'shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir|file.tsx>] [--verdict <file>]\n' +
   '  The deterministic second review pass, no browser and no model: reads <out>/metrics.json (default: the\n' +
   '  out dir in .basalt/last-shot.json) and, with --lint, the basalt/* diagnostics of `oxlint --format json`\n' +
   '  output saved to a file. Writes <out>/detect.json and a findings table, content, then layout, then style:\n' +
@@ -197,8 +198,9 @@ export const USAGE =
   '  --facts <dir|file.tsx> reads the .tsx files under <dir> (not *.test.tsx), or that one route file, and lists the words, phrases and constants\n' +
   '  the page says in several places (communication-5, P2). Without --out it is the whole run: no shot round,\n' +
   '  no score, no detect.json; with --out the facts join that round. --lint needs --out.\n' +
+  "  --verdict <page plan> appends the round's one-line verdict to the page plan; run it again after the reviewer wrote last.json.\n" +
   '  Exit codes: 0 clean (P2/P3 findings are listed, not failing), 2 a P0 or P1 finding, 1 scan failure (missing\n' +
-  '  or unreadable metrics.json or lint file, or detect.json cannot be written).\n' +
+  '  or unreadable metrics.json, lint file or last.json, or detect.json or the page plan cannot be written).\n' +
   '    P0  fails: broken or unreadable: an error shot; no anchors\n' +
   '    P1  fails: a rubric item fails (off-scale value, font sizes, empty region, nested radius, overlap, hit floor, document overflow, an ignored state, lint error)\n' +
   '    P2  noted, not failing: degraded: a lint warning\n' +
