@@ -346,7 +346,7 @@ layout('StatCell with a figure and a status too wide for one line', () => {
           }
         }),
       )
-      expect(cells).toHaveLength(4)
+      expect(cells).toHaveLength(5)
       for (const [i, cell] of cells.entries()) {
         expect(cell.cut, `cell ${i} figure is truncated`).toBeLessThanOrEqual(0)
         expect(cell.statusCut, `cell ${i} status is truncated`).toBeLessThanOrEqual(0)
