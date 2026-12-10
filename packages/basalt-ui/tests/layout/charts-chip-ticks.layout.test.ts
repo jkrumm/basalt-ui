@@ -1,6 +1,6 @@
 /**
  * The keyboard readout chips take only the ticks they land on: a tick that goes dark sits within a chip's
- * halo, and a tick the chip's box meets goes dark. Fixture: `fixture/kit-expr14-chip-ticks-fixture.tsx`.
+ * halo, and a tick the chip's box meets goes dark. Measured in the chart faces. Fixture: `fixture/kit-expr14-chip-ticks-fixture.tsx`.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import type { FixtureSpec } from './fixture/spec'
@@ -18,6 +18,8 @@ const EMPTY_SPEC = { sections: [] } as FixtureSpec
 const WIDE: Viewport = { name: 'wide', width: 1800, height: 1200 }
 /** The chip's halo (3 px) and the one clear pixel beside it. */
 const REACH = 4
+/** The width table keeps room for Linux Chrome, so a Mac draws each centred label about 1 px a side narrower. */
+const TABLE_ROOM = 2
 
 let doc: Expr12Document | undefined
 beforeAll(async () => {
@@ -35,23 +37,25 @@ type Box = {
   bottom: number
 }
 
-const labels = (page: LayoutPage): Promise<Box[]> =>
-  page.raw.evaluate(() =>
-    [...document.querySelectorAll('[data-testid="chip-ticks"] svg.ts-chart text')].map((el) => {
-      const r = el.getBoundingClientRect()
-      let opacity = 1
-      for (let e: Element | null = el; e && e.tagName !== 'svg'; e = e.parentElement)
-        opacity *= Number(getComputedStyle(e).opacity)
-      return {
-        text: el.textContent ?? '',
-        chip: el.closest('.ts-chart__crosshair') !== null,
-        shown: opacity > 0,
-        left: r.left,
-        right: r.right,
-        top: r.top,
-        bottom: r.bottom,
-      }
-    }),
+const labels = (page: LayoutPage, chart: string): Promise<Box[]> =>
+  page.raw.evaluate(
+    (id) =>
+      [...document.querySelectorAll(`[data-testid="${id}"] svg.ts-chart text`)].map((el) => {
+        const r = el.getBoundingClientRect()
+        let opacity = 1
+        for (let e: Element | null = el; e && e.tagName !== 'svg'; e = e.parentElement)
+          opacity *= Number(getComputedStyle(e).opacity)
+        return {
+          text: el.textContent ?? '',
+          chip: el.closest('.ts-chart__crosshair') !== null,
+          shown: opacity > 0,
+          left: r.left,
+          right: r.right,
+          top: r.top,
+          bottom: r.bottom,
+        }
+      }),
+    chart,
   )
 
 const within = (a: Box, b: Box, air: number): boolean =>
@@ -60,22 +64,29 @@ const within = (a: Box, b: Box, air: number): boolean =>
   a.top < b.bottom + air &&
   b.top < a.bottom + air
 
+/** The daily chart's twelve presses walk its chip past the first week tick. */
+const CASES = [
+  { chart: 'chip-ticks', viewport: PHONE, presses: 5 },
+  { chart: 'chip-ticks', viewport: WIDE, presses: 5 },
+  { chart: 'chip-ticks-daily', viewport: PHONE, presses: 12 },
+]
+
 layout('the keyboard readout chips take only the ticks under them', () => {
-  for (const viewport of [PHONE, WIDE]) {
-    test(`at ${viewport.width}`, async () => {
+  for (const { chart, viewport, presses } of CASES) {
+    test(`${chart} at ${viewport.width}`, async () => {
       const page = await openFixture(EMPTY_SPEC, viewport, doc!.path, 'reduce', 'fine')
-      await page.raw.waitForSelector('[data-testid="chip-ticks"] svg.ts-chart')
+      await page.raw.waitForSelector(`[data-testid="${chart}"] svg.ts-chart`)
       await page.settle()
-      await page.raw.evaluate(() => {
-        const svg = document.querySelector<SVGElement>('[data-testid="chip-ticks"] svg.ts-chart')!
+      await page.raw.evaluate((id) => {
+        const svg = document.querySelector<SVGElement>(`[data-testid="${id}"] svg.ts-chart`)!
         ;(svg.closest<HTMLElement>('[tabindex]') ?? svg).focus()
-      })
+      }, chart)
       let hidden = 0
-      for (let press = 1; press <= 5; press++) {
+      for (let press = 1; press <= presses; press++) {
         await page.raw.keyboard.press('ArrowRight')
         await page.raw.waitForTimeout(300)
         await page.settle()
-        const all = await labels(page)
+        const all = await labels(page, chart)
         const chips = all.filter((l) => l.chip)
         expect(chips.length, `press ${press}: both chips are drawn`).toBeGreaterThan(1)
         for (const tick of all.filter((l) => !l.chip)) {
@@ -83,7 +94,7 @@ layout('the keyboard readout chips take only the ticks under them', () => {
           if (!tick.shown) {
             hidden++
             expect(
-              chips.some((c) => within(tick, c, REACH)),
+              chips.some((c) => within(tick, c, REACH + TABLE_ROOM)),
               `${where} is dark but clear of the chips`,
             ).toBe(true)
           } else {

@@ -91,8 +91,9 @@ describe('without a corner the ticks only follow their own chip', () => {
   test('a tick a line box from the chip row is kept, one nearer blanked', () => {
     const f = focus(50, 100)
     const row = f?.primary.y ?? 0
-    expect(plain({ value: 100, position: row + 15, focus: f })).toBe(1)
-    expect(plain({ value: 100, position: row + 12, focus: f })).toBe(0)
+    expect(plain({ value: 100, position: row + 16, focus: f })).toBe(1)
+    // 14.8 px apart at 11 px, the two Nunito line boxes still meet.
+    expect(plain({ value: 100, position: row + 14.8, focus: f })).toBe(0)
   })
 })
 

@@ -1,0 +1,5 @@
+kind: Fixed
+body: A chart's keyboard and hover readout blanks a y tick its value chip meets by up to a pixel, where both stayed drawn.
+time: 2026-12-10T20:25:00.000000+01:00
+custom:
+    Issues: "6645"
