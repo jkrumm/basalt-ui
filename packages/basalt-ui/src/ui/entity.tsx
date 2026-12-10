@@ -49,13 +49,11 @@ export type EntityAvatar = {
   shape?: 'person' | 'object'
 }
 
-const AVATAR_SIZE = { sm: 'sm', md: 'md', lg: 'lg' } as const
 const TITLE = {
   sm: 'text-sm',
   md: 'text-sm font-medium',
   lg: 'text-base font-medium',
 } as const
-const SUBTITLE = { sm: 'text-xs', md: 'text-xs', lg: 'text-xs' } as const
 
 export type EntityTitleProps = Omit<ComponentProps<'div'>, 'className' | 'children' | 'title'> &
   VariantProps<typeof entityTitleVariants> & {
@@ -72,12 +70,14 @@ export type EntityTitleProps = Omit<ComponentProps<'div'>, 'className' | 'childr
     level?: 1 | 2 | 3 | 4 | 5 | 6
     /** Makes the title a link through the installed `LinkComponent`. */
     href?: LinkHref
+    /** Lets the title, linked or not, take as many lines as it needs instead of ending in an ellipsis: set it where the title is a sentence. */
+    wrap?: boolean
   }
 
 /**
  * An entity's identity on one row: a face, a title, a subtitle and trailing tags. The title
- * truncates; the subtitle wraps; the face and the tags do not. A `level` makes the title a
- * heading, so a record header names the page once.
+ * truncates unless `wrap` lets it take lines; the subtitle wraps; the face and the tags do not. A
+ * `level` makes the title a heading, so a record header names the page once.
  *
  * @useWhen a record, a person or a company is named with a face, a type line or tags: a record header, a person cell, a list row
  * @neverWhen only a label in a pill is needed (use EntityChip), or the name is page chrome (name the page in the nav label)
@@ -92,19 +92,25 @@ export function EntityTitle({
   tags,
   level,
   href,
+  wrap,
   size,
   className,
   ...props
 }: EntityTitleProps): ReactElement {
   const current = size ?? 'md'
   const Heading = `h${level ?? 2}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
+  // A wrapped title takes lines, breaking a long word; otherwise it ends in an ellipsis.
+  const fit = wrap ? 'wrap-anywhere' : 'truncate'
   const name =
     href === undefined ? (
       title
     ) : (
       <AppLink
         href={href}
-        className="-my-0.5 block truncate rounded-chip py-0.5 focus-ring hover:underline pointer-coarse:-my-3 pointer-coarse:py-3"
+        className={cn(
+          '-my-0.5 block rounded-chip py-0.5 focus-ring hover:underline pointer-coarse:-my-3 pointer-coarse:py-3',
+          fit,
+        )}
       >
         {title}
       </AppLink>
@@ -112,7 +118,7 @@ export function EntityTitle({
   // A link truncates itself: its focus ring would be clipped by a truncating parent.
   const titleClass = cn(
     'block min-w-0 text-foreground',
-    href === undefined && 'truncate',
+    (wrap || href === undefined) && fit,
     TITLE[current],
   )
   return (
@@ -121,7 +127,7 @@ export function EntityTitle({
       data-slot="entity-title"
       className={cn(entityTitleVariants({ size }), level ? 'flex' : 'inline-flex', className)}
     >
-      {avatar && <Avatar name={title} size={AVATAR_SIZE[current]} aria-hidden="true" {...avatar} />}
+      {avatar && <Avatar name={title} size={current} aria-hidden="true" {...avatar} />}
       <span className="flex min-w-0 flex-col">
         {level ? (
           <Heading className={titleClass}>{name}</Heading>
@@ -129,12 +135,7 @@ export function EntityTitle({
           <span className={titleClass}>{name}</span>
         )}
         {subtitle !== undefined && (
-          <span
-            className={cn(
-              'block min-w-0 text-muted-foreground [overflow-wrap:anywhere]',
-              SUBTITLE[current],
-            )}
-          >
+          <span className="block min-w-0 text-xs text-muted-foreground wrap-anywhere">
             {subtitle}
           </span>
         )}

@@ -71,6 +71,22 @@ describe('EntityTitle', () => {
     expect(a.textContent).toBe('Acme')
   })
 
+  test('wrap lets a title take lines, linked or not; the default stays one truncated line', () => {
+    const long = 'A reading title that must keep its whole text at 390 px'
+    const { getByText, rerender } = render(<EntityTitle title={long} />)
+    expect(getByText(long).className).toContain('truncate')
+    rerender(<EntityTitle title={long} wrap />)
+    expect(getByText(long).className).not.toContain('truncate')
+    expect(getByText(long).className).toContain('wrap-anywhere')
+    cleanup()
+    const linked = render(<EntityTitle title={long} href="https://example.com/r" wrap />)
+    const a = linked.container.querySelector('a') as HTMLAnchorElement
+    expect(a.className).not.toContain('truncate')
+    cleanup()
+    const cut = render(<EntityTitle title={long} href="https://example.com/r" />)
+    expect((cut.container.querySelector('a') as HTMLAnchorElement).className).toContain('truncate')
+  })
+
   test('href goes through the installed LinkComponent', () => {
     const seen: unknown[] = []
     const { container } = render(
