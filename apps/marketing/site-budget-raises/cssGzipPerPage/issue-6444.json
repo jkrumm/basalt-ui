@@ -1,4 +1,4 @@
 {
-  "by": 100,
-  "reason": "SitePostList's cards layout ships its tile classes in the static source sheet: 48658 B measured on this branch against 48561 B"
+  "by": 110,
+  "reason": "SitePostList's cards layout ships its tile classes in the static source sheet: 48665 B measured in CI against 48561 B"
 }
