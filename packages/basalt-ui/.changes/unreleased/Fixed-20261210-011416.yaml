@@ -1,0 +1,5 @@
+kind: Fixed
+body: Doctor app-wiring checks the boot script and the viewport meta with HTML comments blanked
+time: 2026-12-10T01:14:16.945674+01:00
+custom:
+    Issues: "6350"
