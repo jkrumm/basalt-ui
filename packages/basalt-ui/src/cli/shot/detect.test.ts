@@ -785,6 +785,7 @@ describe('the content rubric of a site round', () => {
     }
     expect(rules(well(12))).not.toContain('craft-1/nested-radius-step')
     expect(rules(well(4))).toContain('craft-1/nested-radius-step')
-    expect(rules({ ...well(12), rubric: undefined })).toContain('craft-1/nested-radius-step')
+    const { rubric: _, ...app } = well(12)
+    expect(rules(app)).toContain('craft-1/nested-radius-step')
   })
 })

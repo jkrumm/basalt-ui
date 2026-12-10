@@ -1,0 +1,5 @@
+{
+  "by": 4,
+  "consumer": "Issue 6391: `shot detect` skips the nested radius step on a site round where the parent's padding is at least its radius (cli/shot/detect.ts, cli/help.ts). Consumer: a site's bento, whose inset well holds a framed part.",
+  "repo": "basalt-ui"
+}
