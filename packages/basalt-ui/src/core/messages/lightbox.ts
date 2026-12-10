@@ -4,7 +4,7 @@ import type { BasaltMessages } from './index'
 /**
  * The picture viewer's strings (`ui/lightbox`); its close, previous and next buttons are `common.*`.
  *
- * - `lightbox.position`: the counter, "3 of 12";
+ * - `lightbox.position`: the counter, "3 of 12", also `content/document-viewer`'s page field and page names;
  * - `lightbox.pictures`: the name of the thumbnail strip.
  */
 export type LightboxMessages = Record<'lightbox.pictures', string> &

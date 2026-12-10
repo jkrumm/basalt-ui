@@ -41,10 +41,11 @@ const AREAS = [
 ]
 
 /**
- * The shared areas, and the one shared key (the word before a data age, in the indicator's popover and
- * a stale refresh button's name): one key per text, read by any number of parts.
+ * The shared areas, and the two shared keys outside them: one key per text, read by any number of parts.
+ * `live.dataAge` is the word before a data age (the indicator's popover, a stale refresh button's name),
+ * `lightbox.position` the "3 of 12" counter of `Lightbox` and of `DocumentViewer`'s pages.
  */
-const SHARED = ['common.', 'mark.', 'live.dataAge']
+const SHARED = ['common.', 'mark.', 'live.dataAge', 'lightbox.position']
 
 /**
  * Keys that share an English text on purpose: one word with two grammatical roles or two meanings, which a

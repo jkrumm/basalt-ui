@@ -1,0 +1,5 @@
+{
+  "by": 5000,
+  "consumer": "DocumentViewer (Issue 6505): the playground recipe apps/playground/src/recipes/document-viewer.tsx renders it; the first app to adopt it is argo (documents and review pages, owner row on the library, 2026-12-10); the bar and the page loop join the content barrel (82742 B measured against 78000), pdf.js itself is a lazy chunk and not counted; the 5000 B raise leaves 258 B of headroom",
+  "repo": "basalt-ui"
+}
