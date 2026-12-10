@@ -1,6 +1,6 @@
 # Panel core
 
-The docking rules and the panel state that `PageAside`, `Dock` and `Peek` stand on, for an app that draws its own panel presentation. `PanelRail` (an icon rail with one panel at a time) is planned as a second presentation on this core; until it ships, a rail stays in its app.
+The docking rules and the panel state that `PageAside`, `Dock` and `Peek` stand on, for an app that draws its own panel presentation. [`PanelRail`](panel-rail.md) (an icon rail with one panel at a time) is the shipped presentation on this core.
 
 | Export                | From               | Answers                                                      |
 | --------------------- | ------------------ | ------------------------------------------------------------ |
