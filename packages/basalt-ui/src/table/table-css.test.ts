@@ -21,7 +21,7 @@ describe('table.css', () => {
   })
 
   test('every rule sits in the basalt.table layer, after the order statement', () => {
-    const outside = withoutComments.replace(/@layer basalt\.table \{[\s\S]*\}\s*$/, '').trim()
+    const outside = withoutComments.replace(/@layer basalt\.table \{[\s\S]*?^\}/m, '').trim()
     expect(outside).toBe('@layer theme, base, basalt, components, utilities;')
   })
 
@@ -79,6 +79,10 @@ describe('table.css', () => {
       expect(block).toContain("[data-phone-meta='2']")
       expect(block).toContain("[data-phone-meta='3']")
       expect(block).toContain('[data-phone-value]')
+      // a sub that may wrap leaves the title's one line in every tier, never in the table
+      expect(block).toContain(
+        `${root}[data-phone='cards'] [data-sub-lines] [data-slot='table-entity-sub'] { white-space: normal; }`,
+      )
       expect(block).toContain('var(--basalt-table-row-inset, calc(var(--basalt-space) * 4))')
       expect(block).toContain('min-height: calc(var(--basalt-space) * 14)')
     }
@@ -119,7 +123,9 @@ describe('table.css', () => {
   // 10,889 with the kit ring on a focused row (Issue 4948).
   // 11,011 with a row state's text spoken once and its copies hidden in the four tiers (Issue 5088).
   // 11,155 with a row tone's bar, a full-height edge placed from the row (Issue 5133).
-  test('stays small: under 11,200 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(11_200)
+  // 11,302 with an entity sub that may wrap on a list row, one rule in each of the four card tiers and a
+  // pair for the virtual window (Issue 6592).
+  test('stays small: under 11,350 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(11_350)
   })
 })
