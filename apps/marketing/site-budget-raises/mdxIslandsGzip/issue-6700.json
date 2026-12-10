@@ -1,0 +1,4 @@
+{
+  "by": 5,
+  "reason": "the chart card's empty and error arms top-align (justify-start) instead of centring in a held body, 387451 B measured in CI (6700)"
+}
