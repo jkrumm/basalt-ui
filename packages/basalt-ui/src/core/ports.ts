@@ -374,8 +374,20 @@ export type ConnectionView = {
 export type FreshnessView = {
   fetch: 'fresh' | 'stale' | 'paused' | 'error' | 'none'
   source?: 'fresh' | 'stale' | 'absent'
-  /** `RefreshButton` props: `onSync` invalidates the keys; `error` is the failing query's message. */
-  button: { syncing: boolean; lastCompletedAt?: number; onSync(): void; error?: string }
+  /** The upstream timestamp (epoch ms) behind `source`, when the reader found one. */
+  sourceAt?: number
+  /**
+   * `RefreshButton` props: `onSync` invalidates the keys; `error` is the failing query's message;
+   * `dataAt` is `sourceAt` and `dataStale` is true when `source` is `'stale'`.
+   */
+  button: {
+    syncing: boolean
+    lastCompletedAt?: number
+    onSync(): void
+    error?: string
+    dataAt?: number
+    dataStale?: boolean
+  }
 }
 
 // ---- Catalog (ai-mdx 4) -------------------------------------------------------------------

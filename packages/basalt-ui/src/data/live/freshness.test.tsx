@@ -139,6 +139,54 @@ describe('source', () => {
     expect(withSource(undefined, 60_000).result.current.source).toBe('absent')
   })
 
+  test('sourceAt and button.dataAt carry the upstream timestamp', () => {
+    const view = withSource(10_000_000 - 1_000, 60_000)
+    expect(view.result.current.sourceAt).toBe(10_000_000 - 1_000)
+    expect(view.result.current.button.dataAt).toBe(10_000_000 - 1_000)
+    cleanup()
+    client.clear()
+    const absent = withSource(undefined, 60_000).result.current
+    expect(absent).not.toHaveProperty('sourceAt')
+    expect(absent.button).not.toHaveProperty('dataAt')
+    expect(absent.button).not.toHaveProperty('dataStale')
+  })
+
+  test('dataStale is true after sourceMaxAge and false before', () => {
+    const view = withSource(10_000_000 - 1_000, 60_000)
+    expect(view.result.current.button.dataStale).toBe(false)
+    act(() => void jest.advanceTimersByTime(FRESHNESS_TICK_MS * 3))
+    expect(view.result.current.button.dataStale).toBe(true)
+  })
+
+  test('a reader that drifts with the clock keeps one stable view', () => {
+    client.setQueryData(['d'], 1)
+    let reads = 0
+    const view = renderHook(
+      () => {
+        useQuery({ queryKey: ['d'], queryFn: async () => 1, staleTime: Infinity })
+        return useFreshness([['d']], { source: () => 9_000_000 + reads++ })
+      },
+      { wrapper },
+    )
+    const first = view.result.current
+    view.rerender()
+    expect(view.result.current).toBe(first)
+  })
+
+  test('no source option, no sourceAt and no dataAt', () => {
+    client.setQueryData(['p'], { at: 1 })
+    const view = renderHook(
+      () => {
+        useQuery({ queryKey: ['p'], queryFn: async () => ({ at: 1 }), staleTime: Infinity })
+        return useFreshness([['p']])
+      },
+      { wrapper },
+    )
+    expect(view.result.current).not.toHaveProperty('sourceAt')
+    expect(view.result.current.button).not.toHaveProperty('dataAt')
+    expect(view.result.current.button).not.toHaveProperty('dataStale')
+  })
+
   test('no source option, no source verdict', () => {
     client.setQueryData(['n'], 1)
     const view = renderHook(

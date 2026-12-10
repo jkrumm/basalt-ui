@@ -1,0 +1,5 @@
+kind: Added
+body: useFreshness returns the source timestamp, and RefreshButton prints the data's age and marks stale data (dataAt, dataStale).
+time: 2026-12-10T14:07:39.11592+01:00
+custom:
+    Issues: "6503"

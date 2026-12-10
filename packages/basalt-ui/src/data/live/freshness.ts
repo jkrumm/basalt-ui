@@ -23,6 +23,7 @@ export type FreshnessOptions = {
 type Core = {
   fetch: FreshnessView['fetch']
   source?: FreshnessView['source']
+  sourceAt?: number
   syncing: boolean
   lastCompletedAt?: number
   error?: string
@@ -50,8 +51,12 @@ function fetchOf(queries: readonly AnyQuery[]): Core['fetch'] {
   return 'fresh'
 }
 
-function sourceOf(queries: readonly AnyQuery[], o: FreshnessOptions, now: number): Core['source'] {
-  if (o.source === undefined) return undefined
+function sourceOf(
+  queries: readonly AnyQuery[],
+  o: FreshnessOptions,
+  now: number,
+): Pick<Core, 'source' | 'sourceAt'> {
+  if (o.source === undefined) return {}
   const newest = queries
     .filter((q) => q.state.data !== undefined)
     .reduce<AnyQuery | undefined>(
@@ -60,8 +65,9 @@ function sourceOf(queries: readonly AnyQuery[], o: FreshnessOptions, now: number
       undefined,
     )
   const at = newest === undefined ? undefined : o.source(newest.state.data)
-  if (at === undefined || !Number.isFinite(at)) return 'absent'
-  return o.sourceMaxAge !== undefined && now - at > o.sourceMaxAge ? 'stale' : 'fresh'
+  if (at === undefined || !Number.isFinite(at)) return { source: 'absent' }
+  const stale = o.sourceMaxAge !== undefined && now - at > o.sourceMaxAge
+  return { source: stale ? 'stale' : 'fresh', sourceAt: at }
 }
 
 function coreOf(
@@ -72,19 +78,26 @@ function coreOf(
   const queries = matched(client, keys)
   const completed = Math.max(0, ...queries.map((q) => q.state.dataUpdatedAt))
   const failing = queries.find((q) => q.state.status === 'error')
-  const source = sourceOf(queries, o, Date.now())
   return {
+    ...sourceOf(queries, o, Date.now()),
     fetch: fetchOf(queries),
     syncing: queries.some((q) => q.state.fetchStatus === 'fetching'),
-    ...(source !== undefined && { source }),
     ...(completed > 0 && { lastCompletedAt: completed }),
     ...(failing !== undefined && { error: messageOf(failing.state.error) }),
   }
 }
 
+/**
+ * Under a second apart is the same time: a `source` reader that derives it from the clock (an API that
+ * answers with an age) drifts on every read, and an unstable snapshot re-renders without end.
+ */
+const sameTime = (a: number | undefined, b: number | undefined): boolean =>
+  a === b || Math.abs((a ?? Number.NaN) - (b ?? Number.NaN)) < 1_000
+
 const sameCore = (a: Core, b: Core): boolean =>
   a.fetch === b.fetch &&
   a.source === b.source &&
+  sameTime(a.sourceAt, b.sourceAt) &&
   a.syncing === b.syncing &&
   a.lastCompletedAt === b.lastCompletedAt &&
   a.error === b.error
@@ -94,7 +107,9 @@ const sameCore = (a: Core, b: Core): boolean =>
  * `RefreshButton`: `{...useFreshness().button}`. `fetch` is `error` over `paused` over `stale` over
  * `fresh`, `none` with no active query; `button.onSync` invalidates the keys; `button.error` is
  * the failing query's message. `source` reads an upstream timestamp out of the data (a Garmin
- * sync time) against `sourceMaxAge`. The server render carries no age, so it hydrates cleanly.
+ * sync time) against `sourceMaxAge` and returns it as `sourceAt`; the button prints it
+ * (`button.dataAt`) and marks it once it is too old (`button.dataStale`). The server render carries
+ * no age, so it hydrates cleanly.
  * Needs a client from `createQueryClient`.
  *
  * @useWhen a page shows how old its data is, or wires a refresh button to the queries it reads
@@ -150,15 +165,17 @@ export function useFreshness(
   }, [client])
 
   return useMemo(() => {
-    const { fetch, source, syncing, lastCompletedAt, error } = core
+    const { fetch, source, sourceAt, syncing, lastCompletedAt, error } = core
     return {
       fetch,
       ...(source !== undefined && { source }),
+      ...(sourceAt !== undefined && { sourceAt }),
       button: {
         syncing,
         onSync,
         ...(lastCompletedAt !== undefined && { lastCompletedAt }),
         ...(error !== undefined && { error }),
+        ...(sourceAt !== undefined && { dataAt: sourceAt, dataStale: source === 'stale' }),
       },
     }
   }, [core, onSync])

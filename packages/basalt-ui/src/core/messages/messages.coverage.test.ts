@@ -40,8 +40,11 @@ const AREAS = [
   'runs',
 ]
 
-/** The shared areas: one key per text, read by any number of parts. */
-const SHARED = ['common.', 'mark.']
+/**
+ * The shared areas, and the one shared key (the word before a data age, in the indicator's popover and
+ * a stale refresh button's name): one key per text, read by any number of parts.
+ */
+const SHARED = ['common.', 'mark.', 'live.dataAge']
 
 /**
  * Keys that share an English text on purpose: one word with two grammatical roles or two meanings, which a
