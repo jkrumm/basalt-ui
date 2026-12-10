@@ -5,8 +5,8 @@
  * the 44 px floor under a coarse pointer, Tabs follow the keyboard model (ArrowRight and ArrowLeft
  * move focus in DOM order, a disabled tab stays reachable, Enter or Space activates), a `hiddenUntilFound`
  * panel opens when the browser searches it (`beforematch`), `keepMounted` keeps typed state, an open
- * region does not clip a focused flush-left link while a moving one does, and
- * axe finds nothing serious or critical.
+ * region does not clip a focused flush-left link while a moving one does, the disclosure row wraps
+ * a long label inside its box, and axe finds nothing serious or critical.
  *
  * The fixture is bundled here, not by the harness: the shared host builds `fixture/main.tsx`, which
  * mounts specs through `fixtures.tsx`, and this group owns neither. The bundle plus the compiled
@@ -139,7 +139,7 @@ layout('ui disclosure group', () => {
               after.content === 'none' ? 0 : Number.parseFloat(after.height) || 0,
             )
           })
-        }, '[data-slot="tabs-trigger"], [data-slot="accordion-trigger"]')
+        }, '[data-slot="tabs-trigger"], [data-slot="accordion-trigger"], [data-testid="collapsible-row"] button')
         expect(heights.length).toBeGreaterThan(8)
         for (const h of heights) expect(h).toBeGreaterThanOrEqual(HIT_FLOOR - 0.5)
       })
@@ -245,6 +245,25 @@ layout('ui disclosure group', () => {
         await page.raw.click(button)
         await nextFrames()
         expect(await overflow()).toBe('hidden')
+      })
+
+      test('the disclosure row wraps its label inside a 264 px box', async () => {
+        const page = await open(viewport)
+        const row = await page.raw.evaluate(() => {
+          const button = document.querySelector('[data-testid="collapsible-row"] button') as Element
+          const box = button.getBoundingClientRect()
+          const [label, chevron] = [...button.children].map((el) => el.getBoundingClientRect())
+          return {
+            width: box.width,
+            overflow: button.scrollWidth - button.clientWidth,
+            lines: label!.height / Number.parseFloat(getComputedStyle(button).lineHeight),
+            chevronInside: chevron!.width > 0 && chevron!.right <= box.right,
+          }
+        })
+        expect(row.width).toBeCloseTo(264, 0)
+        expect(row.overflow).toBe(0)
+        expect(Math.round(row.lines)).toBe(2)
+        expect(row.chevronInside).toBe(true)
       })
 
       test('axe: zero serious or critical on the fixture, closed and with every item open', async () => {

@@ -24,13 +24,17 @@ Collapsible({ className, ...props }: CollapsibleProps): ReactElement
 
 ### `CollapsibleTrigger`
 
-The button that toggles the region. It has no look of its own: it owns focus and the pointer-tier
-hit floor, and the caller styles the content (or passes a `Button` through `render`). Base UI sets
-its `aria-controls` only while the region is open, also with `keepMounted`: read `aria-expanded`.
+The button that toggles the region. `variant="row"` is the disclosure row ("show the rest"): full
+width, a chevron that turns while the region is open, and a label that wraps inside a narrow card,
+so never pass it a `Button`, whose label stays on one line. Without a variant it has no look of its
+own: it owns focus and the pointer-tier hit floor, and its content (or a `Button` through
+`render`) brings the look. Base UI sets its `aria-controls` only while the region is open, also
+with `keepMounted`: read `aria-expanded`.
 
 ```ts
-CollapsibleTrigger({ className, ...props }: CollapsibleTriggerProps): ReactElement
+CollapsibleTrigger({ variant, className, ...props }: CollapsibleTriggerProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`)
+  variant?: "row"  // `row` is the disclosure row; without it the trigger has no look
 ```
 
 ### `CollapsibleContent`

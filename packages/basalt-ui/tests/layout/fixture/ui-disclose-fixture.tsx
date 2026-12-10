@@ -20,7 +20,8 @@ const SECTIONS = ['Overview', 'Activity', 'Deployments', 'Members', 'Billing', '
  * - `accordion-found`: `hiddenUntilFound`, closed panels stay in the DOM as `until-found`;
  * - `accordion-keep`: `keepMounted`, a typed value survives a close;
  * - `collapsible-found` / `collapsible-keep`: the same two on the single region;
- * - `collapsible-link`: a flush-left link, whose focus ring reaches past the open region's edge.
+ * - `collapsible-link`: a flush-left link, whose focus ring reaches past the open region's edge;
+ * - `collapsible-row`: the disclosure row in a 264 px box, with a label longer than the box.
  */
 function UiDiscloseFixture(): ReactElement {
   return (
@@ -150,6 +151,17 @@ function UiDiscloseFixture(): ReactElement {
             <a href="#notes" className="rounded-ctrl text-sm focus-ring">
               Read the full changelog
             </a>
+          </CollapsibleContent>
+        </Collapsible>
+      </section>
+
+      <section data-testid="collapsible-row" aria-label="Collapsible row" className="w-66">
+        <Collapsible>
+          <CollapsibleTrigger variant="row">
+            Temporizador, bloqueo, dirección y más
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <p className="px-2 text-sm">Timer settings</p>
           </CollapsibleContent>
         </Collapsible>
       </section>

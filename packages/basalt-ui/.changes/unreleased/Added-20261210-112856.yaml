@@ -1,0 +1,5 @@
+kind: Added
+body: '`CollapsibleTrigger` takes `variant="row"`: a full-width disclosure row with a chevron and a label that wraps inside a narrow card. Pass it instead of a `Button` through `render` or a styled `Pressable`.'
+time: 2026-12-10T11:28:56.613291+01:00
+custom:
+    Issues: "6473"
