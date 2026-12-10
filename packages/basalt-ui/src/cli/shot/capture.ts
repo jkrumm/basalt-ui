@@ -673,13 +673,19 @@ export function focusKeysHost(el: Element): { host: string; key: KeyLog['key'] }
     'tr[tabindex="0"], [role="row"][tabindex="0"], [role="grid"][tabindex="0"], [role="treegrid"][tabindex="0"], [role="treeitem"][tabindex="0"], [role="listbox"][tabindex="0"], [role="list"][tabindex="0"]'
   const visible = (e: Element): boolean =>
     e.checkVisibility() && e.closest('[inert], [aria-hidden="true"]') === null
+  // A host the page will not focus (hidden, or inert in an idle box) is no tab stop: the keys state claims none of it,
+  // and the search moves on to the next candidate.
+  const landed = (e: Element): boolean => {
+    if (!visible(e)) return false
+    if (e instanceof HTMLElement || e instanceof SVGElement) e.focus()
+    return document.activeElement === e
+  }
   const within = (css: string): Element | undefined =>
-    [el, ...Array.from(el.querySelectorAll(css))].filter((e) => e.matches(css)).find(visible)
+    [el, ...Array.from(el.querySelectorAll(css))].filter((e) => e.matches(css)).find(landed)
   const chart = within(chartHost)
   const row = chart ? undefined : within(rowHost)
   const host = chart ?? row
   if (!(host instanceof HTMLElement || host instanceof SVGElement)) return null
-  host.focus()
   const role = host.getAttribute('role') ?? host.getAttribute('aria-roledescription')
   const label = host.getAttribute('aria-label') ?? ''
   const tag = host.tagName.toLowerCase()

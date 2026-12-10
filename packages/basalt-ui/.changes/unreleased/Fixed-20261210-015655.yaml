@@ -1,0 +1,5 @@
+kind: Fixed
+body: The shot's keys state skips a host the page cannot focus, so a card whose chart sits in an idle, inert box no longer fails the shot.
+time: 2026-12-10T01:56:55.696436+01:00
+custom:
+    Issues: "6353"
