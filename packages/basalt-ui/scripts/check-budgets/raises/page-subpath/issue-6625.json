@@ -1,5 +1,5 @@
 {
   "by": 48,
-  "consumer": "argo strength-tracker readiness cell (Issue 6625): a StatCell row's long value is cut and its label kept (172461 B gz measured, 7 B over)",
+  "consumer": "every StatCell row, the playground's included: a long value is cut and the label kept, a library defect (Issue 6625; 172461 B gz measured, 7 B over)",
   "repo": "basalt-ui"
 }
