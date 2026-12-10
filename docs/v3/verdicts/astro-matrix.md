@@ -74,7 +74,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | site-changelog | SiteChangelog | clean | no directive | 77.2 kB | 6.0 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: anchored release notes; the version column is CSS-sticky. |
 | callout | Callout | clean | no directive | 80.9 kB | 9.7 kB | 45.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static note; no behaviour. |
 | prose | Prose | clean | no directive | 76.7 kB | 5.5 kB | 45.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: typography only. |
-| page | Page, PageBar, PageSummary, Section, CardGrid | clean | client:visible | 217.4 kB | 146.2 kB | 45.5 kB | Static picture first, the island adds behaviour: action buttons need JS; the frame, title, summary and figures are the static picture. client:visible, up to 146.1 kB further (client:idle above the fold). |
+| page | Page, PageBar, PageSummary, Section, CardGrid | clean | client:visible | 218.4 kB | 147.2 kB | 45.5 kB | Static picture first, the island adds behaviour: action buttons need JS; the frame, title, summary and figures are the static picture. client:visible, up to 147.2 kB further (client:idle above the fold). |
 | empty-state | EmptyState | clean | no directive | 87.7 kB | 16.4 kB | 45.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: the cause line and the link action are drawn at rest; the filtered reset needs JS and is not shown. |
 | facts | Facts | clean | no directive | 77.2 kB | 6.0 kB | 45.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: a definition list is drawn at rest. |
 | inner-nav | InnerNav | fails | none works | 177.4 kB | 106.3 kB | 45.5 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
@@ -121,7 +121,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | cards | 9 | 0 | 147.0 kB | 166.0 kB | 165.9 kB | 165.9 kB |
 | table | 4 | 0 | 373.4 kB | 390.9 kB | 390.9 kB | 390.9 kB |
 | content | 9 | 0 | 275.9 kB | 284.3 kB | 284.3 kB | 284.3 kB |
-| page | 19 | 0 | 220.2 kB | 315.0 kB | 314.9 kB | 411.8 kB |
+| page | 19 | 0 | 221.2 kB | 315.0 kB | 314.9 kB | 411.8 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
 | charts | 8 | 0 | 235.8 kB | 255.5 kB | 255.4 kB | 255.4 kB |
 
@@ -199,7 +199,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - site-changelog: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - callout: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - prose: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- page: Issue 6593: common.couldNotLoad keeps a title's own mark instead of adding a second period
+- page: Issue 6675: BAR_TITLE carries word-head (+10 B class string), page JS +3 B gzip
 - empty-state: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - facts: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - inner-nav: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
@@ -239,7 +239,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: Issue 6592: the second-line class map is its own module the bar list shares with the table cells; the cards family page grows by 2 B (CI measured 149491 B visible), the budget is that plus the matrix 1 KiB headroom
 - family table: Issue 6592: c.entity subLines shares the bar list second-line class map with the table cells and gates the wrap in the table sheet; measured 399288 B idle and 399221 B load/only, the budget is that plus the matrix 1 KiB headroom
 - family content: Issue 6444: SitePostList gains the cards layout; the content family page JS measured 290122 B idle and 290055 B load/only on this branch, the budget is that plus the matrix 1 KiB headroom
-- family page: Issue 6593: common.couldNotLoad keeps a title's own mark instead of adding a second period
+- family page: Issue 6675: BAR_TITLE carries word-head (+10 B class string), page JS +3 B gzip
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family charts: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 
