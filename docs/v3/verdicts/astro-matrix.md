@@ -121,7 +121,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | cards | 9 | 0 | 146.0 kB | 166.0 kB | 165.9 kB | 165.9 kB |
 | table | 4 | 0 | 372.2 kB | 389.6 kB | 389.6 kB | 389.6 kB |
 | content | 9 | 0 | 275.9 kB | 284.3 kB | 284.3 kB | 284.3 kB |
-| page | 19 | 0 | 219.9 kB | 315.0 kB | 314.9 kB | 411.8 kB |
+| page | 19 | 0 | 220.1 kB | 315.0 kB | 314.9 kB | 411.8 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
 | charts | 8 | 0 | 235.8 kB | 255.5 kB | 255.4 kB | 255.4 kB |
 
@@ -199,7 +199,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - site-changelog: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - callout: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - prose: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
-- page: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
+- page: Issue 6473: CollapsibleTrigger takes variant="row" (full width, chevron, wrapping label), which Section loads
 - empty-state: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - facts: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - inner-nav: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
@@ -239,7 +239,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: Issue 6340: CardPhase takes an optional label that names the failed noun in its error arm; the shared error arm grows the card islands by about 20-25 B gzip
 - family table: Issue 5561: Status takes the truncate prop, about 24 B gzip in the shared table code (the table kinds render Status)
 - family content: Issue 6444: SitePostList gains the cards layout; the content family page JS measured 290122 B idle and 290055 B load/only on this branch, the budget is that plus the matrix 1 KiB headroom
-- family page: Issue 6027: Sheet takes a controlled rest, a peek rest, fill and a bottom inset
+- family page: Issue 6473: CollapsibleTrigger takes variant="row" (full width, chevron, wrapping label), which Section loads
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family charts: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 
