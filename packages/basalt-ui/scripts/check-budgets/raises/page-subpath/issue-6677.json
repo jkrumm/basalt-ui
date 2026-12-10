@@ -1,0 +1,5 @@
+{
+  "by": 5250,
+  "consumer": "free-planning-poker's room frames its screen with PanelRail (plan row v9-rail-adopt, Issue 5849): the frame's chrome and sheet are chunks of their own so its first load stays under 300 kB, and the barrel row sums every chunk: 177692 B measured",
+  "repo": "free-planning-poker"
+}
