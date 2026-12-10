@@ -675,6 +675,32 @@ describe('detect command', () => {
     expect(findings).toContainEqual(expect.objectContaining({ anchor: 'src/gone.tsx' }))
   })
 
+  test('--lint keeps a diagnostic whose file name is not a string', async () => {
+    const { cwd, out } = setup()
+    const lint = join(cwd, 'lint.json')
+    writeFileSync(
+      lint,
+      JSON.stringify({
+        diagnostics: [
+          {
+            message: 'm',
+            code: 'basalt(card-inset)',
+            severity: 'error',
+            filename: null,
+            labels: [{ span: { line: 1, column: 1 } }],
+          },
+        ],
+      }),
+    )
+    expect((await run(['--out', out, '--lint', lint], cwd)).code).toBe(2)
+    const findings = (
+      JSON.parse(readFileSync(join(out, 'detect.json'), 'utf8')) as {
+        findings: Finding[]
+      }
+    ).findings
+    expect(findings).toContainEqual(expect.objectContaining({ anchor: '?' }))
+  })
+
   test('without --out it follows .basalt/last-shot.json', async () => {
     const cwd = tmp()
     const named = join(cwd, 'shots-2')
