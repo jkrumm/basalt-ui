@@ -105,6 +105,10 @@ waiver basalt/label-literal src/recipes/band.tsx -- recipe code the package docs
 waiver basalt/label-literal src/recipes/board.tsx -- recipe code the package docs print; it binds no catalogue
 waiver basalt/label-literal src/recipes/board.tsx -- recipe code the package docs print; it binds no catalogue
 waiver basalt/label-literal src/recipes/board.tsx -- recipe code the package docs print; it binds no catalogue
+waiver basalt/label-literal src/recipes/board.tsx -- recipe code the package docs print; it binds no catalogue
+waiver basalt/label-literal src/recipes/board.tsx -- recipe code the package docs print; it binds no catalogue
+waiver basalt/label-literal src/recipes/board.tsx -- recipe code the package docs print; it binds no catalogue
+waiver basalt/label-literal src/recipes/board.tsx -- recipe code the package docs print; it binds no catalogue
 waiver basalt/label-literal src/recipes/card-regions.tsx -- recipe code the package docs print; it binds no catalogue
 waiver basalt/label-literal src/recipes/card-regions.tsx -- recipe code the package docs print; it binds no catalogue
 waiver basalt/label-literal src/recipes/card-regions.tsx -- recipe code the package docs print; it binds no catalogue
@@ -177,6 +181,7 @@ waiver react/jsx-no-literals src/recipes/band.tsx -- recipe code the package doc
 waiver react/jsx-no-literals src/recipes/band.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/band.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/board-demo.tsx -- recipe code the package docs print; it binds no catalogue
+waiver react/jsx-no-literals src/recipes/board.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/board.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/card-regions.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/card-regions.tsx -- recipe code the package docs print; it binds no catalogue

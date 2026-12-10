@@ -14,6 +14,18 @@ export const COLUMNS = [
   { id: 'done', label: 'Done', tone: 'good' },
 ] as const satisfies BoardProps<Col, Item>['columns']
 
+export type Quadrant = 'now' | 'plan' | 'hand' | 'drop'
+export const QUADRANTS = [
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+  { id: 'now', label: 'Do now' },
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+  { id: 'plan', label: 'Plan' },
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+  { id: 'hand', label: 'Hand off' },
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+  { id: 'drop', label: 'Let go' },
+] as const satisfies BoardProps<Quadrant, Item>['columns']
+
 // A stand-in server: a move takes a little while and then holds.
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 export const issuesApi = {
@@ -48,6 +60,23 @@ export function IssueBoard({ cards }: { cards: Cards }) {
       drag={drag}
       virtual={{ list: VirtualList, cardHeight: 116 }} // the tallest card in px: rows are never measured
       onMove={(m) => move.mutate(m)}
+      card={(issue, m) => <KanbanCard {...issue} move={m} />}
+    />
+  )
+}
+
+// Four columns as a two by two grid: the first two on top, the axes named by the app.
+const AXES = { across: ['Urgent', 'Later'], down: ['Important', 'Minor'] } as const
+export function PriorityMatrix(props: Pick<BoardProps<Quadrant, Item>, 'items' | 'onMove'>) {
+  return (
+    <Board
+      {...props}
+      // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
+      label="Priorities"
+      layout="matrix"
+      axes={AXES}
+      columns={QUADRANTS}
+      drag={drag}
       card={(issue, m) => <KanbanCard {...issue} move={m} />}
     />
   )
