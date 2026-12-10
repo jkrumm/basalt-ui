@@ -1,5 +1,0 @@
-kind: Added
-body: '`basalt-ui/page` exports `Heading` (`level`, `size="title"` or `"headline"`) for a heading no frame draws: a record title in a peek, a card title that is its own link, a popover title, a heading row that ends in your own nodes. It replaces the `primitive-bypass` waiver on a raw `h1` to `h4`.'
-time: 2026-12-08T18:32:02.004593+01:00
-custom:
-    Issues: "5967"

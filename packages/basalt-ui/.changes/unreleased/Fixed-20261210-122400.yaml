@@ -1,5 +1,0 @@
-kind: Fixed
-body: "A SiteHeader menu closed with Escape right after a click or Enter stays closed: the pending hover delay no longer reopens it. A page without the head script keeps the browser's behaviour."
-time: 2026-12-10T12:24:00+01:00
-custom:
-    Issues: "6459"

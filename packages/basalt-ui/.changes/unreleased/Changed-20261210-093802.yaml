@@ -1,5 +1,0 @@
-kind: Changed
-body: SiteArticle writes the table of contents and the section nav into the HTML once each, shown as a disclosure on a narrow layout and as a rail on a wide one; a browser without ::details-content keeps the disclosure at every width. SiteNav and the TOC carry no per-entry classes.
-time: 2026-12-10T09:38:02.041179+01:00
-custom:
-    Issues: "6441"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A MenuItem starts its icon and label together; a checkbox, radio or submenu indicator stays at the end.'
-time: 2026-12-08T23:01:00.308+00:00
-custom:
-    Issues: "5999"

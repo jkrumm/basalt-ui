@@ -1,5 +1,0 @@
-kind: Added
-body: '`Section` takes `quiet`, which asks for the quiet sub-heading apart from `headingLevel`, such as on an `h2` over cards titled `h3`.'
-time: 2026-12-08T18:32:04.44745+01:00
-custom:
-    Issues: "5967"

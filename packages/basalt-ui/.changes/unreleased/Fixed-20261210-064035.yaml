@@ -1,5 +1,0 @@
-kind: Fixed
-body: "A `SiteComparison` keeps its card's lit top edge over the pinned row-label column."
-time: 2026-12-10T06:40:55.943Z
-custom:
-    Issues: "6412"

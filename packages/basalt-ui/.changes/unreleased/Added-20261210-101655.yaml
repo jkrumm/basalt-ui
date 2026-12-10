@@ -1,5 +1,0 @@
-kind: Added
-body: 'SitePostList draws its posts as picture tiles with layout="cards" (one to three a row, the whole tile one link), from a new image field on SitePost: { light, dark, width, height }.'
-time: 2026-12-10T10:16:55.238261+01:00
-custom:
-    Issues: "6444"

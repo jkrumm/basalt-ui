@@ -1,5 +1,0 @@
-kind: Added
-body: '`StepRail` takes `seconds`, which writes each step time with its seconds.'
-time: 2026-12-08T18:32:05.661803+01:00
-custom:
-    Issues: "5967"

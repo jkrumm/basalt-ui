@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A list card''s scroll region is a named region whether or not it scrolls, as a named ScrollArea is, and the mailbox reader''s scroll stop is named by its subtitle.'
-time: 2026-12-08T19:40:22.836185+01:00
-custom:
-    Issues: "5983"

@@ -1,5 +1,0 @@
-kind: Added
-body: "`SiteArticle` lets a `data-wide` block leave the reading measure where no TOC rail takes the room, and its table of contents marks the section being read in browsers with `:target-current`, with no script."
-time: 2026-12-10T11:00:00+01:00
-custom:
-  Issues: "6442"

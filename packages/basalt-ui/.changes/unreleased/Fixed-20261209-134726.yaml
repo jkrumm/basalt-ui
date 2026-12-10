@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A menu, popover, select or combobox in a sheet draws its content at full opacity when it has an anchor and no trigger.'
-time: 2026-12-09T13:47:26.628972+01:00
-custom:
-    Issues: "6160 6165"

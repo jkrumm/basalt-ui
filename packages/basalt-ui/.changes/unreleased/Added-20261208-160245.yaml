@@ -1,5 +1,0 @@
-kind: Added
-body: EventListItem is exported from basalt-ui/cards, so an app can type the items it builds.
-time: 2026-12-08T16:02:45.794612+01:00
-custom:
-    Issues: "5958"

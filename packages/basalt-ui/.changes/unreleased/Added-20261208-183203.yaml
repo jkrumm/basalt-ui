@@ -1,5 +1,0 @@
-kind: Added
-body: '`basalt-ui/page` exports `DividedList` and `DividedItem`: a bare list with a hairline between rows of any nodes, with no card and no title of its own.'
-time: 2026-12-08T18:32:03.22657+01:00
-custom:
-    Issues: "5967"

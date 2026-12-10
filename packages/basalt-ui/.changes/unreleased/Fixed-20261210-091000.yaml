@@ -1,3 +1,0 @@
-kind: Fixed
-body: 'A site paints its root: static.css sets the canvas and ink on :where(:root), so dark mode no longer shows the browser''s black behind a page. Doctor check 12 flags a site layout whose root no class or installed sheet paints.'
-time: 2026-12-10T09:10:00.000000+01:00

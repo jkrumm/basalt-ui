@@ -1,5 +1,0 @@
-kind: Added
-body: 'A table column can start hidden: `show: false` on a column option declares it hidden as part of the table, so a first visit and a bare address draw without it, All rows reads clean, and the Display list holds it unchecked and turns it on.'
-time: 2026-12-09T13:48:44.000000+01:00
-custom:
-  Issues: "6157"

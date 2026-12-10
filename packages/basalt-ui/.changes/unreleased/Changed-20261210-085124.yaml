@@ -1,5 +1,0 @@
-kind: Changed
-body: 'cn() caches the merged class string per joined input, bounded at 512 entries with least-recently-used eviction, so a class set a render repeats is merged once: 20000 identical calls take about 3 ms instead of about 70 ms. The result is unchanged.'
-time: 2026-12-10T08:51:24.794429+01:00
-custom:
-    Issues: "6431"

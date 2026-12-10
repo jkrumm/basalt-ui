@@ -1,5 +1,0 @@
-kind: Added
-body: SitePhoneFrame in basalt-ui/static draws a flat phone around a product shot or an island, so a site needs no radius waiver for a device frame.
-time: 2026-12-10T02:23:10.544041+01:00
-custom:
-    Issues: "6264"

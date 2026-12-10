@@ -1,5 +1,0 @@
-kind: Added
-body: 'The keyboard-shortcut list shows a useHotkey key that carries meta: { name }, and basalt-ui/shell exports the CommandPaletteProps and Command types.'
-time: 2026-12-08T16:56:56.850288+01:00
-custom:
-    Issues: "5964"

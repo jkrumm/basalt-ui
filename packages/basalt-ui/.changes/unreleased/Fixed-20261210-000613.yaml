@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`basalt-ui shot` skips an `inert` or `aria-hidden` picture when it looks for a focus target or a keys host: an anchor with no other target reports `no focus target`, not an error.'
-time: 2026-12-10T00:06:13.722628+01:00
-custom:
-    Issues: "6348"

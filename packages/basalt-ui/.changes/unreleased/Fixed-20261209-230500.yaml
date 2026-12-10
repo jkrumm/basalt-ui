@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`basalt-ui doctor` skips HTML comments in its app-wiring check: a commented `<html>`, boot script or viewport meta no longer counts as the app''s.'
-time: 2026-12-09T23:05:00.000000+01:00
-custom:
-    Issues: "6346 6350"

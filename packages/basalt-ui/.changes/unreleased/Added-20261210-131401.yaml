@@ -1,5 +1,0 @@
-kind: Added
-body: 'Board takes rows: swimlanes with one column header strip and a foldable row header; a card moves between columns inside its own row.'
-time: 2026-12-10T13:14:01.058632+01:00
-custom:
-    Issues: "6502"

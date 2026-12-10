@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'shot detect --lint reads an oxlint file URL (a JetBrains terminal names files so) as the same root-relative path as a plain name, so its anchors and cites match a run outside it.'
-time: 2026-12-10T03:00:00.000000+01:00
-custom:
-    Issues: "6358"

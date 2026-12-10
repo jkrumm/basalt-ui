@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A StatCell whose figure is its meter''s value no longer prints that value twice: the meter''s readout drops out.'
-time: 2026-12-10T17:48:03.5555+01:00
-custom:
-    Issues: "6579"

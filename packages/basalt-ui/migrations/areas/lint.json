@@ -4,7 +4,7 @@
   "rows": [
     {
       "id": "lint-native-title",
-      "since": "next",
+      "since": "3.21.0",
       "kind": "manual",
       "from": "peer:oxlint",
       "to": "basalt/native-title at warn",

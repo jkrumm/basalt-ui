@@ -1,5 +1,0 @@
-kind: Added
-body: 'RichTooltip from basalt-ui/ui/tooltip: a title, one line and a shortcut on hover or keyboard focus, around any control, including one that owns its own popover or menu.'
-time: 2026-12-08T21:27:45.52429+01:00
-custom:
-    Issues: "5994"
