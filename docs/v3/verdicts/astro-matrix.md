@@ -237,7 +237,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - stepper: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - family ui: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - family cards: Issue 6340: CardPhase takes an optional label that names the failed noun in its error arm; the shared error arm grows the card islands by about 20-25 B gzip
-- family table: Issue 6579: the Meter readout check adds 8 B to the shared meter module, which the table family includes (CI measured 398988 B idle, 398921 B load)
+- family table: Issue 6560: Board layout="matrix" and its axis labels grow the board module the table family includes by 2 B (CI measured 398990 B idle, 398923 B load)
 - family content: Issue 6444: SitePostList gains the cards layout; the content family page JS measured 290122 B idle and 290055 B load/only on this branch, the budget is that plus the matrix 1 KiB headroom
 - family page: Issue 6503: RefreshButton prints the data's age and marks stale data (dataAt, dataStale)
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
