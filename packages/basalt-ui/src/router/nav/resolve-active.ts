@@ -10,11 +10,12 @@
  * matches only that value, so sibling items on one param route do not tie.
  *
  * Winner. Highest specificity (segment count of `to`), then an equality hit over a prefix hit, then
- * the first in definition order (sections, then pinned, depth-first, parent before children). At
- * most one item is ever active.
+ * a descendant over the item above it (a parent that links where its first child or column item does
+ * leaves that one active), then the first in definition order (sections, then pinned, depth-first,
+ * parent before children). At most one item is ever active.
  *
- * Ancestors are the items on the children-tree path above the winner. They are on the path, not
- * active: they never carry `aria-current`.
+ * Ancestors are the items above the winner, through `children` and `sections`. They are on the path,
+ * not active: they never carry `aria-current`.
  */
 import type { ReadNavConfig, ReadNavItem } from './types'
 
@@ -129,11 +130,10 @@ export function resolveActive(nav: ReadNavConfig, pathname: string): ActiveNav {
     const hit = hitOf(entry.item, pathname)
     if (!hit) continue
     const rank: [number, number] = [specificity(entry.item), hit === 'equal' ? 1 : 0]
-    const beats =
-      winnerRank === undefined ||
-      rank[0] > winnerRank[0] ||
-      (rank[0] === winnerRank[0] && rank[1] > winnerRank[1])
-    if (!beats) continue
+    if (winner !== undefined && winnerRank !== undefined) {
+      const order = rank[0] - winnerRank[0] || rank[1] - winnerRank[1]
+      if (order < 0 || (order === 0 && !entry.ancestors.includes(winner.item))) continue
+    }
     winner = entry
     winnerRank = rank
   }

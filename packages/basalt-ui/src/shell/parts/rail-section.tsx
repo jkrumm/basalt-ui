@@ -17,6 +17,7 @@ import { CountBadge } from '../../ui/badge'
 import { Collapsible, CollapsibleTrigger } from '../../ui/collapsible'
 import { isLit } from '../core/badges'
 import type { RailSection } from '../core/projector'
+import { FoldChevron } from './fold-chevron'
 import { RailRowView } from './rail-rows'
 import { setSectionFold } from './rail-folds'
 import { useMessages } from '../../core/messages/use-messages'
@@ -77,6 +78,7 @@ function Header({
       className={cn(LABEL, 'text-start hover:text-muted-foreground')}
     >
       <span className="truncate">{section.label}</span>
+      <FoldChevron open={!section.folded} />
       {cue && (
         <>
           <span

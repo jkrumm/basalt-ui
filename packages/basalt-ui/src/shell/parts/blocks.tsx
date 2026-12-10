@@ -24,6 +24,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../ui/co
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover'
 import { Progress } from '../../ui/progress'
 import type { ShellBox } from '../contract'
+import { FoldChevron } from './fold-chevron'
 import { FOLD_VERSION } from '../core/block-model'
 import type {
   BlockTone,
@@ -61,23 +62,6 @@ const RAIL_ICON_BUTTON =
   'relative size-8 place-items-center rounded-ctrl text-muted-foreground hover:bg-accent hover:text-foreground'
 /** The collapsed-rail trigger: absent expanded, a centred 32 px icon button collapsed. */
 const RAIL_TRIGGER = cn('hidden @max-[120px]:grid', RAIL_ICON_BUTTON)
-
-function Chevron({ open }: { open: boolean }): ReactElement {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-3 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {open ? <path d="M6 9l6 6l6 -6" /> : <path d="M9 6l6 6l-6 6" />}
-    </svg>
-  )
-}
 
 function ItemLead({ item }: { item: CoreBlockItem }): ReactElement | null {
   const Icon = item.icon
@@ -171,7 +155,7 @@ function ListBlock({ row, block }: { row: RailBlockRow; block: CoreListBlock }):
           <Collapsible open={!folded} onOpenChange={(open) => setFolded(!open)}>
             <CollapsibleTrigger className={cn(ROW, ROW_BUTTON, 'h-6')}>
               {header}
-              <Chevron open={!folded} />
+              <FoldChevron open={!folded} />
             </CollapsibleTrigger>
             <CollapsibleContent>
               <ListItems block={block} visible={visible} />

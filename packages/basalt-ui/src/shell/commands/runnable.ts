@@ -58,6 +58,7 @@ export function useRunnable(commands: CommandSet): readonly PaletteItem[] {
         label: cmd.label,
         group: cmd.group,
         ...(cmd.chord !== undefined && { chord: cmd.chord }),
+        ...(cmd.keywords.length > 0 && { keywords: cmd.keywords }),
         steps: cmd.chord === undefined ? [] : parseChordSequence(cmd.chord),
         run: () => {
           requestMainFocus()

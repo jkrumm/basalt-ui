@@ -64,14 +64,17 @@ export function DestinationGlyph({
 /**
  * A lit badge on an icon's corner: the count when there is one, else a dot. A ring in `ringClass`
  * (the surface under the icon) cuts it off the glyph. The caller's positioned box reaches 8 px past
- * the icon on each side; the badge is placed from that edge.
+ * the icon on each side; the badge is placed from that edge. Over a `flat` glyph (dots on the middle
+ * row) a count sits higher, so it covers none of it.
  */
 export function IconBadge({
   badge,
   ringClass = 'ring-card',
+  flat = false,
 }: {
   badge: NavBadge | null
   ringClass?: string
+  flat?: boolean | undefined
 }): ReactElement | null {
   if (!isLit(badge)) return null
   const attention = badge.attention === true
@@ -94,7 +97,8 @@ export function IconBadge({
       attention={attention}
       className={cn(
         // The border is transparent: it is what a forced-colors reader still sees of the badge.
-        'absolute end-0 -top-1.5 border border-transparent ring-2',
+        'absolute end-0 border border-transparent ring-2',
+        flat ? '-top-2' : '-top-1.5',
         ringClass,
         !attention && 'bg-brand-fill text-on-brand',
       )}

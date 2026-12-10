@@ -27,10 +27,13 @@ function Face({
   glyph,
   label,
   badge,
+  flat,
 }: {
   glyph: ReactElement
   label: string
   badge: BarSection['badge']
+  /** A glyph that is all in its middle row (More's dots): the count sits above it. */
+  flat?: boolean
 }) {
   return (
     <>
@@ -38,7 +41,7 @@ function Face({
         {/* The box reaches as far as the badge hangs, so no box's content spills out of it: `expectShellInvariants` reads a spill as a clipped part. */}
         <span className="relative -mx-2 inline-flex px-2">
           {glyph}
-          <IconBadge badge={badge} />
+          <IconBadge badge={badge} flat={flat} />
         </span>
       </span>
       <span className={LABEL}>{label}</span>
@@ -139,7 +142,7 @@ export function SectionBar({
               className={TAB}
               onClick={onMore}
             >
-              <Face glyph={<MoreGlyph />} label={t('common.more')} badge={model.more.badge} />
+              <Face glyph={<MoreGlyph />} label={t('common.more')} badge={model.more.badge} flat />
             </button>
           )}
         </nav>

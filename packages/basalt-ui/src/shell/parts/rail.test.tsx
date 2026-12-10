@@ -160,6 +160,16 @@ describe('search row', () => {
 })
 
 describe('folded collapsible sections on the rail', () => {
+  test('the heading draws its fold mark at rest, folded and open alike', async () => {
+    await renderRail(props(foldedNav('chevron-at-rest')))
+    const header = screen.getByRole('button', { name: /Elsewhere/ })
+    const mark = () => header.querySelector('svg path')?.getAttribute('d')
+    const folded = mark()
+    expect(folded).toBeDefined()
+    fireEvent.click(header)
+    await waitFor(() => expect(mark()).not.toBe(folded))
+  })
+
   test('a folded section keeps its rows mounted, marked folded, for the rail to show', async () => {
     await renderRail(props(foldedNav('rail-elsewhere')), true)
     const link = screen.getByRole('link', { name: 'M365 Explorer' })

@@ -88,7 +88,10 @@ export type AnyNavItem = NavItemMeta & {
    */
   sections?: ReadonlyArray<AnyNavColumnSection>
 }
-/** One titled group of a section column. */
+/**
+ * One titled group of a section column. An empty `label` draws no heading, and so does the label of a
+ * column's only group when it repeats the item's.
+ */
 export type AnyNavColumnSection = { id: string; label: LazyLabel; items: ReadonlyArray<AnyNavItem> }
 export type AnyNavSection = NavSectionMeta & { items: ReadonlyArray<AnyNavItem> }
 export type AnyNavConfig = {

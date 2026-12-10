@@ -10,6 +10,7 @@ import type { BadgeMap, CoreNavConfig, CoreNavItem } from './types'
 
 export type ColumnGroup = {
   readonly id: string
+  /** Empty draws no heading. */
   readonly label: string
   readonly rows: readonly RailRow[]
 }
@@ -48,12 +49,14 @@ export function projectColumn(input: {
   const item = columnItem(input.nav, input.state)
   if (item === undefined) return undefined
   const ctx: RowContext = { state: input.state, badges: input.badges }
+  const sections = item.sections ?? []
   return {
     id: item.id,
     label: item.label,
-    groups: (item.sections ?? []).map((group) => ({
+    groups: sections.map((group) => ({
       id: group.id,
-      label: group.label,
+      // One group named as the column is would say the title twice.
+      label: sections.length === 1 && group.label === item.label ? '' : group.label,
       rows: group.items.map((row) => toRailRow(row, 0, ctx)),
     })),
   }
