@@ -32,7 +32,8 @@ export function SiteCallToAction({
   return (
     <section
       data-slot="site-call-to-action"
-      className={cn('@container border-y border-border bg-card', className)}
+      // A closing band leaves its bottom rule to what follows: a site footer draws its own.
+      className={cn('@container border-y border-border bg-card last:border-b-0', className)}
     >
       <div
         className={cn(
