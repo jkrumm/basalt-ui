@@ -14,7 +14,7 @@ export function HeroConsole(): ReactElement {
     <div className="grid grid-cols-1 gap-4 @regular:grid-cols-2 in-[.basalt-prose]:mt-(--basalt-rhythm-2) in-[.basalt-prose]:*:mt-0">
       <StatCard
         title="Deploys"
-        subtitle="this week"
+        subtitle="per week"
         value={34}
         delta={{ value: "+17%", polarity: "up-good" }}
         chart={(box) => (
@@ -28,7 +28,7 @@ export function HeroConsole(): ReactElement {
       />
       <StatCard
         title="Median build"
-        subtitle="this week"
+        subtitle="per week"
         value={174}
         unit="s"
         delta={{ value: "-4 s", polarity: "up-bad" }}
