@@ -168,11 +168,9 @@ export const common = {
   'common.selectNamed': (_f, name) => `Select ${name}`,
   'common.filtersCount': (f, n) => (n > 0 ? `Filters (${f.number(n)})` : 'Filters'),
   'common.selectedCount': (f, n) => `${f.number(n)} selected`,
-  'common.couldNotLoad': (_f, noun) => {
-    const label = String(noun).trim()
-    // The title keeps its casing: a name ("Cloudflare") cannot be told from a sentence word.
-    return label ? `Could not load ${label}.` : 'Could not load.'
-  },
+  // A title that ends in a mark keeps it alone; the outer trim covers the missing noun.
+  'common.couldNotLoad': (_f, noun) =>
+    `Could not load ${String(noun).trim()}`.trim().replace(/(?<![.?!…])$/, '.'),
   'common.retryOn': (_f, noun) => {
     const label = String(noun).trim()
     return label ? `Retry is on “${label}”.` : 'Retry is on another part.'

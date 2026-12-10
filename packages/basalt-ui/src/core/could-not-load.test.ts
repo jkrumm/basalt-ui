@@ -14,6 +14,18 @@ describe('couldNotLoad', () => {
     expect(couldNotLoad('  Router ')).toBe('Could not load Router')
   })
 
+  test('a title that already ends in a mark keeps that mark alone', () => {
+    expect(plainMessages(common)('common.couldNotLoad', 'Why?')).toBe('Could not load Why?')
+    expect(
+      plainMessages(common)('common.couldNotLoad', 'Is this month running faster than usual?'),
+    ).toBe('Could not load Is this month running faster than usual?')
+    expect(plainMessages(common)('common.couldNotLoad', 'Revenue.')).toBe('Could not load Revenue.')
+    // A noun that ends in a bracket reads as before.
+    expect(plainMessages(common)('common.couldNotLoad', 'Revenue (USD)')).toBe(
+      'Could not load Revenue (USD).',
+    )
+  })
+
   test('a missing or blank label is the bare title', () => {
     expect(couldNotLoad()).toBe('Could not load')
     expect(couldNotLoad('   ')).toBe('Could not load')
