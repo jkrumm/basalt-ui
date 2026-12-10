@@ -1,0 +1,5 @@
+kind: Added
+body: '`EntityTitle` takes `wrap`: a title, linked or not, takes as many lines as it needs instead of ending in an ellipsis.'
+time: 2026-12-10T18:13:40.064926+01:00
+custom:
+    Issues: "6588"

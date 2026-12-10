@@ -11,15 +11,15 @@ slots: [entity-title, entity-chip]
 # Entity
 
 An entity's identity on one row: a face, a title, a subtitle and trailing tags. The title
-truncates; the subtitle wraps; the face and the tags do not. A `level` makes the title a
-heading, so a record header names the page once.
+truncates unless `wrap` lets it take lines; the subtitle wraps; the face and the tags do not. A
+`level` makes the title a heading, so a record header names the page once.
 
 ## Props
 
 ### `EntityTitle`
 
 ```ts
-EntityTitle({ title, subtitle, avatar, tags, level, href, size, className, ...props }: EntityTitleProps): ReactElement
+EntityTitle({ title, subtitle, avatar, tags, level, href, wrap, size, className, ...props }: EntityTitleProps): ReactElement
   size?: "sm" | "md" | "lg" | null
   className?: string  // Layout only (`min-w-0`, `ml-auto`)
   title: string
@@ -28,6 +28,7 @@ EntityTitle({ title, subtitle, avatar, tags, level, href, size, className, ...pr
   tags?: ReactNode  // Trailing tags: Badges, a Status
   level?: 1 | 2 | 3 | 4 | 5 | 6  // Draws the title as a heading of this level
   href?: LinkHref  // Makes the title a link through the installed `LinkComponent`
+  wrap?: boolean  // Lets the title, linked or not, take as many lines as it needs instead of ending in an ellipsis: set it where the title is a sentence
 ```
 
 ### `EntityChip`
