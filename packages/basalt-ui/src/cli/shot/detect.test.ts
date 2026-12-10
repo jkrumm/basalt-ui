@@ -773,4 +773,18 @@ describe('the content rubric of a site round', () => {
     expect(found).not.toContain('craft-3/empty-region')
     expect(found).toContain('craft-6/overlap')
   })
+
+  test('a content round steps nested radius only where the corners meet', () => {
+    const well = (inset: number) => {
+      const padding = { top: inset, right: inset, bottom: inset, left: inset }
+      const nested = [
+        { path: 'div.well', radius: 8, padding, parent: null },
+        { path: 'div.well > figure', radius: 8, padding, parent: 0 },
+      ]
+      return metrics({ rubric: 'content', anchors: [anchor({ radius: 12, padding, nested })] })
+    }
+    expect(rules(well(12))).not.toContain('craft-1/nested-radius-step')
+    expect(rules(well(4))).toContain('craft-1/nested-radius-step')
+    expect(rules({ ...well(12), rubric: undefined })).toContain('craft-1/nested-radius-step')
+  })
 })

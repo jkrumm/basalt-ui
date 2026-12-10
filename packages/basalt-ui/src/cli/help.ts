@@ -192,7 +192,7 @@ export const USAGE =
   '  out dir in .basalt/last-shot.json) and, with --lint, the basalt/* diagnostics of `oxlint --format json`\n' +
   '  output saved to a file. Writes <out>/detect.json and a findings table, content, then layout, then style:\n' +
   '  off-scale inset/gap/radius, nested radius step under 3 px, over 3 text or 2 figure sizes, an empty region of\n' +
-  '  40 % or more (a site round has neither size cap nor empty region), overlap, a touch target under the hit floor, document overflow, a state crop identical\n' +
+  '  40 % or more (a site round has neither size cap nor empty region, and no radius step inside a padding of at least the radius), overlap, a touch target under the hit floor, document overflow, a state crop identical\n' +
   '  to rest, error shots, a missing scale or no anchors. Contrast is not read: axe owns it.\n' +
   '  --facts <dir|file.tsx> reads the .tsx files under <dir> (not *.test.tsx), or that one route file, and lists the words, phrases and constants\n' +
   '  the page says in several places (communication-5, P2). Without --out it is the whole run: no shot round,\n' +

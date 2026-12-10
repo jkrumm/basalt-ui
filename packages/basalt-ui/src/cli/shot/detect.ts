@@ -23,7 +23,8 @@
  * | communication-5/repeated-* | content | P2 (`--facts`): a word, phrase or constant said in several places |
  *
  * A site round (`metrics.json` `rubric: "content"`, written when the root the shot runs under is a `site`, or every served page is one in a directory holding a site and an app) is read by the content
- * rubric: no text or figure size cap and no empty region; every other rule stays.
+ * rubric: no text or figure size cap, no empty region, and no nested radius step where
+ * the parent's padding on every side is at least its radius; every other rule stays.
  *
  * Score = 100 − (25·P0 + 10·P1 + 3·P2 + 1·P3), null when no anchor resolved. A score can go below 0, so two rounds compare.
  */
@@ -170,6 +171,9 @@ function anchorFindings(
     const parentRadius = parent ? parent.radius : a.radius
     if (typeof parentRadius !== 'number' || typeof child.radius !== 'number') continue
     if (parentRadius === 0 || child.radius === 0) continue
+    // A site's well pads its child by at least its own radius: the two corners never meet, so
+    // there is no step to see. An app round keeps the step at any inset.
+    if (content && Math.min(...Object.values((parent ?? a).padding)) >= parentRadius) continue
     if (Math.abs(parentRadius - child.radius) >= NESTED_MIN_STEP_PX) continue
     add(
       'craft-1/nested-radius-step',

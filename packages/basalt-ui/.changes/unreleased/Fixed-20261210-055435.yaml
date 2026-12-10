@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'The site rubric no longer fails a part''s own label sizes as prose, and `basalt-ui shot detect` on a site round no longer reports a nested radius step where the parent''s padding is at least its radius.'
+time: 2026-12-10T05:54:35.754782+01:00
+custom:
+    Issues: "6391"
