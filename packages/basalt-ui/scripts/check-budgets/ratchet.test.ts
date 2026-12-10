@@ -95,12 +95,26 @@ describe('ratchet', () => {
     expect(await ratchet({ ceiling: 100, raises }, { ceiling: 100, raises: base })).toEqual([])
   })
 
-  test('a row naming argo fails, in any casing', async () => {
+  test('a raise naming argo and its plan row passes without another repo', async () => {
+    const text = JSON.stringify({
+      by: 20,
+      consumer: 'a screen',
+      repo: 'argo',
+      row: 'argo:roof-bui-freshness',
+    })
+    const raises = { r: { 'a.json': text } }
+    expect(await ratchet({ ceiling: 100, raises }, { ceiling: 100 })).toEqual([])
+  })
+
+  test('a raise naming argo with no plan row fails, in any casing', async () => {
     for (const repo of ['argo', ' Argo ']) {
-      const raises = { r: { 'a.json': raiseFile({ repo }) } }
-      const violations = await ratchet({ ceiling: 100, raises }, { ceiling: 100 })
-      expect(violations.some((v) => v.includes('names argo'))).toBe(true)
-      expect(violations.some((v) => v.includes('ceiling 100 → 100'))).toBe(false)
+      for (const row of [undefined, '', 'roof-bui-freshness', 'argo:']) {
+        const text = JSON.stringify({ by: 20, consumer: 'a screen', repo, row })
+        const raises = { r: { 'a.json': text } }
+        const violations = await ratchet({ ceiling: 120, raises }, { ceiling: 100 })
+        expect(violations.some((v) => v.includes('names argo with no plan row'))).toBe(true)
+        expect(violations.some((v) => v.includes('ceiling 100 → 120'))).toBe(true)
+      }
     }
   })
 

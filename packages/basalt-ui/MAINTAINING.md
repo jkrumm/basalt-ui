@@ -91,7 +91,9 @@ type or helper an app needs is published by the entry that uses it.
   `raises/<row id>/issue-<n>.json` (`{ "by": 120, "consumer": "<who needs it and why>", "repo": "<consumer repo, not argo>" }`),
   sized to the growth it measured itself, and edits no shared line, so two branches that grow one row
   rebase over each other with no conflict and no re-measure. `ratchet.ts` compares with `origin/master`
-  and fails a rise that new files do not cover, and a file with no consumer, no repo or argo. Lowering a
+  and fails a rise that new files do not cover, and a file with no consumer, no repo, or argo with no plan row.
+  A gap only argo has, decided by the owner as its own plan row on this library, names `"repo": "argo"` and
+  `"row": "argo:<row id>"` instead of a repo that has not adopted it. Lowering a
   ceiling is still an edit of the literal; the reason of a raise goes in its file, not in a comment.
 - `./controls` resolves with no peer but React: `check-dist-layering.mjs` walks the built graph and
   `pack-test.sh` renders one with every other peer absent.
