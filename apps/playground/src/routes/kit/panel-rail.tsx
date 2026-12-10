@@ -114,7 +114,7 @@ function PanelRailRoute(): ReactElement {
         <Badge>{t`Round 3 · voting`}</Badge>
         <div className="flex max-w-md flex-wrap justify-center gap-2">
           {CARDS.map((card) => (
-            <Button key={card} variant="secondary">
+            <Button key={card} variant="secondary" className="min-w-11">
               {card}
             </Button>
           ))}
