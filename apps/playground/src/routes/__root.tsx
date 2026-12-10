@@ -5,7 +5,7 @@
  * The shell matches every destination against the live router for `active` and projects the one
  * declaration onto the rail, the phone section bar, the breadcrumb and the document title.
  *
- * `/sign-in` and `/register` (`auth/stub.ts`) render bare, outside the shell.
+ * `/sign-in`, `/register` (`auth/stub.ts`) and `/kit/panel-rail` render bare, outside the shell.
  *
  * Page content renders through `<Outlet />`; each destination is a file route under `routes/`.
  * The app's one `CommandPalette` sits inside the shell: it lists every nav destination and the
@@ -51,6 +51,9 @@ type Blocks = NonNullable<ShellProps['blocks']>
  * new identity into the shell on every commit. A real app memoizes its query result.
  */
 const BADGES = { 'ref-mail': { count: 3 } }
+
+/** Pages that are a screen's own frame (`PanelRail`), so they draw outside the shell. */
+const OWN_FRAME_PATHS = ['/kit/panel-rail']
 
 /** The fixture page that draws the shell's top layout (`routes/kit/top-layout.tsx`), reached by URL. */
 const TOP_LAYOUT_PATH = '/kit/top-layout'
@@ -121,7 +124,9 @@ function RootLayout() {
   const { t } = useLingui()
   const navigate = useNavigate()
   const session = useSession()
-  const bare = useRouterState({ select: (s) => AUTH_PATHS.includes(s.location.pathname) })
+  const bare = useRouterState({
+    select: (s) => [...AUTH_PATHS, ...OWN_FRAME_PATHS].includes(s.location.pathname),
+  })
   // The top-layout fixture: the same nav drawn in the header, for as long as its page is open.
   const top = useRouterState({ select: (s) => s.location.pathname === TOP_LAYOUT_PATH })
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -130,8 +135,8 @@ function RootLayout() {
   const [workspaceId, setWorkspaceId] = useState<string>(WORKSPACES[0].id)
   const current = WORKSPACES.find((w) => w.id === workspaceId) ?? WORKSPACES[0]
 
-  // The auth pages draw outside the shell: no rail, no header, no palette. The shell paints the page
-  // surface, so the bare branch paints it too, or the text and the focus ring sit on a transparent body.
+  // The auth pages and a screen's own frame draw outside the shell: no rail, no header, no palette.
+  // The shell paints the page surface, so the bare branch paints it too, or the text and the focus ring sit on a transparent body.
   if (bare) {
     return (
       <div className="min-h-dvh bg-background font-sans text-foreground">
