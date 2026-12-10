@@ -313,6 +313,11 @@ function Fixture(): ReactElement {
             status={{ tone: 'warn', label: 'below the booked rate since the last resync' }}
           />
           <StatCell title="Upstream" value={44} unit="Mbit/s" />
+          <StatCell
+            title="Link"
+            value={12}
+            status={{ tone: 'bad', label: 'Verbindungsunterbrechung' }}
+          />
         </StatGroup>
       </div>
       <div data-testid="cg-strip-trends">
