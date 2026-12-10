@@ -1,0 +1,5 @@
+{
+  "by": 7,
+  "consumer": "the marketing site's ChartGallery titles its ChartCards with questions (apps/marketing/src/islands/ChartGallery.tsx), so a failed one read '?.'; common.couldNotLoad now keeps the title's own mark. Argo reported it (Issue 6593)",
+  "repo": "basalt-ui"
+}
