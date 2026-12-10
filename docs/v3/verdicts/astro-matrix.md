@@ -118,7 +118,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
 | ui | 26 | 0 | 144.0 kB | 262.4 kB | 262.3 kB | 262.3 kB |
-| cards | 9 | 0 | 146.0 kB | 166.0 kB | 165.9 kB | 165.9 kB |
+| cards | 9 | 0 | 147.0 kB | 166.0 kB | 165.9 kB | 165.9 kB |
 | table | 4 | 0 | 373.4 kB | 390.9 kB | 390.9 kB | 390.9 kB |
 | content | 9 | 0 | 275.9 kB | 284.3 kB | 284.3 kB | 284.3 kB |
 | page | 19 | 0 | 220.2 kB | 315.0 kB | 314.9 kB | 411.8 kB |
@@ -236,7 +236,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - form-layout: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - stepper: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - family ui: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
-- family cards: Issue 6340: CardPhase takes an optional label that names the failed noun in its error arm; the shared error arm grows the card islands by about 20-25 B gzip
+- family cards: Issue 6592: the second-line class map is its own module the bar list shares with the table cells; the cards family page grows by 2 B (CI measured 149491 B visible), the budget is that plus the matrix 1 KiB headroom
 - family table: Issue 6592: c.entity subLines shares the bar list second-line class map with the table cells and gates the wrap in the table sheet; measured 399288 B idle and 399221 B load/only, the budget is that plus the matrix 1 KiB headroom
 - family content: Issue 6444: SitePostList gains the cards layout; the content family page JS measured 290122 B idle and 290055 B load/only on this branch, the budget is that plus the matrix 1 KiB headroom
 - family page: Issue 6593: common.couldNotLoad keeps a title's own mark instead of adding a second period
