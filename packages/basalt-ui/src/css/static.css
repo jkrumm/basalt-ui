@@ -330,6 +330,11 @@
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat;
     transition: rotate var(--basalt-dur-fast) var(--basalt-ease);
   }
+  @media (forced-colors: active) {
+    & > details > summary::before {
+      background: CanvasText;
+    }
+  }
   & > details > summary:dir(rtl)::before {
     scale: -1 1;
   }
@@ -419,6 +424,11 @@
     background: var(--basalt-ink-muted);
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat;
     transition: rotate var(--basalt-dur-fast) var(--basalt-ease);
+  }
+  @media (forced-colors: active) {
+    & > details > summary::before {
+      background: CanvasText;
+    }
   }
   & > details > summary:dir(rtl)::before {
     scale: -1 1;

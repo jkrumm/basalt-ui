@@ -378,6 +378,8 @@ function siteAside(name: string, { from, narrow, inset, column, head, beside }: 
     '  & > details > summary::-webkit-details-marker {\n    display: none;\n  }\n' +
     `  & > details > summary:focus-visible {\n    ${SITE_FOCUS}}\n` +
     `  & > details > summary::before {\n    content: '';\n    flex-shrink: 0;\n    width: calc(var(--basalt-space) * 4);\n    height: calc(var(--basalt-space) * 4);\n    background: var(--basalt-ink-muted);\n    mask: ${CHEVRON_MASK} center / contain no-repeat;\n    transition: rotate var(--basalt-dur-fast) var(--basalt-ease);\n  }\n` +
+    // Forced colors paint an author background as Canvas; a system color is kept.
+    '  @media (forced-colors: active) {\n    & > details > summary::before {\n      background: CanvasText;\n    }\n  }\n' +
     '  & > details > summary:dir(rtl)::before {\n    scale: -1 1;\n  }\n' +
     '  & > details[open] > summary::before {\n    rotate: 90deg;\n  }\n' +
     `  & > details > div {\n    border-block-start: 1px solid var(--basalt-hairline);\n    padding: calc(var(--basalt-space) * 2) ${inset};\n  }\n` +
