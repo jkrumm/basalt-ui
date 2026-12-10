@@ -60,7 +60,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | interval-track | IntervalTrack | differs | client:visible | 204.2 kB | 133.0 kB | 47.5 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 133.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 47.5 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
 | band-strip | BandStrip | differs | client:visible | 198.4 kB | 127.2 kB | 47.5 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 127.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 371.9 kB | 300.7 kB | 45.1 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 300.7 kB further (client:idle above the fold). |
+| data-table | DataTable | clean | client:visible | 373.1 kB | 301.9 kB | 45.1 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 300.9 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 45.1 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
 | data-table-body | DataTableBody | clean | client:visible | 359.8 kB | 288.6 kB | 45.1 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 288.6 kB further (client:idle above the fold). |
@@ -119,7 +119,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 |-|-|-|-|-|-|-|
 | ui | 26 | 0 | 144.0 kB | 262.4 kB | 262.3 kB | 262.3 kB |
 | cards | 9 | 0 | 146.0 kB | 166.0 kB | 165.9 kB | 165.9 kB |
-| table | 4 | 0 | 372.2 kB | 389.7 kB | 389.6 kB | 389.6 kB |
+| table | 4 | 0 | 373.4 kB | 390.9 kB | 390.9 kB | 390.9 kB |
 | content | 9 | 0 | 275.9 kB | 284.3 kB | 284.3 kB | 284.3 kB |
 | page | 19 | 0 | 220.2 kB | 315.0 kB | 314.9 kB | 411.8 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
@@ -185,7 +185,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - interval-track: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - sparkline: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - band-strip: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- data-table: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
+- data-table: Issue 6592: c.entity subLines shares the bar list second-line class map with the table cells and gates the wrap in the table sheet; measured 381009 B JS and 308085 B further, the budget is that plus the matrix 1 KiB headroom
 - static-table: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - table-toolbar: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - data-table-body: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
@@ -237,7 +237,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - stepper: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - family ui: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - family cards: Issue 6340: CardPhase takes an optional label that names the failed noun in its error arm; the shared error arm grows the card islands by about 20-25 B gzip
-- family table: Issue 6593: common.couldNotLoad keeps a title's own mark instead of adding a second period
+- family table: Issue 6592: c.entity subLines shares the bar list second-line class map with the table cells and gates the wrap in the table sheet; measured 399288 B idle and 399221 B load/only, the budget is that plus the matrix 1 KiB headroom
 - family content: Issue 6444: SitePostList gains the cards layout; the content family page JS measured 290122 B idle and 290055 B load/only on this branch, the budget is that plus the matrix 1 KiB headroom
 - family page: Issue 6593: common.couldNotLoad keeps a title's own mark instead of adding a second period
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)

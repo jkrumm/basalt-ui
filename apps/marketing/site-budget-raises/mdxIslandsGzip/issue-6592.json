@@ -1,0 +1,4 @@
+{
+  "by": 113,
+  "reason": "The entity sub line may wrap (c.entity subLines, Issue 6592): the table's shared MDX islands grow by 113 B gzip; measured 387442 B against 387329 B"
+}
