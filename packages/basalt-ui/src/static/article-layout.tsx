@@ -112,7 +112,7 @@ export function SiteArticle({
             <p className="max-w-[60ch] text-lg text-muted-foreground">{description}</p>
           )}
           {meta !== undefined && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-faint">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
               {meta}
             </div>
           )}
