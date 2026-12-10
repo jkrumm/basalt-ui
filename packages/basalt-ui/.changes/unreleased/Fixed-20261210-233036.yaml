@@ -1,0 +1,5 @@
+kind: Fixed
+body: BasaltFonts no longer prints an HTML comment into every page's head, bytes that count against a page weight budget; a site that stripped head comments for it can drop that step.
+time: 2026-12-10T23:30:36.047647+01:00
+custom:
+    Issues: "6671 6682"
