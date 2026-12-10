@@ -1,0 +1,5 @@
+kind: Changed
+body: SiteArticle sets its meta line in the article's sans face at the small size and muted ink, so a byline reads as prose; drop any wrapper that only undid the monospace face.
+time: 2026-12-10T09:36:14.404667+01:00
+custom:
+    Issues: "6443"
