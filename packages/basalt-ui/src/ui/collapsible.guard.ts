@@ -1,4 +1,4 @@
-import type { CollapsibleContentProps, CollapsibleTriggerProps } from './collapsible'
+import type { CollapsibleContentProps } from './collapsible'
 
 /**
  * Hand-authored guard for `collapsible` (docs/v3/ARCHITECTURE.md 4.2). `requires` survives eject;
@@ -16,4 +16,4 @@ export const requires = (
 // @ts-expect-error keepMounted is a boolean, not a free string
 export const closedKeep: Pick<CollapsibleContentProps, 'keepMounted'> = { keepMounted: 'yes' }
 // @ts-expect-error a variant outside the union is a type error
-export const closedVariant: Pick<CollapsibleTriggerProps, 'variant'> = { variant: 'unknown' }
+export const closedVariant: import('./collapsible').CollapsibleTriggerProps = { variant: 'unknown' }
