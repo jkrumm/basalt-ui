@@ -150,7 +150,9 @@ type Frame = {
 }
 
 /** Clicks `id`'s button and reads each frame for 900 ms. */
-function frames(page: Page, id: string): Promise<Frame[]> {
+async function frames(page: Page, id: string): Promise<Frame[]> {
+  // The strip's buttons follow the first paint.
+  await page.raw.waitForSelector(button(id))
   return page.raw.evaluate(
     async ({ click, panel, surface, body }) => {
       ;(document.querySelector(click) as HTMLElement).click()

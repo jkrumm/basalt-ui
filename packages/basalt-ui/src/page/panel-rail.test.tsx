@@ -8,19 +8,25 @@
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, mock, test } from 'bun:test'
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
 import { useState } from 'react'
 import { persisted } from '../core/persisted'
 import { useControl } from '../core/use-control'
 import { SIZE_CLASSES } from '../tokens/size-classes'
 import { resolveAsideDocking } from './core/docking'
 import { installLayoutDoubles, resizeTo, restoreLayoutDoubles, setWidth } from './page.test-support'
-import { PanelRail, useRailLink } from './panel-rail'
+import { PanelRail, RAIL_CHROME, RAIL_SHEET, useRailLink } from './panel-rail'
 import type { PanelRailState, RailPanel } from './panel-rail'
 
 const originalMatchMedia = window.matchMedia
 let viewport = 1440
 
-beforeAll(installLayoutDoubles)
+beforeAll(async () => {
+  installLayoutDoubles()
+  // The chunks the frame asks for after its first paint: already here, so each test reads them at once.
+  await Promise.all([RAIL_CHROME.load(), RAIL_SHEET.load()])
+})
 afterAll(restoreLayoutDoubles)
 
 beforeEach(() => {
@@ -399,5 +405,96 @@ describe('PanelRail: below the medium size class', () => {
     viewport = SIZE_CLASSES.medium - 1
     render(<Harness state={store()} present="popup" />)
     expect(rail()).not.toBeNull()
+  })
+})
+
+describe('PanelRail: panels that arrive after mount', () => {
+  const native = HTMLElement.prototype.animate
+
+  afterEach(() => {
+    HTMLElement.prototype.animate = native
+  })
+
+  const rail = (panels: readonly RailPanel[], open: string) => (
+    <PanelRail aria-label="Panels" panels={panels} state={{ useValue: () => [open, () => {}] }}>
+      the table
+    </PanelRail>
+  )
+
+  // A remembered panel was stored; a linked one takes the stored one's place as the list arrives.
+  test.each([
+    ['remembered', 'topics'],
+    ['linked', ''],
+  ])('a panel %s open does not slide in when the list follows an empty one', (_, stored) => {
+    const animate = mock(() => ({}) as unknown as Animation)
+    HTMLElement.prototype.animate = animate as unknown as typeof native
+    setWidth(1280)
+    const { rerender } = render(rail([], stored))
+    expect(shown()).toEqual([])
+    rerender(rail(PANELS, 'topics'))
+    expect(shown()).toEqual(['topics'])
+    expect(animate).not.toHaveBeenCalled()
+  })
+})
+
+describe('PanelRail: stable hooks', () => {
+  test('a button takes the app’s data attributes, and each part keeps its slot name', () => {
+    const panels: readonly RailPanel[] = [
+      { ...PANELS[0]!, buttonAttributes: { 'data-testid': 'open-people' } },
+    ]
+    render(
+      <PanelRail
+        aria-label="Panels"
+        panels={panels}
+        state={{ useValue: () => ['people', () => {}] }}
+      >
+        the table
+      </PanelRail>,
+    )
+    expect(screen.getByTestId('open-people')).toBe(button('People'))
+    for (const slot of ['strip', 'panel', 'title', 'close', 'badge'])
+      expect(document.querySelectorAll(`[data-slot="panel-rail-${slot}"]`)).toHaveLength(1)
+  })
+})
+
+describe('PanelRail: what loads before the first paint', () => {
+  /** Every module `entry` reaches by a static value import, as a bundler's first chunk does. */
+  const reached = (entry: string): Set<string> => {
+    const seen = new Set<string>()
+    const walk = (file: string): void => {
+      if (seen.has(file)) return
+      seen.add(file)
+      const source = readFileSync(file, 'utf8')
+      for (const [, specifier] of source.matchAll(
+        /^(?:import|export)(?!\s+type\b)(?:[^'"]*?\bfrom)?\s*['"](\.[^'"]+)['"]/gm,
+      )) {
+        const base = join(dirname(file), specifier!)
+        walk(
+          [`${base}.ts`, `${base}.tsx`, join(base, 'index.ts')].find((path) => existsSync(path))!,
+        )
+      }
+    }
+    walk(entry)
+    return seen
+  }
+
+  test('the frame alone: no tips, badges, header, toolbar, scroll body or sheet', () => {
+    const files = reached(join(import.meta.dirname, 'panel-rail.tsx'))
+    const names = [...files].map((path) => relative(join(import.meta.dirname, '..'), path))
+    expect(names).toContain('page/core/docking.ts')
+    for (const later of [
+      'page/record-panel.tsx',
+      'page/core/panel-store.ts',
+      'core/persisted.ts',
+      'core/panel.tsx',
+      'ui/sheet.tsx',
+      'ui/tooltip.tsx',
+      'ui/badge.tsx',
+      'ui/toolbar.tsx',
+      'ui/scroll-area.tsx',
+      'ui/menu.tsx',
+      'ui/avatar.tsx',
+    ])
+      expect(names).not.toContain(later)
   })
 })

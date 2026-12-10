@@ -1,0 +1,5 @@
+kind: Added
+body: RailPanel takes buttonAttributes for its rail button, and PanelRail's panel title and close button carry the data-slot names panel-rail-title and panel-rail-close.
+time: 2026-12-10T23:40:08.684669+01:00
+custom:
+    Issues: "6677"
