@@ -39,7 +39,7 @@
     "repo:.claude/skills/basalt-v3-expression-design/references/copy.md": "a922eeeecc67f59822a0b705593d7bd9666cc7c4df404a721773c961ebc3ecd1",
     "repo:.claude/skills/basalt-v3-expression-design/references/encoding.md": "dd05a36bb4795804306f35e702819ef6130bbfb5562128538518364becfbe1f4",
     "repo:.claude/skills/basalt-v3-expression-design/references/forms.md": "0dc168c8ff2a9d897606ef6a82fc36b06a5b60d73b58faeae20484c1950f8ceb",
-    "repo:.claude/skills/basalt-v3-expression-design/references/gaps.md": "1dc5ec10ab1884328e1c920f77b357381987a3a6d1341c4f396436f479d27f53",
+    "repo:.claude/skills/basalt-v3-expression-design/references/gaps.md": "272864d5ab9bd68ebb2d56192ed31f8ade27334f9bf7ee0368e15c45a0df3b32",
     "repo:.claude/skills/basalt-v3-expression-design/references/ladder.md": "c5bdd6d81213782814fe008242ffb4a74bf7b7811ddb46cd7a9db5a49ebfe99c",
     "repo:.claude/skills/basalt-v3-expression-design/references/motion.md": "27ea027cc14abef2400435ba6f1ae74e51a6b590c8de80dd0b96e3ac7890caf5",
     "repo:.claude/skills/basalt-v3-expression-design/references/parts.md": "04fae172f9e53f9a2a8357774714f395d9d6427c1c6110b4c6eaee22167b7f1f",
@@ -47,7 +47,7 @@
     "repo:.claude/skills/basalt-v3-expression-design/references/state.md": "5656a8e50b0a551ba5c02d67a86b8057fc0ac7eb46a95028c9fbdc04ee9a9e68",
     "repo:.claude/skills/basalt-v3-expression-design/references/states.md": "d6a406366cf882820dcf711a73ad051affb808de4324567e6700a2dc15a9ee3a",
     "repo:.claude/skills/basalt-v3-expression-design/references/table.md": "319dca544bc2eb641100524d753230e432eb32e7aeeb3f9b8fec8c90770fa7a4",
-    "repo:.claude/skills/basalt-v3-expression-design/SKILL.md": "12a1d12e3da297321b0835cba7218b254e788d060eeba16e19c1e99bd8db8bbd"
+    "repo:.claude/skills/basalt-v3-expression-design/SKILL.md": "3e3ba856e13b6922850fb3f3dbe0680f5c76fa9425ee5ed96c5b580a988ef936"
   },
   "deepRender": [],
   "authoredContent": [],
