@@ -6,7 +6,7 @@ export type ProseDensity = 'article' | 'chat'
 export type ProseProps = {
   /** Typography density: `'article'` (16px/1.7, default) or `'chat'` (15px/1.55). */
   density?: ProseDensity
-  /** Cap the line length at `--basalt-measure` (54ch, about 70 characters). Default `true`. */
+  /** Cap the line length at `--basalt-measure`. Default `true`. */
   measure?: boolean
   children: ReactNode
   /** Layout only (`mt-6`). */
