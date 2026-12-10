@@ -449,17 +449,17 @@ export function PanelRail({
             )}
           >
             <div className="sticky top-(--basalt-rail-top) flex h-(--basalt-rail-h) flex-col">
-              <PanelHandle
-                panel={box}
-                min={MIN}
-                label={labels.resize}
-                onResize={width.resize}
-                // A room with nothing to resize stores nothing: its one width is the room's, not
-                // the reader's.
-                onCommit={(next) => {
-                  if (next === null || widest > MIN) width.commit(next)
-                }}
-              />
+              {/* A room with nothing to resize has no handle: its one width is the room's, not the
+                  reader's, so no key or double click there touches the remembered one. */}
+              {widest > MIN && (
+                <PanelHandle
+                  panel={box}
+                  min={MIN}
+                  label={labels.resize}
+                  onResize={width.resize}
+                  onCommit={width.commit}
+                />
+              )}
               <PanelHeader title={active.label} onClose={close} closeLabel={labels.close} />
               <ScrollArea ref={scroll} className={PANEL_BODY}>
                 <div className="relative">

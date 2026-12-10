@@ -344,20 +344,19 @@ describe('PanelRail: docking and width', () => {
 })
 
 describe('PanelRail: a room with nothing to resize', () => {
-  test('a key on the handle stores no width, so a wider room still opens at 400 px', () => {
-    setWidth(1000)
+  test('has no handle, keeps the remembered width, and takes it again once the room widens', () => {
     const state = store()
     render(<Harness state={state} />)
     fireEvent.click(button('Topics'))
-    const element = panel('Topics')!
-    expect(element.style.getPropertyValue('--basalt-rail-panel-w')).toBe('320px')
-    element.getBoundingClientRect = () => ({ width: 320 }) as DOMRect
+    const width = (): string => panel('Topics')!.style.getPropertyValue('--basalt-rail-panel-w')
+    panel('Topics')!.getBoundingClientRect = () => ({ width: 400 }) as DOMRect
     press(screen.getByRole('separator', { name: 'Resize panel' }), 'ArrowLeft')
+    expect(width()).toBe('416px')
+    resizeTo(1000)
+    expect(width()).toBe('320px')
+    expect(screen.queryByRole('separator', { name: 'Resize panel' })).toBeNull()
     resizeTo(1800)
-    cleanup()
-    setWidth(1800)
-    render(<Harness state={state} />)
-    expect(panel('Topics')!.style.getPropertyValue('--basalt-rail-panel-w')).toBe('400px')
+    expect(width()).toBe('416px')
   })
 })
 
