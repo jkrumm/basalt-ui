@@ -203,6 +203,7 @@
   "SiteCallToAction": "basalt-ui:apps/marketing/src/pages/index.astro",
   "SiteComparison": "basalt-ui:apps/marketing/src/pages/index.astro",
   "SiteFeature": "basalt-ui:apps/marketing/src/pages/index.astro",
+  "SitePhoneFrame": "basalt-ui:apps/playground-astro/site/pages/showcase.astro",
   "SiteHero": "basalt-ui:apps/marketing/src/pages/index.astro",
   "SiteQuestionList": "basalt-ui:apps/marketing/src/pages/index.astro",
   "SiteCodeBlock": "basalt-ui:apps/marketing/src/pages/index.astro",
