@@ -1,0 +1,5 @@
+{
+  "by": 80,
+  "consumer": "free-planning-poker's room selects PanelRail's title and close button by their data-slot names (Issue 5849), which the panel header the table's detail sheet shares now writes: 269125 B measured",
+  "repo": "free-planning-poker"
+}
