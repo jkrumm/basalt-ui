@@ -323,7 +323,7 @@ layout('StatGroup strip: ruled cells at 1800 and 390', () => {
 
 layout('StatCell with a figure and a status too wide for one line', () => {
   for (const viewport of VIEWPORTS) {
-    test(`at ${viewport.width} no figure is cut, the status drops under it and figures stay level`, async () => {
+    test(`at ${viewport.width} no figure is cut, the status gives way and figures stay level`, async () => {
       const page = await open(viewport)
       const cells = await page.raw.evaluate(() =>
         [
@@ -332,8 +332,11 @@ layout('StatCell with a figure and a status too wide for one line', () => {
           const box = cell.getBoundingClientRect()
           const figure = cell.querySelector<HTMLElement>('[data-basalt-figure]')!
           const f = figure.getBoundingClientRect()
-          const s = cell.querySelector('[data-slot="stat-status"]')?.getBoundingClientRect()
+          const status = cell.querySelector<HTMLElement>('[data-slot="stat-status"]')
+          const s = status?.getBoundingClientRect()
           return {
+            statusCut: status === null ? 0 : status.scrollWidth - status.clientWidth,
+            statusHeight: s?.height ?? 0,
             cut: figure.scrollWidth - figure.clientWidth,
             line: box.top,
             // The middle, not the top: a status cell's figure box is the whole line, a bare one its text.
@@ -346,14 +349,21 @@ layout('StatCell with a figure and a status too wide for one line', () => {
       expect(cells).toHaveLength(4)
       for (const [i, cell] of cells.entries()) {
         expect(cell.cut, `cell ${i} figure is truncated`).toBeLessThanOrEqual(0)
+        expect(cell.statusCut, `cell ${i} status is truncated`).toBeLessThanOrEqual(0)
         expect(cell.past, `cell ${i} status past the cell`).toBeLessThanOrEqual(TOLERANCE)
         for (const other of cells.filter((c) => c.line === cell.line))
           near(cell.figureMid, other.figureMid, `cell ${i} figure is level with its line`)
       }
       expect(cells[1]!.below, 'a short status stays beside the figure').toBe(false)
-      // Four 12 rem tracks at 1440: "Up" and "checked < 1 min ago" do not share one.
-      if (viewport === DESKTOP_1440)
-        expect(cells[0]!.below, 'a long status drops under the figure').toBe(true)
+      // Four 12 rem tracks at 1440: "Up" and "checked < 1 min ago" do not fit one line of text.
+      if (viewport === DESKTOP_1440) {
+        expect(cells[0]!.below, 'the status wraps beside a short figure').toBe(false)
+        expect(cells[0]!.statusHeight, 'the status takes two lines').toBeGreaterThan(20)
+        expect(cells[0]!.statusHeight, 'which the track holds already').toBeLessThanOrEqual(28)
+        expect(cells[2]!.below, 'with little room left the status drops under the figure').toBe(
+          true,
+        )
+      }
     })
   }
 })

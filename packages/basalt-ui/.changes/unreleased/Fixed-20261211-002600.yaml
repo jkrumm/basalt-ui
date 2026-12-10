@@ -1,5 +1,5 @@
 kind: Fixed
-body: 'StatCell never cuts its figure for a status: a status too wide to sit beside it drops under it and wraps'
+body: 'StatCell never cuts its figure for a status: a status too wide to sit beside it wraps there, or drops under it where little room is left'
 time: 2026-12-11T00:26:00.000000+01:00
 custom:
     Issues: "6670"
