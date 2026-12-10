@@ -170,10 +170,7 @@ export const common = {
   'common.selectedCount': (f, n) => `${f.number(n)} selected`,
   'common.couldNotLoad': (_f, noun) => {
     const label = String(noun).trim()
-    // The title keeps its casing: a name ("Cloudflare") cannot be told from a sentence word.
-    // A title that already closes on a mark ("Why?") keeps that mark alone: no second period.
-    if (!label) return 'Could not load.'
-    return /[.?!…]$/.test(label) ? `Could not load ${label}` : `Could not load ${label}.`
+    return label ? `Could not load ${label}${/\p{P}$/u.test(label) ? '' : '.'}` : 'Could not load.'
   },
   'common.retryOn': (_f, noun) => {
     const label = String(noun).trim()

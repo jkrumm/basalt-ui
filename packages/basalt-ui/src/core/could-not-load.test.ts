@@ -20,6 +20,9 @@ describe('couldNotLoad', () => {
       plainMessages(common)('common.couldNotLoad', 'Is this month running faster than usual?'),
     ).toBe('Could not load Is this month running faster than usual?')
     expect(plainMessages(common)('common.couldNotLoad', 'Revenue.')).toBe('Could not load Revenue.')
+    expect(plainMessages(common)('common.couldNotLoad', 'Revenue (USD)')).toBe(
+      'Could not load Revenue (USD)',
+    )
   })
 
   test('a missing or blank label is the bare title', () => {
