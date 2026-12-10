@@ -107,6 +107,44 @@ export const movingBoard: ReactElement = (
   />
 )
 
+const lanes = [{ id: 'core', label: 'Core' }] as const
+
+export const boardWithRows: ReactElement = (
+  <Board
+    label="Issues"
+    columns={columns}
+    items={items}
+    rows={lanes}
+    rowOf={() => 'core'}
+    onMove={(move) => move.to}
+    card={(issue, move) => <KanbanCard {...issue} move={move} />}
+  />
+)
+
+export const rowsWithoutRowOf: ReactElement = (
+  // @ts-expect-error rows need rowOf, which says which row a card sits in
+  <Board
+    label="Issues"
+    columns={columns}
+    items={items}
+    rows={lanes}
+    move="static"
+    card={(issue: Issue) => <KanbanCard {...issue} move="static" />}
+  />
+)
+
+export const rowOfWithoutRows: ReactElement = (
+  // @ts-expect-error rowOf without rows names no row
+  <Board
+    label="Issues"
+    columns={columns}
+    items={items}
+    rowOf={() => 'core'}
+    move="static"
+    card={(issue: Issue) => <KanbanCard {...issue} move="static" />}
+  />
+)
+
 export const staticWithMove: ReactElement = (
   // @ts-expect-error a read-only board moves nothing, so it takes no onMove
   <Board
