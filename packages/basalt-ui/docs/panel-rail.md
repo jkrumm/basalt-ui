@@ -5,7 +5,7 @@ never when: 'the screen sits in `AppShell` or a page has one inspector (`PageAsi
 instead: [PageAside, Dock, Peek]
 subpath: basalt-ui/page
 peers: []
-slots: [panel-rail, panel-rail-panel, panel-rail-strip]
+slots: [panel-rail, panel-rail-badge, panel-rail-close, panel-rail-marker, panel-rail-panel, panel-rail-strip, panel-rail-title]
 ---
 
 # PanelRail
