@@ -2,8 +2,8 @@
  * The ratchet: a ceiling goes down freely and up only with a named reason. Each row's ceiling is its
  * `ceiling` literal plus its raise files (`raises.ts`). Every area file and raise directory is compared
  * with its `origin/master` version; a row whose ceiling rose needs raise files added since, whose
- * `by` cover the rise, each with a consumer and a repo other than argo (docs/v3/concepts/
- * migration-release.md § 10). No base file (a new area, no `origin/master` ref) passes.
+ * `by` cover the rise, each with a consumer and a repo other than argo, or argo with its plan row
+ * (docs/v3/concepts/migration-release.md § 10). No base file (a new area, no `origin/master` ref) passes.
  */
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

@@ -1,6 +1,6 @@
 /**
  * The raise files: how a ceiling goes up. A raise is one JSON file, `raises/<row id>/<name>.json`
- * holding `{ "by", "consumer", "repo" }`, and a row's ceiling is its `ceiling` literal plus the `by`
+ * holding `{ "by", "consumer", "repo" }` (plus `row` when the repo is argo), and a row's ceiling is its `ceiling` literal plus the `by`
  * of every file under its id. A branch that grows a row adds its own file and edits no shared line,
  * so two branches that grow the same row rebase over each other with no conflict and no re-measure.
  */
@@ -74,6 +74,9 @@ export function gitBaseRaises(
   return files
 }
 
+/** The factory plan row of an Argo gap, as the plan names it. */
+const ARGO_ROW = /^argo:[a-z0-9]+(-[a-z0-9]+)*$/
+
 /** A raise file's entry, or why it is not one. */
 export function parseRaise(text: string): Raise | string {
   let raw: unknown
@@ -82,14 +85,15 @@ export function parseRaise(text: string): Raise | string {
   } catch {
     return 'is not JSON'
   }
-  const { by, consumer, repo } = (raw ?? {}) as Record<string, unknown>
+  const { by, consumer, repo, row } = (raw ?? {}) as Record<string, unknown>
   if (typeof by !== 'number' || !Number.isInteger(by) || by <= 0)
     return 'its `by` is not a positive integer'
   if (typeof consumer !== 'string' || consumer.trim() === '') return 'names no consumer'
   if (typeof repo !== 'string' || repo.trim() === '') return 'names no repo'
-  if (repo.trim().toLowerCase() === 'argo')
-    return 'names argo; a raise needs a consumer outside argo'
-  return { by, consumer, repo }
+  if (repo.trim().toLowerCase() !== 'argo') return { by, consumer, repo }
+  if (typeof row !== 'string' || !ARGO_ROW.test(row))
+    return 'names argo with no plan row; add `row`: "argo:<row id>", or name a consumer outside argo'
+  return { by, consumer, repo, row }
 }
 
 /** The valid entries of one row's raise files, by file name; an invalid file adds nothing. */

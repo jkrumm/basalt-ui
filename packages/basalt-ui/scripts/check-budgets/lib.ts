@@ -35,12 +35,14 @@ export type RowDef = {
  * The one way a ceiling goes up: a file `raises/<row id>/<name>.json` (`raises.ts`), which adds `by`
  * to the row's `ceiling`. The file is the merge boundary: two branches that grow one row add two
  * files, so they rebase without a conflict. `repo` names a consumer repo other than argo (95 of 124
- * 2.x values named argo).
+ * 2.x values named argo); an owner-decided argo gap names argo and its plan row in `row`.
  */
 export type Raise = {
   readonly by: number
   readonly consumer: string
   readonly repo: string
+  /** `argo:<row id>`, required when `repo` is argo. */
+  readonly row?: string
 }
 
 /** What an area file exports. */
