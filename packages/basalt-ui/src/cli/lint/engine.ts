@@ -4,9 +4,8 @@
  * `Finding` shape comes out, so the verb, the hook and `--stats` never read a tool's raw output.
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import plugin from '../../lint'
 import { checkTokens } from '../../lint/check-tokens'
@@ -14,6 +13,7 @@ import { tableOf } from '../../lint/factory'
 import { LINTABLE } from '../../lint/lintable'
 import { holdsReactRules, isManagedRuleId, isTranslated } from '../../lint/preset'
 import { presetInput } from '../../lint/rule-table'
+import { rootRelative } from '../file-name'
 import { readManifest } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
 import { findManifestAbove } from '../install-root'
@@ -131,12 +131,6 @@ function spawn(bin: string, args: string[], cwd: string): Run {
 }
 
 const posix = (path: string): string => path.replaceAll('\\', '/')
-
-/** oxlint's name for a file as an install-relative path; a JetBrains terminal names it `file://` with symlinks resolved. */
-function rootRelative(root: string, filename: string): string {
-  if (!filename.startsWith('file:')) return posix(filename)
-  return posix(relative(realpathSync(root), realpathSync(fileURLToPath(filename))))
-}
 
 /** oxlint reports `basalt(color-literal)`; the dialect everywhere else is `basalt/color-literal`. */
 function normalizeId(code: string | undefined): string {

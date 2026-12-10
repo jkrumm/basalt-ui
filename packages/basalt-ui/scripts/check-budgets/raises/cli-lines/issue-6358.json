@@ -1,0 +1,5 @@
+{
+  "by": 21,
+  "consumer": "basalt-ui shot detect --lint in a JetBrains terminal (Issue 6358): oxlint names each file as a file:// URL there, so the shot lint findings carried a URL anchor and cite that matched no file; the one root-relative normaliser moves to cli/file-name.ts (+15 lines), engine.ts and shot/detect.ts use it (+21 net with the detect read and test wiring)",
+  "repo": "basalt-ui"
+}

@@ -31,6 +31,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
+import { rootRelative } from '../file-name'
+
 import { LAST_SHOT, PAGE_ANCHOR, SHOT_METRICS, parseViewport } from './types'
 import type { AnchorMetrics, Scale, ShotMetrics, Sides } from './types'
 import { countFacts } from './facts'
@@ -399,13 +401,19 @@ function readMetrics(path: string): ShotMetrics {
   return { ...m, scale: Array.isArray(m.scale) ? m.scale : [] } as ShotMetrics
 }
 
-function readLint(path: string): LintReport {
+/** An oxlint report read for `root`: a file named as a `file:` URL reads as the same root-relative path a plain name does. */
+function readLint(path: string, root: string): LintReport {
   const report = readJson(path, '--lint file') as Partial<LintReport> | null
   if (!report || !Array.isArray(report.diagnostics))
     throw new DetectError(
       `--lint file ${path} is not an oxlint JSON report (no "diagnostics" array)`,
     )
-  return report as LintReport
+  return {
+    ...report,
+    diagnostics: report.diagnostics.map((d) =>
+      d.filename === undefined ? d : { ...d, filename: rootRelative(root, d.filename) },
+    ),
+  } as LintReport
 }
 
 /** The out dir to read: `--out`, else the last round's (`.basalt/last-shot.json`). */
@@ -528,7 +536,10 @@ export async function detect(
     const facts = values.facts === undefined ? [] : factsOf(resolve(cwd, values.facts), cwd)
     const findings = metrics
       ? sortFindings([
-          ...detectFindings(metrics, values.lint ? readLint(resolve(cwd, values.lint)) : undefined),
+          ...detectFindings(
+            metrics,
+            values.lint ? readLint(resolve(cwd, values.lint), cwd) : undefined,
+          ),
           ...facts,
         ])
       : facts
