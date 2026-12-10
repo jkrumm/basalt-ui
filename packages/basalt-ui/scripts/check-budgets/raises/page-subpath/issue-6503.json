@@ -1,0 +1,5 @@
+{
+  "by": 90,
+  "consumer": "software-factory's console prints an upstream snapshot's age by hand (capacity/account-detail.tsx: `read <age>` from view.health.at); useFreshness and RefreshButton now carry a data time and a stale state. Argo's Garmin page asked for it and no app outside Argo reads dataAt yet (Issue 6503)",
+  "repo": "software-factory"
+}
