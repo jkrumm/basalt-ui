@@ -1,0 +1,5 @@
+{
+  "by": 101,
+  "consumer": "free-planning-poker's check-fast spends most of its slot time in cn()'s class merge (about 13 % of CPU in its room tests); cn() now caches the merged class string per input, bounded at 512 entries (Issue 6431)",
+  "repo": "free-planning-poker"
+}

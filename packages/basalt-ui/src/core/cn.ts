@@ -7,7 +7,7 @@ import { CN_THEME } from './cn-theme'
  * Class merge: `clsx`, then a conflict-aware drop of Tailwind 4 utilities. One function over one
  * conflict table (`resolveGroup` + `OVERRIDES`), written without `tailwind-merge`: the table
  * knows this theme, so `text-display` (size) and `text-red-500` (color) both survive. To flip
- * `cn` to bare `clsx` (docs/v3/ARCHITECTURE.md F6), change `cn`'s last line to `return joined`.
+ * `cn` to bare `clsx` (docs/v3/ARCHITECTURE.md F6), return `joined` where `cn` calls `merge`.
  */
 export type { ClassValue }
 
@@ -406,9 +406,32 @@ function merge(joined: string): string {
   return kept.toReversed().join(' ')
 }
 
+/** Merged result per joined input, least recently used first. A render repeats the same strings. */
+const MERGE_CACHE_LIMIT = 512
+const mergeCache = new Map<string, string>()
+let mergeMisses = 0
+
 export function cn(...inputs: ClassValue[]): string {
   const joined = clsx(inputs)
-  return merge(joined)
+  const cached = mergeCache.get(joined)
+  if (cached !== undefined) {
+    mergeCache.delete(joined)
+    mergeCache.set(joined, cached)
+    return cached
+  }
+  mergeMisses++
+  const merged = merge(joined)
+  if (mergeCache.size >= MERGE_CACHE_LIMIT) {
+    const oldest = mergeCache.keys().next().value
+    if (oldest !== undefined) mergeCache.delete(oldest)
+  }
+  mergeCache.set(joined, merged)
+  return merged
+}
+
+/** @internal Test seam: entries the merge cache holds, and inputs it had to merge since load. */
+export function cnCacheStats(): { size: number; misses: number } {
+  return { size: mergeCache.size, misses: mergeMisses }
 }
 
 /** A custom property name, `--x`. */
