@@ -47,6 +47,10 @@ STOCK="$PKG/tests/fixtures/stock/create-vite-react-ts"
 # bun extracts each warm install into $TMPDIR and never removes it: keep the extractions in this run's scratch.
 RUN_TMP=$(mktemp -d)
 export BUN_TMPDIR="$RUN_TMP"
+# A fresh install resolves under a three-day release cooldown, so the gate grades the artifact and not a
+# transitive release of minutes ago (`@astrojs/vite-plugin-astro` 0.1.5 broke the pinned astro 7.4.13).
+printf '[install]\nminimumReleaseAge = 259200\nminimumReleaseAgeExcludes = ["basalt-ui", "basalt-config", "basalt-server"]\n' >"$RUN_TMP/.bunfig.toml"
+export XDG_CONFIG_HOME="$RUN_TMP"
 APP=$(mktemp -d)
 ODD=$(mktemp -d)
 SITE=$(mktemp -d)
