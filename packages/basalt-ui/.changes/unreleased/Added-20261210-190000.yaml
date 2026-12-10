@@ -1,0 +1,5 @@
+kind: Added
+body: '`PanelRail` from `basalt-ui/page`: the frame of a screen with an icon rail and one panel at a time. The panel is the window less the bar, pushes the screen from a room of 1280 px and floats below it, resizes from 320 to 560 px, and is a bottom sheet on a phone; `useRailLink` lays a `?panel=` link over the remembered panel.'
+time: 2026-12-10T19:00:00+01:00
+custom:
+    Issues: "5848"
