@@ -9,9 +9,10 @@
     text-wrap: pretty;
     overflow-wrap: break-word;
   }
-  :where(
-    .basalt-prose :is(p, ul, ol, dl, blockquote, pre, figure, table, hr, details, [data-wide])
-  ) {
+  :where(.basalt-prose :is(p, ul, ol, dl, blockquote, pre, figure, table, hr, details)) {
+    margin-block: var(--basalt-rhythm-2) 0;
+  }
+  :where(.basalt-prose [data-wide]) {
     margin-block: var(--basalt-rhythm-2) 0;
   }
   :where(.basalt-prose :is(h2, h3, h4)) {
@@ -115,8 +116,8 @@
     background-color: var(--basalt-card);
   }
   :where(.basalt-prose :is(code, kbd, samp)) {
-    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- sized against the text around it */
-    font-size: 0.875em;
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- one step under the text around it, its own size once that text is already small */
+    font-size: max(0.875em, min(1em, var(--basalt-text-sm)));
     padding: calc(var(--basalt-space) * 0.5) calc(var(--basalt-space) * 1.5);
     border-radius: var(--basalt-radius-chip);
     background-color: var(--basalt-card);
