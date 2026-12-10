@@ -2,6 +2,7 @@ import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 import { detect, detectFindings, scoreOf } from './detect'
 import type { Finding } from './detect'
@@ -614,6 +615,37 @@ describe('detect command', () => {
     } finally {
       err.mockRestore()
     }
+  })
+
+  test('--lint names a file the same as a plain path when oxlint printed a file URL', async () => {
+    const { cwd, out } = setup()
+    mkdirSync(join(cwd, 'src'))
+    writeFileSync(join(cwd, 'src', 'a.tsx'), '')
+    const lint = join(cwd, 'lint.json')
+    const report = (filename: string) =>
+      JSON.stringify({
+        diagnostics: [
+          {
+            message: 'm',
+            code: 'basalt(card-inset)',
+            severity: 'error',
+            filename,
+            labels: [{ span: { line: 3, column: 5 } }],
+          },
+        ],
+      })
+    const findingsOf = () =>
+      (JSON.parse(readFileSync(join(out, 'detect.json'), 'utf8')) as { findings: Finding[] })
+        .findings
+    writeFileSync(lint, report('src/a.tsx'))
+    expect((await run(['--out', out, '--lint', lint], cwd)).code).toBe(2)
+    const plain = findingsOf()
+    writeFileSync(lint, report(pathToFileURL(join(cwd, 'src', 'a.tsx')).href))
+    expect((await run(['--out', out, '--lint', lint], cwd, 1)).code).toBe(2)
+    expect(findingsOf()).toEqual(plain)
+    expect(plain).toContainEqual(
+      expect.objectContaining({ anchor: 'src/a.tsx', cite: 'src/a.tsx:3:5' }),
+    )
   })
 
   test('without --out it follows .basalt/last-shot.json', async () => {
