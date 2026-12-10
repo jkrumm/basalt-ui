@@ -123,3 +123,17 @@ layout('the clip reads each axis on its own and skips display: contents', () => 
     expect(m.overlaps?.[0]).toContain('span.b')
   })
 })
+
+const RAIL =
+  '<!doctype html><meta charset="utf-8"><style>\n  #root { position: relative; width: 400px; height: 60px; font: 14px/20px sans-serif; }\n  details { position: absolute; left: 0; top: 0; white-space: nowrap; }\n  summary { display: none; }\n  .rail::details-content { content-visibility: visible; }\n  .shut { top: 30px; }\n  .over { position: absolute; left: 10px; white-space: nowrap; }\n</style>\n<div id="root">\n  <details class="rail"><summary>s</summary><span class="a">aaa</span></details>\n  <details class="shut"><summary>s</summary><span class="gone">ccc</span></details>\n  <span class="over" style="top: 0">bbb</span>\n  <span class="over" style="top: 30px">ddd</span>\n</div>'
+
+layout('a closed details whose content the page shows is read', () => {
+  test('the shown rail overlaps the text on it; a shut disclosure does not', async () => {
+    const page = await openDocument(RAIL, DESKTOP)
+    const handle = await page.raw.$('#root')
+    const m = finishMeasurement(await page.raw.evaluate(measureAnchor, handle as never))
+    expect(m.overlaps ?? []).toHaveLength(1)
+    expect(m.overlaps?.[0]).toContain('span.a')
+    expect(m.overlaps?.[0]).toContain('span.over')
+  })
+})

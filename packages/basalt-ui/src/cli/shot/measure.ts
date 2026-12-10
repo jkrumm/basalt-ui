@@ -96,14 +96,20 @@ export function measureAnchor(root: Element): Reading {
     }
     return false
   }
-  // A closed `details` paints only its summary: the rest of its content has boxes but no pixels.
+  // A closed `details` paints only its summary: the rest of its content has boxes but no pixels, unless the page
+  // shows it through `::details-content` (a rail on a wide layout).
   const closed = (el: Element): boolean => {
     for (
       let at = el.parentElement, from: Element = el;
       at !== null && at !== root;
       from = at, at = at.parentElement
     )
-      if (at.tagName === 'DETAILS' && !at.hasAttribute('open') && from.tagName !== 'SUMMARY')
+      if (
+        at.tagName === 'DETAILS' &&
+        !at.hasAttribute('open') &&
+        from.tagName !== 'SUMMARY' &&
+        getComputedStyle(at, '::details-content').contentVisibility !== 'visible'
+      )
         return true
     return false
   }
