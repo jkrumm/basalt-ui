@@ -1,0 +1,5 @@
+kind: Fixed
+body: A linked or pressable StatCell lifts its surface on hover, so its hover frame differs from rest; an inert cell is unchanged.
+time: 2026-12-10T17:38:30+01:00
+custom:
+    Issues: "6578"

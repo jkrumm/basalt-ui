@@ -182,10 +182,13 @@ export function StatCell(props: StatCellProps): ReactElement {
   const hidden = srText === undefined ? undefined : true
   const spans = meter !== undefined || chart !== undefined || rows.length > 0
   const body = resolved.body
+  const targeted = href !== undefined || onClick !== undefined
   const root = cn(
     // `isolate`: the cell's raised action stacks inside it, never over a sticky page bar.
     'relative isolate grid min-w-0 grid-cols-1',
     variant === null && 'grid-rows-[repeat(10,auto)]',
+    // A linked or pressable cell lifts its surface on hover: its stretched target is the whole cell.
+    targeted && 'hover:bg-accent',
     variant === 'strip' && STRIP_CELL,
     variant === 'cards' && 'row-span-10 mb-3 grid-rows-subgrid',
     variant === 'tiles' && 'row-span-10 mb-3 grid-rows-subgrid rounded-card bg-inset px-4 py-3',
@@ -327,7 +330,6 @@ export function StatCell(props: StatCellProps): ReactElement {
     role: 'group',
     'aria-label': title,
   } as const
-  const targeted = href !== undefined || onClick !== undefined
   const element = {
     ...common,
     // Read from the props, so the group's lines hold in every phase.
