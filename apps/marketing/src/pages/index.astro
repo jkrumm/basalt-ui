@@ -40,7 +40,7 @@ const themes = { light: lightTheme, dark: 'github-dark' } as const
       </div>
     </SiteFeature>
     <SiteFeature title={BENTO.code.title} description={BENTO.code.description} span="wide">
-      <SiteCodeBlock copyLabel={LABELS.copy} copiedLabel={LABELS.copied}>
+      <SiteCodeBlock caption="src/pages/index.astro" copyLabel={LABELS.copy} copiedLabel={LABELS.copied}>
         <Code code={BLOCKS_SNIPPET} lang="astro" themes={themes} defaultColor={false} />
       </SiteCodeBlock>
     </SiteFeature>

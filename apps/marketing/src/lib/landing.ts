@@ -82,8 +82,8 @@ export const COMPARISON = {
 } as const;
 
 export const QUESTIONS = {
-  title: "Questions",
-  description: "What people ask before they put basalt on a content site.",
+  title: "Questions about content sites",
+  description: "What people ask before they put basalt on one.",
   items: [
     {
       id: "javascript",
