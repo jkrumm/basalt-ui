@@ -44,7 +44,8 @@ const CHART_HEIGHT = 28
 const ROW_TREND_HEIGHT = 16
 
 // One class string per track, written out so the scanner sees each. The figure's 4 px top padding keeps its text box (taller than its line at the display size) clear of the caption above. A track holds one fixed height
-// whatever the phase, so a loading, empty or error cell is exactly as tall as a ready one. The figure
+// whatever the phase, so a loading, empty or error cell is exactly as tall as a ready one, except where
+// text wraps (a status dropped under its figure, a solo cause, a long base label). The figure
 // is the card hero's size from `@regular` and a step down in a narrow container, where two cells
 // share a line.
 const T_CAPTION = 'row-start-1 flex h-4 min-w-0 items-center gap-1'
