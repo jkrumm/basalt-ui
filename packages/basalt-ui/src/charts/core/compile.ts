@@ -8,7 +8,7 @@
 import { headerDay, readoutClock } from '../chart-dates'
 import { dateTickFormat, utcAxisDate } from '../date-tick-format'
 import { crosshair } from '@tanstack/charts/crosshair'
-import { yPinOn } from './right-pin'
+import { yChipAtPoint, yPinOn } from './right-pin'
 import { decorative } from '@tanstack/charts/mark/decorative'
 import { dot } from '@tanstack/charts/dot'
 import { rect } from '@tanstack/charts/rect'
@@ -3345,7 +3345,9 @@ export function compileCartesian<T, X extends ChartX>(
           ...offScale,
           ...stackCaps,
           ...valueLabels.marks,
-          ...(guide === null ? [] : [yPinOn(rightAlone(input, axes), crosshair(guide))]),
+          ...(guide === null
+            ? []
+            : [yPinOn(rightAlone(input, axes), yChipAtPoint(crosshair(guide)))]),
         ],
         scales: buildScales({
           input: laid,

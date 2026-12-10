@@ -1,6 +1,7 @@
 /**
- * The engine draws the crosshair's y value label left of the plot only. A lone y axis on the right
- * (`y.side: 'right'`) needs it beside its ticks, so this mark moves the label the engine built.
+ * What basalt changes about the crosshair the engine built: a lone y axis on the right
+ * (`y.side: 'right'`) needs the y value label beside its ticks, not left of the plot, and a bar below
+ * zero needs the label to read its own end.
  */
 import type { crosshair } from '@tanstack/charts/crosshair'
 import { measureChartText } from '../text-measure'
@@ -14,6 +15,8 @@ type ResolveContext = Parameters<FocusGuide['resolve']>[0]
 
 /** The air the label keeps from the surface's right edge, px: the engine's own clamp. */
 const EDGE_INSET = 2
+/** Two heights this close are one, px. */
+const SAME_PX = 0.5
 
 /** The y value label (and its halo) of a resolved guide, moved right of the plot, inside the surface. */
 export function pinRight(node: GuideNode, guide: ResolveContext['guide']): GuideNode {
@@ -36,9 +39,11 @@ export function pinRight(node: GuideNode, guide: ResolveContext['guide']): Guide
   }
 }
 
-/** `mark` as built, or with its y label on the right side of the plot. */
-export function yPinOn(right: boolean, mark: Mark): Mark {
-  if (!right) return mark
+/** `mark` with every focus guide's `resolve` replaced by `wrap` of it. */
+function wrapResolve(
+  mark: Mark,
+  wrap: (resolve: FocusGuide['resolve']) => FocusGuide['resolve'],
+): Mark {
   return {
     ...mark,
     initialize: (context) => {
@@ -51,16 +56,38 @@ export function yPinOn(right: boolean, mark: Mark): Mark {
           if (focusGuides === undefined) return rendered
           return {
             ...rendered,
-            focusGuides: focusGuides.map((guide) => ({
-              ...guide,
-              resolve: (resolveContext) => {
-                const node = guide.resolve(resolveContext)
-                return node === undefined ? undefined : pinRight(node, resolveContext.guide)
-              },
-            })),
+            focusGuides: focusGuides.map((guide) => ({ ...guide, resolve: wrap(guide.resolve) })),
           }
         },
       }
     },
   }
+}
+
+/** `mark` as built, or with its y label on the right side of the plot. */
+export function yPinOn(right: boolean, mark: Mark): Mark {
+  if (!right) return mark
+  return wrapResolve(mark, (resolve) => (context) => {
+    const node = resolve(context)
+    return node === undefined ? undefined : pinRight(node, context.guide)
+  })
+}
+
+/**
+ * The engine reads an interval's y chip off its `y2` end. A stacked bar below zero ends at `y1`
+ * (its `y2` is the baseline or the segment above), so the chip would read `0` at the bar's foot.
+ * Where the focused point stands on `y1`, the chip reads that end.
+ */
+export function atOwnEnd(context: ResolveContext): ResolveContext {
+  const { focus, guide } = context
+  const point = focus?.primary
+  if (!focus || point?.yInterval !== 'difference' || point.y1Value === undefined) return context
+  const y1 = guide.projectY?.(point.y1Value)
+  if (y1 === undefined || Math.abs(y1 - point.y) >= SAME_PX) return context
+  return { ...context, focus: { ...focus, primary: { ...point, y2Value: point.y1Value } } }
+}
+
+/** `mark` with its y chip reading the value at the height it stands at. */
+export function yChipAtPoint(mark: Mark): Mark {
+  return wrapResolve(mark, (resolve) => (context) => resolve(atOwnEnd(context)))
 }
