@@ -39,27 +39,18 @@ export function SiteToc({
 }
 
 // Written as the part's own `<style>`, not a utility class: a site's CSS minifier (Lightning CSS 1.33)
-// warns on the unknown `:target-current` as a typo. Unlayered, so it wins over the link's resting classes.
+// warns on the unknown `:target-current` as a typo. Unlayered, so it wins over the `site-toc` utility.
 const CURRENT_SECTION =
-  '[data-slot=toc-list] a:target-current{color:var(--basalt-ink);border-color:var(--basalt-ink)}'
+  '.site-toc a:target-current{color:var(--basalt-ink);border-color:currentColor}'
 
 export function TocList({ entries }: { entries: readonly TocEntry[] }): ReactElement {
   return (
     <>
       <style>{CURRENT_SECTION}</style>
-      <ul
-        data-slot="toc-list"
-        className="flex flex-col border-s border-border [scroll-target-group:auto]"
-      >
+      <ul className="site-toc">
         {entries.map((entry) => (
           <li key={entry.id}>
-            <a
-              href={`#${entry.id}`}
-              className={cn(
-                'focus-ring -ms-px block border-s border-transparent py-1 ps-3 text-sm text-muted-foreground no-underline hover:border-foreground hover:text-foreground',
-                entry.level >= 3 && 'ps-6',
-              )}
-            >
+            <a href={`#${entry.id}`} data-sub={entry.level >= 3 ? '' : undefined}>
               {entry.label}
             </a>
           </li>

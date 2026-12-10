@@ -1,0 +1,5 @@
+kind: Fixed
+body: SiteNav marks the current page in neutral ink, not with the brand accent.
+time: 2026-12-10T09:38:02.252607+01:00
+custom:
+    Issues: "6441"

@@ -27,18 +27,9 @@ export type SiteNavProps = {
 function Node({ node }: { node: SiteNavNode }): ReactElement {
   const row =
     node.href === undefined ? (
-      <span className="block py-1 font-medium text-foreground">{node.label}</span>
+      <span>{node.label}</span>
     ) : (
-      <a
-        href={node.href}
-        {...(node.current === true && { 'aria-current': 'page' as const })}
-        className={cn(
-          'focus-ring -ms-px block border-s border-transparent py-1 ps-3 text-sm no-underline',
-          node.current === true
-            ? 'border-brand font-medium text-foreground'
-            : 'text-muted-foreground hover:border-foreground hover:text-foreground',
-        )}
-      >
+      <a href={node.href} aria-current={node.current === true ? 'page' : undefined}>
         {node.label}
       </a>
     )
@@ -46,7 +37,7 @@ function Node({ node }: { node: SiteNavNode }): ReactElement {
     <li>
       {row}
       {node.items !== undefined && node.items.length > 0 && (
-        <ul className="ms-3 flex flex-col border-s border-border">
+        <ul>
           {node.items.map((child) => (
             <Node key={child.href ?? child.label} node={child} />
           ))}
@@ -73,15 +64,11 @@ function Node({ node }: { node: SiteNavNode }): ReactElement {
  */
 export function SiteNav({ groups, className }: SiteNavProps): ReactElement {
   return (
-    <div data-slot="site-nav" className={cn('flex flex-col gap-6', className)}>
+    <div data-slot="site-nav" className={cn('site-links', className)}>
       {groups.map((group) => (
-        <div key={group.title ?? group.links[0]?.label} className="flex flex-col gap-2">
-          {group.title !== undefined && (
-            <p className="font-mono text-micro tracking-wider text-faint uppercase">
-              {group.title}
-            </p>
-          )}
-          <ul className="flex flex-col border-s border-border">
+        <div key={group.title ?? group.links[0]?.label}>
+          {group.title !== undefined && <p>{group.title}</p>}
+          <ul>
             {group.links.map((node) => (
               <Node key={node.href ?? node.label} node={node} />
             ))}

@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { Prose } from '../page/prose'
-import { Glyph } from './glyphs'
 import { TocList, tocEntries } from './toc'
 import type { SiteLink, Slot, TocEntry } from './types'
 
@@ -35,18 +34,23 @@ const WIDE_CENTERED =
   '@[64rem]:**:data-wide:w-[min(60rem,100cqi-3rem)] @[64rem]:**:data-wide:ms-[calc((100%-min(60rem,100cqi-3rem))/2)]'
 const WIDE_BESIDE_NAV = '@[80rem]:**:data-wide:w-[calc(100%+17rem)]'
 
-function Disclosure({ label, children }: { label: string; children: Slot }): ReactElement {
+/** One list in a closed `<details>`; its utility draws it as a rail on a wide layout. */
+function Aside({
+  label,
+  className,
+  children,
+}: {
+  label: string
+  className: string
+  children: Slot
+}): ReactElement {
   return (
-    <details className="group/disc rounded-inset border border-border bg-card text-sm">
-      <summary className="focus-ring flex list-none items-center gap-2 rounded-inset px-3 py-2 font-medium text-foreground [&::-webkit-details-marker]:hidden">
-        <Glyph
-          name="chevron"
-          className="size-4 shrink-0 text-muted-foreground transition-transform group-open/disc:rotate-90 rtl:-scale-x-100"
-        />
-        {label}
-      </summary>
-      <div className="border-t border-border px-1 py-2">{children}</div>
-    </details>
+    <nav aria-label={label} className={className}>
+      <details>
+        <summary>{label}</summary>
+        <div>{children}</div>
+      </details>
+    </nav>
   )
 }
 
@@ -54,7 +58,8 @@ function Disclosure({ label, children }: { label: string; children: Slot }): Rea
  * The frame of an article or a docs page: title block, body in `Prose`, an optional table of
  * contents and an optional section navigation. The layout keys on its own container: the TOC rail
  * joins from 64rem, the section column from 80rem; below each, the same list sits in a native
- * `<details>` above the body. No script: a browser with `:target-current` marks the section being read. A
+ * `<details>` above the body. Each list is in the HTML once; a browser without `::details-content`
+ * keeps the disclosure at every width. No script: a browser with `:target-current` marks the section being read. A
  * block in the body with `data-wide` (`<div data-wide>` around a Markdown table in MDX) leaves the reading
  * measure where no TOC rail takes the room: from 64rem, beside a section navigation from 80rem.
  *
@@ -96,25 +101,11 @@ export function SiteArticle({
         )}
       >
         {hasNav && (
-          <nav
-            aria-label={navLabel}
-            className="row-span-4 hidden @[80rem]:sticky @[80rem]:top-20 @[80rem]:block @[80rem]:self-start"
-          >
+          <Aside label={navLabel} className="site-nav-aside">
             {nav}
-          </nav>
+          </Aside>
         )}
-        <header
-          className={cn('flex min-w-0 flex-col gap-3 pb-6', hasNav && '@[80rem]:col-start-2')}
-        >
-          {hasNav && (
-            <div className="mb-2 @[80rem]:hidden">
-              <Disclosure label={navLabel ?? ''}>
-                <nav aria-label={navLabel} className="px-2">
-                  {nav}
-                </nav>
-              </Disclosure>
-            </div>
-          )}
+        <header className="flex min-w-0 flex-col gap-3 pb-6">
           <h1 className="font-head text-display font-semibold text-balance text-foreground">
             {title}
           </h1>
@@ -128,19 +119,11 @@ export function SiteArticle({
           )}
         </header>
         {hasToc && (
-          <div className={cn('pb-6 @[64rem]:hidden', hasNav && '@[80rem]:col-start-2')}>
-            <Disclosure label={tocLabel}>
-              <TocList entries={entries} />
-            </Disclosure>
-          </div>
+          <Aside label={tocLabel} className="site-toc-aside">
+            <TocList entries={entries} />
+          </Aside>
         )}
-        <div
-          className={cn(
-            'min-w-0',
-            hasNav && '@[80rem]:col-start-2',
-            hasToc && '@[64rem]:row-start-2',
-          )}
-        >
+        <div className="min-w-0">
           <Prose className={cn(!hasToc && (hasNav ? WIDE_BESIDE_NAV : WIDE_CENTERED))}>
             {children}
           </Prose>
@@ -148,18 +131,6 @@ export function SiteArticle({
             <div className="mt-12 border-t border-border pt-6">{footer}</div>
           )}
         </div>
-        {hasToc && (
-          <nav
-            aria-label={tocLabel}
-            className={cn(
-              'hidden flex-col gap-2 @[64rem]:sticky @[64rem]:top-20 @[64rem]:col-start-2 @[64rem]:row-start-1 @[64rem]:row-span-3 @[64rem]:flex @[64rem]:self-start',
-              hasNav && '@[80rem]:col-start-3',
-            )}
-          >
-            <p className="font-mono text-micro tracking-wider text-faint uppercase">{tocLabel}</p>
-            <TocList entries={entries} />
-          </nav>
-        )}
       </div>
     </div>
   )

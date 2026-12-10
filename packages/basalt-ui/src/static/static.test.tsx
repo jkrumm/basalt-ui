@@ -741,8 +741,40 @@ describe('SiteArticle: a wide block and the current section', () => {
 
   test('the TOC marks the current section by CSS alone', () => {
     const html = article({ toc, tocLabel: S('on') })
-    expect(html).toContain('[scroll-target-group:auto]')
-    expect(html).toContain('a:target-current')
+    expect(html).toContain('class="site-toc"')
+    expect(html).toContain('.site-toc a:target-current')
     expect(html).not.toContain('<script')
+  })
+})
+
+describe('SiteArticle: each list is in the HTML once', () => {
+  test('one landmark, one link per entry and no class on an entry', () => {
+    const host = document.createElement('div')
+    host.innerHTML = markup(
+      <SiteArticle
+        title="t"
+        toc={[
+          { id: 'a', label: 'A', level: 2 },
+          { id: 'b', label: 'B', level: 3 },
+        ]}
+        tocLabel="On this page"
+        nav={<SiteNav groups={[{ links: [{ href: '/n', label: 'N', current: true }] }]} />}
+        navLabel="Guides"
+      >
+        <p>body</p>
+      </SiteArticle>,
+    )
+    expect(Array.from(host.querySelectorAll('nav'), (n) => n.getAttribute('aria-label'))).toEqual([
+      'Guides',
+      'On this page',
+    ])
+    expect(Array.from(host.querySelectorAll('a'), (a) => a.getAttribute('href'))).toEqual([
+      '/n',
+      '#a',
+      '#b',
+    ])
+    expect(host.querySelectorAll('a[class], li[class]').length).toBe(0)
+    expect(host.querySelector('a[aria-current="page"]')?.getAttribute('href')).toBe('/n')
+    expect(host.querySelector('a[data-sub]')?.getAttribute('href')).toBe('#b')
   })
 })
