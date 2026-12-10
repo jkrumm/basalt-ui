@@ -1,0 +1,4 @@
+{
+  "by": 79,
+  "reason": "cn() caches its merged class string (Issue 6431): the island bundles that import cn() grow by 79 B gzip; master 6fbdce3 measured 160414 B, this branch 160493 B in CI"
+}
