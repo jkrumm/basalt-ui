@@ -54,7 +54,9 @@ function Disclosure({ label, children }: { label: string; children: Slot }): Rea
  * The frame of an article or a docs page: title block, body in `Prose`, an optional table of
  * contents and an optional section navigation. The layout keys on its own container: the TOC rail
  * joins from 64rem, the section column from 80rem; below each, the same list sits in a native
- * `<details>` above the body. No script: a browser with `:target-current` marks the section being read.
+ * `<details>` above the body. No script: a browser with `:target-current` marks the section being read. A direct
+ * block of the body with `data-wide` (`<div data-wide>` around a Markdown table in MDX) leaves the reading
+ * measure from 64rem where no TOC rail takes the room.
  *
  * @useWhen a long-form page (article, guide, docs entry) is rendered as static HTML
  * @neverWhen the page is an app screen (use `Page`), or the current section must be marked in every browser (use `ArticleLayout` from `basalt-ui/page`)

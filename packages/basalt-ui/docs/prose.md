@@ -19,7 +19,7 @@ below it; the density and the measure are set here. `basalt()` imports its sheet
 ```ts
 Prose({ density, measure, children, className, }: ProseProps): ReactElement
   density?: ProseDensity  // Typography density: `'article'` (16px/1.7, default) or `'chat'` (15px/1.55)
-  measure?: boolean  // Cap the line length at `--basalt-measure` (54ch, about 70 characters)
+  measure?: boolean  // Cap the line length at `--basalt-measure`
   children: ReactNode
   className?: string  // Layout only (`mt-6`)
 ```

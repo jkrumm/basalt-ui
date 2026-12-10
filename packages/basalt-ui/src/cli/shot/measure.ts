@@ -129,6 +129,7 @@ export function measureAnchor(root: Element): Reading {
   const control =
     'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"]'
   const range = document.createRange()
+  let textRuns = 0
   const CLIPPING = /^(hidden|clip|auto|scroll)$/
   // The box a text node can show in. Overflow clips a box only from the ancestors that contain its containing block:
   // an absolutely positioned box is cut by none below its containing block, a fixed one by no overflow at all.
@@ -233,6 +234,8 @@ export function measureAnchor(root: Element): Reading {
       const tr = range.getBoundingClientRect()
       if (!closed(el)) painted.push([tr.top, tr.bottom])
       // One box a line: the box around a wrapped inline run covers its neighbours' words though none touch.
+      // Capped by text node, not by line: a long page of wrapped paragraphs is read as far as a short one.
+      if (textRuns >= 150) continue
       const lines = Array.from(range.getClientRects())
       for (const line of lines.length > 0 ? lines : [tr]) {
         const visible = {
@@ -242,8 +245,9 @@ export function measureAnchor(root: Element): Reading {
           bottom: Math.min(line.bottom, chain.bottom),
         }
         const seen = visible.right > visible.left && visible.bottom > visible.top
-        if (words.length < 150 && !clipped && seen) words.push({ el, r: visible })
+        if (!clipped && seen) words.push({ el, r: visible })
       }
+      textRuns += 1
     }
   }
 

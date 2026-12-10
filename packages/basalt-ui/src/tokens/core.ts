@@ -142,6 +142,9 @@ const TEXT = {
 /** Grid-aligned line boxes (px) for the two dense rungs: a `sm` row is a 20px box and a meta line 16px. */
 export const TEXT_LINE = { xs: 16, sm: 20 } as const
 
+/** The line length of long-form text, about 70 characters in the shipped sans. */
+export const PROSE_MEASURE = '54ch'
+
 export const BASALT = {
   // Non-color sizing constants
   // Stroke WEIGHTS, not spacing — deliberately fixed, never density-tracking (see
@@ -615,7 +618,7 @@ function frameworkDerived(data: PaletteData, only: 'core' | 'all'): string {
     decl('hit', `${HIT_FINE}px`),
     ...(only === 'core' ? space.filter(isCoreSpaceDecl) : space),
     // Article-density Prose measure (docs/CONTENT-SPEC.md §5) — theme-independent, like the radii.
-    decl('prose-measure', '72ch'),
+    decl('prose-measure', PROSE_MEASURE),
     // The fill band (see FILL in palette.ts). Emitted on `:root`, NOT per scheme — a filled surface
     // is the same hex in both, which is the whole point: it is squeezed between its white label and
     // the page behind it, and only one luminance band satisfies both on both pages.
