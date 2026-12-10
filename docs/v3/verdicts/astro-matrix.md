@@ -207,12 +207,12 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - split-page: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - dock: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - peek: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
-- query-state: cn-cache-growth-issue-6431-measured-on-this-branch
+- query-state: Issue 6431: the cn() merge cache adds about 1 KB gzip to the query-state and app-shell playgrounds
 - refresh-button: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - connection-indicator: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - overlay-host: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - toast-host: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
-- app-shell: cn-cache-growth-issue-6431-measured-on-this-branch
+- app-shell: Issue 6431: the cn() merge cache adds about 1 KB gzip to the query-state and app-shell playgrounds
 - command-palette: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - controls: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - control-home: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
