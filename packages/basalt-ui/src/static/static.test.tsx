@@ -743,6 +743,9 @@ describe('SiteArticle: a wide block and the current section', () => {
     const html = article({ toc, tocLabel: S('on') })
     expect(html).toContain('class="site-toc"')
     expect(html).toContain('.site-toc a:target-current')
+    // The pseudo matches only inside a list that is a scroll-target group.
+    const sheet = readFileSync(join(import.meta.dir, '../css/static.css'), 'utf8')
+    expect(sheet).toMatch(/@utility site-toc \{[^}]*scroll-target-group: auto;/)
     expect(html).not.toContain('<script')
   })
 })
