@@ -383,3 +383,49 @@ export const NAV = defineNav({ sections: [{ id: 'm', label: 'M', items: [${to
     })
   })
 })
+
+const layout = (body: string): string =>
+  `<!doctype html>\n<html lang="en">\n<body${body}><slot /></body>\n</html>\n`
+
+describe('check 12: site root paint', () => {
+  const SHEET = 'node_modules/basalt-ui/dist/css/static.css'
+  const UNPAINTED = '.page { color: red; }\n'
+  const PAINTED = ':where(:root) {\n  background-color: var(--basalt-canvas);\n}\n'
+
+  it('fails a layout that no class and no installed sheet paints', async () => {
+    const dir = makeTree('site', { 'src/layouts/Layout.astro': layout(''), [SHEET]: UNPAINTED })
+    const r = await runCheck(dir, 12)
+    expect(r.status).toBe('fail')
+    expect(r.detail).toContain('src/layouts/Layout.astro leaves the root unpainted')
+  })
+
+  it('passes a layout whose body carries bg-background', async () => {
+    const body = ' class="bg-background text-foreground"'
+    const dir = makeTree('site', { 'src/layouts/Layout.astro': layout(body), [SHEET]: UNPAINTED })
+    expect((await runCheck(dir, 12)).status).toBe('pass')
+  })
+
+  it('does not count a variant-prefixed bg-background as painting the root', async () => {
+    const dir = makeTree('site', {
+      'src/layouts/Layout.astro': layout(' class="dark:bg-background"'),
+      [SHEET]: UNPAINTED,
+    })
+    expect((await runCheck(dir, 12)).status).toBe('fail')
+  })
+
+  it('counts a bg-background inside a template-literal class', async () => {
+    const body = ' class={`bg-background ${extra}`}'
+    const dir = makeTree('site', { 'src/layouts/Layout.astro': layout(body), [SHEET]: UNPAINTED })
+    expect((await runCheck(dir, 12)).status).toBe('pass')
+  })
+
+  it('passes when the installed sheet paints the root', async () => {
+    const dir = makeTree('site', { 'src/layouts/Layout.astro': layout(''), [SHEET]: PAINTED })
+    expect((await runCheck(dir, 12)).status).toBe('pass')
+  })
+
+  it('passes with no installed sheet to read', async () => {
+    const dir = makeTree('site', { 'src/layouts/Layout.astro': layout('') })
+    expect((await runCheck(dir, 12)).status).toBe('pass')
+  })
+})

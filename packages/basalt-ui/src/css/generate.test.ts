@@ -203,3 +203,9 @@ describe('archify.css', () => {
     }
   })
 })
+
+test('the static sheet paints the root the doctor check reads', () => {
+  expect(generateCss()['static.css']).toMatch(
+    /:where\(:root\)\s*\{\s*background-color:\s*var\(--basalt-canvas\)/,
+  )
+})

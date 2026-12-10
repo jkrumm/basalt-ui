@@ -199,6 +199,12 @@
   }
 }
 @layer basalt {
+  :where(:root) {
+    background-color: var(--basalt-canvas);
+    color: var(--basalt-ink);
+  }
+}
+@layer basalt {
   /* A border with no color utility is the hairline, not ink (Tailwind 4 defaults to currentColor). */
   *,
   ::after,
