@@ -8,7 +8,7 @@ import { defineControls, field } from 'basalt-ui/router'
 import { useHotkey } from 'basalt-ui/shell'
 import { Badge } from 'basalt-ui/ui/badge'
 import { Button } from 'basalt-ui/ui/button'
-import { Card, CardContent } from 'basalt-ui/ui/card'
+import { Card } from 'basalt-ui/ui/card'
 import { ChartColumn, CircleHelp, ListTodo, Users } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { label } from '../../demo/i18n'
@@ -31,9 +31,7 @@ function Rows({ names }: { names: readonly string[] }): ReactElement {
   return (
     <div className="flex flex-col gap-2">
       {names.map((name) => (
-        <Card key={name}>
-          <CardContent>{name}</CardContent>
-        </Card>
+        <Card key={name}>{name}</Card>
       ))}
     </div>
   )
@@ -113,9 +111,7 @@ function PanelRailRoute(): ReactElement {
       }
     >
       <main className="flex flex-1 flex-col items-center justify-center gap-6 p-4">
-        <Badge>
-          <Trans>Round 3 · voting</Trans>
-        </Badge>
+        <Badge>{t`Round 3 · voting`}</Badge>
         <div className="flex max-w-md flex-wrap justify-center gap-2">
           {CARDS.map((card) => (
             <Button key={card} variant="secondary">
