@@ -272,8 +272,8 @@ export function Board<C extends string, T extends { id: string; title: string }>
   }, [moved, items])
 
   const keepOf = (col: C): number | undefined => {
-    const dragged = dragId === null ? -1 : items[col].findIndex((item) => item.id === dragId)
-    if (dragged >= 0) return dragged
+    const held = dragId === null ? -1 : items[col].findIndex((item) => item.id === dragId)
+    if (held >= 0) return held
     return moved?.to === col ? moved.index : undefined
   }
 
