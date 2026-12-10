@@ -108,7 +108,7 @@ export function SiteComparison({
               aria-label={caption}
               // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region must be keyboard reachable (axe scrollable-region-focusable)
               tabIndex={0}
-              className="focus-ring relative min-w-0 overflow-x-auto rounded-card"
+              className="focus-ring relative min-w-0 overflow-x-auto rounded-card pt-px"
             >
               <table className="w-full border-collapse text-sm">
                 <caption className="sr-only">{caption}</caption>
