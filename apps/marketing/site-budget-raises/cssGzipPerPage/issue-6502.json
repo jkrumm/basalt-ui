@@ -1,0 +1,4 @@
+{
+  "by": 100,
+  "reason": "Board swimlane classes (the row grid, the cell strip and the row header) are in the library CSS every page loads: 48881 B measured in CI"
+}
