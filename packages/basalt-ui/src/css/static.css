@@ -130,6 +130,8 @@
   --z-index-toast: var(--basalt-z-toast);
 }
 @theme inline {
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.25;
   --text-hero: 3.25rem;
   --text-hero--line-height: 1.05;
   --text-masthead: 4.5rem;

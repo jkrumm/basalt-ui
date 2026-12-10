@@ -52,7 +52,7 @@ export function BlockHead({
   return (
     <div className={cn('flex max-w-[60ch] flex-col gap-2', className)}>
       {title !== undefined && (
-        <h2 className="font-head text-lg font-semibold text-balance text-foreground @wide:text-display">
+        <h2 className="font-head text-title font-semibold text-balance text-foreground @wide:text-display">
           {title}
         </h2>
       )}

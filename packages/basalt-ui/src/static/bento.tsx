@@ -91,10 +91,8 @@ export function SiteFeature({
       )}
     >
       <div className="flex flex-col gap-1.5">
-        <h3 className="font-head text-md font-semibold text-foreground">{title}</h3>
-        {description !== undefined && (
-          <p className="text-sm text-muted-foreground">{description}</p>
-        )}
+        <h3 className="font-head text-lg font-semibold text-foreground">{title}</h3>
+        {description !== undefined && <p className="text-muted-foreground">{description}</p>}
       </div>
       {children !== undefined && (
         <div className="flex min-w-0 flex-1 flex-col justify-center rounded-inset bg-inset p-3 @[40rem]:p-4">
