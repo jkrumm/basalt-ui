@@ -48,7 +48,9 @@ describe('ArticleLayout: the rail/trigger swap', () => {
     const { container } = renderArticle()
     const root = container.querySelector('[data-slot="article-layout"]')
     expect(root?.className).toContain('@container')
-    expect(root?.firstElementChild?.className).toContain('@wide:grid-cols-[minmax(0,72ch)_14rem]')
+    expect(root?.firstElementChild?.className).toContain(
+      '@wide:grid-cols-[minmax(0,var(--basalt-measure))_14rem]',
+    )
   })
 
   test('toc={false} renders neither and keeps one column', () => {
@@ -131,7 +133,7 @@ describe('ArticleLayout: body="sections"', () => {
     )
     const grid = container.querySelector('[data-slot="article-layout"]')?.firstElementChild
     expect(grid?.className).toContain('@wide:grid-cols-[minmax(0,1fr)_14rem]')
-    expect(grid?.className).not.toContain('72ch')
+    expect(grid?.className).not.toContain('--basalt-measure')
     expect(container.querySelector('[data-slot="prose"]')).toBeNull()
     const rail = screen.getByRole('navigation', { name: 'On this page' })
     await waitFor(() => {

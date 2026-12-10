@@ -12,14 +12,14 @@ slots: [prose]
 
 The one typography wrapper for long-form content. The `.basalt-prose` sheet styles every element
 below it; the density and the measure are set here. `basalt()` imports its sheet, `basalt-ui/prose.css`, into any module that imports Prose; `tailwind.css` does not carry it. `article` (default) is 16px with 1.7 leading;
-`chat` is 15px with 1.55. The measure is 72ch unless `measure={false}`.
+`chat` is 15px with 1.55. The measure is `--basalt-measure` unless `measure={false}`.
 
 ## Signature
 
 ```ts
 Prose({ density, measure, children, className, }: ProseProps): ReactElement
   density?: ProseDensity  // Typography density: `'article'` (16px/1.7, default) or `'chat'` (15px/1.55)
-  measure?: boolean  // Cap the line length at 72ch
+  measure?: boolean  // Cap the line length at `--basalt-measure` (54ch, about 70 characters)
   children: ReactNode
   className?: string  // Layout only (`mt-6`)
 ```

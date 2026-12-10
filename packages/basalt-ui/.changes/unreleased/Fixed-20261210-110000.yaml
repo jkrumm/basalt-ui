@@ -1,0 +1,5 @@
+kind: Fixed
+body: "`basalt-ui shot` reads a wrapped inline run line by line, so inline code broken across two lines is no longer reported as overlapping text."
+time: 2026-12-10T11:00:00+01:00
+custom:
+  Issues: "6442"

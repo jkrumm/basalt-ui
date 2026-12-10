@@ -232,14 +232,18 @@ export function measureAnchor(root: Element): Reading {
       range.selectNodeContents(node)
       const tr = range.getBoundingClientRect()
       if (!closed(el)) painted.push([tr.top, tr.bottom])
-      const visible = {
-        left: Math.max(tr.left, chain.left),
-        top: Math.max(tr.top, chain.top),
-        right: Math.min(tr.right, chain.right),
-        bottom: Math.min(tr.bottom, chain.bottom),
+      // One box a line: the box around a wrapped inline run covers its neighbours' words though none touch.
+      const lines = Array.from(range.getClientRects())
+      for (const line of lines.length > 0 ? lines : [tr]) {
+        const visible = {
+          left: Math.max(line.left, chain.left),
+          top: Math.max(line.top, chain.top),
+          right: Math.min(line.right, chain.right),
+          bottom: Math.min(line.bottom, chain.bottom),
+        }
+        const seen = visible.right > visible.left && visible.bottom > visible.top
+        if (words.length < 150 && !clipped && seen) words.push({ el, r: visible })
       }
-      const seen = visible.right > visible.left && visible.bottom > visible.top
-      if (words.length < 150 && !clipped && seen) words.push({ el, r: visible })
     }
   }
 
@@ -250,7 +254,8 @@ export function measureAnchor(root: Element): Reading {
       if (a.el.contains(b.el) || b.el.contains(a.el)) continue
       const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left)
       const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top)
-      if (w > 2 && h > 2 && overlaps.length < 10) overlaps.push(`${pathOf(a.el)} × ${pathOf(b.el)}`)
+      const pair = w > 2 && h > 2 ? `${pathOf(a.el)} × ${pathOf(b.el)}` : undefined
+      if (pair && overlaps.length < 10 && !overlaps.includes(pair)) overlaps.push(pair)
     }
   }
 

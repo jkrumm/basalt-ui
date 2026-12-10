@@ -10,7 +10,9 @@
     text-wrap: pretty;
     overflow-wrap: break-word;
   }
-  :where(.basalt-prose :is(p, ul, ol, dl, blockquote, pre, figure, table, hr, details)) {
+  :where(
+    .basalt-prose :is(p, ul, ol, dl, blockquote, pre, figure, table, hr, details, [data-wide])
+  ) {
     margin-block: var(--basalt-rhythm-2) 0;
   }
   :where(.basalt-prose :is(h2, h3, h4)) {
@@ -97,7 +99,7 @@
     line-height: var(--basalt-text-sm-lh);
   }
   :where(.basalt-prose :is(th, td)) {
-    padding: 0.5em 0.75em;
+    padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 3);
     text-align: start;
     border-block-end: 1px solid var(--basalt-hairline);
     font-variant-numeric: tabular-nums;
@@ -108,7 +110,7 @@
   }
   :where(.basalt-prose :is(code, kbd, samp)) {
     font-size: 0.875em;
-    padding: 0.125em 0.375em;
+    padding: calc(var(--basalt-space) * 0.5) calc(var(--basalt-space) * 1.5);
     border-radius: var(--basalt-radius-chip);
     background-color: var(--basalt-card);
     box-shadow: inset 0 0 0 1px var(--basalt-hairline);

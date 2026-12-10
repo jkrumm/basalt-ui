@@ -1,7 +1,7 @@
 ---
 name: SiteArticle
 use when: 'a long-form page (article, guide, docs entry) is rendered as static HTML'
-never when: 'the page is an app screen (use `Page`), or the TOC must follow the scroll (use `ArticleLayout` from `basalt-ui/page`)'
+never when: 'the page is an app screen (use `Page`), or the current section must be marked in every browser (use `ArticleLayout` from `basalt-ui/page`)'
 instead: [Page, ArticleLayout]
 subpath: basalt-ui/static
 peers: [react]
@@ -13,7 +13,7 @@ slots: [article-layout]
 The frame of an article or a docs page: title block, body in `Prose`, an optional table of
 contents and an optional section navigation. The layout keys on its own container: the TOC rail
 joins from 64rem, the section column from 80rem; below each, the same list sits in a native
-`<details>` above the body. No script, no scroll tracking.
+`<details>` above the body. No script: a browser with `:target-current` marks the section being read.
 
 ## Signature
 

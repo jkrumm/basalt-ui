@@ -18,9 +18,9 @@ describe('Prose', () => {
     expect(el.textContent).toBe('body')
   })
 
-  test('article is the default: 16px/1.7 and a 72ch measure', () => {
+  test('article is the default: 16px/1.7 and the --basalt-measure cap', () => {
     const el = root(render(<Prose>x</Prose>).container)
-    expect(el.className).toContain('max-w-[72ch]')
+    expect(el.className).toContain('max-w-(--basalt-measure)')
     expect(el.className).toContain('leading-[1.7]')
     expect(el.className).not.toContain('text-[15px]')
   })
