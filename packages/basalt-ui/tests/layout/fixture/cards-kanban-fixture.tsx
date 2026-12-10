@@ -6,12 +6,17 @@
  * - `kb-board`: the recipe's `Board` over todo 6, doing 4 and done 40 (so Done must virtualise);
  *   the first card of Done carries an `age`, a long title, two meta lines and four chips;
  * - `kb-solo`: one full-anatomy card on a link, to read the trail (age and menu) in isolation;
- * - `kb-tall`: the tallest card a table's board draws, in a 270 px column, beside the row it must fit.
+ * - `kb-tall`: the tallest card a table's board draws, in a 270 px column, beside the row it must fit;
+ * - `kb-matrix`: the recipe's `layout="matrix"` board, twelve cards in the first cell so it scrolls.
  */
 import { createRoot } from 'react-dom/client'
+import { useState } from 'react'
 import type { ReactElement } from 'react'
+import { PriorityMatrix } from '@recipe/board'
+import type { Item, Quadrant } from '@recipe/board'
 import { BoardDemo, seedCards } from '@recipe/board-demo'
 import { KanbanCard } from '../../../src/cards/kanban-card'
+import { applyMove } from '../../../src/cards/board'
 import { BOARD_CARD_PX } from '../../../src/table/layouts/board-layout'
 
 const COLUMNS = [
@@ -21,6 +26,23 @@ const COLUMNS = [
 
 const SOLO_TITLE =
   'Rebuild the retry policy so a failed export is retried with backoff and never twice'
+
+const quadrant = (id: Quadrant, count: number): Item[] =>
+  Array.from({ length: count }, (_, i) => ({
+    id: `${id}-${i + 1}`,
+    title: `Answer the invoice (${id} ${i + 1})`,
+    age: `${i + 1} d`,
+  }))
+
+function Matrix(): ReactElement {
+  const [cards, setCards] = useState(() => ({
+    now: quadrant('now', 12),
+    plan: quadrant('plan', 2),
+    hand: quadrant('hand', 1),
+    drop: quadrant('drop', 0),
+  }))
+  return <PriorityMatrix items={cards} onMove={(m) => setCards((prev) => applyMove(prev, m))} />
+}
 
 function Fixture(): ReactElement {
   const requested = new URLSearchParams(window.location.search).get('column')
@@ -52,6 +74,9 @@ function Fixture(): ReactElement {
           status={{ tone: 'warn', label: 'Blocked' }}
           move={{ column: COLUMNS[0], index: 1, columns: COLUMNS, onMove: () => undefined }}
         />
+      </div>
+      <div data-testid="kb-matrix">
+        <Matrix />
       </div>
     </main>
   )

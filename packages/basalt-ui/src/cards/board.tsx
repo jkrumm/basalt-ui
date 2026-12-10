@@ -16,7 +16,7 @@ import type { ColumnRef, KanbanCardProps, Move } from './contract'
 type CardMove<C extends string> = Exclude<KanbanCardProps<C>['move'], 'static'>
 
 type BoardBase<C extends string, T extends { id: string; title: string }> = {
-  /** The board's accessible name, the region its columns scroll in. */
+  /** The board's accessible name. */
   label: string
   /** In order. `tone` draws the dot before the name; `total` is a formatted sum (`$37,920`). */
   columns: readonly {
@@ -41,7 +41,27 @@ type BoardBase<C extends string, T extends { id: string; title: string }> = {
    * of one card. The dragged card and the one just moved stay mounted. Not combined with `rows`.
    */
   virtual?: { list: VirtualLike; cardHeight: number } | undefined
-} & BoardRows<T>
+} & BoardLayout<T>
+
+/** The arrangement: columns side by side (with or without rows), or four cells under two axes. */
+type BoardLayout<T> =
+  | ({
+      /**
+       * `'matrix'` draws exactly four columns as a two by two grid, row by row: the first two on
+       * top. It takes `axes` and no `rows`.
+       */
+      layout?: 'columns' | undefined
+      axes?: never
+    } & BoardRows<T>)
+  | {
+      layout: 'matrix'
+      /** A matrix takes exactly four, as a tuple (`as const`). */
+      columns: { readonly length: 4 }
+      /** What the grid's two tracks (`across`) and two rows (`down`) stand for, in cell order. */
+      axes: { across: readonly [string, string]; down: readonly [string, string] }
+      rows?: undefined
+      rowOf?: undefined
+    }
 
 /** Swimlanes: both props or neither. */
 type BoardRows<T> =
@@ -137,7 +157,9 @@ export function applyMove<C extends string, T extends { id: string }>(
  * sideways in one region whose clipped edge fades. Below the regular tier only `active` shows.
  * With `rows` and `rowOf` it draws swimlanes: the column headers once, then per row a header that
  * folds it and a cell per column. A card's menu, its drag and `index` stay inside its own row and
- * cell. `virtual` is not combined with `rows`.
+ * cell. `virtual` is not combined with `rows`. With `layout="matrix"` and `axes` the four columns
+ * are a two by two grid: each cell scrolls inside its own height, the axis labels sit above and
+ * left of the grid, and nothing scrolls sideways.
  *
  * @useWhen work items sit in states read as columns: a pipeline or an issue flow, moved by the user or (move="static") by the system
  * @neverWhen the items are rows to compare (use DataTable) or the states are few and read as one list (a grouped list)
@@ -152,6 +174,8 @@ export function Board<C extends string, T extends { id: string; title: string }>
 ): ReactElement {
   const { label, columns, items, active, onActiveChange, virtual, rows, rowOf } = props
   const drag = props.move === 'static' ? undefined : props.drag
+  const axes = props.layout === 'matrix' ? props.axes : undefined
+  const matrix = axes !== undefined
   const t = useMessages(kanban)
   const scope = useId()
   const root = useRef<HTMLDivElement>(null)
@@ -169,7 +193,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
     onActiveChange?.(column as C)
   }
   const scroller = useRef<HTMLDivElement>(null)
-  const more = useClippedEdges(scroller)
+  const more = useClippedEdges(scroller, matrix)
   // A cell is one column of one row; without rows it is the whole column.
   const cardsOf = (column: C, row: string | undefined): readonly T[] =>
     row === undefined ? items[column] : items[column].filter((item) => rowOf?.(item) === row)
@@ -311,13 +335,14 @@ export function Board<C extends string, T extends { id: string; title: string }>
       )
     }
     if (cards.length === 0) return null
-    if (virtual === undefined)
-      return (
+    if (virtual === undefined) {
+      const list = (
         <ol
           className={cn(
             // The padding holds the drop line that sits 6 px outside a card; the margin cancels it.
-            'mx-0 -my-1.5 flex list-none flex-col gap-2.5 overflow-hidden px-0 py-1.5',
-            BODY,
+            // In a matrix cell the scroller takes both the margin and the scrollbar room.
+            'mx-0 flex list-none flex-col gap-2.5 px-0 py-1.5',
+            !matrix && cn('-my-1.5 overflow-hidden', BODY),
           )}
         >
           {cards.map((item, index) => (
@@ -325,6 +350,9 @@ export function Board<C extends string, T extends { id: string; title: string }>
           ))}
         </ol>
       )
+      if (!matrix) return list
+      return <ScrollArea className={cn('-my-1.5 @regular:max-h-112', BODY)}>{list}</ScrollArea>
+    }
     const List = virtual.list as unknown as ListHost
     const keep = keepOf(col.id)
     const rowHeight = {
@@ -332,7 +360,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
     } as CSSProperties
     return (
       <List
-        className={cn('max-h-160', BODY)}
+        className={cn('max-h-160', matrix && '@regular:max-h-112', BODY)}
         count={cards.length}
         estimateSize={() => virtual.cardHeight + GAP}
         getItemKey={(i) => cards[i]!.id}
@@ -350,6 +378,33 @@ export function Board<C extends string, T extends { id: string; title: string }>
   // A column takes no drop while it is disabled or a card of another row is dragged.
   const targetOf = (col: (typeof columns)[number], row: string | undefined): DragLike | undefined =>
     col.disabled !== true && (dragged === null || dragged.row === row) ? drag : undefined
+
+  // A column of the board, or a cell of the matrix: its header, then its cards or the empty box.
+  const renderColumn = (col: (typeof columns)[number], c: number): ReactElement => (
+    <BoardColumn
+      key={col.id}
+      column={col.id}
+      label={col.label}
+      shown={col.id === shown}
+      cell={matrix}
+      scope={scope}
+      drag={targetOf(col, undefined)}
+    >
+      <ColumnHead col={col} count={lanes[c]!.count} />
+      {lanes[c]!.count === 0 ? (
+        <div className={cn('overflow-hidden', BODY)}>
+          <p
+            data-slot="board-empty"
+            className="m-0 flex h-24 items-center justify-center rounded-inset border border-dashed border-line text-xs text-muted-foreground"
+          >
+            {t('kanban.empty')}
+          </p>
+        </div>
+      ) : (
+        renderCards(col, undefined, lanes)
+      )}
+    </BoardColumn>
+  )
 
   return (
     <div
@@ -371,104 +426,127 @@ export function Board<C extends string, T extends { id: string; title: string }>
           />
         </div>
       )}
-      <ScrollArea
-        ref={scroller}
-        orientation="horizontal"
-        aria-label={label}
-        {...(more.left && { 'data-more-left': '' })}
-        {...(more.right && { 'data-more-right': '' })}
-        // A mask clips an outline too, so a focused region drops its fade.
-        className="[--basalt-board-fade-left:0px] [--basalt-board-fade-right:0px] not-focus-visible:data-more-left:[--basalt-board-fade-left:2.5rem] not-focus-visible:data-more-right:[--basalt-board-fade-right:2.5rem] not-focus-visible:[mask-image:linear-gradient(to_right,transparent,black_var(--basalt-board-fade-left),black_calc(100%-var(--basalt-board-fade-right)),transparent)]"
-      >
-        <div
-          className={
-            rows === undefined
-              ? 'flex items-start gap-2.5 pb-1'
-              : // Below the regular tier the grid is the box's width, whatever a long row name asks for.
-                // From the regular tier each track is as wide as its heads and cells (BOARD_LANE_WIDTH).
-                'grid w-0 min-w-full grid-cols-1 justify-start gap-2.5 pb-1 @regular:w-max @regular:grid-cols-[repeat(var(--basalt-board-lanes),max-content)]'
-          }
+      {axes !== undefined ? (
+        // Below the regular tier the labels go and only the shown cell is left, as in the columns.
+        <section
+          aria-label={label}
+          className="grid min-w-0 grid-cols-1 gap-2.5 @regular:grid-cols-[6rem_repeat(2,minmax(0,1fr))]"
         >
-          {rows === undefined ? (
-            columns.map((col, c) => (
-              <BoardColumn
-                key={col.id}
-                column={col.id}
-                label={col.label}
-                shown={col.id === shown}
-                scope={scope}
-                drag={targetOf(col, undefined)}
-              >
-                <ColumnHead col={col} count={lanes[c]!.count} />
-                {lanes[c]!.count === 0 ? (
-                  <div className={cn('overflow-hidden', BODY)}>
-                    <p
-                      data-slot="board-empty"
-                      className="m-0 flex h-24 items-center justify-center rounded-inset border border-dashed border-line text-xs text-muted-foreground"
-                    >
-                      {t('kanban.empty')}
-                    </p>
-                  </div>
-                ) : (
-                  renderCards(col, undefined, lanes)
-                )}
-              </BoardColumn>
-            ))
-          ) : (
-            <>
-              {columns.map((col, c) => (
-                <ColumnHead
-                  key={col.id}
-                  col={col}
-                  count={lanes[c]!.count}
-                  strip={{ shown: col.id === shown }}
-                />
-              ))}
-              {rows.map((row) => {
-                const refs = lanesOf(row.id)
-                const open = !folded.has(row.id)
-                return (
-                  <Fragment key={row.id}>
-                    <RowHead
-                      label={row.label}
-                      count={refs.reduce((sum, ref) => sum + ref.count, 0)}
-                      open={open}
-                      onToggle={() => fold(row.id)}
-                    />
-                    {open &&
-                      columns.map((col) => (
-                        <BoardColumn
-                          key={col.id}
-                          column={col.id}
-                          row={row.id}
-                          label={`${row.label} · ${col.label}`}
-                          shown={col.id === shown}
-                          scope={scope}
-                          drag={targetOf(col, row.id)}
-                        >
-                          {renderCards(col, row.id, refs)}
-                        </BoardColumn>
-                      ))}
-                  </Fragment>
-                )
-              })}
-            </>
-          )}
-        </div>
-      </ScrollArea>
+          <span className="hidden @regular:block" />
+          {axes.across.map((name, i) => (
+            <AxisLabel key={i} className="text-center">
+              {name}
+            </AxisLabel>
+          ))}
+          {columns.map((col, c) => (
+            <Fragment key={col.id}>
+              {c % 2 === 0 && <AxisLabel className="self-center">{axes.down[c / 2]}</AxisLabel>}
+              {renderColumn(col, c)}
+            </Fragment>
+          ))}
+        </section>
+      ) : (
+        <ScrollArea
+          ref={scroller}
+          orientation="horizontal"
+          aria-label={label}
+          {...(more.left && { 'data-more-left': '' })}
+          {...(more.right && { 'data-more-right': '' })}
+          // A mask clips an outline too, so a focused region drops its fade.
+          className="[--basalt-board-fade-left:0px] [--basalt-board-fade-right:0px] not-focus-visible:data-more-left:[--basalt-board-fade-left:2.5rem] not-focus-visible:data-more-right:[--basalt-board-fade-right:2.5rem] not-focus-visible:[mask-image:linear-gradient(to_right,transparent,black_var(--basalt-board-fade-left),black_calc(100%-var(--basalt-board-fade-right)),transparent)]"
+        >
+          <div
+            className={
+              rows === undefined
+                ? 'flex items-start gap-2.5 pb-1'
+                : // Below the regular tier the grid is the box's width, whatever a long row name asks for.
+                  // From the regular tier each track is as wide as its heads and cells (BOARD_LANE_WIDTH).
+                  'grid w-0 min-w-full grid-cols-1 justify-start gap-2.5 pb-1 @regular:w-max @regular:grid-cols-[repeat(var(--basalt-board-lanes),max-content)]'
+            }
+          >
+            {rows === undefined ? (
+              columns.map(renderColumn)
+            ) : (
+              <>
+                {columns.map((col, c) => (
+                  <ColumnHead
+                    key={col.id}
+                    col={col}
+                    count={lanes[c]!.count}
+                    strip={{ shown: col.id === shown }}
+                  />
+                ))}
+                {rows.map((row) => {
+                  const refs = lanesOf(row.id)
+                  const open = !folded.has(row.id)
+                  return (
+                    <Fragment key={row.id}>
+                      <RowHead
+                        label={row.label}
+                        count={refs.reduce((sum, ref) => sum + ref.count, 0)}
+                        open={open}
+                        onToggle={() => fold(row.id)}
+                      />
+                      {open &&
+                        columns.map((col) => (
+                          <BoardColumn
+                            key={col.id}
+                            column={col.id}
+                            row={row.id}
+                            label={`${row.label} · ${col.label}`}
+                            shown={col.id === shown}
+                            scope={scope}
+                            drag={targetOf(col, row.id)}
+                          >
+                            {renderCards(col, row.id, refs)}
+                          </BoardColumn>
+                        ))}
+                    </Fragment>
+                  )
+                })}
+              </>
+            )}
+          </div>
+        </ScrollArea>
+      )}
       <output className="sr-only">{said}</output>
     </div>
   )
 }
 
+/** One label of a matrix axis, drawn from the regular container tier. */
+function AxisLabel({
+  className,
+  children,
+}: {
+  className: string
+  children: ReactNode
+}): ReactElement {
+  return (
+    <span
+      data-slot="board-axis"
+      className={cn(
+        'hidden min-w-0 text-xs wrap-break-word text-muted-foreground @regular:block',
+        className,
+      )}
+    >
+      {children}
+    </span>
+  )
+}
+
 /** Which physical edges of a sideways scroller still hide content; physical, so RTL needs no case. */
-function useClippedEdges(scroller: RefObject<HTMLDivElement | null>): {
+function useClippedEdges(
+  scroller: RefObject<HTMLDivElement | null>,
+  /** No scroller is drawn: the effect runs again when one comes back. */
+  off: boolean,
+): {
   left: boolean
   right: boolean
 } {
   const [edges, setEdges] = useState({ left: false, right: false })
   useEffect(() => {
-    const element = scroller.current
+    const element = off ? null : scroller.current
     const content = element?.firstElementChild
     if (element === null || content === null || content === undefined) return
     const measure = (): void => {
@@ -487,7 +565,7 @@ function useClippedEdges(scroller: RefObject<HTMLDivElement | null>): {
       element.removeEventListener('scroll', measure)
       observer?.disconnect()
     }
-  }, [scroller])
+  }, [scroller, off])
   return edges
 }
 
@@ -593,12 +671,13 @@ function RowHead({
   )
 }
 
-/** One drop target: a column, or with `row` one cell of it. */
+/** One drop target: a column, a matrix cell, or with `row` one swimlane cell. */
 function BoardColumn<C extends string>({
   column,
   row,
   label,
   shown,
+  cell,
   scope,
   drag,
   children,
@@ -607,6 +686,8 @@ function BoardColumn<C extends string>({
   row?: string
   label: string
   shown: boolean
+  /** A matrix cell: its width is the grid's track, not a lane's. */
+  cell?: boolean
   scope: string
   drag: DragLike | undefined
   children: ReactNode
@@ -642,7 +723,7 @@ function BoardColumn<C extends string>({
       data-shown={shown ? '' : undefined}
       className={cn(
         'hidden w-full min-w-0 shrink-0 flex-col gap-2.5 rounded-card border border-transparent bg-secondary p-2.5 transition-colors duration-fast data-over:border-brand data-over:bg-accent data-shown:flex @regular:flex',
-        BOARD_LANE_WIDTH,
+        cell !== true && BOARD_LANE_WIDTH,
         // A cell stays a drop strip while empty.
         row !== undefined && 'min-h-10',
       )}

@@ -227,6 +227,56 @@ layout('KanbanCard and Board', () => {
           expect(rendered).toBeLessThan(40)
         })
 
+        test('the matrix is two by two under its axes wide and one cell on the phone', async () => {
+          const page = await open(viewport, scheme)
+          const matrix = await page.raw.$eval('[data-testid="kb-matrix"]', (root) => {
+            const shown = (selector: string): DOMRect[] =>
+              [...root.querySelectorAll(selector)]
+                .filter((el) => getComputedStyle(el).display !== 'none')
+                .map((el) => el.getBoundingClientRect())
+            const scroller = root.querySelector('[data-column="now"] [data-slot="scroll-area"]')!
+            return {
+              cells: shown('[data-slot="board-column"]'),
+              axes: shown('[data-slot="board-axis"]'),
+              scroller: { height: scroller.clientHeight, content: scroller.scrollHeight },
+              rem: Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
+            }
+          })
+          if (coarse) {
+            expect(matrix.cells).toHaveLength(1)
+            expect(matrix.axes).toHaveLength(0)
+            return
+          }
+          expect(matrix.axes).toHaveLength(4)
+          const [first, second, third, fourth] = matrix.cells as [
+            DOMRect,
+            DOMRect,
+            DOMRect,
+            DOMRect,
+          ]
+          expect(second.top).toBe(first.top)
+          expect(fourth.top).toBe(third.top)
+          expect(third.top).toBeGreaterThan(first.bottom)
+          expect(third.left).toBe(first.left)
+          expect(fourth.left).toBe(second.left)
+          expect(Math.abs(second.width - first.width)).toBeLessThanOrEqual(1)
+          expect(matrix.scroller.height).toBeLessThanOrEqual(28 * matrix.rem)
+          expect(matrix.scroller.content).toBeGreaterThan(matrix.scroller.height)
+
+          const item = (id: string): string =>
+            `[data-testid="kb-matrix"] [data-slot="board-item"]:has([data-card-id="${id}"])`
+          await page.raw.dragAndDrop(
+            item('plan-1'),
+            '[data-testid="kb-matrix"] [data-column="drop"]',
+          )
+          await page.settle()
+          expect(
+            await page.count(
+              '[data-testid="kb-matrix"] [data-column="drop"] [data-card-id="plan-1"]',
+            ),
+          ).toBe(1)
+        })
+
         test('a native drag moves a card between columns, says so, and gives the card focus', async () => {
           if (coarse) return // the phone shows one column; its move path is the menu
           const page = await open(viewport, scheme)

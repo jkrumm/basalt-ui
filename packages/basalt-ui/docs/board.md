@@ -5,7 +5,7 @@ never when: 'the items are rows to compare (use DataTable) or the states are few
 instead: [DataTable, SortableList]
 subpath: basalt-ui/cards
 peers: []
-slots: [board, board-column, board-column-head, board-count, board-empty, board-item, board-row-head]
+slots: [board, board-axis, board-column, board-column-head, board-count, board-empty, board-item, board-row-head]
 ---
 
 # Board
@@ -21,19 +21,23 @@ columns share the board's width, each 12 to 18 rem; where they still do not fit 
 sideways in one region whose clipped edge fades. Below the regular tier only `active` shows.
 With `rows` and `rowOf` it draws swimlanes: the column headers once, then per row a header that
 folds it and a cell per column. A card's menu, its drag and `index` stay inside its own row and
-cell. `virtual` is not combined with `rows`.
+cell. `virtual` is not combined with `rows`. With `layout="matrix"` and `axes` the four columns
+are a two by two grid: each cell scrolls inside its own height, the axis labels sit above and
+left of the grid, and nothing scrolls sideways.
 
 ## Signature
 
 ```ts
 Board<C extends string, T extends { id: string; title: string; }>(props: BoardProps<C, T>): ReactElement
-  // either onMove, move, rows + rowOf + onMove or rows + rowOf + move
-  label: string  // The board's accessible name, the region its columns scroll in
-  columns: readonly { id: C; label: string; tone?: Tone | undefined; total?: string | undefined; disabled?: boolean | undefined; }[]  // In order
+  // either onMove, move, layout + axes + onMove, layout + axes + move, rows + rowOf + onMove or rows + rowOf + move
+  label: string  // The board's accessible name
+  columns: readonly { id: C; label: string; tone?: Tone | undefined; total?: string | undefined; disabled?: boolean | undefined; }[] | readonly { id: C; label: string; tone?: Tone | undefined; total?: string | undefined; disabled?: boolean | undefined; }[] & { readonly length: 4; }  // In order
   items: Readonly<Record<C, readonly T[]>>  // Every column's cards in order; a column's count is its length
   active?: C  // The one column shown below the regular container tier, where a switch above the board picks it
   onActiveChange?: ((column: C) => void)
   virtual?: { list: VirtualLike; cardHeight: number; }  // Window every column: `VirtualList` from `basalt-ui/ui/virtual-list` and the fixed px height of one card
+  layout?: "columns" | "matrix"  // `'matrix'` draws exactly four columns as a two by two grid, row by row: the first two on top
+  axes?: { across: readonly [string, string]; down: readonly [string, string]; }  // What the grid's two tracks (`across`) and two rows (`down`) stand for, in cell order
   rows?: readonly { id: string; label: string; }[]  // Swimlanes, in order, under one strip of column headers: each row has a header that folds it and one cell per column
   rowOf?: (item: T) => string  // The id of the row a card sits in; a card whose row is not listed is not drawn
   move?: "static"  // A read-only board: no drag, no move in a card's menu, no `onMove`
