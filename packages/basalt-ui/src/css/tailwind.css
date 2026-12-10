@@ -204,9 +204,11 @@
     text-decoration: none;
     scroll-margin: 4px;
   }
-  & a:hover {
-    border-color: var(--basalt-ink);
-    color: var(--basalt-ink);
+  @media (hover: hover) {
+    & a:hover {
+      border-color: var(--basalt-ink);
+      color: var(--basalt-ink);
+    }
   }
   & a:focus-visible {
     outline: 2px solid var(--basalt-brand);
@@ -263,9 +265,11 @@
     text-decoration: none;
     scroll-margin: 4px;
   }
-  & a:hover {
-    border-color: var(--basalt-ink);
-    color: var(--basalt-ink);
+  @media (hover: hover) {
+    & a:hover {
+      border-color: var(--basalt-ink);
+      color: var(--basalt-ink);
+    }
   }
   & a:focus-visible {
     outline: 2px solid var(--basalt-brand);
@@ -283,6 +287,8 @@
     border: 1px solid var(--basalt-hairline);
     border-radius: var(--basalt-radius-inset);
     background: var(--basalt-card);
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
   }
   & > details > summary {
     display: flex;
@@ -349,6 +355,8 @@
       & > details {
         border: 0;
         background: none;
+        font-size: inherit;
+        line-height: inherit;
       }
       & > details > summary {
         display: none;
@@ -369,6 +377,8 @@
     border: 1px solid var(--basalt-hairline);
     border-radius: var(--basalt-radius-inset);
     background: var(--basalt-card);
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
   }
   & > details > summary {
     display: flex;
@@ -423,6 +433,8 @@
       & > details {
         border: 0;
         background: none;
+        font-size: inherit;
+        line-height: inherit;
       }
       & > details > summary {
         display: none;
