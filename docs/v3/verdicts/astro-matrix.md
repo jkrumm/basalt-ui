@@ -119,9 +119,9 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 |-|-|-|-|-|-|-|
 | ui | 26 | 0 | 144.0 kB | 262.4 kB | 262.3 kB | 262.3 kB |
 | cards | 9 | 0 | 146.0 kB | 166.0 kB | 165.9 kB | 165.9 kB |
-| table | 4 | 0 | 372.2 kB | 389.6 kB | 389.6 kB | 389.6 kB |
+| table | 4 | 0 | 372.2 kB | 389.7 kB | 389.6 kB | 389.6 kB |
 | content | 9 | 0 | 275.9 kB | 284.3 kB | 284.3 kB | 284.3 kB |
-| page | 19 | 0 | 220.1 kB | 315.0 kB | 314.9 kB | 411.8 kB |
+| page | 19 | 0 | 220.2 kB | 315.0 kB | 314.9 kB | 411.8 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
 | charts | 8 | 0 | 235.8 kB | 255.5 kB | 255.4 kB | 255.4 kB |
 
@@ -199,7 +199,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - site-changelog: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - callout: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - prose: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- page: Issue 6503: RefreshButton prints the data's age and marks stale data (dataAt, dataStale)
+- page: Issue 6593: common.couldNotLoad keeps a title's own mark instead of adding a second period
 - empty-state: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - facts: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - inner-nav: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
@@ -237,9 +237,9 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - stepper: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - family ui: Issue 4532: the disclosure clip classes, CardLink, Section's info glyph and hairline, stacked Facts
 - family cards: Issue 6340: CardPhase takes an optional label that names the failed noun in its error arm; the shared error arm grows the card islands by about 20-25 B gzip
-- family table: Issue 6560: Board layout="matrix" and its axis labels grow the board module the table family includes by 2 B (CI measured 398990 B idle, 398923 B load)
+- family table: Issue 6593: common.couldNotLoad keeps a title's own mark instead of adding a second period
 - family content: Issue 6444: SitePostList gains the cards layout; the content family page JS measured 290122 B idle and 290055 B load/only on this branch, the budget is that plus the matrix 1 KiB headroom
-- family page: Issue 6503: RefreshButton prints the data's age and marks stale data (dataAt, dataStale)
+- family page: Issue 6593: common.couldNotLoad keeps a title's own mark instead of adding a second period
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family charts: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
 
