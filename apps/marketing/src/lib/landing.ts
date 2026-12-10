@@ -32,9 +32,9 @@ export const BENTO = {
     description: "One command declares the profile and places what it needs.",
     tabs: "Profile",
     commands: [
-      { profile: "tokens", command: "basalt-ui init --profile tokens" },
-      { profile: "site", command: "basalt-ui init --profile site" },
-      { profile: "app", command: "basalt-ui init --profile app" },
+      { profile: "tokens", command: "./node_modules/.bin/basalt-ui init --profile tokens" },
+      { profile: "site", command: "./node_modules/.bin/basalt-ui init --profile site" },
+      { profile: "app", command: "./node_modules/.bin/basalt-ui init --profile app" },
     ],
   },
   code: {
