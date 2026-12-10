@@ -200,6 +200,16 @@ describe('PanelRail: the linked panel', () => {
     expect(shown()).toEqual(['topics'])
   })
 
+  test('a link that changes holds again, whatever was picked before it', () => {
+    const state = store()
+    const { rerender } = render(<Harness state={state} link="insights" />)
+    fireEvent.click(button('Topics'))
+    rerender(<Harness state={state} link="people" />)
+    expect(shown()).toEqual(['people'])
+    fireEvent.click(button('People'))
+    expect(shown()).toEqual([])
+  })
+
   test('a link that names no panel falls back to the stored one', () => {
     const state = store()
     render(<Harness state={state} />)
@@ -229,6 +239,18 @@ describe('PanelRail: Escape', () => {
     press(field, 'Escape')
     expect(shown()).toEqual(['people'])
     expect(document.activeElement).not.toBe(field)
+  })
+
+  test('a second Escape then closes it', () => {
+    render(<Harness state={store()} />)
+    fireEvent.click(button('People'))
+    const field = screen.getByLabelText('Name')
+    field.focus()
+    press(field, 'Escape')
+    expect(document.activeElement).toBe(panel('People'))
+    press(document.activeElement!, 'Escape')
+    expect(shown()).toEqual([])
+    expect(document.activeElement).toBe(button('People'))
   })
 
   test('an app that takes Escape keeps the panel open', () => {
@@ -318,6 +340,24 @@ describe('PanelRail: docking and width', () => {
     measure()
     press(handle(), 'End')
     expect(width()).toBe('504px')
+  })
+})
+
+describe('PanelRail: a room with nothing to resize', () => {
+  test('a key on the handle stores no width, so a wider room still opens at 400 px', () => {
+    setWidth(1000)
+    const state = store()
+    render(<Harness state={state} />)
+    fireEvent.click(button('Topics'))
+    const element = panel('Topics')!
+    expect(element.style.getPropertyValue('--basalt-rail-panel-w')).toBe('320px')
+    element.getBoundingClientRect = () => ({ width: 320 }) as DOMRect
+    press(screen.getByRole('separator', { name: 'Resize panel' }), 'ArrowLeft')
+    resizeTo(1800)
+    cleanup()
+    setWidth(1800)
+    render(<Harness state={state} />)
+    expect(panel('Topics')!.style.getPropertyValue('--basalt-rail-panel-w')).toBe('400px')
   })
 })
 
