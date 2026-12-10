@@ -158,9 +158,17 @@ function loadedBy(checker: ts.TypeChecker, decl: ts.Declaration): ts.Declaration
   return find(call) ?? decl
 }
 
+/** A component drawn out of a part's own chunk: `<chrome.X>`, declared in `<part-file>-*.tsx`. */
+function isChunkMember(tag: ts.JsxTagNameExpression, decl: ts.Declaration): boolean {
+  if (!ts.isPropertyAccessExpression(tag)) return false
+  const own = tag.getSourceFile().fileName.replace(/\.tsx$/, '-')
+  return decl.getSourceFile().fileName.startsWith(own)
+}
+
 /**
  * The declaration a rendered tag draws as part of `part`: `<XView>` a part `X` delegates its drawing
- * to (a `lazy` one included), or a helper component its own file declares and does not export.
+ * to (a `lazy` one included), a member of the part's own chunk, or a helper component its own file
+ * declares and does not export.
  */
 function drawnBy(checker: ts.TypeChecker, n: ts.Node, part: string): ts.Declaration | undefined {
   if (!ts.isJsxOpeningLikeElement(n)) return undefined
@@ -169,6 +177,7 @@ function drawnBy(checker: ts.TypeChecker, n: ts.Node, part: string): ts.Declarat
   const symbol = local.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(local) : local
   const decl = symbol.valueDeclaration
   if (n.tagName.getText() === `${part}View`) return decl && loadedBy(checker, decl)
+  if (decl !== undefined && isChunkMember(n.tagName, decl)) return decl
   const isHelper =
     decl !== undefined &&
     ts.isFunctionDeclaration(decl) &&

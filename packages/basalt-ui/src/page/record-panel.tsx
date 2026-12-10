@@ -86,8 +86,10 @@ export type PanelHeaderProps = {
   menu?: ReactNode
   onClose?: (() => void) | undefined
   closeLabel: string
-  /** Names the title `<slot>-title` and the close button `<slot>-close` in `data-slot`. */
-  slot?: string | undefined
+  /** The title's own `data-slot`, where a panel published one. */
+  titleProps?: { 'data-slot': string } | undefined
+  /** The close button's own `data-slot`, where a panel published one. */
+  closeProps?: { 'data-slot': string } | undefined
   /** Marks the close button for a caller's selector (the aside's published `data-aside-close`). */
   closeMark?: 'data-aside-close' | undefined
   /** The header is a window's drag handle. */
@@ -201,7 +203,8 @@ export function PanelHeader({
   onClose,
   closeLabel,
   closeMark,
-  slot,
+  titleProps,
+  closeProps,
   onPointerDown,
   className,
 }: PanelHeaderProps): ReactElement {
@@ -223,7 +226,7 @@ export function PanelHeader({
     >
       {lead !== null && <span className={PANEL_LEAD}>{lead}</span>}
       {tag !== undefined && <span className={PANEL_TAG}>{tag}</span>}
-      <h2 data-slot={slot && `${slot}-title`} className={PANEL_TITLE}>
+      <h2 {...titleProps} className={PANEL_TITLE}>
         {title}
       </h2>
       <div className="flex shrink-0 items-center gap-1" data-peek="off">
@@ -257,8 +260,8 @@ export function PanelHeader({
             aria-label={closeLabel}
             data-panel="close"
             // `Button` names itself `button`; the rendered element's own name wins over it.
-            {...(slot !== undefined && {
-              render: <button type="button" data-slot={`${slot}-close`} />,
+            {...(closeProps !== undefined && {
+              render: <button type="button" {...closeProps} />,
             })}
             {...(closeMark !== undefined && { [closeMark]: '' })}
             onClick={onClose}

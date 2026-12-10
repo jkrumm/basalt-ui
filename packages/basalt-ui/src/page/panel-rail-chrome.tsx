@@ -76,10 +76,10 @@ export function RailMotion({
     const before = was.current
     was.current = { open, pushed, value, listed }
     if ((before.open === '') === (open === '')) return
+    if (open !== '') openerRef.current = document.activeElement
     // A panel that arrives with the list (an app whose panels need data passes `[]` first) was open
     // all along: nothing slides.
     if (open !== '' && (!before.listed || before.value === value)) return
-    if (open !== '') openerRef.current = document.activeElement
     const side = row.current !== null && getComputedStyle(row.current).direction === 'rtl' ? -1 : 1
     const delta = (pushed - before.pushed) / 2
     if (delta !== 0)
@@ -281,7 +281,8 @@ export function RailPanelContent({
         />
       )}
       <PanelHeader
-        slot="panel-rail"
+        titleProps={{ 'data-slot': 'panel-rail-title' }}
+        closeProps={{ 'data-slot': 'panel-rail-close' }}
         title={active.label}
         onClose={onClose}
         closeLabel={labels.close}
