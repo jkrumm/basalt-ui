@@ -1,0 +1,5 @@
+kind: Fixed
+body: ChartCard top-aligns its empty and error message in a held body, so a tall card no longer centres a line in more than 40 % void
+time: 2026-12-10T23:31:49.882251+01:00
+custom:
+    Issues: "6700"
