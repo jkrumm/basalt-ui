@@ -1,0 +1,5 @@
+{
+  "by": 98,
+  "consumer": "free-planning-poker needed a full-width disclosure row whose label wraps in a 264 px card; CollapsibleTrigger variant=\"row\" ships it with its chevron (Issue 6473)",
+  "repo": "free-planning-poker"
+}
