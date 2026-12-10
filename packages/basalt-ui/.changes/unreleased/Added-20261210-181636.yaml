@@ -1,0 +1,5 @@
+kind: Added
+body: c.entity takes subLines to let its sub line wrap on a phone list row instead of truncating ('all' or a line count, as a bar list detailLines).
+time: 2026-12-10T18:16:36.561938+01:00
+custom:
+    Issues: "6592"

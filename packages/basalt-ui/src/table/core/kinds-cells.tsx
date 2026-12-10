@@ -14,6 +14,8 @@ import { table } from '../../core/messages/table'
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
 import type { Delta, IconComponent, Tone, LinkHref } from '../../core/ports'
+import { detailClass } from '../../cards/detail-lines'
+import type { DetailLines } from '../../cards/detail-lines'
 import { DEFAULT_LOCALE } from '../../format/locale'
 import { TRUE_MINUS } from '../../format/shared'
 import { Avatar, AvatarStack } from '../../ui/avatar'
@@ -206,6 +208,7 @@ export function EntityCell({
   sub,
   mono = false,
   subMono = false,
+  subLines,
   image,
   id,
   tag,
@@ -227,6 +230,8 @@ export function EntityCell({
   mono?: boolean
   /** The sub line is a time or an id: the mono face with tabular numerals. */
   subMono?: boolean
+  /** The sub wraps instead of truncating: `'all'` whole, a number clamped to that many lines. */
+  subLines?: DetailLines | undefined
 }): ReactNode {
   const name = href === undefined ? value : <AppLink href={href}>{value}</AppLink>
   const face =
@@ -278,7 +283,8 @@ export function EntityCell({
       data-slot="table-entity-sub"
       data-monospace={subMono ? '' : undefined}
       className={cn(
-        'min-w-0 truncate text-muted-foreground',
+        'min-w-0 text-muted-foreground',
+        detailClass(subLines),
         stacked ? 'text-xs' : 'flex-1',
         subMono && 'font-mono tabular-nums',
       )}
@@ -291,6 +297,7 @@ export function EntityCell({
       data-slot="table-entity"
       data-lead={face === undefined ? undefined : ''}
       data-stacked={stacked ? '' : undefined}
+      data-sub-lines={subLines === undefined ? undefined : ''}
       className={cn('flex min-w-0 items-center', stacked ? 'gap-2.5' : 'gap-2')}
     >
       {face}

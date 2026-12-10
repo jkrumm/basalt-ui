@@ -21,7 +21,7 @@ describe('table.css', () => {
   })
 
   test('every rule sits in the basalt.table layer, after the order statement', () => {
-    const outside = withoutComments.replace(/@layer basalt\.table \{[\s\S]*\}\s*$/, '').trim()
+    const outside = withoutComments.replace(/@layer basalt\.table \{[\s\S]*?^\}/m, '').trim()
     expect(outside).toBe('@layer theme, base, basalt, components, utilities;')
   })
 
@@ -119,7 +119,8 @@ describe('table.css', () => {
   // 10,889 with the kit ring on a focused row (Issue 4948).
   // 11,011 with a row state's text spoken once and its copies hidden in the four tiers (Issue 5088).
   // 11,155 with a row tone's bar, a full-height edge placed from the row (Issue 5133).
-  test('stays small: under 11,200 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(11_200)
+  // 11,252 with a wrapping entity sub on a list row (Issue 6592).
+  test('stays small: under 11,300 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(11_300)
   })
 })

@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A phone card title keeps a wrapped entity sub on the list widths: the subLines wrap is gated like the title clip, so the desktop table stays one line.'
+time: 2026-12-10T18:59:17.410002+01:00
+custom:
+    Issues: "6592"
