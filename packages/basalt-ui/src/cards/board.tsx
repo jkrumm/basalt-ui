@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import type { ComponentType, CSSProperties, ReactElement, ReactNode, RefObject } from 'react'
-import { BOARD_LANE_TRACKS, BOARD_LANE_WIDTH, boardLanes } from '../core/board-lane'
+import { BOARD_LANE_WIDTH, boardLanes } from '../core/board-lane'
 import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
 import { useFormat } from '../core/format'
@@ -385,7 +385,8 @@ export function Board<C extends string, T extends { id: string; title: string }>
             rows === undefined
               ? 'flex items-start gap-2.5 pb-1'
               : // Below the regular tier the grid is the box's width, whatever a long row name asks for.
-                cn('grid w-0 min-w-full grid-cols-1 gap-2.5 pb-1 @regular:w-max', BOARD_LANE_TRACKS)
+                // From the regular tier each track is as wide as its heads and cells (BOARD_LANE_WIDTH).
+                'grid w-0 min-w-full grid-cols-1 justify-start gap-2.5 pb-1 @regular:w-max @regular:grid-cols-[repeat(var(--basalt-board-lanes),max-content)]'
           }
         >
           {rows === undefined ? (
@@ -515,7 +516,10 @@ function ColumnHead<C extends string>({
         // In the strip it takes the inset of the cells under it.
         strip === undefined
           ? 'flex'
-          : 'hidden border border-transparent px-2.5 data-shown:flex @regular:flex',
+          : cn(
+              'hidden border border-transparent px-2.5 data-shown:flex @regular:flex',
+              BOARD_LANE_WIDTH,
+            ),
         BODY,
       )}
     >
@@ -555,7 +559,8 @@ function RowHead({
   const nameId = useId()
   const countId = useId()
   return (
-    <div className="col-span-full min-w-0">
+    // No width of its own: a long name must not widen the lanes.
+    <div className="col-span-full w-0 min-w-full">
       <button
         type="button"
         data-slot="board-row-head"
@@ -637,8 +642,9 @@ function BoardColumn<C extends string>({
       data-shown={shown ? '' : undefined}
       className={cn(
         'hidden w-full min-w-0 shrink-0 flex-col gap-2.5 rounded-card border border-transparent bg-secondary p-2.5 transition-colors duration-fast data-over:border-brand data-over:bg-accent data-shown:flex @regular:flex',
-        // A cell takes its width from the grid track and stays a drop strip while empty.
-        row === undefined ? BOARD_LANE_WIDTH : 'min-h-10',
+        BOARD_LANE_WIDTH,
+        // A cell stays a drop strip while empty.
+        row !== undefined && 'min-h-10',
       )}
     >
       {children}
