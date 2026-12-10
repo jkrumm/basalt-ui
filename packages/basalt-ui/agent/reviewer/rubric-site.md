@@ -12,7 +12,7 @@ A shot out dir (the `out` named by `.basalt/last-shot.json`, else `.basalt/shots
 
 - `board.html`, `png/*.png` — every crop, labelled by anchor, scheme, viewport and state. An anchor is a page's article, a section outside an article, or a landing block, named `article-1`, `section-2`, `site-hero-1`. Each has a contact sheet (`sheet`) and each route a full-page shot (`_page`).
 - `metrics.json` — per anchor: `padding`, `gap`, `radius`, `nested`, `emptyRatio`, `small`, `overlaps`, `sheet`; `pages[]` (`overflowX`); `scale`, `scaleError`; `viewports`; `shots[]` with each file's `status`; `rubric: "content"`. `fontSizes` is read but no cap applies: prose sets its own ladder.
-- `detect.json`, only if present: the deterministic findings. Cite each at its own severity as `metrics.json <anchor>` and do not re-derive it. On a content round it reports no type-size and no empty-region finding, and no nested-radius step where the parent's padding is at least its radius (the corners never meet).
+- `detect.json`, only if present: the deterministic findings. Cite each at its own severity as `metrics.json <anchor>` and do not re-derive it. On a content round it reports no type-size or empty-region finding, nor a radius step inside wider padding.
 
 A shot with status `not-declared`, `absent` or `skipped` is not a defect: a content page has no data states, and mobile has no hover. A hidden `rest` anchor is an `error` shot, a defect.
 
@@ -31,7 +31,7 @@ Score per anchor, then one line per page for the page items. One failed item fai
 ### Craft
 
 1. **[measured]** Every inset, gap and radius is a step in `metrics.json` `scale`. No `scale` → `unverified`.
-2. Prose reads as one ladder: body text of one size and one measure (about 45 to 80 characters a line at 1800), headings that step down in order, no heading smaller than the body it leads. Any number of sizes passes if they step in order; two near-equal sizes (under 2 px apart) in one block do not. This judges the page's prose, headings included: the labels a part sets for itself (a card's or chart's meta, ticks and footer, a table's headers, caps and footnote) follow the part's own type scale, and a 1 px step between two of them is not a defect.
+2. Prose reads as one ladder: body text of one size and one measure (about 45 to 80 characters a line at 1800), headings that step down in order, no heading smaller than the body it leads. Any number of sizes passes if they step in order; two near-equal sizes (under 2 px apart) in one block do not. Prose and headings only: a part's own labels (card meta, ticks, table header, footnote) follow its type scale.
 3. A short page ends where its content ends: a void beneath the content that the page shot shows as an unfinished layout fails; a short tag or list page does not.
 4. One edge per surface, no accent on chrome, no colored edge stripe down a callout or card. A callout is told by its label and its icon, not only by color.
 5. Nothing is told apart only by color, judged from the crops in both schemes (contrast is axe's).
