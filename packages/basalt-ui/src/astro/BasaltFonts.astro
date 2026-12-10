@@ -5,17 +5,16 @@
  * in when used. A digit in a heading comes from the body face. Needs `basaltAstro()` from `basalt-ui/astro` with fonts on (the default).
  */
 import { Font } from 'astro:assets'
+// Nunito's digits ahead of the heading face: the `Head Digits` face of `fonts.css`, over the same
+// shipped file. It is written here because the Fonts API names each family by a hash, and the
+// Fontsource provider ignores a family's `unicodeRange`, so a digit-only family would take every letter.
+// A frontmatter comment stays in the source and leaves the head.
 ---
 
 <Font cssVariable="--basalt-font-sans" preload />
 <Font cssVariable="--font-basalt-head" preload />
 <Font cssVariable="--basalt-font-mono" />
 
-<!--
-  Nunito's digits ahead of the heading face: the `Head Digits` face of `fonts.css`, over the same
-  shipped file. It is written here because the Fonts API names each family by a hash, and the
-  Fontsource provider ignores a family's `unicodeRange`, so a digit-only family would take every letter.
--->
 <style is:global>
   @font-face {
     font-family: 'Head Digits';
