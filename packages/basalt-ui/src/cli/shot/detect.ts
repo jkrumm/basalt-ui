@@ -411,7 +411,7 @@ function readLint(path: string, root: string): LintReport {
   return {
     ...report,
     diagnostics: report.diagnostics.map((d) =>
-      d.filename === undefined ? d : { ...d, filename: rootRelative(root, d.filename) },
+      typeof d.filename !== 'string' ? d : { ...d, filename: rootRelative(root, d.filename) },
     ),
   } as LintReport
 }
