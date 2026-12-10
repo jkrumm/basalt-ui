@@ -1,0 +1,5 @@
+{
+  "by": 7,
+  "consumer": "basalt-ui lint in a JetBrains terminal (Issue 6352): oxlint names each file as a file:// URL there, so lint printed URLs and matched no baseline, waiver or changed-file entry; engine.ts turns the URL into a root-relative path (cli/lint/engine.ts rootRelative, +7 lines)",
+  "repo": "basalt-ui"
+}
