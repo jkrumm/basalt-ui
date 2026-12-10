@@ -1,5 +1,5 @@
 {
-  "by": 4100,
-  "consumer": "free-planning-poker's room draws its own icon rail and docked panels (apps/room/src/shell/panel-rail) and switches to the part in plan row v9-rail-adopt (Issue 5848): 172297 B measured with the part, the toolbar it stands its buttons in included",
+  "by": 4200,
+  "consumer": "free-planning-poker's room draws its own icon rail and docked panels (apps/room/src/shell/panel-rail) and switches to the part in plan row v9-rail-adopt (Issue 5848): 172452 B measured with the part, the toolbar it stands its buttons in included",
   "repo": "free-planning-poker"
 }

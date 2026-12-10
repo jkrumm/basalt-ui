@@ -361,6 +361,31 @@ describe('PanelRail: a room with nothing to resize', () => {
   })
 })
 
+describe('PanelRail: motion', () => {
+  const native = HTMLElement.prototype.animate
+
+  afterEach(() => {
+    HTMLElement.prototype.animate = native
+    document.getElementById('spring')?.remove()
+  })
+
+  // A production build minifies the token's `500ms` to `.5s`.
+  test.each(['500ms linear', '.5s linear'])('a spring written %s runs for 500 ms', (spring) => {
+    const sheet = document.createElement('style')
+    sheet.id = 'spring'
+    sheet.textContent = `* { --basalt-spring: ${spring}; }`
+    document.head.append(sheet)
+    const animate = mock(
+      (..._call: [Keyframe[], KeyframeAnimationOptions]) => ({}) as unknown as Animation,
+    )
+    HTMLElement.prototype.animate = animate as unknown as typeof native
+    setWidth(1280)
+    render(<Harness state={store()} />)
+    fireEvent.click(button('Topics'))
+    expect(animate.mock.calls.map(([, options]) => options.duration)).toContain(500)
+  })
+})
+
 describe('PanelRail: below the medium size class', () => {
   test('draws no rail and hands the open panel to a bottom sheet', () => {
     viewport = SIZE_CLASSES.medium - 1

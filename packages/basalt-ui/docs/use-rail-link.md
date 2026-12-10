@@ -11,7 +11,8 @@ slots: []
 # useRailLink
 
 A rail's handle with a route's `?panel=` over it: the link opens its panel for this visit and
-stores nothing, until the reader picks one; a link that names no panel is none.
+stores nothing, until the reader picks one or the link changes; a link that names no panel is
+none.
 
 ## Signature
 

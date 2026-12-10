@@ -13,10 +13,10 @@ The docking rules and the panel state that `PageAside`, `Dock` and `Peek` stand 
 ```tsx
 import { asideDockQuery, resolveAsideDocking, useSizeClass, widthStore } from 'basalt-ui/page'
 
-const rail = widthStore('rail')
+const layers = widthStore('layers')
 
-function usePanelRail(open: boolean, navbarWidth: number) {
-  const [stored] = rail.useValue()
+function useLayersPanel(open: boolean, navbarWidth: number) {
+  const [stored] = layers.useValue()
   const width = stored ?? 400
   const roomToDock = useMediaQuery(asideDockQuery({ navbarWidth, asideWidth: width }))
   return resolveAsideDocking({
@@ -30,6 +30,6 @@ function usePanelRail(open: boolean, navbarWidth: number) {
 }
 ```
 
-`useMediaQuery` is the app's own `matchMedia` subscription. Give a store a kind of your own: `dock`, `aside:*` and `peek:*` belong to the shipped panels.
+`useMediaQuery` is the app's own `matchMedia` subscription. Give a store a kind of your own: `dock`, `rail`, `aside:*` and `peek:*` belong to the shipped panels.
 
 The shell's aside region belongs to `PageAside`, one per page. A presentation of your own is laid out by your app.
