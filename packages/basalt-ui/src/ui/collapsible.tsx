@@ -1,5 +1,6 @@
 import { Collapsible as BaseCollapsible } from '@base-ui/react/collapsible'
 import type { ReactElement } from 'react'
+import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
@@ -33,25 +34,50 @@ export function Collapsible({ className, ...props }: CollapsibleProps): ReactEle
   return <BaseCollapsible.Root {...props} data-slot="collapsible" className={className} />
 }
 
-export type CollapsibleTriggerProps = Omit<BaseCollapsible.Trigger.Props, 'className'> & LayoutClass
+export type CollapsibleTriggerProps = Omit<BaseCollapsible.Trigger.Props, 'className'> &
+  LayoutClass & {
+    /** `row` is the disclosure row; without it the trigger has no look. */
+    variant?: 'row'
+  }
 
 /**
- * The button that toggles the region. It has no look of its own: it owns focus and the pointer-tier
- * hit floor, and the caller styles the content (or passes a `Button` through `render`). Base UI sets
- * its `aria-controls` only while the region is open, also with `keepMounted`: read `aria-expanded`.
+ * The button that toggles the region. `variant="row"` is the disclosure row ("show the rest"): full
+ * width, a chevron that turns while the region is open, and a label that wraps inside a narrow card,
+ * so never pass it a `Button`, whose label stays on one line. Without a variant it has no look of its
+ * own: it owns focus and the pointer-tier hit floor, and its content (or a `Button` through
+ * `render`) brings the look. Base UI sets its `aria-controls` only while the region is open, also
+ * with `keepMounted`: read `aria-expanded`.
  *
  * @example
- * <CollapsibleTrigger className="text-sm font-medium">Advanced options</CollapsibleTrigger>
+ * <CollapsibleTrigger variant="row">Timer, lock, direction and more</CollapsibleTrigger>
  */
-export function CollapsibleTrigger({ className, ...props }: CollapsibleTriggerProps): ReactElement {
+export function CollapsibleTrigger({
+  variant,
+  className,
+  ...props
+}: CollapsibleTriggerProps): ReactElement {
+  const row = variant === 'row'
   return (
     <BaseCollapsible.Trigger
       {...props}
       data-slot="collapsible-trigger"
       className={cn(
         'relative rounded-ctrl focus-ring data-disabled:pointer-events-none data-disabled:opacity-50 after:absolute after:inset-x-0 after:top-1/2 after:h-full after:min-h-6 after:-translate-y-1/2 pointer-coarse:after:min-h-11',
+        row &&
+          'group flex min-h-row w-full items-center justify-between gap-3 px-2 py-2 text-start text-sm font-medium text-foreground transition-colors hover:bg-accent motion-reduce:transition-none',
         className,
       )}
+      // Spread, not a `children` attribute: an explicit `undefined` would erase the `render` element's own.
+      {...(row && {
+        children: (
+          <>
+            <span className="min-w-0 wrap-break-word">{props.children}</span>
+            <span className="inline-flex shrink-0 transition-transform group-data-panel-open:rotate-180 motion-reduce:transition-none">
+              <Chevron />
+            </span>
+          </>
+        ),
+      })}
     />
   )
 }

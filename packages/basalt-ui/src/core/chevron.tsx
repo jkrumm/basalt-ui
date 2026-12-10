@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 
-/** The closed-control chevron `Select` and `NativeSelect` draw. */
+/** The down chevron of a closed control (`Select`, `NativeSelect`) and of a disclosure row. */
 export function Chevron(): ReactElement {
   return (
     <svg

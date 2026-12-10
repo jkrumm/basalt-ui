@@ -56,6 +56,21 @@ describe('collapsible module', () => {
     expect(container.querySelector('[data-slot="collapsible-content"]')).toBeTruthy()
   })
 
+  test('variant="row" wraps the label and draws the chevron; no variant adds nothing', () => {
+    const { getByRole } = render(
+      <Collapsible>
+        <CollapsibleTrigger variant="row">Row</CollapsibleTrigger>
+        <CollapsibleTrigger>Plain</CollapsibleTrigger>
+        <CollapsibleTrigger render={<button type="button">Own</button>} />
+      </Collapsible>,
+    )
+    const row = getByRole('button', { name: 'Row' })
+    expect(row.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+    expect(row.hasAttribute('variant')).toBe(false)
+    expect(getByRole('button', { name: 'Plain' }).innerHTML).toBe('Plain')
+    expect(getByRole('button', { name: 'Own' }).innerHTML).toBe('Own')
+  })
+
   test('hiddenUntilFound keeps the closed panel findable: hidden="until-found"', () => {
     const { container } = render(<Sample hiddenUntilFound />)
     expect(
