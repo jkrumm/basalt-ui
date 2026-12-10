@@ -294,6 +294,27 @@ function Fixture(): ReactElement {
           {fleet()}
         </StatGroup>
       </div>
+      <div data-testid="cg-strip-status" className="max-w-192">
+        <StatGroup variant="strip" label="Line status">
+          <StatCell
+            title="Internet"
+            value="Up"
+            status={{ tone: 'good', label: 'checked < 1 min ago' }}
+            rows={[
+              { label: 'Latency', value: '12 ms' },
+              { label: 'Loss', value: '0 %' },
+            ]}
+          />
+          <StatCell title="Router" value="Up" status={{ tone: 'good', label: 'ok' }} />
+          <StatCell
+            title="Downstream"
+            value={412}
+            unit="Mbit/s"
+            status={{ tone: 'warn', label: 'below the booked rate since the last resync' }}
+          />
+          <StatCell title="Upstream" value={44} unit="Mbit/s" />
+        </StatGroup>
+      </div>
       <div data-testid="cg-strip-trends">
         <StatGroup variant="strip" label="Fitness trends">
           {[fitness, ...fleet().slice(1)]}

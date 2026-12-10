@@ -321,6 +321,43 @@ layout('StatGroup strip: ruled cells at 1800 and 390', () => {
   }
 })
 
+layout('StatCell with a figure and a status too wide for one line', () => {
+  for (const viewport of VIEWPORTS) {
+    test(`at ${viewport.width} no figure is cut, the status drops under it and figures stay level`, async () => {
+      const page = await open(viewport)
+      const cells = await page.raw.evaluate(() =>
+        [
+          ...document.querySelectorAll('[data-testid="cg-strip-status"] [data-slot="stat-cell"]'),
+        ].map((cell) => {
+          const box = cell.getBoundingClientRect()
+          const figure = cell.querySelector<HTMLElement>('[data-basalt-figure]')!
+          const f = figure.getBoundingClientRect()
+          const s = cell.querySelector('[data-slot="stat-status"]')?.getBoundingClientRect()
+          return {
+            cut: figure.scrollWidth - figure.clientWidth,
+            line: box.top,
+            // The middle, not the top: a status cell's figure box is the whole line, a bare one its text.
+            figureMid: (f.top + f.bottom) / 2 - box.top,
+            below: s === undefined ? null : s.top >= f.bottom - 0.5,
+            past: s === undefined ? 0 : s.right - box.right,
+          }
+        }),
+      )
+      expect(cells).toHaveLength(4)
+      for (const [i, cell] of cells.entries()) {
+        expect(cell.cut, `cell ${i} figure is truncated`).toBeLessThanOrEqual(0)
+        expect(cell.past, `cell ${i} status past the cell`).toBeLessThanOrEqual(TOLERANCE)
+        for (const other of cells.filter((c) => c.line === cell.line))
+          near(cell.figureMid, other.figureMid, `cell ${i} figure is level with its line`)
+      }
+      expect(cells[1]!.below, 'a short status stays beside the figure').toBe(false)
+      // Four 12 rem tracks at 1440: "Up" and "checked < 1 min ago" do not share one.
+      if (viewport === DESKTOP_1440)
+        expect(cells[0]!.below, 'a long status drops under the figure').toBe(true)
+    })
+  }
+})
+
 layout('StatCell rows with a long value', () => {
   test('a trend row keeps its label whole too', async () => {
     const page = await open(PHONE)

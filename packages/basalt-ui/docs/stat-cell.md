@@ -11,7 +11,8 @@ slots: [stat-base, stat-caption, stat-cell, stat-chart, stat-empty, stat-figure,
 # StatCell
 
 One cell of a `StatGroup`, or a lone cell on its own tracks: a caption (icon, title, subtitle,
-definition glyph), the figure with its verdict, the delta pill on the line under it beside the base
+definition glyph), the figure with its verdict (dropped under the figure where both do not fit one line, so the
+figure is never cut for it), the delta pill on the line under it beside the base
 it names ("vs prior 7 days", from `delta.label`), then the meter, chart, rows and foot line it
 declares. A row with `points` draws them as a micro trend between its label and its value, and a
 cell with such a row takes a whole line of a group two tracks wide (a phone). A row's value too long for

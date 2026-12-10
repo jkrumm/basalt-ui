@@ -50,6 +50,10 @@ const ROW_TREND_HEIGHT = 16
 const T_CAPTION = 'row-start-1 flex h-4 min-w-0 items-center gap-1'
 const T_FIGURE = 'row-start-2 flex h-8 pt-1 min-w-0 items-center gap-2 @regular:h-9'
 // A solo empty cause or an error cause may wrap to more lines than the figure track is tall: the track grows with it.
+// A status that does not fit beside the figure drops under it (and wraps there) and the track grows with it: the figure is never cut for it. The first line keeps the track's height, so a figure stays level with its neighbours'.
+// The two child rules let the status shrink to the cell and wrap there, its dot kept round.
+const T_FIGURE_STATUS =
+  'row-start-2 flex min-h-8 pt-1 min-w-0 flex-wrap content-start items-center gap-x-2 @regular:min-h-9 [&>[data-slot=stat-status]]:min-w-0 [&>[data-slot=stat-status]]:shrink [&>[data-slot=stat-status]>span]:shrink-0'
 const T_FIGURE_WRAP = 'row-start-2 flex min-h-8 pt-1 min-w-0 items-center gap-2 @regular:min-h-9'
 // The pill and its base label share a line while they fit; a base label too wide for the cell moves whole under the pill and the track grows with it.
 const T_BASE = 'row-start-3 flex min-h-6 min-w-0 flex-wrap items-center gap-x-1.5'
@@ -120,7 +124,8 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
 
 /**
  * One cell of a `StatGroup`, or a lone cell on its own tracks: a caption (icon, title, subtitle,
- * definition glyph), the figure with its verdict, the delta pill on the line under it beside the base
+ * definition glyph), the figure with its verdict (dropped under the figure where both do not fit one line, so the
+ * figure is never cut for it), the delta pill on the line under it beside the base
  * it names ("vs prior 7 days", from `delta.label`), then the meter, chart, rows and foot line it
  * declares. A row with `points` draws them as a micro trend between its label and its value, and a
  * cell with such a row takes a whole line of a group two tracks wide (a phone). A row's value too long for
@@ -445,13 +450,19 @@ function Figure({
     )
   }
   const dash = figure === null || resolved.tag === 'empty'
+  const verdict = resolved.tag === 'empty' ? undefined : status
   return (
-    <div data-slot="stat-figure" aria-hidden={hidden} className={T_FIGURE}>
+    <div
+      data-slot="stat-figure"
+      aria-hidden={hidden}
+      className={verdict === undefined ? T_FIGURE : T_FIGURE_STATUS}
+    >
       <span
         data-basalt-figure=""
         className={cn(
           'truncate text-lg font-semibold tabular-nums @regular:text-display',
           dash && 'text-muted-foreground',
+          verdict !== undefined && 'leading-7 @regular:leading-8',
         )}
       >
         {dash ? '–' : figure}
@@ -459,7 +470,7 @@ function Figure({
           <span className="ml-1 text-sm font-normal text-muted-foreground">{unit}</span>
         )}
       </span>
-      {resolved.tag !== 'empty' && status !== undefined && <StatusMark status={status} />}
+      {verdict !== undefined && <StatusMark status={verdict} />}
     </div>
   )
 }
