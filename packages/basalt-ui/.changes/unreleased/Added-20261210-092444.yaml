@@ -1,0 +1,5 @@
+kind: Added
+body: A chart takes `initialSize` (its box in px), so its server render is drawn at that size instead of 640 wide and scaled down with its labels.
+time: 2026-12-10T09:24:44.18572+01:00
+custom:
+    Issues: "6440"

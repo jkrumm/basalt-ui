@@ -29,6 +29,7 @@ import type { PlotSizes } from './core/plot-context'
 import { boxHeightAt, ChartBox } from './box'
 import type { ChartBoxHeight } from './box'
 import { useServerFrame } from './sizing'
+import type { ServerFrame } from './sizing'
 import { inStillSubtree } from '../common/motion-still'
 import { measureChartText } from './text-measure'
 import { isRich } from './core/rich-tooltip'
@@ -39,6 +40,8 @@ export type ChartEngineProps = {
   ariaLabel: string
   /** The box height: the law when omitted, a number when fixed (see {@link ChartBoxHeight}). */
   height?: ChartBoxHeight
+  /** The server frame, where the chart's caller states one; the enclosing frame otherwise. */
+  frame?: ServerFrame
   /** Scopes the SVG resources (clip paths, gradients) — the chart's `useId`, sanitized. */
   idPrefix: string
   /** `touch-action: pan-y`: a vertical swipe across the chart still scrolls the page. */
@@ -135,6 +138,7 @@ export function ChartEngine({
   onPlot,
   onPlotLeft,
   onFocusDatum,
+  frame: stated,
 }: ChartEngineProps): ReactElement {
   useEffect(() => {
     if (!onPlot) return
@@ -160,7 +164,8 @@ export function ChartEngine({
       }),
     [onPlot, onPlotLeft, definition],
   )
-  const frame = useServerFrame()
+  const enclosing = useServerFrame()
+  const frame = stated ?? enclosing
   const serverPass = useServerPass()
   const serverHeight = serverPass ? (boxHeightAt(height, frame.width) ?? frame.height) : undefined
   // The server and the hydration pass draw the final picture; the client takes the motion renderer,

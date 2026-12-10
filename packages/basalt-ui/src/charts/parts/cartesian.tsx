@@ -309,7 +309,13 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   const axes = props.axes ?? 'all'
   const bare = axes === 'none'
   const { ref, width: measured, coarse } = useChartSize()
-  const serverFrame = useServerFrame()
+  const cardFrame = useServerFrame()
+  const { initialSize } = props
+  // The caller's size beats the card's guess for the server picture and the first frame.
+  const serverFrame =
+    initialSize === undefined
+      ? cardFrame
+      : { width: initialSize.width, height: initialSize.height ?? cardFrame.height }
   const [ownHidden, setOwnHidden] = useState<ReadonlySet<string>>(() => new Set())
   // A card's legend hides series too: the chart reads one set, its own toggles and the card's.
   const cardHidden = useCardHidden()
@@ -914,6 +920,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
               definition={definition}
               ariaLabel={ariaLabel}
               height={height}
+              frame={serverFrame}
               idPrefix={idPrefixOf(chartId)}
               coarse={coarse}
               enters={enters}
