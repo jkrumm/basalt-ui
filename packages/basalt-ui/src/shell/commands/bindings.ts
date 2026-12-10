@@ -137,10 +137,12 @@ export function useChordBindings<T extends Bindable>(items: readonly T[]): void 
         hits[0]
       void hit?.run()
     }
+    // Two shells in one document register the same chords: both fire, as they always did; only the warning goes.
     const common = {
       ignoreInputs: yieldsToControls(first),
       ignoreDefaultPrevented: true,
       stopPropagation: false,
+      conflictBehavior: 'allow' as const,
     }
     if (steps.length === 1) {
       return {
@@ -194,6 +196,7 @@ export function usePaletteKeys(options: {
         ignoreInputs: false,
         preventDefault: false,
         stopPropagation: false,
+        conflictBehavior: 'allow' as const,
       },
     } as UseHotkeyDefinition,
     ...toggle.slice(0, 1).map(
@@ -204,7 +207,13 @@ export function usePaletteKeys(options: {
             event.preventDefault()
             close()
           },
-          options: { scope: PALETTE_SCOPE, enabled: open, ignoreInputs: false, requireReset: true },
+          options: {
+            scope: PALETTE_SCOPE,
+            enabled: open,
+            ignoreInputs: false,
+            requireReset: true,
+            conflictBehavior: 'allow' as const,
+          },
         }) as UseHotkeyDefinition,
     ),
   ])
