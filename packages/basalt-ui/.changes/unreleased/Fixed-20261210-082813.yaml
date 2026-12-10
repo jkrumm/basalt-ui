@@ -1,0 +1,5 @@
+kind: Fixed
+body: Bars and other charts with the y axis off (axes="x") no longer print a stray y value on hover or focus
+time: 2026-12-10T08:28:13.581837+01:00
+custom:
+    Issues: "6424"

@@ -849,11 +849,10 @@ const MIN_NAME_CHARS = 3
 /** `text` cut to an ellipsis where it would overrun a slot of `slot` px (less the gap two labels keep), or whole where no cut keeps enough of it. */
 export function fitToSlot(text: string, slot: number): string {
   const room = slot - TICK_MIN_GAP
-  const widthOf = (t: string): number => tickWidth(t, 'middle')
-  if (widthOf(text) <= room) return text
+  if (tickWidth(text, 'middle') <= room) return text
   for (let n = text.length - 1; n >= MIN_NAME_CHARS; n--) {
     const cut = `${text.slice(0, n).trimEnd()}…`
-    if (widthOf(cut) <= room) return cut
+    if (tickWidth(cut, 'middle') <= room) return cut
   }
   return text
 }
@@ -2420,7 +2419,8 @@ const labelsX = (input: { xTicks?: unknown }): boolean =>
  * The hover's guide: the x rule (a bar kind has none, its hover is the bar) and the y rule through the
  * focused point, each with its value pinned on its axis, so a hover reads x and y where the ticks do.
  * Unpinned (a micro plot without axes, a bare slot) the line keeps its x rule alone. The y label is the
- * left axis' and only drawn without a right axis, where one y value cannot name both scales. An x axis
+ * left axis' and only drawn without a right axis, where one y value cannot name both scales, and with the
+ * y axis on: an `axes="x"` chart draws none. An x axis
  * with no tick labels (`x.ticks: []`, the upper panels of charts stacked on one x) pins no x value: the
  * chip would sit on the plot's baseline over the marks, once per panel; the panel that labels the axis
  * carries it. A chart that follows another's shared cursor pins none either (its chip text is empty),
@@ -2475,8 +2475,9 @@ export function crosshairGuide<T, X extends ChartX>(opts: {
   const valued = input.series.some(
     (s) => s.mark === 'bar' && s.values !== undefined && s.values !== false,
   )
+  // A chart with its y axis off draws no y chip either: the focused value would print a stray tick (a `0` on a bar baseline).
   const y =
-    formatY === null
+    formatY === null || input.yAxis === false
       ? false
       : {
           ...(valued ? { strokeOpacity: 0 } : CROSSHAIR),
