@@ -166,3 +166,82 @@ export const boardWithoutPath: ReactElement = (
     card={(issue: Issue) => <div key={issue.id} />}
   />
 )
+
+const quadrants = [
+  { id: 'now', label: 'Do now' },
+  { id: 'plan', label: 'Plan' },
+  { id: 'hand', label: 'Hand off' },
+  { id: 'drop', label: 'Let go' },
+] as const
+const three = [quadrants[0], quadrants[1], quadrants[2]] as const
+type Quadrant = (typeof quadrants)[number]['id']
+const sorted: Record<Quadrant, readonly Issue[]> = { now: [], plan: [], hand: [], drop: [] }
+const axes = {
+  across: ['Urgent', 'Not urgent'],
+  down: ['Important', 'Not important'],
+} as const
+const quadrantCard = (issue: Issue): ReactElement => <KanbanCard {...issue} move="static" />
+
+export const matrixBoard: ReactElement = (
+  <Board
+    label="Issues"
+    layout="matrix"
+    axes={axes}
+    columns={quadrants}
+    items={sorted}
+    move="static"
+    card={quadrantCard}
+  />
+)
+
+export const matrixOfThree: ReactElement = (
+  // @ts-expect-error a matrix has exactly four columns
+  <Board
+    label="Issues"
+    layout="matrix"
+    axes={axes}
+    columns={three}
+    items={sorted}
+    move="static"
+    card={quadrantCard}
+  />
+)
+
+export const matrixWithRows: ReactElement = (
+  // @ts-expect-error a matrix has no swimlanes
+  <Board
+    label="Issues"
+    layout="matrix"
+    axes={axes}
+    columns={quadrants}
+    items={sorted}
+    rows={lanes}
+    rowOf={() => 'core'}
+    move="static"
+    card={quadrantCard}
+  />
+)
+
+export const axesWithoutMatrix: ReactElement = (
+  // @ts-expect-error axes name the tracks of a matrix, which columns have not
+  <Board
+    label="Issues"
+    axes={axes}
+    columns={quadrants}
+    items={sorted}
+    move="static"
+    card={quadrantCard}
+  />
+)
+
+export const matrixWithoutAxes: ReactElement = (
+  // @ts-expect-error a matrix needs both axes named
+  <Board
+    label="Issues"
+    layout="matrix"
+    columns={quadrants}
+    items={sorted}
+    move="static"
+    card={quadrantCard}
+  />
+)

@@ -36,4 +36,20 @@ export function IssueBoard({ cards }: { cards: Cards }) {
     />
   )
 }
+
+// Four columns as a two by two grid: the first two on top, the axes named by the app.
+const AXES = { across: ['Urgent', 'Later'], down: ['Important', 'Minor'] } as const
+export function PriorityMatrix(props: Pick<BoardProps<Quadrant, Item>, 'items' | 'onMove'>) {
+  return (
+    <Board
+      {...props}
+      label="Priorities"
+      layout="matrix"
+      axes={AXES}
+      columns={QUADRANTS}
+      drag={drag}
+      card={(issue, m) => <KanbanCard {...issue} move={m} />}
+    />
+  )
+}
 ```

@@ -468,6 +468,87 @@ describe('Board rows', () => {
   })
 })
 
+describe('Board matrix', () => {
+  type Quad = 'now' | 'plan' | 'hand' | 'drop'
+  const QUADS = [
+    { id: 'now', label: 'Do now' },
+    { id: 'plan', label: 'Plan' },
+    { id: 'hand', label: 'Hand off' },
+    { id: 'drop', label: 'Let go' },
+  ] as const
+
+  function Matrix({
+    drag,
+    onMove,
+  }: {
+    drag?: DragLike
+    onMove?: (move: Move<Quad>) => void
+  }): ReactElement {
+    return (
+      <Board
+        label="Priorities"
+        layout="matrix"
+        axes={{ across: ['Urgent', 'Not urgent'], down: ['Important', 'Not important'] }}
+        columns={QUADS}
+        items={{ now: cards('a', 2), plan: [], hand: cards('c', 1), drop: [] }}
+        drag={drag}
+        onMove={onMove ?? (() => undefined)}
+        card={(item, move) => <KanbanCard id={item.id} title={item.title} move={move} />}
+      />
+    )
+  }
+  const sections = (): (string | null)[] =>
+    [...document.querySelectorAll('section[data-slot="board-column"]')].map((s) =>
+      s.getAttribute('data-column'),
+    )
+
+  test('draws four cells in column order under four axis labels, with no sideways scroller', () => {
+    render(<Matrix />)
+    expect(sections()).toEqual(['now', 'plan', 'hand', 'drop'])
+    expect(
+      [...document.querySelectorAll('[data-slot="board-axis"]')].map((a) => a.textContent),
+    ).toEqual(['Urgent', 'Not urgent', 'Important', 'Not important'])
+    expect(document.querySelector('[data-slot="board"] section')!.getAttribute('aria-label')).toBe(
+      'Priorities',
+    )
+    const scrollers = [...document.querySelectorAll('[data-slot="scroll-area"]')]
+    expect(scrollers).toHaveLength(2)
+    expect(scrollers.every((s) => s.closest('[data-slot="board-column"]') !== null)).toBe(true)
+  })
+
+  test('a drop on the third cell calls onMove with that column', () => {
+    const d = fakeDrag()
+    const sent: Move<Quad>[] = []
+    render(<Matrix drag={d.engine} onMove={(m) => sent.push(m)} />)
+    d.start('a0')
+    const third = document.querySelector<HTMLElement>('section[data-column="hand"]')!
+    const target = d.targets.get(third)!
+    act(() => target.onHover?.('after'))
+    expect(third.hasAttribute('data-over')).toBe(true)
+    d.dropData(target.data)
+    expect(sent).toEqual([{ id: 'a0', from: 'now', to: 'hand', index: 1 }])
+  })
+
+  test("a card's menu moves it to another cell and says so", async () => {
+    const sent: Move<Quad>[] = []
+    render(<Matrix onMove={(m) => sent.push(m)} />)
+    const trigger = document.querySelector<HTMLButtonElement>(
+      '[data-card-id="a0"] [data-slot="kanban-menu"]',
+    )!
+    fireEvent.pointerEnter(trigger)
+    fireEvent.click(trigger)
+    await waitFor(() => expect(document.querySelector('[role="menu"]')).not.toBeNull())
+    const to = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+      (el) => el.textContent === 'Move to Let go',
+    )!
+    fireEvent.click(to)
+    expect(sent).toEqual([{ id: 'a0', from: 'now', to: 'drop', index: 0 }])
+    expect(document.querySelector('[data-slot="board"] output')!.textContent).toBe(
+      'a card 0 moved to Let go, position 1 of 1',
+    )
+  })
+})
+
 describe('Board virtual', () => {
   // happy-dom measures every box as 0, which virtual-core reads as "nothing visible".
   // virtual-core reads offsetHeight up to 3.19.5 and clientHeight from 3.19.6 on.
