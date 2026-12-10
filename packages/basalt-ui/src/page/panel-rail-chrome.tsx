@@ -10,6 +10,7 @@ import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { useFormat } from '../core/format'
 import { PANEL_BODY, PanelHandle } from '../core/panel'
 import type { PanelHandleProps } from '../core/panel'
+import type { Persisted } from '../core/persisted'
 import type { IconComponent } from '../core/ports'
 import { cubicBezier, MOTION_DURATION_MS, MOTION_EASE_STANDARD } from '../tokens/motion'
 import { CountBadge } from '../ui/badge'
@@ -21,7 +22,7 @@ import type { PanelRailBadge, RailPanel } from './panel-rail'
 import { PanelHeader, panelKeys, usePanelLabels } from './record-panel'
 
 /** The width the reader dragged the panel to, on this device. */
-export const RAIL_WIDTH = widthStore('rail')
+export const RAIL_WIDTH: Persisted<number | null> = widthStore('rail')
 
 /** Runs `keyframes` on the standard spring, as `--basalt-spring` says it; `false` under reduced motion. */
 function spring(element: Element | null, keyframes: Keyframe[]): boolean {
