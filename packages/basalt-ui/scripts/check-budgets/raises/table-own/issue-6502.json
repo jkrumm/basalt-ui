@@ -1,0 +1,5 @@
+{
+  "by": 1100,
+  "consumer": "Board swimlanes (Issue 6502, asked for by Argo's Tasks page): DataTable's board view bundles Board, so the table closure carries the rows code (268561 B measured)",
+  "repo": "basalt-ui"
+}
