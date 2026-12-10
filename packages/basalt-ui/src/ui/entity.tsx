@@ -72,12 +72,14 @@ export type EntityTitleProps = Omit<ComponentProps<'div'>, 'className' | 'childr
     level?: 1 | 2 | 3 | 4 | 5 | 6
     /** Makes the title a link through the installed `LinkComponent`. */
     href?: LinkHref
+    /** Lets the title, linked or not, take as many lines as it needs instead of ending in an ellipsis: set it where the title is a sentence. */
+    wrap?: boolean
   }
 
 /**
  * An entity's identity on one row: a face, a title, a subtitle and trailing tags. The title
- * truncates; the subtitle wraps; the face and the tags do not. A `level` makes the title a
- * heading, so a record header names the page once.
+ * truncates unless `wrap` lets it take lines; the subtitle wraps; the face and the tags do not. A
+ * `level` makes the title a heading, so a record header names the page once.
  *
  * @useWhen a record, a person or a company is named with a face, a type line or tags: a record header, a person cell, a list row
  * @neverWhen only a label in a pill is needed (use EntityChip), or the name is page chrome (name the page in the nav label)
@@ -92,6 +94,7 @@ export function EntityTitle({
   tags,
   level,
   href,
+  wrap,
   size,
   className,
   ...props
@@ -104,7 +107,10 @@ export function EntityTitle({
     ) : (
       <AppLink
         href={href}
-        className="-my-0.5 block truncate rounded-chip py-0.5 focus-ring hover:underline pointer-coarse:-my-3 pointer-coarse:py-3"
+        className={cn(
+          '-my-0.5 block rounded-chip py-0.5 focus-ring hover:underline pointer-coarse:-my-3 pointer-coarse:py-3',
+          !wrap && 'truncate',
+        )}
       >
         {title}
       </AppLink>
@@ -112,7 +118,8 @@ export function EntityTitle({
   // A link truncates itself: its focus ring would be clipped by a truncating parent.
   const titleClass = cn(
     'block min-w-0 text-foreground',
-    href === undefined && 'truncate',
+    !wrap && href === undefined && 'truncate',
+    wrap && '[overflow-wrap:anywhere]',
     TITLE[current],
   )
   return (
