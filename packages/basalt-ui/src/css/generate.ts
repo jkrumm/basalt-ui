@@ -21,6 +21,7 @@ import { MOTION_ENTER_FROM } from '../tokens/motion'
 import { SITE_TEXT_STEPS } from '../tokens/site-text'
 import type { MotionPresetName } from '../tokens/motion'
 import { STILL_SUBTREE } from '../common/motion-still'
+import { GLYPH_PATHS } from '../static/glyphs'
 
 export type CssFileName =
   | 'tokens.css'
@@ -340,11 +341,11 @@ const siteLinkRules =
   '    padding-block: var(--basalt-space);\n    padding-inline-start: calc(var(--basalt-space) * 3);\n' +
   '    font-size: var(--basalt-text-sm);\n    line-height: var(--basalt-text-sm-lh);\n    color: var(--basalt-ink-muted);\n' +
   '    text-decoration: none;\n    scroll-margin: 4px;\n  }\n' +
-  '  & a:hover {\n    border-color: var(--basalt-ink);\n    color: var(--basalt-ink);\n  }\n' +
+  '  @media (hover: hover) {\n    & a:hover {\n      border-color: var(--basalt-ink);\n      color: var(--basalt-ink);\n    }\n  }\n' +
   `  & a:focus-visible {\n    ${SITE_FOCUS}}\n`
 
 /** The glyph `chevron` (`static/glyphs.tsx`) as a mask, so a summary carries no inline svg. */
-const CHEVRON_MASK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E")`
+const CHEVRON_MASK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='${GLYPH_PATHS.chevron}'/%3E%3C/svg%3E")`
 
 type SiteAside = {
   from: string
@@ -370,7 +371,7 @@ function siteAside(name: string, { from, narrow, inset, column, head, beside }: 
     : ''
   return (
     `@utility ${name} {\n  ${narrow}\n` +
-    '  & > details {\n    border: 1px solid var(--basalt-hairline);\n    border-radius: var(--basalt-radius-inset);\n    background: var(--basalt-card);\n  }\n' +
+    '  & > details {\n    border: 1px solid var(--basalt-hairline);\n    border-radius: var(--basalt-radius-inset);\n    background: var(--basalt-card);\n    font-size: var(--basalt-text-sm);\n    line-height: var(--basalt-text-sm-lh);\n  }\n' +
     '  & > details > summary {\n    display: flex;\n    list-style: none;\n    align-items: center;\n    gap: calc(var(--basalt-space) * 2);\n' +
     '    border-radius: var(--basalt-radius-inset);\n    padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 3);\n' +
     '    font-size: var(--basalt-text-sm);\n    line-height: var(--basalt-text-sm-lh);\n    font-weight: var(--basalt-weight-medium);\n    color: var(--basalt-ink);\n    scroll-margin: 4px;\n  }\n' +
@@ -384,7 +385,7 @@ function siteAside(name: string, { from, narrow, inset, column, head, beside }: 
     (beside === undefined ? '' : `    & ~ :not(nav) {\n      grid-column: ${beside};\n    }\n`) +
     '    @supports selector(::details-content) {\n      padding-block-end: 0;\n' +
     heading +
-    '      & > details {\n        border: 0;\n        background: none;\n      }\n' +
+    '      & > details {\n        border: 0;\n        background: none;\n        font-size: inherit;\n        line-height: inherit;\n      }\n' +
     '      & > details > summary {\n        display: none;\n      }\n' +
     '      & > details > div {\n        border: 0;\n        padding: 0;\n      }\n' +
     '      & > details::details-content {\n        content-visibility: visible;\n      }\n    }\n  }\n}\n'
