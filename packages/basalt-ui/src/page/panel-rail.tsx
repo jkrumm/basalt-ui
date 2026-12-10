@@ -1,5 +1,6 @@
-import { useId, useRef, useState } from 'react'
+import { Fragment, useId, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode, RefObject } from 'react'
+import { focusLost } from '../common/focus'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { cn, vars } from '../core/cn'
 import { PANEL_BODY, PanelHandle, usePanelWidth } from '../core/panel'
@@ -77,7 +78,8 @@ export type PanelRailProps = {
 function spring(element: Element | null, keyframes: Keyframe[]): boolean {
   if (element === null || typeof element.animate !== 'function') return false
   const value = getComputedStyle(element).getPropertyValue('--basalt-spring').trim()
-  const duration = Number.parseFloat(value)
+  // A minifier or an app's own sheet may write the duration in seconds.
+  const duration = Number.parseFloat(value) * (/^[\d.]+ms/.test(value) ? 1 : 1000)
   if (!(duration > 0)) return false
   element.animate(keyframes, { duration, easing: value.slice(value.indexOf(' ') + 1) })
   return true
@@ -114,7 +116,8 @@ function useMeasure(
 
 /**
  * A rail's handle with a route's `?panel=` over it: the link opens its panel for this visit and
- * stores nothing, until the reader picks one; a link that names no panel is none.
+ * stores nothing, until the reader picks one or the link changes; a link that names no panel is
+ * none.
  *
  * @useWhen a `PanelRail` that remembers its panel on the device also opens from a link
  * @neverWhen the open panel lives in the address itself: pass the URL `field` as `state`
@@ -130,11 +133,13 @@ export function useRailLink(
   panels: readonly RailPanel[],
 ): PanelRailState {
   const [stored, setStored] = useControl(state)
-  const [picked, setPicked] = useState(false)
+  const [pick, setPick] = useState({ link, made: false })
+  if (pick.link !== link) setPick({ link, made: false })
+  const picked = pick.made && pick.link === link
   const linked = picked ? undefined : panels.find((panel) => panel.id === link)?.id
   const open = linked ?? stored
   const set = (next: string): void => {
-    setPicked(true)
+    setPick({ link, made: true })
     setStored(next)
   }
   return { useValue: () => [open, set] }
@@ -361,6 +366,8 @@ export function PanelRail({
     if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return
     if (onEscape === undefined) {
       panelKeys(event, { onClose: close })
+      // Out of a field, focus stays in the panel, so the next Escape closes it.
+      if (event.key === 'Escape' && focusLost()) event.currentTarget.focus()
       return
     }
     if (event.key !== 'Escape' || event.defaultPrevented) return
@@ -426,6 +433,7 @@ export function PanelRail({
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape bubbles from the controls inside; the landmark itself takes no input
           <aside
             ref={box}
+            tabIndex={-1}
             aria-label={active.label}
             data-slot="panel-rail-panel"
             data-panel={active.id}
@@ -436,7 +444,7 @@ export function PanelRail({
               '--basalt-rail-panel-max': `${widest}px`,
             })}
             className={cn(
-              'w-(--basalt-rail-panel-w) max-w-(--basalt-rail-panel-max) border-s border-border bg-background text-foreground',
+              'w-(--basalt-rail-panel-w) max-w-(--basalt-rail-panel-max) border-s border-border bg-background text-foreground outline-none',
               docks ? 'shrink-0' : 'absolute inset-y-0 end-14 z-panel shadow-overlay',
             )}
           >
@@ -446,7 +454,11 @@ export function PanelRail({
                 min={MIN}
                 label={labels.resize}
                 onResize={width.resize}
-                onCommit={width.commit}
+                // A room with nothing to resize stores nothing: its one width is the room's, not
+                // the reader's.
+                onCommit={(next) => {
+                  if (next === null || widest > MIN) width.commit(next)
+                }}
               />
               <PanelHeader title={active.label} onClose={close} closeLabel={labels.close} />
               <ScrollArea ref={scroll} className={PANEL_BODY}>
@@ -481,7 +493,9 @@ export function PanelRail({
           }}
         >
           {closing !== undefined && (
-            <SheetContent title={closing.label}>{closing.render()}</SheetContent>
+            <SheetContent title={closing.label}>
+              <Fragment key={closing.id}>{closing.render()}</Fragment>
+            </SheetContent>
           )}
         </Sheet>
       )}

@@ -41,15 +41,15 @@ const isSize = (value: unknown): value is WindowSize | null =>
 
 /**
  * The width a panel kind was dragged to, remembered on the device; `null` is its default.
- * The shipped panels hold `peek:<record kind>`, `dock` and `aside:<declared width>` (an inspector
- * declared at 360 and an editor at 640 are two kinds).
+ * The shipped panels hold `peek:<record kind>`, `dock`, `rail` (`PanelRail`) and
+ * `aside:<declared width>` (an inspector declared at 360 and an editor at 640 are two kinds).
  *
  * @useWhen a panel of your own is resizable and keeps the width the reader chose
  * @neverWhen the panel is a `PageAside`, a `Dock` or a `Peek`: each keeps its own width
  * @instead PageAside, Dock, Peek
  *
  * @example
- * const [width, setWidth] = widthStore('rail').useValue()
+ * const [width, setWidth] = widthStore('layers').useValue()
  */
 export function widthStore(kind: string): Persisted<number | null> {
   return persisted(`panel:${kind}:width`, { version: 1, initial: null, schema: schema(isWidth) })
