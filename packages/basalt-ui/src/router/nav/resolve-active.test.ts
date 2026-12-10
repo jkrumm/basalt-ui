@@ -50,6 +50,15 @@ describe('resolveActive examples', () => {
     expect(activeOf(nav, '/a')).toBe('first')
   })
 
+  test('a tie between an item and one below it goes to the one below', () => {
+    const nav = navOf(
+      item('top', '/a', { children: [item('mid', '/a', { children: [item('leaf', '/a')] })] }),
+      item('other', '/a'),
+    )
+    expect(activeOf(nav, '/a')).toBe('leaf')
+    expect(activeOf(nav, '/a/b')).toBe('leaf')
+  })
+
   test('an equality hit beats a prefix hit of equal specificity', () => {
     const nav = navOf(item('prefix', '/a/b'), item('splat', '/a/$'))
     expect(activeOf(nav, '/a/b/c')).toBe('splat')

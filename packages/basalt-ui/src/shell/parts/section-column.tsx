@@ -27,13 +27,15 @@ export type SectionColumnProps = {
   footers: Readonly<Partial<Record<string, ColumnFooter>>> | undefined
 }
 
-/** A group is its heading over its rows, as a rail section is: the heading names them in the outline. */
+/** A group is its heading over its rows, as a rail section is: the heading names them in the outline. An empty label draws none. */
 function Group({ group }: { group: ColumnGroup }): ReactElement {
   return (
     <div data-slot="shell-column-group" className="mt-4 flex flex-col gap-px first:mt-1.5">
-      <h2 data-slot="shell-column-group-label" className={cn(LABEL, 'px-2.5 pb-1')}>
-        {group.label}
-      </h2>
+      {group.label !== '' && (
+        <h2 data-slot="shell-column-group-label" className={cn(LABEL, 'px-2.5 pb-1')}>
+          {group.label}
+        </h2>
+      )}
       <div className="flex flex-col gap-px">
         {group.rows.map((row) => (
           <RailRowView key={row.id} row={row} />

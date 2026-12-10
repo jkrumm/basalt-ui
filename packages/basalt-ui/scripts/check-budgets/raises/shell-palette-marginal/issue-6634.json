@@ -1,0 +1,5 @@
+{
+  "by": 165,
+  "consumer": "software-factory's console mounts CommandPalette (apps/console/src/components/palette.tsx), whose nav rows now list a destination once and keep the child's trail as keywords (48647 B gz measured, 147 B over the old ceiling; Issue 6634)",
+  "repo": "software-factory"
+}

@@ -1,0 +1,5 @@
+{
+  "by": 290,
+  "consumer": "software-factory's console mounts AppShell with its rail, phone bar and More (apps/console/src/components/shell.tsx); the rail's fold mark at rest, the More count clear of its dots, the column item winning a shared link and one palette row per destination are its code (209605 B gz measured, 272 B over the old ceiling; Argo reported the defects, Issue 6634)",
+  "repo": "software-factory"
+}

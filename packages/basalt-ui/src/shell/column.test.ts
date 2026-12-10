@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { flattenNavEntries, resolveActive } from '../router/nav/resolve-active'
 import type { ReadNavConfig } from '../router/nav/types'
+import { plainMessages } from '../core/messages/use-messages'
+import { shell } from '../core/messages/shell'
+import { navCommands } from './commands/nav-commands'
 import { columnItem, projectColumn } from './core/column'
 import { phoneGroups } from './core/phone-groups'
 import { projectRail } from './core/projector'
@@ -36,6 +39,54 @@ const NAV: ReadNavConfig = {
     },
   ],
 }
+
+/** An item and its only column item link one route, and the only group repeats the item's name. */
+const SHARED: ReadNavConfig = {
+  sections: [
+    {
+      id: 's',
+      label: 'S',
+      items: [
+        {
+          id: 'p',
+          label: 'P',
+          link: { to: '/x' },
+          sections: [
+            {
+              id: 'g',
+              label: 'P',
+              items: [{ id: 'c', label: 'C', link: { to: '/x' }, mobile: 'slot' }],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}
+
+describe('a column item sharing its item’s link', () => {
+  test('is the active one, with the item as its ancestor', () => {
+    const state = resolveActive(SHARED, '/x')
+    expect(state.activeId).toBe('c')
+    expect([...state.ancestorIds]).toEqual(['p'])
+    expect(columnItem(SHARED, state)?.id).toBe('p')
+    expect(projectColumn({ nav: SHARED, state })?.groups[0]?.rows[0]?.active).toBe(true)
+  })
+
+  test('is one palette row, still found by the column item’s name', () => {
+    const rows = navCommands(SHARED, plainMessages(shell))
+    expect(rows.map((row) => [row.id, row.label, row.chord, row.keywords])).toEqual([
+      ['nav.p', 'Go to P', 'Mod+1', ['P / C']],
+    ])
+  })
+
+  test('draws no group heading that repeats the column title', () => {
+    const state = resolveActive(SHARED, '/x')
+    expect(projectColumn({ nav: SHARED, state })?.groups.map((g) => g.label)).toEqual([''])
+    const two = projectColumn({ nav: NAV, state: resolveActive(NAV, '/files') })
+    expect(two?.groups.map((g) => g.label)).toEqual(['Library', 'Places'])
+  })
+})
 
 describe('a section column', () => {
   test('its items are the item’s descendants for the resolver and the crumbs', () => {
