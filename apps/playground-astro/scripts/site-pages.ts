@@ -254,6 +254,8 @@ async function main(): Promise<void> {
         if (/<astro-island/.test(html)) fail(route, 'an island on a static page')
         if (/<script[^>]*\ssrc=/.test(html)) fail(route, 'an external script on a static page')
       }
+      if (/<head[^>]*>[\s\S]*?<!--[\s\S]*?<\/head>/.test(html))
+        fail(route, 'an HTML comment in the head: a component comment ships to every page')
       for (const width of VIEWS) {
         for (const scheme of SCHEMES) {
           const where = `${type} ${route} at ${width} ${scheme}`
