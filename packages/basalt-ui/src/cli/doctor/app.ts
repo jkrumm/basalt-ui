@@ -5,7 +5,7 @@
  * lines beside the results (`designLoopLines`) name it with the install command.
  */
 import { spawnSync } from 'node:child_process'
-import { dirname } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { SOURCES_PATH } from '../../vite/sources'
 import { tokenize } from '../source-text'
 import { resolveAppDir } from '../index'
@@ -84,6 +84,42 @@ function siteFindings(ctx: Ctx, roots: readonly string[]): string[] {
     }
     return trackedSources(ctx, [c])
   })
+}
+
+const SHEET = 'node_modules/basalt-ui/dist/css/static.css'
+const ROOT_PAINT = /:where\(:root\)\s*\{\s*background-color:\s*var\(--basalt-canvas\)/
+const BODY_PAINT = /<(?:html|body)\b[^>]*[\s"'`{]bg-background(?=[\s"'`}>])/
+
+/** The sheet a site loads: the nearest installed `basalt-ui` at or above the install root, or none. */
+function installedSheet(ctx: Ctx): string | null {
+  let dir = resolve(ctx.root)
+  for (;;) {
+    const text = readText(dir, SHEET)
+    if (text !== null) return text
+    const up = dirname(dir)
+    if (up === dir) return null
+    dir = up
+  }
+}
+
+/**
+ * site: a layout's root is painted by its own class or by the sheet basaltAstro injects. A layout with no
+ * `bg-background` on `<html>` or `<body>`, under an installed sheet that paints no root, leaves the browser's
+ * canvas behind every page. No installed sheet is no finding: there is nothing to read.
+ */
+function paintFindings(ctx: Ctx, roots: readonly string[]): string[] {
+  const layouts = roots
+    .flatMap((root) => filesUnder(ctx.root, root, /\.astro$/))
+    .map((file) => ({ file, text: readText(ctx.root, file) ?? '' }))
+    .filter((s) => /<html[\s>]/.test(s.text))
+  const sheet = installedSheet(ctx)
+  if (sheet === null || ROOT_PAINT.test(sheet)) return []
+  return layouts
+    .filter((s) => !BODY_PAINT.test(s.text))
+    .map(
+      (s) =>
+        `site: ${s.file} leaves the root unpainted: ${SHEET} paints no root and <html> or <body> has no bg-background; upgrade basalt-ui or add bg-background text-foreground to <body>`,
+    )
 }
 
 /**
@@ -321,7 +357,10 @@ const check12 = (name: string): Check => ({
       )
       findings.push(...viteFindings(ctx, scoped, viteConfigs(ctx, viteRoots, notVite), appConfigs))
     }
-    if (siteRoots.length > 0) findings.push(...siteFindings(ctx, siteRoots))
+    if (siteRoots.length > 0) {
+      findings.push(...siteFindings(ctx, siteRoots))
+      findings.push(...paintFindings(ctx, siteRoots))
+    }
 
     const sources = allSources
     const notifies = sources.some((s) =>

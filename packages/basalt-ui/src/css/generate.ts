@@ -242,6 +242,13 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
       `  [data-surface='${name}'] {\n    --basalt-surface: var(--basalt-${token});\n  }\n`,
   ).join('')
 
+  // A site's root: the sheet a page loads is its only paint, so the canvas and ink live on the root here.
+  // The app variant leaves its root to its own sheets, as before.
+  const rootPaint =
+    variant === 'static'
+      ? '@layer basalt {\n  :where(:root) {\n    background-color: var(--basalt-canvas);\n    color: var(--basalt-ink);\n  }\n}\n'
+      : ''
+
   const base =
     '@layer basalt {\n' +
     borderRules +
@@ -311,6 +318,7 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     focusRing +
     link +
     cardEdge +
+    rootPaint +
     base +
     hanUtilities
   )

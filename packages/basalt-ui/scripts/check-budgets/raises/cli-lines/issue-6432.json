@@ -1,0 +1,5 @@
+{
+  "by": 39,
+  "consumer": "Issue 6432: check 12 names a site layout whose root is unpainted (cli/doctor/app.ts paintFindings, installedSheet; +40 lines with the one call site). Consumer: a site on an installed basalt-ui whose sheet paints no root (the dark-mode browser canvas behind every page).",
+  "repo": "basalt-ui"
+}
