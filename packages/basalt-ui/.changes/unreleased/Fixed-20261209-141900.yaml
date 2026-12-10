@@ -1,5 +1,0 @@
-kind: Fixed
-body: A popover, select or combobox in a sheet draws its content at full opacity when it has an anchor and no trigger, because the sheet positioner now pins its own opacity
-time: 2026-12-09T14:19:00.000000+01:00
-custom:
-    Issues: "6165"
