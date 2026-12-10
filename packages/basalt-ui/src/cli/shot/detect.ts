@@ -1,5 +1,5 @@
 /**
- * `basalt-ui shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir|file.tsx>]` — the deterministic floor under
+ * `basalt-ui shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir|file.tsx>] [--verdict <file>]` — the deterministic floor under
  * the design reviewer: the [measured] items, read from `metrics.json` with no model in the loop,
  * plus the `basalt/*` diagnostics of an `oxlint --format json` report. Contrast is axe's, not read.
  *
@@ -29,7 +29,7 @@
  * Score = 100 − (25·P0 + 10·P1 + 3·P2 + 1·P3), null when no anchor resolved. A score can go below 0, so two rounds compare.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { basename, join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { rootRelative } from '../file-name'
@@ -38,6 +38,8 @@ import { LAST_SHOT, PAGE_ANCHOR, SHOT_METRICS, parseViewport } from './types'
 import type { AnchorMetrics, Scale, ShotMetrics, Sides } from './types'
 import { countFacts } from './facts'
 import type { FactCount, FactFile } from './facts'
+import { verdictLine, writeVerdict } from './verdict'
+import type { RoundVerdict } from './verdict'
 
 export type Severity = 'P0' | 'P1' | 'P2' | 'P3'
 export type Layer = 'content' | 'layout' | 'style'
@@ -80,7 +82,8 @@ const EMPTY_LIMIT = 0.4
 const NESTED_MIN_STEP_PX = 3
 const POLISH_PX = 1
 const USAGE_LINE =
-  'usage: basalt-ui shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir|file.tsx>]'
+  'usage: basalt-ui shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir|file.tsx>] [--verdict <file>]\n' +
+  "  --verdict <page plan> appends the round's one-line verdict to the page plan; run it again after the reviewer wrote last.json"
 
 class DetectError extends Error {}
 
@@ -481,6 +484,33 @@ function factsOf(dir: string, cwd: string): Finding[] {
   )
 }
 
+/** The reviewer's result of the round, or undefined when it wrote none. */
+function reviewerOf(outDir: string): RoundVerdict['reviewer'] {
+  const path = join(outDir, 'last.json')
+  if (!existsSync(path)) return undefined
+  const last = readJson(path, 'last.json') as Partial<NonNullable<RoundVerdict['reviewer']>> | null
+  if (typeof last?.score !== 'number' || typeof last.counts?.P1 !== 'number')
+    throw new DetectError(`last.json ${path} is not a reviewer result (score and counts.P1)`)
+  return { score: last.score, counts: last.counts, degraded: last.degraded === true }
+}
+
+/** Records the round in the page plan, with the reviewer's result when it has written one. */
+function recordVerdict(
+  plan: string,
+  outDir: string,
+  round: Pick<RoundVerdict, 'at' | 'detect'>,
+): void {
+  const outName = basename(outDir)
+  const line = verdictLine({ ...round, outName, reviewer: reviewerOf(outDir) })
+  try {
+    writeVerdict(plan, line, outName)
+  } catch (error) {
+    throw new DetectError(
+      `--verdict ${plan} cannot be written: ${error instanceof Error ? error.message : String(error)}`,
+    )
+  }
+}
+
 /** A compact, plain-text table: severity, rule, component, where, defect. */
 function table(findings: readonly Finding[]): string[] {
   const rows = findings.map((f) => [
@@ -507,11 +537,16 @@ export async function detect(
 ): Promise<number> {
   const log = deps.log ?? ((line: string) => console.log(line))
   try {
-    let values: { out?: string | undefined; lint?: string | undefined; facts?: string | undefined }
+    let values: Partial<Record<'out' | 'lint' | 'facts' | 'verdict', string | undefined>>
     try {
       const parsed = parseArgs({
         args: [...flags],
-        options: { out: { type: 'string' }, lint: { type: 'string' }, facts: { type: 'string' } },
+        options: {
+          out: { type: 'string' },
+          lint: { type: 'string' },
+          facts: { type: 'string' },
+          verdict: { type: 'string' },
+        },
         allowPositionals: true,
       })
       const [positional] = parsed.positionals
@@ -530,6 +565,8 @@ export async function detect(
     const factsAlone = values.facts !== undefined && values.out === undefined
     if (factsAlone && values.lint !== undefined)
       throw new DetectError('--lint needs a shot round: pass --out <dir> with --facts')
+    if (factsAlone && values.verdict !== undefined)
+      throw new DetectError('--verdict needs a shot round: pass --out <dir> with --facts')
     const outDir = factsAlone ? undefined : outDirOf(cwd, values.out)
     const metricsPath = outDir === undefined ? undefined : join(outDir, SHOT_METRICS)
     if (metricsPath !== undefined && values.facts !== undefined && !existsSync(metricsPath))
@@ -572,6 +609,10 @@ export async function detect(
         throw new DetectError(
           `cannot write ${rel}: ${error instanceof Error ? error.message : String(error)}`,
         )
+      }
+      if (values.verdict !== undefined) {
+        recordVerdict(resolve(cwd, values.verdict), outDir, { at, detect: { score, counts } })
+        log(`[detect] verdict line -> ${values.verdict}`)
       }
     }
     const summary = SEVERITIES.filter((s) => counts[s] > 0)

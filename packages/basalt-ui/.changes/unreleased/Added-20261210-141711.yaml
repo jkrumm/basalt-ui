@@ -1,0 +1,5 @@
+kind: Added
+body: shot detect --verdict appends a round's one-line verdict to the page plan; the basalt-design skill sends a signed-in app to its own shot command; the skill's gaps table names the viewer, the turn list and wikilinks.
+time: 2026-12-10T14:17:11.951023+01:00
+custom:
+    Issues: "6504"

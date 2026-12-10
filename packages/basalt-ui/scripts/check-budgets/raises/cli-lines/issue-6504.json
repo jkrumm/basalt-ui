@@ -1,0 +1,5 @@
+{
+  "by": 105,
+  "consumer": "software-factory's console (Issue 6504), which keeps page plans in docs/design: `shot detect --verdict` leaves a round's one-line verdict there, so it outlives the lead's worktree (cli/shot/verdict.ts, detect.ts, help.ts)",
+  "repo": "software-factory"
+}

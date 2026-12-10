@@ -91,7 +91,7 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
  */
 export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/SKILL.md': 10_359, // + the gate reference (Issue 4913);  + the docs and parts verbs (reach-guidance); setup and migration moved to references/setup.md and references/migrate.md
-  'agent/skills/basalt-design/SKILL.md': 7_779, // + the data lines, the ladder, which surface and the plan the reviewer reads (reach-guidance); + the command-feedback row (Issue 4549); + the growth line (Issue 4981)
+  'agent/skills/basalt-design/SKILL.md': 7_994, // + a signed-in app's own shot command and the round's verdict line (Issue 6504); + the data lines, the ladder, which surface and the plan the reviewer reads (reach-guidance); + the command-feedback row (Issue 4549); + the growth line (Issue 4981)
   'agent/skills/basalt-charts/SKILL.md': 7_987, // + Waterfall, RangeNavigator and the advanced pointer (Issue 3300); under the 8,000 bar
   'agent/templates/AGENTS-block.md.tpl': 1_069, // the rule list, skill descriptions and reviewer purpose are the shipped files' own; + the feedback and icons paragraph (Issue 4549); + the waiver pointer to the basalt-ui rule (Issue 4947)
   'agent/skills/basalt-site/SKILL.md': 4_112,
@@ -136,7 +136,7 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-design/references/state.md': 2_856, // + the decision list of the four homes and the synced status, sign-out and migrate lines (Issue 3489)
   'agent/skills/basalt-design/references/states.md': 5_145, // + the forced empty of an object result (Issue 4057)
   'agent/skills/basalt-design/references/table.md': 19_456, // + a column that starts hidden (Issue 6157); + the cell seam on the ladder (reach-guidance); + small marks (Issue 3614); + tree, grouped table or rail (Issue 3826); + columns that follow a control (Issue 4057); + the phone row name (Issue 4297)
-  'agent/skills/basalt-design/references/gaps.md': 7_886, // + the dated axis under own cards (Issue 5795); the known gaps and their fallbacks (reach-guidance); + the head popover and tile counts (Issue 4030); + the media rail (Issue 4926)
+  'agent/skills/basalt-design/references/gaps.md': 8_872, // + the document viewer, the speaker turn list and wikilinks (Issue 6504); + the dated axis under own cards (Issue 5795); the known gaps and their fallbacks (reach-guidance); + the head popover and tile counts (Issue 4030); + the media rail (Issue 4926)
   'agent/skills/basalt-design/references/ladder.md': 7_394, // the ladder, each step with its guard (reach-guidance)
 }
 
