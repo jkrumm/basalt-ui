@@ -11,6 +11,7 @@ export const HERO = {
   title: "Dashboards, docs and content sites in one look.",
   description:
     "A React framework on Base UI and Tailwind 4. Apps get the shell, charts and tables; content sites get static parts with no client JavaScript.",
+  codeCaption: "Terminal",
   actions: [
     { href: "/docs/introduction", label: "Get started", primary: true },
     { href: "https://github.com/jkrumm/basalt-ui", label: "GitHub" },
@@ -26,14 +27,20 @@ export const BENTO = {
     description:
       "The stat cards of an app's overview render here as static HTML, sparklines included.",
   },
-  scheme: {
-    title: "Light, dark or system",
-    description:
-      "One stored choice, shared with the docs. A few lines of inline script, no island.",
+  setup: {
+    title: "Setup command per profile",
+    description: "One command declares the profile and places what it needs.",
+    tabs: "Profile",
+    commands: [
+      { profile: "tokens", command: "basalt-ui init --profile tokens" },
+      { profile: "site", command: "basalt-ui init --profile site" },
+      { profile: "app", command: "basalt-ui init --profile app" },
+    ],
   },
   code: {
-    title: "A landing page is a list of blocks",
+    title: "Landing page blocks",
     description: "Hero, bento, comparison, questions and a closing band, each a static part.",
+    caption: "src/pages/index.astro",
   },
   callout: {
     title: "Notes beside the text",
@@ -55,7 +62,7 @@ import { SiteHero, SiteBento, SiteFeature } from 'basalt-ui/static'
 </SiteBento>`;
 
 export const COMPARISON = {
-  title: "Pick the profile that fits the page",
+  title: "Profiles by page type",
   description:
     "A profile is declared once in the manifest. The lowest one that covers what a page imports is the right one.",
   caption: "basalt-ui profiles compared",
@@ -83,7 +90,6 @@ export const COMPARISON = {
 
 export const QUESTIONS = {
   title: "Questions about content sites",
-  description: "What people ask before they put basalt on one.",
   items: [
     {
       id: "javascript",
@@ -119,7 +125,7 @@ export const QUESTIONS = {
 } as const;
 
 export const CALL_TO_ACTION = {
-  title: "Start with one profile",
+  title: "Your first basalt page",
   description:
     "Install the package, run init with the profile that fits, and build the first page.",
   actions: [

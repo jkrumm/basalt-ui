@@ -63,15 +63,16 @@ export function FleetStrip(): ReactElement {
         )}
       />
       <StatCell
-        title="Deploys"
-        value={34}
-        delta={{ value: "+17%", polarity: "up-good", label: "vs last week" }}
+        title="p95 latency"
+        value={240}
+        unit="ms"
+        delta={{ value: "-12 ms", polarity: "up-bad", label: "vs last week" }}
       />
       <StatCell
-        title="Median build"
-        value={174}
-        unit="s"
-        delta={{ value: "-4 s", polarity: "up-bad", label: "vs last week" }}
+        title="Error rate"
+        value="0.2"
+        unit="%"
+        delta={{ value: "+0.1 pt", polarity: "up-bad", label: "vs last week" }}
       />
     </StatGroup>
   );

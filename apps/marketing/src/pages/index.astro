@@ -10,7 +10,8 @@ import {
   SiteFeature,
   SiteHero,
   SiteQuestionList,
-  ThemeSwitch,
+  SiteTab,
+  SiteTabs,
 } from 'basalt-ui/static'
 import { FleetStrip, HeroConsole } from '../components/HeroConsole'
 import Layout from '../layouts/Layout.astro'
@@ -24,7 +25,7 @@ const themes = { light: lightTheme, dark: 'github-dark' } as const
 
 <Layout>
   <SiteHero eyebrow={HERO.eyebrow} title={HERO.title} description={HERO.description} actions={HERO.actions}>
-    <SiteCodeBlock copyLabel={LABELS.copy} copiedLabel={LABELS.copied}>
+    <SiteCodeBlock caption={HERO.codeCaption} copyLabel={LABELS.copy} copiedLabel={LABELS.copied}>
       <Code code="bun add basalt-ui" lang="bash" themes={themes} defaultColor={false} />
     </SiteCodeBlock>
     <HeroConsole slot="media" />
@@ -34,13 +35,17 @@ const themes = { light: lightTheme, dark: 'github-dark' } as const
     <SiteFeature title={BENTO.dashboards.title} description={BENTO.dashboards.description} span="wide">
       <FleetStrip />
     </SiteFeature>
-    <SiteFeature title={BENTO.scheme.title} description={BENTO.scheme.description}>
-      <div class="flex justify-center">
-        <ThemeSwitch label={LABELS.scheme} labels={LABELS.schemes} />
-      </div>
+    <SiteFeature title={BENTO.setup.title} description={BENTO.setup.description}>
+      <SiteTabs label={BENTO.setup.tabs} tabs={BENTO.setup.commands.map((c) => c.profile)}>
+        {BENTO.setup.commands.map((c) => (
+          <SiteTab label={c.profile}>
+            <code class="font-mono text-sm break-words text-foreground">{c.command}</code>
+          </SiteTab>
+        ))}
+      </SiteTabs>
     </SiteFeature>
     <SiteFeature title={BENTO.code.title} description={BENTO.code.description} span="wide">
-      <SiteCodeBlock caption="src/pages/index.astro" copyLabel={LABELS.copy} copiedLabel={LABELS.copied}>
+      <SiteCodeBlock caption={BENTO.code.caption} copyLabel={LABELS.copy} copiedLabel={LABELS.copied}>
         <Code code={BLOCKS_SNIPPET} lang="astro" themes={themes} defaultColor={false} />
       </SiteCodeBlock>
     </SiteFeature>
@@ -65,7 +70,7 @@ const themes = { light: lightTheme, dark: 'github-dark' } as const
     </Fragment>
   </SiteComparison>
 
-  <SiteQuestionList title={QUESTIONS.title} description={QUESTIONS.description} questions={QUESTIONS.items} />
+  <SiteQuestionList title={QUESTIONS.title} questions={QUESTIONS.items} />
 
   <SiteCallToAction title={CALL_TO_ACTION.title} description={CALL_TO_ACTION.description} actions={CALL_TO_ACTION.actions} />
 </Layout>
