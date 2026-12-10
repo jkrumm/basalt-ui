@@ -692,6 +692,12 @@
       flex: 1;
       min-width: 0;
     }
+    /* a sub that may wrap (c.entity subLines) leaves the title's one line */
+    [data-slot='table-root'][data-below='480'][data-phone='cards']
+      [data-sub-lines]
+      [data-slot='table-entity-sub'] {
+      white-space: normal;
+    }
     /* a stacked entity already takes two lines, so its name wraps rather than cut */
     [data-slot='table-root'][data-below='480'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
@@ -1169,6 +1175,12 @@
       > * {
       flex: 1;
       min-width: 0;
+    }
+    /* a sub that may wrap (c.entity subLines) leaves the title's one line */
+    [data-slot='table-root'][data-below='800'][data-phone='cards']
+      [data-sub-lines]
+      [data-slot='table-entity-sub'] {
+      white-space: normal;
     }
     /* a stacked entity already takes two lines, so its name wraps rather than cut */
     [data-slot='table-root'][data-below='800'][data-phone='cards']
@@ -1649,6 +1661,12 @@
       flex: 1;
       min-width: 0;
     }
+    /* a sub that may wrap (c.entity subLines) leaves the title's one line */
+    [data-slot='table-root'][data-below='700'][data-phone='cards']
+      [data-sub-lines]
+      [data-slot='table-entity-sub'] {
+      white-space: normal;
+    }
     /* a stacked entity already takes two lines, so its name wraps rather than cut */
     [data-slot='table-root'][data-below='700'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
@@ -2123,6 +2141,12 @@
       flex: 1;
       min-width: 0;
     }
+    /* a sub that may wrap (c.entity subLines) leaves the title's one line */
+    [data-slot='table-root'][data-below='always'][data-phone='cards']
+      [data-sub-lines]
+      [data-slot='table-entity-sub'] {
+      white-space: normal;
+    }
     /* a stacked entity already takes two lines, so its name wraps rather than cut */
     [data-slot='table-root'][data-below='always'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
@@ -2344,6 +2368,15 @@
     display: inline-flex !important;
     width: auto !important;
     vertical-align: middle;
+  }
+
+  /* a sub that may wrap grows its row, so the clip of a list title yields; a virtual window holds one row
+     size, so there it stays one line */
+  [data-slot='table-root']:not([data-virtual]) [data-slot='table-entity'][data-sub-lines] {
+    height: auto !important;
+  }
+  [data-virtual] [data-sub-lines] [data-slot='table-entity-sub'] {
+    white-space: nowrap !important;
   }
 
   /* and a stacked entity's two lines are one */
