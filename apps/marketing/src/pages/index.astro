@@ -39,7 +39,7 @@ const themes = { light: lightTheme, dark: 'github-dark' } as const
       <SiteTabs label={BENTO.setup.tabs} tabs={BENTO.setup.commands.map((c) => c.profile)}>
         {BENTO.setup.commands.map((c) => (
           <SiteTab label={c.profile}>
-            <code class="font-mono text-sm break-words text-foreground">{c.command}</code>
+            <code class="block font-mono text-sm whitespace-pre-wrap text-foreground">{c.command}</code>
           </SiteTab>
         ))}
       </SiteTabs>
