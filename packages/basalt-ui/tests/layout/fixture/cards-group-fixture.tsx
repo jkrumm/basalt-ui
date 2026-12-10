@@ -11,6 +11,7 @@
  * - `cg-strip-fleet`: the owner's four fleet figures, each with an icon, a delta that names its
  *   base or a verdict, and a trend: the structured strip at the page's own width;
  * - `cg-strip-trends`, `cg-trend-lone`: a cell whose rows carry micro trends, in a strip and alone;
+ * - `cg-strip-long-value`: a row whose value is longer than its cell, two cells to a strip;
  * - `cg-cards`, `cg-cards-one`: the cards variant with five cells and with one;
  * - `cg-strip-three`, `cg-cards-three`: three cells each, whose last line two tracks leave half empty;
  * - `cg-strip-failed-long`: the six cells failing alike under a group label long enough to wrap the
@@ -304,6 +305,28 @@ function Fixture(): ReactElement {
           title="Tight"
           value={48}
           rows={[{ label: 'Resting heart rate', value: '48 bpm', points: [51, 50, 49, 48] }]}
+        />
+      </div>
+      <div data-testid="cg-strip-long-value">
+        <StatGroup variant="strip" label="Readiness">
+          <StatCell
+            title="Readiness"
+            value={72}
+            rows={[
+              { label: 'Driver', value: 'Fatigue debt 0.91 · recent session' },
+              { label: 'Session', value: 'Pull-ups, 9 Dec' },
+            ]}
+          />
+          <StatCell title="Volume" value={4200} unit="kg" />
+        </StatGroup>
+      </div>
+      <div data-testid="cg-trend-long" className="w-43">
+        <StatCell
+          title="Tight"
+          value={48}
+          rows={[
+            { label: 'Driver', value: 'Fatigue debt 0.91 · recent session', points: [3, 4, 2, 5] },
+          ]}
         />
       </div>
       <div data-testid="cg-strip-three">

@@ -14,7 +14,8 @@ One cell of a `StatGroup`, or a lone cell on its own tracks: a caption (icon, ti
 definition glyph), the figure with its verdict, the delta pill on the line under it beside the base
 it names ("vs prior 7 days", from `delta.label`), then the meter, chart, rows and foot line it
 declares. A row with `points` draws them as a micro trend between its label and its value, and a
-cell with such a row takes a whole line of a group two tracks wide (a phone). A row with `part` draws
+cell with such a row takes a whole line of a group two tracks wide (a phone). A row's value too long for
+the room beside its label is cut with an ellipsis, never the label for it. A row with `part` draws
 the key of that `Meter` part before its label, so the rows are the legend of a parts meter in the cell.
 Inside a group its tracks are shared with its neighbours; a track a cell does
 not declare is left empty, and one nobody declares collapses. It owns its height at every phase

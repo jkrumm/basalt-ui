@@ -123,7 +123,8 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
  * definition glyph), the figure with its verdict, the delta pill on the line under it beside the base
  * it names ("vs prior 7 days", from `delta.label`), then the meter, chart, rows and foot line it
  * declares. A row with `points` draws them as a micro trend between its label and its value, and a
- * cell with such a row takes a whole line of a group two tracks wide (a phone). A row with `part` draws
+ * cell with such a row takes a whole line of a group two tracks wide (a phone). A row's value too long for
+ * the room beside its label is cut with an ellipsis, never the label for it. A row with `part` draws
  * the key of that `Meter` part before its label, so the rows are the legend of a parts meter in the cell.
  * Inside a group its tracks are shared with its neighbours; a track a cell does
  * not declare is left empty, and one nobody declares collapses. It owns its height at every phase
@@ -475,7 +476,11 @@ function Row({ row }: { row: StatRow }): ReactElement {
   return (
     <div className={cn('flex h-full min-w-0 items-center text-xs', trend ? 'gap-1.5' : 'gap-2')}>
       {row.part !== undefined && <RowKey part={row.part} />}
-      <span className={cn('min-w-0 truncate text-muted-foreground', !trend && 'flex-1')}>
+      {/* A long value is cut before the label is: without a trend the label keeps two fifths of the
+          row, with one the value takes no more than that. */}
+      <span
+        className={cn('truncate text-muted-foreground', trend ? 'min-w-0' : 'min-w-2/5 flex-1')}
+      >
         {row.label}
       </span>
       {/* The trend takes what the label and the value leave, so it gives way before either is cut. */}
@@ -496,8 +501,10 @@ function Row({ row }: { row: StatRow }): ReactElement {
       )}
       <span
         data-monospace={row.mono === true ? '' : undefined}
+        title={typeof row.value === 'string' ? row.value : undefined}
         className={cn(
-          'shrink-0 font-medium text-foreground tabular-nums',
+          'truncate font-medium text-foreground tabular-nums',
+          trend ? 'max-w-2/5 shrink-0' : 'min-w-0',
           row.mono === true && 'font-mono',
         )}
       >
