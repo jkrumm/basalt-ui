@@ -1,6 +1,7 @@
 import { useContext } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import { MARK_OUTLINE, markFill } from '../core/mark-tone'
 import { AppLink } from '../core/link'
 import { useFormat } from '../core/format'
 import type { Format } from '../core/format'
@@ -122,7 +123,8 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
  * definition glyph), the figure with its verdict, the delta pill on the line under it beside the base
  * it names ("vs prior 7 days", from `delta.label`), then the meter, chart, rows and foot line it
  * declares. A row with `points` draws them as a micro trend between its label and its value, and a
- * cell with such a row takes a whole line of a group two tracks wide (a phone).
+ * cell with such a row takes a whole line of a group two tracks wide (a phone). A row with `part` draws
+ * the key of that `Meter` part before its label, so the rows are the legend of a parts meter in the cell.
  * Inside a group its tracks are shared with its neighbours; a track a cell does
  * not declare is left empty, and one nobody declares collapses. It owns its height at every phase
  * and its loading skeleton draws the declared shape; `chart` is called only in `ready` and `stale`,
@@ -472,6 +474,7 @@ function Row({ row }: { row: StatRow }): ReactElement {
   const trend = row.points !== undefined
   return (
     <div className={cn('flex h-full min-w-0 items-center text-xs', trend ? 'gap-1.5' : 'gap-2')}>
+      {row.part !== undefined && <RowKey part={row.part} />}
       <span className={cn('min-w-0 truncate text-muted-foreground', !trend && 'flex-1')}>
         {row.label}
       </span>
@@ -508,6 +511,24 @@ function Row({ row }: { row: StatRow }): ReactElement {
         />
       )}
     </div>
+  )
+}
+
+/** The meter's own paint for the part, so a row and its segment cannot read apart. */
+function RowKey({ part }: { part: NonNullable<StatRow['part']> }): ReactElement {
+  return (
+    <span
+      data-slot="stat-row-key"
+      data-tone={part.tone}
+      data-outline={part.outline === true ? '' : undefined}
+      aria-hidden="true"
+      className={cn(
+        '-mr-0.5 size-2 shrink-0 rounded-full',
+        part.outline === true
+          ? MARK_OUTLINE[part.tone]
+          : markFill(part.tone, undefined, part.quiet),
+      )}
+    />
   )
 }
 
