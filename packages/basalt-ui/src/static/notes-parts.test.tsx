@@ -51,6 +51,51 @@ describe('SiteCodeBlock', () => {
   })
 })
 
+describe('SitePostList layout="cards"', () => {
+  const posts = Array.from({ length: 6 }, (_, i) => ({
+    href: `/blog/planning-poker-guide-${i}`,
+    title: `How to run an estimation round, part ${i}`,
+    description:
+      'What the team does before the vote, during it and after the cards are on the table.',
+    date: `2026-11-1${i}`,
+    meta: '6 min read',
+    image: {
+      light: `/social/planning-poker-guide-${i}.png`,
+      dark: `/social/planning-poker-guide-${i}-dark.png`,
+      width: 1200,
+      height: 630,
+    },
+  }))
+  const host = document.createElement('div')
+  const html = render(<SitePostList layout="cards" label="Blog" posts={posts} />)
+  host.innerHTML = html
+
+  test('each tile is one link named by its title', () => {
+    const links = [...host.querySelectorAll('a')]
+    expect(links.map((a) => a.textContent)).toEqual(posts.map((p) => p.title))
+    expect([...host.querySelectorAll('img')].every((img) => img.getAttribute('alt') === '')).toBe(
+      true,
+    )
+  })
+
+  test('only the first row of light pictures loads at once', () => {
+    const lazy = (cls: string): (string | null)[] =>
+      [...host.querySelectorAll(`img.${cls}`)].map((img) => img.getAttribute('loading'))
+    expect(lazy('dark\\:hidden')).toEqual([null, null, null, 'lazy', 'lazy', 'lazy'])
+    expect(lazy('dark\\:block')).toEqual(Array.from({ length: 6 }, () => 'lazy'))
+  })
+
+  test('a six card index stays under 1.5 kB gzip', () => {
+    expect(Bun.gzipSync(html).length).toBeLessThan(1536)
+  })
+
+  test('a post with no picture is a text tile, and the list layout draws none', () => {
+    const bare = [{ href: '/a', title: 'A' }]
+    expect(render(<SitePostList layout="cards" label="Blog" posts={bare} />)).not.toContain('<img')
+    expect(render(<SitePostList label="Blog" posts={posts} />)).not.toContain('<img')
+  })
+})
+
 describe('SitePostList tagHref', () => {
   const posts = [{ href: '/a', title: 'A', tags: ['a b', 'c'] }]
 

@@ -315,6 +315,21 @@ const PARTS: Record<string, ReactElement> = {
       ]}
     />
   ),
+  'SitePostList cards': (
+    <SitePostList
+      layout="cards"
+      label={S('posts')}
+      posts={[
+        {
+          href: '/a',
+          title: S('title'),
+          description: S('line'),
+          date: '2026-11-20',
+          image: { light: '/a.png', dark: '/a-dark.png', width: 1200, height: 630 },
+        },
+      ]}
+    />
+  ),
   SiteChangelog: (
     <SiteChangelog
       releases={[

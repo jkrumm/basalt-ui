@@ -10,15 +10,18 @@ slots: [post-list]
 
 # SitePostList
 
-A list of posts, newest first as given: a date, a linked title, a description and a byline per row.
-Static: the whole row is one link target through its title, nothing hydrates. With `tagHref` each tag
-links to its tag page, which the site prerenders (a tag filter is a page per tag, not script).
+A list of posts, newest first as given: a date, a linked title, a description and a byline per row, or
+with `layout="cards"` a grid of one to three tiles a row, each the post's `image` over the same words and
+one link named by the title (the first three pictures load at once, the rest lazily). Static, nothing
+hydrates. With `tagHref` each tag links to its tag page, which the site prerenders (a tag filter is a
+page per tag, not script).
 
 ## Signature
 
 ```ts
-SitePostList({ posts, label, locale, headingLevel, tagHref, className, }: SitePostListProps): ReactElement
+SitePostList({ posts, layout, label, locale, headingLevel, tagHref, className, }: SitePostListProps): ReactElement
   posts: readonly SitePost[]
+  layout?: "list" | "cards"  // `list` (default) is divided rows; `cards` is a grid of one to three tiles a row, each with its picture
   label: string  // The list's accessible name ("Guides")
   locale?: string  // The locale dates read in
   tagHref?: string  // Where a tag links: a path with `{tag}` where the tag goes (`/tags/{tag}`), filled with the tag URL-encoded
@@ -32,4 +35,5 @@ SitePostList({ posts, label, locale, headingLevel, tagHref, className, }: SitePo
 
 ```tsx
 <SitePostList label="Guides" posts={[{ href: '/guides/setup', title: 'Setup', date: '2026-11-20', meta: '4 min read' }]} />
+<SitePostList layout="cards" label="Blog" posts={[{ href: '/blog/a', title: 'A', image: { light: '/og/a.png', dark: '/og/a-dark.png', width: 1200, height: 630 } }]} />
 ```
