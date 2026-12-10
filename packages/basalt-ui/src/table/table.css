@@ -2837,4 +2837,20 @@
       display: none;
     }
   }
+
+  /* a sub that wraps (c.entity subLines) grows its title row: the clip and the nowrap of the list row stop there */
+  [data-slot='table-root'][data-phone='cards']
+    [data-slot='table-row']:not([data-group])
+    [data-place='title']
+    [data-slot='table-entity'][data-sub-lines]:not([data-stacked]) {
+    height: auto;
+    overflow: visible;
+  }
+  [data-slot='table-root'][data-phone='cards']
+    [data-slot='table-row']:not([data-group])
+    [data-place='title']
+    [data-slot='table-entity'][data-sub-lines]
+    [data-slot='table-entity-sub'] {
+    white-space: normal !important;
+  }
 }

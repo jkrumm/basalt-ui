@@ -63,6 +63,7 @@ import {
   toInstant,
 } from './kinds-cells'
 import type { DateColumnStyle, EntityTag } from './kinds-cells'
+import type { DetailLines } from '../../cards/bar-list-scroll'
 import { TRUE_MINUS } from '../../format/shared'
 import { SubLine } from './cell-parts'
 import { KIND_DEFAULTS, KIND_SPEC, specOf } from './kinds-spec'
@@ -158,6 +159,12 @@ export type EntityOptions<T> = CommonOptions & {
   mono?: boolean | undefined
   /** The secondary text is a time or an id: drawn in the mono face with tabular numerals. */
   subMono?: boolean | undefined
+  /**
+   * Let the `sub` wrap instead of truncating to one line: `'all'` wraps it whole (a phone list row reads a
+   * long descriptor at 390 px), a number clamps it to that many lines. The same choice as a bar list's `detailLines`.
+   * A windowed (virtual) table keeps its sub on one line, and the option does nothing there.
+   */
+  subLines?: DetailLines | undefined
   filter?: 'text'
   /**
    * `'content'` sizes the column to its widest loaded value, name or sub line (floor 18ch, cap
@@ -803,6 +810,7 @@ const OPTION_KEYS: Readonly<
       'tag',
       'mono',
       'subMono',
+      'subLines',
       'filter',
       'width',
     ],
@@ -1484,6 +1492,7 @@ export function col<T>(): Col<T> {
           stacked={own && o?.stacked === true}
           mono={o?.mono === true}
           subMono={o?.subMono === true}
+          subLines={o?.subLines}
         />
       )
       return keyed<T>('entity', key, o, (v, row) => draw(String(v), row, true), {
