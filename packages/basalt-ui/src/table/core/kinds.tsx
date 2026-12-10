@@ -63,7 +63,7 @@ import {
   toInstant,
 } from './kinds-cells'
 import type { DateColumnStyle, EntityTag } from './kinds-cells'
-import type { DetailLines } from '../../cards/bar-list-scroll'
+import type { DetailLines } from '../../cards/detail-lines'
 import { TRUE_MINUS } from '../../format/shared'
 import { SubLine } from './cell-parts'
 import { KIND_DEFAULTS, KIND_SPEC, specOf } from './kinds-spec'
