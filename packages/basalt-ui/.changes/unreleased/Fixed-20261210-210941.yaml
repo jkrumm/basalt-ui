@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'Section columns: a column item that links where its parent does is the active one and the pair is one palette row; a column''s only group no longer repeats the column title; a collapsible rail section shows its fold chevron; the More badge on a phone no longer covers the dots.'
-time: 2026-12-10T21:09:41.1053+01:00
-custom:
-    Issues: "6634"

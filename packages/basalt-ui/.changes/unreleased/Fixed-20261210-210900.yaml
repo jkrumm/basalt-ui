@@ -1,5 +1,0 @@
-kind: Fixed
-body: A `StatCell` row with a long value keeps its label; the value is cut with an ellipsis.
-time: 2026-12-10T21:09:00Z
-custom:
-  Issues: "6625"

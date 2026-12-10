@@ -1,5 +1,0 @@
-kind: Added
-body: A `StatCell` row takes `part`, the `tone`, `quiet` and `outline` of a `Meter` part (or the part itself), and draws that part's key before its label, so the rows are the meter's legend.
-time: 2026-12-10T20:03:00Z
-custom:
-  Issues: "6625"
