@@ -44,6 +44,7 @@ export const BASALT_FAMILIES: readonly string[] = [
   'neutral',
   'prose',
   'radius',
+  'rail',
   'raised',
   'rhythm',
   'route',

@@ -263,14 +263,16 @@ describe('PanelRail: docking and width', () => {
     expect(panel('Topics')!.getAttribute('data-state')).toBe('overlay')
   })
 
-  const width = (): string => panel('Topics')!.style.getPropertyValue('--rail-panel-w')
+  const width = (): string => panel('Topics')!.style.getPropertyValue('--basalt-rail-panel-w')
   const handle = (): HTMLElement => screen.getByRole('separator', { name: 'Resize panel' })
 
   /** happy-dom lays nothing out: the panel measures as wide as it was told to be. */
   const measure = (): void => {
     const element = panel('Topics')!
     element.getBoundingClientRect = () =>
-      ({ width: Number.parseFloat(element.style.getPropertyValue('--rail-panel-w')) }) as DOMRect
+      ({
+        width: Number.parseFloat(element.style.getPropertyValue('--basalt-rail-panel-w')),
+      }) as DOMRect
   }
 
   test('is 400 px, goes from 320 to 560 by keyboard, Enter resets, and the width is remembered', () => {

@@ -380,8 +380,8 @@ export function PanelRail({
         ref={row}
         className="relative isolate flex flex-1 overflow-x-clip"
         style={vars({
-          '--rail-top': `${barHeight}px`,
-          '--rail-h': `calc(100dvh - ${barHeight}px)`,
+          '--basalt-rail-top': `${barHeight}px`,
+          '--basalt-rail-h': `calc(100dvh - ${barHeight}px)`,
         })}
       >
         <div className="relative flex min-w-0 flex-1 flex-col">
@@ -396,7 +396,7 @@ export function PanelRail({
             data-slot="panel-rail-strip"
             className="relative z-chrome order-last w-14 shrink-0 border-s border-border bg-background"
           >
-            <div className="sticky top-(--rail-top) flex justify-center py-2">
+            <div className="sticky top-(--basalt-rail-top) flex justify-center py-2">
               <Toolbar aria-label={name} orientation="vertical">
                 {panels.map((panel) => {
                   const { icon } = panel
@@ -428,13 +428,16 @@ export function PanelRail({
             data-panel={active.id}
             data-state={docks ? 'docked' : 'overlay'}
             onKeyDown={keys}
-            style={vars({ '--rail-panel-w': `${px}px`, '--rail-panel-max': `${widest}px` })}
+            style={vars({
+              '--basalt-rail-panel-w': `${px}px`,
+              '--basalt-rail-panel-max': `${widest}px`,
+            })}
             className={cn(
-              'w-(--rail-panel-w) max-w-(--rail-panel-max) border-s border-border bg-background text-foreground',
+              'w-(--basalt-rail-panel-w) max-w-(--basalt-rail-panel-max) border-s border-border bg-background text-foreground',
               docks ? 'shrink-0' : 'absolute inset-y-0 end-14 z-panel shadow-overlay',
             )}
           >
-            <div className="sticky top-(--rail-top) flex h-(--rail-h) flex-col">
+            <div className="sticky top-(--basalt-rail-top) flex h-(--basalt-rail-h) flex-col">
               <PanelHandle
                 panel={box}
                 min={MIN}
