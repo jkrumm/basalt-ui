@@ -1,0 +1,5 @@
+{
+  "by": 141,
+  "consumer": "argo's garmin-health divergence card: the y chip of a focused bar below zero reads the bar's value, not 0 (187223 B gz measured, Issue 6699)",
+  "repo": "basalt-ui"
+}
