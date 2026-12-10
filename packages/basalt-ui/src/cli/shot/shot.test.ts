@@ -2545,6 +2545,26 @@ describe('a content site', () => {
       root.remove()
     }
   })
+  test('hidden text takes none of the text budget of the overlap pass', () => {
+    const root = document.createElement('div')
+    root.innerHTML =
+      `<details>${'<p>Hidden</p>'.repeat(160)}</details>` +
+      '<p class="one">One</p><p class="two">Two</p>'
+    document.body.append(root)
+    const original = Element.prototype.getBoundingClientRect
+    const originalRange = Range.prototype.getBoundingClientRect
+    const box = (): DOMRect =>
+      ({ width: 100, height: 40, top: 0, bottom: 40, left: 0, right: 100 }) as DOMRect
+    Element.prototype.getBoundingClientRect = box
+    Range.prototype.getBoundingClientRect = box
+    try {
+      expect(measureAnchor(root).overlaps?.join(' ')).toContain('p.two')
+    } finally {
+      Element.prototype.getBoundingClientRect = original
+      Range.prototype.getBoundingClientRect = originalRange
+      root.remove()
+    }
+  })
   test('text in a closed details is no type size and no overlap; an open one is read', () => {
     const root = document.createElement('div')
     root.innerHTML =

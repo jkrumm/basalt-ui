@@ -22,6 +22,7 @@ import {
 } from './palette'
 import type { PaletteData, RadiusValues, SpaceValues } from './palette'
 import { SIZE_CLASSES, sizeClassMaxEm } from './size-classes'
+import { PROSE_MEASURE } from './measure'
 import { HIT_COARSE, HIT_FINE } from '../common/hit-floor'
 import { BASALT_FAMILIES } from '../common/basalt-families'
 import { basaltFamilyOf } from '../common/basalt-family'
@@ -141,10 +142,6 @@ const TEXT = {
 
 /** Grid-aligned line boxes (px) for the two dense rungs: a `sm` row is a 20px box and a meta line 16px. */
 export const TEXT_LINE = { xs: 16, sm: 20 } as const
-
-/** The line length of long-form text, about 70 characters in the shipped sans. */
-export const PROSE_MEASURE = '54ch'
-
 export const BASALT = {
   // Non-color sizing constants
   // Stroke WEIGHTS, not spacing — deliberately fixed, never density-tracking (see

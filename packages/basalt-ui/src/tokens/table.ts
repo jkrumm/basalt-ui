@@ -11,7 +11,6 @@
  *
  * Pure: no React, no Tailwind, no `palette.ts`/`core.ts` (the 2.x modules this replaces).
  */
-import { PROSE_MEASURE } from './core'
 import { DEFAULT_DERIVE_V3_CONFIG, INK_MIX_PCT, TINT_PCT, deriveV3 } from './derive'
 import type { ColorNameV3, DerivedV3, DeriveV3Config } from './derive'
 import {
@@ -23,6 +22,7 @@ import {
   MOTION_STAGGER,
   cubicBezier,
 } from './motion'
+import { PROSE_MEASURE } from './measure'
 
 export type Scheme = 'light' | 'dark'
 export type SchemePair = { light: string; dark: string }
