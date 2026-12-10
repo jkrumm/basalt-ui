@@ -22,12 +22,18 @@ export type SiteArticleProps = {
   nav?: Slot
   /** The section navigation's landmark name and disclosure label ("Docs"); the nav renders only with it. */
   navLabel?: string
-  /** The article body: Markdown or MDX output, styled by element. */
+  /** The article body: Markdown or MDX output, styled by element. A block with `data-wide` (a wide table or figure) breaks out of the reading measure from 64rem where no TOC rail takes the room. */
   children: Slot
   /** Under the body: a `SitePager`, an edit link. */
   footer?: Slot
   className?: string
 }
+
+// A `data-wide` block takes the room an absent TOC rail leaves: centered on a page of one column, the
+// rail's track and gap (14rem + 3rem) to the end side beside a section navigation.
+const WIDE_CENTERED =
+  '@[64rem]:**:data-wide:w-[min(60rem,100cqi-3rem)] @[64rem]:**:data-wide:ms-[calc((100%-min(60rem,100cqi-3rem))/2)]'
+const WIDE_BESIDE_NAV = '@[80rem]:**:data-wide:w-[calc(100%+17rem)]'
 
 function Disclosure({ label, children }: { label: string; children: Slot }): ReactElement {
   return (
@@ -48,10 +54,10 @@ function Disclosure({ label, children }: { label: string; children: Slot }): Rea
  * The frame of an article or a docs page: title block, body in `Prose`, an optional table of
  * contents and an optional section navigation. The layout keys on its own container: the TOC rail
  * joins from 64rem, the section column from 80rem; below each, the same list sits in a native
- * `<details>` above the body. No script, no scroll tracking.
+ * `<details>` above the body. No script: a browser with `:target-current` marks the section being read.
  *
  * @useWhen a long-form page (article, guide, docs entry) is rendered as static HTML
- * @neverWhen the page is an app screen (use `Page`), or the TOC must follow the scroll (use `ArticleLayout` from `basalt-ui/page`)
+ * @neverWhen the page is an app screen (use `Page`), or the current section must be marked in every browser (use `ArticleLayout` from `basalt-ui/page`)
  * @instead Page, ArticleLayout
  *
  * @example
@@ -80,9 +86,11 @@ export function SiteArticle({
       <div
         className={cn(
           'mx-auto grid max-w-[80rem] grid-cols-[minmax(0,1fr)] gap-x-12 px-4 py-10 @regular:px-6 @wide:py-14',
-          !hasToc && !hasNav && '@[64rem]:grid-cols-[minmax(0,72ch)] @[64rem]:justify-center',
-          hasToc && '@[64rem]:grid-cols-[minmax(0,72ch)_14rem] @[64rem]:justify-center',
-          hasNav && '@[80rem]:grid-cols-[14rem_minmax(0,72ch)_14rem] @[80rem]:justify-between',
+          !hasToc && '@[64rem]:grid-cols-[minmax(0,var(--basalt-measure))] @[64rem]:justify-center',
+          hasToc &&
+            '@[64rem]:grid-cols-[minmax(0,var(--basalt-measure))_14rem] @[64rem]:justify-center',
+          hasNav &&
+            '@[80rem]:grid-cols-[14rem_minmax(0,var(--basalt-measure))_14rem] @[80rem]:justify-between',
         )}
       >
         {hasNav && (
@@ -131,7 +139,9 @@ export function SiteArticle({
             hasToc && '@[64rem]:row-start-2',
           )}
         >
-          <Prose>{children}</Prose>
+          <Prose className={cn(!hasToc && (hasNav ? WIDE_BESIDE_NAV : WIDE_CENTERED))}>
+            {children}
+          </Prose>
           {footer !== undefined && (
             <div className="mt-12 border-t border-border pt-6">{footer}</div>
           )}

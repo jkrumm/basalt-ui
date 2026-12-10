@@ -609,7 +609,7 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'The spacing unit: `calc(var(--basalt-space) * n)` in CSS, and the `--spacing` the classes read',
     value: scalar('0.25rem'),
   },
-  { name: 'measure', family: 'rhythm', role: '`.basalt-prose` line length', value: scalar('72ch') },
+  { name: 'measure', family: 'rhythm', role: '`.basalt-prose` line length', value: scalar('54ch') },
   { name: 'rhythm-1', family: 'rhythm', role: 'Tight block gap', value: scalar('0.75rem') },
   { name: 'rhythm-2', family: 'rhythm', role: 'Block gap', value: scalar('1.25rem') },
   { name: 'rhythm-3', family: 'rhythm', role: 'Section gap', value: scalar('2rem') },

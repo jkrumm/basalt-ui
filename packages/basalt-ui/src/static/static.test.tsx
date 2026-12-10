@@ -344,7 +344,8 @@ function words(html: string): string[] {
   const out: string[] = []
   const walk = (n: Node): void => {
     // A day is formatted by Intl in the page's locale: data, not a word the part brings.
-    if ((n as Element).tagName === 'TIME') return
+    // A stylesheet a part writes is not a word either.
+    if (['TIME', 'STYLE'].includes((n as Element).tagName)) return
     if (n.nodeType === 3) out.push(n.textContent ?? '')
     for (const c of Array.from(n.childNodes)) walk(c)
   }
@@ -703,5 +704,30 @@ describe('SiteComparison: the scrolling table is a named, focusable region', () 
     const region = host.querySelector('section[aria-label="Profiles compared"]')
     expect(region).not.toBeNull()
     expect(region?.getAttribute('tabindex')).toBe('0')
+  })
+})
+
+describe('SiteArticle: a wide block and the current section', () => {
+  const toc = [{ id: 'a', label: S('a'), level: 2 }]
+  const article = (props: Partial<Parameters<typeof SiteArticle>[0]>): string =>
+    renderToStaticMarkup(
+      <SiteArticle title={S('title')} {...props}>
+        <div data-wide />
+      </SiteArticle>,
+    )
+
+  test('a data-wide block leaves the measure only where no TOC rail takes the room', () => {
+    expect(article({})).toContain('data-wide:w-[min(60rem,100cqi-3rem)]')
+    expect(article({ nav: S('nav'), navLabel: S('docs') })).toContain(
+      'data-wide:w-[calc(100%+17rem)]',
+    )
+    expect(article({ toc, tocLabel: S('on') })).not.toContain('data-wide:')
+  })
+
+  test('the TOC marks the current section by CSS alone', () => {
+    const html = article({ toc, tocLabel: S('on') })
+    expect(html).toContain('[scroll-target-group:auto]')
+    expect(html).toContain('a:target-current')
+    expect(html).not.toContain('<script')
   })
 })

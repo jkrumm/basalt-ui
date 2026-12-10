@@ -113,7 +113,7 @@ layout('MDX as plain elements under .basalt-prose', () => {
     expect(plain.fontSize).toBe(prose.fontSize)
   })
 
-  test('line-height is 1.7 and the measure 72ch, equal to the Prose article', async () => {
+  test('line-height is 1.7 and the measure, equal to the Prose article', async () => {
     const { plain, prose } = await both()
     expect(parseFloat(plain.lineHeight) / parseFloat(plain.fontSize)).toBeCloseTo(1.7, 2)
     expect(plain.lineHeight).toBe(prose.lineHeight)

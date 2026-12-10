@@ -1,0 +1,5 @@
+kind: Changed
+body: "Long text reads at about 70 characters a line: `--basalt-measure` is 54ch (was 72ch, about 92 characters) for `Prose`, `SiteArticle` and `ArticleLayout`, and prose table cells and inline code pad on the spacing scale (8 by 12 px, 2 by 6 px)."
+time: 2026-12-10T11:00:00+01:00
+custom:
+  Issues: "6442"

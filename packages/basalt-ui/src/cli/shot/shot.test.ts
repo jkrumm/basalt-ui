@@ -2513,6 +2513,38 @@ describe('a content site', () => {
       document.body.innerHTML = ''
     }
   })
+  test('a wrapped inline run is read line by line, so the words beside it are no overlap', () => {
+    const root = document.createElement('div')
+    root.innerHTML =
+      '<p><code class="wrapped">padding-inline</code> <code class="next">left</code></p>'
+    document.body.append(root)
+    const original = Element.prototype.getBoundingClientRect
+    const originalRange = Range.prototype.getBoundingClientRect
+    const originalRects = Range.prototype.getClientRects
+    const rect = (left: number, top: number, right: number, bottom: number): DOMRect =>
+      ({ left, top, right, bottom, width: right - left, height: bottom - top }) as DOMRect
+    const code = (range: Range): string =>
+      (range.startContainer as Element).textContent === 'left' ? 'next' : 'wrapped'
+    Element.prototype.getBoundingClientRect = () => rect(0, 0, 200, 40)
+    Range.prototype.getBoundingClientRect = function (this: Range) {
+      return code(this) === 'next' ? rect(50, 20, 80, 38) : rect(0, 0, 200, 38)
+    }
+    Range.prototype.getClientRects = function (this: Range) {
+      const lines =
+        code(this) === 'next'
+          ? [rect(50, 20, 80, 38)]
+          : [rect(150, 0, 200, 18), rect(0, 20, 40, 38)]
+      return lines as unknown as DOMRectList
+    }
+    try {
+      expect(measureAnchor(root).overlaps).toEqual([])
+    } finally {
+      Element.prototype.getBoundingClientRect = original
+      Range.prototype.getBoundingClientRect = originalRange
+      Range.prototype.getClientRects = originalRects
+      root.remove()
+    }
+  })
   test('text in a closed details is no type size and no overlap; an open one is read', () => {
     const root = document.createElement('div')
     root.innerHTML =

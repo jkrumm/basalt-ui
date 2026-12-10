@@ -34,7 +34,7 @@ export type ArticleNavTarget = {
 export type ArticleLayoutProps = {
   /** The article body, typically `Markdown` output or plain HTML. */
   children: ReactNode
-  /** `'prose'` (default) sets the children in `Prose` at a 72ch measure; `'sections'` takes `Section`s, cards and grids at the width the rail leaves. */
+  /** `'prose'` (default) sets the children in `Prose` at `--basalt-measure`; `'sections'` takes `Section`s, cards and grids at the width the rail leaves. */
   body?: 'prose' | 'sections'
   meta?: ArticleLayoutMeta
   /** Scroll-spy TOC collected from the body: a sticky rail in a container of `@wide` (50rem) or more, a popover below. Default `true`. */
@@ -94,7 +94,7 @@ function NavCell({
  * button opens the same TOC in a popover. A container query picks the one, so the server HTML is the
  * final layout and a page in static HTML shifts nothing on hydrate. The meta row renders only when
  * `meta.date` or `meta.readingTime` is given. An article of `Section`s, cards and grids beside the rail
- * passes `body="sections"`: no `Prose` wraps the children and the 72ch measure goes, so running text
+ * passes `body="sections"`: no `Prose` wraps the children and the measure goes, so running text
  * sits in its own `Prose` (`density` then sets nothing) and the TOC lists each `Section` by its anchor.
  *
  * @useWhen a docs, note or article page needs a title header, a table of contents and prev/next links around text or sections
@@ -153,10 +153,12 @@ export function ArticleLayout({
         <div
           className={cn(
             'grid justify-center gap-x-12',
-            body === 'prose' ? 'grid-cols-[minmax(0,72ch)]' : 'grid-cols-[minmax(0,1fr)]',
+            body === 'prose'
+              ? 'grid-cols-[minmax(0,var(--basalt-measure))]'
+              : 'grid-cols-[minmax(0,1fr)]',
             toc &&
               (body === 'prose'
-                ? '@wide:grid-cols-[minmax(0,72ch)_14rem]'
+                ? '@wide:grid-cols-[minmax(0,var(--basalt-measure))_14rem]'
                 : '@wide:grid-cols-[minmax(0,1fr)_14rem]'),
           )}
         >
