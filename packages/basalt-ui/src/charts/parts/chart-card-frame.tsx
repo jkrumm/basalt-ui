@@ -56,7 +56,7 @@ function ErrorArm({
     <div
       role="alert"
       data-phase={caught ? 'error' : undefined}
-      className="flex h-full min-h-24 flex-col items-center justify-center gap-2 px-(--basalt-card-edge) py-3 text-center"
+      className="flex h-full min-h-24 flex-col items-center justify-start gap-2 px-(--basalt-card-edge) py-3 text-center"
     >
       <p className="text-sm text-foreground">
         <span className="inline-flex max-w-full items-center gap-1.5">
@@ -93,7 +93,7 @@ function EmptyArm({ empty }: { empty: Empty }): ReactElement {
   const t = useMessages(common)
   const { cause, action, filtered } = empty
   return (
-    <div className="flex h-full min-h-24 flex-col items-center justify-center gap-2 px-(--basalt-card-edge) py-3 text-center">
+    <div className="flex h-full min-h-24 flex-col items-center justify-start gap-2 px-(--basalt-card-edge) py-3 text-center">
       <p className="text-sm text-muted-foreground">{cause}</p>
       {filtered !== undefined ? (
         <button type="button" className={ACTION} onClick={filtered.reset}>
