@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
-import { MARK_OUTLINE, markFill } from '../core/mark-tone'
+import { partPaint } from '../core/mark-tone'
 import { AppLink } from '../core/link'
 import { useFormat } from '../core/format'
 import type { Format } from '../core/format'
@@ -522,12 +522,7 @@ function RowKey({ part }: { part: NonNullable<StatRow['part']> }): ReactElement 
       data-tone={part.tone}
       data-outline={part.outline === true ? '' : undefined}
       aria-hidden="true"
-      className={cn(
-        '-mr-0.5 size-2 shrink-0 rounded-full',
-        part.outline === true
-          ? MARK_OUTLINE[part.tone]
-          : markFill(part.tone, undefined, part.quiet),
-      )}
+      className={cn('-mr-0.5 size-2 shrink-0 rounded-full', partPaint(part))}
     />
   )
 }

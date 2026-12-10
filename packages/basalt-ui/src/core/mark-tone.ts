@@ -60,3 +60,10 @@ export const markFill = (
   common: Tone = MARK_COMMON,
   quiet?: boolean | undefined,
 ): string => ((quiet ?? isQuietTone(tone, common)) ? MARK_QUIET : MARK_FULL)[tone]
+
+/** The paint of a `Meter` part and of its key: its outline, else its fill by the quiet rule. */
+export const partPaint = (
+  part: { tone: Tone; quiet?: boolean | undefined; outline?: boolean | undefined },
+  common?: Tone | undefined,
+): string =>
+  part.outline === true ? MARK_OUTLINE[part.tone] : markFill(part.tone, common, part.quiet)

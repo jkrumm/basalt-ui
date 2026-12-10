@@ -7,7 +7,7 @@ import { cn } from '../core/cn'
 import { NON_FINITE, useFormat } from '../core/format'
 import { AppLink } from '../core/link'
 import { markItem, markTarget, useMarkIndex } from '../core/mark-focus'
-import { MARK_OUTLINE, markFill } from '../core/mark-tone'
+import { markFill, partPaint } from '../core/mark-tone'
 import { mark } from '../core/messages/mark'
 import { useText } from '../core/messages/use-text'
 import type { LinkHref, ListFocus, MeterSpec, MeterZone, Tone } from '../core/ports'
@@ -223,10 +223,6 @@ function segmentsOf(zones: readonly MeterZone[], min: number, max: number): Segm
 /** The zone a value falls in: the first whose `to` reaches it, else the last. */
 const zoneOf = (zones: readonly MeterZone[], value: number): MeterZone =>
   zones.find((zone) => value <= zone.to) ?? zones[zones.length - 1]!
-
-/** One part's paint: its outline, else its fill by the quiet rule. */
-const partPaint = (part: MeterPart, common: Tone | undefined): string =>
-  part.outline === true ? MARK_OUTLINE[part.tone] : markFill(part.tone, common, part.quiet)
 
 /** A tick label near an end aligns to that end, so it never leaves the track's width. */
 const edgeOf = (fraction: number): 'start' | 'middle' | 'end' =>
