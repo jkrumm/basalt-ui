@@ -13,6 +13,22 @@ const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 
 const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
 
+const FONT_FILES = join(import.meta.dirname, '..', '..', 'src', 'css', 'files')
+
+/**
+ * The compiled sheet carries `fonts.css`, but the harness serves HTML only, so its woff2 URLs resolve
+ * to nothing: they go in as data URLs.
+ */
+const inlineFaces = (css: string): string =>
+  css.replaceAll(
+    /url\(["']?[^"')]*?([\w-]+\.woff2)["']?\)/g,
+    (_, name: string) =>
+      `url(data:font/woff2;base64,${readFileSync(join(FONT_FILES, name)).toString('base64')})`,
+  )
+
+/** Runs before the fixture, so no label is ever drawn in a fallback font. */
+const LOAD_FACES = 'await Promise.all([...document.fonts].map((face) => face.load()));\n'
+
 export type Expr12Document = { path: string; cleanup: () => void }
 
 export async function buildExpr12Document(name: string, kit = 'expr12'): Promise<Expr12Document> {
@@ -44,12 +60,15 @@ export async function buildExpr12Document(name: string, kit = 'expr12'): Promise
     join(import.meta.dirname, '..', '..', 'src', 'table', 'table.css'),
     'utf8',
   )
+  // The chart's glyph table is Nunito's: expr14's chart geometry is only true with the faces loaded.
+  const withFaces = kit === 'expr14'
+  const sheet = readFileSync(cssOut, 'utf8')
   const path = serveDocument(
     `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
       `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>kit-${kit} ${name}</title><style>${readFileSync(cssOut, 'utf8')}</style>` +
+      `<title>kit-${kit} ${name}</title><style>${withFaces ? inlineFaces(sheet) : sheet}</style>` +
       `<style>${tiers}</style><style>${moduleCss}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
+      `<body><div id="root"></div><script type="module">${withFaces ? LOAD_FACES : ''}${inlineScript(js)}</script></body></html>`,
   )
   return { path, cleanup: () => rmSync(scratch, { recursive: true, force: true }) }
 }

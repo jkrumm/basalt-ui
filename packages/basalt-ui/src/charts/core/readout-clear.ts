@@ -88,8 +88,8 @@ const measuredWidth = (
     direction: 'ltr',
   }).width
 
-/** A readout's line box as a multiple of its font size: what a tick label above or below it must clear. */
-const LINE_BOX = 1.25
+/** A readout's line box as a multiple of its font size (Nunito's ascent plus descent, rounded up): what a tick label above or below it must clear. */
+const LINE_BOX = 1.37
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(Math.max(v, lo), hi)
 
