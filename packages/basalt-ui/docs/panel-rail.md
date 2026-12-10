@@ -5,7 +5,7 @@ never when: 'the screen sits in `AppShell` or a page has one inspector (`PageAsi
 instead: [PageAside, Dock, Peek]
 subpath: basalt-ui/page
 peers: []
-slots: [panel-rail, panel-rail-badge, panel-rail-marker, panel-rail-panel, panel-rail-strip]
+slots: [panel-rail, panel-rail-panel, panel-rail-strip]
 ---
 
 # PanelRail
@@ -22,6 +22,13 @@ the field). Below the `medium` size class there is no rail and the open panel is
 The page scrolls; the rail and the panel stay in the window. The screen's bar goes in `header`,
 which sticks: the panel is the window less the bar, so its body ends at the window's edge and
 never lies under it. Open panels from elsewhere through the same handle (`useControl(state)`).
+What loads before the first paint is the frame: the bar, the screen, the strip's column and the
+panel's box. The buttons, the panel's header, handle and body and the phone's sheet are chunks that
+follow it, so `panels` may be `[]` first: a remembered panel does not slide in when the list
+arrives. The row around the screen sets `--basalt-rail-top` (the bar's height) and
+`--basalt-rail-h` (the window less the bar), so `children` never measures the bar again. Stable
+hooks: `RailPanel.buttonAttributes` and the `data-slot`s `panel-rail-strip`, `panel-rail-panel`,
+`panel-rail-title`, `panel-rail-close` and `panel-rail-badge`.
 Its named consumer is the free-planning-poker room.
 
 ## Signature
