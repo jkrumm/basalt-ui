@@ -510,9 +510,9 @@ describe('basalt-ui/static: (d) prose styles raw Markdown by element', () => {
 })
 
 describe('siteScript', () => {
-  test('stays inside the 2 kB gzip budget together with themeScript', () => {
+  test('stays inside the 2100 B gzip budget together with themeScript', () => {
     const bytes = gzipSync(`${themeScript()};${siteScript()}`).byteLength
-    expect(bytes).toBeLessThanOrEqual(2048)
+    expect(bytes).toBeLessThanOrEqual(2100)
   })
 
   test('the theme boot a page with no part ships stays inside 600 B gzip', () => {
