@@ -26,6 +26,12 @@ describe('BarTitle', () => {
     expect(html).toContain('flex-1')
   })
 
+  test('spaces words like a Section title', () => {
+    render(<BarTitle title="Sign in" />)
+    const { className } = screen.getByRole('heading', { level: 1 })
+    expect(className).toContain('word-head')
+  })
+
   test('PageBar outside a shell draws the same title style', () => {
     render(<PageBar title="Runs" />)
     const heading = screen.getByRole('heading', { level: 1, name: 'Runs' })

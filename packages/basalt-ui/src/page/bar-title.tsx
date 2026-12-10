@@ -3,7 +3,7 @@ import { cn } from '../core/cn'
 
 /** The title class: `PageBar` draws it outside a shell, `BarTitle` anywhere and `Heading` at its own size. Internal: not in the barrel. */
 export const BAR_TITLE =
-  'm-0 min-w-0 font-head text-lg font-semibold tracking-tight text-balance text-foreground [overflow-wrap:anywhere]'
+  'm-0 min-w-0 font-head text-lg font-semibold tracking-tight word-head text-balance text-foreground [overflow-wrap:anywhere]'
 
 export type BarTitleProps = {
   /** The screen's name. It wraps onto further lines at a narrow width and never ends in an ellipsis. */
