@@ -1,0 +1,5 @@
+kind: Fixed
+body: A title that already ends in a mark keeps that mark alone in a load error ("Could not load Why?"), where it gained a second period.
+time: 2026-12-10T18:30:00.000000+01:00
+custom:
+    Issues: "6593"
