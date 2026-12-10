@@ -1,0 +1,5 @@
+kind: Changed
+body: "Landing blocks keep one type ladder on a phone: block headings take the new site step `text-title` (24 px, 30 px from the wide size), a `SiteFeature` title is 18 px and its description the base size, so it matches the block's standfirst."
+time: 2026-12-10T02:42:00+01:00
+custom:
+  Issues: "6345"
