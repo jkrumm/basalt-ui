@@ -49,10 +49,14 @@ const pages = (view: ReturnType<typeof render>): HTMLElement[] => [
 const ready = (view: ReturnType<typeof render>): Promise<void> =>
   waitFor(() => expect(pages(view)).toHaveLength(5))
 
-/** Gives page `n` a place 200 px per page down, which the test DOM does not lay out. */
+/**
+ * Gives page `n` a place 200 px per page down, which the test DOM does not lay out. The place moves
+ * with the box's scroll, as in a browser: the effect that opens a later page may run after this.
+ */
 function layOut(view: ReturnType<typeof render>): void {
+  const box = pages(view)[0]?.closest<HTMLElement>('[tabindex]')
   pages(view).forEach((node, index) => {
-    node.getBoundingClientRect = () => ({ top: index * 200 }) as DOMRect
+    node.getBoundingClientRect = () => ({ top: index * 200 - (box?.scrollTop ?? 0) }) as DOMRect
   })
 }
 
