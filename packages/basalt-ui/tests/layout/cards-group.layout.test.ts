@@ -321,6 +321,49 @@ layout('StatGroup strip: ruled cells at 1800 and 390', () => {
   }
 })
 
+layout('StatCell rows with a long value', () => {
+  test('a trend row keeps its label whole too', async () => {
+    const page = await open(PHONE)
+    const cut = await page.raw.evaluate(() => {
+      const label = document.querySelector<HTMLElement>(
+        '[data-testid="cg-trend-long"] [data-slot="stat-row"] > div > span',
+      )!
+      return { width: label.clientWidth, cut: label.scrollWidth - label.clientWidth }
+    })
+    expect(cut.width).toBeGreaterThan(0)
+    expect(cut.cut).toBeLessThanOrEqual(0)
+  })
+
+  for (const viewport of [PHONE, PHONE_SMALL]) {
+    test(`at ${viewport.width} the label stays whole and the value is cut inside its row`, async () => {
+      const page = await open(viewport)
+      const rows = await page.raw.evaluate(() =>
+        [
+          ...document.querySelectorAll(
+            '[data-testid="cg-strip-long-value"] [data-slot="stat-row"]',
+          ),
+        ].map((row) => {
+          const [label, value] = [...row.querySelectorAll<HTMLElement>(':scope > div > span')]
+          return {
+            label: label!.textContent,
+            labelCut: label!.scrollWidth - label!.clientWidth,
+            labelWidth: label!.clientWidth,
+            valueWidth: value!.clientWidth,
+            past: value!.getBoundingClientRect().right - row.getBoundingClientRect().right,
+          }
+        }),
+      )
+      expect(rows.map((row) => row.label)).toEqual(['Driver', 'Session'])
+      for (const row of rows) {
+        expect(row.labelWidth, row.label ?? '').toBeGreaterThan(0)
+        expect(row.labelCut, `${row.label} cut`).toBeLessThanOrEqual(0)
+        expect(row.valueWidth, `${row.label} value`).toBeGreaterThan(0)
+        expect(row.past, `${row.label} value past the row`).toBeLessThanOrEqual(TOLERANCE)
+      }
+    })
+  }
+})
+
 layout('StatCell rows with a micro trend', () => {
   test('in a tight row the trend gives way before the label', async () => {
     const page = await open(PHONE)
