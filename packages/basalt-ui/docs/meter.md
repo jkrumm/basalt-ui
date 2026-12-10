@@ -53,6 +53,7 @@ Meter(props: MeterProps): ReactElement
   cause?: string  [with segments | parts]  // Why the meter reads as it does, one muted line under the readout ("70 % under 0.40")
   tone?: "neutral" | "accent" | "good" | "warn" | "bad" | "info" | null  [with bare]
   bare?: true
+  readout?: false  // `false` drops the readout's value and its caption: a figure that already prints the value says it once
   ticks?: readonly [number] | readonly [number, number]  // One or two values marked across the track, each with its `format`ted number under it: a range's two ends or one limit
   target?: number  [with bare]  // The bar a value is read against (a bullet bar): one tall tick across the track
   layout?: "inline" | "stacked"  [with parts]  // `inline` writes the readout beside the track on one line

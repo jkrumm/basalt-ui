@@ -184,6 +184,23 @@ describe('meter module', () => {
     expect(getByRole('meter').getAttribute('aria-describedby')).toBe(cause.id)
   })
 
+  test('readout false drops the value and keeps the zone word', () => {
+    const { container } = render(
+      <Meter
+        sentence="Load"
+        value={1.1}
+        max={2}
+        zones={[
+          { to: 1, label: 'Low', tone: 'warn' },
+          { to: 2, label: 'Optimal', tone: 'good' },
+        ]}
+        readout={false}
+      />,
+    )
+    expect(container.querySelector('[data-readout]')?.textContent).toBe('Optimal')
+    expect(container.querySelector('[data-meter-caption]')).toBeNull()
+  })
+
   test('a focus item spread lands on the meter root', () => {
     const { getByRole } = render(
       <Meter sentence="Load" value={1} max={2} {...{ 'data-chart-mark': '', 'data-dimmed': '' }} />,
