@@ -51,8 +51,8 @@ const ROW_TREND_HEIGHT = 16
 const T_CAPTION = 'row-start-1 flex h-4 min-w-0 items-center gap-1'
 const T_FIGURE = 'row-start-2 flex h-8 pt-1 min-w-0 items-center gap-2 @regular:h-9'
 // A solo empty cause or an error cause may wrap to more lines than the figure track is tall: the track grows with it.
-// The figure is never cut for its status. A status too wide for the room beside the figure wraps there, two 14 px lines
-// inside the track's own height; under 6rem of room it drops below the figure and the track grows. A word wider than the
+// The figure is never cut for its status. A status too wide for the room beside the figure wraps there in 14 px lines: two fit
+// the track's own height and a longer one grows it; under 6rem of room it drops below the figure and the track grows. A word wider than the
 // room breaks inside, so none leaves the cell. The figure keeps the first line's height, so it stays level with its neighbours'.
 const T_FIGURE_STATUS =
   'row-start-2 flex min-h-8 pt-1 min-w-0 flex-wrap content-start items-center gap-x-2 @regular:min-h-9 [&>[data-slot=stat-status]]:min-w-0 [&>[data-slot=stat-status]]:max-w-max [&>[data-slot=stat-status]]:shrink [&>[data-slot=stat-status]]:grow [&>[data-slot=stat-status]]:basis-24 [&>[data-slot=stat-status]]:leading-3.5 [&>[data-slot=stat-status]]:wrap-anywhere [&>[data-slot=stat-status]>span]:shrink-0'
@@ -135,7 +135,7 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
  * the key of that `Meter` part before its label, so the rows are the legend of a parts meter in the cell.
  * Inside a group its tracks are shared with its neighbours; a track a cell does
  * not declare is left empty, and one nobody declares collapses. It owns its height at every phase
- * (only a status with no room beside its figure adds a line to the ready cell) and its loading skeleton draws the
+ * (only a status too long for two lines beside its figure makes the ready cell taller) and its loading skeleton draws the
  * declared shape; `chart` is called only in `ready` and `stale`,
  * in a 28 px box.
  * Context menu: a cell with `href` or `onClick` lists Open and Copy value, and one with `href` Open
