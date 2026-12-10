@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A `SiteCallToAction` that closes a page no longer draws a doubled rule above the site footer.'
+time: 2026-12-10T05:45:38.666852+01:00
+custom:
+    Issues: "6391"
