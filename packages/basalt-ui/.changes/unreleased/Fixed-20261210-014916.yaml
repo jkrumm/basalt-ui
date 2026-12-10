@@ -1,5 +1,5 @@
 kind: Fixed
-body: Two basalt-ui shells in one document no longer log "already registered" warnings for every chord
+body: 'Two basalt-ui shells in one document no longer log "already registered" warnings for every chord.'
 time: 2026-12-10T01:49:16.958555+01:00
 custom:
     Issues: "6351"
