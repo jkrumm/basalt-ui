@@ -43,6 +43,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `PageAside` (`basalt-ui/page`): a screen inspects or edits one record beside its list, or shows the detail of a record without leaving the page
 - `PageBar` (`basalt-ui/page`): a screen needs a title, tabs, search, filters, a layout toggle, a refresh button or page-level actions in one band
 - `PageSummary` (`basalt-ui/page`): a page opens with a headline that carries its live number and a line of supporting facts
+- `PanelRail` (`basalt-ui/page`): a screen with its own frame keeps several tools one at a time beside a centred surface (a room's table, a canvas), each behind an icon
 - `Peek` (`basalt-ui/page`): a plain click on a record link or a table row should show the record beside a list or a graph without leaving it (master-detail with the list kept live)
 - `PropertyList` (`basalt-ui/page`): a record's own properties are listed as label and value and the reader changes them where they are read: a supplier's contact, lead time and terms
 - `Prose` (`basalt-ui/page`): long-form or chat text is rendered as HTML or Markdown and needs the article typography

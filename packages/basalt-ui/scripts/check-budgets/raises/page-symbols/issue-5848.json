@@ -1,0 +1,5 @@
+{
+  "by": 2,
+  "consumer": "free-planning-poker's room draws its own icon rail and docked panels (apps/room/src/shell/panel-rail) and switches to the part in plan row v9-rail-adopt (Issue 5848): `PanelRail` and `useRailLink` from `./page`",
+  "repo": "free-planning-poker"
+}
