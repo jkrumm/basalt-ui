@@ -77,7 +77,7 @@ function matchMediaShim(query: string): MediaQueryList {
 
 /** Enough of `PointerEvent` for Base UI's press handling: it is a `MouseEvent` plus the pointer fields. */
 function makePointerEvent(win: Win): typeof PointerEvent {
-  class PointerEventShim extends win.MouseEvent {
+  const PointerEventShim = class PointerEvent extends win.MouseEvent {
     readonly pointerId: number
     readonly pointerType: string
     readonly isPrimary: boolean
@@ -112,7 +112,7 @@ const ELEMENT_NODE = 1
  * Bun's object inspector follows every property, and a mounted element's React fibres reach the whole app state.
  */
 function describeNode(this: Node): string {
-  if (this.nodeType !== ELEMENT_NODE) return `[${this.constructor.name}]`
+  if (this.nodeType !== ELEMENT_NODE) return describeClass.call(this)
   const element = this as Element
   const attrs = ['id', 'data-testid']
     .map((name) => [name, element.getAttribute(name)] as const)
@@ -121,14 +121,35 @@ function describeNode(this: Node): string {
   return attrs.length === 0 ? `<${element.localName}>` : `<${element.localName} ${attrs.join(' ')}>`
 }
 
-/** Element and Document inherit the inspection from Node's prototype. */
+/** A collection as its class and length: `[NodeList of 2]`. */
+function describeCollection(this: { readonly length: number }): string {
+  return `[${this.constructor.name} of ${this.length}]`
+}
+
+/** An event or a style declaration as its class: `[Event]`. */
+function describeClass(this: object): string {
+  return `[${this.constructor.name}]`
+}
+
+const describeWindow = (): string => '[Window]'
+
+/**
+ * Element and Document inherit the inspection from Node's prototype; the lists, events, the window and
+ * a style declaration carry their own, so none of them prints its object graph in a failed matcher.
+ */
 function inspectOneLine(win: Win): void {
   define(win.Node.prototype, INSPECT, describeNode)
+  define(win.NodeList.prototype, INSPECT, describeCollection)
+  define(win.HTMLCollection.prototype, INSPECT, describeCollection)
+  define(win.Event.prototype, INSPECT, describeClass)
+  define(win.CSSStyleDeclaration.prototype, INSPECT, describeClass)
+  define(win, INSPECT, describeWindow)
 }
 
 /**
  * Installs `ResizeObserver`, `IntersectionObserver`, `matchMedia`, `scrollTo` (window and element)
- * and `PointerEvent` on the current `window` and `globalThis`, and prints a DOM node as one line.
+ * and `PointerEvent` on the current `window` and `globalThis`, and prints a DOM node, a collection, an event,
+ * the window or a style declaration as one line.
  * Call it before the first render.
  *
  * @useWhen a jsdom or happy-dom test mounts a Base UI popup and the runner lacks a browser API it touches

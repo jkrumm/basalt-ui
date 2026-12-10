@@ -11,7 +11,8 @@ slots: []
 # installDomShims
 
 Installs `ResizeObserver`, `IntersectionObserver`, `matchMedia`, `scrollTo` (window and element)
-and `PointerEvent` on the current `window` and `globalThis`, and prints a DOM node as one line.
+and `PointerEvent` on the current `window` and `globalThis`, and prints a DOM node, a collection, an event,
+the window or a style declaration as one line.
 Call it before the first render.
 
 ## Signature

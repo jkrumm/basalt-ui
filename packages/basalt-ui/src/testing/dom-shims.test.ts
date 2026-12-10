@@ -67,6 +67,17 @@ describe('installDomShims', () => {
     expect(inspect(document)).not.toContain('\n')
   })
 
+  test('lists, events, the window and a style declaration inspect as one line too', () => {
+    installDomShims()
+    document.body.innerHTML = '<div></div><div></div>'
+    expect(inspect(document.querySelectorAll('div'))).toBe('[NodeList of 2]')
+    expect(inspect(document.getElementsByTagName('div'))).toBe('[HTMLCollection of 2]')
+    expect(inspect(new Event('click'))).toBe('[Event]')
+    expect(inspect(new MouseEvent('click'))).toBe('[MouseEvent]')
+    expect(inspect(window)).toBe('[Window]')
+    expect(inspect(document.body.style)).toMatch(/^\[CSSStyle\w+\]$/)
+  })
+
   test('scrollTo does not log "not implemented"', () => {
     installDomShims()
     const spy = spyOn(console, 'error').mockImplementation(() => {})
