@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "consumer": "free-planning-poker (Issue 6351): two mounted shells log 'already registered' for every chord; the palette's chord and palette-key options now pass conflictBehavior 'allow' (CI measured shell-subpath at 209109 B against a 209108 ceiling)",
+  "repo": "free-planning-poker"
+}
