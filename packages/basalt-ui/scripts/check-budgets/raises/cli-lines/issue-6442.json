@@ -1,5 +1,5 @@
 {
-  "by": 9,
+  "by": 11,
   "consumer": "free-planning-poker (Issue 6442): `shot` reads a wrapped inline run line by line, so broken inline code is no false overlap",
   "repo": "free-planning-poker"
 }
