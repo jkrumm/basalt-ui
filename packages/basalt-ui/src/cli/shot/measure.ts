@@ -234,8 +234,10 @@ export function measureAnchor(root: Element): Reading {
       const tr = range.getBoundingClientRect()
       if (!closed(el)) painted.push([tr.top, tr.bottom])
       // One box a line: the box around a wrapped inline run covers its neighbours' words though none touch.
-      // Capped by text node, not by line: a long page of wrapped paragraphs is read as far as a short one.
+      // Capped by text node that shows, not by line: a long page of wrapped paragraphs is read as far as a short
+      // one, and hidden text takes none of the budget.
       if (textRuns >= 150) continue
+      const before = words.length
       const lines = Array.from(range.getClientRects())
       for (const line of lines.length > 0 ? lines : [tr]) {
         const visible = {
@@ -247,7 +249,7 @@ export function measureAnchor(root: Element): Reading {
         const seen = visible.right > visible.left && visible.bottom > visible.top
         if (!clipped && seen) words.push({ el, r: visible })
       }
-      textRuns += 1
+      if (words.length > before) textRuns += 1
     }
   }
 
