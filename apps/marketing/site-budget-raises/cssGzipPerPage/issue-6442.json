@@ -1,0 +1,4 @@
+{
+  "by": 200,
+  "reason": "the data-wide breakout classes of SiteArticle and the prose sheet's data-wide margin and inline-code size rule (Issue 6442); 48707 B measured"
+}
