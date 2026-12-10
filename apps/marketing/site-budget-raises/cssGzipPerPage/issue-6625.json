@@ -1,4 +1,4 @@
 {
-  "by": 24,
-  "reason": "StatCell row key adds one margin utility to the cards sheet (49727 B measured in CI, 6 B over)"
+  "by": 64,
+  "reason": "StatCell rows: the key margin and the label and value width utilities in the cards sheet (49745 B measured)"
 }
