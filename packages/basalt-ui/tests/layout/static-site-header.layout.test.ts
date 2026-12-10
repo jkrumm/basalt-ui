@@ -67,6 +67,12 @@ const MOTION = { pointer: 'fine', reducedMotion: 'no-preference' } as const
 
 const trigger = (name: string): string => `button[data-basalt-top]:has-text("${name}")`
 
+/** The page as a browser with no interest invokers gets it. */
+const noInvokers = (): string =>
+  withScript
+    .replace(/ interestfor="[^"]*"/g, '')
+    .replace('<script>', '<script>delete HTMLButtonElement.prototype.interestForElement;')
+
 /** The ids of the panels that are open, by their index in the bar. */
 const open = (page: LayoutPage): Promise<string[]> =>
   page.raw.evaluate(() =>
@@ -193,11 +199,24 @@ layout('site header menus', () => {
     expect(await open(page)).toEqual(['basalt-site-menu-p2'])
   })
 
+  test('an Escape inside the hover delay keeps the panel closed, with and without invokers', async () => {
+    for (const html of [withScript, noInvokers()]) {
+      const page = await openDocument(html, DESKTOP_1440, DESKTOP)
+      await page.settle()
+      // a long native delay keeps the Escape inside it on a slow runner
+      await page.raw.locator(trigger('Product')).evaluate((button) => {
+        button.style.setProperty('interest-delay-start', '1s')
+      })
+      await page.raw.click(trigger('Product'))
+      await waitOpen(page, 'basalt-site-menu-p1')
+      await page.raw.keyboard.press('Escape')
+      await page.raw.waitForTimeout(1300)
+      expect(await open(page)).toEqual([])
+    }
+  })
+
   test('where the browser has no interest invokers the head script supplies hover', async () => {
-    const html = withScript
-      .replace(/ interestfor="[^"]*"/g, '')
-      .replace('<script>', '<script>delete HTMLButtonElement.prototype.interestForElement;')
-    const page = await openDocument(html, DESKTOP_1440, MOTION)
+    const page = await openDocument(noInvokers(), DESKTOP_1440, MOTION)
     await page.settle()
     expect(await page.raw.evaluate(() => 'interestForElement' in HTMLButtonElement.prototype)).toBe(
       false,
@@ -259,8 +278,14 @@ layout('site header menus', () => {
   test('with no script a click and Enter open a panel and Escape closes it', async () => {
     const page = await openDocument(withoutScript, DESKTOP_1440, DESKTOP)
     await page.settle()
+    // With no script nothing can refuse the browser's pending hover, so an Escape that beats it is
+    // undone: let the delay run out first.
+    await page.raw.evaluate(() => {
+      document.addEventListener('interest', () => (document.title = 'interest'), true)
+    })
     await page.raw.click(trigger('Product'))
     await waitOpen(page, 'basalt-site-menu-p1')
+    await page.raw.waitForFunction(() => document.title === 'interest')
     await page.raw.keyboard.press('Escape')
     await page.raw.focus(trigger('Resources'))
     await page.raw.keyboard.press('Enter')

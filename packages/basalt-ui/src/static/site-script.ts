@@ -29,7 +29,7 @@ const ALL_PARTS: readonly SiteScriptPart[] = ['scheme', 'copy', 'tabs', 'nav']
  * inlines it, after `themeScript()` with the same scheme options, into each built page that renders one of
  * those parts, with only the duties that page renders (`parts`, all four by default); a page with none ships
  * `themeScript()` alone. The dev server and a site with an adapter inline all four on every page.
- * A unit test holds it and `themeScript()` under 2 kB gzip together.
+ * A unit test holds it and `themeScript()` to about 2 kB gzip together.
  * A TanStack Start or Vite content site inlines `themeScript()` then `siteScript()` in its head with the same scheme options.
  *
  * @useWhen a content site outside Astro (TanStack Start, Vite) needs the theme switch, the copy button and the tabs without the astro integration
@@ -103,16 +103,20 @@ export function siteScript(
     out.push(
       `function pp(b){return d.getElementById(b.getAttribute("popovertarget"))}`,
       // key-listener: a static page has no React and no hotkey library; the site nav's arrow keys
-      `d.addEventListener("keydown",function(e){var t=e.target instanceof Element?e.target.closest("[data-basalt-top]"):null;if(!t)return;`,
+      // Escape also drops a pending hover, which would reopen the panel it has just closed
+      `var x;d.addEventListener("keydown",function(e){x=e.key==="Escape";x&&clearTimeout(tm);var t=e.target instanceof Element?e.target.closest("[data-basalt-top]"):null;if(!t)return;`,
       `var l=[].slice.call(t.closest("[data-basalt-nav]").querySelectorAll("[data-basalt-top]")),i=l.indexOf(t),k=e.key,p=t.hasAttribute("popovertarget")?pp(t):null;`,
       `if(k==="ArrowDown"&&p&&p.showPopover){e.preventDefault();p.showPopover();var a=p.querySelector("a");if(a)a.focus();return}`,
       `var rt=getComputedStyle(t).direction==="rtl",nx=rt?"ArrowLeft":"ArrowRight",pv=rt?"ArrowRight":"ArrowLeft",n=k===nx?i+1:k===pv?i-1:k==="Home"?0:k==="End"?l.length-1:-9;if(n===-9)return;e.preventDefault();`,
       `var o=l[(n+l.length)%l.length],q=o.hasAttribute("popovertarget")?pp(o):null;o.focus();if(p&&q&&p.showPopover&&p.matches(":popover-open"))q.showPopover()});`,
-      `if(!("interestForElement" in HTMLButtonElement.prototype)){var tm=0;`,
+      `var tm=0;if(!("interestForElement" in HTMLButtonElement.prototype)){`,
       `d.addEventListener("mouseover",function(e){var t=e.target instanceof Element?e.target:null;if(!t)return;clearTimeout(tm);var b=t.closest("[data-basalt-top][popovertarget]");`,
       `if(b){var p=pp(b);if(p&&p.showPopover&&!p.matches(":popover-open"))tm=setTimeout(function(){p.showPopover()},d.querySelector("[data-slot=site-menu-panel]:popover-open")?0:120);return}`,
       `if(t.closest("[data-slot=site-menu-panel]"))return;`,
       `tm=setTimeout(function(){var o=d.querySelector("[data-slot=site-menu-panel]:popover-open");if(o)o.hidePopover()},200)})}`,
+      // the browser's own hover delay cannot be cancelled, only refused as it ends: an `interest` after
+      // Escape, with the pointer over nothing new since, is the one the dismissal outran
+      `d.addEventListener("pointerover",function(){x=0},!0);d.addEventListener("interest",function(e){x&&e.preventDefault()},!0);`,
     )
   }
   if (scheme || tabs) {
