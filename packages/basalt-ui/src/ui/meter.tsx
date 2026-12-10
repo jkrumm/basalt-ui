@@ -77,6 +77,8 @@ export type MeterScaleProps = MeterSpec &
   MeterShared &
   VariantProps<typeof meterVariants> & {
     bare?: never
+    /** `false` drops the readout's value and its caption: a figure that already prints the value says it once. */
+    readout?: false | undefined
     /**
      * One or two values marked across the track, each with its `format`ted number under it: a
      * range's two ends or one limit.
@@ -107,6 +109,7 @@ export type MeterBareProps = Omit<MeterSpec, 'zones' | 'caption'> &
   Pick<MeterShared, 'className'> &
   VariantProps<typeof meterVariants> & {
     bare: true
+    readout?: never
     /** The bar a value is read against: one tall tick across the track. */
     target?: number | undefined
     /** Qualitative bands behind a thinner bar: where each ends, in the scale's unit. */
@@ -548,6 +551,7 @@ function ScaleMeter({
   cause,
   tone,
   bare,
+  readout,
   className,
   segments: _segments,
   parts: _parts,
@@ -715,7 +719,7 @@ function ScaleMeter({
           ))}
         </div>
       )}
-      {bare !== true && (
+      {bare !== true && (readout !== false || active !== undefined) && (
         <div
           data-readout=""
           className={cn(
@@ -728,10 +732,12 @@ function ScaleMeter({
           ) : (
             !inline && <span />
           )}
-          <span className="min-w-0 text-end text-muted-foreground">
-            <span className="tabular-nums">{text}</span>
-            {caption !== undefined && <span data-meter-caption=""> {caption}</span>}
-          </span>
+          {readout !== false && (
+            <span className="min-w-0 text-end text-muted-foreground">
+              <span className="tabular-nums">{text}</span>
+              {caption !== undefined && <span data-meter-caption=""> {caption}</span>}
+            </span>
+          )}
         </div>
       )}
       {bare !== true && cause !== undefined && (

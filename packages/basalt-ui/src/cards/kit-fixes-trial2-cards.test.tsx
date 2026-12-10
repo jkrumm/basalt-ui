@@ -118,6 +118,55 @@ describe('StatCell meter', () => {
     expect(readout(container)).toContain('0.12')
     expect(readout(container)).not.toContain('0.123')
   })
+
+  test('a figure that is the meter value leaves the readout out', () => {
+    const { container, getByRole } = render(
+      <StatCell
+        title="Recovery"
+        value={72}
+        unit="/100"
+        meter={{ sentence: 'Recovery 72 of 100', value: 72, max: 100 }}
+      />,
+    )
+    expect(readout(container)).toBeUndefined()
+    expect(getByRole('meter').getAttribute('aria-valuetext')).toBe('72 /100')
+  })
+
+  test('a numeric text figure equal to the meter value leaves the readout out', () => {
+    const { container } = render(
+      <StatCell
+        title="Recovery"
+        value="72"
+        unit="/100"
+        meter={{ sentence: 'Recovery 72 of 100', value: 72, max: 100 }}
+      />,
+    )
+    expect(readout(container)).toBeUndefined()
+  })
+
+  test('a meter with its own format keeps its readout even on the figure value', () => {
+    const { container } = render(
+      <StatCell
+        title="Recovery"
+        value={72}
+        unit="ms"
+        meter={{ sentence: 'Recovery', value: 72, max: 100, format: (v) => `${v} %` }}
+      />,
+    )
+    expect(readout(container)).toBe('72 %')
+  })
+
+  test('a figure other than the meter value keeps the readout', () => {
+    const { container } = render(
+      <StatCell
+        title="Recovery"
+        value={70}
+        unit="/100"
+        meter={{ sentence: 'Recovery 72 of 100', value: 72, max: 100 }}
+      />,
+    )
+    expect(readout(container)).toContain('72 /100')
+  })
 })
 
 describe('StatCell rows', () => {
