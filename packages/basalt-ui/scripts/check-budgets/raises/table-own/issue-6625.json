@@ -1,0 +1,5 @@
+{
+  "by": 12,
+  "consumer": "StatRow part key (Issue 6625, filed by argo for /finance): partPaint moved to core/mark-tone, which the table closure reaches (269070 B gz measured in CI, 3 B over)",
+  "repo": "basalt-ui"
+}
