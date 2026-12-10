@@ -252,6 +252,16 @@ describe('check 12: app wiring', () => {
       expect(r.status).toBe('pass')
     })
 
+    it('passes a boot script that sets data-theme inside a template literal', async () => {
+      const real = page(
+        '<html lang="en">',
+        "<script>document.documentElement.setAttribute(`data-theme`, 'dark')</script>",
+      )
+      const files = { 'index.html': real, 'vite.config.ts': config('{ themeScript: false }') }
+      const r = await runCheck(makeTree('app', files), 12)
+      expect(r.status).toBe('pass')
+    })
+
     it('passes a literal data-theme on <html> with no boot script (a dark-only app)', async () => {
       const r = await runCheck(
         makeTree('app', { 'index.html': page('<html lang="en" data-theme="dark">') }),

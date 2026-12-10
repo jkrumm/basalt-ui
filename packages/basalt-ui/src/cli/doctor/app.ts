@@ -173,9 +173,9 @@ function profileOf(declared: readonly [string, Profile][], file: string): Profil
 }
 
 // An HTML comment is no markup in an index.html, and the JS tokenizer does not know one.
-const HTML_COMMENT = /<!--[\s\S]*?-->/g
+const COMMENT = /<!--[\s\S]*?-->/g
 const markup = (text: string): string =>
-  tokenize(text.replace(HTML_COMMENT, (comment) => comment.replace(/[^\n]/g, ' '))).code
+  tokenize(text.replace(COMMENT, (comment) => comment.replace(/[^\n]/g, ' '))).code
 const htmlTag = (text: string): string => /<html\b[^>]*>/s.exec(markup(text))?.[0] ?? ''
 const LITERAL_THEME = /\bdata-theme\s*=\s*(?:"[^"{}]+"|'[^'{}]+')/
 
@@ -353,7 +353,7 @@ const check12 = (name: string): Check => ({
       if (!/\blang\s*=/.test(tag)) findings.push(`${host.file}: <html> has no lang`)
       const hardCoded = LITERAL_THEME.test(tag)
       const booted =
-        /<script\b[^>]*>[^<]*(?:data-theme|basalt:scheme)/s.test(markup(host.text)) ||
+        /<script\b[^>]*>[^<]*(?:data-theme|basalt:scheme)/s.test(host.text.replace(COMMENT, '')) ||
         // A Start root route has no index.html for the plugin to inject into: it runs the shipped script itself.
         /<ScriptOnce\b[^>]*>\s*\{\s*themeScript\s*\(/.test(markup(host.text)) ||
         bootInjected
