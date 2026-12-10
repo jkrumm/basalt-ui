@@ -36,7 +36,10 @@ export type WaterfallStep<D> = {
 }
 
 export type WaterfallProps<D> = ChartName &
-  Pick<CartesianChartBase<D>, 'phase' | 'summary' | 'height' | 'table' | 'cursor'> & {
+  Pick<
+    CartesianChartBase<D>,
+    'phase' | 'summary' | 'height' | 'initialSize' | 'table' | 'cursor'
+  > & {
     data: readonly D[]
     /** The step's name, a band on the x axis. */
     step: (d: D) => string
@@ -183,6 +186,7 @@ export function Waterfall<D>(props: WaterfallProps<D>): ReactElement {
       {...(props.phase !== undefined && { phase: props.phase })}
       {...(props.summary !== undefined && { summary: props.summary })}
       {...(props.height !== undefined && { height: props.height })}
+      {...(props.initialSize !== undefined && { initialSize: props.initialSize })}
       {...(props.table !== undefined && { table: props.table })}
       {...(props.cursor !== undefined && { cursor: props.cursor })}
     />

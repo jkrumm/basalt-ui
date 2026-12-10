@@ -13,7 +13,8 @@ slots: []
 `CartesianChart` with the series narrowed to bars, plus line overlays: stacked, grouped or
 normalised by `layout`. `height="fill"` takes the parent's height and follows it as it changes; the
 parent needs a height of its own (a block size, a flex basis or a grid track), or the chart draws at the
-engine's 320 px fallback. A chart's first mount makes the browser restyle and lay out the page, a
+engine's 320 px fallback. A server render measures nothing and draws 640 wide, scaled into the box,
+so a chart in static HTML takes `initialSize`, its box in px. A chart's first mount makes the browser restyle and lay out the page, a
 long task on a slow CPU; inside a staged reveal that has a frame budget, mount it at rest with
 every `y` returning `null` and give it values when the stage opens.
 
@@ -29,6 +30,7 @@ Bars<D>(props: BarsProps<D>): ReactElement
   summary?: string
   table?: boolean
   height?: number | "fill"
+  initialSize?: { width: number; height?: number | undefined; }  // The chart box in px for a server render, where nothing is measured: the plot is drawn at this size instead of 640 wide and scaled into the box
   phase?: Phase | QueryStateLike
   tooltip?: false | ChartTooltipConfig<D>
   zones?: readonly ChartZone[]

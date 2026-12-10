@@ -20,6 +20,7 @@ Waterfall<D>(props: WaterfallProps<D>): ReactElement
   summary?: string
   table?: boolean
   height?: number | "fill"
+  initialSize?: { width: number; height?: number | undefined; }  // The chart box in px for a server render, where nothing is measured: the plot is drawn at this size instead of 640 wide and scaled into the box
   phase?: Phase | QueryStateLike
   cursor?: string
   data: readonly D[]
