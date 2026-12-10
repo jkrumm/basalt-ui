@@ -88,16 +88,15 @@ beforeAll(async () => {
     shell(`<div id="root"></div><script type="module">${inlineScript(client)}</script>`, styles),
   )
 
-  // The server markup, then a classic script that records the siblings' boxes before the module
-  // script hydrates (a classic inline script runs during parsing, the module afterwards).
+  // The server markup, then one module script that records the siblings' boxes and hydrates: the
+  // harness loads the faces at its top, so both measurements are in the same font.
   const record =
     `window.basaltBefore = Object.fromEntries(['fs-bar','fs-bar-after','fs-aside'].map((id) => {` +
     `const b = document.querySelector('[data-testid="' + id + '"]').getBoundingClientRect();` +
     `return [id, [b.left, b.top, b.width, b.height]] }))`
   ssrHtml = shell(
     `<div id="root">${renderToString(createElement(Probe))}</div>` +
-      `<script>${record}</script>` +
-      `<script type="module">${inlineScript(await bundle('controls-filter-set-ssr-fixture.tsx'))}</script>`,
+      `<script type="module">${record};\n${inlineScript(await bundle('controls-filter-set-ssr-fixture.tsx'))}</script>`,
     styles,
   )
   axeSource = readFileSync(join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8')

@@ -12,6 +12,7 @@
  */
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { inlineFaceUrls } from '../harness/faces'
 
 const fixtureDir = fileURLToPath(new URL('.', import.meta.url))
 const input = `${fixtureDir}tailwind.css`
@@ -25,15 +26,12 @@ if (!existsSync(cli)) {
   )
 }
 
-// What the compiled sheet must NOT carry, because this fixture renders a tree whose reset is its own, and
-// measures it against what that tree looked like before Tailwind joined the page:
+// `fonts.css` arrives with its relative `url(./files/…)` un-rebased (the bundle cannot resolve them),
+// so the faces go in as data URLs.
 //
-// - `@font-face`. `fonts.css` is inlined with its relative `url(./files/…)` un-rebased (the bundle
-//   cannot resolve them), and its faces (the `wdth` Hubot cut, `Head Digits`) would draw the head
-//   face and the digits, moving every measurement the fixture takes against the fallbacks.
-// - Tailwind's preflight, the top-level `@layer base { … }`. The app brings its own reset, and
-//   preflight's element defaults shift form-row geometry (VERIFIED: dropping only this block takes
-//   `forms-w46` from 3.6 px off-centre back to green).
+// What the compiled sheet must NOT carry is Tailwind's preflight, the top-level `@layer base { … }`:
+// this fixture renders a tree whose reset is its own, and preflight's element defaults shift form-row
+// geometry (VERIFIED: dropping only this block takes `forms-w46` from 3.6 px off-centre back to green).
 //
 // The v3 fixture (`fixture/v3`) is where the full sheet, preflight included, belongs.
 function dropLayerBlocks(css: string, layer: string): string {
@@ -63,7 +61,7 @@ async function precompile(): Promise<void> {
     )
   }
   const compiled = await Bun.file(output).text()
-  const trimmed = dropLayerBlocks(compiled.replaceAll(/@font-face\s*\{[^}]*\}\s*/g, ''), 'base')
+  const trimmed = dropLayerBlocks(inlineFaceUrls(compiled), 'base')
   if (trimmed !== compiled) await Bun.write(output, trimmed)
 }
 

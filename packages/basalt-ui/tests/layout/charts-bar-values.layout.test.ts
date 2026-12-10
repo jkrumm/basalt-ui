@@ -110,8 +110,11 @@ const drawn = (page: LayoutPage): Promise<Drawn> =>
     }
   })
 
+/** A DOM text box is the face's line box (15px for Nunito at 11px), taller than the placer's 1.2 box: that leading holds no ink. */
+const LEADING = 1
+
 const meets = (a: Box, b: Box): boolean =>
-  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+  a.left < b.right && b.left < a.right && a.top + LEADING < b.bottom && b.top + LEADING < a.bottom
 
 layout('bar value labels', () => {
   for (const viewport of VIEWPORTS) {
