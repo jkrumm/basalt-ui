@@ -146,14 +146,20 @@ function RailBadge({ id, badge }: { id: string; badge: PanelRailBadge }): ReactE
   const count = typeof badge === 'number' ? badge : 'count' in badge ? badge.count : 0
   const label = typeof badge === 'number' ? format.number(badge) : badge.label
   return (
-    <span data-slot="panel-rail-badge" className="pointer-events-none absolute end-0 top-0">
+    <span data-slot="panel-rail-badge" className="pointer-events-none">
       {dot ? (
         <span
           aria-hidden="true"
-          className="block size-2 rounded-full bg-brand animate-enter-item"
+          className="absolute end-0 top-0 size-2 rounded-full bg-brand animate-enter-item"
         />
       ) : (
-        <CountBadge key={count} count={count} aria-hidden="true" className="animate-enter-item" />
+        // Off the glyph's corner, on the rail's ground: the chip's own fill is see-through.
+        <span
+          key={count}
+          className="absolute -end-2 -top-1.5 rounded-full bg-background animate-enter-item"
+        >
+          <CountBadge count={count} aria-hidden="true" />
+        </span>
       )}
       <span id={id} className="sr-only">
         {label}
@@ -368,12 +374,9 @@ export function PanelRail({
 
   return (
     <div data-slot="panel-rail" className="flex min-h-dvh flex-col">
-      {header !== undefined && (
-        <div ref={bar} className="sticky top-0 z-bar">
-          {header}
-        </div>
-      )}
-      {header === undefined && <div ref={bar} />}
+      <div ref={bar} className="sticky top-0 z-bar">
+        {header}
+      </div>
       {/* Isolated, so the panel's and the rail's layers stay under the bar's; clipped, so a panel that
           slides in from the rail never widens the page. */}
       <div
