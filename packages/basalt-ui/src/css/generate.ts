@@ -318,11 +318,113 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     focusRing +
     link +
     cardEdge +
+    siteUtilities +
     rootPaint +
     base +
     hanUtilities
   )
 }
+
+// ── the site parts' own utilities ───────────────────────────────────────────────────────────────
+
+/*
+ * A table of contents and a section nav stamp one entry per page or heading, and `SiteArticle` draws
+ * each list once. Their looks are rules on the container, so an entry is a bare `<a>` and a page that
+ * budgets its HTML pays for the words, not for the classes.
+ */
+const SITE_FOCUS = 'outline: 2px solid var(--basalt-brand);\n    outline-offset: 2px;\n  '
+const SITE_EYEBROW =
+  'font-family: var(--basalt-font-mono);\n    font-size: var(--basalt-text-micro);\n    line-height: var(--basalt-text-micro-lh);\n    letter-spacing: 0.05em;\n    text-transform: uppercase;\n    color: var(--basalt-ink-faint);\n  '
+const siteLinkRules =
+  '  & a {\n    display: block;\n    margin-inline-start: -1px;\n    border-inline-start: 1px solid transparent;\n' +
+  '    padding-block: var(--basalt-space);\n    padding-inline-start: calc(var(--basalt-space) * 3);\n' +
+  '    font-size: var(--basalt-text-sm);\n    line-height: var(--basalt-text-sm-lh);\n    color: var(--basalt-ink-muted);\n' +
+  '    text-decoration: none;\n    scroll-margin: 4px;\n  }\n' +
+  '  & a:hover {\n    border-color: var(--basalt-ink);\n    color: var(--basalt-ink);\n  }\n' +
+  `  & a:focus-visible {\n    ${SITE_FOCUS}}\n`
+
+/** The glyph `chevron` (`static/glyphs.tsx`) as a mask, so a summary carries no inline svg. */
+const CHEVRON_MASK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E")`
+
+type SiteAside = {
+  from: string
+  narrow: string
+  /** The narrow content's inline padding. */
+  inset: string
+  column: string
+  head: boolean
+  /** The column of the later siblings that are no aside. */
+  beside?: string
+}
+
+const SITE_UNTRACKED = 'letter-spacing: normal;\n    text-transform: none;\n  '
+
+/**
+ * A browser without `::details-content` cannot show a closed list, so there the rail stays a
+ * disclosure.
+ */
+function siteAside(name: string, { from, narrow, inset, column, head, beside }: SiteAside): string {
+  const heading = head
+    ? `      &::before {\n  content: attr(aria-label);\n  display: block;\n  margin-block-end: calc(var(--basalt-space) * 2);\n  ${SITE_EYEBROW}}\n` +
+      `      &:lang(zh)::before {\n  ${SITE_UNTRACKED}}\n`
+    : ''
+  return (
+    `@utility ${name} {\n  ${narrow}\n` +
+    '  & > details {\n    border: 1px solid var(--basalt-hairline);\n    border-radius: var(--basalt-radius-inset);\n    background: var(--basalt-card);\n  }\n' +
+    '  & > details > summary {\n    display: flex;\n    list-style: none;\n    align-items: center;\n    gap: calc(var(--basalt-space) * 2);\n' +
+    '    border-radius: var(--basalt-radius-inset);\n    padding: calc(var(--basalt-space) * 2) calc(var(--basalt-space) * 3);\n' +
+    '    font-size: var(--basalt-text-sm);\n    line-height: var(--basalt-text-sm-lh);\n    font-weight: var(--basalt-weight-medium);\n    color: var(--basalt-ink);\n    scroll-margin: 4px;\n  }\n' +
+    '  & > details > summary::-webkit-details-marker {\n    display: none;\n  }\n' +
+    `  & > details > summary:focus-visible {\n    ${SITE_FOCUS}}\n` +
+    `  & > details > summary::before {\n    content: '';\n    flex-shrink: 0;\n    width: calc(var(--basalt-space) * 4);\n    height: calc(var(--basalt-space) * 4);\n    background: var(--basalt-ink-muted);\n    mask: ${CHEVRON_MASK} center / contain no-repeat;\n    transition: rotate var(--basalt-dur-fast) var(--basalt-ease);\n  }\n` +
+    '  & > details > summary:dir(rtl)::before {\n    scale: -1 1;\n  }\n' +
+    '  & > details[open] > summary::before {\n    rotate: 90deg;\n  }\n' +
+    `  & > details > div {\n    border-block-start: 1px solid var(--basalt-hairline);\n    padding: calc(var(--basalt-space) * 2) ${inset};\n  }\n` +
+    `  @container (width >= ${from}) {\n    position: sticky;\n    top: calc(var(--basalt-space) * 20);\n    align-self: start;\n    grid-column: ${column};\n    grid-row: 1 / span 3;\n` +
+    (beside === undefined ? '' : `    & ~ :not(nav) {\n      grid-column: ${beside};\n    }\n`) +
+    '    @supports selector(::details-content) {\n      padding-block-end: 0;\n' +
+    heading +
+    '      & > details {\n        border: 0;\n        background: none;\n      }\n' +
+    '      & > details > summary {\n        display: none;\n      }\n' +
+    '      & > details > div {\n        border: 0;\n        padding: 0;\n      }\n' +
+    '      & > details::details-content {\n        content-visibility: visible;\n      }\n    }\n  }\n}\n'
+  )
+}
+
+const siteUtilities =
+  // The list of `SiteToc` and `SiteArticle`'s table of contents; `data-sub` is a level 3 or deeper.
+  '@utility site-toc {\n  display: flex;\n  flex-direction: column;\n  scroll-target-group: auto;\n  border-inline-start: 1px solid var(--basalt-hairline);\n' +
+  siteLinkRules +
+  '  & a[data-sub] {\n    padding-inline-start: calc(var(--basalt-space) * 6);\n  }\n}\n' +
+  // `SiteNav`: titled groups of links, nested lists, the current page in neutral ink.
+  '@utility site-links {\n  display: flex;\n  flex-direction: column;\n  gap: calc(var(--basalt-space) * 6);\n' +
+  '  & > div {\n    display: flex;\n    flex-direction: column;\n    gap: calc(var(--basalt-space) * 2);\n  }\n' +
+  `  & p {\n    ${SITE_EYEBROW}}\n` +
+  '  & p:lang(zh) {\n    letter-spacing: normal;\n    text-transform: none;\n  }\n' +
+  '  & ul {\n    display: flex;\n    flex-direction: column;\n    border-inline-start: 1px solid var(--basalt-hairline);\n  }\n' +
+  '  & li > ul {\n    margin-inline-start: calc(var(--basalt-space) * 3);\n  }\n' +
+  '  & li > span {\n    display: block;\n    padding-block: var(--basalt-space);\n    font-weight: var(--basalt-weight-medium);\n    color: var(--basalt-ink);\n  }\n' +
+  siteLinkRules +
+  "  & a[aria-current='page'] {\n    border-color: var(--basalt-ink);\n    font-weight: var(--basalt-weight-medium);\n    color: var(--basalt-ink);\n  }\n}\n" +
+  // `SiteArticle`'s two asides: `<nav><details><summary>label</summary><div>list</div></details></nav>`,
+  // a disclosure on a narrow layout and the same list as a sticky rail from the given container width.
+  // The toc takes the grid's last column and titles its rail; the section nav takes the first.
+  siteAside('site-toc-aside', {
+    from: '64rem',
+    narrow: 'padding-block-end: calc(var(--basalt-space) * 6);',
+    inset: 'var(--basalt-space)',
+    column: '-2',
+    head: true,
+  }) +
+  siteAside('site-nav-aside', {
+    from: '80rem',
+    narrow: 'padding-block-end: calc(var(--basalt-space) * 5);',
+    inset: 'calc(var(--basalt-space) * 3)',
+    column: '1',
+    head: false,
+    // The title and body take the middle column, with no class of their own in the HTML.
+    beside: '2',
+  })
 
 // ── archify.css ─────────────────────────────────────────────────────────────────────────────────
 
