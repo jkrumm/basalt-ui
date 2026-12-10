@@ -1,0 +1,4 @@
+{
+  "by": 45,
+  "reason": "StatCell drops a status that does not fit under its figure: wrap and status-slot utilities on the cards sheet (49814 B measured in CI, 29 B over)"
+}
