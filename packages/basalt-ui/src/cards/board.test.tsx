@@ -72,6 +72,12 @@ function fakeDrag() {
         for (const w of watchers) w.onDrop({ source: source!, target, edge })
       })
     },
+    /** A drop the engine reports on a target this board has since withdrawn. */
+    dropData(target: DragData): void {
+      act(() => {
+        for (const w of watchers) w.onDrop({ source: source!, target, edge: null })
+      })
+    },
     itemOf,
     columnOf,
   }
@@ -421,7 +427,7 @@ describe('Board rows', () => {
     expect(d.targets.has(other)).toBe(false)
     expect(d.targets.has(d.itemOf('b0'))).toBe(false)
     expect(d.targets.has(cell('r1', 'doing')!)).toBe(true)
-    d.drop(null)
+    d.dropData(early.data)
     expect(moves).toEqual([])
     expect(d.targets.has(cell('r2', 'doing')!)).toBe(true)
   })
