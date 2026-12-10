@@ -82,12 +82,12 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | split-page | SplitPage | fails | none works | 193.3 kB | 122.2 kB | 44.3 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | dock | Dock | clean | client:visible | 191.5 kB | 120.3 kB | 44.3 kB | Static picture first, the island adds behaviour: the open record panel is the picture; close and focus hand-off need JS. client:visible, up to 120.3 kB further (client:idle above the fold). |
 | peek | Peek | clean | client:visible | 194.6 kB | 123.3 kB | 44.3 kB | Static picture first, the island adds behaviour: the open panel is the picture; Escape, close and the width drag need JS. client:visible, up to 123.3 kB further (client:idle above the fold). |
-| query-state | QueryState | clean | no directive | 91.1 kB | 19.8 kB | 44.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ready branch is drawn at rest; loading and error arms are not shown. |
+| query-state | QueryState | clean | no directive | 92.1 kB | 20.9 kB | 44.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ready branch is drawn at rest; loading and error arms are not shown. |
 | refresh-button | RefreshButton | differs | client:visible | 87.1 kB | 15.9 kB | 44.3 kB | Static picture first, the island adds behaviour: the press runs the refresh and needs JS; the age text is absent until hydration. client:visible, up to 15.9 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 1440-dark). |
 | connection-indicator | ConnectionIndicator | fails | none works | 136.2 kB | 65.1 kB | 44.3 kB | fails on the server (No QueryClient set, use QueryClientProvider to set one) and in the browser (No QueryClient set, use QueryClientProvider to set one) |
 | overlay-host | OverlayHost | clean | client:visible | 140.1 kB | 68.9 kB | 44.3 kB | Needs the island to work: overlays open by key from JS; nothing is open at rest, so the host draws nothing. client:idle above the fold, client:visible below, up to 68.9 kB further. |
 | toast-host | ToastHost | clean | client:visible | 114.1 kB | 42.9 kB | 44.3 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 42.9 kB further (client:idle above the fold). |
-| app-shell | AppShell | fails | none works | 261.0 kB | 189.9 kB | 44.3 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
+| app-shell | AppShell | fails | none works | 262.0 kB | 190.9 kB | 44.3 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
 | command-palette | CommandPalette | clean | client:visible | 193.4 kB | 122.2 kB | 43.8 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 122.2 kB further. |
 | controls | FilterSet, ViewTabs | fails | none works | 269.3 kB | 198.2 kB | 43.8 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | control-home | ControlHome, ControlView | fails | none works | 231.6 kB | 160.4 kB | 43.8 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
@@ -207,12 +207,12 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - split-page: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - dock: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - peek: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
-- query-state: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
+- query-state: cn-cache-growth-issue-6431-measured-on-this-branch
 - refresh-button: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - connection-indicator: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - overlay-host: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - toast-host: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
-- app-shell: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
+- app-shell: cn-cache-growth-issue-6431-measured-on-this-branch
 - command-palette: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - controls: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
 - control-home: Issue 5792: the CardGrid list tier grows the shared sheet by 18 B
