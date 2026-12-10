@@ -127,7 +127,7 @@ Sum 97 of 104 in the table (the `./form` row added two symbols and raised the ta
 | Full-scan CSS fixture; hard zeros per fixture                                                                  | 12 KB gz; streamdown, cmdk, Radix, tailwind-merge, full motion, dev chunks, `*-devtools`               | n/a                                                            |
 | Runtime against fixture                                                                                        | virtual 10k <=150 ms; 500 rows non-virtual, route switch, 12-card ticker grid at first measurement +5% | 1,972 ms paint, 10k in the DOM (gap-perf); no bar for the rest |
 
-**Line targets are not gates** (about 35k against 72-82k depending on scope, digest row 30): tokens+css 1,900; state across `.`, `./router`, `./data` 4,400; live 620 (700 less the ~80 poller lines, `spikes/live-poller.md`); `ui` 3,000; page+shell 4,300; cards 1,200; controls+forms 2,500; table 3,000 (J); charts 6,500; content+ai 2,500; CLI 4,500; lint 900. Route bars stay a recipe (section 10). A raise of any gated budget needs a named consumer outside argo (self-process-lessons).
+**Line targets are not gates** (about 35k against 72-82k depending on scope, digest row 30): tokens+css 1,900; state across `.`, `./router`, `./data` 4,400; live 620 (700 less the ~80 poller lines, `spikes/live-poller.md`); `ui` 3,000; page+shell 4,300; cards 1,200; controls+forms 2,500; table 3,000 (J); charts 6,500; content+ai 2,500; CLI 4,500; lint 900. Route bars stay a recipe (section 10). A raise of any gated budget needs a named consumer outside argo, or an owner-planned argo row (`concepts/migration-release.md` § 10; self-process-lessons).
 
 ## 4. Distribution and the update path
 
