@@ -12,6 +12,8 @@ slots: []
 
 `Move` applied to a board's cards: the card leaves `from` and lands at `index` in `to`. Pure,
 so it is the `apply` of an `optimistic` target (`basalt-ui/data`), whose restore is the rollback.
+It is not row-aware: `index` counts the whole column, so a board with `rows` applies its moves
+itself.
 
 ## Signature
 

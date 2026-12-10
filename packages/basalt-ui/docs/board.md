@@ -5,7 +5,7 @@ never when: 'the items are rows to compare (use DataTable) or the states are few
 instead: [DataTable, SortableList]
 subpath: basalt-ui/cards
 peers: []
-slots: [board, board-column, board-count, board-empty, board-item]
+slots: [board, board-column, board-column-head, board-count, board-empty, board-item, board-row-head]
 ---
 
 # Board
@@ -19,22 +19,27 @@ column under it takes a brand border and a line marks the slot. Each move is sai
 live region and focus goes back to the moved card's menu. From the regular container tier the
 columns share the board's width, each 12 to 18 rem; where they still do not fit they scroll
 sideways in one region whose clipped edge fades. Below the regular tier only `active` shows.
+With `rows` and `rowOf` it draws swimlanes: the column headers once, then per row a header that
+folds it and a cell per column. A card's menu, its drag and `index` stay inside its own row and
+cell. `virtual` is not combined with `rows`.
 
 ## Signature
 
 ```ts
 Board<C extends string, T extends { id: string; title: string; }>(props: BoardProps<C, T>): ReactElement
-  // either onMove or move
+  // either onMove, move, rows + rowOf + onMove or rows + rowOf + move
   label: string  // The board's accessible name, the region its columns scroll in
   columns: readonly { id: C; label: string; tone?: Tone | undefined; total?: string | undefined; disabled?: boolean | undefined; }[]  // In order
   items: Readonly<Record<C, readonly T[]>>  // Every column's cards in order; a column's count is its length
   active?: C  // The one column shown below the regular container tier, where a switch above the board picks it
   onActiveChange?: ((column: C) => void)
   virtual?: { list: VirtualLike; cardHeight: number; }  // Window every column: `VirtualList` from `basalt-ui/ui/virtual-list` and the fixed px height of one card
+  rows?: readonly { id: string; label: string; }[]  // Swimlanes, in order, under one strip of column headers: each row has a header that folds it and one cell per column
+  rowOf?: (item: T) => string  // The id of the row a card sits in; a card whose row is not listed is not drawn
   move?: "static"  // A read-only board: no drag, no move in a card's menu, no `onMove`
   card: (item: T, move: { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; onMove: (m: Move<C>) => void; dragging?: boolean; }) => ReactElement | (item: T, move: "static") => ReactElement  // One card: a `KanbanCard` given `move` as it is, so its menu is the keyboard path
   onMove?: (move: Move<C>) => void  // Every finished move, by drop or by menu: `index` is the card's final index in `to`
-  drag?: DragLike  [with onMove]  // The drag engine: `drag` from `basalt-ui/ui/sortable-list`
+  drag?: DragLike  // The drag engine: `drag` from `basalt-ui/ui/sortable-list`
 ```
 
 `BoardProps`, `ColumnRef`, `Move`, `Tone` import from `basalt-ui/cards`: `import type { BoardProps, ColumnRef, Move, Tone } from 'basalt-ui/cards'`.

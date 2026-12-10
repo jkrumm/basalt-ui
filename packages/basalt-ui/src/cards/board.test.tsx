@@ -349,6 +349,119 @@ describe('Board focus after a late move', () => {
   })
 })
 
+describe('Board rows', () => {
+  type Lane = Card & { lane: string }
+  const ROWS = [
+    { id: 'r1', label: 'Basalt' },
+    { id: 'r2', label: 'Argo' },
+  ]
+  const lane = (prefix: string, row: string, n: number): Lane[] =>
+    cards(prefix, n).map((c) => ({ ...c, lane: row }))
+  const initial = (): Record<Col, Lane[]> => ({
+    todo: [...lane('a', 'r1', 2), ...lane('x', 'r2', 1)],
+    doing: lane('b', 'r2', 1),
+    done: lane('c', 'r1', 1),
+  })
+
+  function Rows({ drag }: { drag?: DragLike }): ReactElement {
+    return (
+      <Board
+        label="Issues"
+        columns={COLUMNS}
+        items={initial()}
+        rows={ROWS}
+        rowOf={(c) => c.lane}
+        drag={drag}
+        onMove={(m) => moves.push(m)}
+        card={(item, move) => <KanbanCard id={item.id} title={item.title} move={move} />}
+      />
+    )
+  }
+  const cell = (row: string, col: Col): HTMLElement | null =>
+    document.querySelector(`[data-slot="board-column"][data-row="${row}"][data-column="${col}"]`)
+  const rowHead = (index: number): HTMLElement =>
+    document.querySelectorAll<HTMLElement>('[data-slot="board-row-head"]')[index]!
+
+  test('draws one header strip over a header and a cell per column in each row', () => {
+    render(<Rows />)
+    const heads = [...document.querySelectorAll('[data-slot="board-column-head"]')]
+    expect(heads.map((h) => h.textContent)).toEqual(['To do3', 'Doing1$1,200', 'Done1'])
+    expect(document.querySelectorAll('[data-slot="board-row-head"]')).toHaveLength(2)
+    expect(rowHead(0).getAttribute('aria-expanded')).toBe('true')
+    expect(rowHead(0).textContent).toBe('Basalt3')
+    expect(cell('r1', 'doing')!.getAttribute('aria-label')).toBe('Basalt · Doing')
+    expect(cell('r1', 'doing')!.textContent).toBe('')
+    expect(document.querySelector('[data-slot="board-empty"]')).toBeNull()
+  })
+
+  test('a drop in another column of the row moves the card, with the index in the cell', () => {
+    const d = fakeDrag()
+    render(<Rows drag={d.engine} />)
+    d.start('a1')
+    const target = d.targets.get(cell('r1', 'done')!)!.data
+    expect(target).toMatchObject({ column: 'done', row: 'r1' })
+    d.drop({ card: 'c0', edge: 'after' })
+    expect(moves).toEqual([{ id: 'a1', from: 'todo', to: 'done', index: 1 }])
+    d.start('x0')
+    d.drop({ card: 'b0', edge: 'before' })
+    expect(moves.at(-1)).toEqual({ id: 'x0', from: 'todo', to: 'doing', index: 0 })
+    expect(moves).toHaveLength(2)
+  })
+
+  test('a cell of another row takes no drop and no highlight', () => {
+    const d = fakeDrag()
+    render(<Rows drag={d.engine} />)
+    // A fast pointer reaches the other row before the drag is known: that highlight is cleared.
+    const other = cell('r2', 'doing')!
+    const early = d.targets.get(other)!
+    act(() => early.onHover?.('before'))
+    expect(other.hasAttribute('data-over')).toBe(true)
+    d.start('a0')
+    expect(other.hasAttribute('data-over')).toBe(false)
+    expect(d.targets.has(other)).toBe(false)
+    expect(d.targets.has(d.itemOf('b0'))).toBe(false)
+    expect(d.targets.has(cell('r1', 'doing')!)).toBe(true)
+    d.drop(null)
+    expect(moves).toEqual([])
+    expect(d.targets.has(cell('r2', 'doing')!)).toBe(true)
+  })
+
+  test('a folded row hides its cells and takes no drop', () => {
+    const d = fakeDrag()
+    render(<Rows drag={d.engine} />)
+    const hidden = cell('r1', 'done')!
+    fireEvent.click(rowHead(0))
+    expect(rowHead(0).getAttribute('aria-expanded')).toBe('false')
+    expect(cell('r1', 'done')).toBeNull()
+    expect(d.targets.has(hidden)).toBe(false)
+    expect([...d.targets.values()].some((t) => t.data['row'] === 'r1')).toBe(false)
+    expect(cell('r2', 'done')).not.toBeNull()
+    fireEvent.click(rowHead(0))
+    expect(cell('r1', 'done')).not.toBeNull()
+  })
+
+  test("a card's menu lists the other columns and no row", async () => {
+    render(<Rows />)
+    const trigger = document.querySelector<HTMLButtonElement>(
+      '[data-card-id="a0"] [data-slot="kanban-menu"]',
+    )!
+    fireEvent.pointerEnter(trigger)
+    fireEvent.click(trigger)
+    await waitFor(() => expect(document.querySelector('[role="menu"]')).not.toBeNull())
+    const entries = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    expect(entries.map((el) => el.textContent)).toEqual([
+      'Move down',
+      'Move to Doing',
+      'Move to Done',
+    ])
+    fireEvent.click(entries.at(-1)!)
+    expect(moves).toEqual([{ id: 'a0', from: 'todo', to: 'done', index: 1 }])
+    expect(document.querySelector('[data-slot="board"] output')!.textContent).toBe(
+      'a card 0 moved to Done, position 2 of 2',
+    )
+  })
+})
+
 describe('Board virtual', () => {
   // happy-dom measures every box as 0, which virtual-core reads as "nothing visible".
   // virtual-core reads offsetHeight up to 3.19.5 and clientHeight from 3.19.6 on.

@@ -1,6 +1,7 @@
-import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
+import { Fragment, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import type { ComponentType, CSSProperties, ReactElement, ReactNode, RefObject } from 'react'
-import { BOARD_LANE_WIDTH, boardLanes } from '../core/board-lane'
+import { BOARD_LANE_TRACKS, BOARD_LANE_WIDTH, boardLanes } from '../core/board-lane'
+import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
 import { useFormat } from '../core/format'
 import { landing } from '../core/drag-landing'
@@ -37,10 +38,24 @@ type BoardBase<C extends string, T extends { id: string; title: string }> = {
   onActiveChange?: ((column: C) => void) | undefined
   /**
    * Window every column: `VirtualList` from `basalt-ui/ui/virtual-list` and the fixed px height
-   * of one card. The dragged card and the one just moved stay mounted.
+   * of one card. The dragged card and the one just moved stay mounted. Not combined with `rows`.
    */
   virtual?: { list: VirtualLike; cardHeight: number } | undefined
-}
+} & BoardRows<T>
+
+/** Swimlanes: both props or neither. */
+type BoardRows<T> =
+  | { rows?: undefined; rowOf?: undefined }
+  | {
+      /**
+       * Swimlanes, in order, under one strip of column headers: each row has a header that folds
+       * it and one cell per column. A card moves between columns inside its own row only.
+       */
+      rows: readonly { id: string; label: string }[]
+      /** The id of the row a card sits in; a card whose row is not listed is not drawn. */
+      rowOf: (item: T) => string
+      virtual?: undefined
+    }
 
 export type BoardProps<C extends string, T extends { id: string; title: string }> = BoardBase<
   C,
@@ -85,6 +100,8 @@ type Moved<C extends string> = { id: string; to: C; index: number }
 /**
  * `Move` applied to a board's cards: the card leaves `from` and lands at `index` in `to`. Pure,
  * so it is the `apply` of an `optimistic` target (`basalt-ui/data`), whose restore is the rollback.
+ * It is not row-aware: `index` counts the whole column, so a board with `rows` applies its moves
+ * itself.
  *
  * @useWhen a board moves cards between states and the move must land on the server before the next read
  * @neverWhen the order is set by hand inside one list (use SortableList from basalt-ui/ui/sortable-list)
@@ -118,6 +135,9 @@ export function applyMove<C extends string, T extends { id: string }>(
  * live region and focus goes back to the moved card's menu. From the regular container tier the
  * columns share the board's width, each 12 to 18 rem; where they still do not fit they scroll
  * sideways in one region whose clipped edge fades. Below the regular tier only `active` shows.
+ * With `rows` and `rowOf` it draws swimlanes: the column headers once, then per row a header that
+ * folds it and a cell per column. A card's menu, its drag and `index` stay inside its own row and
+ * cell. `virtual` is not combined with `rows`.
  *
  * @useWhen work items sit in states read as columns: a pipeline or an issue flow, moved by the user or (move="static") by the system
  * @neverWhen the items are rows to compare (use DataTable) or the states are few and read as one list (a grouped list)
@@ -130,12 +150,14 @@ export function applyMove<C extends string, T extends { id: string }>(
 export function Board<C extends string, T extends { id: string; title: string }>(
   props: BoardProps<C, T>,
 ): ReactElement {
-  const { label, columns, items, active, onActiveChange, virtual } = props
+  const { label, columns, items, active, onActiveChange, virtual, rows, rowOf } = props
   const drag = props.move === 'static' ? undefined : props.drag
   const t = useMessages(kanban)
   const scope = useId()
   const root = useRef<HTMLDivElement>(null)
-  const [dragId, setDragId] = useState<string | null>(null)
+  const [dragged, setDragged] = useState<{ id: string; row: string | undefined } | null>(null)
+  const dragId = dragged?.id ?? null
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set())
   const [moved, setMoved] = useState<Moved<C> | null>(null)
   // The move whose card already took focus back; read and written in the effect alone.
   const focusedFor = useRef<Moved<C> | null>(null)
@@ -148,17 +170,29 @@ export function Board<C extends string, T extends { id: string; title: string }>
   }
   const scroller = useRef<HTMLDivElement>(null)
   const more = useClippedEdges(scroller)
-  const lanes: ColumnRef<C>[] = columns.map((col) => ({
-    id: col.id,
-    label: col.label,
-    count: items[col.id].length,
-    ...(col.disabled === true ? { disabled: true } : {}),
-  }))
+  // A cell is one column of one row; without rows it is the whole column.
+  const cardsOf = (column: C, row: string | undefined): readonly T[] =>
+    row === undefined ? items[column] : items[column].filter((item) => rowOf?.(item) === row)
+  const lanesOf = (row: string | undefined): ColumnRef<C>[] =>
+    columns.map((col) => ({
+      id: col.id,
+      label: col.label,
+      count: cardsOf(col.id, row).length,
+      ...(col.disabled === true ? { disabled: true } : {}),
+    }))
+  const lanes = lanesOf(undefined)
+  const fold = (row: string): void =>
+    setFolded((now) => {
+      const next = new Set(now)
+      if (!next.delete(row)) next.add(row)
+      return next
+    })
 
   const send = (move: Move<C>): void => {
-    const target = lanes.find((col) => col.id === move.to)
-    const title = items[move.from].find((item) => item.id === move.id)?.title
-    if (target === undefined || title === undefined || target.disabled === true) return
+    const card = items[move.from].find((item) => item.id === move.id)
+    if (card === undefined) return
+    const target = lanesOf(rowOf?.(card)).find((col) => col.id === move.to)
+    if (target === undefined || target.disabled === true) return
     if (props.move === 'static') return
     props.onMove(move)
     // Below the regular tier the target may be a hidden column: show it, so the card stays in view.
@@ -166,7 +200,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
     const column = document.querySelector<HTMLElement>(at)
     if (column !== null && getComputedStyle(column).display === 'none') pick(move.to)
     const count = move.from === move.to ? target.count : target.count + 1
-    setSaid(t('kanban.moved', title, target.label, move.index + 1, count))
+    setSaid(t('kanban.moved', card.title, target.label, move.index + 1, count))
     setMoved({ id: move.id, to: move.to, index: move.index })
   }
 
@@ -179,11 +213,12 @@ export function Board<C extends string, T extends { id: string; title: string }>
       const id = String(source['id'])
       const from = source['column'] as C
       const to = target?.['column'] as C | undefined
-      if (to === undefined) return
+      const row = source['row'] as string | undefined
+      if (to === undefined || target?.['row'] !== row) return
       const own = from === to ? Number(source['index']) : -1
       const index =
         target?.['id'] === undefined || edge === null
-          ? items[to].length - (from === to ? 1 : 0)
+          ? cardsOf(to, row).length - (from === to ? 1 : 0)
           : landing(own, Number(target['index']), edge)
       if (from === to && index === own) return
       send({ id, from, to, index })
@@ -194,11 +229,12 @@ export function Board<C extends string, T extends { id: string; title: string }>
     if (drag === undefined) return
     return drag.watch({
       onStart(source) {
-        if (source['scope'] === scope) setDragId(String(source['id']))
+        if (source['scope'] !== scope) return
+        setDragged({ id: String(source['id']), row: source['row'] as string | undefined })
       },
       onDrop({ source, target, edge }) {
         if (source['scope'] !== scope) return
-        setDragId(null)
+        setDragged(null)
         dropped(source, target, edge)
       },
     })
@@ -241,6 +277,80 @@ export function Board<C extends string, T extends { id: string; title: string }>
     return moved?.to === col ? moved.index : undefined
   }
 
+  // One column's cards in one row, or the whole column: what a card's `index` counts.
+  const renderCards = (
+    col: (typeof columns)[number],
+    row: string | undefined,
+    refs: readonly ColumnRef<C>[],
+  ): ReactNode => {
+    const cards = cardsOf(col.id, row)
+    const column = refs.find((ref) => ref.id === col.id)!
+    const mine = dragged === null || dragged.row === row
+    const renderAt = (index: number): ReactNode => {
+      const item = cards[index]!
+      return (
+        <BoardItem
+          key={item.id}
+          id={item.id}
+          column={col.id}
+          row={row}
+          index={index}
+          last={index === cards.length - 1}
+          scope={scope}
+          drag={drag}
+          droppable={col.disabled !== true && mine}
+        >
+          {draw(item, {
+            column,
+            index,
+            columns: refs,
+            onMove: send,
+            dragging: item.id === dragId,
+          })}
+        </BoardItem>
+      )
+    }
+    if (cards.length === 0) return null
+    if (virtual === undefined)
+      return (
+        <ol
+          className={cn(
+            // The padding holds the drop line that sits 6 px outside a card; the margin cancels it.
+            'mx-0 -my-1.5 flex list-none flex-col gap-2.5 overflow-hidden px-0 py-1.5',
+            BODY,
+          )}
+        >
+          {cards.map((item, index) => (
+            <li key={item.id}>{renderAt(index)}</li>
+          ))}
+        </ol>
+      )
+    const List = virtual.list as unknown as ListHost
+    const keep = keepOf(col.id)
+    const rowHeight = {
+      '--board-row': `${virtual.cardHeight + GAP}px`,
+    } as CSSProperties
+    return (
+      <List
+        className={cn('max-h-160', BODY)}
+        count={cards.length}
+        estimateSize={() => virtual.cardHeight + GAP}
+        getItemKey={(i) => cards[i]!.id}
+        {...(keep === undefined ? {} : { keepIndex: keep })}
+      >
+        {([visible]) => (
+          <div className="h-(--board-row) pb-2.5 *:h-full" style={rowHeight}>
+            {renderAt(visible!.index)}
+          </div>
+        )}
+      </List>
+    )
+  }
+
+  // A column takes no drop while it is disabled or a card of another row is dragged.
+  const targetOf = (col: (typeof columns)[number], row: string | undefined): DragLike | undefined =>
+    col.disabled !== true && (dragged === null || dragged.row === row) ? drag : undefined
+
   return (
     <div
       ref={root}
@@ -270,80 +380,79 @@ export function Board<C extends string, T extends { id: string; title: string }>
         // A mask clips an outline too, so a focused region drops its fade.
         className="[--basalt-board-fade-left:0px] [--basalt-board-fade-right:0px] not-focus-visible:data-more-left:[--basalt-board-fade-left:2.5rem] not-focus-visible:data-more-right:[--basalt-board-fade-right:2.5rem] not-focus-visible:[mask-image:linear-gradient(to_right,transparent,black_var(--basalt-board-fade-left),black_calc(100%-var(--basalt-board-fade-right)),transparent)]"
       >
-        <div className="flex items-start gap-2.5 pb-1">
-          {columns.map((col, c) => (
-            <BoardColumn
-              key={col.id}
-              col={col}
-              count={lanes[c]!.count}
-              shown={col.id === shown}
-              scope={scope}
-              drag={col.disabled === true ? undefined : drag}
-              empty={t('kanban.empty')}
-            >
-              {(() => {
-                const cards = items[col.id]
-                const renderAt = (index: number): ReactNode => {
-                  const item = cards[index]!
-                  return (
-                    <BoardItem
-                      key={item.id}
-                      id={item.id}
-                      column={col.id}
-                      index={index}
-                      last={index === cards.length - 1}
-                      scope={scope}
-                      drag={drag}
-                      droppable={col.disabled !== true}
+        <div
+          className={
+            rows === undefined
+              ? 'flex items-start gap-2.5 pb-1'
+              : // Below the regular tier the grid is the box's width, whatever a long row name asks for.
+                cn('grid w-0 min-w-full grid-cols-1 gap-2.5 pb-1 @regular:w-max', BOARD_LANE_TRACKS)
+          }
+        >
+          {rows === undefined ? (
+            columns.map((col, c) => (
+              <BoardColumn
+                key={col.id}
+                column={col.id}
+                label={col.label}
+                shown={col.id === shown}
+                scope={scope}
+                drag={targetOf(col, undefined)}
+              >
+                <ColumnHead col={col} count={lanes[c]!.count} />
+                {lanes[c]!.count === 0 ? (
+                  <div className={cn('overflow-hidden', BODY)}>
+                    <p
+                      data-slot="board-empty"
+                      className="m-0 flex h-24 items-center justify-center rounded-inset border border-dashed border-line text-xs text-muted-foreground"
                     >
-                      {draw(item, {
-                        column: lanes[c]!,
-                        index,
-                        columns: lanes,
-                        onMove: send,
-                        dragging: item.id === dragId,
-                      })}
-                    </BoardItem>
-                  )
-                }
-                if (cards.length === 0) return null
-                if (virtual === undefined)
-                  return (
-                    <ol
-                      className={cn(
-                        // The padding holds the drop line that sits 6 px outside a card; the margin cancels it.
-                        'mx-0 -my-1.5 flex list-none flex-col gap-2.5 overflow-hidden px-0 py-1.5',
-                        BODY,
-                      )}
-                    >
-                      {cards.map((item, index) => (
-                        <li key={item.id}>{renderAt(index)}</li>
-                      ))}
-                    </ol>
-                  )
-                const List = virtual.list as unknown as ListHost
-                const keep = keepOf(col.id)
-                const rowHeight = {
-                  '--board-row': `${virtual.cardHeight + GAP}px`,
-                } as CSSProperties
+                      {t('kanban.empty')}
+                    </p>
+                  </div>
+                ) : (
+                  renderCards(col, undefined, lanes)
+                )}
+              </BoardColumn>
+            ))
+          ) : (
+            <>
+              {columns.map((col, c) => (
+                <ColumnHead
+                  key={col.id}
+                  col={col}
+                  count={lanes[c]!.count}
+                  strip={{ shown: col.id === shown }}
+                />
+              ))}
+              {rows.map((row) => {
+                const refs = lanesOf(row.id)
+                const open = !folded.has(row.id)
                 return (
-                  <List
-                    className={cn('max-h-160', BODY)}
-                    count={cards.length}
-                    estimateSize={() => virtual.cardHeight + GAP}
-                    getItemKey={(i) => cards[i]!.id}
-                    {...(keep === undefined ? {} : { keepIndex: keep })}
-                  >
-                    {([row]) => (
-                      <div className="h-(--board-row) pb-2.5 *:h-full" style={rowHeight}>
-                        {renderAt(row!.index)}
-                      </div>
-                    )}
-                  </List>
+                  <Fragment key={row.id}>
+                    <RowHead
+                      label={row.label}
+                      count={refs.reduce((sum, ref) => sum + ref.count, 0)}
+                      open={open}
+                      onToggle={() => fold(row.id)}
+                    />
+                    {open &&
+                      columns.map((col) => (
+                        <BoardColumn
+                          key={col.id}
+                          column={col.id}
+                          row={row.id}
+                          label={`${row.label} · ${col.label}`}
+                          shown={col.id === shown}
+                          scope={scope}
+                          drag={targetOf(col, row.id)}
+                        >
+                          {renderCards(col, row.id, refs)}
+                        </BoardColumn>
+                      ))}
+                  </Fragment>
                 )
-              })()}
-            </BoardColumn>
-          ))}
+              })}
+            </>
+          )}
         </div>
       </ScrollArea>
       <output className="sr-only">{said}</output>
@@ -381,82 +490,158 @@ function useClippedEdges(scroller: RefObject<HTMLDivElement | null>): {
   return edges
 }
 
-function BoardColumn<C extends string>({
+type Column<C extends string> = BoardProps<C, { id: string; title: string }>['columns'][number]
+
+/** A column's name and figures: its own header, or one cell of the strip above the rows. */
+function ColumnHead<C extends string>({
   col,
   count,
+  strip,
+}: {
+  col: Column<C>
+  count: number
+  strip?: { shown: boolean }
+}): ReactElement {
+  const numbers = useFormat()
+  return (
+    <header
+      {...(strip !== undefined && {
+        'data-slot': 'board-column-head',
+        'data-column': col.id,
+        'data-shown': strip.shown ? '' : undefined,
+      })}
+      className={cn(
+        'h-9 min-w-0 items-center justify-between gap-2 overflow-hidden',
+        // In the strip it takes the inset of the cells under it.
+        strip === undefined
+          ? 'flex'
+          : 'hidden border border-transparent px-2.5 data-shown:flex @regular:flex',
+        BODY,
+      )}
+    >
+      <span className="flex min-w-0 items-center gap-2">
+        <h3
+          className={cn(
+            'm-0 min-w-0 truncate text-sm font-medium',
+            col.tone === undefined ? 'text-foreground' : statusVariants({ tone: col.tone }),
+          )}
+        >
+          {col.label}
+        </h3>
+        <span data-slot="board-count" className="text-xs text-muted-foreground tabular-nums">
+          {numbers.number(count)}
+        </span>
+      </span>
+      {col.total !== undefined && (
+        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{col.total}</span>
+      )}
+    </header>
+  )
+}
+
+/** The button that folds one row's cells. It spans the lanes. */
+function RowHead({
+  label,
+  count,
+  open,
+  onToggle,
+}: {
+  label: string
+  count: number
+  open: boolean
+  onToggle(): void
+}): ReactElement {
+  const numbers = useFormat()
+  const nameId = useId()
+  const countId = useId()
+  return (
+    <div className="col-span-full min-w-0">
+      <button
+        type="button"
+        data-slot="board-row-head"
+        aria-expanded={open}
+        aria-labelledby={nameId}
+        aria-describedby={countId}
+        onClick={onToggle}
+        className="flex min-h-ctl max-w-full cursor-pointer items-center gap-2 rounded-ctrl border-0 bg-transparent px-2.5 py-0 text-start text-sm font-medium text-foreground focus-ring hover:bg-accent focus-visible:-outline-offset-2 pointer-coarse:min-h-11"
+      >
+        <span
+          className={cn(
+            'inline-flex shrink-0 transition-transform motion-reduce:transition-none',
+            !open && '-rotate-90 rtl:rotate-90',
+          )}
+        >
+          <Chevron />
+        </span>
+        <span id={nameId} className="min-w-0 truncate">
+          {label}
+        </span>
+        <span
+          id={countId}
+          data-slot="board-count"
+          className="text-xs font-normal text-muted-foreground tabular-nums"
+        >
+          {numbers.number(count)}
+        </span>
+      </button>
+    </div>
+  )
+}
+
+/** One drop target: a column, or with `row` one cell of it. */
+function BoardColumn<C extends string>({
+  column,
+  row,
+  label,
   shown,
   scope,
   drag,
-  empty,
   children,
 }: {
-  col: BoardProps<C, { id: string; title: string }>['columns'][number]
-  count: number
+  column: C
+  row?: string
+  label: string
   shown: boolean
   scope: string
   drag: DragLike | undefined
-  empty: string
   children: ReactNode
 }): ReactElement {
-  const numbers = useFormat()
   const ref = useRef<HTMLElement>(null)
   const [over, setOver] = useState(false)
 
   useEffect(() => {
     const element = ref.current
     if (drag === undefined || element === null) return
-    return drag.target({
+    const off = drag.target({
       element,
-      data: { scope, column: col.id },
+      data: { scope, column, ...(row === undefined ? {} : { row }) },
       onHover: (edge) => setOver(edge !== null),
     })
-  }, [drag, scope, col.id])
+    return () => {
+      off()
+      // A target withdrawn mid-drag (another row's) gets no leave.
+      setOver(false)
+    }
+  }, [drag, scope, column, row])
 
   return (
     <section
       ref={ref}
-      aria-label={col.label}
+      // A cell is a group: rows times columns would flood the landmark list.
+      {...(row !== undefined && { role: 'group' })}
+      aria-label={label}
       data-slot="board-column"
-      data-column={col.id}
+      data-column={column}
+      data-row={row}
       data-over={over ? '' : undefined}
       data-shown={shown ? '' : undefined}
       className={cn(
         'hidden w-full min-w-0 shrink-0 flex-col gap-2.5 rounded-card border border-transparent bg-secondary p-2.5 transition-colors duration-fast data-over:border-brand data-over:bg-accent data-shown:flex @regular:flex',
-        BOARD_LANE_WIDTH,
+        // A cell takes its width from the grid track and stays a drop strip while empty.
+        row === undefined ? BOARD_LANE_WIDTH : 'min-h-10',
       )}
     >
-      <header
-        className={cn('flex h-9 min-w-0 items-center justify-between gap-2 overflow-hidden', BODY)}
-      >
-        <span className="flex min-w-0 items-center gap-2">
-          <h3
-            className={cn(
-              'm-0 min-w-0 truncate text-sm font-medium',
-              col.tone === undefined ? 'text-foreground' : statusVariants({ tone: col.tone }),
-            )}
-          >
-            {col.label}
-          </h3>
-          <span data-slot="board-count" className="text-xs text-muted-foreground tabular-nums">
-            {numbers.number(count)}
-          </span>
-        </span>
-        {col.total !== undefined && (
-          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{col.total}</span>
-        )}
-      </header>
-      {count === 0 ? (
-        <div className={cn('overflow-hidden', BODY)}>
-          <p
-            data-slot="board-empty"
-            className="m-0 flex h-24 items-center justify-center rounded-inset border border-dashed border-line text-xs text-muted-foreground"
-          >
-            {empty}
-          </p>
-        </div>
-      ) : (
-        children
-      )}
+      {children}
     </section>
   )
 }
@@ -464,6 +649,7 @@ function BoardColumn<C extends string>({
 function BoardItem<C extends string>({
   id,
   column,
+  row,
   index,
   last,
   scope,
@@ -473,6 +659,7 @@ function BoardItem<C extends string>({
 }: {
   id: string
   column: C
+  row: string | undefined
   index: number
   last: boolean
   scope: string
@@ -486,13 +673,14 @@ function BoardItem<C extends string>({
   useEffect(() => {
     const element = ref.current
     if (drag === undefined || element === null) return
-    const data = { scope, id, column, index }
+    const data = { scope, id, column, index, ...(row === undefined ? {} : { row }) }
     const off = [drag.item({ element, data, tilt: true })]
     if (droppable) off.push(drag.target({ element, data, onHover: setEdge }))
     return () => {
       for (const cleanup of off) cleanup()
+      setEdge(null)
     }
-  }, [drag, scope, id, column, index, droppable])
+  }, [drag, scope, id, column, row, index, droppable])
 
   return (
     <div
