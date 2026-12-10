@@ -29,6 +29,7 @@ const APP_MAY_IMPORT: Readonly<Record<string, string>> = {
   'remark-gfm': 'an MDX config takes it as a plugin',
   '@tanstack/react-table': 'column types and helpers are legal; the hook is refused',
   'd3-scale': 'a custom chart mark may compute a scale',
+  'pdfjs-dist': 'DocumentViewer takes the URL of the worker module, which the app imports',
   'class-variance-authority': 'an app and every ejected primitive write cva variants',
   'eventsource-parser': 'a plain parser with no basalt part around it for app code',
   yaml: 'a plain parser the CLI reads pnpm-workspace.yaml with; no basalt part wraps it for app code',

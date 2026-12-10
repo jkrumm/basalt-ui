@@ -1,0 +1,5 @@
+kind: Added
+body: DocumentViewer shows a PDF or a picture with page number, jump and zoom; pdf.js loads on first use.
+time: 2026-12-10T14:28:57.285606+01:00
+custom:
+    Issues: "6505"

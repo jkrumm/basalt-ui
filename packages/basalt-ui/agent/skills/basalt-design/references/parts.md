@@ -131,9 +131,10 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 
 - `BasaltProvider` (`basalt-ui/router`): an app mounts its tree once at the entry, so the color scheme, the locale and time zone, the link every link prop renders through and the push binding are set in one place
 
-## Render prose, markdown or code
+## Render prose, markdown or code, or show a PDF
 
 - `CodeBlock` (`basalt-ui/content`): a fenced or standalone block of source or terminal output is shown, highlighted, with a copy button
+- `DocumentViewer` (`basalt-ui/content`): a PDF or a scanned page is read beside other content, with a page number, a jump and a zoom
 
 ## Show a conversation with a model
 

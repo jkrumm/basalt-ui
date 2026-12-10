@@ -795,6 +795,7 @@ const STACK_PACKAGES: ReadonlySet<string> = new Set([
   'remend',
   'shiki',
   'pele',
+  'pdfjs-dist',
   'eventsource-parser',
   'yaml',
   'tailwindcss',

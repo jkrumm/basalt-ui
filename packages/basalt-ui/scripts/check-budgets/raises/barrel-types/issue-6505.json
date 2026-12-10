@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "consumer": "DocumentViewer (Issue 6505): the playground recipe apps/playground/src/recipes/document-viewer.tsx renders it; the first app to adopt it is argo (documents and review pages, owner row on the library, 2026-12-10); DocumentViewerProps",
+  "repo": "basalt-ui"
+}
