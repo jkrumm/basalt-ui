@@ -136,6 +136,13 @@ describe('check 12: app wiring', () => {
       expect(r.detail).toContain('(basalt-app setup: Stylesheet entry)')
     })
 
+    it('reads a viewport meta inside an HTML comment as no viewport', async () => {
+      const html = `<!doctype html>\n<html lang="en" data-theme="dark">\n<head><!-- <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" /> --></head>\n<body></body>\n</html>\n`
+      const r = await runCheck(makeTree('app', { 'index.html': html }), 12)
+      expect(r.status).toBe('fail')
+      expect(r.detail).toContain('index.html: the viewport meta must be <meta name="viewport"')
+    })
+
     it.each(['<meta name="viewport" content="width=device-width, initial-scale=1.0" />', ''])(
       'fails an index.html whose viewport meta is %j',
       async (meta) => {
@@ -222,6 +229,27 @@ describe('check 12: app wiring', () => {
       const r = await runCheck(makeTree('app', files), 12)
       expect(r.status).toBe('fail')
       expect(r.detail).toContain('no boot script')
+    })
+
+    it('fails when the only boot script sits in an HTML comment', async () => {
+      const commented = page(
+        '<html lang="en">',
+        "<!-- <script>document.documentElement.setAttribute('data-theme', 'dark')</script> -->",
+      )
+      const files = { 'index.html': commented, 'vite.config.ts': config('{ themeScript: false }') }
+      const r = await runCheck(makeTree('app', files), 12)
+      expect(r.status).toBe('fail')
+      expect(r.detail).toContain('no boot script')
+    })
+
+    it('passes a real inline boot script that sets data-theme', async () => {
+      const real = page(
+        '<html lang="en">',
+        "<script>document.documentElement.setAttribute('data-theme', 'dark')</script>",
+      )
+      const files = { 'index.html': real, 'vite.config.ts': config('{ themeScript: false }') }
+      const r = await runCheck(makeTree('app', files), 12)
+      expect(r.status).toBe('pass')
     })
 
     it('passes a literal data-theme on <html> with no boot script (a dark-only app)', async () => {

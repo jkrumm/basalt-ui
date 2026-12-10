@@ -353,12 +353,12 @@ const check12 = (name: string): Check => ({
       if (!/\blang\s*=/.test(tag)) findings.push(`${host.file}: <html> has no lang`)
       const hardCoded = LITERAL_THEME.test(tag)
       const booted =
-        /<script\b[^>]*>[^<]*(?:data-theme|basalt:scheme)/s.test(host.text) ||
+        /<script\b[^>]*>[^<]*(?:data-theme|basalt:scheme)/s.test(markup(host.text)) ||
         // A Start root route has no index.html for the plugin to inject into: it runs the shipped script itself.
-        /<ScriptOnce\b[^>]*>\s*\{\s*themeScript\s*\(/.test(host.text) ||
+        /<ScriptOnce\b[^>]*>\s*\{\s*themeScript\s*\(/.test(markup(host.text)) ||
         bootInjected
       if (appHosts.has(host.file) && host.file.endsWith('index.html')) {
-        const meta = /<meta\s[^>]*name=["']viewport["'][^>]*>/i.exec(host.text)?.[0] ?? ''
+        const meta = /<meta\s[^>]*name=["']viewport["'][^>]*>/i.exec(markup(host.text))?.[0] ?? ''
         if (!/viewport-fit\s*=\s*cover/.test(meta)) {
           findings.push(
             `${host.file}: the viewport meta must be ${VIEWPORT_TAG} (basalt-app setup: Viewport)`,
