@@ -14,7 +14,7 @@
  * Exits 1 with every failure listed. `make astro-matrix-run` runs it after the matrix.
  */
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
-import { extname, join } from 'node:path'
+import { extname, join, relative } from 'node:path'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright-core'
 import type { Browser, Page } from 'playwright-core'
@@ -237,6 +237,24 @@ async function writeShifts(): Promise<void> {
   await writeFile(join(values.shots, '..', 'site-pages.md'), lines.join('\n'))
 }
 
+/** Every built page's head holds no HTML comment: a component comment would ship to every page. */
+async function checkHeads(dir: string): Promise<void> {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name)
+    if (entry.isDirectory()) {
+      await checkHeads(path)
+    } else if (entry.name.endsWith('.html')) {
+      const html = await readFile(path, 'utf8')
+      const head = /<head[\s>][\s\S]*?<\/head>/.exec(html)?.[0] ?? ''
+      if (head.includes('<!--'))
+        fail(
+          relative(DIST, path),
+          'an HTML comment in the head: a component comment ships to every page',
+        )
+    }
+  }
+}
+
 async function main(): Promise<void> {
   if (!(await exists(DIST))) throw new Error('dist-site/ is missing: run bun run build:site first')
   await mkdir(values.shots, { recursive: true })
@@ -254,8 +272,6 @@ async function main(): Promise<void> {
         if (/<astro-island/.test(html)) fail(route, 'an island on a static page')
         if (/<script[^>]*\ssrc=/.test(html)) fail(route, 'an external script on a static page')
       }
-      if (/<head[^>]*>[\s\S]*?<!--[\s\S]*?<\/head>/.test(html))
-        fail(route, 'an HTML comment in the head: a component comment ships to every page')
       for (const width of VIEWS) {
         for (const scheme of SCHEMES) {
           const where = `${type} ${route} at ${width} ${scheme}`
@@ -308,6 +324,7 @@ async function main(): Promise<void> {
     if (colors['light'] === colors['dark'])
       fail(TYPES.article, 'code color ignores the system scheme')
     if (colors['attribute'] !== colors['dark']) fail(TYPES.article, 'code color ignores data-theme')
+    await checkHeads(DIST)
     await checkHeadingDigits(browser, base)
     shifts.push(...(await measureShifts(browser, base)))
   } finally {
