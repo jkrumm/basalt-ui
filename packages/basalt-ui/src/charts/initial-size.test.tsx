@@ -10,6 +10,7 @@ import { renderToString } from 'react-dom/server'
 import type { SeriesColor } from './contract'
 import { Bars } from './parts/bars'
 import type { BarsSeries } from './parts/bars'
+import { Waterfall } from './parts/waterfall'
 
 type Row = { card: string; votes: number }
 const data: Row[] = [
@@ -71,6 +72,21 @@ describe('initialSize', () => {
     })
     rect.mockRestore()
     expect(picture(el)).toEqual(server)
+  })
+
+  test('Waterfall hands it on to the plot', () => {
+    const el = document.createElement('div')
+    el.innerHTML = renderToString(
+      <Waterfall
+        label="Bridge"
+        data={data}
+        step={(d) => d.card}
+        value={(d) => d.votes}
+        height="fill"
+        initialSize={{ width: 330, height: 90 }}
+      />,
+    )
+    expect(picture(el).viewBox).toBe('0 0 330 90')
   })
 
   test('a stated height wins over the initial one', () => {
