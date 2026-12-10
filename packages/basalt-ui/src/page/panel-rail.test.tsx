@@ -75,8 +75,6 @@ const store = () =>
     initial: '',
     schema: {
       '~standard': {
-        version: 1 as const,
-        vendor: 'test',
         validate: (value: unknown) =>
           typeof value === 'string' ? { value } : { issues: [{ message: 'not a string' }] },
       },
