@@ -10,7 +10,7 @@
  * Destinations: the Tour first (the landing page, then one stop per way of using v3, in order),
  * then the Reference pages and the Kit (one page per capability), each folded until opened. The Forms stop opens a section column: the controls in their states and the
  * route-backed account settings. Trial builds and test fixtures have no entry (apps/playground/src/AGENTS.md);
- * /kit/avatars, /kit/cells, /kit/frames, /kit/prospects and /kit/top-layout have none either, to hold the 30-entry cap, and are reached by URL. /sign-in and /register
+ * /kit/avatars, /kit/cells, /kit/frames, /kit/panel-rail (a screen's own frame, drawn bare), /kit/prospects and /kit/top-layout have none either, to hold the 30-entry cap, and are reached by URL. /sign-in and /register
  * are drawn outside the shell (`auth/stub.ts` lists them) and are linked from the landing page.
  * Settings is the shell's `settings` menu, not a nav item.
  */

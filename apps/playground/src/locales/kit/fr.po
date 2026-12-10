@@ -89,6 +89,10 @@ msgstr "Modifiés ci-dessous"
 msgid "Reject"
 msgstr "Rejeter"
 
+#: src/routes/kit/panel-rail.tsx
+msgid "People"
+msgstr "Personnes"
+
 #: src/routes/kit/frames.tsx
 msgid "Paging"
 msgstr "Pagination"
@@ -112,6 +116,10 @@ msgstr "Renommer"
 #: src/routes/kit/overlays.tsx
 msgid "Discard changes"
 msgstr "Abandonner les modifications"
+
+#: src/routes/kit/panel-rail.tsx
+msgid "Insights"
+msgstr "Analyses"
 
 #: src/routes/kit/overlays.tsx
 msgid "Stage"
@@ -211,6 +219,10 @@ msgstr "8,888 articles"
 msgid "Customer"
 msgstr "Client"
 
+#: src/routes/kit/panel-rail.tsx
+msgid "2 spectators"
+msgstr "2 spectateurs"
+
 #: src/routes/kit/overlays.tsx
 msgid "Pick an owner"
 msgstr "Choisir un responsable"
@@ -274,6 +286,10 @@ msgstr "Stock faible"
 #: src/routes/kit/overlays.tsx
 msgid "Shipped"
 msgstr "Livré"
+
+#: src/routes/kit/panel-rail.tsx
+msgid "Round 3 · voting"
+msgstr "Tour 3 · vote"
 
 #: src/routes/kit/projects.tsx
 msgid "Median time from filed to closed over the last 7 days. The arrow compares it with the 7 days before; no arrow, nothing to compare."
@@ -352,6 +368,10 @@ msgstr "les 7 jours précédents"
 msgid "Edit record"
 msgstr "Modifier la fiche"
 
+#: src/routes/kit/panel-rail.tsx
+msgid "The room in figures"
+msgstr "La salle en chiffres"
+
 #: src/routes/kit/frames.tsx
 msgid "Mute an SLO"
 msgstr "Silencer un SLO"
@@ -368,6 +388,10 @@ msgstr "Ouvrir la palette"
 #: src/routes/kit/tree.tsx
 msgid "Untracked"
 msgstr "Non suivi"
+
+#: src/routes/kit/panel-rail.tsx
+msgid "Help"
+msgstr "Aide"
 
 #: src/routes/kit/avatars.tsx
 msgid "Teams"
@@ -452,6 +476,10 @@ msgstr "Projet"
 msgid "{name}, ETH"
 msgstr "{name}, ETH"
 
+#: src/routes/kit/panel-rail.tsx
+msgid "New figures"
+msgstr "Nouveaux chiffres"
+
 #: src/routes/kit/frames.tsx
 msgid "New SLO"
 msgstr "Nouveau SLO"
@@ -475,6 +503,10 @@ msgstr "Aucun"
 #: src/routes/kit/-account-panes.tsx
 msgid "Weeks start on Monday"
 msgstr "Les semaines commencent le lundi"
+
+#: src/routes/kit/panel-rail.tsx
+msgid "The queue of the session"
+msgstr "La file de la séance"
 
 #: src/routes/kit/frames.tsx
 msgid "Below target"
@@ -534,6 +566,7 @@ msgid "5 exhausted"
 msgstr "5 épuisés"
 
 #: src/routes/kit/overlays.tsx
+#: src/routes/kit/panel-rail.tsx
 msgid "Panels"
 msgstr "Panneaux"
 
@@ -570,6 +603,10 @@ msgstr "vs cycle précédent"
 #: src/routes/kit/projects.tsx
 msgid "Hygiene"
 msgstr "Hygiène"
+
+#: src/routes/kit/panel-rail.tsx
+msgid "Who is at the table"
+msgstr "Qui est à la table"
 
 #: src/routes/kit/overlays.tsx
 msgid "Combobox"
@@ -893,6 +930,10 @@ msgstr "Fuseau horaire"
 msgid "Empty"
 msgstr "Vide"
 
+#: src/routes/kit/panel-rail.tsx
+msgid "Pick a card. The round turns when everyone has voted."
+msgstr "Choisissez une carte. Le tour se révèle quand tout le monde a voté."
+
 #: src/routes/kit/controls.tsx
 #: src/routes/kit/frames.tsx
 #: src/routes/kit/prospects.tsx
@@ -954,6 +995,11 @@ msgstr "sur 10 000 min"
 #: src/routes/kit/frames.tsx
 msgid "of 500 GB"
 msgstr "sur 500 GB"
+
+#. placeholder {0}: PEOPLE.length
+#: src/routes/kit/panel-rail.tsx
+msgid "{0, plural, one {# vote so far} other {# votes so far}}"
+msgstr "{0, plural, one {# vote jusqu’ici} other {# votes jusqu’ici}}"
 
 #: src/routes/kit/frames.tsx
 msgid "Edit alert"
@@ -1137,6 +1183,10 @@ msgstr "Secteur"
 msgid "Files"
 msgstr "Fichiers"
 
+#: src/routes/kit/panel-rail.tsx
+msgid "Topics"
+msgstr "Sujets"
+
 #: src/routes/kit/overlays.tsx
 msgid "A full-height sheet with the field on top."
 msgstr "Une feuille pleine hauteur avec le champ en haut."
@@ -1148,6 +1198,10 @@ msgstr "Erreur"
 #: src/routes/kit/controls.tsx
 msgid "Photos view"
 msgstr "Vue des photos"
+
+#: src/routes/kit/panel-rail.tsx
+msgid "Panel rail"
+msgstr "Barre de panneaux"
 
 #: src/routes/kit/-account-panes.tsx
 msgid "Weekly digest"
@@ -1515,6 +1569,10 @@ msgstr "Une fiche sous forme de pastille, liée, avec un bouton de suppression q
 #: src/routes/kit/-account-panes.tsx
 msgid "Team, 10 seats"
 msgstr "Équipe, 10 sièges"
+
+#: src/routes/kit/panel-rail.tsx
+msgid "Checkout estimates"
+msgstr "Estimations du paiement"
 
 #: src/routes/kit/frames.tsx
 msgid "Alert"

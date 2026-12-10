@@ -89,6 +89,10 @@ msgstr "以下有变更"
 msgid "Reject"
 msgstr "拒绝"
 
+#: src/routes/kit/panel-rail.tsx
+msgid "People"
+msgstr "成员"
+
 #: src/routes/kit/frames.tsx
 msgid "Paging"
 msgstr "翻页"
@@ -112,6 +116,10 @@ msgstr "重命名"
 #: src/routes/kit/overlays.tsx
 msgid "Discard changes"
 msgstr "放弃更改"
+
+#: src/routes/kit/panel-rail.tsx
+msgid "Insights"
+msgstr "洞察"
 
 #: src/routes/kit/overlays.tsx
 msgid "Stage"
@@ -211,6 +219,10 @@ msgstr "8,888项"
 msgid "Customer"
 msgstr "客户"
 
+#: src/routes/kit/panel-rail.tsx
+msgid "2 spectators"
+msgstr "2 位旁观者"
+
 #: src/routes/kit/overlays.tsx
 msgid "Pick an owner"
 msgstr "选择负责人"
@@ -274,6 +286,10 @@ msgstr "库存不足"
 #: src/routes/kit/overlays.tsx
 msgid "Shipped"
 msgstr "已发布"
+
+#: src/routes/kit/panel-rail.tsx
+msgid "Round 3 · voting"
+msgstr "第 3 轮 · 投票中"
 
 #: src/routes/kit/projects.tsx
 msgid "Median time from filed to closed over the last 7 days. The arrow compares it with the 7 days before; no arrow, nothing to compare."
@@ -352,6 +368,10 @@ msgstr "之前 7 天"
 msgid "Edit record"
 msgstr "编辑记录"
 
+#: src/routes/kit/panel-rail.tsx
+msgid "The room in figures"
+msgstr "房间数据"
+
 #: src/routes/kit/frames.tsx
 msgid "Mute an SLO"
 msgstr "静音 SLO"
@@ -368,6 +388,10 @@ msgstr "打开命令面板"
 #: src/routes/kit/tree.tsx
 msgid "Untracked"
 msgstr "未跟踪"
+
+#: src/routes/kit/panel-rail.tsx
+msgid "Help"
+msgstr "帮助"
 
 #: src/routes/kit/avatars.tsx
 msgid "Teams"
@@ -452,6 +476,10 @@ msgstr "项目"
 msgid "{name}, ETH"
 msgstr "{name}，ETH"
 
+#: src/routes/kit/panel-rail.tsx
+msgid "New figures"
+msgstr "有新数据"
+
 #: src/routes/kit/frames.tsx
 msgid "New SLO"
 msgstr "新建 SLO"
@@ -475,6 +503,10 @@ msgstr "无"
 #: src/routes/kit/-account-panes.tsx
 msgid "Weeks start on Monday"
 msgstr "每周从周一开始"
+
+#: src/routes/kit/panel-rail.tsx
+msgid "The queue of the session"
+msgstr "本场会议的队列"
 
 #: src/routes/kit/frames.tsx
 msgid "Below target"
@@ -534,6 +566,7 @@ msgid "5 exhausted"
 msgstr "5个已用尽"
 
 #: src/routes/kit/overlays.tsx
+#: src/routes/kit/panel-rail.tsx
 msgid "Panels"
 msgstr "面板"
 
@@ -570,6 +603,10 @@ msgstr "对比上一周期"
 #: src/routes/kit/projects.tsx
 msgid "Hygiene"
 msgstr "健康度"
+
+#: src/routes/kit/panel-rail.tsx
+msgid "Who is at the table"
+msgstr "在场成员"
 
 #: src/routes/kit/overlays.tsx
 msgid "Combobox"
@@ -893,6 +930,10 @@ msgstr "时区"
 msgid "Empty"
 msgstr "空"
 
+#: src/routes/kit/panel-rail.tsx
+msgid "Pick a card. The round turns when everyone has voted."
+msgstr "请选一张牌。所有人投票后即可揭晓本轮。"
+
 #: src/routes/kit/controls.tsx
 #: src/routes/kit/frames.tsx
 #: src/routes/kit/prospects.tsx
@@ -954,6 +995,11 @@ msgstr "/ 10,000 分钟"
 #: src/routes/kit/frames.tsx
 msgid "of 500 GB"
 msgstr "/ 500 GB"
+
+#. placeholder {0}: PEOPLE.length
+#: src/routes/kit/panel-rail.tsx
+msgid "{0, plural, one {# vote so far} other {# votes so far}}"
+msgstr "{0, plural, other {目前 # 票}}"
 
 #: src/routes/kit/frames.tsx
 msgid "Edit alert"
@@ -1137,6 +1183,10 @@ msgstr "行业"
 msgid "Files"
 msgstr "文件"
 
+#: src/routes/kit/panel-rail.tsx
+msgid "Topics"
+msgstr "议题"
+
 #: src/routes/kit/overlays.tsx
 msgid "A full-height sheet with the field on top."
 msgstr "全高面板，字段位于顶部。"
@@ -1148,6 +1198,10 @@ msgstr "错误"
 #: src/routes/kit/controls.tsx
 msgid "Photos view"
 msgstr "照片视图"
+
+#: src/routes/kit/panel-rail.tsx
+msgid "Panel rail"
+msgstr "面板导轨"
 
 #: src/routes/kit/-account-panes.tsx
 msgid "Weekly digest"
@@ -1515,6 +1569,10 @@ msgstr "记录以胶囊形式显示并带链接，悬停或聚焦时出现移除
 #: src/routes/kit/-account-panes.tsx
 msgid "Team, 10 seats"
 msgstr "团队，10 个席位"
+
+#: src/routes/kit/panel-rail.tsx
+msgid "Checkout estimates"
+msgstr "结账功能估算"
 
 #: src/routes/kit/frames.tsx
 msgid "Alert"
