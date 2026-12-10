@@ -1,0 +1,4 @@
+{
+  "by": 2,
+  "reason": "The chart readout's y line box literal (Issue 6645) adds 2 B gzip to the shared MDX islands; measured 387444 B against 387442 B"
+}
