@@ -160,6 +160,18 @@ layout('static band', () => {
       expect(pad[0]?.[1]).toBeCloseTo(top, 0)
       expect(pad[0]?.[2]).toBe(0)
       expect(pad[1]?.[1]).toBe(0)
+      // On `brand` there is no field to end with, so the padding stays.
+      for (const [selector, side, expected] of [
+        ['#brand-field', 'paddingBottom', top],
+        ['#facts dl', 'paddingTop', 0],
+      ] as const) {
+        const px = await page.raw.$eval(
+          selector,
+          (el, edge) => Number.parseFloat(getComputedStyle(el)[edge]),
+          side,
+        )
+        expect(px).toBeCloseTo(expected, 0)
+      }
       // The phone's screen is no landing block: it keeps its own padding.
       expect(
         await page.raw.$eval('#phone [data-slot="site-phone-frame"] > div', (screen) =>

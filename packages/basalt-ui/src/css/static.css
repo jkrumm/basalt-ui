@@ -599,7 +599,7 @@
   &[data-tone='raised'] {
     --basalt-surface: var(--basalt-raised);
   }
-  &[data-backdrop='field'] {
+  &[data-backdrop='field']:not([data-tone='brand']) {
     padding-block-end: 0;
   }
   &:not([data-backdrop='none'])::before {
