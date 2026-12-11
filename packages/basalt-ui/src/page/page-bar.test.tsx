@@ -1135,7 +1135,6 @@ describe('PageBar view row', () => {
     expect(order).toEqual([
       'page-bar-search',
       'page-bar-controls',
-      'button',
       'page-bar-layout',
       'button',
       'page-actions',
@@ -1146,6 +1145,9 @@ describe('PageBar view row', () => {
     expect(ids).toEqual(['export', 'new'])
     fireEvent.click(screen.getByRole('button', { name: 'View settings' }))
     expect(opened).toEqual(['settings'])
+    // With a search the narrow tier's layout button ends the search line, not the band.
+    const narrow = screen.getByRole('button', { name: 'Layout' })
+    expect(narrow.closest('[data-slot="page-bar-search-line"]')).not.toBeNull()
   })
 
   test('the layout button of the narrow tier holds the same choice in its menu', async () => {
