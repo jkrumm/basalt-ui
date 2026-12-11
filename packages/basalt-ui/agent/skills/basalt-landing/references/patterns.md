@@ -15,6 +15,7 @@ Each line: the pattern, what it needs, and the part it is built from.
 - **Bento**: three to six unequal tiles for capabilities of unequal weight, each a real part cropped to its detail, one tile carrying the weight. `SiteBento` (`joined` for claims that belong together) and `SiteFeature` (`figure` for a number with its source, `href` for a tile that links).
 - **Tabs over one stage**: several page kinds of one product, each tab a whole page. `SiteTabs` and `SiteTab`, each tab a `SiteWindow`.
 - **The product on a phone**: a real phone capture. `SitePhoneFrame`.
+- **A run on the page**: a command, what it printed and how it ended, recorded from a real run: findings with their rule and fix, an exit chip. `SiteTranscript` in a `SiteWindow`; `reveal` for a hero.
 - **Dated comparison with losses**: a source and a date per cell, one column where others lead. `SiteComparison`.
 - **Measured table**: a command beside it that reproduces each number. `SiteDataTable`.
 - **Questions**: five to eight objections from the brief, answers under 40 words. `SiteQuestionList`.

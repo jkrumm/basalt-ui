@@ -1,0 +1,5 @@
+kind: Added
+body: "SiteTranscript in basalt-ui/static draws a terminal run: each command with the lines it printed (plain text or a finding with location, rule, caught value and fix), an exit chip toned by its code, and an optional staggered reveal. Set it in a SiteWindow."
+time: 2026-12-11T21:10:00.000Z
+custom:
+    Issues: "6976"

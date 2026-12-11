@@ -1,0 +1,5 @@
+{
+  "by": 4,
+  "consumer": "basalt-ui.com's landing page (variant B) draws a terminal transcript and a lint pane by hand; `SiteTranscript` and its four line, run and exit types from `./static` replace both (Issue 6976)",
+  "repo": "basalt-ui"
+}

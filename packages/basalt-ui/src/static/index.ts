@@ -47,6 +47,13 @@ export { SiteSplit } from './split'
 export { SiteSection } from './section'
 export { SiteStory, SiteStoryStep } from './story'
 export { SiteWindow } from './window'
+export { SiteTranscript } from './transcript'
+export type {
+  SiteTranscriptExit,
+  SiteTranscriptFinding,
+  SiteTranscriptLine,
+  SiteTranscriptRun,
+} from './transcript'
 export { SitePicture } from './picture'
 export type { SiteShot } from './picture'
 export { SiteComparison } from './comparison'
