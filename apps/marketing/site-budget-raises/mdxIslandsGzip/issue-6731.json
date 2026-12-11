@@ -1,0 +1,4 @@
+{
+  "by": 13,
+  "reason": "the stacked-bar y chip's tick blanking (Issue 6731) grows the chart core the MDX chart islands share, 387655 B gz measured on the rebased head"
+}
