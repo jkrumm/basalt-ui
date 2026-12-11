@@ -1,11 +1,13 @@
-title: "A basalt-landing skill: brief, concept, copy, build, critique, for Claude Code and OpenCode"
+title: 'A basalt-landing skill: brief, concept, copy, build, critique, for Claude Code and OpenCode'
 kind: feature
 seat:
-  tier: "opus"
-  effort: "high"
-  why: "the shipped method every later landing page is built by; a weak skill repeats the weak page in every consumer"
+  tier: 'opus'
+  effort: 'high'
+  why: 'the shipped method every later landing page is built by; a weak skill repeats the weak page in every consumer'
 repo: basalt-ui
 prio: 100
+issue: 6901
+outcome: done
 after:
   - land-kit-hero
   - land-kit-split
