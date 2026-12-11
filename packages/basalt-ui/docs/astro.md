@@ -136,6 +136,7 @@ part in it, for its islands.
 | `SiteSplit` | one claim (title, text, points, an action) beside a `media` slot in the wider column; `side`, `bleed` | nothing |
 | `SiteStory`, `SiteStoryStep` | three to five steps; from 64rem the text scrolls and a sticky stage shows the step in view | CSS scroll timelines; without them or under reduced motion the steps stack |
 | `SiteWindow` | a flat browser or app window around a product shot or an island, with an optional bar and a faded bottom edge | nothing |
+| `SitePicture` | a screenshot in a light and a dark file (and a narrow pair); the page's scheme picks, and only that file is fetched | nothing |
 
 Actions are data, `{ href, label, primary? }`, at most one `primary` in a row. A slot takes an island
 too: an island inside a static block's slot hydrates on its own. No part and no `SiteHead` prop writes an

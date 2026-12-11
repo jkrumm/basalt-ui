@@ -1,0 +1,125 @@
+/**
+ * `SitePicture` of `basalt-ui/static` in real Chrome, from a document with no script: the page's
+ * scheme picks the file that shows, and the other scheme's file is never requested. Only a browser
+ * can say what a hidden lazy image fetches.
+ */
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { SitePicture } from '../../src/static/picture'
+import {
+  CLOSE_BUDGET_MS,
+  DESKTOP_1440,
+  PHONE,
+  closeLayoutSuite,
+  initLayoutSuite,
+  openDocument,
+} from './harness'
+
+const ready = await initLayoutSuite()
+const layout = ready ? describe : describe.skip
+
+afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
+
+const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
+const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"/>'
+
+let scratch = ''
+let css = ''
+
+beforeAll(() => {
+  if (!ready) return
+  scratch = mkdtempSync(join(tmpdir(), 'static-picture-'))
+  const out = join(scratch, 'static-picture.generated.css')
+  const built = Bun.spawnSync(
+    [
+      join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss'),
+      '--input',
+      join(import.meta.dirname, 'fixture', 'static-picture.css'),
+      '--output',
+      out,
+    ],
+    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
+  )
+  if (built.exitCode !== 0)
+    throw new Error(`static-picture: tailwind failed:\n${built.stderr.toString()}`)
+  css = readFileSync(out, 'utf8')
+})
+
+afterAll(() => {
+  if (scratch) rmSync(scratch, { recursive: true, force: true })
+})
+
+const shot = (name: string) => ({ src: `/shot/${name}.svg`, width: 800, height: 500 })
+
+const BODY = renderToStaticMarkup(
+  createElement(SitePicture, {
+    alt: 'The dashboard',
+    light: shot('light'),
+    dark: shot('dark'),
+    narrow: { light: shot('light-narrow'), dark: shot('dark-narrow') },
+  }),
+)
+
+/** Opens the page and returns it with every picture file it has asked for. */
+const open = async (
+  theme: 'light' | 'dark' | undefined,
+  system: 'light' | 'dark',
+  viewport = DESKTOP_1440,
+) => {
+  const page = await openDocument(
+    `<!doctype html><html lang="en"${theme ? ` data-theme="${theme}"` : ''}><head><meta charset="utf-8" />` +
+      '<meta name="viewport" content="width=device-width, initial-scale=1" /><title>static-picture</title>' +
+      `<style>${css}</style></head><body>${BODY}</body></html>`,
+    viewport,
+  )
+  const asked: string[] = []
+  await page.raw.route('**/shot/*', async (route) => {
+    asked.push(new URL(route.request().url()).pathname.slice('/shot/'.length))
+    await route.fulfill({ contentType: 'image/svg+xml', body: SVG })
+  })
+  await page.raw.emulateMedia({ colorScheme: system })
+  await page.raw.reload({ waitUntil: 'networkidle' })
+  return { page, asked }
+}
+
+/** The files on screen, by what each shown image loaded. */
+const shown = (page: Awaited<ReturnType<typeof openDocument>>): Promise<string[]> =>
+  page.raw.$$eval('img', (images) =>
+    images
+      .filter((node) => node.getClientRects().length > 0)
+      .map((node) =>
+        new URL((node as HTMLImageElement).currentSrc).pathname.slice('/shot/'.length),
+      ),
+  )
+
+layout('SitePicture', () => {
+  const CASES = [
+    { name: 'a dark choice under a light system', theme: 'dark', system: 'light', file: 'dark' },
+    { name: 'a light choice under a dark system', theme: 'light', system: 'dark', file: 'light' },
+    { name: 'a dark system without a choice', theme: undefined, system: 'dark', file: 'dark' },
+    { name: 'a light system without a choice', theme: undefined, system: 'light', file: 'light' },
+  ] as const
+
+  for (const { name, theme, system, file } of CASES) {
+    test(`${name} shows and fetches the ${file} file alone`, async () => {
+      const { page, asked } = await open(theme, system)
+      expect(await shown(page)).toEqual([`${file}.svg`])
+      expect(asked).toEqual([`${file}.svg`])
+    })
+  }
+
+  test('a phone gets the narrow file of its scheme, and a later switch loads the other', async () => {
+    const { page, asked } = await open('dark', 'light', PHONE)
+    expect(await shown(page)).toEqual(['dark-narrow.svg'])
+    expect(asked).toEqual(['dark-narrow.svg'])
+    await page.raw.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'))
+    await page.raw.waitForFunction(() => [...document.images].every((node) => node.complete))
+    await page.raw.waitForLoadState('networkidle')
+    expect(await shown(page)).toEqual(['light-narrow.svg'])
+    expect(asked).toEqual(['dark-narrow.svg', 'light-narrow.svg'])
+  })
+})

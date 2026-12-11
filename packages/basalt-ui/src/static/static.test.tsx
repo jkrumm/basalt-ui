@@ -37,6 +37,7 @@ import {
   SiteSplit,
   SiteStory,
   SiteStoryStep,
+  SitePicture,
   SiteWindow,
   SiteFooter,
   SiteHeader,
@@ -230,6 +231,13 @@ const PARTS: Record<string, ReactElement> = {
     <SiteWindow variant="browser" title={S('address')} toolbar={<a href="/x">{S('tool')}</a>} crop>
       <p>{S('screen')}</p>
     </SiteWindow>
+  ),
+  SitePicture: (
+    <SitePicture
+      alt={S('alt')}
+      light={{ src: '/a.png', width: 1440, height: 900 }}
+      dark={{ src: '/a-dark.png', width: 1440, height: 900 }}
+    />
   ),
   SiteBento: (
     <SiteBento title={S('title')} description={S('description')}>
@@ -771,6 +779,51 @@ describe('SiteWindow', () => {
     )
     expect(full).toContain('min-h-11')
     expect(full).toContain('mask-')
+  })
+})
+
+describe('SitePicture', () => {
+  const shot = (name: string) => ({
+    src: `/${name}.webp`,
+    width: 800,
+    height: 500,
+    formats: [{ type: 'image/avif', src: `/${name}.avif` }],
+  })
+  const host = (node: ReactElement): HTMLElement => {
+    const el = document.createElement('div')
+    el.innerHTML = markup(node)
+    return el
+  }
+
+  test('draws one lazy image per scheme, narrow and preferred sources first', () => {
+    const el = host(
+      <SitePicture
+        alt="Dashboard"
+        light={shot('l')}
+        dark={shot('d')}
+        narrow={{ light: shot('ln'), dark: shot('dn') }}
+      />,
+    )
+    const pictures = [...el.querySelectorAll('picture')]
+    expect(pictures.map((node) => node.className)).toEqual([
+      'block dark:hidden',
+      'hidden dark:block',
+    ])
+    expect(
+      [...pictures[0]!.children].map(
+        (node) => node.getAttribute('srcset') ?? node.getAttribute('src'),
+      ),
+    ).toEqual(['/ln.avif', '/ln.webp', '/l.avif', '/l.webp'])
+    expect(pictures[1]!.querySelector('source')?.getAttribute('media')).toBe('(max-width: 40rem)')
+    const images = [...el.querySelectorAll('img')]
+    expect(images.map((node) => node.getAttribute('loading'))).toEqual(['lazy', 'lazy'])
+    expect(images.map((node) => node.getAttribute('alt'))).toEqual(['Dashboard', 'Dashboard'])
+  })
+
+  test('adds no preload link, which would fetch the hidden file', () => {
+    expect(markup(<SitePicture alt="a" light={shot('l')} dark={shot('d')} />)).not.toContain(
+      '<link',
+    )
   })
 })
 
