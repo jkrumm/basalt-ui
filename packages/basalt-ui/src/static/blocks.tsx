@@ -7,8 +7,8 @@ import type { SiteAction, Slot } from './types'
  * element of your own section, so a custom landing block lines up with the header and the blocks around it.
  *
  * @useWhen a page draws a section of its own beside the landing blocks and it must share their width
- * @neverWhen the section is one of the blocks (`SiteHero`, `SiteBento` and the rest already carry it)
- * @instead SiteHero
+ * @neverWhen the section is one of the blocks (`SiteHero`, `SiteBento` and the rest already carry it), or it has a heading (`SiteSection` draws it)
+ * @instead SiteHero, SiteSection
  *
  * @example
  * <section className={cn(BLOCK_FRAME, 'py-12')}>...</section>

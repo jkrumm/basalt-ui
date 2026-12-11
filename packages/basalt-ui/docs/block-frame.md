@@ -1,8 +1,8 @@
 ---
 name: BLOCK_FRAME
 use when: 'a page draws a section of its own beside the landing blocks and it must share their width'
-never when: 'the section is one of the blocks (`SiteHero`, `SiteBento` and the rest already carry it)'
-instead: [SiteHero]
+never when: 'the section is one of the blocks (`SiteHero`, `SiteBento` and the rest already carry it), or it has a heading (`SiteSection` draws it)'
+instead: [SiteHero, SiteSection]
 subpath: basalt-ui/static
 peers: [react]
 slots: []
