@@ -95,6 +95,7 @@ describe('the head scripts', () => {
       command,
       config: { root: new URL(`file://${join(PKG, '../../apps/playground-astro')}/`), adapter },
       updateConfig: () => {},
+      addClientDirective: () => {},
       injectScript: (stage, content) => {
         if (stage === 'head-inline') scripts.push(content)
       },
@@ -128,6 +129,7 @@ describe('the table tiers', () => {
       updateConfig: (next) => {
         config = next as typeof config
       },
+      addClientDirective: () => {},
       injectScript: () => {},
     })
     const plugin = config.vite?.plugins.find((p) => p['name'] === 'basalt-ui:table-sheet') as
@@ -209,5 +211,22 @@ describe('the speculation rules at astro:build:done', () => {
       logger: { info: () => {} },
     })
     expect(existsSync(join(out, SPECULATION_RULES_FILE))).toBe(false)
+  })
+})
+
+describe('the client directive', () => {
+  it('registers client:interaction, its module beside the built file', async () => {
+    const directives: { name: string; entrypoint: string }[] = []
+    await basaltAstro({ sources: false, fonts: false }).hooks['astro:config:setup']({
+      command: 'build',
+      config: { root: new URL(`file://${join(PKG, '../../apps/playground-astro')}/`) },
+      updateConfig: () => {},
+      injectScript: () => {},
+      addClientDirective: (directive) => {
+        directives.push(directive)
+      },
+    })
+    expect(directives.map((d) => d.name)).toEqual(['interaction'])
+    expect(directives[0]?.entrypoint).toMatch(/interaction\.client\.js$/)
   })
 })

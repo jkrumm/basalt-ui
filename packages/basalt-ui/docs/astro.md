@@ -168,6 +168,7 @@ object prop: Astro hands that over as an Astro template and the build fails. Lab
    - `client:visible` for an island below the fold;
    - `client:idle` for one above the fold that the reader does not need at once;
    - `client:load` only for one that must answer the first tap;
+   - `client:interaction` for a server-rendered picture (a demo, a product shot) that a visitor may reach for: it hydrates on the first pointer, focus or touch that reaches it, and a button pressed while it loads is pressed again once it is awake;
    - `client:only="react"` only for a part that measures its box, such as a chart, with a fallback
      of the same height so nothing shifts. For a chart card the fallback is the same card in its
      `loading` phase (`ChartCard` with `phase="loading"`, which the `Chart` tag draws itself): every

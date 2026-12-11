@@ -44,6 +44,7 @@ export type AstroSetupHook = (options: {
   config: { root: URL; adapter?: unknown; markdown?: MarkdownConfig }
   updateConfig: (config: Record<string, unknown>) => unknown
   injectScript: (stage: 'head-inline' | 'page-ssr', content: string) => void
+  addClientDirective: (directive: { name: string; entrypoint: string }) => void
 }) => void | Promise<void>
 
 /** The slice of Astro's `astro:build:done` hook this integration reads: the output directory. */
@@ -166,6 +167,9 @@ function headScript(options: BasaltAstroOptions, perPage: boolean): string {
   return perPage ? boot : `${boot};${siteScript(options.scheme)}`
 }
 
+/** The `client:interaction` directive's module, beside this file once built (`dist/astro/`). */
+const INTERACTION_ENTRYPOINT = fileURLToPath(new URL('./interaction.client.js', import.meta.url))
+
 /**
  * The Astro integration of the `site` profile. Put it after `react()`; do not also add
  * `@tailwindcss/vite` by hand.
@@ -187,7 +191,13 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
   return {
     name: 'basalt-ui',
     hooks: {
-      'astro:config:setup': async ({ command, config, updateConfig, injectScript }) => {
+      'astro:config:setup': async ({
+        command,
+        config,
+        updateConfig,
+        injectScript,
+        addClientDirective,
+      }) => {
         perPage = command === 'build' && (config.adapter === undefined || config.adapter === null)
         const tailwind = await fromSite<{ default: () => unknown }>(
           config.root,
@@ -222,6 +232,7 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
             : writeSiteSources(fileURLToPath(config.root)).split('\\').join('/')
         injectScript('page-ssr', `import ${JSON.stringify(sheet)};`)
         injectScript('head-inline', headScript(options, perPage))
+        addClientDirective({ name: 'interaction', entrypoint: INTERACTION_ENTRYPOINT })
       },
       'astro:build:done': ({ dir, logger }) => {
         const out = fileURLToPath(dir)
