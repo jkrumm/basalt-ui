@@ -28,8 +28,11 @@ const CSS_DIR = join(import.meta.dirname, '..', '..', 'src', 'css')
 const require = createRequire(import.meta.url)
 const TAILWIND = join(dirname(require.resolve('tailwindcss/package.json')), 'index.css')
 
-const group = (copy: boolean): string =>
-  `<ul${copy ? ' aria-hidden="true"' : ''}><li>Rooms</li><li>Decks</li><li>Timers</li></ul>`
+const group = (copy: boolean): string => {
+  const item = (word: string): string =>
+    `<li><a href="#"${copy ? ' tabindex="-1"' : ''}>${word} and everything that goes with them</a></li>`
+  return `<ul${copy ? ' aria-hidden="true"' : ''}>${item('Rooms')}${item('Decks')}${item('Timers')}</ul>`
+}
 
 const BODY =
   '<header data-slot="site-header"><a id="next" href="">Next page</a></header><main class="p-4">' +
@@ -141,6 +144,28 @@ layout('static motion', () => {
     expect(await play()).toBe('running')
     await page.raw.hover('#marquee')
     expect(await play()).toBe('paused')
+  })
+
+  test('a link the keyboard reaches inside a running marquee is on screen', async () => {
+    const page = await open('no-preference')
+    const first = '#marquee > ul:not([aria-hidden]) a'
+    // Far into the loop: the first link has left the clip.
+    await page.raw.evaluate(() => {
+      for (const list of document.querySelectorAll('#marquee > ul')) {
+        for (const animation of list.getAnimations()) animation.currentTime = 16_000
+      }
+    })
+    await page.raw.focus('#next')
+    await page.raw.keyboard.press('Tab')
+    const link = await page.raw.evaluate((selector) => {
+      const node = document.querySelector(selector)!
+      const box = node.getBoundingClientRect()
+      return { focused: node === document.activeElement, left: box.left, right: box.right }
+    }, first)
+    expect(link.focused).toBe(true)
+    expect(link.left).toBeGreaterThanOrEqual(0)
+    expect(link.right).toBeLessThanOrEqual(PHONE.width)
+    expect((await state(page)).clip).toBe('visible')
   })
 
   test('a same-origin navigation is a view transition', async () => {

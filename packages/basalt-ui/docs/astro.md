@@ -191,15 +191,15 @@ object prop: Astro hands that over as an Astro template and the build fails. Lab
 
 ## Motion
 
-Static pages move in CSS alone. Four classes of `static.css`, each costing a page nothing until it
-is used:
+Static pages move in CSS alone. Four classes of `static.css`; a class's rules reach the sheet when a
+page uses it, and the keyframes they share are in every sheet:
 
 | Class | What it does | What it takes |
 |-|-|-|
 | `reveal` | the element fades and rises in as it scrolls into view, done 35% of the way in | nothing |
 | `stagger` | delays an enter preset by the element's place among its siblings, 30 ms a step, never past 400 ms | `animate-enter-item` beside it; `--i` sets the index by hand, and is needed where the browser lacks `sibling-index()` |
 | `count-up` | the number counts up once, on load, over 1.2 s | a whole number: `<span class="count-up" style="--count: 1250">1,250</span>`; a unit goes outside the span |
-| `marquee` | the group scrolls in a loop and pauses on hover and focus | a group and its copy: `<div class="marquee"><ul>…</ul><ul aria-hidden="true">…</ul></div>`; `--marquee-duration` sets the loop, 32 s by default |
+| `marquee` | the group scrolls in a loop; it pauses on hover and focus, and wraps while the keyboard is on something inside | a group and its copy: `<div class="marquee"><ul>…</ul><ul aria-hidden="true">…</ul></div>`; `--marquee-duration` sets the loop, 32 s by default |
 
 - Every start state sits inside `prefers-reduced-motion: no-preference` and an `@supports`, so a reader
   who asks for less motion, a browser without the feature and `data-motion="reduced"` all get the

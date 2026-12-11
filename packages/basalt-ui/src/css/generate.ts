@@ -499,8 +499,9 @@ const siteUtilities =
  * Motion for a static page in CSS alone. Every state that hides or moves content sits inside both
  * `prefers-reduced-motion: no-preference` and an `@supports` of the feature that finishes it, so the
  * fallback is the finished page. `data-motion="reduced"` stops the animations through `STILL_RULES`;
- * the one layout that clips without one (`marquee`) also steps aside by selector. A utility costs a
- * page nothing until its class is used.
+ * the one layout that clips without one (`marquee`) also steps aside by selector. A utility's class
+ * rule reaches a page's sheet when the class is used; the keyframes and the registered count property
+ * are in every one.
  */
 const motionGuard = (feature: string, body: string, pad = '  '): string =>
   `${pad}@media (prefers-reduced-motion: no-preference) {\n${pad}  @supports ${feature} {\n` +
@@ -537,8 +538,8 @@ const countUpUtility =
   '}\n'
 
 /*
- * One group and its `aria-hidden` copy, side by side, each scrolling by its own width. Without motion
- * the copy is gone and the group wraps.
+ * One group and its `aria-hidden` copy, side by side, each scrolling by its own width. Without motion,
+ * and while the keyboard is inside, the copy is gone and the group wraps.
  */
 const MARQUEE_GAP = 'calc(var(--basalt-space) * 8)'
 const marqueeUtility =
@@ -548,7 +549,8 @@ const marqueeUtility =
   "  & > [aria-hidden='true'] {\n    display: none;\n  }\n" +
   motionGuard(
     '(translate: 0)',
-    "&:where(:not([data-motion='reduced'], [data-motion='reduced'] *)) {\n" +
+    // A link the keyboard reaches may be scrolled out of the clip, so the whole group wraps then.
+    "&:where(:not([data-motion='reduced'], [data-motion='reduced'] *, :has(:focus-visible))) {\n" +
       // The padding keeps a focus ring inside the clip.
       '  flex-wrap: nowrap;\n  overflow: hidden;\n  padding-block: var(--basalt-space);\n' +
       '  & > * {\n    flex: none;\n    flex-wrap: nowrap;\n    justify-content: space-around;\n    min-width: 100%;\n' +
