@@ -1,7 +1,9 @@
-title: "basalt-ui.com: icons that exist, a real robots.txt, the true licence, theme color"
+title: 'basalt-ui.com: icons that exist, a real robots.txt, the true licence, theme color'
 kind: bug
 repo: basalt-ui
 prio: 40
+issue: 6835
+outcome: done
 facts:
   why: |-
     Read live on 2026-12-11: the layout links /favicon.svg and it answers 404, /favicon.ico answers 404, robots.txt is a Cloudflare comment block with no rule and no Sitemap line, and the footer says "MIT licence" while packages/basalt-ui/package.json:17 and LICENSE are Apache-2.0.
