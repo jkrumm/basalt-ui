@@ -345,6 +345,9 @@ describe('Board sorted', () => {
     render(<Sorted drag={d.engine} />)
     expect(d.targets.has(d.itemOf('a1'))).toBe(false)
     d.start('a0')
+    // Its own column offers no drop, so it never lights.
+    expect(d.targets.has(d.columnOf('todo'))).toBe(false)
+    expect(d.targets.has(d.columnOf('doing'))).toBe(true)
     d.drop({ column: 'todo' })
     expect(moves).toEqual([])
     d.start('a0')
