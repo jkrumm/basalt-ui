@@ -113,8 +113,8 @@ part in it, for its islands.
 | `SiteChangelog` | releases, newest first: an anchored version, its day and changes grouped under your words | nothing |
 | `SiteCallout` | a tinted note with a tone | nothing |
 | `SiteCodeBlock` | wraps your toolchain's `<pre>` with a copy button | the integration's head script |
-| `SiteHeader` | brand, links and menus (panels of link rows and tiles), actions; a full-height sheet below the `wide` size | the `popover` attribute and `interestfor`; the head script adds hover where `interestfor` is missing and the arrow keys |
-| `SiteFooter` | brand, link columns, fine print | nothing |
+| `SiteHeader` | brand, links and menus (panels of link rows and tiles, with a featured entry), actions, one primary action, an announcement strip; a full-height sheet of disclosures below the `wide` size | the `popover` attribute and `interestfor`; the head script adds hover where `interestfor` is missing and the arrow keys |
+| `SiteFooter` | brand, link columns, fine print, licence and source links | nothing |
 | `ThemeSwitch` | light, dark, system | the integration's head script |
 | `SiteTabs`, `SiteTab` | tabs as platform markup; panels named by `label` | the integration's head script |
 | `SiteForm`, `SiteField`, `SiteSubmit` | a native form that posts to `action` | the browser: `required`, `type`, `:user-invalid` |
