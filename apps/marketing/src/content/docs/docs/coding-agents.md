@@ -45,7 +45,7 @@ in `AGENTS.md` tells every agent where they are.
 | Profile                  | Rules                                                                        | Skills                                         |
 | ------------------------ | ---------------------------------------------------------------------------- | ---------------------------------------------- |
 | `app`, `parts`, `bridge` | `basalt-ui`, `basalt-page`, `basalt-charts`, `basalt-state`, `basalt-tokens` | `basalt-app`, `basalt-design`, `basalt-charts` |
-| `site`                   | `basalt-site`, `basalt-tokens`                                               | `basalt-site`                                  |
+| `site`                   | `basalt-site`, `basalt-tokens`                                               | `basalt-site`, `basalt-landing`                |
 | `tokens`                 | none                                                                         | none                                           |
 
 ## The edit hook
