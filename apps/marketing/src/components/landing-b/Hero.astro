@@ -4,16 +4,27 @@
  * the edit an agent writes by default and the run after the named fixes (real output of scripts/proof.ts), beside
  * a page the same parts render.
  */
-import { BLOCK_FRAME, SiteWindow } from 'basalt-ui/static'
-import { Badge } from 'basalt-ui/ui/badge'
+import { BLOCK_FRAME, SiteTranscript, SiteWindow } from 'basalt-ui/static'
 import ProofShot from '../ProofShot.astro'
 import InstallRow from './InstallRow.astro'
 import PromptBlock from './PromptBlock.astro'
 import { LINT } from './data'
 import { HERO } from './words'
 
-const step = 'font-sans text-xs text-muted-foreground'
-const command = 'break-all text-foreground'
+const runs = [
+  {
+    label: HERO.steps.lint,
+    command: LINT.command,
+    lines: LINT.shown.map(({ line, ...finding }) => ({ location: `:${line}`, ...finding })),
+    exit: { code: LINT.badExit, label: HERO.firstRun, note: HERO.findingsLeft },
+  },
+  {
+    label: HERO.steps.page,
+    command: LINT.command,
+    lines: LINT.fixedOutput,
+    exit: { code: LINT.fixedExit, label: HERO.secondRun },
+  },
+]
 ---
 
 <section class="@container" aria-labelledby="lab-b-title">
@@ -33,34 +44,7 @@ const command = 'break-all text-foreground'
     <SiteWindow>
       <div class="@container">
         <div class="grid grid-cols-1 @wide:grid-cols-[4fr_9fr]">
-          <div class="flex min-w-0 flex-col gap-3 p-4 font-mono text-xs leading-relaxed @wide:p-5">
-            <p class={step}>{HERO.steps.lint}</p>
-            <p class={command}><span class="text-muted-foreground" aria-hidden="true">$ </span>{LINT.command}</p>
-            <ol class="flex flex-col gap-2.5">
-              {LINT.shown.map((finding, i) => (
-                <li class="animate-enter-item stagger flex flex-col gap-0.5" style={`--i: ${i}`}>
-                  <span class="flex flex-wrap items-baseline gap-x-2">
-                    <span class="text-muted-foreground">:{finding.line}</span>
-                    <span class="font-medium text-foreground">{finding.rule}</span>
-                    <code class="text-brand">{finding.caught}</code>
-                  </span>
-                  <span class="text-muted-foreground">{finding.fix}</span>
-                </li>
-              ))}
-            </ol>
-            <p class="flex flex-wrap items-center gap-2 animate-enter-item stagger" style={`--i: ${LINT.shown.length}`}>
-              <Badge tone="bad" dot>{HERO.firstRun}</Badge>
-              <span class="text-muted-foreground">{HERO.findingsLeft}</span>
-            </p>
-            <div class="animate-enter-item stagger flex flex-col gap-2 border-t border-border pt-3" style={`--i: ${LINT.shown.length + 1}`}>
-              <p class={step}>{HERO.steps.page}</p>
-              <p class={command}><span class="text-muted-foreground" aria-hidden="true">$ </span>{LINT.command}</p>
-              <p class="flex flex-wrap items-center gap-2">
-                <Badge tone="good" dot>{HERO.secondRun}</Badge>
-                {LINT.fixedOutput.map((line) => <span class="text-muted-foreground">{line}</span>)}
-              </p>
-            </div>
-          </div>
+          <SiteTranscript reveal runs={runs} />
           <a href="/demo/" data-umami-event="open_demo" data-umami-event-section="hero" class="focus-ring order-first block min-w-0 border-b border-border @wide:order-none @wide:border-b-0 @wide:border-s">
             {/* Two pinned captures, one shown by the window's width: SitePicture's own phone/desktop pick (the viewport) with ProofShot's `@narrow:aspect-auto` left the box unsized until the file decoded (layout shift 0.163 at 390; docs/landing/friction/land-site-b.md, item 7). The phone one is a fixed 4:5 crop, the desktop one keeps the ratio its file sizes give. */}
             <div class="@regular:hidden"><ProofShot id="overview" viewport="phone" imageClassName="aspect-4/5 object-cover object-top" /></div>
