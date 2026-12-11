@@ -28,7 +28,7 @@ export type SiteArticleProps = {
   locale?: string
   /**
    * The next step you offer, drawn twice: after the first section (before the second `h2`) and under the
-   * body. A body with one section draws it once, at the end.
+   * body, so give it no `id`. A body with one section draws it once, at the end.
    */
   action?: Slot
   /** Further reading under the body, as a list of posts. */
