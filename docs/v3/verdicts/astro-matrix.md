@@ -55,7 +55,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | lines | Lines | differs | client:visible | 210.3 kB | 139.1 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | bars | Bars | differs | client:visible | 210.2 kB | 139.0 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | cartesian-chart | CartesianChart | differs | client:visible | 210.2 kB | 139.0 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| chart-card | ChartCard | differs | client:visible | 234.8 kB | 163.6 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 163.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| chart-card | ChartCard | differs | client:visible | 235.9 kB | 164.7 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 164.7 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | heatmap | Heatmap | differs | client:visible | 202.4 kB | 131.2 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 131.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | interval-track | IntervalTrack | differs | client:visible | 204.2 kB | 133.0 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 133.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 48.8 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
@@ -124,7 +124,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | content | 9 | 0 | 275.9 kB | 284.3 kB | 284.3 kB | 284.3 kB |
 | page | 19 | 0 | 223.5 kB | 315.0 kB | 314.9 kB | 412.8 kB |
 | forms | 19 | 0 | 188.5 kB | 260.6 kB | 260.5 kB | 260.5 kB |
-| charts | 8 | 0 | 235.8 kB | 256.6 kB | 256.5 kB | 256.5 kB |
+| charts | 8 | 0 | 236.9 kB | 256.6 kB | 256.5 kB | 256.5 kB |
 
 ## Charts: is the static picture correct?
 
@@ -135,7 +135,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 | lines | correct at the declared width only | client:visible, up to 139.1 kB further |
 | bars | correct at the declared width only | client:visible, up to 139.0 kB further |
 | cartesian-chart | correct at the declared width only | client:visible, up to 139.0 kB further |
-| chart-card | correct at the declared width only | client:visible, up to 163.6 kB further |
+| chart-card | correct at the declared width only | client:visible, up to 164.7 kB further |
 | heatmap | correct at the declared width only | client:visible, up to 131.2 kB further |
 | interval-track | correct at the declared width only | client:visible, up to 133.0 kB further |
 | sparkline | correct | client:visible, up to 18.4 kB further |
@@ -181,7 +181,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - lines: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - bars: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - cartesian-chart: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
-- chart-card: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
+- chart-card: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet; Issue 6980: the swatch-picker playground page regroups shared chunks that chart-card loads (about 57 B)
 - heatmap: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - interval-track: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - sparkline: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
@@ -242,7 +242,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family content: Issue 6444: SitePostList gains the cards layout; the content family page JS measured 290122 B idle and 290055 B load/only on this branch, the budget is that plus the matrix 1 KiB headroom
 - family page: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
 - family forms: Issue 6980: swatch-picker joins the Astro part table (forms, interaction required) so a site island may import it
-- family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom
+- family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom; Issue 6980: the swatch-picker playground page regroups shared chunks that the charts family loads (about 57 B)
 
 ## Findings
 
