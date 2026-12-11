@@ -1,0 +1,138 @@
+/**
+ * The page bar's tabs home. The tabs stay on the band's one line and scroll sideways; from the
+ * `regular` container tier an arrow sits on each edge of the tab list that has more behind it, so a
+ * mouse without a sideways wheel reaches every tab. Below that tier a finger scrolls, and the end
+ * fades so a cut tab reads as more. The arrows are for a pointer alone: the arrow keys of the tab
+ * list already walk every tab into view.
+ */
+import { useState } from 'react'
+import type { ReactElement, ReactNode } from 'react'
+import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
+import { cn } from '../core/cn'
+import { buttonVariants } from '../ui/button'
+
+/** The edges of the tab list with tabs behind them, as offsets into the home; `null`: none. */
+type Cut = { left: number | null; right: number | null }
+
+const WHOLE: Cut = { left: null, right: null }
+
+/** The share of the list's width one press moves, so the tab that was cut stays in view. */
+const STEP = 0.75
+
+const listOf = (home: HTMLElement): HTMLElement | null =>
+  home.querySelector<HTMLElement>('[data-slot="tabs-list"]')
+
+function measure(home: HTMLElement): Cut {
+  const list = listOf(home)
+  if (list === null || list.scrollWidth - list.clientWidth <= 1) return WHOLE
+  const box = list.getBoundingClientRect()
+  const origin = home.getBoundingClientRect().left
+  // `scrollLeft` runs from 0 down to the negative overflow in a right-to-left list.
+  const rtl = getComputedStyle(list).direction === 'rtl'
+  const from = rtl ? list.scrollWidth - list.clientWidth + list.scrollLeft : list.scrollLeft
+  return {
+    left: from > 1 ? box.left - origin : null,
+    right: from + list.clientWidth < list.scrollWidth - 1 ? box.right - origin : null,
+  }
+}
+
+function Arrow({
+  side,
+  at,
+  onClick,
+}: {
+  side: 'left' | 'right'
+  at: number
+  onClick: () => void
+}): ReactElement {
+  return (
+    <span
+      data-slot="page-bar-tabs-arrow"
+      data-side={side}
+      className={cn(
+        'absolute inset-y-0 flex items-center from-surface from-55% to-transparent @max-regular:hidden',
+        side === 'left' ? 'bg-linear-to-r pr-6' : '-translate-x-full bg-linear-to-l pl-6',
+      )}
+      style={{ left: at }}
+    >
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-hidden="true"
+        className={buttonVariants({ variant: 'ghost', size: 'sm', shape: 'icon' })}
+        onClick={onClick}
+      >
+        <svg viewBox="0 0 16 16" className="size-icon" fill="none">
+          <path
+            d={side === 'left' ? 'M10 4L6 8l4 4' : 'M6 4l4 4-4 4'}
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+    </span>
+  )
+}
+
+export function TabsScroller({ children }: { children: ReactNode }): ReactElement {
+  const [home, setHome] = useState<HTMLDivElement | null>(null)
+  const [cut, setCut] = useState<Cut>(WHOLE)
+
+  useIsomorphicLayoutEffect(() => {
+    if (home === null) return undefined
+    const read = (): void => {
+      const next = measure(home)
+      setCut((last) => (last.left === next.left && last.right === next.right ? last : next))
+    }
+    read()
+    // The tabs and their counts arrive after the first paint, and scroll does not bubble.
+    const mutations = new MutationObserver(read)
+    mutations.observe(home, { childList: true, subtree: true, characterData: true })
+    const sizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(read)
+    sizes?.observe(home)
+    home.addEventListener('scroll', read, { capture: true, passive: true })
+    void document.fonts?.ready.then(read)
+    return () => {
+      mutations.disconnect()
+      sizes?.disconnect()
+      home.removeEventListener('scroll', read, { capture: true })
+    }
+  }, [home])
+
+  const step = (way: -1 | 1): void => {
+    const list = home === null ? null : listOf(home)
+    list?.scrollBy({ left: way * list.clientWidth * STEP })
+  }
+
+  return (
+    <div
+      ref={setHome}
+      data-slot="page-bar-tabs"
+      // The list keeps an arrow's width as scroll padding, so a tab the keys reach is not under one;
+      // below `regular` it keeps the fade's width free at its end instead.
+      className="relative flex min-w-0 shrink @regular:[&_[data-slot=tabs-list]]:scroll-px-12 @max-regular:mask-[linear-gradient(to_right,black_calc(100%-1rem),transparent)] @max-regular:[&_[data-slot=tabs-list]]:pe-4"
+    >
+      {children}
+      {cut.left !== null && (
+        <Arrow
+          side="left"
+          at={cut.left}
+          onClick={() => {
+            step(-1)
+          }}
+        />
+      )}
+      {cut.right !== null && (
+        <Arrow
+          side="right"
+          at={cut.right}
+          onClick={() => {
+            step(1)
+          }}
+        />
+      )}
+    </div>
+  )
+}

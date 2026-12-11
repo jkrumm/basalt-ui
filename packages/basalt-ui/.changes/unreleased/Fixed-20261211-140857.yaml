@@ -1,0 +1,5 @@
+kind: Fixed
+body: A PageBar whose view tabs do not fit shows an arrow on each cut edge, and an action label no longer lets the actions cover + View.
+time: 2026-12-11T14:08:57.860551+01:00
+custom:
+    Issues: "6859"

@@ -36,6 +36,7 @@ import { PageContext, PageHostContext } from './page'
 import { isEmptyTabs, renderTabs } from './page-tabs'
 import { RefreshButton } from './refresh-button'
 import { useSearchHint } from './search-hint'
+import { TabsScroller } from './tabs-scroller'
 
 type Parent = NonNullable<PageBarProps['parent']>
 
@@ -114,7 +115,12 @@ function ActionButton({
   const content = (
     <>
       {Icon !== undefined && <Icon className="size-icon" aria-hidden="true" />}
-      <span className={Icon === undefined ? undefined : 'sr-only @wide:not-sr-only'}>
+      {/* `not-sr-only` lets the label wrap: the row's smallest width would then be too small by a word. */}
+      <span
+        className={
+          Icon === undefined ? undefined : 'sr-only @wide:not-sr-only @wide:whitespace-nowrap'
+        }
+      >
         {action.label}
       </span>
     </>
@@ -427,7 +433,8 @@ function SettingsButton({ settings }: { settings: PageSettings }): ReactElement 
  * the current layout's icon named by the toggle's `label`, whose menu holds the same choice; it ends
  * the search line under the band, or sits in the band when there is no `search`.
  *
- * The row is one line at every container tier: the tabs scroll sideways, the filters fold (`+N`, or
+ * The row is one line at every container tier: the tabs scroll sideways (from `@regular` an arrow
+ * on each cut edge scrolls them), the filters fold (`+N`, or
  * one `Filter` trigger for three or more), action labels become icons and secondary actions move to
  * the More menu below `@wide`, the search takes a line of its own under the band below `@wide`
  * (it scrolls away, so the sticky band stays one line tall), and below
@@ -638,16 +645,7 @@ export function PageBar<K extends string = string, L extends string = string>({
       </>
     )
 
-  const tabsNode = !isEmptyTabs(tabs) && (
-    // Below regular the tabs scroll: the end fades so a cut tab reads as more, and the list keeps
-    // that fade's width free at its end so the last tab is whole once scrolled to.
-    <div
-      data-slot="page-bar-tabs"
-      className="flex min-w-0 shrink @max-regular:mask-[linear-gradient(to_right,black_calc(100%-1rem),transparent)] @max-regular:[&_[data-slot=tabs-list]]:pe-4"
-    >
-      {renderTabs(tabs, 'pill')}
-    </div>
-  )
+  const tabsNode = !isEmptyTabs(tabs) && <TabsScroller>{renderTabs(tabs, 'pill')}</TabsScroller>
 
   return (
     <>
