@@ -15,6 +15,21 @@ describe('withProseSheet', () => {
     expect(withProseSheet(code, APP)).toBe(code + "\nimport 'basalt-ui/prose.css';\n")
   })
 
+  it('appends the sheet to a module that imports partView from basalt-ui/ai', () => {
+    const code = "import { partView } from 'basalt-ui/ai'\n"
+    expect(withProseSheet(code, APP)).toBe(code + "\nimport 'basalt-ui/prose.css';\n")
+  })
+
+  it('leaves a module that imports other ai parts alone', () => {
+    expect(withProseSheet("import { Composer } from 'basalt-ui/ai'\n", APP)).toBeNull()
+  })
+
+  it('leaves an ai module without partView alone, even when it names Prose', () => {
+    expect(
+      withProseSheet("import { Composer } from 'basalt-ui/ai'\nconst label = 'Prose'\n", APP),
+    ).toBeNull()
+  })
+
   it('leaves a module that imports other page parts and no Prose alone', () => {
     expect(withProseSheet("import { Page } from 'basalt-ui/page'\n", APP)).toBeNull()
   })

@@ -9,6 +9,7 @@
     "./table": "./src/table/index.ts",
     "./table.css": "./src/table/table.css",
     "./page": "./src/page/index.ts",
+    "./ai": "./src/ai/index.tsx",
     "./prose.css": "./src/page/prose.css"
   },
   "dependencies": {

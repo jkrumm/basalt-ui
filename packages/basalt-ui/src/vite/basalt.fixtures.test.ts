@@ -111,6 +111,11 @@ describe('prose sheet', () => {
       .join('\n')
     expect(css).toContain('.basalt-prose h3')
   })
+
+  it('an app importing only partView from basalt-ui/ai builds with the prose sheet', async () => {
+    const app = makeApp('ai')
+    expect(await builtCss(app)).toContain('.basalt-prose h3')
+  })
 })
 
 /** `vault-view` under node_modules: it renders basalt parts, the app only imports it. */
