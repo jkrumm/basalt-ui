@@ -10,6 +10,11 @@ describe('withProseSheet', () => {
     expect(withProseSheet(code, APP)).toBe(code + "\nimport 'basalt-ui/prose.css';\n")
   })
 
+  it('appends the sheet for ArticleLayout, which renders Prose', () => {
+    const code = "import { ArticleLayout } from 'basalt-ui/page'\n"
+    expect(withProseSheet(code, APP)).toBe(code + "\nimport 'basalt-ui/prose.css';\n")
+  })
+
   it('leaves a module that imports other page parts and no Prose alone', () => {
     expect(withProseSheet("import { Page } from 'basalt-ui/page'\n", APP)).toBeNull()
   })
