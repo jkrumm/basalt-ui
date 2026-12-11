@@ -1123,6 +1123,86 @@
       ]
     },
     {
+      "id": "form",
+      "route": "/kit/forms/whole",
+      "alt": "A dialog form that creates a record, over the list it adds to",
+      "accent": "blue",
+      "files": [
+        {
+          "viewport": "desktop",
+          "scheme": "light",
+          "format": "avif",
+          "file": "form-desktop-light.avif",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 66224
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "light",
+          "format": "webp",
+          "file": "form-desktop-light.webp",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 60582
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "dark",
+          "format": "avif",
+          "file": "form-desktop-dark.avif",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 63794
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "dark",
+          "format": "webp",
+          "file": "form-desktop-dark.webp",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 60210
+        },
+        {
+          "viewport": "phone",
+          "scheme": "light",
+          "format": "avif",
+          "file": "form-phone-light.avif",
+          "width": 780,
+          "height": 1688,
+          "bytes": 28084
+        },
+        {
+          "viewport": "phone",
+          "scheme": "light",
+          "format": "webp",
+          "file": "form-phone-light.webp",
+          "width": 780,
+          "height": 1688,
+          "bytes": 28288
+        },
+        {
+          "viewport": "phone",
+          "scheme": "dark",
+          "format": "avif",
+          "file": "form-phone-dark.avif",
+          "width": 780,
+          "height": 1688,
+          "bytes": 26011
+        },
+        {
+          "viewport": "phone",
+          "scheme": "dark",
+          "format": "webp",
+          "file": "form-phone-dark.webp",
+          "width": 780,
+          "height": 1688,
+          "bytes": 27384
+        }
+      ]
+    },
+    {
       "id": "forms",
       "route": "/ref/settings",
       "alt": "Settings form with choice cards, a stepper and a select",

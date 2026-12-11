@@ -1,0 +1,106 @@
+---
+import { BLOCK_FRAME, SiteCallout, SiteCodeBlock, SiteTab, SiteTabs, SiteWindow } from 'basalt-ui/static'
+import Layout from '../layouts/Layout.astro'
+import { BaseSample } from '../components/BaseSample'
+import { ChartsStatic } from '../components/ChartsStatic'
+import PartList from '../components/PartList.astro'
+import ProofShot from '../components/ProofShot.astro'
+import proof from '../data/proof.json'
+import { group } from '../lib/areas'
+import { readParts } from '../lib/parts'
+import { LABELS } from '../lib/site'
+
+const areas = group(readParts())
+const total = areas.reduce((sum, area) => sum + area.components.length, 0)
+const others = areas.reduce((sum, area) => sum + area.others.length, 0)
+const shots: Record<string, string> = {
+  shell: 'overview',
+  page: 'phone-list',
+  table: 'table',
+  charts: 'charts',
+  controls: 'forms',
+  form: 'form',
+  ai: 'chat',
+}
+---
+
+<Layout title="Components | Basalt UI" description={`The ${total} components of basalt-ui by area: app shell, tables, charts, cards, forms, AI chat and static site parts, each with when to use it.`}>
+  <div class="@container">
+    <div class={`${BLOCK_FRAME} flex flex-col gap-4 py-12 @wide:py-16`}>
+      <h1 class="font-head text-display font-semibold text-balance text-foreground">Everything in the package</h1>
+      <p class="max-w-[60ch] text-muted-foreground">
+        <span data-total>{total}</span> components and <span data-total-others>{others}</span> hooks, helpers and
+        constants in basalt-ui {proof.release.version}, listed from the package when this page was built.
+      </p>
+      <nav aria-label="Areas">
+        <ul class="flex flex-wrap gap-2">
+          {areas.map((area) => (
+            <li>
+              <a href={`#${area.id}`} class="focus-ring flex items-baseline gap-2 rounded-ctrl bg-inset px-3 py-1.5 text-sm text-foreground hover:bg-accent">
+                {area.title}
+                <span class="text-muted-foreground tabular-nums">{area.components.length + area.others.length}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  {areas.map((area) => (
+    <section class="@container border-t border-border" aria-labelledby={area.id}>
+      <div class={`${BLOCK_FRAME} flex flex-col gap-8 py-12 @wide:py-16`} data-area={area.id}>
+        <div class="flex flex-col gap-2">
+          <h2 id={area.id} class="scroll-mt-20 font-head text-title font-semibold text-foreground">{area.title}</h2>
+          <p class="max-w-[60ch] text-muted-foreground">{area.lead}</p>
+          <p class="text-sm text-muted-foreground">
+            <span data-count>{area.components.length}</span> {area.components.length === 1 ? 'component' : 'components'} and{' '}
+            <span data-count-others>{area.others.length}</span> {area.others.length === 1 ? 'hook, helper or constant' : 'hooks, helpers and constants'}
+            {area.from !== undefined && <> from <code class="font-mono">{area.from}</code></>}
+          </p>
+          <p class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            {area.demo !== undefined && (
+              <a href={`/demo${area.demo.route}`} class="focus-ring rounded-chip text-foreground underline underline-offset-4">{area.demo.label}</a>
+            )}
+            <a href={area.docs.href} class="focus-ring rounded-chip text-foreground underline underline-offset-4">{area.docs.label}</a>
+          </p>
+        </div>
+
+        {shots[area.id] !== undefined && (
+          <SiteWindow variant="browser" title={area.demo === undefined ? undefined : `basalt-ui.com/demo${area.demo.route === '/' ? '' : area.demo.route}`}>
+            <ProofShot id={shots[area.id]!} />
+          </SiteWindow>
+        )}
+        {area.id === 'cards' && <div class="flex flex-col gap-4"><ChartsStatic /></div>}
+        {area.id === 'static' && (
+          <div class="grid grid-cols-1 items-start gap-4 @wide:grid-cols-2">
+            <SiteTabs label="Package manager" tabs={['bun', 'npm']}>
+              <SiteTab label="bun">
+                <SiteCodeBlock copyLabel={LABELS.copy} copiedLabel={LABELS.copied}><pre><code>bun add basalt-ui</code></pre></SiteCodeBlock>
+              </SiteTab>
+              <SiteTab label="npm">
+                <SiteCodeBlock copyLabel={LABELS.copy} copiedLabel={LABELS.copied}><pre><code>npm install basalt-ui</code></pre></SiteCodeBlock>
+              </SiteTab>
+            </SiteTabs>
+            <SiteCallout tone="info" title="Rendered by the parts themselves">
+              The tabs, the code block and this note are static parts. This page loads no module script.
+            </SiteCallout>
+          </div>
+        )}
+        {area.id === 'base' && <BaseSample />}
+
+        {area.components.length > 0 && <PartList parts={area.components} />}
+        {area.others.length > 0 && (
+          <details open={area.components.length === 0}>
+            <summary class="focus-ring cursor-pointer rounded-chip text-sm text-muted-foreground hover:text-foreground">
+              Hooks, helpers and constants ({area.others.length})
+            </summary>
+            <div class="pt-4">
+              <PartList parts={area.others} />
+            </div>
+          </details>
+        )}
+      </div>
+    </section>
+  ))}
+</Layout>
