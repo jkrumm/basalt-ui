@@ -1,12 +1,14 @@
-title: "Two postures in the shipped agent layer: restraint for apps and articles, commitment for a landing page"
+title: 'Two postures in the shipped agent layer: restraint for apps and articles, commitment for a landing page'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 90
 after:
   - land-skill-landing
+issue: 6939
+outcome: done
 facts:
   why: |-
     The managed block every site install gets says "Restraint over a bold aesthetic" for every page kind (packages/basalt-ui/agent/templates/AGENTS-block.site.md.tpl), so an agent that builds a landing page is told to hold back. The owner asked for the opposite on 2026-12-11.
