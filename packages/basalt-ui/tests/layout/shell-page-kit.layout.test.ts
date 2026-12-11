@@ -39,6 +39,7 @@ describeShell(
           const gap = parseFloat(getComputedStyle(list).columnGap)
           return {
             overflowX: getComputedStyle(list).overflowX,
+            pad: parseFloat(getComputedStyle(list).paddingInlineStart),
             gap,
             rows: facts.map((f) => {
               const r = f.getBoundingClientRect()
@@ -62,7 +63,8 @@ describeShell(
         expect(r.dotInset).toBeCloseTo(-m.gap, 1)
         const leading = r.left < 1
         const dotX = r.left + r.dotInset
-        if (leading) expect(dotX, 'a line-leading dot is clipped').toBeLessThan(0)
+        if (leading)
+          expect(dotX + m.gap / 2 + m.pad, 'a line-leading dot is clipped').toBeLessThanOrEqual(0.5)
         else expect(dotX, 'a mid-line dot sits in the gap').toBeGreaterThanOrEqual(0)
       }
       // Every line has exactly one line-leading fact.
