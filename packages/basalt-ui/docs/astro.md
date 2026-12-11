@@ -332,7 +332,7 @@ and 390 px, and a layout shift of 0 on every guide and the showcase page), and `
 | Changelog | `SiteChangelog` over release rows from your data or a parsed CHANGELOG | `pages/changelog.astro` |
 | Projects | a `projects` collection (title, description, link, tags, status) as `SitePostList` rows with the link as `href` and the status as `meta`, or `SiteBento` features when each has a picture | `pages/projects.astro` |
 | About | one `.mdx` or `.md` page in `SiteArticle` with no `toc`: it centers itself at the reading measure | `pages/about.astro` |
-| Landing with its own look | `SiteHeader`, your own sections inside `BLOCK_FRAME` (the width and gutter the header and blocks share), titles at `text-headline` (40 px) on a phone, `text-hero` (52 px) or `text-masthead` (72 px) from the `@wide:` size up, `text-display` below it; section headings at `text-title @wide:text-display` | `pages/index.astro` |
+| Landing with its own look | `SiteHeader`, your own sections inside `BLOCK_FRAME` (the width and gutter the header and blocks share), titles at `text-headline` (40 px) below `@wide:`, `text-hero` (52 px) or `text-masthead` (72 px) from `@wide:` up; section headings at `text-title @wide:text-display` | `pages/index.astro` |
 
 Adding a guide is adding one MDX file: its date, reading time, sidebar entry and pager follow from the
 collection. Reading time is `words / 200` of `entry.body`; the day is formatted in UTC so the build host's
