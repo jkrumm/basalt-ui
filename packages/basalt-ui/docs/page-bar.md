@@ -5,7 +5,7 @@ never when: 'the screen has none of those (leave the bar out) or the title belon
 instead: [Section, Toolbar]
 subpath: basalt-ui/page
 peers: []
-slots: [page-actions, page-bar, page-bar-controls, page-bar-end, page-bar-layout, page-bar-row, page-bar-search, page-bar-search-line, page-bar-tabs-row, page-breadcrumb-parent, page-records, page-records-close]
+slots: [page-actions, page-bar, page-bar-controls, page-bar-end, page-bar-layout, page-bar-row, page-bar-search, page-bar-search-line, page-bar-tabs, page-bar-tabs-row, page-breadcrumb-parent, page-records, page-records-close]
 ---
 
 # PageBar

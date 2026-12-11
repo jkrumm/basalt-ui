@@ -645,7 +645,9 @@ export function PageBar<K extends string = string, L extends string = string>({
       </>
     )
 
-  const tabsNode = !isEmptyTabs(tabs) && <TabsScroller>{renderTabs(tabs, 'pill')}</TabsScroller>
+  const tabsNode = !isEmptyTabs(tabs) && (
+    <TabsScroller data-slot="page-bar-tabs">{renderTabs(tabs, 'pill')}</TabsScroller>
+  )
 
   return (
     <>

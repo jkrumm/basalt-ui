@@ -76,7 +76,14 @@ function Arrow({
   )
 }
 
-export function TabsScroller({ children }: { children: ReactNode }): ReactElement {
+export function TabsScroller({
+  children,
+  'data-slot': slot,
+}: {
+  children: ReactNode
+  /** Written by the bar, where the docs generator reads the bar's slots. */
+  'data-slot': string
+}): ReactElement {
   const [home, setHome] = useState<HTMLDivElement | null>(null)
   const [cut, setCut] = useState<Cut>(WHOLE)
 
@@ -110,7 +117,7 @@ export function TabsScroller({ children }: { children: ReactNode }): ReactElemen
   return (
     <div
       ref={setHome}
-      data-slot="page-bar-tabs"
+      data-slot={slot}
       // The list keeps an arrow's width as scroll padding, so a tab the keys reach is not under one;
       // below `regular` it keeps the fade's width free at its end instead.
       className="relative flex min-w-0 shrink @regular:[&_[data-slot=tabs-list]]:scroll-px-12 @max-regular:mask-[linear-gradient(to_right,black_calc(100%-1rem),transparent)] @max-regular:[&_[data-slot=tabs-list]]:pe-4"
