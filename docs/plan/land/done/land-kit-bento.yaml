@@ -1,10 +1,12 @@
-title: "Bento tiles of different kinds, and a proof strip"
+title: 'Bento tiles of different kinds, and a proof strip'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 50
+issue: 6839
+outcome: done
 facts:
   why: |-
     Every bento tile has the same inset well (packages/basalt-ui/src/static/bento.tsx), so all tiles weigh the same, and no part carries checkable facts under a hero.
