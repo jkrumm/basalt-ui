@@ -31,8 +31,7 @@ import {
   SEEDS,
   START,
 } from '../../components/landing-c/words'
-import '../../components/landing-c/accents.css'
-import '../../components/landing-c/seed.css'
+import seedCss from '../../components/landing-c/seed.css?raw'
 import { LinkedData } from '../../islands/LinkedData'
 import Layout from '../../layouts/Layout.astro'
 import { LINKED_DATA } from '../../lib/landing'
@@ -41,6 +40,9 @@ import { LABELS } from '../../lib/site'
 // Astro 7's Code takes only the themes it bundles by name; the high-contrast light one clears 4.5:1 on the inset.
 const lightTheme = (await bundledThemes['github-light-high-contrast']()).default
 const themes = { light: lightTheme, dark: 'github-dark' } as const
+
+// Inline on this page only: imported, Vite folds it into the chunk every page of the site links. The violet and
+// orange sheet (accents.css) is a manifest token output, which basaltAstro() imports on every page.
 
 const seeds = SEEDS.map(({ name, label }) => ({ name, label }))
 
@@ -58,6 +60,7 @@ const SWATCH: Record<(typeof SCHEMES.tokens)[number], string> = {
 ---
 
 <Layout title={PAGE.title} description={PAGE.description} noindex>
+  <style is:inline set:html={seedCss}></style>
   <SiteHero layout="centered" title={HERO.title} description={HERO.description} actions={ACTIONS}>
     <code slot="note" class="font-mono text-sm text-foreground">{HERO.install}</code>
     <div class="flex flex-wrap items-center justify-center gap-3">
