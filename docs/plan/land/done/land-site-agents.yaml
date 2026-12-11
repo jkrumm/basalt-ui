@@ -6,6 +6,8 @@ after:
   - land-seo-files
   - land-skill-landing
   - land-fix-docs
+issue: 6940
+outcome: done
 facts:
   why: |-
     basalt-ui ships agent skills in the package only. The draft standard for skills discovery puts an index at /.well-known/agent-skills/index.json, and a framework for agents should be readable by them.
