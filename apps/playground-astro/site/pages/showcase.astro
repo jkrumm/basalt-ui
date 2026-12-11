@@ -10,6 +10,9 @@ import {
   SiteDataTable,
   SiteFeature,
   SitePhoneFrame,
+  SiteSplit,
+  SiteStory,
+  SiteStoryStep,
   SiteTab,
   SiteTabs,
 } from 'basalt-ui/static'
@@ -134,4 +137,25 @@ const parts: { id: string; mode: Mode; title: string; text: string }[] = [
       noLabel="No"
     />
   </div>
+
+  <SiteSplit
+    title="One claim, one large picture"
+    text="The picture takes the wider column and may run off the section's edge."
+    points={['The real part, not a drawing of it', 'No script']}
+    bleed
+  >
+    <Fragment slot="media"><ServiceBars /></Fragment>
+  </SiteSplit>
+
+  <SiteStory title="A page in three steps" description="On a wide screen the stage follows the text; elsewhere the steps stack.">
+    <SiteStoryStep title="Count the deploys" text="Figures with a sparkline, drawn at build time.">
+      <StatCards />
+    </SiteStoryStep>
+    <SiteStoryStep title="Rank the services" text="A share of the total on each row.">
+      <ServiceBars />
+    </SiteStoryStep>
+    <SiteStoryStep title="Watch the cache" text="A native meter with its zones.">
+      <CacheMeter />
+    </SiteStoryStep>
+  </SiteStory>
 </Layout>
