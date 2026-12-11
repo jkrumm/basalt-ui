@@ -1,0 +1,5 @@
+kind: Fixed
+body: Tooltip and RichTooltip popups carry role="tooltip", so basalt-ui shot crops them in its tooltip state
+time: 2026-12-11T05:21:00.000000+01:00
+custom:
+    Issues: "6749"
