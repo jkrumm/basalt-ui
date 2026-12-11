@@ -304,6 +304,61 @@ describe('Board drag', () => {
   })
 })
 
+describe('Board sorted', () => {
+  const sortedBy = (m: Record<Col, Card[]>): Record<Col, Card[]> => ({
+    todo: m.todo.toSorted((a, b) => a.id.localeCompare(b.id)),
+    doing: m.doing.toSorted((a, b) => a.id.localeCompare(b.id)),
+    done: m.done.toSorted((a, b) => a.id.localeCompare(b.id)),
+  })
+
+  function Sorted({ drag }: { drag: DragLike }): ReactElement {
+    const [items, setItems] = useState(base())
+    return (
+      <Board
+        label="Issues"
+        columns={COLUMNS}
+        items={items}
+        drag={drag}
+        sorted
+        onMove={(m) => {
+          moves.push(m)
+          setItems((prev) => sortedBy(applyMove(prev, m)))
+        }}
+        card={(item, move) => <KanbanCard {...item} move={move} />}
+      />
+    )
+  }
+
+  test("a card's menu lists column moves only", async () => {
+    render(<Sorted drag={fakeDrag().engine} />)
+    const menu = document.querySelector<HTMLElement>(
+      '[data-card-id="a1"] [data-slot="kanban-menu"]',
+    )!
+    fireEvent.click(menu)
+    await waitFor(() => expect(document.querySelector('[role="menu"]')).not.toBeNull())
+    const rows = [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent)
+    expect(rows).toEqual(['Move to Doing', 'Move to Done'])
+  })
+
+  test('no card is a slot, a drop in its own column does nothing, another column takes it', () => {
+    const d = fakeDrag()
+    render(<Sorted drag={d.engine} />)
+    expect(d.targets.has(d.itemOf('a1'))).toBe(false)
+    d.start('a0')
+    d.drop({ column: 'todo' })
+    expect(moves).toEqual([])
+    d.start('a0')
+    d.drop({ column: 'doing' })
+    expect(moves).toEqual([{ id: 'a0', from: 'todo', to: 'doing', index: 2 }])
+    // The app's order puts it first; no position is said, and its menu takes focus there.
+    expect(order('doing')).toEqual(['a0', 'b0', 'b1'])
+    expect(document.querySelector('output')!.textContent).toBe('a card 0 moved to Doing')
+    expect(document.activeElement).toBe(
+      document.querySelector('[data-card-id="a0"] [data-slot="kanban-menu"]'),
+    )
+  })
+})
+
 describe('Board announcement and focus', () => {
   test('a move is said politely and focus returns to the moved card', async () => {
     const d = fakeDrag()

@@ -251,7 +251,7 @@ export function BoardLayout<T>({
         virtual={virtual === undefined ? undefined : { list: virtual, cardHeight: BOARD_CARD_PX }}
         {...(edit === undefined
           ? { move: 'static' as const, card: (item: Item<T>) => card(item, 'static') }
-          : { drag, onMove, card })}
+          : { drag, onMove, card, sorted: true })}
       />
       <output className="sr-only" aria-live="polite">
         {said}

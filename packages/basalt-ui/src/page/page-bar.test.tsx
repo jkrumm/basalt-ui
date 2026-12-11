@@ -1135,6 +1135,7 @@ describe('PageBar view row', () => {
     expect(order).toEqual([
       'page-bar-search',
       'page-bar-controls',
+      'button',
       'page-bar-layout',
       'button',
       'page-actions',
@@ -1145,6 +1146,33 @@ describe('PageBar view row', () => {
     expect(ids).toEqual(['export', 'new'])
     fireEvent.click(screen.getByRole('button', { name: 'View settings' }))
     expect(opened).toEqual(['settings'])
+  })
+
+  test('the layout button of the narrow tier holds the same choice in its menu', async () => {
+    const layout = memoryHandle<string>('layout', 'board', { kind: 'enum' })
+    const Icon = () => <svg aria-hidden="true" />
+    render(
+      <Page>
+        <PageBar
+          layout={{
+            state: layout,
+            label: 'View',
+            options: [
+              { value: 'board', label: 'Board', icon: Icon },
+              { value: 'list', label: 'List', icon: Icon },
+            ],
+          }}
+        />
+      </Page>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'View' }))
+    const list = await screen.findByRole('menuitemradio', { name: 'List' })
+    expect(screen.getByRole('menuitemradio', { name: 'Board' }).getAttribute('aria-checked')).toBe(
+      'true',
+    )
+    fireEvent.click(list)
+    // The pressed icon of the wider tiers reads the same field.
+    expect(screen.getByRole('button', { name: 'List' }).getAttribute('aria-pressed')).toBe('true')
   })
 })
 

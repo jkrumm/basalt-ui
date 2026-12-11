@@ -286,7 +286,8 @@ layout('ControlHome', () => {
             // A switch is judged by height (its width may be the track), and so is a segmented option: adjacent options may not overlap, so each keeps its own width.
             const heightOnly =
               el.getAttribute('role') === 'switch' ||
-              el.getAttribute('data-slot') === 'segmented-item'
+              el.getAttribute('data-slot') === 'segmented-item' ||
+              el.closest('[data-slot="page-bar-layout"]') !== null
             if (h + 0.5 < need || (w + 0.5 < HIT && !heightOnly))
               short.push(
                 `${el.tagName.toLowerCase()}[${el.getAttribute('data-slot') ?? ''}] "${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}" ${w.toFixed(0)}x${h.toFixed(0)}`,
@@ -323,6 +324,21 @@ layout('ControlHome', () => {
         if (!phone) return
         await page.raw.click('[data-testid="bar-lone"] [data-slot="filter-count"]')
         await page.raw.waitForSelector('[data-slot="filter-sheet"] [data-slot="select-trigger"]')
+      })
+
+      test('the layout choice of a page bar is on screen at every width', async () => {
+        const page = await open(viewport)
+        const bar = '[data-testid="bar-layout"]'
+        const shown = (name: string): Promise<boolean> =>
+          page.raw.isVisible(`${bar} button[aria-label="${name}"]`)
+        const phone = viewport.width < 600
+        expect([await shown('View'), await shown('Board')]).toEqual([phone, !phone])
+        if (!phone) return
+        await page.raw.click(`${bar} button[aria-label="View"]`)
+        await page.raw.click('[role="menuitemradio"]:has-text("List")')
+        await page.raw.waitForSelector(`${bar} button[aria-label="List"][aria-pressed="true"]`, {
+          state: 'attached',
+        })
       })
 
       test('filterSlot.custom is counted, and its control keeps the home frame', async () => {

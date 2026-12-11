@@ -7,7 +7,8 @@ import type { KanbanCardProps, Move } from './contract'
 type MoveSpec<C extends string> = Exclude<KanbanCardProps<C>['move'], 'static'>
 
 /**
- * The ordered actions of one card: Move up and Move down where the index allows, one move per
+ * The ordered actions of one card: Move up and Move down where the index allows (none in a
+ * `sorted` column), one move per
  * other (enabled) column appending at its `count`, then the consumer's own `menu` entries. Every
  * move goes through `onMove` with the same `Move` a drop would produce.
  */
@@ -19,13 +20,13 @@ export function kanbanActions<C extends string>(
 ): { moves: Action[]; extras: Action[] } {
   const moves: Action[] = []
   if (move !== 'static') {
-    const { column, index, columns, onMove } = move
+    const { column, index, columns, onMove, sorted } = move
     const send = (to: C, at: number): (() => void) => {
       return () => onMove({ id, from: column.id, to, index: at } satisfies Move<C>)
     }
-    if (index > 0)
+    if (sorted !== true && index > 0)
       moves.push({ id: 'up', label: t('kanban.moveUp'), run: send(column.id, index - 1) })
-    if (index < column.count - 1)
+    if (sorted !== true && index < column.count - 1)
       moves.push({ id: 'down', label: t('kanban.moveDown'), run: send(column.id, index + 1) })
     for (const other of columns) {
       if (other.id === column.id || other.disabled === true) continue

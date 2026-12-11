@@ -340,6 +340,21 @@ layout('KanbanCard and Board', () => {
           expect(fit.card).toBeLessThanOrEqual(fit.row)
         })
 
+        test('six columns fit the board of a 1440 window with the rail open', async () => {
+          if (coarse) return
+          const page = await open(viewport, scheme)
+          const widths = await page.raw.$$eval(
+            '[data-testid="kb-six"] section[data-column]',
+            (els) => els.map((el) => el.getBoundingClientRect()),
+          )
+          expect(widths).toHaveLength(6)
+          const box = await page.raw.$eval('[data-testid="kb-six"]', (el) =>
+            el.getBoundingClientRect(),
+          )
+          expect(widths[5]!.right).toBeLessThanOrEqual(box.right + 0.5)
+          expect(widths[0]!.width).toBeGreaterThanOrEqual(176)
+        })
+
         test('the page does not scroll sideways', async () => {
           const page = await open(viewport, scheme)
           expectNoHorizontalOverflow(await page.horizontalOverflow(), 'cards-kanban', viewport)

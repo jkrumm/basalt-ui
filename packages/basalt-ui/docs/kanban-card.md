@@ -30,7 +30,7 @@ KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement
   status?: Verdict
   menu?: readonly Action[]  // Entries after the move rows the card always offers, so one entry is enough
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens its menu where the pointer is: the entries of its "..." button, then Open, Open in new tab and Copy link of its `href`; default true
-  move: "static" | { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; onMove: (m: Move<C>) => void; dragging?: boolean; }  // Required: no card exists without the non-drag path
+  move: "static" | { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; sorted?: boolean; onMove: (m: Move<C>) => void; dragging?: boolean; }  // Required: no card exists without the non-drag path
 ```
 
 `Action`, `CardChip`, `ColumnRef`, `KanbanCardProps`, `Move`, `Verdict` import from `basalt-ui/cards`: `import type { Action, CardChip, ColumnRef, KanbanCardProps, Move, Verdict } from 'basalt-ui/cards'`.

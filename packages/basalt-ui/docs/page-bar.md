@@ -15,7 +15,8 @@ page tabs, each a named view with an optional count and tone dot; on its end, in
 search, the controls (the filters), the connection indicator, the refresh button, the layout
 toggle, the view-settings button and the actions, the one primary last. One per `Page`; a second
 renders nothing and raises a dev warning, so nested layouts that each render a bar fail loudly
-instead of stacking two bands.
+instead of stacking two bands. Below the `regular` container tier the layout toggle is one button,
+the current layout's icon named by the toggle's `label`, whose menu holds the same choice.
 
 ## Signature
 

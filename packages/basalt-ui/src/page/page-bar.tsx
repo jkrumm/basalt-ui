@@ -13,7 +13,7 @@ import { ButtonGroup, InputGroup } from '../ui/control-group'
 import { Kbd } from '../ui/kbd'
 import { EntityTitle } from '../ui/entity'
 import { Input } from '../ui/input'
-import { Menu, MenuContent, MenuItem, MenuTrigger } from '../ui/menu'
+import { Menu, MenuContent, MenuItem, MenuRadioGroup, MenuRadioItem, MenuTrigger } from '../ui/menu'
 import { BAR_TITLE } from './bar-title'
 import { ConnectionIndicator } from './connection-indicator'
 import { FavoriteToggle } from './favorites'
@@ -404,35 +404,67 @@ function SearchBox({ search, className }: { search: PageSearch; className: strin
 
 /**
  * The view row's layout toggle: one icon per layout, named by its label. Below `@regular` it gives
- * its room to the tabs: a phone draws a table as cards whichever layout is set.
+ * its room to the tabs and is one button, the current layout's icon, with the choice in its menu.
  */
 function LayoutToggle<L extends string>({ layout }: { layout: PageLayout<L> }): ReactElement {
   const [value, set] = layout.state.useValue()
   // Pressed icon buttons on a tinted track, the look of `Segmented` without its toggle group in
   // the page barrel. One stays pressed: picking the pressed one again keeps it.
+  const Current = (layout.options.find((option) => option.value === value) ?? layout.options[0])
+    ?.icon
   return (
-    <fieldset
-      aria-label={layout.label}
-      data-slot="page-bar-layout"
-      className="m-0 hidden shrink-0 items-center gap-0.5 rounded-ctrl border-0 bg-accent p-0.5 @regular:inline-flex"
-    >
-      {layout.options.map(({ value: option, label, icon: Icon }) => (
-        <Button
-          key={option}
-          variant="ghost"
-          shape="icon"
-          aria-label={label}
-          aria-pressed={option === value}
-          title={label}
-          className="size-[calc(var(--basalt-ctl-h)-0.25rem)] rounded-chip text-muted-foreground hover:bg-transparent hover:text-foreground aria-pressed:bg-segment aria-pressed:text-foreground aria-pressed:shadow-raised forced-colors:border forced-colors:border-current forced-colors:aria-pressed:border-2"
-          onClick={() => {
-            set(option)
-          }}
+    <>
+      <Menu>
+        <MenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              shape="icon"
+              aria-label={layout.label}
+              className="@regular:hidden"
+            />
+          }
         >
-          <Icon className="size-icon" aria-hidden="true" />
-        </Button>
-      ))}
-    </fieldset>
+          {Current !== undefined && <Current className="size-icon" aria-hidden="true" />}
+        </MenuTrigger>
+        <MenuContent>
+          <MenuRadioGroup
+            value={value}
+            onValueChange={(next) => {
+              set(next as L)
+            }}
+          >
+            {layout.options.map(({ value: option, label }) => (
+              <MenuRadioItem key={option} value={option}>
+                {label}
+              </MenuRadioItem>
+            ))}
+          </MenuRadioGroup>
+        </MenuContent>
+      </Menu>
+      <fieldset
+        aria-label={layout.label}
+        data-slot="page-bar-layout"
+        className="m-0 hidden shrink-0 items-center gap-0.5 rounded-ctrl border-0 bg-accent p-0.5 @regular:inline-flex"
+      >
+        {layout.options.map(({ value: option, label, icon: Icon }) => (
+          <Button
+            key={option}
+            variant="ghost"
+            shape="icon"
+            aria-label={label}
+            aria-pressed={option === value}
+            title={label}
+            className="size-[calc(var(--basalt-ctl-h)-0.25rem)] rounded-chip text-muted-foreground hover:bg-transparent hover:text-foreground aria-pressed:bg-segment aria-pressed:text-foreground aria-pressed:shadow-raised forced-colors:border forced-colors:border-current forced-colors:aria-pressed:border-2"
+            onClick={() => {
+              set(option)
+            }}
+          >
+            <Icon className="size-icon" aria-hidden="true" />
+          </Button>
+        ))}
+      </fieldset>
+    </>
   )
 }
 
@@ -457,13 +489,14 @@ function SettingsButton({ settings }: { settings: PageSettings }): ReactElement 
  * search, the controls (the filters), the connection indicator, the refresh button, the layout
  * toggle, the view-settings button and the actions, the one primary last. One per `Page`; a second
  * renders nothing and raises a dev warning, so nested layouts that each render a bar fail loudly
- * instead of stacking two bands.
+ * instead of stacking two bands. Below the `regular` container tier the layout toggle is one button,
+ * the current layout's icon named by the toggle's `label`, whose menu holds the same choice.
  *
  * The row is one line at every container tier: the tabs scroll sideways, the filters fold (`+N`, or
  * one `Filter` trigger for three or more), action labels become icons and secondary actions move to
  * the More menu below `@wide`, the search takes a line of its own under the band below `@wide`
  * (it scrolls away, so the sticky band stays one line tall), and below
- * `@regular` the layout toggle steps aside.
+ * `@regular` the layout toggle folds into one button.
  *
  * Where it renders follows the context, never a prop. Under an `AppShell` `title` claims the
  * breadcrumb strip's leaf (`parent` the last ancestor before it, a link through the provider's `link` for a

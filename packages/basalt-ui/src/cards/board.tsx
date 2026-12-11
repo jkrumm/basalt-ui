@@ -90,6 +90,12 @@ export type BoardProps<C extends string, T extends { id: string; title: string }
         onMove(move: Move<C>): void
         /** The drag engine: `drag` from `basalt-ui/ui/sortable-list`. Without it the menu moves cards. */
         drag?: DragLike | undefined
+        /**
+         * The app keeps every cell in its own order (a date, a priority): a card moves between
+         * columns only. No Move up or Move down, no drop inside a card's own column, and a dropped
+         * card takes the place the app's order gives it.
+         */
+        sorted?: boolean | undefined
       }
     | {
         /** A read-only board: no drag, no move in a card's menu, no `onMove`. */
@@ -98,6 +104,7 @@ export type BoardProps<C extends string, T extends { id: string; title: string }
         card(item: T, move: 'static'): ReactElement
         onMove?: never
         drag?: never
+        sorted?: never
       }
   )
 
@@ -153,13 +160,14 @@ export function applyMove<C extends string, T extends { id: string }>(
  * no drag, no move in a menu and no `onMove`. A card held near the edge of the board, of a column or of the window scrolls it. While a card is dragged it stays in place at 40 %, a tilted copy follows the pointer, the
  * column under it takes a brand border and a line marks the slot. Each move is said in a polite
  * live region and focus goes back to the moved card's menu. From the regular container tier the
- * columns share the board's width, each 12 to 18 rem; where they still do not fit they scroll
- * sideways in one region whose clipped edge fades. Below the regular tier only `active` shows.
+ * columns share the board's width, each 12 to 18 rem (11 from five columns on); where they still
+ * do not fit they scroll sideways in one region whose clipped edge fades. Below the regular tier only `active` shows.
  * With `rows` and `rowOf` it draws swimlanes: the column headers once, then per row a header that
  * folds it and a cell per column. A card's menu, its drag and `index` stay inside its own row and
  * cell. `virtual` is not combined with `rows`. With `layout="matrix"` and `axes` the four columns
  * are a two by two grid: each cell scrolls inside its own height, the axis labels sit above and
- * left of the grid, and nothing scrolls sideways.
+ * left of the grid, and nothing scrolls sideways. `sorted` says the app orders every cell: a card's
+ * menu lists column moves only, a drop inside its own column does nothing and no slot line is drawn.
  *
  * @useWhen work items sit in states read as columns: a pipeline or an issue flow, moved by the user or (move="static") by the system
  * @neverWhen the items are rows to compare (use DataTable) or the states are few and read as one list (a grouped list)
@@ -174,6 +182,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
 ): ReactElement {
   const { label, columns, items, active, onActiveChange, virtual, rows, rowOf } = props
   const drag = props.move === 'static' ? undefined : props.drag
+  const sorted = props.move !== 'static' && props.sorted === true
   const axes = props.layout === 'matrix' ? props.axes : undefined
   const matrix = axes !== undefined
   const t = useMessages(kanban)
@@ -224,7 +233,12 @@ export function Board<C extends string, T extends { id: string; title: string }>
     const column = document.querySelector<HTMLElement>(at)
     if (column !== null && getComputedStyle(column).display === 'none') pick(move.to)
     const count = move.from === move.to ? target.count : target.count + 1
-    setSaid(t('kanban.moved', card.title, target.label, move.index + 1, count))
+    // A sorted column places the card itself, so no position is said.
+    setSaid(
+      sorted
+        ? t('kanban.movedTo', card.title, target.label)
+        : t('kanban.moved', card.title, target.label, move.index + 1, count),
+    )
     setMoved({ id: move.id, to: move.to, index: move.index })
   }
 
@@ -238,7 +252,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
       const from = source['column'] as C
       const to = target?.['column'] as C | undefined
       const row = source['row'] as string | undefined
-      if (to === undefined || target?.['row'] !== row) return
+      if (to === undefined || target?.['row'] !== row || (sorted && from === to)) return
       const own = from === to ? Number(source['index']) : -1
       const index =
         target?.['id'] === undefined || edge === null
@@ -275,9 +289,11 @@ export function Board<C extends string, T extends { id: string; title: string }>
       const menu = root.current?.querySelector<HTMLElement>(at) ?? null
       const column = menu?.closest<HTMLElement>('[data-slot="board-column"]') ?? null
       // The move has landed once the card sits at its index: a parent may apply it after a round trip.
+      // A sorted column has no promised index: being in the column is landing.
       const landed =
+        sorted ||
         menu?.closest<HTMLElement>('[data-slot="board-item"]')?.dataset['index'] ===
-        String(moved.index)
+          String(moved.index)
       const ready =
         menu !== null &&
         landed &&
@@ -293,12 +309,15 @@ export function Board<C extends string, T extends { id: string; title: string }>
     }
     focus()
     return () => cancelAnimationFrame(frame)
-  }, [moved, items])
+  }, [moved, items, sorted])
 
   const keepOf = (col: C): number | undefined => {
     const held = dragId === null ? -1 : items[col].findIndex((item) => item.id === dragId)
     if (held >= 0) return held
-    return moved?.to === col ? moved.index : undefined
+    if (moved?.to !== col) return undefined
+    if (!sorted) return moved.index
+    const at = items[col].findIndex((item) => item.id === moved.id)
+    return at < 0 ? undefined : at
   }
 
   // One column's cards in one row, or the whole column: what a card's `index` counts.
@@ -322,7 +341,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
           last={index === cards.length - 1}
           scope={scope}
           drag={drag}
-          droppable={col.disabled !== true && mine}
+          droppable={!sorted && col.disabled !== true && mine}
         >
           {draw(item, {
             column,
@@ -330,6 +349,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
             columns: refs,
             onMove: send,
             dragging: item.id === dragId,
+            ...(sorted && { sorted }),
           })}
         </BoardItem>
       )
