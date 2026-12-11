@@ -339,7 +339,7 @@ astro-matrix-run:
 	case "$$ASTRO_PARTS" in all) site=1 ;; none) measure="" ;; *) parts="--parts $$ASTRO_PARTS" ;; esac; \
 	if [ -n "$$measure" ]; then \
 		bun --filter @basalt-ui/playground-astro build || exit $$?; \
-		steps="bun apps/playground-astro/scripts/measure.ts $$parts && bun apps/playground-astro/scripts/matrix.ts $(if $(filter 1,$(UPDATE)),--update $(if $(REASON),--reason \"\$$MATRIX_REASON\"))"; \
+		steps="bun apps/playground-astro/scripts/interaction-check.ts && bun apps/playground-astro/scripts/measure.ts $$parts && bun apps/playground-astro/scripts/matrix.ts $(if $(filter 1,$(UPDATE)),--update $(if $(REASON),--reason \"\$$MATRIX_REASON\"))"; \
 	fi; \
 	if [ "$$site" = 1 ]; then \
 		bun --filter @basalt-ui/playground-astro build:site || exit $$?; \
