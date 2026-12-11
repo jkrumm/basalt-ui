@@ -1,0 +1,4 @@
+{
+  "by": 6,
+  "reason": "SiteHero wide title adds max-w-[34ch] to the shared static CSS: +6 B gzip per page (CI measured 53429 against 53423)"
+}
