@@ -34,6 +34,28 @@ test.skipIf(unbuilt)("every icon and manifest a built page links exists in dist"
   expect(missing).toEqual([]);
 });
 
+test.skipIf(unbuilt)("every indexable page names a share image of its own that exists", () => {
+  const images: string[] = [];
+  const bytes = new Set<string>();
+  const missing: string[] = [];
+  for (const page of pages()) {
+    const html = readFileSync(page, "utf8");
+    if (/<meta name="robots" content="[^"]*noindex/.test(html)) continue;
+    const url = /<meta property="og:image" content="([^"]*)"/.exec(html)?.[1];
+    const file = url === undefined ? undefined : join(dist, new URL(url).pathname);
+    if (file === undefined || !existsSync(file)) {
+      missing.push(`${relative(dist, page)}: ${url ?? "no og:image"}`);
+      continue;
+    }
+    images.push(file);
+    bytes.add(readFileSync(file).toString("base64"));
+  }
+  expect(missing).toEqual([]);
+  expect(images.length).toBeGreaterThan(0);
+  expect(new Set(images).size).toBe(images.length);
+  expect(bytes.size).toBe(images.length);
+});
+
 /** Where a link leads inside the site: the file nginx serves and the anchor, or null for another host. */
 function broken(page: string, href: string): string | null {
   if (/^(mailto:|data:|https?:)/.test(href)) {

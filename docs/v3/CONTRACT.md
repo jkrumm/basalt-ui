@@ -74,7 +74,7 @@ One import path per symbol; `basalt-ui/core/rich-tooltip` is the one ejected `to
 | `basalt-ui/testing` | build-tooling | `@axe-core/playwright` |
 | `basalt-ui/theme-script` | build-tooling | none |
 | `basalt-ui/static` | ui | `react` |
-| `basalt-ui/astro` | build-tooling | `@astrojs/react`, `@tailwindcss/vite`, `astro`, `tailwindcss` |
+| `basalt-ui/astro` | build-tooling | `@astrojs/react`, `@resvg/resvg-js`, `@tailwindcss/vite`, `astro`, `satori`, `tailwindcss` |
 | `basalt-ui/tokens.css` | non-js-asset | none |
 | `basalt-ui/typography.css` | non-js-asset | none |
 | `basalt-ui/prose.css` | non-js-asset | none |
