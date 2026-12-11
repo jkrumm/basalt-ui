@@ -111,10 +111,7 @@ The user validates running apps manually — don't start dev servers.
 
 ## Deploy
 
-The marketing/docs site (basalt-ui.com) deploys continuously on every push to `master` via RollHook
-(`.github/workflows/deploy.yml`); `make deploy` is a no-op that prints `deployed by CI on push`. npm
-publishing is NOT a deploy — it is the release process (`make release`, below), gated by
-`scripts/release.sh`.
+The marketing/docs site (basalt-ui.com) deploys via RollHook (`.github/workflows/deploy.yml`) on a master push that touches `apps/marketing/**` or that workflow. A push that touches only what the image also bakes (`apps/playground`, `packages/basalt-ui`, the root `package.json`, `bun.lock`, `tsconfig*.json`, every workspace `package.json`) or the build context (`.dockerignore`) needs `gh workflow run deploy.yml`. `make deploy` is a no-op. npm publishing is NOT a deploy — it is the release process (`make release`, below), gated by `scripts/release.sh`.
 
 ## Verify & Monitor
 

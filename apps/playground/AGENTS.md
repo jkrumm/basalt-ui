@@ -18,6 +18,6 @@ Refreshed by `basalt-ui sync`, profile `app`. Edit `DESIGN.md`, not this block.
 
 ## The playground
 
-It is public at basalt-ui.com/demo: `apps/marketing/Dockerfile` builds it with `PLAYGROUND_BASE=/demo/`, so a URL the app writes itself starts at `import.meta.env.BASE_URL`. The site deploys on `apps/marketing/**` alone, so a playground change reaches the demo with the next deploy, and no pull request job builds the image: after a Dockerfile or build change, run `make marketing-image`.
+It is public at basalt-ui.com/demo: `apps/marketing/Dockerfile` builds it with `PLAYGROUND_BASE=/demo/`, so a URL the app writes itself starts at `import.meta.env.BASE_URL`. The site deploys on `apps/marketing/**` alone, so a playground change reaches the demo only with the next deploy: a playground-only push needs `gh workflow run deploy.yml` (AGENTS.md § Deploy). No pull request job builds the image: after a Dockerfile or build change, run `make marketing-image`.
 
 Before adding, moving or deleting a page, Read `src/AGENTS.md`: where each kind goes, and the names that fail when a route goes.
