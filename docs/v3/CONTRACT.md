@@ -33,7 +33,7 @@ A subpath is one `src/` top-level directory, one peer class and one Tailwind `@s
 another composite that is not on the line above fails `gen-contract.test.ts`, which scans the imports of every
 composite directory. **Declared L1 exception:** `src/core/list` (the option model behind `Select`, `Combobox` and the command palette) imports
 `@base-ui/react`, cva and `ui/avatar`, because an ejected `select` or `combobox` seed may import only `../core/<path>`,
-`../tokens` and `./<sibling>`. **Declared L1 exception:** `src/core/action-menu-items.tsx` (the menu rows of the one `Action` shape) imports `ui/menu`, so `@base-ui/react`, because the table's, the cards' and the page's menus share it and no composite imports another sideways. No other `src/core` module imports a package beyond react. `charts` and `tokens` import no UI library; `src/charts/host.tsx` is the only importer of
+`../tokens` and `./<sibling>`. **Declared L1 exception:** `src/core/action-menu-items.tsx` (the menu rows of the one `Action` shape) imports `ui/menu`, so `@base-ui/react`, because the table's, the cards' and the page's menus share it and no composite imports another sideways. **Declared L1 exception:** `src/core/rich-tooltip-popup.tsx` (the popup of `RichTooltip`) imports `@base-ui/react` and `ui/tooltip`: a bundler loads it on intent only as a module of its own, and a `tooltip` seed reaches it through `../core/`. No other `src/core` module imports a package beyond react. `charts` and `tokens` import no UI library; `src/charts/host.tsx` is the only importer of
 `@tanstack/charts/react`. Ports (`src/core/ports.ts`) replace sideways imports between composites.
 
 ## 2. Subpaths and peers
@@ -41,7 +41,7 @@ composite directory. **Declared L1 exception:** `src/core/list` (the option mode
 Every published subpath, its layer and its optional peers, from `src/surfaces.ts`. No peer is required: a consumer
 installs the framework it builds on, the engines are `dependencies` of the package and in no row, and `basalt()` and
 `doctor` name a missing peer. A public type is importable from a published entry, never from `basalt-ui/core/*` alone.
-One import path per symbol. The generated docs under `node_modules/basalt-ui/docs/` and `llms.txt` carry each export.
+One import path per symbol; `basalt-ui/core/rich-tooltip` is the one ejected `tooltip` copies use, an app takes `RichTooltip` from `ui/tooltip`. The generated docs under `node_modules/basalt-ui/docs/` and `llms.txt` carry each export.
 
 <!-- generated:subpaths -->
 | Subpath | Layer | Optional peers |
