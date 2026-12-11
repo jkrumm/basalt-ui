@@ -27,8 +27,8 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
 - `/docs/*` is Starlight (`src/content/docs/docs/`), themed by `basalt-ui/starlight.css` in
   `customCss`. `src/components/starlight/` overrides `Head` (fonts, `HeadIcons`), `ThemeProvider` (basalt's scheme
   script) and `ThemeSelect` (basalt's `ThemeSwitch`), so docs and site share one stored scheme.
-- `src/components/HeadIcons.astro` holds the icon links and the theme-color pair of both heads; the pair
-  comes from `src/lib/tokens.json`, which `basalt-ui sync` writes (never edit it).
+- `src/components/HeadIcons.astro` holds the `.ico` and touch-icon links and the theme-color pair of both
+  heads (`favicon.svg` is linked by `Layout.astro` and by Starlight itself); the pair comes from `src/lib/tokens.json`, which `basalt-ui sync` writes (never edit it).
 - `/guides/*` are the `guides` collection (`src/content.config.ts`: a glob over `src/guides/*.mdx`, front matter
   `title`, `description`, `date`, `order`). Adding a guide is adding one MDX file: `pages/guides/[...slug].astro` renders it
   in `SiteArticle` with `SiteNav` as the sidebar, the headings as the TOC, the reading time and the pager from the
