@@ -81,7 +81,7 @@ export type CaptureInput = {
   site?: boolean | 'detect'
   /** Drains the proxied calls that failed since the last read (401/403, no answer). */
   apiProblems?: () => string[]
-  /** The routes that sell: each is scrolled through before its full-page shot. */
+  /** `--landing`'s routes (absent: `/` of a content round): walked before the full page, shot at both first screens. */
   landing?: readonly string[]
   /** On a page with no anchor, tag each large card and table as one. */
   autoAnchors?: boolean
@@ -1002,6 +1002,10 @@ async function captureFold(args: Visit): Promise<ShotRecord[]> {
   return c.shots
 }
 
+/** A route that sells: named by `--landing`, else `/` of a content round. */
+const sells = (input: CaptureInput, route: string, content: boolean): boolean =>
+  input.landing ? input.landing.includes(route) : content && route === '/'
+
 /** The first screen a viewport stands for: 1440×900, or 390×844 on a phone, whatever the round's own sizes. */
 const foldSpecs = (viewports: readonly ViewportSpec[]): ViewportSpec[] => [
   ...new Set(viewports.map((v) => (v.mobile ? VIEWPORT_SPECS.mobile : VIEWPORT_SPECS.desktop))),
@@ -1033,7 +1037,7 @@ async function capturePage(args: Visit): Promise<PageRun> {
       `[shot] ${route}: ${c.facts.capped} more sibling cards are not cropped (six per grid); the full-page shot holds them`,
     )
   if (input.states.includes('rest')) {
-    if (input.landing?.includes(route)) await c.page.evaluate(walkPageInPage, undefined)
+    if (sells(input, route, c.site === true)) await c.page.evaluate(walkPageInPage, undefined)
     await attempt(c, PAGE_ANCHOR, 'rest', (path) => fullPage(c, path))
   }
   flagProblems(c)
@@ -1190,11 +1194,18 @@ export async function capture(
         }
       })
     if (!input.states.includes('rest')) continue
-    for (const spec of foldSpecs(input.viewports))
+    const declared = foldSpecs(input.viewports)
+    // A page that sells is scored on both first screens, whatever the round declares.
+    for (const spec of [VIEWPORT_SPECS.desktop, VIEWPORT_SPECS.mobile]) {
+      const routes = input.routes.filter(
+        (route) => declared.includes(spec) || sells(input, route, input.site === true),
+      )
+      if (routes.length === 0) continue
       await inContext(scheme, spec, async (page) => {
-        for (const route of input.routes)
+        for (const route of routes)
           out.shots.push(...(await captureFold({ page, input, route, scheme, spec })))
       })
+    }
   }
   const same = new Set(contents.values()).size === 1
   if (input.routes.length > 1 && contents.size === new Set(input.routes).size && same)

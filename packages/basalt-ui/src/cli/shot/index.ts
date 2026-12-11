@@ -309,7 +309,7 @@ export async function shot(
           networkIdle: args.networkIdle,
           site: args.site,
           autoAnchors: args.autoAnchors,
-          landing: args.landing ?? ['/'],
+          ...(args.landing && { landing: args.landing }),
           ...(proxy && { apiProblems: proxy.drain }),
           log,
         })

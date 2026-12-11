@@ -188,7 +188,7 @@ export const USAGE =
   '  reviewer subagent and so to its model provider: point --api at staging or synthetic data when the\n' +
   "  app holds other people's data. [--landing </,/route>] names the pages that sell (default / on a content round):\n" +
   '  metrics.json records them and the site reviewer scores them by the landing rubric. Each route also gets one first-screen\n' +
-  "  crop per scheme (_fold): 1440x900, and 390x844 for a phone viewport, whatever the round's own sizes. Example:\n" +
+  '  crop per scheme (_fold): 1440x900, and 390x844 for a phone viewport (always both on a landing route). Example:\n' +
   '    basalt-ui shot /overview --dist dist --api /api=https://app.example.com \\\n' +
   '      --local-storage auth-token=@env:APP_TOKEN --header authorization=@env:APP_BEARER --auto-anchors\n\n' +
   'shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir|file.tsx>] [--verdict <file>]\n' +
