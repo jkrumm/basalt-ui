@@ -52,8 +52,9 @@ its own, and a library build (build.lib) is left alone.
 Every run it rewrites <root>/.basalt/sources.css (gitignored) when its bytes change:
   @source "<basalt-ui>/<dir>"           per reached subpath: the imports scanned from this
                                        root and from the workspace libraries it depends on
-                                       (linked packages outside node_modules), closed over declared edges, composite -> primitive
-                                       and primitive -> sibling imports of the installed package
+                                       (linked packages outside node_modules) and from the installed
+                                       packages composing basalt-ui (below), closed over declared edges,
+                                       composite -> primitive and primitive -> sibling imports
   @source not "<basalt-ui>/ui/<name>.*" per shipped primitive not reached, and per ejected one
                                        (its local file is the app's own source)
   @source not "../.stylelintrc.basalt.json" and the oxlint preset: the placed presets at the root,
@@ -65,10 +66,15 @@ appended (the tier sheet: cards below the phone width, in @layer basalt.table), 
 import of its own. A module that already imports the sheet, and anything under node_modules, is left
 alone. Without basalt() the app imports basalt-ui/table.css itself.
 
-Prose sheet: a module of the app that imports Prose from basalt-ui/page gets \`import 'basalt-ui/prose.css'\`
-appended, so the stock stylesheet (basalt-ui/tailwind.css) styles .basalt-prose with no import of its own.
-A module that already imports the sheet, and anything under node_modules, is left alone. Without basalt()
-the app imports basalt-ui/prose.css itself.
+Prose sheet: a module of the app that imports Prose or ArticleLayout from basalt-ui/page gets
+\`import 'basalt-ui/prose.css'\` appended, so the stock stylesheet (basalt-ui/tailwind.css) styles
+.basalt-prose with no import of its own. A module that already imports the sheet, and anything under
+node_modules, is left alone. Without basalt() the app imports basalt-ui/prose.css itself.
+
+Installed packages: a dependency under node_modules whose peerDependencies name basalt-ui (and such
+dependencies of its own) is read for what it imports from basalt-ui. Those subpaths enter sources.css,
+and an app module importing the package gets the table and prose sheets they need. The peer gate
+stays on the app's own imports.
 
 The head (transformIndexHtml), replacing 2.x basaltAppPlugin:
   <meta charset> hoisted first, a viewport meta when the shell has none, the theme script from

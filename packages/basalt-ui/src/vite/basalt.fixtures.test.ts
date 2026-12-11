@@ -113,6 +113,58 @@ describe('prose sheet', () => {
   })
 })
 
+/** `vault-view` under node_modules: it renders basalt parts, the app only imports it. */
+const installView = (app: App, manifest: Record<string, unknown>): void => {
+  const dir = join(app.dir, 'node_modules/vault-view')
+  mkdirSync(join(dir, 'dist'), { recursive: true })
+  writeFileSync(
+    join(dir, 'package.json'),
+    JSON.stringify({
+      name: 'vault-view',
+      type: 'module',
+      exports: './dist/index.js',
+      ...manifest,
+    }),
+  )
+  writeFileSync(
+    join(dir, 'dist/index.js'),
+    "import { Prose as ArticleLayout } from 'basalt-ui/page'\nimport * as cards from 'basalt-ui/cards'\nexport const NoteView = [ArticleLayout, cards]\n",
+  )
+  writeFileSync(join(app.dir, 'package.json'), '{ "dependencies": { "vault-view": "1.0.0" } }')
+  writeFileSync(
+    join(app.dir, 'src/main.tsx'),
+    "import { NoteView } from 'vault-view'\nconsole.log(NoteView)\n",
+  )
+}
+
+const builtCss = async (app: App): Promise<string> => {
+  const out = (await build(config(app, { build: { write: false } }))) as {
+    output: { fileName: string; source?: string | Uint8Array }[]
+  }
+  return out.output
+    .filter((file) => file.fileName.endsWith('.css'))
+    .map((file) => String(file.source))
+    .join('\n')
+}
+
+describe('an installed package composing basalt-ui', () => {
+  it('builds with its content classes and the prose sheet, with no import from the app', async () => {
+    const app = makeApp('prose')
+    installView(app, { peerDependencies: { 'basalt-ui': '^3.0.0' } })
+    expect(await builtCss(app)).toContain('.basalt-prose h3')
+    const sources = read(app.dir, '.basalt/sources.css')
+    expect(sources).toContain('@source "../node_modules/basalt-ui/src/cards";')
+    expect(sources).toContain('@source "../node_modules/basalt-ui/src/page";')
+  })
+
+  it('is not read without the basalt-ui peer', async () => {
+    const app = makeApp('prose')
+    installView(app, {})
+    expect(await builtCss(app)).not.toContain('.basalt-prose h3')
+    expect(read(app.dir, '.basalt/sources.css')).not.toContain('basalt-ui/src/cards')
+  })
+})
+
 describe('seed gate', () => {
   it('an unchanged digest builds; a bumped one fails naming basalt-ui sync', async () => {
     const app = makeApp('parts')

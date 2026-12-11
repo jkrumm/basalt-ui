@@ -12,6 +12,8 @@
  *   so the table tiers (cards below the phone width) need no second import from the app.
  * - A module that imports the prose part from `basalt-ui/page` gets `import 'basalt-ui/prose.css'` appended,
  *   so the stock stylesheet styles it with no second import.
+ * - An installed package that declares basalt-ui as a peer is read for its basalt-ui imports: they
+ *   enter sources.css, and an app module importing it gets the sheets they need.
  * - It regenerates `<root>/.basalt/sources.css` each run.
  * - It owns the head: the theme script, the theme-color pair and, with an app config, the manifest.
  */
@@ -23,11 +25,21 @@ import { peerAddLine } from '../cli/peers'
 import { ALLOTMENT } from './allotment'
 import { appEjects, staleEjects } from './ejects'
 import type { AppEjects } from './ejects'
-import { appClosure, hasPackage, installedPackage, requiredPeers } from './graph'
+import {
+  closureOf,
+  hasPackage,
+  installedConsumers,
+  installedPackage,
+  packageGraph,
+  requiredPeers,
+  scanImports,
+} from './graph'
+import type { InstalledConsumer } from './graph'
 import { headPlugin, serviceWorkerPlugins } from './head'
 import type { HeadOptions } from './head'
 import { shellWorkerPlugin } from './shell-worker'
 import { renderAppSources, writeSources } from './sources'
+import { withInstalledSheets } from './installed-sheets'
 import { withProseSheet } from './prose-sheet'
 import { withTableSheet } from './table-sheet'
 
@@ -170,6 +182,7 @@ function staleSeedsMessage(stale: AppEjects['ejected'], where: string): string {
 export function basalt(options: BasaltOptions = {}): PluginOption[] {
   let root = process.cwd()
   let ejects: AppEjects = { installRoot: null, ejected: [] }
+  let installed: InstalledConsumer[] = []
 
   const main: Plugin = {
     name: 'basalt',
@@ -187,15 +200,22 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
     },
     transform(code, id) {
       const tiers = withTableSheet(code, id) ?? code
-      const next = withProseSheet(tiers, id) ?? tiers
+      const prose = withProseSheet(tiers, id) ?? tiers
+      const next = withInstalledSheets(prose, id, installed) ?? prose
       return next === code ? null : { code: next, map: null }
     },
     buildStart() {
       const pkgRoot = installedPackage(root)
-      const closure = appClosure(root, pkgRoot)
+      const graph = packageGraph(pkgRoot)
+      const own = scanImports(root)
+      installed = installedConsumers(root)
+      const closure = closureOf([...own, ...installed.flatMap((c) => c.imports)], graph)
 
+      // The app's own imports only: a package's unused entry must not demand its peers.
       const missing = new Map(
-        [...requiredPeers(closure)].filter(([peer]) => !hasPackage(root, peer)).toSorted(),
+        [...requiredPeers(closureOf(own, graph))]
+          .filter(([peer]) => !hasPackage(root, peer))
+          .toSorted(),
       )
       if (missing.size > 0) this.error(missingPeersMessage(missing, pkgRoot, root))
 

@@ -9,6 +9,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { ALLOTMENT } from './allotment'
+import { sheetsOf } from './installed-sheets'
 
 /** `basalt-ui`, `basalt-ui/cards`, `basalt-ui/ui/button`, quoted after `from`, `import` or `import(`. */
 const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(basalt-ui(?:\/[\w./*-]+)?)\1/g
@@ -55,6 +56,9 @@ export function hasPackage(from: string, peer: string): boolean {
     dir = up
   }
 }
+
+/** An installed package ships its code under `dist`, so only its own dependencies are left out. */
+const SKIP_INSTALLED = new Set(['node_modules', '.git'])
 
 function walk(dir: string, out: string[], skip: ReadonlySet<string>): string[] {
   let entries: string[]
@@ -106,19 +110,23 @@ function manifestDir(from: string): string {
   }
 }
 
-/** The dependency names a `package.json` declares; empty when it has none or is unreadable. */
-function declaredDependencies(dir: string): string[] {
+type Manifest = Record<string, Record<string, string> | undefined>
+
+function readManifest(dir: string): Manifest {
   try {
-    const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as Record<
-      string,
-      Record<string, string> | undefined
-    >
-    return ['dependencies', 'devDependencies', 'peerDependencies'].flatMap((key) =>
-      Object.keys(pkg[key] ?? {}),
-    )
+    return JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as Manifest
   } catch {
-    return []
+    return {}
   }
+}
+
+const SHIPPED_FIELDS = ['dependencies', 'peerDependencies'] as const
+const DECLARED_FIELDS = [...SHIPPED_FIELDS, 'devDependencies'] as const
+
+/** The dependency names a `package.json` declares; empty when it has none or is unreadable. */
+function declaredDependencies(dir: string, fields: readonly string[] = DECLARED_FIELDS): string[] {
+  const pkg = readManifest(dir)
+  return fields.flatMap((key) => Object.keys(pkg[key] ?? {}))
 }
 
 /**
@@ -144,22 +152,76 @@ export function workspaceLibraries(root: string): string[] {
   return libraries.toSorted()
 }
 
+/** The gated `basalt-ui` subpaths the code imports. */
+function gatedImports(text: string): string[] {
+  if (!text.includes('basalt-ui')) return []
+  return [...text.matchAll(SPECIFIER)].flatMap(
+    ([, , specifier]) => subpathOf(specifier ?? '') ?? [],
+  )
+}
+
 /**
  * Every gated `basalt-ui` subpath the app's own source and the source of the workspace libraries it
  * depends on import, sorted: a library's parts need their utilities in the app's stylesheet too.
  */
 export function scanImports(root: string): string[] {
-  const found = new Set<string>()
   const files = [root, ...workspaceLibraries(root)].flatMap((dir) => walk(dir, [], SKIP_DIRS))
-  for (const file of files) {
-    const text = readFileSync(file, 'utf8')
-    if (!text.includes('basalt-ui')) continue
-    for (const [, , specifier] of text.matchAll(SPECIFIER)) {
-      const key = subpathOf(specifier ?? '')
-      if (key !== null) found.add(key)
+  const found = new Set(files.flatMap((file) => gatedImports(readFileSync(file, 'utf8'))))
+  return [...found].toSorted()
+}
+
+/** An installed package that declares `basalt-ui` as a peer, as the app imports it. */
+export type InstalledConsumer = {
+  name: string
+  /** The gated subpaths its files import. */
+  imports: string[]
+  /** The sheets those imports need beside the stock stylesheet. */
+  sheets: string[]
+}
+
+/** The directory of `name` as seen from `from` when it is an npm copy composing basalt-ui, else null. */
+function installedConsumer(from: string, name: string): string | null {
+  if (name === 'basalt-ui') return null
+  const dir = resolveDependency(from, name)
+  if (dir === null || !dir.split(sep).includes('node_modules')) return null
+  return readManifest(dir)['peerDependencies']?.['basalt-ui'] === undefined ? null : dir
+}
+
+/** What the package at `entry` and the consumers it depends on import. */
+function readConsumer(name: string, entry: string): InstalledConsumer {
+  const imports = new Set<string>()
+  const sheets = new Set<string>()
+  const dirs = new Set([entry])
+  // A Set's iterator visits what the loop adds: the walk over the package's own consumers.
+  for (const dir of dirs) {
+    for (const file of walk(dir, [], SKIP_INSTALLED)) {
+      const text = readFileSync(file, 'utf8')
+      for (const key of gatedImports(text)) imports.add(key)
+      for (const sheet of sheetsOf(text)) sheets.add(sheet)
+    }
+    for (const dependency of declaredDependencies(dir, SHIPPED_FIELDS)) {
+      const next = installedConsumer(dir, dependency)
+      if (next !== null) dirs.add(next)
     }
   }
-  return [...found].toSorted()
+  return { name, imports: [...imports].toSorted(), sheets: [...sheets].toSorted() }
+}
+
+/**
+ * The installed packages composing basalt-ui that the app and its workspace libraries depend on.
+ * Their files are never transformed and Tailwind scans none of what they import, so `basalt()` reads
+ * them for the content classes and the sheets.
+ */
+export function installedConsumers(root: string): InstalledConsumer[] {
+  const found = new Map<string, InstalledConsumer>()
+  for (const from of [manifestDir(root), ...workspaceLibraries(root)]) {
+    for (const name of declaredDependencies(from)) {
+      if (found.has(name)) continue
+      const dir = installedConsumer(from, name)
+      if (dir !== null) found.set(name, readConsumer(name, dir))
+    }
+  }
+  return [...found.values()]
 }
 
 /** Where the installed package keeps compiled output for `dir`: `dist/<dir>`, else `src/<dir>`. */
@@ -233,9 +295,10 @@ export type Closure = {
   primitives: string[]
 }
 
-/** What an app reaches: its own imports (a scan of `appRoot`) closed over the installed package's graph. */
+/** What an app reaches: its own imports and those of the packages composing basalt-ui, closed over the installed package's graph. */
 export function appClosure(appRoot: string, pkgRoot: string): Closure {
-  return closureOf(scanImports(appRoot), packageGraph(pkgRoot))
+  const installed = installedConsumers(appRoot).flatMap((consumer) => consumer.imports)
+  return closureOf([...scanImports(appRoot), ...installed], packageGraph(pkgRoot))
 }
 
 /** Everything the imported subpaths reach: declared edges, composite -> primitive, sibling imports. */
