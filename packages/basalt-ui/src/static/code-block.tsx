@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { pickDataAttributes } from '../common/props'
 import { FILLED_ACTION } from './blocks'
 import { Glyph } from './glyphs'
 import { ACTION_BUTTON, CODE_CAPTION, CODE_FRAME, COPY_BUTTON } from './markup'
@@ -20,6 +21,8 @@ export type SiteCodeBlockProps = {
   /** A caption above the block: a file name, a language. */
   caption?: Slot
   className?: string
+  /** `data-*` attributes go on the copy button, an analytics hook such as `data-umami-event`. */
+  [attribute: `data-${string}`]: string | undefined
 }
 
 /**
@@ -45,7 +48,9 @@ export function SiteCodeBlock({
   action,
   caption,
   className,
+  ...rest
 }: SiteCodeBlockProps): ReactElement {
+  const data = pickDataAttributes(rest)
   return (
     <figure
       data-slot="code-block"
@@ -57,6 +62,7 @@ export function SiteCodeBlock({
       {action === undefined ? (
         <button
           type="button"
+          {...data}
           data-basalt-copy=""
           aria-label={copyLabel}
           data-copied-label={copiedLabel}
@@ -73,6 +79,7 @@ export function SiteCodeBlock({
         <div className="px-4 pb-4">
           <button
             type="button"
+            {...data}
             data-basalt-copy=""
             data-copied-label={copiedLabel}
             className={cn(ACTION_BUTTON, FILLED_ACTION)}

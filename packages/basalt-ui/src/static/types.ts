@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react'
 
-/** One link of a site's navigation; `current` marks the page the reader is on. */
+/**
+ * One link of a site's navigation; `current` marks the page the reader is on. A `data-*` key (an analytics
+ * hook such as `data-umami-event`) lands on its anchor in SiteHeader and SiteFooter.
+ */
 export type SiteLink = {
   href: string
   label: string
   current?: boolean
-}
+} & { [attribute: `data-${string}`]: string | undefined }
 
 /** The picture of a menu tile. Decorative (`alt` empty) unless it carries meaning the title does not. */
 export type SiteMenuImage = {

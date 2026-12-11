@@ -1633,3 +1633,78 @@ describe('SiteBento and SiteFeature: the kinds of tile', () => {
     expect(Array.from(host.querySelectorAll('a'), (a) => a.getAttribute('href'))).toEqual(['/a'])
   })
 })
+
+describe('basalt-ui/static: data-* attributes reach the element that acts', () => {
+  const dom = (node: ReactElement): HTMLElement => {
+    const host = document.createElement('div')
+    host.innerHTML = markup(node)
+    return host
+  }
+  test('a footer link and a header link pass their data-* keys to the anchor, and no other key', () => {
+    const extra = { href: '/docs', label: 'Docs', external: true, 'data-umami-event': 'docs_open' }
+    const footer = dom(<SiteFooter groups={[{ title: 'Docs', links: [extra] }]} />)
+    const anchor = footer.querySelector('a')
+    expect(anchor?.getAttribute('data-umami-event')).toBe('docs_open')
+    expect(anchor?.hasAttribute('label')).toBe(false)
+    expect(anchor?.hasAttribute('external')).toBe(false)
+    const header = dom(
+      <SiteHeader
+        links={[
+          {
+            href: '/docs',
+            label: 'Docs',
+            'data-umami-event': 'docs_open',
+            'data-umami-event-section': 'header',
+          },
+        ]}
+        navLabel="Main"
+        menuLabel="Menu"
+      />,
+    )
+    const links = Array.from(header.querySelectorAll('a[href="/docs"]'))
+    expect(links.length).toBeGreaterThan(0)
+    for (const link of links) {
+      expect(link.getAttribute('data-umami-event')).toBe('docs_open')
+      expect(link.getAttribute('data-umami-event-section')).toBe('header')
+      expect(link.hasAttribute('current')).toBe(false)
+    }
+  })
+
+  test('the primary action, passed as primary, carries its data-* keys', () => {
+    const host = dom(
+      <SiteHeader
+        links={[]}
+        navLabel="Main"
+        menuLabel="Menu"
+        primary={{ href: '/start', label: 'Start', 'data-umami-event': 'open_start' }}
+      />,
+    )
+    expect(host.querySelector('a[href="/start"]')?.getAttribute('data-umami-event')).toBe(
+      'open_start',
+    )
+  })
+
+  test('the copy button of a SiteCodeBlock carries its data-* keys, with and without an action', () => {
+    const icon = dom(
+      <SiteCodeBlock copyLabel="Copy code" copiedLabel="Copied" data-umami-event="copy_install">
+        <pre>bun add basalt-ui</pre>
+      </SiteCodeBlock>,
+    )
+    expect(icon.querySelector('button[data-basalt-copy]')?.getAttribute('data-umami-event')).toBe(
+      'copy_install',
+    )
+    const action = dom(
+      <SiteCodeBlock
+        copyLabel="Copy"
+        copiedLabel="Copied"
+        action="Copy the prompt"
+        data-umami-event="copy_install"
+      >
+        <pre>Set up basalt-ui here</pre>
+      </SiteCodeBlock>,
+    )
+    expect(action.querySelector('button[data-basalt-copy]')?.getAttribute('data-umami-event')).toBe(
+      'copy_install',
+    )
+  })
+})
