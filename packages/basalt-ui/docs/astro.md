@@ -305,6 +305,16 @@ An image in plain Markdown is an `<img>`, and an `<img>` SVG reads none of the p
 ignores the scheme switch. A diagram that must follow the theme is inline SVG in an `.astro` or `.mdx` file, where
 `fill="var(--basalt-line)"` and the other tokens resolve.
 
+## Navigation prefetch
+
+`basaltAstro({ speculation: 'prefetch' })` writes `speculationrules.json` into the built site. Same-origin document links prefetch at moderate eagerness (a hover, or a touch on a phone), so a click lands on a page the browser already has. It never prerenders: a prerender runs a page the visitor did not open and counts it. The browser reads the rules from a response header the host sends on each document; the build logs it:
+
+```
+Speculation-Rules: "/speculationrules.json"
+```
+
+The file must be served as `application/speculationrules+json`, or Chrome ignores it. `/demo*` and links to files (a path with a dot) are not prefetched. Off by default; browsers without the header ignore it, and the rules add no script, so a static page keeps zero module JavaScript.
+
 ## Page types
 
 Each page type is a recipe on shipped parts. The working copy of each is `apps/playground-astro/site/`

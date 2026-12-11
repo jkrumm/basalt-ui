@@ -1,0 +1,5 @@
+kind: Added
+body: '`basaltAstro({ speculation: ''prefetch'' })` writes `speculationrules.json` into the built site: same-origin links prefetch at moderate eagerness, so a click lands on a page the browser already has. The host sends the `Speculation-Rules` header the build logs. Off by default.'
+time: 2026-12-11T12:27:30.003716+01:00
+custom:
+    Issues: "6845"

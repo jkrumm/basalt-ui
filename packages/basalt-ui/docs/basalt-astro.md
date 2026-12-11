@@ -21,6 +21,7 @@ basaltAstro(options?: BasaltAstroOptions): BasaltAstroIntegration
   fonts?: boolean | BasaltFontsOptions  // Register basalt's faces with the Astro Fonts API (Fontsource provider)
   sources?: boolean  // Write `.basalt/sources.css` and inject it on every page in place of `basalt-ui/static.css`
   markdown?: SiteMdxLabels  // Give plain `.md` content the parts an `.mdx` page gets from `siteMdxComponents`: a copy button on each code block, an anchor on each `h2`-`h4` and a scroller around each table
+  speculation?: false | "prefetch"  // Prefetch same-origin document links: the build writes `speculationrules.json` and logs the `Speculation-Rules` header the host must send with each document
 ```
 
 `BasaltAstroIntegration`, `BasaltAstroOptions`, `BasaltFontsOptions` import from `basalt-ui/astro`: `import type { BasaltAstroIntegration, BasaltAstroOptions, BasaltFontsOptions } from 'basalt-ui/astro'`.

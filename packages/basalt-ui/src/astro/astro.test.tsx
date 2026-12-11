@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { renderToString } from 'react-dom/server'
@@ -10,6 +10,7 @@ import { MATRIX, partsSource } from '../../scripts/gen-astro-parts'
 import { basaltAstro } from './index'
 import { deadIslandMessage, deadIslands, deadSlots, requiredPartOf } from './islands'
 import { ASTRO_PARTS } from './parts'
+import { SPECULATION_HEADER, speculationRules, SPECULATION_RULES_FILE } from './speculation'
 import { renderSiteSources, siteImports } from './sources'
 
 const PKG = join(import.meta.dir, '../..')
@@ -77,7 +78,7 @@ describe('the island check', () => {
     const done = basaltAstro().hooks['astro:build:done']
     let message = ''
     try {
-      await done({ dir: new URL(`file://${out}/`) })
+      await done({ dir: new URL(`file://${out}/`), logger: { info: () => {} } })
     } catch (error) {
       message = String(error)
     }
@@ -186,5 +187,27 @@ describe('.basalt/sources.css', () => {
     expect(excluded).not.toContain('alert')
     expect(excluded).not.toContain('table')
     expect(excluded).toContain('accordion')
+  })
+})
+
+describe('the speculation rules at astro:build:done', () => {
+  it('writes the rules beside the site and logs the header a host sends, when prefetch is on', async () => {
+    const out = tmp()
+    const logged: string[] = []
+    await basaltAstro({ speculation: 'prefetch' }).hooks['astro:build:done']({
+      dir: new URL(`file://${out}/`),
+      logger: { info: (message) => logged.push(message) },
+    })
+    expect(readFileSync(join(out, SPECULATION_RULES_FILE), 'utf8')).toBe(speculationRules())
+    expect(logged).toEqual([SPECULATION_HEADER])
+  })
+
+  it('writes nothing when speculation is off, the default', async () => {
+    const out = tmp()
+    await basaltAstro().hooks['astro:build:done']({
+      dir: new URL(`file://${out}/`),
+      logger: { info: () => {} },
+    })
+    expect(existsSync(join(out, SPECULATION_RULES_FILE))).toBe(false)
   })
 })
