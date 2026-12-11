@@ -43,7 +43,7 @@ Board<C extends string, T extends { id: string; title: string; }>(props: BoardPr
   rowOf?: (item: T) => string  // The id of the row a card sits in; a card whose row is not listed is not drawn
   move?: "static"  // A read-only board: no drag, no move in a card's menu, no `onMove`
   card: (item: T, move: { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; sorted?: boolean; onMove: (m: Move<C>) => void; dragging?: boolean; }) => ReactElement | (item: T, move: "static") => ReactElement  // One card: a `KanbanCard` given `move` as it is, so its menu is the keyboard path
-  onMove?: (move: Move<C>) => void  // Every finished move, by drop or by menu: `index` is the card's final index in `to`
+  onMove?: (move: Move<C>) => void  // Every finished move, by drop or by menu: `index` is the card's final index in `to`, the end of `to` when `sorted`
   drag?: DragLike  // The drag engine: `drag` from `basalt-ui/ui/sortable-list`
   sorted?: boolean  // The app keeps every cell in its own order (a date, a priority): a card moves between columns only
 ```
