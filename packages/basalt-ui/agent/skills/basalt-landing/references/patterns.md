@@ -36,7 +36,7 @@ Motion shows the product working: a reveal, a vote, a red check turning green. T
 
 ## Refused
 
-A logo, partner or quote wall without customers. Anything covering the first screen. A text-only or wireframe hero. Three equal icon cards. A small mono line above every heading. Numbered section markers (01, 02, 03). Gradient text, colored side stripes, glowing blobs with no subject, a tilted or shadowed product picture. The same product picture in two sections. A heading that names a category ("Features", "Why us"). The rubric caps a page at four of these.
+A logo, partner or quote wall without customers. Anything covering the first screen. A text-only or wireframe hero. Three equal icon cards. A small mono line above every heading. Numbered section markers (01, 02, 03). Gradient text, colored side stripes, glowing blobs with no subject. The same product picture in two sections. A heading that names a category ("Features", "Why us"). The rubric caps a page at four of these. A tilted or shadowed product picture is refused as well: the frame stays flat and frontal.
 
 ## Reference sources
 

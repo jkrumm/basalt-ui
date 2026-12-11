@@ -100,7 +100,7 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-charts/SKILL.md': 7_987, // + Waterfall, RangeNavigator and the advanced pointer (Issue 3300); under the 8,000 bar
   'agent/templates/AGENTS-block.md.tpl': 1_069, // the rule list, skill descriptions and reviewer purpose are the shipped files' own; + the feedback and icons paragraph (Issue 4549); + the waiver pointer to the basalt-ui rule (Issue 4947)
   'agent/skills/basalt-site/SKILL.md': 4_112,
-  'agent/skills/basalt-landing/SKILL.md': 4_571, // the five phases and their artifacts, under the 6 kB the row set (land-skill-landing)
+  'agent/skills/basalt-landing/SKILL.md': 4_626, // the five phases and their artifacts, under the 6 kB the row set (land-skill-landing)
   'agent/templates/AGENTS-block.site.md.tpl': 876, // + the waiver condition, self-contained: a site install holds no basalt-ui rule (Issue 4947); + the basalt-landing skill in Precedence and Installed (land-skill-landing)
   'agent/reviewer/rubric-site.md': 8_411, // the content rubric: a site's article, section and block (rc-t3-shot); + a part's own labels are no prose (Issue 6391); + which routes the landing rubric takes (Issue 6848)
   'agent/reviewer/rubric-landing.md': 10_008, // a landing route: gates, points per axis, output and last.json (Issue 6848)
@@ -124,7 +124,7 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-landing/references/concept.md': 3_218, // three theses, two ASCII first screens each, the refused skeleton (land-skill-landing)
   'agent/skills/basalt-landing/references/copy.md': 2_777, // claim headings, the swap test, the evidence rule (land-skill-landing)
   'agent/skills/basalt-landing/references/critique.md': 2_631, // shot, the five-second test, the reviewer, four rounds (land-skill-landing)
-  'agent/skills/basalt-landing/references/patterns.md': 6_004, // the section patterns with their shipped part, the reference sources; + a section of your own, moved from basalt-site content.md (land-skill-landing)
+  'agent/skills/basalt-landing/references/patterns.md': 6_057, // the section patterns with their shipped part, the reference sources; + a section of your own, moved from basalt-site content.md (land-skill-landing)
   'agent/skills/basalt-site/references/content.md': 2_172, // the recipes past the stock page types: notes, tags, projects, about, feed, share image, an inline SVG (rc-t3-site-content); - the landing section, moved to basalt-landing patterns.md (land-skill-landing)
   'agent/skills/basalt-charts/references/advanced.md': 4_561, // + the ramp from the series file, the line extent and naming (Issue 4313); + useControl (Issue 3930); y2, colorBy, events, extremes, the rich tooltip, Waterfall, RangeNavigator (Issue 3300); dense data (Issue 3788)
   'agent/skills/basalt-charts/references/custom-marks.md': 3_881, // + the custom series (Issue 3615)
