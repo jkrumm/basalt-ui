@@ -1,0 +1,4 @@
+{
+  "by": 60,
+  "reason": "Round two of the home page: the crop utilities of the bento pictures (a negative offset, a width and a ratio each) enter the shared sheet; 53518 B measured, 49 B over the base (Issue 6985)"
+}

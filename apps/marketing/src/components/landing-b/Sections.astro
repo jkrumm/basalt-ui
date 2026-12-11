@@ -2,7 +2,6 @@
 /** Variant B below the first screen: the three guards, the kit that places them, the parts they hold, the objections. */
 import { Code } from 'astro:components'
 import {
-  BLOCK_FRAME,
   SiteBand,
   SiteBento,
   SiteCodeBlock,
@@ -10,6 +9,8 @@ import {
   SiteFacts,
   SiteFeature,
   SiteQuestionList,
+  SiteSection,
+  SiteSplit,
   SiteTranscript,
   SiteWindow,
 } from 'basalt-ui/static'
@@ -18,10 +19,10 @@ import { bundledThemes } from 'shiki'
 import ProofShot from '../ProofShot.astro'
 import InstallRow from './InstallRow.astro'
 import PromptBlock from './PromptBlock.astro'
-import { Split } from './Split'
 import { LINT, RUBRIC, RULES, SETUP } from './data'
 import {
   ACTION,
+  APPS_SECTION,
   CLOSE,
   KIT_SECTION,
   LINT_SECTION,
@@ -39,26 +40,29 @@ const themes = { light: lightTheme, dark: 'github-dark' } as const
 const pieces = (text: string) => text.split(/(`[^`]+`)/).filter(Boolean)
 ---
 
-<SiteFacts facts={PROOF_FACTS} />
+<SiteBand tone="raised">
+  <SiteFacts facts={PROOF_FACTS} />
+</SiteBand>
 
-<Split title={LINT_SECTION.title} text={LINT_SECTION.text} points={LINT_SECTION.points} side="end">
-  <div class="flex min-w-0 flex-col gap-4">
-    <div class="flex flex-col gap-2">
+<SiteSection title={LINT_SECTION.title} description={LINT_SECTION.text}>
+  <div class="grid grid-cols-1 gap-4 @wide:grid-cols-2">
+    <div class="flex min-w-0 flex-col gap-2">
       <Badge tone="bad" dot>{`exit ${LINT.badExit}`}</Badge>
       <SiteCodeBlock caption={LINT_SECTION.before} copyLabel={ACTION.copyCode} copiedLabel={ACTION.copied}>
-        <Code code={LINT.badSource.trimEnd()} lang="tsx" themes={themes} defaultColor={false} />
+        <Code code={LINT.badSource.trimEnd()} lang="tsx" themes={themes} defaultColor={false} wrap />
       </SiteCodeBlock>
     </div>
-    <div class="flex flex-col gap-2">
+    <div class="flex min-w-0 flex-col gap-2">
       <Badge tone="good" dot>{`exit ${LINT.fixedExit}`}</Badge>
       <SiteCodeBlock caption={LINT_SECTION.after} copyLabel={ACTION.copyCode} copiedLabel={ACTION.copied}>
-        <Code code={LINT.fixedSource.trimEnd()} lang="tsx" themes={themes} defaultColor={false} />
+        <Code code={LINT.fixedSource.trimEnd()} lang="tsx" themes={themes} defaultColor={false} wrap />
       </SiteCodeBlock>
     </div>
   </div>
-</Split>
+</SiteSection>
 
-<Split title={TYPES_SECTION.title} text={TYPES_SECTION.text} points={TYPES_SECTION.points} side="start">
+<SiteSplit title={TYPES_SECTION.title} text={TYPES_SECTION.text} points={TYPES_SECTION.points} action={TYPES_SECTION.action} side="start">
+<Fragment slot="media">
   <SiteWindow title={TYPES_SECTION.windowTitle}>
     <ul class="flex flex-col">
       {RULES.shown.map((rule, i) => (
@@ -75,12 +79,14 @@ const pieces = (text: string) => text.split(/(`[^`]+`)/).filter(Boolean)
       ))}
     </ul>
   </SiteWindow>
-</Split>
+</Fragment>
+</SiteSplit>
 
-<Split title={REVIEW_SECTION.title} text={REVIEW_SECTION.text} points={REVIEW_SECTION.points} side="end">
+<SiteSplit title={REVIEW_SECTION.title} text={REVIEW_SECTION.text} points={REVIEW_SECTION.points} side="end">
+<Fragment slot="media">
   <div class="flex min-w-0 flex-col gap-4">
     <SiteCodeBlock copyLabel={ACTION.copyCode} copiedLabel={ACTION.copied}>
-      <Code code={REVIEW_SECTION.command} lang="bash" themes={themes} defaultColor={false} />
+      <Code code={REVIEW_SECTION.command} lang="bash" themes={themes} defaultColor={false} wrap />
     </SiteCodeBlock>
     <SiteDataTable
       label={REVIEW_SECTION.caption}
@@ -93,47 +99,58 @@ const pieces = (text: string) => text.split(/(`[^`]+`)/).filter(Boolean)
       locale="en"
     />
   </div>
-</Split>
+</Fragment>
+</SiteSplit>
 
-<Split title={KIT_SECTION.title} text={KIT_SECTION.text} points={KIT_SECTION.points} side="start">
-  <SiteWindow title={KIT_SECTION.windowTitle}>
-    <SiteTranscript
-      runs={[
-        { command: SETUP.init, lines: SETUP.initLines },
-        { command: SETUP.doctor, lines: SETUP.doctorLines },
-      ]}
-    />
-  </SiteWindow>
-</Split>
+<SiteSection title={KIT_SECTION.title} description={KIT_SECTION.text}>
+  <div class="flex flex-col gap-4">
+    <div class="grid grid-cols-1 gap-4 @wide:grid-cols-2">
+      <SiteWindow title={KIT_SECTION.windows.init}>
+        <SiteTranscript runs={[{ command: SETUP.init, lines: SETUP.initLines }]} />
+      </SiteWindow>
+      <SiteWindow title={KIT_SECTION.windows.doctor}>
+        <SiteTranscript runs={[{ command: SETUP.doctor, lines: SETUP.doctorLines }]} />
+      </SiteWindow>
+    </div>
+    <a href={KIT_SECTION.action.href} class="focus-ring inline-flex min-h-10 items-center self-start text-foreground underline underline-offset-4">{KIT_SECTION.action.label}</a>
+  </div>
+</SiteSection>
 
 <SiteBento title={PARTS_SECTION.title} description={PARTS_SECTION.description}>
-  <SiteFeature title={PARTS_SECTION.table.title} description={PARTS_SECTION.table.description} span="wide">
-    <ProofShot id="table" />
+  {/* A wide tile shows a crop of the 2x capture cut with the image's own width and offsets (the table without its sidebar, the chart card); below 30rem the tile shows the phone capture. Ratios are chosen in pairs so a row's tiles match in height: table 8:5 with chat 4:5, forms 21:20 with charts 21:10. */}
+  <SiteFeature title={PARTS_SECTION.table.title} description={PARTS_SECTION.table.description} span="wide" body="bleed">
+    <div class="@container">
+      <div class="@regular:hidden"><ProofShot id="table" viewport="phone" imageClassName="aspect-4/5 object-cover object-top" /></div>
+      <div class="hidden aspect-[8/5] overflow-hidden @regular:block"><ProofShot id="table" viewport="desktop" imageClassName="-ms-[26.8%] -mt-[5.4%] w-[162.6%] max-w-none" /></div>
+    </div>
   </SiteFeature>
-  <SiteFeature title={PARTS_SECTION.chat.title} description={PARTS_SECTION.chat.description}>
-    <ProofShot id="chat" viewport="phone" />
+  <SiteFeature title={PARTS_SECTION.chat.title} description={PARTS_SECTION.chat.description} body="bleed">
+    <ProofShot id="chat" viewport="phone" imageClassName="aspect-4/5 object-cover object-top" />
   </SiteFeature>
-  <SiteFeature title={PARTS_SECTION.forms.title} description={PARTS_SECTION.forms.description}>
-    <ProofShot id="forms" viewport="phone" />
+  <SiteFeature title={PARTS_SECTION.forms.title} description={PARTS_SECTION.forms.description} body="bleed">
+    <ProofShot id="forms" viewport="phone" imageClassName="aspect-[21/20] object-cover object-top" />
   </SiteFeature>
-  <SiteFeature title={PARTS_SECTION.charts.title} description={PARTS_SECTION.charts.description} span="wide">
-    <ProofShot id="charts" />
+  <SiteFeature title={PARTS_SECTION.charts.title} description={PARTS_SECTION.charts.description} span="wide" body="bleed">
+    <div class="@container">
+      <div class="@regular:hidden"><ProofShot id="charts" viewport="phone" imageClassName="aspect-4/5 object-cover object-top" /></div>
+      <div class="hidden aspect-[21/10] overflow-hidden @regular:block"><ProofShot id="charts" viewport="desktop" imageClassName="-ms-[19.8%] -mt-[3.7%] w-[119.8%] max-w-none" /></div>
+    </div>
   </SiteFeature>
 </SiteBento>
+
+<SiteBand tone="raised">
+  <SiteSection title={APPS_SECTION.title} description={APPS_SECTION.description}>
+    <SiteFacts facts={APPS_SECTION.facts} />
+  </SiteSection>
+</SiteBand>
 
 <SiteQuestionList title={QUESTIONS.title} questions={QUESTIONS.items} />
 
 <SiteBand backdrop="grid" tone="raised">
-  <section class="@container" aria-labelledby="lab-b-close">
-    <div class={`${BLOCK_FRAME} grid grid-cols-1 gap-8 @wide:grid-cols-2 @wide:items-start`}>
-      <div class="flex flex-col gap-3">
-        <h2 id="lab-b-close" class="font-head text-title font-semibold text-balance text-foreground @wide:text-display">{CLOSE.title}</h2>
-        <p class="max-w-[50ch] text-muted-foreground">{CLOSE.description}</p>
-      </div>
-      <div class="flex min-w-0 flex-col gap-4">
-        <PromptBlock section="close" />
-        <InstallRow section="close" />
-      </div>
+  <SiteSection title={CLOSE.title} description={CLOSE.description}>
+    <div class="flex max-w-3xl flex-col gap-4">
+      <PromptBlock section="close" />
+      <InstallRow section="close" />
     </div>
-  </section>
+  </SiteSection>
 </SiteBand>

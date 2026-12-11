@@ -2,25 +2,28 @@
 /**
  * Variant B's first screen: the promise and the prompt, then the agent loop in one window: the first lint run of
  * the edit an agent writes by default and the run after the named fixes (real output of scripts/proof.ts), beside
- * a page the same parts render.
+ * a page the same parts render. The install command and the demo button of round one stay beside the prompt: the jury of
+ * round two preferred a first screen with both ways in (docs/landing/round-2.md).
  */
 import { BLOCK_FRAME, SiteTranscript, SiteWindow } from 'basalt-ui/static'
 import ProofShot from '../ProofShot.astro'
 import InstallRow from './InstallRow.astro'
 import PromptBlock from './PromptBlock.astro'
 import { LINT } from './data'
-import { HERO } from './words'
+import { ACTION, HERO } from './words'
 
+// The shown command drops the ./node_modules/.bin/ prefix of the captured one (the prompt does too): the full path breaks mid-word in the narrow column.
+const command = LINT.command.replace('./node_modules/.bin/', '')
 const runs = [
   {
     label: HERO.steps.lint,
-    command: LINT.command,
+    command,
     lines: LINT.shown.map(({ line, ...finding }) => ({ location: `:${line}`, ...finding })),
     exit: { code: LINT.badExit, label: HERO.firstRun, note: HERO.findingsLeft },
   },
   {
     label: HERO.steps.page,
-    command: LINT.command,
+    command,
     lines: LINT.fixedOutput,
     exit: { code: LINT.fixedExit, label: HERO.secondRun },
   },
@@ -28,7 +31,7 @@ const runs = [
 ---
 
 <section class="@container" aria-labelledby="lab-b-title">
-  <div class={`${BLOCK_FRAME} flex flex-col gap-8 pt-8 pb-16 @wide:gap-10 @wide:pt-12`}>
+  <div class={`${BLOCK_FRAME} flex flex-col gap-8 pt-8 pb-12 @wide:gap-8 @wide:pt-10`}>
     <div class="grid grid-cols-1 items-start gap-6 @wide:grid-cols-[7fr_5fr] @wide:gap-12">
       <div class="flex min-w-0 flex-col gap-5">
         <h1 id="lab-b-title" class="font-head text-display font-semibold tracking-tight text-balance text-foreground @regular:text-headline @wide:text-hero">
@@ -37,8 +40,11 @@ const runs = [
         <p class="max-w-[52ch] text-lg text-muted-foreground">{HERO.description}</p>
         <div class="hidden @wide:block"><InstallRow section="hero" /></div>
       </div>
-      <PromptBlock id="prompt" section="hero" />
-      <div class="@wide:hidden"><InstallRow section="hero" /></div>
+      <div class="flex min-w-0 flex-col gap-3">
+        <PromptBlock id="prompt" section="hero" />
+        <p class="text-sm text-muted-foreground">{ACTION.cost}</p>
+        <div class="@wide:hidden"><InstallRow section="hero" /></div>
+      </div>
     </div>
 
     <SiteWindow>
