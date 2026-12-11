@@ -14,7 +14,7 @@ export default defineConfig({
   integrations: [
     react(),
     // Tailwind 4, basalt-ui/static.css, the three faces (Astro Fonts API) and the head scripts.
-    basaltAstro(),
+    basaltAstro({ speculation: "prefetch" }),
     starlight({
       title: "Basalt UI",
       description:

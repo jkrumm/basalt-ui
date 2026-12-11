@@ -11,7 +11,7 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
 - A node passed to a part is a named slot (`<Fragment slot="meta">`), never JSX inside an object
   prop: Astro hands that over as an Astro template and the build fails.
 - Keep every URL: the site is linked from npm, GitHub and search results.
-- `prefetch` stays off: Starlight would turn it on and put a module script on every page.
+- `prefetch` stays off: Starlight would turn it on and put a module script on every page. Link prefetch is the speculation rules: `basaltAstro({ speculation: 'prefetch' })` writes the file, and `nginx.conf` sends the `Speculation-Rules` header on `location /`.
 
 ## How it is wired
 
