@@ -134,8 +134,27 @@
   --text-title--line-height: 1.25;
   --text-hero: 3.25rem;
   --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.025em;
   --text-masthead: 4.5rem;
   --text-masthead--line-height: 1;
+  --text-masthead--letter-spacing: -0.035em;
+}
+/* The hero title tracks tight, so its word space gives some back; Chinese is never tracked. */
+@layer utilities {
+  [data-slot='site-hero'] h1.text-hero {
+    word-spacing: 0.08em;
+  }
+  @container (width >= 64rem) {
+    [data-slot='site-hero'] h1 {
+      word-spacing: 0.08em;
+    }
+  }
+  [data-slot='site-hero'] h1:lang(zh) {
+    word-spacing: normal;
+  }
+  :is([class*='text-hero'], [class*='text-masthead']):lang(zh) {
+    letter-spacing: normal;
+  }
 }
 @theme inline {
   --animate-enter-overlay: basalt-enter-overlay var(--basalt-dur-fast) var(--basalt-ease-enter) both;

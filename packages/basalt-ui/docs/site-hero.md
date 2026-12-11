@@ -10,21 +10,28 @@ slots: [site-hero]
 
 # SiteHero
 
-The top of a landing page: eyebrow, title, standfirst, actions and an optional media column.
-The block is its own container: from 64rem the media sits beside the text, below that under it.
-No gradient and no ornament; the media slot carries the picture, and it may hold an island.
+The top of a landing page: pill, eyebrow, title, standfirst, actions and the picture, beside the
+text or under it. The block is its own container: `split` puts the picture beside the text from
+64rem and under it below that. A hero persuades: one promise and the real product, shown large in
+`media` (it may hold an island) in a flat frame; tokens only, and no tilt, glow or drop shadow on
+the picture.
 It does not move by itself: the motion classes of a static page are in `basalt-ui docs astro`.
 
 ## Signature
 
 ```ts
-SiteHero({ title, eyebrow, description, actions, children, media, className, }: SiteHeroProps): ReactElement
+SiteHero({ title, eyebrow, description, actions, children, media, layout, bleed, pill, note, titleSize, className, }: SiteHeroProps): ReactElement
   title: ReactNode  // The page's one `h1`
   eyebrow?: ReactNode  // A short line above the title: a product name, a version
   description?: ReactNode  // The standfirst under the title
   actions?: readonly SiteAction[]  // The calls to action, as links; at most one `primary`
   children?: ReactNode  // Under the actions: an install command, a line of fine print
-  media?: ReactNode  // Beside the text on a wide layout, under it on a narrow one: an image, a static part, or an island
+  media?: ReactNode  // The picture: an image, a static part (a `SiteWindow` around a product shot), or an island
+  layout?: "stacked" | "split" | "centered"  // `split` (default): text beside the picture
+  bleed?: boolean  // In `stacked` and `centered`: from a 50rem hero the picture runs off the section's end edge and is cut there, so put nothing at its end (a `SiteWindow` toolbar); narrower, it keeps the frame's width so nothing of it is lost
+  pill?: Pick<SiteAction, "label" | "href">  // An announcement link above the title: dated news (a release), never a slogan
+  note?: ReactNode  // Beside the actions: the one line that removes the last doubt ("No account needed")
+  titleSize?: "hero" | "masthead"  // The title's largest size: `hero` (52px, default) or `masthead` (72px), for a short title only
   className?: string
 ```
 
@@ -34,9 +41,16 @@ SiteHero({ title, eyebrow, description, actions, children, media, className, }: 
 
 ```tsx
 <SiteHero
+  layout="stacked"
+  pill={{ href: '/changelog', label: 'Rooms can be reused' }}
   title="Plan a sprint in one call"
   description="Estimate together, without an account."
   actions={[{ href: '/room', label: 'Start a room', primary: true }]}
-  media={<img src="/room.png" alt="A planning room" />}
+  note="Free, no sign-up"
+  media={
+    <SiteWindow variant="browser" title="example.com/room" crop>
+      <img src="/room.png" alt="A planning room" />
+    </SiteWindow>
+  }
 />
 ```

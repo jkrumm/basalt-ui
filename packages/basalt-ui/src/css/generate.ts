@@ -184,6 +184,15 @@ const hanUtilities =
   '  :is(.tracking-tight, .tracking-wide, .tracking-wider, .tracking-widest):lang(zh) {\n    letter-spacing: normal;\n  }\n' +
   '}\n'
 
+/** The hero title: the word space tight tracking takes back, and no tracking for Chinese. */
+const siteTitleRules =
+  '/* The hero title tracks tight, so its word space gives some back; Chinese is never tracked. */\n' +
+  "@layer utilities {\n  [data-slot='site-hero'] h1.text-hero {\n    word-spacing: 0.08em;\n  }\n" +
+  "  @container (width >= 64rem) {\n    [data-slot='site-hero'] h1 {\n      word-spacing: 0.08em;\n    }\n  }\n" +
+  "  [data-slot='site-hero'] h1:lang(zh) {\n    word-spacing: normal;\n  }\n" +
+  // Every use of the two tracked steps, their variant forms included.
+  "  :is([class*='text-hero'], [class*='text-masthead']):lang(zh) {\n    letter-spacing: normal;\n  }\n}\n"
+
 /** The reading-progress bar's keyframes (`page/article-progress.tsx`): a scroll or view timeline plays them. */
 const articleProgressRules =
   '  @keyframes basalt-article-progress {\n    to {\n      transform: scaleX(1);\n    }\n  }\n'
@@ -311,11 +320,12 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     (variant === 'static'
       ? block(
           '@theme inline',
-          SITE_TEXT_STEPS.flatMap(([step, size, lineHeight]) => [
+          SITE_TEXT_STEPS.flatMap(([step, size, lineHeight, tracking]) => [
             `--text-${step}: ${size}`,
             `--text-${step}--line-height: ${lineHeight}`,
+            ...(tracking === undefined ? [] : [`--text-${step}--letter-spacing: ${tracking}`]),
           ]),
-        )
+        ) + siteTitleRules
       : '') +
     block(
       '@theme inline',
