@@ -1,5 +1,6 @@
 /**
  * Issue 3162: `c.money` takes `digits`, in the cell and the footer; a date cell keeps the body face.
+ * Issue 6767: `per` names the period of a rate in the header and after each card figure.
  */
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
@@ -15,7 +16,7 @@ afterEach(cleanup)
 type Row = { id: string; name: string; amount: number; due: string }
 const c = col<Row>()
 
-function Subject({ digits }: { digits?: number }): ReactElement {
+function Subject({ digits, per }: { digits?: number; per?: string }): ReactElement {
   const t = useDataTable<Row>({
     id: 'k3162-money',
     label: 'Ledger',
@@ -25,6 +26,7 @@ function Subject({ digits }: { digits?: number }): ReactElement {
         header: 'Amount',
         currency: 'EUR',
         ...(digits !== undefined && { digits }),
+        ...(per !== undefined && { per }),
         footer: 'sum',
       }),
       c.date('due', { header: 'Due' }),
@@ -57,6 +59,16 @@ describe('c.money digits', () => {
   test('without it the currency digits stay', () => {
     const { container } = render(<Subject />)
     expect(container.querySelector('tbody tr:first-child')?.textContent ?? '').toContain('1,234.50')
+  })
+})
+
+describe('c.money per', () => {
+  test('the header names the rate and the card unit follows the figure', () => {
+    const { container } = render(<Subject per="mo" />)
+    expect(container.querySelector('thead')?.textContent ?? '').toContain('Amount (EUR/mo)')
+    const figure = container.querySelector('tbody [data-slot="table-figure-unit"]')
+    expect(figure?.textContent).toBe('1,234.50')
+    expect(figure?.getAttribute('data-figure-unit')).toBe(' EUR/mo')
   })
 })
 

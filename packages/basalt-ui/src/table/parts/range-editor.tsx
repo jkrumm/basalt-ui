@@ -60,9 +60,7 @@ export function NumberRangeEditor<T>({ model, spec }: Props<T>): ReactElement {
     })
   }
   const format: Intl.NumberFormatOptions | undefined =
-    spec.kind === 'money' && spec.unit !== undefined
-      ? { style: 'currency', currency: spec.unit }
-      : undefined
+    spec.currency === undefined ? undefined : { style: 'currency', currency: spec.currency }
   const bounds = spec.bounds
   const step = bounds === undefined ? undefined : stepOf(bounds)
   const formatBound = (value: number): string => numbers.number(value, format)

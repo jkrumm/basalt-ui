@@ -1,0 +1,5 @@
+kind: Added
+body: '`c.money` takes `per`, the period of a rate: the header names `EUR/mo` and a phone card reads `1,100.00 EUR/mo` with both decimals.'
+time: 2026-12-11T05:14:37.372249+01:00
+custom:
+    Issues: "6767"
