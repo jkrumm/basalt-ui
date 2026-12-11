@@ -1,0 +1,4 @@
+{
+  "by": 132,
+  "reason": "the y chip of a focused bar below zero reads the bar's value, not the 0 of its baseline: the crosshair wrapper the chart island carries, 160710 B measured in CI (6699)"
+}
