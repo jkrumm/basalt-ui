@@ -508,11 +508,12 @@ const BAND_PATTERNS = {
 
 /**
  * `SiteBand`: the section's own padding (the blocks inside drop theirs), a pattern on `::before`
- * and a tone as token overrides. `inverted` and `brand` are screen only, so paper stays light.
+ * and a tone as token overrides. `inverted`, `night` and `brand` are screen only, so paper stays light.
  */
 function siteBand(): string {
   const scheme = bandSchemes()
   const inverted = "&[data-tone='inverted']"
+  const night = "&[data-tone='night']"
   const light = `    color-scheme: light;\n${scheme.light}`
   const onFill = [
     'ink',
@@ -552,7 +553,7 @@ function siteBand(): string {
       .join('') +
     '  @media print, (forced-colors: active) {\n    &::before {\n      display: none;\n    }\n  }\n' +
     '  @media screen {\n' +
-    `    ${inverted} {\n    color-scheme: dark;\n${scheme.both}${scheme.dark}    }\n` +
+    `    ${inverted}, ${night} {\n    color-scheme: dark;\n${scheme.both}${scheme.dark}    }\n` +
     `    :root[data-theme='dark'] ${inverted} {\n${light}    }\n` +
     `    @media (prefers-color-scheme: dark) {\n    :root:not([data-theme]) ${inverted} {\n${light}    }\n    }\n` +
     "    &[data-tone='brand'] {\n      --basalt-brand-band-fill: var(--basalt-brand-fill);\n      --basalt-brand-band-ink: var(--basalt-on-brand);\n" +

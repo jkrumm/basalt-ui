@@ -115,6 +115,7 @@ const patterns = (page: Page): Promise<string[]> =>
 layout('static band', () => {
   test('every ink reads at 4.5:1 or more on every tone and backdrop in both schemes', async () => {
     const canvases: Record<string, string[]> = {}
+    const nights: string[] = []
     for (const [name, theme, scheme] of [
       ['light', 'light', 'light'],
       ['dark', 'dark', 'dark'],
@@ -125,17 +126,21 @@ layout('static band', () => {
       await page.raw.emulateMedia({ colorScheme: scheme })
       await page.settle()
       const all = await readings(page)
-      // 16 hero bands, each: eyebrow, title, description, two actions, a primary pair, four inks and a card line.
-      expect(all).toHaveLength(16 * 11)
+      // 20 hero bands, each: eyebrow, title, description, two actions, a primary pair, four inks and a card line.
+      expect(all).toHaveLength(20 * 11)
       expect(
         all.filter((r) => r.ratio < 4.5).map((r) => `${name} ${r.where} ${r.ratio.toFixed(2)}`),
       ).toEqual([])
       canvases[name] = [await canvasOf(page, 'canvas-none'), await canvasOf(page, 'inverted-none')]
+      nights.push(await canvasOf(page, 'night-none'))
     }
     // `inverted` is the other scheme's canvas, under the attribute and under the system scheme.
     expect(canvases['light']).toEqual((canvases['dark'] ?? []).toReversed())
     expect(canvases['system light']).toEqual(canvases['light'] ?? [])
     expect(canvases['system dark']).toEqual(canvases['dark'] ?? [])
+    // `night` is the dark canvas in every scheme: `inverted`'s canvas on a light page.
+    expect(canvases['light']?.[0]).not.toEqual(canvases['light']?.[1])
+    expect(nights).toEqual(Array(4).fill(canvases['light']?.[1]))
   })
 
   test('the padding grows from a phone to a wide screen, and a field ends with its product', async () => {

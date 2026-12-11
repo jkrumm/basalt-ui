@@ -11,8 +11,8 @@ export type SiteBandProps = {
    * product last.
    */
   backdrop?: 'none' | 'grid' | 'dots' | 'field'
-  /** The band's surface. `inverted` draws the other color scheme, `brand` the brand fill. */
-  tone?: 'canvas' | 'raised' | 'inverted' | 'brand'
+  /** The band's surface. `inverted` draws the other color scheme, `night` the dark one in both, `brand` the brand fill. */
+  tone?: 'canvas' | 'raised' | 'inverted' | 'night' | 'brand'
   /** An anchor target for the section. */
   id?: string
   className?: string
@@ -23,7 +23,7 @@ export type SiteBandProps = {
  * wide screen). It sets no width and no gutter: the landing blocks inside carry them, your own
  * element takes `BLOCK_FRAME`. Static HTML and CSS only, styled by
  * `basalt-ui/static.css` (what `basaltAstro()` writes), not by an app's `tailwind.css`. Print drops the pattern and draws
- * `inverted` and `brand` light. `inverted` flips the tokens, not the page's scheme: a code block, a
+ * `inverted`, `night` and `brand` light. `inverted` flips the tokens, not the page's scheme: a code block, a
  * `<picture>` source and a `dark:` class inside it still follow the page, and its neutrals and
  * chart ramps are the shipped ones even where the site retunes them. Keep a `brand` band to a title, a text and actions; `field`
  * draws nothing on it.
