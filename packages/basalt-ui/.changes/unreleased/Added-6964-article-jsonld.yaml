@@ -1,0 +1,5 @@
+kind: Added
+body: SiteHead takes `articleJsonLd={false}` for an article: it keeps `og:type` article and the article tags and writes no `Article` JSON-LD, for a page whose site writes a richer one.
+time: 2026-12-11T20:15:00Z
+custom:
+  Issues: "6964"

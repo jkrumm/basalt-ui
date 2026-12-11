@@ -455,7 +455,8 @@ hyphenation (the `init` layout takes it as the `lang` prop).
 | `site={{ name, type, … }}` | JSON-LD `WebSite` plus `Organization` (default, with `logo`) or `SoftwareApplication`; pass it on the home page |
 
 With `shareImages` a page needs no `image`. A page that search engines may index, built without one, or an article without an author `url` or a
-`modified` date, prints one warning in the build, naming what it lacks.
+`modified` date, prints one warning in the build, naming what it lacks. An article with `articleJsonLd={false}` writes no `Article` block, so its
+warning names no author `url` or `modified` date.
 
 A `<slot />` takes tags of your own (an analytics script). Fonts and analytics stay with the layout.
 
