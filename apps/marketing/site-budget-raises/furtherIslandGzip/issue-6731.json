@@ -1,4 +1,0 @@
-{
-  "by": 12,
-  "reason": "the stacked-bar y chip's tick blanking (Issue 6731) grows the chart core every island that draws a chart shares, 160752 B gz measured on the rebased head"
-}
