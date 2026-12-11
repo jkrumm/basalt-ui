@@ -1,0 +1,153 @@
+---
+// Landing variant A, "everything is already there": a centered promise over the demo company, then a tour of its
+// real surfaces. A SiteSplit takes `media={null}` beside its media slot: the prop is required and a slot overrides it
+// (docs/landing/friction/land-site-a.md). Not indexed and outside the sitemap (astro.config.mjs) and the navigation; plan row land-site-a.
+import {
+  BLOCK_FRAME,
+  SiteBand,
+  SiteCodeBlock,
+  SiteFacts,
+  SiteHero,
+  SitePhoneFrame,
+  SiteQuestionList,
+  SiteSplit,
+  SiteTab,
+  SiteTabs,
+  SiteWindow,
+} from 'basalt-ui/static'
+import LintRun from '../../components/landing-a/LintRun.astro'
+import PhoneShot from '../../components/landing-a/PhoneShot.astro'
+import PromptBar from '../../components/landing-a/PromptBar.astro'
+import {
+  CLOSE,
+  FACTS,
+  GUARDS,
+  HEAD,
+  HERO,
+  LINKED,
+  PHONE,
+  QUESTIONS,
+  START,
+  TABLE,
+  TOUR,
+} from '../../components/landing-a/words'
+import ProofShot from '../../components/ProofShot.astro'
+import { LinkedData } from '../../islands/LinkedData'
+import { LiveTable } from '../../islands/LiveTable'
+import Layout from '../../layouts/Layout.astro'
+import { LABELS } from '../../lib/site'
+import proof from '../../data/proof.json'
+
+const doctor = proof.setup.runs.find((run) => run.command.endsWith('doctor'))
+const doctorChecks = doctor?.output.filter((line) => line.startsWith('✓')) ?? []
+---
+
+<Layout title={HEAD.title} description={HEAD.description} primary={null} noindex>
+  <SiteHero layout="centered" bleed title={HERO.title} description={HERO.description}>
+    <div class="flex w-full flex-col items-center gap-3">
+      <PromptBar prompt={HERO.prompt} label={HERO.promptLabel} copy={HERO.copy} copied={HERO.copied} event="copy_agent_prompt" />
+      <p class="text-sm text-balance text-muted-foreground">
+        {HERO.where}{' '}{HERO.manual}{' '}<code class="font-mono text-foreground">{HERO.install}</code>, or{' '}
+        <a href={HERO.demo.href} data-umami-event="open_demo" class="focus-ring rounded-sm text-foreground underline underline-offset-4 hover:text-brand">{HERO.demo.label}</a>.
+      </p>
+    </div>
+    <SiteWindow slot="media" variant="browser" title={HERO.window} crop>
+      <ProofShot id="overview" />
+    </SiteWindow>
+  </SiteHero>
+
+  <SiteFacts facts={FACTS} />
+
+  <section class="@container" aria-labelledby="tour">
+    <div class={`${BLOCK_FRAME} flex flex-col gap-8 py-16 @wide:py-24`}>
+      <div class="flex max-w-[60ch] flex-col gap-2">
+        <h2 id="tour" class="font-head text-title font-semibold text-balance text-foreground @wide:text-display">{TOUR.title}</h2>
+        <p class="text-muted-foreground">{TOUR.description}</p>
+      </div>
+      <SiteTabs label={TOUR.label} tabs={TOUR.tabs.map((tab) => tab.label)}>
+        {
+          TOUR.tabs.map((tab) => (
+            <SiteTab label={tab.label}>
+              <SiteWindow variant="browser" title={`${HERO.window}/${tab.path}`} crop>
+                <ProofShot id={tab.id} />
+              </SiteWindow>
+            </SiteTab>
+          ))
+        }
+      </SiteTabs>
+    </div>
+  </section>
+
+  <section class="@container" aria-labelledby="table-title">
+    <div class={`${BLOCK_FRAME} flex flex-col gap-8 py-16 @wide:py-24`}>
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-6 @wide:grid-cols-2 @wide:items-end">
+        <div class="flex max-w-[60ch] flex-col gap-2">
+          <h2 id="table-title" class="font-head text-title font-semibold text-balance text-foreground @wide:text-display">{TABLE.title}</h2>
+          <p class="text-muted-foreground">{TABLE.text}</p>
+        </div>
+        <ul class="flex flex-col gap-2 text-sm text-foreground">
+          {TABLE.points.map((point) => <li>{point}</li>)}
+        </ul>
+      </div>
+      <LiveTable client:visible />
+    </div>
+  </section>
+
+  <SiteSplit title={LINKED.title} text={LINKED.text} points={LINKED.points} side="start" media={null}>
+    <Fragment slot="media"><LinkedData client:visible /></Fragment>
+  </SiteSplit>
+
+  <SiteSplit title={PHONE.title} text={PHONE.text} points={PHONE.points} media={null}>
+    <Fragment slot="media">
+      <div class="grid grid-cols-1 items-start gap-4 @narrow:grid-cols-2">
+        <SitePhoneFrame><PhoneShot id="table" /></SitePhoneFrame>
+        <SitePhoneFrame className="hidden @narrow:block"><PhoneShot id="phone-list" /></SitePhoneFrame>
+      </div>
+    </Fragment>
+  </SiteSplit>
+
+  <SiteSplit title={GUARDS.title} text={GUARDS.text} points={GUARDS.points} side="start" media={null}>
+    <Fragment slot="media">
+      <LintRun before={GUARDS.before} after={GUARDS.after} findings={GUARDS.findings} clean={GUARDS.clean} />
+    </Fragment>
+  </SiteSplit>
+
+  <section id="start" class="@container" aria-labelledby="start-title">
+    <div class={`${BLOCK_FRAME} grid grid-cols-[minmax(0,1fr)] gap-10 py-16 @wide:grid-cols-2 @wide:py-24`}>
+      <div class="flex min-w-0 flex-col gap-6">
+        <div class="flex flex-col gap-2">
+          <h2 id="start-title" class="font-head text-title font-semibold text-balance text-foreground @wide:text-display">{START.title}</h2>
+          <p class="text-muted-foreground">{START.text}</p>
+        </div>
+        <ul class="flex flex-col gap-1 text-foreground">
+          {START.points.map((point) => <li>{point}</li>)}
+        </ul>
+        <SiteCodeBlock caption={HERO.promptLabel} copyLabel={LABELS.copy} copiedLabel={LABELS.copied}>
+          <pre class="whitespace-pre-wrap">{HERO.prompt}</pre>
+        </SiteCodeBlock>
+      </div>
+      <SiteWindow title={START.doctor}>
+        <ul class="flex flex-col p-4 font-mono text-xs leading-5 text-muted-foreground">
+          {doctorChecks.map((line) => <li class="break-words">{line}</li>)}
+          <li class="text-foreground">{doctor?.output.find((line) => line.startsWith('All '))}</li>
+        </ul>
+      </SiteWindow>
+    </div>
+  </section>
+
+  <SiteQuestionList title={QUESTIONS.title} description={QUESTIONS.description} questions={QUESTIONS.items} />
+
+  <SiteBand tone="raised" backdrop="grid" className="@container">
+    <div class={`${BLOCK_FRAME} flex flex-col items-center gap-6 text-center`}>
+      <h2 class="font-head text-title font-semibold text-balance text-foreground @wide:text-display">{CLOSE.title}</h2>
+      <p class="max-w-[60ch] text-muted-foreground">{CLOSE.text}</p>
+      <div class="flex w-full max-w-[40rem] flex-col items-center gap-3">
+        <PromptBar prompt={HERO.prompt} label={HERO.promptLabel} copy={HERO.copy} copied={HERO.copied} event="copy_agent_prompt" />
+        <p class="text-sm text-muted-foreground">
+          {HERO.manual}{' '}<code class="font-mono text-foreground">{HERO.install}</code>, or{' '}
+          <a href={HERO.demo.href} data-umami-event="open_demo" class="focus-ring rounded-sm text-foreground underline underline-offset-4 hover:text-brand">{HERO.demo.label}</a>.
+        </p>
+      </div>
+    </div>
+  </SiteBand>
+</Layout>

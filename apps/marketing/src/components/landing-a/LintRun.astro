@@ -1,0 +1,59 @@
+---
+/**
+ * The real `basalt-ui lint` run of scripts/proof.ts: the agent's first try with its findings, then the same file after
+ * the agent read them. Each finding is cut to its line, rule and first sentence; the command and exit codes are as run.
+ */
+import { SiteWindow } from 'basalt-ui/static'
+import proof from '../../data/proof.json'
+
+interface Props {
+  before: string
+  after: string
+  findings: (n: number) => string
+  clean: string
+}
+
+const { before, after, findings, clean } = Astro.props
+const prefix = `${proof.lint.file}:`
+const lines = proof.lint.bad.output.filter((line) => line.startsWith(prefix))
+const cut = (line: string): { at: string; rule: string; text: string } => {
+  const [, at = '', rule = '', rest = ''] = /^[^:]+:(\d+) (\S+): (.*)$/.exec(line) ?? []
+  const sentence = rest.split(/(?<=[.;]) /)[0] ?? rest
+  return { at, rule, text: sentence }
+}
+const runs = [
+  { label: before, command: proof.lint.bad.command, rows: lines.map(cut), end: findings(lines.length), failed: true },
+  { label: after, command: proof.lint.fixed.command, rows: [], end: clean, failed: false },
+]
+---
+
+<SiteWindow title={proof.lint.file}>
+  <div class="flex flex-col gap-4 p-4 font-mono text-xs leading-5">
+    {
+      runs.map((run) => (
+        <section class="flex min-w-0 flex-col gap-1" aria-label={run.label}>
+          <p class="font-sans text-sm font-medium text-foreground">{run.label}</p>
+          <p class="break-all text-muted-foreground">
+            <span aria-hidden="true">$ </span>
+            {run.command}
+          </p>
+          {run.rows.length > 0 && (
+            <ul class="flex min-w-0 flex-col">
+              {run.rows.map((row) => (
+                <li class="flex min-w-0 flex-wrap gap-x-3">
+                  <span class="shrink-0 text-muted-foreground tabular-nums">:{row.at}</span>
+                  <span class="shrink-0 text-foreground">{row.rule}</span>
+                  <span class="min-w-0 break-words text-muted-foreground">{row.text}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p class="flex items-center gap-2 text-foreground">
+            <span class:list={['inline-block size-2 rounded-full', run.failed ? 'bg-bad' : 'bg-good']} aria-hidden="true" />
+            {run.end}
+          </p>
+        </section>
+      ))
+    }
+  </div>
+</SiteWindow>
