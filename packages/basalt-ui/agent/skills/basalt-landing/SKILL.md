@@ -30,7 +30,7 @@ Read `references/patterns.md`. Give each section a pattern whose entry condition
 
 ## 5. Critique: `## Critique`
 
-Read `references/critique.md`. Shoot the built page with `basalt-ui shot --landing`, run the five-second test with fresh agents on the first-screen crops, have the `basalt-site-reviewer` score the round, fix the lowest axis first and shoot again: four rounds at most. You never score your own page.
+Read `references/critique.md`. Shoot the built page with `basalt-ui shot` and its `--landing` flag (the whole command is in the reference), run the five-second test with fresh agents on the first-screen crops, have the `basalt-site-reviewer` score the round, fix the lowest axis first and shoot again: four rounds at most. You never score your own page.
 
 ## Done when
 
