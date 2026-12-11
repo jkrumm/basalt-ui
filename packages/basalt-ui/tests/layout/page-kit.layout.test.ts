@@ -135,10 +135,7 @@ layout('PageSummary facts', () => {
     )
     expect(m.focusVisible, 'the link takes focus-visible').toBe(true)
     expect(m.outlineStyle).not.toBe('none')
-    expect(
-      m.offset,
-      'the ring starts outside the link box, so outside its glyphs',
-    ).toBeGreaterThanOrEqual(0)
+    expect(m.offset, 'the ring starts 1px outside the link box, so outside its glyphs').toBe(1)
     expect(m.ringLeft, 'the ring is not clipped at the line edge').toBeGreaterThanOrEqual(
       m.clipLeft,
     )
