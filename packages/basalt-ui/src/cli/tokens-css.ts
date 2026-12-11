@@ -13,6 +13,7 @@ import type { AccentName } from '../tokens/accents'
 import { GENERATED_HEADER_LINE, emitAccentsCss, emitTokensCss } from '../tokens/emit'
 import { emitJsonText } from '../tokens/emit-json'
 import { packageRoot, readFrameworkVersion, readIfExists, readSource } from './index'
+import { splitFlags } from './manifest'
 import { emitExtra, loadExtra } from './tokens-css-extra'
 
 /** Read the value that follows a `--flag` in an argv slice; `undefined` when absent or terminal. */
@@ -250,12 +251,6 @@ function extraOutput(flags: string[], cwd: string, version: string): TokenEmit |
   if (!result.ok) return { error: `✖ tokens:css --extra: ${result.error}` }
   return { files: [{ out, content: result.css }] }
 }
-
-/** `--vibrancy=-2`: the `=` form is the only way a negative number gets past `parseArgs`. */
-const splitFlags = (argv: readonly string[]): string[] =>
-  argv.flatMap((a) =>
-    /^--[a-z-]+=/.test(a) ? [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)] : [a],
-  )
 
 /**
  * What `tokens:css <argv>` emits, in memory: the one renderer `tokensCss` writes from and `sync`

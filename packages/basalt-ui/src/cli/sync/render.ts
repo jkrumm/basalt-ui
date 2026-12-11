@@ -20,7 +20,7 @@ import { renderRulePaths } from '../index'
 import { HARNESS_NAMES, HOOK_ADAPTERS, HOOK_TARGETS, harnessesOf, placementFor } from '../harness'
 import type { Harness, HookAdapter } from '../harness'
 import { hooksObject, mergeSettings, SHIM, stripHookEntries } from '../lint/settings'
-import { DEFAULT_REPORT, designPath, isSiteManifest } from '../manifest'
+import { DEFAULT_REPORT, designPath, isSiteManifest, tokenArgv } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
 import { renderTokens } from '../tokens-css'
 import { portableSkill, subagentFor } from './formats'
@@ -506,7 +506,7 @@ export function renderInstallUnits({
     }
   }
   for (const entry of tokens ? manifest.tokens : []) {
-    const emitted = renderTokens([...entry.flags, '--out', entry.out], root, version)
+    const emitted = renderTokens([...tokenArgv(entry), '--out', entry.out], root, version)
     if ('error' in emitted) problems.push(`${entry.out}: ${emitted.error}`)
     else if ('files' in emitted) {
       for (const { out, content } of emitted.files)

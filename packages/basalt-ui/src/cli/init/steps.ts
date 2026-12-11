@@ -12,7 +12,7 @@ import { BUDGET_PATH, readBudget, seedBudget, writeBudget } from '../budget'
 import { cleanRoot, PROFILE_RANK } from '../doctor/types'
 import { detectHarnesses, placedDirs, placementFor } from '../harness'
 import type { Harness } from '../harness'
-import { DESIGN_FILE, readManifest, writeManifest } from '../manifest'
+import { DESIGN_FILE, readManifest, tokenArgv, writeManifest } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
 import {
   OXLINT_PRESET_FILE,
@@ -229,7 +229,7 @@ function withoutFlag(flags: string[], name: string): string[] {
 /** Generates every declared output; the first failure stops the run before the manifest is written. */
 export function generateTokens(ctx: Ctx): boolean {
   for (const row of tokenRows(ctx.args)) {
-    if (tokensCss([...row.flags, '--out', row.out], ctx.root) !== 0) return false
+    if (tokensCss([...tokenArgv(row), '--out', row.out], ctx.root) !== 0) return false
   }
   return true
 }
