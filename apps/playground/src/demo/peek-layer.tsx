@@ -45,10 +45,10 @@ const IDS: Record<Kind, readonly string[]> = {
 
 const ICONS = { record: FileText, photo: Image, part: Package, visit: CalendarDays } as const
 
-/** Copies the record's own page address. `path` is the router's, without the base the app is served under. */
+/** Copies the record's own page address: `path` is the router's, with the base the app is served under. */
 function copyLink(path: string | null): void {
   if (path === null) return
-  const url = new URL(`${import.meta.env['BASE_URL']}${path.slice(1)}`, window.location.href)
+  const url = new URL(path, window.location.href)
   void navigator.clipboard?.writeText(url.href)
 }
 
