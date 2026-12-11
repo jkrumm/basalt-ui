@@ -1,7 +1,7 @@
 /* @generated basalt-ui — do not edit; regenerate with the command on the next line */
 /* basalt-ui 3.24.0 — `basalt-ui tokens:css --accents violet,orange` */
-:root[data-accent="violet"]:not([data-theme]),
-:root[data-accent="violet"][data-theme="light"] {
+:root[data-accent='violet']:not([data-theme]),
+:root[data-accent='violet'][data-theme='light'] {
   --basalt-brand: #7646c0;
   --basalt-brand-fill: #8856d2;
   --basalt-info: #7343bd;
@@ -15,7 +15,7 @@
   --basalt-seq-5: #7848c2;
 }
 @media not print {
-  :root[data-accent="violet"][data-theme="dark"] {
+  :root[data-accent='violet'][data-theme='dark'] {
     --basalt-brand: #ceb8e6;
     --basalt-brand-fill: #8856d2;
     --basalt-info: #ceb8e6;
@@ -31,7 +31,7 @@
 }
 @media not print {
   @media (prefers-color-scheme: dark) {
-    :root[data-accent="violet"]:not([data-theme]) {
+    :root[data-accent='violet']:not([data-theme]) {
       --basalt-brand: #ceb8e6;
       --basalt-brand-fill: #8856d2;
       --basalt-info: #ceb8e6;
@@ -46,8 +46,8 @@
     }
   }
 }
-:root[data-accent="orange"]:not([data-theme]),
-:root[data-accent="orange"][data-theme="light"] {
+:root[data-accent='orange']:not([data-theme]),
+:root[data-accent='orange'][data-theme='light'] {
   --basalt-brand: #a54212;
   --basalt-brand-fill: #b95222;
   --basalt-info: #a23f0f;
@@ -63,7 +63,7 @@
   --basalt-seq-5: #a84414;
 }
 @media not print {
-  :root[data-accent="orange"][data-theme="dark"] {
+  :root[data-accent='orange'][data-theme='dark'] {
     --basalt-brand: #ecb59d;
     --basalt-brand-fill: #b95222;
     --basalt-info: #ecb59d;
@@ -81,7 +81,7 @@
 }
 @media not print {
   @media (prefers-color-scheme: dark) {
-    :root[data-accent="orange"]:not([data-theme]) {
+    :root[data-accent='orange']:not([data-theme]) {
       --basalt-brand: #ecb59d;
       --basalt-brand-fill: #b95222;
       --basalt-info: #ecb59d;
