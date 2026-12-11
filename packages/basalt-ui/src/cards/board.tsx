@@ -86,7 +86,7 @@ export type BoardProps<C extends string, T extends { id: string; title: string }
         move?: never
         /** One card: a `KanbanCard` given `move` as it is, so its menu is the keyboard path. */
         card(item: T, move: CardMove<C>): ReactElement
-        /** Every finished move, by drop or by menu: `index` is the card's final index in `to`. */
+        /** Every finished move, by drop or by menu: `index` is the card's final index in `to`, the end of `to` when `sorted`. */
         onMove(move: Move<C>): void
         /** The drag engine: `drag` from `basalt-ui/ui/sortable-list`. Without it the menu moves cards. */
         drag?: DragLike | undefined
