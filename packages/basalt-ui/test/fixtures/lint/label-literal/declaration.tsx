@@ -150,3 +150,5 @@ const { topic: TOPIC } = landing.demo
 export const steps = [{ do: 'title', seat: 0, title: TOPIC }, { do: 'title', seat: 0, title: landing.demo.topic }]
 // @invalid
 export const steps = [{ do: 'title', seat: 0, title: 'Checkout: pay with a saved card' }]
+// @invalid
+export const A = () => <RowList items={[{ label: name, value: age, valueTooltip: '9 Nov 2026' }]} />

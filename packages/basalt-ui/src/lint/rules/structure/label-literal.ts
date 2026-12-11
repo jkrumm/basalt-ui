@@ -95,6 +95,7 @@ export const RESTRICTED_PROPS: readonly string[] = [
   'tooltip',
   'valueDetail',
   'valueLabel',
+  'valueTooltip',
   'verdict',
   'xTitle',
   'yesLabel',
