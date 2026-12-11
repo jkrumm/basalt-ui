@@ -53,7 +53,7 @@ for f in \
   dist/router/index.js dist/data/index.js dist/page/index.js dist/cards/index.js dist/ai/index.js dist/motion/index.js \
   dist/lint/index.js dist/lint/shadcn.js dist/lint/stylelint/index.js dist/testing/index.js dist/css/theme-script.js \
   dist/css/tokens.css dist/css/typography.css dist/css/prose.css dist/css/fonts.css dist/css/tailwind.css dist/css/archify.css dist/table/table.css \
-  dist/static/index.js dist/static/index.d.ts dist/astro/index.js dist/astro/index.d.ts dist/astro/BasaltFonts.astro dist/astro/SiteHead.astro dist/astro/head.js dist/astro/mdx/Chart.astro dist/astro/mdx/DataTable.astro dist/astro/mdx/chart-island.js dist/astro/mdx/table-island.js \
+  dist/static/index.js dist/static/index.d.ts dist/astro/index.js dist/astro/index.d.ts dist/astro/BasaltFonts.astro dist/astro/SiteHead.astro dist/astro/head.js dist/astro/share-image.js dist/astro/files/hubot-sans-latin-400-normal.woff dist/astro/files/hubot-sans-latin-700-normal.woff dist/astro/files/hubot-sans-latin-ext-400-normal.woff dist/astro/files/hubot-sans-latin-ext-700-normal.woff dist/astro/mdx/Chart.astro dist/astro/mdx/DataTable.astro dist/astro/mdx/chart-island.js dist/astro/mdx/table-island.js \
   dist/css/static.css dist/css/starlight.css dist/css/bridge.css \
   dist/controls/index.js dist/controls/index.d.ts \
   dist/form/index.js dist/form/index.d.ts \
@@ -708,7 +708,7 @@ SCRATCH3=$(mktemp -d)
 cd "$SCRATCH3"
 echo '{ "name": "scratch-light", "private": true, "type": "module" }' >package.json
 scratch_install "$ABS_TGZ"
-for framework in vite tailwindcss @tailwindcss/vite astro @astrojs/react @tanstack/react-router @tanstack/react-query @tanstack/react-form motion ai; do
+for framework in vite tailwindcss @tailwindcss/vite astro @astrojs/react @tanstack/react-router @tanstack/react-query @tanstack/react-form motion ai satori @resvg/resvg-js; do
   if [ -d "node_modules/$framework" ]; then
     echo "FAILED: $framework came with a bare install — a framework the app configures is an optional peer"
     exit 1

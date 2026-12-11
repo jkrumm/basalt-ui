@@ -12,6 +12,7 @@
  *     consumer ambient `*.module.css` declaration).
  *   - `*.woff2`      — the faces in `css/files/`, which `fonts.css` names relative
  *     to itself.
+ *   - `*.woff`       — the faces in `astro/files/`, which `share-image.ts` reads (satori takes no woff2).
  *   - `*.astro`      — `astro/BasaltFonts.astro`, published as `basalt-ui/astro/BasaltFonts.astro`;
  *     the consumer's Astro compiles it.
  */
@@ -36,6 +37,7 @@ for (const f of walk(SRC)) {
     f.endsWith('.css') ||
     f.endsWith('.css.d.ts') ||
     f.endsWith('.woff2') ||
+    f.endsWith('.woff') ||
     f.endsWith('.astro')
   ) {
     const dest = join(DIST, relative(SRC, f))

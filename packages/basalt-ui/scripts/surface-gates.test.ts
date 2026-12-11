@@ -133,15 +133,16 @@ describe('peerClassViolations', () => {
 
   test('surfacePeerDrift fails a SURFACES list the graph does not match', () => {
     const reached = { '.': ['shiki'], './astro': [] }
+    const resolved = ['@resvg/resvg-js', '@tailwindcss/vite', 'satori', 'tailwindcss']
     expect(
       surfacePeerDrift(reached, {
         '.': { optionalPeers: ['react', 'shiki'] },
-        './astro': { optionalPeers: ['@tailwindcss/vite', 'tailwindcss'] },
+        './astro': { optionalPeers: resolved },
       }),
     ).toEqual([])
     expect(surfacePeerDrift(reached, { '.': { optionalPeers: ['remend'] } })).toEqual([
       '.: SURFACES optionalPeers [remend] but the graph reaches [shiki]',
-      './astro: SURFACES optionalPeers [] but the graph reaches [@tailwindcss/vite, tailwindcss]',
+      `./astro: SURFACES optionalPeers [] but the graph reaches [${resolved.join(', ')}]`,
     ])
   })
 
