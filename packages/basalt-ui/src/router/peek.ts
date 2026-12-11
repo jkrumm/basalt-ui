@@ -4,7 +4,7 @@
  * in this folder, and nothing from `ui/*`: the app composes the two.
  */
 import { useRouter, useRouterState } from '@tanstack/react-router'
-import type { LocationRewrite } from '@tanstack/react-router'
+import type { AnyRouter, LocationRewrite } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import type { ControlHandle, NavTarget } from '../core/ports'
@@ -58,7 +58,7 @@ export type DockedState<K extends string = string> = {
   close: () => void
   /** The open record's own page as a route target, to pass to `Dock fullPage`. */
   fullPage: NavTarget | null
-  /** The same page as a path (`/issues/12`), for text that copies it: a link prop takes `fullPage`. */
+  /** The same page as the address the router publishes (`/issues/12`, `/demo/issues/12` under a basepath), for text that copies it: a link prop takes `fullPage`. */
   fullPageHref: string | null
 }
 
@@ -69,7 +69,7 @@ export type PeekState<K extends string = string> = {
   close: () => void
   /** The open record's own page as a route target, to pass to `Peek fullPage`. */
   fullPage: NavTarget | null
-  /** The same page as a path (`/issues/12`), for text that copies it: a link prop takes `fullPage`. */
+  /** The same page as the address the router publishes (`/issues/12`, `/demo/issues/12` under a basepath), for text that copies it: a link prop takes `fullPage`. */
   fullPageHref: string | null
   /** Moves the open peek's record into the dock and closes the peek, in one replace. Nothing while no peek is open or there is no `dockField`. */
   pin: () => void
@@ -368,14 +368,14 @@ export function usePeek<const K extends PeekKinds>({
     open: open as PeekTarget<keyof K & string> | null,
     close,
     fullPage: targetOf(kinds, open),
-    fullPageHref: pageOf(kinds, open),
+    fullPageHref: pageOf(router, kinds, open),
     pin,
     go,
     dock: {
       open: dockTarget as PeekTarget<keyof K & string> | null,
       close: () => writeDock(null),
       fullPage: targetOf(kinds, dockTarget),
-      fullPageHref: pageOf(kinds, dockTarget),
+      fullPageHref: pageOf(router, kinds, dockTarget),
     },
   }
 }
@@ -391,10 +391,16 @@ function targetOf(kinds: PeekKinds, target: PeekTarget | null): NavTarget | null
   return navTarget({ to: path, params: { id: target.id } } as never)
 }
 
-/** The record's own page, `/issues/12` for `issue/12`; `null` for no record. */
-function pageOf(kinds: PeekKinds, target: PeekTarget | null): string | null {
+/**
+ * The record's own page as the address the router publishes: `/issues/12` for `issue/12`, with the
+ * router's basepath and rewrite applied (`/demo/issues/12`); `null` for no record. The search is cut
+ * off: the store's middleware retains the peek's own params on every built link, and a copied page
+ * must not reopen the peek.
+ */
+function pageOf(router: AnyRouter, kinds: PeekKinds, target: PeekTarget | null): string | null {
   const path = target === null ? undefined : kinds[target.kind]
-  return path === undefined || target === null
-    ? null
-    : path.replace('$id', encodeURIComponent(target.id))
+  if (path === undefined || target === null) return null
+  return router
+    .buildLocation({ to: path, params: { id: target.id } } as never)
+    .publicHref.replace(/[?#].*/, '')
 }
