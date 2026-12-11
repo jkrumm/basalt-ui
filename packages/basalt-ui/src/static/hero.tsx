@@ -13,7 +13,7 @@ export type SiteHeroProps = {
   description?: Slot
   /** The calls to action, as links; at most one `primary`. */
   actions?: readonly SiteAction[]
-  /** Under the actions: an install command, a line of fine print. */
+  /** Under the title and standfirst: an install command, a line of fine print. The actions sit above it unless `actionsAfter`. */
   children?: Slot
   /**
    * The picture: an image, a static part (a `SiteWindow` around a product shot), or an island. In
