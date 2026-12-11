@@ -1,6 +1,9 @@
 import { expect, test } from "bun:test";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+
+import { group } from "../src/lib/areas";
+import { demoRoute, repoFile, sourceParts } from "./package-parts";
 
 const dist = join(import.meta.dir, "..", "dist");
 // The unit lane runs without a site build; CI's site job builds first and sets SITE_BUILT, so a
@@ -29,4 +32,62 @@ test.skipIf(unbuilt)("every icon a built page links exists in dist", () => {
   }
   expect(linked).toBeGreaterThan(0);
   expect(missing).toEqual([]);
+});
+
+/** Where a link leads inside the site: the file nginx serves and the anchor, or null for another host. */
+function broken(page: string, href: string): string | null {
+  if (/^(mailto:|data:|https?:)/.test(href)) {
+    return repoFile(href) ? null : "no such file in the repository";
+  }
+  const url = new URL(href, `https://site/${relative(dist, page).replace(/index\.html$/, "")}`);
+  // the demo is the playground, copied beside the site in the image only
+  if (url.pathname.startsWith("/demo/")) {
+    return demoRoute(url.pathname.slice("/demo".length).replace(/(.)\/$/, "$1"))
+      ? null
+      : "no such demo route";
+  }
+  const file = [url.pathname, `${url.pathname}/index.html`]
+    .map((path) => join(dist, path))
+    .find((path) => existsSync(path) && statSync(path).isFile());
+  if (file === undefined) return "no such page or file";
+  const anchor = decodeURIComponent(url.hash.slice(1));
+  if (anchor === "" || !file.endsWith(".html")) return null;
+  return readFileSync(file, "utf8").includes(`id="${anchor}"`) ? null : "no such anchor";
+}
+
+test.skipIf(unbuilt)("every link and picture of a built page resolves", () => {
+  const dead: string[] = [];
+  for (const page of pages()) {
+    const html = readFileSync(page, "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+    const links = [
+      ...[...html.matchAll(/<(?:a|img)\b[^>]*?\s(?:href|src)="([^"]*)"/g)].map((m) => m[1] ?? ""),
+      ...[...html.matchAll(/\ssrcset="([^"]*)"/g)].flatMap((m) =>
+        (m[1] ?? "").split(",").map((entry) => entry.trim().split(" ")[0] ?? ""),
+      ),
+    ];
+    for (const href of links) {
+      const why = broken(page, href.replaceAll("&amp;", "&"));
+      if (why !== null) dead.push(`${relative(dist, page)}: ${href} (${why})`);
+    }
+  }
+  expect(dead).toEqual([]);
+});
+
+test.skipIf(unbuilt)("the components page counts what the package holds", async () => {
+  const html = readFileSync(join(dist, "components/index.html"), "utf8");
+  const shown = html
+    .split("data-area=")
+    .slice(1)
+    .map((section) => ({
+      id: /^"([a-z]+)"/.exec(section)?.[1],
+      components: Number(/data-count(?:="[^"]*")?>(\d+)</.exec(section)?.[1]),
+      others: Number(/data-count-others(?:="[^"]*")?>(\d+)</.exec(section)?.[1]),
+    }));
+  expect(shown).toEqual(
+    group(await sourceParts()).map((area) => ({
+      id: area.id,
+      components: area.components.length,
+      others: area.others.length,
+    })),
+  );
 });

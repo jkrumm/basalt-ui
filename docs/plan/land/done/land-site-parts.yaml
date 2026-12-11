@@ -1,10 +1,12 @@
-title: "A components page with every part by area, and a navigation that shows the product"
+title: 'A components page with every part by area, and a navigation that shows the product'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 40
+issue: 6908
+outcome: done
 after:
   - land-kit-nav
   - land-site-proof

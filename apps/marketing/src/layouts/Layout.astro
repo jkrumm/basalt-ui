@@ -4,7 +4,7 @@ import SiteHead from 'basalt-ui/astro/SiteHead.astro'
 import type { SiteHeadProps } from 'basalt-ui/astro'
 import { SiteFooter, SiteHeader, ThemeSwitch } from 'basalt-ui/static'
 import HeadIcons from '../components/HeadIcons.astro'
-import { FOOTER, LABELS, NAV, current } from '../lib/site'
+import { FOOTER, LABELS, NAV, PRIMARY, current } from '../lib/site'
 
 interface Props extends Partial<SiteHeadProps> {}
 
@@ -29,7 +29,7 @@ const links = current(NAV, Astro.url.pathname)
     <BasaltFonts />
   </head>
   <body class="flex min-h-dvh flex-col bg-background text-foreground antialiased">
-    <SiteHeader links={links} navLabel={LABELS.nav} menuLabel={LABELS.menu}>
+    <SiteHeader links={links} navLabel={LABELS.nav} menuLabel={LABELS.menu} primary={PRIMARY}>
       <a slot="brand" href="/" class="flex items-center gap-2">
         <span class="inline-block size-5 rounded-chip bg-brand-fill" aria-hidden="true"></span>
         Basalt UI

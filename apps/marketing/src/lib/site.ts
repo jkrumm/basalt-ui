@@ -1,8 +1,36 @@
 import type { SiteLink, SiteLinkGroup, SiteMenuEntry, SiteNavItem } from "basalt-ui/static";
 import { createFormat } from "basalt-ui/core/format";
 
-/** The header's items: two links and two menus, one of tiles and one of rows. */
+/** The header's items: three links and two menus. Every page of the site is reached from here, the brand or `PRIMARY`. */
 export const NAV: readonly SiteNavItem[] = [
+  {
+    label: "Components",
+    menu: [
+      {
+        entries: [
+          { href: "/components", label: "All components", description: "Every part by area" },
+          { href: "/charts", label: "Charts", description: "The chart kinds on a content page" },
+          { href: "/colors", label: "Colors", description: "The derived palette, light and dark" },
+          {
+            href: "/typography",
+            label: "Typography",
+            description: "Three faces and a seven-step scale",
+          },
+          {
+            href: "/spacing",
+            label: "Spacing",
+            description: "The ladder behind every gap and gutter",
+          },
+        ],
+      },
+    ],
+    featured: {
+      href: "/demo/",
+      label: "Live demo",
+      description: "A demo company built from these parts, in your browser",
+      image: { src: "/menu/demo.webp", width: 640, height: 400 },
+    },
+  },
   { href: "/docs/introduction", label: "Docs" },
   {
     label: "Guides",
@@ -27,33 +55,17 @@ export const NAV: readonly SiteNavItem[] = [
             description: "A sortable table and a chart, each with its cost",
             image: { src: "/menu/islands-in-mdx.svg", width: 320, height: 180 },
           },
+          { href: "/guides", label: "All guides", description: "Every guide, newest first" },
         ],
       },
     ],
   },
-  {
-    label: "Tokens",
-    menu: [
-      {
-        entries: [
-          { href: "/colors", label: "Colors", description: "The derived palette, light and dark" },
-          {
-            href: "/typography",
-            label: "Typography",
-            description: "Three faces and a seven-step scale",
-          },
-          {
-            href: "/spacing",
-            label: "Spacing",
-            description: "The ladder behind every gap and gutter",
-          },
-        ],
-      },
-    ],
-  },
-  { href: "/charts", label: "Charts" },
+  { href: "/demo/", label: "Demo" },
   { href: "/changelog", label: "Changelog" },
 ];
+
+/** The header's one filled action, in the bar at every width and at the end of the phone menu. */
+export const PRIMARY: SiteLink = { href: "/docs/introduction", label: "Get started" };
 
 export const FOOTER: readonly SiteLinkGroup[] = [
   {
@@ -64,6 +76,14 @@ export const FOOTER: readonly SiteLinkGroup[] = [
       { href: "/docs/first-page", label: "First page" },
       { href: "/docs/agents", label: "Agents" },
       { href: "/docs/astro-fonts", label: "Fonts on Astro" },
+    ],
+  },
+  {
+    title: "Product",
+    links: [
+      { href: "/components", label: "Components" },
+      { href: "/charts", label: "Charts" },
+      { href: "/demo/", label: "Live demo" },
     ],
   },
   {

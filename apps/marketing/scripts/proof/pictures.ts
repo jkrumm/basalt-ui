@@ -76,6 +76,14 @@ export const SHOTS: readonly Shot[] = [
     },
   },
   {
+    id: "form",
+    route: "/kit/forms/whole",
+    alt: "A dialog form that creates a record, over the list it adds to",
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "New service" }).click();
+    },
+  },
+  {
     id: "forms",
     route: "/ref/settings",
     alt: "Settings form with choice cards, a stepper and a select",

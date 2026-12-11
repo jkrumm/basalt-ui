@@ -1,0 +1,62 @@
+---
+/**
+ * One picture of scripts/proof.ts in both schemes and both widths. The browser picks the file, so it follows the
+ * system scheme and not the site's switch: the package has no part that swaps a picture with the switch yet.
+ */
+import proof from '../data/proof.json'
+
+interface Props {
+  id: string
+}
+
+const files = import.meta.glob<string>('../assets/proof/*.{avif,webp}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+const picture = proof.pictures.find((candidate) => candidate.id === Astro.props.id)
+if (picture === undefined) throw new Error(`ProofShot: proof.json has no picture "${Astro.props.id}"`)
+
+const find = (scheme: string, viewport: string, format: string) => {
+  const file = picture.files.find(
+    (candidate) => candidate.scheme === scheme && candidate.viewport === viewport && candidate.format === format,
+  )
+  const url = file === undefined ? undefined : files[`../assets/proof/${file.file}`]
+  if (file === undefined || url === undefined) {
+    throw new Error(`ProofShot: ${picture.id} lacks a ${scheme} ${viewport} ${format}`)
+  }
+  return { url, width: file.width / 2, height: file.height / 2 }
+}
+
+const fallback = find('light', 'desktop', 'webp')
+
+// the first source that matches wins: narrow before wide, dark before light, avif before webp
+const sources = ['phone', 'desktop'].flatMap((viewport) =>
+  ['dark', 'light'].flatMap((scheme) =>
+    ['avif', 'webp'].map((format) => ({
+      ...find(scheme, viewport, format),
+      type: `image/${format}`,
+      media:
+        [viewport === 'phone' ? '(max-width: 40rem)' : '', scheme === 'dark' ? '(prefers-color-scheme: dark)' : '']
+          .filter(Boolean)
+          .join(' and ') || undefined,
+    })),
+  ),
+)
+---
+
+<picture class="block @container">
+  {sources.map((source) => (
+    <source media={source.media} type={source.type} srcset={`${source.url} 2x`} width={source.width} height={source.height} />
+  ))}
+  <img
+    src={fallback.url}
+    width={fallback.width}
+    height={fallback.height}
+    alt={picture.alt}
+    loading="lazy"
+    decoding="async"
+    class="aspect-4/5 h-auto w-full object-cover object-top @narrow:aspect-auto"
+  />
+</picture>
