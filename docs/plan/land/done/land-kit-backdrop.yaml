@@ -1,10 +1,12 @@
-title: "Section backdrops from the tokens: grid, dots, a tinted field, an inverted band"
+title: 'Section backdrops from the tokens: grid, dots, a tinted field, an inverted band'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 50
+issue: 6838
+outcome: done
 facts:
   why: |-
     Every section of a basalt page sits on the same grey canvas, so a landing page has no depth and no bold moment. The lint allows only token classes, so an app cannot build one itself.

@@ -8,6 +8,8 @@ import {
   SiteCallout,
   SiteComparison,
   SiteDataTable,
+  SiteBand,
+  SiteCallToAction,
   SiteFacts,
   SiteFeature,
   SitePhoneFrame,
@@ -185,4 +187,12 @@ const parts: { id: string; mode: Mode; title: string; text: string }[] = [
       <CacheMeter />
     </SiteStoryStep>
   </SiteStory>
+
+  <SiteBand tone="inverted" backdrop="grid">
+    <SiteCallToAction
+      title="One section that stands apart"
+      description="The other scheme's tokens behind a grid that fades out."
+      actions={[{ href: '#top', label: 'Back to the top', primary: true }]}
+    />
+  </SiteBand>
 </Layout>
