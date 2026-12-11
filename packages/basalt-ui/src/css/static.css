@@ -470,6 +470,90 @@
     }
   }
 }
+@utility site-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 4);
+  & > :nth-child(odd):not(:first-child) {
+    margin-block-start: calc(var(--basalt-space) * 8);
+  }
+  @container (width >= 64rem) {
+    @media screen and (min-height: 36rem) and (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: view()) and (timeline-scope: --basalt-story-1) {
+        &:where(:not([data-motion='reduced'], [data-motion='reduced'] *)):not(:has(> :nth-child(11))) {
+          grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+          column-gap: calc(var(--basalt-space) * 16);
+          row-gap: 0;
+          timeline-scope: --basalt-story-1, --basalt-story-2, --basalt-story-3, --basalt-story-4, --basalt-story-5;
+          & > :nth-child(odd) {
+            grid-column: 1;
+            justify-content: center;
+            min-height: min(70svh, 40rem);
+            margin-block-start: 0;
+            view-timeline-inset: 50% 50%;
+          }
+          & > :nth-child(even) {
+            grid-column: 2;
+            grid-row: 1 / span 5;
+            position: sticky;
+            top: calc((100svh - min(70svh, 40rem)) / 2);
+            align-self: start;
+            height: min(70svh, 40rem);
+            visibility: hidden;
+            animation-name: basalt-story-stage;
+            animation-timing-function: linear;
+          }
+          & > :nth-child(even) :is(img, video) {
+            max-height: min(70svh, 40rem);
+            object-fit: contain;
+          }
+          & > :nth-child(1) {
+            view-timeline-name: --basalt-story-1;
+          }
+          & > :nth-child(2) {
+            animation-timeline: --basalt-story-1;
+          }
+          & > :nth-child(3) {
+            view-timeline-name: --basalt-story-2;
+          }
+          & > :nth-child(4) {
+            animation-timeline: --basalt-story-2;
+          }
+          & > :nth-child(5) {
+            view-timeline-name: --basalt-story-3;
+          }
+          & > :nth-child(6) {
+            animation-timeline: --basalt-story-3;
+          }
+          & > :nth-child(7) {
+            view-timeline-name: --basalt-story-4;
+          }
+          & > :nth-child(8) {
+            animation-timeline: --basalt-story-4;
+          }
+          & > :nth-child(9) {
+            view-timeline-name: --basalt-story-5;
+          }
+          & > :nth-child(10) {
+            animation-timeline: --basalt-story-5;
+          }
+          & > :nth-child(2) {
+            animation-fill-mode: backwards;
+          }
+          & > :last-child {
+            animation-fill-mode: forwards;
+          }
+        }
+      }
+    }
+  }
+}
+@keyframes basalt-story-stage {
+  from,
+  to {
+    visibility: visible;
+  }
+}
 @layer basalt {
   :where(:root) {
     background-color: var(--basalt-canvas);

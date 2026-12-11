@@ -131,6 +131,8 @@ part in it, for its islands.
 | `SiteQuestionList` | questions as data, rendered as `<details>` | the `<details>` element |
 | `SiteCallToAction` | the closing band: heading, line, actions | nothing |
 | `SitePhoneFrame` | a flat phone around a product shot or an island: a 390px screen, as tall as its content | nothing |
+| `SiteSplit` | one claim (title, text, points, an action) beside a `media` slot in the wider column; `side`, `bleed` | nothing |
+| `SiteStory`, `SiteStoryStep` | three to five steps; from 64rem the text scrolls and a sticky stage shows the step in view | CSS scroll timelines; without them or under reduced motion the steps stack |
 
 Actions are data, `{ href, label, primary? }`, at most one `primary` in a row. A slot takes an island
 too: an island inside a static block's slot hydrates on its own. `SiteHead` writes an article's structured data and
