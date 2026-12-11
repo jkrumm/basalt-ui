@@ -23,6 +23,7 @@ import {
   SiteCallout,
   SiteCodeBlock,
   SiteDataTable,
+  SiteFacts,
   SiteField,
   SiteForm,
   SitePager,
@@ -236,6 +237,27 @@ const PARTS: Record<string, ReactElement> = {
       </SiteFeature>
       <SiteFeature title={S('feature-2')} span="tall" />
     </SiteBento>
+  ),
+  SiteBentoKinds: (
+    <SiteBento title={S('title')} joined>
+      <SiteFeature title={S('bleed')} description={S('text')} body="bleed">
+        <img src="/p.png" alt={S('picture')} />
+      </SiteFeature>
+      <SiteFeature title={S('linked')} href="/a" figure={{ value: S('number') }} />
+      <SiteFeature
+        title={S('figure')}
+        figure={{ value: S('count'), source: { href: '/s', label: S('source') } }}
+      />
+    </SiteBento>
+  ),
+  SiteFacts: (
+    <SiteFacts
+      facts={[
+        { value: S('v1'), label: S('l1'), source: { href: '/a', label: S('s1') } },
+        { value: S('v2'), label: S('l2') },
+        { value: S('v3'), label: S('l3') },
+      ]}
+    />
   ),
   SiteComparison: (
     <SiteComparison
@@ -1201,5 +1223,90 @@ describe('siteMdxComponents: Figure', () => {
     )
     expect(markup(Mdx('Figure', { caption: 'c', width: 'text' }))).toContain('<figure>')
     expect(markup(Mdx('Figure', { caption: 'c' }))).toContain('<figure>')
+  })
+})
+
+describe('SiteBento and SiteFeature: the kinds of tile', () => {
+  const dom = (node: ReactElement): HTMLElement => {
+    const host = document.createElement('div')
+    host.innerHTML = markup(node)
+    return host
+  }
+  const tile = (props: Partial<Parameters<typeof SiteFeature>[0]>): HTMLElement =>
+    dom(<SiteFeature title="t" {...props} />)
+
+  test('the default tile renders as it did: text, then the body in an inset well', () => {
+    expect(
+      markup(
+        <SiteFeature title="t" description="d" span="wide">
+          <p>x</p>
+        </SiteFeature>,
+      ),
+    ).toBe(
+      '<article data-slot="site-feature" class="flex min-w-0 flex-col gap-4 rounded-card bg-card-face p-4 shadow-card @[40rem]:p-5 @[40rem]:col-span-2"><div class="flex flex-col gap-1.5"><h3 class="font-head text-lg font-semibold text-foreground">t</h3><p class="text-muted-foreground">d</p></div><div class="flex min-w-0 flex-1 flex-col justify-center rounded-inset bg-inset p-3 @[40rem]:p-4"><p>x</p></div></article>',
+    )
+  })
+
+  test('a bleed tile draws the picture first, unpadded, and clips at its edges', () => {
+    const article = tile({ body: 'bleed', children: <img src="/p.png" alt="p" /> }).querySelector(
+      'article',
+    )
+    expect(article?.className).toContain('overflow-clip')
+    expect(article?.className.split(' ')).toContain('p-0')
+    expect(article?.className.split(' ')).not.toContain('p-4')
+    expect(article?.firstElementChild?.querySelector('img')).not.toBeNull()
+    expect(article?.lastElementChild?.querySelector('h3')?.textContent).toBe('t')
+  })
+
+  test('a tile with href has exactly one link, with and without a sourced figure', () => {
+    const source = { href: '/s', label: 'measured' }
+    for (const host of [
+      tile({ href: '/a' }),
+      tile({ href: '/a', body: 'bleed', children: <img src="/p.png" alt="p" /> }),
+      tile({ href: '/a', figure: { value: '42', source } }),
+    ]) {
+      expect(host.querySelectorAll('a').length).toBe(1)
+      expect(host.querySelector('a')?.getAttribute('href')).toBe('/a')
+      expect(host.querySelector('article')?.className.split(' ')).toContain('relative')
+    }
+    expect(tile({ href: '/a', figure: { value: '42', source } }).textContent).toContain('measured')
+  })
+
+  test('a figure tile prints the number and links its source', () => {
+    const host = tile({ figure: { value: '42', source: { href: '/s', label: 'measured' } } })
+    expect(host.textContent).toContain('42')
+    expect(host.querySelector('a')?.getAttribute('href')).toBe('/s')
+  })
+
+  test('joined puts the tiles in one frame, and the open grid keeps its gap', () => {
+    const grid = (joined: boolean): string[] =>
+      (
+        dom(
+          <SiteBento joined={joined}>
+            <SiteFeature title="t" />
+          </SiteBento>,
+        ).querySelector('article')?.parentElement?.className ?? ''
+      ).split(' ')
+    expect(grid(true)).toContain('gap-px')
+    expect(grid(true)).toContain('*:outline-border')
+    expect(grid(true)).not.toContain('gap-4')
+    expect(grid(false)).toContain('gap-4')
+    expect(grid(false)).not.toContain('gap-px')
+  })
+
+  test('SiteFacts is two columns, a row from 40rem, and a fact without a source has no link', () => {
+    const host = dom(
+      <SiteFacts
+        facts={[
+          { value: '1', label: 'a', source: { href: '/a', label: 'src' } },
+          { value: '2', label: 'b' },
+          { value: '3', label: 'c' },
+        ]}
+      />,
+    )
+    expect(host.querySelector('dl')?.className).toContain('grid-cols-2')
+    expect(host.querySelector('dl')?.className).toContain('@[40rem]:grid-flow-col')
+    expect(host.querySelectorAll('dt').length).toBe(3)
+    expect(Array.from(host.querySelectorAll('a'), (a) => a.getAttribute('href'))).toEqual(['/a'])
   })
 })
