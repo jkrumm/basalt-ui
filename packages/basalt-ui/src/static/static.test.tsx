@@ -736,6 +736,12 @@ describe('SiteArticle: a wide block and the current section', () => {
     expect(article({ nav: S('nav'), navLabel: S('docs') })).toContain(
       'data-wide:w-[calc(100%+17rem)]',
     )
+    expect(article({ nav: S('nav'), navLabel: S('docs') })).toContain(
+      '@[64rem]:**:data-wide:w-[min(60rem,100cqi-3rem)]',
+    )
+    expect(article({ nav: S('nav'), navLabel: S('docs') })).toContain(
+      '@[64rem]:**:data-wide:ms-[calc((100%-min(60rem,100cqi-3rem))/2)]',
+    )
     expect(article({ toc, tocLabel: S('on') })).not.toContain('data-wide:')
   })
 

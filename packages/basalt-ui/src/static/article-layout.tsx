@@ -21,7 +21,7 @@ export type SiteArticleProps = {
   nav?: Slot
   /** The section navigation's landmark name and disclosure label ("Docs"); the nav renders only with it. */
   navLabel?: string
-  /** The article body: Markdown or MDX output, styled by element. A block with `data-wide` (a wide table or figure) breaks out of the reading measure where no TOC rail takes the room: from 64rem, beside a section navigation from 80rem. */
+  /** The article body: Markdown or MDX output, styled by element. A block with `data-wide` (a wide table or figure) breaks out of the reading measure where no TOC rail takes the room: from 64rem, beside a section navigation too (from 80rem the navigation's column gives it the room). */
   children: Slot
   /** Under the body: a `SitePager`, an edit link. */
   footer?: Slot
@@ -32,7 +32,8 @@ export type SiteArticleProps = {
 // rail's track and gap (14rem + 3rem) to the end side beside a section navigation.
 const WIDE_CENTERED =
   '@[64rem]:**:data-wide:w-[min(60rem,100cqi-3rem)] @[64rem]:**:data-wide:ms-[calc((100%-min(60rem,100cqi-3rem))/2)]'
-const WIDE_BESIDE_NAV = '@[80rem]:**:data-wide:w-[calc(100%+17rem)]'
+const WIDE_BESIDE_NAV =
+  '@[64rem]:**:data-wide:w-[min(60rem,100cqi-3rem)] @[64rem]:**:data-wide:ms-[calc((100%-min(60rem,100cqi-3rem))/2)] @[80rem]:**:data-wide:w-[calc(100%+17rem)] @[80rem]:**:data-wide:ms-0'
 
 /** One list in a closed `<details>`; its utility draws it as a rail on a wide layout. */
 function Aside({
@@ -61,7 +62,7 @@ function Aside({
  * `<details>` above the body. Each list is in the HTML once; a browser without `::details-content`
  * keeps the disclosure at every width. No script: a browser with `:target-current` marks the section being read. A
  * block in the body with `data-wide` (`<div data-wide>` around a Markdown table in MDX) leaves the reading
- * measure where no TOC rail takes the room: from 64rem, beside a section navigation from 80rem.
+ * measure where no TOC rail takes the room: from 64rem, beside a section navigation too (from 80rem the navigation's column gives it the room).
  *
  * @useWhen a long-form page (article, guide, docs entry) is rendered as static HTML
  * @neverWhen the page is an app screen (use `Page`), or the current section must be marked in every browser (use `ArticleLayout` from `basalt-ui/page`)

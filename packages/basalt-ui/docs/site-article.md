@@ -16,7 +16,7 @@ joins from 64rem, the section column from 80rem; below each, the same list sits 
 `<details>` above the body. Each list is in the HTML once; a browser without `::details-content`
 keeps the disclosure at every width. No script: a browser with `:target-current` marks the section being read. A
 block in the body with `data-wide` (`<div data-wide>` around a Markdown table in MDX) leaves the reading
-measure where no TOC rail takes the room: from 64rem, beside a section navigation from 80rem.
+measure where no TOC rail takes the room: from 64rem, beside a section navigation too (from 80rem the navigation's column gives it the room).
 
 ## Signature
 
