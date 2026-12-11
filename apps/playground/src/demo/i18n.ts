@@ -14,6 +14,12 @@ import type { MessageDescriptor } from '@lingui/core'
 import { persisted, useControl } from 'basalt-ui'
 import type { BasaltMessages, LazyLabel } from 'basalt-ui'
 import { z } from 'zod'
+import { messages as enForms } from '../locales/forms/en.po'
+import { messages as enKit } from '../locales/kit/en.po'
+import { messages as enReach } from '../locales/reach/en.po'
+import { messages as enRef } from '../locales/ref/en.po'
+import { messages as enShell } from '../locales/shell/en.po'
+import { messages as enTour } from '../locales/tour/en.po'
 import { CATALOGUES } from './catalogues'
 import type { Group, Language } from './catalogues'
 
@@ -64,9 +70,14 @@ export function useLocale(): Locale {
   return useControl(localeStore)[0]
 }
 
-// A typed declaration may read a label while it is built (`col()` does), before any catalogue has
-// loaded: the source language is active from the first import, so that read gives English.
-i18n.loadAndActivate({ locale: 'en', messages: {} })
+// A typed declaration reads its labels while it is built (`col()` and `defineControls` options do), at the
+// first import, before any route's group has loaded. So every English group is active from the first import:
+// a production build strips the source text, and a read with no catalogue entry is an uncompiled-message warning.
+// Only English is in the entry; the other languages stay lazy per group.
+i18n.loadAndActivate({
+  locale: 'en',
+  messages: { ...enShell, ...enTour, ...enRef, ...enForms, ...enReach, ...enKit },
+})
 
 /** The groups the app has shown, and the language their catalogues are wanted in. */
 const shown = new Set<Group>(['shell'])
