@@ -9,10 +9,10 @@ Each line: the pattern, what it needs, and the part it is built from.
 - **Hero, prompt bar**: needs one paste-ready prompt for a coding agent, tried on an empty repository. `SiteHero` with the prompt in a `SiteCodeBlock` among its children.
 - **Hero, code and result**: needs at most eight lines of code and their true render. `SiteHero` `layout="split"`, its `media` the code beside its render in a `SiteWindow`.
 - **Hero add-ons**: an announcement `pill` for dated news with its link, never a slogan; the friction line ("No account needed") is `note`.
-- **Proof strip**: four checkable facts in one row under the hero (licence, last release and date, a measured budget, a count generated at build), each with its source. A list in a section inside `BLOCK_FRAME`; `count-up` on a figure in view at load.
+- **Proof strip**: four checkable facts in one row under the hero (licence, last release and date, a measured budget, a count generated at build), each with its source. `SiteFacts`; `count-up` on a figure in view at load.
 - **Claim and picture**, alternating: three to five claims, each with a different picture at least half the width. `SiteSplit`, `side` alternating.
 - **Sticky story**: one flow of three to five steps, a stage per step that also reads stacked. `SiteStory` and `SiteStoryStep`.
-- **Bento**: three to six unequal tiles for capabilities of unequal weight, each a real part cropped to its detail, one tile carrying the weight. `SiteBento` and `SiteFeature`.
+- **Bento**: three to six unequal tiles for capabilities of unequal weight, each a real part cropped to its detail, one tile carrying the weight. `SiteBento` (`joined` for claims that belong together) and `SiteFeature` (`figure` for a number with its source, `href` for a tile that links).
 - **Tabs over one stage**: several page kinds of one product, each tab a whole page. `SiteTabs` and `SiteTab`, each tab a `SiteWindow`.
 - **The product on a phone**: a real phone capture. `SitePhoneFrame`.
 - **Dated comparison with losses**: a source and a date per cell, one column where others lead. `SiteComparison`.
