@@ -92,7 +92,7 @@ export const TYPES_SECTION = {
 
 export const REVIEW_SECTION = {
   title: "A reviewer scores the page it sees, not the code",
-  text: `The shot command photographs each route at 1440 and 390 px in both schemes. A fresh reviewer agent scores the pictures out of ${RUBRIC.total}; the agent that built the page never grades it.`,
+  text: `The shot command photographs each route on a desktop and a phone, in both schemes. A fresh reviewer agent scores the pictures out of ${RUBRIC.total}; the agent that built the page never grades it.`,
   points: [
     "gates cap a page with no product in its first screen",
     "an invented number or quote scores 0",
