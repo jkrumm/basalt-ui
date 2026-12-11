@@ -101,6 +101,30 @@ describe('detectFindings', () => {
     expect(f[0]?.cite).toContain('.ignored')
   })
 
+  test('craft-6/cut-figure: one P1 per cut figure, grouped across scheme × viewport on any route', () => {
+    const page = {
+      route: '/stats',
+      overflowX: 0,
+      cutFigures: [{ anchor: 'card', name: 'API', text: 'Up' }],
+    }
+    const f = detectFindings(
+      metrics({
+        pages: [
+          { ...page, scheme: 'light', viewport: PHONE },
+          { ...page, scheme: 'dark', viewport: PHONE },
+        ],
+      }),
+    )
+    expect(f).toHaveLength(1)
+    expect(f[0]).toMatchObject({
+      rule: 'craft-6/cut-figure',
+      severity: 'P1',
+      anchor: 'card',
+      where: [`light/${PHONE}`, `dark/${PHONE}`],
+      defect: "The figure 'Up' of 'API' is cut to an ellipsis.",
+    })
+  })
+
   test('craft-1/off-scale-inset names the off-scale side (P1)', () => {
     const f = detectFindings(
       metrics({ anchors: [anchor({ padding: { ...SIDES, left: 10 } })] }),

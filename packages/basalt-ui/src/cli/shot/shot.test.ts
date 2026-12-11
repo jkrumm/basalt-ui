@@ -2422,6 +2422,31 @@ describe('a content site', () => {
     expect(readFactsInPage(['card', 'section']).anchors).toEqual(['card-1'])
     document.body.innerHTML = ''
   })
+  test('a figure an ellipsis cuts is read with its anchor and cell; one that fits is not', () => {
+    const figure = (text: string, style: string): string =>
+      `<span data-basalt-figure="" style="${style}">${text}</span>`
+    const cuts = 'overflow-x: hidden; text-overflow: ellipsis'
+    document.body.innerHTML =
+      '<div data-slot="card">' +
+      `<div aria-label="API">${figure('Up', cuts)}</div>` +
+      `<div aria-label="Web">${figure('Up', cuts)}</div>` +
+      '</div>' +
+      `<dl><dt>Uptime</dt><dd>${figure('99 %', cuts)}</dd></dl>`
+    const [cut, whole, loose] = Array.from(document.querySelectorAll('[data-basalt-figure]'))
+    for (const [el, scroll] of [
+      [cut, 40],
+      [whole, 20],
+      [loose, 40],
+    ] as const) {
+      Object.defineProperty(el, 'clientWidth', { value: 20 })
+      Object.defineProperty(el, 'scrollWidth', { value: scroll })
+    }
+    expect(readFactsInPage(['card']).cut).toEqual([
+      { anchor: 'card-1', name: 'API', text: 'Up' },
+      { anchor: '_page', name: 'Uptime', text: '99 %' },
+    ])
+    document.body.innerHTML = ''
+  })
   test('a site page with no anchor falls back to main', async () => {
     let tagged = false
     const page = pageOf({

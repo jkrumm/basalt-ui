@@ -14,6 +14,7 @@
  * | craft-1/off-scale-inset, -gap   | layout  | P1; P3 when every off value is within 1 px  |
  * | craft-3/empty-region            | layout  | P1 (not on a site)                          |
  * | craft-6/overlap, -hit-floor, -document-overflow | layout | P1                      |
+ * | craft-6/cut-figure              | layout  | P1                                          |
  * | craft-6/hidden-column           | layout  | P1                                          |
  * | craft-7/empty-at-rest           | content | P2                                          |
  * | craft-1/off-scale-radius        | style   | P1; P3 within 1 px (never a nested one)     |
@@ -324,19 +325,28 @@ export function detectFindings(m: ShotMetrics, lint?: LintReport): Finding[] {
         defect: `The ${s.state} crop is identical to the ready crop: the page ignored ?shot-state=${s.state}, so the state was never scored. Route the query result through shotState() from basalt-ui/data.`,
       })
   }
-  for (const p of m.pages ?? [])
+  for (const p of m.pages ?? []) {
+    const page = { ...scan, layer: 'layout', route: p.route, where: where(p) } as const
+    const cite = (field: string): string => `metrics.json pages[${p.route} ${where(p)}].${field}`
     if (p.overflowX > 0)
       drafts.push({
-        ...scan,
-        layer: 'layout',
+        ...page,
         rule: 'craft-6/document-overflow',
         severity: 'P1',
         anchor: PAGE_ANCHOR,
-        route: p.route,
-        where: where(p),
-        cite: `metrics.json pages[${p.route} ${where(p)}].overflowX`,
+        cite: cite('overflowX'),
         defect: `The document is ${p.overflowX}px wider than the viewport.`,
       })
+    for (const { anchor, name, text } of p.cutFigures ?? [])
+      drafts.push({
+        ...page,
+        rule: 'craft-6/cut-figure',
+        severity: 'P1',
+        anchor,
+        cite: cite('cutFigures'),
+        defect: `The figure '${text}'${name ? ` of '${name}'` : ''} is cut to an ellipsis.`,
+      })
+  }
   if (m.scaleError || m.scale.length === 0)
     drafts.push({
       ...scan,
@@ -363,9 +373,13 @@ export function detectFindings(m: ShotMetrics, lint?: LintReport): Finding[] {
 
   const grouped = new Map<string, Finding>()
   for (const d of drafts) {
-    const key = [d.rule, d.route ?? '', d.anchor, d.cite.replace(/ \S+\/\S+/, ''), d.defect].join(
-      '|',
-    )
+    const key = [
+      d.rule,
+      d.route ?? '',
+      d.anchor,
+      d.cite.replace(/ (?:light|dark)\/[^\s\]]+/, ''),
+      d.defect,
+    ].join('|')
     const hit = grouped.get(key)
     if (hit) {
       if (d.where && !hit.where.includes(d.where)) hit.where.push(d.where)
