@@ -8,6 +8,7 @@ import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { MailList } from '../../../src/cards/mail-list'
 import type { MailItem } from '../../../src/cards/mail-list'
+import { MailThread } from '../../../src/cards/mail-thread'
 import { BulkBar } from '../../../src/table/parts/bulk-bar'
 import { VirtualList } from '../../../src/ui/virtual-list'
 
@@ -25,7 +26,27 @@ const ITEMS: MailItem[] = Array.from({ length: 240 }, (_, i) => ({
   ...(i % 3 === 0 && { entity: { label: `PO-2026-${String(400 - i).padStart(4, '0')}` } }),
 }))
 
-const width = Number(new URLSearchParams(location.hash.slice(1)).get('w') ?? '440')
+const hash = new URLSearchParams(location.hash.slice(1))
+const width = Number(hash.get('w') ?? '440')
+
+/** `#thread`: a `MailThread` of three messages instead of the list. */
+function Thread(): ReactElement {
+  return (
+    <main className="p-4">
+      <div style={{ width }}>
+        <MailThread
+          label="Delivery window"
+          defaultActive="b"
+          messages={[
+            { id: 'a', from: { name: NAMES[0]! }, at: Date.UTC(2018, 2, 28, 9, 0), body: 'First.' },
+            { id: 'b', from: { name: NAMES[1]! }, at: NOW - 30 * HOUR, body: 'Second.' },
+            { id: 'c', from: { name: NAMES[2]! }, at: NOW - HOUR, body: 'Third.' },
+          ]}
+        />
+      </div>
+    </main>
+  )
+}
 
 function Fixture(): ReactElement {
   const [selected, setSelected] = useState<readonly string[]>([])
@@ -69,4 +90,4 @@ if (!container) throw new Error('fixture host is missing #root')
 ;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
   async () => {}
 document.body.classList.add('bg-background')
-createRoot(container).render(<Fixture />)
+createRoot(container).render(hash.has('thread') ? <Thread /> : <Fixture />)
