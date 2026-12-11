@@ -106,6 +106,6 @@
     {"family":"content","parts":9,"js":{"static":0,"visible":282549,"idle":291146,"load":291079,"only":291079},"raised":"Issue 6444: SitePostList gains the cards layout; the content family page JS measured 290122 B idle and 290055 B load/only on this branch, the budget is that plus the matrix 1 KiB headroom"},
     {"family":"page","parts":19,"js":{"static":0,"visible":226494,"idle":322513,"load":322446,"only":421699},"raised":"Issue 6675: BAR_TITLE carries word-head (+10 B class string), page JS +3 B gzip"},
     {"family":"forms","parts":18,"js":{"static":0,"visible":191744,"idle":263703,"load":263636,"only":263636},"raised":"Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)"},
-    {"family":"charts","parts":8,"js":{"static":0,"visible":241505,"idle":261625,"load":261558,"only":261558},"raised":"Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code"}
+    {"family":"charts","parts":8,"js":{"static":0,"visible":241505,"idle":262747,"load":262680,"only":262680},"raised":"Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom"}
   ]
 }
