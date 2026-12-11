@@ -68,6 +68,12 @@ function size(f: ReturnType<typeof useFormat>, bytes: number): string {
   })
 }
 
+/** The day of a message: the year too when it is not this year, so an old thread does not read as one year. */
+function dayOf(f: ReturnType<typeof useFormat>, at: Date | number): string {
+  const year = new Date(at).getFullYear()
+  return f.date(at, year === new Date().getFullYear() ? 'day' : 'short')
+}
+
 function FileCard({ file }: { file: MailAttachment }): ReactElement {
   const f = useFormat()
   const t = useMessages(lists)
@@ -161,7 +167,7 @@ export function MailThread({
               <AccordionItem key={m.id} value={m.id} data-slot="mail-message">
                 <AccordionTrigger
                   className={cn(
-                    'min-h-12 w-full min-w-0 gap-3 rounded-none px-4',
+                    'min-h-12 w-full min-w-0 gap-3 rounded-none px-4 focus-visible:-outline-offset-2',
                     isOpen && 'py-3',
                   )}
                 >
@@ -182,7 +188,7 @@ export function MailThread({
                       </span>
                       {isOpen ? (
                         <span className="truncate text-xs font-normal text-muted-foreground tabular-nums">
-                          {[m.to, `${f.date(m.at, 'day')}, ${f.time(m.at)}`]
+                          {[m.to, `${dayOf(f, m.at)}, ${f.time(m.at)}`]
                             .filter((part) => part !== undefined)
                             .join(' · ')}
                         </span>
@@ -194,7 +200,7 @@ export function MailThread({
                     </span>
                     {!isOpen && (
                       <span className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums">
-                        {f.date(m.at, 'day')}
+                        {dayOf(f, m.at)}
                       </span>
                     )}
                   </span>
