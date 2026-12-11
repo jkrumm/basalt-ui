@@ -10,6 +10,7 @@ import {
   SiteFacts,
   SiteFeature,
   SiteQuestionList,
+  SiteTranscript,
   SiteWindow,
 } from 'basalt-ui/static'
 import { Badge } from 'basalt-ui/ui/badge'
@@ -18,7 +19,6 @@ import ProofShot from '../ProofShot.astro'
 import InstallRow from './InstallRow.astro'
 import PromptBlock from './PromptBlock.astro'
 import { Split } from './Split'
-import Transcript from './Transcript.astro'
 import { LINT, RUBRIC, RULES, SETUP } from './data'
 import {
   ACTION,
@@ -96,13 +96,14 @@ const pieces = (text: string) => text.split(/(`[^`]+`)/).filter(Boolean)
 </Split>
 
 <Split title={KIT_SECTION.title} text={KIT_SECTION.text} points={KIT_SECTION.points} side="start">
-  <Transcript
-    title={KIT_SECTION.windowTitle}
-    runs={[
-      { command: SETUP.init, lines: SETUP.initLines },
-      { command: SETUP.doctor, lines: SETUP.doctorLines },
-    ]}
-  />
+  <SiteWindow title={KIT_SECTION.windowTitle}>
+    <SiteTranscript
+      runs={[
+        { command: SETUP.init, lines: SETUP.initLines },
+        { command: SETUP.doctor, lines: SETUP.doctorLines },
+      ]}
+    />
+  </SiteWindow>
 </Split>
 
 <SiteBento title={PARTS_SECTION.title} description={PARTS_SECTION.description}>
