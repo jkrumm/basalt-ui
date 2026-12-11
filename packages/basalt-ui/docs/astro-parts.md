@@ -4,7 +4,7 @@ use when: 'deciding whether a part on an Astro page needs a client directive, an
 never when: 'the page is an app page (a Vite or TanStack Start app hydrates the whole tree)'
 instead: [basaltAstro]
 subpath: basalt-ui/astro
-peers: ['@astrojs/react', '@tailwindcss/vite', astro, tailwindcss]
+peers: ['@astrojs/react', '@resvg/resvg-js', '@tailwindcss/vite', astro, satori, tailwindcss]
 slots: []
 ---
 

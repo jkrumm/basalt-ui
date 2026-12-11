@@ -160,6 +160,7 @@ bun run build   # tsup && tsc6 --emitDeclarationOnly && copy-assets && fix-esm-e
 | ------------------------ | ------ | -------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `@astrojs/react`         | stable | `^7.0.1`             | Astro integration used by the site profile; basalt reads no internals                                         |
 | `@axe-core/playwright`   | stable | `^4.14.0`            | public test helper API                                                                                        |
+| `@resvg/resvg-js`        | stable | `^2.6.2`             | public render API; `basaltAstro({ shareImages })` only                                                        |
 | `@shadcn/lint`           | pinned | `0.2.5`              | 0.x; a patch can add findings, and the preset names the rules                                                 |
 | `@tailwindcss/vite`      | stable | `^4.3.5`             | public plugin API                                                                                             |
 | `@tanstack/react-form`   | stable | `^1.33.0`            | public API                                                                                                    |
@@ -173,6 +174,7 @@ bun run build   # tsup && tsc6 --emitDeclarationOnly && copy-assets && fix-esm-e
 | `postcss-html`           | stable | `^2.0.0`             | public stylelint syntax                                                                                       |
 | `react`                  | stable | `^19.3.0`            | React 19 public API                                                                                           |
 | `react-dom`              | stable | `^19.3.0`            | React 19 public API                                                                                           |
+| `satori`                 | stable | `>=0.63.2 <1`        | one public call, `satori(tree, { width, height, fonts })`; `basaltAstro({ shareImages })` only                |
 | `stylelint`              | stable | `^18.0.0`            | public config and plugin API                                                                                  |
 | `tailwindcss`            | stable | `^4.3.5`             | public theme and utility API                                                                                  |
 | `vite`                   | stable | `^8`                 | public plugin API; Vite 8 is what the tests run and what the `@vitejs/plugin-react` that `init` writes peers  |

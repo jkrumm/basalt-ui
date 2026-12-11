@@ -267,6 +267,10 @@ const EXEMPT: Exemption[] = [
   { file: 'astro/head.ts', text: 'Person', reason: 'a JSON-LD type' },
   { file: 'astro/head.ts', text: 'Article', reason: 'a JSON-LD type' },
   { file: 'astro/head.ts', text: 'Organization', reason: 'a JSON-LD type' },
+  { file: 'astro/share-image.ts', text: 'og:title', reason: 'a meta property name' },
+  { file: 'astro/share-image.ts', text: 'og:description', reason: 'a meta property name' },
+  { file: 'astro/share-image.ts', text: 'description', reason: 'a meta tag name' },
+  { file: 'astro/index.ts', text: ' share images', reason: 'a build log line' },
 ]
 
 function sourcesUnder(dir: string): string[] {

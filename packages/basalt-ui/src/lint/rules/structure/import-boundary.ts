@@ -803,6 +803,7 @@ const STACK_PACKAGES: ReadonlySet<string> = new Set([
   'vite-plugin-pwa',
   'stylelint',
   'postcss-html',
+  'satori',
 ])
 /** The first segment of a `baseUrl`-rooted path an app writes (`components/DataTable`), not a package. */
 const LOCAL_ROOTS: ReadonlySet<string> = new Set([

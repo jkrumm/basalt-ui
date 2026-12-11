@@ -7,7 +7,17 @@ import type { SiteHeadProps } from './head.js'
 
 interface Props extends SiteHeadProps {}
 
-const tags = siteHeadTags(Astro.props, { site: Astro.site, pathname: Astro.url.pathname })
+// `basaltAstro({ shareImages })` defines this as the site's base: a page with no `image` then names the
+// picture the build draws for it.
+declare const __BASALT_SHARE_IMAGES__: string | undefined
+const shareBase =
+  typeof __BASALT_SHARE_IMAGES__ === 'string' ? __BASALT_SHARE_IMAGES__ : undefined
+
+const tags = siteHeadTags(Astro.props, {
+  site: Astro.site,
+  pathname: Astro.url.pathname,
+  shareBase,
+})
 if (tags.warning !== null) console.warn(`[basalt-ui] SiteHead ${Astro.url.pathname}: ${tags.warning}`)
 ---
 

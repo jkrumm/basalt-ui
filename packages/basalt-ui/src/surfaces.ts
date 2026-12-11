@@ -423,8 +423,15 @@ export const SURFACES = {
     kind: 'tooling',
     layer: 'build-tooling',
     description:
-      'basaltAstro() Astro integration — Tailwind 4, a generated sheet (static.css and the sources of every basalt directory the site imports) on every page, the three faces through the Astro Fonts API, the head scripts, and a build that fails on a part needing JavaScript outside an island (ASTRO_PARTS); the site profile',
-    optionalPeers: ['@astrojs/react', '@tailwindcss/vite', 'astro', 'tailwindcss'],
+      'basaltAstro() Astro integration — Tailwind 4, a generated sheet (static.css and the sources of every basalt directory the site imports) on every page, the three faces through the Astro Fonts API, the head scripts, an optional share image per page, and a build that fails on a part needing JavaScript outside an island (ASTRO_PARTS); the site profile',
+    optionalPeers: [
+      '@astrojs/react',
+      '@resvg/resvg-js',
+      '@tailwindcss/vite',
+      'astro',
+      'satori',
+      'tailwindcss',
+    ],
     forbiddenImports: [],
   },
 

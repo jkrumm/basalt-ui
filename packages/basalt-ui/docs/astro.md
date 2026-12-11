@@ -376,16 +376,45 @@ zone never moves it. A node a part takes (the `meta` line, `nav`, `footer`) is a
 
 ### Feed, sitemap and share image
 
-`basalt-ui` writes none of the three; the site adds each at one place:
+`basaltAstro()` draws the share images when asked (below); the feed and the sitemap the site adds each at one
+place:
 
 | What | Package | Where |
 |-|-|-|
 | Sitemap | `@astrojs/sitemap` | the `integrations` array, with `site` set in `astro.config` |
 | Feed | `@astrojs/rss` | `src/pages/rss.xml.ts`: `rss({ title, description, site, items })` over the same collections |
-| Share image | `satori` and `@resvg/resvg-js`, with a heading and a body face from `@fontsource/*` (woff files: satori reads no woff2) | a prerendered endpoint `src/pages/og/[name].png.ts`; pass its URL as `image` to `SiteHead` |
 
-The picture's colors are the token sheet's, read from `basalt-ui tokens:css --format json --out src/tokens.json`
-(`schemes.light.canvas`, `ink`, `brand`), so a palette change redraws it. `@astrojs/mdx` is the site's own dependency: `init` does not install it.
+`@astrojs/mdx` is the site's own dependency: `init` does not install it.
+
+#### Share images
+
+```sh
+bun add -d satori @resvg/resvg-js
+```
+
+```js
+export default defineConfig({
+  site: 'https://example.com',
+  integrations: [react(), basaltAstro({ shareImages: true })],
+})
+```
+
+At the end of a static build every page with an `og:title` gets one 1200x630 PNG under `og/` (`/docs/colors/` is
+`/og/docs/colors.png`), drawn from its `og:title` (without the site name) and `og:description`: the site name
+beside the mark, the title, the description. A long title takes a smaller size and wraps; it is never cut. Nothing
+runs at request time. The option needs `site` in `astro.config` and refuses a site with an adapter; the dev server
+draws nothing.
+
+- **Who names the file.** `SiteHead` writes `og:image` for a page with no `image`; a page with another head
+  (Starlight's) gets the tags from the build. A page that names its own `og:image` keeps it.
+- **Colors** are the light scheme of basalt's tokens with the `--accent`, `--neutral` and `--vibrancy` that
+  `.basalt/manifest.json` records for a token output.
+- **Faces and mark.** basalt's heading face (latin and latin-ext) and `public/favicon.svg` by default.
+  `shareImages: { fonts: [{ regular, bold }], mark }` names a site's own: static `.woff`, `.ttf` or `.otf` files
+  (satori reads no `.woff2` and no variable face), as paths or package specifiers. A script beyond Latin needs
+  its face named here, such as `@fontsource/noto-sans-sc/files/…woff`.
+- **Your own picture.** `shareImages: { template }` takes `(page) => tree`, where `page` carries the title,
+  description, colors, mark and font family and the tree is satori's element shape.
 
 ### The head
 
@@ -425,7 +454,7 @@ hyphenation (the `init` layout takes it as the `lang` prop).
 | `breadcrumbs={[{ label, href }]}` | a JSON-LD `BreadcrumbList`, root first, the page itself last |
 | `site={{ name, type, … }}` | JSON-LD `WebSite` plus `Organization` (default, with `logo`) or `SoftwareApplication`; pass it on the home page |
 
-A page that search engines may index, built without an `image`, or an article without an author `url` or a
+With `shareImages` a page needs no `image`. A page that search engines may index, built without one, or an article without an author `url` or a
 `modified` date, prints one warning in the build, naming what it lacks.
 
 A `<slot />` takes tags of your own (an analytics script). Fonts and analytics stay with the layout.

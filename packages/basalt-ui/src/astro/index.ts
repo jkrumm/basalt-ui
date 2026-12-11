@@ -10,7 +10,8 @@
  * It also writes `.basalt/sources.css` (the sheet with the `@source` lines of the closure the site's
  * basalt imports reach, as the Vite plugin computes it) and, when the build is done, fails it on a part that needs JavaScript rendered
  * outside an island (`ASTRO_PARTS`, `interaction: 'required'`). It also drops the client bundles no built
- * page reaches (Astro writes its client runtime even for a site with no island).
+ * page reaches (Astro writes its client runtime even for a site with no island), and, when asked,
+ * draws each page's share image (`share-image.ts`).
  */
 import { BASALT_FONTS } from './fonts'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -31,6 +32,14 @@ import { deadIslandMessage, deadIslands } from './islands'
 import { wireNotes } from './notes'
 import type { MarkdownConfig } from './notes'
 import { renderSiteSources, siteImports } from './sources'
+import {
+  drawShareImages,
+  loadShareImageEngine,
+  shareColors,
+  shareImageFonts,
+  shareImageMark,
+} from './share-image'
+import type { ShareImageOptions } from './share-image'
 import { SPECULATION_HEADER, speculationRules, SPECULATION_RULES_FILE } from './speculation'
 
 export { ASTRO_PARTS } from './parts'
@@ -38,6 +47,7 @@ export { basaltShiki } from './shiki'
 export type { BasaltCrawlOptions } from './crawl'
 export type { BasaltShikiConfig } from './shiki'
 export type { SiteHeadAuthor, SiteHeadProps } from './head'
+export type { ShareImageNode, ShareImageOptions, ShareImagePage } from './share-image'
 export type { AstroPart } from './parts'
 export type { IslandMessages } from './mdx/messages'
 
@@ -51,6 +61,7 @@ export type AstroSetupHook = (options: {
     site?: string
     base?: string
     integrations?: readonly { name: string }[]
+    publicDir?: URL | undefined
   }
   updateConfig: (config: Record<string, unknown>) => unknown
   injectScript: (stage: 'head-inline' | 'page-ssr', content: string) => void
@@ -106,22 +117,35 @@ export type BasaltAstroOptions = {
    * allowed), `llms.txt` and a Markdown twin per content page. Needs `site` in `astro.config`. Default off.
    */
   crawl?: BasaltCrawlOptions
+  /**
+   * Draw one 1200x630 PNG per page at the end of a static build, from the page's `og:title` and
+   * `og:description`, in the site's token colors and heading face, with its mark, and name it in the
+   * page's head (`SiteHead`, or the build for a page with another head). Needs `site` in
+   * `astro.config` and the optional peers `satori` and `@resvg/resvg-js`. Default `false`.
+   */
+  shareImages?: boolean | ShareImageOptions
 }
 
-/** The css token sheets the nearest `.basalt/manifest.json` at or above `root` records, absolute. */
-function tokenSheets(root: string): string[] {
+type TokenRow = { out?: unknown; format?: unknown; flags?: unknown }
+
+/** The token rows of the nearest `.basalt/manifest.json` at or above `root`, and its directory. */
+function tokenRows(root: string): { dir: string; rows: TokenRow[] } {
   for (let dir = root; ; dir = dirname(dir)) {
     const path = join(dir, '.basalt/manifest.json')
     if (existsSync(path)) {
-      const manifest = JSON.parse(readFileSync(path, 'utf8')) as {
-        tokens?: { out?: unknown; format?: unknown }[]
-      }
-      return (manifest.tokens ?? []).flatMap((row) =>
-        typeof row.out === 'string' && row.format === 'css' ? [join(dir, row.out)] : [],
-      )
+      const manifest = JSON.parse(readFileSync(path, 'utf8')) as { tokens?: TokenRow[] }
+      return { dir, rows: manifest.tokens ?? [] }
     }
-    if (existsSync(join(dir, '.git')) || dirname(dir) === dir) return []
+    if (existsSync(join(dir, '.git')) || dirname(dir) === dir) return { dir, rows: [] }
   }
+}
+
+/** The css token sheets the manifest records, absolute. */
+function tokenSheets(root: string): string[] {
+  const { dir, rows } = tokenRows(root)
+  return rows.flatMap((row) =>
+    typeof row.out === 'string' && row.format === 'css' ? [join(dir, row.out)] : [],
+  )
 }
 
 /** Writes the site's sources sheet when its bytes change; returns its absolute path. */
@@ -204,6 +228,8 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
   // A static build writes each page's listeners itself; anything else keeps them in every head.
   let perPage = false
   let project: Pick<CrawlBuild, 'root' | 'site' | 'base' | 'sitemap'> | undefined
+  const share = options.shareImages === true ? {} : options.shareImages || undefined
+  let draw: ((outDir: string) => Promise<string[]>) | undefined
   return {
     name: 'basalt-ui',
     hooks: {
@@ -229,8 +255,47 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
           '@tailwindcss/vite',
         )
         const plugins = [tailwind.default(), tableSheetPlugin]
+        let define: Record<string, string> | undefined
+        if (share !== undefined) {
+          const { site } = config
+          if (site === undefined)
+            throw new Error(
+              'basalt-ui: shareImages needs `site` in astro.config: og:image is an absolute URL.',
+            )
+          if (config.adapter !== undefined && config.adapter !== null)
+            throw new Error(
+              'basalt-ui: shareImages draws at the end of a static build, and this site has an adapter.',
+            )
+          const base = `/${config.base ?? ''}/`.replace(/\/{2,}/g, '/')
+          define = { __BASALT_SHARE_IMAGES__: JSON.stringify(base) }
+          if (command === 'build') {
+            const root = fileURLToPath(config.root)
+            const publicDir = fileURLToPath(config.publicDir ?? new URL('public/', config.root))
+            const engine = await loadShareImageEngine((specifier) =>
+              fromSite(config.root, specifier),
+            )
+            const faces = shareImageFonts(root, share.fonts)
+            const mark = shareImageMark(root, publicDir, share.mark)
+            draw = (outDir) =>
+              drawShareImages({
+                outDir,
+                site,
+                base,
+                colors: shareColors(
+                  tokenRows(root).rows.flatMap((row) =>
+                    Array.isArray(row.flags) ? row.flags.map(String) : [],
+                  ),
+                ),
+                mark,
+                ...faces,
+                template: share.template,
+                engine,
+              })
+          }
+        }
+        const vite = { plugins, ...(define !== undefined && { define }) }
         if (options.fonts === false) {
-          updateConfig({ vite: { plugins } })
+          updateConfig({ vite })
         } else {
           const astro = await fromSite<{ fontProviders: FontProviders }>(
             config.root,
@@ -248,7 +313,7 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
                 ? [...options.fonts.subsets]
                 : ['latin', 'latin-ext'],
           }))
-          updateConfig({ vite: { plugins }, fonts })
+          updateConfig({ vite, fonts })
         }
         if (options.markdown !== undefined) wireNotes(config.markdown, options.markdown)
         const sheet =
@@ -274,6 +339,7 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
         if (!perPage) return
         injectPageScripts(out, options.scheme)
         removeUnusedBundles(out)
+        return draw?.(out).then((files) => logger.info(`${files.length} share images`))
       },
     },
   }

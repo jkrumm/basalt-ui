@@ -80,8 +80,30 @@ export type SiteHeadProps = {
   site?: SiteHeadSite
 }
 
-/** Where the page lives: Astro's `Astro.site` and `Astro.url.pathname`. */
-export type SiteHeadPage = { site?: URL | undefined; pathname: string }
+/**
+ * Where the page lives: Astro's `Astro.site` and `Astro.url.pathname`. `shareBase` is the site's base
+ * path when `basaltAstro({ shareImages })` draws each page's picture.
+ */
+export type SiteHeadPage = {
+  site?: URL | undefined
+  pathname: string
+  shareBase?: string | undefined
+}
+
+/** The size of a drawn share image. */
+export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 } as const
+
+/** The share image of a page, under the site's base: `/docs/colors/` is `/og/docs/colors.png`. */
+export function shareImagePath(pathname: string, base = '/'): string {
+  const rest = `${pathname}/`.startsWith(base) ? pathname.slice(base.length) : pathname
+  const name = rest
+    .split('/')
+    .filter((segment) => segment !== '')
+    .join('/')
+    .replace(/\.html$/, '')
+    .replace(/(^|\/)index$/, '')
+  return `${base}og/${name === '' ? 'index' : name}.png`
+}
 
 /** One `<meta>` the head writes: `name` or `property`, and its content (none for a flag). */
 export type SiteHeadMeta = { name?: string; property?: string; media?: string; content?: string }
@@ -155,11 +177,20 @@ function iconLinks(icons: SiteHeadProps['icons']): SiteHeadTags['links'] {
 export function siteHeadTags(props: SiteHeadProps, page: SiteHeadPage): SiteHeadTags {
   const type = props.type ?? 'website'
   const canonical = resolveUrl(props.canonical ?? page.pathname, page.site)
+  const given =
+    props.image ??
+    (page.shareBase === undefined
+      ? undefined
+      : {
+          src: shareImagePath(page.pathname, page.shareBase),
+          alt: props.title,
+          ...SHARE_IMAGE_SIZE,
+        })
   const image =
-    props.image === undefined
+    given === undefined
       ? null
-      : resolveUrl(typeof props.image === 'string' ? props.image : props.image.src, page.site)
-  const picture = typeof props.image === 'object' ? props.image : undefined
+      : resolveUrl(typeof given === 'string' ? given : given.src, page.site)
+  const picture = typeof given === 'object' ? given : undefined
   const alternates = Object.entries(props.alternates ?? {}).flatMap(([hreflang, value]) => {
     const href = resolveUrl(value, page.site)
     return href === null ? [] : [{ hreflang, href }]

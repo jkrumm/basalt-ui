@@ -262,7 +262,8 @@ export function reachedPeers(root: string, manifest: Manifest): Record<string, s
  * resolves Tailwind 4's Vite plugin (and with it `tailwindcss`) from the site's own install.
  */
 export const APP_RESOLVED_PEERS: Readonly<Record<string, readonly string[]>> = {
-  './astro': ['@tailwindcss/vite', 'tailwindcss'],
+  // satori and resvg are resolved from the site only when `shareImages` is on.
+  './astro': ['@resvg/resvg-js', '@tailwindcss/vite', 'satori', 'tailwindcss'],
 }
 
 /**
