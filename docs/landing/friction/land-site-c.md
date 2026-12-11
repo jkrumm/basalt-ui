@@ -9,25 +9,24 @@ Where a shipped part was missing or in the way while building variant C (`apps/m
 - **What exists:** `ThemeSwitch` is static markup that `siteScript()` makes work for the scheme. Nothing does the same for `data-accent`;
   `AppearanceSwitcher` (`basalt-ui/controls`) is an app control with scheme, density and frame rows and package-baked labels.
 - **Repro:** render `<ThemeSwitch>` in `apps/marketing`; there is no `data-basalt-accent` counterpart, and `siteScript()` has no accent duty.
-- **In the page:** a React island, `landing-c/SeedSwitch.tsx`: `SwatchPicker` with the `accent-*` swatches, `setAppearance({ accent })`, and
+- **In the page:** a React island, `src/islands/SeedSwitch.tsx`: `Segmented` with one named segment per seed (entry 12), `setAppearance({ accent })`, and
   `useSyncExternalStore(subscribeAppearance, appearanceSnapshot, serverAppearance)` from `basalt-ui/core/appearance`, because
   `useAppearance` is only exported from the `basalt-ui/controls` barrel.
 
 ## 2. `setAppearance` has no `persist: false`
 
 - **Need:** a demo switch on a marketing page should change this page only.
-- **Repro:** pick violet on `/lab/c`, then open `/demo/`: the playground restores `basalt:appearance` and opens violet. `setScheme` takes
-  `{ persist: false }`; `setAppearance` always stores.
-- **In the page:** left as it is; the demo opening in the picked seed is on-thesis, but it was not a choice.
+- **Repro:** pick violet on `/lab/c`, then open `/docs/introduction` or `/demo/`: Starlight's theme script and the playground restore
+  `basalt:appearance`, and with the accent sheet on every page (entry 11) the docs turn violet. `setScheme` takes `{ persist: false }`;
+  `setAppearance` always stores.
+- **In the page:** the island calls `setAppearance({ accent: null })` on `pagehide`, which removes the stored key as the reader leaves.
+  A second tab opened while `/lab/c` is still open reads the pick.
 
-## 3. No picture follows the site's scheme switch
+## 3. No picture followed the site's scheme switch (fixed on master during the build)
 
 - **Need:** the hero's phones in the scheme the page wears.
-- **Repro:** in `apps/marketing/src/components/landing-c/seed.css`, `:root[data-theme='dark'] .c-dark { display: block }` fails
-  `stylelint/selector-disallowed-list`, and `@media (prefers-color-scheme: dark)` fails `stylelint/media-feature-name-disallowed-list`. A
-  `<picture>` `media` query sees the system scheme only.
-- **In the page:** `landing-c/Shot.astro` follows the system scheme, as `ProofShot` does. A reader on a light system who switches the site to
-  dark sees light phones on a dark page.
+- **What happened:** a `data-theme` selector in the page's CSS fails `stylelint/selector-disallowed-list`, so round 1 to 3 followed the
+  system scheme only. `SitePicture` reached master before this branch landed; `landing-c/Shot.astro` draws it for every scheme-following shot.
 
 ## 4. No part shows one picture per accent
 
@@ -88,9 +87,10 @@ Where a shipped part was missing or in the way while building variant C (`apps/m
 
 ## 12. `SwatchPicker` is not a part a site may use in an island
 
-- **Need:** the seed switch island (entry 1) draws the accent swatches.
-- **Repro:** `cd apps/marketing && ./node_modules/.bin/basalt-ui doctor`: `✖ 1 manifest: . declares site but imports
-  basalt-ui/ui/swatch-picker in src/components/landing-c/SeedSwitch.tsx, which needs parts`. A `site` root may import only the
-  primitives `ASTRO_PARTS` lists (`src/cli/doctor/install.ts`), and `swatch-picker` is not among them.
-- **In the page:** the island keeps `SwatchPicker`; no CI step runs the marketing install's doctor, so the finding stands until
-  `ASTRO_PARTS` takes the part or a static accent switch (entry 1) replaces the island.
+- **Need:** the seed switch (entry 1) drew the accent swatches in rounds 1 to 3.
+- **Repro:** with `import { SwatchPicker } from 'basalt-ui/ui/swatch-picker'` in an `apps/marketing` island,
+  `./node_modules/.bin/basalt-ui doctor` in `apps/marketing` (CI's site job runs it): `✖ 1 manifest: . declares site but imports
+  basalt-ui/ui/swatch-picker …, which needs parts`. A `site` root may import only the primitives `ASTRO_PARTS` lists
+  (`src/cli/doctor/install.ts`), and `swatch-picker` is not among them.
+- **In the page:** `Segmented`, which `ASTRO_PARTS` lists, with the seed names as labels; the swatches' color is gone from the switch, the
+  phones under it carry it.

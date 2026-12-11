@@ -1,4 +1,4 @@
 {
-  "by": 1600,
-  "reason": "The /lab/c landing variant adds a seed-switch island (SwatchPicker over setAppearance) beside LinkedData; Vite regroups the chunks / shares with it (measured 409754 to 412498 with and without src/pages/lab/c.astro)."
+  "by": 2400,
+  "reason": "The /lab/c landing variant adds a seed-switch island (Segmented over setAppearance) beside LinkedData; Vite regroups the chunks / shares with it (413315 B measured after rebasing over /lab/a)."
 }

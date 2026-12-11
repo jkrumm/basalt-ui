@@ -1,4 +1,4 @@
 {
-  "by": 2700,
-  "reason": "The /lab/c landing variant's seed-switch island regroups the shared island chunks /guides/islands-in-mdx/ loads (measured 391209 to 393872 with and without src/pages/lab/c.astro)."
+  "by": 3500,
+  "reason": "The /lab/c landing variant's seed-switch island regroups the shared island chunks /guides/islands-in-mdx/ loads (394610 B measured after rebasing over /lab/a)."
 }

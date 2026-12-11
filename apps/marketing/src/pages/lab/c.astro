@@ -16,7 +16,6 @@ import {
   SiteWindow,
 } from 'basalt-ui/static'
 import Shot from '../../components/landing-c/Shot.astro'
-import { SeedSwitch } from '../../components/landing-c/SeedSwitch'
 import {
   ACTIONS,
   CLOSE,
@@ -33,6 +32,7 @@ import {
 } from '../../components/landing-c/words'
 import seedCss from '../../components/landing-c/seed.css?raw'
 import { LinkedData } from '../../islands/LinkedData'
+import { SeedSwitch } from '../../islands/SeedSwitch'
 import Layout from '../../layouts/Layout.astro'
 import { LINKED_DATA } from '../../lib/landing'
 import { LABELS } from '../../lib/site'
@@ -83,7 +83,7 @@ const SWATCH: Record<(typeof SCHEMES.tokens)[number], string> = {
         {
           SEEDS.map((seed) => (
             <div class="c-seed" data-seed={seed.name}>
-              <Shot id={seed.picture} viewport="phone" scheme="auto" alt={HERO.phoneAlt(seed)} eager={seed.name === 'blue'} crop="middle" />
+              <Shot id={seed.picture} viewport="phone" scheme="auto" alt={HERO.phoneAlt(seed)} crop="middle" />
             </div>
           ))
         }

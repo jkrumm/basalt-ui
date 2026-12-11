@@ -1,0 +1,4 @@
+{
+  "by": 800,
+  "reason": "The /lab/c landing variant's seed-switch island (Segmented) regroups the shared chunks the /charts/ island loads (165780 B measured after rebasing over /lab/a)."
+}
