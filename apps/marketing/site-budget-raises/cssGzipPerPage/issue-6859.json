@@ -1,0 +1,4 @@
+{
+  "by": 100,
+  "reason": "PageBar's tab arrows add their edge-fade and scroll-padding classes to the docs sheets (Issue 6859); measured 51206"
+}
