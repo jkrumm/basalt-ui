@@ -1,10 +1,12 @@
-title: "Motion for static pages in CSS alone: reveal, stagger, count, marquee, view transitions"
+title: 'Motion for static pages in CSS alone: reveal, stagger, count, marquee, view transitions'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 70
+issue: 6841
+outcome: done
 facts:
   why: |-
     Static parts have no motion although the keyframes exist (`basalt-enter-*` in packages/basalt-ui/src/css/static.css). docs/astro.md calls native view transitions the default and no stylesheet switches them on. Scroll-driven animation, sibling-index() and cross-document transitions are Baseline newly available since autumn 2026.
