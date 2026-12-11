@@ -494,6 +494,10 @@ describe('the manifest', () => {
       'a token row whose flags name another format',
       '{"profile":"app","tokens":[{"out":"a.json","format":"json","flags":["--format","css"]}]}',
     ],
+    [
+      'a json token row that names --extra',
+      '{"profile":"app","tokens":[{"out":"a.json","format":"json","flags":["--extra","x.ts"]}]}',
+    ],
     ['a non-string extra', '{"profile":"app","extra":3}'],
     ['an absolute agents path', '{"profile":"app","agents":"/x/AGENTS.md"}'],
     ['an agents path that leaves the install', '{"profile":"app","agents":"../AGENTS.md"}'],

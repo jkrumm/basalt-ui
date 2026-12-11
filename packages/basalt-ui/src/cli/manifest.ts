@@ -334,6 +334,10 @@ export function parseManifest(text: string): ManifestRead {
       `\`tokens\` row ${clash.out} names --format ${flagFormat(clash.flags)} but its format is ${clash.format}: keep one`,
     )
   }
+  const jsonExtra = tokens.find((row) => row.format === 'json' && row.flags.includes('--extra'))
+  if (jsonExtra !== undefined) {
+    return bad(`\`tokens\` row ${jsonExtra.out} is json and names --extra: the extra sheet is css`)
+  }
   if (extra !== undefined && typeof extra !== 'string') return bad('`extra` must be a file path')
   if (
     sibling !== undefined &&

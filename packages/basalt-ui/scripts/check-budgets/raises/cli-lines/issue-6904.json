@@ -1,5 +1,5 @@
 {
-  "by": 27,
+  "by": 31,
   "consumer": "a site install whose .basalt/manifest.json declares a json tokens output with no --format in its flags: sync wrote CSS into that .json file, and the app failed at build. The one format source and the refusal of a row whose flags name another format live in cli/manifest.ts (tokenArgv, parseManifest), used by sync, doctor and init (Issue 6904)",
   "repo": "basalt-ui"
 }
