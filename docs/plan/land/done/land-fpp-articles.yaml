@@ -1,7 +1,7 @@
-title: "Guide, glossary, comparisons and blog lead into a room and have pictures"
+title: 'Guide, glossary, comparisons and blog lead into a room and have pictures'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: free-planning-poker
 prio: 50
@@ -10,6 +10,9 @@ needs:
 after:
   - land-kit-article
   - land-fpp-events
+issue: 6958
+outcome: done
+closed: 2026-12-11T21:20:05.188Z
 facts:
   why: |-
     The guide is a long column of text; guide, glossary, comparison and blog pages have no figure and no action except the header, the comparison's verdict is not at its top, and the blog index shows blank pictures and a draft.

@@ -1,10 +1,13 @@
-title: "The landing page says free, no account and no limits in five seconds, on a phone too"
+title: 'The landing page says free, no account and no limits in five seconds, on a phone too'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: free-planning-poker
 prio: 90
+issue: 6836
+outcome: done
+closed: 2026-12-11T09:13:57.464Z
 facts:
   why: |-
     The h1 "Every voice, revealed at once." never says planning poker, free or no account, two actions compete in the first screen, and at 390 px no product is visible (the table starts at 668 px). The owner, 2026-12-11: "super fast, simple planning of tickets without sign-ups, registrations or usage limits".

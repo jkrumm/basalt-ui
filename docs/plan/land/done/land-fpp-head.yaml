@@ -1,7 +1,7 @@
-title: "The site head from basalt-ui: icons, manifest, theme color, share tags, instant navigation"
+title: 'The site head from basalt-ui: icons, manifest, theme color, share tags, instant navigation'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: free-planning-poker
 prio: 40
@@ -9,6 +9,9 @@ needs:
   - land-rel-first
 after:
   - land-seo-speculation
+issue: 6960
+outcome: done
+closed: 2026-12-11T21:01:14.899Z
 facts:
   why: |-
     The beta has no icon links, no apple-touch icon, no manifest and no theme color, hand-writes its head in apps/site/src/layouts/base.astro, and /de carries no hreflang.

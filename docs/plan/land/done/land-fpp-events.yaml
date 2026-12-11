@@ -1,9 +1,12 @@
-title: "Count what the landing page causes: demo played, room opened from it, article to room"
+title: 'Count what the landing page causes: demo played, room opened from it, article to room'
 kind: feature
 repo: free-planning-poker
 prio: 40
 after:
   - land-fpp-message
+issue: 6860
+outcome: done
+closed: 2026-12-11T10:18:51.232Z
 facts:
   why: |-
     `landing_cta` counts clicks only. Whether the playable round leads into a real room, and whether an article does, is not measured.

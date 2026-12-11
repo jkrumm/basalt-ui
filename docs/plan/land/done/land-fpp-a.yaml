@@ -1,15 +1,18 @@
-title: "Landing challenger A at /lab/a on the beta host: nobody sees a vote before the reveal"
+title: 'Landing challenger A at /lab/a on the beta host: nobody sees a vote before the reveal'
 kind: feature
 seat:
-  tier: "opus"
-  effort: "high"
-  why: "the look itself is the deliverable and the first attempt is what the owner reviews on Sunday"
+  tier: 'opus'
+  effort: 'high'
+  why: 'the look itself is the deliverable and the first attempt is what the owner reviews on Sunday'
 repo: free-planning-poker
 prio: 60
 needs:
   - land-rel-first
 after:
   - land-fpp-proof
+issue: 6957
+outcome: done
+closed: 2026-12-11T21:09:04.982Z
 facts:
   why: |-
     The owner, voice memo 2026-12-11: our landing pages are far below what others ship; he wants pages that deliver the key message, are professional, well animated and responsive. The current page is the champion; a different thesis shows whether a better one exists.

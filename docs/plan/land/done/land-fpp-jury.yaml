@@ -1,7 +1,7 @@
-title: "The jury sets the landing challengers against the champion on the beta host"
+title: 'The jury sets the landing challengers against the champion on the beta host'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: free-planning-poker
 prio: 60
@@ -9,6 +9,9 @@ after:
   - land-fpp-a
   - land-fpp-b
   - land-fpp-events
+issue: 6983
+outcome: done
+closed: 2026-12-11T21:55:14.964Z
 facts:
   why: |-
     A challenger replaces the page the owner picked on 2026-12-10 only if it is clearly better.
