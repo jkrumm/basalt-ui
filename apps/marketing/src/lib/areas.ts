@@ -105,7 +105,7 @@ export const AREAS: readonly Area[] = [
   },
 ];
 
-/** A component is PascalCase; a hook, a helper or a constant is not (the rule of scripts/proof.ts). */
+/** A component is PascalCase; a hook, a helper or a constant is not. scripts/proof.ts counts by this too. */
 export const isComponent = (name: string): boolean => /^[A-Z][a-z0-9][A-Za-z0-9]*$/.test(name);
 
 export type AreaParts = Area & { components: Part[]; others: Part[] };

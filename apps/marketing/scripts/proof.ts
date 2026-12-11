@@ -11,6 +11,8 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
+import { isComponent } from "../src/lib/areas";
+import { sourceParts } from "./package-parts";
 import { MAX_BYTES, expectedFiles } from "./proof/pictures";
 import type { Picture } from "./proof/pictures";
 import type { Transcripts } from "./proof/transcripts";
@@ -36,8 +38,6 @@ export type Facts = {
 
 export type Proof = Facts & Transcripts & { pictures: Picture[] };
 
-const COMPONENT = /^[A-Z][a-z0-9][A-Za-z0-9]*$/;
-
 const text = (path: string): string => readFileSync(join(PACKAGE, path), "utf8");
 
 const found = <T>(value: T | null | undefined, what: string): T => {
@@ -47,11 +47,7 @@ const found = <T>(value: T | null | undefined, what: string): T => {
 
 /** Reads the package's source, never its dist, so the check runs on a fresh checkout. */
 export async function readFacts(): Promise<Facts> {
-  // computed paths: the site's typecheck must not follow into the package's source
-  const catalog = (await import(join(PACKAGE, "src/cli/docs/catalog.ts"))) as {
-    readDocs: (root: string) => unknown[];
-    partDocs: (docs: unknown[]) => { name: string }[];
-  };
+  // a computed path: the site's typecheck must not follow into the package's source
   const lint = (await import(join(PACKAGE, "src/lint/index.ts"))) as {
     default: { rules: Record<string, unknown> };
   };
@@ -73,12 +69,9 @@ export async function readFacts(): Promise<Facts> {
   return {
     licence: manifest.license,
     release: { version: heading[1]!, date: heading[2]! },
-    parts: catalog
-      .partDocs(catalog.readDocs(PACKAGE))
-      .map((part) => part.name)
-      .filter((name) => COMPONENT.test(name)),
+    parts: (await sourceParts()).map((part) => part.name).filter(isComponent),
     chartKinds: surface.filter(
-      (name) => COMPONENT.test(name) && name !== "CartesianChart" && name !== "ChartCard",
+      (name) => isComponent(name) && name !== "CartesianChart" && name !== "ChartCard",
     ),
     tableLayouts: [...layouts.matchAll(/'([a-z]+)'/g)].map((match) => match[1]!),
     lintIds: Object.keys(lint.default.rules),
