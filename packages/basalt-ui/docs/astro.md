@@ -52,7 +52,7 @@ What a page ships:
 |-|-|-|
 | prose, no part from the list above | the boot, 0.8 kB | none |
 | `ThemeSwitch` only | the boot, the scheme switch (0.9 kB) | none |
-| header with menus, a theme switch, code blocks, tabs | the boot, every duty (4.5 kB, 1.9 kB gzip with the boot) | none |
+| header with menus, a theme switch, code blocks, tabs | the boot, every duty (4.5 kB, 2.1 kB gzip with the boot) | none |
 | an island | as above | React and Astro's runtime (71.5 kB gzip), then the island |
 
 The sheet is `basalt-ui/static.css`, then the token sheets `.basalt/manifest.json` records, then the
