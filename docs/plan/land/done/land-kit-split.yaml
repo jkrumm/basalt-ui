@@ -1,10 +1,12 @@
-title: "SiteSplit and SiteStory: a claim beside a large picture, and a stage that changes while the text scrolls"
+title: 'SiteSplit and SiteStory: a claim beside a large picture, and a stage that changes while the text scrolls'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 80
+issue: 6843
+outcome: done
 facts:
   why: |-
     A bento tile cannot carry a claim with a large picture, and nothing can tell a three-step flow. Free Planning Poker wrote 576 lines of own CSS for it (apps/site/src/components/landing/landing.module.css).
