@@ -3,8 +3,7 @@ import BasaltFonts from 'basalt-ui/astro/BasaltFonts.astro'
 import SiteHead from 'basalt-ui/astro/SiteHead.astro'
 import type { SiteHeadProps } from 'basalt-ui/astro'
 import { SiteFooter, SiteHeader, ThemeSwitch } from 'basalt-ui/static'
-import HeadIcons from '../components/HeadIcons.astro'
-import { FOOTER, LABELS, NAV, PRIMARY, current } from '../lib/site'
+import { FOOTER, ICONS, LABELS, NAV, PRIMARY, SITE, current } from '../lib/site'
 
 interface Props extends Partial<SiteHeadProps> {}
 
@@ -15,15 +14,21 @@ const {
 } = Astro.props
 
 const links = current(NAV, Astro.url.pathname)
+const home = Astro.url.pathname === '/'
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <SiteHead {...head} title={title} description={description} siteName="Basalt UI" locale="en_US">
-      <meta name="darkreader-lock" />
-      <HeadIcons />
-      <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <SiteHead
+      {...head}
+      {...(home && { site: SITE })}
+      title={title}
+      description={description}
+      siteName="Basalt UI"
+      locale="en_US"
+      icons={ICONS}
+    >
       <script is:inline defer src="https://umami.jkrumm.com/p.js" data-website-id="d6758a6a-6006-4f77-a778-54b74c3ac53d"></script>
     </SiteHead>
     <BasaltFonts />

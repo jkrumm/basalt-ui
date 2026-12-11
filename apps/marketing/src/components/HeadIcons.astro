@@ -1,11 +1,14 @@
 ---
-// Icons and browser chrome color for both heads: the site's layout and Starlight's. The canvas pair is
-// the token output `basalt-ui sync` keeps (.basalt/manifest.json), never a typed hex. Each head links
-// favicon.svg itself: Starlight already writes that one.
+// Icons and browser chrome for Starlight's head; the site's layout gets the same tags from `SiteHead`
+// (`ICONS` in src/lib/site.ts). The canvas pair is the token output `basalt-ui sync` keeps
+// (.basalt/manifest.json), never a typed hex. favicon.svg is Starlight's own link.
 import tokens from '../lib/tokens.json'
+import { ICONS } from '../lib/site'
 ---
 
-<link rel="icon" href="/favicon.ico" sizes="32x32" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="icon" href={ICONS.ico} sizes="32x32" />
+<link rel="apple-touch-icon" href={ICONS.appleTouch} />
+<link rel="manifest" href={ICONS.manifest} />
+<meta name="darkreader-lock" />
 <meta name="theme-color" media="(prefers-color-scheme: light)" content={tokens.schemes.light.canvas} />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content={tokens.schemes.dark.canvas} />
