@@ -28,7 +28,7 @@ A content page is static HTML from `basalt-ui/static`, and JavaScript is an isla
 
 not guarded:
 
-- A page type is a recipe in the `basalt-site` skill: a landing page from the landing blocks, a guide or article in `SiteArticle`, docs on Starlight through `basalt-ui/starlight.css`.
+- A page type is a recipe in the `basalt-site` skill: a guide or article in `SiteArticle`, docs on Starlight through `basalt-ui/starlight.css`; a page that sells is the `basalt-landing` skill's.
 - The hydration ladder: `client:visible` below the fold, `client:idle` above it, `client:load` only for a first tap, `client:only="react"` only for a part that measures its box, with a fallback of its height. `client:interaction` for a server-rendered picture a visitor may reach for: it hydrates on the first pointer, focus or touch.
 - One `BasaltProvider` per island, never around a page; parts that share state live in one island.
 - Keep `prefetch: false` while a page must ship no module script: Starlight turns prefetch on for every page.

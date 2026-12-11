@@ -100,7 +100,7 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-charts/SKILL.md': 7_987, // + Waterfall, RangeNavigator and the advanced pointer (Issue 3300); under the 8,000 bar
   'agent/templates/AGENTS-block.md.tpl': 1_069, // the rule list, skill descriptions and reviewer purpose are the shipped files' own; + the feedback and icons paragraph (Issue 4549); + the waiver pointer to the basalt-ui rule (Issue 4947)
   'agent/skills/basalt-site/SKILL.md': 4_112,
-  'agent/skills/basalt-landing/SKILL.md': 4_522, // the five phases and their artifacts, under the 6 kB the row set (land-skill-landing)
+  'agent/skills/basalt-landing/SKILL.md': 4_571, // the five phases and their artifacts, under the 6 kB the row set (land-skill-landing)
   'agent/templates/AGENTS-block.site.md.tpl': 876, // + the waiver condition, self-contained: a site install holds no basalt-ui rule (Issue 4947); + the basalt-landing skill in Precedence and Installed (land-skill-landing)
   'agent/reviewer/rubric-site.md': 8_411, // the content rubric: a site's article, section and block (rc-t3-shot); + a part's own labels are no prose (Issue 6391); + which routes the landing rubric takes (Issue 6848)
   'agent/reviewer/rubric-landing.md': 10_008, // a landing route: gates, points per axis, output and last.json (Issue 6848)
@@ -120,10 +120,10 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/references/performance.md': 4_271, // + the limits, each measured or stated (reach-guidance); + read every handle with useControl (Issue 3930)
   'agent/skills/basalt-app/references/recipes.md': 8_333, // + dated-axis (Issue 5795); + localise-app (reach-i18n-labels); + six wiring recipes (reach-guidance); + the six chart-series recipes (Issue 3615); + window-key, the removed export as a recipe; + candlestick (Issue 3788); + media-card and media-rail (Issue 4926)
   'agent/skills/basalt-app/references/testing.md': 3_963, // + the gated pages lane (Issue 4913);  + the two test lanes and the kit by name (reach-guidance); + a route that throws at load (Issue 4057); + init seeds the pages lane (Issue 4309)
-  'agent/skills/basalt-landing/references/brief.md': 4_125, // the fields, the evidence each needs, the questions to the user (land-skill-landing)
-  'agent/skills/basalt-landing/references/concept.md': 3_180, // three theses, two ASCII first screens each, the refused skeleton (land-skill-landing)
-  'agent/skills/basalt-landing/references/copy.md': 2_784, // claim headings, the swap test, the evidence rule (land-skill-landing)
-  'agent/skills/basalt-landing/references/critique.md': 2_572, // shot, the five-second test, the reviewer, four rounds (land-skill-landing)
+  'agent/skills/basalt-landing/references/brief.md': 4_163, // the fields, the evidence each needs, the questions to the user (land-skill-landing)
+  'agent/skills/basalt-landing/references/concept.md': 3_218, // three theses, two ASCII first screens each, the refused skeleton (land-skill-landing)
+  'agent/skills/basalt-landing/references/copy.md': 2_777, // claim headings, the swap test, the evidence rule (land-skill-landing)
+  'agent/skills/basalt-landing/references/critique.md': 2_631, // shot, the five-second test, the reviewer, four rounds (land-skill-landing)
   'agent/skills/basalt-landing/references/patterns.md': 5_632, // the section patterns with their shipped part, the reference sources (land-skill-landing)
   'agent/skills/basalt-site/references/content.md': 2_297, // the recipes past the stock page types: notes, tags, projects, about, a landing, feed, share image, an inline SVG (rc-t3-site-content)
   'agent/skills/basalt-charts/references/advanced.md': 4_561, // + the ramp from the series file, the line extent and naming (Issue 4313); + useControl (Issue 3930); y2, colorBy, events, extremes, the rich tooltip, Waterfall, RangeNavigator (Issue 3300); dense data (Issue 3788)
