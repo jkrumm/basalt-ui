@@ -23,7 +23,7 @@ export type SiteHeroProps = {
   /**
    * `split` (default): text beside the picture. `stacked`: the picture under the text at the block
    * frame's full width, for a product surface that needs the width. `centered`: `stacked` with the
-   * text centred.
+   * text centered.
    */
   layout?: 'split' | 'stacked' | 'centered'
   /**

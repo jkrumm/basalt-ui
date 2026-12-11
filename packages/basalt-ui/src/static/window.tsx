@@ -54,7 +54,7 @@ export function SiteWindow({
           <div
             className={cn(
               'flex min-h-11 flex-wrap items-center gap-3 px-3 py-2',
-              // Equal side columns centre the address; a wide toolbar widens its own, never overlaps.
+              // Equal side columns center the address; a wide toolbar widens its own, never overlaps.
               browser && '@regular:grid @regular:grid-cols-[1fr_minmax(0,auto)_1fr]',
             )}
           >
