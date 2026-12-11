@@ -1,7 +1,9 @@
-title: "Release basalt-ui with the landing parts, the head and the landing skill"
+title: 'Release basalt-ui with the landing parts, the head and the landing skill'
 kind: chore
 repo: basalt-ui
 prio: 90
+issue: 6935
+outcome: done
 needs:
   - land-kit-hero
   - land-kit-split
