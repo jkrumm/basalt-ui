@@ -1,0 +1,4 @@
+{
+  "by": 4150,
+  "reason": "the landing page's two islands (Issue 6846) share the chart and card chunks with /charts, so the shared chunks now carry BarList, the list focus link and the focus handle: 164980 B measured"
+}

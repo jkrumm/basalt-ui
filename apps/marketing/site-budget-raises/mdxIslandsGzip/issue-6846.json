@@ -1,0 +1,4 @@
+{
+  "by": 3400,
+  "reason": "the landing page's two islands (Issue 6846) share the table and chart chunks with the MDX islands, so the shared chunks now carry the toolbar, the layout toggle and the list focus: 391178 B measured"
+}

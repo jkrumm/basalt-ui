@@ -2,6 +2,7 @@
 import { Code } from 'astro:components'
 import { bundledThemes } from 'shiki'
 import {
+  BLOCK_FRAME,
   SiteBento,
   SiteCallout,
   SiteCallToAction,
@@ -14,8 +15,19 @@ import {
   SiteTabs,
 } from 'basalt-ui/static'
 import { FleetStrip, HeroConsole } from '../components/HeroConsole'
+import { LinkedData } from '../islands/LinkedData'
+import { LiveTable } from '../islands/LiveTable'
 import Layout from '../layouts/Layout.astro'
-import { BENTO, BLOCKS_SNIPPET, CALL_TO_ACTION, COMPARISON, HERO, QUESTIONS } from '../lib/landing'
+import {
+  BENTO,
+  BLOCKS_SNIPPET,
+  CALL_TO_ACTION,
+  COMPARISON,
+  HERO,
+  LINKED_DATA,
+  LIVE_TABLE,
+  QUESTIONS,
+} from '../lib/landing'
 import { LABELS } from '../lib/site'
 
 // Astro 7's Code takes only the themes it bundles by name; the high-contrast light one clears 4.5:1 on the inset.
@@ -30,6 +42,28 @@ const themes = { light: lightTheme, dark: 'github-dark' } as const
     </SiteCodeBlock>
     <HeroConsole slot="media" />
   </SiteHero>
+
+  {[
+    { id: 'live-table', copy: LIVE_TABLE },
+    { id: 'linked-data', copy: LINKED_DATA },
+  ].map(({ id, copy }) => (
+    <section class="@container" aria-labelledby={id}>
+      <div class={`${BLOCK_FRAME} flex flex-col gap-6 py-12 @wide:py-16`}>
+        <div class="flex max-w-[60ch] flex-col gap-2">
+          <h2 id={id} class="font-head text-title font-semibold text-balance text-foreground @wide:text-display">{copy.title}</h2>
+          <p class="text-muted-foreground">{copy.description}</p>
+        </div>
+        <div class="flex max-w-[60ch] flex-col gap-1">
+          <p class="flex flex-wrap items-baseline gap-x-3">
+            <span class="font-head text-display font-semibold text-foreground tabular-nums">{copy.figure}</span>
+            <span class="text-muted-foreground">{copy.caption}</span>
+          </p>
+          <p class="text-sm text-muted-foreground">{copy.summary}</p>
+        </div>
+        {id === 'live-table' ? <LiveTable client:visible /> : <LinkedData client:visible />}
+      </div>
+    </section>
+  ))}
 
   <SiteBento title={BENTO.title} description={BENTO.description}>
     <SiteFeature title={BENTO.dashboards.title} description={BENTO.dashboards.description} span="wide">

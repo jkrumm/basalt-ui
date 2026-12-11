@@ -4,6 +4,7 @@ import type {
   SiteComparisonRow,
   SiteQuestion,
 } from "basalt-ui/static";
+import { createFormat } from "basalt-ui/core/format";
 
 /** The landing page's words and data; the page only arranges them. */
 export const HERO = {
@@ -132,4 +133,176 @@ export const CALL_TO_ACTION = {
     { href: "/docs/introduction", label: "Read the docs", primary: true },
     { href: "/guides/content-sites", label: "Build a content site" },
   ] satisfies SiteAction[],
+} as const;
+
+export type ServiceStatus = "healthy" | "degraded" | "down";
+export type Service = {
+  name: string;
+  team: string;
+  status: ServiceStatus;
+  deploys: number;
+  p95: number;
+  buildMinutes: number;
+  lastDeploy: string;
+};
+
+/** The sample fleet both live islands draw; the section copy under it is computed from these rows. */
+export const SERVICES: readonly Service[] = [
+  {
+    name: "api",
+    team: "Platform",
+    status: "healthy",
+    deploys: 41,
+    p95: 182,
+    buildMinutes: 412,
+    lastDeploy: "2026-12-10",
+  },
+  {
+    name: "web",
+    team: "Product",
+    status: "healthy",
+    deploys: 36,
+    p95: 240,
+    buildMinutes: 355,
+    lastDeploy: "2026-12-11",
+  },
+  {
+    name: "search",
+    team: "Product",
+    status: "degraded",
+    deploys: 18,
+    p95: 640,
+    buildMinutes: 268,
+    lastDeploy: "2026-12-08",
+  },
+  {
+    name: "auth",
+    team: "Platform",
+    status: "healthy",
+    deploys: 12,
+    p95: 96,
+    buildMinutes: 143,
+    lastDeploy: "2026-12-03",
+  },
+  {
+    name: "billing",
+    team: "Finance",
+    status: "healthy",
+    deploys: 9,
+    p95: 310,
+    buildMinutes: 118,
+    lastDeploy: "2026-12-01",
+  },
+  {
+    name: "mail",
+    team: "Growth",
+    status: "degraded",
+    deploys: 14,
+    p95: 520,
+    buildMinutes: 96,
+    lastDeploy: "2026-12-09",
+  },
+  {
+    name: "exports",
+    team: "Finance",
+    status: "down",
+    deploys: 4,
+    p95: 1280,
+    buildMinutes: 64,
+    lastDeploy: "2026-11-27",
+  },
+  {
+    name: "worker",
+    team: "Platform",
+    status: "healthy",
+    deploys: 27,
+    p95: 410,
+    buildMinutes: 190,
+    lastDeploy: "2026-12-10",
+  },
+  {
+    name: "images",
+    team: "Product",
+    status: "healthy",
+    deploys: 7,
+    p95: 205,
+    buildMinutes: 88,
+    lastDeploy: "2026-11-30",
+  },
+  {
+    name: "notify",
+    team: "Growth",
+    status: "healthy",
+    deploys: 15,
+    p95: 134,
+    buildMinutes: 72,
+    lastDeploy: "2026-12-07",
+  },
+  {
+    name: "reports",
+    team: "Finance",
+    status: "healthy",
+    deploys: 6,
+    p95: 870,
+    buildMinutes: 156,
+    lastDeploy: "2026-12-02",
+  },
+  {
+    name: "cron",
+    team: "Platform",
+    status: "healthy",
+    deploys: 3,
+    p95: 58,
+    buildMinutes: 41,
+    lastDeploy: "2026-11-24",
+  },
+];
+
+/** The six longest builds, in the order both the chart and the list draw them. */
+export const BUILDS: readonly Service[] = SERVICES.toSorted(
+  (a, b) => b.buildMinutes - a.buildMinutes,
+).slice(0, 6);
+
+const number = createFormat({ locale: "en", timeZone: "UTC" });
+const sum = (rows: readonly Service[], key: "deploys" | "buildMinutes"): number =>
+  rows.reduce((total, row) => total + row[key], 0);
+const named = (status: ServiceStatus): string =>
+  SERVICES.filter((s) => s.status === status)
+    .map((s) => s.name)
+    .join(" and ");
+const slowest = SERVICES.toSorted((a, b) => b.p95 - a.p95)[0]!;
+const longest = BUILDS[0]!;
+
+export const LIVE_TABLE = {
+  title: "A table that turns into cards on a phone",
+  description:
+    "Sort a column, filter the rows or switch to a board. At phone width the same table reads as a list of cards, with no second layout to write.",
+  figure: number.number(sum(SERVICES, "deploys")),
+  caption: `deploys across ${SERVICES.length} services in the last 30 days (sample data)`,
+  summary: `Down: ${named("down")}. Degraded: ${named("degraded")}. The slowest p95 is ${slowest.name} at ${number.number(slowest.p95)} ms.`,
+  label: "Services",
+  phone: "Show at phone width",
+  columns: {
+    name: "Service",
+    status: "Status",
+    deploys: "Deploys",
+    p95: "p95",
+    lastDeploy: "Last deploy",
+  },
+  status: { healthy: "Healthy", degraded: "Degraded", down: "Down" },
+} as const;
+
+export const LINKED_DATA = {
+  title: "Point at a bar and its row lights up",
+  description:
+    "The chart and the list share one focus, by pointer, touch or arrow keys. One handle joins them, with no event wiring.",
+  figure: number.number(sum(BUILDS, "buildMinutes")),
+  caption: "build minutes in the six longest builds (sample data)",
+  summary: `The longest is ${longest.name} at ${number.number(longest.buildMinutes)} minutes, ${number.percent(longest.buildMinutes / sum(BUILDS, "buildMinutes"), { digits: 0 })} of the six.`,
+  chartTitle: "Build minutes per service",
+  chartLabel: "Build minutes of the six longest builds",
+  series: "Build minutes",
+  period: "last 30 days",
+  unit: "min",
+  listTitle: "Longest builds",
 } as const;
