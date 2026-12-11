@@ -81,7 +81,7 @@ export const LINT_SECTION = {
 
 export const TYPES_SECTION = {
   title: "A wrong layout does not compile",
-  text: `Your agent reads ${RULES.total} rules in ${RULES.files} files. ${RULES.byType} of them are held by a type, ${RULES.byLint} by a lint rule; the other ${RULES.guidance} are left to the reviewer.`,
+  text: `Your agent reads ${RULES.total} rules in ${RULES.files} files. ${RULES.held} of them are held by a type, a lint rule or the build; the other ${RULES.total - RULES.held} are left to the reviewer.`,
   points: [
     "a second primary action on a page bar is a type error",
     "a client table given a server row count does not compile",

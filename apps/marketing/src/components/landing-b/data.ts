@@ -150,9 +150,8 @@ const rule = (start: string): Rule => {
 export const RULES = {
   files: RULE_FILES.length,
   total: guarded.length + all.reduce((n, r) => n + r.guidance, 0),
-  byLint: guarded.filter((r) => r.guards.some((g) => g.startsWith("lint:"))).length,
-  byType: guarded.filter((r) => r.guards.some((g) => g.startsWith("type:"))).length,
-  guidance: all.reduce((n, r) => n + r.guidance, 0),
+  /** Rules that name a guard: a type, a lint rule or the build. */
+  held: guarded.filter((r) => r.guards.length > 0).length,
   shown: [
     rule("A route's page returns `Page`"),
     rule("`PageBar` `actions` holds at most five"),
