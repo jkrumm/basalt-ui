@@ -263,6 +263,7 @@ const EXEMPT: Exemption[] = [
   { file: 'astro/parts.ts', why: 'capitalised word', reason: 'part names: export identifiers' },
   { file: 'astro/head.ts', text: 'Person', reason: 'a JSON-LD type' },
   { file: 'astro/head.ts', text: 'Article', reason: 'a JSON-LD type' },
+  { file: 'astro/head.ts', text: 'Organization', reason: 'a JSON-LD type' },
 ]
 
 function sourcesUnder(dir: string): string[] {

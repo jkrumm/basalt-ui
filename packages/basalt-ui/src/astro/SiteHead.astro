@@ -1,13 +1,14 @@
 ---
-// The document head of a content page: title, description, canonical, Open Graph, Twitter card and,
-// for `type="article"`, its JSON-LD. The tags are computed by `siteHeadTags` (head.ts), which a test reads.
-// Fonts stay with `BasaltFonts.astro`; the favicon and an analytics tag stay with the layout.
+// The document head of a content page: title, description, canonical, Open Graph, Twitter card, icons,
+// theme color and JSON-LD. The tags are computed by `siteHeadTags` (head.ts), which a test reads.
+// Fonts stay with `BasaltFonts.astro`; an analytics tag stays with the layout.
 import { jsonLdText, siteHeadTags } from './head.js'
 import type { SiteHeadProps } from './head.js'
 
 interface Props extends SiteHeadProps {}
 
 const tags = siteHeadTags(Astro.props, { site: Astro.site, pathname: Astro.url.pathname })
+if (tags.warning !== null) console.warn(`[basalt-ui] SiteHead ${Astro.url.pathname}: ${tags.warning}`)
 ---
 
 <meta charset="utf-8" />
@@ -16,6 +17,7 @@ const tags = siteHeadTags(Astro.props, { site: Astro.site, pathname: Astro.url.p
 <title>{tags.title}</title>
 {tags.canonical && <link rel="canonical" href={tags.canonical} />}
 {tags.alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
-{tags.meta.map((m) => <meta name={m.name} property={m.property} content={m.content} />)}
-{tags.jsonLd && <script type="application/ld+json" set:html={jsonLdText(tags.jsonLd)} />}
+{tags.links.map((l) => <link rel={l.rel} href={l.href} type={l.type} sizes={l.sizes} />)}
+{tags.meta.map((m) => <meta name={m.name} property={m.property} media={m.media} content={m.content} />)}
+{tags.jsonLd.map((o) => <script type="application/ld+json" set:html={jsonLdText(o)} />)}
 <slot />
