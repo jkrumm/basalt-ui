@@ -65,6 +65,7 @@ layout('PageSummary facts', () => {
           const facts = [...list.querySelectorAll<HTMLElement>(factSel)]
           return {
             overflowX: getComputedStyle(list).overflowX,
+            pad: parseFloat(getComputedStyle(list).paddingInlineStart),
             gap,
             content: getComputedStyle(facts[0] as HTMLElement, '::before').content,
             rows: facts.map((f) => {
@@ -93,7 +94,10 @@ layout('PageSummary facts', () => {
       expect(r.dotWidth).toBeCloseTo(m.gap, 1)
       const leading = r.left < 1
       if (leading)
-        expect(r.dotLeft + r.dotWidth, 'a line-leading dot is clipped').toBeLessThanOrEqual(0.5)
+        expect(
+          r.dotLeft + r.dotWidth / 2 + m.pad,
+          'a line-leading dot is clipped',
+        ).toBeLessThanOrEqual(0.5)
       else
         expect(r.dotLeft, 'a mid-line dot sits in the gap before its fact').toBeGreaterThanOrEqual(
           -0.5,
@@ -105,10 +109,46 @@ layout('PageSummary facts', () => {
     }
   })
 
+  test('390: a focused link fact has its ring inside the clip and outside its glyphs', async () => {
+    const page = await openFixture(summarySpec(), PHONE)
+    const m = await page.raw.evaluate(
+      ({ factsSel }) => {
+        const list = document.querySelector<HTMLElement>(factsSel)
+        const link = list?.querySelector<HTMLAnchorElement>('a')
+        if (!list || !link) throw new Error('LAYOUT: no link fact')
+        link.focus()
+        const style = getComputedStyle(link)
+        const box = link.getBoundingClientRect()
+        const clip = list.getBoundingClientRect()
+        const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
+        return {
+          focusVisible: link.matches(':focus-visible'),
+          outlineStyle: style.outlineStyle,
+          offset: parseFloat(style.outlineOffset),
+          ringLeft: box.left - ring,
+          ringRight: box.right + ring,
+          clipLeft: clip.left,
+          clipRight: clip.right,
+        }
+      },
+      { factsSel: slot('page-summary-facts') },
+    )
+    expect(m.focusVisible, 'the link takes focus-visible').toBe(true)
+    expect(m.outlineStyle).not.toBe('none')
+    expect(
+      m.offset,
+      'the ring starts outside the link box, so outside its glyphs',
+    ).toBeGreaterThanOrEqual(0)
+    expect(m.ringLeft, 'the ring is not clipped at the line edge').toBeGreaterThanOrEqual(
+      m.clipLeft,
+    )
+    expect(m.ringRight, 'the ring is not clipped at the row end').toBeLessThanOrEqual(m.clipRight)
+  })
+
   test('1440: the facts keep one line and only the first dot is clipped', async () => {
     const m = await read(DESKTOP_1440)
     expect(new Set(m.rows.map((r) => r.top)).size).toBe(1)
-    expect(m.rows.filter((r) => r.dotLeft + r.dotWidth <= 0.5)).toHaveLength(1)
+    expect(m.rows.filter((r) => r.dotLeft + r.dotWidth / 2 + m.pad <= 0.5)).toHaveLength(1)
   })
 })
 

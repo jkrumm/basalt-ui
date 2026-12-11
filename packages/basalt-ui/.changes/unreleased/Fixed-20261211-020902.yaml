@@ -1,3 +1,5 @@
 kind: Fixed
 body: A focusable fact in PageSummary keeps its focus ring clear of its text, and the facts row leaves room inside its clip so the ring at the line's edge is not cut.
 time: 2026-12-11T01:09:02.816+00:00
+custom:
+    Issues: "6727"

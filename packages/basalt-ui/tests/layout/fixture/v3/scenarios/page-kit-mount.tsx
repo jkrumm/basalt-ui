@@ -22,7 +22,9 @@ import type { FixtureSpec } from '../../spec'
 import type { PageKitSpec } from './page-kit'
 
 const FACTS = [
-  '3 need you',
+  <a key="need" href="#need" className="underline">
+    3 need you
+  </a>,
   'oldest 2 d',
   '41 runs today',
   'median 4 m 12 s',
