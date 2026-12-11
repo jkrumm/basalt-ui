@@ -105,7 +105,7 @@ export const FOOTER: readonly SiteLinkGroup[] = [
   },
 ];
 
-/** The icon files in `public/`; Starlight's head links the same ones in `HeadIcons.astro`. */
+/** The icon files in `public/`. `HeadIcons.astro` links them for Starlight, which writes the svg link itself. */
 export const ICONS = {
   svg: "/favicon.svg",
   ico: "/favicon.ico",
