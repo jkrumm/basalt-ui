@@ -1,0 +1,6 @@
+{
+  "by": 130,
+  "consumer": "Argo's Tasks page switches Board and List from the PageBar on a phone: below the regular tier the layout toggle is a menu button with radio items (177866 B gz measured, 114 B over the old ceiling, Issue 6729)",
+  "repo": "argo",
+  "row": "argo:roof-tasks-board-2"
+}
