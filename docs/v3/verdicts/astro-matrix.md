@@ -123,7 +123,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | content | 9 | 0 | 275.9 kB | 284.3 kB | 284.3 kB | 284.3 kB |
 | page | 19 | 0 | 221.2 kB | 315.0 kB | 314.9 kB | 411.8 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
-| charts | 8 | 0 | 235.8 kB | 255.5 kB | 255.4 kB | 255.4 kB |
+| charts | 8 | 0 | 235.8 kB | 256.6 kB | 256.5 kB | 256.5 kB |
 
 ## Charts: is the static picture correct?
 
@@ -241,7 +241,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family content: Issue 6444: SitePostList gains the cards layout; the content family page JS measured 290122 B idle and 290055 B load/only on this branch, the budget is that plus the matrix 1 KiB headroom
 - family page: Issue 6675: BAR_TITLE carries word-head (+10 B class string), page JS +3 B gzip
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
-- family charts: Issue 5133: a legend entry by tone (legendColor, toneColor) and the table row tone bar grow the shared frame and table code
+- family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom
 
 ## Findings
 
