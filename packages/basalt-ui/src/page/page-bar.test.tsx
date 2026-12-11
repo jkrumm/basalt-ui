@@ -1208,6 +1208,19 @@ describe('PageBar identity', () => {
     expect(title.querySelector('[role="img"]')).not.toBeNull()
   })
 
+  test('a long record title wraps in the band instead of ending in an ellipsis', () => {
+    const long =
+      'Lieferantenvertrag Rahmenvereinbarung Nordeuropa Erneuerung 2027 mit Anhang und Preisliste der Zonen eins bis neun'
+    render(
+      <Page>
+        <PageBar title={long} identity={{ subtitle: 'Hamburg, DE' }} />
+      </Page>,
+    )
+    const name = screen.getByText(long)
+    expect(name.className).toContain('wrap-anywhere')
+    expect(name.className).not.toContain('truncate')
+  })
+
   test('a title alone with an identity still draws the band, and a title with none does not change', () => {
     const { rerender } = render(
       <Page>

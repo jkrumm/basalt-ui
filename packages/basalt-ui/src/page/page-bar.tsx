@@ -608,6 +608,7 @@ export function PageBar<K extends string = string, L extends string = string>({
         level={1}
         title={title}
         className="min-w-0 shrink"
+        wrap
         {...(identity.subtitle !== undefined && { subtitle: identity.subtitle })}
         {...(identity.avatar !== undefined && { avatar: identity.avatar })}
         {...(identity.tags !== undefined && { tags: identity.tags })}
