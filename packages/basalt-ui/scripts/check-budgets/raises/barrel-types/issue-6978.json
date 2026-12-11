@@ -1,0 +1,5 @@
+{
+  "by": 2,
+  "consumer": "`AccentSwitchProps` and `AccentOption` (Issue 6978): a site types the options it hands `AccentSwitch` from `./static`",
+  "repo": "basalt-ui"
+}

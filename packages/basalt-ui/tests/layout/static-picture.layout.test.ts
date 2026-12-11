@@ -64,16 +64,29 @@ const BODY = renderToStaticMarkup(
   }),
 )
 
+const ACCENT_BODY = renderToStaticMarkup(
+  createElement(SitePicture, {
+    alt: 'The dashboard',
+    light: shot('light'),
+    dark: shot('dark'),
+    accent: {
+      violet: { light: shot('violet-light'), dark: shot('violet-dark') },
+      teal: { light: shot('teal-light'), dark: shot('teal-dark') },
+    },
+  }),
+)
+
 /** Opens the page and returns it with every picture file it has asked for. */
 const open = async (
   theme: 'light' | 'dark' | undefined,
   system: 'light' | 'dark',
   viewport = DESKTOP_1440,
+  { accent, body = BODY }: { accent?: string | undefined; body?: string } = {},
 ) => {
   const page = await openDocument(
-    `<!doctype html><html lang="en"${theme ? ` data-theme="${theme}"` : ''}><head><meta charset="utf-8" />` +
+    `<!doctype html><html lang="en"${theme ? ` data-theme="${theme}"` : ''}${accent ? ` data-accent="${accent}"` : ''}><head><meta charset="utf-8" />` +
       '<meta name="viewport" content="width=device-width, initial-scale=1" /><title>static-picture</title>' +
-      `<style>${css}</style></head><body>${BODY}</body></html>`,
+      `<style>${css}</style></head><body>${body}</body></html>`,
     viewport,
   )
   // the harness has already loaded the page under its own scheme: leave it, so that a late request of
@@ -176,6 +189,59 @@ layout('SitePicture', () => {
   for (const { name, theme, system, file } of CASES) {
     test(`${name} shows and fetches the ${file} file alone`, async () => {
       const { page, asked } = await open(theme, system)
+      expect(await shown(page)).toEqual([`${file}.svg`])
+      expect(asked).toEqual([`${file}.svg`])
+    })
+  }
+
+  const ACCENT_CASES = [
+    {
+      name: 'violet under a light system',
+      accent: 'violet',
+      theme: undefined,
+      system: 'light',
+      file: 'violet-light',
+    },
+    {
+      name: 'violet under a dark system',
+      accent: 'violet',
+      theme: undefined,
+      system: 'dark',
+      file: 'violet-dark',
+    },
+    {
+      name: 'teal with a light choice under a dark system',
+      accent: 'teal',
+      theme: 'light',
+      system: 'dark',
+      file: 'teal-light',
+    },
+    {
+      name: 'violet with a dark choice under a light system',
+      accent: 'violet',
+      theme: 'dark',
+      system: 'light',
+      file: 'violet-dark',
+    },
+    {
+      name: 'an accent with no pair under a light system',
+      accent: 'rose',
+      theme: undefined,
+      system: 'light',
+      file: 'light',
+    },
+    {
+      name: 'no accent under a dark system',
+      accent: undefined,
+      theme: undefined,
+      system: 'dark',
+      file: 'dark',
+    },
+  ] as const
+
+  for (const { name, accent, theme, system, file } of ACCENT_CASES) {
+    test(`${name} shows and fetches the ${file} file alone`, async () => {
+      const { page, asked } = await open(theme, system, DESKTOP_1440, { accent, body: ACCENT_BODY })
       expect(await shown(page)).toEqual([`${file}.svg`])
       expect(asked).toEqual([`${file}.svg`])
     })

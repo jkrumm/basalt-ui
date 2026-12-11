@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "consumer": "`AccentSwitch` from `./static` (variant C of basalt-ui.com, apps/marketing/src/pages/lab/c.astro, replaces its SeedSwitch island with it; Issue 6978)",
+  "repo": "basalt-ui"
+}

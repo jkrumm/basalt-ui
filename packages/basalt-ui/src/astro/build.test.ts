@@ -21,6 +21,7 @@ describe('partsOf', () => {
   it('reads the duty each part serves from its markup', () => {
     expect(partsOf(page('<p>Nothing to run.</p>'))).toEqual([])
     expect(partsOf(page('<button data-basalt-scheme="dark"></button>'))).toEqual(['scheme'])
+    expect(partsOf(page('<button data-basalt-accent="violet"></button>'))).toEqual(['accent'])
     expect(partsOf(page('<button data-basalt-copy=""></button>'))).toEqual(['copy'])
     expect(partsOf(page('<div data-basalt-tabs=""></div>'))).toEqual(['tabs'])
     expect(partsOf(page('<nav data-basalt-nav=""></nav>'))).toEqual(['nav'])
@@ -30,7 +31,7 @@ describe('partsOf', () => {
     const html = page(
       '<astro-island uid="x" client="only" component-url="/_astro/c.js"></astro-island>',
     )
-    expect(partsOf(html)).toEqual(['scheme', 'copy', 'tabs', 'nav'])
+    expect(partsOf(html)).toEqual(['scheme', 'accent', 'copy', 'tabs', 'nav'])
   })
 })
 

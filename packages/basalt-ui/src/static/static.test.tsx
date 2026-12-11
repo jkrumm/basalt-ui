@@ -16,6 +16,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } fr
 import { Fragment, isValidElement } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { APPEARANCE_KEY, setAppearance } from '../core/appearance'
 import { setScheme, SCHEME_KEY } from '../core/scheme'
 import { themeScript } from '../css/theme-script'
 import {
@@ -53,6 +54,7 @@ import {
   SiteNav,
   SitePostList,
   ThemeSwitch,
+  AccentSwitch,
 } from './index'
 import { siteScript } from './site-script'
 import { SiteToc } from './toc'
@@ -159,6 +161,15 @@ const PARTS: Record<string, ReactElement> = {
     </SiteFooter>
   ),
   ThemeSwitch: <ThemeSwitch {...switchProps} />,
+  AccentSwitch: (
+    <AccentSwitch
+      label={S('accent')}
+      options={[
+        { accent: null, label: S('default') },
+        { accent: 'violet', label: S('violet') },
+      ]}
+    />
+  ),
   'SiteCallout with title': (
     <SiteCallout tone="warn" title={S('title')}>
       {S('note')}
@@ -932,6 +943,33 @@ describe('SitePicture', () => {
     expect(images.map((node) => node.getAttribute('alt'))).toEqual(['Dashboard', 'Dashboard'])
   })
 
+  test('an accent map adds a pair per accent and hides the default pair while one is worn', () => {
+    const el = host(
+      <SitePicture
+        alt="Dashboard"
+        light={shot('l')}
+        dark={shot('d')}
+        accent={{
+          violet: {
+            light: shot('vl'),
+            dark: shot('vd'),
+            narrow: { light: shot('vln'), dark: shot('vdn') },
+          },
+        }}
+      />,
+    )
+    const pictures = [...el.querySelectorAll('picture')]
+    expect(pictures).toHaveLength(4)
+    expect(pictures[0]!.className).toContain('[:root[data-accent=violet]_&]:hidden')
+    expect(pictures[1]!.className).toContain('[:root[data-accent=violet]_&]:hidden')
+    expect(pictures[2]!.className).toContain('[:root[data-accent=violet]_&]:block')
+    expect(pictures[3]!.className).toContain('[:root[data-accent=violet]_&]:dark:block')
+    expect(pictures[2]!.querySelector('source')?.getAttribute('media')).toBe('(max-width: 40rem)')
+    expect(
+      [...el.querySelectorAll('img')].every((node) => node.getAttribute('loading') === 'lazy'),
+    ).toBe(true)
+  })
+
   test('adds no preload link, which would fetch the hidden file', () => {
     expect(markup(<SitePicture alt="a" light={shot('l')} dark={shot('d')} />)).not.toContain(
       '<link',
@@ -939,10 +977,16 @@ describe('SitePicture', () => {
   })
 })
 
+const ACCENT_OPTIONS = [
+  { accent: null, label: 'Default' },
+  { accent: 'violet', label: 'Violet' },
+  { accent: 'teal', label: 'Teal' },
+] as const
+
 describe('siteScript', () => {
-  test('stays inside the 2120 B gzip budget together with themeScript', () => {
+  test('stays inside the 2280 B gzip budget together with themeScript', () => {
     const bytes = gzipSync(`${themeScript()};${siteScript()}`).byteLength
-    expect(bytes).toBeLessThanOrEqual(2120)
+    expect(bytes).toBeLessThanOrEqual(2280)
   })
 
   test('the theme boot a page with no part ships stays inside 600 B gzip', () => {
@@ -952,6 +996,7 @@ describe('siteScript', () => {
   test('a duty alone carries nothing of the others, and each runs as a script', () => {
     const marks = {
       scheme: 'data-basalt-scheme',
+      accent: 'data-basalt-accent',
       copy: 'data-basalt-copy',
       tabs: 'data-basalt-tabs',
       nav: 'data-basalt-top',
@@ -971,6 +1016,8 @@ describe('siteScript', () => {
   const html = markup(
     <>
       <ThemeSwitch {...switchProps} />
+      <AccentSwitch label="Accent" options={ACCENT_OPTIONS} />
+      <AccentSwitch label="This page" options={ACCENT_OPTIONS} persist={false} />
       <SiteCodeBlock copyLabel="copy" copiedLabel="Copied">
         <pre>
           <code>bun add basalt-ui</code>
@@ -1047,6 +1094,52 @@ describe('siteScript', () => {
     document.documentElement.removeAttribute('data-theme')
     new Function(themeScript(options))()
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
+  })
+
+  const accentClick = (accent: string, group = 0): void => {
+    const buttons = document.querySelectorAll<HTMLElement>(`[data-basalt-accent="${accent}"]`)
+    buttons[group]?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  }
+  const accentState = (): unknown[] => [
+    document.documentElement.getAttribute('data-accent'),
+    localStorage.getItem(APPEARANCE_KEY),
+  ]
+
+  for (const accent of ['violet', 'teal', 'default'] as const) {
+    for (const stored of [undefined, { density: 'normal', frame: 'flush' }] as const) {
+      test(`an ${accent} click leaves the page as setAppearance does, with ${stored ? 'other keys stored' : 'nothing stored'}`, () => {
+        const reset = (): void => {
+          localStorage.clear()
+          document.documentElement.removeAttribute('data-accent')
+          if (stored) localStorage.setItem(APPEARANCE_KEY, JSON.stringify(stored))
+          document.documentElement.removeAttribute('data-density')
+          document.documentElement.removeAttribute('data-frame')
+        }
+        reset()
+        if (accent === 'default') {
+          // from a picked accent back to the default: the key is removed, and the object with it when empty
+          accentClick('teal')
+        }
+        accentClick(accent)
+        const viaScript = accentState()
+        reset()
+        if (accent === 'default') setAppearance({ accent: 'teal' })
+        setAppearance({ accent: accent === 'default' ? null : accent })
+        expect(viaScript).toEqual(accentState())
+        const pressed = [...document.querySelectorAll('[data-basalt-accent]')]
+          .filter((node) => node.getAttribute('aria-pressed') === 'true')
+          .map((node) => node.getAttribute('data-basalt-accent'))
+        expect(pressed).toEqual([accent, accent])
+        setAppearance({ density: null, frame: null, accent: null })
+      })
+    }
+  }
+
+  test('a switch with persist={false} applies the accent and stores nothing', () => {
+    localStorage.clear()
+    accentClick('violet', 1)
+    expect(accentState()).toEqual(['violet', null])
+    document.documentElement.removeAttribute('data-accent')
   })
 
   test('a copy click copies the block and announces the given word', async () => {
