@@ -15,7 +15,7 @@ import type { KindSpec } from '../core/kinds-spec'
 /** A filter as words: the operator (`contains`, `is`; none for a range) and the value. */
 export type FilterText = { op: string | null; value: string }
 
-type Spec = Pick<KindSpec<never>, 'kind' | 'labels' | 'unit' | 'day'>
+type Spec = Pick<KindSpec<never>, 'kind' | 'currency' | 'labels' | 'day'>
 
 /** One end of a range as the column prints it: a day, an amount in the currency, a number. */
 function endText(spec: Spec, text: string, format: Format): string {
@@ -24,9 +24,7 @@ function endText(spec: Spec, text: string, format: Format): string {
   }
   const value = numberOf(text)
   if (value === null) return text
-  return spec.kind === 'money' && spec.unit !== undefined
-    ? format.money(value, spec.unit)
-    : format.number(value)
+  return spec.currency === undefined ? format.number(value) : format.money(value, spec.currency)
 }
 
 /** The words of one filter on one column. */

@@ -301,6 +301,11 @@ export type MoneyOptions<T = unknown> = CommonOptions &
   RangeFilterOptions &
   FigureOptions<T> & {
     currency: string
+    /**
+     * The period the figure is a rate over (`mo`): the header names `EUR/mo`, and the phone card
+     * prints it after each figure (`1,100.00 EUR/mo`).
+     */
+    per?: string
     /** A muted second line under the figure (`85% of $77.5K`); the phone card keeps the figure. */
     sub?: (row: T) => string | null | undefined
     /** Fraction digits of the figure (`0` writes whole euros); default: the currency's own (2 for EUR, 0 for JPY). */
@@ -856,6 +861,7 @@ const OPTION_KEYS: Readonly<
     allowed: [
       ...COMMON,
       'currency',
+      'per',
       'digits',
       'footer',
       'filter',
@@ -1860,6 +1866,7 @@ export function col<T>(): Col<T> {
         o.compact === true
           ? compactFigure(format, v, o.digits)
           : formatMoney(format, v, o.currency, o.digits)
+      const unit = o.per ? `${o.currency}/${o.per}` : o.currency
       return keyed<T>(
         'money',
         key,
@@ -1867,17 +1874,18 @@ export function col<T>(): Col<T> {
         (v, row, env) => (
           <SubLine sub={o.sub?.(row)} delta={o.delta?.(row)}>
             {typeof v === 'number' ? (
-              <WithUnit unit={o.currency}>{write(env.format, v)}</WithUnit>
+              <WithUnit unit={unit}>{write(env.format, v)}</WithUnit>
             ) : (
               String(v)
             )}
           </SubLine>
         ),
         {
-          header: (h) => withUnit(h, o?.currency),
+          header: (h) => withUnit(h, unit),
           text: (v, _row, format) => (typeof v === 'number' ? write(format, v) : ''),
           spec: {
-            unit: o.currency,
+            unit,
+            currency: o.currency,
             drawTotal: (v, env) => write(env.format, v),
             ...footerOf<T>(o?.footer, (v, env) => write(env.format, v)).spec,
             ...rangeFilter<T>(o),

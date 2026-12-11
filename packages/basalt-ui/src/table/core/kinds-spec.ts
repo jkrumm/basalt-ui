@@ -240,8 +240,10 @@ export type KindSpec<T> = {
   actions?: readonly Action<T>[]
   /** `select`: the in-place edit. */
   edit?: SelectEdit<T>
-  /** `money`: the currency code, which the card tier prints after the value (the header is hidden there). */
+  /** The unit the header names, which the card tier prints after the value (the header is hidden there). */
   unit?: string
+  /** `money`: the currency code its amounts format in. */
+  currency?: string
   /** `number`, `money`: the footer reduce. */
   footer?: FooterSpec
   /**
