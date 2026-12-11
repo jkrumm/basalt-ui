@@ -946,7 +946,7 @@ describe('SiteArticle: a way here, a byline, an action and further reading', () 
       SiteArticle,
       { title: 't' },
       { default: '<h2>one</h2><p>x</p><h2>two</h2>', action: '<a href="/go">go</a>' },
-      { astroStaticSlot: true },
+      { displayName: 'SiteArticle', astroStaticSlot: true },
     )
     const host = document.createElement('div')
     host.innerHTML = html
