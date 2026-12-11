@@ -13,6 +13,7 @@ import {
   SiteSplit,
   SiteStory,
   SiteStoryStep,
+  SiteWindow,
   SiteTab,
   SiteTabs,
 } from 'basalt-ui/static'
@@ -117,6 +118,14 @@ const parts: { id: string; mode: Mode; title: string; text: string }[] = [
         <SiteCallout tone="info" title="No script">This tile, and each one beside it, is HTML and CSS.</SiteCallout>
       </SiteFeature>
     </SiteBento>
+
+    <section aria-label="The ranked bars in a window">
+      <SiteWindow variant="browser" title="status.example.com">
+        <div class="p-4">
+          <ServiceBars />
+        </div>
+      </SiteWindow>
+    </section>
 
     <section aria-label="The ranked bars on a phone">
       <SitePhoneFrame>
