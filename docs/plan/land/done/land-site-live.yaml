@@ -1,10 +1,12 @@
-title: "Two live islands for the landing page: a table that becomes cards, and a chart that lights its rows"
+title: 'Two live islands for the landing page: a table that becomes cards, and a chart that lights its rows'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 60
+issue: 6846
+outcome: done
 facts:
   why: |-
     Linked chart and table and the phone form of the table are claims no competitor homepage shows; they convince only when a visitor can touch them.
