@@ -8,6 +8,7 @@ import {
   SiteCallout,
   SiteComparison,
   SiteDataTable,
+  SiteFacts,
   SiteFeature,
   SitePhoneFrame,
   SiteSplit,
@@ -126,6 +127,23 @@ const parts: { id: string; mode: Mode; title: string; text: string }[] = [
         </div>
       </SiteWindow>
     </section>
+
+    <SiteFacts
+      facts={[
+        { value: '0 kB', label: 'script in these facts', source: { href: '#cards', label: 'static parts' } },
+        { value: String(parts.length), label: 'kinds of part above' },
+        { value: String(WEEKS.length), label: 'weeks in the sample data' },
+      ]}
+    />
+
+    <SiteBento title="Joined tiles" description="One frame, a hairline between the tiles." joined>
+      <SiteFeature title="A picture to the edges" description="The part comes first and the tile crops it." body="bleed" span="wide">
+        <SiteDataTable label="Deploys per week, to the tile's edges" columns={COLUMNS} rows={RECENT} />
+      </SiteFeature>
+      <SiteFeature title="A number" figure={{ value: String(last?.deploys), source: { href: '#cards', label: 'week of 22 Sep' } }} />
+      <SiteFeature title="A linked tile" description="One link covers the tile." href="#cards" />
+      <SiteFeature title="Another" description="Inert, like every tile without a link." />
+    </SiteBento>
 
     <section aria-label="The ranked bars on a phone">
       <SitePhoneFrame>
