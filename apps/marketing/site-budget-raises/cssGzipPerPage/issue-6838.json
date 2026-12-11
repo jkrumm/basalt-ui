@@ -1,0 +1,4 @@
+{
+  "by": 804,
+  "reason": "SiteBand (Issue 6838): the band utility (padding, three patterns, the other scheme's color tokens for the inverted tone, the brand overrides) enters the static sheet every page loads; 51264 B measured"
+}
