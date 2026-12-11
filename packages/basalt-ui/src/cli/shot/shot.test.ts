@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { get as httpGet } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -33,7 +41,7 @@ import { finishMeasurement, measureAnchor, radiusReading } from './measure'
 import { installLine, ShotError, isPlaywright, withBrowser } from './playwright'
 import type { Playwright } from './playwright'
 import { seedScript } from './real-data'
-import { serveDist } from './serve'
+import { assertRoutesBuilt, serveDist } from './serve'
 import { NO_STATES_NOTE, parseViewport, SITE_ANCHORS } from './types'
 import type { Measurement, ShotMetrics, ShotRecord, ViewportSpec } from './types'
 
@@ -1108,6 +1116,69 @@ describe('serveDist', () => {
     } finally {
       served.stop()
     }
+  })
+})
+
+describe('serveDist on a site', () => {
+  const site = (): string => {
+    const dist = tmp()
+    writeFileSync(join(dist, 'index.html'), 'root')
+    mkdirSync(join(dist, 'lab'))
+    writeFileSync(join(dist, 'lab', 'b.html'), 'lab-b')
+    return dist
+  }
+
+  test('a route with no page is a 404, not the root, when spa is off', async () => {
+    const served = await serveDist(site(), undefined, { spa: false })
+    try {
+      const get = (path: string): Promise<{ status: number; text: string }> =>
+        new Promise((done, failed) => {
+          httpGet(served.origin + path, (res) => {
+            let text = ''
+            res.on('data', (chunk: Buffer) => (text += chunk.toString()))
+            res.on('end', () => done({ status: res.statusCode ?? 0, text }))
+          }).on('error', failed)
+        })
+      expect(await get('/lab/b')).toEqual({ status: 200, text: 'lab-b' })
+      expect((await get('/lab/c')).status).toBe(404)
+    } finally {
+      served.stop()
+    }
+  })
+
+  test('assertRoutesBuilt names the route with no page and passes the rest', () => {
+    const dist = site()
+    expect(() => assertRoutesBuilt(dist, 'dist', ['/', '/lab/b', '/lab/b.html?x=1'])).not.toThrow()
+    expect(() => assertRoutesBuilt(dist, 'dist', ['/lab/b', '/lab/c'])).toThrow(
+      /route \/lab\/c has no page in dist: expected \/lab\/c\.html or \/lab\/c\/index\.html/,
+    )
+  })
+
+  test('shot() on a site root fails by route name before any browser starts; an app root keeps the fallback', async () => {
+    const dist = site()
+    const cwd = (profile: string): string => {
+      const dir = tmp()
+      mkdirSync(join(dir, '.basalt'))
+      writeFileSync(
+        join(dir, '.basalt/manifest.json'),
+        JSON.stringify({ profile, version: '3.0.0', roots: {}, viewports: [] }),
+      )
+      cpSync(dist, join(dir, 'dist'), { recursive: true })
+      return dir
+    }
+    const launches: string[] = []
+    const deps = {
+      resolve: () => fakePw([], launches),
+      log: () => undefined,
+      capture: () => Promise.resolve({ anchors: [], shots: [], scale: [], pages: [] }),
+    }
+    const flags = ['/lab/c', '--dist', 'dist', '--out', 'shots-1']
+    const { result, lines } = await errors(() => shot(flags, cwd('site'), deps))
+    expect(result).toBe(1)
+    expect(lines.join('\n')).toMatch(/route \/lab\/c has no page in dist/)
+    expect(launches).toEqual([])
+    const app = await errors(() => shot(flags, cwd('app'), deps))
+    expect(app.lines.join('\n')).not.toMatch(/has no page/)
   })
 })
 
