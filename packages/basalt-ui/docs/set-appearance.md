@@ -11,13 +11,13 @@ slots: []
 # setAppearance
 
 `setAppearance({ density: 'normal', accent: 'violet', frame: null })` applies the change to
-`<html>` at once and stores the merged result. `setAppearance()` re-reads storage and applies it,
-overriding the attributes: call it after an async restore.
+`<html>` at once and stores the merged result. `{ persist: false }` applies without the write, as `setScheme` does. `setAppearance()`
+re-reads storage and applies it, overriding the attributes: call it after an async restore.
 
 ## Signature
 
 ```ts
-setAppearance(change?: AppearanceChange): void
+setAppearance(change?: AppearanceChange, options?: { persist?: boolean; }): void
   density?: "dense" | "normal" | "comfortable" | null
   frame?: "panel" | "flush" | null
   accent?: "blue" | "violet" | "rose" | "orange" | "green" | "teal" | null

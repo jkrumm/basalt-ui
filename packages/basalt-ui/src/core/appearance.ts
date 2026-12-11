@@ -85,14 +85,17 @@ function store(value: Appearance): void {
 
 /**
  * `setAppearance({ density: 'normal', accent: 'violet', frame: null })` applies the change to
- * `<html>` at once and stores the merged result. `setAppearance()` re-reads storage and applies it,
- * overriding the attributes: call it after an async restore.
+ * `<html>` at once and stores the merged result. `{ persist: false }` applies without the write, as `setScheme` does. `setAppearance()`
+ * re-reads storage and applies it, overriding the attributes: call it after an async restore.
  *
  * @useWhen an app control or command changes the reader's density, frame or accent outside `AppearanceSwitcher`
  * @neverWhen the switcher already offers the choice, or code writes `data-density`, `data-frame`, `data-accent` or `basalt:appearance` by hand
  * @instead AppearanceSwitcher
  */
-export function setAppearance(change?: AppearanceChange): void {
+export function setAppearance(
+  change?: AppearanceChange,
+  options: { persist?: boolean } = {},
+): void {
   if (typeof document === 'undefined') return
   const root = document.documentElement
   if (change === undefined) {
@@ -100,7 +103,8 @@ export function setAppearance(change?: AppearanceChange): void {
     for (const key of KEYS) applyKey(root, key, stored[key] ?? null)
     return
   }
-  const next: Record<string, unknown> = { ...readAppearance() }
+  const persist = options.persist !== false
+  const next: Record<string, unknown> = { ...(persist ? readAppearance() : {}) }
   for (const key of KEYS) {
     const value = change[key]
     if (value === undefined) continue
@@ -109,7 +113,7 @@ export function setAppearance(change?: AppearanceChange): void {
     if (value === null) delete next[key]
     else next[key] = value
   }
-  store(next as Appearance)
+  if (persist) store(next as Appearance)
 }
 
 /** Removes the three attributes and the stored appearance; the scheme is `setScheme`'s. */
