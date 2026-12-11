@@ -69,18 +69,17 @@ describe('a value its neighbour hides', () => {
     { x: 0.31, v: 20 },
   ]
 
-  test('is raised over its own bar clear of every body and label, and tied to it by a leader', () => {
+  test('is raised clear of every body and label; a value whose leader would run through a label is dropped', () => {
     const given = input(data, 20)
     const out = barValueLabels(given)
-    expect(out.boxes).toHaveLength(3)
+    // The 20 bar's label could only stand over the 40 bar's label, its leader through it (Issue 6723): dropped, not crossed.
+    expect(out.boxes).toHaveLength(2)
+    // The 60 bar's label stands over its own bar (body top at 80 px).
+    expect(out.boxes.some((b) => b.top + b.height < 80)).toBe(true)
     for (const box of out.boxes)
       for (const body of given.obstacles) expect(meets(box, body)).toBe(false)
     for (const [i, a] of out.boxes.entries())
       for (const b of out.boxes.slice(i + 1)) expect(meets(a, b)).toBe(false)
-    // Its own bar ends at 120 px from the top; a label standing on it would be within 16 px of that.
-    const lifted = out.boxes.filter((b) => b.top + b.height < 120 - 16 - 8)
-    expect(lifted.length).toBeGreaterThan(0)
-    expect(out.backed, 'a leader draws on the hidden x scale').toBe(true)
   })
 })
 

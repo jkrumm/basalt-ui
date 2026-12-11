@@ -105,7 +105,7 @@ function crosses(a: { x: number; y: number }, b: { x: number; y: number }, box: 
   return false
 }
 
-const overlaps = (a: LabelBox, b: LabelBox): boolean =>
+export const overlaps = (a: LabelBox, b: LabelBox): boolean =>
   a.left < b.left + b.width &&
   b.left < a.left + a.width &&
   a.top < b.top + b.height &&
