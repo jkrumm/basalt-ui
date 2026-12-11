@@ -18,8 +18,10 @@ export function Parts({
   return (
     <>
       <SiteHeader
-        announcement={full ? <a href="/news">Version three is out</a> : undefined}
-        primary={full ? { href: '/start', label: 'Get started' } : undefined}
+        {...(full && {
+          announcement: <a href="/news">Version three is out</a>,
+          primary: { href: '/start', label: 'Get started' },
+        })}
         brand={<a href="/">Basalt</a>}
         navLabel="Main"
         menuLabel="Menu"
@@ -57,14 +59,14 @@ export function Parts({
                 },
                 {
                   label: 'Resources',
-                  featured: full
-                    ? {
-                        href: '/story',
-                        label: 'How the console was built',
-                        description: 'One token set for the app and the site',
-                        image: { src: IMAGE, width: 16, height: 9 },
-                      }
-                    : undefined,
+                  ...(full && {
+                    featured: {
+                      href: '/story',
+                      label: 'How the console was built',
+                      description: 'One token set for the app and the site',
+                      image: { src: IMAGE, width: 16, height: 9 },
+                    },
+                  }),
                   menu: [
                     {
                       title: 'Learn',
