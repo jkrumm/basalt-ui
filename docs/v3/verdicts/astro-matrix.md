@@ -121,7 +121,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | cards | 9 | 0 | 147.0 kB | 166.0 kB | 165.9 kB | 165.9 kB |
 | table | 4 | 0 | 373.4 kB | 390.9 kB | 390.9 kB | 390.9 kB |
 | content | 9 | 0 | 275.9 kB | 284.3 kB | 284.3 kB | 284.3 kB |
-| page | 19 | 0 | 221.2 kB | 315.0 kB | 314.9 kB | 411.8 kB |
+| page | 19 | 0 | 221.2 kB | 315.0 kB | 314.9 kB | 412.8 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
 | charts | 8 | 0 | 235.8 kB | 256.6 kB | 256.5 kB | 256.5 kB |
 
@@ -239,7 +239,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: Issue 6592: the second-line class map is its own module the bar list shares with the table cells; the cards family page grows by 2 B (CI measured 149491 B visible), the budget is that plus the matrix 1 KiB headroom
 - family table: Issue 6592: c.entity subLines shares the bar list second-line class map with the table cells and gates the wrap in the table sheet; measured 399288 B idle and 399221 B load/only, the budget is that plus the matrix 1 KiB headroom
 - family content: Issue 6444: SitePostList gains the cards layout; the content family page JS measured 290122 B idle and 290055 B load/only on this branch, the budget is that plus the matrix 1 KiB headroom
-- family page: Issue 6675: BAR_TITLE carries word-head (+10 B class string), page JS +3 B gzip
+- family page: Issue 6729: PageBar's layout menu button below the regular tier; the page family page JS measured 421727 B only in CI, the budget is that plus the matrix 1 KiB headroom
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
 - family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom
 
