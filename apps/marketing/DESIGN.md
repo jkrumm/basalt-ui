@@ -15,7 +15,17 @@ marketing inherits the basalt-ui identity, and every value behind it is derived 
 
 ## Direction
 
-_The owner writes this: what the app is for, who reads it, the tone it keeps. Agents leave it empty._
+_The owner's words, 2026-12-11 (voice memo, translated); the posture is `docs/landing/CONCEPT.md`._
+
+basalt-ui.com is a landing page for a product that must sell itself: it takes the persuade posture, not the
+restraint of an app. Its pages "deliver the key message", are "professional, well animated, good spacing,
+great responsiveness" and "ahead of the industry". The components are "already there, good and totally
+flexible", so the page is built from the shipped parts with the real product as the picture.
+
+- **Landing, product and feature pages:** full commitment: one promise, the product large on the first screen,
+  one bold move, motion that shows the product working. Tokens, both color schemes, contrast, logical
+  properties, the budgets and reduced motion still hold.
+- **Articles, guides, docs and legal pages:** restraint, as everywhere else.
 
 ## Series
 
