@@ -76,13 +76,17 @@ const open = async (
       `<style>${css}</style></head><body>${BODY}</body></html>`,
     viewport,
   )
+  // the harness has already loaded the page under its own scheme: leave it, so that a late request of
+  // that load or of the scheme change is not counted, and load it once with both in place
+  const url = page.raw.url()
+  await page.raw.goto('about:blank')
+  await page.raw.emulateMedia({ colorScheme: system })
   const asked: string[] = []
   await page.raw.route('**/shot/*', async (route) => {
     asked.push(new URL(route.request().url()).pathname.slice('/shot/'.length))
     await route.fulfill({ contentType: 'image/svg+xml', body: SVG })
   })
-  await page.raw.emulateMedia({ colorScheme: system })
-  await page.raw.reload({ waitUntil: 'networkidle' })
+  await page.raw.goto(url, { waitUntil: 'networkidle' })
   return { page, asked }
 }
 
