@@ -482,6 +482,27 @@ describe('activation and keyboard', () => {
     expect(screen.getByRole('dialog', { name: 'Rows' }).textContent).toContain('Project 10 body')
   })
 
+  test('without detailTitle a date identity column titles the sheet as its cell shows the date, never as a raw Date', () => {
+    type Dated = { at: Date; x: string }
+    function Dated(): ReactElement {
+      const c = col<Dated>()
+      const t = useDataTable<Dated>({
+        id: 'detail-date-title-test',
+        label: 'Submissions',
+        columns: [c.date('at', { header: 'At' }), c.text('x', { header: 'X' })],
+        data: [{ at: new Date('2026-12-11T12:00:00Z'), x: 'a' }],
+        getRowId: (r) => r.x,
+        mode: { kind: 'client' },
+      })
+      return <DataTable table={t} />
+    }
+    render(<Dated />)
+    const cell = document.querySelector('tbody tr td')?.textContent?.trim() ?? ''
+    fireEvent.click(document.querySelector('tbody tr') as HTMLElement)
+    expect(cell).not.toBe('')
+    expect(screen.getByRole('dialog', { name: cell })).not.toBeNull()
+  })
+
   test('a table with neither activation nor selection still has a row to activate: the auto sheet', () => {
     render(<Subject />)
     expect(document.querySelector('tbody tr[tabindex]')).not.toBeNull()

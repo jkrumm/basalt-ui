@@ -6,14 +6,16 @@
 import type { ReactElement } from 'react'
 import type { Box } from '../../core/ports'
 import type { CellEnv } from '../core/kinds-spec'
+import { shownText } from '../core/kinds-spec'
 import type { TableModel } from '../use-data-table'
 
-/** The title of a row's sheet: its identity column's value, else the table's label. */
+/** The title of a row's sheet: its identity column as the cell shows it, else the table's label. */
 export function detailTitle<T>(model: TableModel<T>, row: T): string {
   const index = model.plan.columns.findIndex((column) => column.identity)
   const spec = model.specs[index]
-  const value = spec?.value(row)
-  return value === undefined || value === null || value === '' ? model.label : String(value)
+  if (spec === undefined) return model.label
+  const shown = shownText(spec, row, model.format, model.now, model.zone)
+  return shown === '' ? model.label : shown
 }
 
 /** Every data column of the row as `label: value`, in declaration order. */
