@@ -72,6 +72,17 @@ describe('siteHeadTags', () => {
     })
   })
 
+  it('keeps the article tags with no Article block when articleJsonLd is off', () => {
+    const tags = siteHeadTags(
+      { ...base, type: 'article', articleJsonLd: false, published: '2026-11-20', authors: ['Ada'] },
+      page,
+    )
+    expect(metaOf(tags, 'og:type')).toBe('article')
+    expect(metaOf(tags, 'article:published_time')).toBe('2026-11-20')
+    expect(tags.jsonLd.map((o) => o['@type'])).not.toContain('Article')
+    expect(tags.warning).toBe('no `image`')
+  })
+
   it('takes the article headline apart from a title with a site suffix', () => {
     const tags = siteHeadTags(
       { ...base, title: 'Setup | Docs', headline: 'Setup', type: 'article' },

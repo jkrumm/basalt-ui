@@ -44,6 +44,8 @@ export type SiteHeadProps = {
   image?: string | SiteHeadImage
   /** `'article'` adds the article tags and the JSON-LD block. Default `'website'`. */
   type?: 'website' | 'article'
+  /** An article's own `Article` JSON-LD block. `false` keeps the article tags and `og:type` but writes no block, for a page whose site writes a richer one. Default `true`. */
+  articleJsonLd?: boolean
   /** The site's name (`og:site_name`). */
   siteName?: string
   /** The page's locale in Open Graph form (`en_US`). */
@@ -245,7 +247,10 @@ export function siteHeadTags(props: SiteHeadProps, page: SiteHeadPage): SiteHead
   }
   if (props.darkReaderLock !== false) meta.push({ name: 'darkreader-lock' })
   meta.push(...themeColorMeta(props.themeColor))
-  const jsonLd = type === 'article' ? [articleJsonLd(props, canonical, image)] : []
+  const jsonLd =
+    type === 'article' && props.articleJsonLd !== false
+      ? [articleJsonLd(props, canonical, image)]
+      : []
   if (props.breadcrumbs !== undefined && props.breadcrumbs.length > 0)
     jsonLd.push(breadcrumbJsonLd(props.breadcrumbs, page.site))
   if (props.site !== undefined) jsonLd.push(...siteJsonLd(props.site, page.site))
@@ -264,7 +269,7 @@ function headWarning(props: SiteHeadProps, image: string | null): string | null 
   if (props.noindex === true) return null
   const gaps: string[] = []
   if (image === null) gaps.push('no `image`')
-  if (props.type === 'article') {
+  if (props.type === 'article' && props.articleJsonLd !== false) {
     if (!(props.authors ?? []).some((a) => typeof a === 'object' && a.url !== undefined))
       gaps.push('no author `url`')
     if (props.modified === undefined) gaps.push('no `modified` date')
