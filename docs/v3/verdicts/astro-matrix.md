@@ -17,99 +17,99 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 
 | Part | Exports | No directive | Best | JavaScript | Further island | CSS | Why |
 |-|-|-|-|-|-|-|-|
-| button | Button | clean | no directive | 82.8 kB | 11.6 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: a native button; its handler is the page's own. |
-| accordion | Accordion, AccordionItem, AccordionTrigger, AccordionContent | clean | client:visible | 90.4 kB | 19.2 kB | 45.1 kB | Static picture first, the island adds behaviour: the open section is static; JS toggles the others. client:visible, up to 19.2 kB further (client:idle above the fold). |
-| alert | Alert | clean | no directive | 77.5 kB | 6.3 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: a message at rest; its role follows the tone. |
-| badge | Badge, CountBadge, DeltaBadge | clean | no directive | 80.2 kB | 9.0 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: chips carry their word and number at rest. |
-| pressable | Pressable | clean | no directive | 82.8 kB | 11.6 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: a native button; its handler is the page's own. |
-| card | Card, CardBand, CardPhase, IconTile, Inset | clean | no directive | 96.9 kB | 25.7 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static surface; its info glyph opens on a press without page JS. |
-| collapsible | Collapsible, CollapsibleTrigger, CollapsibleContent | clean | client:visible | 90.0 kB | 18.8 kB | 45.1 kB | Static picture first, the island adds behaviour: the trigger is static; JS opens the hidden region. client:visible, up to 18.8 kB further (client:idle above the fold). |
-| dialog | Dialog, DialogTrigger, DialogContent, DialogClose | clean | client:visible | 119.0 kB | 47.8 kB | 45.1 kB | Needs the island to work: a modal opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 47.8 kB further. |
-| alert-dialog | AlertDialog, AlertDialogTrigger, AlertDialogContent | clean | client:visible | 119.0 kB | 47.8 kB | 45.1 kB | Needs the island to work: a confirm opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 47.8 kB further. |
-| sheet | Sheet, SheetTrigger, SheetContent, SheetClose | clean | client:visible | 139.0 kB | 67.8 kB | 45.1 kB | Needs the island to work: a panel opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 67.8 kB further. |
-| menu | Menu, MenuTrigger, MenuContent, MenuItem, MenuGroup, MenuSeparator, MenuCheckboxItem, MenuRadioGroup, MenuRadioItem, MenuSub | clean | client:visible | 145.5 kB | 74.3 kB | 45.1 kB | Needs the island to work: the list opens from its trigger and runs items on click; closed in the static picture. client:idle above the fold, client:visible below, up to 74.3 kB further. |
-| popover | Popover, PopoverTrigger, PopoverContent | clean | client:visible | 130.5 kB | 59.3 kB | 45.1 kB | Needs the island to work: the panel opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 59.3 kB further. |
-| tooltip | Tooltip, RichTooltip | clean | client:visible | 124.8 kB | 53.6 kB | 45.1 kB | Needs the island to work: the label shows only on hover or focus; the icon button keeps its own name. client:idle above the fold, client:visible below, up to 53.6 kB further. |
-| tabs | Tabs, TabsList, TabsTrigger, TabsContent | clean | client:visible | 106.0 kB | 34.8 kB | 45.1 kB | Static picture first, the island adds behaviour: the default panel is static; JS switches tabs. client:visible, up to 34.8 kB further (client:idle above the fold). |
-| toolbar | Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator | clean | client:visible | 93.0 kB | 21.8 kB | 45.1 kB | Static picture first, the island adds behaviour: the buttons are static; JS adds roving arrow-key focus. client:visible, up to 21.8 kB further (client:idle above the fold). |
-| kbd | Kbd | clean | no directive | 77.2 kB | 6.0 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: key caps are static text. |
-| meter | Meter | clean | no directive | 87.0 kB | 15.8 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: the zone and its word are drawn at rest. |
-| num | Num | clean | no directive | 79.6 kB | 8.4 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: the figure is formatted at render. |
-| progress | Progress, Ring | clean | no directive | 83.6 kB | 12.4 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: the value is drawn at rest. |
-| separator | Separator | clean | no directive | 78.8 kB | 7.6 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: a hairline needs no behaviour. |
-| skeleton | Skeleton, Spinner | clean | no directive | 80.4 kB | 9.2 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: the loading shape and spinner are static. |
-| status | Status, Swatch | clean | no directive | 84.0 kB | 12.8 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: the verdict word is the state at rest. |
-| info-hint | InfoHint | clean | client:visible | 133.1 kB | 61.9 kB | 45.1 kB | Static picture first, the island adds behaviour: a press opens the definition without page JS; JS adds hover and focus. client:visible, up to 61.9 kB further (client:idle above the fold). |
-| scroll-area | ScrollArea | clean | client:visible | 77.6 kB | 6.3 kB | 45.1 kB | Static picture first, the island adds behaviour: native overflow scrolls; JS adds the keyboard tab stop when content overflows. client:visible, up to 6.3 kB further (client:idle above the fold). |
-| resizable | ResizablePanelGroup, ResizablePanel, ResizableHandle | clean | client:visible | 91.7 kB | 20.5 kB | 45.1 kB | Static picture first, the island adds behaviour: sizes render as static flex ratios; JS drags the divider. client:visible, up to 20.5 kB further (client:idle above the fold). |
-| virtual-list | VirtualList | clean | client:visible | 84.9 kB | 13.7 kB | 45.1 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 13.7 kB further (client:idle above the fold). |
-| stat-card | StatCard | clean | no directive | 112.0 kB | 40.8 kB | 47.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
-| stat-group | StatGroup, StatCell | clean | no directive | 116.3 kB | 45.1 kB | 47.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
-| bar-list | BarList | clean | no directive | 112.1 kB | 40.9 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
-| chain-view | ChainView | clean | client:visible | 100.2 kB | 29.0 kB | 45.1 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 29.0 kB further (client:idle above the fold). |
-| data-panel | DataPanel | clean | no directive | 110.6 kB | 39.4 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: the card frame and its body list are drawn at rest. |
-| event-list | EventList | clean | client:visible | 109.9 kB | 38.7 kB | 45.1 kB | Static picture first, the island adds behaviour: "Show more" pages the feed; the first page is the static picture. client:visible, up to 38.7 kB further (client:idle above the fold). |
-| kanban-card | KanbanCard | clean | client:visible | 104.0 kB | 32.8 kB | 45.1 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 32.8 kB further (client:idle above the fold). |
-| row-list | RowList | clean | client:visible | 114.9 kB | 43.7 kB | 45.1 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 43.7 kB further (client:idle above the fold). |
-| step-rail | StepRail | clean | no directive | 82.6 kB | 11.4 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: bars scaled to the longest step are drawn at rest; it never animates. |
-| lines | Lines | differs | client:visible | 210.3 kB | 139.1 kB | 47.5 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| bars | Bars | differs | client:visible | 210.2 kB | 139.0 kB | 47.5 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| cartesian-chart | CartesianChart | differs | client:visible | 210.2 kB | 139.0 kB | 47.5 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| chart-card | ChartCard | differs | client:visible | 234.8 kB | 163.6 kB | 47.5 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 163.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| heatmap | Heatmap | differs | client:visible | 202.4 kB | 131.2 kB | 47.5 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 131.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| interval-track | IntervalTrack | differs | client:visible | 204.2 kB | 133.0 kB | 47.5 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 133.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
-| sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 47.5 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
-| band-strip | BandStrip | differs | client:visible | 198.4 kB | 127.2 kB | 47.5 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 127.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 373.1 kB | 301.9 kB | 45.1 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 301.9 kB further (client:idle above the fold). |
-| static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
-| table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 45.1 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
-| data-table-body | DataTableBody | clean | client:visible | 361.5 kB | 290.2 kB | 45.1 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 290.2 kB further (client:idle above the fold). |
-| markdown | Markdown | clean | client:visible | 217.2 kB | 145.9 kB | 45.1 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 145.9 kB further (client:idle above the fold). |
-| code-block | CodeBlock | clean | client:visible | 173.0 kB | 101.8 kB | 45.1 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 101.8 kB further (client:idle above the fold). |
-| article-layout | ArticleLayout, Prose | clean | client:visible | 138.3 kB | 67.1 kB | 45.5 kB | Static picture first, the island adds behaviour: the scroll-spy TOC and reading progress need JS. client:visible, up to 67.1 kB further (client:idle above the fold). |
-| toc | Toc | clean | client:visible | 83.1 kB | 11.9 kB | 45.5 kB | Static picture first, the island adds behaviour: the scroll-spy marks the current section with JS. client:visible, up to 11.9 kB further (client:idle above the fold). |
-| site-header | SiteHeader | clean | no directive | 78.9 kB | 7.7 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: the panels are native popovers placed by CSS and the bar is the whole static picture; no component script. |
-| site-nav | SiteNav | clean | no directive | 76.8 kB | 5.6 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: a list of links; the current page is marked in the markup. |
-| site-post-list | SitePostList | clean | no directive | 77.2 kB | 5.9 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: a list of links with dates and tags; no behaviour. |
-| site-changelog | SiteChangelog | clean | no directive | 77.2 kB | 6.0 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: anchored release notes; the version column is CSS-sticky. |
-| callout | Callout | clean | no directive | 80.9 kB | 9.7 kB | 45.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static note; no behaviour. |
-| prose | Prose | clean | no directive | 76.7 kB | 5.5 kB | 45.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: typography only. |
-| page | Page, PageBar, PageSummary, Section, CardGrid | clean | client:visible | 220.7 kB | 149.5 kB | 45.5 kB | Static picture first, the island adds behaviour: action buttons need JS; the frame, title, summary and figures are the static picture. client:visible, up to 149.5 kB further (client:idle above the fold). |
-| empty-state | EmptyState | clean | no directive | 87.7 kB | 16.4 kB | 45.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: the cause line and the link action are drawn at rest; the filtered reset needs JS and is not shown. |
-| facts | Facts | clean | no directive | 77.2 kB | 6.0 kB | 45.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: a definition list is drawn at rest. |
-| inner-nav | InnerNav | fails | none works | 177.4 kB | 106.3 kB | 45.5 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
-| page-aside | PageAside | clean | client:visible | 195.5 kB | 124.2 kB | 45.5 kB | Static picture first, the island adds behaviour: the docked panel is the picture; its open, close and sheet states need JS. client:visible, up to 124.2 kB further (client:idle above the fold). |
-| split-page | SplitPage | fails | none works | 193.3 kB | 122.2 kB | 45.5 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
-| dock | Dock | clean | client:visible | 195.2 kB | 124.0 kB | 45.5 kB | Static picture first, the island adds behaviour: the open record panel is the picture; close and focus hand-off need JS. client:visible, up to 124.0 kB further (client:idle above the fold). |
-| peek | Peek | clean | client:visible | 198.2 kB | 127.0 kB | 45.5 kB | Static picture first, the island adds behaviour: the open panel is the picture; Escape, close and the width drag need JS. client:visible, up to 127.0 kB further (client:idle above the fold). |
-| query-state | QueryState | clean | no directive | 92.1 kB | 20.9 kB | 45.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ready branch is drawn at rest; loading and error arms are not shown. |
-| refresh-button | RefreshButton | differs | client:visible | 87.1 kB | 15.9 kB | 45.5 kB | Static picture first, the island adds behaviour: the press runs the refresh and needs JS; the age text is absent until hydration. client:visible, up to 15.9 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 1440-dark). |
-| connection-indicator | ConnectionIndicator | fails | none works | 136.2 kB | 65.1 kB | 45.5 kB | fails on the server (No QueryClient set, use QueryClientProvider to set one) and in the browser (No QueryClient set, use QueryClientProvider to set one) |
-| overlay-host | OverlayHost | clean | client:visible | 140.1 kB | 68.9 kB | 45.5 kB | Needs the island to work: overlays open by key from JS; nothing is open at rest, so the host draws nothing. client:idle above the fold, client:visible below, up to 68.9 kB further. |
-| toast-host | ToastHost | clean | client:visible | 114.1 kB | 42.9 kB | 45.5 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 42.9 kB further (client:idle above the fold). |
-| app-shell | AppShell | fails | none works | 265.0 kB | 193.9 kB | 45.5 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
-| command-palette | CommandPalette | clean | client:visible | 193.4 kB | 122.2 kB | 45.1 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 122.2 kB further. |
-| controls | FilterSet, ViewTabs | fails | none works | 269.3 kB | 198.2 kB | 45.1 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
-| control-home | ControlHome, ControlView | fails | none works | 231.6 kB | 160.4 kB | 45.1 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
-| basalt-provider | BasaltProvider | clean | no directive | 83.4 kB | 12.2 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: the provider only sets locale and scheme; a Button inside it is the whole picture. |
-| input | Input | clean | no directive | 84.4 kB | 13.2 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: native typing; the field needs no script. |
-| textarea | Textarea | clean | no directive | 84.0 kB | 12.8 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: native typing; the field grows with its content in CSS. |
-| checkbox | Checkbox, CheckboxGroup | clean | client:visible | 93.4 kB | 22.2 kB | 45.1 kB | Static picture first, the island adds behaviour: toggling and the indeterminate dash need JS; the checked state is the picture. client:visible, up to 22.2 kB further (client:idle above the fold). |
-| radio-group | RadioGroup, Radio | clean | client:visible | 101.0 kB | 29.8 kB | 45.1 kB | Static picture first, the island adds behaviour: arrow keys move the selection; the static picture shows the chosen value. client:visible, up to 29.8 kB further (client:idle above the fold). |
-| switch | Switch | clean | client:visible | 86.2 kB | 15.0 kB | 45.1 kB | Static picture first, the island adds behaviour: the toggle needs JS; the static on or off state is the picture. client:visible, up to 15.0 kB further (client:idle above the fold). |
-| select | Select, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectItem | clean | client:visible | 160.0 kB | 88.8 kB | 45.1 kB | Needs the island to work: the popup opens on JS; the closed trigger shows the label. client:idle above the fold, client:visible below, up to 88.8 kB further. |
-| native-select | NativeSelect | clean | no directive | 159.9 kB | 88.7 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: the platform select works without JS. |
-| number-field | NumberField | clean | client:visible | 93.6 kB | 22.4 kB | 45.1 kB | Static picture first, the island adds behaviour: steppers and arrow keys need JS; the formatted value is static. client:visible, up to 22.4 kB further (client:idle above the fold). |
-| slider | Slider | clean | client:visible | 100.3 kB | 29.1 kB | 45.1 kB | Static picture first, the island adds behaviour: dragging and the keyboard need JS; the value is static. client:visible, up to 29.1 kB further (client:idle above the fold). |
-| segmented | Segmented, SegmentedItem | clean | client:visible | 93.6 kB | 22.4 kB | 45.1 kB | Static picture first, the island adds behaviour: switching the option needs JS; the static row shows the selection. client:visible, up to 22.4 kB further (client:idle above the fold). |
-| date-picker | DatePicker | clean | client:visible | 157.4 kB | 86.2 kB | 45.1 kB | Needs the island to work: the calendar popup is JS; the trigger shows the day. client:idle above the fold, client:visible below, up to 86.2 kB further. |
-| date-range-picker | DateRangePicker | clean | client:visible | 157.4 kB | 86.2 kB | 45.1 kB | Needs the island to work: the calendar popup is JS; the trigger shows both ends. client:idle above the fold, client:visible below, up to 86.2 kB further. |
-| combobox | Combobox, ComboboxInput, ComboboxContent, ComboboxItem, ComboboxChips | clean | client:visible | 156.4 kB | 85.2 kB | 45.1 kB | Needs the island to work: search, the popup and chip removal need JS; the closed input is the picture. client:idle above the fold, client:visible below, up to 85.2 kB further. |
-| autocomplete | Autocomplete, AutocompleteInput, AutocompleteContent, AutocompleteItem | clean | client:visible | 156.3 kB | 85.1 kB | 45.1 kB | Needs the island to work: suggestions need JS; the typed text is the static picture. client:idle above the fold, client:visible below, up to 85.1 kB further. |
-| file-upload | FileUpload | clean | client:visible | 89.3 kB | 18.1 kB | 45.1 kB | Needs the island to work: the picker and drop zone need JS. client:idle above the fold, client:visible below, up to 18.1 kB further. |
-| field | Form, Field, FieldLabel, FieldDescription, FieldError, Fieldset, FieldsetLegend | clean | client:visible | 92.7 kB | 21.5 kB | 45.1 kB | Static picture first, the island adds behaviour: Base UI validates on blur and submit with JS; labels are static (FieldLabel, FieldDescription and FieldError render through Field). client:visible, up to 21.5 kB further (client:idle above the fold). |
-| form-layout | FormSection, FormRow, FormField, FormFooter | clean | client:visible | 116.4 kB | 45.2 kB | 45.1 kB | Static picture first, the island adds behaviour: the footer tracks dirty and submitting state with JS; the fields are static. client:visible, up to 45.2 kB further (client:idle above the fold). |
-| stepper | Stepper | clean | no directive | 80.7 kB | 9.5 kB | 45.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: the static step list is the whole part; steps are buttons only with onStepChange. |
+| button | Button | clean | no directive | 82.8 kB | 11.6 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: a native button; its handler is the page's own. |
+| accordion | Accordion, AccordionItem, AccordionTrigger, AccordionContent | clean | client:visible | 90.4 kB | 19.2 kB | 45.2 kB | Static picture first, the island adds behaviour: the open section is static; JS toggles the others. client:visible, up to 19.2 kB further (client:idle above the fold). |
+| alert | Alert | clean | no directive | 77.5 kB | 6.3 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: a message at rest; its role follows the tone. |
+| badge | Badge, CountBadge, DeltaBadge | clean | no directive | 80.2 kB | 9.0 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: chips carry their word and number at rest. |
+| pressable | Pressable | clean | no directive | 82.8 kB | 11.6 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: a native button; its handler is the page's own. |
+| card | Card, CardBand, CardPhase, IconTile, Inset | clean | no directive | 96.9 kB | 25.7 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static surface; its info glyph opens on a press without page JS. |
+| collapsible | Collapsible, CollapsibleTrigger, CollapsibleContent | clean | client:visible | 90.0 kB | 18.8 kB | 45.2 kB | Static picture first, the island adds behaviour: the trigger is static; JS opens the hidden region. client:visible, up to 18.8 kB further (client:idle above the fold). |
+| dialog | Dialog, DialogTrigger, DialogContent, DialogClose | clean | client:visible | 119.0 kB | 47.8 kB | 45.2 kB | Needs the island to work: a modal opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 47.8 kB further. |
+| alert-dialog | AlertDialog, AlertDialogTrigger, AlertDialogContent | clean | client:visible | 119.0 kB | 47.8 kB | 45.2 kB | Needs the island to work: a confirm opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 47.8 kB further. |
+| sheet | Sheet, SheetTrigger, SheetContent, SheetClose | clean | client:visible | 139.0 kB | 67.8 kB | 45.2 kB | Needs the island to work: a panel opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 67.8 kB further. |
+| menu | Menu, MenuTrigger, MenuContent, MenuItem, MenuGroup, MenuSeparator, MenuCheckboxItem, MenuRadioGroup, MenuRadioItem, MenuSub | clean | client:visible | 145.5 kB | 74.3 kB | 45.2 kB | Needs the island to work: the list opens from its trigger and runs items on click; closed in the static picture. client:idle above the fold, client:visible below, up to 74.3 kB further. |
+| popover | Popover, PopoverTrigger, PopoverContent | clean | client:visible | 130.5 kB | 59.3 kB | 45.2 kB | Needs the island to work: the panel opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 59.3 kB further. |
+| tooltip | Tooltip, RichTooltip | clean | client:visible | 124.8 kB | 53.6 kB | 45.2 kB | Needs the island to work: the label shows only on hover or focus; the icon button keeps its own name. client:idle above the fold, client:visible below, up to 53.6 kB further. |
+| tabs | Tabs, TabsList, TabsTrigger, TabsContent | clean | client:visible | 106.0 kB | 34.8 kB | 45.2 kB | Static picture first, the island adds behaviour: the default panel is static; JS switches tabs. client:visible, up to 34.8 kB further (client:idle above the fold). |
+| toolbar | Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator | clean | client:visible | 93.0 kB | 21.8 kB | 45.2 kB | Static picture first, the island adds behaviour: the buttons are static; JS adds roving arrow-key focus. client:visible, up to 21.8 kB further (client:idle above the fold). |
+| kbd | Kbd | clean | no directive | 77.2 kB | 6.0 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: key caps are static text. |
+| meter | Meter | clean | no directive | 87.0 kB | 15.8 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: the zone and its word are drawn at rest. |
+| num | Num | clean | no directive | 79.6 kB | 8.4 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: the figure is formatted at render. |
+| progress | Progress, Ring | clean | no directive | 83.6 kB | 12.4 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: the value is drawn at rest. |
+| separator | Separator | clean | no directive | 78.8 kB | 7.6 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: a hairline needs no behaviour. |
+| skeleton | Skeleton, Spinner | clean | no directive | 80.4 kB | 9.2 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: the loading shape and spinner are static. |
+| status | Status, Swatch | clean | no directive | 84.0 kB | 12.8 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: the verdict word is the state at rest. |
+| info-hint | InfoHint | clean | client:visible | 133.1 kB | 61.9 kB | 45.2 kB | Static picture first, the island adds behaviour: a press opens the definition without page JS; JS adds hover and focus. client:visible, up to 61.9 kB further (client:idle above the fold). |
+| scroll-area | ScrollArea | clean | client:visible | 77.6 kB | 6.3 kB | 45.2 kB | Static picture first, the island adds behaviour: native overflow scrolls; JS adds the keyboard tab stop when content overflows. client:visible, up to 6.3 kB further (client:idle above the fold). |
+| resizable | ResizablePanelGroup, ResizablePanel, ResizableHandle | clean | client:visible | 91.7 kB | 20.5 kB | 45.2 kB | Static picture first, the island adds behaviour: sizes render as static flex ratios; JS drags the divider. client:visible, up to 20.5 kB further (client:idle above the fold). |
+| virtual-list | VirtualList | clean | client:visible | 84.9 kB | 13.7 kB | 45.2 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 13.7 kB further (client:idle above the fold). |
+| stat-card | StatCard | clean | no directive | 112.0 kB | 40.8 kB | 47.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
+| stat-group | StatGroup, StatCell | clean | no directive | 116.3 kB | 45.1 kB | 47.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
+| bar-list | BarList | clean | no directive | 112.1 kB | 40.9 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
+| chain-view | ChainView | clean | client:visible | 100.2 kB | 29.0 kB | 45.2 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 29.0 kB further (client:idle above the fold). |
+| data-panel | DataPanel | clean | no directive | 110.6 kB | 39.4 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: the card frame and its body list are drawn at rest. |
+| event-list | EventList | clean | client:visible | 109.9 kB | 38.7 kB | 45.2 kB | Static picture first, the island adds behaviour: "Show more" pages the feed; the first page is the static picture. client:visible, up to 38.7 kB further (client:idle above the fold). |
+| kanban-card | KanbanCard | clean | client:visible | 104.0 kB | 32.8 kB | 45.2 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 32.8 kB further (client:idle above the fold). |
+| row-list | RowList | clean | client:visible | 114.9 kB | 43.7 kB | 45.2 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 43.7 kB further (client:idle above the fold). |
+| step-rail | StepRail | clean | no directive | 82.6 kB | 11.4 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: bars scaled to the longest step are drawn at rest; it never animates. |
+| lines | Lines | differs | client:visible | 210.3 kB | 139.1 kB | 47.6 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| bars | Bars | differs | client:visible | 210.2 kB | 139.0 kB | 47.6 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| cartesian-chart | CartesianChart | differs | client:visible | 210.2 kB | 139.0 kB | 47.6 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| chart-card | ChartCard | differs | client:visible | 234.8 kB | 163.6 kB | 47.6 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 163.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| heatmap | Heatmap | differs | client:visible | 202.4 kB | 131.2 kB | 47.6 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 131.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| interval-track | IntervalTrack | differs | client:visible | 204.2 kB | 133.0 kB | 47.6 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 133.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 47.6 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
+| band-strip | BandStrip | differs | client:visible | 198.4 kB | 127.2 kB | 47.6 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 127.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| data-table | DataTable | clean | client:visible | 373.1 kB | 301.9 kB | 45.2 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 301.9 kB further (client:idle above the fold). |
+| static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
+| table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 45.2 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
+| data-table-body | DataTableBody | clean | client:visible | 361.5 kB | 290.2 kB | 45.2 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 290.2 kB further (client:idle above the fold). |
+| markdown | Markdown | clean | client:visible | 217.2 kB | 145.9 kB | 45.2 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 145.9 kB further (client:idle above the fold). |
+| code-block | CodeBlock | clean | client:visible | 173.0 kB | 101.8 kB | 45.2 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 101.8 kB further (client:idle above the fold). |
+| article-layout | ArticleLayout, Prose | clean | client:visible | 138.3 kB | 67.1 kB | 45.6 kB | Static picture first, the island adds behaviour: the scroll-spy TOC and reading progress need JS. client:visible, up to 67.1 kB further (client:idle above the fold). |
+| toc | Toc | clean | client:visible | 83.1 kB | 11.9 kB | 45.6 kB | Static picture first, the island adds behaviour: the scroll-spy marks the current section with JS. client:visible, up to 11.9 kB further (client:idle above the fold). |
+| site-header | SiteHeader | clean | no directive | 78.9 kB | 7.7 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: the panels are native popovers placed by CSS and the bar is the whole static picture; no component script. |
+| site-nav | SiteNav | clean | no directive | 76.8 kB | 5.6 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: a list of links; the current page is marked in the markup. |
+| site-post-list | SitePostList | clean | no directive | 77.2 kB | 5.9 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: a list of links with dates and tags; no behaviour. |
+| site-changelog | SiteChangelog | clean | no directive | 77.2 kB | 6.0 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: anchored release notes; the version column is CSS-sticky. |
+| callout | Callout | clean | no directive | 80.9 kB | 9.7 kB | 45.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static note; no behaviour. |
+| prose | Prose | clean | no directive | 76.7 kB | 5.5 kB | 45.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: typography only. |
+| page | Page, PageBar, PageSummary, Section, CardGrid | clean | client:visible | 220.7 kB | 149.5 kB | 45.6 kB | Static picture first, the island adds behaviour: action buttons need JS; the frame, title, summary and figures are the static picture. client:visible, up to 149.5 kB further (client:idle above the fold). |
+| empty-state | EmptyState | clean | no directive | 87.7 kB | 16.4 kB | 45.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: the cause line and the link action are drawn at rest; the filtered reset needs JS and is not shown. |
+| facts | Facts | clean | no directive | 77.2 kB | 6.0 kB | 45.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: a definition list is drawn at rest. |
+| inner-nav | InnerNav | fails | none works | 177.4 kB | 106.3 kB | 45.6 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| page-aside | PageAside | clean | client:visible | 195.5 kB | 124.2 kB | 45.6 kB | Static picture first, the island adds behaviour: the docked panel is the picture; its open, close and sheet states need JS. client:visible, up to 124.2 kB further (client:idle above the fold). |
+| split-page | SplitPage | fails | none works | 193.3 kB | 122.2 kB | 45.6 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| dock | Dock | clean | client:visible | 195.2 kB | 124.0 kB | 45.6 kB | Static picture first, the island adds behaviour: the open record panel is the picture; close and focus hand-off need JS. client:visible, up to 124.0 kB further (client:idle above the fold). |
+| peek | Peek | clean | client:visible | 198.2 kB | 127.0 kB | 45.6 kB | Static picture first, the island adds behaviour: the open panel is the picture; Escape, close and the width drag need JS. client:visible, up to 127.0 kB further (client:idle above the fold). |
+| query-state | QueryState | clean | no directive | 92.1 kB | 20.9 kB | 45.6 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ready branch is drawn at rest; loading and error arms are not shown. |
+| refresh-button | RefreshButton | differs | client:visible | 87.1 kB | 15.9 kB | 45.6 kB | Static picture first, the island adds behaviour: the press runs the refresh and needs JS; the age text is absent until hydration. client:visible, up to 15.9 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 1440-dark). |
+| connection-indicator | ConnectionIndicator | fails | none works | 136.2 kB | 65.1 kB | 45.6 kB | fails on the server (No QueryClient set, use QueryClientProvider to set one) and in the browser (No QueryClient set, use QueryClientProvider to set one) |
+| overlay-host | OverlayHost | clean | client:visible | 140.1 kB | 68.9 kB | 45.6 kB | Needs the island to work: overlays open by key from JS; nothing is open at rest, so the host draws nothing. client:idle above the fold, client:visible below, up to 68.9 kB further. |
+| toast-host | ToastHost | clean | client:visible | 114.1 kB | 42.9 kB | 45.6 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 42.9 kB further (client:idle above the fold). |
+| app-shell | AppShell | fails | none works | 265.0 kB | 193.9 kB | 45.6 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
+| command-palette | CommandPalette | clean | client:visible | 193.4 kB | 122.2 kB | 45.2 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 122.2 kB further. |
+| controls | FilterSet, ViewTabs | fails | none works | 269.3 kB | 198.2 kB | 45.2 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| control-home | ControlHome, ControlView | fails | none works | 231.6 kB | 160.4 kB | 45.2 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| basalt-provider | BasaltProvider | clean | no directive | 83.4 kB | 12.2 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: the provider only sets locale and scheme; a Button inside it is the whole picture. |
+| input | Input | clean | no directive | 84.4 kB | 13.2 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: native typing; the field needs no script. |
+| textarea | Textarea | clean | no directive | 84.0 kB | 12.8 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: native typing; the field grows with its content in CSS. |
+| checkbox | Checkbox, CheckboxGroup | clean | client:visible | 93.4 kB | 22.2 kB | 45.2 kB | Static picture first, the island adds behaviour: toggling and the indeterminate dash need JS; the checked state is the picture. client:visible, up to 22.2 kB further (client:idle above the fold). |
+| radio-group | RadioGroup, Radio | clean | client:visible | 101.0 kB | 29.8 kB | 45.2 kB | Static picture first, the island adds behaviour: arrow keys move the selection; the static picture shows the chosen value. client:visible, up to 29.8 kB further (client:idle above the fold). |
+| switch | Switch | clean | client:visible | 86.2 kB | 15.0 kB | 45.2 kB | Static picture first, the island adds behaviour: the toggle needs JS; the static on or off state is the picture. client:visible, up to 15.0 kB further (client:idle above the fold). |
+| select | Select, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectItem | clean | client:visible | 160.0 kB | 88.8 kB | 45.2 kB | Needs the island to work: the popup opens on JS; the closed trigger shows the label. client:idle above the fold, client:visible below, up to 88.8 kB further. |
+| native-select | NativeSelect | clean | no directive | 159.9 kB | 88.7 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: the platform select works without JS. |
+| number-field | NumberField | clean | client:visible | 93.6 kB | 22.4 kB | 45.2 kB | Static picture first, the island adds behaviour: steppers and arrow keys need JS; the formatted value is static. client:visible, up to 22.4 kB further (client:idle above the fold). |
+| slider | Slider | clean | client:visible | 100.3 kB | 29.1 kB | 45.2 kB | Static picture first, the island adds behaviour: dragging and the keyboard need JS; the value is static. client:visible, up to 29.1 kB further (client:idle above the fold). |
+| segmented | Segmented, SegmentedItem | clean | client:visible | 93.6 kB | 22.4 kB | 45.2 kB | Static picture first, the island adds behaviour: switching the option needs JS; the static row shows the selection. client:visible, up to 22.4 kB further (client:idle above the fold). |
+| date-picker | DatePicker | clean | client:visible | 157.4 kB | 86.2 kB | 45.2 kB | Needs the island to work: the calendar popup is JS; the trigger shows the day. client:idle above the fold, client:visible below, up to 86.2 kB further. |
+| date-range-picker | DateRangePicker | clean | client:visible | 157.4 kB | 86.2 kB | 45.2 kB | Needs the island to work: the calendar popup is JS; the trigger shows both ends. client:idle above the fold, client:visible below, up to 86.2 kB further. |
+| combobox | Combobox, ComboboxInput, ComboboxContent, ComboboxItem, ComboboxChips | clean | client:visible | 156.4 kB | 85.2 kB | 45.2 kB | Needs the island to work: search, the popup and chip removal need JS; the closed input is the picture. client:idle above the fold, client:visible below, up to 85.2 kB further. |
+| autocomplete | Autocomplete, AutocompleteInput, AutocompleteContent, AutocompleteItem | clean | client:visible | 156.3 kB | 85.1 kB | 45.2 kB | Needs the island to work: suggestions need JS; the typed text is the static picture. client:idle above the fold, client:visible below, up to 85.1 kB further. |
+| file-upload | FileUpload | clean | client:visible | 89.3 kB | 18.1 kB | 45.2 kB | Needs the island to work: the picker and drop zone need JS. client:idle above the fold, client:visible below, up to 18.1 kB further. |
+| field | Form, Field, FieldLabel, FieldDescription, FieldError, Fieldset, FieldsetLegend | clean | client:visible | 92.7 kB | 21.5 kB | 45.2 kB | Static picture first, the island adds behaviour: Base UI validates on blur and submit with JS; labels are static (FieldLabel, FieldDescription and FieldError render through Field). client:visible, up to 21.5 kB further (client:idle above the fold). |
+| form-layout | FormSection, FormRow, FormField, FormFooter | clean | client:visible | 116.4 kB | 45.2 kB | 45.2 kB | Static picture first, the island adds behaviour: the footer tracks dirty and submitting state with JS; the fields are static. client:visible, up to 45.2 kB further (client:idle above the fold). |
+| stepper | Stepper | clean | no directive | 80.7 kB | 9.5 kB | 45.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: the static step list is the whole part; steps are buttons only with onStepChange. |
 
 ## Several islands on one page
 
@@ -142,99 +142,99 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 
 ## Raised budgets
 
-- button: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- accordion: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- alert: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- badge: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- pressable: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- card: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- collapsible: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- dialog: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- alert-dialog: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- sheet: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- menu: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- popover: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- tooltip: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
-- tabs: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- toolbar: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- kbd: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- meter: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- num: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- progress: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- separator: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- skeleton: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- status: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- info-hint: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- scroll-area: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- resizable: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- virtual-list: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- stat-card: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- stat-group: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- bar-list: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- chain-view: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- data-panel: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- event-list: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- kanban-card: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- row-list: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
-- step-rail: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- lines: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- bars: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- cartesian-chart: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- chart-card: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- heatmap: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- interval-track: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- sparkline: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- band-strip: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- data-table: Issue 6592: c.entity subLines shares the bar list second-line class map with the table cells and gates the wrap in the table sheet; measured 381009 B JS and 308085 B further, the budget is that plus the matrix 1 KiB headroom
-- static-table: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- table-toolbar: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- data-table-body: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
-- markdown: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- code-block: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- article-layout: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- toc: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- site-header: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- site-nav: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- site-post-list: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- site-changelog: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- callout: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- prose: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- page: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
-- empty-state: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- facts: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- inner-nav: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- page-aside: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
-- split-page: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- dock: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
-- peek: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
-- query-state: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- refresh-button: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- connection-indicator: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- overlay-host: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- toast-host: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- app-shell: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
-- command-palette: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- controls: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- control-home: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- basalt-provider: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- input: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- textarea: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- checkbox: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- radio-group: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- switch: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- select: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- native-select: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- number-field: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- slider: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- segmented: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- date-picker: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- date-range-picker: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- combobox: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- autocomplete: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- file-upload: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- field: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- form-layout: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
-- stepper: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
+- button: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- accordion: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- alert: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- badge: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- pressable: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- card: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- collapsible: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- dialog: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- alert-dialog: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- sheet: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- menu: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- popover: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- tooltip: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- tabs: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- toolbar: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- kbd: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- meter: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- num: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- progress: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- separator: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- skeleton: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- status: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- info-hint: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- scroll-area: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- resizable: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- virtual-list: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- stat-card: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- stat-group: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- bar-list: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- chain-view: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- data-panel: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- event-list: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- kanban-card: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- row-list: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- step-rail: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- lines: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- bars: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- cartesian-chart: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- chart-card: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- heatmap: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- interval-track: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- sparkline: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- band-strip: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- data-table: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- static-table: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- table-toolbar: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- data-table-body: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- markdown: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- code-block: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- article-layout: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- toc: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- site-header: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- site-nav: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- site-post-list: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- site-changelog: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- callout: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- prose: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- page: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- empty-state: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- facts: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- inner-nav: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- page-aside: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- split-page: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- dock: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- peek: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- query-state: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- refresh-button: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- connection-indicator: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- overlay-host: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- toast-host: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- app-shell: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- command-palette: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- controls: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- control-home: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- basalt-provider: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- input: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- textarea: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- checkbox: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- radio-group: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- switch: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- select: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- native-select: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- number-field: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- slider: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- segmented: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- date-picker: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- date-range-picker: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- combobox: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- autocomplete: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- file-upload: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- field: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- form-layout: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
+- stepper: Issue 6840: SiteHero's layouts, pill, tracked titles and SiteWindow grow the shared sheet by 45 B
 - family ui: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
 - family cards: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
 - family table: Issue 6749: the lazy tooltip chunk of RowList valueTooltip regroups the shared Base UI chunks; CI measured 400316 B idle and 400249 B load/only, the budget is that plus the matrix 1 KiB headroom
