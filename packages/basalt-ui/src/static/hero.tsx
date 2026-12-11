@@ -38,6 +38,10 @@ export type SiteHeroProps = {
   note?: Slot
   /** The title's largest size: `hero` (52px, default) or `masthead` (72px), for a short title only. */
   titleSize?: 'hero' | 'masthead'
+  /** The title's measure: `narrow` (22 characters, default) or `wide` (34) so a long headline runs in two lines. */
+  titleWidth?: 'narrow' | 'wide'
+  /** The actions and the note go under `children` (the prompt they act on) instead of above it. */
+  actionsAfter?: boolean
   className?: string
 }
 
@@ -92,15 +96,29 @@ export function SiteHero({
   pill,
   note,
   titleSize = 'hero',
+  titleWidth = 'narrow',
+  actionsAfter = false,
   className,
 }: SiteHeroProps): ReactElement {
   const split = layout === 'split'
   const centered = layout === 'centered'
   const masthead = titleSize === 'masthead'
+  const wide = titleWidth === 'wide'
   const runsOff = bleed && !split && media !== undefined
   const buttons = (
     <ActionRow actions={actions} className={centered ? 'justify-center' : undefined} />
   )
+  const actionRow =
+    note === undefined ? (
+      buttons
+    ) : (
+      <div
+        className={cn('flex flex-wrap items-center gap-x-4 gap-y-2', centered && 'justify-center')}
+      >
+        {buttons}
+        <p className="text-sm text-muted-foreground">{note}</p>
+      </div>
+    )
   return (
     <section
       data-slot="site-hero"
@@ -124,7 +142,7 @@ export function SiteHero({
           )}
           <h1
             className={cn(
-              'max-w-[22ch] font-head',
+              wide ? 'max-w-[34ch] font-head' : 'max-w-[22ch] font-head',
               masthead ? 'text-hero' : 'text-display',
               'font-semibold text-balance text-foreground',
               masthead ? '@[64rem]:text-masthead' : '@[64rem]:text-hero',
@@ -135,24 +153,13 @@ export function SiteHero({
           {description !== undefined && (
             <p className="max-w-[60ch] text-lg text-muted-foreground">{description}</p>
           )}
-          {note === undefined ? (
-            buttons
-          ) : (
-            <div
-              className={cn(
-                'flex flex-wrap items-center gap-x-4 gap-y-2',
-                centered && 'justify-center',
-              )}
-            >
-              {buttons}
-              <p className="text-sm text-muted-foreground">{note}</p>
-            </div>
-          )}
+          {!actionsAfter && actionRow}
           {children !== undefined && (
             <div className={cn('max-w-[40rem]', centered && 'w-full [&_pre]:text-start')}>
               {children}
             </div>
           )}
+          {actionsAfter && actionRow}
         </div>
         {media !== undefined && (
           <div

@@ -20,7 +20,7 @@ It does not move by itself: the motion classes of a static page are in `basalt-u
 ## Signature
 
 ```ts
-SiteHero({ title, eyebrow, description, actions, children, media, layout, bleed, pill, note, titleSize, className, }: SiteHeroProps): ReactElement
+SiteHero({ title, eyebrow, description, actions, children, media, layout, bleed, pill, note, titleSize, titleWidth, actionsAfter, className, }: SiteHeroProps): ReactElement
   title: ReactNode  // The page's one `h1`
   eyebrow?: ReactNode  // A short line above the title: a product name, a version
   description?: ReactNode  // The standfirst under the title
@@ -32,6 +32,8 @@ SiteHero({ title, eyebrow, description, actions, children, media, layout, bleed,
   pill?: Pick<SiteAction, "label" | "href">  // An announcement link above the title: dated news (a release), never a slogan
   note?: ReactNode  // Beside the actions: the one line that removes the last doubt ("No account needed")
   titleSize?: "hero" | "masthead"  // The title's largest size: `hero` (52px, default) or `masthead` (72px), for a short title only
+  titleWidth?: "wide" | "narrow"  // The title's measure: `narrow` (22 characters, default) or `wide` (34) so a long headline runs in two lines
+  actionsAfter?: boolean  // The actions and the note go under `children` (the prompt they act on) instead of above it
   className?: string
 ```
 
