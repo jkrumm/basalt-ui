@@ -4,7 +4,7 @@
  * JavaScript it loads (gzip, with its static imports), its islands, the inline head scripts and its
  * stylesheets (gzip); the cost of the React runtime the first island brings and of each further
  * island's own chunk; with `--browser`, LCP and CLS on three page types in a headless Chrome, and the
- * layout shift of every guide and of /charts at 1440 and 390 px (`guideCls`, held at 0).
+ * layout shift of every guide, of /charts and of / at 1440 and 390 px (`guideCls`, held at 0).
  *
  *   bun apps/marketing/scripts/measure.ts            # print the numbers
  *   bun apps/marketing/scripts/measure.ts --check    # exit 1 when a number exceeds its effective budget
@@ -26,8 +26,8 @@ if (args.has("--write")) {
 
 /** The pages LCP and CLS are taken on: a landing page, an article and a Starlight docs page. */
 const BROWSER_PAGES = ["/", "/guides/content-sites/", "/docs/introduction/"] as const;
-/** Pages that ship JavaScript on purpose: Starlight's docs (search, menu), the chart island and the MDX islands page. */
-const SCRIPTED = [/^\/docs\//, /^\/404\//, /^\/charts\//, /^\/guides\/islands-in-mdx\//];
+/** Pages that ship JavaScript on purpose: the landing page's two islands, Starlight's docs (search, menu), the chart island and the MDX islands page. */
+const SCRIPTED = [/^\/$/, /^\/docs\//, /^\/404\//, /^\/charts\//, /^\/guides\/islands-in-mdx\//];
 
 const gz = (text: string | Buffer): number => gzipSync(text).byteLength;
 
@@ -260,9 +260,10 @@ const further = (p: PageNumbers | undefined): number =>
   p === undefined ? 0 : p.moduleJsGzip - p.runtimeGzip;
 const islandPage = measured.find((p) => p.route === "/charts/");
 const mdxPage = measured.find((p) => p.route === "/guides/islands-in-mdx/");
-if (islandPage === undefined || mdxPage === undefined) {
+const landingPage = measured.find((p) => p.route === "/");
+if (islandPage === undefined || mdxPage === undefined || landingPage === undefined) {
   console.error(
-    "the island pages /charts/ and /guides/islands-in-mdx/ must be built: the island budgets read them",
+    "the island pages /, /charts/ and /guides/islands-in-mdx/ must be built: the island budgets read them",
   );
   process.exit(1);
 }
@@ -272,6 +273,7 @@ const numbers: SiteBudgets = {
   reactRuntimeGzip: islandPage?.runtimeGzip ?? 0,
   furtherIslandGzip: further(islandPage),
   mdxIslandsGzip: further(mdxPage),
+  landingIslandsGzip: further(landingPage),
   cssGzipPerPage: Math.max(0, ...measured.map((p) => p.cssGzip)),
   lcpMs: 0,
   cls: 0,
@@ -291,7 +293,9 @@ if (args.has("--browser")) {
   const shifts = await guideShift(
     measured
       .map((p) => p.route)
-      .filter((r) => (r.startsWith("/guides/") && r !== "/guides/") || r === "/charts/"),
+      .filter(
+        (r) => (r.startsWith("/guides/") && r !== "/guides/") || r === "/charts/" || r === "/",
+      ),
   );
   for (const [path, value] of Object.entries(shifts)) console.log(`${path}\tguide CLS ${value}`);
   numbers.guideCls = Math.max(0, ...Object.values(shifts));
