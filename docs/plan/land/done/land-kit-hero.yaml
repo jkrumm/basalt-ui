@@ -1,10 +1,12 @@
-title: "SiteHero gets a centered and a stacked layout and a pill; SiteWindow frames a product picture"
+title: 'SiteHero gets a centered and a stacked layout and a pill; SiteWindow frames a product picture'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 100
+issue: 6840
+outcome: done
 facts:
   why: |-
     The hero can only put a picture beside the text (packages/basalt-ui/src/static/hero.tsx:54), so a product surface never gets the width. Linear, Attio, ReUI and shadcn/ui all use the stacked form. There is a phone frame and no window frame.
