@@ -5,6 +5,8 @@ works around one, the workaround is named; nothing here patches the package.
 
 ## 1. No copy action for the page's one action
 
+**Outcome: fixed. `SiteCodeBlock` takes `action`, a filled labelled copy button (Issue 6969). Replaces `landing-a/PromptBar.astro` and its hand-copied `data-basalt-*` attributes and `FILLED_ACTION` classes.**
+
 The brief's action is "copy the prompt for your agent". `SiteHero` and `SiteCallToAction` take `actions` as links only
 (`SiteAction = { href, label, primary? }`), and `SiteCodeBlock`'s copy button is an icon with no visible label, so the
 strongest control on the first screen cannot be a copy.
@@ -24,6 +26,8 @@ showing its first line.
 
 ## 2. `SiteSplit` requires `media`, which an Astro page can only pass as a slot
 
+**Outcome: fixed. `SiteSplit` `media` is optional in the type (Issue 6969). Replaces `media={null}` beside the slot.**
+
 `apps/marketing/src/AGENTS.md` says a node passed to a part is a named slot. `SiteSplit`'s `media` is a required prop, so
 `astro check` fails on the slot form the skill's own example uses (`apps/playground-astro/site/pages/showcase.astro`
 does the same and is not checked):
@@ -38,6 +42,8 @@ Workaround: `media={null}` beside the slot; the React renderer spreads slots ove
 
 ## 3. No block for a section of your own
 
+**Outcome: fixed. `SiteSection` (Issue 6969) draws the shared heading and the frame. Replaces the hand-copied `BlockHead` classes in the four sections of this page.**
+
 `references/patterns.md` sends a section with no pattern part to `BLOCK_FRAME`, but the block heading (`BlockHead`:
 `h2` plus standfirst at the blocks' sizes) is not exported, and `SiteTabs` has no title. Four sections of this page
 (the tour over `SiteTabs`, the full-width live table, the agent setup, the close) copy BlockHead's classes by hand:
@@ -48,6 +54,8 @@ its list layout and leaves a tall empty text column), `SiteBento` crops it, and 
 full-width body. Wanted: `SiteSection` (`title`, `description`, `aside`, `children` at the frame's width).
 
 ## 4. `SiteBand` is no container
+
+**Outcome: filed. Issue 6972; one page, a one-class workaround, below the rule's bar.**
 
 A band's children are `BLOCK_FRAME` elements, and the site keys layout on containers, but `SiteBand` declares none. A
 container variant inside a band with no landing block between resolves against the next container up, here none, so
@@ -62,6 +70,8 @@ Workaround: `className="@container"` on the band. Wanted: the band is a containe
 
 ## 5. A product picture cannot follow the theme switch, and has no phone-only form
 
+**Outcome: fixed on master by `SitePicture` (Issue 6913) for following the scheme switch; the phone-only form and its box size are filed with entry 7 of land-site-b (Issue 6977). `landing-a/PhoneShot.astro` stays until then.**
+
 `ProofShot` picks light or dark by `prefers-color-scheme`; a visitor on a light system who switches the page to dark
 sees light captures on a dark page, because no part swaps a picture by `data-theme`. The page shots pass only
 because `basalt-ui shot` sets both. Inside `SitePhoneFrame` the picture must be the phone capture at every width,
@@ -71,6 +81,8 @@ Repro: open `/lab/a` on a light system, press the dark scheme button: every capt
 Wanted: a picture part taking `{ light, dark }` sources (and a viewport form) that follows the scheme attribute.
 
 ## 6. The header's filled action competes with the page's
+
+**Outcome: fixed in the app: `Layout` takes `primary`. Nothing for the package.**
 
 `SiteHeader` `primary` is "the page's one action", but `Layout.astro` fixed it to "Get started" on every page; on a
 landing page whose action is a copy that is a second filled button of equal weight (round 1 review, Action). Site-side,
