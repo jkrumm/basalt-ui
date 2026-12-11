@@ -1147,28 +1147,22 @@ describe('shot()', () => {
       },
     })
 
-  test('metrics.json records `--landing`, and `/` by default on a content round only', async () => {
+  test('`--landing` reaches the capture; without it the capture decides', async () => {
     const cwd = tmp()
-    const landing = async (flags: string[], out: string, rubric?: 'content') => {
-      await shot(['/', '/b', '--base', 'http://x', '--out', out, ...flags], cwd, {
+    const taken: (readonly string[] | undefined)[] = []
+    const run = (flags: string[], out: string) =>
+      shot(['/', '/b', '--base', 'http://x', '--out', out, ...flags], cwd, {
         resolve: () => fakePw([]),
         log: () => undefined,
-        capture: () =>
-          Promise.resolve({
-            anchors: [],
-            shots: [],
-            scale: [],
-            pages: [],
-            ...(rubric && { rubric }),
-          }),
+        capture: ({ landing }) => {
+          taken.push(landing)
+          return Promise.resolve({ anchors: [], shots: [], scale: [], pages: [] })
+        },
       })
-      return (JSON.parse(readFileSync(join(cwd, out, 'metrics.json'), 'utf8')) as ShotMetrics)
-        .landing
-    }
-    expect(await landing([], 'a')).toBeUndefined()
-    expect(await landing([], 'b', 'content')).toEqual(['/'])
-    expect(await landing(['--landing', '/b'], 'c')).toEqual(['/b'])
-    expect(await landing(['--landing='], 'd', 'content')).toBeUndefined()
+    await run([], 'a')
+    await run(['--landing', '/b'], 'b')
+    await run(['--landing='], 'c')
+    expect(taken).toEqual([undefined, ['/b'], []])
   })
 
   test('writes metrics.json, board.html, last-shot.json and .gitignore; exits 1 when a shot errored', async () => {
@@ -1319,14 +1313,35 @@ describe('first-screen crop', () => {
         return evaluating(() => facts({ anchors: ['card'] }))(e, arg)
       },
     })
-    await capture(input(scriptedBrowser(page), { routes: ['/', '/b'], landing: ['/'] }))
+    const named = await capture(
+      input(scriptedBrowser(page), { routes: ['/', '/b'], landing: ['/'] }),
+    )
+    expect(named.landing).toEqual(['/'])
     expect(walked).toEqual(Array(4).fill('http://x/'))
     walked.length = 0
     // Without the flag, only a content round's `/` sells: an app's page is shot as loaded.
-    await capture(input(scriptedBrowser(page), { routes: ['/', '/b'] }))
+    const app = await capture(input(scriptedBrowser(page), { routes: ['/', '/b'] }))
+    expect(app.landing).toBeUndefined()
     expect(walked).toEqual([])
-    await capture(input(scriptedBrowser(page), { routes: ['/', '/b'], site: true }))
+    const site = await capture(input(scriptedBrowser(page), { routes: ['/', '/b'], site: true }))
+    expect(site.landing).toEqual(['/'])
     expect(walked).toEqual(Array(4).fill('http://x/'))
+  })
+
+  test('a mixed root decides per page: a site `/` gets both first screens from a desktop-only round', async () => {
+    const mixed = cardPage({
+      evaluate: (e: unknown, arg?: unknown) =>
+        e === isSitePageInPage
+          ? Promise.resolve(true)
+          : evaluating(() => facts({ anchors: ['card'] }))(e, arg),
+    })
+    const out = await capture(
+      input(scriptedBrowser(mixed), { viewports: specs(DESKTOP), site: 'detect' }),
+    )
+    expect(out.landing).toEqual(['/'])
+    expect([
+      ...new Set(out.shots.filter((s) => s.name === '_fold').map((s) => s.viewport)),
+    ]).toEqual(['1440x900', PHONE])
   })
 
   test('a page that sells gets both first screens from a round that declares one', async () => {

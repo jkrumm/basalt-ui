@@ -1,5 +1,5 @@
 {
-  "by": 86,
+  "by": 91,
   "consumer": "the landing pages of basalt-ui.com (plan rows land-site-a to land-site-jury, apps/marketing): their rounds shoot with `shot --landing`, so the reviewer gets the first screen at 1440×900 and 390×844 and scores them by rubric-landing.md (Issue 6848; cli/shot/capture.ts, index.ts, board.ts, types.ts, help.ts)",
   "repo": "basalt-ui"
 }

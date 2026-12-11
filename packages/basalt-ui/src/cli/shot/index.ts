@@ -73,7 +73,7 @@ export type ShotArgs = {
   site: boolean | 'detect'
   allowWrites: boolean
   autoAnchors: boolean
-  /** `--landing`'s routes; absent: `/` when the round is a content site's. */
+  /** `--landing`'s routes; absent: `capture` takes `/` where it reads as a content site's page. */
   landing?: string[]
 }
 
@@ -319,8 +319,6 @@ export async function shot(
       rmSync(outDir, { recursive: true, force: true })
       throw error
     })
-    const content = args.site === true || result.rubric === 'content'
-    const landing = args.landing ?? (content ? args.routes.filter((r) => r === '/') : [])
     const metrics: ShotMetrics = {
       version: 1,
       generatedAt: now.toISOString(),
@@ -330,7 +328,6 @@ export async function shot(
       schemes: [...SCHEMES],
       states: args.states,
       ...(args.site === true && { rubric: 'content' as const }),
-      ...(landing.length > 0 && { landing }),
       ...result,
     }
     writeFileSync(join(outDir, SHOT_METRICS), JSON.stringify(metrics, null, 2) + '\n')

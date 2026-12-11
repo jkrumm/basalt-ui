@@ -1002,7 +1002,7 @@ async function captureFold(args: Visit): Promise<ShotRecord[]> {
   return c.shots
 }
 
-/** A route that sells: named by `--landing`, else `/` of a content round. */
+/** A route that sells: named by `--landing`, else `/` where the page reads as a content site's. */
 const sells = (input: CaptureInput, route: string, content: boolean): boolean =>
   input.landing ? input.landing.includes(route) : content && route === '/'
 
@@ -1148,7 +1148,9 @@ async function writeSheets(
 
 export async function capture(
   input: CaptureInput,
-): Promise<Pick<ShotMetrics, 'anchors' | 'shots' | 'scale' | 'pages' | 'scaleError' | 'rubric'>> {
+): Promise<
+  Pick<ShotMetrics, 'anchors' | 'shots' | 'scale' | 'pages' | 'scaleError' | 'rubric' | 'landing'>
+> {
   const out = {
     anchors: [] as AnchorMetrics[],
     shots: [] as ShotRecord[],
@@ -1159,6 +1161,8 @@ export async function capture(
   const contents = new Map<string, string>()
   /** Whether each loaded page was read as a site's: a `detect` round takes the content rubric only when all were. */
   const sites = new Set<boolean>()
+  /** The routes that sell, as the loaded pages read: metrics.json and the first screens follow this one list. */
+  const selling = new Set<string>()
   const origin = new URL(input.base).origin
   /** Runs `work` on the one page of a fresh context for this scheme × viewport. */
   const inContext = async (
@@ -1183,6 +1187,7 @@ export async function capture(
         for (const route of input.routes) {
           const done = await capturePage({ page, input, route, scheme, spec })
           if (done.scale) out.scale.push({ route, scheme, viewport: spec.label, ...done.scale })
+          if (sells(input, route, done.c.site === true)) selling.add(route)
           if (done.content && !contents.has(route)) contents.set(route, done.content)
           out.scaleError ??= done.scaleError
           if (done.page) {
@@ -1197,9 +1202,7 @@ export async function capture(
     const declared = foldSpecs(input.viewports)
     // A page that sells is scored on both first screens, whatever the round declares.
     for (const spec of [VIEWPORT_SPECS.desktop, VIEWPORT_SPECS.mobile]) {
-      const routes = input.routes.filter(
-        (route) => declared.includes(spec) || sells(input, route, input.site === true),
-      )
+      const routes = input.routes.filter((route) => declared.includes(spec) || selling.has(route))
       if (routes.length === 0) continue
       await inContext(scheme, spec, async (page) => {
         for (const route of routes)
@@ -1217,7 +1220,12 @@ export async function capture(
   if (input.site === 'detect') input.log(`[shot] rubric: ${content ? 'content' : 'app'}`)
   // A scale that was read at all is a scale: the error is only for one that never was.
   const { scaleError, ...found } = out
-  const rest = { ...found, ...(content && { rubric: 'content' as const }) }
+  const landing = input.landing ?? [...selling]
+  const rest = {
+    ...found,
+    ...(content && { rubric: 'content' as const }),
+    ...(landing.length > 0 && { landing: [...landing] }),
+  }
   if (rest.scale.length > 0 || scaleError === undefined) return rest
   input.log(`[shot] scale unavailable: ${scaleError}`)
   return { ...rest, scaleError }
