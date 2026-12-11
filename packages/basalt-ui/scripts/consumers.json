@@ -227,6 +227,7 @@
   "SiteChangelog": "basalt-ui:apps/marketing/src/pages/changelog.astro",
   "basaltShiki": "basalt-ui:apps/playground-astro/astro.site.config.mjs",
   "ThemeSwitch": "basalt-ui:apps/marketing/src/layouts/Layout.astro",
+  "AccentSwitch": "basalt-ui:apps/marketing/src/pages/lab/c.astro (variant C's seed switch, an island today; Issue 6978)",
   "siteMdxComponents": "basalt-ui:apps/marketing/src/pages/guides/[...slug].astro",
   "BLOCK_FRAME": "basalt-ui:packages/basalt-ui/src/static/hero.tsx (the landing blocks frame themselves with it; a site's own section takes it to line up with them)",
   "siteScript": "basalt-ui:packages/basalt-ui/src/astro/index.ts (basaltAstro() inlines it; a TanStack Start or Vite content site inlines it the same way after themeScript())",

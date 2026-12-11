@@ -1,0 +1,5 @@
+kind: Added
+body: "`SitePicture` takes `accent`: a map from accent name to its `{ light, dark, narrow }` files. While `<html>` wears that `data-accent` the pair shows in place of the default one, by CSS alone, and only its file is fetched. A page needs no stylesheet of its own for it."
+time: 2026-12-11T21:20:01.000Z
+custom:
+    Issues: "6978"

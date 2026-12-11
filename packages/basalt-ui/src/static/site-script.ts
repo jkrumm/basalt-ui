@@ -3,12 +3,13 @@
  * `themeScript()`. Delegated listeners only, so it runs before the body exists and works for markup
  * added later. Two duties: a `[data-basalt-scheme]` button applies and stores the scheme (the
  * `setScheme` contract: `data-theme` on `<html>`, the `basalt:scheme` key) and every switch's
- * `aria-pressed` follows, honouring the same `key`, `attribute` and `cookie` options as `themeScript()`; a `[data-basalt-copy]` button copies the text of its block's `pre` and
+ * `aria-pressed` follows, honouring the same `key`, `attribute` and `cookie` options as `themeScript()`; a `[data-basalt-accent]` button sets or removes `data-accent` and stores it in `basalt:appearance` (the `setAppearance` contract, unless its group is `data-persist`); a `[data-basalt-copy]` button copies the text of its block's `pre` and
  * announces its `data-copied-label`; the header's menus get the arrow keys (Left, Right, mirrored under `dir="rtl"`, Home, End between
  * the items, Down into a panel) and, where the browser has no interest invokers, hover with a short delay; a followed link closes its menu; a `[role=tab]` button inside `[data-basalt-tabs]` shows its panel
  * (click, arrow keys, Home, End) and the head marks the document `data-basalt-js`, so the tabs hide
  * their panels only where a script can show them. Logic is its own copy of `setScheme`; parity is tested.
  */
+import { APPEARANCE_KEY } from '../core/appearance'
 import { SCHEME_ATTRIBUTE, SCHEME_KEY } from '../core/scheme'
 import type { ThemeScriptOptions } from '../css/theme-script'
 
@@ -19,15 +20,15 @@ export type SiteScriptOptions = Pick<ThemeScriptOptions, 'key' | 'attribute' | '
 const COOKIE_MAX_AGE = 31536000
 
 /** The duties of the script, each shipped on its own: a page asks only for the parts it renders. */
-export type SiteScriptPart = 'scheme' | 'copy' | 'tabs' | 'nav'
+export type SiteScriptPart = 'scheme' | 'accent' | 'copy' | 'tabs' | 'nav'
 
-const ALL_PARTS: readonly SiteScriptPart[] = ['scheme', 'copy', 'tabs', 'nav']
+const ALL_PARTS: readonly SiteScriptPart[] = ['scheme', 'accent', 'copy', 'tabs', 'nav']
 
 /**
- * The inline script the static parts share: `ThemeSwitch` applies and stores the scheme, `SiteCodeBlock`
+ * The inline script the static parts share: `ThemeSwitch` applies and stores the scheme, `AccentSwitch` the accent, `SiteCodeBlock`
  * copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, and a followed link closes its menu. `basaltAstro()`
  * inlines it, after `themeScript()` with the same scheme options, into each built page that renders one of
- * those parts, with only the duties that page renders (`parts`, all four by default); a page with none ships
+ * those parts, with only the duties that page renders (`parts`, all five by default); a page with none ships
  * `themeScript()` alone. The dev server and a site with an adapter inline all four on every page.
  * A unit test holds it and `themeScript()` to about 2 kB gzip together.
  * A TanStack Start or Vite content site inlines `themeScript()` then `siteScript()` in its head with the same scheme options.
@@ -41,8 +42,8 @@ export function siteScript(
   parts: readonly SiteScriptPart[] = ALL_PARTS,
 ): string {
   const has = (part: SiteScriptPart): boolean => parts.includes(part)
-  const [scheme, copy, tabs, nav] = ALL_PARTS.map(has)
-  if (!scheme && !copy && !tabs && !nav) return ''
+  const [scheme, accent, copy, tabs, nav] = ALL_PARTS.map(has)
+  if (!scheme && !accent && !copy && !tabs && !nav) return ''
   const key = JSON.stringify(options.key ?? SCHEME_KEY)
   const attr = JSON.stringify(options.attribute ?? SCHEME_ATTRIBUTE)
   const cookie = JSON.stringify(options.cookie ?? null)
@@ -69,7 +70,12 @@ export function siteScript(
       `function sync(){var v=cur(),b=d.querySelectorAll("[data-basalt-scheme]");for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",String(b[i].getAttribute("data-basalt-scheme")===v))}`,
     )
   }
-  if (tabs || scheme || copy) {
+  if (accent) {
+    out.push(
+      `function sa(){var v=r.getAttribute("data-accent")||"default",b=d.querySelectorAll("[data-basalt-accent]");for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",String(b[i].getAttribute("data-basalt-accent")===v))}`,
+    )
+  }
+  if (tabs || scheme || accent || copy) {
     out.push(
       `d.addEventListener("click",function(e){var t=e.target instanceof Element?e.target:null;if(!t)return;`,
     )
@@ -80,6 +86,16 @@ export function siteScript(
         `if(v==="auto")r.removeAttribute(a);else if(v==="light"||v==="dark")r.setAttribute(a,v);else return;`,
         `try{localStorage.setItem(k,v)}catch(x){}`,
         `if(n)try{d.cookie=n+"="+v+"; path=/; max-age=${COOKIE_MAX_AGE}; SameSite=Lax"}catch(x){}sync();return}`,
+      )
+    }
+    if (accent) {
+      out.push(
+        `var ac=t.closest("[data-basalt-accent]");if(ac){var w=ac.getAttribute("data-basalt-accent");`,
+        `if(w==="default")r.removeAttribute("data-accent");else r.setAttribute("data-accent",w);`,
+        // the `setAppearance` contract: the accent merged into the stored object, the key gone when it is empty
+        `if(!ac.closest("[data-persist]"))try{var m=JSON.parse(localStorage.getItem(${JSON.stringify(APPEARANCE_KEY)}));if(!m||typeof m!=="object")m={};`,
+        `if(w==="default")delete m.accent;else m.accent=w;`,
+        `if(Object.keys(m).length)localStorage.setItem(${JSON.stringify(APPEARANCE_KEY)},JSON.stringify(m));else localStorage.removeItem(${JSON.stringify(APPEARANCE_KEY)})}catch(x){}sa();return}`,
       )
     }
     // the copy duty comes last: it ends the handler with a bare `return` when the click is not a copy
@@ -121,9 +137,9 @@ export function siteScript(
       `d.addEventListener("click",function(e){var t=e.target.closest("[data-slot^=site-menu] a");if(t)t.closest("[popover]").hidePopover()});`,
     )
   }
-  if (scheme || tabs) {
+  if (scheme || accent || tabs) {
     out.push(
-      `function init(){${scheme ? 'sync();' : ''}${tabs ? 'link()' : ''}}if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",init);else init()`,
+      `function init(){${scheme ? 'sync();' : ''}${accent ? 'sa();' : ''}${tabs ? 'link()' : ''}}if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",init);else init()`,
     )
   }
   out.push('})()')

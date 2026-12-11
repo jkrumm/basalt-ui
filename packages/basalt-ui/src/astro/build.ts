@@ -13,6 +13,7 @@ import { htmlFiles } from './islands'
 /** The markup each duty of `siteScript()` serves: a page that renders none of it needs no listener. */
 const MARKERS: readonly (readonly [SiteScriptPart, readonly string[]])[] = [
   ['scheme', ['data-basalt-scheme']],
+  ['accent', ['data-basalt-accent']],
   ['copy', ['data-basalt-copy']],
   ['tabs', ['data-basalt-tabs']],
   ['nav', ['data-basalt-nav', 'data-basalt-top']],
