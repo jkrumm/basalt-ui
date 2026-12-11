@@ -1,0 +1,5 @@
+kind: Fixed
+body: A lifted bar value's leader no longer runs through a neighbouring value label; an unnamed value whose leader would cross one is dropped instead, and a highlighted or largest value keeps its label.
+time: 2026-12-11T01:31:00.000000+01:00
+custom:
+    Issues: "6723"

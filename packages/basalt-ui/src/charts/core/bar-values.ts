@@ -9,7 +9,7 @@ import { decorative } from '@tanstack/charts/mark/decorative'
 import { text } from '@tanstack/charts/text'
 import { BASALT } from '../../tokens'
 import type { ChartLabel, LabelBox, LabelSpot, PlacedLabel } from '../chart-labels'
-import { estimateWidth as measure, fitsWith, lineHeight, placeWith } from '../label-place'
+import { estimateWidth as measure, fitsWith, lineHeight, overlaps, placeWith } from '../label-place'
 import { barOnCard, dimmedPaint, inkOn } from '../marks'
 import { DEFAULT_BAR_OPACITY, MIN_SEGMENT_PX, fitSegments } from '../parts/bars-marks'
 import type { BarState } from '../marks'
@@ -53,6 +53,10 @@ const LEADER_AFTER_PX = 5
 const CAPTION_MIN_PX = 12
 type Side = 'left' | 'right'
 
+/** Whether a box meets any of `others`. */
+const hits = (box: LabelBox, others: readonly LabelBox[]): boolean =>
+  others.some((o) => overlaps(box, o))
+
 /** The boxes with `LABEL_AIR` more on every side: what the next label keeps clear of. */
 const aired = (boxes: readonly LabelBox[]): LabelBox[] =>
   boxes.map((b) => ({
@@ -61,6 +65,22 @@ const aired = (boxes: readonly LabelBox[]): LabelBox[] =>
     width: b.width + 2 * LABEL_AIR,
     height: b.height + 2 * LABEL_AIR,
   }))
+
+/**
+ * The hairline that ties a value standing off its bar's end to the bar: from the value's box down (or up) to the
+ * end, at the bar's middle. Null where the value stands close enough to need none, and for a clamped value (its caret ties it).
+ */
+function stemOf<X extends ChartX>(c: Candidate<X>, p: PlacedLabel<string>): LabelBox | null {
+  if (c.clamped || (p.spot !== 'above' && p.spot !== 'below')) return null
+  const apart = c.up ? c.edge - (p.top + p.height) : p.top - c.edge
+  if (apart <= GAP + LEADER_AFTER_PX) return null
+  return {
+    left: c.anchor.x - 0.5,
+    top: c.up ? p.top + p.height + 1 : c.edge,
+    width: 1,
+    height: apart - 1,
+  }
+}
 
 /** One bar (or one stack end) to label. */
 type Candidate<X extends ChartX> = {
@@ -444,6 +464,24 @@ function endValueLabels<T, X extends ChartX>(
   // A value its neighbour's bar hides climbs, a line at a time, to the first free row over its own bar (never
   // inside a bar, whose fill no ink reads on at every tone): a leader ties it back to the bar's end below.
   const raiseStep = lineHeight(SIZE)
+  // A batch's hairlines keep clear: a label is kept when its hairline meets no label standing or kept before it in the
+  // batch, and its box meets no hairline standing or kept before it. A named answer is kept whatever its hairline meets:
+  // it is never dropped (its leader may cross a neighbour's label rather than the answer go).
+  const keepClear = (
+    batch: readonly PlacedLabel<string>[],
+    standing: readonly PlacedLabel<string>[],
+  ): PlacedLabel<string>[] => {
+    const kept: PlacedLabel<string>[] = []
+    for (const p of batch) {
+      const seen = [...standing, ...kept]
+      const stem = stemOf(found[Number(p.key)] as Candidate<X>, p)
+      const hairlines = seen.flatMap((q) => stemOf(found[Number(q.key)] as Candidate<X>, q) ?? [])
+      const clear =
+        (stem === null || !hits(stem, aired(seen))) && !hairlines.some((s) => hits(s, aired([p])))
+      if (named.has(p.key) || clear) kept.push(p)
+    }
+    return kept
+  }
   const raised: PlacedLabel<string>[] = []
   if (found.length <= LIFT_MAX_BARS)
     for (let step = 1; step <= LIFT_MAX_STEPS; step++) {
@@ -459,18 +497,26 @@ function endValueLabels<T, X extends ChartX>(
           : [],
       )
       if (pending.length === 0) break
+      // A raised value's hairline never runs through a label, nor a label through a hairline: a value that
+      // would is not raised on this step, and the next step (a line higher) tries it again.
       raised.push(
-        ...placeWith(measure, pending, input.frame, {
-          gap: GAP,
-          obstacles: [...aired([...outside.placed, ...aside, ...raised]), ...shaved],
-          air: LABEL_AIR,
-          size: SIZE,
-        }).placed,
+        ...keepClear(
+          placeWith(measure, pending, input.frame, {
+            gap: GAP,
+            obstacles: [...aired([...outside.placed, ...aside, ...raised]), ...shaved],
+            air: LABEL_AIR,
+            size: SIZE,
+          }).placed,
+          [...outside.placed, ...aside, ...raised],
+        ),
       )
     }
   for (const p of raised) taken.add(p.key)
   /** Every label standing outside its bar: over its end, or raised off it. */
   const outsideAll = [...outside.placed, ...aside, ...raised]
+  // The hairlines of the labels placed so far: a label placed after them keeps off them.
+  const placedStems = (ps: readonly PlacedLabel<string>[]): LabelBox[] =>
+    aired(ps.flatMap((p) => stemOf(found[Number(p.key)] as Candidate<X>, p) ?? []))
   // A stack total never goes inside its stack: it sits above it, or it is dropped.
   const fitting = found.flatMap((c, i) =>
     !taken.has(String(i)) &&
@@ -501,7 +547,7 @@ function endValueLabels<T, X extends ChartX>(
   )
   const inside = placeWith(measure, fitting, input.frame, {
     gap: INSIDE_PAD,
-    obstacles: [...input.clear, ...aired(outsideAll)],
+    obstacles: [...input.clear, ...aired(outsideAll), ...placedStems(outsideAll)],
     air: LABEL_AIR,
     size: SIZE,
   })
@@ -536,13 +582,15 @@ function endValueLabels<T, X extends ChartX>(
             ? [...outsideAll, ...inside.placed, ...earlier]
             : aired([...outsideAll, ...inside.placed, ...earlier])),
           ...obstacles,
+          ...placedStems([...outsideAll, ...earlier]),
         ],
         air,
         size: SIZE,
       },
     )
-    earlier.push(...got.placed)
-    return got
+    const placed = keepClear(got.placed, [...outsideAll, ...inside.placed, ...earlier])
+    earlier.push(...placed)
+    return { ...got, placed }
   }
   // The named stack totals come first, so the others keep clear of them. A stack total that finds no
   // spot clear of the captions, rules and lines is dropped. A named bar takes a spot clear of the
@@ -569,12 +617,19 @@ function endValueLabels<T, X extends ChartX>(
           : [],
       )
       if (pending.length === 0) break
-      const got = placeWith(measure, pending, input.frame, {
-        gap: GAP,
-        obstacles: [...aired([...outsideAll, ...inside.placed, ...earlier]), ...obstacles],
-        air: LABEL_AIR,
-        size: SIZE,
-      }).placed
+      const got = keepClear(
+        placeWith(measure, pending, input.frame, {
+          gap: GAP,
+          obstacles: [
+            ...aired([...outsideAll, ...inside.placed, ...earlier]),
+            ...placedStems([...outsideAll, ...earlier]),
+            ...obstacles,
+          ],
+          air: LABEL_AIR,
+          size: SIZE,
+        }).placed,
+        [...outsideAll, ...inside.placed, ...earlier],
+      )
       lifted.push(...got)
       earlier.push(...got)
     }
@@ -595,7 +650,10 @@ function endValueLabels<T, X extends ChartX>(
   const rescued = { placed: earlier }
   // A clamped bar's value is never dropped: beside its body in the caret's row, the right side
   // first, then the left; over the bar under its caret when neither side has room.
-  const others = aired([...outsideAll, ...rescued.placed, ...inside.placed])
+  const others = [
+    ...aired([...outsideAll, ...rescued.placed, ...inside.placed]),
+    ...placedStems([...outsideAll, ...rescued.placed]),
+  ]
   const right = placeWith(
     measure,
     found.flatMap((c, i) =>
@@ -688,21 +746,8 @@ function endValueLabels<T, X extends ChartX>(
   // to the bar by a hairline, so it never floats: it is the bar's, and the eye reads it so.
   const leaders = placedAll.flatMap((p) => {
     const c = found[Number(p.key)] as Candidate<X>
-    if (c.clamped || paintOf.get(p.key) !== CV.inkMuted) return []
-    if (p.spot !== 'above' && p.spot !== 'below') return []
-    const apart = c.up ? c.edge - (p.top + p.height) : p.top - c.edge
-    if (apart <= GAP + LEADER_AFTER_PX) return []
-    return [
-      {
-        side: c.side,
-        box: {
-          left: c.anchor.x - 0.5,
-          top: c.up ? p.top + p.height + 1 : c.edge,
-          width: 1,
-          height: apart - 1,
-        },
-      },
-    ]
+    const stem = paintOf.get(p.key) === CV.inkMuted ? stemOf(c, p) : null
+    return stem === null ? [] : [{ side: c.side, box: stem }]
   })
   const marks = placedAll.map((p) => {
     const c = found[Number(p.key)] as Candidate<X>

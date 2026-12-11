@@ -60,6 +60,30 @@ const texts = (page: LayoutPage) =>
     })
   })
 
+/** Each value label's box and each value leader's hairline, in the chart's px. */
+const valueMarks = (page: LayoutPage) =>
+  page.raw.evaluate(() => {
+    const svg = document.querySelector('[data-testid="k18-panes"] svg.ts-chart')!
+    const o = svg.getBoundingClientRect()
+    return [...svg.querySelectorAll('text, rect')].flatMap((e) => {
+      const key = e.getAttribute('data-ts-key') ?? ''
+      const leader =
+        e.tagName === 'rect' && key.startsWith('bar-values-') && key.includes('-leader:')
+      if (!leader && !(e.tagName === 'text' && key.startsWith('bar-values-'))) return []
+      const r = e.getBoundingClientRect()
+      return [
+        {
+          leader,
+          text: e.textContent ?? '',
+          l: r.left - o.left,
+          r: r.right - o.left,
+          t: r.top - o.top,
+          b: r.bottom - o.top,
+        },
+      ]
+    })
+  })
+
 layout('bar values and y ticks', () => {
   for (const viewport of [WIDE, PHONE]) {
     test(`${viewport.name}: no value label shares a row with a tick label it would read as one string with (n91)`, async () => {
@@ -73,6 +97,29 @@ layout('bar values and y ticks', () => {
           const sameRow = value.t + 1 < tick.b && tick.t + 1 < value.b
           if (sameRow)
             expect(value.l - tick.r, `${value.text} beside ${tick.text}`).toBeGreaterThanOrEqual(48)
+        }
+    })
+  }
+})
+
+layout('value leaders', () => {
+  for (const viewport of [WIDE, PHONE]) {
+    test(`${viewport.name}: no value's leader runs through another value label (a lifted value's hairline)`, async () => {
+      const marks = await valueMarks(await open(viewport))
+      const leaders = marks.filter((m) => m.leader)
+      const labels = marks.filter((m) => !m.leader)
+      expect(labels.length).toBeGreaterThan(0)
+      // At 390 the fixture draws hairlines to lifted values; at 1800 none is lifted.
+      if (viewport === PHONE) expect(leaders.length).toBeGreaterThan(0)
+      for (const leader of leaders)
+        for (const label of labels) {
+          // 1px: the DOM box is the face's line box, taller than the placer's, and a leader sits 1px off its own label.
+          const crosses =
+            leader.l < label.r - 1 &&
+            label.l + 1 < leader.r &&
+            leader.t < label.b - 1 &&
+            label.t + 1 < leader.b
+          expect(crosses, `leader of ${label.text}`).toBe(false)
         }
     })
   }
