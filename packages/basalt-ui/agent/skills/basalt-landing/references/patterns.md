@@ -26,7 +26,7 @@ Each line: the pattern, what it needs, and the part it is built from.
 
 ## A section of your own
 
-It sits inside `BLOCK_FRAME` from `basalt-ui/static`, so it lines up with the header and the blocks. A title past 30 px is `text-hero` (52 px) or `text-masthead` (72 px), set from `@wide:` up with `text-display` below; lint accepts both and refuses a raw size.
+It sits inside `BLOCK_FRAME` from `basalt-ui/static`, so it lines up with the header and the blocks. A title past 30 px is `text-headline` (40 px) below `@wide:`, `text-hero` (52 px) or `text-masthead` (72 px) from `@wide:` up; lint accepts each and refuses a raw size.
 
 A pattern with no part here (callouts anchored on a crop, collapsed feature rows) is a gap in basalt-ui: report it with the page that needs it, and pick a pattern that has a part.
 
