@@ -1,0 +1,4 @@
+{
+  "by": 150,
+  "reason": "the bar value leader fix (Issue 6723) draws a stem for a lifted value and keeps labels off it: the islands that carry the chart core grow by about 140 B gz measured in CI"
+}
