@@ -1,6 +1,6 @@
 {
-  "by": 12,
-  "consumer": "Argo's Recurring tab: the monthly figure is a rate, which c.money now names with per, so the column drops its c.cell seam (269318 B gz measured, 12 B over the old ceiling, Issue 6767)",
+  "by": 19,
+  "consumer": "Argo's Recurring tab: the monthly figure is a rate, which c.money now names with per, so the column drops its c.cell seam (269325 B gz measured in CI, 19 B over the old ceiling, Issue 6767)",
   "repo": "argo",
   "row": "argo:roof-money-merge-2"
 }
