@@ -91,6 +91,14 @@ export const PARTS: readonly PartEntry[] = [
     why: 'switching the option needs JS; the static row shows the selection',
   },
   {
+    id: 'swatch-picker',
+    family: 'forms',
+    module: 'forms/swatch-picker',
+    covers: ['SwatchPicker'],
+    interaction: 'required',
+    why: 'choosing a swatch and the menu popup need JS; the grid shows only the picked color',
+  },
+  {
     id: 'date-picker',
     family: 'forms',
     module: 'forms/date-picker',
