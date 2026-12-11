@@ -21,5 +21,6 @@ facts:
     `make check-fast` and `make site` pass; every article page has an action inside its text and one figure or table within the first two screens at 1440; page HTML stays under 12 kB gzip outside islands with the limit of test/budget.site.test.ts unchanged.
   decided: |-
     The guide's text stays as published on 2026-12-09; this row changes form (this plan's).
+    Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record.
   not: |-
     New pages and German articles: the content plan after the retrospective.

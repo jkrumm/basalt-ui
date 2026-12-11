@@ -20,5 +20,6 @@ facts:
     `make check-fast`, `make site` and `make site-browser` pass; the beta host shows the result; a winner carries demo_round_done, demo_skip_to_room and article_cta; all versions stay open at /lab on the beta host and no production build contains /lab; the boards: file the Report with `factory artifact new --issue <this issue> --content-format html`, our own shots inlined as data URLs. Competitor screenshots never enter a commit, a pull request or an artifact.
   decided: |-
     The champion wins a tie (this plan's). Judges are fresh agents on the Claude subscription (this plan's).
+    Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record.
   not: |-
     Fixing the weak items: row land-fpp-round2.

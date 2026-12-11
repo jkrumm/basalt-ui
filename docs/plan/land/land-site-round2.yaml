@@ -22,5 +22,6 @@ facts:
     round-2.md states the score per axis before and after and what is left; target 88, no gate hit; `bun run --cwd apps/marketing measure -- --check --browser` passes; basalt-ui.com serves the result.
   decided: |-
     Stop after four rounds even under 88 and say why (this plan's).
+    The better page goes live on basalt-ui.com without waiting for the owner: the owner, 2026-12-11.
   not: |-
     A new concept: that is the owner's word after the retrospective.

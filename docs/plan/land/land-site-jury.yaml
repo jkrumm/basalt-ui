@@ -19,6 +19,6 @@ facts:
   acceptance: |-
     basalt-ui.com shows the winner after the deploy if one scored 80 or more with no gate hit and won the five-second test and the pairs by four of five in both orders; else the live page stays and round-1.md names the bar that failed. /lab/ answers 200 with noindex for every version and nothing under /lab is in the sitemap; `bun run --cwd apps/marketing measure -- --check --browser` passes; round-1.md holds no competitor picture. The boards: file the Report with `factory artifact new --issue <this issue> --content-format html`, our own shots inlined as data URLs.
   decided: |-
-    The jury's pick goes live by default; the owner overturns it with one commit on Sunday (this plan's). Judges are fresh agents on the Claude subscription, mixed tiers, pictures only (this plan's).
+    The winner goes live on basalt-ui.com without waiting for the owner: the owner, 2026-12-11. He can overturn it with one commit. Judges are fresh agents on the Claude subscription, mixed tiers, pictures only (this plan's).
   not: |-
     Fixing the weak items: row land-site-round2.

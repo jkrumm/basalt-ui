@@ -7,6 +7,7 @@ decided:
   - {date: 2026-12-11, words: "Owner: build the foundations in basalt-ui, a full concept with its own marketing pages, upstream the improvements, do it again, then the same for Free Planning Poker; retrospective on Sunday 2026-12-13"}
   - {date: 2026-12-11, words: "Owner: skills for the static marketing part, for Claude Code and OpenCode, without duplication"}
   - {date: 2026-12-11, words: "Owner: search engines, crawlers and AI bots may access everything"}
+  - {date: 2026-12-11, words: "Owner, after the plan: basalt-ui may go live, the winning variant without waiting for him; Free Planning Poker stays on the next host, production is not switched, and its new page does not reach free-planning-poker.com until he releases it"}
 chunks:
   Quick fixes: [fix]
   Landing parts: [kit]
@@ -27,8 +28,12 @@ It replaces the rough filings issue_6813 and issue_6814.
 against the live page, the gaps go back into the package, and round two follows. Free Planning Poker starts with its message, then gets two challengers to the page
 the owner picked on 2026-12-10. The retrospective reads whatever stands on Sunday at 13:00 UTC.
 
+**Where each page goes live (the owner, 2026-12-11).** basalt-ui.com: the winner of the jury and of round two, at once. Free Planning Poker: the beta host
+next.free-planning-poker.com only. A jury win there replaces the page on that host and nothing else. No row of this plan touches the domain free-planning-poker.com, version 1,
+the site's production routes or the switch rows of that repository's plan v9, whose go is a gate of its own (issue_5734) and only his to give.
+
 **Decided by this plan (the owner is away; each reverts in one commit):**
-- The jury's pick goes live without waiting; every other version stays reachable under /lab until he has seen it.
+- Every version that did not win stays reachable under /lab until he has seen it.
 - Two postures: restraint for apps, docs and articles, full commitment for a landing page (docs/landing/CONCEPT.md).
 - The public demo is the playground at basalt-ui.com/demo, same origin and image.
 - Two releases of basalt-ui (3.x minors, through `make release`) are part of the loop he asked for. A release is not reverted in a commit: a wrong one is fixed by the next.

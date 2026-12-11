@@ -1,7 +1,7 @@
 # Brief: Free Planning Poker
 
 Read `CONCEPT.md` first. Paths are in the free-planning-poker repository. The site under `apps/site` is served on the beta host; the public domain still shows
-version 1 until the cutover, which waits for the owner's verdict on the room.
+version 1. The owner, 2026-12-11: the new page stays on the beta host, next.free-planning-poker.com, until he releases production. No landing work changes that.
 
 | Field | Content |
 |-|-|

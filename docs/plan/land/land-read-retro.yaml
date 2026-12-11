@@ -15,5 +15,6 @@ facts:
     Done when: file the Report with `factory artifact new --issue <this issue> --content-format html`, our own shots inlined as data URLs; every link in it answers 200; it reads in five minutes and says plainly what did not work.
   decided: |-
     It reports at the set time and waits for no row (this plan's).
+    Free Planning Poker is shown on the beta host; its production switch is not proposed as done or scheduled, only he releases it (the owner, 2026-12-11).
   not: |-
     Deciding for him.

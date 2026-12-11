@@ -20,5 +20,6 @@ facts:
     `make check-fast`, `make site` and `make size-site` pass; `test/head.site.test.ts` finds exactly one of each tag; after the deploy the beta answers 200 for every linked icon.
   decided: |-
     The share image generator here stays; the package's came from it (this plan's).
+    Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record.
   not: |-
     Publishing further languages and lifting noindex: the cutover rows of plan v9.

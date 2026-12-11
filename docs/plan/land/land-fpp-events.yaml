@@ -15,5 +15,6 @@ facts:
     Each event is in UMAMI with a closed list for every property and has its UMAMI_EVENT constant; `make check-fast` and `make site` pass.
   decided: |-
     No seconds-to-seat event: it would join site and room visits (this plan's, against the research memo's proposal).
+    Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record.
   not: |-
     A dashboard.

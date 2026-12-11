@@ -18,5 +18,6 @@ facts:
     `make check-fast`, `make site` and `make site-browser` pass; no product picture appears in two sections; every comparison cell has a source and the day it was read; a test fails when a message before the reveal contains a vote value.
   decided: |-
     Never "the only": the page says how to check (this plan's). The limit of five comparison entries rises to seven (this plan's).
+    Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record.
   not: |-
     The comparison articles' layout: row land-fpp-articles.

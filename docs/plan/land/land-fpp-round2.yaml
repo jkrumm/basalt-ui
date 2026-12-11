@@ -19,5 +19,6 @@ facts:
     `make check-fast`, `make site`, `make site-browser` and `make lab-site` pass; landing-round-2.md states the score per axis before and after; target 88, no gate hit; the lines of landing.module.css are fewer than before.
   decided: |-
     The current page stays unless five fresh judges prefer the new one in both orders (this plan's).
+    Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record.
   not: |-
     The production cutover: plan v9.
