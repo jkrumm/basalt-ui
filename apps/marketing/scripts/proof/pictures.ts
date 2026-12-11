@@ -30,16 +30,6 @@ type Shot = {
   prepare?: (page: Page, viewport: Viewport) => Promise<unknown>;
 };
 
-/** With the rail open the saved-view tabs of the parts table run out of room at 1440. */
-const collapseRail = async (page: Page, viewport: Viewport): Promise<void> => {
-  if (viewport === "desktop") {
-    await page
-      .getByRole("button", { name: /sidebar/i })
-      .first()
-      .click();
-  }
-};
-
 export const SHOTS: readonly Shot[] = [
   {
     id: "dashboard",
@@ -64,16 +54,12 @@ export const SHOTS: readonly Shot[] = [
     id: "table",
     route: "/ref/parts",
     alt: "Parts table with saved views, filters and summary figures",
-    prepare: collapseRail,
   },
   {
     id: "board",
     route: "/ref/parts",
     alt: "The same parts as a board, one column per replenishment state",
-    prepare: async (page, viewport) => {
-      await collapseRail(page, viewport);
-      await page.getByRole("tab", { name: /^Replenishment/ }).click();
-    },
+    prepare: (page) => page.getByRole("tab", { name: /^Replenishment/ }).click(),
   },
   { id: "charts", route: "/charts", alt: "Charts page with a price history and training load" },
   {
