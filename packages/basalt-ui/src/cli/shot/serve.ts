@@ -105,7 +105,13 @@ export type Served = { origin: string; stop: () => void }
  * falls back to the root index.html (a single-page app's client routes).
  */
 export function distFile(root: string, pathname: string, spa: boolean): string | null {
-  const file = normalize(join(root, decodeURIComponent(pathname)))
+  let decoded: string
+  try {
+    decoded = decodeURIComponent(pathname)
+  } catch {
+    return null
+  }
+  const file = normalize(join(root, decoded))
   if (file !== root && !file.startsWith(root + sep)) return null
   if (existsSync(file) && statSync(file).isFile()) return file
   const own = join(file, 'index.html')

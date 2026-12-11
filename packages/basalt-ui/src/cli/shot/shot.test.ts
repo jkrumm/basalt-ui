@@ -1149,6 +1149,7 @@ describe('serveDist on a site', () => {
   test('assertRoutesBuilt names the route with no page and passes the rest', () => {
     const dist = site()
     expect(() => assertRoutesBuilt(dist, 'dist', ['/', '/lab/b', '/lab/b.html?x=1'])).not.toThrow()
+    expect(() => assertRoutesBuilt(dist, 'dist', ['/%E0'])).toThrow(/route \/%E0 has no page/)
     expect(() => assertRoutesBuilt(dist, 'dist', ['/lab/b', '/lab/c'])).toThrow(
       /route \/lab\/c has no page in dist: expected \/lab\/c\.html or \/lab\/c\/index\.html/,
     )
