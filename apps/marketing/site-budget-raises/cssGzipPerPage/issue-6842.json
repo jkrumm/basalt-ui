@@ -1,0 +1,4 @@
+{
+  "by": 200,
+  "reason": "SiteHeader's announcement, primary action, featured panel and phone disclosures and SiteFooter's closing row are in the library CSS every page loads: 50982 B measured"
+}
