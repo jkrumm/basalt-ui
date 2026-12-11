@@ -63,6 +63,9 @@ export const NO_STATES_NOTE = 'page declares no data-phase or data-shot-states'
 /** The `name` of a route's full-page shot: not a valid anchor name. */
 export const PAGE_ANCHOR = '_page'
 
+/** The `name` of a route's first-screen crop: what one sees before scrolling. Not a valid anchor name. */
+export const FOLD_ANCHOR = '_fold'
+
 export type Scheme = (typeof SCHEMES)[number]
 export type ShotState = (typeof STATES)[number]
 /** A viewport's label: the manifest's `WxH` string. */
@@ -187,6 +190,8 @@ export type ShotMetrics = {
   scale: Scale[]
   /** `content`: a site's round, read by the content rubric (no type-size cap, no empty-region rule). Absent: the app rubric. */
   rubric?: 'content'
+  /** The routes that sell (`--landing`, default `/` on a content round): the site reviewer scores them by the landing rubric. */
+  landing?: string[]
   /** Why `scale` is empty or partial; absent when it was read. */
   scaleError?: string
   anchors: AnchorMetrics[]

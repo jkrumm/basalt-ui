@@ -36,7 +36,7 @@ import {
 import type { ShotMetrics, ShotState, ViewportSpec } from './types'
 
 const USAGE_LINE =
-  'usage: basalt-ui shot <route…> (--base <url> | --dist <dir>) --out <fresh dir> [--states <list>] [--local-storage k=@env:X] [--api /p=origin] [--header n=@env:X] [--cookie n=@env:X] [--expect-status 401] [--api-allow-writes] [--wait <ms|networkidle>] [--auto-anchors]'
+  'usage: basalt-ui shot <route…> (--base <url> | --dist <dir>) --out <fresh dir> [--states <list>] [--local-storage k=@env:X] [--api /p=origin] [--header n=@env:X] [--cookie n=@env:X] [--expect-status 401] [--api-allow-writes] [--wait <ms|networkidle>] [--auto-anchors] [--landing </,/route>]'
 
 export type ShotDeps = {
   resolve?: PlaywrightResolver
@@ -73,6 +73,8 @@ export type ShotArgs = {
   site: boolean | 'detect'
   allowWrites: boolean
   autoAnchors: boolean
+  /** `--landing`'s routes; absent: `/` when the round is a content site's. */
+  landing?: string[]
 }
 
 /** The manifest at or above `cwd` as read (a parse error included; null when none exists up to the root), and its directory. */
@@ -128,6 +130,7 @@ export function parseShotArgs(
         'expect-status': { type: 'string', multiple: true },
         wait: { type: 'string' },
         'auto-anchors': { type: 'boolean' },
+        landing: { type: 'string' },
         'api-allow-writes': { type: 'boolean' },
       },
     })
@@ -144,6 +147,12 @@ export function parseShotArgs(
     fail(
       `route '${spaced}' contains whitespace: pass each route as its own argument (zsh does not word-split $ROUTES; use \${=ROUTES} or an array).`,
     )
+  const landing = values.landing
+    ?.split(',')
+    .map((r) => r.trim())
+    .filter(Boolean)
+  const stray = landing?.find((r) => !positionals.includes(r))
+  if (stray) fail(`--landing route '${stray}' is not one of the shot routes.`)
   if (Boolean(values.base) === Boolean(values.dist))
     fail('pass exactly one of --base <url> or --dist <dir>.')
   const out =
@@ -191,6 +200,7 @@ export function parseShotArgs(
     site: manifestSite(src.cwd),
     allowWrites: values['api-allow-writes'] ?? false,
     autoAnchors: values['auto-anchors'] ?? false,
+    ...(landing && { landing }),
     ...(values.base ? { base: values.base.replace(/\/+$/, '') } : {}),
     ...(values.dist ? { dist: values.dist } : {}),
     out,
@@ -299,6 +309,7 @@ export async function shot(
           networkIdle: args.networkIdle,
           site: args.site,
           autoAnchors: args.autoAnchors,
+          landing: args.landing ?? ['/'],
           ...(proxy && { apiProblems: proxy.drain }),
           log,
         })
@@ -308,6 +319,8 @@ export async function shot(
       rmSync(outDir, { recursive: true, force: true })
       throw error
     })
+    const content = args.site === true || result.rubric === 'content'
+    const landing = args.landing ?? (content ? args.routes.filter((r) => r === '/') : [])
     const metrics: ShotMetrics = {
       version: 1,
       generatedAt: now.toISOString(),
@@ -317,6 +330,7 @@ export async function shot(
       schemes: [...SCHEMES],
       states: args.states,
       ...(args.site === true && { rubric: 'content' as const }),
+      ...(landing.length > 0 && { landing }),
       ...result,
     }
     writeFileSync(join(outDir, SHOT_METRICS), JSON.stringify(metrics, null, 2) + '\n')

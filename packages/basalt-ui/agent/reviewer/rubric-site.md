@@ -14,6 +14,8 @@ A shot out dir (the `out` named by `.basalt/last-shot.json`, else `.basalt/shots
 - `metrics.json` — per anchor: `padding`, `gap`, `radius`, `nested`, `emptyRatio`, `small`, `overlaps`, `sheet`; `pages[]` (`overflowX`, `cutFigures`); `scale`, `scaleError`; `viewports`; `shots[]` with each file's `status`; `rubric: "content"`. `fontSizes` is read but no cap applies: prose sets its own ladder.
 - `detect.json`, only if present: the deterministic findings. Cite each at its own severity as `metrics.json <anchor>` and do not re-derive it. On a content round it reports no type-size or empty-region finding, nor a radius step inside wider padding.
 
+A route in `metrics.json` `landing` is scored by `rubric-landing.md` instead; `_fold` is a route's first screen (1440x900, 390x844), not an anchor.
+
 A shot with status `not-declared`, `absent` or `skipped` is not a defect: a content page has no data states, and mobile has no hover. A hidden `rest` anchor is an `error` shot, a defect.
 
 ## Fail closed

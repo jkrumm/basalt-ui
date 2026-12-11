@@ -11,6 +11,7 @@ import { SEED_FLAG, seedScript } from './real-data'
 import type { Pair } from './real-data'
 import {
   ANCHOR_SLOTS,
+  FOLD_ANCHOR,
   SITE_ANCHORS,
   NO_STATES_NOTE,
   PAGE_ANCHOR,
@@ -80,6 +81,8 @@ export type CaptureInput = {
   site?: boolean | 'detect'
   /** Drains the proxied calls that failed since the last read (401/403, no answer). */
   apiProblems?: () => string[]
+  /** The routes that sell: each is scrolled through before its full-page shot. */
+  landing?: readonly string[]
   /** On a page with no anchor, tag each large card and table as one. */
   autoAnchors?: boolean
   /** The longest the first read of a page waits for an anchor to render (tests shorten it). */
@@ -162,6 +165,8 @@ function stackLine(error: Error): string {
     .map((line) => line.trim().replace(/^at /, ''))
   return `${error.message.split('\n')[0]}${frames.length > 0 ? ` (${frames.join(' < ')})` : ''}`
 }
+/** A shot of the page itself, not of a component on it. */
+const isPageShot = (name: string): boolean => name === PAGE_ANCHOR || name === FOLD_ANCHOR
 const sel = (name: string): string => `[data-shot-anchor=${JSON.stringify(name)}]`
 const anchorOf = (c: Ctx, name: string): PwLocator => c.page.locator(sel(name)).first()
 const stem = (route: string, name: string): string =>
@@ -441,7 +446,7 @@ function flagProblems(c: Ctx): void {
   const note = c.problems.join('; ')
   for (const shot of c.shots)
     if (shot.status === 'ok') Object.assign(shot, { status: 'error', note })
-  if (!c.shots.some((s) => s.name === PAGE_ANCHOR && s.state === 'rest'))
+  if (!c.shots.some((s) => isPageShot(s.name) && s.state === 'rest'))
     record(c, { name: PAGE_ANCHOR, state: 'rest', status: 'error', note })
   c.input.log(`[shot] ${c.route} ${c.scheme}/${c.spec.label}: ${note}`)
 }
@@ -611,7 +616,7 @@ async function attempt(
   const file = fileName(c.route, name, c.scheme, c.spec.label, state)
   let unframe: (() => Promise<void>) | undefined
   try {
-    if (name !== PAGE_ANCHOR) {
+    if (!isPageShot(name)) {
       unframe = await frame(c, name)
       await reveal(c, name, state)
     }
@@ -626,7 +631,7 @@ async function attempt(
   }
   // The PNG is good: a measurement failure is recorded beside it, never instead of it.
   const notes = note ? [note] : []
-  if (name !== PAGE_ANCHOR && !c.measured.has(name)) {
+  if (!isPageShot(name) && !c.measured.has(name)) {
     try {
       const measure = c.input.measure ?? ((a) => a.evaluate(measureAnchor).then(finishMeasurement))
       const m = await measure(anchorOf(c, name))
@@ -962,9 +967,10 @@ export function readScaleInPage(): Steps {
 
 type PageRun = { c: Ctx; content?: string; page?: PageMetrics; scale?: Steps; scaleError?: string }
 
-async function capturePage(
-  args: Pick<Ctx, 'page' | 'input' | 'route' | 'scheme' | 'spec'>,
-): Promise<PageRun> {
+type Visit = Pick<Ctx, 'page' | 'input' | 'route' | 'scheme' | 'spec'>
+
+/** One route opened at `spec`; `loaded` false: the failure is recorded as the `name` shot. */
+async function open(args: Visit, name: string): Promise<{ c: Ctx; loaded: boolean }> {
   const empty: PageFacts = { anchors: [], states: {}, absent: {}, content: '', overflowX: 0 }
   const c: Ctx = {
     ...args,
@@ -975,20 +981,37 @@ async function capturePage(
     measured: new Set(),
     problems: [],
   }
+  c.input.apiProblems?.() // calls still in flight from an earlier route are not this page's
+  try {
+    c.facts = await visit(c, c.input.base + c.route)
+    return { c, loaded: true }
+  } catch (error) {
+    const note = `load failed: ${firstLine(error)}`
+    record(c, { name, state: 'rest', status: 'error', note })
+    return { c, loaded: false }
+  }
+}
+
+/** The first screen, uncut and unscrolled, in a viewport of exactly the fold's size. */
+async function captureFold(args: Visit): Promise<ShotRecord[]> {
+  const { c, loaded } = await open(args, FOLD_ANCHOR)
+  if (!loaded) return c.shots
+  await attempt(c, FOLD_ANCHOR, 'rest', (path) => snap(c.page, path))
+  collect(c)
+  flagProblems(c)
+  return c.shots
+}
+
+/** The first screen a viewport stands for: 1440×900, or 390×844 on a phone, whatever the round's own sizes. */
+const foldSpecs = (viewports: readonly ViewportSpec[]): ViewportSpec[] => [
+  ...new Set(viewports.map((v) => (v.mobile ? VIEWPORT_SPECS.mobile : VIEWPORT_SPECS.desktop))),
+]
+
+async function capturePage(args: Visit): Promise<PageRun> {
+  const { c, loaded } = await open(args, PAGE_ANCHOR)
   const { input, route, scheme, spec } = c
   const out: PageRun = { c }
-  input.apiProblems?.() // calls still in flight from an earlier route are not this page's
-  try {
-    c.facts = await visit(c, input.base + route)
-  } catch (error) {
-    record(c, {
-      name: PAGE_ANCHOR,
-      state: 'rest',
-      status: 'error',
-      note: `load failed: ${firstLine(error)}`,
-    })
-    return out
-  }
+  if (!loaded) return out
   if (c.facts.content) out.content = hash(c.facts.content)
   const { overflowX, cut } = c.facts
   out.page = { route, scheme, viewport: spec.label, overflowX, ...(cut && { cutFigures: cut }) }
@@ -997,7 +1020,7 @@ async function capturePage(
   } catch (error) {
     out.scaleError = firstLine(error)
   }
-  const usable = c.facts.anchors.filter((n) => slug(n) !== '' && n !== PAGE_ANCHOR)
+  const usable = c.facts.anchors.filter((n) => slug(n) !== '' && !isPageShot(n))
   c.facts.anchors = usable
   const first = scheme === 'light' && spec === input.viewports[0]
   if (input.site === 'detect' && first)
@@ -1009,8 +1032,10 @@ async function capturePage(
     input.log(
       `[shot] ${route}: ${c.facts.capped} more sibling cards are not cropped (six per grid); the full-page shot holds them`,
     )
-  if (input.states.includes('rest'))
+  if (input.states.includes('rest')) {
+    if (input.landing?.includes(route)) await c.page.evaluate(walkPageInPage, undefined)
     await attempt(c, PAGE_ANCHOR, 'rest', (path) => fullPage(c, path))
+  }
   flagProblems(c)
   for (const name of usable) {
     for (const state of ['rest', 'hover', 'focus', 'keys', 'tooltip'] as const) {
@@ -1031,6 +1056,18 @@ async function capturePage(
       record(c, { name, state: 'rest', status: 'absent', note: 'not rendered at rest' })
   flagProblems(c)
   return out
+}
+
+/** Runs in the page: walks it to the bottom and back, so lazy pictures and scroll reveals are in the full-page shot. */
+export async function walkPageInPage(): Promise<void> {
+  const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms))
+  const step = window.innerHeight
+  for (let top = 0; top < document.documentElement.scrollHeight && top < 40 * step; top += step) {
+    window.scrollTo({ top, behavior: 'instant' })
+    await pause(100)
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' })
+  await pause(300)
 }
 
 /** A fresh context for one scheme × viewport: the scheme is set on the context AND seeded (`data-theme`, the stored choice) before load, and the page is marked as a shot so `shotState` obeys `?shot-state`. */
@@ -1067,7 +1104,7 @@ async function writeSheets(
 ): Promise<void> {
   const targets = new Map<string, { route: string; name: string }>()
   for (const { route, name } of out.shots)
-    if (name !== PAGE_ANCHOR) targets.set(`${route}\0${name}`, { route, name })
+    if (!isPageShot(name)) targets.set(`${route}\0${name}`, { route, name })
   if (targets.size === 0) return
   const context = await input.browser.newContext({
     viewport: { width: 2000, height: 1000 },
@@ -1118,21 +1155,27 @@ export async function capture(
   const contents = new Map<string, string>()
   /** Whether each loaded page was read as a site's: a `detect` round takes the content rubric only when all were. */
   const sites = new Set<boolean>()
+  const origin = new URL(input.base).origin
+  /** Runs `work` on the one page of a fresh context for this scheme × viewport. */
+  const inContext = async (
+    scheme: Scheme,
+    spec: ViewportSpec,
+    work: (page: PwPage) => Promise<void>,
+  ): Promise<void> => {
+    input.apiProblems?.() // a new context starts with a clean queue
+    const { browser, localStorage, cookies } = input
+    const context = await openContext(browser, scheme, spec, localStorage, origin, cookies)
+    try {
+      const page = await context.newPage()
+      page.setDefaultTimeout(NAV_TIMEOUT_MS)
+      await work(page)
+    } finally {
+      await context.close().catch(() => undefined)
+    }
+  }
   for (const scheme of SCHEMES) {
-    for (const spec of input.viewports) {
-      input.apiProblems?.() // a new context starts with a clean queue
-      const origin = new URL(input.base).origin
-      const context = await openContext(
-        input.browser,
-        scheme,
-        spec,
-        input.localStorage,
-        origin,
-        input.cookies,
-      )
-      try {
-        const page = await context.newPage()
-        page.setDefaultTimeout(NAV_TIMEOUT_MS)
+    for (const spec of input.viewports)
+      await inContext(scheme, spec, async (page) => {
         for (const route of input.routes) {
           const done = await capturePage({ page, input, route, scheme, spec })
           if (done.scale) out.scale.push({ route, scheme, viewport: spec.label, ...done.scale })
@@ -1145,10 +1188,13 @@ export async function capture(
           out.anchors.push(...done.c.anchors)
           out.shots.push(...done.c.shots)
         }
-      } finally {
-        await context.close().catch(() => undefined)
-      }
-    }
+      })
+    if (!input.states.includes('rest')) continue
+    for (const spec of foldSpecs(input.viewports))
+      await inContext(scheme, spec, async (page) => {
+        for (const route of input.routes)
+          out.shots.push(...(await captureFold({ page, input, route, scheme, spec })))
+      })
   }
   const same = new Set(contents.values()).size === 1
   if (input.routes.length > 1 && contents.size === new Set(input.routes).size && same)

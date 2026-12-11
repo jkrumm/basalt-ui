@@ -94,6 +94,7 @@ export const COMMAND_OPTIONS: Record<
     'expect-status': { type: 'string', multiple: true },
     wait: { type: 'string' },
     'auto-anchors': { type: 'boolean' },
+    landing: { type: 'string' },
     'api-allow-writes': { type: 'boolean' },
     lint: { type: 'string' },
     facts: { type: 'string' },
@@ -152,7 +153,7 @@ export const USAGE =
   'parts [--json]\n' +
   '  One line per part: name, import specifier, use when. --json prints an array of\n' +
   '  {name, useWhen, neverWhen, instead, import, doc}.\n\n' +
-  'shot <route…> (--base <url> | --dist <dir>) --out <dir> [--states <list>]\n' +
+  'shot <route…> (--base <url> | --dist <dir>) --out <dir> [--states <list>] [--landing <routes>]\n' +
   '  Render routes in Chromium (Playwright from YOUR project: playwright, @playwright/test or playwright-core,\n' +
   '  here or in any workspace package that declares it) and write\n' +
   '  board.html, metrics.json and png/* — every anchor × light/dark × the manifest viewports ×\n' +
@@ -185,7 +186,9 @@ export const USAGE =
   '  each card and table over 120×60 px (else main, section, header, form) on a page with no anchor. Values are never printed or\n' +
   '  written; a redirect, 401/403/404, 5xx or dead API fails every shot of that page unless --expect-status names it. Shots of real data go to the\n' +
   '  reviewer subagent and so to its model provider: point --api at staging or synthetic data when the\n' +
-  "  app holds other people's data. Example:\n" +
+  "  app holds other people's data. [--landing </,/route>] names the pages that sell (default / on a content round):\n" +
+  '  metrics.json records them and the site reviewer scores them by the landing rubric. Each route also gets one first-screen\n' +
+  "  crop per scheme (_fold): 1440x900, and 390x844 for a phone viewport, whatever the round's own sizes. Example:\n" +
   '    basalt-ui shot /overview --dist dist --api /api=https://app.example.com \\\n' +
   '      --local-storage auth-token=@env:APP_TOKEN --header authorization=@env:APP_BEARER --auto-anchors\n\n' +
   'shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir|file.tsx>] [--verdict <file>]\n' +
