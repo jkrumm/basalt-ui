@@ -11,7 +11,7 @@ slots: []
 # siteScript
 
 The inline script the static parts share: `ThemeSwitch` applies and stores the scheme, `SiteCodeBlock`
-copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys. `basaltAstro()`
+copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, and a followed link closes its menu. `basaltAstro()`
 inlines it, after `themeScript()` with the same scheme options, into each built page that renders one of
 those parts, with only the duties that page renders (`parts`, all four by default); a page with none ships
 `themeScript()` alone. The dev server and a site with an adapter inline all four on every page.

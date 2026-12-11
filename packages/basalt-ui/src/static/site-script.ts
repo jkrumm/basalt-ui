@@ -5,7 +5,7 @@
  * `setScheme` contract: `data-theme` on `<html>`, the `basalt:scheme` key) and every switch's
  * `aria-pressed` follows, honouring the same `key`, `attribute` and `cookie` options as `themeScript()`; a `[data-basalt-copy]` button copies the text of its block's `pre` and
  * announces its `data-copied-label`; the header's menus get the arrow keys (Left, Right, mirrored under `dir="rtl"`, Home, End between
- * the items, Down into a panel) and, where the browser has no interest invokers, hover with a short delay; a `[role=tab]` button inside `[data-basalt-tabs]` shows its panel
+ * the items, Down into a panel) and, where the browser has no interest invokers, hover with a short delay; a followed link closes its menu; a `[role=tab]` button inside `[data-basalt-tabs]` shows its panel
  * (click, arrow keys, Home, End) and the head marks the document `data-basalt-js`, so the tabs hide
  * their panels only where a script can show them. Logic is its own copy of `setScheme`; parity is tested.
  */
@@ -25,7 +25,7 @@ const ALL_PARTS: readonly SiteScriptPart[] = ['scheme', 'copy', 'tabs', 'nav']
 
 /**
  * The inline script the static parts share: `ThemeSwitch` applies and stores the scheme, `SiteCodeBlock`
- * copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys. `basaltAstro()`
+ * copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, and a followed link closes its menu. `basaltAstro()`
  * inlines it, after `themeScript()` with the same scheme options, into each built page that renders one of
  * those parts, with only the duties that page renders (`parts`, all four by default); a page with none ships
  * `themeScript()` alone. The dev server and a site with an adapter inline all four on every page.
