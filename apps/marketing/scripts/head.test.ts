@@ -18,10 +18,10 @@ const pages = (): string[] =>
 const iconHrefs = (html: string): string[] =>
   [...html.matchAll(/<link\b[^>]*>/g)]
     .map((match) => match[0])
-    .filter((tag) => /\brel="[^"]*icon[^"]*"/.test(tag))
+    .filter((tag) => /\brel="([^"]*icon[^"]*|manifest)"/.test(tag))
     .map((tag) => /\bhref="([^"]*)"/.exec(tag)?.[1] ?? "");
 
-test.skipIf(unbuilt)("every icon a built page links exists in dist", () => {
+test.skipIf(unbuilt)("every icon and manifest a built page links exists in dist", () => {
   const missing: string[] = [];
   let linked = 0;
   for (const page of pages()) {
