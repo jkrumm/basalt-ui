@@ -1,10 +1,12 @@
-title: "Proof objects for the landing page, captured at build: product pictures, a real lint transcript, true counts"
+title: 'Proof objects for the landing page, captured at build: product pictures, a real lint transcript, true counts'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 100
+issue: 6847
+outcome: done
 facts:
   why: |-
     The page needs evidence and today it has two stat cards. Typed numbers rot, and a drawn transcript would be a lie.
