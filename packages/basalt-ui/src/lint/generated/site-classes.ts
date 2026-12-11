@@ -32,6 +32,7 @@ export const siteClasses = [
   'rounded-ctrl',
   'rounded-inset',
   'shadow-card',
+  'site-band',
   'site-links',
   'site-nav-aside',
   'site-story',

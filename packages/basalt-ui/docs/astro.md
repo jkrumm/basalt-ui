@@ -131,6 +131,7 @@ part in it, for its islands.
 | `SiteComparison` | a versus table: options as columns, traits as rows, a `footnote` slot for the dated sources | nothing |
 | `SiteQuestionList` | questions as data, rendered as `<details>` | the `<details>` element |
 | `SiteCallToAction` | the closing band: heading, line, actions | nothing |
+| `SiteBand` | a section's surface, pattern and padding: `backdrop` `grid`, `dots` or `field`, `tone` `raised`, `inverted` or `brand` | nothing |
 | `SitePhoneFrame` | a flat phone around a product shot or an island: a 390px screen, as tall as its content | nothing |
 | `SiteSplit` | one claim (title, text, points, an action) beside a `media` slot in the wider column; `side`, `bleed` | nothing |
 | `SiteStory`, `SiteStoryStep` | three to five steps; from 64rem the text scrolls and a sticky stage shows the step in view | CSS scroll timelines; without them or under reduced motion the steps stack |

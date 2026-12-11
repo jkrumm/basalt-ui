@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { emitTokensCss, provenanceHeader } from '../tokens/emit'
-import { bridgeEntries, resolveTokens } from '../tokens/table'
+import { bridgeEntries, isPair, resolveTokens } from '../tokens/table'
 import {
   BRIDGE_BREAKPOINTS,
   BRIDGE_COLORS,
@@ -220,7 +220,8 @@ const STATIC_SOURCES = [
 ] as const
 
 /**
- * `tailwind.css` and `static.css` share every generated rule; they differ in their imports. `tailwind.css`
+ * `tailwind.css` and `static.css` share every generated rule but `site-band`, which only the site sheet
+ * carries; they differ in their imports. `tailwind.css`
  * carries basalt's own `@font-face` faces and the app's base rules (`base.css`, hand-written and
  * layered by itself, so it is imported without `layer()`); `static.css` leaves the faces to the host (the Astro
  * Fonts API through `basalt-ui/astro`), adds the prose sheet and the `@source` lines of the
@@ -340,6 +341,8 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     link +
     cardEdge +
     siteUtilities +
+    // Only a site draws a band; an app's sheet stays inside its size ceiling without it.
+    (variant === 'static' ? siteBand() : '') +
     rootPaint +
     base +
     hanUtilities +
@@ -464,6 +467,108 @@ function siteStory(): string {
     '          & > :last-child {\n            animation-fill-mode: forwards;\n          }\n' +
     '        }\n      }\n    }\n  }\n}\n' +
     '@keyframes basalt-story-stage {\n  from,\n  to {\n    visibility: visible;\n  }\n}\n'
+  )
+}
+
+const bandBrand = (ink: string, share: number): string =>
+  `color-mix(in srgb, var(--basalt-brand-fill) ${share}%, ${ink})`
+
+const bandFaded = (name: string, share: number): string =>
+  `      --basalt-${name}: color-mix(in srgb, var(--basalt-brand-band-ink) ${share}%, transparent);\n`
+
+/**
+ * `SiteBand`'s tokens for the other scheme, from the shipped table. A literal both schemes share is
+ * inherited, so an accent still reaches it; a mix over another token resolves where it is declared,
+ * so it is declared again here. `brand` is mixed from `brand-fill`, which every accent sets.
+ */
+function bandSchemes(): Record<'both' | 'light' | 'dark', string> {
+  const side = { both: '', light: '', dark: '' }
+  for (const { def, value } of resolveTokens()) {
+    if (!isPair(value)) continue
+    const line = (v: string): string => `    --basalt-${def.name}: ${v};\n`
+    if (def.name === 'brand') {
+      side.light += line(bandBrand('black', 80))
+      side.dark += line(bandBrand('white', 50))
+    } else if (value.light !== value.dark) {
+      side.light += line(value.light)
+      side.dark += line(value.dark)
+    } else if (value.light.includes('var(')) {
+      side.both += line(value.light)
+    }
+  }
+  return side
+}
+
+const BAND_PATTERNS = {
+  grid: `    background-image:\n      linear-gradient(to right, var(--basalt-grid) 1px, transparent 1px),\n      linear-gradient(var(--basalt-grid) 1px, transparent 1px);\n    background-size: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 12);\n    mask: linear-gradient(black, transparent 70%);\n`,
+  dots: `    background-image: radial-gradient(circle, var(--basalt-dim-bar) 1px, transparent 1.5px);\n    background-size: calc(var(--basalt-space) * 5) calc(var(--basalt-space) * 5);\n    mask: linear-gradient(black, transparent 70%);\n`,
+  // Under the faint ink 4.5:1 holds up to this share (`static-band.layout.test.ts`).
+  field: `    background-image: linear-gradient(\n      transparent 30%,\n      color-mix(in srgb, var(--basalt-brand-fill) 7%, transparent)\n    );\n`,
+} as const
+
+/**
+ * `SiteBand`: the section's own padding (the blocks inside drop theirs), a pattern on `::before`
+ * and a tone as token overrides. `inverted` and `brand` are screen only, so paper stays light.
+ */
+function siteBand(): string {
+  const scheme = bandSchemes()
+  const inverted = "&[data-tone='inverted']"
+  const light = `    color-scheme: light;\n${scheme.light}`
+  const onFill = [
+    'ink',
+    'ink-muted',
+    'ink-faint',
+    'brand',
+    'brand-fill',
+    'good',
+    'warn',
+    'bad',
+    'info',
+  ]
+    .map((name) => `      --basalt-${name}: var(--basalt-brand-band-ink);\n`)
+    .join('')
+  // The surfaces are the fill itself: a lighter or darker one costs contrast under one of the two
+  // inks a retuned accent can take (white or near black). Their border and edge still draw them.
+  const surfaces = ['canvas', 'card', 'card-face', 'inset', 'field', 'raised', 'segment']
+    .map((name) => `      --basalt-${name}: var(--basalt-brand-band-fill);\n`)
+    .join('')
+  return (
+    '@utility site-band {\n' +
+    // One literal: a bare declaration line reads as a sentence to `messages.literals`.
+    '  --basalt-surface: var(--basalt-canvas);\n  position: relative;\n  isolation: isolate;\n' +
+    '  padding-block: clamp(calc(var(--basalt-space) * 12), 8vw, calc(var(--basalt-space) * 32));\n' +
+    '  background-color: var(--basalt-surface);\n  color: var(--basalt-ink);\n' +
+    // The blocks are sections; `SitePhoneFrame` is a div whose own div is the screen.
+    "  & > section[data-slot^='site-'] > div {\n    padding-block: 0;\n  }\n" +
+    // The closing block is a band of its own: inside one it gives up its surface and rules.
+    "  & > [data-slot='site-call-to-action'] {\n    border: 0;\n    background-color: transparent;\n  }\n" +
+    '  & > * + * {\n    margin-block-start: calc(var(--basalt-space) * 16);\n  }\n' +
+    "  &[data-tone='raised'] {\n    --basalt-surface: var(--basalt-raised);\n  }\n" +
+    // The product is the last child and the field ends with it.
+    "  &[data-backdrop='field'] {\n    padding-block-end: 0;\n  }\n" +
+    "  &:not([data-backdrop='none'])::before {\n    content: '';\n    position: absolute;\n    inset: 0;\n    z-index: -1;\n    pointer-events: none;\n  }\n" +
+    Object.entries(BAND_PATTERNS)
+      .map(([name, body]) => `  &[data-backdrop='${name}']::before {\n${body}  }\n`)
+      .join('') +
+    '  @media print, (forced-colors: active) {\n    &::before {\n      display: none;\n    }\n  }\n' +
+    '  @media screen {\n' +
+    `    ${inverted} {\n    color-scheme: dark;\n${scheme.both}${scheme.dark}    }\n` +
+    `    :root[data-theme='dark'] ${inverted} {\n${light}    }\n` +
+    `    @media (prefers-color-scheme: dark) {\n    :root:not([data-theme]) ${inverted} {\n${light}    }\n    }\n` +
+    "    &[data-tone='brand'] {\n      --basalt-brand-band-fill: var(--basalt-brand-fill);\n      --basalt-brand-band-ink: var(--basalt-on-brand);\n" +
+    '      --basalt-grid: color-mix(in srgb, var(--basalt-brand-band-ink) 14%, transparent);\n' +
+    bandFaded('dim-bar', 30) +
+    '      background-color: var(--basalt-brand-band-fill);\n      color: var(--basalt-brand-band-ink);\n    }\n' +
+    // On the children: the band itself still needs the fill and its ink.
+    "    &[data-tone='brand'] > * {\n" +
+    '      --basalt-surface: var(--basalt-brand-band-fill);\n' +
+    '      --basalt-on-brand: var(--basalt-brand-band-fill);\n' +
+    onFill +
+    surfaces +
+    bandFaded('hairline', 30) +
+    bandFaded('input', 60) +
+    '      --basalt-hover: color-mix(in srgb, black 10%, transparent);\n' +
+    '    }\n  }\n}\n'
   )
 }
 
