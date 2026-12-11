@@ -138,8 +138,8 @@ part in it, for its islands.
 | `SiteWindow` | a flat browser or app window around a product shot or an island, with an optional bar and a faded bottom edge | nothing |
 
 Actions are data, `{ href, label, primary? }`, at most one `primary` in a row. A slot takes an island
-too: an island inside a static block's slot hydrates on its own. `SiteHead` writes an article's structured data and
-nothing else does; the question list's array is the source for your own:
+too: an island inside a static block's slot hydrates on its own. No part and no `SiteHead` prop writes an
+`FAQPage` (Google ended the FAQ rich result in 2026); for another reader, the question list's array is the source for your own:
 
 ```astro
 ---
@@ -355,7 +355,7 @@ The picture's colors are the token sheet's, read from `basalt-ui tokens:css --fo
 ### The head
 
 `SiteHead.astro` is the document head: charset, viewport, `color-scheme`, title, description, canonical, Open
-Graph, the Twitter card and, with `type="article"`, the article tags and a JSON-LD `Article`. Every value is a prop.
+Graph, the Twitter card, the icon links, the `theme-color` pair, the Dark Reader lock and JSON-LD. Every value is a prop.
 
 ```astro
 ---
@@ -380,8 +380,20 @@ hyphenation (the `init` layout takes it as the `lang` prop).
 <SiteHead title="Setup | Docs" description="Install it."
   alternates={{ en: '/setup/', de: '/de/setup/', 'x-default': '/setup/' }} />
 ```
-A `<slot />` takes tags of your own (the icon, an analytics script). The favicon, fonts and analytics stay
-with the layout.
+| Prop | Writes |
+|-|-|
+| `icons={{ ico, svg, appleTouch, manifest }}` | one `<link>` per path you pass; the files are yours, in `public/` |
+| `themeColor` | `theme-color` for each system scheme: basalt's canvas, your `{ light, dark }` (a sheet with another `--neutral`), or `false` |
+| `darkReaderLock` | `<meta name="darkreader-lock">`, on unless `false`: the page has its own dark scheme |
+| `image={{ src, alt, width, height, type }}` | `og:image` with its size and type; the type follows the extension, and an imported image brings its size |
+| `alternates` | the `hreflang` links and an `og:locale:alternate` for each other language |
+| `breadcrumbs={[{ label, href }]}` | a JSON-LD `BreadcrumbList`, root first, the page itself last |
+| `site={{ name, type, … }}` | JSON-LD `WebSite` plus `Organization` (default, with `logo`) or `SoftwareApplication`; pass it on the home page |
+
+A page that search engines may index, built without an `image`, or an article without an author `url` or a
+`modified` date, prints one warning in the build, naming what it lacks.
+
+A `<slot />` takes tags of your own (an analytics script). Fonts and analytics stay with the layout.
 
 ### Code colors
 

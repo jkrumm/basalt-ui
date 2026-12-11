@@ -34,7 +34,7 @@ Keep every label in `src/lib/site.ts` and pass it as props. Pass a node to a par
 
 ## The head
 
-The `init` layout holds `<BasaltFonts />` and `<SiteHead />`; set `dir="rtl"` there if right-to-left. Pages pass `title` and `description`; a translation also `lang` and `alternates` (hreflang). A page's own head tags (favicon, analytics) go in `<Fragment slot="head">`. `<SiteHead />` writes the canonical URL (from `site`), Open Graph, the Twitter card and, with `type="article"`, the article's JSON-LD. Fenced code takes `markdown.shikiConfig: basaltShiki` (`docs/astro.md`, Code colors).
+The `init` layout holds `<BasaltFonts />` and `<SiteHead />`; set `dir="rtl"` there if right-to-left. Pages pass `title` and `description`; a translation also `lang` and `alternates` (hreflang). A page's own head tags (analytics) go in `<Fragment slot="head">`. `<SiteHead />` writes the canonical URL (from `site`), Open Graph, the Twitter card, `icons`, theme color, JSON-LD (article, `breadcrumbs`, `site`). Fenced code takes `markdown.shikiConfig: basaltShiki` (`docs/astro.md`, Code colors).
 
 ## Verify
 

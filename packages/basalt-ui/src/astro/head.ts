@@ -1,10 +1,35 @@
 /**
  * The tags `SiteHead.astro` writes, computed apart from Astro so a test can read them: the title,
- * the canonical URL, Open Graph, the Twitter card and, for an article, its JSON-LD.
+ * the canonical URL, Open Graph, the Twitter card, the icons and browser chrome color, and the JSON-LD
+ * of an article, a breadcrumb trail and the site.
  */
+import { deriveV3 } from '../tokens/derive'
 
 /** One author of an article: a name, or a name with the page that speaks for them. */
 export type SiteHeadAuthor = string | { name: string; url?: string }
+
+/** The social picture. `width` and `height` in pixels; `type` is read from the file's extension when left out. */
+type SiteHeadImage = { src: string; alt?: string; width?: number; height?: number; type?: string }
+
+/** One step of the trail to this page. The shape of a `SiteLink`; the last step may leave out `href`. */
+type SiteHeadBreadcrumb = { label: string; href?: string }
+
+/** The site itself: a `WebSite` object, and who or what stands behind it. */
+type SiteHeadSite = {
+  name: string
+  /** The site's root. Default: `site` in `astro.config`. */
+  url?: string | URL
+  description?: string
+  /** Pages that are the same thing elsewhere (a repository, a package registry). */
+  sameAs?: readonly string[]
+} & (
+  | {
+      type?: 'Organization'
+      /** Absolute, or a path resolved against `site`. */
+      logo?: string
+    }
+  | { type: 'SoftwareApplication'; applicationCategory?: string; operatingSystem?: string }
+)
 
 export type SiteHeadProps = {
   /** The page title: the `<title>`, `og:title` and the article headline. Your words, suffix included. */
@@ -15,8 +40,8 @@ export type SiteHeadProps = {
   headline?: string
   /** The page's canonical URL: absolute, or a path resolved against `site`. Default: this page on `site`; none without a `site`. */
   canonical?: string | URL
-  /** The social picture: absolute, or a path resolved against `site`. */
-  image?: string | { src: string; alt?: string }
+  /** The social picture: absolute, or a path resolved against `site`. An imported image works as it is. */
+  image?: string | SiteHeadImage
   /** `'article'` adds the article tags and the JSON-LD block. Default `'website'`. */
   type?: 'website' | 'article'
   /** The site's name (`og:site_name`). */
@@ -43,22 +68,36 @@ export type SiteHeadProps = {
   card?: 'summary' | 'summary_large_image'
   /** The site's Twitter handle (`@name`). */
   twitterSite?: string
+  /** The icon files, as paths the browser loads them from. */
+  icons?: { svg?: string; ico?: string; appleTouch?: string; manifest?: string }
+  /** The browser chrome color per system scheme. Default: basalt's canvas; `false` writes none. */
+  themeColor?: false | { light: string; dark: string }
+  /** Tells the Dark Reader extension to leave the page alone, which has its own dark scheme. Default `true`. */
+  darkReaderLock?: boolean
+  /** The trail to this page, from the root to the page itself: a JSON-LD `BreadcrumbList`. */
+  breadcrumbs?: readonly SiteHeadBreadcrumb[]
+  /** Adds the JSON-LD `WebSite` and `Organization` or `SoftwareApplication`. Pass it on the home page. */
+  site?: SiteHeadSite
 }
 
 /** Where the page lives: Astro's `Astro.site` and `Astro.url.pathname`. */
 export type SiteHeadPage = { site?: URL | undefined; pathname: string }
 
-/** One `<meta>` the head writes: `name` or `property`, and its content. */
-export type SiteHeadMeta = { name?: string; property?: string; content: string }
+/** One `<meta>` the head writes: `name` or `property`, and its content (none for a flag). */
+export type SiteHeadMeta = { name?: string; property?: string; media?: string; content?: string }
 
 export type SiteHeadTags = {
   title: string
   canonical: string | null
   /** The `hreflang` links; a path without a `site` writes none. */
   alternates: { hreflang: string; href: string }[]
+  /** The icon and manifest links. */
+  links: { rel: string; href: string; type?: string; sizes?: string }[]
   meta: SiteHeadMeta[]
-  /** The article's schema.org object, or `null` for a page that is not an article. */
-  jsonLd: Record<string, unknown> | null
+  /** The schema.org objects, one script each. */
+  jsonLd: Record<string, unknown>[]
+  /** What an indexed page leaves out that search results and share cards read, or `null`. */
+  warning: string | null
 }
 
 function resolveUrl(value: string | URL, site: URL | undefined): string | null {
@@ -71,6 +110,47 @@ const iso = (value: Date | string): string => (value instanceof Date ? value.toI
 
 const authorName = (a: SiteHeadAuthor): string => (typeof a === 'string' ? a : a.name)
 
+const IMAGE_TYPES: Readonly<Record<string, string>> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+}
+
+const imageType = (url: string): string | undefined =>
+  IMAGE_TYPES[/\.([a-z]+)(?:[?#]|$)/i.exec(url)?.[1]?.toLowerCase() ?? '']
+
+/** `de` or `pt-BR` as Open Graph writes a locale (`de_DE`, `pt_BR`); `null` for `x-default`. */
+function ogLocale(hreflang: string): string | null {
+  if (!/^[a-z]{2,3}(-[a-z]{4})?(-([a-z]{2}|\d{3}))?$/i.test(hreflang)) return null
+  const { language, region } = new Intl.Locale(hreflang).maximize()
+  return region === undefined ? null : `${language}_${region}`
+}
+
+/** The canvas of the default palette, derived once. */
+let canvas: { light: string; dark: string } | undefined
+
+function themeColorMeta(themeColor: SiteHeadProps['themeColor']): SiteHeadMeta[] {
+  if (themeColor === false) return []
+  const pair = themeColor ?? (canvas ??= deriveV3().colors.canvas)
+  return (['light', 'dark'] as const).map((scheme) => ({
+    name: 'theme-color',
+    media: `(prefers-color-scheme: ${scheme})`,
+    content: pair[scheme],
+  }))
+}
+
+function iconLinks(icons: SiteHeadProps['icons']): SiteHeadTags['links'] {
+  const links: SiteHeadTags['links'] = []
+  if (icons?.ico !== undefined) links.push({ rel: 'icon', href: icons.ico, sizes: '32x32' })
+  if (icons?.svg !== undefined) links.push({ rel: 'icon', href: icons.svg, type: 'image/svg+xml' })
+  if (icons?.appleTouch !== undefined)
+    links.push({ rel: 'apple-touch-icon', href: icons.appleTouch })
+  if (icons?.manifest !== undefined) links.push({ rel: 'manifest', href: icons.manifest })
+  return links
+}
+
 /** The tags a page's head carries, from its props and where it lives. */
 export function siteHeadTags(props: SiteHeadProps, page: SiteHeadPage): SiteHeadTags {
   const type = props.type ?? 'website'
@@ -79,7 +159,11 @@ export function siteHeadTags(props: SiteHeadProps, page: SiteHeadPage): SiteHead
     props.image === undefined
       ? null
       : resolveUrl(typeof props.image === 'string' ? props.image : props.image.src, page.site)
-  const imageAlt = typeof props.image === 'object' ? props.image.alt : undefined
+  const picture = typeof props.image === 'object' ? props.image : undefined
+  const alternates = Object.entries(props.alternates ?? {}).flatMap(([hreflang, value]) => {
+    const href = resolveUrl(value, page.site)
+    return href === null ? [] : [{ hreflang, href }]
+  })
   const meta: SiteHeadMeta[] = [
     { name: 'description', content: props.description },
     { property: 'og:type', content: type },
@@ -96,14 +180,27 @@ export function siteHeadTags(props: SiteHeadProps, page: SiteHeadPage): SiteHead
   if (canonical !== null) meta.push({ property: 'og:url', content: canonical })
   if (props.siteName !== undefined) meta.push({ property: 'og:site_name', content: props.siteName })
   if (props.locale !== undefined) meta.push({ property: 'og:locale', content: props.locale })
+  const otherLocales = new Set(
+    alternates.flatMap(({ hreflang, href }) => {
+      const locale = href === canonical ? null : ogLocale(hreflang)
+      return locale === null || locale === props.locale ? [] : [locale]
+    }),
+  )
+  for (const content of otherLocales) meta.push({ property: 'og:locale:alternate', content })
   if (props.twitterSite !== undefined)
     meta.push({ name: 'twitter:site', content: props.twitterSite })
   if (image !== null) {
     meta.push({ property: 'og:image', content: image }, { name: 'twitter:image', content: image })
-    if (imageAlt !== undefined)
+    if (picture?.width !== undefined)
+      meta.push({ property: 'og:image:width', content: String(picture.width) })
+    if (picture?.height !== undefined)
+      meta.push({ property: 'og:image:height', content: String(picture.height) })
+    const mime = picture?.type ?? imageType(image)
+    if (mime !== undefined) meta.push({ property: 'og:image:type', content: mime })
+    if (picture?.alt !== undefined)
       meta.push(
-        { property: 'og:image:alt', content: imageAlt },
-        { name: 'twitter:image:alt', content: imageAlt },
+        { property: 'og:image:alt', content: picture.alt },
+        { name: 'twitter:image:alt', content: picture.alt },
       )
   }
   if (type === 'article') {
@@ -115,16 +212,81 @@ export function siteHeadTags(props: SiteHeadProps, page: SiteHeadPage): SiteHead
       meta.push({ property: 'article:author', content: authorName(author) })
     for (const tag of props.tags ?? []) meta.push({ property: 'article:tag', content: tag })
   }
+  if (props.darkReaderLock !== false) meta.push({ name: 'darkreader-lock' })
+  meta.push(...themeColorMeta(props.themeColor))
+  const jsonLd = type === 'article' ? [articleJsonLd(props, canonical, image)] : []
+  if (props.breadcrumbs !== undefined && props.breadcrumbs.length > 0)
+    jsonLd.push(breadcrumbJsonLd(props.breadcrumbs, page.site))
+  if (props.site !== undefined) jsonLd.push(...siteJsonLd(props.site, page.site))
   return {
     title: props.title,
     canonical,
-    alternates: Object.entries(props.alternates ?? {}).flatMap(([hreflang, value]) => {
-      const href = resolveUrl(value, page.site)
-      return href === null ? [] : [{ hreflang, href }]
-    }),
+    alternates,
+    links: iconLinks(props.icons),
     meta,
-    jsonLd: type === 'article' ? articleJsonLd(props, canonical, image) : null,
+    jsonLd,
+    warning: headWarning(props, image),
   }
+}
+
+function headWarning(props: SiteHeadProps, image: string | null): string | null {
+  if (props.noindex === true) return null
+  const gaps: string[] = []
+  if (image === null) gaps.push('no `image`')
+  if (props.type === 'article') {
+    if (!(props.authors ?? []).some((a) => typeof a === 'object' && a.url !== undefined))
+      gaps.push('no author `url`')
+    if (props.modified === undefined) gaps.push('no `modified` date')
+  }
+  return gaps.length === 0 ? null : gaps.join(', ')
+}
+
+function breadcrumbJsonLd(
+  steps: readonly SiteHeadBreadcrumb[],
+  site: URL | undefined,
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: steps.map((step, i) => {
+      const item = step.href === undefined ? null : resolveUrl(step.href, site)
+      return {
+        '@type': 'ListItem',
+        position: i + 1,
+        name: step.label,
+        ...(item !== null && { item }),
+      }
+    }),
+  }
+}
+
+function siteJsonLd(about: SiteHeadSite, site: URL | undefined): Record<string, unknown>[] {
+  const url = resolveUrl(about.url ?? '/', site)
+  const common = {
+    '@context': 'https://schema.org',
+    name: about.name,
+    ...(url !== null && { url }),
+  }
+  const logo =
+    about.type === 'SoftwareApplication' || about.logo === undefined
+      ? null
+      : resolveUrl(about.logo, site)
+  return [
+    { ...common, '@type': 'WebSite' },
+    {
+      ...common,
+      '@type': about.type ?? 'Organization',
+      ...(about.description !== undefined && { description: about.description }),
+      ...(about.sameAs !== undefined && { sameAs: about.sameAs }),
+      ...(logo !== null && { logo }),
+      ...(about.type === 'SoftwareApplication' && {
+        ...(about.applicationCategory !== undefined && {
+          applicationCategory: about.applicationCategory,
+        }),
+        ...(about.operatingSystem !== undefined && { operatingSystem: about.operatingSystem }),
+      }),
+    },
+  ]
 }
 
 function articleJsonLd(
