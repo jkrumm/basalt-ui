@@ -76,3 +76,10 @@ OpenCode 2 has no end-of-turn check, so there the agent runs the lint itself:
 hook reports a seeded mistake. `sync --check` fails when a managed file differs from the installed version;
 `sync` rewrites them after an upgrade. `./node_modules/.bin/basalt-ui remove` takes the agent layer out
 again and keeps the app.
+
+## Agent Skills discovery
+
+The skills basalt-ui ships are also published for agents that find skills over HTTP: the index is at
+`/.well-known/agent-skills/index.json` on basalt-ui.com, following the Agent Skills Discovery draft (0.2.0).
+Each entry names a `SKILL.md`, or a `.tar.gz` of its directory when the skill has supporting files, with the
+`sha256` digest of that file.
