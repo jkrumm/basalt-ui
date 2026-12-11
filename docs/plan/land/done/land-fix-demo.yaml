@@ -1,10 +1,12 @@
-title: "The playground is public at basalt-ui.com/demo"
+title: 'The playground is public at basalt-ui.com/demo'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 60
+issue: 6833
+outcome: done
 facts:
   why: |-
     There is no live demo: /demo and /playground answer 404 and no subdomain resolves, so no page can prove the app side. The playground is a static Vite app with no backend.
