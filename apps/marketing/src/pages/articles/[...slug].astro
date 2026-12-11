@@ -1,0 +1,81 @@
+---
+// The article recipe: an MDX file of the `articles` collection in `SiteArticle`, with the breadcrumb, the
+// author's page, both dates and a related list; the Article and BreadcrumbList data come from the layout.
+import { getCollection, render } from 'astro:content'
+import Chart from 'basalt-ui/astro/mdx/Chart.astro'
+import DataTable from 'basalt-ui/astro/mdx/DataTable.astro'
+import { SiteArticle, siteMdxComponents } from 'basalt-ui/static'
+import Layout from '../../layouts/Layout.astro'
+import { ARTICLE_LABELS, AUTHOR, articleHref, changed, loadArticles } from '../../lib/articles'
+import { LABELS, day, readingMinutes } from '../../lib/site'
+
+export async function getStaticPaths() {
+  const articles = await loadArticles()
+  const guides = (await getCollection('guides')).toSorted((a, b) => a.data.order - b.data.order)
+  return articles.map((entry) => {
+    // Other articles first, then the guides, three in all.
+    const related = [
+      ...articles
+        .filter((a) => a.id !== entry.id)
+        .map((a) => ({ href: articleHref(a), title: a.data.title, description: a.data.description, date: a.data.date })),
+      ...guides.map((g) => ({
+        href: `/guides/${g.id}`,
+        title: g.data.title,
+        description: g.data.description,
+        date: g.data.date,
+      })),
+    ].slice(0, 3)
+    return { params: { slug: entry.id }, props: { entry, related } }
+  })
+}
+
+const { entry, related } = Astro.props
+const { Content, headings } = await render(entry)
+const components = {
+  ...siteMdxComponents({ copyLabel: LABELS.copy, copiedLabel: LABELS.copied }),
+  Chart,
+  DataTable,
+}
+const toc = headings.map((h) => ({ id: h.slug, label: h.text, level: h.depth }))
+const edited = entry.data.updated !== undefined
+---
+
+<Layout
+  title={`${entry.data.title} | Basalt UI`}
+  headline={entry.data.title}
+  description={entry.data.description}
+  type="article"
+  published={entry.data.date}
+  modified={changed(entry)}
+  authors={[AUTHOR]}
+  tags={entry.data.tags}
+  breadcrumbs={[
+    { label: LABELS.home, href: '/' },
+    { label: ARTICLE_LABELS.articles, href: '/articles/' },
+    { label: entry.data.title },
+  ]}
+>
+  <SiteArticle
+    title={entry.data.title}
+    description={entry.data.description}
+    breadcrumb={[
+      { label: LABELS.home, href: '/' },
+      { label: ARTICLE_LABELS.articles, href: '/articles/' },
+      { label: entry.data.title, href: articleHref(entry), current: true },
+    ]}
+    breadcrumbLabel={ARTICLE_LABELS.breadcrumb}
+    author={{ name: AUTHOR.name, href: AUTHOR.url }}
+    modified={edited ? { date: entry.data.updated!, label: ARTICLE_LABELS.updated } : undefined}
+    related={related.length > 0 ? related : undefined}
+    relatedLabel={ARTICLE_LABELS.related}
+    toc={toc}
+    tocLabel={LABELS.toc}
+  >
+    <Fragment slot="meta">
+      <time datetime={entry.data.date.toISOString().slice(0, 10)}>{day(entry.data.date)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{readingMinutes(entry.body)} min read</span>
+    </Fragment>
+    <Content components={components} />
+  </SiteArticle>
+</Layout>

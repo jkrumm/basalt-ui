@@ -1,0 +1,20 @@
+---
+// The article list recipe: the collection with the featured article first, drawn as cards with the share
+// image of each page as its cover.
+import { SitePostList } from 'basalt-ui/static'
+import Layout from '../../layouts/Layout.astro'
+import { ARTICLE_LABELS, articlePost, loadArticles } from '../../lib/articles'
+
+const articles = await loadArticles()
+---
+
+<Layout
+  title="Articles | Basalt UI"
+  description="Measured notes on building content sites with basalt-ui: what each part costs, and what a page can do without a script."
+  breadcrumbs={[{ label: 'Home', href: '/' }, { label: ARTICLE_LABELS.articles }]}
+>
+  <div class="mx-auto max-w-5xl px-4 py-10 @regular:px-6 @wide:py-14">
+    <h1 class="mb-8 font-head text-display font-semibold text-balance">{ARTICLE_LABELS.articles}</h1>
+    <SitePostList label={ARTICLE_LABELS.articles} layout="cards" featured posts={articles.map(articlePost)} />
+  </div>
+</Layout>

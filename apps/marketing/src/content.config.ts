@@ -21,4 +21,17 @@ export const collections = {
       order: z.number(),
     }),
   }),
+  // One MDX file per article (src/articles/<slug>.mdx). `featured` puts it first on /articles; `updated` is the
+  // lastmod of its sitemap entry and the feed's newest date.
+  articles: defineCollection({
+    loader: glob({ pattern: "*.mdx", base: "./src/articles" }),
+    schema: z.object({
+      title: z.string(),
+      description: z.string(),
+      date: z.coerce.date(),
+      updated: z.coerce.date().optional(),
+      featured: z.boolean().default(false),
+      tags: z.array(z.string()).default([]),
+    }),
+  }),
 };

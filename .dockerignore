@@ -3,7 +3,7 @@
 #
 # apps/marketing/Dockerfile COPYs: package.json, bun.lock, tsconfig{,.base}.json,
 # apps/{marketing,playground,expression,playground-astro}/package.json, the packages/basalt-ui tree (built
-# in the image) and the apps/playground and apps/marketing trees. Every pattern below is either untracked-and-generated
+# in the image), the apps/playground and apps/marketing trees and docs/v3/verdicts/astro-matrix.json. Every pattern below is either untracked-and-generated
 # or provably unreferenced by those COPYs.
 
 # Dependencies (reinstalled in the builder stage)

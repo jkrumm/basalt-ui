@@ -4,7 +4,7 @@
  * JavaScript it loads (gzip, with its static imports), its islands, the inline head scripts and its
  * stylesheets (gzip); the cost of the React runtime the first island brings and of each further
  * island's own chunk; with `--browser`, LCP and CLS on three page types in a headless Chrome, and the
- * layout shift of every guide, of /charts and of / at 1440 and 390 px (`guideCls`, held at 0).
+ * layout shift of every guide and article, of /charts and of / at 1440 and 390 px (`guideCls`, held at 0).
  *
  *   bun apps/marketing/scripts/measure.ts            # print the numbers
  *   bun apps/marketing/scripts/measure.ts --check    # exit 1 when a number exceeds its effective budget
@@ -35,6 +35,7 @@ const SCRIPTED = [
   /^\/404\//,
   /^\/charts\//,
   /^\/guides\/islands-in-mdx\//,
+  /^\/articles\/what-a-static-page-costs\//,
 ];
 
 const gz = (text: string | Buffer): number => gzipSync(text).byteLength;
@@ -268,6 +269,8 @@ const further = (p: PageNumbers | undefined): number =>
   p === undefined ? 0 : p.moduleJsGzip - p.runtimeGzip;
 const islandPage = measured.find((p) => p.route === "/charts/");
 const mdxPage = measured.find((p) => p.route === "/guides/islands-in-mdx/");
+/** The article that carries the same two MDX islands: held to the same ceiling. */
+const articlePage = measured.find((p) => p.route === "/articles/what-a-static-page-costs/");
 const landingPage = measured.find((p) => p.route === "/lab/before/");
 if (islandPage === undefined || mdxPage === undefined || landingPage === undefined) {
   console.error(
@@ -280,7 +283,7 @@ const numbers: SiteBudgets = {
   inlineJsGzip: Math.max(0, ...measured.map((p) => p.inlineJsGzip)),
   reactRuntimeGzip: islandPage?.runtimeGzip ?? 0,
   furtherIslandGzip: further(islandPage),
-  mdxIslandsGzip: further(mdxPage),
+  mdxIslandsGzip: Math.max(further(mdxPage), further(articlePage)),
   landingIslandsGzip: further(landingPage),
   cssGzipPerPage: Math.max(0, ...measured.map((p) => p.cssGzip)),
   lcpMs: 0,
@@ -302,7 +305,11 @@ if (args.has("--browser")) {
     measured
       .map((p) => p.route)
       .filter(
-        (r) => (r.startsWith("/guides/") && r !== "/guides/") || r === "/charts/" || r === "/",
+        (r) =>
+          (r.startsWith("/guides/") && r !== "/guides/") ||
+          (r.startsWith("/articles/") && r !== "/articles/") ||
+          r === "/charts/" ||
+          r === "/",
       ),
   );
   for (const [path, value] of Object.entries(shifts)) console.log(`${path}\tguide CLS ${value}`);

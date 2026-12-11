@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
@@ -5,6 +6,33 @@ import starlight from "@astrojs/starlight";
 import { basaltAstro } from "basalt-ui/astro";
 import { defineConfig } from "astro/config";
 import { guideStaticCode } from "./plugins/guide-static-code.mjs";
+
+/** The day each article last changed (`updated`, else `date`), by slug: the lastmod of its sitemap entry. */
+function articleDays() {
+  const dir = new URL("./src/articles/", import.meta.url);
+  return Object.fromEntries(
+    readdirSync(dir)
+      .filter((name) => name.endsWith(".mdx"))
+      .map((name) => {
+        const front = readFileSync(new URL(name, dir), "utf8").split("---")[1] ?? "";
+        const read = (key) =>
+          new RegExp(`^${key}:\\s*["']?(\\d{4}-\\d{2}-\\d{2})`, "m").exec(front)?.[1];
+        return [name.replace(/\.mdx$/, ""), read("updated") ?? read("date")];
+      }),
+  );
+}
+
+/** Adds `lastmod` to the article list and to each article. */
+function withLastmod(days) {
+  const newest = Object.values(days).toSorted().at(-1);
+  return (item) => {
+    const path = new URL(item.url).pathname;
+    const day = path === "/articles/" ? newest : days[path.replace(/^\/articles\/|\/$/g, "")];
+    if (path.startsWith("/articles/") && day !== undefined)
+      item.lastmod = new Date(day).toISOString();
+    return item;
+  };
+}
 
 export default defineConfig({
   site: "https://basalt-ui.com",
@@ -23,12 +51,19 @@ export default defineConfig({
       crawl: {
         disallow: [],
         llms: { title: "Basalt UI" },
-        twins: { "src/content/docs": "/", "src/guides": "/guides/" },
+        twins: {
+          "src/content/docs": "/",
+          "src/guides": "/guides/",
+          "src/articles": "/articles/",
+        },
       },
     }),
     // Before starlight(), which adds its own unfiltered one when none is listed. The landing
     // variants (/lab) and the demo app (/demo) are not for search engines.
-    sitemap({ filter: (page) => !/^\/(lab|demo)(\/|$)/.test(new URL(page).pathname) }),
+    sitemap({
+      filter: (page) => !/^\/(lab|demo)(\/|$)/.test(new URL(page).pathname),
+      serialize: withLastmod(articleDays()),
+    }),
     starlight({
       title: "Basalt UI",
       description:
