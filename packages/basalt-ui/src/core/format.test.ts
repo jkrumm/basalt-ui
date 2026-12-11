@@ -16,6 +16,24 @@ describe('number, percent, money', () => {
   })
 })
 
+describe('year', () => {
+  const at = new Date('2025-12-31T20:00:00Z')
+
+  test('is the calendar year in the format zone, not the host zone', () => {
+    expect(createFormat({ timeZone: 'UTC' }).year(at)).toBe(2025)
+    expect(createFormat({ timeZone: 'Asia/Tokyo' }).year(at)).toBe(2026)
+    expect(createFormat({ timeZone: 'America/Los_Angeles' }).year(at)).toBe(2025)
+  })
+
+  test('reads the year in Gregorian digits whatever the locale', () => {
+    expect(createFormat({ locale: 'th-TH', timeZone: 'UTC' }).year(at)).toBe(2025)
+  })
+
+  test('a non-finite instant has no year', () => {
+    expect(f.year(Number.NaN)).toBeNaN()
+  })
+})
+
 describe('date, dateTime, time', () => {
   test('styles', () => {
     expect(f.date(AT)).toBe('Sep 2, 2026')
