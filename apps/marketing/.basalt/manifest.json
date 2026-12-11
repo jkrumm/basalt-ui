@@ -8,10 +8,16 @@
   "ejected": {},
   "managed": {
     "repo:.claude/agents/basalt-v3-site-reviewer.md": "91807b36de1292e8e492a232fb615ea73b0f17902b3728b9e37bc19acc48dc12",
-    "repo:.claude/rules/basalt-v3-site.md": "d7a171f510035f174f0930152d283eeffe2d54701830074bb525fdd3a7625792",
+    "repo:.claude/rules/basalt-v3-site.md": "d746d0d49c5f8c34a2cdafaa6c52c9783a6e2254a8adff80f6b95ec6151bc7dd",
     "repo:.claude/rules/basalt-v3-tokens.md": "fbc16a80ac4c80e50ea2c93c3583a50402ee11b15d4a5114da70670aa89b6c27",
-    "repo:.claude/skills/basalt-v3-site/references/content.md": "adb0117134b0eed676f9f50a6b1ae181a68638126955436d7115f3aea1f97baf",
-    "repo:.claude/skills/basalt-v3-site/SKILL.md": "96901a76c0151a640722ad5c61e80e5e23430b623d0be1ea9c720d2f67ca4f9e"
+    "repo:.claude/skills/basalt-v3-landing/references/brief.md": "ee4a2db8daff466c2a2dc5cc1ad299697652c530773cbc9e4726b3ff13a25e10",
+    "repo:.claude/skills/basalt-v3-landing/references/concept.md": "3c06904cfaccc1cc8a583b9a90e44347f179a2c5963393d9e872a02469a5d8e1",
+    "repo:.claude/skills/basalt-v3-landing/references/copy.md": "eff1dd9a9814d64661c26319064b71f2ec57f526c3994fe675423ff4ea75d873",
+    "repo:.claude/skills/basalt-v3-landing/references/critique.md": "62e98fad0c081281654ed31f870e0c617536771aff1a7c6b84c8451e7fbe696b",
+    "repo:.claude/skills/basalt-v3-landing/references/patterns.md": "a5fda8cc63cfa21d2f88900e65a653c09de053c0a7e54dc5d6b6e68630485aa6",
+    "repo:.claude/skills/basalt-v3-landing/SKILL.md": "f9e1fe25f1974fa5a0d7f020ae480d2d8a7a2338858e0f75994d150109a67107",
+    "repo:.claude/skills/basalt-v3-site/references/content.md": "a9c5e3dafde75dbdf132f0378c7b451600ae20f7c7bfa18e622d81236a2dc9f3",
+    "repo:.claude/skills/basalt-v3-site/SKILL.md": "ff742d2ec2ed56806efd07ea4f7bda3c368e0d0fd2a76d2f691fad0ab52e96f6"
   },
   "deepRender": [],
   "authoredContent": [],
