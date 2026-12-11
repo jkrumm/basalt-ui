@@ -32,13 +32,14 @@ export const ARCHIFY_NAMES: ReadonlySet<string> = new Set(Object.keys(ARCHIFY_VA
 
 /**
  * A per-instance input: one part computes it and sets it on its own element for its own classes
- * (`--i`, the stagger index, is also the page's to set). A name a second part reads, or an app
- * may set, is not one.
+ * (`--i`, the stagger index, is also the page's to set, as are `--count` and `--marquee-duration`
+ * of the static motion classes). A name a second part reads, or an app may set, is not one.
  */
 export const INSTANCE_INPUTS: ReadonlySet<string> = new Set([
   '--board-row',
   '--cell',
   '--chart-h',
+  '--count',
   '--dock-w',
   '--facts-gap',
   '--flow-h',
@@ -49,6 +50,7 @@ export const INSTANCE_INPUTS: ReadonlySet<string> = new Set([
   '--grid-h',
   '--h',
   '--i',
+  '--marquee-duration',
   '--page-aside-w',
   '--page-fill-min',
   '--panel-cards',

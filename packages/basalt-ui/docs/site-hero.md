@@ -13,6 +13,7 @@ slots: [site-hero]
 The top of a landing page: eyebrow, title, standfirst, actions and an optional media column.
 The block is its own container: from 64rem the media sits beside the text, below that under it.
 No gradient and no ornament; the media slot carries the picture, and it may hold an island.
+It does not move by itself: the motion classes of a static page are in `basalt-ui docs astro`.
 
 ## Signature
 

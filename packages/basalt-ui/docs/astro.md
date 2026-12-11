@@ -173,9 +173,12 @@ object prop: Astro hands that over as an Astro template and the build fails. Lab
 3. **One `BasaltProvider` per island**, never around the page: islands run isolated from each other,
    so a context cannot span two. Parts that share state live in one island.
 4. **Fonts** through the Astro Fonts API from the integration; the body and heading faces are preloaded, the code face swaps in when used.
-5. **View transitions**: the browser's native cross-document transitions (`@view-transition`) add no
-   JavaScript and are the default. `<ClientRouter />` ships a router, turns on prefetch for every
-   link and needs scripts re-initialised after each navigation: a cost to choose, not a default.
+5. **View transitions**: `static.css` switches on the browser's native cross-document transitions
+   (`@view-transition`), with no JavaScript: a same-origin navigation cross-fades the page body, and
+   `SiteHeader` and `SiteFooter` change in one frame. Keep one of each on a page: two elements with
+   one transition name skip the transition. Reduced motion and a browser without support navigate as
+   before. `<ClientRouter />` stays off: it ships a router, turns on prefetch for every link and
+   needs scripts re-initialised after each navigation.
 6. **Prefetch** is the site's call. basalt never turns it on. Starlight does, for every page; set
    `prefetch: false` in `astro.config` to keep pages without islands at zero JavaScript.
 7. **Measured, not claimed.** basalt-ui.com is held in CI (`apps/marketing/scripts/measure.ts --check
@@ -185,6 +188,27 @@ object prop: Astro hands that over as an Astro template and the build fails. Lab
    Pages without islands ship zero module JavaScript, and guides and `/charts` allow no layout shift
    from late islands at 1440 or 390 px. `bun run measure` in `apps/marketing` prints the measured values.
    Separate unit tests cap the gzipped theme boot at 600 B and the combined head scripts at 2,100 B.
+
+## Motion
+
+Static pages move in CSS alone. Four classes of `static.css`, each costing a page nothing until it
+is used:
+
+| Class | What it does | What it takes |
+|-|-|-|
+| `reveal` | the element fades and rises in as it scrolls into view, done 35% of the way in | nothing |
+| `stagger` | delays an enter preset by the element's place among its siblings, 30 ms a step, never past 400 ms | `animate-enter-item` beside it; `--i` sets the index by hand, and is needed where the browser lacks `sibling-index()` |
+| `count-up` | the number counts up once, on load, over 1.2 s | a whole number: `<span class="count-up" style="--count: 1250">1,250</span>`; a unit goes outside the span |
+| `marquee` | the group scrolls in a loop and pauses on hover and focus | a group and its copy: `<div class="marquee"><ul>…</ul><ul aria-hidden="true">…</ul></div>`; `--marquee-duration` sets the loop, 32 s by default |
+
+- Every start state sits inside `prefers-reduced-motion: no-preference` and an `@supports`, so a reader
+  who asks for less motion, a browser without the feature and `data-motion="reduced"` all get the
+  finished page. A `marquee` without motion wraps its one group; the copy is gone.
+- `reveal` follows the scroll, so it is for what starts below the fold: an element in view at load is
+  already there. Do not add `stagger` to it.
+- `count-up` plays on load, so it is for figures in view then. The real number stays in the text for
+  screen readers and search; the running count has no thousands separator.
+- Links in a `marquee` copy would be reached twice: keep links out of it, or mark the copy `inert` as well.
 
 ## Interactive parts in MDX
 

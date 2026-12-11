@@ -1,0 +1,179 @@
+/**
+ * The static motion contract on the sheet a page loads: whatever hides or moves content sits inside
+ * `prefers-reduced-motion: no-preference` and, for the utilities of `static.css` itself, inside an
+ * `@supports` of the feature that finishes it, so a browser that skips either shows the finished page.
+ * What a browser then does is `tests/layout/static-motion.layout.test.ts`.
+ */
+import { describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
+import { compile } from 'tailwindcss'
+import { generateCss } from '../css/generate'
+
+const CSS_DIR = join(import.meta.dir, '../css')
+const require = createRequire(import.meta.url)
+const TAILWIND = join(dirname(require.resolve('tailwindcss/package.json')), 'index.css')
+
+const CLASSES = [
+  'reveal',
+  'stagger',
+  'count-up',
+  'marquee',
+  'animate-enter-overlay',
+  'animate-enter-item',
+  'animate-enter-card',
+]
+
+const built = await (async () => {
+  const { build } = await compile(generateCss()['static.css'], {
+    base: CSS_DIR,
+    loadStylesheet: async (id) => {
+      const path = id === 'tailwindcss' ? TAILWIND : join(CSS_DIR, id)
+      return { path, base: dirname(path), content: readFileSync(path, 'utf8') }
+    },
+  })
+  return build(CLASSES)
+})()
+
+type Declaration = {
+  readonly path: readonly string[]
+  readonly prop: string
+  readonly value: string
+}
+
+/** Every declaration with the preludes that hold it, and every block prelude. */
+function parse(css: string): { declarations: Declaration[]; preludes: string[][] } {
+  const declarations: Declaration[] = []
+  const preludes: string[][] = []
+  const path: string[] = []
+  const flush = (text: string): void => {
+    const at = text.indexOf(':')
+    if (at > 0 && !text.startsWith('@')) {
+      declarations.push({
+        path: [...path],
+        prop: text.slice(0, at).trim(),
+        value: text.slice(at + 1).trim(),
+      })
+    }
+  }
+  let buffer = ''
+  let quote = ''
+  let depth = 0
+  for (const char of css.replace(/\/\*[\s\S]*?\*\//g, '')) {
+    if (quote !== '') {
+      if (char === quote) quote = ''
+      buffer += char
+    } else if (char === '"' || char === "'") {
+      quote = char
+      buffer += char
+    } else if (char === '(' || char === ')') {
+      depth += char === '(' ? 1 : -1
+      buffer += char
+    } else if (char === '{' && depth === 0) {
+      path.push(buffer.trim().replace(/\s+/g, ' '))
+      preludes.push([...path])
+      buffer = ''
+    } else if (char === '}' && depth === 0) {
+      flush(buffer.trim())
+      path.pop()
+      buffer = ''
+    } else if (char === ';' && depth === 0) {
+      flush(buffer.trim())
+      buffer = ''
+    } else {
+      buffer += char
+    }
+  }
+  return { declarations, preludes }
+}
+
+const HIDES: Readonly<Record<string, RegExp>> = {
+  opacity: /^0?\.?\d*$/,
+  visibility: /hidden/,
+  display: /none/,
+  'content-visibility': /hidden/,
+  overflow: /hidden|clip/,
+  '-webkit-text-fill-color': /transparent/,
+  transform: /translate|scale/,
+  translate: /./,
+  'clip-path': /./,
+}
+const hides = ({ prop, value }: Declaration): boolean =>
+  (HIDES[prop]?.test(value) ?? false) && !(prop === 'opacity' && Number(value) >= 1)
+
+const noPreference = (path: readonly string[]): boolean =>
+  path.some((p) => p.startsWith('@media') && p.includes('prefers-reduced-motion: no-preference'))
+const supported = (path: readonly string[]): boolean => path.some((p) => p.startsWith('@supports'))
+const UTILITY = /\.(reveal|count-up|marquee)\b/
+const MOTION_FRAMES = /^basalt-(enter-|count|marquee)/
+
+/** What would show a hidden or half-built page to a browser that runs no motion. */
+function violations(css: string): string[] {
+  const { declarations, preludes } = parse(css)
+  const out: string[] = []
+  const report = (path: readonly string[], what: string): number =>
+    out.push(`${path.join(' > ')} { ${what} }`)
+  for (const declaration of declarations) {
+    const { path, prop, value } = declaration
+    const frames = path.find((p) => p.startsWith('@keyframes'))?.split(' ')[1]
+    const line = `${prop}: ${value}`
+    if (frames !== undefined) {
+      if (MOTION_FRAMES.test(frames) && !noPreference(path)) report(path, line)
+      continue
+    }
+    const guarded = noPreference(path) && supported(path)
+    if (path.some((p) => UTILITY.test(p))) {
+      // The copy of a marquee group is no content: without motion it is gone.
+      const copy = path.some((p) => p.endsWith("[aria-hidden='true']")) && value === 'none'
+      if (!guarded && !copy && (hides(declaration) || /^animation(-name)?$/.test(prop))) {
+        report(path, line)
+      }
+    }
+    if (prop === 'view-transition-name' && !guarded) report(path, line)
+  }
+  for (const path of preludes) {
+    if (path.at(-1) === '@view-transition' && !(noPreference(path) && supported(path))) {
+      report(path, '')
+    }
+  }
+  return out
+}
+
+describe('the static motion utilities', () => {
+  test('every class and the page transition are in the built sheet', () => {
+    for (const name of CLASSES) expect(built, name).toContain(`.${name}`)
+    expect(built).toContain('@view-transition')
+    expect(built).toContain('animation-timeline: view()')
+    expect(built).toContain('animation-range: entry 0% entry 35%')
+    expect(built).toContain('sibling-index()')
+  })
+
+  test('nothing hides or moves content outside the two guards', () => {
+    expect(violations(built)).toEqual([])
+  })
+
+  test('the check catches a start state with no guard', () => {
+    expect(violations('.reveal { opacity: 0; }')).toHaveLength(1)
+    expect(violations('.marquee { & > * { translate: -100%; } }')).toHaveLength(1)
+    expect(
+      violations(
+        '@media (prefers-reduced-motion: no-preference) { .count-up { visibility: hidden } }',
+      ),
+    ).toHaveLength(1)
+    expect(violations('@keyframes basalt-enter-card { from { opacity: 0 } }')).toHaveLength(1)
+    expect(violations('@view-transition { navigation: auto; }')).toHaveLength(1)
+  })
+
+  test('only the site sheet carries them', () => {
+    const app = generateCss()['tailwind.css']
+    for (const name of [
+      '@utility reveal',
+      '@utility count-up',
+      '@utility marquee',
+      '@view-transition',
+    ]) {
+      expect(app).not.toContain(name)
+    }
+  })
+})
