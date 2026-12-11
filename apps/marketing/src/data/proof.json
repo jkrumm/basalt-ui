@@ -262,7 +262,7 @@
           "installed @tanstack/react-router@1.171.0",
           "installed lucide-react@1.88.0",
           "",
-          "11 packages installed [704.00ms]",
+          "11 packages installed [539.00ms]",
           "peers: bun add --dev --exact stylelint@^18.0.0 postcss-html@^2.0.0 oxlint@1.96.0 @shadcn/lint@0.2.5 oxfmt@0.81.0 @tailwindcss/vite@^4.3.5 @tanstack/router-plugin@1.168.40 basalt-config@^1.1.1",
           "bun add v1.4.5 (a7733435c)",
           "Resolving dependencies",
@@ -281,7 +281,7 @@
           "installed @tanstack/router-plugin@1.168.40",
           "installed basalt-config@1.1.2",
           "",
-          "109 packages installed [788.00ms]",
+          "109 packages installed [984.00ms]",
           "basalt-ui sync: 46 written, 0 retired, 0 left (edited).",
           "wrote .basalt/budget.json (the eject ceiling)",
           "wrote .oxfmtrc.json (ignorePatterns for the managed paths)",
@@ -316,7 +316,7 @@
           "package.json: the test script runs playwright test",
           ".gitignore: ignores test-results/, playwright-report/",
           "wrote src/routeTree.gen.ts, the first route tree",
-          "Finished in 10ms on 19 files using 12 threads.",
+          "Finished in 36ms on 19 files using 12 threads.",
           "to do: install the pages lane (it needs a browser): bun add --dev --exact @playwright/test @axe-core/playwright@^4.14.0 && bunx playwright install chromium",
           "",
           "✓ 1 manifest: profile app, version 3.24.0",
@@ -734,7 +734,7 @@
           "file": "table-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 99597
+          "bytes": 106682
         },
         {
           "viewport": "desktop",
@@ -743,7 +743,7 @@
           "file": "table-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 140220
+          "bytes": 138318
         },
         {
           "viewport": "desktop",
@@ -752,7 +752,7 @@
           "file": "table-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 93318
+          "bytes": 101047
         },
         {
           "viewport": "desktop",
@@ -761,7 +761,7 @@
           "file": "table-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 139956
+          "bytes": 138196
         },
         {
           "viewport": "phone",
@@ -814,7 +814,7 @@
           "file": "board-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 119430
+          "bytes": 127563
         },
         {
           "viewport": "desktop",
@@ -823,7 +823,7 @@
           "file": "board-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 110356
+          "bytes": 117040
         },
         {
           "viewport": "desktop",
@@ -832,7 +832,7 @@
           "file": "board-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 115477
+          "bytes": 124106
         },
         {
           "viewport": "desktop",
@@ -841,7 +841,7 @@
           "file": "board-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 111598
+          "bytes": 118542
         },
         {
           "viewport": "phone",
