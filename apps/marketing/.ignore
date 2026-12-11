@@ -1,0 +1,4 @@
+# Tailwind scans this app for class names and honors this file (so does rg). The lint transcript quotes a bad
+# snippet whose classes must not reach the site's CSS.
+src/data/proof.json
+scripts/proof/*.tsx.txt
