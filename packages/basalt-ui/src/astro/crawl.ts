@@ -247,8 +247,8 @@ const capitalized = (segment: string): string =>
   segment.charAt(0).toUpperCase() + segment.slice(1).replaceAll('-', ' ')
 
 /**
- * `llms.txt`: a heading, a summary, then one section per top-level folder of the site (a page with none
- * under it sits in `Pages`), every page with its title, address and description.
+ * `llms.txt`: a heading, a summary, the pages of no folder, then one section per top-level folder of the
+ * site, every page with its title, address and description.
  */
 export function llmsTxt(
   title: string,
@@ -261,10 +261,10 @@ export function llmsTxt(
       return second === undefined ? [] : [first as string]
     }),
   )
-  const sections = new Map<string, string[]>([['Pages', []]])
+  const sections = new Map<string, string[]>([['', []]])
   for (const page of pages.toSorted((a, b) => a.path.localeCompare(b.path, 'en'))) {
     const first = page.path.split('/')[1] ?? ''
-    const heading = folders.has(first) ? capitalized(first) : 'Pages'
+    const heading = folders.has(first) ? capitalized(first) : ''
     const note = page.description === '' ? '' : `: ${page.description}`
     const lines = sections.get(heading) ?? []
     lines.push(`- [${page.title}](${page.address})${note}`)
@@ -272,7 +272,7 @@ export function llmsTxt(
   }
   const body = [...sections]
     .filter(([, lines]) => lines.length > 0)
-    .map(([heading, lines]) => `## ${heading}\n\n${lines.join('\n')}`)
+    .map(([heading, lines]) => `${heading === '' ? '' : `## ${heading}\n\n`}${lines.join('\n')}`)
   return `${[`# ${title}`, ...(summary === '' ? [] : [`> ${summary}`]), ...body].join('\n\n')}\n`
 }
 

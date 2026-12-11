@@ -88,9 +88,9 @@ const linked = (path: string) => ({
 })
 
 describe('llms.txt', () => {
-  it('puts a page with pages beside it under its folder and a lone one under Pages', () => {
+  it("puts a folder's pages under its heading and lists a lone page above the first one", () => {
     expect(llmsTxt('Acme', '', ['/', '/about', '/guides', '/guides/a'].map(linked))).toBe(
-      '# Acme\n\n## Pages\n\n- [/](https://a.test/)\n- [/about](https://a.test/about)\n\n## Guides\n\n- [/guides](https://a.test/guides)\n- [/guides/a](https://a.test/guides/a)\n',
+      '# Acme\n\n- [/](https://a.test/)\n- [/about](https://a.test/about)\n\n## Guides\n\n- [/guides](https://a.test/guides)\n- [/guides/a](https://a.test/guides/a)\n',
     )
   })
 })
@@ -109,7 +109,6 @@ describe('writeCrawlFiles', () => {
       [
         '# Acme',
         '> Acme & what it does.',
-        '## Pages',
         '- [Home](https://acme.test/): Acme & what it does.\n- [About](https://acme.test/about): Who we are.',
         '## Docs',
         '- [Agents](https://acme.test/docs/agents.md): For agents.',
