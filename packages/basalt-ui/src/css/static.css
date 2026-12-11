@@ -633,7 +633,7 @@
     }
   }
   @media screen {
-    &[data-tone='inverted'] {
+    &[data-tone='inverted'], &[data-tone='night'] {
     color-scheme: dark;
     --basalt-scrim-wash: color-mix(in srgb, var(--basalt-canvas) 50%, transparent);
     --basalt-hairline: color-mix(in srgb, var(--basalt-ink) 9%, transparent);

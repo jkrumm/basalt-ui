@@ -204,6 +204,15 @@ describe('archify.css', () => {
   })
 })
 
+test('the night tone is the dark set in both schemes, under no scheme override', () => {
+  const sheet = generateCss()['static.css']
+  expect(sheet).toMatch(
+    /&\[data-tone='inverted'\], &\[data-tone='night'\] \{\n\s*color-scheme: dark;/,
+  )
+  expect(sheet).not.toMatch(/data-theme='dark'\] &\[data-tone='night'\]/)
+  expect(sheet).not.toMatch(/:not\(\[data-theme\]\) &\[data-tone='night'\]/)
+})
+
 test('the static sheet paints the root the doctor check reads', () => {
   expect(generateCss()['static.css']).toMatch(
     /:where\(:root\)\s*\{\s*background-color:\s*var\(--basalt-canvas\)/,
