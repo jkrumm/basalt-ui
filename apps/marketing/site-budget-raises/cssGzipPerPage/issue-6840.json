@@ -1,0 +1,4 @@
+{
+  "by": 380,
+  "reason": "SiteHero's stacked and centered layouts, its pill and tracked titles, and SiteWindow add classes to static.css (Issue 6840): CI measured 50831 B against a 50710 B ceiling that already held 200 B of this"
+}
