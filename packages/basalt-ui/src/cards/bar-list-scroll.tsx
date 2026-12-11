@@ -5,7 +5,8 @@ import type { DetailLines } from './detail-lines'
 
 /**
  * How many rows of body a list card holds; anything beyond scrolls inside the card. A whole number,
- * 3 or more: a fraction rounds down and a smaller or unusable count holds 3 (`listRows`).
+ * 3 or more (a `RowList` takes 1 or more): a fraction rounds down and a smaller or unusable count
+ * holds the fewest (`listRows`).
  */
 export type ListRows = number
 
@@ -13,11 +14,9 @@ export const DEFAULT_ROWS = 5
 
 const FEWEST_ROWS = 3
 
-/** The rows a body holds for a requested count: whole, at least three, the default when unusable. */
-export const listRows = (rows: number | undefined): number =>
-  rows === undefined || !Number.isFinite(rows)
-    ? DEFAULT_ROWS
-    : Math.max(FEWEST_ROWS, Math.floor(rows))
+/** The rows a body holds for a requested count: whole, at least `fewest`, the default when unusable. */
+export const listRows = (rows: number | undefined, fewest: number = FEWEST_ROWS): number =>
+  rows === undefined || !Number.isFinite(rows) ? DEFAULT_ROWS : Math.max(fewest, Math.floor(rows))
 
 /** The spacing steps of one row: `h-10` (40 px) for a one-line row, `h-12` for two lines, `h-14` for an event, `min-h-16` for a `BarList` row with a detail. A row that can be a target and is 40 px passes `var(--basalt-card-bar-row)` instead, with `ROW_STEP`. */
 export type RowSteps = 10 | 12 | 14 | 16

@@ -11,7 +11,10 @@
  * - `cl-event-note`: one entry with no title, three sentences over two paragraphs, with a status;
  * - `cl-event-link`: events dated by a day, one a link and one a button with a folding body;
  * - `cl-row-actions`: link rows that end in two icon buttons (`inlineActions`), one label long enough to truncate;
- * - `cl-row-active`: the same with the second row `active`.
+ * - `cl-row-active`: the same with the second row `active`;
+ * - `cl-row-buttons`: one-line button rows, the second `active`;
+ * - `cl-row-menu`: plain rows whose one action draws as an icon button;
+ * - `cl-row-single`: one row held at `bodyRows={1}`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -158,6 +161,29 @@ function Fixture(): ReactElement {
             actions={[{ id: 'pin', label: 'Pin', icon: Dot, run: () => undefined }]}
             inlineActions={1}
           />
+        </div>
+        <div data-testid="cl-row-buttons">
+          <RowList
+            title="Picked room"
+            items={ROWS.slice(0, 3).map(({ key, label, value }) => ({
+              key,
+              label,
+              value,
+              onClick: () => undefined,
+            }))}
+            active={ROWS[1]!.key}
+          />
+        </div>
+        <div data-testid="cl-row-menu">
+          <RowList
+            title="Parked rooms"
+            items={ROWS.slice(0, 3).map(({ key, label, value }) => ({ key, label, value }))}
+            actions={[{ id: 'pin', label: 'Pin', icon: () => <svg />, run: () => undefined }]}
+            inlineActions={1}
+          />
+        </div>
+        <div data-testid="cl-row-single">
+          <RowList title="One room" items={[{ label: 'Team room', value: '1' }]} bodyRows={1} />
         </div>
         <div data-testid="cl-row-short">
           <RowList title="Latest three" items={ROWS.slice(0, 3)} lines={2} />

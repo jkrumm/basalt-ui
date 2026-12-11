@@ -348,6 +348,60 @@ layout('BarList and EventList', () => {
         expectNoHorizontalOverflow(await page.horizontalOverflow(), 'the active row', viewport)
       })
 
+      test('a RowList row is one width and one radius at rest, hover and focus', async () => {
+        const page = await open(viewport)
+        const read = (list: string): Promise<{ fill: string; width: number; radius: string }[]> =>
+          page.raw.evaluate(
+            (selector) =>
+              [...document.querySelectorAll(selector)].map((li) => ({
+                fill: getComputedStyle(li).backgroundColor,
+                width: li.getBoundingClientRect().width,
+                radius: getComputedStyle(li).borderTopLeftRadius,
+              })),
+            within(list, '[data-slot="row-list-row"]'),
+          )
+        for (const list of ['cl-row-buttons', 'cl-row-menu']) {
+          const rest = await read(list)
+          await page.raw.hover(within(list, 'li:first-child'))
+          const hovered = await read(list)
+          expect(rest[0]!.fill, `${list} at rest`).toBe('rgba(0, 0, 0, 0)')
+          expect(hovered[0]!.fill, `${list} hovered`).not.toBe(rest[0]!.fill)
+          for (const row of [...rest, ...hovered]) {
+            expect(row.width).toBeCloseTo(rest[0]!.width, 0)
+            expect(row.radius).toBe('5px')
+          }
+        }
+        // A button row's target, which draws the focus ring, covers the whole surface.
+        const boxes = await page.raw.evaluate(
+          (selector) =>
+            [...document.querySelectorAll(selector)].map((li) => ({
+              row: li.getBoundingClientRect().width,
+              target: li.querySelector('[data-slot="row-list-target"]')!.getBoundingClientRect()
+                .width,
+            })),
+          within('cl-row-buttons', '[data-slot="row-list-row"]'),
+        )
+        for (const { row, target } of boxes) expect(target).toBeCloseTo(row, 0)
+        // An action-only row is its own tab stop: the ring is the row's edge, clear of the words.
+        const inset = await page.raw.evaluate(
+          (selector) => {
+            const li = document.querySelector(selector)!
+            const label = li.querySelector('[data-slot="row-list-label"]')!
+            return label.getBoundingClientRect().left - li.getBoundingClientRect().left
+          },
+          within('cl-row-menu', '[data-slot="row-list-row"]'),
+        )
+        expect(inset).toBeGreaterThanOrEqual(8 - TOLERANCE)
+        expectNoHorizontalOverflow(await page.horizontalOverflow(), 'the row surfaces', viewport)
+      })
+
+      test('a one-row RowList at bodyRows 1 is one row tall', async () => {
+        const page = await open(viewport)
+        const inset = await page.box('inset', within('cl-row-single', '[data-slot="inset"]'))
+        const row = await page.box('row', within('cl-row-single', '[data-slot="row-list-row"]'))
+        expect(inset.box.height).toBeCloseTo(row.box.height + 24, 0)
+      })
+
       test('a BarList that hides rows says how many show, on one line inside its header', async () => {
         const page = await open(viewport)
         const cue = within('cl-bar-ready', '[data-slot="bar-list-scroll-cue"]')
