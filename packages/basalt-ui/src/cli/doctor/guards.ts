@@ -9,7 +9,7 @@ import type { WeakenedResult } from '../../lint/weakened'
 import { readBudget } from '../budget'
 import { staleRecord } from '../lint/record'
 import { readFrameworkVersion } from '../index'
-import { MANIFEST_PATH, designPath } from '../manifest'
+import { MANIFEST_PATH, designPath, tokenArgv } from '../manifest'
 import { renderTokens } from '../tokens-css'
 import { ejectFindings } from './eject'
 import { seriesFindings } from './series'
@@ -30,7 +30,7 @@ const check10 = (name: string): Check => ({
     // The renderer `sync` writes the sheets from, so a drift this reports is one `sync` fixes.
     const version = readFrameworkVersion(ctx.pkgRoot)
     const findings = manifest.tokens.flatMap((entry) => {
-      const emitted = renderTokens([...entry.flags, '--out', entry.out], ctx.root, version)
+      const emitted = renderTokens([...tokenArgv(entry), '--out', entry.out], ctx.root, version)
       if ('error' in emitted)
         return [`${entry.out}: ${emitted.error}; fix its flags in ${MANIFEST_PATH}`]
       const files = 'files' in emitted ? emitted.files : []

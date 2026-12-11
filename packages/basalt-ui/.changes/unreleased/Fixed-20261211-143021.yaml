@@ -1,0 +1,3 @@
+kind: Fixed
+body: 'sync writes a json token output as json: a row''s format now sets --format, and a manifest row whose flags name another format is refused'
+time: 2026-12-11T14:30:21.648648+01:00

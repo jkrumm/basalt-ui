@@ -403,6 +403,16 @@ describe('the AGENTS block', () => {
 })
 
 describe('the manifest', () => {
+  it('renders a json token row as json when its flags name no format', () => {
+    const dir = consumer('single-root')
+    writeManifest(dir, {
+      ...manifestOf(dir),
+      tokens: [{ out: 'src/tokens.json', format: 'json', flags: [] }],
+    })
+    expect(run(dir).code).toBe(0)
+    expect(JSON.parse(read(dir, 'src/tokens.json')).$provenance).toBeDefined()
+  })
+
   it('round-trips tokens[], extra, ejected and fields it does not know through a sync', () => {
     const dir = consumer('single-root')
     const manifest: Manifest = {
@@ -480,6 +490,10 @@ describe('the manifest', () => {
     ['a managed key that leaves the install', '{"profile":"app","managed":{"../../x.txt":"abc"}}'],
     ['a root with a bad profile', '{"profile":"app","roots":{"src":"nope"}}'],
     ['malformed tokens', '{"profile":"app","tokens":[{"out":"a.css","format":"scss","flags":[]}]}'],
+    [
+      'a token row whose flags name another format',
+      '{"profile":"app","tokens":[{"out":"a.json","format":"json","flags":["--format","css"]}]}',
+    ],
     ['a non-string extra', '{"profile":"app","extra":3}'],
     ['an absolute agents path', '{"profile":"app","agents":"/x/AGENTS.md"}'],
     ['an agents path that leaves the install', '{"profile":"app","agents":"../AGENTS.md"}'],

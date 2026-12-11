@@ -243,6 +243,24 @@ const isTokenOutput = (v: unknown): v is TokenOutput =>
   (v['format'] === 'css' || v['format'] === 'json') &&
   isStrings(v['flags'])
 
+/** The `--format` a row's flags name, in the `--format json` or `--format=json` form. */
+function flagFormat(flags: readonly string[]): string | undefined {
+  const at = flags.findIndex((flag) => flag === '--format' || flag.startsWith('--format='))
+  if (at === -1) return undefined
+  const flag = flags[at] ?? ''
+  return flag === '--format' ? flags[at + 1] : flag.slice('--format='.length)
+}
+
+/**
+ * The argv a token row renders with. A `json` row takes `--format json` unless its flags name a format
+ * (`parseManifest` refuses a row whose flags name another); css is `tokens:css`'s default, and a css row
+ * takes no `--format`, since `--extra` refuses one.
+ */
+export function tokenArgv(entry: TokenOutput): string[] {
+  const needsFormat = entry.format === 'json' && flagFormat(entry.flags) === undefined
+  return needsFormat ? [...entry.flags, '--format', 'json'] : [...entry.flags]
+}
+
 /** Parses manifest text; an `error` names the first thing wrong. */
 export function parseManifest(text: string): ManifestRead {
   const bad = (why: string): ManifestRead => ({ error: `${MANIFEST_PATH}: ${why}` })
@@ -306,6 +324,15 @@ export function parseManifest(text: string): ManifestRead {
   }
   if (!Array.isArray(tokens) || !tokens.every(isTokenOutput)) {
     return bad('`tokens` must be an array of { out, format: "css" | "json", flags: string[] }')
+  }
+  const clash = tokens.find((row) => {
+    const named = flagFormat(row.flags)
+    return named !== undefined && named !== row.format
+  })
+  if (clash !== undefined) {
+    return bad(
+      `\`tokens\` row ${clash.out} names --format ${flagFormat(clash.flags)} but its format is ${clash.format}: keep one`,
+    )
   }
   if (extra !== undefined && typeof extra !== 'string') return bad('`extra` must be a file path')
   if (
