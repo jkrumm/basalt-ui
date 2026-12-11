@@ -1,110 +1,17 @@
 ---
-import { Code } from 'astro:components'
-import { bundledThemes } from 'shiki'
-import {
-  BLOCK_FRAME,
-  SiteBento,
-  SiteCallout,
-  SiteCallToAction,
-  SiteCodeBlock,
-  SiteComparison,
-  SiteFeature,
-  SiteHero,
-  SiteQuestionList,
-  SiteTab,
-  SiteTabs,
-} from 'basalt-ui/static'
-import { FleetStrip, HeroConsole } from '../components/HeroConsole'
-import { LinkedData } from '../islands/LinkedData'
-import { LiveTable } from '../islands/LiveTable'
+/**
+ * The landing page of basalt-ui.com: variant B, the guards (docs/landing/brief-basalt-ui.md), which the jury of
+ * 2026-12-11 picked over the page before it (docs/landing/round-1.md). The page that stood here before is /lab/before,
+ * the other variants /lab/a and /lab/c. No island; its words and build-time data are the files of src/components/landing-b/.
+ * The header's filled action is left out: the page's own action is the prompt.
+ */
+import Hero from '../components/landing-b/Hero.astro'
+import Sections from '../components/landing-b/Sections.astro'
+import { HEAD } from '../components/landing-b/words'
 import Layout from '../layouts/Layout.astro'
-import {
-  BENTO,
-  BLOCKS_SNIPPET,
-  CALL_TO_ACTION,
-  COMPARISON,
-  HERO,
-  LINKED_DATA,
-  LIVE_TABLE,
-  QUESTIONS,
-} from '../lib/landing'
-import { LABELS } from '../lib/site'
-
-// Astro 7's Code takes only the themes it bundles by name; the high-contrast light one clears 4.5:1 on the inset.
-const lightTheme = (await bundledThemes['github-light-high-contrast']()).default
-const themes = { light: lightTheme, dark: 'github-dark' } as const
 ---
 
-<Layout>
-  <SiteHero eyebrow={HERO.eyebrow} title={HERO.title} description={HERO.description} actions={HERO.actions}>
-    <SiteCodeBlock caption={HERO.codeCaption} copyLabel={LABELS.copy} copiedLabel={LABELS.copied}>
-      <Code code="bun add basalt-ui" lang="bash" themes={themes} defaultColor={false} />
-    </SiteCodeBlock>
-    <HeroConsole slot="media" />
-  </SiteHero>
-
-  {[
-    { id: 'live-table', copy: LIVE_TABLE },
-    { id: 'linked-data', copy: LINKED_DATA },
-  ].map(({ id, copy }) => (
-    <section class="@container" aria-labelledby={id}>
-      <div class={`${BLOCK_FRAME} flex flex-col gap-6 py-12 @wide:py-16`}>
-        <div class="flex max-w-[60ch] flex-col gap-2">
-          <h2 id={id} class="font-head text-title font-semibold text-balance text-foreground @wide:text-display">{copy.title}</h2>
-          <p class="text-muted-foreground">{copy.description}</p>
-        </div>
-        <div class="flex max-w-[60ch] flex-col gap-1">
-          <p class="flex flex-wrap items-baseline gap-x-3">
-            <span class="font-head text-display font-semibold text-foreground tabular-nums">{copy.figure}</span>
-            <span class="text-muted-foreground">{copy.caption}</span>
-          </p>
-          <p class="text-sm text-muted-foreground">{copy.summary}</p>
-        </div>
-        {id === 'live-table' ? <LiveTable client:visible /> : <LinkedData client:visible />}
-      </div>
-    </section>
-  ))}
-
-  <SiteBento title={BENTO.title} description={BENTO.description}>
-    <SiteFeature title={BENTO.dashboards.title} description={BENTO.dashboards.description} span="wide">
-      <FleetStrip />
-    </SiteFeature>
-    <SiteFeature title={BENTO.setup.title} description={BENTO.setup.description}>
-      <SiteTabs label={BENTO.setup.tabs} tabs={BENTO.setup.commands.map((c) => c.profile)}>
-        {BENTO.setup.commands.map((c) => (
-          <SiteTab label={c.profile}>
-            <code class="block font-mono text-sm whitespace-pre-wrap text-foreground">{c.command}</code>
-          </SiteTab>
-        ))}
-      </SiteTabs>
-    </SiteFeature>
-    <SiteFeature title={BENTO.code.title} description={BENTO.code.description} span="wide">
-      <SiteCodeBlock caption={BENTO.code.caption} copyLabel={LABELS.copy} copiedLabel={LABELS.copied}>
-        <Code code={BLOCKS_SNIPPET} lang="astro" themes={themes} defaultColor={false} />
-      </SiteCodeBlock>
-    </SiteFeature>
-    <SiteFeature title={BENTO.callout.title} description={BENTO.callout.description}>
-      <SiteCallout tone="info" title={BENTO.calloutNote.title}>{BENTO.calloutNote.text}</SiteCallout>
-    </SiteFeature>
-  </SiteBento>
-
-  <SiteComparison
-    title={COMPARISON.title}
-    description={COMPARISON.description}
-    caption={COMPARISON.caption}
-    rowHeader={COMPARISON.rowHeader}
-    columns={COMPARISON.columns}
-    rows={COMPARISON.rows}
-    yesLabel={LABELS.yes}
-    noLabel={LABELS.no}
-  >
-    <Fragment slot="footnote">
-      Profiles of basalt-ui 3 as <code>basalt-ui init --help</code> and the basalt-app skill state them, checked
-      <time datetime="2026-11-20">20 November 2026</time>.
-    </Fragment>
-  </SiteComparison>
-
-  <SiteQuestionList title={QUESTIONS.title} questions={QUESTIONS.items} />
-
-  <SiteCallToAction title={CALL_TO_ACTION.title} description={CALL_TO_ACTION.description} actions={CALL_TO_ACTION.actions} />
+<Layout title={HEAD.title} description={HEAD.description} primary={null}>
+  <Hero />
+  <Sections />
 </Layout>

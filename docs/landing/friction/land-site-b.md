@@ -69,3 +69,13 @@ what the page hand-wrote instead. Read by plan row `land-up-parts`. Package 3.24
   1440 px shrinks a desktop capture past reading. It now takes an optional `viewport` (default unchanged).
 - `Layout.astro` fixed the header's filled action to "Get started"; it now takes `primary` (default unchanged), and /lab/b
   points it at its prompt.
+
+## 7. SitePicture's box has no size until a phone capture decodes, when the page crops with `aspect-auto`
+
+- **Repro.** A phone file in a `SitePicture` with `narrow`, the image class `aspect-4/5 object-cover object-top @narrow:aspect-auto` (what `ProofShot` sets) in a container of 356 px, in the
+  first screen, at a 390 px window: the `img` is 0 px high until its 780x1688 file decodes, then 770 px, and everything under it moves (layout shift 0.163, budget 0.05).
+  `getComputedStyle(img).aspectRatio` is `auto` at that moment: the `width` and `height` the `source` carries only give a ratio while no author rule sets `aspect-ratio`.
+- **Hand-written.** `Hero.astro` draws two pinned pictures, the phone capture as a fixed `aspect-4/5` crop below 30rem of the window and the desktop capture with no ratio class above it; `ProofShot`
+  takes an `imageClassName` to allow that.
+- **Ask.** `SitePicture` sets the ratio itself, from the file it shows, in a style the image class cannot clear (`aspect-ratio: <w> / <h>` per `source` set), or `imageClassName` is documented as
+  replacing the ratio hint, with the crop form (`aspect-4/5`) as the only safe one above the fold.

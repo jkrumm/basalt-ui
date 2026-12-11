@@ -4,7 +4,7 @@ import { createFormat } from "basalt-ui/core/format";
 import proof from "../../data/proof.json";
 
 /**
- * What /lab/b shows, read at build time: the real lint and setup transcripts of scripts/proof.ts, the
+ * What the home page shows, read at build time: the real lint and setup transcripts of scripts/proof.ts, the
  * shipped agent rules and the landing rubric from the package, and the release history. Nothing here is typed.
  */
 

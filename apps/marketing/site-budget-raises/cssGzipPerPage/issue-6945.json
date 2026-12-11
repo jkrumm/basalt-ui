@@ -1,0 +1,4 @@
+{
+  "by": 16,
+  "reason": "The shared sheet gains the home page's phone-or-desktop hero capture pair (@regular:hidden, hidden @regular:block, an empty image class) and the /lab/ index's classes: 53413 B measured, 10 B of headroom so a build elsewhere does not fail on a byte."
+}

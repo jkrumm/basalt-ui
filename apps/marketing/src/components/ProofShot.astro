@@ -10,6 +10,8 @@ interface Props {
   id: string
   /** One capture whatever the window's width (a narrow tile shows the phone one); by default the window's width picks. */
   viewport?: 'phone' | 'desktop'
+  /** Replaces the default crop (`aspect-4/5 object-cover object-top @narrow:aspect-auto`), which drops the ratio the file's size gives; `''` keeps that ratio, so the box is sized before the file loads. */
+  imageClassName?: string
 }
 
 const files = import.meta.glob<string>('../assets/proof/*.{avif,webp}', {
@@ -18,7 +20,7 @@ const files = import.meta.glob<string>('../assets/proof/*.{avif,webp}', {
   import: 'default',
 })
 
-const { viewport } = Astro.props
+const { viewport, imageClassName } = Astro.props
 const picture = proof.pictures.find((candidate) => candidate.id === Astro.props.id)
 if (picture === undefined) throw new Error(`ProofShot: proof.json has no picture "${Astro.props.id}"`)
 
@@ -46,5 +48,5 @@ const pair = (viewport: string) => ({ light: shot('light', viewport), dark: shot
   {...(viewport === undefined && { narrow: pair('phone') })}
   alt={picture.alt}
   className="@container"
-  imageClassName="aspect-4/5 object-cover object-top @narrow:aspect-auto"
+  imageClassName={imageClassName ?? "aspect-4/5 object-cover object-top @narrow:aspect-auto"}
 />

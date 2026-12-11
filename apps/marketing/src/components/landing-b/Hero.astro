@@ -62,7 +62,9 @@ const command = 'break-all text-foreground'
             </div>
           </div>
           <a href="/demo/" class="focus-ring order-first block min-w-0 border-b border-border @wide:order-none @wide:border-b-0 @wide:border-s">
-            <ProofShot id="overview" />
+            {/* Two pinned captures, one shown by the window's width: SitePicture's own phone/desktop pick (the viewport) with ProofShot's `@narrow:aspect-auto` left the box unsized until the file decoded (layout shift 0.163 at 390; docs/landing/friction/land-site-b.md, item 7). The phone one is a fixed 4:5 crop, the desktop one keeps the ratio its file sizes give. */}
+            <div class="@regular:hidden"><ProofShot id="overview" viewport="phone" imageClassName="aspect-4/5 object-cover object-top" /></div>
+            <div class="hidden @regular:block"><ProofShot id="overview" viewport="desktop" imageClassName="" /></div>
             <span class="sr-only">{HERO.pageLink}</span>
           </a>
         </div>
