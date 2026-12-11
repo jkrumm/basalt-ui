@@ -1,0 +1,4 @@
+{
+  "by": 2,
+  "reason": "ui/tooltip becomes a lazy chunk of RowList valueTooltip and Tooltip carries role=\"tooltip\": the regrouped shared chunks the MDX islands ship are 2 gzip bytes larger (387870 B measured, Issue 6749)"
+}
