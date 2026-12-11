@@ -1,0 +1,24 @@
+/*
+ * Variant C's pictures follow the seed the reader picked: data-accent on <html>, written by setAppearance in
+ * SeedSwitch. Blue, the default seed, shows until another is picked.
+ */
+.c-seed:not([data-seed="blue"]) {
+  display: none;
+}
+
+:root[data-accent="violet"] .c-seed[data-seed="blue"],
+:root[data-accent="orange"] .c-seed[data-seed="blue"] {
+  display: none;
+}
+
+:root[data-accent="violet"] .c-seed[data-seed="violet"],
+:root[data-accent="orange"] .c-seed[data-seed="orange"] {
+  display: block;
+}
+
+/* The hero's three phones: once a seed is picked, the other two step back. */
+:root[data-accent="blue"] .c-phone:not([data-seed="blue"]),
+:root[data-accent="violet"] .c-phone:not([data-seed="violet"]),
+:root[data-accent="orange"] .c-phone:not([data-seed="orange"]) {
+  opacity: 0.45;
+}

@@ -30,6 +30,14 @@
         "--format",
         "json"
       ]
+    },
+    {
+      "out": "src/components/landing-c/accents.css",
+      "format": "css",
+      "flags": [
+        "--accents",
+        "violet,orange"
+      ]
     }
   ],
   "sibling": "basalt-v3-"

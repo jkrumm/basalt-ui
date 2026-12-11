@@ -1,0 +1,214 @@
+---
+import { Code } from 'astro:components'
+import { bundledThemes } from 'shiki'
+import {
+  BLOCK_FRAME,
+  SiteBand,
+  SiteCallToAction,
+  SiteCodeBlock,
+  SiteFacts,
+  SiteHero,
+  SitePhoneFrame,
+  SiteQuestionList,
+  SiteSplit,
+  SiteStory,
+  SiteStoryStep,
+  SiteWindow,
+} from 'basalt-ui/static'
+import Shot from '../../components/landing-c/Shot.astro'
+import { SeedSwitch } from '../../components/landing-c/SeedSwitch'
+import {
+  ACTIONS,
+  CLOSE,
+  FACTS,
+  GUARD,
+  HERO,
+  LADDER,
+  LIVE,
+  PAGE,
+  QUESTIONS,
+  SCHEMES,
+  SEEDS,
+  START,
+} from '../../components/landing-c/words'
+import '../../components/landing-c/accents.css'
+import '../../components/landing-c/seed.css'
+import { LinkedData } from '../../islands/LinkedData'
+import Layout from '../../layouts/Layout.astro'
+import { LINKED_DATA } from '../../lib/landing'
+import { LABELS } from '../../lib/site'
+
+// Astro 7's Code takes only the themes it bundles by name; the high-contrast light one clears 4.5:1 on the inset.
+const lightTheme = (await bundledThemes['github-light-high-contrast']()).default
+const themes = { light: lightTheme, dark: 'github-dark' } as const
+
+const seeds = SEEDS.map(({ name, label }) => ({ name, label }))
+
+/** Each live swatch's fill, written out so the stylesheet generator sees every class. */
+const SWATCH: Record<(typeof SCHEMES.tokens)[number], string> = {
+  brand: 'bg-brand',
+  'brand-fill': 'bg-brand-fill',
+  'chart-1': 'bg-chart-1',
+  'seq-1': 'bg-seq-1',
+  'seq-2': 'bg-seq-2',
+  'seq-3': 'bg-seq-3',
+  'seq-4': 'bg-seq-4',
+  'seq-5': 'bg-seq-5',
+}
+---
+
+<Layout title={PAGE.title} description={PAGE.description} noindex>
+  <SiteHero layout="centered" title={HERO.title} description={HERO.description} actions={ACTIONS}>
+    <code slot="note" class="font-mono text-sm text-foreground">{HERO.install}</code>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <span class="text-sm text-muted-foreground">{HERO.switchHint}</span>
+      <SeedSwitch client:idle label={HERO.switchLabel} seeds={seeds} />
+    </div>
+    <div slot="media">
+      <div class="hidden grid-cols-3 gap-6 @regular:grid">
+        {
+          SEEDS.map((seed) => (
+            <div class="c-phone min-w-0 transition-opacity duration-base ease-standard" data-seed={seed.name}>
+              <SitePhoneFrame>
+                <Shot id={seed.picture} viewport="phone" scheme="auto" alt={HERO.phoneAlt(seed)} crop="middle" />
+              </SitePhoneFrame>
+            </div>
+          ))
+        }
+      </div>
+      <SitePhoneFrame className="mx-auto w-full max-w-xs @regular:hidden">
+        {
+          SEEDS.map((seed) => (
+            <div class="c-seed" data-seed={seed.name}>
+              <Shot id={seed.picture} viewport="phone" scheme="auto" alt={HERO.phoneAlt(seed)} eager={seed.name === 'blue'} crop="middle" />
+            </div>
+          ))
+        }
+      </SitePhoneFrame>
+    </div>
+  </SiteHero>
+
+  <SiteFacts facts={FACTS} />
+
+  <section class="@container" aria-labelledby={SCHEMES.id}>
+    <div class={`${BLOCK_FRAME} flex flex-col gap-10 py-16 @wide:py-24`}>
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-8 @wide:grid-cols-2 @wide:items-end">
+        <div class="flex max-w-[60ch] flex-col gap-3">
+          <h2 id={SCHEMES.id} class="font-head text-title font-semibold text-balance text-foreground @wide:text-display">
+            {SCHEMES.title}
+          </h2>
+          <p class="text-muted-foreground">{SCHEMES.text}</p>
+        </div>
+        <ul class="flex flex-col gap-3">
+          {
+            SCHEMES.points.map((point) => (
+              <li class="flex items-baseline gap-3 text-foreground">
+                <span class="inline-block size-2 shrink-0 rounded-full bg-brand-fill" aria-hidden="true" />
+                <span class="min-w-0">{point}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-6 @regular:grid-cols-2">
+        {
+          (['light', 'dark'] as const).map((scheme) => (
+            <SiteWindow title={scheme === 'light' ? SCHEMES.light : SCHEMES.dark}>
+              {SEEDS.map((seed) => (
+                <div class="c-seed" data-seed={seed.name}>
+                  <Shot
+                    id={seed.picture}
+                    viewport="desktop"
+                    scheme={scheme}
+                    alt={SCHEMES.alt(seed, scheme === 'light' ? SCHEMES.light : SCHEMES.dark)}
+                    crop="detail"
+                  />
+                </div>
+              ))}
+            </SiteWindow>
+          ))
+        }
+      </div>
+      <div class="flex flex-col gap-3">
+        <p class="text-sm font-medium text-foreground">{SCHEMES.tokensTitle}</p>
+        <ul class="grid grid-cols-4 gap-3 @regular:grid-cols-8">
+          {
+            SCHEMES.tokens.map((token) => (
+              <li class="flex min-w-0 flex-col gap-1.5">
+                <span class:list={['block h-10 rounded-ctrl', SWATCH[token]]} aria-hidden="true" />
+                <code class="truncate font-mono text-xs text-muted-foreground">{token}</code>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="text-sm text-muted-foreground">{SCHEMES.tokensNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <SiteSplit title={LIVE.title} text={LIVE.text} points={LIVE.points} side="start" media={null}>
+    <Fragment slot="media">
+      <div class="flex min-w-0 flex-col gap-4">
+      <p class="flex flex-wrap items-baseline gap-x-3">
+        <span class="font-head text-display font-semibold text-foreground tabular-nums">{LINKED_DATA.figure}</span>
+        <span class="text-muted-foreground">{LINKED_DATA.caption}</span>
+      </p>
+      <LinkedData client:visible />
+      </div>
+    </Fragment>
+  </SiteSplit>
+
+  <SiteStory title={LADDER.title} description={LADDER.description}>
+    {
+      LADDER.steps.map((step) => (
+        <SiteStoryStep title={step.title} text={step.text}>
+          <SiteCodeBlock caption={step.caption} copyLabel={LABELS.copy} copiedLabel={LABELS.copied}>
+            <Code code={step.code} lang={step.lang} themes={themes} defaultColor={false} />
+          </SiteCodeBlock>
+        </SiteStoryStep>
+      ))
+    }
+  </SiteStory>
+
+  <SiteSplit title={GUARD.title} text={GUARD.text} points={GUARD.points} media={null}>
+    <Fragment slot="media">
+      <SiteCodeBlock caption={GUARD.caption} copyLabel={LABELS.copy} copiedLabel={LABELS.copied}>
+        <Code code={GUARD.transcript} lang="text" themes={themes} defaultColor={false} wrap />
+      </SiteCodeBlock>
+    </Fragment>
+  </SiteSplit>
+
+  <section id={START.id} class="@container scroll-mt-16" aria-labelledby={`${START.id}-title`}>
+    <div class={`${BLOCK_FRAME} flex flex-col gap-10 py-16 @wide:py-24`}>
+      <div class="flex max-w-[60ch] flex-col gap-3">
+        <h2
+          id={`${START.id}-title`}
+          class="font-head text-title font-semibold text-balance text-foreground @wide:text-display"
+        >
+          {START.title}
+        </h2>
+        <p class="text-muted-foreground">{START.text}</p>
+        <p class="text-sm text-muted-foreground">{START.notFor}</p>
+      </div>
+      <div class="grid grid-cols-[minmax(0,1fr)] gap-6 @wide:grid-cols-2">
+        <div class="flex min-w-0 flex-col gap-4">
+          <SiteCodeBlock caption={START.promptCaption} copyLabel={LABELS.copy} copiedLabel={LABELS.copied}>
+            <Code code={START.prompt} lang="text" themes={themes} defaultColor={false} wrap />
+          </SiteCodeBlock>
+          <SiteCodeBlock caption={START.installCaption} copyLabel={LABELS.copy} copiedLabel={LABELS.copied}>
+            <Code code={START.install} lang="bash" themes={themes} defaultColor={false} />
+          </SiteCodeBlock>
+        </div>
+        <SiteCodeBlock caption={START.doctorCaption} copyLabel={LABELS.copy} copiedLabel={LABELS.copied}>
+          <Code code={START.doctor} lang="text" themes={themes} defaultColor={false} wrap />
+        </SiteCodeBlock>
+      </div>
+    </div>
+  </section>
+
+  <SiteQuestionList title={QUESTIONS.title} questions={QUESTIONS.items} />
+
+  <SiteBand tone="brand">
+    <SiteCallToAction title={CLOSE.title} description={CLOSE.description} actions={ACTIONS} />
+  </SiteBand>
+</Layout>

@@ -1,0 +1,76 @@
+---
+/**
+ * One proof picture of scripts/proof.ts at one width, in a fixed scheme or in the system's (`auto`). Like
+ * ProofShot, `auto` follows the system scheme and not the site's switch: the package has no part that swaps a
+ * picture with the switch, and the stylelint preset refuses a `data-theme` selector that would.
+ */
+import proof from '../../data/proof.json'
+
+interface Props {
+  id: string
+  viewport: 'phone' | 'desktop'
+  scheme: 'light' | 'dark' | 'auto'
+  alt: string
+  eager?: boolean
+  /** `middle`: a phone screen cut to its middle, where the demo's chart sits. `detail`: a square from a desktop shot's center. */
+  crop?: 'middle' | 'detail'
+}
+
+const { id, viewport, scheme, alt, eager = false, crop } = Astro.props
+
+const files = import.meta.glob<string>('../../assets/proof/*.{avif,webp}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+const picture = proof.pictures.find((candidate) => candidate.id === id)
+if (picture === undefined) throw new Error(`Shot: proof.json has no picture "${id}"`)
+
+const find = (wanted: string, format: string) => {
+  const file = picture.files.find(
+    (candidate) => candidate.scheme === wanted && candidate.viewport === viewport && candidate.format === format,
+  )
+  const url = file === undefined ? undefined : files[`../../assets/proof/${file.file}`]
+  if (file === undefined || url === undefined) throw new Error(`Shot: ${id} lacks a ${wanted} ${viewport} ${format}`)
+  return { url, width: file.width / 2, height: file.height / 2 }
+}
+
+const base = scheme === 'dark' ? 'dark' : 'light'
+const fallback = find(base, 'webp')
+// The first source that matches wins: dark before light, avif before webp.
+const sources = [
+  ...(scheme === 'auto'
+    ? (['avif', 'webp'] as const).map((format) => ({ ...find('dark', format), format, media: '(prefers-color-scheme: dark)' }))
+    : []),
+  ...(['avif', 'webp'] as const).map((format) => ({ ...find(base, format), format, media: undefined })),
+]
+---
+
+<picture class="block">
+  {
+    sources.map((source) => (
+      <source
+        media={source.media}
+        type={`image/${source.format}`}
+        srcset={`${source.url} 2x`}
+        width={source.width}
+        height={source.height}
+      />
+    ))
+  }
+  <img
+    src={fallback.url}
+    width={fallback.width}
+    height={fallback.height}
+    alt={alt}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+    decoding="async"
+    class:list={[
+      'block h-auto w-full',
+      crop === 'middle' && 'aspect-4/5 object-cover object-center',
+      crop === 'detail' && 'aspect-square object-cover object-center',
+    ]}
+  />
+</picture>
