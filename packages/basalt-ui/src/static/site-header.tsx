@@ -321,10 +321,10 @@ function Primary({ link, className }: { link: SiteLink; className?: string }): R
 /**
  * The site's top bar: brand, primary items and trailing actions. An item is a link or a menu: a menu
  * opens a panel of link rows and tiles (picture, title, one line) under it, on hover and focus (with a
- * short delay), click and Enter; Escape, a click outside or leaving closes it, and the arrow keys move
+ * short delay), click and Enter; Escape, a click outside, leaving, or a link followed inside it closes it, and the arrow keys move
  * between the items. A menu's `featured` entry is a panel beside its rows. The panels are native popovers
  * placed by CSS anchor positioning, so a static page needs no component script; the head script only
- * fills in hover and the arrow keys. The bar is its own container: from the `wide` size the items sit
+ * fills in hover, the arrow keys and the close on a followed link. The bar is its own container: from the `wide` size the items sit
  * inline, below it one button opens them in a full-height sheet where each menu is a disclosure. The
  * `primary` action stays in the bar at every width and closes the sheet; `announcement` is a strip above
  * the bar that scrolls away. Every string is a prop.
