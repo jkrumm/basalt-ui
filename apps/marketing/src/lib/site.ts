@@ -105,6 +105,22 @@ export const FOOTER: readonly SiteLinkGroup[] = [
   },
 ];
 
+/** The icon files in `public/`; Starlight's head links the same ones in `HeadIcons.astro`. */
+export const ICONS = {
+  svg: "/favicon.svg",
+  ico: "/favicon.ico",
+  appleTouch: "/apple-touch-icon.png",
+  manifest: "/manifest.json",
+} as const;
+
+/** What the home page's structured data says this site is. */
+export const SITE = {
+  name: "Basalt UI",
+  type: "SoftwareApplication",
+  applicationCategory: "DeveloperApplication",
+  sameAs: ["https://github.com/jkrumm/basalt-ui", "https://www.npmjs.com/package/basalt-ui"],
+} as const;
+
 /** The words the static parts show; this site is English. */
 export const LABELS = {
   nav: "Main",
@@ -114,6 +130,7 @@ export const LABELS = {
   copy: "Copy code",
   copied: "Copied",
   toc: "On this page",
+  home: "Home",
   guides: "Guides",
   pages: "Pages",
   previous: "Previous",
