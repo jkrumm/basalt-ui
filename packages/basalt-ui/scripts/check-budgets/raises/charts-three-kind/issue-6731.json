@@ -1,5 +1,5 @@
 {
-  "by": 38,
-  "consumer": "basalt-ui's own stacked Bars chart: the x tick under a focused outer segment's y chip is blanked by the value the chip prints (Issue 6731, 187289 B gz measured on the head rebased onto becb4e150)",
+  "by": 40,
+  "consumer": "basalt-ui's own stacked Bars chart: the x tick under a focused outer segment's y chip is blanked by the value the chip prints (Issue 6731, 187290 B gz measured on the head rebased onto becb4e150)",
   "repo": "basalt-ui"
 }
