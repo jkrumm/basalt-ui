@@ -1,0 +1,4 @@
+{
+  "by": 192,
+  "reason": "siteScript() gains the accent duty (AccentSwitch): the page that inlines every duty grows 182 B gzip, 4102 B measured, 10 B of headroom so a build elsewhere does not fail on a byte."
+}

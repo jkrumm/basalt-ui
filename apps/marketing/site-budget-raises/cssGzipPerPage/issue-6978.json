@@ -1,0 +1,4 @@
+{
+  "by": 305,
+  "reason": "The shared sheet gains AccentSwitch's classes and SitePicture's per-accent show and hide variants (6 accents): 53718 B measured, 10 B of headroom so a build elsewhere does not fail on a byte."
+}
