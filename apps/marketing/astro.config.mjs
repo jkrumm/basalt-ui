@@ -15,7 +15,15 @@ export default defineConfig({
   integrations: [
     react(),
     // Tailwind 4, basalt-ui/static.css, the three faces (Astro Fonts API) and the head scripts.
-    basaltAstro({ speculation: "prefetch" }),
+    // `crawl` writes robots.txt, llms.txt and a Markdown twin of each docs and guide page.
+    basaltAstro({
+      speculation: "prefetch",
+      crawl: {
+        disallow: [],
+        llms: { title: "Basalt UI" },
+        twins: { "src/content/docs": "/", "src/guides": "/guides/" },
+      },
+    }),
     // Before starlight(), which adds its own unfiltered one when none is listed. The landing
     // variants (/lab) and the demo app (/demo) are not for search engines.
     sitemap({ filter: (page) => !/^\/(lab|demo)(\/|$)/.test(new URL(page).pathname) }),
