@@ -10,8 +10,9 @@
  *   it sets none of these.
  * - A module of the app that imports `basalt-ui/table` gets `import 'basalt-ui/table.css'` appended,
  *   so the table tiers (cards below the phone width) need no second import from the app.
- * - A module that imports the prose part from `basalt-ui/page` gets `import 'basalt-ui/prose.css'` appended,
- *   so the stock stylesheet styles it with no second import.
+ * - A module that imports the prose part from `basalt-ui/page`, or the chat part renderer from
+ *   `basalt-ui/ai`, gets `import 'basalt-ui/prose.css'` appended, so the stock stylesheet styles it
+ *   with no second import.
  * - An installed package that declares basalt-ui as a peer is read for its basalt-ui imports: they
  *   enter sources.css, and an app module importing it gets the sheets they need.
  * - It regenerates `<root>/.basalt/sources.css` each run.
