@@ -31,7 +31,12 @@ export const NAV: readonly SiteNavItem[] = [
       image: { src: "/menu/demo.webp", width: 640, height: 400 },
     },
   },
-  { href: "/docs/introduction", label: "Docs" },
+  {
+    href: "/docs/introduction",
+    label: "Docs",
+    "data-umami-event": "docs_open",
+    "data-umami-event-section": "header",
+  },
   {
     label: "Guides",
     menu: [
