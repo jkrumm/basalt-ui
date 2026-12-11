@@ -1,12 +1,14 @@
-title: "SiteHead writes icons, theme color, the reader lock, image size and breadcrumb data"
+title: 'SiteHead writes icons, theme color, the reader lock, image size and breadcrumb data'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 70
 after:
   - land-fix-head
+issue: 6905
+outcome: done
 facts:
   why: |-
     Neither site sends theme-color, one hand-writes darkreader-lock, and SiteHead writes JSON-LD for articles only (packages/basalt-ui/src/astro/head.ts). What the package does not write, each site forgets once.
