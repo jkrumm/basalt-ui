@@ -86,7 +86,7 @@ Per landing route, strict, nothing before it but the `DEGRADED` line:
 4. `Message <n>/25, Proof <n>/15, Visual <n>/20, Craft <n>/10, Motion <n>/5, Mobile <n>/10, Action <n>/15`; with a previous
    `last.json`, each as `<n> (was <m>)`.
 5. The three changes that would earn the most points.
-6. Last line: `Score <route>: <total after gates>`.
+6. Last line: `Score: <total after gates>`.
 
 ## Handing the result on
 
