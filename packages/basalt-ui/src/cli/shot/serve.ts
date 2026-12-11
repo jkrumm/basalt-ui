@@ -106,6 +106,7 @@ export function serveDist(
     if (existsSync(file) && statSync(file).isFile()) return file
     const own = join(file, 'index.html')
     if (existsSync(own) && statSync(own).isFile()) return own
+    if (file !== root && existsSync(`${file}.html`)) return `${file}.html`
     if (/\.[a-z0-9]+$/i.test(pathname)) return null
     const index = join(root, 'index.html')
     return existsSync(index) ? index : null

@@ -1065,6 +1065,50 @@ describe('serveDist', () => {
       served.stop()
     }
   })
+
+  test('a sibling of the dist dir is never served, however the path decodes', async () => {
+    const parent = tmp()
+    const dist = join(parent, 'dist')
+    mkdirSync(dist)
+    writeFileSync(join(parent, 'dist.html'), 'secret')
+    const served = await serveDist(dist)
+    try {
+      // `/x%2F..` decodes to the dist root itself, which has no index.html here: the sibling must not answer.
+      const text = await new Promise<string>((done, failed) => {
+        httpGet(served.origin + '/x%2F..', (res) => {
+          let body = ''
+          res.on('data', (chunk: Buffer) => (body += chunk.toString()))
+          res.on('end', () => done(body))
+        }).on('error', failed)
+      })
+      expect(text).not.toBe('secret')
+    } finally {
+      served.stop()
+    }
+  })
+
+  test("a build.format 'file' route serves its page, a route with no page still the root", async () => {
+    const dist = tmp()
+    writeFileSync(join(dist, 'index.html'), 'root')
+    mkdirSync(join(dist, 'lab'))
+    writeFileSync(join(dist, 'lab', 'a.html'), 'lab-a')
+    const served = await serveDist(dist)
+    try {
+      const body = (path: string): Promise<string> =>
+        new Promise((done, failed) => {
+          httpGet(served.origin + path, (res) => {
+            let text = ''
+            res.on('data', (chunk: Buffer) => (text += chunk.toString()))
+            res.on('end', () => done(text))
+          }).on('error', failed)
+        })
+      expect(await body('/lab/a')).toBe('lab-a')
+      expect(await body('/lab/a.html')).toBe('lab-a')
+      expect(await body('/')).toBe('root')
+    } finally {
+      served.stop()
+    }
+  })
 })
 
 describe('shot()', () => {
