@@ -50,6 +50,9 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   the built site) fails on any dead link, anchor or `/demo/` route.
 - `/lab/b` is landing variant B (`src/components/landing-b/`, its record `docs/design/landing-lab-b.md`): noindex, outside
   the sitemap and the navigation, no island; its words and build-time data are `words.ts` and `data.ts` there.
+- `/lab/c` is landing variant C (`src/components/landing-c/`, its record `docs/design/landing-lab-c.md`): noindex, outside
+  the sitemap and the navigation, one seed-switch island (`src/islands/SeedSwitch.tsx`). Its pictures are
+  `landing-c/Shot.astro`: a crop, and either a fixed scheme or `SitePicture` for one that follows the switch.
 - `/charts` shows the chart kinds: the sparkline strip and the ranked list render with no directive (`src/components/ChartsStatic.tsx`), the lines, bars, heat grid and waterfall are the site's one hand-written island (`src/islands/ChartGallery.tsx`, one `client:only` island so React ships once). A chart card in a content column is the flat card (`flat`), as the `Chart` tag draws it. Its chart, card and table
   classes reach the sheet through `basaltAstro()`'s generated sources, never a hand-written `@source` line.
 - MDX pages take `Tabs`, `Tab`, `Form`, `Field` and `SubmitButton` from `siteMdxComponents(...)`, which render
