@@ -452,6 +452,11 @@ export type SparkOptions<T> = Omit<CommonOptions, 'id' | 'sortable'> & {
   format?: (value: number) => string
   /** The highest value the mark scales to: one for the column, or one per row. */
   cap?: number | ((row: T) => number | undefined)
+  /**
+   * The column's width in `ch`, never under its header. Default 22; 24 with a `value` or `delta`, 40
+   * walked. A narrow trend lets a wide table keep every column.
+   */
+  width?: number
 } & (
     | {
         form?: 'line' | 'area'
@@ -924,6 +929,7 @@ const OPTION_KEYS: Readonly<
       'delta',
       'format',
       'cap',
+      'width',
     ],
     required: ['points', 'sentence'],
   },
@@ -2317,6 +2323,7 @@ export function col<T>(): Col<T> {
           ...((beside || walks) && {
             width: floorOf({ ch: walks ? 40 : 24, flex: false }, header),
           }),
+          ...(o.width !== undefined && { width: floorOf({ ch: o.width, flex: false }, header) }),
         },
       })
     },

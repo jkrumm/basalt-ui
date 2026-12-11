@@ -59,6 +59,7 @@ col<T>(): Col<T>
     delta?: (row: T) => Delta | null  // The change beside the mark, with its polarity
     format?: (value: number) => string  // How a point is written in a walked reading, default the compact number
     cap?: number | ((row: T) => number | undefined)  // The highest value the mark scales to: one for the column, or one per row
+    width?: number  // The column's width in `ch`, never under its header
     form?: "line" | "area" | "ticks" | "bars" | "capsules"
     points: (row: T) => readonly SparkPoint[] | (row: T) => readonly MiniBarPoint[]
     compare?: (row: T) => readonly SparkPoint[]

@@ -12,6 +12,7 @@ import type { IconComponent } from '../../core/ports'
 import type { KindColumn } from '../contract'
 import { matchesFilter } from './filters'
 import { col, specOf } from './kinds'
+import { widthPx } from './plan'
 import { engineColumn } from './kinds-engine'
 import { ABSENT, DeltaCell, cellAttributes, deltaText } from './kinds-cells'
 import { KIND_DEFAULTS } from './kinds-spec'
@@ -328,6 +329,15 @@ describe('kind cells', () => {
     })
     expect(cell(own).textContent).toBe('#42')
     expect(specOf(own).value(ROW)).toBe(42)
+  })
+
+  test('a spark takes its width in ch, never under its header', () => {
+    const base = { sentence: () => 'Trend', points: () => [1, 2], headerIcon: false as const }
+    const px = (o: { header?: string; width?: number }) =>
+      widthPx(specOf(c.spark('trend', { ...base, ...o })).width)
+    expect(px({})).toBe(200)
+    expect(px({ width: 10 })).toBe(104)
+    expect(px({ width: 10, header: 'Memory in a day' })).toBe(160)
   })
 
   test('the default header is the id in sentence case', () => {
