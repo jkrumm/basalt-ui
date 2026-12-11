@@ -213,6 +213,7 @@
   "SiteStory": "basalt-ui:apps/playground-astro/site/pages/showcase.astro",
   "SiteStoryStep": "basalt-ui:apps/playground-astro/site/pages/showcase.astro",
   "SiteWindow": "basalt-ui:apps/playground-astro/site/pages/showcase.astro",
+  "SitePicture": "basalt-ui:apps/marketing/src/components/ProofShot.astro",
   "SiteHero": "basalt-ui:apps/marketing/src/pages/index.astro",
   "SiteQuestionList": "basalt-ui:apps/marketing/src/pages/index.astro",
   "SiteCodeBlock": "basalt-ui:apps/marketing/src/pages/index.astro",
