@@ -34,7 +34,7 @@ import { installLine, ShotError, isPlaywright, withBrowser } from './playwright'
 import type { Playwright } from './playwright'
 import { seedScript } from './real-data'
 import { serveDist } from './serve'
-import { NO_STATES_NOTE, parseViewport } from './types'
+import { NO_STATES_NOTE, parseViewport, SITE_ANCHORS } from './types'
 import type { Measurement, ShotMetrics, ShotRecord, ViewportSpec } from './types'
 
 const DESKTOP = '1800x1200'
@@ -2606,19 +2606,6 @@ describe('a page that throws under a forced state while its anchor still draws',
 })
 
 describe('a content site', () => {
-  const SITE = [
-    '<article>',
-    '<section>',
-    'site-hero',
-    'site-facts',
-    'site-bento',
-    'site-feature',
-    'site-comparison',
-    'site-question-list',
-    'site-call-to-action',
-    'site-split',
-    'site-story',
-  ]
   test('anchors its article, its sections and its blocks with no data-shot', () => {
     document.body.innerHTML =
       '<header data-slot="site-header"></header>' +
@@ -2626,14 +2613,14 @@ describe('a content site', () => {
       '<section><h2>Lead</h2></section>' +
       '<article><section><h2>Inside</h2></section><details><summary>Contents</summary></details></article>' +
       '<footer data-slot="site-footer"></footer>'
-    const found = readFactsInPage(SITE)
+    const found = readFactsInPage(SITE_ANCHORS)
     expect(found.anchors).toEqual(['site-hero-1', 'section-1', 'article-1'])
     document.body.innerHTML = ''
   })
   test('names a split and a story block by its data-slot, not as a bare section', () => {
     document.body.innerHTML =
       '<section data-slot="site-split"></section>' + '<section data-slot="site-story"></section>'
-    expect(readFactsInPage(SITE).anchors).toEqual(['site-split-1', 'site-story-1'])
+    expect(readFactsInPage(SITE_ANCHORS).anchors).toEqual(['site-split-1', 'site-story-1'])
     document.body.innerHTML = ''
   })
   test('an app page keeps its slots only: a bare section is no anchor there', () => {
