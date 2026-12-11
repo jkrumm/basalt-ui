@@ -1,0 +1,7 @@
+/*
+ * The `static-facts` layout test's Tailwind v4 entry, compiled like a static site's sheet.
+ * `static-facts.layout.test.ts` compiles it into a temp directory; nothing generated lands in the repo.
+ */
+@import '../../../src/css/static.css' source(none);
+@source '../../../src/static';
+@source './static-facts-parts.tsx';
