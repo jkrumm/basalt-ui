@@ -539,7 +539,7 @@ function siteBand(): string {
     '  padding-block: clamp(calc(var(--basalt-space) * 12), 8vw, calc(var(--basalt-space) * 32));\n' +
     '  background-color: var(--basalt-surface);\n  color: var(--basalt-ink);\n' +
     // The blocks are sections; `SitePhoneFrame` is a div whose own div is the screen.
-    "  & > section[data-slot^='site-'] > div {\n    padding-block: 0;\n  }\n" +
+    "  & > section[data-slot^='site-'] > :is(div, dl) {\n    padding-block: 0;\n  }\n" +
     // The closing block is a band of its own: inside one it gives up its surface and rules.
     "  & > [data-slot='site-call-to-action'] {\n    border: 0;\n    background-color: transparent;\n  }\n" +
     '  & > * + * {\n    margin-block-start: calc(var(--basalt-space) * 16);\n  }\n' +
