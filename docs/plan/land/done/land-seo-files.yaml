@@ -1,10 +1,12 @@
-title: "basaltAstro writes robots.txt, llms.txt and Markdown twins from the content"
+title: 'basaltAstro writes robots.txt, llms.txt and Markdown twins from the content'
 kind: feature
 repo: basalt-ui
 prio: 30
 after:
   - land-fix-head
   - land-seo-head
+issue: 6933
+outcome: done
 facts:
   why: |-
     basalt-ui.com has no llms.txt and no Markdown twins; Free Planning Poker wrote all three by hand (apps/site/src/lib/robots.ts, llms.ts, twin.ts). Coding agents read them; for Google they do nothing, which the docs must say.
