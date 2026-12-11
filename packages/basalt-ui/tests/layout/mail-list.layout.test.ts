@@ -1,7 +1,8 @@
 /**
  * `MailList` in real Chrome: a row's face turns into its checkbox on hover, on focus and on every
  * row once one is selected; the bulk bar floats inside the list's box at 440 and at 320 px; and the
- * period headers stick to the top of the windowed list while it scrolls.
+ * period headers stick to the top of the windowed list while it scrolls. The same fixture with
+ * `#thread` draws a `MailThread`, whose keyboard ring must stay inside the card's clip.
  *
  * Self-contained like `split-page-resize`: `fixture/mail-list.css` is compiled with the Tailwind CLI
  * into a temp directory and `fixture/mail-list-fixture.tsx` is bundled in memory.
