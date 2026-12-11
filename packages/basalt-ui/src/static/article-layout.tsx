@@ -1,16 +1,40 @@
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { Prose } from '../page/prose'
+import { formatDay, isoDay } from './dates'
+import { SitePostList } from './post-list'
+import type { SitePost } from './post-list'
+import { splitFirstSection } from './split-body'
 import { TocList, tocEntries } from './toc'
 import type { SiteLink, Slot, TocEntry } from './types'
+import { DEFAULT_LOCALE } from '../format/locale'
 
 export type SiteArticleProps = {
   /** The page's one `h1`. */
   title: Slot
   /** The standfirst under the title. */
   description?: Slot
-  /** A line of facts under the description: a date, a reading time, an author. Your words. */
+  /** A line of facts under the description: a date, a reading time. Your words. */
   meta?: Slot
+  /** The way here, outermost first, above the title; the entry with `current` is this page. */
+  breadcrumb?: readonly SiteLink[]
+  /** The breadcrumb's landmark name ("Breadcrumb"); the breadcrumb renders only with it. */
+  breadcrumbLabel?: string
+  /** Who wrote it, first on the line under the title; with `href` the name links to their page. */
+  author?: { name: string; href?: string }
+  /** The day it last changed, after the author, with your word for it ("Updated"). */
+  modified?: { date: Date | string; label: string }
+  /** The locale the dates read in. Default `en`. */
+  locale?: string
+  /**
+   * The next step you offer, drawn twice: after the first section (before the second `h2`) and under the
+   * body. A body with one section draws it once, at the end.
+   */
+  action?: Slot
+  /** Further reading under the body, as a list of posts. */
+  related?: readonly SitePost[]
+  /** The related list's heading and name ("Read next"); the list renders only with it. */
+  relatedLabel?: string
   /** The table of contents: a rail beside the body on a wide layout, a disclosure above it on a narrow one. */
   toc?: readonly TocEntry[]
   /** The TOC's heading and landmark name ("On this page"); the TOC renders only with it. */
@@ -55,6 +79,39 @@ function Aside({
   )
 }
 
+function Breadcrumb({ label, links }: { label: string; links: readonly SiteLink[] }): ReactElement {
+  return (
+    <nav aria-label={label} data-slot="article-breadcrumb">
+      <ol className="m-0 flex list-none flex-wrap items-center gap-x-2 gap-y-1 p-0 text-sm text-muted-foreground">
+        {links.map((link, index) => (
+          <li key={link.href} className="flex items-center gap-2">
+            {index > 0 && (
+              <span aria-hidden="true" className="text-faint">
+                /
+              </span>
+            )}
+            <a
+              href={link.href}
+              aria-current={link.current === true ? 'page' : undefined}
+              className="focus-ring inline-block min-h-6 rounded-sm leading-6 text-inherit no-underline hover:underline aria-[current=page]:text-foreground"
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+function Action({ children }: { children: Slot }): ReactElement {
+  return (
+    <div data-slot="article-action" className="my-8 max-w-(--basalt-measure) empty:hidden">
+      {children}
+    </div>
+  )
+}
+
 /**
  * The frame of an article or a docs page: title block, body in `Prose`, an optional table of
  * contents and an optional section navigation. The layout keys on its own container: the TOC rail
@@ -63,6 +120,10 @@ function Aside({
  * keeps the disclosure at every width. No script: a browser with `:target-current` marks the section being read. A
  * block in the body with `data-wide` (`<div data-wide>` around a Markdown table in MDX) leaves the reading
  * measure where no TOC rail takes the room: from 64rem, beside a section navigation too (from 80rem the navigation's column gives it the room).
+ * An article can lead somewhere: `breadcrumb` over the title, `author` and `modified` under it, `action`
+ * after the first section and again under the body, and `related` posts before the footer. The first
+ * section ends at the second `h2` that nothing wraps, read from an Astro slot's HTML or from `h2`
+ * elements passed as children; a body rendered by one component of your own gets the end action only.
  *
  * @useWhen a long-form page (article, guide, docs entry) is rendered as static HTML
  * @neverWhen the page is an app screen (use `Page`), or the current section must be marked in every browser (use `ArticleLayout` from `basalt-ui/page`)
@@ -77,6 +138,14 @@ export function SiteArticle({
   title,
   description,
   meta,
+  breadcrumb,
+  breadcrumbLabel,
+  author,
+  modified,
+  locale = DEFAULT_LOCALE,
+  action,
+  related,
+  relatedLabel,
   toc,
   tocLabel,
   tocDepth,
@@ -89,6 +158,10 @@ export function SiteArticle({
   const entries = toc === undefined ? [] : tocEntries(toc, tocDepth)
   const hasToc = tocLabel !== undefined && entries.length > 0
   const hasNav = nav !== undefined && navLabel !== undefined
+  const split = action === undefined ? null : splitFirstSection(children)
+  const prose = (body: Slot): ReactElement => (
+    <Prose className={cn(!hasToc && (hasNav ? WIDE_BESIDE_NAV : WIDE_CENTERED))}>{body}</Prose>
+  )
   return (
     <div data-slot="article-layout" className={cn('@container', className)}>
       <div
@@ -107,14 +180,35 @@ export function SiteArticle({
           </Aside>
         )}
         <header className="flex min-w-0 flex-col gap-3 pb-6">
+          {breadcrumbLabel !== undefined && breadcrumb !== undefined && breadcrumb.length > 0 && (
+            <Breadcrumb label={breadcrumbLabel} links={breadcrumb} />
+          )}
           <h1 className="font-head text-display font-semibold text-balance text-foreground">
             {title}
           </h1>
           {description !== undefined && (
             <p className="max-w-[60ch] text-lg text-muted-foreground">{description}</p>
           )}
-          {meta !== undefined && (
+          {(meta !== undefined || author !== undefined || modified !== undefined) && (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+              {author !== undefined &&
+                (author.href === undefined ? (
+                  <span className="font-medium text-foreground">{author.name}</span>
+                ) : (
+                  <a
+                    href={author.href}
+                    rel="author"
+                    className="focus-ring inline-block min-h-6 rounded-sm font-medium leading-6 text-foreground underline"
+                  >
+                    {author.name}
+                  </a>
+                ))}
+              {modified !== undefined && (
+                <span>
+                  {modified.label}{' '}
+                  <time dateTime={isoDay(modified.date)}>{formatDay(modified.date, locale)}</time>
+                </span>
+              )}
               {meta}
             </div>
           )}
@@ -125,9 +219,24 @@ export function SiteArticle({
           </Aside>
         )}
         <div className="min-w-0">
-          <Prose className={cn(!hasToc && (hasNav ? WIDE_BESIDE_NAV : WIDE_CENTERED))}>
-            {children}
-          </Prose>
+          {split === null ? (
+            prose(children)
+          ) : (
+            <>
+              {prose(split[0])}
+              <Action>{action}</Action>
+              {prose(split[1])}
+            </>
+          )}
+          {action !== undefined && <Action>{action}</Action>}
+          {relatedLabel !== undefined && related !== undefined && related.length > 0 && (
+            <div data-slot="article-related" className="mt-12 border-t border-border pt-6">
+              <h2 className="mb-5 font-head text-lg font-semibold text-foreground">
+                {relatedLabel}
+              </h2>
+              <SitePostList posts={related} label={relatedLabel} headingLevel={3} locale={locale} />
+            </div>
+          )}
           {footer !== undefined && (
             <div className="mt-12 border-t border-border pt-6 empty:hidden">{footer}</div>
           )}

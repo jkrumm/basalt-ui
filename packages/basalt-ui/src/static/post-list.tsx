@@ -26,6 +26,11 @@ export type SitePostListProps = {
   posts: readonly SitePost[]
   /** `list` (default) is divided rows; `cards` is a grid of one to three tiles a row, each with its picture. */
   layout?: 'list' | 'cards'
+  /**
+   * Draw the first entry wide, across the grid, its cover beside its words once the tile is 40rem. Read by
+   * `layout="cards"` only.
+   */
+  featured?: boolean
   /** The list's accessible name ("Guides"). */
   label: string
   /** The locale dates read in. Default `en`. */
@@ -94,8 +99,9 @@ function Cover({
 /**
  * A list of posts, newest first as given: a date, a linked title, a description and a byline per row, or
  * with `layout="cards"` a grid of one to three tiles a row, each the post's `image` over the same words and
- * one link named by the title (the first three pictures load at once, the rest lazily). Static, nothing
- * hydrates. With `tagHref` each tag links to its tag page, which the site prerenders (a tag filter is a
+ * one link named by the title (the first three pictures load at once, the rest lazily). With `featured` the
+ * first tile is wide; an entry without an `image` is a text card, its words centred in the tile. Static,
+ * nothing hydrates. With `tagHref` each tag links to its tag page, which the site prerenders (a tag filter is a
  * page per tag, not script).
  *
  * @useWhen a site lists its guides, articles or posts on an index page
@@ -109,6 +115,7 @@ function Cover({
 export function SitePostList({
   posts,
   layout = 'list',
+  featured,
   label,
   locale = DEFAULT_LOCALE,
   headingLevel = 2,
@@ -150,23 +157,56 @@ export function SitePostList({
   if (layout === 'cards')
     return (
       <ul data-slot="post-list" aria-label={label} className={cn(GRID, className)}>
-        {posts.map((post, index) => (
-          <li key={post.href} data-surface="card" className={TILE}>
-            {post.image !== undefined && <Cover image={post.image} eager={index < FIRST_ROW} />}
-            <div className="flex flex-col gap-2 p-5">
+        {posts.map((post, index) => {
+          const wide = featured === true && index === 0
+          const { image } = post
+          const cover = image !== undefined && <Cover image={image} eager={index < FIRST_ROW} />
+          const words = (
+            <div
+              className={cn(
+                'flex flex-col gap-2 p-5',
+                (image === undefined || wide) && 'flex-1 justify-center py-8',
+              )}
+            >
               {byline(post)}
-              <Heading className="m-0 font-head text-md font-semibold text-balance text-foreground">
+              <Heading
+                className={cn(
+                  'm-0 font-head font-semibold text-balance text-foreground',
+                  wide ? 'text-title' : image === undefined ? 'text-lg' : 'text-md',
+                )}
+              >
                 <a href={post.href} className={TILE_LINK}>
                   {post.title}
                 </a>
               </Heading>
               {post.description !== undefined && (
-                <p className="m-0 text-sm text-muted-foreground">{post.description}</p>
+                <p className="m-0 max-w-[60ch] text-sm text-muted-foreground">{post.description}</p>
               )}
               {topics(post.tags, tagLayer)}
             </div>
-          </li>
-        ))}
+          )
+          return (
+            <li
+              key={post.href}
+              data-surface="card"
+              data-featured={wide ? '' : undefined}
+              className={cn(TILE, wide && '@container col-span-full')}
+            >
+              {wide && image !== undefined ? (
+                // The row is inside the tile: the container stays the `li`, which the title's link covers.
+                <div className="flex flex-1 flex-col @[40rem]:flex-row">
+                  <div className="@[40rem]:w-3/5 @[40rem]:shrink-0">{cover}</div>
+                  {words}
+                </div>
+              ) : (
+                <>
+                  {cover}
+                  {words}
+                </>
+              )}
+            </li>
+          )
+        })}
       </ul>
     )
   return (

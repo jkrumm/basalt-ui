@@ -1,0 +1,5 @@
+kind: Changed
+body: 'A `SitePostList` card without an `image` reads as a text card: larger title, words centred in the tile.'
+time: 2026-12-11T10:31:32.127552+01:00
+custom:
+    Issues: "6837"
