@@ -1,0 +1,5 @@
+kind: Fixed
+body: SiteFooter's content shares the header's left edge; it sat 8 px left of it on a wide screen.
+time: 2026-12-11T12:20:53.042401+01:00
+custom:
+    Issues: "6842"

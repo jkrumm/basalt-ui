@@ -36,6 +36,8 @@ const axeSource = await Bun.file(
 let scratch = ''
 let withScript = ''
 let withoutScript = ''
+/** The product site's whole frame: announcement, action, featured entry and footer. */
+let full = ''
 
 beforeAll(() => {
   if (!ready) return
@@ -56,6 +58,7 @@ beforeAll(() => {
     `<style>${readFileSync(cssOut, 'utf8')}</style>${script}</head>`
   withScript = `${head(`<script>${siteScript()}</script>`)}<body>${html}</body></html>`
   withoutScript = `${head('')}<body>${html}</body></html>`
+  full = `${head(`<script>${siteScript()}</script>`)}<body>${renderToString(createElement(Parts, { full: true }))}</body></html>`
 })
 
 afterAll(() => {
@@ -301,7 +304,7 @@ layout('site header menus', () => {
     expect(await axeSerious(page)).toEqual([])
   })
 
-  test('below the wide size one button opens a full-height sheet with a section per menu', async () => {
+  test('below the wide size one button opens a full-height sheet with a disclosure per menu', async () => {
     const page = await openDocument(withoutScript, PHONE, { pointer: 'coarse' })
     await page.settle()
     expect(
@@ -352,4 +355,165 @@ layout('site header menus', () => {
     )
     expect(height).toBeLessThan(400)
   })
+})
+
+type Input = 'pointer' | 'keyboard' | 'touch'
+const INPUTS: readonly Input[] = ['pointer', 'keyboard', 'touch']
+
+/** The links of each menu, in the bar's order, and the two plain ones. */
+const MENUS = [
+  ['/charts', '/tables', '/shell'],
+  ['/guides', '/recipes', '/changelog', '/story'],
+]
+const PLAIN = ['/docs', '/about']
+
+const openFull = async (viewport: typeof PHONE, input: Input): Promise<LayoutPage> => {
+  const page = await openDocument(full, viewport, {
+    pointer: input === 'touch' ? 'coarse' : 'fine',
+  })
+  await page.settle()
+  return page
+}
+
+const activate = async (page: LayoutPage, input: Input, selector: string): Promise<void> => {
+  if (input === 'pointer') return page.raw.click(selector)
+  if (input === 'touch') return page.raw.tap(selector)
+  await page.raw.focus(selector)
+  await page.raw.keyboard.press('Enter')
+}
+
+/** A link can be reached: scrolled to, it is on screen and nothing is drawn over its middle. */
+const reachable = (page: LayoutPage, selector: string): Promise<boolean> =>
+  page.raw.locator(selector).evaluate((link) => {
+    link.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    const box = link.getBoundingClientRect()
+    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+    return (
+      box.width > 0 &&
+      box.left >= 0 &&
+      box.right <= document.documentElement.clientWidth &&
+      box.top >= 0 &&
+      box.bottom <= innerHeight &&
+      link.contains(hit)
+    )
+  })
+
+/** The elements that scroll sideways: the document, and an open panel or the sheet's list. */
+const sideScrollers = (page: LayoutPage): Promise<string[]> =>
+  page.raw.evaluate(() =>
+    [
+      document.documentElement,
+      ...document.querySelectorAll('[data-slot="site-menu-panel"]:popover-open'),
+      ...document.querySelectorAll('[data-slot="site-menu"]:popover-open nav'),
+    ]
+      .filter((el) => el.scrollWidth > el.clientWidth)
+      .map((el) => el.tagName),
+  )
+
+/** Tabs forward and returns the focused link's address, or the focused disclosure's name. */
+const tab = async (page: LayoutPage): Promise<string> => {
+  await page.raw.keyboard.press('Tab')
+  return page.raw.evaluate(() => {
+    const el = document.activeElement
+    return el?.getAttribute('href') ?? el?.textContent?.trim() ?? ''
+  })
+}
+
+layout('a product site header and footer', () => {
+  for (const input of INPUTS) {
+    test(`at 1440 ${input} opens each menu and reaches every link and the action`, async () => {
+      const page = await openFull(DESKTOP_1440, input)
+      for (const href of [...PLAIN, '/start']) {
+        expect(await reachable(page, `header > div:first-child a[href="${href}"]`)).toBe(true)
+      }
+      for (const [at, links] of MENUS.entries()) {
+        const id = `basalt-site-menu-p${at + 1}`
+        await activate(page, input, trigger(at === 0 ? 'Product' : 'Resources'))
+        await waitOpen(page, id)
+        for (const href of links) {
+          expect(await reachable(page, `#${id} a[href="${href}"]`)).toBe(true)
+        }
+        if (input === 'keyboard') {
+          const seen: string[] = []
+          while (seen.length < links.length) seen.push(await tab(page))
+          expect(seen).toEqual(links)
+        }
+        expect(await sideScrollers(page)).toEqual([])
+        await page.raw.keyboard.press('Escape')
+      }
+    })
+
+    test(`at 390 ${input} opens the menu and each disclosure and reaches every link and the action`, async () => {
+      const page = await openFull(PHONE, input)
+      const sheet = '#basalt-site-menu'
+      expect(await reachable(page, 'header > div:first-child a[href="/start"]')).toBe(true)
+      await activate(page, input, 'button[aria-label="Menu"]')
+      await page.raw.waitForFunction(
+        () => document.getElementById('basalt-site-menu')?.matches(':popover-open') === true,
+      )
+      for (const name of ['Product', 'Resources']) {
+        await activate(page, input, `${sheet} summary:has-text("${name}")`)
+      }
+      expect(await page.raw.locator(`${sheet} details[open]`).count()).toBe(2)
+      // The action ends the sheet and stays in place while the list above it scrolls.
+      const action = `${sheet} > div a[href="/start"]`
+      const pinned = await page.raw.locator(action).boundingBox()
+      expect((pinned?.y ?? 0) + (pinned?.height ?? 0)).toBeLessThanOrEqual(PHONE.height)
+      const links = [...PLAIN, ...MENUS.flat()]
+      for (const href of links) {
+        expect(await reachable(page, `${sheet} nav a[href="${href}"]`)).toBe(true)
+      }
+      expect(await page.raw.locator(action).boundingBox()).toEqual(pinned)
+      expect(await reachable(page, action)).toBe(true)
+      if (input === 'keyboard') {
+        await page.raw.focus(`${sheet} nav a[href="/docs"]`)
+        const seen = ['/docs']
+        while (seen.at(-1) !== '/start' && seen.length < 20) seen.push(await tab(page))
+        expect(seen).toEqual(expect.arrayContaining([...links, '/start']))
+      }
+      const short = await page.raw.$$eval(`${sheet} a, ${sheet} summary`, (targets) =>
+        targets
+          .filter((el) => el.getBoundingClientRect().height < 44)
+          .map((el) => el.textContent?.trim()),
+      )
+      expect(short).toEqual([])
+      expect(await sideScrollers(page)).toEqual([])
+      expect(await axeSerious(page)).toEqual([])
+    })
+  }
+
+  test('the sheet hangs under the bar, below the announcement and once it has scrolled away', async () => {
+    const page = await openFull(PHONE, 'touch')
+    const gap = (): Promise<{ gap: number; bar: number }> =>
+      page.raw.evaluate(() => {
+        const bar = document.querySelector('[data-slot="site-header"]')!.getBoundingClientRect()
+        const sheet = document.getElementById('basalt-site-menu')!.getBoundingClientRect()
+        // The header's bottom border is the one pixel between the bar and the sheet.
+        return { gap: sheet.top - bar.bottom, bar: bar.top }
+      })
+    for (const scroll of [0, 600]) {
+      await page.raw.evaluate((y) => scrollTo(0, y), scroll)
+      await page.raw.tap('button[aria-label="Menu"]')
+      const at = await gap()
+      expect(Math.abs(at.gap)).toBeLessThanOrEqual(1)
+      expect(at.bar > 0).toBe(scroll === 0)
+      await page.raw.tap('button[aria-label="Menu"]')
+    }
+  })
+
+  for (const viewport of [DESKTOP_1440, PHONE]) {
+    test(`announcement, header and footer share one left edge at ${viewport.width}`, async () => {
+      const page = await openFull(viewport, 'pointer')
+      const edges = await page.raw.evaluate(() =>
+        [
+          '[data-slot="site-announcement"] a',
+          '[data-slot="site-header"] a',
+          '[data-slot="site-footer"] p',
+          '[data-slot="site-footer"] span',
+        ].map((s) => document.querySelector(s)!.getBoundingClientRect().left),
+      )
+      expect(new Set(edges).size).toBe(1)
+      expect(await sideScrollers(page)).toEqual([])
+    })
+  }
 })

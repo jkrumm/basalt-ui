@@ -1,14 +1,25 @@
 import type { ReactElement } from 'react'
-import { SiteHeader } from '../../../src/static'
+import { SiteFooter, SiteHeader } from '../../../src/static'
 
 const IMAGE =
   'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 9%27%3E%3Crect width=%2716%27 height=%279%27 fill=%27%23888%27/%3E%3C/svg%3E'
 
-/** A header with a plain link, a tile menu, a rows menu and a link after them. */
-export function Parts({ menus = true }: { menus?: boolean }): ReactElement {
+/**
+ * A header with a plain link, a tile menu, a rows menu and a link after them. `full` adds the
+ * announcement, the action, a featured entry and the footer: a product site's whole frame.
+ */
+export function Parts({
+  menus = true,
+  full = false,
+}: {
+  menus?: boolean
+  full?: boolean
+}): ReactElement {
   return (
     <>
       <SiteHeader
+        announcement={full ? <a href="/news">Version three is out</a> : undefined}
+        primary={full ? { href: '/start', label: 'Get started' } : undefined}
         brand={<a href="/">Basalt</a>}
         navLabel="Main"
         menuLabel="Menu"
@@ -46,6 +57,14 @@ export function Parts({ menus = true }: { menus?: boolean }): ReactElement {
                 },
                 {
                   label: 'Resources',
+                  featured: full
+                    ? {
+                        href: '/story',
+                        label: 'How the console was built',
+                        description: 'One token set for the app and the site',
+                        image: { src: IMAGE, width: 16, height: 9 },
+                      }
+                    : undefined,
                   menu: [
                     {
                       title: 'Learn',
@@ -74,7 +93,18 @@ export function Parts({ menus = true }: { menus?: boolean }): ReactElement {
       <main className="p-6 text-foreground">
         <h1 className="text-lg font-semibold">Page</h1>
         <p>Body text under the header.</p>
+        {full && <div style={{ height: '100rem' }} />}
       </main>
+      {full && (
+        <SiteFooter
+          brand={<p>Basalt</p>}
+          groups={[{ title: 'Docs', links: [{ href: '/start-here', label: 'Start here' }] }]}
+          license={{ href: '/license', label: 'MIT licence' }}
+          source={{ href: '/source', label: 'Source' }}
+        >
+          <span>© 2026 Basalt</span>
+        </SiteFooter>
+      )}
     </>
   )
 }
