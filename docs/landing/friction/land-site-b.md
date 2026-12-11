@@ -66,6 +66,6 @@ what the page hand-wrote instead. Read by plan row `land-up-parts`. Package 3.24
 ## 7. App: the picture and the header action (fixed in the app, not the package)
 
 - `src/components/ProofShot.astro` picks the phone or desktop capture by the window's width, so a narrow bento tile at
-  1440 px shrinks a desktop capture past reading. `landing-b/Shot.astro` takes `viewport` instead.
+  1440 px shrinks a desktop capture past reading. It now takes an optional `viewport` (default unchanged).
 - `Layout.astro` fixed the header's filled action to "Get started"; it now takes `primary` (default unchanged), and /lab/b
   points it at its prompt.

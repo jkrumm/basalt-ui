@@ -17,7 +17,6 @@ import { bundledThemes } from 'shiki'
 import ProofShot from '../ProofShot.astro'
 import InstallRow from './InstallRow.astro'
 import PromptBlock from './PromptBlock.astro'
-import Shot from './Shot.astro'
 import { Split } from './Split'
 import Transcript from './Transcript.astro'
 import { LINT, RUBRIC, RULES, SETUP } from './data'
@@ -101,7 +100,7 @@ const pieces = (text: string) => text.split(/(`[^`]+`)/).filter(Boolean)
     title={KIT_SECTION.windowTitle}
     runs={[
       { command: SETUP.init, lines: SETUP.initLines },
-      { command: SETUP.doctor, lines: [...SETUP.checks, SETUP.passed] },
+      { command: SETUP.doctor, lines: SETUP.doctorLines },
     ]}
   />
 </Split>
@@ -111,10 +110,10 @@ const pieces = (text: string) => text.split(/(`[^`]+`)/).filter(Boolean)
     <ProofShot id="table" />
   </SiteFeature>
   <SiteFeature title={PARTS_SECTION.chat.title} description={PARTS_SECTION.chat.description}>
-    <Shot id="chat" viewport="phone" />
+    <ProofShot id="chat" viewport="phone" />
   </SiteFeature>
   <SiteFeature title={PARTS_SECTION.forms.title} description={PARTS_SECTION.forms.description}>
-    <Shot id="forms" viewport="phone" />
+    <ProofShot id="forms" viewport="phone" />
   </SiteFeature>
   <SiteFeature title={PARTS_SECTION.charts.title} description={PARTS_SECTION.charts.description} span="wide">
     <ProofShot id="charts" />
