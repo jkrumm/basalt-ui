@@ -252,6 +252,24 @@ describe('MailThread', () => {
     expect(after.map((b) => b.getAttribute('aria-expanded'))).toEqual(['true', 'false', 'false'])
   })
 
+  test('a message from an earlier year prints its year', () => {
+    render(
+      <MailThread
+        label="Old"
+        messages={[
+          {
+            id: 'old',
+            from: { name: 'Ines Vogel' },
+            at: Date.UTC(2018, 2, 28, 9, 0),
+            body: 'Hello.',
+          },
+          { id: 'new', from: { name: 'Lena Brandt' }, at: NOW - HOUR, body: 'Hi.' },
+        ]}
+      />,
+    )
+    expect(screen.getByRole('button', { name: /Ines Vogel/ }).textContent).toContain('Mar 28, 2018')
+  })
+
   test('draws the reply at the foot', () => {
     render(
       <MailThread
