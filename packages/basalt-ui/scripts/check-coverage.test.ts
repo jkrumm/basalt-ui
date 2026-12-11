@@ -17,6 +17,7 @@ import {
   AGENT_BYTE_BUDGETS,
   AGENT_LAYER_TOTAL_BUDGET,
   AGENT_LINE_BUDGETS,
+  LANDING_SKILL,
   RULES_TOTAL_BUDGET,
   SHIPPED_RULES,
   checkCoverage,
@@ -64,6 +65,7 @@ describe('checkCoverage', () => {
     const layer = [
       ...SHIPPED_RULES.map((rule) => `agent/rules/${rule}.md`),
       ...SKILL_NAMES.map((skill) => `agent/skills/${skill}/SKILL.md`),
+      LANDING_SKILL,
       'agent/templates/AGENTS-block.md.tpl',
     ].reduce((sum, rel) => sum + lines(rel), 0)
     expect(layer).toBeLessThanOrEqual(AGENT_LAYER_TOTAL_BUDGET)

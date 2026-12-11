@@ -42,17 +42,21 @@ export const SITE_RULES: readonly string[] = ['basalt-site']
 /** The five rule files together, never more (every session loads them: concept section 6). */
 export const RULES_TOTAL_BUDGET = 238 // the native-title bullet (Issue 6145); the gradient-text, emoji-chrome and inert-control bullets (Issue 4794); + the upstream:<id> bullet (Issue 4792); + basalt-ui.md's `paths:` scope (rc-agents), + the figures and words rules less the line they replace (Issue 3946)
 
+/** The skill for a page that sells: a site install places it, and both layer totals count it. */
+export const LANDING_SKILL = 'agent/skills/basalt-landing/SKILL.md'
+
 /**
- * A `site` install's whole layer: the tokens and site rules, the site skill and the site block
+ * A `site` install's whole layer: the tokens and site rules, the two site skills and the site block
  * (`placesAgentFile` in src/cli/sync/render.ts decides the set).
  */
 export const SITE_LAYER_FILES: readonly string[] = [
   'agent/rules/basalt-tokens.md',
   'agent/rules/basalt-site.md',
   'agent/skills/basalt-site/SKILL.md',
+  LANDING_SKILL,
   'agent/templates/AGENTS-block.site.md.tpl',
 ]
-export const SITE_LAYER_TOTAL_BUDGET = 138 // the gradient-text bullet (Issue 4794); tokens 44, site rule 35, skill 43, block 15
+export const SITE_LAYER_TOTAL_BUDGET = 184 // the gradient-text bullet (Issue 4794); tokens 45, site rule 35, skill 43, block 15; + the basalt-landing skill, 46 lines (land-skill-landing)
 
 // ──────────────────────────────────────────────────────────────────────────────
 // check-coverage — 7-assertion coverage gate
@@ -77,6 +81,7 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/templates/AGENTS-block.tokens.md.tpl': 11, // the tokens-profile variant
   'agent/rules/basalt-site.md': 35, // + format-home (Issue 3946)
   'agent/skills/basalt-site/SKILL.md': 43,
+  'agent/skills/basalt-landing/SKILL.md': 46, // the five phases of a page that sells (land-skill-landing)
   'agent/templates/AGENTS-block.site.md.tpl': 15, // the site-profile variant: names the site set only, rules through {{RULES_AT}}
   // Outside the layer total: a subagent loads only when invoked, not into every session.
   'agent/reviewer/basalt-site-reviewer.md': 29, // the thin wrapper for a site; agent/reviewer/rubric-site.md carries the items; + the landing routes' rubric (Issue 6848)
@@ -95,7 +100,8 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-charts/SKILL.md': 7_987, // + Waterfall, RangeNavigator and the advanced pointer (Issue 3300); under the 8,000 bar
   'agent/templates/AGENTS-block.md.tpl': 1_069, // the rule list, skill descriptions and reviewer purpose are the shipped files' own; + the feedback and icons paragraph (Issue 4549); + the waiver pointer to the basalt-ui rule (Issue 4947)
   'agent/skills/basalt-site/SKILL.md': 4_112,
-  'agent/templates/AGENTS-block.site.md.tpl': 831, // + the waiver condition, self-contained: a site install holds no basalt-ui rule (Issue 4947)
+  'agent/skills/basalt-landing/SKILL.md': 4_522, // the five phases and their artifacts, under the 6 kB the row set (land-skill-landing)
+  'agent/templates/AGENTS-block.site.md.tpl': 876, // + the waiver condition, self-contained: a site install holds no basalt-ui rule (Issue 4947); + the basalt-landing skill in Precedence and Installed (land-skill-landing)
   'agent/reviewer/rubric-site.md': 8_411, // the content rubric: a site's article, section and block (rc-t3-shot); + a part's own labels are no prose (Issue 6391); + which routes the landing rubric takes (Issue 6848)
   'agent/reviewer/rubric-landing.md': 10_008, // a landing route: gates, points per axis, output and last.json (Issue 6848)
   'agent/reviewer/rubric.md': 21_246, // + a blanked tick is not a defect under a focused chip (Issue 6708); + the page plan as input and the seam defects (reach-guidance); + the figure ladder, control radius and header-state accent (reach-fix-frame-checks); + the phone row name (Issue 4297); + the plan's fixed content (Issue 4981); + the shipped parts' own drawing: default loading bars, held table body, nav badges, one-line stat error (Issue 4948)
@@ -114,6 +120,11 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-app/references/performance.md': 4_271, // + the limits, each measured or stated (reach-guidance); + read every handle with useControl (Issue 3930)
   'agent/skills/basalt-app/references/recipes.md': 8_333, // + dated-axis (Issue 5795); + localise-app (reach-i18n-labels); + six wiring recipes (reach-guidance); + the six chart-series recipes (Issue 3615); + window-key, the removed export as a recipe; + candlestick (Issue 3788); + media-card and media-rail (Issue 4926)
   'agent/skills/basalt-app/references/testing.md': 3_963, // + the gated pages lane (Issue 4913);  + the two test lanes and the kit by name (reach-guidance); + a route that throws at load (Issue 4057); + init seeds the pages lane (Issue 4309)
+  'agent/skills/basalt-landing/references/brief.md': 4_125, // the fields, the evidence each needs, the questions to the user (land-skill-landing)
+  'agent/skills/basalt-landing/references/concept.md': 3_180, // three theses, two ASCII first screens each, the refused skeleton (land-skill-landing)
+  'agent/skills/basalt-landing/references/copy.md': 2_784, // claim headings, the swap test, the evidence rule (land-skill-landing)
+  'agent/skills/basalt-landing/references/critique.md': 2_572, // shot, the five-second test, the reviewer, four rounds (land-skill-landing)
+  'agent/skills/basalt-landing/references/patterns.md': 5_632, // the section patterns with their shipped part, the reference sources (land-skill-landing)
   'agent/skills/basalt-site/references/content.md': 2_297, // the recipes past the stock page types: notes, tags, projects, about, a landing, feed, share image, an inline SVG (rc-t3-site-content)
   'agent/skills/basalt-charts/references/advanced.md': 4_561, // + the ramp from the series file, the line extent and naming (Issue 4313); + useControl (Issue 3930); y2, colorBy, events, extremes, the rich tooltip, Waterfall, RangeNavigator (Issue 3300); dense data (Issue 3788)
   'agent/skills/basalt-charts/references/custom-marks.md': 3_881, // + the custom series (Issue 3615)
@@ -151,7 +162,7 @@ export const GENERATED_REFERENCES: ReadonlySet<string> = new Set([
  * can be satisfied by adding a sixth rule file or a fourth skill. The seeded `DESIGN.md.tpl` is
  * the consumer's own file after `init`, so it is outside the sum.
  */
-export const AGENT_LAYER_TOTAL_BUDGET = 416 // the native-title bullet (Issue 6145); three lint-id bullets (Issue 4794); rules 237, skills 161, block 17
+export const AGENT_LAYER_TOTAL_BUDGET = 462 // the native-title bullet (Issue 6145); three lint-id bullets (Issue 4794); rules 237, skills 161, block 17; + the basalt-landing skill, 46 lines (land-skill-landing)
 
 /**
  * Assert the 9 invariants against the live SURFACES + the shipped agent layer.
@@ -337,6 +348,7 @@ export function checkCoverage(flags: readonly string[] = [], pkgRoot: string = P
   const layerFiles = [
     ...SHIPPED_RULES.map((rule) => `agent/rules/${rule}.md`),
     ...SKILL_NAMES.map((skill) => `agent/skills/${skill}/SKILL.md`),
+    LANDING_SKILL,
     blockRel,
   ]
   const layerTotal = layerFiles.reduce((sum, rel) => {

@@ -70,7 +70,7 @@ for f in \
   agent/templates/_app-missing.i18n.tpl agent/templates/_app-pending.i18n.tpl agent/templates/_app-index.i18n.tpl \
   agent/templates/i18n.ts.tpl agent/templates/localized-provider.tsx.tpl agent/templates/lingui.config.ts.tpl agent/templates/po.d.ts.tpl agent/templates/seed-messages.json \
   agent/skills/basalt-app/SKILL.md agent/skills/basalt-charts/SKILL.md \
-  agent/skills/basalt-design/SKILL.md agent/skills/basalt-site/SKILL.md \
+  agent/skills/basalt-design/SKILL.md agent/skills/basalt-site/SKILL.md agent/skills/basalt-landing/SKILL.md \
   blocks/list-page/block.json blocks/record-page/block.json \
   llms.txt \
   bin/basalt-ui.mjs; do require "$f"; done
