@@ -23,7 +23,7 @@ import {
   parseStorage,
 } from './real-data'
 import type { ApiRoute, Pair, Source } from './real-data'
-import { serveDist } from './serve'
+import { assertRoutesBuilt, serveDist } from './serve'
 import {
   DEFAULT_VIEWPORTS,
   LAST_SHOT,
@@ -287,7 +287,10 @@ export async function shot(
             expect: args.expectStatus,
           })
         : null
-    server = args.dist ? await serveDist(resolve(cwd, args.dist), proxy?.handle) : null
+    // A site's pages are static files: a route with none fails by name, never shoots the home page.
+    const spa = args.site !== true
+    if (args.dist && !spa) assertRoutesBuilt(resolve(cwd, args.dist), args.dist, args.routes)
+    server = args.dist ? await serveDist(resolve(cwd, args.dist), proxy?.handle, { spa }) : null
     if (server) stops.push(server.stop)
     const base = server?.origin ?? args.base ?? ''
     // The browser is up BEFORE the out dir exists: a failed launch leaves nothing behind.

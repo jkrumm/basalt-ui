@@ -1,0 +1,5 @@
+{
+  "by": 30,
+  "consumer": "a site whose route has no built page (free-planning-poker's landing challenger shot `/lab/b` and got the home page): on a site root `shot --dist` fails the route by name, through distFile and assertRoutesBuilt in cli/shot/serve.ts (Issue 6966)",
+  "repo": "free-planning-poker"
+}

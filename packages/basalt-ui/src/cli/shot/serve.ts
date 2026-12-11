@@ -84,33 +84,54 @@ async function send(res: ServerResponse, response: Response): Promise<void> {
   res.end(Buffer.from(await response.arrayBuffer()))
 }
 
+/** A site's route with no page in the built dir fails by name, before a browser starts: a shot never grades another page. */
+export function assertRoutesBuilt(root: string, distDir: string, routes: readonly string[]): void {
+  for (const route of routes) {
+    const pathname = new URL(route, 'http://x').pathname
+    if (distFile(resolve(root), pathname, false) === null) {
+      throw new ShotError(
+        `route ${route} has no page in ${distDir}: expected ${pathname.replace(/\/$/, '') || ''}.html or ${pathname.replace(/\/?$/, '/')}index.html`,
+      )
+    }
+  }
+}
+
 /** A running server: its origin and the stop that closes every open connection. */
 export type Served = { origin: string; stop: () => void }
 
 /**
+ * The file a static host answers `pathname` with: the file itself, `<path>/index.html`, then
+ * `<path>.html` (Astro's build.format 'file'). A miss is `null`; with `spa` an extensionless miss
+ * falls back to the root index.html (a single-page app's client routes).
+ */
+export function distFile(root: string, pathname: string, spa: boolean): string | null {
+  const file = normalize(join(root, decodeURIComponent(pathname)))
+  if (file !== root && !file.startsWith(root + sep)) return null
+  if (existsSync(file) && statSync(file).isFile()) return file
+  const own = join(file, 'index.html')
+  if (existsSync(own) && statSync(own).isFile()) return own
+  if (file !== root && existsSync(`${file}.html`)) return `${file}.html`
+  if (!spa || /\.[a-z0-9]+$/i.test(pathname)) return null
+  const index = join(root, 'index.html')
+  return existsSync(index) ? index : null
+}
+
+/**
  * Static server for a built dir on `node:http`: real files as-is, a directory with its own index.html
- * serves that (a static site's `/guides/`), other extensionless misses fall back to the root
- * index.html (an SPA's routes); `proxy` answers first. A missing dir throws before anything listens.
+ * serves that (a static site's `/guides/`), `<route>.html` serves a file-format route, other
+ * extensionless misses fall back to the root index.html (an SPA's routes) unless `spa` is false, where
+ * they are a 404; `proxy` answers first. A missing dir throws before anything listens.
  */
 export function serveDist(
   distDir: string,
   proxy?: (req: Request) => Promise<Response | null>,
+  { spa = true }: { spa?: boolean } = {},
 ): Promise<Served> {
   const root = resolve(distDir)
   if (!existsSync(root) || !statSync(root).isDirectory()) {
     throw new ShotError(`--dist ${distDir} is not a directory`)
   }
-  const fileFor = (pathname: string): string | null => {
-    const file = normalize(join(root, decodeURIComponent(pathname)))
-    if (file !== root && !file.startsWith(root + sep)) return null
-    if (existsSync(file) && statSync(file).isFile()) return file
-    const own = join(file, 'index.html')
-    if (existsSync(own) && statSync(own).isFile()) return own
-    if (file !== root && existsSync(`${file}.html`)) return `${file}.html`
-    if (/\.[a-z0-9]+$/i.test(pathname)) return null
-    const index = join(root, 'index.html')
-    return existsSync(index) ? index : null
-  }
+  const fileFor = (pathname: string): string | null => distFile(root, pathname, spa)
   let own = ''
   const answer = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     try {

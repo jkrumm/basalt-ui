@@ -1,0 +1,5 @@
+kind: Fixed
+body: "`basalt-ui shot --dist` on a site root fails a route with no built page by its name (`route /lab/c has no page in dist`) instead of shooting the home page; an app root keeps the single-page fallback"
+time: 2026-12-11T21:10:00.000000+01:00
+custom:
+  Issues: "6966"
