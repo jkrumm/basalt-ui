@@ -21,9 +21,9 @@ Shipped rules in `/.claude/rules/` (when dogfooded) > `packages/basalt-ui/MAINTA
 to match, or update both deliberately.
 The consumer-side chain is a different stack, stated in its own terms by
 `packages/basalt-ui/agent/templates/AGENTS-block.md.tpl` (`consumer DESIGN.md > the shipped
-basalt-* rules > basalt-* skills`) — don't conflate the two. Two overrides apply inside a basalt-ui
-consumer (see the template, which names no skill of one person's setup): a "bold aesthetic" push is
-overridden by restraint, and general charting advice by the shipped `basalt-charts` rule.
+basalt-* rules > basalt-* skills`) — don't conflate the two. Two overrides in a basalt-ui
+consumer: a "bold aesthetic" push is overridden by restraint on app, docs and article pages (a page that
+sells: `basalt-site` rule), and general charting advice by the shipped `basalt-charts` rule.
 
 ## Working Instructions
 
