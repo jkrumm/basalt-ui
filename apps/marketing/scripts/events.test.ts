@@ -8,7 +8,13 @@ const home = join(import.meta.dir, "..", "dist", "index.html");
 const unbuilt = !existsSync(home) && !process.env.SITE_BUILT;
 
 /** The Umami events the home page carries. Each name must appear on the built page at least once. */
-const EVENTS = ["copy_agent_prompt", "open_demo", "github_click"] as const;
+const EVENTS = [
+  "copy_agent_prompt",
+  "open_demo",
+  "github_click",
+  "copy_install",
+  "docs_open",
+] as const;
 
 test.skipIf(unbuilt)("the home page carries each of its Umami events", () => {
   const html = readFileSync(home, "utf8");
