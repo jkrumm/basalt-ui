@@ -40,6 +40,7 @@ import {
   SiteStoryStep,
   SitePicture,
   SiteWindow,
+  SiteTranscript,
   SiteFooter,
   SiteHeader,
   SiteHero,
@@ -232,6 +233,22 @@ const PARTS: Record<string, ReactElement> = {
     <SiteWindow variant="browser" title={S('address')} toolbar={<a href="/x">{S('tool')}</a>} crop>
       <p>{S('screen')}</p>
     </SiteWindow>
+  ),
+  SiteTranscript: (
+    <SiteTranscript
+      reveal
+      runs={[
+        {
+          label: S('step'),
+          command: S('command'),
+          lines: [
+            S('plain'),
+            { location: S('where'), rule: S('rule'), caught: S('caught'), fix: S('fix') },
+          ],
+          exit: { code: 1, label: S('exit'), note: S('note') },
+        },
+      ]}
+    />
   ),
   SitePicture: (
     <SitePicture
@@ -808,6 +825,72 @@ describe('SiteWindow', () => {
     )
     expect(full).toContain('min-h-11')
     expect(full).toContain('mask-')
+  })
+})
+
+describe('SiteTranscript', () => {
+  const dom = (node: ReactElement): HTMLElement => {
+    const host = document.createElement('div')
+    host.innerHTML = markup(node)
+    return host
+  }
+  const runs = [
+    {
+      label: 'First',
+      command: 'lint',
+      lines: [
+        'scanned 1 file',
+        { location: ':12', rule: 'basalt/page-root', caught: 'div', fix: 'Return Page' },
+        { location: ':20', rule: 'basalt/format-home', fix: 'Use useFormat' },
+      ],
+      exit: { code: 1, label: 'Exit 1', note: '2 findings left' },
+    },
+    { command: 'lint again', lines: ['clean'], exit: { code: 0, label: 'Passed' } },
+  ]
+
+  test('a command, its lines and its exit read in order, the prompt hidden from a reader', () => {
+    const host = dom(<SiteTranscript runs={runs} />)
+    const prompts = host.querySelectorAll('[aria-hidden="true"]')
+    expect(prompts[0]?.textContent).toBe('$ ')
+    expect(host.textContent).toContain('lint again')
+    const text = host.textContent ?? ''
+    expect(text.indexOf('scanned 1 file')).toBeLessThan(text.indexOf(':12'))
+    expect(text.indexOf(':12')).toBeLessThan(text.indexOf('Exit 1'))
+    expect(text.indexOf('Exit 1')).toBeLessThan(text.indexOf('lint again'))
+  })
+
+  test('a finding shows location, rule, the caught value in a code element and the fix', () => {
+    const host = dom(<SiteTranscript runs={runs} />)
+    expect(host.querySelectorAll('code').length).toBe(1)
+    expect(host.querySelector('code')?.textContent).toBe('div')
+    for (const word of [':20', 'basalt/format-home', 'Use useFormat']) {
+      expect(host.textContent).toContain(word)
+    }
+  })
+
+  test('the exit code sets the tone and is exposed as data-exit', () => {
+    const exits = Array.from(dom(<SiteTranscript runs={runs} />).querySelectorAll('[data-exit]'))
+    expect(exits.map((e) => e.getAttribute('data-exit'))).toEqual(['1', '0'])
+    expect(exits[0]?.innerHTML).toContain('text-bad')
+    expect(exits[0]?.innerHTML).not.toContain('text-good')
+    expect(exits[1]?.innerHTML).toContain('text-good')
+  })
+
+  test('a run without lines or an exit renders just its command', () => {
+    const host = dom(<SiteTranscript runs={[{ command: 'make check' }]} />)
+    expect(host.querySelectorAll('p').length).toBe(1)
+    expect(host.querySelector('[data-exit]')).toBeNull()
+  })
+
+  test('reveal staggers every row by its index and is off by default', () => {
+    const index = (node: ReactElement): string[] =>
+      Array.from(dom(node).querySelectorAll('[style]'), (el) => el.getAttribute('style') ?? '')
+    expect(index(<SiteTranscript runs={runs} />)).toEqual([])
+    expect(markup(<SiteTranscript runs={runs} />)).not.toContain('animate-enter-item')
+    const revealed = index(<SiteTranscript runs={runs} reveal />)
+    expect(revealed.length).toBe(9)
+    expect(revealed[0]).toContain('--i:0')
+    expect(revealed.at(-1)).toContain('--i:8')
   })
 })
 
