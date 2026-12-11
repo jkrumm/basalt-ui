@@ -28,6 +28,7 @@ import {
   SiteForm,
   SitePager,
   Prose,
+  SiteBand,
   SiteBento,
   SiteCallToAction,
   SiteComparison,
@@ -287,6 +288,11 @@ const PARTS: Record<string, ReactElement> = {
         { question: S('question-2'), answer: [S('para-1'), S('para-2')] },
       ]}
     />
+  ),
+  SiteBand: (
+    <SiteBand backdrop="grid" tone="inverted">
+      <p>{S('body')}</p>
+    </SiteBand>
   ),
   SiteSplit: (
     <SiteSplit

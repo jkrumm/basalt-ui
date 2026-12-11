@@ -579,6 +579,207 @@
     visibility: visible;
   }
 }
+@utility site-band {
+  --basalt-surface: var(--basalt-canvas);
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(calc(var(--basalt-space) * 12), 8vw, calc(var(--basalt-space) * 32));
+  background-color: var(--basalt-surface);
+  color: var(--basalt-ink);
+  & > section[data-slot^='site-'] > div {
+    padding-block: 0;
+  }
+  & > [data-slot='site-call-to-action'] {
+    border: 0;
+    background-color: transparent;
+  }
+  & > * + * {
+    margin-block-start: calc(var(--basalt-space) * 16);
+  }
+  &[data-tone='raised'] {
+    --basalt-surface: var(--basalt-raised);
+  }
+  &[data-backdrop='field'] {
+    padding-block-end: 0;
+  }
+  &:not([data-backdrop='none'])::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  &[data-backdrop='grid']::before {
+    background-image:
+      linear-gradient(to right, var(--basalt-grid) 1px, transparent 1px),
+      linear-gradient(var(--basalt-grid) 1px, transparent 1px);
+    background-size: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 12);
+    mask: linear-gradient(black, transparent 70%);
+  }
+  &[data-backdrop='dots']::before {
+    background-image: radial-gradient(circle, var(--basalt-dim-bar) 1px, transparent 1.5px);
+    background-size: calc(var(--basalt-space) * 5) calc(var(--basalt-space) * 5);
+    mask: linear-gradient(black, transparent 70%);
+  }
+  &[data-backdrop='field']::before {
+    background-image: linear-gradient(
+      transparent 30%,
+      color-mix(in srgb, var(--basalt-brand-fill) 7%, transparent)
+    );
+  }
+  @media print, (forced-colors: active) {
+    &::before {
+      display: none;
+    }
+  }
+  @media screen {
+    &[data-tone='inverted'] {
+    color-scheme: dark;
+    --basalt-scrim-wash: color-mix(in srgb, var(--basalt-canvas) 50%, transparent);
+    --basalt-hairline: color-mix(in srgb, var(--basalt-ink) 9%, transparent);
+    --basalt-grid: color-mix(in srgb, var(--basalt-ink) 10%, transparent);
+    --basalt-crosshair: color-mix(in srgb, var(--basalt-ink) 40%, transparent);
+    --basalt-canvas: #27272a;
+    --basalt-inset: #252528;
+    --basalt-field: #363639;
+    --basalt-card: #323235;
+    --basalt-card-face: #2d2d30;
+    --basalt-raised: #38383b;
+    --basalt-segment: #454548;
+    --basalt-hover: color-mix(in srgb, var(--basalt-ink) 7%, transparent);
+    --basalt-selected: color-mix(in srgb, var(--basalt-ink) 9%, transparent);
+    --basalt-scrim: color-mix(in srgb, #000000 60%, transparent);
+    --basalt-input: color-mix(in srgb, var(--basalt-ink) 44%, transparent);
+    --basalt-ink: #e5e5e9;
+    --basalt-ink-muted: #d4d4d8;
+    --basalt-ink-faint: #a7a7aa;
+    --basalt-brand: color-mix(in srgb, var(--basalt-brand-fill) 50%, white);
+    --basalt-good: #65d38d;
+    --basalt-warn: #f3b148;
+    --basalt-bad: #ffa59c;
+    --basalt-info: #a2c3f0;
+    --basalt-tint-pct: 16%;
+    --basalt-line: #969699;
+    --basalt-dim-bar: #59595c;
+    --basalt-chart-4: #c57bc2;
+    --basalt-chart-5: #619e5c;
+    --basalt-seq-1: #394351;
+    --basalt-seq-2: #485b73;
+    --basalt-seq-3: #5d799d;
+    --basalt-seq-4: #7a9ecb;
+    --basalt-seq-5: #98c4fc;
+    --basalt-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --basalt-card-lit: linear-gradient(to bottom, color-mix(in srgb, #ffffff 6%, transparent), color-mix(in srgb, #ffffff 3.5%, transparent) min(14px, 20%), transparent min(33%, 6rem));
+    --basalt-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px color-mix(in srgb, #ffffff 8%, transparent);
+    --basalt-shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+    :root[data-theme='dark'] &[data-tone='inverted'] {
+    color-scheme: light;
+    --basalt-canvas: #efeff3;
+    --basalt-inset: #ececf0;
+    --basalt-field: #fcfcff;
+    --basalt-card: #f6f6fa;
+    --basalt-card-face: #f3f3f7;
+    --basalt-raised: #f8f8fc;
+    --basalt-segment: #f8f8fc;
+    --basalt-hover: color-mix(in srgb, var(--basalt-ink) 5%, transparent);
+    --basalt-selected: color-mix(in srgb, var(--basalt-ink) 7.5%, transparent);
+    --basalt-scrim: color-mix(in srgb, var(--basalt-ink) 45%, transparent);
+    --basalt-input: color-mix(in srgb, var(--basalt-ink) 52%, transparent);
+    --basalt-ink: #262629;
+    --basalt-ink-muted: #525255;
+    --basalt-ink-faint: #656569;
+    --basalt-brand: color-mix(in srgb, var(--basalt-brand-fill) 80%, black);
+    --basalt-good: #246d42;
+    --basalt-warn: #875600;
+    --basalt-bad: #aa3636;
+    --basalt-info: #2c6192;
+    --basalt-tint-pct: 12%;
+    --basalt-line: #77777a;
+    --basalt-dim-bar: #a5a5a9;
+    --basalt-chart-4: #7e397d;
+    --basalt-chart-5: #1c5b1f;
+    --basalt-seq-1: #d8e3f4;
+    --basalt-seq-2: #b0c2de;
+    --basalt-seq-3: #87a3c8;
+    --basalt-seq-4: #5f84b0;
+    --basalt-seq-5: #326697;
+    --basalt-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.08);
+    --basalt-card-lit: linear-gradient(to bottom, #ffffff, color-mix(in srgb, #ffffff 70%, transparent) min(14px, 20%), transparent min(33%, 6rem));
+    --basalt-shadow-raised: 0 1px 2px rgba(28, 25, 23, 0.1);
+    --basalt-shadow-overlay: 0 8px 24px rgba(28, 25, 23, 0.1);
+    }
+    @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) &[data-tone='inverted'] {
+    color-scheme: light;
+    --basalt-canvas: #efeff3;
+    --basalt-inset: #ececf0;
+    --basalt-field: #fcfcff;
+    --basalt-card: #f6f6fa;
+    --basalt-card-face: #f3f3f7;
+    --basalt-raised: #f8f8fc;
+    --basalt-segment: #f8f8fc;
+    --basalt-hover: color-mix(in srgb, var(--basalt-ink) 5%, transparent);
+    --basalt-selected: color-mix(in srgb, var(--basalt-ink) 7.5%, transparent);
+    --basalt-scrim: color-mix(in srgb, var(--basalt-ink) 45%, transparent);
+    --basalt-input: color-mix(in srgb, var(--basalt-ink) 52%, transparent);
+    --basalt-ink: #262629;
+    --basalt-ink-muted: #525255;
+    --basalt-ink-faint: #656569;
+    --basalt-brand: color-mix(in srgb, var(--basalt-brand-fill) 80%, black);
+    --basalt-good: #246d42;
+    --basalt-warn: #875600;
+    --basalt-bad: #aa3636;
+    --basalt-info: #2c6192;
+    --basalt-tint-pct: 12%;
+    --basalt-line: #77777a;
+    --basalt-dim-bar: #a5a5a9;
+    --basalt-chart-4: #7e397d;
+    --basalt-chart-5: #1c5b1f;
+    --basalt-seq-1: #d8e3f4;
+    --basalt-seq-2: #b0c2de;
+    --basalt-seq-3: #87a3c8;
+    --basalt-seq-4: #5f84b0;
+    --basalt-seq-5: #326697;
+    --basalt-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.08);
+    --basalt-card-lit: linear-gradient(to bottom, #ffffff, color-mix(in srgb, #ffffff 70%, transparent) min(14px, 20%), transparent min(33%, 6rem));
+    --basalt-shadow-raised: 0 1px 2px rgba(28, 25, 23, 0.1);
+    --basalt-shadow-overlay: 0 8px 24px rgba(28, 25, 23, 0.1);
+    }
+    }
+    &[data-tone='brand'] {
+      --basalt-brand-band-fill: var(--basalt-brand-fill);
+      --basalt-brand-band-ink: var(--basalt-on-brand);
+      --basalt-grid: color-mix(in srgb, var(--basalt-brand-band-ink) 14%, transparent);
+      --basalt-dim-bar: color-mix(in srgb, var(--basalt-brand-band-ink) 30%, transparent);
+      background-color: var(--basalt-brand-band-fill);
+      color: var(--basalt-brand-band-ink);
+    }
+    &[data-tone='brand'] > * {
+      --basalt-surface: var(--basalt-brand-band-fill);
+      --basalt-on-brand: var(--basalt-brand-band-fill);
+      --basalt-ink: var(--basalt-brand-band-ink);
+      --basalt-ink-muted: var(--basalt-brand-band-ink);
+      --basalt-ink-faint: var(--basalt-brand-band-ink);
+      --basalt-brand: var(--basalt-brand-band-ink);
+      --basalt-brand-fill: var(--basalt-brand-band-ink);
+      --basalt-good: var(--basalt-brand-band-ink);
+      --basalt-warn: var(--basalt-brand-band-ink);
+      --basalt-bad: var(--basalt-brand-band-ink);
+      --basalt-info: var(--basalt-brand-band-ink);
+      --basalt-canvas: var(--basalt-brand-band-fill);
+      --basalt-card: var(--basalt-brand-band-fill);
+      --basalt-card-face: var(--basalt-brand-band-fill);
+      --basalt-inset: var(--basalt-brand-band-fill);
+      --basalt-field: var(--basalt-brand-band-fill);
+      --basalt-raised: var(--basalt-brand-band-fill);
+      --basalt-segment: var(--basalt-brand-band-fill);
+      --basalt-hairline: color-mix(in srgb, var(--basalt-brand-band-ink) 30%, transparent);
+      --basalt-input: color-mix(in srgb, var(--basalt-brand-band-ink) 60%, transparent);
+      --basalt-hover: color-mix(in srgb, black 10%, transparent);
+    }
+  }
+}
 @layer basalt {
   :where(:root) {
     background-color: var(--basalt-canvas);
