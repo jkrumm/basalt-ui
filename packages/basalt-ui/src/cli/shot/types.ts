@@ -152,6 +152,17 @@ export type PageMetrics = {
   viewport: Viewport
   /** px the document is wider than the viewport. */
   overflowX: number
+  /** Figures (`data-basalt-figure`) whose text an ellipsis cuts at rest. Absent: none, or metrics written before it. */
+  cutFigures?: CutFigure[]
+}
+
+export type CutFigure = {
+  /** The anchor holding the figure, else the page's. */
+  anchor: string
+  /** The accessible name of the nearest labelled ancestor (a stat cell's title); empty when none. */
+  name: string
+  /** The figure's full text. */
+  text: string
 }
 
 /** The theme's resolved steps (px) for one scheme × viewport; a missing custom property is omitted. */

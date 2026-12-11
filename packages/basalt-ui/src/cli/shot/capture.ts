@@ -20,6 +20,7 @@ import {
 } from './types'
 import type {
   AnchorMetrics,
+  CutFigure,
   KeyLog,
   Measurement,
   PageMetrics,
@@ -103,6 +104,8 @@ type PageFacts = {
   content: string
   /** px the document is wider than the viewport. */
   overflowX: number
+  /** Figures an ellipsis cuts, when there is one. */
+  cut?: CutFigure[]
 }
 
 /** Everything one page visit shares. */
@@ -267,7 +270,8 @@ export function tagAutoAnchors(mainOnly = false): void {
  * Runs in the page: names every anchor (`data-shot="<name>"`, else the outermost public slot as
  * `<slot>-<n>` in DOM order; an entry of `slots` in angle brackets is an element, named by its tag) with
  * `data-shot-anchor`, and reads what each declares. Of the plain cards of one `card-grid` (else of one
- * parent) only the first six are anchors: a catalogue repeats one shape hundreds of times.
+ * parent) only the first six are anchors: a catalogue repeats one shape hundreds of times. Every figure of
+ * the page (`data-basalt-figure`), in an anchor or not, is read for an ellipsis that cuts it.
  */
 export function readFactsInPage(slots: string[]): PageFacts {
   const words = (el: Element | null, attr: string): string[] =>
@@ -323,6 +327,28 @@ export function readFactsInPage(slots: string[]): PageFacts {
     if (!own && above && above !== el && !el.querySelector('[data-phase]')) inherited.push(name)
   }
   facts.inherited = inherited
+  // A figure is the answer: unlike a title or a cell, it is never cut by design.
+  const isCut = (el: Element): boolean => {
+    if (el.clientWidth <= 1 || el.scrollWidth <= el.clientWidth) return false
+    const style = getComputedStyle(el)
+    return (
+      style.textOverflow === 'ellipsis' &&
+      style.overflowX !== 'visible' &&
+      style.visibility !== 'hidden'
+    )
+  }
+  const cut = Array.from(document.querySelectorAll('[data-basalt-figure]'))
+    .filter((figure) => [figure, ...Array.from(figure.querySelectorAll('*'))].some(isCut))
+    .map((figure) => ({
+      anchor: figure.closest('[data-shot-anchor]')?.getAttribute('data-shot-anchor') ?? '_page',
+      name: (
+        figure.closest('[aria-label]')?.getAttribute('aria-label') ??
+        figure.closest('dd')?.previousElementSibling?.textContent ??
+        ''
+      ).trim(),
+      text: (figure.textContent ?? '').trim(),
+    }))
+  if (cut.length > 0) facts.cut = cut
   const root = document.documentElement
   facts.content = document.body ? document.body.innerText : ''
   facts.overflowX = Math.max(0, root.scrollWidth - root.clientWidth)
@@ -946,7 +972,8 @@ async function capturePage(
     return out
   }
   if (c.facts.content) out.content = hash(c.facts.content)
-  out.page = { route, scheme, viewport: spec.label, overflowX: c.facts.overflowX }
+  const { overflowX, cut } = c.facts
+  out.page = { route, scheme, viewport: spec.label, overflowX, ...(cut && { cutFigures: cut }) }
   try {
     out.scale = await c.page.evaluate(readScaleInPage, undefined)
   } catch (error) {
