@@ -1,0 +1,5 @@
+{
+  "by": 9,
+  "consumer": "rebased onto master 7321537: CI measures this row above its ceiling after master's PageBar tab-arrow commits and the headline step's name in the cn type table (Issue 6855); raised to CI's measure",
+  "repo": "basalt-ui"
+}
