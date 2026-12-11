@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
-import { BLOCK_FRAME } from './blocks'
+import { BLOCK_FRAME, FILLED_ACTION } from './blocks'
 import { Glyph } from './glyphs'
 import type {
   SiteLink,
@@ -308,7 +308,8 @@ function Primary({ link, className }: { link: SiteLink; className?: string }): R
       aria-current={link.current === true ? 'page' : undefined}
       data-slot="site-primary"
       className={cn(
-        'focus-ring inline-flex min-h-9 items-center justify-center rounded-ctrl bg-brand-fill px-3 py-1 text-center text-sm font-medium text-on-brand no-underline hover:bg-brand-fill/90 pointer-coarse:min-h-11',
+        'focus-ring inline-flex min-h-9 items-center justify-center rounded-ctrl px-3 py-1 text-center text-sm font-medium no-underline pointer-coarse:min-h-11',
+        FILLED_ACTION,
         className,
       )}
     >

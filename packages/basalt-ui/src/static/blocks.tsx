@@ -15,6 +15,9 @@ import type { SiteAction, Slot } from './types'
  */
 export const BLOCK_FRAME = 'mx-auto w-full max-w-[80rem] px-4 @regular:px-6'
 
+/** The filled look of a page's one action, in a block's row and in the site header. */
+export const FILLED_ACTION = 'bg-brand-fill text-on-brand hover:bg-brand-fill/90'
+
 /** A row of call-to-action links; the `primary` one is filled, the rest are outlined. */
 export function ActionRow({
   actions,
@@ -33,7 +36,7 @@ export function ActionRow({
           className={cn(
             'focus-ring inline-flex h-10 items-center rounded-ctrl px-4 text-sm font-medium no-underline',
             action.primary === true
-              ? 'bg-brand-fill text-on-brand hover:bg-brand-fill/90'
+              ? FILLED_ACTION
               : 'border border-border bg-card text-foreground hover:bg-accent',
           )}
         >
