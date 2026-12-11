@@ -1,4 +1,4 @@
 {
-  "by": 49,
-  "reason": "SiteStory (Issue 6967): the fallback's two-column rows from 64rem enter the static sheet every page loads; 53472 B measured"
+  "by": 62,
+  "reason": "SiteStory (Issue 6967): the fallback's two-column rows from 64rem enter the static sheet every page loads; 53485 B measured"
 }
