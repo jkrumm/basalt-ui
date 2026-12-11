@@ -16,6 +16,15 @@
   "deepRender": [],
   "authoredContent": [],
   "viewports": [],
-  "tokens": [],
+  "tokens": [
+    {
+      "out": "src/lib/tokens.json",
+      "format": "json",
+      "flags": [
+        "--format",
+        "json"
+      ]
+    }
+  ],
   "sibling": "basalt-v3-"
 }

@@ -3,6 +3,7 @@ import BasaltFonts from 'basalt-ui/astro/BasaltFonts.astro'
 import SiteHead from 'basalt-ui/astro/SiteHead.astro'
 import type { SiteHeadProps } from 'basalt-ui/astro'
 import { SiteFooter, SiteHeader, ThemeSwitch } from 'basalt-ui/static'
+import HeadIcons from '../components/HeadIcons.astro'
 import { FOOTER, LABELS, NAV, current } from '../lib/site'
 
 interface Props extends Partial<SiteHeadProps> {}
@@ -21,6 +22,7 @@ const links = current(NAV, Astro.url.pathname)
   <head>
     <SiteHead {...head} title={title} description={description} siteName="Basalt UI" locale="en_US">
       <meta name="darkreader-lock" />
+      <HeadIcons />
       <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
       <script is:inline defer src="https://umami.jkrumm.com/p.js" data-website-id="d6758a6a-6006-4f77-a778-54b74c3ac53d"></script>
     </SiteHead>
@@ -44,7 +46,7 @@ const links = current(NAV, Astro.url.pathname)
         <p>A React framework on Base UI and Tailwind 4 for dashboards, docs and content sites.</p>
       </Fragment>
       <span>© 2026 Johannes Krumm</span>
-      <span>MIT licence</span>
+      <span>Apache-2.0 licence</span>
     </SiteFooter>
   </body>
 </html>

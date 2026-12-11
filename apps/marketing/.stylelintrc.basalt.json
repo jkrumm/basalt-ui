@@ -12,7 +12,9 @@
       "customSyntax": "postcss-html"
     }
   ],
-  "ignoreFiles": [],
+  "ignoreFiles": [
+    "src/lib/tokens.json"
+  ],
   "rules": {
     "color-no-hex": [
       true,
