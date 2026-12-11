@@ -115,7 +115,7 @@ test.skipIf(unbuilt)("the components page counts what the package holds", async 
 });
 
 test.skipIf(unbuilt)(
-  "llms.txt lists every docs and guide page, and each twin it names exists",
+  "llms.txt lists every docs, guide and article page, and each twin it names exists",
   () => {
     const llms = readFileSync(join(dist, "llms.txt"), "utf8");
     const listed = new Set(
@@ -130,7 +130,10 @@ test.skipIf(unbuilt)(
         (name) => `docs/${name === "coding-agents.md" ? "agents" : name.replace(/\.mdx?$/, "")}.md`,
       );
     const guides = sources("src/guides").map((name) => `guides/${name.replace(/\.mdx?$/, "")}.md`);
-    expect([...docs, ...guides].filter((twin) => !listed.has(twin))).toEqual([]);
+    const articles = sources("src/articles").map(
+      (name) => `articles/${name.replace(/\.mdx?$/, "")}.md`,
+    );
+    expect([...docs, ...guides, ...articles].filter((twin) => !listed.has(twin))).toEqual([]);
     expect(
       [...listed].filter((path) => path.endsWith(".md") && !existsSync(join(dist, path))),
     ).toEqual([]);

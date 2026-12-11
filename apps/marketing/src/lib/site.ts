@@ -60,6 +60,7 @@ export const NAV: readonly SiteNavItem[] = [
       },
     ],
   },
+  { href: "/articles", label: "Articles" },
   { href: "/demo/", label: "Demo" },
   { href: "/changelog", label: "Changelog" },
 ];
@@ -98,6 +99,8 @@ export const FOOTER: readonly SiteLinkGroup[] = [
     title: "Project",
     links: [
       { href: "/guides", label: "Guides" },
+      { href: "/articles", label: "Articles" },
+      { href: "/articles/rss.xml", label: "Feed" },
       { href: "/changelog", label: "Changelog" },
       { href: "https://github.com/jkrumm/basalt-ui", label: "GitHub" },
       { href: "https://www.npmjs.com/package/basalt-ui", label: "npm" },

@@ -1,0 +1,118 @@
+---
+title: What a static page costs in JavaScript
+description: A page with no island ships 0 bytes of module JavaScript. The first island costs 72.3 kB, a sortable table 301.9 kB more. The numbers for all 93 parts, with the command behind each.
+date: 2026-12-11
+featured: true
+tags: [performance, astro]
+---
+
+import { CHART_ROWS, PART_ROWS } from '../lib/matrix'
+
+A page with no island ships 0 bytes of module JavaScript, and 32 of basalt-ui's 93 parts keep it that way. The first island on a page costs 72.3 kB of gzip before any part runs. Each part after it adds its own share, from 5.5 kB for the prose part to 301.9 kB for a sortable table. Pay for an island only where the reader acts.
+
+Every size here is a gzip ceiling from the Astro matrix's committed record, `docs/v3/verdicts/astro-matrix.json`. The matrix sets each ceiling at the size it measured plus 1 kB, so a number is at most 1 kB above the measurement. A kB is 1,024 bytes.
+
+## The three costs
+
+A page pays up to three prices, and its parts decide which.
+
+**Nothing.** 32 parts render complete HTML and no script:
+
+```bash
+jq '[.parts[] | select(.interaction == "none")] | length' docs/v3/verdicts/astro-matrix.json
+# 32
+```
+
+Button, badge, alert, card, stat card, meter, progress, kbd and separator are among them. A page built only from these has no module script. The only script left is the inline head script, which switches the color scheme and runs the page's listeners; `measure` prints its size per page. This site holds its guides to that: `bun run --cwd apps/marketing measure` prints 0 module JavaScript for `/guides/what-needs-no-script/`.
+
+**The first island.** React, react-dom and Astro's island runtime load once per page, whichever part asks first:
+
+```bash
+jq '.runtime.js' docs/v3/verdicts/astro-matrix.json
+# 73991
+```
+
+That is 72.3 kB. A second island on the same page does not pay it again.
+
+**Each further part.** The record's `further` figure is what a part adds to a page that already has an island:
+
+```bash
+jq '.parts[] | select(.id == "dialog") | .budget.further' docs/v3/verdicts/astro-matrix.json
+# 48953
+```
+
+A dialog adds 47.8 kB. The chart below shows eight of them across the range.
+
+## What each part adds
+
+<Figure
+  caption="Further island cost in kB of gzip JavaScript, per part: scroll area 6.3, sparkline 18.4, accordion 19.2, tabs 34.8, dialog 47.8, menu 74.3, lines 139.1, data table 301.9. The same numbers sit in the table below."
+>
+  <Chart
+    kind="bars"
+    title="Further island cost"
+    label="Further island cost per part, in kB of gzip JavaScript"
+    figure="301.9 kB"
+    period="data table, the most of 93"
+    x="part"
+    series={[{ key: 'kb', label: 'kB gzip' }]}
+    data={CHART_ROWS}
+  />
+</Figure>
+
+A chart measures its box, so it renders in the browser. Until then the page shows a card of the same height, and the caption above holds the numbers. That is why the figures stand in the HTML.
+
+## Every part
+
+The table lists all 93 parts. Sort by the last column to see the ceiling of each.
+
+<DataTable
+  interactive
+  label="The 93 parts of the Astro matrix: how each renders and what it adds as an island"
+  columns={[
+    { key: 'part', label: 'Part' },
+    { key: 'family', label: 'Family' },
+    { key: 'interaction', label: 'Needs a script' },
+    { key: 'best', label: 'Best directive' },
+    { key: 'html', label: 'HTML without an island' },
+    { key: 'further', label: 'Further island (bytes)', kind: 'number' },
+  ]}
+  rows={PART_ROWS}
+/>
+
+The table is itself an island, and the most expensive one of the page: it hydrates when it scrolls into view and ships the sorting and paging. Without JavaScript the same rows stand in the HTML, unsorted.
+
+## What to do with it
+
+- **Render static first.** Beyond the 32 parts that need nothing, 33 more render complete HTML that an island only improves:
+
+  ```bash
+  jq '[.parts[] | select(.interaction == "enhance" and .staticClean)] | length' docs/v3/verdicts/astro-matrix.json
+  # 33
+  ```
+
+  Leave the directive off those until a reader needs the behaviour.
+- **Put the island where the reader acts.** 55 parts are best at `client:visible`, which loads them when they scroll into view. A dialog or a menu below the fold costs nothing until then:
+
+  ```bash
+  jq '[.parts[] | select(.best == "visible")] | length' docs/v3/verdicts/astro-matrix.json
+  # 55
+  ```
+- **Leave a table static unless readers sort it.** A static table is 0 bytes. The sortable one adds 301.9 kB, and a page whose only island is that table loads 373.1 kB in total, runtime included:
+
+  ```bash
+  jq '.parts[] | select(.id == "data-table") | .budget.js' docs/v3/verdicts/astro-matrix.json
+  # 382033
+  ```
+- **Draw a chart once per page.** The lines chart adds 139.1 kB and the full chart card 163.6 kB. A sparkline renders the same HTML without an island and adds 18.4 kB only if you hydrate it.
+- **Expect 14 parts to differ.** The seven chart kinds and the refresh button draw a different picture on the server than in the browser. Six shell parts (the app shell, split page, inner nav, controls, control home, connection indicator) cannot render on the server at all. Do not count on a static render for any of the 14.
+
+## Check it yourself
+
+The record is checked on every pull request. A part that grows past its ceiling fails the run, and so does a page without an island that loads any script.
+
+```bash
+make astro-matrix ASTRO_PARTS=dialog        # build the playground, measure the part, check its ceiling
+bun run --cwd apps/marketing build
+bun run --cwd apps/marketing measure -- --check   # this site's own pages against site-budgets.json
+```

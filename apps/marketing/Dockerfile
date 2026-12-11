@@ -25,6 +25,8 @@ RUN cd packages/basalt-ui && bun run build
 COPY apps/playground ./apps/playground
 RUN cd apps/playground && NODE_ENV=production PLAYGROUND_BASE=/demo/ bun run build
 
+# The articles read the Astro matrix's committed record (apps/marketing/src/lib/matrix.ts).
+COPY docs/v3/verdicts/astro-matrix.json ./docs/v3/verdicts/astro-matrix.json
 COPY apps/marketing ./apps/marketing
 RUN cd apps/marketing && bun run build
 

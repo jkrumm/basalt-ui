@@ -1,0 +1,4 @@
+{
+  "by": 10,
+  "reason": "the article with a table island and a chart island carries the same inline scripts as the islands guide in another order, which gzips 4 B larger"
+}

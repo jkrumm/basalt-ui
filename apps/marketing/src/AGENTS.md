@@ -60,6 +60,7 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   `SCRIPTED`); `/guides/islands-in-mdx` carries the two islands. `/guides/what-needs-no-script` shows the parts that
   ship none (stat cards, a static table, tabs, a note), each marked `ModeTag` static, enhanced or island. Every
   guide is held at a layout shift of 0 (`guideCls`): a `Chart` waits behind its own card loading, never a box.
-- A fence in a guide is highlighted by Starlight's expressive-code, whose copy-button module script
-  `plugins/guide-static-code.mjs` removes from `src/guides/` pages (the site's `SiteCodeBlock` button stays);
+- `/articles/*` are the `articles` collection (a glob over `src/articles/*.mdx`, front matter `title`, `description`, `date`, optional `updated`, `featured`, `tags`): `pages/articles/[...slug].astro` renders it in `SiteArticle` with the breadcrumb, the author's page, both dates and three related entries (other articles, then guides); `/articles` lists them as cards, featured first, with each page's share image as its cover; `/articles/rss.xml` is the feed (`@astrojs/rss`); `astro.config.mjs` gives the list and each article a sitemap `lastmod` from `updated`, else `date`. `what-a-static-page-costs` reads `docs/v3/verdicts/astro-matrix.json` through `src/lib/matrix.ts` (the Dockerfile copies the file); `scripts/articles.test.ts` runs every `jq` command of that article. Its page is in `SCRIPTED`, its islands count toward `mdxIslandsGzip` and its layout shift is held at 0 like a guide's.
+- A fence in a guide or an article is highlighted by Starlight's expressive-code, whose copy-button module script
+  `plugins/guide-static-code.mjs` removes from `src/guides/` and `src/articles/` pages (the site's `SiteCodeBlock` button stays);
   the docs keep it. The integration must follow `starlight()` in `integrations`.
