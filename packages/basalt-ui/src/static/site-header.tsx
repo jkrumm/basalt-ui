@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { pickDataAttributes } from '../common/props'
 import { BLOCK_FRAME, FILLED_ACTION } from './blocks'
 import { Glyph } from './glyphs'
 import type {
@@ -186,15 +187,17 @@ function Section({
 
 function DesktopItem({ item, id }: { item: SiteNavItem; id: string }): ReactElement {
   if (!isMenu(item)) {
+    const { href, label, current, ...rest } = item
     return (
       <li>
         <a
-          href={item.href}
+          {...pickDataAttributes(rest)}
+          href={href}
           data-basalt-top=""
-          aria-current={item.current === true ? 'page' : undefined}
+          aria-current={current === true ? 'page' : undefined}
           className={LINK}
         >
-          {item.label}
+          {label}
         </a>
       </li>
     )
@@ -253,14 +256,16 @@ function Sheet({ items, menuId }: { items: readonly SiteNavItem[]; menuId: strin
     <ul className="flex flex-col gap-0.5">
       {items.map((item, index) => {
         if (!isMenu(item)) {
+          const { href, label, current, ...rest } = item
           return (
-            <li key={item.href}>
+            <li key={href}>
               <a
-                href={item.href}
-                aria-current={item.current === true ? 'page' : undefined}
+                {...pickDataAttributes(rest)}
+                href={href}
+                aria-current={current === true ? 'page' : undefined}
                 className={cn(LINK, 'flex min-h-11 items-center px-3 text-base')}
               >
-                {item.label}
+                {label}
               </a>
             </li>
           )
@@ -302,10 +307,12 @@ function Sheet({ items, menuId }: { items: readonly SiteNavItem[]; menuId: strin
 
 /** The header's one action as the filled button, in the bar and at the end of the phone menu. */
 function Primary({ link, className }: { link: SiteLink; className?: string }): ReactElement {
+  const { href, label, current, ...rest } = link
   return (
     <a
-      href={link.href}
-      aria-current={link.current === true ? 'page' : undefined}
+      {...pickDataAttributes(rest)}
+      href={href}
+      aria-current={current === true ? 'page' : undefined}
       data-slot="site-primary"
       className={cn(
         'focus-ring inline-flex min-h-9 items-center justify-center rounded-ctrl px-3 py-1 text-center text-sm font-medium no-underline pointer-coarse:min-h-11',
@@ -313,7 +320,7 @@ function Primary({ link, className }: { link: SiteLink; className?: string }): R
         className,
       )}
     >
-      {link.label}
+      {label}
     </a>
   )
 }

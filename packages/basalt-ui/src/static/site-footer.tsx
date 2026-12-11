@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { pickDataAttributes } from '../common/props'
 import { BLOCK_FRAME } from './blocks'
 import type { SiteLink, SiteLinkGroup, Slot } from './types'
 
@@ -20,13 +21,15 @@ export type SiteFooterProps = {
 }
 
 function FooterLink({ link }: { link: SiteLink }): ReactElement {
+  const { href, label, current, ...rest } = link
   return (
     <a
-      href={link.href}
-      aria-current={link.current === true ? 'page' : undefined}
+      {...pickDataAttributes(rest)}
+      href={href}
+      aria-current={current === true ? 'page' : undefined}
       className="focus-ring rounded-sm text-muted-foreground no-underline hover:text-foreground"
     >
-      {link.label}
+      {label}
     </a>
   )
 }
