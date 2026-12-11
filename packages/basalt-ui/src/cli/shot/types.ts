@@ -40,6 +40,7 @@ export const SITE_ANCHORS = [
   '<article>',
   '<section>',
   'site-hero',
+  'site-facts',
   'site-bento',
   'site-feature',
   'site-comparison',
