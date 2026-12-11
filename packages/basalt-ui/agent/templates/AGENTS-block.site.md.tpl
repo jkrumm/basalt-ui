@@ -4,9 +4,9 @@
 
 Refreshed by `basalt-ui sync`, profile `site`. Edit `{{DESIGN}}`, not this block.
 
-**Precedence** (highest wins): `{{DESIGN}}` > the `basalt-*` rules > the `basalt-site` skill > any other skill or general design advice. Restraint over a bold aesthetic.
+**Precedence** (highest wins): `{{DESIGN}}` > the `basalt-*` rules > the `basalt-site` and `basalt-landing` skills > any other skill or general design advice. Restraint over a bold aesthetic.
 
-**Installed:** the `basalt-*` rules in {{RULES_AT}} ({{LOAD}}); the `/basalt-site` skill in {{SKILLS_AT}}{{REVIEWER}}.
+**Installed:** the `basalt-*` rules in {{RULES_AT}} ({{LOAD}}); the `/basalt-site` and `/basalt-landing` skills in {{SKILLS_AT}}{{REVIEWER}}.
 
 **Run the local bin** (`./node_modules/.bin/basalt-ui`; in a workspace the app package's), never `bunx`, `init` included. **The edit hook.** {{HOOK}}
 

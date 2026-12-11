@@ -23,6 +23,19 @@ function installed(files: Record<string, string> = {}, roots?: Record<string, st
   return makeRepo({ '.basalt/manifest.json': manifest(roots), ...files })
 }
 
+/** A repo with a declared site install, optionally for the named harnesses only. */
+function siteInstall(harnesses?: string[]): string {
+  return makeRepo({
+    '.basalt/manifest.json': JSON.stringify({
+      profile: 'site',
+      version: '3.0.0',
+      roots: { src: 'site' },
+      managed: {},
+      ...(harnesses === undefined ? {} : { harnesses }),
+    }),
+  })
+}
+
 describe('placement', () => {
   it('inv 12: the block splices into AGENTS.md: absent appends, duplicate markers are an error', async () => {
     const dir = installed({ 'AGENTS.md': '# host\n\nkeep me\n' })
@@ -72,6 +85,28 @@ describe('placement', () => {
       expect(block).toContain('bugs.url')
       expect(block).toContain('minimal reproduction')
     }
+  })
+
+  it('a site install gets the landing skill: .claude/skills by default, .agents/skills for OpenCode alone', async () => {
+    const claude = siteInstall()
+    expect((await cli(['sync'], claude)).code).toBe(0)
+    expect(read(claude, '.claude/skills/basalt-landing/SKILL.md')).toContain('name: basalt-landing')
+    expect(existsSync(join(claude, '.claude/skills/basalt-landing/references/brief.md'))).toBe(true)
+    expect(read(claude, 'AGENTS.md')).toContain('`/basalt-landing`')
+
+    const opencode = siteInstall(['opencode'])
+    expect((await cli(['sync'], opencode)).code).toBe(0)
+    expect(read(opencode, '.agents/skills/basalt-landing/SKILL.md')).toContain(
+      'name: basalt-landing',
+    )
+    expect(existsSync(join(opencode, '.agents/skills/basalt-landing/references/critique.md'))).toBe(
+      true,
+    )
+    expect(existsSync(join(opencode, '.claude/skills'))).toBe(false)
+
+    const app = installed()
+    await cli(['sync'], app)
+    expect(existsSync(join(app, '.claude/skills/basalt-landing'))).toBe(false)
   })
 
   it('inv 14: skills and rules land at the install (git) root, not the app dir', async () => {

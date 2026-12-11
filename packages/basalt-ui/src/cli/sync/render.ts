@@ -59,10 +59,15 @@ export function ruleRoots(manifest: Manifest): string[] {
 export const SITE_AGENT_SET: ReadonlySet<string> = new Set([
   'basalt-tokens',
   'basalt-site',
+  'basalt-landing',
   'basalt-site-reviewer',
 ])
 /** The files only a site takes: the app reviewer is the app's, this one scores by the content rubric. */
-const SITE_ONLY: ReadonlySet<string> = new Set(['basalt-site', 'basalt-site-reviewer'])
+const SITE_ONLY: ReadonlySet<string> = new Set([
+  'basalt-site',
+  'basalt-landing',
+  'basalt-site-reviewer',
+])
 
 /** Whether a root of `profile` receives the shipped agent file named `stem`. */
 export function placesAgentFile(profile: Profile, stem: string): boolean {
@@ -395,9 +400,9 @@ function layerVars(
   }
 }
 
-/** The app block with the site skill named after the app skills. */
+/** The app block with the site skills named after the app skills. */
 function withSiteSkill(block: string): string {
-  return block.replace('`/basalt-app`', (app) => `${app}, \`/basalt-site\``)
+  return block.replace('`/basalt-app`', (app) => `${app}, \`/basalt-site\`, \`/basalt-landing\``)
 }
 
 export const HOOK_TEMPLATE = 'agent/templates/hook.mjs.tpl'

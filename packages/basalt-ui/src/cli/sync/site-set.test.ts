@@ -37,19 +37,38 @@ const APP_ONLY = [
 describe('the agent set per profile', () => {
   const site = renderManaged(PKG, manifest({ '.': 'site' }))
 
-  it('a site root gets the tokens rule, the site rule, the site skill and the site reviewer, nothing else', () => {
+  it('a site root gets the tokens rule, the site rule, the site and landing skills and the site reviewer, nothing else', () => {
     expect(site.map((u) => u.path)).toEqual([
       '.claude/agents/basalt-site-reviewer.md',
       '.claude/rules/basalt-site.md',
       '.claude/rules/basalt-tokens.md',
+      '.claude/skills/basalt-landing/references/brief.md',
+      '.claude/skills/basalt-landing/references/concept.md',
+      '.claude/skills/basalt-landing/references/copy.md',
+      '.claude/skills/basalt-landing/references/critique.md',
+      '.claude/skills/basalt-landing/references/patterns.md',
+      '.claude/skills/basalt-landing/SKILL.md',
       '.claude/skills/basalt-site/references/content.md',
       '.claude/skills/basalt-site/SKILL.md',
     ])
   })
 
+  it('an OpenCode-only site root gets the landing skill in .agents/skills, its description portable', () => {
+    const units = renderManaged(PKG, { ...manifest({ '.': 'site' }), harnesses: ['opencode'] })
+    const skill = units.find((u) => u.path === '.agents/skills/basalt-landing/SKILL.md')
+    expect(skill?.content).toMatch(
+      /^---\nname: basalt-landing\ndescription: ".*Not for an article/m,
+    )
+    expect(skill?.content).not.toContain('when_to_use:')
+    expect(units.map((u) => u.path)).toContain(
+      '.agents/skills/basalt-landing/references/critique.md',
+    )
+    expect(units.some((u) => u.path.startsWith('.claude/'))).toBe(false)
+  })
+
   it('an app root gets every file but the site ones', () => {
     const paths = renderManaged(PKG, manifest({ src: 'app' })).map((u) => u.path)
-    expect(paths.some((p) => p.includes('basalt-site'))).toBe(false)
+    expect(paths.some((p) => p.includes('basalt-site') || p.includes('basalt-landing'))).toBe(false)
     for (const name of APP_ONLY) expect(paths.some((p) => p.includes(`/${name}`))).toBe(true)
   })
 
@@ -102,9 +121,10 @@ describe('the agent set per profile', () => {
     expect(reviewer?.content).not.toContain('agent/reviewer/rubric.md')
   })
 
-  it('a mixed install names the site skill in its block, beside the app skills', () => {
+  it('a mixed install names the site skills in its block, beside the app skills', () => {
     const block = renderBlock(PKG, manifest({ site: 'site', src: 'app' }), '3.0.0') ?? ''
     expect(block).toContain('`/basalt-site`')
+    expect(block).toContain('`/basalt-landing`')
     expect(block).toContain('`/basalt-design`')
     const appOnly = renderBlock(PKG, manifest({ src: 'app' }), '3.0.0') ?? ''
     expect(appOnly).not.toContain('basalt-site')
