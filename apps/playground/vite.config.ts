@@ -31,6 +31,8 @@ const mdx = (): Plugin => ({
 })
 
 export default defineConfig({
+  // The path the build is served under; the marketing image serves it at `/demo/`.
+  base: process.env['PLAYGROUND_BASE'] ?? '/',
   define: {
     // Package source reads `process.env.NODE_ENV` to fold its dev-only code; a consumer's dep
     // optimizer replaces it in dist, the source served here needs the define.
