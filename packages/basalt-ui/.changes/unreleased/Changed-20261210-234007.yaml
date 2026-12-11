@@ -1,5 +1,0 @@
-kind: Changed
-body: PanelRail loads only its frame before the first paint; the buttons, the panel's header, handle and body and the phone's sheet follow in chunks of their own, and a panel remembered open no longer slides in when the panels arrive after mount.
-time: 2026-12-10T23:40:07.039635+01:00
-custom:
-    Issues: "6677"

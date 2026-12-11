@@ -2,6 +2,22 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.23.0](https://github.com/jkrumm/basalt-ui/compare/v3.22.0...v3.23.0) (2026-12-11)
+
+### Added
+
+* RailPanel takes buttonAttributes for its rail button, and PanelRail's panel title and close button carry the data-slot names panel-rail-title and panel-rail-close. <!-- upstream: 6677 -->
+
+### Changed
+
+* PanelRail loads only its frame before the first paint; the buttons, the panel's header, handle and body and the phone's sheet follow in chunks of their own, and a panel remembered open no longer slides in when the panels arrive after mount. <!-- upstream: 6677 -->
+
+### Fixed
+
+* A failed matcher prints a NodeList, HTMLCollection, Event, window or CSSStyleDeclaration as one line, as it already did for a DOM node, instead of its object graph. <!-- upstream: 6672 -->
+* PageBar and BarTitle titles space their words like Section titles: a two-word title no longer reads as one word <!-- upstream: 6675 -->
+* BasaltFonts no longer prints an HTML comment into every page's head, bytes that count against a page weight budget; a site that stripped head comments for it can drop that step. <!-- upstream: 6671 6682 -->
+* ChartCard top-aligns its empty and error message in a held body, so a tall card no longer centres a line in more than 40 % void <!-- upstream: 6700 -->
 ## [3.22.0](https://github.com/jkrumm/basalt-ui/compare/v3.21.0...v3.22.0) (2026-12-10)
 
 ### Added

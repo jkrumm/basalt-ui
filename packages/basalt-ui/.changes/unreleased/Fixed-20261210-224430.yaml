@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'PageBar and BarTitle titles space their words like Section titles: a two-word title no longer reads as one word'
-time: 2026-12-10T22:44:30.843568+01:00
-custom:
-    Issues: "6675"
