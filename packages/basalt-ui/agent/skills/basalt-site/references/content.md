@@ -23,13 +23,13 @@ A tag filter is one prerendered page per tag, never script: `getStaticPaths` ove
 - **Projects**: a `projects` collection as `SitePostList` rows (the link is `href`, the status `meta`), `layout="cards"` when each has an `image`, or `SiteBento` features when the tiles are not links.
 - **About**: one `.md` or `.mdx` page in `SiteArticle` with no `toc`; it centers at the reading measure.
 
-## Feed, sitemap, share image
+## Sitemap, feed, share image
 
-basalt writes none of them:
+basalt writes neither the sitemap nor the feed:
 
 - **Sitemap**: `@astrojs/sitemap` in `integrations`, with `site` in `astro.config`.
 - **Feed**: `@astrojs/rss` in `src/pages/rss.xml.ts`, `rss({ title, description, site, items })` over the same collections.
-- **Share image**: `satori` and `@resvg/resvg-js` with a heading and a body face from `@fontsource/*` (woff, not woff2) in a prerendered `src/pages/og/[name].png.ts`; its URL is the `image` of `<SiteHead />`. The colors are `basalt-ui tokens:css --format json --out src/tokens.json` (`schemes.light.canvas`, `ink`, `brand`).
+- **Share image**: `basaltAstro({ shareImages: true })` with `satori` and `@resvg/resvg-js` installed; `<SiteHead />` names the file. It needs `site`; options in `docs/astro.md`.
 - **`@astrojs/mdx`** is yours to install: `init` does not.
 
 ## A diagram that follows the scheme
