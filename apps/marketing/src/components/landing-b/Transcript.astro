@@ -1,0 +1,21 @@
+---
+/** A terminal transcript in a flat window: each command and the lines it printed, as scripts/proof.ts recorded them. */
+import { SiteWindow } from 'basalt-ui/static'
+
+interface Props {
+  title: string
+  runs: readonly { command: string; lines: readonly string[] }[]
+}
+const { title, runs } = Astro.props
+---
+
+<SiteWindow title={title}>
+  <div class="flex flex-col gap-4 p-4 font-mono text-xs leading-relaxed @wide:p-5 @wide:text-sm">
+    {runs.map((run) => (
+      <div class="flex flex-col gap-1">
+        <p class="break-all text-foreground"><span class="text-muted-foreground" aria-hidden="true">$ </span>{run.command}</p>
+        {run.lines.map((line) => <p class="break-words text-muted-foreground">{line}</p>)}
+      </div>
+    ))}
+  </div>
+</SiteWindow>

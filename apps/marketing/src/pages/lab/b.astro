@@ -1,0 +1,15 @@
+---
+/**
+ * Variant B of basalt-ui.com (docs/landing/brief-basalt-ui.md): the guards. Not indexed, outside the sitemap
+ * (astro.config.mjs filters /lab) and the navigation; the jury (plan row land-site-jury) decides whether it goes live.
+ */
+import Hero from '../../components/landing-b/Hero.astro'
+import Sections from '../../components/landing-b/Sections.astro'
+import { HEAD } from '../../components/landing-b/words'
+import Layout from '../../layouts/Layout.astro'
+---
+
+<Layout title={HEAD.title} description={HEAD.description} primary={null} noindex>
+  <Hero />
+  <Sections />
+</Layout>
