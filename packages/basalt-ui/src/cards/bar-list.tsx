@@ -132,7 +132,7 @@ export type BarListProps<I = unknown> = FrameHead &
 const keyOf = (item: BarListItem): string => item.key ?? item.label
 
 /** A row of body height, at least 40 px, and 44 px on a touch pointer, where a row can be a target: the label line, a gap and the 4 px track. In a card a grid row stretched, the rows share the extra height. */
-const ROW_BOX = 'flex w-full min-w-0 flex-1 flex-col justify-center rounded-ctrl px-2 -mx-2'
+const ROW_BOX = 'flex w-full min-w-0 flex-1 flex-col justify-center rounded-chip px-2'
 const ROW = cn(ROW_BOX, 'min-h-10 gap-1.5 pointer-coarse:min-h-11')
 
 /**
@@ -180,7 +180,7 @@ function BarSkeleton({
     </div>
   )
   return (
-    <div aria-hidden="true" className="flex h-full flex-col overflow-clip">
+    <div aria-hidden="true" className="-mx-2 flex h-full flex-col overflow-clip">
       {hasDetail(items)
         ? items.slice(0, rows).map((item, i) => (
             <div
@@ -326,7 +326,7 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
                     role="list"
                     aria-label={title}
                     data-whole={whole ? '' : undefined}
-                    className="m-0 flex flex-1 list-none flex-col p-0"
+                    className="-mx-2 my-0 flex flex-1 list-none flex-col p-0"
                     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- with a shared focus the list is the one tab stop that steps it
                     {...(link !== undefined && linkedList(link, at, setAt))}
                   >
@@ -357,7 +357,7 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
                               item.href === undefined &&
                               item.onClick === undefined && { tabIndex: 0 })}
                             className={cn(
-                              'rounded-ctrl focus-ring focus-visible:-outline-offset-2',
+                              'rounded-chip focus-ring focus-visible:-outline-offset-2',
                               'flex flex-1 flex-col data-popup-open:[&>*]:bg-accent',
                               link !== undefined && '[&[data-focused]>*]:bg-accent',
                             )}
