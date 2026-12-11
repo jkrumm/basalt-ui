@@ -205,6 +205,7 @@
   "SiteBento": "basalt-ui:apps/marketing/src/pages/index.astro",
   "SiteCallToAction": "basalt-ui:apps/marketing/src/pages/index.astro",
   "SiteComparison": "basalt-ui:apps/marketing/src/pages/index.astro",
+  "SiteFacts": "basalt-ui:apps/playground-astro/site/pages/showcase.astro",
   "SiteFeature": "basalt-ui:apps/marketing/src/pages/index.astro",
   "SitePhoneFrame": "basalt-ui:apps/playground-astro/site/pages/showcase.astro",
   "SiteSplit": "basalt-ui:apps/playground-astro/site/pages/showcase.astro",
