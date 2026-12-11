@@ -1,0 +1,19 @@
+title: "Measure the landing page: prompt copied, install copied, demo opened"
+kind: feature
+repo: basalt-ui
+prio: 40
+after:
+  - land-site-jury
+facts:
+  why: |-
+    Without events the second round and every later change is judged by taste alone.
+  what: |-
+    apps/marketing/src/pages/index.astro, apps/marketing/src/layouts/Layout.astro, apps/marketing/src/AGENTS.md
+  change: |-
+    Umami events through its data attributes: copy_agent_prompt, copy_install, open_demo, docs_open, github_click, each with the section it came from. Note the names and the main rate (copy_agent_prompt per visit) in src/AGENTS.md.
+  acceptance: |-
+    `bun run --cwd apps/marketing build` passes and a test finds each event name once or more in the built page; inline script stays inside its budget.
+  decided: |-
+    Data attributes, no script of ours; no cookie and no identifier (existing practice).
+  not: |-
+    A dashboard.

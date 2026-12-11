@@ -1,0 +1,20 @@
+title: "basaltAstro writes robots.txt, llms.txt and Markdown twins from the content"
+kind: feature
+repo: basalt-ui
+prio: 30
+after:
+  - land-fix-head
+  - land-seo-head
+facts:
+  why: |-
+    basalt-ui.com has no llms.txt and no Markdown twins; Free Planning Poker wrote all three by hand (apps/site/src/lib/robots.ts, llms.ts, twin.ts). Coding agents read them; for Google they do nothing, which the docs must say.
+  what: |-
+    new packages/basalt-ui/src/astro/crawl.ts and its test, packages/basalt-ui/src/astro/index.ts, packages/basalt-ui/docs/astro.md, apps/marketing/astro.config.mjs, apps/marketing/public/robots.txt, apps/marketing/nginx.conf
+  change: |-
+    `basaltAstro({ crawl: { disallow, llms, twins } })`: robots.txt with a named group per known search, user and training crawler, all allowed, plus the Sitemap line; llms.txt from the pages' titles and descriptions; a `.md` twin per content page with title, address and date. The crawler list carries its source and read date. apps/marketing switches all three on and drops its hand-written robots.txt. Package files and app files go in separate commits, the package first with its fragment.
+  acceptance: |-
+    `make check-fast` passes; the pull request carries a changie fragment and the raise files the new bytes need (packages/basalt-ui/scripts/check-budgets/raises, apps/marketing/site-budget-raises). `bun test packages/basalt-ui/src/astro` covers each file; in the built marketing site llms.txt lists every docs and guide page and each twin it names exists; after the deploy a twin answers 200 with a text content type.
+  decided: |-
+    Everything is allowed by default: the owner, 2026-12-11. The docs state that llms.txt is for coding agents, not for ranking (this plan's).
+  not: |-
+    Moving Free Planning Poker onto it: row land-fpp-head decides nothing here, its own files stay until they differ.

@@ -1,0 +1,20 @@
+title: "Two live islands for the landing page: a table that becomes cards, and a chart that lights its rows"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 60
+facts:
+  why: |-
+    Linked chart and table and the phone form of the table are claims no competitor homepage shows; they convince only when a visitor can touch them.
+  what: |-
+    new apps/marketing/src/islands/LinkedData.tsx and LiveTable.tsx, apps/marketing/src/lib/landing.ts, apps/marketing/site-budget-raises/, packages/basalt-ui/docs/use-chart-focus.md for reference
+  change: |-
+    LiveTable: one DataTable of about 12 rows with sort, filter and a layout switch, with a button that shows it at phone width. LinkedData: one bar chart and one list with shared focus. Both render complete HTML on the server and wake on view or touch; headline number, caption and a data summary stand in the HTML outside the island.
+  acceptance: |-
+    `bun run --cwd apps/marketing build` and `bun run --cwd apps/marketing measure -- --check --browser` pass with the raises justified; hovering or focusing a bar marks its row and the reverse; with JavaScript off the values are readable.
+  decided: |-
+    Below the first screen only; the first screen is a picture so the largest paint stays a picture or the headline (this plan's).
+  not: |-
+    An AI chat island: its picture is enough until a visitor can send something.

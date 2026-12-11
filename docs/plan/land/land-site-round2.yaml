@@ -1,0 +1,26 @@
+title: "basalt-ui.com round two: the five weakest items fixed, the hand-written parts replaced"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 70
+needs:
+  - land-site-jury
+after:
+  - land-up-parts
+  - land-site-events
+  - land-site-parts
+facts:
+  why: |-
+    The first page is a proof of concept; the owner asked to improve it in loops.
+  what: |-
+    apps/marketing/src/pages/index.astro, apps/marketing/src/lib/landing.ts, apps/marketing/src/components/, docs/landing/round-1.md, new docs/landing/round-2.md
+  change: |-
+    Fix the five weakest items of round-1.md, replace page code by the parts land-up-parts shipped, then shoot and score with the landing rubric by a fresh reviewer, at most four rounds. The new page replaces the live one only if five fresh judges prefer it in both orders.
+  acceptance: |-
+    round-2.md states the score per axis before and after and what is left; target 88, no gate hit; `bun run --cwd apps/marketing measure -- --check --browser` passes; basalt-ui.com serves the result.
+  decided: |-
+    Stop after four rounds even under 88 and say why (this plan's).
+  not: |-
+    A new concept: that is the owner's word after the retrospective.

@@ -1,0 +1,33 @@
+title: "basalt-ui.com variant B at /lab/b: your agent writes the page, basalt keeps it professional"
+kind: feature
+seat:
+  tier: "opus"
+  effort: "high"
+  why: "the look itself is the deliverable and the first attempt is what the owner reviews on Sunday"
+repo: basalt-ui
+prio: 70
+needs:
+  - land-kit-hero
+  - land-kit-split
+  - land-site-proof
+after:
+  - land-skill-landing
+  - land-skill-rubric
+  - land-kit-motion
+  - land-kit-bento
+  - land-kit-backdrop
+  - land-site-live
+  - land-fix-head
+facts:
+  why: |-
+    The owner, voice memo 2026-12-11: our landing pages are far below what others ship; he wants pages that deliver the key message, are professional, well animated and responsive. Three versions with different theses let him choose on Sunday instead of judging one.
+  what: |-
+    new apps/marketing/src/pages/lab/b.astro, new apps/marketing/src/components/landing-b/, new docs/landing/friction/land-site-b.md
+  change: |-
+    Read docs/landing/CONCEPT.md first, then brief-basalt-ui.md (variant B), patterns.md and rubric.md beside it, and the basalt-landing skill if it has shipped. Build the whole page for this thesis: the guards: a lint error that names the fix, typed composition, a reviewer that scores the render. First screen: the agent loop as the hero: the prompt, the real failed lint, the finished page. Use the shipped static parts, the proof objects of apps/marketing/src/data/proof.json and src/assets/proof, and the two live islands where the thesis needs them. The action is the agent prompt to copy, then the install command, then /demo. The page is noindex, outside the sitemap and the navigation. At most four rounds of shot, fresh reviewer and fix. Write each place where a part was missing or in the way into the friction file with a repro; hand-write it in the page only then.
+  acceptance: |-
+    https://basalt-ui.com/lab/b answers 200 after the deploy; a fresh reviewer gives it 75 or more on docs/landing/rubric.md with no gate hit, scores per round in the pull request; `bun run --cwd apps/marketing build` and `bun run --cwd apps/marketing measure -- --check --browser` pass; both schemes and 390 px are finished work, not a fallback.
+  decided: |-
+    The thesis is fixed, the headline may improve inside it (this plan's). Do not look at the other variants: three similar pages would waste the round (this plan's). Competitor screenshots never enter a commit, a pull request or an artifact. Seat: opus because the look is the deliverable.
+  not: |-
+    Changing the live page: row land-site-jury. Changing the package: friction file and row land-up-parts.

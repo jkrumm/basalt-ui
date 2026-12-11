@@ -1,0 +1,20 @@
+title: "The docs a visitor lands on: introduction, installation, first page, agents, all runnable in five minutes"
+kind: docs
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 30
+facts:
+  why: |-
+    "Get started" on basalt-ui.com leads to /docs/introduction, which holds one sentence and a link. The click after the call to action is a dead end.
+  what: |-
+    apps/marketing/src/content/docs/docs/introduction.md, installation.md, new first-page.md and agents.md in the same folder, apps/marketing/astro.config.mjs (sidebar)
+  change: |-
+    introduction (drop the stale "zinc-based colors"): what basalt-ui is for, who it is not for, what is in it, two entry links. installation: each profile of `basalt-ui init --help` with the local bin command, site and app first. first-page: from an empty folder to a dashboard page with a card, a chart and a table, every block copied from a run. agents: the prompt to paste, which skills and rules `init` places for Claude Code, Codex, OpenCode and Pi, what the edit hook and doctor do. Each page has its own description. Take facts from packages/basalt-ui/README.md and docs/, link there instead of copying part tables.
+  acceptance: |-
+    Every command in the four pages was run in an empty scratch directory against the published package, with the output in the pull request; `bun run --cwd apps/marketing build` and `bun run --cwd apps/marketing measure -- --check` pass; no page of the four is shorter than 150 words.
+  decided: |-
+    Docs posture is restraint, not persuasion: docs/landing/CONCEPT.md. Starlight stays (this plan's).
+  not: |-
+    A parts gallery: row land-site-parts. Articles: row land-site-articles.

@@ -1,0 +1,25 @@
+title: "Guide, glossary, comparisons and blog lead into a room and have pictures"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: free-planning-poker
+prio: 50
+needs:
+  - land-rel-first
+after:
+  - land-kit-article
+  - land-fpp-events
+facts:
+  why: |-
+    The guide is a long column of text; guide, glossary, comparison and blog pages have no figure and no action except the header, the comparison's verdict is not at its top, and the blog index shows blank pictures and a draft.
+  what: |-
+    apps/site/src/components/article-frame.astro, index-frame.astro, apps/site/src/layouts/post.astro, apps/site/src/pages/[section]/[...slug].astro, apps/site/src/content/pillar/guide.md, apps/site/src/strings.en.ts
+  change: |-
+    Read https://github.com/jkrumm/basalt-ui/blob/master/docs/landing/CONCEPT.md and brief-free-planning-poker.md, patterns.md, rubric.md beside it first. Take the article parts of the released basalt-ui: one action after the answer and one at the end, related list, featured first post, text cards where there is no picture. Guide: three figures from the real product (a split, an agreement, the result card) and a verdict box at the top. Comparison pages: one verdict sentence above the table, with who should take the other tool. Keep the draft rule of apps/site/AGENTS.md; the beta index marks each draft.
+  acceptance: |-
+    `make check-fast` and `make site` pass; every article page has an action inside its text and one figure or table within the first two screens at 1440; page HTML stays under 12 kB gzip outside islands with the limit of test/budget.site.test.ts unchanged.
+  decided: |-
+    The guide's text stays as published on 2026-12-09; this row changes form (this plan's).
+  not: |-
+    New pages and German articles: the content plan after the retrospective.

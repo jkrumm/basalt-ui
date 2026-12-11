@@ -1,0 +1,20 @@
+title: "The landing page says free, no account and no limits in five seconds, on a phone too"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: free-planning-poker
+prio: 90
+facts:
+  why: |-
+    The h1 "Every voice, revealed at once." never says planning poker, free or no account, two actions compete in the first screen, and at 390 px no product is visible (the table starts at 668 px). The owner, 2026-12-11: "super fast, simple planning of tickets without sign-ups, registrations or usage limits".
+  what: |-
+    apps/site/src/strings.landing.en.ts and its five translations (de, es, fr, pt-br, zh), apps/site/src/components/landing/page.astro, landing.module.css, AGENTS.md in the same folder, apps/site/test/landing.site.test.ts
+  change: |-
+    Read https://github.com/jkrumm/basalt-ui/blob/master/docs/landing/CONCEPT.md and brief-free-planning-poker.md, patterns.md, rubric.md beside it first. h1 from the brief: "Free planning poker. No account, no round limits."; the eyebrow goes. Start planning is the one primary action with the friction line beside it; joining becomes a quiet link that opens the field, rooms of this device show only when there are some. Add a facts row under the table: AGPLv3, no cookie banner, six languages, and the lifetime figures of version 1 only if https://free-planning-poker.com states them on the day you build: print them with that source and day. The build's /api/stats snapshot counts version 9 rooms only and must not be used for it. At 390 px a compact table stands in the first screen under the action. Title tag with "online" and "no sign-up".
+  acceptance: |-
+    `make check-fast`, `make site` and `make site-browser` pass; five fresh agents shown only the first screen at 1440 and 390 name the category, free, no account and the action (four of five; they get pictures only and their raw answers are pasted into the pull request); largest paint and page budgets hold in `make lab-site`.
+  decided: |-
+    The playable table the owner picked on 2026-12-10 stays the hero; words, order and the phone's first screen change (this plan's). A figure that cannot be sourced is left out (this plan's).
+  not: |-
+    The lower sections: row land-fpp-proof. Other concepts: rows land-fpp-a and land-fpp-b.

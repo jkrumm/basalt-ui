@@ -1,0 +1,17 @@
+title: "client:interaction moves into the package: still HTML until a visitor touches it"
+kind: feature
+repo: basalt-ui
+prio: 40
+facts:
+  why: |-
+    Free Planning Poker's directive (apps/site/src/integrations/interaction.ts and interaction.client.ts) keeps a product demo as plain HTML until the first pointer, focus or touch and never loses the first press. basalt-ui.com needs the same for its live parts.
+  what: |-
+    new packages/basalt-ui/src/astro/interaction.client.ts, packages/basalt-ui/src/astro/index.ts, astro.test.tsx, packages/basalt-ui/docs/astro.md, packages/basalt-ui/agent/rules/basalt-site.md
+  change: |-
+    basaltAstro() registers `client:interaction` with the same behavior, types included, and the hydration ladder in the rule names it for a demo whose server HTML is complete. The island check accepts it.
+  acceptance: |-
+    `make check-fast` passes; the pull request carries a changie fragment and the raise files the new bytes need (packages/basalt-ui/scripts/check-budgets/raises, apps/marketing/site-budget-raises). A browser test clicks a button inside a sleeping island once and sees its effect; a page whose only island uses it loads no island script before the first interaction.
+  decided: |-
+    The code is the owner's own from the sister repository; move it, do not redesign it (this plan's).
+  not: |-
+    Switching Free Planning Poker over: row land-fpp-head.

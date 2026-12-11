@@ -1,0 +1,20 @@
+title: "The playground is public at basalt-ui.com/demo"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 60
+facts:
+  why: |-
+    There is no live demo: /demo and /playground answer 404 and no subdomain resolves, so no page can prove the app side. The playground is a static Vite app with no backend.
+  what: |-
+    apps/playground/vite.config.ts, apps/playground/src/main.tsx, apps/marketing/Dockerfile, .dockerignore, apps/marketing/nginx.conf
+  change: |-
+    Build the playground under a base path read from one environment variable (default `/`, `/demo/` in the image; the router's basepath follows it), copy its dist into the marketing image at /demo. Dockerfile: copy the whole apps/playground tree (the lingui plugin reads its .po catalogues), build with NODE_ENV=production and the base path, and update the COPY list in the header of .dockerignore. nginx: a /demo/ location with the SPA fallback to /demo/index.html, `X-Robots-Tag: noindex`, and every cache header repeated, because add_header in a location drops the outer ones; its hashed assets stay immutable. The default build, the shot tool and the matrices keep `/`. A visitor who opens /demo/ sees the start page with the shell.
+  acceptance: |-
+    `make check-fast` passes with the default base; `make marketing-image` builds in a slot before the merge, because no pull request job builds the image; after the Deploy run /demo/, /demo/charts and a hard reload of /demo/kit/dashboard answer 200 with no failed request in the browser log, and `curl -sI https://basalt-ui.com/demo/` shows X-Robots-Tag: noindex and the HTML cache header.
+  decided: |-
+    Same origin and same image instead of a subdomain: no DNS record, no new service, no new secret (this plan's). The demo refreshes whenever the marketing site deploys; its own deploy trigger is not needed (this plan's).
+  not: |-
+    Hiding or redesigning playground pages. Links to the demo from the landing page: the variant rows.

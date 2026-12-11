@@ -1,0 +1,23 @@
+title: "An articles section on basalt-ui.com with its first article: what a static page costs in JavaScript"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 30
+after:
+  - land-kit-article
+  - land-seo-og
+facts:
+  why: |-
+    The owner wants docs and articles that search engines and AI answers can read, with tables and charts inside (2026-12-11). The site has guides and no articles, no feed and no author.
+  what: |-
+    apps/marketing/src/content.config.ts, new apps/marketing/src/pages/articles/, new apps/marketing/src/articles/, apps/marketing/src/lib/site.ts, apps/marketing/package.json
+  change: |-
+    A collection with index (featured first), article page in SiteArticle with breadcrumb, author URL, dates and related list, an RSS feed and the Article data. First article: what each interactive part costs on a static page, from the committed measurements in docs/v3/verdicts/astro-matrix.json, with one sortable table and one chart whose figures and summary also stand in the HTML. Write it verdict first, each number with its command, no hedging.
+  acceptance: |-
+    `bun run --cwd apps/marketing build` and `measure -- --check` pass; with JavaScript off the article shows its table and the chart's numbers; the feed validates; the sitemap lists both pages with lastmod.
+  decided: |-
+    One article that proves the format; the steady content plan follows the retrospective: the owner, 2026-12-11 ("that is probably the next step").
+  not: |-
+    Further articles, a German version.

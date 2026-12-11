@@ -1,0 +1,20 @@
+title: "Articles that lead somewhere: featured post, author line, breadcrumb, an action after the answer"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 50
+facts:
+  why: |-
+    Guides, comparisons and posts on both sites are text walls with no figure, no featured entry and no way on except the header; the blog index of Free Planning Poker shows blank thumbnails.
+  what: |-
+    packages/basalt-ui/src/static/article-layout.tsx, post-list.tsx, mdx.tsx, static.test.tsx, packages/basalt-ui/docs/site-article.md, packages/basalt-ui/docs/site-post-list.md
+  change: |-
+    SitePostList: the first entry may be `featured` (wide, with cover), and an entry without a picture is drawn as a text card, never as an empty box. SiteArticle: `breadcrumb`, an author line with link and modified date, an `action` slot drawn once after the first section and once at the end, a `related` list. MDX: a `Figure` tag with caption and width `text | wide`.
+  acceptance: |-
+    `make check-fast` passes; the pull request carries a changie fragment and the raise files the new bytes need (packages/basalt-ui/scripts/check-budgets/raises, apps/marketing/site-budget-raises). `bun test packages/basalt-ui/src/static` covers each new prop; an article without them renders unchanged; axe finds nothing on a page that uses all of them.
+  decided: |-
+    The action's words come from the page as a prop; basalt bakes none in (existing law).
+  not: |-
+    Newsletter, comments, share buttons. Wiring on the sites: rows land-site-articles and land-fpp-articles.

@@ -1,0 +1,20 @@
+title: "A landing rubric that rewards selling, and first-screen shots for it"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 90
+facts:
+  why: |-
+    packages/basalt-ui/agent/reviewer/rubric-site.md:73 scores 100 minus defects: a page that says nothing and breaks nothing scores 100, and nothing asks for a promise, proof or an action.
+  what: |-
+    new packages/basalt-ui/agent/reviewer/rubric-landing.md, packages/basalt-ui/agent/reviewer/basalt-site-reviewer.md, packages/basalt-ui/src/cli/shot/capture.ts and types.ts, packages/basalt-ui/scripts/check-coverage.ts, packages/basalt-ui/src/cli/shot/shot.test.ts, packages/basalt-ui/src/cli/shot/index.ts, packages/basalt-ui/src/cli/help.ts, docs/agents/cli.md
+  change: |-
+    Ship docs/landing/rubric.md as the rubric for pages in the persuade posture; `basalt-ui shot --landing <route,route>` (default `/`) records the landing routes in metrics.json; the reviewer scores those by the new rubric, the rest by rubric-site.md, and writes the same last.json with points per axis. `basalt-ui shot` adds one `_fold` crop per route, viewport and scheme: exactly the first screen at 1440x900 and 390x844. Calibrate before use as the file says.
+  acceptance: |-
+    `make check-fast` passes; the pull request carries a changie fragment and the raise files the new bytes need (packages/basalt-ui/scripts/check-budgets/raises, apps/marketing/site-budget-raises). `bun test packages/basalt-ui/src/cli/shot` covers the crop; the pull request states the calibration scores: two strong public pages at 80 or more, one average generated page under 60, today's basalt-ui.com as the floor. Competitor screenshots never enter a commit, a pull request or an artifact.
+  decided: |-
+    Articles and docs keep rubric-site.md (this plan's). The scorer is always a fresh agent on the Claude subscription, never a paid API (the owner's frame for this work).
+  not: |-
+    Choosing between variants: rows land-site-jury and land-fpp-jury.

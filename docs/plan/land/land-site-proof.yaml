@@ -1,0 +1,20 @@
+title: "Proof objects for the landing page, captured at build: product pictures, a real lint transcript, true counts"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 100
+facts:
+  why: |-
+    The page needs evidence and today it has two stat cards. Typed numbers rot, and a drawn transcript would be a lie.
+  what: |-
+    new apps/marketing/scripts/proof.ts and its test, new apps/marketing/src/data/proof.json, new apps/marketing/src/assets/proof/, apps/marketing/package.json
+  change: |-
+    A script that writes what the page shows: (1) pictures of six built playground pages (dashboard, table as list and board, charts, AI chat, a phone list, forms) at 1440 and 390, 2x, light and dark, as AVIF and WebP with their sizes; (2) the output of a real `basalt-ui lint` run on a committed bad snippet and on its fixed form; (3) the output of `init --profile app` and `doctor` in an empty folder; (4) the same dashboard under three accent seeds; (5) counts read from the package: parts, chart kinds, table layouts, lint ids, bound TanStack libraries, licence, last release with its date. Commit the results; a test fails when a count no longer matches the package.
+  acceptance: |-
+    `bun test apps/marketing` passes; `bun apps/marketing/scripts/proof.ts --check` compares the counts, the release and the licence with the package and checks that every picture exists, without taking one, and exits 0; no picture shows placeholder or lorem text; every file is under 250 kB.
+  decided: |-
+    Pictures are committed, not made in the image build, because the image has no browser (this plan's). Playground fixture data is fine, it must read like a real product (this plan's).
+  not: |-
+    Laying them out: the variant rows.

@@ -1,0 +1,20 @@
+title: "Motion for static pages in CSS alone: reveal, stagger, count, marquee, view transitions"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 70
+facts:
+  why: |-
+    Static parts have no motion although the keyframes exist (`basalt-enter-*` in packages/basalt-ui/src/css/static.css). docs/astro.md calls native view transitions the default and no stylesheet switches them on. Scroll-driven animation, sibling-index() and cross-document transitions are Baseline newly available since autumn 2026.
+  what: |-
+    packages/basalt-ui/src/css/static.css, packages/basalt-ui/docs/astro.md (Performance contract), packages/basalt-ui/docs/site-hero.md, a new test beside packages/basalt-ui/src/static/static.test.tsx
+  change: |-
+    Utilities `reveal` (view timeline, entry 0 to 35 %), `stagger` on sibling-index() with today's --i as fallback, `count-up` on a registered integer while the real number stays in the text, `marquee` that pauses on hover and focus. `@view-transition { navigation: auto }` for the site profile with header and footer named, so only the page body cross-fades. Everything sits inside `@supports` and `prefers-reduced-motion: no-preference` and honors data-motion=reduced; the fallback shows finished content. Use the duration tokens. Correct docs/astro.md to what ships.
+  acceptance: |-
+    `make check-fast` passes; the pull request carries a changie fragment and the raise files the new bytes need (packages/basalt-ui/scripts/check-budgets/raises, apps/marketing/site-budget-raises). A test parses the built sheet and fails on a hidden start state outside the two guards; with reduced motion emulated a page of every utility is identical at load and after two seconds; guide CLS stays 0 in `bun run --cwd apps/marketing measure -- --check`.
+  decided: |-
+    CSS only, no motion library and no new inline script: the inline budget has 89 bytes left on /charts (this plan's). ClientRouter stays off (this plan's).
+  not: |-
+    Speculation rules: row land-seo-speculation. The sticky story: row land-kit-split.

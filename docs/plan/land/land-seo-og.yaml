@@ -1,0 +1,22 @@
+title: "basaltAstro draws a share image for every page, and basalt-ui.com uses it"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 50
+after:
+  - land-seo-head
+facts:
+  why: |-
+    No page of basalt-ui.com has an og:image, so every shared link is a bare card. docs/astro.md only describes a recipe; Free Planning Poker already built the generator (its apps/site/src/integrations/social-images.ts and src/lib/social-image.ts).
+  what: |-
+    new packages/basalt-ui/src/astro/share-image.ts and its test, packages/basalt-ui/src/astro/index.ts, packages/basalt-ui/package.json, packages/basalt-ui/docs/astro.md, apps/marketing/astro.config.mjs, packages/basalt-ui/src/astro/head.ts, packages/basalt-ui/MAINTAINING.md (the peer table), packages/basalt-ui/scripts/pack-test.sh, bun.lock
+  change: |-
+    `basaltAstro({ shareImages: true | { template } })` writes one 1200x630 PNG per page at the end of the build from the page's og:title and og:description, in the token colors and the site's heading face, with the mark; SiteHead names the file. Upstream Free Planning Poker's working code instead of writing a second one. satori and @resvg/resvg-js are optional peers loaded only when the option is on; a missing one fails with the install command. Package files and app files go in separate commits, the package first with its fragment.
+  acceptance: |-
+    `make check-fast` passes; the pull request carries a changie fragment and the raise files the new bytes need (packages/basalt-ui/scripts/check-budgets/raises, apps/marketing/site-budget-raises). The built marketing site has an existing, distinct image file behind every og:image of an indexable page (a test asserts it); a long title wraps and is not cut; the build grows by less than 20 s.
+  decided: |-
+    Build time, no image service (this plan's).
+  not: |-
+    Article crops 4:3 and 1:1: they stay on Free Planning Poker's side until a second site needs them.

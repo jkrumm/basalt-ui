@@ -1,0 +1,23 @@
+title: "A components page with every part by area, and a navigation that shows the product"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 40
+after:
+  - land-kit-nav
+  - land-site-proof
+facts:
+  why: |-
+    The navigation lists Docs, Guides, Tokens, Charts and Changelog; no entry says components or demo, and nobody can see what is in the package.
+  what: |-
+    new apps/marketing/src/pages/components.astro, apps/marketing/src/lib/site.ts, apps/marketing/src/layouts/Layout.astro, apps/marketing/src/pages/charts.astro
+  change: |-
+    /components: the parts of `basalt-ui parts --json` grouped by their import path (shell, page, cards, table, charts, controls, form, ai, static, the rest as base) with the count and the one-line use, a true picture or static render per area and links into the demo and the docs. Header: Components (menu with a featured demo entry), Docs, Guides, Demo, Changelog and one action. Give /charts the full width; it uses 600 px of 1440 today.
+  acceptance: |-
+    `bun run --cwd apps/marketing build` passes; a test compares the page's counts with the package; every link resolves; the phone menu reaches every page and the action.
+  decided: |-
+    Generated from the parts list, never typed (this plan's). Every existing URL keeps working (existing rule).
+  not: |-
+    A searchable per-part reference: packages/basalt-ui/docs stays the reference.

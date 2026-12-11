@@ -1,0 +1,22 @@
+title: "SiteHead writes icons, theme color, the reader lock, image size and breadcrumb data"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 70
+after:
+  - land-fix-head
+facts:
+  why: |-
+    Neither site sends theme-color, one hand-writes darkreader-lock, and SiteHead writes JSON-LD for articles only (packages/basalt-ui/src/astro/head.ts). What the package does not write, each site forgets once.
+  what: |-
+    packages/basalt-ui/src/astro/head.ts, SiteHead.astro, head.test.ts, packages/basalt-ui/docs/astro.md, apps/marketing/src/layouts/Layout.astro
+  change: |-
+    New tags: a theme-color pair from the canvas token with media queries, `darkreader-lock` (on by default, a prop turns it off), `icons` (svg, ico, apple-touch, manifest), og:image width, height and type when known, og:locale:alternate beside hreflang, BreadcrumbList from a `breadcrumbs` prop, WebSite and Organization or SoftwareApplication from a `site` prop. An article without an author URL or a modified date, or a page without an image, prints one build warning. apps/marketing uses it and drops its hand-written tags. Package files and app files go in separate commits, the package first with its fragment.
+  acceptance: |-
+    `make check-fast` passes; the pull request carries a changie fragment and the raise files the new bytes need (packages/basalt-ui/scripts/check-budgets/raises, apps/marketing/site-budget-raises). `bun test packages/basalt-ui/src/astro/head.test.ts` covers each tag; the built marketing home page has exactly one of each.
+  decided: |-
+    Dark Reader is locked out by default, as the owner asked on 2026-12-11. No FAQPage helper: Google ended the FAQ rich result on 2026-05-07 (this plan's).
+  not: |-
+    Generating the image: row land-seo-og. Robots and llms.txt: row land-seo-files.

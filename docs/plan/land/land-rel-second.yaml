@@ -1,0 +1,19 @@
+title: "Release basalt-ui with the fixes of the first landing round"
+kind: chore
+repo: basalt-ui
+prio: 80
+needs:
+  - land-up-parts
+facts:
+  why: |-
+    The second round of Free Planning Poker needs the fixes from npm.
+  what: |-
+    packages/basalt-ui/.changes/unreleased and the release itself through `make release`
+  change: |-
+    Run the release-notes skill, then `make release-dry` and quote its bump-Issue list here. The preflight needs a full CI run on the head: wait for the nightly or dispatch it as the preflight prints. Then `YES=1 make release`. Never dispatch the release workflow by hand. Rows of this plan still open when this row starts ship with the next release.
+  acceptance: |-
+    `npm view basalt-ui version` prints the new version and free-planning-poker has its bump Issue or pull request.
+  decided: |-
+    Same ground as row land-rel-first (this plan's).
+  not: |-
+    Any further change to the package.

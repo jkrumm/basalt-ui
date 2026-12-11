@@ -1,0 +1,24 @@
+title: "The site head from basalt-ui: icons, manifest, theme color, share tags, instant navigation"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: free-planning-poker
+prio: 40
+needs:
+  - land-rel-first
+after:
+  - land-seo-speculation
+facts:
+  why: |-
+    The beta has no icon links, no apple-touch icon, no manifest and no theme color, hand-writes its head in apps/site/src/layouts/base.astro, and /de carries no hreflang.
+  what: |-
+    apps/site/src/layouts/base.astro, apps/site/astro.config.ts, apps/site/public/, apps/site/src/integrations/interaction.ts, apps/site/src/integrations/headers.ts, apps/site/test/head.site.test.ts, apps/site/src/lib/headers.ts, apps/site/test/headers.site.test.ts
+  change: |-
+    Write the head through basalt-ui's SiteHead where it covers a tag, keep the site's own structured data, add the icon set and manifest, theme-color pair and Dark Reader lock. Replace the local client:interaction by the package's. Send the speculation rules header with /room, /api and /lab excluded. Check why /de has no hreflang on the beta build: if it is the publish flag of src/data/landing-languages.ts, name it in the pull request and change nothing. Correct the FAQ line of docs/v9/research/r29-site-seo-2026.md: Google ended the FAQ rich result on 2026-05-07.
+  acceptance: |-
+    `make check-fast`, `make site` and `make size-site` pass; `test/head.site.test.ts` finds exactly one of each tag; after the deploy the beta answers 200 for every linked icon.
+  decided: |-
+    The share image generator here stays; the package's came from it (this plan's).
+  not: |-
+    Publishing further languages and lifting noindex: the cutover rows of plan v9.

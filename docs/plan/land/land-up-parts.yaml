@@ -1,0 +1,22 @@
+title: "Take into basalt-ui what the landing builds had to work around"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 80
+after:
+  - land-site-jury
+facts:
+  why: |-
+    The owner wants the loop: build, upstream the gaps, build again. The variant rows record each gap with a repro.
+  what: |-
+    docs/landing/friction/*.md (written by the variant rows), the open basalt-ui Issues filed from free-planning-poker's landing rows, packages/basalt-ui/src/static and packages/basalt-ui/agent/skills/basalt-landing
+  change: |-
+    Read every friction file and the landing signals of Free Planning Poker that exist now; later ones go to the next release. Fix those two pages hit, or one page had to hand-write more than 20 lines for, until the change reaches about ten files; correct the landing skill where a builder went wrong because of its text. File the rest as signals, one each, and mark every entry fixed, filed or declined with a reason. Package files and app files go in separate commits, the package first with its fragment.
+  acceptance: |-
+    `make check-fast` passes; the pull request carries a changie fragment and the raise files the new bytes need (packages/basalt-ui/scripts/check-budgets/raises, apps/marketing/site-budget-raises). Every friction entry carries its outcome; the hand-written code each fix replaces is named for the second round.
+  decided: |-
+    The rule above decides what is in; size, not taste, ends the list (this plan's).
+  not: |-
+    The pages themselves: rows land-site-round2 and land-fpp-round2.

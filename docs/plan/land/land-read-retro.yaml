@@ -1,0 +1,19 @@
+title: "Sunday retrospective: what stands, scored and shown, for both landing pages"
+kind: docs
+repo: basalt-ui
+prio: 60
+gates:
+  - date: "2026-12-13T13:00:00Z"
+facts:
+  why: |-
+    The owner returns on Sunday 2026-12-13 and wants to see where we stand and what the outcome was.
+  what: |-
+    a factory Report; docs/landing/round-1.md and round-2.md, free-planning-poker docs/v9/evidence/landing-round-1.md; nothing else is edited
+  change: |-
+    At that moment, whatever is finished: before and after first screens at 1440 and 390 of both sites (our own pages only), the score per axis, links to the live pages, /demo and every /lab version, rows shipped, open and dropped, what the jury got wrong in your view, measured speed, the events so far. End with at most three questions to the owner, each with a recommended answer: which version stays, what round three is, and the start of the content plan.
+  acceptance: |-
+    Done when: file the Report with `factory artifact new --issue <this issue> --content-format html`, our own shots inlined as data URLs; every link in it answers 200; it reads in five minutes and says plainly what did not work.
+  decided: |-
+    It reports at the set time and waits for no row (this plan's).
+  not: |-
+    Deciding for him.

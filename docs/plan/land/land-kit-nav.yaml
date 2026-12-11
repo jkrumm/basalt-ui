@@ -1,0 +1,20 @@
+title: "Header and footer for a product site: announcement bar, one action, menu with a featured panel, a phone menu that shows the action"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 40
+facts:
+  why: |-
+    The owner asked for a rich navigation that works intuitively on a phone (2026-12-11). SiteHeader has rows and tiles in its menus, but no place for a featured entry, an announcement or the page's one action that stays visible in the phone menu.
+  what: |-
+    packages/basalt-ui/src/static/site-header.tsx, site-footer.tsx, types.ts, static.test.tsx, packages/basalt-ui/docs/site-header.md, packages/basalt-ui/docs/site-footer.md
+  change: |-
+    SiteHeader: an `announcement` slot above the bar, a `primary` action shown in the bar at every width and pinned at the end of the phone sheet, a `featured` panel beside a menu's rows, menus as disclosures in the phone sheet with 44 px targets. SiteFooter: a closing row for licence and source, and the same left edge as the header (it sits 8 px left of it at 1440 today).
+  acceptance: |-
+    `make check-fast` passes; the pull request carries a changie fragment and the raise files the new bytes need (packages/basalt-ui/scripts/check-budgets/raises, apps/marketing/site-budget-raises). A layout test opens each menu by pointer, keyboard and touch at 1440 and 390, reaches every link and the action without horizontal scroll, and finds header and footer content on one left edge.
+  decided: |-
+    The existing inline script carries the new behavior or nothing does: its budget is nearly spent (this plan's).
+  not: |-
+    Which entries the two sites show: rows land-site-parts and land-fpp-message.

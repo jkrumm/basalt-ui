@@ -1,0 +1,20 @@
+title: "SiteSplit and SiteStory: a claim beside a large picture, and a stage that changes while the text scrolls"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 80
+facts:
+  why: |-
+    A bento tile cannot carry a claim with a large picture, and nothing can tell a three-step flow. Free Planning Poker wrote 576 lines of own CSS for it (apps/site/src/components/landing/landing.module.css).
+  what: |-
+    new packages/basalt-ui/src/static/split.tsx and story.tsx, packages/basalt-ui/src/static/index.ts, static.test.tsx, new packages/basalt-ui/docs/site-split.md and site-story.md, and what a new export touches: packages/basalt-ui/scripts/export-surface/static.json, scripts/consumers.json, src/surfaces.ts, docs/agents/subpaths.md
+  change: |-
+    SiteSplit: title, text, points, optional action and a media slot that takes at least half the width, `side` start or end, `bleed`. SiteStory: three to five steps, each a title, a text and its own stage; from 64rem the stage is sticky and the step in view decides which stage shows, by CSS scroll timelines only; where they are unsupported, under reduced motion and on a phone the steps stack with their pictures.
+  acceptance: |-
+    `make check-fast` passes; the pull request carries a changie fragment and the raise files the new bytes need (packages/basalt-ui/scripts/check-budgets/raises, apps/marketing/site-budget-raises). A layout test shows the stage of step 2 after scrolling to it and the stacked form without scroll timelines; both parts ship no script.
+  decided: |-
+    No JavaScript fallback for the sticky stage: the stacked form is the fallback (this plan's).
+  not: |-
+    Hero and window: row land-kit-hero. Tabs over one stage: SiteTabs exists.

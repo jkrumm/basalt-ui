@@ -1,0 +1,17 @@
+title: "Instant navigation without a script: speculation rules from basaltAstro"
+kind: feature
+repo: basalt-ui
+prio: 30
+facts:
+  why: |-
+    Astro's prefetch is off because it puts a module script on every page (apps/marketing/astro.config.mjs). Nothing replaced it, so each click waits a full round trip.
+  what: |-
+    packages/basalt-ui/src/astro/index.ts, new packages/basalt-ui/src/astro/speculation.ts and its test, packages/basalt-ui/docs/astro.md, apps/marketing/astro.config.mjs, apps/marketing/nginx.conf
+  change: |-
+    `basaltAstro({ speculation: 'prefetch' | false })` writes the rules as a JSON file and prints the `Speculation-Rules` response header a host must send; same-origin document links at moderate eagerness, excluding /demo and files. apps/marketing sends the header from nginx, inside `location /` beside the cache headers. Package files and app files go in separate commits, the package first with its fragment.
+  acceptance: |-
+    `make check-fast` passes; the pull request carries a changie fragment and the raise files the new bytes need (packages/basalt-ui/scripts/check-budgets/raises, apps/marketing/site-budget-raises). After the deploy `curl -sI https://basalt-ui.com/` shows the header and the JSON answers with application/speculationrules+json; static pages still carry no module script.
+  decided: |-
+    Prefetch, never prerender: prerender would count visits that did not happen (this plan's).
+  not: |-
+    View transitions: row land-kit-motion.

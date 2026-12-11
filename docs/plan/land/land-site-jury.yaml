@@ -1,0 +1,24 @@
+title: "The jury picks the basalt-ui.com landing page, the winner goes live, the others stay under /lab"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 80
+after:
+  - land-site-a
+  - land-site-b
+  - land-site-c
+facts:
+  why: |-
+    The owner reviews on Sunday 2026-12-13 and wants outcomes, not a question on the way.
+  what: |-
+    apps/marketing/src/pages/index.astro, apps/marketing/src/pages/lab/, apps/marketing/src/layouts/Layout.astro, new docs/landing/round-1.md
+  change: |-
+    Shoot the live page and the variants that reached 75 points, then run the procedure of docs/landing/CONCEPT.md, Choosing between variants: five-second test, blind pairwise in both orders, three competitor first screens. Publish the winner at / when it beats the live page; keep the live page as /lab/before. Take single sections of a losing variant into the winner only when four of five judges preferred that section. Write round-1.md: scores per axis, votes, the judges' reasons, the five weakest items for round two.
+  acceptance: |-
+    basalt-ui.com shows the winner after the deploy if one scored 80 or more with no gate hit and won the five-second test and the pairs by four of five in both orders; else the live page stays and round-1.md names the bar that failed. /lab/ answers 200 with noindex for every version and nothing under /lab is in the sitemap; `bun run --cwd apps/marketing measure -- --check --browser` passes; round-1.md holds no competitor picture. The boards: file the Report with `factory artifact new --issue <this issue> --content-format html`, our own shots inlined as data URLs.
+  decided: |-
+    The jury's pick goes live by default; the owner overturns it with one commit on Sunday (this plan's). Judges are fresh agents on the Claude subscription, mixed tiers, pictures only (this plan's).
+  not: |-
+    Fixing the weak items: row land-site-round2.

@@ -1,0 +1,22 @@
+title: "Two postures in the shipped agent layer: restraint for apps and articles, commitment for a landing page"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 90
+after:
+  - land-skill-landing
+facts:
+  why: |-
+    The managed block every site install gets says "Restraint over a bold aesthetic" for every page kind (packages/basalt-ui/agent/templates/AGENTS-block.site.md.tpl), so an agent that builds a landing page is told to hold back. The owner asked for the opposite on 2026-12-11.
+  what: |-
+    packages/basalt-ui/agent/templates/AGENTS-block.site.md.tpl, packages/basalt-ui/agent/rules/basalt-site.md, AGENTS.md (Precedence), apps/marketing/DESIGN.md (Direction)
+  change: |-
+    State the two postures of docs/landing/CONCEPT.md once, in the rule: operate and read pages keep restraint, a page whose job is to persuade takes full commitment inside the tokens, the budgets and accessibility. The block's precedence line points to the rule in half a line. Write apps/marketing/DESIGN.md's Direction from the concept, marked as the owner's words of 2026-12-11. Trim elsewhere to stay inside the budgets of packages/basalt-ui/scripts/check-coverage.ts.
+  acceptance: |-
+    `make check-fast` passes; the pull request carries a changie fragment and the raise files the new bytes need (packages/basalt-ui/scripts/check-budgets/raises, apps/marketing/site-budget-raises). `bun packages/basalt-ui/scripts/check-coverage.ts` passes without a raised layer total; `basalt-ui sync` on apps/marketing writes the new block and CI's sync check is green.
+  decided: |-
+    One sentence in the rule, no new rule file: the posture belongs to the page kind, not to a setting (this plan's). App pages are untouched (this plan's).
+  not: |-
+    The landing skill: row land-skill-landing. The rubric: row land-skill-rubric.

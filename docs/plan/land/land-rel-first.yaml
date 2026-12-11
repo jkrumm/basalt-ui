@@ -1,0 +1,31 @@
+title: "Release basalt-ui with the landing parts, the head and the landing skill"
+kind: chore
+repo: basalt-ui
+prio: 90
+needs:
+  - land-kit-hero
+  - land-kit-split
+  - land-skill-landing
+  - land-seo-head
+after:
+  - land-seo-interaction
+  - land-kit-motion
+  - land-kit-article
+  - land-kit-bento
+  - land-kit-backdrop
+  - land-kit-nav
+  - land-skill-rubric
+  - land-seo-speculation
+facts:
+  why: |-
+    Free Planning Poker takes basalt-ui from npm, so its rows wait for a release.
+  what: |-
+    packages/basalt-ui/.changes/unreleased and the release itself through `make release`
+  change: |-
+    Run the release-notes skill, then `make release-dry` and quote its bump-Issue list here. The preflight needs a full CI run on the head: wait for the nightly or dispatch it as the preflight prints. Then `YES=1 make release`. Never dispatch the release workflow by hand. Rows of this plan still open when this row starts ship with the next release.
+  acceptance: |-
+    `npm view basalt-ui version` prints the new version; the release notes name the new parts and the skill; the dry run's bump-Issue list is quoted; the bump Issue or pull request of free-planning-poker exists.
+  decided: |-
+    A minor of 3.x. The release is part of the loop the owner asked for on 2026-12-11 ("build the foundations in basalt, upstream, do it again, the same for Free Planning Poker"), because Free Planning Poker can take the parts only from npm (this plan's reading of his words). A wrong release is fixed by the next one. The bump Issues it files in the other consumer apps belong to their own leads.
+  not: |-
+    The second release: row land-rel-second.

@@ -1,0 +1,24 @@
+title: "A basalt-landing skill: brief, concept, copy, build, critique, for Claude Code and OpenCode"
+kind: feature
+seat:
+  tier: "opus"
+  effort: "high"
+  why: "the shipped method every later landing page is built by; a weak skill repeats the weak page in every consumer"
+repo: basalt-ui
+prio: 100
+after:
+  - land-kit-hero
+  - land-kit-split
+facts:
+  why: |-
+    basalt-site tells an agent which blocks exist and nothing about what the page must say; our own landing page is that list built in order. Skills that help have a brief, a forced divergence, the real product as the picture and a look at the render; lists of fonts and bans only move the default.
+  what: |-
+    new packages/basalt-ui/agent/skills/basalt-landing/ (SKILL.md and references brief.md, concept.md, copy.md, patterns.md, critique.md), packages/basalt-ui/agent/skills/basalt-site/SKILL.md, packages/basalt-ui/src/cli/sync/render.ts, packages/basalt-ui/src/cli/doctor/wiring.ts, packages/basalt-ui/scripts/check-coverage.ts, packages/basalt-ui/agent/templates/AGENTS-block.site.md.tpl, packages/basalt-ui/tests/cli/invariants/placement.test.ts, packages/basalt-ui/src/cli/sync/site-set.test.ts
+  change: |-
+    SKILL.md, at most 6 kB: the five phases of docs/landing/CONCEPT.md with the artifact each leaves. brief.md: the fields, the evidence each needs, written to docs/design/landing.md of the site, at most three questions to the owner and then defaults. concept.md: three theses, two ASCII first screens each, the refused skeleton. copy.md: claim headings, the swap test (could a competitor sign it), the evidence rule. patterns.md: docs/landing/patterns.md with the shipped part per pattern, and which reference sources an agent may open. critique.md: `basalt-ui shot`, the five-second test, the reviewer, four rounds at most. basalt-site's landing line becomes a pointer. Placed by init and sync with the site profile; each reference has its byte budget row.
+  acceptance: |-
+    `make check-fast` passes; the pull request carries a changie fragment and the raise files the new bytes need (packages/basalt-ui/scripts/check-budgets/raises, apps/marketing/site-budget-raises). The skill is placed by `basalt-ui sync` into .claude/skills and, for an OpenCode-only install, .agents/skills (the placement tests cover both); `bun packages/basalt-ui/scripts/check-agent-doc-drift.ts` passes and the pull request lists what moved out of basalt-site; both layer totals rise by exactly the new lines with this row named; a fresh agent given only the skill and a two-line product description produces a filled brief and three different first screens, attached to the pull request.
+  decided: |-
+    A second skill, not a longer basalt-site: its trigger words differ and basalt-site is at its byte limit (this plan's). No outside skill is vendored; mechanisms only (this plan's). The loop runs as commands, not as a stop hook, because OpenCode has none (this plan's). Seat: opus because every later page is built by this text.
+  not: |-
+    The rubric file: row land-skill-rubric. Lint rules for page clichés: later, if the rubric keeps finding the same ones.

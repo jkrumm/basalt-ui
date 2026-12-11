@@ -1,0 +1,22 @@
+title: "The landing sections prove their claims: the hidden vote in the network tab, a real phone, an honest comparison"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: free-planning-poker
+prio: 70
+needs:
+  - land-fpp-message
+facts:
+  why: |-
+    The same green table stands in four sections, and the strongest claim, that a vote cannot be seen before the reveal, has no proof. The comparison leads with 30 seats, which scrumpokerplay.com (50) beats and theplanningpoker.com (30) matches.
+  what: |-
+    apps/site/src/components/landing/page.astro, landing.module.css, frames.ts, apps/site/src/strings.landing.*.ts, apps/site/src/content/vs/ (two new entries at most), apps/site/src/lib/vs.test.ts
+  change: |-
+    Read https://github.com/jkrumm/basalt-ui/blob/master/docs/landing/CONCEPT.md and brief-free-planning-poker.md, patterns.md, rubric.md beside it first. Section two: the real server message before and after the reveal beside the table, captured by a script from a local room, with how to check it. Result section: the result card large, its axis labels readable. Phone section: basalt-ui's SitePhoneFrame. Comparison: accounts, rounds, ads and cookies first, seats last; add scrumpokerplay and theplanningpoker read from their own pages, and keep the column where each tool is ahead. Close the empty areas between sections.
+  acceptance: |-
+    `make check-fast`, `make site` and `make site-browser` pass; no product picture appears in two sections; every comparison cell has a source and the day it was read; a test fails when a message before the reveal contains a vote value.
+  decided: |-
+    Never "the only": the page says how to check (this plan's). The limit of five comparison entries rises to seven (this plan's).
+  not: |-
+    The comparison articles' layout: row land-fpp-articles.

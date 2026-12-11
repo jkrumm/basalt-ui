@@ -1,0 +1,20 @@
+title: "Bento tiles of different kinds, and a proof strip"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 50
+facts:
+  why: |-
+    Every bento tile has the same inset well (packages/basalt-ui/src/static/bento.tsx), so all tiles weigh the same, and no part carries checkable facts under a hero.
+  what: |-
+    packages/basalt-ui/src/static/bento.tsx, new packages/basalt-ui/src/static/facts.tsx, packages/basalt-ui/src/static/index.ts, static.test.tsx, packages/basalt-ui/docs/site-feature.md, new docs/site-facts.md, and what a new export touches: packages/basalt-ui/scripts/export-surface/static.json, scripts/consumers.json, src/surfaces.ts, docs/agents/subpaths.md
+  change: |-
+    SiteBento: `joined` tiles with hairlines between them in one frame. SiteFeature: `body: 'inset' | 'bleed'` (the picture first, cropped by the tile's edges, then title and one line), `href` for a tile that is a link with one target, and a figure form with a large number and its source. SiteFacts: a row of three to five facts, each a value, a label and an optional source link; it wraps to two columns on a phone.
+  acceptance: |-
+    `make check-fast` passes; the pull request carries a changie fragment and the raise files the new bytes need (packages/basalt-ui/scripts/check-budgets/raises, apps/marketing/site-budget-raises). `bun test packages/basalt-ui/src/static` covers each kind; a tile with `href` has exactly one link in its markup; existing tiles render unchanged.
+  decided: |-
+    A linked tile holds no other control: the part stays inert (this plan's). A fact without a source renders, the landing rubric judges it (this plan's).
+  not: |-
+    Testimonials, logo walls: refused in docs/landing/patterns.md.

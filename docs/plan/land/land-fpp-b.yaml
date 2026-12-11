@@ -1,0 +1,25 @@
+title: "Landing challenger B at /lab/b on the beta host: a fair estimate in one click and one link"
+kind: feature
+seat:
+  tier: "opus"
+  effort: "high"
+  why: "the look itself is the deliverable and the first attempt is what the owner reviews on Sunday"
+repo: free-planning-poker
+prio: 60
+needs:
+  - land-rel-first
+after:
+  - land-fpp-proof
+facts:
+  why: |-
+    The owner, voice memo 2026-12-11: our landing pages are far below what others ship; he wants pages that deliver the key message, are professional, well animated and responsive. The current page is the champion; a different thesis shows whether a better one exists.
+  what: |-
+    new apps/site/src/pages/lab/[variant].astro (shared by both challengers), new apps/site/src/components/landing-b/, new apps/site/src/strings.lab-b.ts, apps/site/src/lib/sitemap.ts (lab joins notTheSite), apps/site/test/drafts.site.test.ts
+  change: |-
+    Read https://github.com/jkrumm/basalt-ui/blob/master/docs/landing/CONCEPT.md and brief-free-planning-poker.md, patterns.md, rubric.md beside it first. Install the basalt-ui of row land-rel-first if its bump has not landed, and use its landing parts and the basalt-landing skill. Build the whole page for this thesis: speed and no friction: open, send the link, vote. First screen: the three steps as one continuous scene in large type, the table arriving at its end. Reuse the real table, the dealer and the result card of src/components/landing; English only, its words in its strings.lab module. The route returns no path unless the build target is beta (src/lib/target.ts), so no production output holds it; noindex, outside sitemap, llms.txt and navigation. When the other challenger's lab route has landed, rebase onto it. At most four rounds of shot, fresh reviewer and fix. A gap in basalt-ui goes to its repository: `factory signal file --from agent:free-planning-poker --repo basalt-ui --title "landing: <gap>" --text @repro.md`.
+  acceptance: |-
+    The beta host serves /lab/b after the deploy and a test proves that no production output contains it; a fresh reviewer gives it 75 or more on the landing rubric with no gate hit, scores per round in the pull request; `make check-fast`, `make site` and `make lab-site` pass, budget.site.test.ts and scripts.site.test.ts with no raised limit.
+  decided: |-
+    The thesis is fixed, the headline may improve inside it (this plan's). Competitor screenshots never enter a commit, a pull request or an artifact. Seat: opus because the look is the deliverable.
+  not: |-
+    Replacing the landing page or translating: row land-fpp-jury.

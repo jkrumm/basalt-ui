@@ -1,0 +1,20 @@
+title: "SiteHero gets a centered and a stacked layout and a pill; SiteWindow frames a product picture"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 100
+facts:
+  why: |-
+    The hero can only put a picture beside the text (packages/basalt-ui/src/static/hero.tsx:54), so a product surface never gets the width. Linear, Attio, ReUI and shadcn/ui all use the stacked form. There is a phone frame and no window frame.
+  what: |-
+    packages/basalt-ui/src/static/hero.tsx, new packages/basalt-ui/src/static/window.tsx, packages/basalt-ui/src/static/index.ts, static.test.tsx, packages/basalt-ui/docs/site-hero.md, new docs/site-window.md, and what a new export touches: packages/basalt-ui/scripts/export-surface/static.json, scripts/consumers.json, src/surfaces.ts, docs/agents/subpaths.md
+  change: |-
+    Follow the craft ranges of docs/landing/CONCEPT.md. SiteHero: `layout: 'split' | 'centered' | 'stacked'` (split stays the default), stacked and centered put `media` under the text at the block frame's full width with an option to run off the section's end edge; a `pill` slot for an announcement link above the title; a `note` slot for the friction line beside the actions; a tight display tracking for the h1, the masthead size (72 px) selectable for a short title. SiteWindow: a browser or app frame around any child, hairline and card surface, optional title and toolbar slot, flat and frontal, no drop shadow, no tilt, no drawn hardware, and a `crop` that fades the bottom edge. Replace the sentence "No gradient and no ornament" in hero.tsx with what the persuade posture allows.
+  acceptance: |-
+    `make check-fast` passes; the pull request carries a changie fragment and the raise files the new bytes need (packages/basalt-ui/scripts/check-budgets/raises, apps/marketing/site-budget-raises). `bun test packages/basalt-ui/src/static` covers each layout; shots of the three layouts at 1440 and 390 in both schemes are named in the pull request; the default hero renders byte-identical markup.
+  decided: |-
+    Extend SiteHero instead of a second hero part; one part per Issue is the normal price, these two ship together because the hero needs the frame (this plan's). Any child may sit in the frame, a picture or an island (this plan's).
+  not: |-
+    Backdrops: row land-kit-backdrop. Motion: row land-kit-motion. Skill text: row land-skill-landing.

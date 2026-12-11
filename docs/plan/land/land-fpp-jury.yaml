@@ -1,0 +1,24 @@
+title: "The jury sets the landing challengers against the champion on the beta host"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: free-planning-poker
+prio: 60
+after:
+  - land-fpp-a
+  - land-fpp-b
+  - land-fpp-events
+facts:
+  why: |-
+    A challenger replaces the page the owner picked on 2026-12-10 only if it is clearly better.
+  what: |-
+    apps/site/src/components/landing/, apps/site/src/pages/lab/, apps/site/src/strings.landing.*.ts, new docs/v9/evidence/landing-round-1.md
+  change: |-
+    Read https://github.com/jkrumm/basalt-ui/blob/master/docs/landing/CONCEPT.md and brief-free-planning-poker.md, patterns.md, rubric.md beside it first. Run the concept's procedure over the current landing page and both challengers: score, five-second test, blind pairwise in both orders, three competitor first screens shot the same day. A winner takes the page and its words are translated into the other five languages; else the champion stays and takes the sections four of five judges preferred. Write the scores, votes and the five weakest items to landing-round-1.md.
+  acceptance: |-
+    `make check-fast`, `make site` and `make site-browser` pass; the beta host shows the result; a winner carries demo_round_done, demo_skip_to_room and article_cta; all versions stay open at /lab on the beta host and no production build contains /lab; the boards: file the Report with `factory artifact new --issue <this issue> --content-format html`, our own shots inlined as data URLs. Competitor screenshots never enter a commit, a pull request or an artifact.
+  decided: |-
+    The champion wins a tie (this plan's). Judges are fresh agents on the Claude subscription (this plan's).
+  not: |-
+    Fixing the weak items: row land-fpp-round2.

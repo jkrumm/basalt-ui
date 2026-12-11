@@ -1,0 +1,20 @@
+title: "Section backdrops from the tokens: grid, dots, a tinted field, an inverted band"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 50
+facts:
+  why: |-
+    Every section of a basalt page sits on the same grey canvas, so a landing page has no depth and no bold moment. The lint allows only token classes, so an app cannot build one itself.
+  what: |-
+    packages/basalt-ui/src/css/static.css, new packages/basalt-ui/src/static/band.tsx, packages/basalt-ui/src/static/index.ts, static.test.tsx, new packages/basalt-ui/docs/site-band.md, and what a new export touches: packages/basalt-ui/scripts/export-surface/static.json, scripts/consumers.json, src/surfaces.ts, docs/agents/subpaths.md
+  change: |-
+    SiteBand: a full-width section wrapper with `backdrop: 'none' | 'grid' | 'dots' | 'field'` and `tone: 'canvas' | 'raised' | 'inverted' | 'brand'`, section padding of 96 to 128 px on wide screens. Patterns are layered CSS gradients from the tokens, faded by a mask toward the content; field is a faint brand tint that rises behind a framed product and ends with it (Attio's hero); inverted puts the other scheme's tokens under its children, so a light page can hold a dark band with correct contrast.
+  acceptance: |-
+    `make check-fast` passes; the pull request carries a changie fragment and the raise files the new bytes need (packages/basalt-ui/scripts/check-budgets/raises, apps/marketing/site-budget-raises). A test reads text contrast of at least 4.5:1 on every tone in both schemes; print and forced-colors drop the pattern; the sheet grows by at most 1 kB gzip.
+  decided: |-
+    One band part instead of a prop on every block (this plan's). No glow and no blur: none of the 12 measured product pages draws one in CSS (this plan's).
+  not: |-
+    Canvas, WebGL or image backgrounds. Gradient text stays a lint error.

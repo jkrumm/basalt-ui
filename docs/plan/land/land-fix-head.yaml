@@ -1,0 +1,17 @@
+title: "basalt-ui.com: icons that exist, a real robots.txt, the true licence, theme color"
+kind: bug
+repo: basalt-ui
+prio: 40
+facts:
+  why: |-
+    Read live on 2026-12-11: the layout links /favicon.svg and it answers 404, /favicon.ico answers 404, robots.txt is a Cloudflare comment block with no rule and no Sitemap line, and the footer says "MIT licence" while packages/basalt-ui/package.json:17 and LICENSE are Apache-2.0.
+  what: |-
+    apps/marketing/public/ (favicon.svg, favicon.ico, apple-touch-icon.png, robots.txt), apps/marketing/src/layouts/Layout.astro, apps/marketing/src/components/starlight/Head.astro, apps/marketing/src/lib/landing.ts, apps/marketing/astro.config.mjs, apps/marketing/package.json with bun.lock
+  change: |-
+    Add favicon.svg drawn from the header's mark (the brand square, readable in both schemes), favicon.ico with 16, 32 and 48 px, apple-touch-icon 180 px; link them in both heads with a light and a dark theme-color taken from the canvas token. Add public/robots.txt: one group per crawler named in free-planning-poker apps/site/src/lib/robots.ts plus `User-agent: *`, all `Allow: /`, then `Sitemap: https://basalt-ui.com/sitemap-index.xml`. Correct the footer to Apache-2.0. Correct or remove the "about 2 kB gzip" claim in landing.ts from the built measure. Add @astrojs/sitemap (the version Starlight resolves) to apps/marketing and configure it before starlight() with a filter that leaves out /lab and /demo, so the variant rows only add pages.
+  acceptance: |-
+    `bun test apps/marketing` and `bun run --cwd apps/marketing build` pass; a test asserts that every href of a link rel=icon in dist exists in dist. After the deploy `curl -s -o /dev/null -w '%{http_code}' https://basalt-ui.com/favicon.svg` prints 200 and `curl -s https://basalt-ui.com/robots.txt` shows the Sitemap line.
+  decided: |-
+    Every crawler and AI bot may read the site: the owner, 2026-12-11. If Cloudflare still serves its own robots.txt after the deploy, the zone's managed robots setting wins: file that as a signal to the repository that owns the zone and ship the rest (this plan's).
+  not: |-
+    Share images: row land-seo-og. The landing copy beyond the two false claims: rows land-site-a, land-site-b, land-site-c.

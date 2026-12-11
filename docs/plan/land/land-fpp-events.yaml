@@ -1,0 +1,19 @@
+title: "Count what the landing page causes: demo played, room opened from it, article to room"
+kind: feature
+repo: free-planning-poker
+prio: 40
+after:
+  - land-fpp-message
+facts:
+  why: |-
+    `landing_cta` counts clicks only. Whether the playable round leads into a real room, and whether an article does, is not measured.
+  what: |-
+    packages/telemetry/src/umami.ts and packages/telemetry/test/umami.test.ts (the one registry of events), apps/site/src/components/landing/ways.client.ts, apps/site/src/components/landing/game.tsx, apps/site/src/components/article-frame.astro, docs/v9/ARCHITECTURE.md (the event list)
+  change: |-
+    Add demo_round_done, demo_skip_to_room and article_cta {page_type} as Umami events, listed where the existing events are described with their allowed properties.
+  acceptance: |-
+    Each event is in UMAMI with a closed list for every property and has its UMAMI_EVENT constant; `make check-fast` and `make site` pass.
+  decided: |-
+    No seconds-to-seat event: it would join site and room visits (this plan's, against the research memo's proposal).
+  not: |-
+    A dashboard.
