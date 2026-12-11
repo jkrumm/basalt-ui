@@ -1,0 +1,5 @@
+{
+  "by": 7,
+  "consumer": "free-planning-poker's landing page needs a 40 px phone headline step (`text-headline`, Issue 6855); the step's name enters the shared cn type table, so each primitive that bundles cn grows by a few bytes",
+  "repo": "free-planning-poker"
+}
