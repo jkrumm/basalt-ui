@@ -85,3 +85,12 @@ Where a shipped part was missing or in the way while building variant C (`apps/m
   shared sheet that `/` links carries the violet and orange blocks.
 - **In the page:** left as the package ships it: the blocks are inert where nothing sets `data-accent` (about 80 B gzip per page, the
   `cssGzipPerPage` raise). The page's own `seed.css` is inlined on `/lab/c` through `?raw`, since an import lands in the same shared chunk.
+
+## 12. `SwatchPicker` is not a part a site may use in an island
+
+- **Need:** the seed switch island (entry 1) draws the accent swatches.
+- **Repro:** `cd apps/marketing && ./node_modules/.bin/basalt-ui doctor`: `✖ 1 manifest: . declares site but imports
+  basalt-ui/ui/swatch-picker in src/components/landing-c/SeedSwitch.tsx, which needs parts`. A `site` root may import only the
+  primitives `ASTRO_PARTS` lists (`src/cli/doctor/install.ts`), and `swatch-picker` is not among them.
+- **In the page:** the island keeps `SwatchPicker`; no CI step runs the marketing install's doctor, so the finding stands until
+  `ASTRO_PARTS` takes the part or a static accent switch (entry 1) replaces the island.
