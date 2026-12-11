@@ -37,3 +37,26 @@ describe('FieldHandle.label', () => {
     expect(store.field.record.label('deploy-7')).toBe('deploy-7')
   })
 })
+
+describe('lazy labels and the definition', () => {
+  // A message catalogue may not be loaded when a route module evaluates.
+  test('defining a store reads no label; an option reads its own when its text is read', () => {
+    let language = 'unloaded'
+    let reads = 0
+    const word = (): string => {
+      reads += 1
+      return language
+    }
+    const lazy = defineControls({
+      id: 'lazy-labels',
+      scope: 'page',
+      fields: { tone: field.enum(['warm'], 'warm').labels({ warm: word }) },
+      widgets: { trend: { mode: field.enum(['sum'], 'sum').labels({ sum: word }) } },
+    })
+    expect(reads).toBe(0)
+
+    language = 'loaded'
+    expect(lazy.field.tone.options.map((o) => o.label)).toEqual(['loaded'])
+    expect(lazy.widget.trend.mode.options.map((o) => o.label)).toEqual(['loaded'])
+  })
+})

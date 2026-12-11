@@ -41,11 +41,18 @@ export type FieldOption<V = string> = { readonly value: V; readonly label: strin
 type LabelSpec = Pick<FieldSpec<unknown>, 'values' | 'labelMap'>
 
 /**
- * A closed-values field's options, each labelled by `.labels()`, else by its value; a lazy label is
- * read at `DEFAULT_LOCALE` (a renderer reads the provider's through the handle's `label`).
+ * A closed-values field's options, each labelled by `.labels()`, else by its value. `label` is read
+ * when it is accessed, never at definition: a route module evaluates before its catalogue has
+ * loaded. A lazy label is read at `DEFAULT_LOCALE` (a renderer reads the provider's through the
+ * handle's `label`).
  */
 export function optionsOf(spec: LabelSpec): readonly FieldOption<never>[] {
-  return spec.values.map((value) => ({ value: value as never, label: labelOf(spec, value) }))
+  return spec.values.map((value) => ({
+    value: value as never,
+    get label() {
+      return labelOf(spec, value)
+    },
+  }))
 }
 
 /** The label `.labels()` declared for a member, else the member itself. */
