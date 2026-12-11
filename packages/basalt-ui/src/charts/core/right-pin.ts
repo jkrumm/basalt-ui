@@ -4,6 +4,7 @@
  * zero needs the label to read its own end.
  */
 import type { crosshair } from '@tanstack/charts/crosshair'
+import type { ChartValue } from '@tanstack/charts/types/core'
 import { measureChartText } from '../text-measure'
 
 type Mark = ReturnType<typeof crosshair>
@@ -82,8 +83,13 @@ export function atOwnEnd(context: ResolveContext): ResolveContext {
   const { focus, guide } = context
   const point = focus?.primary
   if (!focus || point?.yInterval !== 'difference' || point.y1Value === undefined) return context
-  const y1 = guide.projectY?.(point.y1Value)
-  if (y1 === undefined || Math.abs(y1 - point.y) >= SAME_PX) return context
+  const stands = (v: ChartValue | undefined): boolean => {
+    const at = v === undefined ? undefined : guide.projectY?.(v)
+    return at !== undefined && Math.abs(at - point.y) < SAME_PX
+  }
+  if (!stands(point.y1Value)) return context
+  // A bar under a px tall stands on both ends: only one below zero has its value at `y1`.
+  if (stands(point.y2Value) && !(Number(point.yValue) < 0)) return context
   return { ...context, focus: { ...focus, primary: { ...point, y2Value: point.y1Value } } }
 }
 
