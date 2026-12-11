@@ -59,7 +59,8 @@ Where a shipped part was missing or in the way while building variant C (`apps/m
 - **Repro:** `bun run --cwd apps/marketing measure -- --check --browser` with and without `src/pages/lab/c.astro`: `landingIslandsGzip`
   (`/`) 409754 to 412498, `mdxIslandsGzip` 391209 to 393872, `cssGzipPerPage` 52947 to 53069. The new island regroups the chunks
   `/` shares with it, and the page's classes join the one global sheet.
-- **In the page:** raises under `apps/marketing/site-budget-raises/` with this Issue's number.
+- **In the page:** raises under `apps/marketing/site-budget-raises/` with this Issue's number: `landingIslandsGzip`, `mdxIslandsGzip`,
+  `cssGzipPerPage` and, once the switch drew `Segmented`, `furtherIslandGzip` (`/charts/`, 165080 to 165780 B).
 
 ## 9. `SwatchPicker` has no larger size
 
