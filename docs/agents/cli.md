@@ -14,7 +14,7 @@ basalt-ui remove            # take the agent layer out: the ledger run backwards
 basalt-ui sync --check      # CI freshness gate — exits non-zero if any managed file drifted or a retired one is still present
 basalt-ui add <block>       # copy a block (a whole reference page, as source) into src/blocks/<block>/; add --list names them
 basalt-ui docs StatCard     # one part's doc, by name; parts --json lists every part: use when, never when, instead, import
-basalt-ui shot / /docs --dist dist --out shots-1 --landing /   # a round's pictures; --landing (default /) routes score by rubric-landing.md
+basalt-ui shot / /docs --dist dist --out shots-1 --landing /   # a round's pictures; --landing (default /) routes score by rubric-landing.md; on a site root a route with no built page fails by name
 basalt-ui doctor            # integration health — SKIPPED is a third outcome and exits non-zero
 bunx basalt-ui tokens:css   # emit the --basalt-* stylesheet (no React, no bundler) — bunx ONLY if basalt is not installed
 bunx basalt-ui fonts:css    # emit the shipped --basalt-font-* stacks — same exception
