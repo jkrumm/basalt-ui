@@ -137,6 +137,51 @@ layout('MailList selection', () => {
   })
 })
 
+layout('MailThread focus', () => {
+  test('the keyboard outline of a message row draws wholly inside the clipping card', async () => {
+    const page = await openFixture(
+      EMPTY_SPEC,
+      DESKTOP_1440,
+      `${documentPath}#w=440&thread`,
+      'reduce',
+      'fine',
+    )
+    await page.raw.waitForSelector('[data-slot="mail-thread"]')
+    await page.settle()
+    // The first and last rows are closed on the card's corners, the middle one is open.
+    for (let row = 0; row < 3; row++) {
+      await page.raw.keyboard.press('Tab')
+      const ring = await page.raw.evaluate(() => {
+        const el = document.activeElement as HTMLElement
+        const style = getComputedStyle(el)
+        const card = el.closest('[data-surface="card"]')!
+        const box = el.getBoundingClientRect()
+        const clip = card.getBoundingClientRect()
+        const radius = getComputedStyle(card).borderTopLeftRadius
+        // A corner that sits on the card's corner follows its curve, or the clip cuts the ring.
+        const onTop = Math.abs(box.top - clip.top) < 1
+        const onBottom = Math.abs(box.bottom - clip.bottom) < 1
+        return {
+          corners:
+            style.borderTopLeftRadius === (onTop ? radius : '0px') &&
+            style.borderBottomRightRadius === (onBottom ? radius : '0px'),
+          slot: el.dataset['slot'],
+          style: style.outlineStyle,
+          width: Number.parseFloat(style.outlineWidth),
+          offset: Number.parseFloat(style.outlineOffset),
+        }
+      })
+      expect(ring).toEqual({
+        slot: 'accordion-trigger',
+        style: 'solid',
+        width: 2,
+        offset: -2,
+        corners: true,
+      })
+    }
+  })
+})
+
 layout('MailList day groups', () => {
   test('the header of the group under the top edge sticks there while the list scrolls', async () => {
     const page = await open()

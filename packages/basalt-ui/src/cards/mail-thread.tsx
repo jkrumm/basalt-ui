@@ -161,7 +161,7 @@ export function MailThread({
           onValueChange={(next) => setOpen(next.map(String))}
           className="min-w-0"
         >
-          {messages.map((m) => {
+          {messages.map((m, index) => {
             const isOpen = open.includes(m.id)
             return (
               <AccordionItem key={m.id} value={m.id} data-slot="mail-message">
@@ -169,6 +169,9 @@ export function MailThread({
                   className={cn(
                     'min-h-12 w-full min-w-0 gap-3 rounded-none px-4 focus-visible:-outline-offset-2',
                     isOpen && 'py-3',
+                    // The card clips: a row on its edge takes its corners, or the focus ring is cut.
+                    index === 0 && 'rounded-t-card',
+                    index === messages.length - 1 && !isOpen && 'rounded-b-card',
                   )}
                 >
                   <span className="flex min-w-0 flex-1 items-center gap-3">
