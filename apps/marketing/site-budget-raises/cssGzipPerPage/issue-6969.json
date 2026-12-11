@@ -1,0 +1,4 @@
+{
+  "by": 40,
+  "reason": "The shared sheet gains the classes of SiteSection and of the labelled copy action of SiteCodeBlock (Issue 6969): 53424 B measured by CI on f0a7881 against 53423, 39 B of headroom so a build elsewhere does not fail on a byte."
+}
