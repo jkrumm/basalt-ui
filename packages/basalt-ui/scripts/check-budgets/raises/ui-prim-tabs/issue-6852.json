@@ -1,0 +1,5 @@
+{
+  "by": 5,
+  "consumer": "basalt-ui's own MailThread (Issue 6821): the 'is this year' check in dayOf reads Format.year(), a zone-aware year on the shared format core; the byte growth is that one method, bundled into every barrel",
+  "repo": "basalt-ui"
+}

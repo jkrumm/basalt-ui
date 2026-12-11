@@ -70,8 +70,7 @@ function size(f: ReturnType<typeof useFormat>, bytes: number): string {
 
 /** The day of a message: the year too when it is not this year, so an old thread does not read as one year. */
 function dayOf(f: ReturnType<typeof useFormat>, at: Date | number): string {
-  const year = new Date(at).getFullYear()
-  return f.date(at, year === new Date().getFullYear() ? 'day' : 'short')
+  return f.date(at, f.year(at) === f.year(Date.now()) ? 'day' : 'short')
 }
 
 function FileCard({ file }: { file: MailAttachment }): ReactElement {

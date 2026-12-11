@@ -59,6 +59,8 @@ export interface Format {
   date(v: Date | number | CalendarDate, style?: DateStyle, o?: Intl.DateTimeFormatOptions): string
   dateTime(v: Date | number, style?: 'short' | 'long', o?: Intl.DateTimeFormatOptions): string
   time(v: Date | number, o?: Intl.DateTimeFormatOptions): string
+  /** The calendar year of an instant in this format's zone: 2025 for 2025-12-31T20:00Z in UTC, 2026 in Asia/Tokyo. `NaN` for an invalid instant. */
+  year(v: Date | number): number
   /** `"3 hours ago"`. Pass `now` wherever the output must match between server and client. */
   relative(v: Date | number, now?: Date | number): string
   /**
@@ -97,6 +99,13 @@ const DATE_TIME_STYLES: Record<'short' | 'long', Intl.DateTimeFormatOptions> = {
 }
 
 const TIME_STYLE: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit' }
+
+/** The year alone, in Gregorian digits, so `year()` reads a number in every locale. */
+const GREGORIAN_YEAR: Intl.DateTimeFormatOptions = {
+  calendar: 'gregory',
+  numberingSystem: 'latn',
+  year: 'numeric',
+}
 
 /** Largest first: the units a worded duration names, in seconds. */
 const DURATION_UNITS: readonly {
@@ -270,6 +279,13 @@ export function createFormat(o: FormatOptions = {}): Format {
     time: (v, options) => {
       const instant = toInstant(v)
       return instant === null ? NON_FINITE : formatDate(instant, { ...TIME_STYLE, ...options })
+    },
+
+    year: (v) => {
+      const instant = toInstant(v)
+      return instant === null
+        ? Number.NaN
+        : Number(dateFormat({ timeZone: zone, ...GREGORIAN_YEAR }).format(instant))
     },
 
     relative: (v, now = Date.now()) => {
