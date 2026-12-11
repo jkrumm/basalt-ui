@@ -346,7 +346,7 @@ Everything is allowed by default; `disallow` is the only restriction, and it als
 Titles, descriptions and addresses come from the built pages, so `noindex` pages, redirects and the 404 are left
 out. `twins` names each content folder (from the project root) and the path its pages are served under; a file's
 page is found by its name, or its frontmatter `slug`, and a file with no built page (a draft) gets no twin. The
-date is the content's own (`updated`, `date` or the page's article date), else the day of the build, labeled
+date is the content's own (the first of `lastUpdated`, `updated`, `modified`, `date` and `published`, else the page's article date), else the day of the build, labeled
 `Built`. An `.mdx` file keeps its component tags and loses its `import` and `export` lines.
 
 The build fails rather than overwrite a file the site has itself (`public/robots.txt`, an `llms.txt` endpoint),
