@@ -5,6 +5,8 @@ seat:
   moveUp: true
 repo: basalt-ui
 prio: 30
+issue: 6834
+outcome: done
 facts:
   why: |-
     "Get started" on basalt-ui.com leads to /docs/introduction, which holds one sentence and a link. The click after the call to action is a dead end.
