@@ -1,0 +1,6 @@
+kind: Added
+body: >-
+  A `tokens` row of `.basalt/manifest.json` takes `"scope": "page"`: `basaltAstro()` leaves that css sheet out of `.basalt/sources.css`, so a sheet for one page (the accents of a campaign page) ships in that page's css when the page imports it, and in no other.
+time: 2026-12-11T21:20:00Z
+custom:
+  Issues: "6981"

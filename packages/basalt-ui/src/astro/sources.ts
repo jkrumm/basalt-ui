@@ -69,6 +69,30 @@ const posix = (path: string): string => {
   return rel.startsWith('.') ? rel : `./${rel}`
 }
 
+type TokenRow = { out?: unknown; format?: unknown; flags?: unknown; scope?: unknown }
+
+/** The token rows of the nearest `.basalt/manifest.json` at or above `root`, and its directory. */
+export function tokenRows(root: string): { dir: string; rows: TokenRow[] } {
+  for (let dir = root; ; dir = dirname(dir)) {
+    const path = join(dir, '.basalt/manifest.json')
+    if (existsSync(path)) {
+      const manifest = JSON.parse(readFileSync(path, 'utf8')) as { tokens?: TokenRow[] }
+      return { dir, rows: manifest.tokens ?? [] }
+    }
+    if (existsSync(join(dir, '.git')) || dirname(dir) === dir) return { dir, rows: [] }
+  }
+}
+
+/** The css token sheets the manifest records for every page, absolute; a `scope: 'page'` row is the page's own import. */
+export function tokenSheets(root: string): string[] {
+  const { dir, rows } = tokenRows(root)
+  return rows.flatMap((row) =>
+    typeof row.out === 'string' && row.format === 'css' && row.scope !== 'page'
+      ? [join(dir, row.out)]
+      : [],
+  )
+}
+
 /**
  * The sheet: `static.css`, the recorded token sheets, then the `@source` lines the Vite plugin's
  * renderer writes for the same closure (`renderSources`), less what `static.css` already sources.

@@ -63,8 +63,8 @@ export function scopeKind(
   return profiles.includes('site') ? 'mixed' : 'app'
 }
 
-/** One committed `tokens:css` output and the flags that reproduce it. */
-export type TokenOutput = { out: string; format: 'css' | 'json'; flags: string[] }
+/** One committed `tokens:css` output and its flags; `scope: 'page'` keeps a css sheet out of an Astro site's `sources.css`. */
+export type TokenOutput = { out: string; format: 'css' | 'json'; flags: string[]; scope?: 'page' }
 
 export type Manifest = {
   profile: Profile
@@ -241,7 +241,8 @@ const isTokenOutput = (v: unknown): v is TokenOutput =>
   isRecord(v) &&
   typeof v['out'] === 'string' &&
   (v['format'] === 'css' || v['format'] === 'json') &&
-  isStrings(v['flags'])
+  isStrings(v['flags']) &&
+  (v['scope'] === undefined || v['scope'] === 'page')
 
 /** `--flag=value` as two tokens: how `tokens:css` reads an argv (a negative `--vibrancy` needs the `=` form). */
 export const splitFlags = (argv: readonly string[]): string[] =>
@@ -328,7 +329,9 @@ export function parseManifest(text: string): ManifestRead {
     return bad('`managed` must map a relative path to a sha256 string')
   }
   if (!Array.isArray(tokens) || !tokens.every(isTokenOutput)) {
-    return bad('`tokens` must be an array of { out, format: "css" | "json", flags: string[] }')
+    return bad(
+      '`tokens` must be an array of { out, format: "css" | "json", flags: string[], scope?: "page" }',
+    )
   }
   const clash = tokens.find((row) => {
     const named = flagFormat(row.flags)
