@@ -34,6 +34,7 @@ import {
   SiteComparison,
   SiteFeature,
   SitePhoneFrame,
+  SiteSection,
   SiteSplit,
   SiteStory,
   SiteStoryStep,
@@ -301,6 +302,11 @@ const PARTS: Record<string, ReactElement> = {
     <SiteBand backdrop="grid" tone="inverted">
       <p>{S('body')}</p>
     </SiteBand>
+  ),
+  SiteSection: (
+    <SiteSection id="start" title={S('title')} description={S('description')}>
+      <p>{S('body')}</p>
+    </SiteSection>
   ),
   SiteSplit: (
     <SiteSplit
@@ -965,6 +971,23 @@ describe('siteScript', () => {
     await Promise.resolve()
     await Promise.resolve()
     expect(copied.at(-1)).toContain('bun add basalt-ui')
+    expect(document.querySelector('[data-basalt-copy]')?.hasAttribute('data-copied')).toBe(true)
+    expect(document.querySelector('[data-basalt-copy-status]')?.textContent).toBe('Copied')
+  })
+
+  test('a labelled action copies the block and swaps its own text', async () => {
+    document.body.innerHTML = markup(
+      <SiteCodeBlock copyLabel="icon" copiedLabel="Copied" action="Copy the prompt">
+        <pre>Set up basalt-ui</pre>
+      </SiteCodeBlock>,
+    )
+    expect(document.body.querySelectorAll('[data-basalt-copy]')).toHaveLength(1)
+    expect(document.querySelector('[data-basalt-copy]')?.getAttribute('aria-label')).toBeNull()
+    expect(document.querySelector('[data-basalt-copy]')?.textContent).toContain('Copy the prompt')
+    click('[data-basalt-copy]')
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(copied.at(-1)).toContain('Set up basalt-ui')
     expect(document.querySelector('[data-basalt-copy]')?.hasAttribute('data-copied')).toBe(true)
     expect(document.querySelector('[data-basalt-copy-status]')?.textContent).toBe('Copied')
   })

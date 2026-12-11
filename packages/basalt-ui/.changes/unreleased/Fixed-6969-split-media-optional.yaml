@@ -1,0 +1,5 @@
+kind: Fixed
+body: SiteSplit's media is optional in its type, so an Astro page that passes it as the media slot passes astro check.
+time: 2026-12-11T20:30:02.000Z
+custom:
+    Issues: "6969"
