@@ -1,0 +1,5 @@
+{
+  "by": 4,
+  "consumer": "apps/marketing's /lab/c page: its manifest tokens row for the violet and orange accents takes scope page, so the shared .basalt/sources.css leaves it out and only that page ships it (cli/manifest.ts TokenOutput and parseManifest; Issue 6981)",
+  "repo": "basalt-ui"
+}

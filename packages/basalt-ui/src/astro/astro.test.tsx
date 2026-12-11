@@ -11,7 +11,7 @@ import { basaltAstro } from './index'
 import { deadIslandMessage, deadIslands, deadSlots, requiredPartOf } from './islands'
 import { ASTRO_PARTS } from './parts'
 import { SPECULATION_HEADER, speculationRules, SPECULATION_RULES_FILE } from './speculation'
-import { renderSiteSources, siteImports } from './sources'
+import { renderSiteSources, siteImports, tokenSheets } from './sources'
 
 const PKG = join(import.meta.dir, '../..')
 const tmp = (): string => mkdtempSync(join(tmpdir(), 'basalt-astro-'))
@@ -189,6 +189,30 @@ describe('.basalt/sources.css', () => {
     expect(excluded).not.toContain('alert')
     expect(excluded).not.toContain('table')
     expect(excluded).toContain('accordion')
+  })
+})
+
+describe('the manifest token sheets', () => {
+  it('lists the site-wide css rows and leaves a page-scoped one, a json one and a missing manifest out', () => {
+    const root = tmp()
+    mkdirSync(join(root, '.basalt'), { recursive: true })
+    writeFileSync(
+      join(root, '.basalt/manifest.json'),
+      JSON.stringify({
+        tokens: [
+          { out: 'tokens.css', format: 'css', flags: [] },
+          {
+            out: 'accents.css',
+            format: 'css',
+            flags: ['--accents', 'violet,orange'],
+            scope: 'page',
+          },
+          { out: 'tokens.json', format: 'json', flags: [] },
+        ],
+      }),
+    )
+    expect(tokenSheets(root)).toEqual([join(root, 'tokens.css')])
+    expect(tokenSheets(tmp())).toEqual([])
   })
 })
 

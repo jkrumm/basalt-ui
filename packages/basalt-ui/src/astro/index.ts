@@ -31,7 +31,7 @@ import type { BasaltCrawlOptions, CrawlBuild } from './crawl'
 import { deadIslandMessage, deadIslands } from './islands'
 import { wireNotes } from './notes'
 import type { MarkdownConfig } from './notes'
-import { renderSiteSources, siteImports } from './sources'
+import { renderSiteSources, siteImports, tokenRows, tokenSheets } from './sources'
 import {
   drawShareImages,
   loadShareImageEngine,
@@ -126,28 +126,6 @@ export type BasaltAstroOptions = {
    * `astro.config` and the optional peers `satori` and `@resvg/resvg-js`. Default `false`.
    */
   shareImages?: boolean | ShareImageOptions
-}
-
-type TokenRow = { out?: unknown; format?: unknown; flags?: unknown }
-
-/** The token rows of the nearest `.basalt/manifest.json` at or above `root`, and its directory. */
-function tokenRows(root: string): { dir: string; rows: TokenRow[] } {
-  for (let dir = root; ; dir = dirname(dir)) {
-    const path = join(dir, '.basalt/manifest.json')
-    if (existsSync(path)) {
-      const manifest = JSON.parse(readFileSync(path, 'utf8')) as { tokens?: TokenRow[] }
-      return { dir, rows: manifest.tokens ?? [] }
-    }
-    if (existsSync(join(dir, '.git')) || dirname(dir) === dir) return { dir, rows: [] }
-  }
-}
-
-/** The css token sheets the manifest records, absolute. */
-function tokenSheets(root: string): string[] {
-  const { dir, rows } = tokenRows(root)
-  return rows.flatMap((row) =>
-    typeof row.out === 'string' && row.format === 'css' ? [join(dir, row.out)] : [],
-  )
 }
 
 /** Writes the site's sources sheet when its bytes change; returns its absolute path. */
