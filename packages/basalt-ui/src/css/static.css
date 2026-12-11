@@ -718,7 +718,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     @supports (translate: 0) {
-      &:where(:not([data-motion='reduced'], [data-motion='reduced'] *)) {
+      &:where(:not([data-motion='reduced'], [data-motion='reduced'] *, :has(:focus-visible))) {
         flex-wrap: nowrap;
         overflow: hidden;
         padding-block: var(--basalt-space);
