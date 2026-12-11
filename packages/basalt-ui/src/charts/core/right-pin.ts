@@ -77,7 +77,7 @@ export function yPinOn(right: boolean, mark: Mark): Mark {
 /**
  * The engine reads an interval's y chip off its `y2` end. A stacked bar below zero ends at `y1`
  * (its `y2` is the baseline or the segment above), so the chip would read `0` at the bar's foot.
- * Where the focused point stands on `y1`, the chip reads that end.
+ * Where the focused point stands on `y1` and not on `y2` (or on both, below zero), the chip reads `y1`.
  */
 export function atOwnEnd(context: ResolveContext): ResolveContext {
   const { focus, guide } = context
