@@ -111,7 +111,11 @@ export function Tooltip({
           sideOffset={sideOffset}
           className={POPUP_POSITIONER_CLASS}
         >
-          <BaseTooltip.Popup data-slot="tooltip" className={cn(tooltipVariants(), className)}>
+          <BaseTooltip.Popup
+            data-slot="tooltip"
+            role="tooltip"
+            className={cn(tooltipVariants(), className)}
+          >
             {label}
           </BaseTooltip.Popup>
         </BaseTooltip.Positioner>
@@ -197,6 +201,7 @@ export function RichTooltip({
           >
             <BaseTooltip.Popup
               data-slot="tooltip"
+              role="tooltip"
               className={cn(tooltipVariants(), 'flex flex-col gap-0.5 py-1.5', className)}
             >
               <span className="flex items-center justify-between gap-3">
