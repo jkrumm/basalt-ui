@@ -46,6 +46,8 @@ export const SITE_ANCHORS = [
   'site-comparison',
   'site-question-list',
   'site-call-to-action',
+  'site-split',
+  'site-story',
 ]
 
 /** What the manifest declares nothing for: a wide desktop and a phone. */
