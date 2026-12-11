@@ -124,8 +124,8 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-landing/references/concept.md': 3_218, // three theses, two ASCII first screens each, the refused skeleton (land-skill-landing)
   'agent/skills/basalt-landing/references/copy.md': 2_777, // claim headings, the swap test, the evidence rule (land-skill-landing)
   'agent/skills/basalt-landing/references/critique.md': 2_631, // shot, the five-second test, the reviewer, four rounds (land-skill-landing)
-  'agent/skills/basalt-landing/references/patterns.md': 5_632, // the section patterns with their shipped part, the reference sources (land-skill-landing)
-  'agent/skills/basalt-site/references/content.md': 2_297, // the recipes past the stock page types: notes, tags, projects, about, a landing, feed, share image, an inline SVG (rc-t3-site-content)
+  'agent/skills/basalt-landing/references/patterns.md': 5_920, // the section patterns with their shipped part, the reference sources; + a section of your own, moved from basalt-site content.md (land-skill-landing)
+  'agent/skills/basalt-site/references/content.md': 2_172, // the recipes past the stock page types: notes, tags, projects, about, feed, share image, an inline SVG (rc-t3-site-content); - the landing section, moved to basalt-landing patterns.md (land-skill-landing)
   'agent/skills/basalt-charts/references/advanced.md': 4_561, // + the ramp from the series file, the line extent and naming (Issue 4313); + useControl (Issue 3930); y2, colorBy, events, extremes, the rich tooltip, Waterfall, RangeNavigator (Issue 3300); dense data (Issue 3788)
   'agent/skills/basalt-charts/references/custom-marks.md': 3_881, // + the custom series (Issue 3615)
   'agent/skills/basalt-charts/references/linked-parts.md': 7_448, // + the sparkline's held run (Issue 4313); + small marks (Issue 3614); + the focus hook before the query settles (Issue 4057)
@@ -305,7 +305,11 @@ export function checkCoverage(flags: readonly string[] = [], pkgRoot: string = P
     const bytes = Buffer.byteLength(readFileSync(abs, 'utf8'))
     if (bytes > budget) failures.push(`${rel}: ${bytes} bytes exceeds its ${budget}-byte budget`)
   }
-  for (const skill of SKILL_NAMES) {
+  const skillsDir = resolve(pkgRoot, 'agent/skills')
+  const shippedSkills = existsSync(skillsDir)
+    ? readdirSync(skillsDir).filter((n) => n.startsWith('basalt-'))
+    : []
+  for (const skill of shippedSkills) {
     const refDir = resolve(pkgRoot, `agent/skills/${skill}/references`)
     if (!existsSync(refDir)) continue
     for (const name of readdirSync(refDir).filter((n) => n.endsWith('.md'))) {

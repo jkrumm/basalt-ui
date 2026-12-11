@@ -23,10 +23,6 @@ A tag filter is one prerendered page per tag, never script: `getStaticPaths` ove
 - **Projects**: a `projects` collection as `SitePostList` rows (the link is `href`, the status `meta`), `layout="cards"` when each has an `image`, or `SiteBento` features when the tiles are not links.
 - **About**: one `.md` or `.mdx` page in `SiteArticle` with no `toc`; it centers at the reading measure.
 
-## A landing page with its own look
-
-Your sections sit inside `BLOCK_FRAME` from `basalt-ui/static`, so they line up with the header and the blocks. A title past 30 px is `text-headline` (40 px) below `@wide:`, `text-hero` (52 px) or `text-masthead` (72 px) from `@wide:` up; lint accepts each and refuses a raw size.
-
 ## Feed, sitemap, share image
 
 basalt writes none of them:
