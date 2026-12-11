@@ -3,7 +3,8 @@ import { execFileSync } from 'node:child_process'
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { packageRoot } from '../index'
+import { packageRoot, readFrameworkVersion } from '../index'
+import { renderTokens } from '../tokens-css'
 import { cleanupTrees, commitTree, editManifest, HEALTHY, makeTree, runCheck } from './fixture.test'
 
 afterEach(cleanupTrees)
@@ -19,6 +20,22 @@ describe('check 10: tokens:css --check for every manifest tokens[] entry', () =>
     const r = await runCheck(dir, 10)
     expect(r.status).toBe('fail')
     expect(r.detail).toContain('src/tokens.css')
+  })
+
+  it('checks a json row with no --format as the json it renders', async () => {
+    const dir = makeTree('app')
+    editManifest(
+      dir,
+      (m) => void m.tokens.push({ out: 'src/tokens.json', format: 'json', flags: [] }),
+    )
+    const argv = ['--format', 'json', '--out', 'src/tokens.json']
+    const emitted = renderTokens(argv, dir, readFrameworkVersion(packageRoot()))
+    if ('error' in emitted) throw new Error(emitted.error)
+    writeFileSync(
+      resolve(dir, 'src/tokens.json'),
+      'files' in emitted ? (emitted.files[0]?.content ?? '') : '',
+    )
+    expect((await runCheck(dir, 10)).status).toBe('pass')
   })
 
   it('fails when an output was never generated', async () => {
