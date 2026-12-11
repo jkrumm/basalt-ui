@@ -52,6 +52,40 @@ const borderClasses = (root: ParentNode): string[] =>
   )
 
 describe('RowList', () => {
+  test('a value with a valueTooltip names it to a screen reader and marks the shot trigger', () => {
+    const full = '10 December 2026 at 03:23'
+    const { getByRole, container } = draw({
+      items: [
+        { label: 'Bank feed', value: '23 h ago', valueTooltip: full, href: 'https://example.com' },
+        { label: 'Mail', value: '2' },
+      ],
+    })
+    expect(getByRole('link').textContent).toContain(`23 h ago, ${full}`)
+    const marked = container.querySelectorAll('[data-shot-tooltip]')
+    expect(marked).toHaveLength(1)
+    expect(marked[0]?.getAttribute('data-slot')).toBe('row-list-value')
+  })
+
+  test('hovering the value shows the valueTooltip', async () => {
+    const full = '10 December 2026 at 03:23'
+    const { container } = draw({
+      items: [{ label: 'Bank feed', value: '23 h ago', valueTooltip: full }],
+    })
+    // The tooltip's chunk arrives after the first paint and wraps the value anew.
+    await act(async () => {
+      await import('../ui/tooltip')
+    })
+    const value = container.querySelector('[data-shot-tooltip]') as HTMLElement
+    await act(async () => {
+      fireEvent.pointerEnter(value, { pointerType: 'mouse' })
+      fireEvent.mouseEnter(value)
+      fireEvent.mouseMove(value)
+      await new Promise((done) => setTimeout(done, 700))
+    })
+    // `basalt-ui shot` finds a tooltip crop by its role.
+    expect(document.querySelector('[role="tooltip"]')?.textContent).toBe(full)
+  })
+
   test('is a list with an accessible name and one row per item', () => {
     const { getByRole, container } = draw()
     expect(getByRole('list', { name: 'Open Issues' })).toBeTruthy()

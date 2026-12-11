@@ -1,0 +1,5 @@
+{
+  "by": 30,
+  "consumer": "the playground row-list scenario (Issue 6749): RowList valueTooltip names the absolute time behind a relative age; Tooltip and RichTooltip popups carry role=\"tooltip\" so `basalt-ui shot` crops them, +2 to +3 B gz on this row",
+  "repo": "basalt-ui"
+}
