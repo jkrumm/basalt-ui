@@ -119,7 +119,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 |-|-|-|-|-|-|-|
 | ui | 26 | 0 | 144.0 kB | 265.5 kB | 265.5 kB | 265.5 kB |
 | cards | 9 | 0 | 147.0 kB | 167.5 kB | 167.5 kB | 167.5 kB |
-| table | 4 | 0 | 373.4 kB | 390.9 kB | 390.9 kB | 390.9 kB |
+| table | 4 | 0 | 373.4 kB | 391.9 kB | 391.9 kB | 391.9 kB |
 | content | 9 | 0 | 275.9 kB | 284.3 kB | 284.3 kB | 284.3 kB |
 | page | 19 | 0 | 223.5 kB | 315.0 kB | 314.9 kB | 412.8 kB |
 | forms | 18 | 0 | 187.3 kB | 257.5 kB | 257.5 kB | 257.5 kB |
@@ -237,7 +237,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - stepper: Issue 6502: Board swimlane classes (row grid, cell strip, row header) grow the shared sheet by 34 B
 - family ui: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
 - family cards: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
-- family table: Issue 6592: c.entity subLines shares the bar list second-line class map with the table cells and gates the wrap in the table sheet; measured 399288 B idle and 399221 B load/only, the budget is that plus the matrix 1 KiB headroom
+- family table: Issue 6749: the lazy tooltip chunk of RowList valueTooltip regroups the shared Base UI chunks; CI measured 400316 B idle and 400249 B load/only, the budget is that plus the matrix 1 KiB headroom
 - family content: Issue 6444: SitePostList gains the cards layout; the content family page JS measured 290122 B idle and 290055 B load/only on this branch, the budget is that plus the matrix 1 KiB headroom
 - family page: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
 - family forms: Issue 3945: the shared sheet adds the Han faces and the :lang rules (about 40 B of CSS a page), and the parts read their built-in words from the message catalogue, with one common table (0.3 to 1.6 KB of JavaScript where a part shows words)
