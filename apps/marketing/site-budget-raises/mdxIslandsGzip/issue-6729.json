@@ -1,0 +1,4 @@
+{
+  "by": 20,
+  "reason": "the sorted-move announcement (kanban.movedTo) joins the messages an island loads, 387655 B measured in CI, 13 B over (6729)"
+}
