@@ -246,17 +246,35 @@ async function load(page: PwPage, url: string, idle = false): Promise<void> {
 }
 
 /**
- * Runs in the page, on a page with no anchor: tags each card and table over 120×60 px `auto-NN`, else each
+ * Runs in the page, on a page with no anchor: tags each card and table over 120×60 px `auto-<heading slug>` (`auto-NN` when it has no heading, a numeric one or a repeated one), else each
  * `section`, `header` and `form`, and `main` only when none of those is there: `main` stretches to the
  * viewport, so on a short page it would score the space under the content as a void the page shot already shows.
  */
 export function tagAutoAnchors(mainOnly = false): void {
+  // A heading names its anchor, so a card absent in one state does not renumber the rest. A heading that repeats in the DOM, or a card with none, keeps its position.
+  const slugOf = (el: Element): string =>
+    (el.querySelector('h1, h2, h3, h4, h5, h6')?.textContent ?? '')
+      .normalize('NFKD')
+      .replace(/\p{M}/gu, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
   const tag = (selector: string): number => {
+    const all = Array.from(document.querySelectorAll(selector))
+    const slugs = all.map(slugOf)
+    const count = new Map<string, number>()
+    for (const slug of slugs) count.set(slug, (count.get(slug) ?? 0) + 1)
     let tagged = 0
-    Array.from(document.querySelectorAll(selector)).forEach((el, i) => {
+    all.forEach((el, i) => {
       const { width, height } = el.getBoundingClientRect()
       if (width <= 120 || height <= 60) return
-      el.setAttribute('data-shot', `auto-${String(i + 1).padStart(2, '0')}`)
+      const slug = slugs[i] ?? ''
+      // A digits-only slug could equal a positional `auto-NN`, so it keeps its position too.
+      const headed = slug !== '' && count.get(slug) === 1 && !/^\d+$/.test(slug)
+      el.setAttribute(
+        'data-shot',
+        headed ? `auto-${slug}` : `auto-${String(i + 1).padStart(2, '0')}`,
+      )
       tagged++
     })
     return tagged

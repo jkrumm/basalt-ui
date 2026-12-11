@@ -1637,8 +1637,14 @@ describe('auto anchors', () => {
   const fakeEl =
     (tagged: Record<string, string>) => (name: string, width: number, height: number) => ({
       getBoundingClientRect: () => ({ width, height }),
+      querySelector: () => null,
       setAttribute: (_: string, value: string) => void (tagged[name] = value),
     })
+  const headed = (tagged: Record<string, string>, heading: string) => ({
+    getBoundingClientRect: () => ({ width: 300, height: 200 }),
+    querySelector: () => ({ textContent: heading }),
+    setAttribute: (_: string, value: string) => void (tagged[heading] = value),
+  })
   const withDocument = (querySelectorAll: (selector: string) => unknown[]): void => {
     const g = globalThis as { document?: unknown }
     const saved = g.document
@@ -1666,6 +1672,40 @@ describe('auto anchors', () => {
     })
     expect(tagged).toEqual({ card: 'auto-02', table: 'auto-04' })
     expect(asked).toEqual(['[data-slot="card"], table'])
+  })
+
+  test('tagAutoAnchors names a headed card by its heading, so an absent card does not renumber it', () => {
+    const full: Record<string, string> = {}
+    withDocument(() => [headed(full, 'Today'), headed(full, 'Tasks due')])
+    const empty: Record<string, string> = {}
+    withDocument(() => [headed(empty, 'Tasks due')])
+    expect(full['Tasks due']).toBe('auto-tasks-due')
+    expect(empty['Tasks due']).toBe(full['Tasks due'])
+  })
+
+  test('tagAutoAnchors folds umlauts into a headed name and keeps both copies of a repeated heading positional', () => {
+    const single: Record<string, string> = {}
+    withDocument(() => [headed(single, 'Überfällig')])
+    expect(single['Überfällig']).toBe('auto-uberfallig')
+    const names: string[] = []
+    const card = (heading: string) => ({
+      getBoundingClientRect: () => ({ width: 300, height: 200 }),
+      querySelector: () => ({ textContent: heading }),
+      setAttribute: (_: string, value: string) => void names.push(value),
+    })
+    withDocument(() => [card('Überfällig'), card('Überfällig')])
+    expect(names).toEqual(['auto-01', 'auto-02'])
+  })
+
+  test("a numeric heading keeps its position, so it cannot take another anchor's auto-NN name", () => {
+    const names: string[] = []
+    const card = (heading: string) => ({
+      getBoundingClientRect: () => ({ width: 300, height: 200 }),
+      querySelector: () => ({ textContent: heading }),
+      setAttribute: (_: string, value: string) => void names.push(value),
+    })
+    withDocument(() => [card('02'), card('Tasks due')])
+    expect(names).toEqual(['auto-01', 'auto-tasks-due'])
   })
 
   test('tagAutoAnchors falls back to section/header/form when no card or table qualifies', () => {

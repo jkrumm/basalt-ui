@@ -1,0 +1,5 @@
+{
+  "by": 18,
+  "consumer": "Issue 6820: `shot` names a headed card by its heading slug, so a card absent in one state does not renumber the rest (cli/shot/capture.ts tagAutoAnchors, +19 lines). Consumer: argo /calendar, whose Today card is hidden in the empty state and whose Tasks due card reported a scan/shot-error as card-4.",
+  "repo": "basalt-ui"
+}
