@@ -1,5 +1,0 @@
-kind: Changed
-body: A Board of five or more columns narrows a column to 11 rem before it scrolls, so six fit a 1440 px window with the rail open.
-time: 2026-12-11T02:17:42.384444+01:00
-custom:
-    Issues: "6729"

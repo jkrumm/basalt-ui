@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'SiteArticle draws no empty footer box when its footer slot is empty: an Astro layout that forwards an unused footer slot no longer leaves a ruled gap under every article'
-time: 2026-12-11T00:30:00.000000+01:00
-custom:
-    Issues: "6717"

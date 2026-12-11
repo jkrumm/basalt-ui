@@ -1,5 +1,0 @@
-kind: Fixed
-body: The `basalt-ui shot detect` command reports a figure an ellipsis cuts (a `StatCell` value printed as "U…") as a P1 `craft-6/cut-figure` finding naming the cell.
-time: 2026-12-11T03:15:00.000Z
-custom:
-    Issues: "6742"

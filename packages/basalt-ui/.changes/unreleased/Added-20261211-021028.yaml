@@ -1,5 +1,0 @@
-kind: Added
-body: c.spark takes width, in ch and never under its header (default 22), so a table of trends can narrow them and keep every column
-time: 2026-12-11T02:10:28.316533+01:00
-custom:
-    Issues: "6725"

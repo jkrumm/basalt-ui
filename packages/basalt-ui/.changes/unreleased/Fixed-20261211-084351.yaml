@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A BarList row is one width and one radius at rest, hover and focus: its list bleeds 8 px past the content edge instead of each row sitting 8 px left of it, and the row takes the 5 px chip radius.'
-time: 2026-12-11T08:43:51.876412+01:00
-custom:
-    Issues: "6816"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: basalt() reads the basalt-ui imports of an installed package that declares basalt-ui as a peer, so its parts get their content classes, and an app module importing it gets the table and prose sheets. A module that imports ArticleLayout gets the prose sheet too.
-time: 2026-12-11T04:11:38.396296+01:00
-custom:
-    Issues: "6741"

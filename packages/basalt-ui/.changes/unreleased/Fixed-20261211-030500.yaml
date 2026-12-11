@@ -1,5 +1,0 @@
-kind: Fixed
-body: a table row's derived sheet titles a date identity column as its cell shows the date, never the raw Date string
-time: 2026-12-11T03:05:00.000000+01:00
-custom:
-    Issues: "6753"

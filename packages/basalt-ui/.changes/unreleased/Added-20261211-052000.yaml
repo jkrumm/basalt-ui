@@ -1,5 +1,0 @@
-kind: Added
-body: A RowList item takes valueTooltip, the full form of its value, shown on hover of the value and read after it by a screen reader, so a relative age can name its absolute time without a custom row
-time: 2026-12-11T05:20:00.000000+01:00
-custom:
-    Issues: "6749"

@@ -1,5 +1,0 @@
-kind: Added
-body: 'Board takes sorted for cells the app keeps in order: a card''s menu lists column moves only and a drop inside its own column does nothing (KanbanCard move.sorted). A DataTable board is sorted.'
-time: 2026-12-11T02:17:42.27823+01:00
-custom:
-    Issues: "6729"

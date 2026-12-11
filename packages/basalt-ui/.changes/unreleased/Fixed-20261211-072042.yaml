@@ -1,5 +1,0 @@
-kind: Fixed
-body: A RowList row is one width and one radius at rest, hover and focus, a row with actions only takes the hover surface and its focus ring clears the label, and bodyRows takes a whole number of rows from 1, so a one-row list is one row tall
-time: 2026-12-11T07:20:42.866271+01:00
-custom:
-    Issues: "6794"

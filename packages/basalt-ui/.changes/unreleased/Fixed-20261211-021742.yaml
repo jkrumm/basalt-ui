@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'PageBar''s layout choice is reachable below the regular container tier: one button with the current layout''s icon opens it as a menu.'
-time: 2026-12-11T02:17:42.161166+01:00
-custom:
-    Issues: "6729"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: PageBar identity wraps a long record title onto further lines at a narrow width instead of ending it in an ellipsis. The basalt-page rule no longer requires an identity on a record page that has no subtitle or tags.
-time: 2026-12-11T06:43:00.000000+01:00
-custom:
-    Issues: "6787"

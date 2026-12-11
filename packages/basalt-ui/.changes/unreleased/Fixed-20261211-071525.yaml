@@ -1,5 +1,0 @@
-kind: Fixed
-body: An app that imports partView from basalt-ui/ai gets the prose sheet, so a chat page's markdown gets paragraph spacing and heading sizes without importing basalt-ui/prose.css.
-time: 2026-12-11T07:15:25.004939+01:00
-custom:
-    Issues: "6784"

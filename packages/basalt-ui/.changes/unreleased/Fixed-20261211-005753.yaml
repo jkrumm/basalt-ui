@@ -1,5 +1,0 @@
-kind: Fixed
-body: The y chip of a focused bar below zero reads the bar's value instead of 0, the baseline it stands on.
-time: 2026-12-10T23:57:53.289Z
-custom:
-    Issues: "6699"
