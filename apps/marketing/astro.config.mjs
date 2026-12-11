@@ -14,10 +14,12 @@ export default defineConfig({
   prefetch: false,
   integrations: [
     react(),
-    // Tailwind 4, basalt-ui/static.css, the three faces (Astro Fonts API) and the head scripts.
-    // `crawl` writes robots.txt, llms.txt and a Markdown twin of each docs and guide page.
+    // Tailwind 4, basalt-ui/static.css, the three faces (Astro Fonts API), the head scripts and a
+    // share image per page. `crawl` writes robots.txt, llms.txt and a Markdown twin of each docs and
+    // guide page.
     basaltAstro({
       speculation: "prefetch",
+      shareImages: true,
       crawl: {
         disallow: [],
         llms: { title: "Basalt UI" },
