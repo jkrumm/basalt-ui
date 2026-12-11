@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'SiteArticle: a data-wide block beside a section navigation widens from 64rem, as it does on a one-column page.'
+time: 2026-12-11T01:34:25.951931+01:00
+custom:
+    Issues: "6716"
