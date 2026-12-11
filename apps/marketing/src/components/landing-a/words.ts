@@ -34,7 +34,8 @@ const checks = doctor.output.filter((line) => line.startsWith("✓")).length;
 const all = releases(1000);
 const majorIndex = all.findIndex((release) => release.version === "3.0.0");
 const major = all[majorIndex] ?? fail("3.0.0 is not in the changelog");
-const since = majorIndex + 1;
+/** Releases newer than 3.0.0: the changelog lists the newest first. */
+const since = majorIndex;
 
 const date = (value: string | Date): string =>
   day(typeof value === "string" ? new Date(`${value}T00:00:00Z`) : value);
@@ -166,12 +167,11 @@ export const QUESTIONS = {
   items: [
     {
       question: "Is it too young to build on?",
-      answer: `3.0 shipped on ${date(major.date)}, ${since} releases ago. Every breaking change ships with a migration row, and basalt-ui migrate lists the lines of your code it touches.`,
+      answer: `3.0 shipped on ${date(major.date)}, with ${since} releases since. Every breaking change ships with a migration row, and basalt-ui migrate lists the lines of your code it touches.`,
     },
     {
       question: "One maintainer: what if it stops?",
-      answer:
-        "It is Apache-2.0 and the package ships the source of every part. basalt-ui eject copies one into your repository, and from then on it is yours.",
+      answer: `It is ${proof.licence} and the package ships the source of every part. basalt-ui eject copies one into your repository, and from then on it is yours.`,
     },
     {
       question: "Why not shadcn/ui?",
@@ -198,5 +198,5 @@ export const QUESTIONS = {
 
 export const CLOSE = {
   title: "Start with one paste",
-  text: "Free under Apache-2.0. Your agent needs a Vite React app and about five minutes; doctor tells it when the setup is done.",
+  text: `Free under ${proof.licence}. Your agent needs a Vite React app and about five minutes; doctor tells it when the setup is done.`,
 } as const;
