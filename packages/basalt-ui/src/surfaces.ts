@@ -325,7 +325,7 @@ export const SURFACES = {
     kind: 'tooling',
     layer: 'ui',
     description:
-      'The modules an ejected primitive imports (cn, format, messages, phase, ports, list, …), each listed in the exports map and held to the seeds by a test; every other core module is unpublished, and no public type lives here',
+      'The modules an ejected primitive imports (cn, format, messages, phase, ports, list, …), each listed in the exports map and held to the seeds by a test, plus what an earlier seed imported (`chord-keys`), so an ejected copy keeps resolving; every other core module is unpublished, and no public type lives here',
     globs: { shipped: [], repo: ['packages/basalt-ui/src/core/**'] },
     forbiddenImports: [],
   },

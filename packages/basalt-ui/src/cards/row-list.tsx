@@ -232,7 +232,7 @@ function RowButtons({
 }
 
 /** The tooltip is a chunk of its own: a list with no `valueTooltip` never loads Base UI's. */
-const TOOLTIP = chunk(() => import('../ui/tooltip'))
+const TOOLTIP = chunk(() => import('./row-tooltip'))
 
 /**
  * The figure at the row's end. With a `valueTooltip` it carries the tooltip and the same words for a

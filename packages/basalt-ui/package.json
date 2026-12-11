@@ -297,6 +297,11 @@
       "import": "./dist/core/retry-owner.js",
       "default": "./dist/core/retry-owner.js"
     },
+    "./core/rich-tooltip": {
+      "types": "./dist/core/rich-tooltip.d.ts",
+      "import": "./dist/core/rich-tooltip.js",
+      "default": "./dist/core/rich-tooltip.js"
+    },
     "./core/sheet-tools": {
       "types": "./dist/core/sheet-tools.d.ts",
       "import": "./dist/core/sheet-tools.js",

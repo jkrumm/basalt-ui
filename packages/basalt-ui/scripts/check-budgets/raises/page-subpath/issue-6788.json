@@ -1,0 +1,5 @@
+{
+  "by": 4019,
+  "consumer": "free-planning-poker's room (v9, Issue 6788): `RichTooltip` replaces apps/room/src/shell/bar-tip.tsx only if its popup stays out of the first load; the popup is now a chunk of its own, and a row that sums every chunk pays for the split",
+  "repo": "free-planning-poker"
+}

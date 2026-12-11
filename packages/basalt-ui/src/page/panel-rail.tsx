@@ -4,11 +4,11 @@ import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import type { DataAttributes } from '../common/props'
 import { cn, vars } from '../core/cn'
 import type { IconComponent } from '../core/ports'
+import { chunk, useChunk } from '../core/use-chunk'
 import { useControl } from '../core/use-control'
 import type { ValueHandle } from '../core/use-control'
 import type { OverlayPresent } from '../ui/overlay-presenter'
 import { MAIN_MIN_WIDTH, resolveAsideDocking } from './core/docking'
-import { chunk, useChunk } from '../core/use-chunk'
 import { useSizeClass } from './use-size-class'
 
 /**

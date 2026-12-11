@@ -36,7 +36,9 @@ control: it listens around its child and anchors to the element under the pointe
 It opens after `delay` on hover and at once when Tab or an arrow brings focus; press, Escape, blur and leave
 close it, and it stays closed while the child's panel is open or focus returns from it. Like
 `Tooltip` it is a visual aid: never the control's accessible name (an icon-only button keeps its
-own `aria-label`), never interactive, and nothing on touch, so no fact may live only there.
+own `aria-label`), never interactive, and nothing on touch, so no fact may live only there. The
+popup is a chunk of its own, asked for on the first hover or focus, so a control drawn on first
+paint does not load Base UI's Tooltip with it.
 
 ```ts
 RichTooltip({ title, description, shortcut, children, delay, disabled, side, align, sideOffset, className, }: RichTooltipProps): ReactElement
