@@ -1,0 +1,5 @@
+{
+  "by": 52,
+  "consumer": "design rounds that gate on `shot detect` (Issue 6742, from Issue 6670): a StatCell figure printed as 'U…' scored 100, so detect reads every figure an ellipsis cuts and reports craft-6/cut-figure (cli/shot/capture.ts, detect.ts, types.ts)",
+  "repo": "software-factory"
+}
