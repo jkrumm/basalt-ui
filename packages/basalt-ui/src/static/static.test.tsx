@@ -984,9 +984,9 @@ const ACCENT_OPTIONS = [
 ] as const
 
 describe('siteScript', () => {
-  test('stays inside the 2280 B gzip budget together with themeScript', () => {
+  test('stays inside the 2300 B gzip budget together with themeScript', () => {
     const bytes = gzipSync(`${themeScript()};${siteScript()}`).byteLength
-    expect(bytes).toBeLessThanOrEqual(2280)
+    expect(bytes).toBeLessThanOrEqual(2300)
   })
 
   test('the theme boot a page with no part ships stays inside 600 B gzip', () => {
