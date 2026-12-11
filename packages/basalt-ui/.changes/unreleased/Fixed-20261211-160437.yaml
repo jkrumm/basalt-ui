@@ -1,0 +1,5 @@
+kind: Fixed
+body: tokens:css rows spelled --extra=<file> are read by doctor's series check and by lint's --extra names, as the bare spelling is
+time: 2026-12-11T16:04:37.063601+01:00
+custom:
+    Issues: "6922"

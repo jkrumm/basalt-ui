@@ -14,7 +14,7 @@ import { LINTABLE } from '../../lint/lintable'
 import { holdsReactRules, isManagedRuleId, isTranslated } from '../../lint/preset'
 import { presetInput } from '../../lint/rule-table'
 import { rootRelative } from '../file-name'
-import { readManifest } from '../manifest'
+import { readManifest, splitFlags } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
 import { findManifestAbove } from '../install-root'
 import { installAllCommand } from '../package-manager'
@@ -256,7 +256,7 @@ export function runStylelint(project: Project, files: readonly string[]): Findin
 export function extraNames(project: Project): string[] {
   const names = new Set<string>()
   for (const row of project.manifest?.tokens ?? []) {
-    if (!row.flags.includes('--extra')) continue
+    if (!splitFlags(row.flags).includes('--extra')) continue
     try {
       const css = readFileSync(resolve(project.root, row.out), 'utf8')
       for (const [name] of css.matchAll(/--basalt-[a-z0-9]+(?:-[a-z0-9]+)*/gi)) names.add(name)
