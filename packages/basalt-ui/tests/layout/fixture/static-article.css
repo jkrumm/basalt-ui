@@ -1,0 +1,6 @@
+/*
+ * The `static-article` layout test's Tailwind v4 entry: the sheet a static site gets (`basalt-ui/static.css`
+ * and the prose sheet). `static-article.layout.test.ts` compiles it into a temp directory.
+ */
+@import '../../../src/css/static.css';
+@import '../../../src/css/prose.css';

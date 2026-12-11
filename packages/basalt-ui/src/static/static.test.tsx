@@ -11,6 +11,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
+import renderer from '@astrojs/react/server.js'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:test'
 import { Fragment, isValidElement } from 'react'
 import type { ReactElement, ReactNode } from 'react'
@@ -277,6 +278,40 @@ const PARTS: Record<string, ReactElement> = {
   'mdx pre': Mdx('pre', { children: <code>{S('code')}</code> }),
   'mdx Steps': Mdx('Steps', { children: Mdx('Step', { title: S('step'), children: S('text') }) }),
   'mdx Figure': Mdx('Figure', { caption: S('caption'), children: S('figure') }),
+  'SiteArticle that leads somewhere': (
+    <SiteArticle
+      title={S('title')}
+      breadcrumb={[
+        { href: '/blog', label: S('crumb') },
+        { href: '/blog/a', label: S('here'), current: true },
+      ]}
+      breadcrumbLabel={S('trail')}
+      author={{ name: S('author'), href: '/about' }}
+      modified={{ date: '2026-12-01', label: S('updated') }}
+      action={<a href="/go">{S('action')}</a>}
+      related={[{ href: '/b', title: S('other') }]}
+      relatedLabel={S('next')}
+    >
+      <h2>{S('one')}</h2>
+      <p>{S('body')}</p>
+      <h2>{S('two')}</h2>
+    </SiteArticle>
+  ),
+  'SitePostList featured': (
+    <SitePostList
+      layout="cards"
+      featured
+      label={S('posts')}
+      posts={[
+        {
+          href: '/a',
+          title: S('title'),
+          image: { light: '/a.png', dark: '/a-dark.png', width: 1200, height: 630 },
+        },
+        { href: '/b', title: S('second'), description: S('line') },
+      ]}
+    />
+  ),
   SiteTabs: (
     <SiteTabs label={S('tabs')} tabs={[S('one'), S('two')]}>
       <SiteTab label={S('one')}>{S('first')}</SiteTab>
@@ -812,5 +847,184 @@ describe('SiteArticle: each list is in the HTML once', () => {
     expect(host.querySelectorAll('a[class], li[class]').length).toBe(0)
     expect(host.querySelector('a[aria-current="page"]')?.getAttribute('href')).toBe('/n')
     expect(host.querySelector('a[data-sub]')?.getAttribute('href')).toBe('#b')
+  })
+})
+
+describe('SiteArticle: a way here, a byline, an action and further reading', () => {
+  const dom = (node: ReactElement): HTMLElement => {
+    const host = document.createElement('div')
+    host.innerHTML = markup(node)
+    return host
+  }
+  const cta = <a href="/go">go</a>
+  /** The element Astro's React renderer hands a part for a slot: static HTML as `value`. */
+  function Slotted({ value }: { value: string }): ReactElement {
+    return <div dangerouslySetInnerHTML={{ __html: value }} />
+  }
+  const order = (host: HTMLElement): string[] =>
+    Array.from(host.querySelectorAll('h2, a[href="/go"]'), (node) => node.textContent ?? '')
+
+  test('the breadcrumb is a named landmark and marks this page', () => {
+    const host = dom(
+      <SiteArticle
+        title="t"
+        breadcrumbLabel="Breadcrumb"
+        breadcrumb={[
+          { href: '/blog', label: 'Blog' },
+          { href: '/blog/a', label: 'A', current: true },
+        ]}
+      >
+        <p>body</p>
+      </SiteArticle>,
+    )
+    const nav = host.querySelector('nav')
+    expect(nav?.getAttribute('aria-label')).toBe('Breadcrumb')
+    expect(Array.from(nav?.querySelectorAll('li a') ?? [], (a) => a.getAttribute('href'))).toEqual([
+      '/blog',
+      '/blog/a',
+    ])
+    expect(nav?.querySelector('[aria-current="page"]')?.textContent).toBe('A')
+  })
+
+  test('the author links to their page and the modified day reads in the locale', () => {
+    const host = dom(
+      <SiteArticle
+        title="t"
+        author={{ name: 'Ada', href: '/about' }}
+        modified={{ date: '2026-12-01', label: 'Updated' }}
+        locale="de"
+        meta="4 min"
+      >
+        <p>body</p>
+      </SiteArticle>,
+    )
+    expect(host.querySelector('a[rel="author"]')?.getAttribute('href')).toBe('/about')
+    expect(host.querySelector('time')?.getAttribute('datetime')).toBe('2026-12-01')
+    expect(host.querySelector('time')?.textContent).toBe('01.12.2026')
+    expect(host.querySelector('header')?.textContent).toContain('4 min')
+  })
+
+  test('the action is drawn before the second heading and again under the body', () => {
+    const host = dom(
+      <SiteArticle title="t" action={cta}>
+        <p>answer</p>
+        <h2>one</h2>
+        <h2>two</h2>
+        <h2>three</h2>
+      </SiteArticle>,
+    )
+    expect(order(host)).toEqual(['one', 'go', 'two', 'three', 'go'])
+  })
+
+  test("a slot's HTML is cut at its second unwrapped heading", () => {
+    const html =
+      '<!-- <h2> --><script>"<h2>"</script><div data-x="a>b"><h2>in a box</h2><br><svg><path /></svg></div><h2>one</h2><p>x</p><h2 id="b">two</h2>'
+    const host = dom(
+      <SiteArticle title="t" action={cta}>
+        <Slotted value={html} />
+      </SiteArticle>,
+    )
+    expect(order(host)).toEqual(['in a box', 'one', 'go', 'two', 'go'])
+    expect(host.querySelectorAll('[data-slot="prose"]').length).toBe(2)
+  })
+
+  test('a body with one section gets the action once, at the end', () => {
+    for (const body of [<h2 key="h">one</h2>, <Slotted key="s" value="<h2>one</h2><p>x</p>" />]) {
+      const host = dom(
+        <SiteArticle title="t" action={cta}>
+          {body}
+        </SiteArticle>,
+      )
+      expect(order(host)).toEqual(['one', 'go'])
+    }
+  })
+
+  // The cut reads how Astro hands a slot to React; an `@astrojs/react` that changes it fails here.
+  test("Astro's React renderer hands the part a slot it can cut", async () => {
+    const { html } = await renderer.renderToStaticMarkup.call(
+      undefined,
+      SiteArticle,
+      { title: 't' },
+      { default: '<h2>one</h2><p>x</p><h2>two</h2>', action: '<a href="/go">go</a>' },
+      { astroStaticSlot: true },
+    )
+    const host = document.createElement('div')
+    host.innerHTML = html
+    expect(order(host)).toEqual(['one', 'go', 'two', 'go'])
+  })
+
+  test('related posts follow the body under their heading, before the footer', () => {
+    const host = dom(
+      <SiteArticle
+        title="t"
+        related={[{ href: '/b', title: 'Other' }]}
+        relatedLabel="Read next"
+        footer={<span>foot</span>}
+      >
+        <p>body</p>
+      </SiteArticle>,
+    )
+    const related = host.querySelector('[data-slot="article-related"]')
+    expect(related?.querySelector('h2')?.textContent).toBe('Read next')
+    expect(related?.querySelector('h3 a')?.getAttribute('href')).toBe('/b')
+    expect(related?.nextElementSibling?.textContent).toBe('foot')
+  })
+
+  test('an article without them draws none of them', () => {
+    const host = dom(
+      <SiteArticle title="t" meta="m">
+        <h2>one</h2>
+        <h2>two</h2>
+      </SiteArticle>,
+    )
+    expect(host.querySelectorAll('[data-slot="prose"]').length).toBe(1)
+    expect(host.querySelector('[data-slot^="article-"]:not([data-slot="article-layout"])')).toBe(
+      null,
+    )
+    expect(host.querySelector('header')?.innerHTML).toMatch(/<\/h1><div class="[^"]*">m<\/div>$/)
+  })
+})
+
+describe('SitePostList: a featured entry and text cards', () => {
+  const image = { light: '/a.png', dark: '/a-dark.png', width: 1200, height: 630 }
+  const dom = (featured?: boolean): HTMLElement => {
+    const host = document.createElement('div')
+    host.innerHTML = markup(
+      <SitePostList
+        layout="cards"
+        {...(featured !== undefined && { featured })}
+        label="Posts"
+        posts={[
+          { href: '/a', title: 'A', image },
+          { href: '/b', title: 'B', image },
+          { href: '/c', title: 'C' },
+        ]}
+      />,
+    )
+    return host
+  }
+
+  test('featured draws the first tile alone across the grid', () => {
+    const tiles = Array.from(dom(true).querySelectorAll('li'))
+    expect(tiles.map((li) => li.hasAttribute('data-featured'))).toEqual([true, false, false])
+    expect(tiles[0]?.className).toContain('col-span-full')
+    expect(dom().querySelector('[data-featured]')).toBe(null)
+  })
+
+  test('an entry without a picture is words only, centred in its tile', () => {
+    const tile = dom().querySelectorAll('li')[2]
+    expect(tile?.querySelector('img')).toBe(null)
+    expect(tile?.children.length).toBe(1)
+    expect(tile?.firstElementChild?.className).toContain('justify-center')
+  })
+})
+
+describe('siteMdxComponents: Figure', () => {
+  test('wide leaves the measure, text stays in it', () => {
+    expect(markup(Mdx('Figure', { caption: 'c', width: 'wide' }))).toContain(
+      '<figure data-wide="">',
+    )
+    expect(markup(Mdx('Figure', { caption: 'c', width: 'text' }))).toContain('<figure>')
+    expect(markup(Mdx('Figure', { caption: 'c' }))).toContain('<figure>')
   })
 })
