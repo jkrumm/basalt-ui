@@ -1,0 +1,4 @@
+{
+  "by": 8,
+  "reason": "the DataTable header's info mark gains a self-center class (Issue 6728); the islands that draw a table header grow by 5 B measured"
+}
