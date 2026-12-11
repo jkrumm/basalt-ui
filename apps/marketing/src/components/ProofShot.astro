@@ -8,6 +8,8 @@ import proof from '../data/proof.json'
 
 interface Props {
   id: string
+  /** One capture whatever the window's width (a narrow tile shows the phone one); by default the window's width picks. */
+  viewport?: 'phone' | 'desktop'
 }
 
 const files = import.meta.glob<string>('../assets/proof/*.{avif,webp}', {
@@ -16,6 +18,7 @@ const files = import.meta.glob<string>('../assets/proof/*.{avif,webp}', {
   import: 'default',
 })
 
+const { viewport } = Astro.props
 const picture = proof.pictures.find((candidate) => candidate.id === Astro.props.id)
 if (picture === undefined) throw new Error(`ProofShot: proof.json has no picture "${Astro.props.id}"`)
 
@@ -39,8 +42,8 @@ const pair = (viewport: string) => ({ light: shot('light', viewport), dark: shot
 ---
 
 <SitePicture
-  {...pair('desktop')}
-  narrow={pair('phone')}
+  {...pair(viewport ?? 'desktop')}
+  {...(viewport === undefined && { narrow: pair('phone') })}
   alt={picture.alt}
   className="@container"
   imageClassName="aspect-4/5 object-cover object-top @narrow:aspect-auto"

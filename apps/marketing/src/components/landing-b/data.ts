@@ -28,7 +28,14 @@ function finding(raw: string): Finding | undefined {
 }
 
 const lint = proof.lint;
-const findings = lint.bad.output.map(finding).filter((f): f is Finding => f !== undefined);
+// The first line is the scan summary; every other line is a finding, and one this parser misses fails the build.
+const findings = lint.bad.output
+  .filter((raw) => !raw.startsWith("scanned "))
+  .map((raw) => {
+    const parsed = finding(raw);
+    if (parsed === undefined) throw new Error(`landing-b: cannot read the lint finding "${raw}"`);
+    return parsed;
+  });
 const pick = (rule: string): Finding => {
   const found = findings.find((f) => f.rule === rule);
   if (found === undefined)
@@ -66,9 +73,28 @@ if (
   throw new Error("landing-b: proof.json's setup transcript lacks a step");
 }
 const placed = /(\d+) skills, rules and agents placed/.exec(doctorRun.output.join("\n"));
-/** The doctor checks about the agent's kit: the AGENTS.md block, the placed skills and rules, the edit hook. */
-const checks = doctorRun.output.filter((line) =>
-  /^✓ \d+ (agents-block|skills-rules|hook):/.test(line),
+if (placed === null)
+  throw new Error("landing-b: proof.json's doctor output no longer names the placed skills");
+
+/** The kept lines in order, each run of dropped lines in between as one "…". */
+function excerpt(lines: readonly string[], keep: (line: string) => boolean): string[] {
+  const out: string[] = [];
+  for (const line of lines) {
+    if (keep(line)) out.push(line);
+    else if (out.at(-1) !== "…") out.push("…");
+  }
+  return out;
+}
+
+/** The doctor checks about the agent's kit (the AGENTS.md block, the placed skills and rules, the edit hook) and the verdict. */
+const doctorLines = excerpt(doctorRun.output, (line) =>
+  /^✓ \d+ (agents-block|skills-rules|hook):|checks passed/.test(line),
+);
+/** The lines of init that place the agent's kit and wire the gate. */
+const initLines = excerpt(initRun.output, (line) =>
+  /^(basalt-ui sync|wrote DESIGN\.md|package\.json: the (lint|check) script|\.oxlintrc\.json: extends|wrote src\/routes\/_app\/index)/.test(
+    line,
+  ),
 );
 
 export const SETUP = {
@@ -76,15 +102,9 @@ export const SETUP = {
   install,
   init: initRun.command,
   doctor: doctorRun.command,
-  placed: Number(placed?.[1] ?? 0),
-  checks,
-  passed: doctorRun.output.find((line) => /checks passed/.test(line)) ?? "",
-  /** The lines of init that place the agent's kit and wire the gate. */
-  initLines: initRun.output.filter((line) =>
-    /^(basalt-ui sync|wrote DESIGN\.md|package\.json: the (lint|check) script|\.oxlintrc\.json: extends|wrote src\/routes\/_app\/index)/.test(
-      line,
-    ),
-  ),
+  placed: Number(placed[1]),
+  doctorLines,
+  initLines,
 };
 
 /** A bullet of a shipped rule file and the guards it names. */
@@ -152,9 +172,14 @@ for (const line of read("agent/reviewer/rubric-landing.md").split("\n")) {
 if (axes.length === 0) throw new Error("landing-b: rubric-landing.md has no axes");
 export const RUBRIC = { axes, total: axes.reduce((n, a) => n + a.points, 0) };
 
+/** The current major's first release, read from the installed version. */
+const MAJOR = `${proof.release.version.split(".")[0]}.0.0`;
 const changelog = read("CHANGELOG.md");
-const major = /^#{1,2} \[?3\.0\.0\]?(?:\([^)]*\))? \((\d{4}-\d{2}-\d{2})\)/m.exec(changelog);
-if (major === null) throw new Error("landing-b: CHANGELOG.md has no 3.0.0 heading");
+const major = new RegExp(
+  `^#{1,2} \\[?${MAJOR.replaceAll(".", "\\.")}\\]?(?:\\([^)]*\\))? \\((\\d{4}-\\d{2}-\\d{2})\\)`,
+  "m",
+).exec(changelog);
+if (major === null) throw new Error(`landing-b: CHANGELOG.md has no ${MAJOR} heading`);
 
 export const FACTS = {
   lintRules: proof.lintIds.length,
@@ -164,5 +189,6 @@ export const FACTS = {
   licence: proof.licence,
   version: proof.release.version,
   released: format.date(new Date(proof.release.date)),
+  major: MAJOR.replace(/\.0$/, ""),
   majorReleased: format.date(new Date(major[1] ?? "")),
 };

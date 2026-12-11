@@ -23,7 +23,7 @@ export const ACTION = {
   copied: "Copied",
   copyCode: "Copy code",
   promptCaption: "For Claude Code, Codex or OpenCode",
-  cost: "Free, Apache-2.0, no account",
+  cost: `Free, ${FACTS.licence}, no account`,
   demo: { href: "/demo/", label: "Open the live demo" },
 } as const;
 
@@ -52,7 +52,7 @@ export const PROOF_FACTS: readonly SiteFact[] = [
   },
   {
     value: String(FACTS.parts),
-    label: "parts the rules point to",
+    label: "parts in the package",
     source: { href: "/components", label: "every part" },
   },
   {
@@ -148,7 +148,7 @@ export const QUESTIONS = {
     {
       id: "young",
       question: "Is it too young to build on?",
-      answer: `3.0 shipped on ${FACTS.majorReleased}; ${FACTS.version} is the latest. Every breaking change ships with a migration row, and the changelog lists each release.`,
+      answer: `${FACTS.major} shipped on ${FACTS.majorReleased}; ${FACTS.version} is the latest. Every breaking change ships with a migration row, and the changelog lists each release.`,
     },
     {
       id: "maintainer",
@@ -177,6 +177,5 @@ export const QUESTIONS = {
 
 export const CLOSE = {
   title: "Paste one prompt. The guards hold every page after it.",
-  description:
-    "Free and Apache-2.0, no account. Not the pick for free-form marketing design or grids of a million rows.",
+  description: `Free and ${FACTS.licence}, no account. Not the pick for free-form marketing design or grids of a million rows.`,
 } as const;

@@ -46,7 +46,10 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
 - `/components` lists every part with an import path by area: the areas and their words are `src/lib/areas.ts`, the
   parts come from `basalt-ui parts --json` at build time (`src/lib/parts.ts`), so no count or part line is typed. A
   picture there or on a landing page is `<ProofShot id>` over `src/data/proof.json`; it draws `SitePicture`, which follows
-  the theme switch. `scripts/head.test.ts` (CI, on the built site) fails on any dead link, anchor or `/demo/` route.
+  the theme switch (`viewport` pins the phone or desktop capture, for a narrow tile). `scripts/head.test.ts` (CI, on
+  the built site) fails on any dead link, anchor or `/demo/` route.
+- `/lab/b` is landing variant B (`src/components/landing-b/`, its record `docs/design/landing-lab-b.md`): noindex, outside
+  the sitemap and the navigation, no island; its words and build-time data are `words.ts` and `data.ts` there.
 - `/charts` shows the chart kinds: the sparkline strip and the ranked list render with no directive (`src/components/ChartsStatic.tsx`), the lines, bars, heat grid and waterfall are the site's one hand-written island (`src/islands/ChartGallery.tsx`, one `client:only` island so React ships once). A chart card in a content column is the flat card (`flat`), as the `Chart` tag draws it. Its chart, card and table
   classes reach the sheet through `basaltAstro()`'s generated sources, never a hand-written `@source` line.
 - MDX pages take `Tabs`, `Tab`, `Form`, `Field` and `SubmitButton` from `siteMdxComponents(...)`, which render
