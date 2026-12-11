@@ -760,6 +760,29 @@ describe('SiteHero: layouts', () => {
     const el = host(<SiteHero title="t" titleSize="masthead" />)
     expect(el.querySelector('h1')?.className).toContain('@[64rem]:text-masthead')
   })
+
+  test('titleWidth wide gives the title a 34ch measure, narrow stays 22ch', () => {
+    expect(host(<SiteHero title="t" titleWidth="wide" />).querySelector('h1')?.className).toContain(
+      'max-w-[34ch]',
+    )
+    expect(host(<SiteHero title="t" />).querySelector('h1')?.className).toContain('max-w-[22ch]')
+  })
+
+  test('actions come before the children by default and after them with actionsAfter', () => {
+    const action = [{ href: '/a', label: 'go' }]
+    const before = host(
+      <SiteHero title="t" actions={action}>
+        <p>prompt</p>
+      </SiteHero>,
+    ).querySelector('section')?.innerHTML as string
+    expect(before.indexOf('href="/a"')).toBeLessThan(before.indexOf('prompt'))
+    const after = host(
+      <SiteHero title="t" actions={action} actionsAfter>
+        <p>prompt</p>
+      </SiteHero>,
+    ).querySelector('section')?.innerHTML as string
+    expect(after.indexOf('prompt')).toBeLessThan(after.indexOf('href="/a"'))
+  })
 })
 
 describe('SiteWindow', () => {
