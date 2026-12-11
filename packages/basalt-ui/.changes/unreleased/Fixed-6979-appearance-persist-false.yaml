@@ -1,0 +1,5 @@
+kind: Fixed
+body: "`setAppearance` takes `{ persist: false }`: it applies the attributes and writes no `basalt:appearance` key, as `setScheme` does, so a demo accent no longer leaks to other pages."
+time: 2026-12-11T20:40:00.000Z
+custom:
+    Issues: "6979"

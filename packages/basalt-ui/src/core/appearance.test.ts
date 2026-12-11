@@ -44,6 +44,12 @@ describe('setAppearance', () => {
     expect(localStorage.getItem(APPEARANCE_KEY)).toBeNull()
   })
 
+  test('persist: false applies the attributes and writes no key', () => {
+    setAppearance({ accent: 'violet' }, { persist: false })
+    expect(root().getAttribute('data-accent')).toBe('violet')
+    expect(localStorage.getItem(APPEARANCE_KEY)).toBeNull()
+  })
+
   test('setAppearance() re-applies what is stored, overriding the page', () => {
     localStorage.setItem(APPEARANCE_KEY, JSON.stringify({ frame: 'flush', density: 'x' }))
     root().setAttribute('data-density', 'normal')
