@@ -100,7 +100,7 @@ app the release is relevant to, and prints one line per app with the verdict and
 `scripts/release.sh` is the front door to two workflows, and replaces neither. **Make Release**
 (`workflow_dispatch`) runs semantic-release — it computes the version from the commits, tags, and
 creates the GitHub release, using a PAT that bypasses branch protection. Its release commit holds
-`packages/basalt-ui` and the refreshed workspace `bun.lock`, which the `isolated-basalt-ui` hook permits; the apps' stamps follow in a `chore: sync the app stamps`
+`packages/basalt-ui`, the refreshed workspace `bun.lock` and the landing page's `apps/marketing/src/data/proof.json` (it names the release), which the `isolated-basalt-ui` hook permits; the apps' stamps follow in a `chore: sync the app stamps`
 commit after the publish. **Publish to npm** fires on `release: published` and is the one holding
 the OIDC identity that pushes to the registry **with provenance**.
 
