@@ -586,7 +586,7 @@
   padding-block: clamp(calc(var(--basalt-space) * 12), 8vw, calc(var(--basalt-space) * 32));
   background-color: var(--basalt-surface);
   color: var(--basalt-ink);
-  & > section[data-slot^='site-'] > div {
+  & > section[data-slot^='site-'] > :is(div, dl) {
     padding-block: 0;
   }
   & > [data-slot='site-call-to-action'] {
