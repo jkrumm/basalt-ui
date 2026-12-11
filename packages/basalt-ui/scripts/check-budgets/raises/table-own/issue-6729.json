@@ -1,6 +1,6 @@
 {
-  "by": 110,
-  "consumer": "Argo's sorted Tasks board: Board `sorted` and the position-free move announcement, which the table's board layout carries (269256 B gz measured, 97 B over the old ceiling, Issue 6729)",
+  "by": 140,
+  "consumer": "Argo's sorted Tasks board: Board `sorted` and the position-free move announcement, which the table's board layout carries (269285 B gz measured, 126 B over the old ceiling, Issue 6729)",
   "repo": "argo",
   "row": "argo:roof-tasks-board-2"
 }
