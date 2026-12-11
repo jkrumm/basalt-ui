@@ -141,6 +141,7 @@
     "SiteCodeBlock",
     "SiteComparison",
     "SiteDataTable",
+    "SiteFacts",
     "SiteFeature",
     "SiteField",
     "SiteFooter",
