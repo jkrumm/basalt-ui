@@ -1,9 +1,9 @@
-title: "basalt-ui.com variant B at /lab/b: your agent writes the page, basalt keeps it professional"
+title: 'basalt-ui.com variant B at /lab/b: your agent writes the page, basalt keeps it professional'
 kind: feature
 seat:
-  tier: "opus"
-  effort: "high"
-  why: "the look itself is the deliverable and the first attempt is what the owner reviews on Sunday"
+  tier: 'opus'
+  effort: 'high'
+  why: 'the look itself is the deliverable and the first attempt is what the owner reviews on Sunday'
 repo: basalt-ui
 prio: 70
 needs:
@@ -18,6 +18,8 @@ after:
   - land-kit-backdrop
   - land-site-live
   - land-fix-head
+issue: 6937
+outcome: done
 facts:
   why: |-
     The owner, voice memo 2026-12-11: our landing pages are far below what others ship; he wants pages that deliver the key message, are professional, well animated and responsive. Three versions with different theses let him choose on Sunday instead of judging one.
