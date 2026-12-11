@@ -1,0 +1,5 @@
+kind: Fixed
+body: A link inside SiteHeader's menu or phone sheet closes the menu it sits in, so a same-page anchor no longer leaves the sheet open over the page. The head script gains one listener and its gzip budget moves from 2,100 to 2,120 B.
+time: 2026-12-11T14:24:24.276Z
+custom:
+    Issues: "6912"
