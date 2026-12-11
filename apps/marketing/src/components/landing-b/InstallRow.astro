@@ -1,0 +1,24 @@
+---
+/** The second action and the third: the install command for a reader without an agent, then the live demo. */
+import { Code } from 'astro:components'
+import { SiteCodeBlock } from 'basalt-ui/static'
+import { bundledThemes } from 'shiki'
+import { SETUP } from './data'
+import { ACTION } from './words'
+
+// As on /: Astro's Code takes only the themes it bundles by name; the high-contrast light one clears 4.5:1 on the inset.
+const lightTheme = (await bundledThemes['github-light-high-contrast']()).default
+const themes = { light: lightTheme, dark: 'github-dark' } as const
+---
+
+<div class="flex flex-wrap items-center gap-3">
+  <SiteCodeBlock copyLabel={ACTION.copyCode} copiedLabel={ACTION.copied} className="min-w-0 flex-1 @regular:flex-none">
+    <Code code={SETUP.install} lang="bash" themes={themes} defaultColor={false} />
+  </SiteCodeBlock>
+  <a
+    href={ACTION.demo.href}
+    class="focus-ring inline-flex h-10 items-center rounded-ctrl border border-border bg-card px-4 text-sm font-medium text-foreground no-underline hover:bg-accent"
+  >
+    {ACTION.demo.label}
+  </a>
+</div>

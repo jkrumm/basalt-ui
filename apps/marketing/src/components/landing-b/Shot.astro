@@ -1,0 +1,38 @@
+---
+/**
+ * A picture of scripts/proof.ts at one viewport whatever the window's width: a narrow bento tile shows the phone
+ * capture, where ProofShot would pick the desktop one on a wide screen and shrink it past reading. Like ProofShot it
+ * follows the system scheme, not the switch.
+ */
+import proof from '../../data/proof.json'
+
+interface Props {
+  id: string
+  viewport: 'phone' | 'desktop'
+}
+const { id, viewport } = Astro.props
+
+const files = import.meta.glob<string>('../../assets/proof/*.{avif,webp}', { eager: true, query: '?url', import: 'default' })
+const picture = proof.pictures.find((candidate) => candidate.id === id)
+if (picture === undefined) throw new Error(`Shot: proof.json has no picture "${id}"`)
+
+const find = (scheme: string, format: string) => {
+  const file = picture.files.find((f) => f.scheme === scheme && f.viewport === viewport && f.format === format)
+  const url = file === undefined ? undefined : files[`../../assets/proof/${file.file}`]
+  if (file === undefined || url === undefined) throw new Error(`Shot: ${id} lacks a ${scheme} ${viewport} ${format}`)
+  return { url, width: file.width / 2, height: file.height / 2 }
+}
+const fallback = find('light', 'webp')
+const sources = ['dark', 'light'].flatMap((scheme) =>
+  ['avif', 'webp'].map((format) => ({
+    ...find(scheme, format),
+    type: `image/${format}`,
+    media: scheme === 'dark' ? '(prefers-color-scheme: dark)' : undefined,
+  })),
+)
+---
+
+<picture class="block">
+  {sources.map((s) => <source media={s.media} type={s.type} srcset={`${s.url} 2x`} width={s.width} height={s.height} />)}
+  <img src={fallback.url} width={fallback.width} height={fallback.height} alt={picture.alt} loading="lazy" decoding="async" class="h-auto w-full" />
+</picture>

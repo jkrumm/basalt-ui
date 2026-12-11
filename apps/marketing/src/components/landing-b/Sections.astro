@@ -1,0 +1,139 @@
+---
+/** Variant B below the first screen: the three guards, the kit that places them, the parts they hold, the objections. */
+import { Code } from 'astro:components'
+import {
+  BLOCK_FRAME,
+  SiteBand,
+  SiteBento,
+  SiteCodeBlock,
+  SiteDataTable,
+  SiteFacts,
+  SiteFeature,
+  SiteQuestionList,
+  SiteWindow,
+} from 'basalt-ui/static'
+import { Badge } from 'basalt-ui/ui/badge'
+import { bundledThemes } from 'shiki'
+import ProofShot from '../ProofShot.astro'
+import InstallRow from './InstallRow.astro'
+import PromptBlock from './PromptBlock.astro'
+import Shot from './Shot.astro'
+import { Split } from './Split'
+import Transcript from './Transcript.astro'
+import { LINT, RUBRIC, RULES, SETUP } from './data'
+import {
+  ACTION,
+  CLOSE,
+  KIT_SECTION,
+  LINT_SECTION,
+  PARTS_SECTION,
+  PROOF_FACTS,
+  QUESTIONS,
+  REVIEW_SECTION,
+  TYPES_SECTION,
+} from './words'
+
+const lightTheme = (await bundledThemes['github-light-high-contrast']()).default
+const themes = { light: lightTheme, dark: 'github-dark' } as const
+
+/** A rule's text with its backticked names as code. */
+const pieces = (text: string) => text.split(/(`[^`]+`)/).filter(Boolean)
+---
+
+<SiteFacts facts={PROOF_FACTS} />
+
+<Split title={LINT_SECTION.title} text={LINT_SECTION.text} points={LINT_SECTION.points} side="end">
+  <div class="flex min-w-0 flex-col gap-4">
+    <div class="flex flex-col gap-2">
+      <Badge tone="bad" dot>{`exit ${LINT.badExit}`}</Badge>
+      <SiteCodeBlock caption={LINT_SECTION.before} copyLabel={ACTION.copyCode} copiedLabel={ACTION.copied}>
+        <Code code={LINT.badSource.trimEnd()} lang="tsx" themes={themes} defaultColor={false} />
+      </SiteCodeBlock>
+    </div>
+    <div class="flex flex-col gap-2">
+      <Badge tone="good" dot>{`exit ${LINT.fixedExit}`}</Badge>
+      <SiteCodeBlock caption={LINT_SECTION.after} copyLabel={ACTION.copyCode} copiedLabel={ACTION.copied}>
+        <Code code={LINT.fixedSource.trimEnd()} lang="tsx" themes={themes} defaultColor={false} />
+      </SiteCodeBlock>
+    </div>
+  </div>
+</Split>
+
+<Split title={TYPES_SECTION.title} text={TYPES_SECTION.text} points={TYPES_SECTION.points} side="start">
+  <SiteWindow title={TYPES_SECTION.windowTitle}>
+    <ul class="flex flex-col">
+      {RULES.shown.map((rule, i) => (
+        <li class:list={['flex flex-col gap-2 p-4 @wide:p-5', i > 0 && 'border-t border-border']}>
+          <p class="text-sm text-foreground">
+            {pieces(rule.text).map((piece) =>
+              piece.startsWith('`') ? <code class="font-mono text-xs">{piece.slice(1, -1)}</code> : piece,
+            )}
+          </p>
+          <p class="flex flex-wrap gap-2">
+            {rule.guards.map((guard) => <Badge tone={guard.startsWith('type:') ? 'info' : 'accent'}>{guard}</Badge>)}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </SiteWindow>
+</Split>
+
+<Split title={REVIEW_SECTION.title} text={REVIEW_SECTION.text} points={REVIEW_SECTION.points} side="end">
+  <div class="flex min-w-0 flex-col gap-4">
+    <SiteCodeBlock copyLabel={ACTION.copyCode} copiedLabel={ACTION.copied}>
+      <Code code={REVIEW_SECTION.command} lang="bash" themes={themes} defaultColor={false} />
+    </SiteCodeBlock>
+    <SiteDataTable
+      label={REVIEW_SECTION.caption}
+      columns={[
+        { key: 'axis', label: REVIEW_SECTION.columns.axis, rowHeader: true },
+        { key: 'points', label: REVIEW_SECTION.columns.points, kind: 'number' },
+        { key: 'first', label: REVIEW_SECTION.columns.first, wrap: true },
+      ]}
+      rows={RUBRIC.axes.map((axis) => ({ axis: axis.name, points: axis.points, first: axis.first }))}
+      locale="en"
+    />
+  </div>
+</Split>
+
+<Split title={KIT_SECTION.title} text={KIT_SECTION.text} points={KIT_SECTION.points} side="start">
+  <Transcript
+    title={KIT_SECTION.windowTitle}
+    runs={[
+      { command: SETUP.init, lines: SETUP.initLines },
+      { command: SETUP.doctor, lines: [...SETUP.checks, SETUP.passed] },
+    ]}
+  />
+</Split>
+
+<SiteBento title={PARTS_SECTION.title} description={PARTS_SECTION.description}>
+  <SiteFeature title={PARTS_SECTION.table.title} description={PARTS_SECTION.table.description} span="wide">
+    <ProofShot id="table" />
+  </SiteFeature>
+  <SiteFeature title={PARTS_SECTION.chat.title} description={PARTS_SECTION.chat.description}>
+    <Shot id="chat" viewport="phone" />
+  </SiteFeature>
+  <SiteFeature title={PARTS_SECTION.forms.title} description={PARTS_SECTION.forms.description}>
+    <Shot id="forms" viewport="phone" />
+  </SiteFeature>
+  <SiteFeature title={PARTS_SECTION.charts.title} description={PARTS_SECTION.charts.description} span="wide">
+    <ProofShot id="charts" />
+  </SiteFeature>
+</SiteBento>
+
+<SiteQuestionList title={QUESTIONS.title} questions={QUESTIONS.items} />
+
+<SiteBand backdrop="grid" tone="raised">
+  <section class="@container" aria-labelledby="lab-b-close">
+    <div class={`${BLOCK_FRAME} grid grid-cols-1 gap-8 @wide:grid-cols-2 @wide:items-start`}>
+      <div class="flex flex-col gap-3">
+        <h2 id="lab-b-close" class="font-head text-title font-semibold text-balance text-foreground @wide:text-display">{CLOSE.title}</h2>
+        <p class="max-w-[50ch] text-muted-foreground">{CLOSE.description}</p>
+      </div>
+      <div class="flex min-w-0 flex-col gap-4">
+        <PromptBlock />
+        <InstallRow />
+      </div>
+    </div>
+  </section>
+</SiteBand>
