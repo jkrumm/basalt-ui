@@ -1,10 +1,12 @@
-title: "Articles that lead somewhere: featured post, author line, breadcrumb, an action after the answer"
+title: 'Articles that lead somewhere: featured post, author line, breadcrumb, an action after the answer'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 50
+issue: 6837
+outcome: done
 facts:
   why: |-
     Guides, comparisons and posts on both sites are text walls with no figure, no featured entry and no way on except the header; the blog index of Free Planning Poker shows blank thumbnails.
