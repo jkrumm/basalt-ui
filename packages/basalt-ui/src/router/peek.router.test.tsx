@@ -81,7 +81,7 @@ const LINKS = (
   </nav>
 )
 
-async function mount(url: string): Promise<Loose> {
+async function mount(url: string, options: { basepath?: string } = {}): Promise<Loose> {
   const root = createRootRoute({
     validateSearch: globals.validateSearch as never,
     search: { middlewares: globals.middlewares as never },
@@ -97,6 +97,7 @@ async function mount(url: string): Promise<Loose> {
       page('/artifacts/$id'),
     ] as never),
     history: createMemoryHistory({ initialEntries: [url] }),
+    ...(options.basepath !== undefined && { basepath: options.basepath }),
   })
   await router.load()
   render(createElement(RouterProvider as never, { router }))
@@ -170,6 +171,15 @@ describe('usePeek: the address', () => {
     await mount('/?peek=artifact/a%20b')
     expect(peek?.open).toEqual({ kind: 'artifact', id: 'a b' })
     expect(peek?.fullPageHref).toBe('/artifacts/a%20b')
+  })
+
+  test('the address to copy carries the router basepath, so it opens the record under it', async () => {
+    await mount('/demo/?peek=issue/12', { basepath: '/demo/' })
+    expect(peek?.open).toEqual({ kind: 'issue', id: '12' })
+    expect(peek?.fullPageHref).toBe('/demo/issues/12')
+    expect(new URL(peek?.fullPageHref ?? '', 'http://localhost/demo/').pathname).toBe(
+      '/demo/issues/12',
+    )
   })
 })
 
@@ -353,6 +363,11 @@ describe('usePeek: the dock', () => {
     expect(peek?.dock.fullPageHref).toBe('/issues/12')
     expect(peek?.dock.fullPage).not.toBeNull()
     expect(peek?.open).toBeNull()
+  })
+
+  test('the copied address of a docked record carries the router basepath', async () => {
+    await mount('/demo/?dock=issue/12', { basepath: '/demo/' })
+    expect(peek?.dock.fullPageHref).toBe('/demo/issues/12')
   })
 
   test('without a dockField the dock is always closed and pin does nothing', async () => {
