@@ -1,9 +1,11 @@
-title: "Measure the landing page: prompt copied, install copied, demo opened"
+title: 'Measure the landing page: prompt copied, install copied, demo opened'
 kind: feature
 repo: basalt-ui
 prio: 40
 after:
   - land-site-jury
+issue: 6968
+outcome: done
 facts:
   why: |-
     Without events the second round and every later change is judged by taste alone.
