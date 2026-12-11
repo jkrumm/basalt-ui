@@ -186,8 +186,10 @@ describe('PageSummary classes (the separator law)', () => {
     expect(classOf('page-summary-fact')).not.toMatch(/before:(left|right|-?translate)/)
   })
 
-  test('a focus ring inside a fact is drawn inside the clip', () => {
+  test('a focus ring on a focusable fact sits outside its glyphs, with room inside the clip', () => {
     render(<PageSummary sentence="1 open" facts={['a']} />)
-    expect(classOf('page-summary-fact')).toContain('focus-visible:outline-offset-[-2px]')
+    expect(classOf('page-summary-fact')).toContain('focus-visible:outline-offset-1')
+    expect(classOf('page-summary-facts')).toContain('px-1')
+    expect(classOf('page-summary-facts')).toContain('-mx-1')
   })
 })

@@ -31,7 +31,10 @@ describeShell(
         ({ factsSel, factSel }) => {
           const list = document.querySelector<HTMLElement>(factsSel)
           if (!list) throw new Error('LAYOUT: no facts list')
-          const left = list.getBoundingClientRect().left
+          // The content edge: the list's inline padding sits outside it, inside the clip.
+          const left =
+            list.getBoundingClientRect().left +
+            parseFloat(getComputedStyle(list).paddingInlineStart)
           const facts = [...list.querySelectorAll<HTMLElement>(factSel)]
           const gap = parseFloat(getComputedStyle(list).columnGap)
           return {

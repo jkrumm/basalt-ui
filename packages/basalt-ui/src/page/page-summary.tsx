@@ -82,11 +82,12 @@ function FactText({ fact }: { fact: Fact }): ReactNode {
 /**
  * Each fact draws its own dot one gap to its inline-start, centred in the gap, and the list clips
  * inline overflow: the fact that opens a wrapped line starts at the list's edge, so its dot falls
- * outside the clip and a line never begins with `·`. A focus ring inside a fact is drawn inward
- * for the same reason.
+ * outside the clip and a line never begins with `·`. A focusable fact's ring sits outside its
+ * glyphs (1px offset); the list pads its inline edges by 4px, so that ring is not clipped and the
+ * dot of a line-leading fact, which lies beyond the content edge, stays clipped.
  */
 const FACT =
-  "relative min-w-0 before:absolute before:inset-s-[calc(-1*var(--facts-gap))] before:w-(--facts-gap) before:text-center before:text-faint before:content-['·'] [&_:where(a,button,[tabindex])]:focus-visible:outline-offset-[-2px]"
+  "relative min-w-0 before:absolute before:inset-s-[calc(-1*var(--facts-gap))] before:w-(--facts-gap) before:text-center before:text-faint before:content-['·'] [&_:where(a,button,[tabindex])]:focus-visible:outline-offset-1"
 
 /**
  * A page's opening: one headline sentence that carries a live number, an optional facts line under
@@ -196,7 +197,7 @@ export function PageSummary(props: PageSummaryProps): ReactElement {
       {shown.length > 0 && (
         <p
           data-slot="page-summary-facts"
-          className="m-0 flex flex-wrap gap-x-(--facts-gap) overflow-x-clip text-xs text-muted-foreground [--facts-gap:--spacing(3)]"
+          className="my-0 -mx-1 flex flex-wrap gap-x-(--facts-gap) overflow-x-clip px-1 text-xs text-muted-foreground [--facts-gap:--spacing(3)]"
         >
           {shown.map((fact, i) => (
             <span key={i} data-slot="page-summary-fact" className={FACT}>

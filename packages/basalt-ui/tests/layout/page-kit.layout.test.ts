@@ -57,7 +57,10 @@ layout('PageSummary facts', () => {
         ({ factsSel, factSel }) => {
           const list = document.querySelector<HTMLElement>(factsSel)
           if (list === null) throw new Error('LAYOUT: no facts list')
-          const listLeft = list.getBoundingClientRect().left
+          // The content edge: the list's inline padding sits outside it, inside the clip.
+          const listLeft =
+            list.getBoundingClientRect().left +
+            parseFloat(getComputedStyle(list).paddingInlineStart)
           const gap = parseFloat(getComputedStyle(list).columnGap)
           const facts = [...list.querySelectorAll<HTMLElement>(factSel)]
           return {
