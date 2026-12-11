@@ -1,7 +1,9 @@
-title: "client:interaction moves into the package: still HTML until a visitor touches it"
+title: 'client:interaction moves into the package: still HTML until a visitor touches it'
 kind: feature
 repo: basalt-ui
 prio: 40
+issue: 6844
+outcome: done
 facts:
   why: |-
     Free Planning Poker's directive (apps/site/src/integrations/interaction.ts and interaction.client.ts) keeps a product demo as plain HTML until the first pointer, focus or touch and never loses the first press. basalt-ui.com needs the same for its live parts.
