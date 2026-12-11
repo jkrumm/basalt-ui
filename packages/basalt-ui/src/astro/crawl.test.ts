@@ -1,0 +1,173 @@
+import { describe, expect, it } from 'bun:test'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+import { CRAWLERS, llmsTxt, robotsTxt, writeCrawlFiles } from './crawl'
+import type { CrawlBuild } from './crawl'
+import { basaltAstro } from './index'
+
+function folder(files: Record<string, string>): string {
+  const root = mkdtempSync(join(tmpdir(), 'basalt-crawl-'))
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, name)), { recursive: true })
+    writeFileSync(join(root, name), text)
+  }
+  return root
+}
+
+const page = (title: string, description: string, head = ''): string =>
+  `<!doctype html><html><head><title>${title} | Acme</title><meta name="description" content="${description}"><meta property="og:site_name" content="Acme">${head}</head><body></body></html>`
+
+const dist = (): string =>
+  folder({
+    'index.html': page('Home', 'Acme &amp; what it does.'),
+    'about/index.html': page('About', 'Who we are.'),
+    'docs/index.html': page(
+      'Docs',
+      'Redirect.',
+      '<meta http-equiv="refresh" content="0;url=/docs/start">',
+    ),
+    'docs/agents/index.html': page(
+      'Agents',
+      'For agents.',
+      '<link rel="canonical" href="https://acme.test/docs/agents/">',
+    ),
+    'guides/first-steps/index.html': page(
+      'First steps',
+      'It&#39;s a start.',
+      '<meta property="article:published_time" content="2026-01-02T00:00:00.000Z">',
+    ),
+    'hidden/index.html': page('Hidden', 'No.', '<meta name="robots" content="noindex">'),
+    'room/a/index.html': page('Room', 'Private.'),
+    '404.html': page('Not found', 'No.'),
+  })
+
+const project = (): string =>
+  folder({
+    'src/docs/docs/index.md': '---\ntitle: Docs\n---\n\nRedirecting.\n',
+    'src/docs/docs/coding.md':
+      '---\ntitle: Agents\nslug: docs/agents\n---\n\n# Agents\n\nPaste this.\n',
+    'src/guides/First Steps.mdx':
+      "---\ntitle: First steps\ndate: 2026-01-05\n---\n\nimport { Tag } from '../Tag'\nexport const x = 1\n\nBegin here.\n\n```ts\nimport { kept } from 'x'\n```\n",
+    'src/guides/draft.mdx': '---\ntitle: Draft\n---\n\nNot built.\n',
+    'src/guides/_notes.md': 'Never a page.\n',
+  })
+
+const build = (more: Partial<CrawlBuild> = {}): CrawlBuild => ({
+  options: {
+    disallow: ['/room'],
+    llms: true,
+    twins: { 'src/docs': '/', 'src/guides': '/guides/' },
+  },
+  outDir: dist(),
+  root: project(),
+  site: 'https://acme.test',
+  sitemap: true,
+  today: '2026-03-04',
+  ...more,
+})
+
+describe('robots.txt', () => {
+  it('names every crawler, allows each and repeats the disallowed paths per group', () => {
+    const text = robotsTxt({ disallow: ['/room'], sitemap: 'https://acme.test/sitemap-index.xml' })
+    for (const agent of [...CRAWLERS, '*'])
+      expect(text).toContain(`User-agent: ${agent}\nAllow: /\nDisallow: /room\n`)
+    expect(text.endsWith('Sitemap: https://acme.test/sitemap-index.xml\n')).toBe(true)
+    expect(robotsTxt({})).not.toContain('Disallow')
+    expect(robotsTxt({})).not.toContain('Sitemap')
+  })
+})
+
+const linked = (path: string) => ({
+  path,
+  address: `https://a.test${path}`,
+  title: path,
+  description: '',
+})
+
+describe('llms.txt', () => {
+  it('puts a page with pages beside it under its folder and a lone one under Pages', () => {
+    expect(llmsTxt('Acme', '', ['/', '/about', '/guides', '/guides/a'].map(linked))).toBe(
+      '# Acme\n\n## Pages\n\n- [/](https://a.test/)\n- [/about](https://a.test/about)\n\n## Guides\n\n- [/guides](https://a.test/guides)\n- [/guides/a](https://a.test/guides/a)\n',
+    )
+  })
+})
+
+describe('writeCrawlFiles', () => {
+  it('writes robots.txt, llms.txt and one twin per built content page', () => {
+    const b = build()
+    expect(writeCrawlFiles(b)).toEqual([
+      'docs/agents.md',
+      'guides/first-steps.md',
+      'llms.txt',
+      'robots.txt',
+    ])
+    const read = (name: string): string => readFileSync(join(b.outDir, name), 'utf8')
+    expect(read('llms.txt')).toBe(
+      [
+        '# Acme',
+        '> Acme & what it does.',
+        '## Pages',
+        '- [Home](https://acme.test/): Acme & what it does.\n- [About](https://acme.test/about): Who we are.',
+        '## Docs',
+        '- [Agents](https://acme.test/docs/agents.md): For agents.',
+        '## Guides',
+        "- [First steps](https://acme.test/guides/first-steps.md): It's a start.",
+      ]
+        .join('\n\n')
+        .concat('\n'),
+    )
+    expect(read('docs/agents.md')).toBe(
+      '# Agents\n\nAddress: https://acme.test/docs/agents/\nBuilt: 2026-03-04\n\nPaste this.\n',
+    )
+    expect(read('guides/first-steps.md')).toBe(
+      "# First steps\n\nAddress: https://acme.test/guides/first-steps\nDate: 2026-01-05\n\nBegin here.\n\n```ts\nimport { kept } from 'x'\n```\n",
+    )
+    expect(read('robots.txt')).toContain('Sitemap: https://acme.test/sitemap-index.xml')
+  })
+
+  it('writes only robots.txt when llms and twins are off, under the base path', () => {
+    const b = build({ options: {}, base: '/sub', sitemap: true })
+    expect(writeCrawlFiles(b)).toEqual(['robots.txt'])
+    expect(readFileSync(join(b.outDir, 'robots.txt'), 'utf8')).toContain(
+      'Sitemap: https://acme.test/sub/sitemap-index.xml',
+    )
+  })
+
+  it('refuses to guess: no site, a folder with no page, a file the site already has', () => {
+    expect(() => writeCrawlFiles(build({ site: undefined }))).toThrow('needs `site`')
+    expect(() => writeCrawlFiles(build({ options: { twins: { 'src/none': '/' } } }))).toThrow(
+      'no Markdown file in "src/none"',
+    )
+    const b = build()
+    writeFileSync(join(b.outDir, 'robots.txt'), 'User-agent: *\n')
+    expect(() => writeCrawlFiles(b)).toThrow('would overwrite robots.txt')
+  })
+
+  it('runs from the integration: setup reads the config, build:done writes the files', async () => {
+    const root = folder({
+      'package.json': '{}',
+      'node_modules/@tailwindcss/vite/package.json': '{"main":"index.js","type":"module"}',
+      'node_modules/@tailwindcss/vite/index.js': 'export default () => null\n',
+    })
+    const { hooks } = basaltAstro({ crawl: {}, fonts: false, sources: false })
+    await hooks['astro:config:setup']({
+      command: 'build',
+      config: {
+        root: pathToFileURL(`${root}/`),
+        site: 'https://acme.test',
+        integrations: [{ name: '@astrojs/starlight' }],
+      },
+      updateConfig: () => {},
+      injectScript: () => {},
+      addClientDirective: () => {},
+    })
+    const out = dist()
+    await hooks['astro:build:done']({ dir: pathToFileURL(`${out}/`), logger: { info: () => {} } })
+    expect(readFileSync(join(out, 'robots.txt'), 'utf8')).toContain(
+      'Sitemap: https://acme.test/sitemap-index.xml',
+    )
+  })
+})

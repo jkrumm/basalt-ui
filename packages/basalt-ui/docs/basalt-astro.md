@@ -22,9 +22,10 @@ basaltAstro(options?: BasaltAstroOptions): BasaltAstroIntegration
   sources?: boolean  // Write `.basalt/sources.css` and inject it on every page in place of `basalt-ui/static.css`
   markdown?: SiteMdxLabels  // Give plain `.md` content the parts an `.mdx` page gets from `siteMdxComponents`: a copy button on each code block, an anchor on each `h2`-`h4` and a scroller around each table
   speculation?: false | "prefetch"  // Prefetch same-origin document links: the build writes `speculationrules.json` and logs the `Speculation-Rules` header the host must send with each document
+  crawl?: BasaltCrawlOptions  // Write what crawlers and coding agents read into the built site: `robots.txt` (every known crawler allowed), `llms.txt` and a Markdown twin per content page
 ```
 
-`BasaltAstroIntegration`, `BasaltAstroOptions`, `BasaltFontsOptions` import from `basalt-ui/astro`: `import type { BasaltAstroIntegration, BasaltAstroOptions, BasaltFontsOptions } from 'basalt-ui/astro'`.
+`BasaltAstroIntegration`, `BasaltAstroOptions`, `BasaltCrawlOptions`, `BasaltFontsOptions` import from `basalt-ui/astro`: `import type { BasaltAstroIntegration, BasaltAstroOptions, BasaltCrawlOptions, BasaltFontsOptions } from 'basalt-ui/astro'`.
 
 `SiteMdxLabels` import from `basalt-ui/static`: `import type { SiteMdxLabels } from 'basalt-ui/static'`.
 

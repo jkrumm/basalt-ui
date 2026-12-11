@@ -319,6 +319,40 @@ Speculation-Rules: "/speculationrules.json"
 
 The file must be served as `application/speculationrules+json`, or Chrome ignores it. `/demo*` and links to files (a path with a dot) are not prefetched. Off by default; browsers without the header ignore it, and the rules add no script, so a static page keeps zero module JavaScript.
 
+## Crawlers and coding agents
+
+```js
+basaltAstro({
+  crawl: {
+    disallow: ['/room'],
+    llms: true,
+    twins: { 'src/content/docs': '/', 'src/guides': '/guides/' },
+  },
+})
+```
+
+`crawl` needs `site` in `astro.config` and writes into the built site:
+
+| File | Holds |
+|-|-|
+| `robots.txt` | a named group for each known search, user-triggered and training crawler (OpenAI, Anthropic, Perplexity, Google, Apple, Bing) and `*`, all allowed but the `disallow` paths, then the `Sitemap` line when the site runs `@astrojs/sitemap` or Starlight |
+| `llms.txt` | with `llms`: every page's title, address and description, one section per top-level folder; the heading and summary are the home page's site name and description, or `llms: { title, summary }` |
+| `<address>.md` | with `twins`: each content page's Markdown under its title, address and date |
+
+**`llms.txt` and the twins are for coding agents, not for ranking.** A person's agent reads them to learn your
+product without parsing HTML. Google Search does not use them, and they move no position there.
+
+Everything is allowed by default; `disallow` is the only restriction, and it also keeps a page out of `llms.txt`.
+Titles, descriptions and addresses come from the built pages, so `noindex` pages, redirects and the 404 are left
+out. `twins` names each content folder (from the project root) and the path its pages are served under; a file's
+page is found by its name, or its frontmatter `slug`, and a file with no built page (a draft) gets no twin. The
+date is the content's own (`updated`, `date` or the page's article date), else the day of the build, labeled
+`Built`. An `.mdx` file keeps its component tags and loses its `import` and `export` lines.
+
+The build fails rather than overwrite a file the site has itself (`public/robots.txt`, an `llms.txt` endpoint),
+and on a `twins` folder that matches no page. Serve `.md` as `text/markdown; charset=utf-8`: nginx's
+`mime.types` does not know the extension.
+
 ## Page types
 
 Each page type is a recipe on shipped parts. The working copy of each is `apps/playground-astro/site/`
