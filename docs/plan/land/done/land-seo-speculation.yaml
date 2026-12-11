@@ -1,7 +1,9 @@
-title: "Instant navigation without a script: speculation rules from basaltAstro"
+title: 'Instant navigation without a script: speculation rules from basaltAstro'
 kind: feature
 repo: basalt-ui
 prio: 30
+issue: 6845
+outcome: done
 facts:
   why: |-
     Astro's prefetch is off because it puts a module script on every page (apps/marketing/astro.config.mjs). Nothing replaced it, so each click waits a full round trip.
