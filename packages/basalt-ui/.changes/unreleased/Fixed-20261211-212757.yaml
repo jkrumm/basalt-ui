@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'SiteBand is a container, so a @narrow: or @wide: child switches at the band''s width'
+time: 2026-12-11T21:27:57.679529+01:00
+custom:
+    Issues: "6972"
