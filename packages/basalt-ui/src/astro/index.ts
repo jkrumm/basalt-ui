@@ -29,6 +29,7 @@ import { deadIslandMessage, deadIslands } from './islands'
 import { wireNotes } from './notes'
 import type { MarkdownConfig } from './notes'
 import { renderSiteSources, siteImports } from './sources'
+import { SPECULATION_HEADER, speculationRules, SPECULATION_RULES_FILE } from './speculation'
 
 export { ASTRO_PARTS } from './parts'
 export { basaltShiki } from './shiki'
@@ -46,7 +47,10 @@ export type AstroSetupHook = (options: {
 }) => void | Promise<void>
 
 /** The slice of Astro's `astro:build:done` hook this integration reads: the output directory. */
-export type AstroBuildDoneHook = (options: { dir: URL }) => void | Promise<void>
+export type AstroBuildDoneHook = (options: {
+  dir: URL
+  logger: { info: (message: string) => void }
+}) => void | Promise<void>
 
 /** The integration object Astro reads from `integrations`. */
 export type BasaltAstroIntegration = {
@@ -81,6 +85,11 @@ export type BasaltAstroOptions = {
    * file is never touched. Works with Astro's `satteri` and `unified` Markdown processors.
    */
   markdown?: SiteMdxLabels
+  /**
+   * Prefetch same-origin document links: the build writes `speculationrules.json` and logs the `Speculation-Rules`
+   * header the host must send with each document. Prefetch only, never prerender. Default `false`: a host opts in.
+   */
+  speculation?: 'prefetch' | false
 }
 
 /** The css token sheets the nearest `.basalt/manifest.json` at or above `root` records, absolute. */
@@ -214,10 +223,14 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
         injectScript('page-ssr', `import ${JSON.stringify(sheet)};`)
         injectScript('head-inline', headScript(options, perPage))
       },
-      'astro:build:done': ({ dir }) => {
+      'astro:build:done': ({ dir, logger }) => {
         const out = fileURLToPath(dir)
         const dead = deadIslands(out)
         if (dead.length > 0) throw new Error(deadIslandMessage(dead))
+        if (options.speculation === 'prefetch') {
+          writeFileSync(join(out, SPECULATION_RULES_FILE), speculationRules())
+          logger.info(SPECULATION_HEADER)
+        }
         if (!perPage) return
         injectPageScripts(out, options.scheme)
         removeUnusedBundles(out)
