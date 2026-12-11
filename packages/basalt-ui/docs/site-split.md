@@ -22,7 +22,7 @@ SiteSplit({ title, text, points, action, media, side, bleed, className, }: SiteS
   text: ReactNode  // The paragraph under the title
   points?: readonly ReactNode[]  // Short lines under the text, each behind a check mark
   action?: SiteAction  // One link under the points; `primary` fills it
-  media: ReactNode  // The picture of the claim: an image, a static part or an island
+  media?: ReactNode  // The picture of the claim: an image, a static part or an island
   side?: "start" | "end"  // The side of the media from 64rem; below that the media follows the text
   bleed?: boolean  // The media runs off the section's edge on its side, from 64rem
   className?: string

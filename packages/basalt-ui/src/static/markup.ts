@@ -26,5 +26,12 @@ export const CODE_FRAME = [
 /** The caption row of a code block: a file name, a language. It keeps clear of the button too. */
 export const CODE_CAPTION = 'px-4 pt-2 pe-12 font-mono text-xs text-muted-foreground'
 
+/**
+ * A labelled copy button under a code block: the filled action's size and type. Its two spans swap
+ * on `data-copied`, as the icon button's do.
+ */
+export const ACTION_BUTTON =
+  'focus-ring inline-flex h-10 items-center rounded-ctrl px-4 text-sm font-medium transition-colors [&[data-copied]>[data-glyph=copy]]:hidden [&:not([data-copied])>[data-glyph=check]]:hidden'
+
 export const COPY_BUTTON =
   'focus-ring absolute end-2 top-2 inline-flex size-8 items-center justify-center rounded-ctrl bg-card text-muted-foreground shadow-raised transition-opacity hover:text-foreground pointer-fine:opacity-0 pointer-fine:group-focus-within/code:opacity-100 pointer-fine:group-hover/code:opacity-100 data-copied:opacity-100 [&[data-copied]>[data-glyph=copy]]:hidden [&:not([data-copied])>[data-glyph=check]]:hidden'

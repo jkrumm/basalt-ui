@@ -13,8 +13,11 @@ export type SiteSplitProps = {
   points?: readonly Slot[]
   /** One link under the points; `primary` fills it. */
   action?: SiteAction
-  /** The picture of the claim: an image, a static part or an island. It takes the wider column. */
-  media: Slot
+  /**
+   * The picture of the claim: an image, a static part or an island. It takes the wider column. In an
+   * Astro page pass it as `<Fragment slot="media">`, which is why the prop is optional in the type.
+   */
+  media?: Slot
   /** The side of the media from 64rem; below that the media follows the text. */
   side?: 'start' | 'end'
   /** The media runs off the section's edge on its side, from 64rem. */

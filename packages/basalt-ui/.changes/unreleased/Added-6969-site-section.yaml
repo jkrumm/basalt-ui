@@ -1,0 +1,5 @@
+kind: Added
+body: SiteSection in basalt-ui/static draws a section of your own under the shared heading and standfirst the landing blocks use, with its body at the frame's full width. A page no longer copies the heading's classes by hand.
+time: 2026-12-11T20:30:00.000Z
+custom:
+    Issues: "6969"
