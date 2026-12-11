@@ -96,7 +96,7 @@ export const QUESTIONS = {
       id: "javascript",
       question: "Does a static page ship JavaScript?",
       answer:
-        "No module script. Every part in basalt-ui/static renders to HTML; one inline script of about 2 kB gzip runs the theme switch and the copy button. An island is something you opt into, page by page.",
+        "No module script. Every part in basalt-ui/static renders to HTML; two inline scripts, under 2 kB gzip together, run the theme switch and the copy button. An island is something you opt into, page by page.",
     },
     {
       id: "astro",

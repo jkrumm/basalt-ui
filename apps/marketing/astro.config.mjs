@@ -1,5 +1,6 @@
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
+import sitemap from "@astrojs/sitemap";
 import starlight from "@astrojs/starlight";
 import { basaltAstro } from "basalt-ui/astro";
 import { defineConfig } from "astro/config";
@@ -15,6 +16,9 @@ export default defineConfig({
     react(),
     // Tailwind 4, basalt-ui/static.css, the three faces (Astro Fonts API) and the head scripts.
     basaltAstro({ speculation: "prefetch" }),
+    // Before starlight(), which adds its own unfiltered one when none is listed. The landing
+    // variants (/lab) and the demo app (/demo) are not for search engines.
+    sitemap({ filter: (page) => !/^\/(lab|demo)(\/|$)/.test(new URL(page).pathname) }),
     starlight({
       title: "Basalt UI",
       description:
