@@ -40,6 +40,8 @@ export type SiteNavMenu = {
   /** The item's text and the panel's accessible name. */
   label: string
   menu: readonly SiteMenuSection[]
+  /** One entry set apart beside the rows: a picture, a title and a line, in a panel of its own. */
+  featured?: SiteMenuEntry
 }
 
 /** A top-level item of the site header: a link, or a menu that opens a panel. */

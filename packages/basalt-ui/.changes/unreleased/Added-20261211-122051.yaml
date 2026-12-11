@@ -1,0 +1,5 @@
+kind: Added
+body: SiteHeader takes an announcement strip, a primary action that stays in the bar and ends the phone menu, and a featured entry beside a menu's rows; the phone menu's menus are disclosures with 44 px targets. SiteFooter takes license and source for its closing row.
+time: 2026-12-11T12:20:51.7093+01:00
+custom:
+    Issues: "6842"

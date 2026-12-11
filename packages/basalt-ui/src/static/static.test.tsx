@@ -127,10 +127,27 @@ const PARTS: Record<string, ReactElement> = {
       menuLabel={S('menu')}
     />
   ),
+  'SiteHeader with an announcement, an action and a featured entry': (
+    <SiteHeader
+      announcement={<a href="/news">{S('announcement')}</a>}
+      primary={{ href: '/start', label: S('primary') }}
+      links={[
+        {
+          label: S('menu-item'),
+          menu: [{ entries: [{ href: '/row', label: S('row') }] }],
+          featured: { href: '/featured', label: S('featured'), current: true },
+        },
+      ]}
+      navLabel={S('nav')}
+      menuLabel={S('menu')}
+    />
+  ),
   SiteFooter: (
     <SiteFooter
       brand={<p>{S('brand')}</p>}
       groups={[{ title: S('group'), links: [{ href: '/x', label: S('footer-link') }] }]}
+      license={{ href: '/license', label: S('license') }}
+      source={{ href: '/source', label: S('source') }}
       label={S('footer')}
     >
       {S('fine-print')}
@@ -542,9 +559,12 @@ describe('basalt-ui/static: site header menus', () => {
     expect(panel?.querySelectorAll('a')).toHaveLength(2)
   })
 
-  test('the phone sheet repeats the menu as a labelled section of rows', () => {
+  test('the phone sheet repeats the menu as a closed disclosure of labelled rows', () => {
     const sheet = host.querySelector('[data-slot="site-menu"]')
-    const headings = [...(sheet?.querySelectorAll('p[id]') ?? [])].map((p) => p.textContent)
+    expect(sheet?.querySelector('details')?.hasAttribute('open')).toBe(false)
+    const headings = [...(sheet?.querySelectorAll('[id]') ?? [])]
+      .filter((el) => el.tagName !== 'UL')
+      .map((el) => el.textContent)
     expect(headings).toEqual(['«menu-item»', '«section»'])
     const list = sheet?.querySelector('ul[aria-labelledby]')
     expect(
@@ -559,7 +579,32 @@ describe('basalt-ui/static: site header menus', () => {
       <SiteHeader links={[{ href: '/a', label: S('a') }]} navLabel="n" menuLabel="m" />,
     )
     expect(links).toContain('max-h-[calc(100dvh-3.5rem)]')
-    expect(html).toContain('h-[calc(100dvh-3.5rem)]')
+    expect(html).not.toContain('max-h-[calc(100dvh-3.5rem)]')
+  })
+})
+
+describe('basalt-ui/static: the header action, announcement and featured entry', () => {
+  const host = document.createElement('div')
+  host.innerHTML = markup(
+    PARTS['SiteHeader with an announcement, an action and a featured entry'] as ReactElement,
+  )
+
+  test('the announcement is above the bar, outside it', () => {
+    expect(host.firstElementChild?.getAttribute('data-slot')).toBe('site-announcement')
+    expect(host.querySelector('header [data-slot="site-announcement"]')).toBeNull()
+  })
+
+  test('the action is in the bar and ends the phone menu', () => {
+    const [inBar, inSheet] = [...host.querySelectorAll('[data-slot="site-primary"]')]
+    expect(inBar?.closest('[data-slot="site-menu"]')).toBeNull()
+    expect(inSheet?.closest('[data-slot="site-menu"]')).not.toBeNull()
+    expect(inSheet?.getAttribute('href')).toBe('/start')
+  })
+
+  test('a featured entry is in the panel and the sheet, and its page opens the disclosure', () => {
+    expect(host.querySelectorAll('a[href="/featured"]')).toHaveLength(2)
+    expect(host.querySelector('details')?.hasAttribute('open')).toBe(true)
+    expect(host.querySelector('button[data-basalt-top]')?.hasAttribute('data-current')).toBe(true)
   })
 })
 

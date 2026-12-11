@@ -1,7 +1,15 @@
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { BLOCK_FRAME } from './blocks'
 import { Glyph } from './glyphs'
-import type { SiteMenuEntry, SiteMenuSection, SiteNavItem, SiteNavMenu, Slot } from './types'
+import type {
+  SiteLink,
+  SiteMenuEntry,
+  SiteMenuSection,
+  SiteNavItem,
+  SiteNavMenu,
+  Slot,
+} from './types'
 
 export type SiteHeaderProps = {
   /** The brand mark, usually a link home with a logo and a name (in Astro, a `slot="brand"` child). */
@@ -17,6 +25,13 @@ export type SiteHeaderProps = {
   menuLabel: string
   /** Trailing controls: a theme switch, a repository link. Shown in the bar and in the menu. */
   actions?: Slot
+  /**
+   * The page's one action, drawn as the filled button: in the bar at every width and again at the end of
+   * the phone menu, where it stays in place while the items scroll.
+   */
+  primary?: SiteLink
+  /** A short notice in a strip above the bar (in Astro, a `slot="announcement"` child). It scrolls away; the bar stays. */
+  announcement?: Slot
   /** The id prefix of the sheet and the panels; unique per page. Default `basalt-site-menu`. */
   menuId?: string
   className?: string
@@ -25,6 +40,7 @@ export type SiteHeaderProps = {
 const isMenu = (item: SiteNavItem): item is SiteNavMenu => 'menu' in item
 
 const hasCurrent = (menu: SiteNavMenu): boolean =>
+  menu.featured?.current === true ||
   menu.menu.some((section) => section.entries.some((entry) => entry.current === true))
 
 const LINK =
@@ -58,13 +74,16 @@ const PANEL = cn(
   'motion-reduce:translate-x-0 motion-reduce:translate-y-0',
 )
 
-function Tile({ entry }: { entry: SiteMenuEntry }): ReactElement {
+function Tile({ entry, className }: { entry: SiteMenuEntry; className?: string }): ReactElement {
   const { image } = entry
   return (
     <a
       href={entry.href}
       aria-current={entry.current === true ? 'page' : undefined}
-      className="focus-ring group/entry flex flex-col gap-2 rounded-inset p-2 text-foreground no-underline hover:bg-accent"
+      className={cn(
+        'focus-ring flex flex-col gap-2 rounded-inset p-2 text-foreground no-underline hover:bg-accent',
+        className,
+      )}
     >
       {image !== undefined && (
         <img
@@ -87,15 +106,27 @@ function Tile({ entry }: { entry: SiteMenuEntry }): ReactElement {
   )
 }
 
-function Row({ entry, thumb }: { entry: SiteMenuEntry; thumb: boolean }): ReactElement {
+function Row({
+  entry,
+  sheet,
+  className,
+}: {
+  entry: SiteMenuEntry
+  sheet: boolean
+  className?: string
+}): ReactElement {
   const { image } = entry
   return (
     <a
       href={entry.href}
       aria-current={entry.current === true ? 'page' : undefined}
-      className="focus-ring flex items-center gap-3 rounded-inset px-2.5 py-2 text-foreground no-underline hover:bg-accent"
+      className={cn(
+        'focus-ring flex items-center gap-3 rounded-inset px-2.5 py-2 text-foreground no-underline hover:bg-accent',
+        sheet && 'min-h-11 px-3',
+        className,
+      )}
     >
-      {thumb && image !== undefined && (
+      {sheet && image !== undefined && (
         <img
           src={image.src}
           alt={image.alt ?? ''}
@@ -132,7 +163,10 @@ function Section({
   return (
     <div className="flex min-w-48 flex-col gap-1">
       {section.title !== undefined && (
-        <p id={id} className="px-2.5 text-xs font-medium text-muted-foreground">
+        <p
+          id={id}
+          className={cn('text-xs font-medium text-muted-foreground', sheet ? 'px-3' : 'px-2.5')}
+        >
           {section.title}
         </p>
       )}
@@ -142,7 +176,7 @@ function Section({
       >
         {section.entries.map((entry) => (
           <li key={entry.href}>
-            {tiles ? <Tile entry={entry} /> : <Row entry={entry} thumb={sheet} />}
+            {tiles ? <Tile entry={entry} /> : <Row entry={entry} sheet={sheet} />}
           </li>
         ))}
       </ul>
@@ -205,6 +239,9 @@ function DesktopItem({ item, id }: { item: SiteNavItem; id: string }): ReactElem
               sheet={false}
             />
           ))}
+          {item.featured !== undefined && (
+            <Tile entry={item.featured} className="w-60 shrink-0 bg-inset p-3" />
+          )}
         </div>
       </div>
     </li>
@@ -221,7 +258,7 @@ function Sheet({ items, menuId }: { items: readonly SiteNavItem[]; menuId: strin
               <a
                 href={item.href}
                 aria-current={item.current === true ? 'page' : undefined}
-                className={cn(LINK, 'px-3 py-2 text-base')}
+                className={cn(LINK, 'flex min-h-11 items-center px-3 text-base')}
               >
                 {item.label}
               </a>
@@ -230,21 +267,32 @@ function Sheet({ items, menuId }: { items: readonly SiteNavItem[]; menuId: strin
         }
         const id = `${menuId}-m${index}`
         return (
-          <li key={item.label} className="flex flex-col gap-1 pt-2">
-            <p id={id} className="px-3 text-xs font-medium text-muted-foreground uppercase">
-              {item.label}
-            </p>
-            <div className="flex flex-col gap-2">
-              {item.menu.map((section, at) => (
-                <Section
-                  key={section.title ?? at}
-                  section={section}
-                  id={`${id}-s${at}`}
-                  sheet
-                  fallbackLabel={id}
+          <li key={item.label}>
+            {/* The native disclosure: no script, and open where the reader's page is inside it. */}
+            <details open={hasCurrent(item)} className="group/menu">
+              <summary className="focus-ring flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-ctrl px-3 text-base text-muted-foreground group-open/menu:text-foreground hover:bg-accent hover:text-foreground [&::-webkit-details-marker]:hidden">
+                <span id={id}>{item.label}</span>
+                <Glyph
+                  name="chevron"
+                  className="size-4 shrink-0 rotate-90 group-open/menu:-rotate-90"
                 />
-              ))}
-            </div>
+              </summary>
+              <div className="flex flex-col gap-2 pt-1 pb-3">
+                {item.menu.map((section, at) => (
+                  <Section
+                    key={section.title ?? at}
+                    section={section}
+                    id={`${id}-s${at}`}
+                    sheet
+                    fallbackLabel={id}
+                  />
+                ))}
+                {item.featured !== undefined && (
+                  // On a phone the panel is a tinted row: a full-width picture would push the links away.
+                  <Row entry={item.featured} sheet className="bg-inset" />
+                )}
+              </div>
+            </details>
           </li>
         )
       })}
@@ -252,14 +300,33 @@ function Sheet({ items, menuId }: { items: readonly SiteNavItem[]; menuId: strin
   )
 }
 
+/** The header's one action as the filled button, in the bar and at the end of the phone menu. */
+function Primary({ link, className }: { link: SiteLink; className?: string }): ReactElement {
+  return (
+    <a
+      href={link.href}
+      aria-current={link.current === true ? 'page' : undefined}
+      data-slot="site-primary"
+      className={cn(
+        'focus-ring inline-flex min-h-9 items-center justify-center rounded-ctrl bg-brand-fill px-3 py-1 text-center text-sm font-medium text-on-brand no-underline hover:bg-brand-fill/90 pointer-coarse:min-h-11',
+        className,
+      )}
+    >
+      {link.label}
+    </a>
+  )
+}
+
 /**
  * The site's top bar: brand, primary items and trailing actions. An item is a link or a menu: a menu
  * opens a panel of link rows and tiles (picture, title, one line) under it, on hover and focus (with a
  * short delay), click and Enter; Escape, a click outside or leaving closes it, and the arrow keys move
- * between the items. The panels are native popovers placed by CSS anchor positioning, so a static
- * page needs no component script; the head script only fills in hover and the arrow keys. The bar is
- * its own container: from the `wide` size the items sit inline, below it one button opens them in a
- * full-height sheet where each menu is a titled section. Every string is a prop.
+ * between the items. A menu's `featured` entry is a panel beside its rows. The panels are native popovers
+ * placed by CSS anchor positioning, so a static page needs no component script; the head script only
+ * fills in hover and the arrow keys. The bar is its own container: from the `wide` size the items sit
+ * inline, below it one button opens them in a full-height sheet where each menu is a disclosure. The
+ * `primary` action stays in the bar at every width and closes the sheet; `announcement` is a strip above
+ * the bar that scrolls away. Every string is a prop.
  *
  * @useWhen a content site (articles, docs, a landing page) needs its top navigation, with or without menus
  * @neverWhen the page lives inside `AppShell` (the shell owns the header)
@@ -285,6 +352,8 @@ function Sheet({ items, menuId }: { items: readonly SiteNavItem[]; menuId: strin
  *   navLabel="Main"
  *   menuLabel="Menu"
  *   actions={<ThemeSwitch label="Color scheme" labels={schemeLabels} />}
+ *   primary={{ href: '/start', label: 'Get started' }}
+ *   announcement={<a href="/changelog">Version 3 is out</a>}
  * />
  */
 export function SiteHeader({
@@ -293,11 +362,15 @@ export function SiteHeader({
   navLabel,
   menuLabel,
   actions,
+  primary,
+  announcement,
   menuId = 'basalt-site-menu',
   className,
 }: SiteHeaderProps): ReactElement {
   const hasMenu = links.some(isMenu)
-  return (
+  // The sheet hangs from the bar wherever the bar is: under the announcement, or stuck to the top.
+  const bar = `--${menuId}-bar`
+  const header = (
     <header
       data-slot="site-header"
       className={cn(
@@ -305,7 +378,7 @@ export function SiteHeader({
         className,
       )}
     >
-      <div className="mx-auto flex h-14 max-w-[80rem] items-center gap-4 px-4 @regular:px-6">
+      <div style={{ anchorName: bar }} className={cn(BLOCK_FRAME, 'flex h-14 items-center gap-4')}>
         <div className="flex shrink-0 items-center gap-2 font-head text-md font-semibold text-foreground [&_a]:no-underline [&_a]:text-inherit">
           {brand}
         </div>
@@ -316,34 +389,57 @@ export function SiteHeader({
             ))}
           </ul>
         </nav>
-        <div className="ms-auto hidden items-center gap-2 @wide:flex">{actions}</div>
-        <button
-          type="button"
-          popoverTarget={menuId}
-          aria-label={menuLabel}
-          className="focus-ring ms-auto inline-flex size-9 items-center justify-center rounded-ctrl text-muted-foreground hover:bg-accent hover:text-foreground @wide:hidden"
-        >
-          <Glyph name="menu" className="size-5" />
-        </button>
+        <div className="ms-auto flex min-w-0 items-center gap-2">
+          <div className="hidden items-center gap-2 @wide:flex">{actions}</div>
+          {primary !== undefined && <Primary link={primary} />}
+          <button
+            type="button"
+            popoverTarget={menuId}
+            aria-label={menuLabel}
+            className="focus-ring inline-flex size-9 shrink-0 items-center justify-center rounded-ctrl text-muted-foreground hover:bg-accent hover:text-foreground pointer-coarse:size-11 @wide:hidden"
+          >
+            <Glyph name="menu" className="size-5" />
+          </button>
+        </div>
       </div>
       <div
         id={menuId}
         popover="auto"
         data-slot="site-menu"
+        style={{ positionAnchor: bar }}
         className={cn(
-          'inset-x-0 top-14 bottom-auto m-0 w-full overflow-y-auto border-b border-border bg-background p-3 text-foreground shadow-raised',
-          hasMenu ? 'h-[calc(100dvh-3.5rem)]' : 'max-h-[calc(100dvh-3.5rem)]',
+          'inset-x-0 top-14 m-0 w-full overflow-hidden border-b border-border bg-background p-0 text-foreground shadow-raised open:flex open:flex-col',
+          'supports-[anchor-name:--a]:top-[anchor(bottom)]',
+          hasMenu ? 'bottom-0 h-auto' : 'bottom-auto max-h-[calc(100dvh-3.5rem)]',
         )}
       >
-        <nav aria-label={navLabel}>
+        <nav aria-label={navLabel} className="min-h-0 flex-1 overflow-y-auto p-3">
           <Sheet items={links} menuId={menuId} />
         </nav>
-        {actions !== undefined && (
-          <div className="mt-3 flex items-center gap-2 border-t border-border px-3 pt-3">
-            {actions}
+        {(actions !== undefined || primary !== undefined) && (
+          <div className="flex shrink-0 flex-col gap-3 border-t border-border p-3">
+            {actions !== undefined && (
+              <div className="flex items-center gap-3 px-3 [&_:is(a,button)]:min-h-11 [&_a]:inline-flex [&_a]:items-center [&_button]:min-w-11">
+                {actions}
+              </div>
+            )}
+            {primary !== undefined && <Primary link={primary} className="min-h-11 w-full" />}
           </div>
         )}
       </div>
     </header>
+  )
+  if (announcement === undefined) return header
+  return (
+    <>
+      <div
+        data-slot="site-announcement"
+        // Without anchor positioning the sheet sits under a bar at the top, so the strip steps aside for it.
+        className="@container border-b border-border bg-inset text-sm text-foreground not-supports-[anchor-name:--a]:[&:has(+header_[data-slot=site-menu]:popover-open)]:hidden"
+      >
+        <div className={cn(BLOCK_FRAME, 'py-2')}>{announcement}</div>
+      </div>
+      {header}
+    </>
   )
 }
