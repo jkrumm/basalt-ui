@@ -20,14 +20,16 @@ export function sheetsOf(code: string): string[] {
 }
 
 const SCRIPT_ID = /\.[cm]?[jt]sx?$/
-const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
+export const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 
 /** An app module's import of the package or one of its subpaths. */
 const importsPackage = (code: string, name: string): boolean =>
-  new RegExp(`(?:\\bfrom\\s*|\\bimport\\s*\\(?\\s*)(['"])${escape(name)}(?:/[^'"]*)?\\1`).test(code)
+  new RegExp(
+    `(?:\\bfrom\\s*|\\bimport\\s*\\(?\\s*)(['"])${escapeRegExp(name)}(?:/[^'"]*)?\\1`,
+  ).test(code)
 
 const importsSheet = (code: string, sheet: string): boolean =>
-  new RegExp(`['"]${escape(sheet)}(?:\\?[^'"]*)?['"]`).test(code)
+  new RegExp(`['"]${escapeRegExp(sheet)}(?:\\?[^'"]*)?['"]`).test(code)
 
 /** The app module's code with the sheets of the packages it imports, or null when it needs none. */
 export function withInstalledSheets(
