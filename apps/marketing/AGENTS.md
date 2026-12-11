@@ -1,7 +1,7 @@
 # apps/marketing — basalt-ui.com
 
 basalt's own site, and the proof of the `site` profile: Astro 7 pages built from `basalt-ui/static`
-parts, rendered to HTML with no client JavaScript (`/` alone adds two `client:visible` islands). FPP and the owner's other content sites copy what
+parts, rendered to HTML with no client JavaScript (the pages with islands, `/` among them, say so in `src/AGENTS.md`). FPP and the owner's other content sites copy what
 works here, so a shortcut taken on this site becomes theirs. Root `AGENTS.md` holds the repo rules
 (Bun, oxlint, oxfmt, commits); this file adds what only this app needs.
 
