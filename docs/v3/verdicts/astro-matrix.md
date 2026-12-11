@@ -52,9 +52,9 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | kanban-card | KanbanCard | clean | client:visible | 104.0 kB | 32.8 kB | 46.3 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 32.8 kB further (client:idle above the fold). |
 | row-list | RowList | clean | client:visible | 114.9 kB | 43.7 kB | 46.3 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 43.7 kB further (client:idle above the fold). |
 | step-rail | StepRail | clean | no directive | 82.6 kB | 11.4 kB | 46.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: bars scaled to the longest step are drawn at rest; it never animates. |
-| lines | Lines | differs | client:visible | 210.3 kB | 139.1 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| bars | Bars | differs | client:visible | 210.2 kB | 139.0 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| cartesian-chart | CartesianChart | differs | client:visible | 210.2 kB | 139.0 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 139.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| lines | Lines | differs | client:visible | 211.4 kB | 140.2 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 140.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| bars | Bars | differs | client:visible | 211.3 kB | 140.1 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 140.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| cartesian-chart | CartesianChart | differs | client:visible | 211.3 kB | 140.1 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 140.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | chart-card | ChartCard | differs | client:visible | 235.9 kB | 164.7 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 164.7 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | heatmap | Heatmap | differs | client:visible | 202.4 kB | 131.2 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 131.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | interval-track | IntervalTrack | differs | client:visible | 204.2 kB | 133.0 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 133.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
@@ -132,9 +132,9 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 
 | Kind | Static picture | Hover on top |
 |-|-|-|
-| lines | correct at the declared width only | client:visible, up to 139.1 kB further |
-| bars | correct at the declared width only | client:visible, up to 139.0 kB further |
-| cartesian-chart | correct at the declared width only | client:visible, up to 139.0 kB further |
+| lines | correct at the declared width only | client:visible, up to 140.2 kB further |
+| bars | correct at the declared width only | client:visible, up to 140.1 kB further |
+| cartesian-chart | correct at the declared width only | client:visible, up to 140.1 kB further |
 | chart-card | correct at the declared width only | client:visible, up to 164.7 kB further |
 | heatmap | correct at the declared width only | client:visible, up to 131.2 kB further |
 | interval-track | correct at the declared width only | client:visible, up to 133.0 kB further |
@@ -178,9 +178,9 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - kanban-card: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - row-list: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - step-rail: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
-- lines: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
-- bars: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
-- cartesian-chart: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
+- lines: SiteLink and SiteCodeBlock pass data-* keys through the shared pickDataAttributes seam (Issue 6982): about 90 B gzip more on each chart kind's page family, on top of master's chart-card raise
+- bars: SiteLink and SiteCodeBlock pass data-* keys through the shared pickDataAttributes seam (Issue 6982): about 90 B gzip more on each chart kind's page family, on top of master's chart-card raise
+- cartesian-chart: SiteLink and SiteCodeBlock pass data-* keys through the shared pickDataAttributes seam (Issue 6982): about 90 B gzip more on each chart kind's page family, on top of master's chart-card raise
 - chart-card: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet; Issue 6980: the swatch-picker playground page regroups shared chunks that chart-card loads (about 57 B)
 - heatmap: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - interval-track: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
