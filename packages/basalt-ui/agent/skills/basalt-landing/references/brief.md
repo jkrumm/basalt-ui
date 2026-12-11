@@ -1,4 +1,4 @@
-The brief decides what the page says before anything is drawn. It goes under `## Brief` in `docs/design/landing.md` as a table of the fields below, every row filled (the example at the end).
+The brief decides what the page says before anything is drawn. It goes under `## Brief` in the page's record (`docs/design/landing.md` for the home page) as a table of the fields below, every row filled (the example at the end).
 
 ## Fields
 

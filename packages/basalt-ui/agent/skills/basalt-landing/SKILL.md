@@ -4,9 +4,9 @@ description: Build a page that sells on a basalt-ui site (a landing, product, fe
 when_to_use: Writing or reworking a landing page, product page, homepage, hero, headline or page copy on a basalt-ui site, or a page that is correct and says nothing. Not for an article, guide or docs page (basalt-site) or a page inside an app.
 ---
 
-A page that sells is judged by what a stranger understands in five seconds and whether they see the product working. The default an agent writes is the block list in order: header, hero, three cards, questions, call to action. It is correct and it says nothing, so this skill puts four phases in front of the build. `basalt-site` keeps the setup, the islands, the head and its Verify steps; this skill decides what the page says and shows.
+A page that sells is judged by what a stranger understands in five seconds and whether they see the product working. The default an agent writes is the block list in order: header, hero, three cards, questions, call to action. It is correct and it says nothing, so this skill puts three phases in front of the build. `basalt-site` keeps the setup, the islands, the head and its Verify steps; this skill decides what the page says and shows.
 
-Each phase leaves its section in `docs/design/landing.md` (one file per page that sells: `docs/design/landing-<slug>.md`), so a reviewer can see which phase failed. Start a phase only when the section before it is filled. When a phase sends you to a reference, read the whole reference first.
+Each phase leaves its section in the page's record, so a reviewer can see which phase failed: `docs/design/landing.md` for the home page, `docs/design/landing-<slug>.md` for any other page that sells, one file per page. Start a phase only when the section before it is filled. When a phase sends you to a reference, read the whole reference first.
 
 ## Posture
 
@@ -34,7 +34,7 @@ Read `references/critique.md`. Shoot the built page with `basalt-ui shot --landi
 
 ## Done when
 
-- `docs/design/landing.md` holds a filled brief, three concepts with the choice, the copy and one line per critique round.
+- The page's record holds a filled brief, three concepts with the choice, the copy and one line per critique round.
 - The last round scores 80 or more with no gate hit, and four of five fresh agents pass the five-second test. After four rounds under 80, report the score, the lowest axis and what the product lacks to reach it (a capture, a proof object), never a fifth round.
 - The `basalt-site` Verify steps pass.
 

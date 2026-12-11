@@ -1,4 +1,4 @@
-The concept forces a choice before the build. Without it the page is the first idea, and the first idea is everyone's. It goes under `## Concept` in `docs/design/landing.md`.
+The concept forces a choice before the build. Without it the page is the first idea, and the first idea is everyone's. It goes under `## Concept` in the page's record (`docs/design/landing.md` for the home page).
 
 ## Three theses
 

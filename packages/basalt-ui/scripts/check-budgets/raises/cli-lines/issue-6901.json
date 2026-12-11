@@ -1,5 +1,5 @@
 {
-  "by": 5,
-  "consumer": "every site install's agent (plan row land-skill-landing, apps/marketing first): sync places the basalt-landing skill for a site root only, and a mixed install's block names it beside /basalt-site (cli/sync/render.ts SITE_AGENT_SET, SITE_ONLY, withSiteSkill)",
+  "by": 3,
+  "consumer": "every site install's agent (plan row land-skill-landing, apps/marketing first): sync places the basalt-landing skill for a site root only, and a mixed install's block names it beside /basalt-site (cli/sync/render.ts SITE_AGENT_SET and withSiteSkill)",
   "repo": "basalt-ui"
 }

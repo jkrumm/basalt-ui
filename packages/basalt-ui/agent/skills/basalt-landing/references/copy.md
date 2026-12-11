@@ -1,4 +1,4 @@
-Words are written and cut before layout, because a layout built first gets filler to fit its boxes. They go under `## Copy` in `docs/design/landing.md`, then into the site's words module (`src/lib/site.ts` or the modules manifest `wordModules` names), never into the page.
+Words are written and cut before layout, because a layout built first gets filler to fit its boxes. They go under `## Copy` in the page's record, then into the site's words module (`src/lib/site.ts` or the modules manifest `wordModules` names), never into the page.
 
 ## Lengths
 

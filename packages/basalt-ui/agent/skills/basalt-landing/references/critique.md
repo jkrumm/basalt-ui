@@ -11,7 +11,7 @@ Shoot every page that sells into a fresh folder per round, after `bun run build`
 Each route named by `--landing` gets `_fold` crops (1440x900 and 390x844, light and dark) and `_page` full-page shots. The next round is `shots-2`; `--out` must not exist yet. Then:
 
 1. **Five-second test.** Start five fresh agents (Claude Code: the Agent tool; OpenCode: a `general` subagent through the task tool). Give each only the four `_fold` crops of one route, no brief and no source, and ask: what is it, for whom, what is different, what do I click. Compare each answer with the brief. The page passes at four of five right on all four questions.
-2. **Review.** Hand the round to the `basalt-site-reviewer` subagent with the path of `docs/design/landing.md` as the brief, and the previous round's `last.json` from round two on. It scores each landing route out of 100 by the landing rubric and names every gate hit.
+2. **Review.** Hand the round to the `basalt-site-reviewer` subagent with the path of the page's record (`docs/design/landing.md` for the home page) as the brief, and the previous round's `last.json` from round two on. It scores each landing route out of 100 by the landing rubric and names every gate hit.
 3. **Fix** the gates first, then the lowest axis; a five-second miss is a Message fix (headline, subline, first-screen picture). Change what the reviewer cited, nothing beside it.
 
 Where the harness has no subagents, say "reviewer not run" in the report and stop at the build; an inline score of your own counts as 0.
@@ -32,4 +32,4 @@ Only when two or more variants are built:
 
 ## Record
 
-Under `## Critique`, one line per round: the shot folder, the score per axis, gates hit, the five-second result (for example 4/5), and what changed for the next round.
+Under `## Critique` in the page's record, one line per round: the shot folder, the score per axis, gates hit, the five-second result (for example 4/5), and what changed for the next round.

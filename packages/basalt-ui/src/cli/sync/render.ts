@@ -53,7 +53,7 @@ export function ruleRoots(manifest: Manifest): string[] {
 /**
  * Which shipped agent files a profile receives, by name: a rule's file stem, a skill's directory, a
  * subagent's file stem. A `site` root is a content site on Astro: the tokens law, its own rule and
- * its own skill, and nothing about the app frame, the router, charts or tables it does not build. Every
+ * its own skills, and nothing about the app frame, the router, charts or tables it does not build. Every
  * profile from `bridge` up takes every file but the site ones; `tokens` takes none.
  */
 export const SITE_AGENT_SET: ReadonlySet<string> = new Set([
@@ -63,11 +63,9 @@ export const SITE_AGENT_SET: ReadonlySet<string> = new Set([
   'basalt-site-reviewer',
 ])
 /** The files only a site takes: the app reviewer is the app's, this one scores by the content rubric. */
-const SITE_ONLY: ReadonlySet<string> = new Set([
-  'basalt-site',
-  'basalt-landing',
-  'basalt-site-reviewer',
-])
+const SITE_ONLY: ReadonlySet<string> = new Set(
+  [...SITE_AGENT_SET].filter((stem) => stem !== 'basalt-tokens'),
+)
 
 /** Whether a root of `profile` receives the shipped agent file named `stem`. */
 export function placesAgentFile(profile: Profile, stem: string): boolean {
