@@ -1,10 +1,12 @@
-title: "A landing rubric that rewards selling, and first-screen shots for it"
+title: 'A landing rubric that rewards selling, and first-screen shots for it'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 90
+issue: 6848
+outcome: done
 facts:
   why: |-
     packages/basalt-ui/agent/reviewer/rubric-site.md:73 scores 100 minus defects: a page that says nothing and breaks nothing scores 100, and nothing asks for a promise, proof or an action.
