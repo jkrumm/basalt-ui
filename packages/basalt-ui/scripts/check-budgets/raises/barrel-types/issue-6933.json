@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "consumer": "basalt-ui.com: `BasaltCrawlOptions` from `basalt-ui/astro`, the type of the `crawl` option its astro.config passes (Issue 6933)",
+  "repo": "basalt-ui"
+}
