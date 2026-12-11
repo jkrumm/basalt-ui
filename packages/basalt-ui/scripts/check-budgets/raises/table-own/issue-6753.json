@@ -1,0 +1,5 @@
+{
+  "by": 7,
+  "consumer": "basalt-ui table (Issue 6753): the derived sheet title reads the identity cell through shownText, 7 B gz over the ceiling (269306 B measured)",
+  "repo": "basalt-ui"
+}
