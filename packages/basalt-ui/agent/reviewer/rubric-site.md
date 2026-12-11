@@ -11,7 +11,7 @@ The review is valid only when the scorer did not write the pages. A builder that
 A shot out dir (the `out` named by `.basalt/last-shot.json`, else `.basalt/shots`) and optionally the previous round's `last.json` (diff mode).
 
 - `board.html`, `png/*.png` — every crop, labelled by anchor, scheme, viewport and state. An anchor is a page's article, a section outside an article, or a landing block, named `article-1`, `section-2`, `site-hero-1`. Each has a contact sheet (`sheet`) and each route a full-page shot (`_page`).
-- `metrics.json` — per anchor: `padding`, `gap`, `radius`, `nested`, `emptyRatio`, `small`, `overlaps`, `sheet`; `pages[]` (`overflowX`); `scale`, `scaleError`; `viewports`; `shots[]` with each file's `status`; `rubric: "content"`. `fontSizes` is read but no cap applies: prose sets its own ladder.
+- `metrics.json` — per anchor: `padding`, `gap`, `radius`, `nested`, `emptyRatio`, `small`, `overlaps`, `sheet`; `pages[]` (`overflowX`, `cutFigures`); `scale`, `scaleError`; `viewports`; `shots[]` with each file's `status`; `rubric: "content"`. `fontSizes` is read but no cap applies: prose sets its own ladder.
 - `detect.json`, only if present: the deterministic findings. Cite each at its own severity as `metrics.json <anchor>` and do not re-derive it. On a content round it reports no type-size or empty-region finding, nor a radius step inside wider padding.
 
 A shot with status `not-declared`, `absent` or `skipped` is not a defect: a content page has no data states, and mobile has no hover. A hidden `rest` anchor is an `error` shot, a defect.
@@ -35,7 +35,7 @@ Score per anchor, then one line per page for the page items. One failed item fai
 3. A short page ends where its content ends: a void beneath the content that the page shot shows as an unfinished layout fails; a short tag or list page does not.
 4. One edge per surface, no accent on chrome, no colored edge stripe down a callout or card. A callout is told by its label and its icon, not only by color.
 5. Nothing is told apart only by color, judged from the crops in both schemes (contrast is axe's).
-6. Nothing overflows or hides a value at 1800 or at 390. **[measured]** `overlaps`, `small` and a page `overflowX` above 0 fail. A code block or table wider than the column scrolls inside its own box at 390 and the page itself does not: that is not a clip. Text in a closed `details` is not overlap. **[mobile]** a control on a code block (copy) never covers its first line.
+6. Nothing overflows or hides a value at 1800 or at 390. **[measured]** `overlaps`, `small`, `overflowX` and `cutFigures` fail. A code block or table wider than the column scrolls inside its own box at 390, not the page: not a clip. Text in a closed `details` is not overlap. **[mobile]** a control on a code block (copy) never covers its first line.
 7. Links, nav entries and controls show a focus ring (the 2 px outline) in the focus crop; a link is told from body text by more than color.
 8. A rule between sections is at most the hairline token, faint in both schemes.
 

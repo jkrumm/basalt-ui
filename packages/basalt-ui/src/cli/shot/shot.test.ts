@@ -621,6 +621,14 @@ describe('capture() with a fake browser', () => {
     expect(different.shots.some((s) => s.ignored)).toBe(false)
   })
 
+  test('a cut figure the facts hold is written on every page reading', async () => {
+    const cut = [{ anchor: 'card', name: 'API', text: 'Up' }]
+    const out = await capture(
+      input(scriptedBrowser(pageOf({ evaluate: evaluating(() => facts({ cut })) }))),
+    )
+    expect(out.pages?.map((p) => p.cutFigures)).toEqual([cut, cut, cut, cut])
+  })
+
   test('a page wider than its viewport is recorded per scheme × viewport', async () => {
     const out = await capture(
       input(scriptedBrowser(pageOf({ evaluate: evaluating(() => facts({ overflowX: 12 })) }))),
