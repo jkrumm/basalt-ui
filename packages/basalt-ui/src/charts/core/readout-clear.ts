@@ -21,10 +21,20 @@ export type ReadoutFocus = {
     readonly x: number
     readonly y: number
     readonly xValue: ChartValue
-    /** The focused datum's y (the engine's `FocusItem.yValue`): the value the y chip prints. */
+    /** The focused datum's own y (the engine's `FocusItem.yValue`). */
     readonly yValue?: ChartValue
+    /** The engine's `FocusItem.yInterval` and `y2Value`: a difference interval's y chip prints its `y2Value`, its end. */
+    readonly yInterval?: 'range' | 'difference'
+    readonly y2Value?: ChartValue
   }
 } | null
+
+/** The y value the engine's y chip prints: a difference interval's end (`y2Value`), else the datum's `yValue`. */
+function chipYValue(point: NonNullable<ReadoutFocus>['primary']): ChartValue | undefined {
+  return point.yInterval === 'difference' && point.y2Value !== undefined
+    ? point.y2Value
+    : point.yValue
+}
 
 /** Where a value sits along its axis: 0 at the plot's left (x) or bottom (y) edge, 1 at the far edge; `null` when unknown. */
 export type EdgeShare = (value: ChartValue) => number | null
@@ -179,7 +189,7 @@ export function xTickOpacity(opts: {
     // The chip prints the name its own tick prints, though it stands where the pointer is (over the bar of a
     // group, not its band's centre): that tick gives way, so the name is on screen once.
     if (repeats && sameValue(value, xValue) && tick.text(value) === text) return 0
-    const { yValue } = focus.primary
+    const yValue = chipYValue(focus.primary)
     if (corner === undefined || typeof yValue !== 'number') return 1
     const share = corner.x(value)
     if (share === null || !atFloor(corner, yValue, Y_CHIP_REACH)) return 1

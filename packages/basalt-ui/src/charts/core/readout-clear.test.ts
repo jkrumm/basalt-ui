@@ -142,3 +142,54 @@ describe('a label inside the plot is blanked by its own row, not its line', () =
     expect(inside({ value: 100, position: row - 40, focus: f })).toBe(1)
   })
 })
+
+describe("the y chip blanks by the value it prints: a difference interval's end", () => {
+  const printed: ChartValue[] = []
+  const stacked: Corner = {
+    ...corner,
+    inside: true,
+    yText: (value) => {
+      printed.push(value)
+      return String(value)
+    },
+  }
+  const blank = xTickOpacity({
+    tick: { text: () => '00:00', anchor: () => 'middle', dx: () => undefined },
+    readoutText: String,
+    fontSize: 11,
+    width: 400,
+    corner: stacked,
+  })
+  // An outer stack segment: its own value is 40, its top ends at 2, where the y chip stands on the floor.
+  const outer: ReadoutFocus = {
+    primary: {
+      x: 260,
+      y: 100 - 2 / 4,
+      xValue: 60,
+      yValue: 40,
+      yInterval: 'difference',
+      y2Value: 2,
+    },
+  }
+  test('the end at the floor blanks the first tick, measured as the chip prints it', () => {
+    expect(blank({ value: 0, position: 10, focus: outer })).toBe(0)
+    expect(printed.at(-1)).toBe(2)
+  })
+  test('a raw value at the floor whose chip end is higher keeps the tick', () =>
+    expect(
+      blank({
+        value: 0,
+        position: 10,
+        focus: {
+          primary: {
+            x: 260,
+            y: 100 - 40 / 4,
+            xValue: 60,
+            yValue: 2,
+            yInterval: 'difference',
+            y2Value: 40,
+          },
+        },
+      }),
+    ).toBe(1))
+})

@@ -1,0 +1,5 @@
+{
+  "by": 27,
+  "consumer": "basalt-ui's own stacked Bars chart: the x tick under a focused outer segment's y chip is blanked by the value the chip prints (Issue 6731, 187109 B gz measured)",
+  "repo": "basalt-ui"
+}
