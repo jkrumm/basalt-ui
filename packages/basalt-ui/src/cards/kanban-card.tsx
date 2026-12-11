@@ -191,7 +191,7 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' }): ReactElement {
  *
  * `move` is required, so no card exists without the non-drag path (WCAG 2.5.7): the menu offers
  * Move up and Move down where `index` allows and one move per other column, and calls `onMove`
- * with the `Move` a drop produces. `'static'` is a read-only board. `Board` draws the columns and
+ * with the `Move` a drop produces. `move.sorted` leaves Move up and Move down out. `'static'` is a read-only board. `Board` draws the columns and
  * owns the drag (through the `DragLike` port); `dragging` dims the source card. The menu loads on
  * first intent.
  *

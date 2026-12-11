@@ -180,6 +180,7 @@ export const de: BasaltMessages = {
   'kanban.actionFor': (_f, action, title) => `${action}: ${title}`,
   'kanban.moved': (_f, title, column, position, of) =>
     `${title} nach „${column}“ verschoben, Position ${position} von ${of}`,
+  'kanban.movedTo': (_f, title, column) => `${title} nach „${column}“ verschoben`,
   'kanban.empty': 'Keine Karten',
 
   // sortable

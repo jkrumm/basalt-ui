@@ -175,6 +175,7 @@ export const zhHans: BasaltMessages = {
   'kanban.actionFor': (_f, action, title) => `${action}：${title}`,
   'kanban.moved': (_f, title, column, position, of) =>
     `“${title}”已移至“${column}”，第 ${position} 位，共 ${of} 位`,
+  'kanban.movedTo': (_f, title, column) => `“${title}”已移至“${column}”`,
   'kanban.empty': '没有卡片',
 
   // sortable

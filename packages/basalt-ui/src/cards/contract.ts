@@ -222,6 +222,8 @@ export type KanbanCardProps<C extends string> = {
         column: ColumnRef<C>
         index: number
         columns: readonly ColumnRef<C>[]
+        /** The app keeps the column's cards sorted: the menu offers no Move up or Move down. */
+        sorted?: boolean
         onMove: (m: Move<C>) => void
         dragging?: boolean
       }

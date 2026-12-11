@@ -12,7 +12,8 @@ export type KanbanMessages = Record<'kanban.moveUp' | 'kanban.moveDown' | 'kanba
   Record<
     'kanban.moved',
     (f: Format, title: string, column: string, position: number, of: number) => string
-  >
+  > &
+  Record<'kanban.movedTo', (f: Format, title: string, column: string) => string>
 
 export const kanban = {
   'kanban.moveUp': 'Move up',
@@ -21,5 +22,6 @@ export const kanban = {
   'kanban.actionFor': (_f, action, title) => `${action}: ${title}`,
   'kanban.moved': (_f, title, column, position, of) =>
     `${title} moved to ${column}, position ${position} of ${of}`,
+  'kanban.movedTo': (_f, title, column) => `${title} moved to ${column}`,
   'kanban.empty': 'No cards',
 } satisfies Partial<BasaltMessages>

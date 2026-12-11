@@ -9,7 +9,8 @@
  *   its global and once overriding it;
  * - `ch-fold`: a page-bar home whose fold opens a popover holding the same controls;
  * - `ch-custom`: a `filterSlot.custom` control, counted in `window.basaltEscapes`;
- * - `bar-lone`: a real `PageBar` with three view tabs and one enum filter.
+ * - `bar-lone`: a real `PageBar` with three view tabs and one enum filter;
+ * - `bar-layout`: a real `PageBar` with a Board or List layout toggle.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement, ReactNode } from 'react'
@@ -167,6 +168,13 @@ const tagHandle = memoryHandle('bar.tag', 'all', {
   ],
 })
 
+const layoutHandle = memoryHandle<string>('bar.layout', 'board', { kind: 'enum' })
+const Square = ({ className }: { className?: string }): ReactElement => (
+  <svg viewBox="0 0 16 16" className={className} fill="currentColor" aria-hidden="true">
+    <rect x="3" y="3" width="10" height="10" />
+  </svg>
+)
+
 function Fixture(): ReactElement {
   return (
     <main lang="en" className="flex flex-col gap-4 p-4 text-foreground">
@@ -196,6 +204,20 @@ function Fixture(): ReactElement {
           <PageBar
             tabs={{ state: viewHandle, label: 'Views' }}
             controls={filterSlot([spec(tagHandle, 'Department')])}
+          />
+        </Page>
+      </div>
+      <div data-testid="bar-layout">
+        <Page>
+          <PageBar
+            layout={{
+              state: layoutHandle,
+              label: 'View',
+              options: [
+                { value: 'board', label: 'Board', icon: Square },
+                { value: 'list', label: 'List', icon: Square },
+              ],
+            }}
           />
         </Page>
       </div>

@@ -17,13 +17,14 @@ something else moves the items (a server, a pipeline), `move="static"` draws a r
 no drag, no move in a menu and no `onMove`. A card held near the edge of the board, of a column or of the window scrolls it. While a card is dragged it stays in place at 40 %, a tilted copy follows the pointer, the
 column under it takes a brand border and a line marks the slot. Each move is said in a polite
 live region and focus goes back to the moved card's menu. From the regular container tier the
-columns share the board's width, each 12 to 18 rem; where they still do not fit they scroll
-sideways in one region whose clipped edge fades. Below the regular tier only `active` shows.
+columns share the board's width, each 12 to 18 rem (11 from five columns on); where they still
+do not fit they scroll sideways in one region whose clipped edge fades. Below the regular tier only `active` shows.
 With `rows` and `rowOf` it draws swimlanes: the column headers once, then per row a header that
 folds it and a cell per column. A card's menu, its drag and `index` stay inside its own row and
 cell. `virtual` is not combined with `rows`. With `layout="matrix"` and `axes` the four columns
 are a two by two grid: each cell scrolls inside its own height, the axis labels sit above and
-left of the grid, and nothing scrolls sideways.
+left of the grid, and nothing scrolls sideways. `sorted` says the app orders every cell: a card's
+menu lists column moves only, a drop inside its own column does nothing and no slot line is drawn.
 
 ## Signature
 
@@ -41,9 +42,10 @@ Board<C extends string, T extends { id: string; title: string; }>(props: BoardPr
   rows?: readonly { id: string; label: string; }[]  // Swimlanes, in order, under one strip of column headers: each row has a header that folds it and one cell per column
   rowOf?: (item: T) => string  // The id of the row a card sits in; a card whose row is not listed is not drawn
   move?: "static"  // A read-only board: no drag, no move in a card's menu, no `onMove`
-  card: (item: T, move: { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; onMove: (m: Move<C>) => void; dragging?: boolean; }) => ReactElement | (item: T, move: "static") => ReactElement  // One card: a `KanbanCard` given `move` as it is, so its menu is the keyboard path
+  card: (item: T, move: { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; sorted?: boolean; onMove: (m: Move<C>) => void; dragging?: boolean; }) => ReactElement | (item: T, move: "static") => ReactElement  // One card: a `KanbanCard` given `move` as it is, so its menu is the keyboard path
   onMove?: (move: Move<C>) => void  // Every finished move, by drop or by menu: `index` is the card's final index in `to`
   drag?: DragLike  // The drag engine: `drag` from `basalt-ui/ui/sortable-list`
+  sorted?: boolean  // The app keeps every cell in its own order (a date, a priority): a card moves between columns only
 ```
 
 `BoardProps`, `ColumnRef`, `Move`, `Tone` import from `basalt-ui/cards`: `import type { BoardProps, ColumnRef, Move, Tone } from 'basalt-ui/cards'`.
