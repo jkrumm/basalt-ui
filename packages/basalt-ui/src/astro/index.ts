@@ -25,6 +25,8 @@ import { SOURCES_PATH } from '../vite/sources'
 import { withTableSheet } from '../vite/table-sheet'
 import type { SiteMdxLabels } from '../static/mdx'
 import { injectPageScripts, removeUnusedBundles } from './build'
+import { writeCrawlFiles } from './crawl'
+import type { BasaltCrawlOptions, CrawlBuild } from './crawl'
 import { deadIslandMessage, deadIslands } from './islands'
 import { wireNotes } from './notes'
 import type { MarkdownConfig } from './notes'
@@ -33,6 +35,7 @@ import { SPECULATION_HEADER, speculationRules, SPECULATION_RULES_FILE } from './
 
 export { ASTRO_PARTS } from './parts'
 export { basaltShiki } from './shiki'
+export type { BasaltCrawlOptions } from './crawl'
 export type { BasaltShikiConfig } from './shiki'
 export type { SiteHeadAuthor, SiteHeadProps } from './head'
 export type { AstroPart } from './parts'
@@ -41,7 +44,14 @@ export type { IslandMessages } from './mdx/messages'
 /** The slice of Astro's `astro:config:setup` hook this integration calls; typed here so basalt needs no `astro` dependency. */
 export type AstroSetupHook = (options: {
   command?: string
-  config: { root: URL; adapter?: unknown; markdown?: MarkdownConfig }
+  config: {
+    root: URL
+    adapter?: unknown
+    markdown?: MarkdownConfig
+    site?: string
+    base?: string
+    integrations?: readonly { name: string }[]
+  }
   updateConfig: (config: Record<string, unknown>) => unknown
   injectScript: (stage: 'head-inline' | 'page-ssr', content: string) => void
   addClientDirective: (directive: { name: string; entrypoint: string }) => void
@@ -91,6 +101,11 @@ export type BasaltAstroOptions = {
    * header the host must send with each document. Prefetch only, never prerender. Default `false`: a host opts in.
    */
   speculation?: 'prefetch' | false
+  /**
+   * Write what crawlers and coding agents read into the built site: `robots.txt` (every known crawler
+   * allowed), `llms.txt` and a Markdown twin per content page. Needs `site` in `astro.config`. Default off.
+   */
+  crawl?: BasaltCrawlOptions
 }
 
 /** The css token sheets the nearest `.basalt/manifest.json` at or above `root` records, absolute. */
@@ -188,6 +203,7 @@ const INTERACTION_ENTRYPOINT = fileURLToPath(new URL('./interaction.client.js', 
 export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegration {
   // A static build writes each page's listeners itself; anything else keeps them in every head.
   let perPage = false
+  let project: Pick<CrawlBuild, 'root' | 'site' | 'base' | 'sitemap'> | undefined
   return {
     name: 'basalt-ui',
     hooks: {
@@ -199,6 +215,15 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
         addClientDirective,
       }) => {
         perPage = command === 'build' && (config.adapter === undefined || config.adapter === null)
+        // Starlight adds the sitemap itself, after this hook.
+        project = {
+          root: fileURLToPath(config.root),
+          site: config.site,
+          base: config.base,
+          sitemap: (config.integrations ?? []).some((i) =>
+            ['@astrojs/sitemap', '@astrojs/starlight'].includes(i.name),
+          ),
+        }
         const tailwind = await fromSite<{ default: () => unknown }>(
           config.root,
           '@tailwindcss/vite',
@@ -241,6 +266,10 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
         if (options.speculation === 'prefetch') {
           writeFileSync(join(out, SPECULATION_RULES_FILE), speculationRules())
           logger.info(SPECULATION_HEADER)
+        }
+        if (options.crawl !== undefined && project !== undefined) {
+          const written = writeCrawlFiles({ ...project, options: options.crawl, outDir: out })
+          logger.info(`crawl: ${written.length} files (robots.txt, llms.txt, Markdown twins)`)
         }
         if (!perPage) return
         injectPageScripts(out, options.scheme)
