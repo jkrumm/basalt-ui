@@ -1,0 +1,5 @@
+{
+  "by": 2,
+  "consumer": "Issue 6891: `shot` names a SiteSplit (site-split) and a SiteStory (site-story) block by its data-slot, not a bare section-N (cli/shot/types.ts SITE_ANCHORS, +2 lines). Consumer: basalt-ui.com landing pages, whose split and story blocks were anchored as section-N and could not be told apart in a review.",
+  "repo": "basalt-ui"
+}
