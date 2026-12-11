@@ -1135,6 +1135,20 @@ describe('siteScript', () => {
     }
   }
 
+  test('a click over an unreadable stored value replaces it, as setAppearance does', () => {
+    const reset = (): void => {
+      localStorage.setItem(APPEARANCE_KEY, '{not json')
+      document.documentElement.removeAttribute('data-accent')
+    }
+    reset()
+    accentClick('violet')
+    const viaScript = accentState()
+    reset()
+    setAppearance({ accent: 'violet' })
+    expect(viaScript).toEqual(accentState())
+    setAppearance({ accent: null })
+  })
+
   test('a switch with persist={false} applies the accent and stores nothing', () => {
     localStorage.clear()
     accentClick('violet', 1)

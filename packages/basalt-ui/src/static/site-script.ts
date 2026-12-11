@@ -29,7 +29,7 @@ const ALL_PARTS: readonly SiteScriptPart[] = ['scheme', 'accent', 'copy', 'tabs'
  * copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, and a followed link closes its menu. `basaltAstro()`
  * inlines it, after `themeScript()` with the same scheme options, into each built page that renders one of
  * those parts, with only the duties that page renders (`parts`, all five by default); a page with none ships
- * `themeScript()` alone. The dev server and a site with an adapter inline all four on every page.
+ * `themeScript()` alone. The dev server and a site with an adapter inline all five on every page.
  * A unit test holds it and `themeScript()` to about 2 kB gzip together.
  * A TanStack Start or Vite content site inlines `themeScript()` then `siteScript()` in its head with the same scheme options.
  *
@@ -93,9 +93,9 @@ export function siteScript(
         `var ac=t.closest("[data-basalt-accent]");if(ac){var w=ac.getAttribute("data-basalt-accent");`,
         `if(w==="default")r.removeAttribute("data-accent");else r.setAttribute("data-accent",w);`,
         // the `setAppearance` contract: the accent merged into the stored object, the key gone when it is empty
-        `if(!ac.closest("[data-persist]"))try{var m=JSON.parse(localStorage.getItem(${JSON.stringify(APPEARANCE_KEY)}));if(!m||typeof m!=="object")m={};`,
+        `if(!ac.closest("[data-persist]")){var m;try{m=JSON.parse(localStorage.getItem(${JSON.stringify(APPEARANCE_KEY)}))}catch(x){}if(!m||typeof m!=="object")m={};try{`,
         `if(w==="default")delete m.accent;else m.accent=w;`,
-        `if(Object.keys(m).length)localStorage.setItem(${JSON.stringify(APPEARANCE_KEY)},JSON.stringify(m));else localStorage.removeItem(${JSON.stringify(APPEARANCE_KEY)})}catch(x){}sa();return}`,
+        `if(Object.keys(m).length)localStorage.setItem(${JSON.stringify(APPEARANCE_KEY)},JSON.stringify(m));else localStorage.removeItem(${JSON.stringify(APPEARANCE_KEY)})}catch(x){}}sa();return}`,
       )
     }
     // the copy duty comes last: it ends the handler with a bare `return` when the click is not a copy
