@@ -62,7 +62,7 @@ export const SITE_AGENT_SET: ReadonlySet<string> = new Set([
   'basalt-landing',
   'basalt-site-reviewer',
 ])
-/** The files only a site takes: the app reviewer is the app's, this one scores by the content rubric. */
+/** The files only a site takes: the site set less the tokens rule every profile shares; the app reviewer is the app's, this one scores by the content rubric. */
 const SITE_ONLY: ReadonlySet<string> = new Set(
   [...SITE_AGENT_SET].filter((stem) => stem !== 'basalt-tokens'),
 )

@@ -21,7 +21,7 @@ Procedure only. The law is the `basalt-site` and `basalt-tokens` rules; parts an
 - **A table or chart inside MDX**: the tags `basalt-ui/astro/mdx/DataTable.astro` and `Chart.astro`; they choose their directive by `load` and take `locale`. A table only scanned is `SiteDataTable` ([site-data-table](node_modules/basalt-ui/docs/site-data-table.md)), not a hand-built `<table>`.
 - **Charts on a page**: `Sparkline`, `StatCard`, `BarList` take no directive. A chart kind takes `client:only="react"` (cartesian: or `client:visible` + `initialSize` at a known size): one island per page.
 
-Keep every label in `src/lib/site.ts` and pass it as props. Pass a node to a part as a named slot (`<Fragment slot="meta">`), never as JSX inside an object prop: the build fails on that. Notes, tags, projects, about, own landing, feed, share image: `references/content.md`.
+Keep every label in `src/lib/site.ts` and pass it as props. Pass a node to a part as a named slot (`<Fragment slot="meta">`), never as JSX inside an object prop: the build fails on that. Notes, tags, projects, about, feed, share image: `references/content.md`.
 
 ## Add an island
 
