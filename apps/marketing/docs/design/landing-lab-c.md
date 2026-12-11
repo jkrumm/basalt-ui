@@ -88,3 +88,7 @@ interaction.
 - Round 3 (`.basalt/shots-3`): 84/100, no gate. Message 23, Proof 12, Visual 16, Craft 8, Motion 3, Mobile 9, Action 13. Fold unchanged
   since round 2, so its five-second result (5/5) stands. Stopped here: the lowest axis left is Proof (3/6 on use), and what lifts it is a
   named app running basalt-ui on a public host, which this page cannot invent; the seed dots at 390 are the swatch picker's own size.
+- Round 4 (`.basalt/shots-4`, after the review's step back): 84/100, no gate, every axis as in round 3. Five-second test 5/5 on all
+  four questions. Changed: the seed switch draws Segmented with the seed names (SwatchPicker is no site part, friction 12), the hero and
+  window shots follow the site's scheme switch (SitePicture), the stored seed is cleared when the page is left. Left as the product's
+  limits: Proof (a named app on a public host), the 26 px swatch size the reviewer still reads into the named switch, the shared nav action.
