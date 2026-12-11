@@ -1,0 +1,5 @@
+kind: Fixed
+body: The x tick a focused stacked bar's y chip covers is blanked by the value the chip prints, not the segment's own value.
+time: 2026-12-11T00:06:00.000Z
+custom:
+    Issues: "6731"
