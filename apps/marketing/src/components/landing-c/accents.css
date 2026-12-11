@@ -1,0 +1,100 @@
+/* @generated basalt-ui — do not edit; regenerate with the command on the next line */
+/* basalt-ui 3.24.0 — `basalt-ui tokens:css --accents violet,orange` */
+:root[data-accent="violet"]:not([data-theme]),
+:root[data-accent="violet"][data-theme="light"] {
+  --basalt-brand: #7646c0;
+  --basalt-brand-fill: #8856d2;
+  --basalt-info: #7343bd;
+  --basalt-chart-1: #8856d2;
+  --basalt-chart-4: #1c5b1f;
+  --basalt-chart-5: #660212;
+  --basalt-seq-1: #eedbff;
+  --basalt-seq-2: #d3b4f6;
+  --basalt-seq-3: #b78ee8;
+  --basalt-seq-4: #986bd5;
+  --basalt-seq-5: #7848c2;
+}
+@media not print {
+  :root[data-accent="violet"][data-theme="dark"] {
+    --basalt-brand: #ceb8e6;
+    --basalt-brand-fill: #8856d2;
+    --basalt-info: #ceb8e6;
+    --basalt-chart-1: #8856d2;
+    --basalt-chart-4: #619e5c;
+    --basalt-chart-5: #ff9891;
+    --basalt-seq-1: #4b3c5c;
+    --basalt-seq-2: #674e88;
+    --basalt-seq-3: #8b65bb;
+    --basalt-seq-4: #b485f2;
+    --basalt-seq-5: #d6b1ff;
+  }
+}
+@media not print {
+  @media (prefers-color-scheme: dark) {
+    :root[data-accent="violet"]:not([data-theme]) {
+      --basalt-brand: #ceb8e6;
+      --basalt-brand-fill: #8856d2;
+      --basalt-info: #ceb8e6;
+      --basalt-chart-1: #8856d2;
+      --basalt-chart-4: #619e5c;
+      --basalt-chart-5: #ff9891;
+      --basalt-seq-1: #4b3c5c;
+      --basalt-seq-2: #674e88;
+      --basalt-seq-3: #8b65bb;
+      --basalt-seq-4: #b485f2;
+      --basalt-seq-5: #d6b1ff;
+    }
+  }
+}
+:root[data-accent="orange"]:not([data-theme]),
+:root[data-accent="orange"][data-theme="light"] {
+  --basalt-brand: #a54212;
+  --basalt-brand-fill: #b95222;
+  --basalt-info: #a23f0f;
+  --basalt-chart-1: #b95222;
+  --basalt-chart-2: #3a7c74;
+  --basalt-chart-3: #ae66ac;
+  --basalt-chart-4: #0f5116;
+  --basalt-chart-5: #2d6285;
+  --basalt-seq-1: #ffdaca;
+  --basalt-seq-2: #f2b397;
+  --basalt-seq-3: #de8c68;
+  --basalt-seq-4: #c4683e;
+  --basalt-seq-5: #a84414;
+}
+@media not print {
+  :root[data-accent="orange"][data-theme="dark"] {
+    --basalt-brand: #ecb59d;
+    --basalt-brand-fill: #b95222;
+    --basalt-info: #ecb59d;
+    --basalt-chart-1: #b95222;
+    --basalt-chart-2: #3a7c74;
+    --basalt-chart-3: #ae66ac;
+    --basalt-chart-4: #619e5c;
+    --basalt-chart-5: #74a5cb;
+    --basalt-seq-1: #593b2d;
+    --basalt-seq-2: #804c35;
+    --basalt-seq-3: #ae6341;
+    --basalt-seq-4: #e28257;
+    --basalt-seq-5: #ffad87;
+  }
+}
+@media not print {
+  @media (prefers-color-scheme: dark) {
+    :root[data-accent="orange"]:not([data-theme]) {
+      --basalt-brand: #ecb59d;
+      --basalt-brand-fill: #b95222;
+      --basalt-info: #ecb59d;
+      --basalt-chart-1: #b95222;
+      --basalt-chart-2: #3a7c74;
+      --basalt-chart-3: #ae66ac;
+      --basalt-chart-4: #619e5c;
+      --basalt-chart-5: #74a5cb;
+      --basalt-seq-1: #593b2d;
+      --basalt-seq-2: #804c35;
+      --basalt-seq-3: #ae6341;
+      --basalt-seq-4: #e28257;
+      --basalt-seq-5: #ffad87;
+    }
+  }
+}

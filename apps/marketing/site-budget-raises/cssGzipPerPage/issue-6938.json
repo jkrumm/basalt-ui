@@ -1,0 +1,4 @@
+{
+  "by": 150,
+  "reason": "The /lab/c landing variant's classes (seq and chart swatches, the swatch picker, its phone and window layout) join the one global sheet (measured 52947 to 53027 on the heaviest page)."
+}
