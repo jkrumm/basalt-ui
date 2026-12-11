@@ -16,11 +16,15 @@
  * Specifiers that already carry an extension (.js/.mjs/.css/.json) are left alone,
  * so `*.module.css` imports (S4) pass through verbatim. Resolution is filesystem-
  * checked, never regex-guessed, so it cannot mis-rewrite an ambiguous path.
+ *
+ * A specifier it cannot resolve, a bare `.` or `..` included, fails the build with the file named: the pack test
+ * (attw) refuses it too, and `make check-fast` runs that only when the diff can change the tarball.
  */
 import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs'
 import { join, dirname, resolve } from 'node:path'
 
-const DIST = resolve(import.meta.dirname, '..', 'dist')
+/** The package's dist; a test passes its own. */
+const DIST = resolve(process.argv[2] ?? join(import.meta.dirname, '..', 'dist'))
 
 if (!existsSync(DIST)) {
   console.error('fix-esm-extensions: dist/ not found — run the build first')
@@ -28,7 +32,9 @@ if (!existsSync(DIST)) {
 }
 
 /** Match the quoted specifier of `from '…'`, `import('…')`, and bare `import '…'`. */
-const SPEC = /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\.\.?\/[^'"]*)\2/g
+const SPEC = /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\.\.?(?:\/[^'"]*)?)\2/g
+/** `.` or `..` alone, which tsc writes into an inferred type. Left unresolved: rewritten, it would point at a barrel. */
+const BARE = /^\.\.?$/
 const HAS_EXT = /\.(js|mjs|cjs|json|css)$/
 
 /** For a dist file, the on-disk target a specifier should resolve to. */
@@ -63,7 +69,7 @@ for (const file of walk(DIST)) {
   let changed = false
   const next = src.replace(SPEC, (match, kw, q, spec) => {
     if (HAS_EXT.test(spec)) return match
-    const fixed = resolveSuffix(file, spec, isDts)
+    const fixed = BARE.test(spec) ? null : resolveSuffix(file, spec, isDts)
     if (!fixed) {
       unresolved.push(`${file}: ${spec}`)
       return match
@@ -84,5 +90,10 @@ console.log(`fix-esm-extensions: ${rewrites} specifiers rewritten across ${touch
 if (unresolved.length) {
   console.error(`fix-esm-extensions: ${unresolved.length} unresolved relative specifiers:`)
   for (const u of unresolved) console.error('  ' + u)
+  if (unresolved.some((u) => BARE.test(u.slice(u.lastIndexOf(' ') + 1)))) {
+    console.error(
+      "A bare '.' or '..' names no file under Node ESM: import from the module itself, or give the export a type from there.",
+    )
+  }
   process.exit(1)
 }
