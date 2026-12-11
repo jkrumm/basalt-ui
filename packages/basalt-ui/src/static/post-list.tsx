@@ -180,7 +180,14 @@ export function SitePostList({
                 </a>
               </Heading>
               {post.description !== undefined && (
-                <p className="m-0 max-w-[60ch] text-sm text-muted-foreground">{post.description}</p>
+                <p
+                  className={cn(
+                    'm-0 text-sm text-muted-foreground',
+                    (image === undefined || wide) && 'max-w-[60ch]',
+                  )}
+                >
+                  {post.description}
+                </p>
               )}
               {topics(post.tags, tagLayer)}
             </div>

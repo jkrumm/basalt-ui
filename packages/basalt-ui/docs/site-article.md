@@ -34,7 +34,7 @@ SiteArticle({ title, description, meta, breadcrumb, breadcrumbLabel, author, mod
   author?: { name: string; href?: string; }  // Who wrote it, first on the line under the title; with `href` the name links to their page
   modified?: { date: Date | string; label: string; }  // The day it last changed, after the author, with your word for it ("Updated")
   locale?: string  // The locale the dates read in
-  action?: ReactNode  // The next step you offer, drawn twice: after the first section (before the second `h2`) and under the body
+  action?: ReactNode  // The next step you offer, drawn twice: after the first section (before the second `h2`) and under the body, so give it no `id`
   related?: readonly SitePost[]  // Further reading under the body, as a list of posts
   relatedLabel?: string  // The related list's heading and name ("Read next"); the list renders only with it
   toc?: readonly TocEntry[]  // The table of contents: a rail beside the body on a wide layout, a disclosure above it on a narrow one
