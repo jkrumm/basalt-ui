@@ -1,13 +1,15 @@
-title: "An articles section on basalt-ui.com with its first article: what a static page costs in JavaScript"
+title: 'An articles section on basalt-ui.com with its first article: what a static page costs in JavaScript'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 30
 after:
   - land-kit-article
   - land-seo-og
+issue: 6944
+outcome: done
 facts:
   why: |-
     The owner wants docs and articles that search engines and AI answers can read, with tables and charts inside (2026-12-11). The site has guides and no articles, no feed and no author.
