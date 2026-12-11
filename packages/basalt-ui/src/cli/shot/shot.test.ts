@@ -175,6 +175,7 @@ type FactsLike = {
   absent: Record<string, string[]>
   content: string
   overflowX: number
+  cut?: { anchor: string; name: string; text: string }[]
 }
 const facts = (over: Partial<FactsLike> = {}): FactsLike => ({
   anchors: [],
