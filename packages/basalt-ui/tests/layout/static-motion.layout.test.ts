@@ -39,7 +39,7 @@ const BODY =
   '<p><span class="count-up" style="--count: 1250">1,250</span> rooms</p>' +
   '<ul><li class="animate-enter-item stagger">a</li><li class="animate-enter-item stagger">b</li>' +
   '<li class="animate-enter-item stagger">c</li><li class="animate-enter-item stagger" style="--i: 5">d</li></ul>' +
-  `<div id="marquee" class="marquee">${group(false)}${group(true)}</div>` +
+  `<div id="marquee" class="marquee">${group(false)}${group(true)}</div><a id="after" href="#">After</a>` +
   '<div style="height: 1200px"></div>' +
   '<section id="reveal" class="reveal" style="height: 200px">Below the fold</section>' +
   '<div style="height: 1200px"></div></main><footer data-slot="site-footer">Footer</footer>'
@@ -166,6 +166,20 @@ layout('static motion', () => {
     expect(link.left).toBeGreaterThanOrEqual(0)
     expect(link.right).toBeLessThanOrEqual(PHONE.width)
     expect((await state(page)).clip).toBe('visible')
+  })
+
+  test('Shift+Tab into a running marquee passes the copy and lands on a visible link', async () => {
+    const page = await open('no-preference')
+    await page.raw.focus('#after')
+    await page.raw.keyboard.press('Shift+Tab')
+    expect(
+      await page.raw.evaluate(() => {
+        const links = document.querySelectorAll('#marquee > ul:not([aria-hidden]) a')
+        const last = links[links.length - 1]!
+        const box = last.getBoundingClientRect()
+        return last === document.activeElement && box.left >= 0 && box.right <= innerWidth
+      }),
+    ).toBe(true)
   })
 
   test('a same-origin navigation is a view transition', async () => {

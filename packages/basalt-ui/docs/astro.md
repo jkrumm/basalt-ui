@@ -208,7 +208,8 @@ page uses it, and the keyframes they share are in every sheet:
   already there. Do not add `stagger` to it.
 - `count-up` plays on load, so it is for figures in view then. The real number stays in the text for
   screen readers and search; the running count has no thousands separator.
-- Links in a `marquee` copy would be reached twice: keep links out of it, or mark the copy `inert` as well.
+- A link in a `marquee` copy takes `tabindex="-1"`, so the keyboard meets each link once. A copy with
+  nothing to click may take `inert` instead.
 
 ## Interactive parts in MDX
 
