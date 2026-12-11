@@ -4,3 +4,5 @@
  */
 @import '../../../src/css/tailwind.css' source(none);
 @source '../../../src/static/picture.tsx';
+/* the classes an app writes in `imageClassName`, which its own sources would hand the stylesheet */
+@source inline('aspect-4/5 object-cover object-top @narrow:aspect-auto');

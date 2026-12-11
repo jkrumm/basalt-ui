@@ -1,7 +1,7 @@
 /**
  * `SitePicture` of `basalt-ui/static` in real Chrome, from a document with no script: the page's
  * scheme picks the file that shows, and the other scheme's file is never requested. Only a browser
- * can say what a hidden lazy image fetches.
+ * can say what a hidden lazy image fetches, and what height a box has before its file decodes.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
@@ -100,7 +100,72 @@ const shown = (page: Awaited<ReturnType<typeof openDocument>>): Promise<string[]
       ),
   )
 
+const CROP = 'aspect-4/5 object-cover object-top'
+
+/** A phone capture's page; the image is held back until `release`, so the box is measured undecoded. */
+const openHeld = async (imageClassName: string, viewport: typeof PHONE) => {
+  const body = renderToStaticMarkup(
+    createElement(SitePicture, {
+      alt: 'The phone view',
+      light: { src: '/shot/light.svg', width: 800, height: 500 },
+      dark: { src: '/shot/dark.svg', width: 800, height: 500 },
+      narrow: {
+        light: { src: '/shot/light-narrow.svg', width: 780, height: 1688 },
+        dark: { src: '/shot/dark-narrow.svg', width: 780, height: 1688 },
+      },
+      imageClassName,
+    }),
+  )
+  const page = await openDocument(
+    '<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1" /><title>static-picture</title>' +
+      `<style>${css}</style></head><body><div style="container-type: inline-size">${body}</div></body></html>`,
+    viewport,
+  )
+  const url = page.raw.url()
+  await page.raw.goto('about:blank')
+  await page.raw.emulateMedia({ colorScheme: 'light' })
+  const { promise: held, resolve: release } = Promise.withResolvers<void>()
+  await page.raw.route('**/shot/*', async (route) => {
+    await held
+    const phone = route.request().url().includes('-narrow')
+    await route.fulfill({
+      contentType: 'image/svg+xml',
+      body: phone ? '<svg xmlns="http://www.w3.org/2000/svg" width="780" height="1688"/>' : SVG,
+    })
+  })
+  await page.raw.goto(url, { waitUntil: 'domcontentloaded' })
+  const height = () =>
+    page.raw.$eval('picture.block img', (node) => node.getBoundingClientRect().height)
+  return { page, release, height }
+}
+
 layout('SitePicture', () => {
+  test('a phone file keeps its ratio before it decodes under the crop form with aspect-auto', async () => {
+    const { page, release, height } = await openHeld(`${CROP} @narrow:aspect-auto`, PHONE)
+    const width = await page.raw.$eval(
+      'picture.block img',
+      (node) => node.getBoundingClientRect().width,
+    )
+    const expected = (width * 1688) / 780
+    expect(Math.abs((await height()) - expected)).toBeLessThan(1)
+    release()
+    await page.raw.waitForFunction(() =>
+      [...document.images].some((node) => node.complete && node.naturalWidth > 0),
+    )
+    expect(Math.abs((await height()) - expected)).toBeLessThan(1)
+  })
+
+  test('the crop form alone is untouched', async () => {
+    const { page, release, height } = await openHeld(CROP, DESKTOP_1440)
+    const width = await page.raw.$eval(
+      'picture.block img',
+      (node) => node.getBoundingClientRect().width,
+    )
+    expect(Math.abs((await height()) - (width * 5) / 4)).toBeLessThan(1)
+    release()
+  })
+
   const CASES = [
     { name: 'a dark choice under a light system', theme: 'dark', system: 'light', file: 'dark' },
     { name: 'a light choice under a dark system', theme: 'light', system: 'dark', file: 'light' },
