@@ -1,10 +1,12 @@
-title: "Header and footer for a product site: announcement bar, one action, menu with a featured panel, a phone menu that shows the action"
+title: 'Header and footer for a product site: announcement bar, one action, menu with a featured panel, a phone menu that shows the action'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 40
+issue: 6842
+outcome: done
 facts:
   why: |-
     The owner asked for a rich navigation that works intuitively on a phone (2026-12-11). SiteHeader has rows and tiles in its menus, but no place for a featured entry, an announcement or the page's one action that stays visible in the phone menu.
