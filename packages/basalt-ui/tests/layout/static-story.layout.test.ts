@@ -200,8 +200,11 @@ layout('static story', () => {
       }),
     )
     for (const row of rows) {
+      // One column would give each a share near 1.
       expect(row.textShare).toBeGreaterThan(0.3)
+      expect(row.textShare).toBeLessThan(0.6)
       expect(row.stageShare).toBeGreaterThan(0.3)
+      expect(row.stageShare).toBeLessThan(0.6)
     }
   })
 
