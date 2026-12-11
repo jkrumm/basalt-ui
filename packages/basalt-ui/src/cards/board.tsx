@@ -395,9 +395,14 @@ export function Board<C extends string, T extends { id: string; title: string }>
     )
   }
 
-  // A column takes no drop while it is disabled or a card of another row is dragged.
-  const targetOf = (col: (typeof columns)[number], row: string | undefined): DragLike | undefined =>
-    col.disabled !== true && (dragged === null || dragged.row === row) ? drag : undefined
+  // A column takes no drop while it is disabled, a card of another row is dragged or, sorted, one of its own.
+  const targetOf = (
+    col: (typeof columns)[number],
+    row: string | undefined,
+  ): DragLike | undefined => {
+    if (col.disabled === true || (dragged !== null && dragged.row !== row)) return undefined
+    return sorted && items[col.id].some((item) => item.id === dragId) ? undefined : drag
+  }
 
   // A column of the board, or a cell of the matrix: its header, then its cards or the empty box.
   const renderColumn = (col: (typeof columns)[number], c: number): ReactElement => (

@@ -253,6 +253,23 @@ describe('the board', () => {
     expect(opened).toEqual(['a'])
   })
 
+  test("a movable card's menu lists column moves only: the sort owns the order", async () => {
+    render(<Subject layout="board" />)
+    await waitFor(() => expect(document.querySelector('[data-slot="board"]')).not.toBeNull())
+    // The first column's second card would offer Move up on an unsorted board.
+    const card = document.querySelector<HTMLElement>(
+      '[data-slot="board-column"] [data-slot="board-item"][data-index="1"]',
+    )!
+    const button = card.querySelector<HTMLElement>('[data-slot="kanban-menu"]')!
+    fireEvent.pointerEnter(button)
+    fireEvent.click(button)
+    await waitFor(() => expect(screen.queryAllByRole('menuitem').length).toBeGreaterThan(0))
+    const names = screen.queryAllByRole('menuitem').map((el) => el.textContent)
+    expect(names.filter((name) => name?.startsWith('Move to'))).not.toHaveLength(0)
+    expect(names).not.toContain('Move up')
+    expect(names).not.toContain('Move down')
+  })
+
   test('a drop between columns commits the option and the card moves at once', async () => {
     const drag = fakeDrag()
     const commit = mock((_row: Deal, _value: string) => new Promise<void>(() => undefined))

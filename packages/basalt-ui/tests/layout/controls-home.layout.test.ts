@@ -283,7 +283,7 @@ layout('ControlHome', () => {
             const h = Math.max(r.height, Number.isNaN(ah) || after.content === 'none' ? 0 : ah)
             checked++
             // A switch or checkbox is judged by height; its width may be the track.
-            // A switch is judged by height (its width may be the track), and so is a segmented option: adjacent options may not overlap, so each keeps its own width.
+            // A switch is judged by height (its width may be the track), and so is a segmented option or an icon of the layout toggle's track: adjacent options may not overlap, so each keeps its own width.
             const heightOnly =
               el.getAttribute('role') === 'switch' ||
               el.getAttribute('data-slot') === 'segmented-item' ||
