@@ -25,7 +25,7 @@ SiteHero({ title, eyebrow, description, actions, children, media, layout, bleed,
   eyebrow?: ReactNode  // A short line above the title: a product name, a version
   description?: ReactNode  // The standfirst under the title
   actions?: readonly SiteAction[]  // The calls to action, as links; at most one `primary`
-  children?: ReactNode  // Under the actions: an install command, a line of fine print
+  children?: ReactNode  // Under the title and standfirst: an install command, a line of fine print
   media?: ReactNode  // The picture: an image, a static part (a `SiteWindow` around a product shot), or an island
   layout?: "stacked" | "split" | "centered"  // `split` (default): text beside the picture
   bleed?: boolean  // In `stacked` and `centered`: from a 50rem hero the picture runs off the section's end edge and is cut there, so put nothing at its end (a `SiteWindow` toolbar); narrower, it keeps the frame's width so nothing of it is lost
