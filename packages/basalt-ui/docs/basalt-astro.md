@@ -21,7 +21,7 @@ basaltAstro(options?: BasaltAstroOptions): BasaltAstroIntegration
   fonts?: boolean | BasaltFontsOptions  // Register basalt's faces with the Astro Fonts API (Fontsource provider)
   sources?: boolean  // Write `.basalt/sources.css` and inject it on every page in place of `basalt-ui/static.css`
   markdown?: SiteMdxLabels  // Give plain `.md` content the parts an `.mdx` page gets from `siteMdxComponents`: a copy button on each code block, an anchor on each `h2`-`h4` and a scroller around each table
-  speculation?: false | "prefetch"  // Prefetch same-origin document links: the build writes `speculationrules.json` and logs the `Speculation-Rules` header the host must send with each document
+  speculation?: false | "prefetch" | { prefetch: { exclude?: readonly string[]; }; }  // Prefetch same-origin document links: the build writes `speculationrules.json` and logs the `Speculation-Rules` header the host must send with each document
   crawl?: BasaltCrawlOptions  // Write what crawlers and coding agents read into the built site: `robots.txt` (every known crawler allowed), `llms.txt` and a Markdown twin per content page
   shareImages?: boolean | ShareImageOptions  // Draw one 1200x630 PNG per page at the end of a static build, from the page's `og:title` and `og:description`, in the site's token colors and heading face, with its mark, and name it in the page's head (`SiteHead`, or the build for a page with another head)
 ```

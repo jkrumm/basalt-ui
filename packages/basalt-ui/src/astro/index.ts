@@ -110,8 +110,10 @@ export type BasaltAstroOptions = {
   /**
    * Prefetch same-origin document links: the build writes `speculationrules.json` and logs the `Speculation-Rules`
    * header the host must send with each document. Prefetch only, never prerender. Default `false`: a host opts in.
+   * `{ prefetch: { exclude: ['/room*', '/api/*'] } }` also leaves out paths that other apps serve behind the same
+   * origin, besides `/demo*` and files.
    */
-  speculation?: 'prefetch' | false
+  speculation?: 'prefetch' | { prefetch: { exclude?: readonly string[] } } | false
   /**
    * Write what crawlers and coding agents read into the built site: `robots.txt` (every known crawler
    * allowed), `llms.txt` and a Markdown twin per content page. Needs `site` in `astro.config`. Default off.
@@ -328,8 +330,10 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
         const out = fileURLToPath(dir)
         const dead = deadIslands(out)
         if (dead.length > 0) throw new Error(deadIslandMessage(dead))
-        if (options.speculation === 'prefetch') {
-          writeFileSync(join(out, SPECULATION_RULES_FILE), speculationRules())
+        if (options.speculation !== undefined && options.speculation !== false) {
+          const exclude =
+            options.speculation === 'prefetch' ? [] : (options.speculation.prefetch.exclude ?? [])
+          writeFileSync(join(out, SPECULATION_RULES_FILE), speculationRules(exclude))
           logger.info(SPECULATION_HEADER)
         }
         if (options.crawl !== undefined && project !== undefined) {

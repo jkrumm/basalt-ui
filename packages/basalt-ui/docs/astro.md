@@ -318,7 +318,7 @@ ignores the scheme switch. A diagram that must follow the theme is inline SVG in
 Speculation-Rules: "/speculationrules.json"
 ```
 
-The file must be served as `application/speculationrules+json`, or Chrome ignores it. `/demo*` and links to files (a path with a dot) are not prefetched. Off by default; browsers without the header ignore it, and the rules add no script, so a static page keeps zero module JavaScript.
+The file must be served as `application/speculationrules+json`, or Chrome ignores it. `/demo*` and links to files (a path with a dot) are not prefetched. Other apps behind the same origin stay out with `speculation: { prefetch: { exclude: ['/room*', '/api/*'] } }`: each pattern becomes a further `not href_matches` clause beside `/demo*`. Off by default; browsers without the header ignore it, and the rules add no script, so a static page keeps zero module JavaScript.
 
 ## Crawlers and coding agents
 
