@@ -91,3 +91,29 @@ test.skipIf(unbuilt)("the components page counts what the package holds", async 
     })),
   );
 });
+
+test.skipIf(unbuilt)(
+  "llms.txt lists every docs and guide page, and each twin it names exists",
+  () => {
+    const llms = readFileSync(join(dist, "llms.txt"), "utf8");
+    const listed = new Set(
+      [...llms.matchAll(/\]\(https:\/\/basalt-ui\.com\/([^)]*)\)/g)].map((m) => m[1] ?? ""),
+    );
+    const sources = (folder: string): string[] =>
+      readdirSync(join(import.meta.dir, "..", folder)).filter((name) => /\.mdx?$/.test(name));
+    // docs/index.md only redirects, and coding-agents.md is served as /docs/agents (its frontmatter slug)
+    const docs = sources("src/content/docs/docs")
+      .filter((name) => name !== "index.md")
+      .map(
+        (name) => `docs/${name === "coding-agents.md" ? "agents" : name.replace(/\.mdx?$/, "")}.md`,
+      );
+    const guides = sources("src/guides").map((name) => `guides/${name.replace(/\.mdx?$/, "")}.md`);
+    expect([...docs, ...guides].filter((twin) => !listed.has(twin))).toEqual([]);
+    expect(
+      [...listed].filter((path) => path.endsWith(".md") && !existsSync(join(dist, path))),
+    ).toEqual([]);
+    expect(readFileSync(join(dist, "robots.txt"), "utf8")).toContain(
+      "Sitemap: https://basalt-ui.com/sitemap-index.xml",
+    );
+  },
+);
