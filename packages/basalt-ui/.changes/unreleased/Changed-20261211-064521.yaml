@@ -1,5 +1,0 @@
-kind: Changed
-body: RichTooltip loads its popup on the first hover or keyboard focus, so a page that draws it no longer loads Base UI's Tooltip with the first load; apps change nothing.
-time: 2026-12-11T06:45:21.5014+01:00
-custom:
-    Issues: "6788"

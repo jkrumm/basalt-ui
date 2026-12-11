@@ -1,8 +1,0 @@
-kind: Added
-body: >-
-  Static sites get a `text-headline` type step at 40 px (line height 1.1), between `text-display` and
-  `text-hero`, for a phone landing headline that a token can set without a waiver. Action: none; use it on a
-  title that is too large at 390 px.
-time: 2026-12-11T12:10:00.000000+00:00
-custom:
-  Issues: "6855"

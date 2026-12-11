@@ -1,5 +1,0 @@
-kind: Fixed
-body: A focused first or closed last message row of a MailThread follows the card's rounded corners, so its outline is no longer cut there.
-time: 2026-12-11T12:29:11.972645+01:00
-custom:
-    Issues: "6821"

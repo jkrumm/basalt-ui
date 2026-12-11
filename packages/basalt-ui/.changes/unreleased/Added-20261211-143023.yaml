@@ -1,5 +1,0 @@
-kind: Added
-body: '`SiteHead` writes icon and manifest links (`icons`), a `theme-color` pair, `og:image` size and type, `og:locale:alternate`, and JSON-LD from `breadcrumbs` and `site`. It now locks Dark Reader out (`darkReaderLock={false}` allows it) and warns once per page without an `image`, or per article without an author `url` or `modified` date. Drop `theme-color` and `darkreader-lock` tags a layout writes by hand.'
-time: 2026-12-11T14:30:23.018805+01:00
-custom:
-    Issues: "6905"

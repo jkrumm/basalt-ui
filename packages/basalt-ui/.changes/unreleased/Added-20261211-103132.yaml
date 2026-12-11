@@ -1,5 +1,0 @@
-kind: Added
-body: '`SiteArticle` takes a `breadcrumb`, an `author` and `modified` line, an `action` drawn after the first section and at the end, and `related` posts; `SitePostList` takes `featured` for a wide first tile; the MDX `Figure` takes `width="wide"`.'
-time: 2026-12-11T10:31:32.009807+01:00
-custom:
-    Issues: "6837"

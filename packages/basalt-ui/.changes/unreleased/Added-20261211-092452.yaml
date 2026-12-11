@@ -1,5 +1,0 @@
-kind: Added
-body: '`basalt-ui shot --landing <routes>` (default `/` on a content round) marks the pages that sell: the site reviewer scores them out of 100 by the new landing rubric, points earned per axis, and every round adds one `_fold` crop per route, the first screen at 1440×900 and 390×844.'
-time: 2026-12-11T09:24:52.986597+01:00
-custom:
-    Issues: "6848"

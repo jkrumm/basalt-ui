@@ -1,5 +1,0 @@
-kind: Fixed
-body: The edit hook names the design or site reviewer only where a harness places one, so a Pi-only install is no longer told to load a subagent it never gets.
-time: 2026-12-11T13:36:00.000000+01:00
-custom:
-    Issues: "6888"

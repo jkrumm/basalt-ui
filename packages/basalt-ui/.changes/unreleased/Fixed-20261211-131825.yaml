@@ -1,5 +1,0 @@
-kind: Fixed
-body: usePeek's fullPageHref carries the router's basepath and rewrite, so a copied record address opens the record under a base path; an app that prefixed the base itself drops that prefix
-time: 2026-12-11T13:18:25.526258+01:00
-custom:
-    Issues: "6858"

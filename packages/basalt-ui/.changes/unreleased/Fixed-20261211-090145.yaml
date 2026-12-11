@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A MailThread message from an earlier year prints its year, and a focused message row draws its full 2 px outline inside the card instead of clipping to a divider.'
-time: 2026-12-11T08:01:45.310+01:00
-custom:
-    Issues: "6821"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: MailThread prints a message's year in the format's time zone, not the host's, so a message from last year keeps its year on any host zone.
-time: 2026-12-11T13:19:12.323539+01:00
-custom:
-    Issues: "6852"

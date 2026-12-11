@@ -1,5 +1,0 @@
-kind: Added
-body: 'SiteBand gives a section its own surface: a grid, dot or brand-field pattern and a raised, inverted or brand tone, from the tokens and with no script.'
-time: 2026-12-11T10:50:58.858123+01:00
-custom:
-    Issues: "6838"

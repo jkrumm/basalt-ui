@@ -1,5 +1,0 @@
-kind: Added
-body: SiteHero takes layout 'stacked' or 'centered' (the picture under the text at full width, with bleed to run it off the end edge), a pill, a note beside the actions and titleSize 'masthead'; its large title sizes now track tight. SiteWindow in basalt-ui/static frames a product shot in a flat browser or app window.
-time: 2026-12-11T09:12:00.988872+01:00
-custom:
-    Issues: "6840"

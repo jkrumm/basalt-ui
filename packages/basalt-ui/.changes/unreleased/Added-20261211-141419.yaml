@@ -1,5 +1,0 @@
-kind: Added
-body: 'A basalt-landing skill for a page that sells: brief, three concepts, copy, a build from the shipped parts with the real product as the picture, and a critique loop on the rendered page. A site install gets it from init and sync, in .claude/skills or, for OpenCode alone, .agents/skills, and the site block names it; basalt-site''s landing line now points to it.'
-time: 2026-12-11T14:14:19.963796+01:00
-custom:
-    Issues: "6901"

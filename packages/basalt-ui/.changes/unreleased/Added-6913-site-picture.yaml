@@ -1,5 +1,0 @@
-kind: Added
-body: SitePicture in basalt-ui/static shows a screenshot that has a light and a dark file, and optionally a narrow pair. The page's scheme picks the one that shows, data-theme included, with no script, and only that file is fetched.
-time: 2026-12-11T14:23:21.268Z
-custom:
-    Issues: "6913"

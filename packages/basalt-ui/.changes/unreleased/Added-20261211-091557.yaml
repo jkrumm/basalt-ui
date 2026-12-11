@@ -1,5 +1,0 @@
-kind: Added
-body: SiteSplit puts a claim beside a large picture, and SiteStory with SiteStoryStep tells three to five steps whose stage stays in view while the text scrolls, by CSS alone; both ship no script.
-time: 2026-12-11T09:15:57.357307+01:00
-custom:
-    Issues: "6843"

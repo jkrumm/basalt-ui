@@ -1,8 +1,0 @@
-kind: Added
-body: >-
-  `basaltAstro({ shareImages: true })` draws one 1200x630 share image per page at the end of a static build,
-  from the page's `og:title` and `og:description` in the site's token colors, and `SiteHead` names it.
-  Install the optional peers `satori` and `@resvg/resvg-js`.
-time: 2026-12-11T17:00:00Z
-custom:
-  Issues: "6934"

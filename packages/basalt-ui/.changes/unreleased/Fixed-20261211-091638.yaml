@@ -1,5 +1,0 @@
-kind: Fixed
-body: shot names a card by its heading, so one absent in a state no longer renumbers the others
-time: 2026-12-11T09:16:38.298492+01:00
-custom:
-    Issues: "6820"

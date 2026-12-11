@@ -1,5 +1,0 @@
-kind: Added
-body: '`client:interaction` on `basaltAstro()`: an island hydrates on the first pointer, focus or touch that reaches it, so a server-rendered picture loads no JavaScript until a visitor reaches for it.'
-time: 2026-12-11T12:15:49.000000+01:00
-custom:
-    Issues: "6844"
