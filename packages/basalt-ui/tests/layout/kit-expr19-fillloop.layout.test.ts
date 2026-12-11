@@ -21,8 +21,6 @@ const EMPTY_SPEC = { sections: [] } as FixtureSpec
 const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 /** The dense row pitch: one load per px of it. */
 const ROW = 32
-/** Past the fixture's own bound on a load: only a blocked main thread leaves it unanswered. */
-const ANSWER_MS = 15_000
 /** How long a page with an idle main thread may take over one frame before it counts as wedged. */
 const FRAME_MS = 3_000
 
@@ -36,20 +34,14 @@ const open = (): Promise<LayoutPage> =>
   openFixture(EMPTY_SPEC, WIDE, doc?.path ?? '', 'reduce', 'fine')
 
 async function mountLoad(page: LayoutPage, load: Load) {
-  const answer = page.raw.evaluate(async (next: Load) => {
+  // The fixture bounds each load itself (no frame for 10 s, or a box still changing after 120 frames), so
+  // no wall clock runs here: a slow runner that draws a frame every second or two is still answered.
+  return page.raw.evaluate(async (next: Load) => {
     const errors = await (window as unknown as { load: (l: Load) => Promise<string[]> }).load(next)
     const box = document.querySelector('[data-slot="data-panel-rows"]')
     const room = box?.parentElement?.getBoundingClientRect().height ?? 0
     return { errors, room, height: box?.getBoundingClientRect().height ?? 0 }
   }, load)
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const silent = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => reject(new Error(`form ${load.form}: no answer in ${ANSWER_MS} ms`)),
-      ANSWER_MS,
-    )
-  })
-  return Promise.race([answer, silent]).finally(() => clearTimeout(timer))
 }
 
 /**

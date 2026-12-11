@@ -72,39 +72,63 @@ const frame = (): Promise<void> => new Promise((resolve) => requestAnimationFram
 
 /** Frames the box holds one height for before the load counts as done. */
 const STILL = 6
-/** The longest a load is waited for: a healthy one takes under 1 s on a CI runner. */
-const LOAD_MS = 10_000
+/**
+ * The one wall-clock guard: a page that draws no frame for this long is wedged. Every drawn frame
+ * restarts it, so a slow runner that draws a frame every second or two is never called unsettled.
+ */
+const IDLE_MS = 10_000
+/** A box that still changes after this many frames is an update loop, not a slow load (a healthy one holds in about 10). */
+const MAX_FRAMES = 120
+
+/** Resolves true once the next frame draws, false when none draws within IDLE_MS. */
+async function nextFrame(): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const idle = new Promise<false>((resolve) => {
+    timer = setTimeout(() => resolve(false), IDLE_MS)
+  })
+  const drawn = await Promise.race([frame().then(() => true as const), idle])
+  clearTimeout(timer)
+  return drawn
+}
+
+/** Names the part that never mounted, or that the box still changes. */
+function stuckCause(mount: HTMLElement): string {
+  if (mount.querySelector('[data-slot="data-panel-rows"]') === null)
+    return 'panel box never mounted'
+  if (mount.querySelector('[data-form]') === null) return 'form never mounted'
+  return 'box still changing'
+}
 
 /**
  * Waits for the answer, never for a time: the whole-rows measure runs from a `ResizeObserver`, which a
- * browser delivers with a frame, and a loaded runner draws none for longer than any fixed sleep.
- * A load that never settles is an error that tells the two causes apart: few frames and the browser
- * drew none, many frames and the box keeps changing height.
+ * browser delivers with a frame, so the load is done when the box has held still for STILL frames.
+ * A load that stops settling is an error that tells the two causes apart: no frame for IDLE_MS means
+ * the browser stopped drawing, MAX_FRAMES frames without a still box means a part never mounted or the box keeps changing height.
  */
 async function settled(mount: HTMLElement, errors: string[]): Promise<void> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  // a timer, not the frame clock: a page that draws no frame still ends
-  const late = new Promise<'late'>((resolve) => {
-    timer = setTimeout(() => resolve('late'), LOAD_MS)
-  })
   const heights: number[] = []
   let frames = 0
   let still = 0
+  const seen = () => heights.slice(-8).join(' ') || 'none read'
   while (still < STILL && errors.length === 0) {
-    if ((await Promise.race([frame(), late])) === 'late') {
+    if (!(await nextFrame())) {
       errors.push(
-        `not settled in ${LOAD_MS} ms: ${frames} frames, box heights ${heights.slice(-8).join(' ') || 'none read'}`,
+        `not settled: no frame in ${IDLE_MS} ms after ${frames} frames, box heights ${seen()}`,
       )
-      break
+      return
     }
     frames++
     const box = mount.querySelector('[data-slot="data-panel-rows"]')
-    if (box === null || mount.querySelector('[data-form]') === null) continue
-    const height = box.getBoundingClientRect().height
-    still = height === heights.at(-1) ? still + 1 : 0
-    heights.push(height)
+    if (box !== null && mount.querySelector('[data-form]') !== null) {
+      const height = box.getBoundingClientRect().height
+      still = height === heights.at(-1) ? still + 1 : 0
+      heights.push(height)
+    }
+    if (frames >= MAX_FRAMES && still < STILL) {
+      errors.push(`not settled: ${stuckCause(mount)} after ${frames} frames, box heights ${seen()}`)
+      return
+    }
   }
-  clearTimeout(timer)
 }
 
 const container = document.getElementById('root')
