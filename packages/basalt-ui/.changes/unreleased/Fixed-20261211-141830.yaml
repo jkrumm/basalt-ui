@@ -1,0 +1,5 @@
+kind: Fixed
+body: shot names a content site's split and story blocks by their data-slot (site-split, site-story) instead of as bare sections
+time: 2026-12-11T14:18:30.088197+01:00
+custom:
+    Issues: "6891"
