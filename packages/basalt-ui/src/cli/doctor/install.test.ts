@@ -65,6 +65,13 @@ describe('check 1: manifest', () => {
     expect((await runCheck(dir, 1)).status).toBe('pass')
   })
 
+  it('passes a site island that imports swatch-picker, an interaction part of the table', async () => {
+    const dir = makeTree('site', {
+      'src/islands/Swatches.tsx': "import { SwatchPicker } from 'basalt-ui/ui/swatch-picker'\n",
+    })
+    expect((await runCheck(dir, 1)).status).toBe('pass')
+  })
+
   it('fails a site root that imports a ui primitive the part table does not measure', async () => {
     const dir = makeTree('site', {
       'src/pages/index.astro': "---\nimport { Toast } from 'basalt-ui/ui/toast'\n---\n",

@@ -460,6 +460,13 @@ export const ASTRO_PARTS: readonly AstroPart[] = [
     best: 'visible',
   },
   {
+    id: 'swatch-picker',
+    family: 'forms',
+    covers: ['SwatchPicker'],
+    interaction: 'required',
+    best: 'visible',
+  },
+  {
     id: 'date-picker',
     family: 'forms',
     covers: ['DatePicker'],

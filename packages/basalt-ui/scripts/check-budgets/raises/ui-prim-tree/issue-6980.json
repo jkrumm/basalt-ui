@@ -1,0 +1,5 @@
+{
+  "by": 48,
+  "consumer": "basalt-ui's own landing variant C (Issue 6980): its seed switch is SwatchPicker at size large (40 px discs beside the 28 px default); the size prop and its class map are the bytes, in the tree that bundles SwatchPicker",
+  "repo": "basalt-ui"
+}
