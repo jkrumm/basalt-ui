@@ -1,9 +1,11 @@
-title: "Release basalt-ui with the fixes of the first landing round"
+title: 'Release basalt-ui with the fixes of the first landing round'
 kind: chore
 repo: basalt-ui
 prio: 80
 needs:
   - land-up-parts
+issue: 6984
+outcome: done
 facts:
   why: |-
     The second round of Free Planning Poker needs the fixes from npm.
