@@ -75,3 +75,13 @@ Where a shipped part was missing or in the way while building variant C (`apps/m
   `bun run --cwd apps/marketing typecheck`: `ts(2322) Property 'media' is missing … but required in type 'SiteSplitProps'`.
   `apps/playground-astro/site/pages/showcase.astro` has the same shape.
 - **In the page:** `media={null}` beside the slot; the slot wins at render (the island and the transcript are in `dist/lab/c/index.html`).
+
+## 11. An accent sheet ships on every page of a site
+
+- **Need:** violet and orange for `/lab/c` only.
+- **What exists:** the accent sheet is a manifest token output (`tokens:css --accents violet,orange`), and `basaltAstro()` writes an
+  `@import` of every manifest token sheet into `.basalt/sources.css`, which every page loads. There is no page-scoped token output.
+- **Repro:** add the manifest row, `bun run --cwd apps/marketing build`, then `rg -o "data-accent=.?violet" dist/_astro/*.css`: the
+  shared sheet that `/` links carries the violet and orange blocks.
+- **In the page:** left as the package ships it: the blocks are inert where nothing sets `data-accent` (about 80 B gzip per page, the
+  `cssGzipPerPage` raise). The page's own `seed.css` is inlined on `/lab/c` through `?raw`, since an import lands in the same shared chunk.
