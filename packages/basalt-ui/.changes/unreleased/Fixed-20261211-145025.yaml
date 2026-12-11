@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`defineControls` reads a `.labels()` entry when an option''s `label` is accessed, not while the store is defined, so a route whose message catalogue loads later logs no uncompiled-message warning in production.'
+time: 2026-12-11T14:50:25.382501+01:00
+custom:
+    Issues: "6899"
