@@ -1,4 +1,4 @@
-title: "basalt-ui.com serves its own agent skills at the discovery address"
+title: 'basalt-ui.com serves its own agent skills at the discovery address'
 kind: feature
 repo: basalt-ui
 prio: 20
@@ -10,7 +10,7 @@ facts:
   why: |-
     basalt-ui ships agent skills in the package only. The draft standard for skills discovery puts an index at /.well-known/agent-skills/index.json, and a framework for agents should be readable by them.
   what: |-
-    new apps/marketing/scripts/agent-skills.ts and its test, apps/marketing/package.json, apps/marketing/nginx.conf, apps/marketing/src/content/docs/docs/agents.md
+    new apps/marketing/scripts/agent-skills.ts and its test, apps/marketing/package.json, apps/marketing/nginx.conf, apps/marketing/src/content/docs/docs/coding-agents.md
   change: |-
     At build, copy the shipped skills under /.well-known/agent-skills/ with index.json (name, type, description, url, sha256 digest) after version 0.2.0 of the Agent Skills Discovery draft, and name the address on the agents page.
   acceptance: |-

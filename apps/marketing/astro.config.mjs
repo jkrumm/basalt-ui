@@ -25,6 +25,8 @@ export default defineConfig({
           items: [
             { label: "Introduction", slug: "docs/introduction" },
             { label: "Installation", slug: "docs/installation" },
+            { label: "First page", slug: "docs/first-page" },
+            { label: "Agents", slug: "docs/agents" },
           ],
         },
         {
