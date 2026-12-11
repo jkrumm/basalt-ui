@@ -336,7 +336,7 @@ basaltAstro({
 | File | Holds |
 |-|-|
 | `robots.txt` | a named group for each known search, user-triggered and training crawler (OpenAI, Anthropic, Perplexity, Google, Apple, Bing) and `*`, all allowed but the `disallow` paths, then the `Sitemap` line when the site runs `@astrojs/sitemap` or Starlight |
-| `llms.txt` | with `llms`: every page's title, address and description, one section per top-level folder; the heading and summary are the home page's site name and description, or `llms: { title, summary }` |
+| `llms.txt` | with `llms`: every page's title, address and description, one section per top-level folder (named after it); the heading and summary are the home page's site name and description, or `llms: { title, summary }` |
 | `<address>.md` | with `twins`: each content page's Markdown under its title, address and date |
 
 **`llms.txt` and the twins are for coding agents, not for ranking.** A person's agent reads them to learn your
