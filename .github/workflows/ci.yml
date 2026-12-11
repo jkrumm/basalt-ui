@@ -269,9 +269,9 @@ jobs:
         run: bun --filter marketing build
 
       # Every icon the built pages link is a file in dist.
-      - name: Site head
+      - name: Site head and events
         if: matrix.kind == 'site'
-        run: SITE_BUILT=1 bun test ./apps/marketing/scripts/head.test.ts
+        run: SITE_BUILT=1 bun test ./apps/marketing/scripts/head.test.ts ./apps/marketing/scripts/events.test.ts
 
       # Every Starlight and Expressive Code color variable in the built docs CSS resolves to a --basalt-* token.
       - name: Docs palette
