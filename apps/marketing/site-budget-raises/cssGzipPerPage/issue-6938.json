@@ -1,4 +1,4 @@
 {
-  "by": 200,
-  "reason": "The /lab/c landing variant's classes (seq and chart swatches, the swatch picker, its phone and window layout) and its violet and orange accent sheet (a manifest token output basaltAstro() imports on every page) join the shared sheet: 53126 B measured after rebasing over /lab/a."
+  "by": 450,
+  "reason": "The /lab/c landing variant's classes (seq and chart swatches, the segmented switch, its phone and window layout) and its violet and orange accent sheet (a manifest token output basaltAstro() imports on every page) join the shared sheet: 53401 B measured after rebasing over /lab/a and /lab/b."
 }
