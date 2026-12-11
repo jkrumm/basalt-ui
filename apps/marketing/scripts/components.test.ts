@@ -38,12 +38,13 @@ test("the header reaches every page of the site", () => {
   );
   const reached = new Set([...entries, PRIMARY].map((link) => link.href.replace(/#.*$/, "")));
   const pages = readdirSync(join(APP, "src/pages"), { recursive: true, encoding: "utf8" })
-    .filter((file) => file.endsWith(".astro") && !file.includes("["))
+    .filter((file) => file.endsWith(".astro") && !file.includes("[") && !file.startsWith("lab/"))
     .map((file) => `/${file.replace(/\.astro$/, "").replace(/(^|\/)index$/, "")}`);
   const guides = readdirSync(join(APP, "src/guides"))
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => `/guides/${file.replace(/\.mdx$/, "")}`);
-  // "/" is the brand link; a guide no menu names is on /guides, which one does
+  // "/" is the brand link; a guide no menu names is on /guides, which one does;
+  // /lab holds landing variants kept outside the navigation on purpose (noindex)
   expect(pages.filter((page) => page !== "/" && !reached.has(page))).toEqual([]);
   expect(reached.has("/guides")).toBe(true);
   expect(guides.length).toBeGreaterThan(0);
