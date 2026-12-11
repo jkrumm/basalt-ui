@@ -93,7 +93,8 @@ export function TabsScroller({ children }: { children: ReactNode }): ReactElemen
     const sizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(read)
     sizes?.observe(home)
     home.addEventListener('scroll', read, { capture: true, passive: true })
-    void document.fonts?.ready.then(read)
+    // A DOM shim has a `fonts` set with no `ready`.
+    void document.fonts?.ready?.then(read)
     return () => {
       mutations.disconnect()
       sizes?.disconnect()
