@@ -1,0 +1,26 @@
+---
+// The versions of the landing page that are not the live one, kept until the owner has seen them (docs/landing/round-1.md).
+// Not indexed and outside the sitemap (astro.config.mjs) and the navigation.
+import { BLOCK_FRAME } from 'basalt-ui/static'
+import Layout from '../../layouts/Layout.astro'
+
+const VERSIONS = [
+  { href: '/lab/before/', title: 'Before', description: 'The landing page as it stood before the jury of 2026-12-11.' },
+  { href: '/lab/a/', title: 'Variant A', description: 'Everything around your data is already built.' },
+  { href: '/lab/c/', title: 'Variant C', description: 'One accent color: the whole product follows.' },
+]
+---
+
+<Layout title="Landing page versions" description="Versions of the Basalt UI landing page that are not the live one." primary={null} noindex>
+  <section class="@container">
+    <div class={`${BLOCK_FRAME} flex flex-col gap-6 py-12 @wide:py-16`}>
+      <h1 class="font-head text-title font-semibold text-balance text-foreground @wide:text-display">Landing page versions</h1>
+      <p class="max-w-[60ch] text-muted-foreground">The live page is <a class="underline underline-offset-4" href="/">the home page</a>. These are the versions the jury did not pick.</p>
+      <ul class="flex flex-col gap-3">
+        {VERSIONS.map((v) => (
+          <li><a class="underline underline-offset-4" href={v.href}>{v.title}</a>: {v.description}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Layout>

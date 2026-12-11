@@ -26,9 +26,9 @@ if (args.has("--write")) {
 
 /** The pages LCP and CLS are taken on: a landing page, an article and a Starlight docs page. */
 const BROWSER_PAGES = ["/", "/guides/content-sites/", "/docs/introduction/"] as const;
-/** Pages that ship JavaScript on purpose: the landing page's two islands and /lab/a's copies of them, /lab/c's seed switch and chart (/lab/b ships none and is held at zero), Starlight's docs (search, menu), the chart island and the MDX islands page. */
+/** Pages that ship JavaScript on purpose: /lab/before's two islands (the landing page before the jury) and /lab/a's copies of them, /lab/c's seed switch and chart (the live landing page ships none and is held at zero), Starlight's docs (search, menu), the chart island and the MDX islands page. */
 const SCRIPTED = [
-  /^\/$/,
+  /^\/lab\/before\//,
   /^\/lab\/a\//,
   /^\/lab\/c\//,
   /^\/docs\//,
@@ -268,10 +268,10 @@ const further = (p: PageNumbers | undefined): number =>
   p === undefined ? 0 : p.moduleJsGzip - p.runtimeGzip;
 const islandPage = measured.find((p) => p.route === "/charts/");
 const mdxPage = measured.find((p) => p.route === "/guides/islands-in-mdx/");
-const landingPage = measured.find((p) => p.route === "/");
+const landingPage = measured.find((p) => p.route === "/lab/before/");
 if (islandPage === undefined || mdxPage === undefined || landingPage === undefined) {
   console.error(
-    "the island pages /, /charts/ and /guides/islands-in-mdx/ must be built: the island budgets read them",
+    "the island pages /lab/before/, /charts/ and /guides/islands-in-mdx/ must be built: the island budgets read them",
   );
   process.exit(1);
 }

@@ -1,7 +1,7 @@
 import type { SiteFact, SiteQuestion } from "basalt-ui/static";
 import { FACTS, LINT, RUBRIC, RULES, SETUP } from "./data";
 
-/** Every visible word of /lab/b (variant B: the guards). The page and its components only arrange them. */
+/** Every visible word of the home page (variant B: the guards). The page and its components only arrange them. */
 
 const GITHUB = "https://github.com/jkrumm/basalt-ui";
 

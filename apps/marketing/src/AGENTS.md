@@ -38,18 +38,17 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   `SitePostList`; `/changelog` is `SiteChangelog` over `src/lib/changelog.ts`, which reads the package's CHANGELOG.md.
   Raw Markdown is styled by element through `.basalt-prose`, and `<SiteCallout>`, `<Steps>` and `<Figure>` need no import.
 - `Layout.astro` writes the head with `SiteHead` (canonical, Open Graph; `SITE` as structured data on `/`; article and breadcrumb JSON-LD for a guide).
-- `/` is built from the landing blocks (`SiteHero`, `SiteBento`, `SiteComparison`, `SiteQuestionList`,
-  `SiteCallToAction`); its words and data live in `src/lib/landing.ts`. `src/components/` holds React
-  compositions of basalt parts that render with no directive (the hero's stat cards).
-  Below the hero, `/` holds two `client:visible` islands, `LiveTable` and `LinkedData`, so it is in `SCRIPTED` with its
-  own `landingIslandsGzip` ceiling; the figure, caption and summary of each stand in the page's HTML, outside the island.
+- `/` is landing variant B, the guards (`src/components/landing-b/`, its record `docs/design/landing-lab-b.md`), which the jury of
+  `docs/landing/round-1.md` picked: no island, so it is held at zero module JavaScript; its words and build-time data are `words.ts` and `data.ts` there.
+  The page before the jury is `/lab/before` (`src/lib/landing.ts`, `src/components/HeroConsole.tsx`): two `client:visible` islands,
+  `LiveTable` and `LinkedData`, so it is in `SCRIPTED` with its own `landingIslandsGzip` ceiling.
 - `/components` lists every part with an import path by area: the areas and their words are `src/lib/areas.ts`, the
   parts come from `basalt-ui parts --json` at build time (`src/lib/parts.ts`), so no count or part line is typed. A
   picture there or on a landing page is `<ProofShot id>` over `src/data/proof.json`; it draws `SitePicture`, which follows
   the theme switch (`viewport` pins the phone or desktop capture, for a narrow tile). `scripts/head.test.ts` (CI, on
   the built site) fails on any dead link, anchor or `/demo/` route.
-- `/lab/b` is landing variant B (`src/components/landing-b/`, its record `docs/design/landing-lab-b.md`): noindex, outside
-  the sitemap and the navigation, no island; its words and build-time data are `words.ts` and `data.ts` there.
+- `/lab/` lists the versions that are not live (`/lab/before`, `/lab/a`, `/lab/c`): every page under it is noindex, outside
+  the sitemap and the navigation.
 - `/lab/c` is landing variant C (`src/components/landing-c/`, its record `docs/design/landing-lab-c.md`): noindex, outside
   the sitemap and the navigation, one seed-switch island (`src/islands/SeedSwitch.tsx`). Its pictures are
   `landing-c/Shot.astro`: a crop, and either a fixed scheme or `SitePicture` for one that follows the switch.
