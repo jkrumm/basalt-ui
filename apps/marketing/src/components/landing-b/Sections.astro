@@ -130,8 +130,8 @@ const pieces = (text: string) => text.split(/(`[^`]+`)/).filter(Boolean)
         <p class="max-w-[50ch] text-muted-foreground">{CLOSE.description}</p>
       </div>
       <div class="flex min-w-0 flex-col gap-4">
-        <PromptBlock />
-        <InstallRow />
+        <PromptBlock section="close" />
+        <InstallRow section="close" />
       </div>
     </div>
   </section>

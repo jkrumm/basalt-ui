@@ -24,10 +24,10 @@ const command = 'break-all text-foreground'
           {HERO.title[0]}<br />{HERO.title[1]}
         </h1>
         <p class="max-w-[52ch] text-lg text-muted-foreground">{HERO.description}</p>
-        <div class="hidden @wide:block"><InstallRow /></div>
+        <div class="hidden @wide:block"><InstallRow section="hero" /></div>
       </div>
-      <PromptBlock id="prompt" />
-      <div class="@wide:hidden"><InstallRow /></div>
+      <PromptBlock id="prompt" section="hero" />
+      <div class="@wide:hidden"><InstallRow section="hero" /></div>
     </div>
 
     <SiteWindow>
@@ -61,7 +61,7 @@ const command = 'break-all text-foreground'
               </p>
             </div>
           </div>
-          <a href="/demo/" class="focus-ring order-first block min-w-0 border-b border-border @wide:order-none @wide:border-b-0 @wide:border-s">
+          <a href="/demo/" data-umami-event="open_demo" data-umami-event-section="hero" class="focus-ring order-first block min-w-0 border-b border-border @wide:order-none @wide:border-b-0 @wide:border-s">
             {/* Two pinned captures, one shown by the window's width: SitePicture's own phone/desktop pick (the viewport) with ProofShot's `@narrow:aspect-auto` left the box unsized until the file decoded (layout shift 0.163 at 390; docs/landing/friction/land-site-b.md, item 7). The phone one is a fixed 4:5 crop, the desktop one keeps the ratio its file sizes give. */}
             <div class="@regular:hidden"><ProofShot id="overview" viewport="phone" imageClassName="aspect-4/5 object-cover object-top" /></div>
             <div class="hidden @regular:block"><ProofShot id="overview" viewport="desktop" imageClassName="" /></div>

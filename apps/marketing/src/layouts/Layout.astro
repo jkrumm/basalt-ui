@@ -46,7 +46,7 @@ const home = Astro.url.pathname === '/'
         Basalt UI
       </a>
       <Fragment slot="actions">
-        <a href="https://github.com/jkrumm/basalt-ui" class="text-sm text-muted-foreground hover:text-foreground">GitHub</a>
+        <a href="https://github.com/jkrumm/basalt-ui" data-umami-event="github_click" data-umami-event-section="header" class="text-sm text-muted-foreground hover:text-foreground">GitHub</a>
         <ThemeSwitch label={LABELS.scheme} labels={LABELS.schemes} />
       </Fragment>
     </SiteHeader>
