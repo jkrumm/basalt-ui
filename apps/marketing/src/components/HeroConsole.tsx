@@ -7,7 +7,7 @@ const BUILD = [212, 205, 198, 201, 190, 186, 181, 184, 179, 176, 178, 174];
 
 /**
  * The hero's picture: two basalt dashboard cards, rendered to HTML at build time with no client
- * directive. The sparklines are drawn at rest, so the page still ships no JavaScript.
+ * directive. The sparklines are drawn at rest, so the hero adds no JavaScript of its own.
  */
 export function HeroConsole(): ReactElement {
   return (
