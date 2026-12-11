@@ -5,6 +5,7 @@
     "date": "2026-12-11"
   },
   "parts": [
+    "AccentSwitch",
     "Accordion",
     "Alert",
     "AppShell",
