@@ -128,7 +128,7 @@ export function SiteArticle({
             {children}
           </Prose>
           {footer !== undefined && (
-            <div className="mt-12 border-t border-border pt-6">{footer}</div>
+            <div className="mt-12 border-t border-border pt-6 empty:hidden">{footer}</div>
           )}
         </div>
       </div>
