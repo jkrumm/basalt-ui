@@ -4,6 +4,9 @@ import { FACTS, LINT, RUBRIC, RULES, SETUP } from "./data";
 /** Every visible word of the home page (variant B: the guards). The page and its components only arrange them. */
 
 const GITHUB = "https://github.com/jkrumm/basalt-ui";
+const GITHUB_FPP = "https://github.com/jkrumm/free-planning-poker";
+const GITHUB_FACTORY = "https://github.com/jkrumm/software-factory";
+const GITHUB_OBSIDIAN = "https://github.com/jkrumm/basalt-ui-obsidian";
 
 export const HEAD = {
   title: "Basalt UI: your agent writes the page, basalt keeps it professional",
@@ -23,14 +26,14 @@ export const ACTION = {
   copied: "Copied",
   copyCode: "Copy code",
   promptCaption: "For Claude Code, Codex or OpenCode",
-  cost: `Free, ${FACTS.licence}, no account`,
+  cost: `Free, ${FACTS.licence}, no account.`,
   demo: { href: "/demo/", label: "Open the live demo" },
 } as const;
 
 export const HERO = {
   title: ["Your agent writes the page.", "Basalt keeps it professional."],
   description:
-    "For teams whose coding agent builds their React dashboards and internal tools: lint fails a wrong edit and names the fix.",
+    "A React toolkit for the dashboards and internal tools your coding agent builds: lint fails a wrong edit and names the fix.",
   steps: {
     lint: "Your agent's first edit",
     page: "After the named fixes",
@@ -69,15 +72,12 @@ export const PROOF_FACTS: readonly SiteFact[] = [
 
 export const LINT_SECTION = {
   title: "The lint error is your agent's next instruction",
-  text: `Each finding names the line, the rule and what to write instead, so the second edit passes. Below, a ${LINT.badLines}-line page written the way agents write by default.`,
-  points: [
-    `${LINT.findings.length} findings on the first run, exit ${LINT.badExit}`,
-    `exit ${LINT.fixedExit} once the named fixes are in`,
-    "the same check runs in the editor hook and in bun run check",
-  ],
+  text: `Each finding names the line, the rule and what to write instead, so the second edit passes. Below, a ${LINT.badLines}-line page written the way agents write by default: ${LINT.findings.length} findings and exit ${LINT.badExit}, then exit ${LINT.fixedExit} once the named fixes are in. The same check runs in the editor hook and in bun run check.`,
   before: `${LINT.file}, before`,
   after: `${LINT.file}, after`,
 } as const;
+
+const RULES_TREE = `${GITHUB}/tree/master/packages/basalt-ui/agent/rules`;
 
 export const TYPES_SECTION = {
   title: "A wrong layout does not compile",
@@ -88,6 +88,7 @@ export const TYPES_SECTION = {
     "every rule names the guard that holds it",
   ],
   windowTitle: ".claude/rules/basalt-page.md",
+  action: { href: RULES_TREE, label: "Read the rule files" },
 } as const;
 
 export const REVIEW_SECTION = {
@@ -105,13 +106,9 @@ export const REVIEW_SECTION = {
 
 export const KIT_SECTION = {
   title: "One command puts the rules in your repository",
-  text: `init places ${SETUP.placed} skills, rules and agents, wires the lint into your check script and writes DESIGN.md. doctor then proves each step.`,
-  points: [
-    "skills for Claude Code and OpenCode, rules in AGENTS.md for any agent",
-    "the reviewer agent ships beside the rules",
-    "sync refreshes them with each release",
-  ],
-  windowTitle: "An empty Vite app, then init and doctor",
+  text: `init places ${SETUP.placed} skills, rules and agents, wires the lint into your check script and writes DESIGN.md; doctor then proves each step. Skills for Claude Code and OpenCode, rules in AGENTS.md for any agent, the reviewer agent beside them, and sync refreshes them with each release.`,
+  windows: { init: "An empty Vite app, then init", doctor: "Then doctor" },
+  action: { href: "/docs/installation", label: "Read the install guide" },
 } as const;
 
 export const PARTS_SECTION = {
@@ -134,6 +131,39 @@ export const PARTS_SECTION = {
     title: "Settings forms with typed actions",
     description: "Choice cards, steppers and selects bound to TanStack Form.",
   },
+} as const;
+
+/** Apps of the maintainer's own whose public source depends on basalt-ui; each source link is the file that declares it. */
+export const APPS_SECTION = {
+  title: "Three apps of ours run on it, with public source",
+  description:
+    "All three are the maintainer's own: the proof that it holds in production, not a customer list.",
+  facts: [
+    {
+      value: "Free Planning Poker",
+      label: "Sprint estimation rooms and the site around them, in production",
+      source: {
+        href: `${GITHUB_FPP}/blob/master/apps/room/package.json`,
+        label: "room dependencies",
+      },
+    },
+    {
+      value: "Software Factory",
+      label: "The queue and capacity console of an agent software factory",
+      source: {
+        href: `${GITHUB_FACTORY}/blob/master/apps/console/package.json`,
+        label: "console dependencies",
+      },
+    },
+    {
+      value: "basalt-ui-obsidian",
+      label: "An Obsidian vault read on the web, as React components",
+      source: {
+        href: `${GITHUB_OBSIDIAN}/blob/master/packages/basalt-ui-obsidian/package.json`,
+        label: "package dependencies",
+      },
+    },
+  ] satisfies SiteFact[],
 } as const;
 
 export const QUESTIONS = {

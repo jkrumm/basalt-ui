@@ -38,8 +38,10 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   `SitePostList`; `/changelog` is `SiteChangelog` over `src/lib/changelog.ts`, which reads the package's CHANGELOG.md.
   Raw Markdown is styled by element through `.basalt-prose`, and `<SiteCallout>`, `<Steps>` and `<Figure>` need no import.
 - `Layout.astro` writes the head with `SiteHead` (canonical, Open Graph; `SITE` as structured data on `/`; article and breadcrumb JSON-LD for a guide).
-- `/` is landing variant B, the guards (`src/components/landing-b/`, its record `docs/design/landing-lab-b.md`), which the jury of
-  `docs/landing/round-1.md` picked: no island, so it is held at zero module JavaScript; its words and build-time data are `words.ts` and `data.ts` there.
+- `/` is landing variant B, the guards (`src/components/landing-b/`), which the jury of `docs/landing/round-1.md` picked and round two
+  (`docs/landing/round-2.md`) reworked on the shipped parts (`SiteSplit` with a `media` slot, `SiteSection`, `SiteCodeBlock` `action`): no island, so it is held
+  at zero module JavaScript; its words and build-time data are `words.ts` and `data.ts` there. A bento picture is a CSS crop of a 2x capture (the image's own width and
+  offsets inside an `overflow-hidden` box), phone capture below 30rem.
   The page before the jury is `/lab/before` (`src/lib/landing.ts`, `src/components/HeroConsole.tsx`): two `client:visible` islands,
   `LiveTable` and `LinkedData`, so it is in `SCRIPTED` with its own `landingIslandsGzip` ceiling.
 - `/components` lists every part with an import path by area: the areas and their words are `src/lib/areas.ts`, the
