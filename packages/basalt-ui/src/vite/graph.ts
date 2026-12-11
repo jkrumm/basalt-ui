@@ -297,8 +297,18 @@ export type Closure = {
 
 /** What an app reaches: its own imports and those of the packages composing basalt-ui, closed over the installed package's graph. */
 export function appClosure(appRoot: string, pkgRoot: string): Closure {
-  const installed = installedConsumers(appRoot).flatMap((consumer) => consumer.imports)
-  return closureOf([...scanImports(appRoot), ...installed], packageGraph(pkgRoot))
+  return closureOf(appImports(appRoot).all, packageGraph(pkgRoot))
+}
+
+/** The imports behind `appClosure`, kept apart for `basalt()`: its peer gate reads the app's own, its transform the consumers. */
+export function appImports(appRoot: string): {
+  own: string[]
+  consumers: InstalledConsumer[]
+  all: string[]
+} {
+  const own = scanImports(appRoot)
+  const consumers = installedConsumers(appRoot)
+  return { own, consumers, all: [...own, ...consumers.flatMap((c) => c.imports)] }
 }
 
 /** Everything the imported subpaths reach: declared edges, composite -> primitive, sibling imports. */

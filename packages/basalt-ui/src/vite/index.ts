@@ -26,20 +26,19 @@ import { ALLOTMENT } from './allotment'
 import { appEjects, staleEjects } from './ejects'
 import type { AppEjects } from './ejects'
 import {
+  appImports,
   closureOf,
   hasPackage,
-  installedConsumers,
   installedPackage,
   packageGraph,
   requiredPeers,
-  scanImports,
 } from './graph'
 import type { InstalledConsumer } from './graph'
 import { headPlugin, serviceWorkerPlugins } from './head'
 import type { HeadOptions } from './head'
 import { shellWorkerPlugin } from './shell-worker'
 import { renderAppSources, writeSources } from './sources'
-import { withInstalledSheets } from './installed-sheets'
+import { escapeRegExp, withInstalledSheets } from './installed-sheets'
 import { withProseSheet } from './prose-sheet'
 import { withTableSheet } from './table-sheet'
 
@@ -73,15 +72,13 @@ function ejectedSpecifiers(ejected: AppEjects['ejected']): string[] {
   return [...found].toSorted()
 }
 
-const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
-
 /** What `basalt()` adds to the config for the app's ejects; nothing at all when there are none. */
 function ejectConfig(ejects: AppEjects): UserConfig | null {
   if (ejects.ejected.length === 0) return null
   return {
     resolve: {
       alias: ejects.ejected.map(({ name, file }) => ({
-        find: new RegExp(`^${escape(`basalt-ui/ui/${name}`)}$`),
+        find: new RegExp(`^${escapeRegExp(`basalt-ui/ui/${name}`)}$`),
         replacement: file,
       })),
     },
@@ -207,9 +204,9 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
     buildStart() {
       const pkgRoot = installedPackage(root)
       const graph = packageGraph(pkgRoot)
-      const own = scanImports(root)
-      installed = installedConsumers(root)
-      const closure = closureOf([...own, ...installed.flatMap((c) => c.imports)], graph)
+      const { own, consumers, all } = appImports(root)
+      installed = consumers
+      const closure = closureOf(all, graph)
 
       // The app's own imports only: a package's unused entry must not demand its peers.
       const missing = new Map(
