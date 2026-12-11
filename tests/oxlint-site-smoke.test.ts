@@ -89,7 +89,7 @@ describe('the site preset in an island', () => {
     put(
       join(tmp, 'src/islands/ok.tsx'),
       island(
-        'focus-ring min-h-ctl rounded-ctrl duration-fast text-title text-hero @wide:text-masthead shadow-raised max-w-wide font-head tracking-head bg-brand-fill',
+        'focus-ring min-h-ctl rounded-ctrl duration-fast text-title text-headline text-hero @wide:text-masthead shadow-raised max-w-wide font-head tracking-head bg-brand-fill',
       ),
     )
     expect(lint('src/islands/ok.tsx')).toEqual([])

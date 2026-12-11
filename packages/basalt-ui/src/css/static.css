@@ -132,6 +132,8 @@
 @theme inline {
   --text-title: 1.5rem;
   --text-title--line-height: 1.25;
+  --text-headline: 2.5rem;
+  --text-headline--line-height: 1.1;
   --text-hero: 3.25rem;
   --text-hero--line-height: 1.05;
   --text-hero--letter-spacing: -0.025em;

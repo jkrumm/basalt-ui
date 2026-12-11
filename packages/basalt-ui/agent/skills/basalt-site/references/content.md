@@ -25,7 +25,7 @@ A tag filter is one prerendered page per tag, never script: `getStaticPaths` ove
 
 ## A landing page with its own look
 
-Your sections sit inside `BLOCK_FRAME` from `basalt-ui/static`, so they line up with the header and the blocks. A title past 30 px is `text-hero` (52 px) or `text-masthead` (72 px), set from `@wide:` up with `text-display` below; lint accepts both and refuses a raw size.
+Your sections sit inside `BLOCK_FRAME` from `basalt-ui/static`, so they line up with the header and the blocks. A title past 30 px is `text-headline` (40 px) on a phone, `text-hero` (52 px) or `text-masthead` (72 px) from `@wide:` up, with `text-display` below; lint accepts all three and refuses a raw size.
 
 ## Feed, sitemap, share image
 
