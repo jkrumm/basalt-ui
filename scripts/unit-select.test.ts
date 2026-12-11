@@ -151,6 +151,21 @@ describe('the eject lint test', () => {
   })
 })
 
+describe('the site classes test', () => {
+  const siteClasses = S + '/lint/generated/site-classes.test.ts'
+  const root = new URL('..', import.meta.url).pathname
+  const text = readFileSync(root + siteClasses, 'utf8')
+
+  test('runs when static.css changes: its generator reads the sheet, no import does', () => {
+    const { always } = selectUnit({
+      changed: [S + '/css/static.css'],
+      tests: [...tests, siteClasses],
+      read: (test) => (test === siteClasses ? text : read(test)),
+    })
+    expect(always).toContain(siteClasses)
+  })
+})
+
 describe('the surface tests', () => {
   const surfaceTests = [
     ...tests,
