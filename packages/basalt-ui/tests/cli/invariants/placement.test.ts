@@ -155,6 +155,7 @@ describe('placement', () => {
       'agent/reviewer/rubric.md',
       'agent/reviewer/basalt-design-reviewer.md',
       'agent/reviewer/rubric-site.md',
+      'agent/reviewer/rubric-landing.md',
       'agent/reviewer/basalt-site-reviewer.md',
     ]
     for (const path of v3) {

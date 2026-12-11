@@ -1,5 +1,5 @@
 /** `board.html`: one self-contained page (inline CSS, relative image paths) over a metrics.json. */
-import { PAGE_ANCHOR } from './types'
+import { FOLD_ANCHOR, PAGE_ANCHOR } from './types'
 import type { AnchorMetrics, ShotMetrics, ShotRecord } from './types'
 
 type Sheet = Pick<ShotMetrics, 'viewports' | 'states' | 'shots'>
@@ -77,9 +77,16 @@ export function buildBoard(m: ShotMetrics): string {
   const sections = m.routes.map((route) => {
     const names = [
       ...new Set(
-        m.shots.filter((s) => s.route === route && s.name !== PAGE_ANCHOR).map((s) => s.name),
+        m.shots
+          .filter((s) => s.route === route && s.name !== PAGE_ANCHOR && s.name !== FOLD_ANCHOR)
+          .map((s) => s.name),
       ),
     ]
+    // The first screen has its own two sizes, whatever the round's viewports are.
+    const folds = m.shots.filter((s) => s.route === route && s.name === FOLD_ANCHOR)
+    const fold = folds.length
+      ? `<h3>first screen</h3>${grid({ ...m, viewports: [...new Set(folds.map((s) => s.viewport))] }, route, FOLD_ANCHOR, 'rest')}`
+      : ''
     const anchors = names.map((name) => {
       const metrics = m.anchors.filter((a) => a.route === route && a.name === name).map(metricsLine)
       const states = m.states.map((state) => grid(m, route, name, state)).join('')
@@ -98,7 +105,7 @@ export function buildBoard(m: ShotMetrics): string {
           m.shots.some((s) => s.route === route && s.name === PAGE_ANCHOR && s.state === state),
       )
       .map((state) => grid(m, route, PAGE_ANCHOR, state))
-    return `<h2>${esc(route)}</h2><h3>full page</h3>${pages.join('')}${overflow.join('')}${body}`
+    return `<h2>${esc(route)}</h2>${fold}<h3>full page</h3>${pages.join('')}${overflow.join('')}${body}`
   })
   const scale = m.scale[0]
   const steps = scale

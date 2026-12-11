@@ -17,6 +17,7 @@ import {
   snapClip,
   tagAutoAnchors,
   unionClip,
+  walkPageInPage,
   withParam,
 } from './capture'
 import type { CaptureInput } from './capture'
@@ -467,6 +468,28 @@ describe('parseShotArgs', () => {
   })
 })
 
+describe('--landing', () => {
+  const args = (...extra: string[]) =>
+    parseShotArgs(['/', '/pricing', '--base', 'http://x', '--out', 'o', ...extra], {
+      env: {},
+      cwd: tmp(),
+    })
+
+  test('absent by default; a list is taken as given, an empty one means none', () => {
+    expect(args().landing).toBeUndefined()
+    expect(args('--landing', '/pricing, /').landing).toEqual(['/pricing', '/'])
+    expect(args('--landing=').landing).toEqual([])
+  })
+
+  test('a route that is not shot is refused', () => {
+    expect(() => args('--landing', '/nope')).toThrow("'/nope' is not one of the shot routes")
+  })
+
+  test('the dispatcher knows the flag', () => {
+    expect(unknownFlag('shot', ['/', '--landing', '/'])).toBeNull()
+  })
+})
+
 describe('planOut', () => {
   test('accepts a directory that does not exist yet, however deep', () => {
     const cwd = tmp()
@@ -553,7 +576,8 @@ describe('capture() with a fake browser', () => {
     )
     expect(out.scale).toEqual([])
     expect(out.scaleError).toBe('no probe')
-    expect(out.shots.filter((s) => s.status === 'ok')).toHaveLength(8)
+    // Per scheme × viewport: the full page, the card and the first screen.
+    expect(out.shots.filter((s) => s.status === 'ok')).toHaveLength(12)
     expect(out.anchors).toHaveLength(4)
   })
 
@@ -1123,6 +1147,30 @@ describe('shot()', () => {
       },
     })
 
+  test('metrics.json records `--landing`, and `/` by default on a content round only', async () => {
+    const cwd = tmp()
+    const landing = async (flags: string[], out: string, rubric?: 'content') => {
+      await shot(['/', '/b', '--base', 'http://x', '--out', out, ...flags], cwd, {
+        resolve: () => fakePw([]),
+        log: () => undefined,
+        capture: () =>
+          Promise.resolve({
+            anchors: [],
+            shots: [],
+            scale: [],
+            pages: [],
+            ...(rubric && { rubric }),
+          }),
+      })
+      return (JSON.parse(readFileSync(join(cwd, out, 'metrics.json'), 'utf8')) as ShotMetrics)
+        .landing
+    }
+    expect(await landing([], 'a')).toBeUndefined()
+    expect(await landing([], 'b', 'content')).toEqual(['/'])
+    expect(await landing(['--landing', '/b'], 'c')).toEqual(['/b'])
+    expect(await landing(['--landing='], 'd', 'content')).toBeUndefined()
+  })
+
   test('writes metrics.json, board.html, last-shot.json and .gitignore; exits 1 when a shot errored', async () => {
     const cwd = tmp()
     const logs: string[] = []
@@ -1212,6 +1260,81 @@ describe('shot()', () => {
     ) as ShotMetrics
     expect(written.viewports).toEqual(['1440x900', '1024x700'])
     expect(written.shots.some((s) => parseViewport(s.viewport)?.mobile)).toBe(false)
+  })
+})
+
+describe('first-screen crop', () => {
+  test('one `_fold` per route × scheme × viewport at 1440×900 and 390×844, never a full page and never an anchor', async () => {
+    const sizes: string[] = []
+    const folds: string[] = []
+    let size = ''
+    const browser = {
+      newContext: (o: { viewport: { width: number; height: number } }) => {
+        size = `${o.viewport.width}x${o.viewport.height}`
+        sizes.push(size)
+        const page = pageOf({
+          evaluate: evaluating(() => facts({ anchors: ['card'] })),
+          screenshot: (shot: { path: string; fullPage?: boolean; clip?: unknown }) => {
+            if (shot.path.includes('___fold-'))
+              folds.push(`${size} ${shot.fullPage || shot.clip ? 'cut' : 'viewport'}`)
+            return Promise.resolve()
+          },
+        })
+        return Promise.resolve({
+          newPage: () => Promise.resolve(page),
+          addInitScript: () => Promise.resolve(),
+          close: () => Promise.resolve(),
+        })
+      },
+    } as never
+    const out = await capture(
+      input(browser, { routes: ['/', '/b'], measure: () => Promise.resolve(measurement) }),
+    )
+    const fold = out.shots.filter((s) => s.name === '_fold')
+    expect(fold.map((s) => `${s.route} ${s.scheme} ${s.viewport} ${s.status}`)).toEqual(
+      ['light', 'dark'].flatMap((scheme) =>
+        ['1440x900', PHONE].flatMap((viewport) =>
+          ['/', '/b'].map((route) => `${route} ${scheme} ${viewport} ok`),
+        ),
+      ),
+    )
+    expect(sizes.filter((s) => s === '1440x900')).toHaveLength(2)
+    expect(folds.sort()).toEqual([
+      ...Array(4).fill('1440x900 viewport'),
+      ...Array(4).fill(`${PHONE} viewport`),
+    ])
+    expect(out.anchors.map((a) => a.name)).not.toContain('_fold')
+  })
+
+  test('a landing route is walked before its full-page shot; the others are shot as loaded', async () => {
+    const walked: string[] = []
+    let url = ''
+    const page = cardPage({
+      goto: (to: string) => {
+        url = to
+        return Promise.resolve()
+      },
+      evaluate: (e: unknown, arg?: unknown) => {
+        if (e === walkPageInPage) walked.push(url)
+        return evaluating(() => facts({ anchors: ['card'] }))(e, arg)
+      },
+    })
+    await capture(input(scriptedBrowser(page), { routes: ['/', '/b'], landing: ['/'] }))
+    expect(walked).toEqual(Array(4).fill('http://x/'))
+  })
+
+  test('a round without the rest state takes no first screen', async () => {
+    const out = await capture(input(scriptedBrowser(cardPage()), { states: ['hover'] }))
+    expect(out.shots.filter((s) => s.name === '_fold')).toEqual([])
+  })
+
+  test('the board shows the first screen at its own two sizes, outside the anchors', () => {
+    const m = fakeMetrics()
+    m.shots.push(record({ name: '_fold', viewport: '1440x900', file: 'png/f.png' }))
+    const html = buildBoard(m)
+    expect(html).toContain('<h3>first screen</h3>')
+    expect(html).toContain('light · 1440x900')
+    expect(html).not.toContain('<h3>_fold</h3>')
   })
 })
 
@@ -1850,7 +1973,7 @@ describe('data trust in capture', () => {
     // The phone skips hover, so its page visit never sees the 401: scoped per visit, it stays ok.
     expect(
       out.shots.filter((s) => s.viewport === PHONE && s.state === 'rest').map((s) => s.status),
-    ).toEqual(Array(4).fill('ok'))
+    ).toEqual(Array(6).fill('ok'))
   })
 
   test('a 401 queued during route A fails A only; route B is clean', async () => {
@@ -1914,8 +2037,8 @@ describe('data trust in capture', () => {
       },
     })
     await capture(input(scriptedBrowser(page), { autoAnchors: true, states: ['rest', 'empty'] }))
-    // Per scheme × viewport: one tag on the first load, one on the `empty` reload.
-    expect(tags).toBe(8)
+    // Per scheme × viewport: one tag on the first load, one on the `empty` reload, one on the first screen's.
+    expect(tags).toBe(12)
   })
 })
 
