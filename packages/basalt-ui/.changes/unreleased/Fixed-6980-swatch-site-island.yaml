@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A site island may import SwatchPicker: basalt-ui/ui/swatch-picker is in the Astro part table, so doctor accepts it and the Astro matrix measures it.'
+time: 2026-12-11T20:40:01.000Z
+custom:
+    Issues: "6980"

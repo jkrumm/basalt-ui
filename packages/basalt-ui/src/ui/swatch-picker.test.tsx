@@ -47,6 +47,17 @@ describe('swatch-picker', () => {
     expect(getByRole('radio', { name: 'Red' }).hasAttribute('data-disabled')).toBe(true)
   })
 
+  test('size large: 40 px discs, the default stays 28 px', () => {
+    const { getByRole, unmount } = render(
+      <SwatchPicker aria-label="Stage color" options={options} value="good" size="large" />,
+    )
+    expect(getByRole('radio', { name: 'Green' }).className).toContain('size-10')
+    expect(getByRole('radio', { name: 'Green' }).className).not.toContain('size-7')
+    unmount()
+    const standard = render(<Picker />)
+    expect(standard.getByRole('radio', { name: 'Green' }).className).toContain('size-7')
+  })
+
   test('the fill is a token class, never a color value', () => {
     const { getByRole } = render(<Picker />)
     expect(getByRole('radio', { name: 'Green' }).className).toContain('bg-good')

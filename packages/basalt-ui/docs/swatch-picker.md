@@ -21,7 +21,7 @@ UI `Field` when wrapped in one.
 ### `SwatchPicker`
 
 ```ts
-SwatchPicker({ options, value, onValueChange, display, name, disabled, required, "aria-invalid": invalid, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, onBlur, className, }: SwatchPickerProps): ReactElement
+SwatchPicker({ options, value, onValueChange, display, name, disabled, required, size, "aria-invalid": invalid, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, onBlur, className, }: SwatchPickerProps): ReactElement
   options: readonly SwatchOption[]
   value?: "neutral" | "good" | "warn" | "bad" | "info" | "brand" | "chart-1" | "chart-2" | "chart-3" | "chart-4" | "chart-5" | "accent-blue" | "accent-violet" | "accent-rose" | "accent-orange" | "accent-green" | "accent-teal"
   onValueChange?: (value: SwatchToken) => void
@@ -30,6 +30,7 @@ SwatchPicker({ options, value, onValueChange, display, name, disabled, required,
   disabled?: boolean
   required?: boolean
   aria-invalid?: boolean
+  size?: "default" | "large"  // `large` draws 40 px discs for a field where the 28 px default reads small
   aria-label?: string
   aria-labelledby?: string
   aria-describedby?: string

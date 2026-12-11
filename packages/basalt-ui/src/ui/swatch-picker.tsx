@@ -78,13 +78,18 @@ function fillStyle(token: SwatchToken): CSSProperties | undefined {
 export const swatchPickerVariants = cva('grid w-fit grid-cols-4 gap-2 pointer-coarse:gap-4')
 
 /**
- * The swatch table: a 28 px disc of one token. It stays 28 px on every pointer and grows only its
- * invisible `::after` hit area to 44 px for a coarse one. The picked swatch carries a check and a
- * ring set off from the disc, so the state never rides on color alone.
+ * The swatch table: a disc of one token, 28 px by default and 40 px for `size="large"`. It keeps its size on
+ * every pointer and grows only its invisible `::after` hit area to 44 px for a coarse one. The picked swatch
+ * carries a check and a ring set off from the disc, so the state never rides on color alone.
  */
-const swatchVariants = cva(
-  'relative inline-flex size-7 items-center justify-center rounded-full text-on-brand focus-ring transition-[box-shadow,outline-color] after:absolute after:top-1/2 after:left-1/2 after:size-7 after:-translate-1/2 pointer-coarse:after:size-11 hover:opacity-90 data-checked:outline-2 data-checked:outline-offset-2 data-checked:outline-solid data-checked:outline-foreground data-checked:focus-visible:outline-brand data-disabled:opacity-50',
-)
+const SWATCH_BASE =
+  'relative inline-flex items-center justify-center rounded-full text-on-brand focus-ring transition-[box-shadow,outline-color] after:absolute after:top-1/2 after:left-1/2 after:-translate-1/2 pointer-coarse:after:size-11 hover:opacity-90 data-checked:outline-2 data-checked:outline-offset-2 data-checked:outline-solid data-checked:outline-foreground data-checked:focus-visible:outline-brand data-disabled:opacity-50'
+
+/** A disc's size classes, written out in full so the stylesheet generator sees both. */
+const SWATCH_SIZE = {
+  default: 'size-7 after:size-7',
+  large: 'size-10 after:size-10',
+} as const
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
 export const swatchPickerParts = ['swatch-picker'] as const
@@ -106,6 +111,8 @@ export type SwatchPickerProps = {
   disabled?: boolean
   required?: boolean
   'aria-invalid'?: boolean
+  /** `large` draws 40 px discs for a field where the 28 px default reads small. */
+  size?: 'default' | 'large'
   /** Names the picker. Required: a swatch has no text of its own. */
   'aria-label'?: string
   'aria-labelledby'?: string
@@ -148,6 +155,7 @@ export function SwatchPicker({
   name,
   disabled = false,
   required,
+  size = 'default',
   'aria-invalid': invalid = false,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
@@ -208,7 +216,7 @@ export function SwatchPicker({
             if (event.detail > 0 || fromSpace) pick()
           }}
           style={fillStyle(option.value)}
-          className={cn(swatchVariants(), FILL[option.value])}
+          className={cn(SWATCH_BASE, SWATCH_SIZE[size], FILL[option.value])}
         >
           <BaseRadio.Indicator>
             <svg
