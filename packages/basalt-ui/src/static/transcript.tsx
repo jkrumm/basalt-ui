@@ -57,10 +57,10 @@ function isFinding(line: SiteTranscriptLine): line is SiteTranscriptFinding {
 }
 
 /**
- * The body of a terminal window: each command with the lines it printed and how it ended, in the
- * mono face, as a recording of a real run. A line is plain text or a finding (location, rule,
+ * The body of a terminal window: each run is a command (with an optional `label` line above it),
+ * the lines it printed and how it ended, in the mono face, as a recording of a real run. A line is plain text or a finding (location, rule,
  * what it caught, the fix); a run may end in a chip with its exit code's tone. It draws no frame:
- * set it in a `SiteWindow`, or in one of its panes. It is the box its own text sizes by.
+ * set it in a `SiteWindow`. It is the box its own text sizes by.
  *
  * @useWhen a landing page or a guide shows what a command printed, with an exit state or findings
  * @neverWhen the text is source a reader will paste (use `SiteCodeBlock`), or the shell is live
@@ -72,7 +72,9 @@ function isFinding(line: SiteTranscriptLine): line is SiteTranscriptFinding {
  *     runs={[
  *       {
  *         command: 'basalt-ui lint',
- *         lines: [{ location: ':12', rule: 'basalt/color-literal', caught: '#0077bd', fix: 'Use a BASALT token' }],
+ *         lines: [
+ *           { location: ':12', rule: 'basalt/color-literal', caught: '#0077bd', fix: 'Use a token' },
+ *         ],
  *         exit: { code: 1, label: 'Exit 1', note: '1 finding left' },
  *       },
  *     ]}
