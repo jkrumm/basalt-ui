@@ -228,7 +228,7 @@ export const QUESTIONS = {
     {
       id: "young",
       question: "Version 3 is new. Is it safe to start on?",
-      answer: `3.0 shipped on 2 December 2026, and ${proof.release.version} on ${released}. Every release has notes in the changelog, and a migration guide covers the move from 2.x.`,
+      answer: `3.0 shipped on 2 December 2026, and ${proof.release.version} on ${released}. Every release has notes in the changelog, and MIGRATING.md in the package covers the move from 2.x.`,
     },
     {
       id: "own-code",

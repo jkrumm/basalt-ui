@@ -1,9 +1,9 @@
 ---
 /**
- * One proof picture of scripts/proof.ts at one width, in a fixed scheme or in the system's (`auto`). Like
- * ProofShot, `auto` follows the system scheme and not the site's switch: the package has no part that swaps a
- * picture with the switch, and the stylelint preset refuses a `data-theme` selector that would.
+ * One proof picture of scripts/proof.ts at one width. `scheme="auto"` is a `SitePicture` of the light and dark
+ * file, so it follows the site's theme switch and fetches only the file it shows; a fixed scheme is one picture.
  */
+import { SitePicture, type SiteShot } from 'basalt-ui/static'
 import proof from '../../data/proof.json'
 
 interface Props {
@@ -11,12 +11,11 @@ interface Props {
   viewport: 'phone' | 'desktop'
   scheme: 'light' | 'dark' | 'auto'
   alt: string
-  eager?: boolean
   /** `middle`: a phone screen cut to its middle, where the demo's chart sits. `detail`: a square from a desktop shot's center. */
   crop?: 'middle' | 'detail'
 }
 
-const { id, viewport, scheme, alt, eager = false, crop } = Astro.props
+const { id, viewport, scheme, alt, crop } = Astro.props
 
 const files = import.meta.glob<string>('../../assets/proof/*.{avif,webp}', {
   eager: true,
@@ -33,44 +32,38 @@ const find = (wanted: string, format: string) => {
   )
   const url = file === undefined ? undefined : files[`../../assets/proof/${file.file}`]
   if (file === undefined || url === undefined) throw new Error(`Shot: ${id} lacks a ${wanted} ${viewport} ${format}`)
-  return { url, width: file.width / 2, height: file.height / 2 }
+  return { url, width: file.width, height: file.height }
 }
 
-const base = scheme === 'dark' ? 'dark' : 'light'
-const fallback = find(base, 'webp')
-// The first source that matches wins: dark before light, avif before webp.
-const sources = [
-  ...(scheme === 'auto'
-    ? (['avif', 'webp'] as const).map((format) => ({ ...find('dark', format), format, media: '(prefers-color-scheme: dark)' }))
-    : []),
-  ...(['avif', 'webp'] as const).map((format) => ({ ...find(base, format), format, media: undefined })),
-]
+const shot = (wanted: string): SiteShot => {
+  const { url, width, height } = find(wanted, 'webp')
+  return { src: url, width, height, formats: [{ type: 'image/avif', src: find(wanted, 'avif').url }] }
+}
+
+const cropClass =
+  crop === 'middle'
+    ? 'aspect-4/5 object-cover object-center'
+    : crop === 'detail'
+      ? 'aspect-square object-cover object-center'
+      : undefined
+const fixed = scheme === 'auto' ? undefined : shot(scheme)
 ---
 
-<picture class="block">
-  {
-    sources.map((source) => (
-      <source
-        media={source.media}
-        type={`image/${source.format}`}
-        srcset={`${source.url} 2x`}
-        width={source.width}
-        height={source.height}
+{
+  fixed === undefined ? (
+    <SitePicture light={shot('light')} dark={shot('dark')} alt={alt} imageClassName={cropClass} />
+  ) : (
+    <picture class="block">
+      <source type="image/avif" srcset={`${fixed.formats?.[0]?.src} 2x`} width={fixed.width / 2} height={fixed.height / 2} />
+      <img
+        src={fixed.src}
+        width={fixed.width / 2}
+        height={fixed.height / 2}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        class:list={['block h-auto w-full', cropClass]}
       />
-    ))
-  }
-  <img
-    src={fallback.url}
-    width={fallback.width}
-    height={fallback.height}
-    alt={alt}
-    loading={eager ? 'eager' : 'lazy'}
-    fetchpriority={eager ? 'high' : 'auto'}
-    decoding="async"
-    class:list={[
-      'block h-auto w-full',
-      crop === 'middle' && 'aspect-4/5 object-cover object-center',
-      crop === 'detail' && 'aspect-square object-cover object-center',
-    ]}
-  />
-</picture>
+    </picture>
+  )
+}
