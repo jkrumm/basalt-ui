@@ -61,6 +61,8 @@ export const FOOTER: readonly SiteLinkGroup[] = [
     links: [
       { href: "/docs/introduction", label: "Introduction" },
       { href: "/docs/installation", label: "Installation" },
+      { href: "/docs/first-page", label: "First page" },
+      { href: "/docs/agents", label: "Agents" },
       { href: "/docs/astro-fonts", label: "Fonts on Astro" },
     ],
   },
