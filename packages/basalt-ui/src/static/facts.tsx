@@ -11,6 +11,12 @@ export type SiteFact = {
   source?: SiteLink
 }
 
+/** A value past this many characters with a letter in it is a name or a phrase: it sets below the section heading. */
+const WORD_LENGTH = 12
+
+const valueSize = (value: string): string =>
+  value.length > WORD_LENGTH && /[a-z]/i.test(value) ? 'text-lg' : 'text-title'
+
 export type SiteFactsProps = {
   /** Three to five facts. */
   facts: readonly SiteFact[]
@@ -46,7 +52,12 @@ export function SiteFacts({ facts, className }: SiteFactsProps): ReactElement {
         {facts.map((fact) => (
           <div key={fact.label} className="flex min-w-0 flex-col gap-1">
             <dt className="order-2 text-sm text-foreground">{fact.label}</dt>
-            <dd className="order-1 font-head text-title font-semibold break-words text-foreground tabular-nums">
+            <dd
+              className={cn(
+                'order-1 font-head font-semibold break-words text-foreground tabular-nums',
+                valueSize(fact.value),
+              )}
+            >
               {fact.value}
             </dd>
             {fact.source !== undefined && (

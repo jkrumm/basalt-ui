@@ -1632,6 +1632,16 @@ describe('SiteBento and SiteFeature: the kinds of tile', () => {
     expect(host.querySelectorAll('dt').length).toBe(3)
     expect(Array.from(host.querySelectorAll('a'), (a) => a.getAttribute('href'))).toEqual(['/a'])
   })
+
+  test('SiteFacts sets a name below the title size and a figure at it', () => {
+    const valueClass = (value: string) =>
+      dom(<SiteFacts facts={[{ value, label: 'a' }]} />).querySelector('dd.order-1')?.className ??
+      ''
+    expect(valueClass('MIT')).toContain('text-title')
+    expect(valueClass('Meridian Ledger Pro')).toContain('text-lg')
+    expect(valueClass('Meridian Ledger Pro')).not.toContain('text-title')
+    expect(valueClass('12,345,678,901')).toContain('text-title')
+  })
 })
 
 describe('basalt-ui/static: data-* attributes reach the element that acts', () => {
