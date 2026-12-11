@@ -5,6 +5,8 @@ Where a shipped part was missing or in the way while building variant C (`apps/m
 
 ## 1. No static accent switch for a content site
 
+**Outcome: filed. Issue 6978 (with entry 4); one page, an island of its own.**
+
 - **Need:** the thesis needs the visitor to pick a seed and the whole page to follow.
 - **What exists:** `ThemeSwitch` is static markup that `siteScript()` makes work for the scheme. Nothing does the same for `data-accent`;
   `AppearanceSwitcher` (`basalt-ui/controls`) is an app control with scheme, density and frame rows and package-baked labels.
@@ -15,6 +17,8 @@ Where a shipped part was missing or in the way while building variant C (`apps/m
 
 ## 2. `setAppearance` has no `persist: false`
 
+**Outcome: filed. Issue 6979; the `pagehide` clear in `SeedSwitch.tsx` goes with it.**
+
 - **Need:** a demo switch on a marketing page should change this page only.
 - **Repro:** pick violet on `/lab/c`, then open `/docs/introduction` or `/demo/`: Starlight's theme script and the playground restore
   `basalt:appearance`, and with the accent sheet on every page (entry 11) the docs turn violet. `setScheme` takes `{ persist: false }`;
@@ -24,17 +28,23 @@ Where a shipped part was missing or in the way while building variant C (`apps/m
 
 ## 3. No picture followed the site's scheme switch (fixed on master during the build)
 
+**Outcome: fixed on master by `SitePicture` (Issue 6913).**
+
 - **Need:** the hero's phones in the scheme the page wears.
 - **What happened:** a `data-theme` selector in the page's CSS fails `stylelint/selector-disallowed-list`, so round 1 to 3 followed the
   system scheme only. `SitePicture` reached master before this branch landed; `landing-c/Shot.astro` draws it for every scheme-following shot.
 
 ## 4. No part shows one picture per accent
 
+**Outcome: filed. Issue 6978 (with entry 1); `seed.css` stays until then.**
+
 - **Need:** the light and dark windows show the capture of the seed the reader picked.
 - **In the page:** `seed.css` keys `display` on `:root[data-accent='…']`, one `.c-seed` per captured seed. It passes the stylelint preset,
   but it is the page's own CSS for something every accent demo needs.
 
 ## 5. `color-literal` refuses a hex inside a code sample
+
+**Outcome: declined. `color-literal` is right to refuse a hex in code; the page interpolates the real fill from `basalt-ui/core/appearance`, which is also why the sample cannot rot.**
 
 - **Need:** the ladder's first step shows `basalt-ui tokens:css --accent '<hex>'`, a documented flag that takes a hex.
 - **Repro:** `code: "./node_modules/.bin/basalt-ui tokens:css --accent '#0f766e' --out src/tokens.css"` in `landing-c/words.ts`, then
@@ -43,11 +53,15 @@ Where a shipped part was missing or in the way while building variant C (`apps/m
 
 ## 6. `BlockHead` is not exported
 
+**Outcome: fixed. `SiteSection` (Issue 6969). Replaces the hand-copied heading classes of the page's own section.**
+
 - **Need:** a section of the page's own (two windows and a swatch row) with the same `h2` and standfirst as the landing blocks.
 - **Repro:** `import { BlockHead } from 'basalt-ui/static'` does not resolve; `static/blocks.tsx` exports it, `static/index.ts` does not.
 - **In the page:** the `h2` copies BlockHead's classes (`font-head text-title font-semibold text-balance text-foreground @wide:text-display`).
 
 ## 7. A call to action cannot copy, and carries no analytics event
+
+**Outcome: fixed for the copy: `SiteCodeBlock` `action` (Issue 6969). The analytics event name belongs to Issue 6968 (measure the landing page).**
 
 - **Need:** the brief's one action is "copy the prompt", measured as the Umami event `copy_agent_prompt`.
 - **What exists:** `SiteAction` is `{ href, label, primary }`; `SiteCodeBlock`'s copy button takes no event name.
@@ -55,6 +69,8 @@ Where a shipped part was missing or in the way while building variant C (`apps/m
   event fires.
 
 ## 8. One lab page moves the live page's budgets
+
+**Outcome: declined. The cost of a lab page that adds an island is the budgets doing their job; the raises are the process, not a gap in a part.**
 
 - **Repro:** `bun run --cwd apps/marketing measure -- --check --browser` with and without `src/pages/lab/c.astro`: `landingIslandsGzip`
   (`/`) 409754 to 412498, `mdxIslandsGzip` 391209 to 393872, `cssGzipPerPage` 52947 to 53069. The new island regroups the chunks
@@ -64,11 +80,15 @@ Where a shipped part was missing or in the way while building variant C (`apps/m
 
 ## 9. `SwatchPicker` has no larger size
 
+**Outcome: filed. Issue 6980; one page.**
+
 - **Need:** the hero's seed switch is the page's main toy; the reviewer asked for about 40 px swatches at 390 (round 2 and 3).
 - **Repro:** `<SwatchPicker options={…} />` draws 28 px swatches; `className` is layout only and the part has no `size`.
 - **In the page:** left at the part's size.
 
 ## 10. `SiteSplit`'s required `media` fails `astro check` when passed as a slot
+
+**Outcome: fixed. `SiteSplit` `media` is optional (Issue 6969). Replaces `media={null}` beside the slot.**
 
 - **Need:** a node passed to a part from Astro is a named slot (`src/AGENTS.md`), and `SiteSplit` requires `media`.
 - **Repro:** `<SiteSplit title="…" text="…"><Fragment slot="media"><p>x</p></Fragment></SiteSplit>` in an `apps/marketing` page, then
@@ -77,6 +97,8 @@ Where a shipped part was missing or in the way while building variant C (`apps/m
 - **In the page:** `media={null}` beside the slot; the slot wins at render (the island and the transcript are in `dist/lab/c/index.html`).
 
 ## 11. An accent sheet ships on every page of a site
+
+**Outcome: filed. Issue 6981; one page, 80 B gzip per page.**
 
 - **Need:** violet and orange for `/lab/c` only.
 - **What exists:** the accent sheet is a manifest token output (`tokens:css --accents violet,orange`), and `basaltAstro()` writes an
@@ -87,6 +109,8 @@ Where a shipped part was missing or in the way while building variant C (`apps/m
   `cssGzipPerPage` raise). The page's own `seed.css` is inlined on `/lab/c` through `?raw`, since an import lands in the same shared chunk.
 
 ## 12. `SwatchPicker` is not a part a site may use in an island
+
+**Outcome: filed. Issue 6980 (with entry 9); the page keeps `Segmented` until then.**
 
 - **Need:** the seed switch (entry 1) drew the accent swatches in rounds 1 to 3.
 - **Repro:** with `import { SwatchPicker } from 'basalt-ui/ui/swatch-picker'` in an `apps/marketing` island,

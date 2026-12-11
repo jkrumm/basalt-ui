@@ -10,9 +10,11 @@ import {
   SiteDataTable,
   SiteBand,
   SiteCallToAction,
+  SiteCodeBlock,
   SiteFacts,
   SiteFeature,
   SitePhoneFrame,
+  SiteSection,
   SiteSplit,
   SiteStory,
   SiteStoryStep,
@@ -187,6 +189,12 @@ const parts: { id: string; mode: Mode; title: string; text: string }[] = [
       <CacheMeter />
     </SiteStoryStep>
   </SiteStory>
+
+  <SiteSection id="start" title="A section of your own" description="The shared heading, then a body at the frame's full width.">
+    <SiteCodeBlock copyLabel="Copy" copiedLabel="Copied" action="Copy the prompt">
+      <pre>Set up basalt-ui in this repository.</pre>
+    </SiteCodeBlock>
+  </SiteSection>
 
   <SiteBand tone="inverted" backdrop="grid">
     <SiteCallToAction

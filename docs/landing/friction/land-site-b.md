@@ -5,6 +5,8 @@ what the page hand-wrote instead. Read by plan row `land-up-parts`. Package 3.24
 
 ## 1. No labelled primary copy action
 
+**Outcome: fixed. `SiteCodeBlock` `action` is the filled brand-fill button, so the ink-versus-brand mismatch goes too (Issue 6969). Replaces `landing-b/PromptBlock.astro` (~15 lines).**
+
 - **Need.** A prompt-bar hero whose one action is "Copy the prompt": a visible, filled button that copies a code block.
 - **Repro.** `<SiteCodeBlock copyLabel="Copy the prompt" copiedLabel="Copied"><pre>…</pre></SiteCodeBlock>` at 1440 px:
   the copy control is a 32 px icon button (`COPY_BUTTON` in `src/static/markup.ts`) that is `opacity-0` on a fine
@@ -21,6 +23,8 @@ what the page hand-wrote instead. Read by plan row `land-up-parts`. Package 3.24
 
 ## 2. SiteHero cannot hold a prompt-bar hero with a two-sentence headline
 
+**Outcome: filed. Issue 6973; one page, about 20 lines, not over the rule's 20. `landing-b/Hero.astro` stays for round 2.**
+
 - **Repro.** `<SiteHero layout="stacked" title="Your agent writes the page. Basalt keeps it professional." … />`: the
   `h1` is capped at `max-w-[22ch]` (`src/static/hero.tsx`), so the two sentences break into four lines at 52 px,
   where the concept allows two. `actions` render before `children`, so the action row comes before the prompt it acts on.
@@ -30,6 +34,8 @@ what the page hand-wrote instead. Read by plan row `land-up-parts`. Package 3.24
 
 ## 3. No band that stays dark in both schemes
 
+**Outcome: filed. Issue 6975; one page, nothing hand-written.**
+
 - **Need.** The brief asks for a dark-first hero, transcript type as the bold element.
 - **Repro.** `<SiteBand tone="inverted">` draws the other scheme: dark on a light page, light on a dark page
   (`@utility site-band` in `src/css/static.css`). A `dark:` class is refused (`basalt/dark-fork`).
@@ -37,6 +43,8 @@ what the page hand-wrote instead. Read by plan row `land-up-parts`. Package 3.24
 - **Ask.** `tone="night"` (the dark token set in both schemes) for a band that must read as a terminal.
 
 ## 4. No transcript part
+
+**Outcome: filed. Issue 6976. The rule puts it in (one page, ~50 hand-written lines); the size limit of about ten files ended the list before it. Replaces `landing-b/Transcript.astro` and the lint pane in `Hero.astro` once built.**
 
 - **Need.** A terminal run (a command and the lines it printed, a pass or fail mark) in the hero and in two sections.
 - **Repro.** No part in `basalt-ui/static` renders a command transcript; `SiteCodeBlock` highlights source but has no
@@ -48,12 +56,16 @@ what the page hand-wrote instead. Read by plan row `land-up-parts`. Package 3.24
 
 ## 5. A three-pane window needs a track size lint refuses
 
+**Outcome: declined. The `tw-off-law` refusal of a `minmax()` track is the law; `6fr_6fr_7fr` is the sanctioned form. A panes prop would come with the transcript row.**
+
 - **Repro.** `@wide:grid-cols-[minmax(0,21rem)_minmax(0,1fr)_minmax(0,1.15fr)]` in an `.astro` file: `basalt/tw-off-law`
   "Size tracks by fr, auto or minmax(0,1fr)".
 - **Hand-written.** `@wide:grid-cols-[6fr_6fr_7fr]`; the panes size by share, not by the prompt's measure.
 - **Ask.** None needed if `SiteWindow` takes panes (`panes={[…]}` with a divider), which the hero needed anyway.
 
 ## 6. SiteSplit's required `media` cannot come from an Astro slot under `astro check`
+
+**Outcome: fixed. `SiteSplit` `media` is optional (Issue 6969). Replaces the three-line adapter `landing-b/Split.tsx`.**
 
 - **Repro.** In an `.astro` page: `<SiteSplit title="…" text="…"><Fragment slot="media"><img … /></Fragment></SiteSplit>`.
   The build renders it, but `astro check` fails: "Property 'media' is missing in type … but required in type
@@ -65,12 +77,16 @@ what the page hand-wrote instead. Read by plan row `land-up-parts`. Package 3.24
 
 ## 7. App: the picture and the header action (fixed in the app, not the package)
 
+**Outcome: fixed in the app, not the package (`ProofShot` `viewport`, `Layout` `primary`).**
+
 - `src/components/ProofShot.astro` picks the phone or desktop capture by the window's width, so a narrow bento tile at
   1440 px shrinks a desktop capture past reading. It now takes an optional `viewport` (default unchanged).
 - `Layout.astro` fixed the header's filled action to "Get started"; it now takes `primary` (default unchanged), and /lab/b
   points it at its prompt.
 
 ## 7. SitePicture's box has no size until a phone capture decodes, when the page crops with `aspect-auto`
+
+**Outcome: filed. Issue 6977. `Hero.astro` keeps its two pinned pictures and `ProofShot` its `imageClassName` until then.**
 
 - **Repro.** A phone file in a `SitePicture` with `narrow`, the image class `aspect-4/5 object-cover object-top @narrow:aspect-auto` (what `ProofShot` sets) in a container of 356 px, in the
   first screen, at a 390 px window: the `img` is 0 px high until its 780x1688 file decodes, then 770 px, and everything under it moves (layout shift 0.163, budget 0.05).
