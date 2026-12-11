@@ -428,7 +428,8 @@ const STORY_HEIGHT = 'min(70svh, 40rem)'
  * scroll timelines work and motion is allowed, the texts take the first column and every stage the
  * second, sticky and on top of each other; a text's view timeline, cut to the screen's middle line,
  * shows its stage. Before the first and after the last step their stage stays (the fill modes).
- * Outside those conditions nothing is hidden: the stacked form is the fallback.
+ * Outside those conditions nothing is hidden: the fallback shows every step as a row, from 64rem
+ * the text beside its picture on alternating sides, below it one column.
  */
 function siteStory(): string {
   const steps = Array.from({ length: STORY_STEPS }, (_, i) => i + 1)
@@ -445,11 +446,17 @@ function siteStory(): string {
     '  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: calc(var(--basalt-space) * 4);\n' +
     '  & > :nth-child(odd):not(:first-child) {\n    margin-block-start: calc(var(--basalt-space) * 8);\n  }\n' +
     '  @container (width >= 64rem) {\n' +
+    // The fallback: dense packing puts each step's text and stage in the first row with room.
+    '    grid-template-columns: repeat(2, minmax(0, 1fr));\n    grid-auto-flow: row dense;\n' +
+    '    align-items: center;\n    column-gap: calc(var(--basalt-space) * 16);\n    row-gap: calc(var(--basalt-space) * 12);\n' +
+    '    & > :nth-child(odd):not(:first-child) {\n      margin-block-start: 0;\n    }\n' +
+    '    & > :nth-child(4n + 1),\n    & > :nth-child(4n + 4) {\n      grid-column: 1;\n    }\n' +
+    '    & > :nth-child(4n + 2),\n    & > :nth-child(4n + 3) {\n      grid-column: 2;\n    }\n' +
     '    @media screen and (min-height: 36rem) and (prefers-reduced-motion: no-preference) {\n' +
     '      @supports (animation-timeline: view()) and (timeline-scope: --basalt-story-1) {\n' +
     // More steps than the rules pair would leave a stage hidden, so they stack.
     `        &:where(:not([data-motion='reduced'], [data-motion='reduced'] *)):not(:has(> :nth-child(${2 * STORY_STEPS + 1}))) {\n` +
-    '          grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);\n' +
+    '          grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);\n          grid-auto-flow: row;\n          align-items: normal;\n' +
     '          column-gap: calc(var(--basalt-space) * 16);\n          row-gap: 0;\n' +
     `          timeline-scope: ${names.join(', ')};\n` +
     '          & > :nth-child(odd) {\n' +

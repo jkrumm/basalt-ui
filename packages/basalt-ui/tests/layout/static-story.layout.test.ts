@@ -88,24 +88,51 @@ const scrollToStep = (page: Page, index: number): Promise<void> =>
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
   }, index)
 
-/** Every stage painted, each between its own step's text and the next one's. */
-async function expectStacked(page: Page, steps: number = STEPS.length): Promise<void> {
+/**
+ * Every stage painted and nothing sticky. On a phone each box sits under the one before; from 64rem a
+ * step's text and stage share a row, on alternating sides, and each row sits under the one before.
+ */
+async function expectStacked(
+  page: Page,
+  steps: number = STEPS.length,
+  rows: boolean = false,
+): Promise<void> {
   const boxes = await page.raw.$$eval('.site-story > *', (children) =>
     children.map((el) => {
       const box = el.getBoundingClientRect()
       return {
         top: box.top,
         bottom: box.bottom,
+        left: box.left,
+        right: box.right,
         visibility: getComputedStyle(el).visibility,
         position: getComputedStyle(el).position,
       }
     }),
   )
   expect(boxes).toHaveLength(steps * 2)
-  for (const [i, box] of boxes.entries()) {
+  for (const box of boxes) {
     expect(box.visibility).toBe('visible')
     expect(box.position).toBe('static')
-    if (i > 0) expect(box.top).toBeGreaterThanOrEqual((boxes[i - 1]?.bottom ?? 0) - 0.5)
+  }
+  if (!rows) {
+    for (const [i, box] of boxes.entries())
+      if (i > 0) expect(box.top).toBeGreaterThanOrEqual((boxes[i - 1]?.bottom ?? 0) - 0.5)
+    return
+  }
+  for (let step = 0; step < steps; step++) {
+    const text = boxes[2 * step]
+    const stage = boxes[2 * step + 1]
+    if (!text || !stage) throw new Error('missing box')
+    // One row: they overlap vertically and never horizontally.
+    expect(Math.min(text.bottom, stage.bottom)).toBeGreaterThan(Math.max(text.top, stage.top))
+    const textFirst = step % 2 === 0
+    const [first, second] = textFirst ? [text, stage] : [stage, text]
+    expect(first.right).toBeLessThanOrEqual(second.left + 0.5)
+    // The row sits under the previous one.
+    const before = boxes.slice(0, 2 * step)
+    const above = Math.max(...before.map((box) => box.bottom), Number.NEGATIVE_INFINITY)
+    expect(Math.min(text.top, stage.top)).toBeGreaterThanOrEqual(above - 0.5)
   }
 }
 
@@ -139,23 +166,43 @@ layout('static story', () => {
   test('without scroll timelines the steps stack with their pictures', async () => {
     const page = await openDocument(unsupported, DESKTOP_1440, { reducedMotion: 'no-preference' })
     await page.settle()
-    await expectStacked(page)
+    await expectStacked(page, STEPS.length, true)
   })
 
   test('under reduced motion, by the system or the page, the steps stack', async () => {
     const system = await openDocument(html, DESKTOP_1440, { reducedMotion: 'reduce' })
     await system.settle()
-    await expectStacked(system)
+    await expectStacked(system, STEPS.length, true)
     const own = await openDocument(html, DESKTOP_1440, { reducedMotion: 'no-preference' })
     await own.settle()
     await own.raw.evaluate(() => document.documentElement.setAttribute('data-motion', 'reduced'))
-    await expectStacked(own)
+    await expectStacked(own, STEPS.length, true)
   })
 
   test('with more steps than the stage pairs, they stack', async () => {
     const page = await openDocument(sixSteps, DESKTOP_1440, { reducedMotion: 'no-preference' })
     await page.settle()
-    await expectStacked(page, 6)
+    await expectStacked(page, 6, true)
+  })
+
+  test('the fallback leaves no half row empty: each side holds a text or a stage', async () => {
+    const page = await openDocument(html, DESKTOP_1440, { reducedMotion: 'reduce' })
+    await page.settle()
+    const rows = await page.raw.$$eval('.site-story > :nth-child(odd)', (texts) =>
+      texts.map((text) => {
+        const stage = text.nextElementSibling?.getBoundingClientRect()
+        const box = text.getBoundingClientRect()
+        const frame = text.parentElement?.getBoundingClientRect()
+        return {
+          textShare: box.width / (frame?.width ?? 1),
+          stageShare: (stage?.width ?? 0) / (frame?.width ?? 1),
+        }
+      }),
+    )
+    for (const row of rows) {
+      expect(row.textShare).toBeGreaterThan(0.3)
+      expect(row.stageShare).toBeGreaterThan(0.3)
+    }
   })
 
   test('on a phone the steps stack', async () => {

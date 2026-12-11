@@ -1,0 +1,5 @@
+kind: Changed
+body: SiteStory's fallback (no scroll timelines, reduced motion, short screens, print, more than five steps) now shows each step as a row from 64rem, its text beside its picture with the sides alternating, so a picture narrower than its column no longer leaves an empty half row; below 64rem it still stacks.
+time: 2026-12-11T21:48:39.618077+01:00
+custom:
+    Issues: "6967"
