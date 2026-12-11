@@ -125,7 +125,7 @@ part in it, for its islands.
 
 | Block | What it is | Interactive through |
 |-|-|-|
-| `SiteHero` | `h1`, eyebrow, standfirst, actions; a `media` slot beside the text from 64rem | nothing |
+| `SiteHero` | pill, `h1`, eyebrow, standfirst, actions, note; `media` beside the text from 64rem (`split`) or under it (`stacked`, `centered`) | nothing |
 | `SiteBento`, `SiteFeature` | a grid of tiles, one to three columns by its container; a tile's body is a slot for the real part | nothing |
 | `SiteComparison` | a versus table: options as columns, traits as rows, a `footnote` slot for the dated sources | nothing |
 | `SiteQuestionList` | questions as data, rendered as `<details>` | the `<details>` element |
@@ -133,6 +133,7 @@ part in it, for its islands.
 | `SitePhoneFrame` | a flat phone around a product shot or an island: a 390px screen, as tall as its content | nothing |
 | `SiteSplit` | one claim (title, text, points, an action) beside a `media` slot in the wider column; `side`, `bleed` | nothing |
 | `SiteStory`, `SiteStoryStep` | three to five steps; from 64rem the text scrolls and a sticky stage shows the step in view | CSS scroll timelines; without them or under reduced motion the steps stack |
+| `SiteWindow` | a flat browser or app window around a product shot or an island, with an optional bar and a faded bottom edge | nothing |
 
 Actions are data, `{ href, label, primary? }`, at most one `primary` in a row. A slot takes an island
 too: an island inside a static block's slot hydrates on its own. `SiteHead` writes an article's structured data and

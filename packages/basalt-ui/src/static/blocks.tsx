@@ -16,10 +16,16 @@ import type { SiteAction, Slot } from './types'
 export const BLOCK_FRAME = 'mx-auto w-full max-w-[80rem] px-4 @regular:px-6'
 
 /** A row of call-to-action links; the `primary` one is filled, the rest are outlined. */
-export function ActionRow({ actions }: { actions: readonly SiteAction[] }): ReactElement | null {
+export function ActionRow({
+  actions,
+  className,
+}: {
+  actions: readonly SiteAction[]
+  className?: string | undefined
+}): ReactElement | null {
   if (actions.length === 0) return null
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className={cn('flex flex-wrap items-center gap-3', className)}>
       {actions.map((action) => (
         <a
           key={action.href}

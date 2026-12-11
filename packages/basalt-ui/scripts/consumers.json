@@ -210,6 +210,7 @@
   "SiteSplit": "basalt-ui:apps/playground-astro/site/pages/showcase.astro",
   "SiteStory": "basalt-ui:apps/playground-astro/site/pages/showcase.astro",
   "SiteStoryStep": "basalt-ui:apps/playground-astro/site/pages/showcase.astro",
+  "SiteWindow": "basalt-ui:apps/playground-astro/site/pages/showcase.astro",
   "SiteHero": "basalt-ui:apps/marketing/src/pages/index.astro",
   "SiteQuestionList": "basalt-ui:apps/marketing/src/pages/index.astro",
   "SiteCodeBlock": "basalt-ui:apps/marketing/src/pages/index.astro",

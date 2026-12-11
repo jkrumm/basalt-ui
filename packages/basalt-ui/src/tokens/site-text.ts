@@ -8,6 +8,7 @@
  */
 export const SITE_TEXT_STEPS = [
   ['title', '1.5rem', '1.25'],
-  ['hero', '3.25rem', '1.05'],
-  ['masthead', '4.5rem', '1'],
+  // The two display steps carry their own tight tracking; a `tracking-*` class still wins.
+  ['hero', '3.25rem', '1.05', '-0.025em'],
+  ['masthead', '4.5rem', '1', '-0.035em'],
 ] as const
