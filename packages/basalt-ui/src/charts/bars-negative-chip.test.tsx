@@ -44,16 +44,16 @@ const STACKED = [
   ...DELTA,
 ]
 
-type Props = { series?: typeof DELTA; layout?: 'stacked' | 'grouped' }
+type Props = { series?: typeof DELTA; layout?: 'stacked' | 'grouped'; reach?: number }
 
-function SignedBars({ series = DELTA, layout = 'stacked' }: Props) {
+function SignedBars({ series = DELTA, layout = 'stacked', reach = 8 }: Props) {
   const focus = useChartFocus(DAYS, { announce: (d) => d.day })
   return (
     <Bars<Day>
       label="Delta"
       data={DAYS}
       x={{ value: (d) => d.day }}
-      y={{ domain: { floor: -8, ceil: 8 }, ticks: 2 }}
+      y={{ domain: { floor: -reach, ceil: reach }, ticks: 2 }}
       series={series}
       layout={layout}
       cursor="bars-negative-chip"
@@ -84,6 +84,12 @@ describe('a focused negative bar reads its own value on the y chip', () => {
 
   test('a grouped bar below zero reads its value', async () => {
     expect(await chipAt(<SignedBars layout="grouped" />, 2)).toBe('-4')
+  })
+
+  test('a bar under a px tall reads its value, above and below zero', async () => {
+    expect(await chipAt(<SignedBars reach={10_000} />, 1)).toBe('3')
+    act(() => root?.unmount())
+    expect(await chipAt(<SignedBars reach={10_000} />, 2)).toBe('-4')
   })
 
   test('a stack below zero reads where the focused segment ends', async () => {
