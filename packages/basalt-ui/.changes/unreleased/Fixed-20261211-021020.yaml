@@ -1,0 +1,5 @@
+kind: Fixed
+body: A DataTable header's info mark stays centred on its label when another header in the row is two lines tall.
+time: 2026-12-11T01:10:20.348Z
+custom:
+    Issues: "6728"

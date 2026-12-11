@@ -482,7 +482,7 @@ function HeaderContent<T>({
         <InfoHint
           label={spec.header}
           className={cn(
-            '-my-1 focus-visible:-outline-offset-2',
+            '-my-1 self-center focus-visible:-outline-offset-2',
             numeric && spec.trail === undefined && '-order-1',
           )}
         >

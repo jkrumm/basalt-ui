@@ -320,3 +320,24 @@ layout('the info glyph of a footer fact sits above a stretched link', () => {
     })
   }
 })
+
+layout('the info mark of a table header', () => {
+  test('the mark is centred on its label, beside a two-line header', async () => {
+    const page = await open(DESKTOP_1440, 'fine')
+    const centres = await page.raw.evaluate(() => {
+      const glyph = document.querySelector<HTMLElement>(
+        '[data-testid="hint-column"] [data-slot="info-hint"]',
+      )
+      if (glyph === null) throw new Error('LAYOUT: no header info mark')
+      const label = glyph.parentElement?.querySelector<HTMLElement>('button')
+      if (label === undefined || label === null) throw new Error('LAYOUT: no header label')
+      const g = glyph.getBoundingClientRect()
+      const l = label.getBoundingClientRect()
+      return { glyph: g.top + g.height / 2, label: l.top + l.height / 2 }
+    })
+    expect(
+      Math.abs(centres.glyph - centres.label),
+      'glyph centre minus label centre',
+    ).toBeLessThanOrEqual(1)
+  })
+})
