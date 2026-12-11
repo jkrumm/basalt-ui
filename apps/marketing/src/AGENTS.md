@@ -21,12 +21,14 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   with the Astro Fonts API, inlines the scheme script and the parts' listeners in the head, and fails the
   build on a part that needs JavaScript rendered outside an island.
   Never add `tailwindcss()` to `vite.plugins` by hand: the integration adds it once.
-- `src/layouts/Layout.astro` is the one layout for non-docs pages: `<SiteHead>` and `<BasaltFonts />` in the head,
+- `src/layouts/Layout.astro` is the one layout for non-docs pages: `<SiteHead>`, `<BasaltFonts />` and `HeadIcons` in the head,
   `SiteHeader`, `SiteFooter`, `ThemeSwitch`. Links and every visible word live in `src/lib/site.ts`;
   a part takes its words as props, never from basalt.
 - `/docs/*` is Starlight (`src/content/docs/docs/`), themed by `basalt-ui/starlight.css` in
-  `customCss`. `src/components/starlight/` overrides `Head` (fonts), `ThemeProvider` (basalt's scheme
+  `customCss`. `src/components/starlight/` overrides `Head` (fonts, `HeadIcons`), `ThemeProvider` (basalt's scheme
   script) and `ThemeSelect` (basalt's `ThemeSwitch`), so docs and site share one stored scheme.
+- `src/components/HeadIcons.astro` holds the icon links and the theme-color pair of both heads; the pair
+  comes from `src/lib/tokens.json`, which `basalt-ui sync` writes (never edit it).
 - `/guides/*` are the `guides` collection (`src/content.config.ts`: a glob over `src/guides/*.mdx`, front matter
   `title`, `description`, `date`, `order`). Adding a guide is adding one MDX file: `pages/guides/[...slug].astro` renders it
   in `SiteArticle` with `SiteNav` as the sidebar, the headings as the TOC, the reading time and the pager from the
