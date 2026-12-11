@@ -31,6 +31,9 @@ import {
   SiteComparison,
   SiteFeature,
   SitePhoneFrame,
+  SiteSplit,
+  SiteStory,
+  SiteStoryStep,
   SiteFooter,
   SiteHeader,
   SiteHero,
@@ -223,6 +226,30 @@ const PARTS: Record<string, ReactElement> = {
         { question: S('question-2'), answer: [S('para-1'), S('para-2')] },
       ]}
     />
+  ),
+  SiteSplit: (
+    <SiteSplit
+      title={S('title')}
+      text={S('text')}
+      points={[S('point'), S('point-2')]}
+      action={{ href: '/a', label: S('action'), primary: true }}
+      media={<p>{S('picture')}</p>}
+      side="start"
+      bleed
+    />
+  ),
+  SiteStory: (
+    <SiteStory title={S('title')} description={S('description')}>
+      <SiteStoryStep title={S('step')} text={S('step-text')}>
+        <p>{S('stage')}</p>
+      </SiteStoryStep>
+      <SiteStoryStep title={S('step-2')} text={S('step-2-text')}>
+        <p>{S('stage-2')}</p>
+      </SiteStoryStep>
+      <SiteStoryStep title={S('step-3')} text={S('step-3-text')}>
+        <p>{S('stage-3')}</p>
+      </SiteStoryStep>
+    </SiteStory>
   ),
   SitePhoneFrame: (
     <SitePhoneFrame>

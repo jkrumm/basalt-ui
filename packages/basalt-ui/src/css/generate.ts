@@ -394,6 +394,58 @@ function siteAside(name: string, { from, narrow, inset, column, head, beside }: 
   )
 }
 
+/** The step count `SiteStory` takes at most. */
+const STORY_STEPS = 5
+
+const STORY_HEIGHT = 'min(70svh, 40rem)'
+
+/**
+ * `SiteStory`: its children alternate text and stage. They stack in one column. From 64rem, where
+ * scroll timelines work and motion is allowed, the texts take the first column and every stage the
+ * second, sticky and on top of each other; a text's view timeline, cut to the screen's middle line,
+ * shows its stage. Before the first and after the last step their stage stays (the fill modes).
+ * Outside those conditions nothing is hidden: the stacked form is the fallback.
+ */
+function siteStory(): string {
+  const steps = Array.from({ length: STORY_STEPS }, (_, i) => i + 1)
+  const names = steps.map((n) => `--basalt-story-${n}`)
+  const pairs = steps
+    .map(
+      (n) =>
+        `          & > :nth-child(${2 * n - 1}) {\n            view-timeline-name: --basalt-story-${n};\n          }\n` +
+        `          & > :nth-child(${2 * n}) {\n            animation-timeline: --basalt-story-${n};\n          }\n`,
+    )
+    .join('')
+  return (
+    '@utility site-story {\n' +
+    '  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  gap: calc(var(--basalt-space) * 4);\n' +
+    '  & > :nth-child(odd):not(:first-child) {\n    margin-block-start: calc(var(--basalt-space) * 8);\n  }\n' +
+    '  @container (width >= 64rem) {\n' +
+    '    @media screen and (min-height: 36rem) and (prefers-reduced-motion: no-preference) {\n' +
+    '      @supports (animation-timeline: view()) and (timeline-scope: --basalt-story-1) {\n' +
+    // More steps than the rules pair would leave a stage hidden, so they stack.
+    `        &:where(:not([data-motion='reduced'], [data-motion='reduced'] *)):not(:has(> :nth-child(${2 * STORY_STEPS + 1}))) {\n` +
+    '          grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);\n' +
+    '          column-gap: calc(var(--basalt-space) * 16);\n          row-gap: 0;\n' +
+    `          timeline-scope: ${names.join(', ')};\n` +
+    '          & > :nth-child(odd) {\n' +
+    `            grid-column: 1;\n            justify-content: center;\n            min-height: ${STORY_HEIGHT};\n` +
+    '            margin-block-start: 0;\n            view-timeline-inset: 50% 50%;\n          }\n' +
+    '          & > :nth-child(even) {\n' +
+    `            grid-column: 2;\n            grid-row: 1 / span ${STORY_STEPS};\n` +
+    `            position: sticky;\n            top: calc((100svh - ${STORY_HEIGHT}) / 2);\n` +
+    `            align-self: start;\n            height: ${STORY_HEIGHT};\n` +
+    '            visibility: hidden;\n            animation-name: basalt-story-stage;\n            animation-timing-function: linear;\n' +
+    '          }\n' +
+    `          & > :nth-child(even) :is(img, video) {\n            max-height: ${STORY_HEIGHT};\n            object-fit: contain;\n          }\n` +
+    pairs +
+    '          & > :nth-child(2) {\n            animation-fill-mode: backwards;\n          }\n' +
+    '          & > :last-child {\n            animation-fill-mode: forwards;\n          }\n' +
+    '        }\n      }\n    }\n  }\n}\n' +
+    '@keyframes basalt-story-stage {\n  from,\n  to {\n    visibility: visible;\n  }\n}\n'
+  )
+}
+
 const siteUtilities =
   // The list of `SiteToc` and `SiteArticle`'s table of contents; `data-sub` is a level 3 or deeper.
   '@utility site-toc {\n  display: flex;\n  flex-direction: column;\n  scroll-target-group: auto;\n  border-inline-start: 1px solid var(--basalt-hairline);\n' +
@@ -427,7 +479,8 @@ const siteUtilities =
     head: false,
     // The title and body take the middle column, with no class of their own in the HTML.
     beside: '2',
-  })
+  }) +
+  siteStory()
 
 // ── archify.css ─────────────────────────────────────────────────────────────────────────────────
 
