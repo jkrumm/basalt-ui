@@ -1,13 +1,13 @@
 /**
  * `siteScript()`: the one inline script the site parts share, for the document head after
  * `themeScript()`. Delegated listeners only, so it runs before the body exists and works for markup
- * added later. Two duties: a `[data-basalt-scheme]` button applies and stores the scheme (the
+ * added later. Five duties: a `[data-basalt-scheme]` button applies and stores the scheme (the
  * `setScheme` contract: `data-theme` on `<html>`, the `basalt:scheme` key) and every switch's
  * `aria-pressed` follows, honouring the same `key`, `attribute` and `cookie` options as `themeScript()`; a `[data-basalt-accent]` button sets or removes `data-accent` and stores it in `basalt:appearance` (the `setAppearance` contract, unless its group is `data-persist`); a `[data-basalt-copy]` button copies the text of its block's `pre` and
  * announces its `data-copied-label`; the header's menus get the arrow keys (Left, Right, mirrored under `dir="rtl"`, Home, End between
  * the items, Down into a panel) and, where the browser has no interest invokers, hover with a short delay; a followed link closes its menu; a `[role=tab]` button inside `[data-basalt-tabs]` shows its panel
  * (click, arrow keys, Home, End) and the head marks the document `data-basalt-js`, so the tabs hide
- * their panels only where a script can show them. Logic is its own copy of `setScheme`; parity is tested.
+ * their panels only where a script can show them. Logic is its own copy of `setScheme` and `setAppearance`; parity is tested.
  */
 import { APPEARANCE_KEY } from '../core/appearance'
 import { SCHEME_ATTRIBUTE, SCHEME_KEY } from '../core/scheme'
@@ -93,7 +93,7 @@ export function siteScript(
         `var ac=t.closest("[data-basalt-accent]");if(ac){var w=ac.getAttribute("data-basalt-accent");`,
         `if(w==="default")r.removeAttribute("data-accent");else r.setAttribute("data-accent",w);`,
         // the `setAppearance` contract: the accent merged into the stored object, the key gone when it is empty
-        `if(!ac.closest("[data-persist]")){var m;try{m=JSON.parse(localStorage.getItem(${JSON.stringify(APPEARANCE_KEY)}))}catch(x){}if(!m||typeof m!=="object")m={};try{`,
+        `if(!ac.closest("[data-persist]")){var m;try{m=JSON.parse(localStorage.getItem(${JSON.stringify(APPEARANCE_KEY)}))}catch(x){}if(!m||typeof m!=="object"||Array.isArray(m))m={};try{`,
         `if(w==="default")delete m.accent;else m.accent=w;`,
         `if(Object.keys(m).length)localStorage.setItem(${JSON.stringify(APPEARANCE_KEY)},JSON.stringify(m));else localStorage.removeItem(${JSON.stringify(APPEARANCE_KEY)})}catch(x){}}sa();return}`,
       )
