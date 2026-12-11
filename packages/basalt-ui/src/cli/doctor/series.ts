@@ -5,7 +5,7 @@
  */
 import { resolve } from 'node:path'
 
-import { designPath, MANIFEST_PATH } from '../manifest'
+import { designPath, MANIFEST_PATH, splitFlags } from '../manifest'
 import type { Manifest } from '../manifest'
 import { loadExtra } from '../tokens-css-extra'
 import { readText } from './types'
@@ -18,8 +18,9 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 /** The series file the install records: the manifest's `extra`, else a token output's `--extra`. */
 function seriesFile(manifest: Manifest): string | null {
   const flagged = manifest.tokens.flatMap(({ flags }) => {
-    const at = flags.indexOf('--extra')
-    return at === -1 ? [] : (flags[at + 1] ?? [])
+    const shared = splitFlags(flags)
+    const at = shared.indexOf('--extra')
+    return at === -1 ? [] : (shared[at + 1] ?? [])
   })
   return manifest.extra ?? flagged[0] ?? null
 }
