@@ -545,7 +545,7 @@ function siteBand(): string {
     '  & > * + * {\n    margin-block-start: calc(var(--basalt-space) * 16);\n  }\n' +
     "  &[data-tone='raised'] {\n    --basalt-surface: var(--basalt-raised);\n  }\n" +
     // The product is the last child and the field ends with it.
-    "  &[data-backdrop='field'] {\n    padding-block-end: 0;\n  }\n" +
+    "  &[data-backdrop='field']:not([data-tone='brand']) {\n    padding-block-end: 0;\n  }\n" +
     "  &:not([data-backdrop='none'])::before {\n    content: '';\n    position: absolute;\n    inset: 0;\n    z-index: -1;\n    pointer-events: none;\n  }\n" +
     Object.entries(BAND_PATTERNS)
       .map(([name, body]) => `  &[data-backdrop='${name}']::before {\n${body}  }\n`)

@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { SiteBand, SiteHero, SitePhoneFrame } from '../../../src/static'
+import { SiteBand, SiteFacts, SiteHero, SitePhoneFrame } from '../../../src/static'
 import type { SiteBandProps } from '../../../src/static/band'
 
 const TONES = ['canvas', 'raised', 'inverted', 'brand'] as const
@@ -35,6 +35,9 @@ export function Parts(): ReactElement {
       {TONES.flatMap((tone) =>
         BACKDROPS.map((backdrop) => hero(`${tone}-${backdrop}`, { tone, backdrop })),
       )}
+      <SiteBand id="facts">
+        <SiteFacts facts={[{ value: 'MIT', label: 'Licence' }]} />
+      </SiteBand>
       <SiteBand id="phone" backdrop="field">
         <SitePhoneFrame>
           <div />
