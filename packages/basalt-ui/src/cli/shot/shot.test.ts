@@ -1321,6 +1321,29 @@ describe('first-screen crop', () => {
     })
     await capture(input(scriptedBrowser(page), { routes: ['/', '/b'], landing: ['/'] }))
     expect(walked).toEqual(Array(4).fill('http://x/'))
+    walked.length = 0
+    // Without the flag, only a content round's `/` sells: an app's page is shot as loaded.
+    await capture(input(scriptedBrowser(page), { routes: ['/', '/b'] }))
+    expect(walked).toEqual([])
+    await capture(input(scriptedBrowser(page), { routes: ['/', '/b'], site: true }))
+    expect(walked).toEqual(Array(4).fill('http://x/'))
+  })
+
+  test('a page that sells gets both first screens from a round that declares one', async () => {
+    const out = await capture(
+      input(scriptedBrowser(cardPage()), {
+        routes: ['/', '/b'],
+        viewports: specs(DESKTOP),
+        landing: ['/b'],
+      }),
+    )
+    const sizes = (route: string) => [
+      ...new Set(
+        out.shots.filter((s) => s.name === '_fold' && s.route === route).map((s) => s.viewport),
+      ),
+    ]
+    expect(sizes('/')).toEqual(['1440x900'])
+    expect(sizes('/b')).toEqual(['1440x900', PHONE])
   })
 
   test('a round without the rest state takes no first screen', async () => {
