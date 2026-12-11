@@ -769,9 +769,9 @@ describe('SiteWindow', () => {
 })
 
 describe('siteScript', () => {
-  test('stays inside the 2100 B gzip budget together with themeScript', () => {
+  test('stays inside the 2120 B gzip budget together with themeScript', () => {
     const bytes = gzipSync(`${themeScript()};${siteScript()}`).byteLength
-    expect(bytes).toBeLessThanOrEqual(2100)
+    expect(bytes).toBeLessThanOrEqual(2120)
   })
 
   test('the theme boot a page with no part ships stays inside 600 B gzip', () => {

@@ -191,6 +191,42 @@ layout('site header menus', () => {
     expect(await focused()).toContain('Charts')
   })
 
+  test('a same-page link in a desktop panel or the phone sheet closes the menu it sits in', async () => {
+    // the fixture's links go to other pages; a same-page anchor is the case under test
+    const toSamePage = (page: LayoutPage, selector: string): Promise<void> =>
+      page.raw.evaluate((sel) => {
+        document.querySelector('main')!.id = 'top'
+        document.querySelector(sel)!.setAttribute('href', '#top')
+      }, selector)
+    const closed = (page: LayoutPage): Promise<boolean> =>
+      page.raw.evaluate(() => document.querySelectorAll('[popover]:popover-open').length === 0)
+
+    const desktop = await openDocument(withScript, DESKTOP_1440, DESKTOP)
+    await desktop.settle()
+    await toSamePage(desktop, '#basalt-site-menu-p1 a[href="/charts"]')
+    await desktop.raw.click(trigger('Product'))
+    await waitOpen(desktop, 'basalt-site-menu-p1')
+    await desktop.raw.click('#basalt-site-menu-p1 a[href="#top"]')
+    await desktop.raw.waitForFunction(
+      () => document.querySelectorAll('[popover]:popover-open').length === 0,
+    )
+    expect(await closed(desktop)).toBe(true)
+
+    const phone = await openDocument(withScript, PHONE, { pointer: 'coarse' })
+    await phone.settle()
+    await toSamePage(phone, '#basalt-site-menu a[href="/charts"]')
+    await phone.raw.click('button[aria-label="Menu"]')
+    await phone.raw.waitForFunction(
+      () => document.getElementById('basalt-site-menu')?.matches(':popover-open') === true,
+    )
+    await phone.raw.click('#basalt-site-menu summary:has-text("Product")')
+    await phone.raw.click('#basalt-site-menu a[href="#top"]')
+    await phone.raw.waitForFunction(
+      () => document.querySelectorAll('[popover]:popover-open').length === 0,
+    )
+    expect(await closed(phone)).toBe(true)
+  })
+
   test("with a panel open the arrow key opens the next item's panel", async () => {
     const page = await openDocument(withScript, DESKTOP_1440, DESKTOP)
     await page.settle()

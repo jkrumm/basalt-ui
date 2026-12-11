@@ -190,7 +190,7 @@ object prop: Astro hands that over as an Astro template and the build fails. Lab
    React runtime, islands and CSS, plus LCP and CLS on the landing, article and docs pages at 390 px.
    Pages without islands ship zero module JavaScript, and guides and `/charts` allow no layout shift
    from late islands at 1440 or 390 px. `bun run measure` in `apps/marketing` prints the measured values.
-   Separate unit tests cap the gzipped theme boot at 600 B and the combined head scripts at 2,100 B.
+   Separate unit tests cap the gzipped theme boot at 600 B and the combined head scripts at 2,120 B.
 
 ## Motion
 

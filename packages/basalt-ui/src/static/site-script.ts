@@ -117,6 +117,8 @@ export function siteScript(
       // the browser's own hover delay cannot be cancelled, only refused as it ends: an `interest` after
       // Escape, with the pointer over nothing new since, is the one the dismissal outran
       `d.addEventListener("pointerover",function(){x=0},!0);d.addEventListener("interest",function(e){x&&e.preventDefault()},!0);`,
+      // a link in the sheet or a panel ends the menu it sits in: a same-page anchor does not unload the page
+      `d.addEventListener("click",function(e){var t=e.target.closest("[data-slot^=site-menu] a");if(t)t.closest("[popover]").hidePopover()});`,
     )
   }
   if (scheme || tabs) {
