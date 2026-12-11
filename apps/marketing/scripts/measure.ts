@@ -26,8 +26,15 @@ if (args.has("--write")) {
 
 /** The pages LCP and CLS are taken on: a landing page, an article and a Starlight docs page. */
 const BROWSER_PAGES = ["/", "/guides/content-sites/", "/docs/introduction/"] as const;
-/** Pages that ship JavaScript on purpose: the landing page's two islands, Starlight's docs (search, menu), the chart island and the MDX islands page. */
-const SCRIPTED = [/^\/$/, /^\/docs\//, /^\/404\//, /^\/charts\//, /^\/guides\/islands-in-mdx\//];
+/** Pages that ship JavaScript on purpose: the landing page's two islands and the /lab variants' copies of them, Starlight's docs (search, menu), the chart island and the MDX islands page. */
+const SCRIPTED = [
+  /^\/$/,
+  /^\/lab\//,
+  /^\/docs\//,
+  /^\/404\//,
+  /^\/charts\//,
+  /^\/guides\/islands-in-mdx\//,
+];
 
 const gz = (text: string | Buffer): number => gzipSync(text).byteLength;
 

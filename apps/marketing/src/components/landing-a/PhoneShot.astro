@@ -1,0 +1,43 @@
+---
+/**
+ * The phone capture of one proof picture at every width, light or dark by the system scheme. ProofShot shows the phone
+ * capture only below 40rem, which is wrong inside a SitePhoneFrame on a wide screen.
+ */
+import proof from '../../data/proof.json'
+
+interface Props {
+  id: string
+}
+
+const files = import.meta.glob<string>('../../assets/proof/*.{avif,webp}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+const picture = proof.pictures.find((candidate) => candidate.id === Astro.props.id)
+if (picture === undefined) throw new Error(`PhoneShot: proof.json has no picture "${Astro.props.id}"`)
+
+const find = (scheme: string, format: string) => {
+  const file = picture.files.find(
+    (candidate) => candidate.scheme === scheme && candidate.viewport === 'phone' && candidate.format === format,
+  )
+  const url = file === undefined ? undefined : files[`../../assets/proof/${file.file}`]
+  if (file === undefined || url === undefined) throw new Error(`PhoneShot: ${picture.id} lacks a ${scheme} phone ${format}`)
+  return { url, width: file.width / 2, height: file.height / 2 }
+}
+
+const fallback = find('light', 'webp')
+const sources = ['dark', 'light'].flatMap((scheme) =>
+  ['avif', 'webp'].map((format) => ({
+    ...find(scheme, format),
+    type: `image/${format}`,
+    media: scheme === 'dark' ? '(prefers-color-scheme: dark)' : undefined,
+  })),
+)
+---
+
+<picture class="block">
+  {sources.map((source) => <source media={source.media} type={source.type} srcset={`${source.url} 2x`} width={source.width} height={source.height} />)}
+  <img src={fallback.url} width={fallback.width} height={fallback.height} alt={picture.alt} loading="lazy" decoding="async" class="block h-auto w-full" />
+</picture>

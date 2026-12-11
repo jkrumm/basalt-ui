@@ -1,0 +1,36 @@
+---
+/**
+ * The page's one action: copy the agent prompt. SiteHero's actions are links and SiteCodeBlock's copy button
+ * has no text, so this bar is hand-written (docs/landing/friction/land-site-a.md, item 1). The `pre` holds the
+ * whole prompt and shows its first line; the copy listener basaltAstro() inlines for `data-basalt-copy` copies
+ * all of it.
+ */
+interface Props {
+  prompt: string
+  label: string
+  copy: string
+  copied: string
+  event?: string
+}
+
+const { prompt, label, copy, copied, event } = Astro.props
+---
+
+<figure data-basalt-code="" class="flex w-full flex-col gap-2 rounded-card border border-border bg-card p-2 text-start @narrow:flex-row @narrow:items-center">
+  <figcaption class="sr-only">{label}</figcaption>
+  <div class="flex h-6 min-w-0 shrink-0 gap-2 overflow-hidden ps-2 font-mono text-sm leading-6 @narrow:flex-1">
+    <span aria-hidden="true" class="text-brand select-none">›</span>
+    <pre class="m-0 min-w-0 flex-1 overflow-hidden bg-transparent p-0 font-[inherit] text-ellipsis whitespace-pre text-muted-foreground">{prompt}</pre>
+  </div>
+  <button
+    type="button"
+    data-basalt-copy=""
+    data-copied-label={copied}
+    data-umami-event={event}
+    class="focus-ring inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-ctrl bg-brand-fill px-4 text-sm font-medium text-on-brand hover:bg-brand-fill/90"
+  >
+    <span class="in-data-copied:hidden">{copy}</span>
+    <span class="hidden in-data-copied:inline">{copied}</span>
+  </button>
+  <output class="sr-only" data-basalt-copy-status=""></output>
+</figure>
