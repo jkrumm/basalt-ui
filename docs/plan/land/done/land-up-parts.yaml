@@ -1,12 +1,14 @@
-title: "Take into basalt-ui what the landing builds had to work around"
+title: 'Take into basalt-ui what the landing builds had to work around'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 80
 after:
   - land-site-jury
+issue: 6969
+outcome: done
 facts:
   why: |-
     The owner wants the loop: build, upstream the gaps, build again. The variant rows record each gap with a repro.
