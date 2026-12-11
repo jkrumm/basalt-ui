@@ -50,7 +50,7 @@ export function SiteBand({
       data-backdrop={backdrop}
       data-tone={tone}
       id={id}
-      className={cn('site-band', className)}
+      className={cn('site-band @container', className)}
     >
       {children}
     </div>

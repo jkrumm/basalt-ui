@@ -977,6 +977,20 @@ describe('siteScript', () => {
   }
 })
 
+describe('SiteBand: a container for its blocks', () => {
+  test('the band is a container, so a @narrow: or @wide: child switches at the band width', () => {
+    const host = document.createElement('div')
+    host.innerHTML = markup(
+      <SiteBand>
+        <div className="flex flex-col @wide:flex-row">{S('body')}</div>
+      </SiteBand>,
+    )
+    const band = host.querySelector('[data-slot="site-band"]')
+    expect(band?.className.split(' ')).toContain('@container')
+    expect(band?.firstElementChild?.className.split(' ')).toContain('@wide:flex-row')
+  })
+})
+
 describe('SiteQuestionList: the questions are data', () => {
   test('one native details per question, its answer as paragraphs, no script', () => {
     const host = document.createElement('div')
