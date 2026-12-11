@@ -17,6 +17,20 @@ describe('speculationRules', () => {
     ])
   })
 
+  it('lists each excluded pattern as a not-clause beside /demo*, and changes nothing else', () => {
+    const exclude = ['/room*', '/api/*']
+    const withExclude = JSON.parse(speculationRules(exclude)) as typeof rules
+    expect(withExclude.prefetch[0]?.where.and).toEqual([
+      { href_matches: '/*' },
+      { not: { href_matches: '/demo*' } },
+      { not: { href_matches: '/room*' } },
+      { not: { href_matches: '/api/*' } },
+      { not: { href_matches: '/*.*' } },
+    ])
+    expect(withExclude.prefetch[0]?.eagerness).toBe('moderate')
+    expect(speculationRules([])).toBe(speculationRules())
+  })
+
   it('never prerenders', () => {
     expect(rules.prerender).toBeUndefined()
   })

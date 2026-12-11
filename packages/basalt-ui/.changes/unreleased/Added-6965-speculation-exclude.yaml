@@ -1,0 +1,5 @@
+kind: Added
+body: "basaltAstro's `speculation` option takes `{ prefetch: { exclude: ['/room*', '/api/*'] } }`: each pattern is left out of the prefetch rules beside /demo*, for paths that other apps serve behind the same origin. `'prefetch'` keeps today's rules."
+time: 2026-12-11T20:10:00.000Z
+custom:
+    Issues: "6965"

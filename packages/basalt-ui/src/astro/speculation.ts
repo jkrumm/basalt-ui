@@ -13,8 +13,11 @@ export const SPECULATION_RULES_FILE = 'speculationrules.json'
 /** The header value that points at the rules file: a structured string, so the quotes are part of it. */
 export const SPECULATION_HEADER = `Speculation-Rules: "/${SPECULATION_RULES_FILE}"`
 
-/** The rules as the file holds them: same-origin links, minus /demo and files, at moderate eagerness. */
-export function speculationRules(): string {
+/**
+ * The rules as the file holds them: same-origin links, minus /demo, the `exclude` patterns and files, at
+ * moderate eagerness. Use `exclude` for paths other apps serve behind the same origin.
+ */
+export function speculationRules(exclude: readonly string[] = []): string {
   const rules = {
     prefetch: [
       {
@@ -22,6 +25,7 @@ export function speculationRules(): string {
           and: [
             { href_matches: '/*' },
             { not: { href_matches: '/demo*' } },
+            ...exclude.map((pattern) => ({ not: { href_matches: pattern } })),
             { not: { href_matches: '/*.*' } },
           ],
         },

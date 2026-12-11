@@ -204,6 +204,19 @@ describe('the speculation rules at astro:build:done', () => {
     expect(logged).toEqual([SPECULATION_HEADER])
   })
 
+  it('writes the excluded paths as not-clauses when prefetch takes an exclude list', async () => {
+    const out = tmp()
+    const exclude = ['/room*', '/api/*']
+    await basaltAstro({ speculation: { prefetch: { exclude } } }).hooks['astro:build:done']({
+      dir: new URL(`file://${out}/`),
+      logger: { info: () => {} },
+    })
+    const written = readFileSync(join(out, SPECULATION_RULES_FILE), 'utf8')
+    expect(written).toBe(speculationRules(exclude))
+    expect(written).toContain('"/room*"')
+    expect(written).toContain('"/api/*"')
+  })
+
   it('writes nothing when speculation is off, the default', async () => {
     const out = tmp()
     await basaltAstro().hooks['astro:build:done']({
