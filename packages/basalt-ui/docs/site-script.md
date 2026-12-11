@@ -14,7 +14,7 @@ The inline script the static parts share: `ThemeSwitch` applies and stores the s
 copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, and a followed link closes its menu. `basaltAstro()`
 inlines it, after `themeScript()` with the same scheme options, into each built page that renders one of
 those parts, with only the duties that page renders (`parts`, all five by default); a page with none ships
-`themeScript()` alone. The dev server and a site with an adapter inline all four on every page.
+`themeScript()` alone. The dev server and a site with an adapter inline all five on every page.
 A unit test holds it and `themeScript()` to about 2 kB gzip together.
 A TanStack Start or Vite content site inlines `themeScript()` then `siteScript()` in its head with the same scheme options.
 
