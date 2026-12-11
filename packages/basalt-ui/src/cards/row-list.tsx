@@ -94,7 +94,10 @@ export type RowListProps<I = unknown> = FrameHead &
      * different row than the router marks.
      */
     active?: string | null | undefined
-    /** The body holds this many rows of height at every phase; more rows scroll. Default 5. */
+    /**
+     * The body holds this many rows of height at every phase; more rows scroll. A whole number, 1 or
+     * more. Default 5.
+     */
     bodyRows?: ListRows
     /**
      * What a row offers: a right click, a long press and Shift+F10 on it list these, then Open for a
@@ -146,11 +149,19 @@ export type RowListProps<I = unknown> = FrameHead &
 /** A row's identity: the key a focus link's `id` names. */
 const keyOf = (item: RowListItem): string => item.key ?? item.label
 
-const ROW_BASE = 'flex w-full min-w-0 items-center justify-between gap-3 rounded-ctrl px-2 -mx-2'
+/** The fewest rows a body holds: unlike the other list cards, one, so a one-row list is one row tall. */
+const FEWEST_ROWS = 1
+/** Below this many rows the empty and error arms draw as one line: the stacked arm is 96 px tall. */
+const STACKED_ARM_ROWS = 3
+
+// The surface, hover and current alike, is the `li`'s: one width and one radius at every state,
+// 5 px so it steps down from the inset's 10 px. The `ul` bleeds it 8 px past the content edge and
+// the row's own `px-2` puts the words back on it.
+const ROW_BASE = 'flex w-full min-w-0 items-center justify-between gap-3 rounded-chip px-2'
 /** A row is at least 40 px (`lines` 1) or 48 px (`lines` 2); a one-line row can be a target, so it is 44 px on a touch pointer. */
 const ROW_HEIGHT = { 1: 'min-h-10 pointer-coarse:min-h-11', 2: 'min-h-12' } as const
 const TARGET =
-  'border-0 bg-transparent text-left text-foreground no-underline hover:bg-accent focus-ring focus-visible:-outline-offset-2'
+  'border-0 bg-transparent text-left text-foreground no-underline focus-ring focus-visible:-outline-offset-2'
 
 function RowSkeleton({ rows, lines }: { rows: number; lines: 1 | 2 }): ReactElement {
   const bar = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
@@ -381,7 +392,7 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
     setAt(row)
     link?.enter(row)
   }
-  const rows = listRows(props.bodyRows)
+  const rows = listRows(props.bodyRows, FEWEST_ROWS)
   const lines = props.lines ?? 1
   const mono = props.mono ?? false
   const hairline = props.separator === 'hairline'
@@ -429,6 +440,7 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
             <CardPhase
               phase={phase}
               empty={emptyState}
+              arms={rows < STACKED_ARM_ROWS ? 'line' : 'stack'}
               skeleton={<RowSkeleton rows={rows} lines={lines} />}
               className="flex flex-1 flex-col"
             >
@@ -439,20 +451,18 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                     // oxlint-disable-next-line jsx-a11y/no-redundant-roles
                     role="list"
                     aria-label={title}
-                    className="m-0 list-none p-0"
+                    className="-mx-2 my-0 list-none p-0"
                     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- with a shared focus the list is the one tab stop that steps it
                     {...(link !== undefined && linkedList(link, at, setAt))}
                   >
                     {items.map((item, i) => {
                       const arrival = enterOf(props.enterDelay?.(item))
+                      const interactive =
+                        actions.length > 0 || item.href !== undefined || item.onClick !== undefined
                       return (
                         <ObjectMenu
                           key={item.key ?? `${item.label}-${i}`}
-                          enabled={
-                            actions.length > 0 ||
-                            item.href !== undefined ||
-                            item.onClick !== undefined
-                          }
+                          enabled={interactive}
                           groups={({ host }) => [
                             bindActions(actions, item),
                             standard({
@@ -474,14 +484,13 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                               className={cn(
                                 'rounded-chip focus-ring focus-visible:-outline-offset-2',
                                 // The surface follows `aria-current`, whoever wrote it: `active` or the
-                                // router's link. The negative margin matches the target's bleed.
-                                'has-[>[aria-current]]:-mx-2 has-[>[aria-current]]:rounded-ctrl has-[>[aria-current]]:bg-accent has-[>[aria-current]]:px-2',
-                                // A ghost button's hover is the accent surface, invisible on a current row.
+                                // router's link.
+                                'has-[>[aria-current]]:bg-accent',
+                                interactive && 'hover:bg-accent data-popup-open:bg-accent',
+                                // A ghost button's hover is the accent surface, invisible on the row's.
                                 inline.length > 0 &&
-                                  'has-[>[aria-current]]:[&_[data-slot=button]]:hover:bg-card',
-                                inline.length > 0 && 'flex items-center',
-                                'data-popup-open:[&>:first-child]:bg-accent',
-                                link !== undefined && '[&[data-focused]>:first-child]:bg-accent',
+                                  'flex items-center pe-2 [&_[data-slot=button]]:hover:bg-card',
+                                link !== undefined && 'data-focused:bg-accent',
                                 hairline && 'border-b border-grid last:border-b-0',
                                 arrival?.className,
                               )}

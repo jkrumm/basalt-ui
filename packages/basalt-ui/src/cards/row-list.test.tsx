@@ -148,7 +148,7 @@ describe('RowList', () => {
     expect(rows[0]!.className).toContain('last:border-b-0')
   })
 
-  test('a hairline row steps down from its inset without changing the link radius', () => {
+  test('a row and its target share one radius, stepped down from the inset', () => {
     const { container } = draw({
       separator: 'hairline',
       lines: 2,
@@ -163,7 +163,44 @@ describe('RowList', () => {
       'rounded-chip',
     )
     expect(container.querySelector('[data-slot="row-list-target"]')?.className).toContain(
-      'rounded-ctrl',
+      'rounded-chip',
+    )
+    expect(container.innerHTML).not.toContain('rounded-ctrl')
+  })
+
+  test('the row draws the hover surface when it does something: a link, a button or actions', () => {
+    const hovers = (root: ParentNode): boolean[] =>
+      [...root.querySelectorAll('[data-slot="row-list-row"]')].map((row) =>
+        row.className.split(' ').includes('hover:bg-accent'),
+      )
+    const items: RowListItem[] = [
+      { label: 'Link', href: 'https://example.com/a' },
+      { label: 'Button', onClick: () => undefined },
+      { label: 'Plain' },
+    ]
+    const bare = draw({ items })
+    expect(hovers(bare.container)).toEqual([true, true, false])
+    bare.unmount()
+    const acting = draw({ items, actions: [{ id: 'pin', label: 'Pin', run: () => undefined }] })
+    expect(hovers(acting.container)).toEqual([true, true, true])
+  })
+
+  test('bodyRows holds as few as one row, and its empty arm draws as one line', () => {
+    const one = draw({ items: N04.slice(0, 1), bodyRows: 1 })
+    const inset = one.container.querySelector<HTMLElement>('[data-slot="inset"]')!
+    expect(inset.style.height).toBe('calc(var(--spacing) * (1 * var(--basalt-card-bar-row) + 6))')
+    expect(one.container.querySelector('[data-slot="card-phase"]')?.className).not.toContain(
+      'min-h-24',
+    )
+    one.unmount()
+    const empty = draw({ items: [], bodyRows: 1 })
+    expect(empty.container.querySelector('[data-slot="card-phase"]')?.className).not.toContain(
+      'min-h-24',
+    )
+    empty.unmount()
+    const three = draw({ bodyRows: 3 })
+    expect(three.container.querySelector('[data-slot="card-phase"]')?.className).toContain(
+      'min-h-24',
     )
   })
 
