@@ -10,7 +10,6 @@ const tip = (): Element | null => document.querySelector('[data-slot="tooltip"]'
 const wait = async (): Promise<void> => {
   await act(() => new Promise((done) => setTimeout(done, 20)))
 }
-
 function room() {
   const { container } = render(
     <RichTooltip title="Invite" description="Share this room" shortcut="I" delay={0}>
@@ -45,6 +44,17 @@ describe('RichTooltip', () => {
     const { container } = room()
     expect(container.querySelectorAll('button')).toHaveLength(1)
     expect(tip()).toBeNull()
+  })
+
+  // Keep first among the hovering cases: the chunk is shared, so only the first one sees it arrive.
+  test('the first hover brings the popup without remounting the control', async () => {
+    const { trigger } = room()
+    const wrapper = trigger.closest('[data-slot="rich-tooltip"]')
+    await hover(trigger)
+    await wait()
+    expect(tip()).not.toBeNull()
+    expect(document.querySelector('[data-slot="rich-tooltip"]')).toBe(wrapper)
+    expect(document.querySelector('[data-slot="rich-tooltip"] button')).toBe(trigger)
   })
 
   test('hover shows title, line and key; leaving closes it', async () => {

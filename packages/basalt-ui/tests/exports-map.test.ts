@@ -1,7 +1,7 @@
 /**
  * The exports map is an explicit list. `./core/*` publishes exactly the modules an ejected primitive
  * imports (the specifiers `ejectedSource` and `ejectedGuard` write), so every other core module stays
- * internal and can change without breaking an ejected file. `./ui/*` resolves a primitive and never a
+ * internal and can change without breaking an ejected file; a module an earlier seed imported stays published. `./ui/*` resolves a primitive and never a
  * guard, a test helper or the generated slot table.
  */
 import { readFileSync } from 'node:fs'
@@ -33,11 +33,14 @@ function ejectedCoreImports(): string[] {
   return [...out].toSorted()
 }
 
+/** Published for ejected copies already in apps, which still import them; no seed does any more. */
+const EARLIER_SEEDS_IMPORT = ['./core/chord-keys']
+
 describe('exports map', () => {
   test('./core/* lists exactly the modules an ejected primitive imports', () => {
     const published = keys.filter((k) => k.startsWith('./core/')).toSorted()
     expect(published).not.toContain('./core/*')
-    expect(published).toEqual(ejectedCoreImports())
+    expect(published).toEqual([...ejectedCoreImports(), ...EARLIER_SEEDS_IMPORT].toSorted())
   })
 
   test('every published core path points at its own built module', () => {

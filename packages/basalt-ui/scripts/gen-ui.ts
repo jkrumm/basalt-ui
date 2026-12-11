@@ -307,6 +307,42 @@ function readModule(pkgRoot: string, file: string): UiModule {
 
 // ── Props ────────────────────────────────────────────────────────────────────────────────────────
 
+type Exported = { symbol: ts.Symbol; declaration: ts.FunctionDeclaration; name: string }
+
+/**
+ * The functions a module exports, its own first, then those it re-exports from a module of their own
+ * (`RichTooltip` sits in `core/` so a bundler can load it without `Tooltip`).
+ */
+function exportedFunctions(checker: ts.TypeChecker, source: ts.SourceFile): Exported[] {
+  const own: Exported[] = []
+  const forwarded: Exported[] = []
+  for (const statement of source.statements) {
+    if (ts.isFunctionDeclaration(statement) && isExported(statement)) {
+      const symbol = statement.name && checker.getSymbolAtLocation(statement.name)
+      if (symbol !== undefined && statement.name !== undefined) {
+        own.push({ symbol, declaration: statement, name: statement.name.text })
+      }
+      continue
+    }
+    if (!ts.isExportDeclaration(statement) || statement.isTypeOnly) continue
+    // Only a `core/` module: a re-exported sibling primitive is documented in its own file.
+    const from = statement.moduleSpecifier
+    if (!from || !ts.isStringLiteral(from) || !from.text.startsWith('../core/')) continue
+    const clause = statement.exportClause
+    if (clause === undefined || !ts.isNamedExports(clause)) continue
+    for (const element of clause.elements) {
+      const alias = checker.getSymbolAtLocation(element.name)
+      if (alias === undefined || !(alias.flags & ts.SymbolFlags.Alias)) continue
+      const symbol = checker.getAliasedSymbol(alias)
+      const declaration = symbol.valueDeclaration
+      if (declaration !== undefined && ts.isFunctionDeclaration(declaration)) {
+        forwarded.push({ symbol, declaration, name: element.name.text })
+      }
+    }
+  }
+  return [...own, ...forwarded]
+}
+
 /** Every PascalCase exported function of each module, read through one type-checker program. */
 function readComponents(
   pkgRoot: string,
@@ -319,20 +355,19 @@ function readComponents(
   for (const file of files) {
     const source = program.getSourceFile(join(pkgRoot, 'src', 'ui', file))
     const components: Component[] = []
-    for (const statement of source?.statements.filter(isExported) ?? []) {
-      const name = ts.isFunctionDeclaration(statement) ? statement.name : undefined
-      if (name === undefined || !/^[A-Z]/.test(name.text)) continue
-      const symbol = checker.getSymbolAtLocation(name)
-      if (symbol === undefined) continue
+    for (const { symbol, declaration: statement, name } of source
+      ? exportedFunctions(checker, source)
+      : []) {
+      if (!/^[A-Z]/.test(name)) continue
       const first = checker.getTypeOfSymbolAtLocation(symbol, statement).getCallSignatures()[0]
         ?.parameters[0]
       const type =
         first === undefined ? undefined : checker.getTypeOfSymbolAtLocation(first, statement)
       const members = type === undefined ? [] : type.isUnion() ? type.types : [type]
       components.push({
-        name: name.text,
+        name,
         summary: jsdocOf(statement)?.summary ?? '',
-        signature: signatureOf(checker, name.text, symbol, statement),
+        signature: signatureOf(checker, name, symbol, statement),
         props: new Set(members.flatMap((m) => checker.getPropertiesOfType(m).map((p) => p.name))),
       })
     }
