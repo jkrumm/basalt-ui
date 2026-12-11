@@ -1,12 +1,14 @@
-title: "basaltAstro draws a share image for every page, and basalt-ui.com uses it"
+title: 'basaltAstro draws a share image for every page, and basalt-ui.com uses it'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 50
 after:
   - land-seo-head
+issue: 6934
+outcome: done
 facts:
   why: |-
     No page of basalt-ui.com has an og:image, so every shared link is a bare card. docs/astro.md only describes a recipe; Free Planning Poker already built the generator (its apps/site/src/integrations/social-images.ts and src/lib/social-image.ts).
