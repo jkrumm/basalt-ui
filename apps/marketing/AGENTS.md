@@ -23,6 +23,20 @@ bun run measure -- --check [--browser]         # site-budgets.json: zero JS on s
 bun scripts/docs-palette.ts                    # every Starlight / Expressive Code color variable in dist resolves to --basalt-*
 ```
 
+## Proof objects
+
+The landing page shows only what `scripts/proof.ts` wrote: pictures of the built playground, real `init`, `doctor` and
+`lint` output, and the counts read from the package (`src/data/proof.json`, `src/assets/proof/`, both committed because
+the image has no browser). Never type a count or a transcript into a page.
+
+```bash
+bun scripts/proof.ts            # build, then retake everything (needs the Playwright shell: make browser-shell)
+bun scripts/proof.ts --counts   # a package change moved a count: no build, no browser (the release runs it too)
+bun scripts/proof.ts --check    # the committed data against the package
+```
+
+## Budgets
+
 `site-budgets.json` holds the base ceilings. To raise a ceiling, add
 `site-budget-raises/<row>/issue-<n>.json` with `{"by": 100, "reason": "why the measured cost grew"}`.
 `by` is a positive delta in the row's units (bytes, milliseconds, or fractional CLS). CI adds all

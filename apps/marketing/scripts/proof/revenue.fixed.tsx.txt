@@ -1,0 +1,19 @@
+import { createFileRoute } from '@tanstack/react-router'
+import { useFormat } from 'basalt-ui'
+import { StatCard } from 'basalt-ui/cards'
+import { Page, PageBar } from 'basalt-ui/page'
+
+export const Route = createFileRoute('/_app/revenue')({ component: Revenue })
+
+function Revenue() {
+  const f = useFormat()
+  return (
+    <Page area="revenue">
+      <PageBar
+        title="Revenue"
+        actions={[{ id: 'export', label: 'Export', primary: true, onClick: () => window.print() }]}
+      />
+      <StatCard title="Revenue" subtitle="Last 30 days" value={f.number(48210)} unit="EUR" />
+    </Page>
+  )
+}

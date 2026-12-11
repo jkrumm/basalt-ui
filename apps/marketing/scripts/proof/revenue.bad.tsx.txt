@@ -1,0 +1,15 @@
+import { createFileRoute } from '@tanstack/react-router'
+
+export const Route = createFileRoute('/_app/revenue')({ component: Revenue })
+
+function Revenue() {
+  return (
+    <div className="rounded-lg bg-[#0f172a] p-[18px] dark:bg-black">
+      <p className="text-sm text-gray-400">Revenue, last 30 days</p>
+      <p className="text-3xl font-bold">${(48210).toLocaleString('en-US')}</p>
+      <button className="mt-3" onClick={() => window.print()}>
+        Export
+      </button>
+    </div>
+  )
+}
