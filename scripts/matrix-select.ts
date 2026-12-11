@@ -80,6 +80,8 @@ const ASTRO_HARNESS: readonly string[] = [
   'apps/playground-astro/src/parts/registry.ts',
   'apps/playground-astro/src/parts/types.ts',
   'apps/playground-astro/src/parts/findings.ts',
+  'apps/playground-astro/astro.interaction.config.mjs',
+  'apps/playground-astro/interaction',
 ]
 const ASTRO_RECORD = 'docs/v3/verdicts/astro-matrix.json'
 
