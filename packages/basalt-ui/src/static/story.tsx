@@ -15,8 +15,9 @@ export type SiteStoryProps = {
 /**
  * One flow told in three to five steps: from 64rem the text scrolls while a sticky stage beside it
  * shows the picture of the step at the middle of the screen. CSS scroll timelines do it, with no
- * script. The steps stack, each with its picture, without them, under reduced motion, below 64rem,
- * on a screen under 36rem high, in print and with more than five steps.
+ * script. Without them, under reduced motion, on a screen under 36rem high, in print and with more
+ * than five steps, every step shows as a row: from 64rem its text beside its picture, the sides
+ * alternating, below 64rem the picture under the text.
  *
  * A stage fits 70 % of the screen's height (at most 40rem); a picture or video in it scales down.
  *
