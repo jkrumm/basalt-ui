@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "npx kill-port 7711 && astro dev",
-    "build": "astro build",
+    "build": "astro build && bun scripts/agent-skills.ts",
     "preview": "astro preview",
     "typecheck": "astro check",
     "measure": "bun scripts/measure.ts",
