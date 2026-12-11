@@ -282,7 +282,7 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
                 site,
                 base,
                 colors: shareColors(
-                  tokenRows(root).rows.flatMap((row) =>
+                  tokenRows(root).rows.map((row) =>
                     Array.isArray(row.flags) ? row.flags.map(String) : [],
                   ),
                 ),

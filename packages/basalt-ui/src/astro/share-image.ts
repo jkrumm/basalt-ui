@@ -109,12 +109,22 @@ export async function loadShareImageEngine(
   return shareImageEngine(draw, resvg.Resvg)
 }
 
+/** Flags that make a token output a tenant or an extra sheet: its accent is not the site's own. */
+const SCOPED_FLAGS = ['selector', 'accents', 'pick', 'extra']
+
 /**
- * The light colors of the site's tokens: the `--accent`, `--neutral` and `--vibrancy` among the flags its
- * manifest records for a token output, else basalt's own.
+ * The light colors of the site's tokens: the `--accent`, `--neutral` and `--vibrancy` among the flags of
+ * the token outputs its manifest records (one list per output), else basalt's own. A tenant or extra
+ * sheet is not the site's palette and is skipped.
  */
-export function shareColors(recorded: readonly string[]): ShareImagePage['colors'] {
-  const flags = recorded.flatMap((flag) => (flag.startsWith('--') ? flag.split('=') : [flag]))
+export function shareColors(outputs: readonly (readonly string[])[]): ShareImagePage['colors'] {
+  const flags = outputs
+    .filter(
+      (own) =>
+        !own.some((flag) => SCOPED_FLAGS.includes((flag.split('=')[0] ?? '').replace(/^--/, ''))),
+    )
+    .flat()
+    .flatMap((flag) => (flag.startsWith('--') ? flag.split('=') : [flag]))
   const value = (name: string): string | undefined => {
     const at = flags.indexOf(name)
     return at === -1 ? undefined : flags[at + 1]

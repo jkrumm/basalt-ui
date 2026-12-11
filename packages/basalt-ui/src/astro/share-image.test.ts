@@ -158,9 +158,20 @@ describe('drawShareImages', () => {
 })
 
 describe('what a picture is drawn from', () => {
-  it('takes the colors of the token flags the manifest records', () => {
-    expect(shareColors(['--accent=#b0306a']).brand).not.toBe(shareColors([]).brand)
-    expect(shareColors(['--accent', '#b0306a'])).toEqual(shareColors(['--accent=#b0306a']))
+  it('reads the flags of the base token outputs, never a tenant or an extra sheet', () => {
+    const own = shareColors([['--accent=#b0306a']])
+    expect(own.brand).not.toBe(shareColors([]).brand)
+    expect(shareColors([['--accent', '#b0306a']])).toEqual(own)
+    expect(
+      shareColors([
+        ['--accent=#b0306a'],
+        ['--selector', ':root[data-x]', '--accent', '#306495'],
+        ['--accents', 'violet,teal'],
+      ]),
+    ).toEqual(own)
+    expect(shareColors([['--selector', ':root[data-x]', '--accent', '#306495']])).toEqual(
+      shareColors([]),
+    )
   })
 
   it('takes the favicon as the mark and none when there is none', () => {
