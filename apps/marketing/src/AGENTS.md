@@ -47,6 +47,7 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   picture there or on a landing page is `<ProofShot id>` over `src/data/proof.json`; it draws `SitePicture`, which follows
   the theme switch (`viewport` pins the phone or desktop capture, for a narrow tile). `scripts/head.test.ts` (CI, on
   the built site) fails on any dead link, anchor or `/demo/` route.
+- Umami events on `/` are `data-umami-event` attributes on the page's own links and buttons, with `data-umami-event-section` (`hero`, `close`, `header`) naming where each sits; no script of ours. The main rate is `copy_agent_prompt` per visit. Live on `/`: `copy_agent_prompt`, `open_demo`, `github_click`. `copy_install` and `docs_open` are not yet: the install block's copy button and the nav's Docs link are shipped parts with no attribute slot (filed on basalt-ui). `scripts/events.test.ts` checks the built page.
 - `/lab/` lists the versions that are not live (`/lab/before`, `/lab/a`, `/lab/c`): every page under it is noindex, outside
   the sitemap and the navigation.
 - `/lab/c` is landing variant C (`src/components/landing-c/`, its record `docs/design/landing-lab-c.md`): noindex, outside

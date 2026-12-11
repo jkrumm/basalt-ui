@@ -12,15 +12,17 @@ import { ACTION, PROMPT } from './words'
 interface Props {
   /** The anchor of the page's first prompt. */
   id?: string
+  /** The section the copy sits in, for the Umami event. */
+  section?: string
 }
-const { id } = Astro.props
+const { id, section } = Astro.props
 ---
 
 <div id={id} class="min-w-0">
   <SiteCodeBlock caption={ACTION.promptCaption} copyLabel={ACTION.copyCode} copiedLabel={ACTION.copied}>
     <pre class="whitespace-pre-wrap"><code>{PROMPT}</code></pre>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 pb-4">
-      <Button variant="primary" className="group" data-basalt-copy="" data-copied-label={ACTION.copied}>
+      <Button variant="primary" className="group" data-basalt-copy="" data-copied-label={ACTION.copied} data-umami-event="copy_agent_prompt" data-umami-event-section={section}>
         <span class="group-data-copied:hidden">{ACTION.copy}</span>
         <span class="hidden group-data-copied:inline">{ACTION.copied}</span>
       </Button>
