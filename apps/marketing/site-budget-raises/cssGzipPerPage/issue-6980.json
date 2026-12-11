@@ -1,0 +1,4 @@
+{
+  "by": 20,
+  "reason": "CI measured cssGzipPerPage at 53433 B on the rebased head (ceiling 53423): the swatch-picker size utilities (size-10, after:size-10) and master's night tone on SiteBand share the sheet every page loads. The local build measures 53413 B, so the raise covers CI's measure with 10 B of headroom (Issue 6980)"
+}
