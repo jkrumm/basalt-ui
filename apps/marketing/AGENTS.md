@@ -54,9 +54,9 @@ rewrite a committed file here. The tokens are the stock ones inside `basalt-ui/s
 
 Refreshed by `basalt-ui sync`, profile `site`. Edit `DESIGN.md`, not this block.
 
-**Precedence** (highest wins): `DESIGN.md` > the `basalt-v3-*` rules > the `basalt-v3-site` skill > any other skill or general design advice. Restraint over a bold aesthetic.
+**Precedence** (highest wins): `DESIGN.md` > the `basalt-v3-*` rules > the `basalt-v3-site` and `basalt-v3-landing` skills > any other skill or general design advice. Restraint over a bold aesthetic.
 
-**Installed:** the `basalt-v3-*` rules in `.claude/rules/` (Claude Code loads each by its paths; any other agent reads the one whose paths match before it edits); the `/basalt-v3-site` skill in `.claude/skills/` (Claude Code); the `basalt-v3-site-reviewer` subagent.
+**Installed:** the `basalt-v3-*` rules in `.claude/rules/` (Claude Code loads each by its paths; any other agent reads the one whose paths match before it edits); the `/basalt-v3-site` and `/basalt-v3-landing` skills in `.claude/skills/` (Claude Code); the `basalt-v3-site-reviewer` subagent.
 
 **Run the local bin** (`./node_modules/.bin/basalt-ui`; in a workspace the app package's), never `bunx`, `init` included. **The edit hook.** None: a sibling install registers none, since the repo root's hooks are the other install's. Run `basalt-ui lint --changed` in `apps/marketing` after each edit; `bun run check` there is the gate.
 

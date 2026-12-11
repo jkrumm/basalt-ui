@@ -223,7 +223,7 @@ release, or by a placement that moved, is removed.
 | Shipped | Frozen names |
 |-|-|
 | `agent/rules` (rule file stems) | `basalt-charts`, `basalt-page`, `basalt-site`, `basalt-state`, `basalt-tokens`, `basalt-ui` |
-| `agent/skills` (skill names) | `basalt-app`, `basalt-charts`, `basalt-design`, `basalt-site` |
+| `agent/skills` (skill names) | `basalt-app`, `basalt-charts`, `basalt-design`, `basalt-landing`, `basalt-site` |
 | `agent/reviewer` (the subagent) | `basalt-design-reviewer`, `basalt-site-reviewer` |
 | the AGENTS.md block markers | `<!-- basalt:begin <version> -->`, `<!-- basalt:end -->` |
 | the harnesses `harnesses` takes | `claude-code`, `codex`, `opencode`, `pi` |
