@@ -24,7 +24,10 @@ const ROUTE = 'basalt hook: this is a basalt-ui'
 const OFF = 'the basalt guard is off. Install the dependencies'
 
 /** An install with the shipped shim, a bin that finds nothing, and one edited file per kind. */
-function install(roots: Record<string, string> = { src: 'app', site: 'site' }): string {
+function install(
+  roots: Record<string, string> = { src: 'app', site: 'site' },
+  harnesses?: string[],
+): string {
   const root = mkdtempSync(join(tmpdir(), 'basalt-route-'))
   dirs.push(root)
   const put = (path: string, text: string): void => {
@@ -32,7 +35,7 @@ function install(roots: Record<string, string> = { src: 'app', site: 'site' }): 
     writeFileSync(join(root, path), text)
   }
   put('.basalt/hook.mjs', readFileSync(join(packageRoot(), 'agent/templates/hook.mjs.tpl'), 'utf8'))
-  put('.basalt/manifest.json', JSON.stringify({ roots }))
+  put('.basalt/manifest.json', JSON.stringify(harnesses ? { roots, harnesses } : { roots }))
   // The stub reads stdin as the bin does: one that exits first fails the shim's write with EPIPE.
   put('node_modules/.bin/basalt-ui', '#!/bin/sh\ncat >/dev/null\n')
   chmodSync(join(root, 'node_modules/.bin/basalt-ui'), 0o755)
@@ -111,6 +114,24 @@ const HARNESS: Record<string, (root: string) => Promise<Session> | Session> = {
 }
 
 const count = (text: string, needle: string): number => text.split(needle).length - 1
+
+describe('the reviewer is named only where a harness places one', () => {
+  it('names the design reviewer for a Claude Code install', async () => {
+    const note = await claude(install())('src/page.tsx')
+    expect(note).toContain('basalt-design-reviewer')
+  })
+
+  it('names no reviewer for a Pi-only app or site install, which places no subagent', async () => {
+    const app = await plugin(install({ src: 'app' }, ['pi']), 'pi')
+    const appNote = await app('src/page.tsx')
+    expect(appNote).toContain(ROUTE)
+    expect(appNote).not.toContain('reviewer')
+    const site = install({ site: 'site' }, ['pi'])
+    const siteNote = await (await plugin(site, 'pi'))('site/index.astro')
+    expect(siteNote).toContain('Load the basalt-site skill')
+    expect(siteNote).not.toContain('reviewer')
+  })
+})
 
 for (const [name, open] of Object.entries(HARNESS)) {
   describe(`a ${name} session`, () => {
