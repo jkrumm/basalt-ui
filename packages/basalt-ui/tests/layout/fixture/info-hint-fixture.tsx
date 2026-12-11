@@ -27,11 +27,13 @@ const DAYS: Day[] = Array.from({ length: 14 }, (_, i) => ({
   count: 40 + ((i * 7) % 23),
 }))
 
-type Plan = { id: string; name: string; cycle: number }
-const PLANS: Plan[] = [{ id: 'a', name: 'Argo', cycle: 4 }]
+type Plan = { id: string; name: string; owner: string; cycle: number }
+const PLANS: Plan[] = [{ id: 'a', name: 'Argo', owner: 'Ops', cycle: 4 }]
 const COLUMNS = col<Plan>()
 const PLAN_COLUMNS = [
   COLUMNS.text('name', { header: 'Plan' }),
+  // A two-line header makes the row taller than the short label beside the info mark.
+  COLUMNS.text('owner', { header: { label: 'Owner', sub: 'account' } }),
   COLUMNS.number('cycle', { header: 'Cycle', info: 'Median filed to closed over 7 days.' }),
 ]
 
