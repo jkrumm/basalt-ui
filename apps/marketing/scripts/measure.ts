@@ -26,10 +26,11 @@ if (args.has("--write")) {
 
 /** The pages LCP and CLS are taken on: a landing page, an article and a Starlight docs page. */
 const BROWSER_PAGES = ["/", "/guides/content-sites/", "/docs/introduction/"] as const;
-/** Pages that ship JavaScript on purpose: the landing page's two islands and /lab/a's copies of them (/lab/b ships none and is held at zero), Starlight's docs (search, menu), the chart island and the MDX islands page. */
+/** Pages that ship JavaScript on purpose: the landing page's two islands and /lab/a's copies of them, /lab/c's seed switch and chart (/lab/b ships none and is held at zero), Starlight's docs (search, menu), the chart island and the MDX islands page. */
 const SCRIPTED = [
   /^\/$/,
   /^\/lab\/a\//,
+  /^\/lab\/c\//,
   /^\/docs\//,
   /^\/404\//,
   /^\/charts\//,
