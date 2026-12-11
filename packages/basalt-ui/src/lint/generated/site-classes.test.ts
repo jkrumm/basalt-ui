@@ -5,7 +5,7 @@ import { renderSiteClasses, SITE_CLASSES_PATH } from './gen-site-classes'
 import { siteClasses } from './site-classes'
 
 describe('site-classes', () => {
-  it('equals the regenerated output (run gen-site-classes.ts --write on drift)', () => {
+  it('equals the output regenerated from static.css (run gen-site-classes.ts --write on drift)', () => {
     expect(readFileSync(SITE_CLASSES_PATH, 'utf8')).toBe(renderSiteClasses())
   })
 

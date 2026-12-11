@@ -31,6 +31,7 @@ export const siteClasses = [
   'shadow-card',
   'site-links',
   'site-nav-aside',
+  'site-story',
   'site-toc',
   'site-toc-aside',
   'size-ctl',
