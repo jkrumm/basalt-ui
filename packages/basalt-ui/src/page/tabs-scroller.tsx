@@ -50,8 +50,11 @@ function Arrow({
       data-slot="page-bar-tabs-arrow"
       data-side={side}
       className={cn(
-        'absolute inset-y-0 flex items-center from-surface from-55% to-transparent @max-regular:hidden',
-        side === 'left' ? 'bg-linear-to-r pr-6' : '-translate-x-full bg-linear-to-l pl-6',
+        'absolute inset-y-0 flex items-center @max-regular:hidden',
+        // Written out: the gradient utilities add their custom properties to every page's sheet.
+        side === 'left'
+          ? 'bg-[linear-gradient(to_right,var(--basalt-surface)_55%,transparent)] pr-6'
+          : '-translate-x-full bg-[linear-gradient(to_left,var(--basalt-surface)_55%,transparent)] pl-6',
       )}
       style={{ left: at }}
     >
