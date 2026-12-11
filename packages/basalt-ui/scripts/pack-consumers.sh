@@ -57,7 +57,8 @@ SITE=$(mktemp -d)
 OLD=$(mktemp -d)
 LOST=$(mktemp -d)
 TOKENS=$(mktemp -d)
-trap 'rm -rf "$RUN_TMP" "$APP" "$ODD" "$SITE" "$OLD" "$LOST" "$TOKENS"' EXIT
+FIRST=$(mktemp -d)
+trap 'rm -rf "$RUN_TMP" "$APP" "$ODD" "$SITE" "$OLD" "$LOST" "$TOKENS" "$FIRST"' EXIT
 
 # Quiet on success, the whole log on failure: a silent red step says nothing about the artifact.
 quiet() {
@@ -186,6 +187,28 @@ big=$(find dist/assets -name '*.js' -exec wc -c {} + | awk '$2 != "total" && $1 
 [ "${big%% *}" -le "$APP_CHUNK_MAX_BYTES" ] || { echo "FAILED: the largest app chunk is over $APP_CHUNK_MAX_BYTES B: $big"; exit 1; }
 ls dist/assets/react-*.js >/dev/null 2>&1 || { echo "FAILED: the build wrote no react chunk"; exit 1; }
 echo "app: largest chunk ${big%% *} B, no chunk warning"
+
+echo "==> app: the docs' first page (a card, a chart and a table) builds with no chunk warning"
+# The page basalt-ui.com/docs/first-page tells a visitor to write, read from that doc, on a copy of the app.
+# On the Vite a new app gets: the pinned $VITE splits this route by itself, $VITE_FIRST put it in one 830 kB chunk.
+VITE_FIRST=8.4.2
+cp -R "$APP/." "$FIRST"
+cd "$FIRST"
+node -e "
+  const fs = require('node:fs')
+  const doc = fs.readFileSync('$REPO/apps/marketing/src/content/docs/docs/first-page.md', 'utf8')
+  for (const file of ['src/basalt.tokens.ts', 'src/routes/_app/index.tsx']) {
+    const block = doc.split(' title=\"' + file + '\"\\n')[1]?.split('\\n\`\`\`')[0]
+    if (!block) { console.error('FAILED: first-page.md has no code block for ' + file); process.exit(1) }
+    fs.writeFileSync(file, block + '\\n')
+  }
+"
+quiet bun add --dev --exact "vite@$VITE_FIRST"
+quiet ./node_modules/.bin/basalt-ui tokens:css --extra src/basalt.tokens.ts --out src/basalt.tokens.css
+out=$(bun run build 2>&1) || { echo "FAILED: the first page does not build"; echo "$out"; exit 1; }
+if grep -qF 'chunks are larger than' <<<"$out"; then echo "FAILED: the first page build warns about chunk size"; echo "$out"; exit 1; fi
+echo "first page: builds on vite $VITE_FIRST, no chunk warning"
+cd "$APP"
 
 echo "==> app: server render of the start page"
 # The router the seeds build, on a memory history, rendered to a string. Bundled for the server with

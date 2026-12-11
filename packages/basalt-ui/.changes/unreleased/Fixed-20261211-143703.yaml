@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A first app build with a chart and a table no longer passes Vite''s 500 kB chunk warning on Vite 8.4: basalt() splits the render engines and basalt-ui''s tokens and charts off the route chunk.'
+time: 2026-12-11T14:37:03.249371+01:00
+custom:
+    Issues: "6893"

@@ -89,12 +89,24 @@ function ejectConfig(ejects: AppEjects): UserConfig | null {
 }
 
 /**
- * The client build's vendor split. React and react-dom (about 220 kB raw) leave the app's entry chunk
- * for a chunk of their own, so an app's first build stays under Vite's 500 kB chunk warning with room
- * to grow and a release of the app leaves the React chunk cached. An app that sets its own
- * `codeSplitting` or `manualChunks` keeps its own; a library build keeps one.
+ * The client build's vendor split, so an app's first build stays under Vite's 500 kB chunk warning and
+ * an app release leaves these chunks cached: React and react-dom (about 220 kB raw), the render engines
+ * under the primitives, tables and charts, and basalt-ui's tokens and charts. Left to the bundler, one
+ * route chunk can hold all of them with the page (Vite 8.4.2: 830 kB for one chart and one table).
+ * `entriesAware` keeps the lazy parts out of the first load. Each group takes its modules' dependencies
+ * with it, so no chunk imports back into one that imports it; a `maxSize` cut did, and on Vite 8.0.0
+ * that app threw on load. An app that sets its own `codeSplitting` or `manualChunks` keeps its own; a
+ * library build keeps one.
  */
 const REACT_CHUNK = /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/
+const ENGINES_CHUNK =
+  /node_modules[\\/](?:@base-ui|@floating-ui|@tanstack[\\/](?:charts|react-table|table-core|react-virtual|virtual-core)|d3-[a-z-]+)[\\/]/
+const CHARTS_CHUNK = /node_modules[\\/]basalt-ui[\\/]dist[\\/](?:tokens|charts)[\\/]/
+const VENDOR_GROUPS = [
+  { name: 'react', test: REACT_CHUNK, priority: 2 },
+  { name: 'engines', test: ENGINES_CHUNK, priority: 1, entriesAware: true },
+  { name: 'charts', test: CHARTS_CHUNK, entriesAware: true },
+]
 
 function ownSplitting(output: unknown): boolean {
   return [output]
@@ -113,7 +125,7 @@ function vendorChunks(options: {
   return {
     build: {
       rolldownOptions: {
-        output: { codeSplitting: { groups: [{ name: 'react', test: REACT_CHUNK }] } },
+        output: { codeSplitting: { groups: VENDOR_GROUPS } },
       },
     },
   }
