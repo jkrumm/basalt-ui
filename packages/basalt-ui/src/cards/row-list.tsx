@@ -5,6 +5,7 @@ import { cn } from '../core/cn'
 import type { Action } from '../core/action'
 import { ObjectMenu } from '../core/object-menu'
 import { useStandardActions } from '../core/use-standard-actions'
+import { chunk, useChunk } from '../core/use-chunk'
 import { bindActions, elementTarget } from '../core/standard-actions'
 import { HostTitleContext } from '../core/could-not-load'
 import { itemsEmpty, resolveFrame } from '../core/phase'
@@ -64,6 +65,15 @@ export type RowListItem = CardTarget & {
   detailLines?: DetailLines
   /** The figure at the row's end, printed as given (format it yourself). */
   value?: string
+  /**
+   * The full form of a short `value`, in a tooltip while the pointer rests on it and read after the
+   * value by a screen reader: the absolute time behind a relative age. A touch screen never shows it,
+   * so a fact every reader needs goes in `valueDetail`. Needs `value`.
+   *
+   * @example
+   * { label: 'Bank feed', value: f.relative(at, now), valueTooltip: f.dateTime(at) }
+   */
+  valueTooltip?: string
   /** A muted second line under `value`. Use `lines={2}` on the list. */
   valueDetail?: string
   /** A dot and a word for the row's verdict, before the value. */
@@ -210,6 +220,26 @@ function RowButtons({
   )
 }
 
+/** The tooltip is a chunk of its own: a list with no `valueTooltip` never loads Base UI's. */
+const TOOLTIP = chunk(() => import('../ui/tooltip'))
+
+/**
+ * The figure at the row's end. With a `valueTooltip` it carries the tooltip and the same words for a
+ * screen reader, since the tooltip is only visual; `relative` holds the `sr-only` box in the row.
+ */
+function RowValue({ value, full }: { value: string; full: string | undefined }): ReactElement {
+  const loaded = useChunk(TOOLTIP, full !== undefined)
+  if (full === undefined) return <span data-slot="row-list-value">{value}</span>
+  const trigger = (
+    <span data-slot="row-list-value" data-shot-tooltip="" className="relative">
+      {value}
+      <span className="sr-only">{`, ${full}`}</span>
+    </span>
+  )
+  if (loaded === undefined) return trigger
+  return <loaded.Tooltip label={full}>{trigger}</loaded.Tooltip>
+}
+
 type RowProps = { item: RowListItem; mono: boolean; lines: 1 | 2; current: boolean }
 
 function Row({ item, mono, lines, current }: RowProps): ReactElement {
@@ -258,7 +288,7 @@ function Row({ item, mono, lines, current }: RowProps): ReactElement {
       )}
       {(item.value !== undefined || item.valueDetail !== undefined) && (
         <span className="flex shrink-0 flex-col items-end text-sm tabular-nums">
-          {item.value !== undefined && <span data-slot="row-list-value">{item.value}</span>}
+          {item.value !== undefined && <RowValue value={item.value} full={item.valueTooltip} />}
           {item.valueDetail !== undefined && (
             <span data-slot="row-list-value-detail" className="text-xs text-muted-foreground">
               {item.valueDetail}

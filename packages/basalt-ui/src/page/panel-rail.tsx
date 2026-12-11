@@ -8,7 +8,7 @@ import { useControl } from '../core/use-control'
 import type { ValueHandle } from '../core/use-control'
 import type { OverlayPresent } from '../ui/overlay-presenter'
 import { MAIN_MIN_WIDTH, resolveAsideDocking } from './core/docking'
-import { chunk, useChunk } from './core/use-chunk'
+import { chunk, useChunk } from '../core/use-chunk'
 import { useSizeClass } from './use-size-class'
 
 /**
