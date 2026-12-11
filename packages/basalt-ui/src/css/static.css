@@ -165,6 +165,10 @@
 @utility stagger {
   animation-delay: min(calc(var(--i, 0) * var(--basalt-stagger)), var(--basalt-dur-slow));
   transition-delay: min(calc(var(--i, 0) * var(--basalt-stagger)), var(--basalt-dur-slow));
+  @supports (animation-delay: calc(sibling-index() * 1ms)) {
+    animation-delay: min(calc(var(--i, calc(sibling-index() - 1)) * var(--basalt-stagger)), var(--basalt-dur-slow));
+    transition-delay: min(calc(var(--i, calc(sibling-index() - 1)) * var(--basalt-stagger)), var(--basalt-dur-slow));
+  }
 }
 @utility focus-ring {
   /* Focus scrolls the element flush to its scrollport; the margin keeps the 2px ring + 2px offset in view. */
@@ -663,5 +667,135 @@
   }
   :is(.tracking-tight, .tracking-wide, .tracking-wider, .tracking-widest):lang(zh) {
     letter-spacing: normal;
+  }
+}
+@property --basalt-count-now {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 0;
+}
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: basalt-enter-card linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@utility count-up {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (content: counter(a) / '') {
+      position: relative;
+      display: inline-block;
+      font-variant-numeric: tabular-nums;
+      animation: basalt-count-ink calc(var(--basalt-dur-slow) * 3) backwards;
+      &::after {
+        content: counter(basalt-count) / '';
+        counter-reset: basalt-count var(--basalt-count-now);
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        visibility: hidden;
+        -webkit-text-fill-color: currentColor;
+        animation: basalt-count calc(var(--basalt-dur-slow) * 3) var(--basalt-ease) backwards;
+      }
+    }
+  }
+}
+@utility marquee {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--basalt-space) * 8);
+  & > * {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: inherit;
+  }
+  & > [aria-hidden='true'] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (translate: 0) {
+      &:where(:not([data-motion='reduced'], [data-motion='reduced'] *)) {
+        flex-wrap: nowrap;
+        overflow: hidden;
+        padding-block: var(--basalt-space);
+        & > * {
+          flex: none;
+          flex-wrap: nowrap;
+          justify-content: space-around;
+          min-width: 100%;
+          animation: basalt-marquee var(--marquee-duration, calc(var(--basalt-dur-slow) * 80)) linear infinite;
+        }
+        & > [aria-hidden='true'] {
+          display: flex;
+        }
+        &:dir(rtl) > * {
+          animation-name: basalt-marquee-rtl;
+        }
+        &:hover > *,
+        &:focus-within > * {
+          animation-play-state: paused;
+        }
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes basalt-count-ink {
+    from,
+    to {
+      -webkit-text-fill-color: transparent;
+    }
+  }
+  @keyframes basalt-count {
+    from {
+      visibility: visible;
+      --basalt-count-now: 0;
+    }
+    to {
+      visibility: visible;
+      --basalt-count-now: var(--count, 0);
+    }
+  }
+  @keyframes basalt-marquee {
+    to {
+      translate: calc(-100% - calc(var(--basalt-space) * 8));
+    }
+  }
+  @keyframes basalt-marquee-rtl {
+    to {
+      translate: calc(100% + calc(var(--basalt-space) * 8));
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (view-transition-name: none) {
+    @view-transition {
+      navigation: auto;
+    }
+    [data-slot='site-header'] {
+      view-transition-name: basalt-site-header;
+    }
+    [data-slot='site-footer'] {
+      view-transition-name: basalt-site-footer;
+    }
+    ::view-transition-group(root),
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: var(--basalt-dur-base);
+    }
+    ::view-transition-group(basalt-site-header),
+    ::view-transition-group(basalt-site-footer),
+    ::view-transition-new(basalt-site-header),
+    ::view-transition-new(basalt-site-footer) {
+      animation: none;
+    }
+    ::view-transition-old(basalt-site-header),
+    ::view-transition-old(basalt-site-footer) {
+      display: none;
+    }
   }
 }

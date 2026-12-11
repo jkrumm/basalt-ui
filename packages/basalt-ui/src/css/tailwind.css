@@ -154,6 +154,10 @@
 @utility stagger {
   animation-delay: min(calc(var(--i, 0) * var(--basalt-stagger)), var(--basalt-dur-slow));
   transition-delay: min(calc(var(--i, 0) * var(--basalt-stagger)), var(--basalt-dur-slow));
+  @supports (animation-delay: calc(sibling-index() * 1ms)) {
+    animation-delay: min(calc(var(--i, calc(sibling-index() - 1)) * var(--basalt-stagger)), var(--basalt-dur-slow));
+    transition-delay: min(calc(var(--i, calc(sibling-index() - 1)) * var(--basalt-stagger)), var(--basalt-dur-slow));
+  }
 }
 @utility focus-ring {
   /* Focus scrolls the element flush to its scrollport; the margin keeps the 2px ring + 2px offset in view. */

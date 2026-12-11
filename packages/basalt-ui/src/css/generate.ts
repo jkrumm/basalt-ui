@@ -123,8 +123,18 @@ const STILL_RULES =
     .join(',\n') +
   ' {\n  animation: none !important;\n}\n'
 
-/** A staggered item's delay: `--i` (its index) steps of `--basalt-stagger`, at most `--basalt-dur-slow`. */
-const STAGGER_DELAY = 'min(calc(var(--i, 0) * var(--basalt-stagger)), var(--basalt-dur-slow))'
+/** A staggered item's delay: its index in steps of `--basalt-stagger`, at most `--basalt-dur-slow`. */
+const staggerDelay = (index: string): string =>
+  `min(calc(${index} * var(--basalt-stagger)), var(--basalt-dur-slow))`
+
+/** The index is `--i`; where the browser has `sibling-index()`, an item that sets none takes its place among its siblings. */
+const STAGGER_UTILITY =
+  '@utility stagger {\n' +
+  `  animation-delay: ${staggerDelay('var(--i, 0)')};\n  transition-delay: ${staggerDelay('var(--i, 0)')};\n` +
+  '  @supports (animation-delay: calc(sibling-index() * 1ms)) {\n' +
+  `    animation-delay: ${staggerDelay('var(--i, calc(sibling-index() - 1))')};\n` +
+  `    transition-delay: ${staggerDelay('var(--i, calc(sibling-index() - 1))')};\n` +
+  '  }\n}\n'
 
 // ── prose.css ───────────────────────────────────────────────────────────────────────────────────
 
@@ -225,8 +235,6 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     ['size-icon', ['width: var(--basalt-icon)', 'height: var(--basalt-icon)']],
     // Hubot Sans at 88% stretch draws a word space of ~0.15em; with tracking-tight a heading reads as one word.
     ['word-head', ['word-spacing: 0.12em']],
-    // `animate-enter-item stagger` with `style={{ '--i': index }}`: the CSS twin of `staggerDelay(index)`.
-    ['stagger', [`animation-delay: ${STAGGER_DELAY}`, `transition-delay: ${STAGGER_DELAY}`]],
   ] as const
   const utilityCss = utilities.map(([name, lines]) => block(`@utility ${name}`, lines)).join('')
   const focusRing =
@@ -316,13 +324,16 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
       ),
     ) +
     utilityCss +
+    // `animate-enter-item stagger`: the CSS twin of `staggerDelay(index)`.
+    STAGGER_UTILITY +
     focusRing +
     link +
     cardEdge +
     siteUtilities +
     rootPaint +
     base +
-    hanUtilities
+    hanUtilities +
+    (variant === 'static' ? siteMotion : '')
   )
 }
 
@@ -481,6 +492,109 @@ const siteUtilities =
     beside: '2',
   }) +
   siteStory()
+
+// ── the site's motion (static.css only) ─────────────────────────────────────────────────────────
+
+/*
+ * Motion for a static page in CSS alone. Every state that hides or moves content sits inside both
+ * `prefers-reduced-motion: no-preference` and an `@supports` of the feature that finishes it, so the
+ * fallback is the finished page. `data-motion="reduced"` stops the animations through `STILL_RULES`;
+ * the one layout that clips without one (`marquee`) also steps aside by selector. A utility costs a
+ * page nothing until its class is used.
+ */
+const motionGuard = (feature: string, body: string, pad = '  '): string =>
+  `${pad}@media (prefers-reduced-motion: no-preference) {\n${pad}  @supports ${feature} {\n` +
+  body.replace(/^(?=.)/gm, `${pad}    `) +
+  `${pad}  }\n${pad}}\n`
+
+/** Enters with the reader's scroll: done once 35% of its way into the viewport is behind it. */
+const revealUtility =
+  '@utility reveal {\n' +
+  motionGuard(
+    '(animation-timeline: view())',
+    'animation: basalt-enter-card linear both;\nanimation-timeline: view();\nanimation-range: entry 0% entry 35%;\n',
+  ) +
+  '}\n'
+
+/*
+ * The number counts up once on load, in a copy drawn over the real one, which stays in the text for
+ * screen readers, search and the fallback. On load and never on a scroll timeline: a scroll-linked
+ * count comes to rest on a wrong figure.
+ */
+const COUNT_TIME = 'calc(var(--basalt-dur-slow) * 3)'
+const countUpUtility =
+  '@utility count-up {\n' +
+  motionGuard(
+    "(content: counter(a) / '')",
+    'position: relative;\ndisplay: inline-block;\nfont-variant-numeric: tabular-nums;\n' +
+      `animation: basalt-count-ink ${COUNT_TIME} backwards;\n` +
+      '&::after {\n' +
+      "  content: counter(basalt-count) / '';\n  counter-reset: basalt-count var(--basalt-count-now);\n" +
+      '  position: absolute;\n  inset-block-start: 0;\n  inset-inline-start: 0;\n  visibility: hidden;\n' +
+      '  -webkit-text-fill-color: currentColor;\n' +
+      `  animation: basalt-count ${COUNT_TIME} var(--basalt-ease) backwards;\n}\n`,
+  ) +
+  '}\n'
+
+/*
+ * One group and its `aria-hidden` copy, side by side, each scrolling by its own width. Without motion
+ * the copy is gone and the group wraps.
+ */
+const MARQUEE_GAP = 'calc(var(--basalt-space) * 8)'
+const marqueeUtility =
+  '@utility marquee {\n' +
+  `  display: flex;\n  flex-wrap: wrap;\n  gap: ${MARQUEE_GAP};\n` +
+  '  & > * {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: inherit;\n  }\n' +
+  "  & > [aria-hidden='true'] {\n    display: none;\n  }\n" +
+  motionGuard(
+    '(translate: 0)',
+    "&:where(:not([data-motion='reduced'], [data-motion='reduced'] *)) {\n" +
+      // The padding keeps a focus ring inside the clip.
+      '  flex-wrap: nowrap;\n  overflow: hidden;\n  padding-block: var(--basalt-space);\n' +
+      '  & > * {\n    flex: none;\n    flex-wrap: nowrap;\n    justify-content: space-around;\n    min-width: 100%;\n' +
+      '    animation: basalt-marquee var(--marquee-duration, calc(var(--basalt-dur-slow) * 80)) linear infinite;\n  }\n' +
+      "  & > [aria-hidden='true'] {\n    display: flex;\n  }\n" +
+      '  &:dir(rtl) > * {\n    animation-name: basalt-marquee-rtl;\n  }\n' +
+      '  &:hover > *,\n  &:focus-within > * {\n    animation-play-state: paused;\n  }\n}\n',
+  ) +
+  '}\n'
+
+const motionKeyframes =
+  '@media (prefers-reduced-motion: no-preference) {\n' +
+  indent(
+    '@keyframes basalt-count-ink {\n  from,\n  to {\n    -webkit-text-fill-color: transparent;\n  }\n}\n' +
+      '@keyframes basalt-count {\n  from {\n    visibility: visible;\n    --basalt-count-now: 0;\n  }\n  to {\n    visibility: visible;\n    --basalt-count-now: var(--count, 0);\n  }\n}\n' +
+      `@keyframes basalt-marquee {\n  to {\n    translate: calc(-100% - ${MARQUEE_GAP});\n  }\n}\n` +
+      `@keyframes basalt-marquee-rtl {\n  to {\n    translate: calc(100% + ${MARQUEE_GAP});\n  }\n}\n`,
+  ) +
+  '}\n'
+
+const PAGE_FRAME = ['basalt-site-header', 'basalt-site-footer']
+const frameParts = (part: 'group' | 'old' | 'new'): string =>
+  PAGE_FRAME.map((name) => `::view-transition-${part}(${name})`).join(',\n')
+
+/**
+ * Same-origin navigations cross-fade the page body. The header and the footer are their own groups
+ * and change in one frame. A browser without cross-document transitions ignores all of it.
+ */
+const pageTransition = motionGuard(
+  '(view-transition-name: none)',
+  '@view-transition {\n  navigation: auto;\n}\n' +
+    "[data-slot='site-header'] {\n  view-transition-name: basalt-site-header;\n}\n" +
+    "[data-slot='site-footer'] {\n  view-transition-name: basalt-site-footer;\n}\n" +
+    '::view-transition-group(root),\n::view-transition-old(root),\n::view-transition-new(root) {\n  animation-duration: var(--basalt-dur-base);\n}\n' +
+    `${frameParts('group')},\n${frameParts('new')} {\n  animation: none;\n}\n` +
+    `${frameParts('old')} {\n  display: none;\n}\n`,
+  '',
+)
+
+const siteMotion =
+  "@property --basalt-count-now {\n  syntax: '<integer>';\n  inherits: false;\n  initial-value: 0;\n}\n" +
+  revealUtility +
+  countUpUtility +
+  marqueeUtility +
+  motionKeyframes +
+  pageTransition
 
 // ── archify.css ─────────────────────────────────────────────────────────────────────────────────
 
