@@ -220,7 +220,7 @@ const STATIC_SOURCES = [
 ] as const
 
 /**
- * `tailwind.css` and `static.css` share every generated rule but `site-band`, which only the site sheet
+ * `tailwind.css` and `static.css` share every generated rule but `site-band` and `site-question-items`, which only the site sheet
  * carries; they differ in their imports. `tailwind.css`
  * carries basalt's own `@font-face` faces and the app's base rules (`base.css`, hand-written and
  * layered by itself, so it is imported without `layer()`); `static.css` leaves the faces to the host (the Astro
@@ -624,6 +624,11 @@ function siteQuestionItems(): string {
         background-color: var(--basalt-ink-muted);
         mask: ${chevron} center / 100% 100% no-repeat;
         transition: rotate var(--basalt-dur-fast) var(--basalt-ease);
+      }
+      @media (forced-colors: active) {
+        &::after {
+          background-color: CanvasText;
+        }
       }
       &:dir(rtl)::after {
         scale: -1 1;
