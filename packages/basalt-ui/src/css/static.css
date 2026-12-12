@@ -836,6 +836,11 @@
         mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
         transition: rotate var(--basalt-dur-fast) var(--basalt-ease);
       }
+      @media (forced-colors: active) {
+        &::after {
+          background-color: CanvasText;
+        }
+      }
       &:dir(rtl)::after {
         scale: -1 1;
       }
