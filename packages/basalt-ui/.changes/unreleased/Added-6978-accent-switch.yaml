@@ -1,5 +1,0 @@
-kind: Added
-body: "`AccentSwitch` (`basalt-ui/static`) is a static accent picker for a content site: toggle buttons whose labels are props, no island and no module script. `siteScript()` gains an `accent` duty (`SiteScriptPart`) that sets `data-accent` on `<html>` and stores it in `basalt:appearance` as `setAppearance` does; `persist={false}` leaves it at this page. `basaltAstro()` inlines the duty on a page that renders the switch. The full head script grows by about 170 B gzip."
-time: 2026-12-11T21:20:00.000Z
-custom:
-    Issues: "6978"

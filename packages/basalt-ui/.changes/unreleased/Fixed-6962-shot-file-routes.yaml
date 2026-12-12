@@ -1,5 +1,0 @@
-kind: Fixed
-body: "`basalt-ui shot --dist` serves an Astro build.format 'file' route its own page (`/lab/a` is `lab/a.html`), not the root index.html"
-time: 2026-12-11T20:05:00.000000+01:00
-custom:
-  Issues: "6962"

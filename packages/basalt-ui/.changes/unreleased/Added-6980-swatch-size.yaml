@@ -1,5 +1,0 @@
-kind: Added
-body: 'SwatchPicker takes size="large" for 40 px discs, a 44 px touch target on a coarse pointer; the 28 px default is unchanged.'
-time: 2026-12-11T20:40:00.000Z
-custom:
-    Issues: "6980"

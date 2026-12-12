@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A site island may import `SwatchPicker` from `basalt-ui/ui/swatch-picker`, and `basalt-ui doctor` accepts the import.'
-time: 2026-12-11T20:40:01.000Z
-custom:
-    Issues: "6980"

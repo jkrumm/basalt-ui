@@ -1,5 +1,0 @@
-kind: Fixed
-body: "`SitePicture` keeps the ratio of the file it shows when `imageClassName` says `aspect-auto` (bare, or behind `@narrow:`, `@regular:` or `@wide:`): the box had no height until the file decoded, which shifted the page under a phone capture in a crop such as `aspect-4/5 @narrow:aspect-auto`."
-time: 2026-12-11T21:00:00.000Z
-custom:
-    Issues: "6977"

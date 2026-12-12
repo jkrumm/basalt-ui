@@ -1,5 +1,0 @@
-kind: Added
-body: "`SiteHero` takes `titleWidth` (`wide` gives the title a 34ch measure for a two-line headline) and `actionsAfter` to place its actions under the children."
-time: 2026-12-11T20:10:00.000Z
-custom:
-    Issues: "6973"

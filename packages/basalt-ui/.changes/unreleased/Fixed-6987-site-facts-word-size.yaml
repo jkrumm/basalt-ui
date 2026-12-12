@@ -1,5 +1,0 @@
-kind: Fixed
-body: SiteFacts sets a value of more than twelve characters, a name or a phrase, at the text-lg size, so a row of names no longer outsizes the section heading above it at 390 px. Figures keep the title size.
-time: 2026-12-11T23:20:00.000+01:00
-custom:
-    Issues: "6987"

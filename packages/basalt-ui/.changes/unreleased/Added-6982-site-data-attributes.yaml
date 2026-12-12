@@ -1,5 +1,0 @@
-kind: Added
-body: 'SiteLink and SiteCodeBlock pass data-* attributes through: a link to its anchor, the copy button to the button, so an app can put analytics hooks such as data-umami-event on them.'
-time: 2026-12-11T23:42:29.665293+01:00
-custom:
-    Issues: "6982"

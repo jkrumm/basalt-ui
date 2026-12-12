@@ -1,5 +1,0 @@
-kind: Added
-body: SiteCodeBlock takes an action, the label of a filled button under the block that copies it. A page whose one action is to copy a prompt or a command shows a visible control, where the icon button only appears on hover.
-time: 2026-12-11T20:30:01.000Z
-custom:
-    Issues: "6969"
