@@ -18,9 +18,10 @@ set it in a `SiteWindow`. It is the box its own text sizes by.
 ## Signature
 
 ```ts
-SiteTranscript({ runs, reveal, className, }: SiteTranscriptProps): ReactElement
+SiteTranscript({ runs, reveal, className, wrap, }: SiteTranscriptProps): ReactElement
   runs: readonly SiteTranscriptRun[]  // One or more runs, in the order they happened
   reveal?: boolean  // Staggers the rows in on load, one after the other
+  wrap?: "scroll" | "wrap"  // `wrap` breaks a line wider than the box at its edge; `scroll` keeps each command, line and finding on one row that scrolls sideways, the run's label and exit chip stay put
   className?: string  // On the part's own box: a width, a grid area, a background
 ```
 

@@ -1,0 +1,5 @@
+kind: Added
+body: 'SiteTranscript takes wrap=''scroll'': each command and line stays on one row that scrolls sideways at a narrow width, instead of breaking inside a word; the default stays wrap.'
+time: 2026-12-12T01:55:36.153074+01:00
+custom:
+    Issues: "7001"
