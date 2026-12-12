@@ -37,11 +37,30 @@ export type SiteTranscriptProps = {
   runs: readonly SiteTranscriptRun[]
   /** Staggers the rows in on load, one after the other. Under reduced motion they just show. */
   reveal?: boolean
+  /** `wrap` breaks a line wider than the box at its edge; `scroll` keeps each command, line and finding on one row that scrolls sideways, the run's label and exit chip stay put. */
+  wrap?: 'wrap' | 'scroll'
   /** On the part's own box: a width, a grid area, a background. */
   className?: string
 }
 
 const ROW = 'animate-enter-item stagger'
+
+const TEXT = {
+  wrap: {
+    command: 'break-all text-foreground',
+    finding: 'flex min-w-0 flex-col gap-0.5',
+    fix: 'break-words text-muted-foreground',
+    head: 'flex flex-wrap items-baseline gap-x-2',
+    line: 'break-words text-muted-foreground',
+  },
+  scroll: {
+    command: 'overflow-x-auto whitespace-pre text-foreground',
+    finding: 'flex min-w-0 flex-col gap-0.5 overflow-x-auto whitespace-pre',
+    fix: 'block whitespace-pre text-muted-foreground',
+    head: 'flex flex-nowrap items-baseline gap-x-2',
+    line: 'overflow-x-auto whitespace-pre text-muted-foreground',
+  },
+} as const
 
 function rowsOf(run: SiteTranscriptRun): number {
   return (
@@ -85,7 +104,9 @@ export function SiteTranscript({
   runs,
   reveal = false,
   className,
+  wrap = 'wrap',
 }: SiteTranscriptProps): ReactElement {
+  const text = TEXT[wrap]
   // The rows come in top to bottom: a row's index is its place across every run before it.
   const starts = runs.map((_, at) => runs.slice(0, at).reduce((n, run) => n + rowsOf(run), 0))
   const row = (index: number, extra?: string): { className: string; style?: CSSProperties } =>
@@ -102,7 +123,7 @@ export function SiteTranscript({
               {run.label !== undefined && (
                 <p {...row(first - 1, 'font-sans text-xs text-muted-foreground')}>{run.label}</p>
               )}
-              <p {...row(first, 'break-all text-foreground')}>
+              <p {...row(first, text.command)}>
                 <span className="text-muted-foreground" aria-hidden="true">
                   {'$ '}
                 </span>
@@ -110,18 +131,18 @@ export function SiteTranscript({
               </p>
               {run.lines?.map((line, n) =>
                 isFinding(line) ? (
-                  <div key={n} {...row(first + 1 + n, 'flex min-w-0 flex-col gap-0.5')}>
-                    <span className="flex flex-wrap items-baseline gap-x-2">
+                  <div key={n} {...row(first + 1 + n, text.finding)}>
+                    <span className={text.head}>
                       <span className="text-muted-foreground">{line.location}</span>
                       <span className="font-medium text-foreground">{line.rule}</span>
                       {line.caught !== undefined && (
                         <code className="text-brand">{line.caught}</code>
                       )}
                     </span>
-                    <span className="break-words text-muted-foreground">{line.fix}</span>
+                    <span className={text.fix}>{line.fix}</span>
                   </div>
                 ) : (
-                  <p key={n} {...row(first + 1 + n, 'break-words text-muted-foreground')}>
+                  <p key={n} {...row(first + 1 + n, text.line)}>
                     {line}
                   </p>
                 ),

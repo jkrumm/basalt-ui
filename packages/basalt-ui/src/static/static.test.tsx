@@ -901,6 +901,21 @@ describe('SiteTranscript', () => {
     expect(host.querySelector('[data-exit]')).toBeNull()
   })
 
+  test('wrap breaks a line at the box edge by default; scroll keeps each command and line on one row and leaves the label and exit chip out', () => {
+    expect(markup(<SiteTranscript runs={runs} />)).not.toContain('whitespace-pre')
+    const host = dom(<SiteTranscript runs={runs} wrap="scroll" />)
+    expect(host.innerHTML).not.toContain('break-')
+    const rows = Array.from(host.querySelectorAll('p'))
+    const command = rows.find((p) => p.textContent === '$ lint')
+    const label = rows.find((p) => p.textContent === 'First')
+    expect(command?.className).toContain('overflow-x-auto whitespace-pre')
+    const finding = host.querySelector('code')?.closest('div')
+    expect(finding?.className).toContain('overflow-x-auto whitespace-pre')
+    expect(host.querySelector('code')?.parentElement?.className).toContain('flex-nowrap')
+    expect(label?.className).not.toContain('whitespace-pre')
+    expect(host.querySelector('[data-exit]')?.className).not.toContain('overflow-x-auto')
+  })
+
   test('reveal staggers every row by its index and is off by default', () => {
     const index = (node: ReactElement): string[] =>
       Array.from(dom(node).querySelectorAll('[style]'), (el) => el.getAttribute('style') ?? '')
