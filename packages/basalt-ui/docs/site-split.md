@@ -17,13 +17,14 @@ stacked below with the text first. Alternate `side` down a page so the pictures 
 ## Signature
 
 ```ts
-SiteSplit({ title, text, points, action, media, side, bleed, className, }: SiteSplitProps): ReactElement
+SiteSplit({ title, text, points, action, media, side, align, bleed, className, }: SiteSplitProps): ReactElement
   title: ReactNode  // The section's `h2`: the claim
   text: ReactNode  // The paragraph under the title
   points?: readonly ReactNode[]  // Short lines under the text, each behind a check mark
   action?: SiteAction  // One link under the points; `primary` fills it
   media?: ReactNode  // The picture of the claim: an image, a static part or an island
   side?: "start" | "end"  // The side of the media from 64rem; below that the media follows the text
+  align?: "start" | "center"  // How the text column sits beside the media from 64rem: `center` (default) or `start`, its top level with the picture's
   bleed?: boolean  // The media runs off the section's edge on its side, from 64rem
   className?: string
 ```

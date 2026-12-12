@@ -20,6 +20,8 @@ export type SiteSplitProps = {
   media?: Slot
   /** The side of the media from 64rem; below that the media follows the text. */
   side?: 'start' | 'end'
+  /** How the text column sits beside the media from 64rem: `center` (default) or `start`, its top level with the picture's. */
+  align?: 'center' | 'start'
   /** The media runs off the section's edge on its side, from 64rem. */
   bleed?: boolean
   className?: string
@@ -57,6 +59,7 @@ export function SiteSplit({
   action,
   media,
   side = 'end',
+  align = 'center',
   bleed = false,
   className,
 }: SiteSplitProps): ReactElement {
@@ -69,6 +72,7 @@ export function SiteSplit({
           side === 'end'
             ? '@[64rem]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]'
             : '@[64rem]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]',
+          align === 'start' && '@[64rem]:items-start',
         )}
       >
         <div className="flex min-w-0 flex-col gap-6">

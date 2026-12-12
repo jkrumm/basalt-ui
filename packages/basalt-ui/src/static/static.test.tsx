@@ -745,6 +745,14 @@ describe('SiteHero: layouts', () => {
     expect(frame(el).className).toContain('@[64rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]')
   })
 
+  test('split top-aligns the text beside the picture only when align is start', () => {
+    const top = host(<SiteSplit title="t" text="d" media={picture} align="start" />)
+    expect(frame(top).className).toContain('@[64rem]:items-start')
+    const centred = host(<SiteSplit title="t" text="d" media={picture} />)
+    expect(frame(centred).className).toContain('items-center')
+    expect(frame(centred).className).not.toContain('@[64rem]:items-start')
+  })
+
   test('stacked puts the picture under the text, start-aligned', () => {
     const el = host(<SiteHero layout="stacked" title="t" media={picture} />)
     expect(frame(el).className).toContain('flex-col')
