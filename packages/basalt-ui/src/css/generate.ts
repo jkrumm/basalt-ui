@@ -343,6 +343,7 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     siteUtilities +
     // Only a site draws a band; an app's sheet stays inside its size ceiling without it.
     (variant === 'static' ? siteBand() : '') +
+    (variant === 'static' ? siteQuestionItems() : '') +
     rootPaint +
     base +
     hanUtilities +
@@ -578,6 +579,72 @@ function siteBand(): string {
     '      --basalt-hover: color-mix(in srgb, black 10%, transparent);\n' +
     '    }\n  }\n}\n'
   )
+}
+
+/**
+ * `SiteQuestionList`: each question is a details, a summary and a div. The chevron is a mask on the
+ * summary's `::after`, drawn from the glyph path, and the list's rules and the summary's styles are one group.
+ */
+function siteQuestionItems(): string {
+  const chevron = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E")`
+  return `@utility site-question-items {
+  display: flex;
+  flex-direction: column;
+  border-block: 1px solid var(--basalt-hairline);
+  & > details {
+    border-bottom: 1px solid var(--basalt-hairline);
+    &:last-child {
+      border-bottom-width: 0;
+    }
+    & > summary {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: calc(var(--basalt-space) * 4);
+      margin-inline: calc(var(--basalt-space) * -2);
+      padding: calc(var(--basalt-space) * 4) calc(var(--basalt-space) * 2);
+      border-radius: var(--basalt-radius-ctrl);
+      color: var(--basalt-ink);
+      font-weight: var(--basalt-weight-medium);
+      list-style: none;
+      scroll-margin: 4px;
+      &::-webkit-details-marker {
+        display: none;
+      }
+      &:focus-visible {
+        outline: 2px solid var(--basalt-brand);
+        outline-offset: 2px;
+      }
+      &::after {
+        content: '';
+        flex-shrink: 0;
+        width: calc(var(--basalt-space) * 4);
+        height: calc(var(--basalt-space) * 4);
+        margin-top: calc(var(--basalt-space) * 0.5);
+        background-color: var(--basalt-ink-muted);
+        mask: ${chevron} center / 100% 100% no-repeat;
+        transition: rotate var(--basalt-dur-fast) var(--basalt-ease);
+      }
+      &:dir(rtl)::after {
+        scale: -1 1;
+      }
+    }
+    &[open] > summary::after {
+      rotate: 90deg;
+    }
+    & > div {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--basalt-space) * 3);
+      max-width: 65ch;
+      padding-inline-end: calc(var(--basalt-space) * 8);
+      padding-bottom: calc(var(--basalt-space) * 5);
+      color: var(--basalt-ink-muted);
+    }
+  }
+}
+
+`
 }
 
 const siteUtilities =
