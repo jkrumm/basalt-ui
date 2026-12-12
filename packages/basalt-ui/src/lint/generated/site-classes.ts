@@ -35,6 +35,7 @@ export const siteClasses = [
   'site-band',
   'site-links',
   'site-nav-aside',
+  'site-question-items',
   'site-story',
   'site-toc',
   'site-toc-aside',

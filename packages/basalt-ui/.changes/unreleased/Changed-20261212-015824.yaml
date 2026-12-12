@@ -1,0 +1,5 @@
+kind: Changed
+body: 'SiteQuestionList writes less markup per question (a details, a summary and a div): the chevron and the summary styling move to one group class in the stylesheet, with the same look and focus ring'
+time: 2026-12-12T01:58:24.639095+01:00
+custom:
+    Issues: "7003"
