@@ -2,6 +2,17 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.27.0](https://github.com/jkrumm/basalt-ui/compare/v3.26.0...v3.27.0) (2026-12-13)
+
+### Added
+
+* SiteSplit takes align: 'start' to top-align its text with the picture from 64rem; 'center' stays the default.
+* SiteTranscript takes wrap='scroll': each command and line stays on one row that scrolls sideways at a narrow width, instead of breaking inside a word; the default stays wrap. <!-- upstream: 7001 -->
+
+### Changed
+
+* SiteQuestionList writes less markup per question (a details, a summary and a div): the chevron and the summary styling move to one group class in the stylesheet, with the same look and focus ring <!-- upstream: 7003 -->
+* basalt-ui shot writes each anchor's contact sheet as numbered parts about 6000 px tall at most, each on a fresh page, so a tall anchor no longer sets the run's peak memory (4 GiB before, about 1 GiB now); metrics.json lists them in anchors[].sheets, which replaces anchors[].sheet: run basalt-ui sync so the reviewer agent reads them <!-- upstream: 7020 -->
 ## [3.26.0](https://github.com/jkrumm/basalt-ui/compare/v3.25.0...v3.26.0) (2026-12-12)
 
 ### Added
