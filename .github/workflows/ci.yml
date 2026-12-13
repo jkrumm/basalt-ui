@@ -61,6 +61,7 @@ jobs:
       quality_cells: ${{ steps.plan.outputs.quality_cells }}
       astro_parts: ${{ steps.plan.outputs.astro_parts }}
       astro_site: ${{ steps.plan.outputs.astro_site }}
+      astro_shards: ${{ steps.plan.outputs.astro_shards }}
 
     steps:
       - name: Checkout
@@ -386,20 +387,23 @@ jobs:
       # that was static-clean is not, a page passes its byte budget, or a page without an island loads a script. A pull request
       # measures the parts its changes reach (ASTRO_PARTS, scripts/matrix-select.ts --astro) and a push to master one per
       # family (every part when the change is a non-test file under packages/basalt-ui/src, a pull request's or a push's); the nightly and a dispatch measure every part and check the site pages.
+      # A run of every part is split over jobs (ASTRO_SHARD, `n/of`): the first one checks the site pages, the `ci` job their union.
       - name: Astro matrix (build the Astro playground, measure, check against the record)
         if: matrix.kind == 'astro-matrix'
         env:
           PARTS: ${{ needs.plan.outputs.astro_parts }}
           SITE: ${{ needs.plan.outputs.astro_site }}
-        run: make astro-matrix-run ASTRO_PARTS="$PARTS" ASTRO_SITE="$SITE"
+          SHARD: ${{ matrix.of && format('{0}/{1}', matrix.n, matrix.of) || '' }}
+        run: make astro-matrix-run ASTRO_PARTS="$PARTS" ASTRO_SITE="$SITE" ASTRO_SHARD="$SHARD"
 
       # The raw results, the measured table (matrix.md) and the pictures, to compare a run with the record's budgets.
       - name: Keep the measurements
         if: ${{ !cancelled() && matrix.kind == 'astro-matrix' }}
         uses: actions/upload-artifact@v7
         with:
-          name: astro-matrix
+          name: ${{ matrix.of && format('astro-matrix-{0}', matrix.n) || 'astro-matrix' }}
           path: apps/playground-astro/.astro-matrix
+          include-hidden-files: true # the directory's name starts with a dot: without this nothing is uploaded
           if-no-files-found: ignore
           overwrite: true
 
@@ -458,6 +462,19 @@ jobs:
           JOBS: ${{ needs.plan.outputs.quality_jobs }}
           CELLS: ${{ needs.plan.outputs.quality_cells }}
         run: bun scripts/check-matrix-shards.ts quality-matrix-logs --shards "$JOBS" ${CELLS:+--cells "$CELLS"}
+
+      - name: Download the Astro-matrix shard results
+        if: needs.parts.result == 'success' && needs.plan.outputs.astro_shards != '0'
+        uses: actions/download-artifact@v8
+        with:
+          pattern: astro-matrix-*
+          path: astro-matrix-results
+
+      - name: Astro-matrix shards measured every part
+        if: needs.parts.result == 'success' && needs.plan.outputs.astro_shards != '0'
+        env:
+          SHARDS: ${{ needs.plan.outputs.astro_shards }}
+        run: bun scripts/check-astro-shards.ts astro-matrix-results --shards "$SHARDS"
 
       - name: Fail unless the plan and every job succeeded
         if: always()

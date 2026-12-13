@@ -329,17 +329,20 @@ astro-matrix: browser-shell ## Astro playground: build, measure the parts the br
 
 ASTRO_PARTS ?=
 ASTRO_SITE ?=
+ASTRO_SHARD ?=
 REASON ?=
 astro-matrix-run:
 	@pick="ASTRO_PARTS=$(ASTRO_PARTS) ASTRO_SITE=$(ASTRO_SITE)"; \
 	if [ -z "$(ASTRO_PARTS)" ]; then pick="$$(bun scripts/matrix-select.ts --astro --base $(or $(BASE),origin/master))" || exit $$?; fi; \
 	if [ "$$pick" = skip ]; then exit 0; fi; \
 	eval "$$pick"; \
-	measure=1; parts=""; site="$$ASTRO_SITE"; steps=""; \
-	case "$$ASTRO_PARTS" in all) site=1 ;; none) measure="" ;; *) parts="--parts $$ASTRO_PARTS" ;; esac; \
+	measure=1; parts=""; site="$$ASTRO_SITE"; steps=""; first=1; \
+	case "$$ASTRO_PARTS" in all) site=1; \
+		if [ -n "$(ASTRO_SHARD)" ]; then parts="--shard $(ASTRO_SHARD)"; case "$(ASTRO_SHARD)" in 1/*) ;; *) first=""; site=0 ;; esac; fi ;; \
+		none) measure="" ;; *) parts="--parts $$ASTRO_PARTS" ;; esac; \
 	if [ -n "$$measure" ]; then \
 		bun --filter @basalt-ui/playground-astro build || exit $$?; \
-		steps="bun apps/playground-astro/scripts/interaction-check.ts && bun apps/playground-astro/scripts/measure.ts $$parts && bun apps/playground-astro/scripts/matrix.ts $(if $(filter 1,$(UPDATE)),--update $(if $(REASON),--reason \"\$$MATRIX_REASON\"))"; \
+		steps="$${first:+bun apps/playground-astro/scripts/interaction-check.ts && }bun apps/playground-astro/scripts/measure.ts $$parts && bun apps/playground-astro/scripts/matrix.ts $(if $(filter 1,$(UPDATE)),--update $(if $(REASON),--reason \"\$$MATRIX_REASON\"))"; \
 	fi; \
 	if [ "$$site" = 1 ]; then \
 		bun --filter @basalt-ui/playground-astro build:site || exit $$?; \

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'bun:test'
 
 import {
+  ASTRO_SHARDS,
   LAYOUT_JOBS,
   LAYOUT_LANES,
   MATRIX_SHARDS,
@@ -261,7 +262,10 @@ describe('planJobs', () => {
         { length: MATRIX_SHARDS },
         (_, i) => `whole quality-matrix (${i + 1}/${MATRIX_SHARDS})`,
       ),
-      'whole astro-matrix',
+      ...Array.from(
+        { length: ASTRO_SHARDS },
+        (_, i) => `whole astro-matrix (${i + 1}/${ASTRO_SHARDS})`,
+      ),
     ])
   })
 
