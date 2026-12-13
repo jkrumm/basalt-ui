@@ -48,7 +48,7 @@ cd apps/playground && ./node_modules/.bin/basalt-ui shot /kit/forms/choices --di
 Run the builds and the shot in a slot (`factory slot run --name '<label>' -- <cmd>`). Rebuild before each round: the playground shows the package's dist, not its source.
 
 - `--out` must not exist yet; each round takes a fresh `shots-<n>` (gitignored by `apps/playground/.gitignore`).
-- Pictures land in `apps/playground/shots-<n>/png/`, named `<route>__<section or anchor>__<light|dark>__<viewport>__<state>.png`: `rest`, `hover`, `focus` for each anchor at 1800x1200 and 390x844, plus a `sheet.png` per section. `board.html` and `metrics.json` sit beside them; `detect.json` lands there from the detect pass.
+- Pictures land in `apps/playground/shots-<n>/png/`, named `<route>__<section or anchor>__<light|dark>__<viewport>__<state>.png`: `rest`, `hover`, `focus` for each anchor at 1800x1200 and 390x844, plus each section's contact sheets, `__sheet-<n>.png` (several for a tall one; `metrics.json` `anchors[].sheets` lists them). `board.html` and `metrics.json` sit beside them; `detect.json` lands there from the detect pass.
 - ChoiceCard, as proof: the route `/kit/forms/choices` shows the `card` variant in its "Choice cards" section (the fourth section), so the focus ring is `apps/playground/shots-<n>/png/kit-forms-choices-0db3ad__section-4-562f24__light__1800x1200__focus.png` (and the `dark` and `390x844` siblings).
 - A before/after pair: shoot before the change (`--out shots-before`), change and rebuild, shoot again (`--out shots-after`). Name both paths in the ship.
 - `shot detect` exits 2 on a P0 or P1 finding (an off-scale value, document overflow, a state crop equal to rest); P2 and P3 are listed and do not fail.
