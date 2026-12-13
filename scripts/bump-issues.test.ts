@@ -2,7 +2,7 @@
  * `bump-issues.ts` through its public `judge` and `run`, over a small basalt-ui repo with two tags and app repos with no
  * remote: each relevance rule, who counts as an app, and one open bump Issue per repo. No factory call leaves the test.
  */
-import { afterAll, describe, expect, it, spyOn } from 'bun:test'
+import { afterAll, afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -264,6 +264,14 @@ function fakeFactory(
 describe('filing', () => {
   const app = { web: imports('Button') }
   const silent = (): void => {}
+  const saved = process.env.FACTORY_SESSION
+  beforeEach(() => {
+    delete process.env.FACTORY_SESSION
+  })
+  afterEach(() => {
+    if (saved === undefined) delete process.env.FACTORY_SESSION
+    else process.env.FACTORY_SESSION = saved
+  })
 
   it('files one Issue under the key of repo and version', () => {
     const { factory, calls } = fakeFactory()
@@ -284,6 +292,17 @@ describe('filing', () => {
     const { factory, calls } = fakeFactory([], true)
     expect(run({ ...world(BUTTON_CHANGE, app), dryRun: false }, factory, silent)).toBe(true)
     expect(calls.map((c) => [c.verb, c.repo])).toEqual([['signal', 'web']])
+  })
+
+  it('files a signal per app, and no Issue, under a lead token', () => {
+    process.env.FACTORY_SESSION = 'lead-7045-1'
+    const { factory, calls } = fakeFactory([{ id: 'issue_7', title: TITLE }])
+    const two = { web: imports('Button'), shop: imports('Button') }
+    expect(run({ ...world(BUTTON_CHANGE, two), dryRun: false }, factory, silent)).toBe(true)
+    expect(calls.map((c) => [c.verb, c.repo])).toEqual([
+      ['signal', 'shop'],
+      ['signal', 'web'],
+    ])
   })
 
   it('asks for sync and doctor only when a tracked install manifest exists', () => {

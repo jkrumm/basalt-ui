@@ -609,8 +609,12 @@ export function judge(options: Options): {
   }
 }
 
-/** One open bump Issue per repo: amend it, else file. Returns what happened. */
+/**
+ * One open bump Issue per repo: amend it, else file. A factory lead's token (`FACTORY_SESSION`, read as the factory CLI
+ * reads it) may file no Issue, so it files one signal per app. Returns what happened.
+ */
 export function fileBump(factory: Factory, repo: string, version: string, facts: Facts): string {
+  if (process.env.FACTORY_SESSION) return signalled(factory, repo, version, facts)
   try {
     const open = factory.openIssues(repo).find((i) => i.title === TITLE)
     if (open !== undefined) {
@@ -620,12 +624,16 @@ export function fileBump(factory: Factory, repo: string, version: string, facts:
     return `filed ${factory.file(repo, TITLE, `basalt-bump-${repo}-${version}`, facts)}`
   } catch (error) {
     if (!(error instanceof Forbidden)) throw error
-    // A lead's token: intake files the signal, or merges it into an open Issue, and the answer says which.
-    const text = Object.entries(facts)
-      .map(([key, value]) => `${key}: ${value}`)
-      .join('\n')
-    return answered(factory.signal(repo, signalTitle(version), text))
+    return signalled(factory, repo, version, facts)
   }
+}
+
+/** Intake files the signal, or merges it into an open Issue, and the answer says which. */
+function signalled(factory: Factory, repo: string, version: string, facts: Facts): string {
+  const text = Object.entries(facts)
+    .map(([key, value]) => `${key}: ${value}`)
+    .join('\n')
+  return answered(factory.signal(repo, signalTitle(version), text))
 }
 
 /** What intake did with a signal: filed, or merged into an open Issue. Any other answer is not filed: an error. */
