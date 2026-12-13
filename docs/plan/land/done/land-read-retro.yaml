@@ -1,9 +1,12 @@
-title: "Sunday retrospective: what stands, scored and shown, for both landing pages"
+title: 'Sunday retrospective: what stands, scored and shown, for both landing pages'
 kind: docs
 repo: basalt-ui
 prio: 60
 gates:
-  - date: "2026-12-13T13:00:00Z"
+  - date: '2026-12-13T13:00:00Z'
+issue: 7040
+outcome: done
+closed: 2026-12-13T13:06:46.926Z
 facts:
   why: |-
     The owner returns on Sunday 2026-12-13 and wants to see where we stand and what the outcome was.

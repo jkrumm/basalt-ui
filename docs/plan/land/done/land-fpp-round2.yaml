@@ -1,13 +1,16 @@
-title: "Free Planning Poker landing round two on the second basalt-ui release"
+title: 'Free Planning Poker landing round two on the second basalt-ui release'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: free-planning-poker
 prio: 50
 needs:
   - land-rel-second
   - land-fpp-jury
+issue: 6998
+outcome: done
+closed: 2026-12-12T01:26:17.250Z
 facts:
   why: |-
     The loop the owner asked for: build, upstream, build again.
