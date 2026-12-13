@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 
 import { SHOT_FLAG } from '../../data/shot-state'
-import { buildSheet } from './board'
+import { buildSheet, planSheets, SHEET_CELL_WIDTH, SHEET_WIDTH } from './board'
 import { finishMeasurement, measureAnchor } from './measure'
 import type { Box, PwBrowser, PwContext, PwLocator, PwPage, ShotOptions } from './playwright'
 import { SEED_FLAG, seedScript } from './real-data'
@@ -181,8 +181,9 @@ export const fileName = (
   state: ShotState,
 ): string => `${stem(route, name)}__${scheme}__${viewport}__${state}.png`
 
-/** `<stem>__sheet.png`: one contact sheet per anchor, beside its crops. */
-export const sheetName = (route: string, name: string): string => `${stem(route, name)}__sheet.png`
+/** `<stem>__sheet-<part>.png`: an anchor's contact sheets, numbered from 1, beside its crops. */
+export const sheetName = (route: string, name: string, part: number): string =>
+  `${stem(route, name)}__sheet-${part}.png`
 
 /** The state URL: the query goes before any `#fragment`. */
 export function withParam(route: string, state: ShotState): string {
@@ -1101,7 +1102,36 @@ export async function openContext<C extends PwContext>(
   return context
 }
 
-/** One contact sheet per anchor (every state × scheme × viewport) rendered from the crops on disk; a failed one is logged and left unlisted, so the reviewer treats the anchor as unverified. */
+/** A crop inlined for a sheet, with the height it takes there (from the PNG's own header). */
+function sheetCrop(path: string): { uri: string; height: number } {
+  const png = readFileSync(path)
+  const [width, height] = png.length < 24 ? [0, 0] : [png.readUInt32BE(16), png.readUInt32BE(20)]
+  return {
+    uri: `data:image/png;base64,${png.toString('base64')}`,
+    height: width === 0 ? 0 : height * Math.min(1, SHEET_CELL_WIDTH / width),
+  }
+}
+
+/** One screenshot of one sheet, in a context of its own: a reused page keeps the last sheet's memory. */
+async function writeSheet(browser: PwBrowser, html: string, path: string): Promise<void> {
+  const context = await browser.newContext({
+    viewport: { width: SHEET_WIDTH, height: 1000 },
+    deviceScaleFactor: 1,
+    isMobile: false,
+    hasTouch: false,
+    colorScheme: 'light',
+    reducedMotion: 'reduce',
+  })
+  try {
+    const page = await context.newPage()
+    await page.setContent(html, { waitUntil: 'load' })
+    await snap(page, path, { fullPage: true })
+  } finally {
+    await context.close().catch(() => undefined)
+  }
+}
+
+/** The contact sheets of every anchor (every state × scheme × viewport) rendered from the crops on disk; an anchor with a failed one is logged and lists none, so the reviewer treats it as unverified. */
 async function writeSheets(
   input: CaptureInput,
   out: Pick<ShotMetrics, 'anchors' | 'shots'>,
@@ -1109,40 +1139,36 @@ async function writeSheets(
   const targets = new Map<string, { route: string; name: string }>()
   for (const { route, name } of out.shots)
     if (!isPageShot(name)) targets.set(`${route}\0${name}`, { route, name })
-  if (targets.size === 0) return
-  const context = await input.browser.newContext({
-    viewport: { width: 2000, height: 1000 },
-    deviceScaleFactor: 1,
-    isMobile: false,
-    hasTouch: false,
-    colorScheme: 'light',
-    reducedMotion: 'reduce',
-  })
-  const dataUri = (file: string): string =>
-    `data:image/png;base64,${readFileSync(join(input.pngDir, basename(file))).toString('base64')}`
-  try {
-    const page = await context.newPage()
-    for (const { route, name } of targets.values()) {
-      try {
-        const shots = out.shots
-          .filter((s) => s.route === route && s.name === name)
-          .map((s) => (s.status === 'ok' && s.file ? { ...s, file: dataUri(s.file) } : s))
-        const sheet = {
-          viewports: input.viewports.map((v) => v.label),
-          states: [...input.states],
-          shots,
-        }
-        await page.setContent(buildSheet(route, name, sheet), { waitUntil: 'load' })
-        const file = sheetName(route, name)
-        await snap(page, join(input.pngDir, file), { fullPage: true })
-        for (const a of out.anchors)
-          if (a.route === route && a.name === name) a.sheet = `png/${file}`
-      } catch (error) {
-        input.log(`[shot] ${route} ${name}: sheet not written: ${firstLine(error)}`)
+  const viewports = input.viewports.map((v) => v.label)
+  for (const { route, name } of targets.values()) {
+    try {
+      // The tallest image per state and viewport: a sheet's row holds both schemes.
+      const rows = new Map<string, number>()
+      const shots = out.shots
+        .filter((s) => s.route === route && s.name === name)
+        .map((s) => {
+          if (s.status !== 'ok' || !s.file) return s
+          const crop = sheetCrop(join(input.pngDir, basename(s.file)))
+          const row = `${s.state}\0${s.viewport}`
+          rows.set(row, Math.max(rows.get(row) ?? 0, crop.height))
+          return { ...s, file: crop.uri }
+        })
+      const parts = planSheets(
+        input.states,
+        viewports,
+        (state, viewport) => rows.get(`${state}\0${viewport}`) ?? 0,
+      )
+      const sheets: string[] = []
+      for (const [index, part] of parts.entries()) {
+        const file = sheetName(route, name, index + 1)
+        const html = buildSheet(route, name, { ...part, shots })
+        await writeSheet(input.browser, html, join(input.pngDir, file))
+        sheets.push(`png/${file}`)
       }
+      for (const a of out.anchors) if (a.route === route && a.name === name) a.sheets = sheets
+    } catch (error) {
+      input.log(`[shot] ${route} ${name}: sheet not written: ${firstLine(error)}`)
     }
-  } finally {
-    await context.close().catch(() => undefined)
   }
 }
 

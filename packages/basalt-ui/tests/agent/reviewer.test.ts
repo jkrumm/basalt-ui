@@ -76,9 +76,9 @@ describe('reviewer rubric', () => {
   })
 
   it('makes the sheets and the Read line mandatory', () => {
-    expect(rubric).toContain("Read every anchor's `sheet` and every `_page` shot")
+    expect(rubric).toContain("Read every anchor's `sheets` and every `_page` shot")
     expect(rubric).toContain('`scaleError` set')
-    expect(rubric).toContain('Read: <sheet file>')
+    expect(rubric).toContain('Read: <sheet files>')
   })
 
   it('carries the banned-filler list', () => {
@@ -137,9 +137,9 @@ describe('reviewer wrapper', () => {
 
   it('keeps the honesty, fail-closed and Read-line obligations', () => {
     expect(wrapper).toContain('DEGRADED: inline review by the builder')
-    expect(wrapper).toContain("Read every anchor's `sheet` and every `_page` shot")
+    expect(wrapper).toContain("Read every anchor's `sheets` and every `_page` shot")
     expect(wrapper).toContain('`scaleError` set')
-    expect(wrapper).toContain('Read: <sheet file>')
+    expect(wrapper).toContain('Read: <sheet files>')
     expect(wrapper).toContain('metrics.json unreadable')
     expect(wrapper).toContain('`unverified` counts as fail')
   })
@@ -191,7 +191,7 @@ function metrics(over: Partial<ShotMetrics> = {}): ShotMetrics {
         fontSizes: [12, 14],
         nested: [],
         emptyRatio: 0.1,
-        sheet: 'png/card__sheet.png',
+        sheets: ['png/card__sheet-1.png'],
       },
     ],
     shots: [],

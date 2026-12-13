@@ -1,0 +1,5 @@
+{
+  "by": 111,
+  "consumer": "argo's design-shot step, which every consumer with a tall anchor shares: `shot` splits a contact sheet at 6000 px (cli/shot/board.ts planSheets, slices for a crop taller than one sheet) and screenshots each part in its own context (capture.ts), so the sheet step stays under 1.5 GiB (Issue 7020)",
+  "repo": "basalt-ui"
+}

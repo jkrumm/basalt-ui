@@ -10,8 +10,8 @@ The review is valid only when the scorer did not write the pages. A builder that
 
 A shot out dir (the `out` named by `.basalt/last-shot.json`, else `.basalt/shots`) and optionally the previous round's `last.json` (diff mode).
 
-- `board.html`, `png/*.png` — every crop, labelled by anchor, scheme, viewport and state. An anchor is a page's article, a section outside an article, or a landing block, named `article-1`, `section-2`, `site-hero-1`. Each has a contact sheet (`sheet`) and each route a full-page shot (`_page`).
-- `metrics.json` — per anchor: `padding`, `gap`, `radius`, `nested`, `emptyRatio`, `small`, `overlaps`, `sheet`; `pages[]` (`overflowX`, `cutFigures`); `scale`, `scaleError`; `viewports`; `shots[]` with each file's `status`; `rubric: "content"`. `fontSizes` is read but no cap applies: prose sets its own ladder.
+- `board.html`, `png/*.png` — every crop, labelled by anchor, scheme, viewport and state. An anchor is a page's article, a section outside an article, or a landing block, named `article-1`, `section-2`, `site-hero-1`. Each has `sheets` (slice cuts are fine), each route a full-page shot (`_page`).
+- `metrics.json` — per anchor: `padding`, `gap`, `radius`, `nested`, `emptyRatio`, `small`, `overlaps`, `sheets`; `pages[]` (`overflowX`, `cutFigures`); `scale`, `scaleError`; `viewports`; `shots[]` with each file's `status`; `rubric: "content"`. `fontSizes` is read but no cap applies: prose sets its own ladder.
 - `detect.json`, only if present: the deterministic findings. Cite each at its own severity as `metrics.json <anchor>` and do not re-derive it. On a content round it reports no type-size or empty-region finding, nor a radius step inside wider padding.
 
 A route in `metrics.json` `landing` is scored by `rubric-landing.md` instead; `_fold` is a route's first screen (1440x900, 390x844), not an anchor.
@@ -22,7 +22,7 @@ A shot with status `not-declared`, `absent` or `skipped` is not a defect: a cont
 
 - `metrics.json` missing or unreadable → the whole run is `fail`: "metrics.json unreadable". Zero anchors → "no anchors". Do not score by eye instead.
 - A shot with status `error` → its anchor is `fail`, naming the file.
-- Read every anchor's `sheet` and every `_page` shot; open single crops only for detail. An anchor whose sheet was not read is `unverified`.
+- Read every anchor's `sheets` and every `_page` shot; open single crops only for detail. An unread sheet makes its anchor `unverified`.
 - `scaleError` set, or `scale` absent or empty: Craft 1 is `unverified` for every anchor. A `[measured]` item with a missing field is `unverified`; `unverified` counts as a failure.
 - Mobile clauses apply only when the manifest declares the mobile viewport; else they are `n/a`.
 
@@ -82,7 +82,7 @@ A finding's key is its anchor plus its item. Label each `new` (this round only),
 
 Strict. Nothing before the table (but the `DEGRADED` line when it applies), no praise, no summary, no code rewrites. Name the defect, not the fix. Order every list **content** (Communication, Expression 1, 2 and 5, Craft 5) → **layout** (Craft 1, 3, 6 and 7, Expression 4, Communication 5) → **style** (Craft 2, 4 and 8, Expression 3).
 
-1. A table, one row per anchor: `| component | verdict | failed items |`; add one `page` line per route; under it one `Read: <sheet file>, <page shot files>` line per anchor.
+1. A table, one row per anchor: `| component | verdict | failed items |`; add one `page` line per route; under it one `Read: <sheet files>, <page shot files>` line per anchor.
 2. One line per failure: `[<new|carried|fixed>] <P0-P3> <axis> <n> — <png file> (<scheme>, <viewport>, <state>) — <defect in one sentence>`. A `[measured]` item cites `metrics.json <anchor>`.
 3. `Counts: P0 <a>, P1 <b>, P2 <c>, P3 <d>`, in diff mode followed by ` — regression: <yes|no>`.
 4. Last line: `Score: <n>`.

@@ -89,9 +89,9 @@ describe('teaching loop', () => {
 
   it('inv 33: the reviewer must read every sheet, and says so with a Read line', () => {
     const text = read(wrapperFile)
-    expect(text).toContain("Read every anchor's `sheet` and every `_page` shot")
+    expect(text).toContain("Read every anchor's `sheets` and every `_page` shot")
     expect(text).toContain('`scaleError` set')
-    expect(text).toContain('Read: <sheet file>')
+    expect(text).toContain('Read: <sheet files>')
   })
 
   it('inv 34: the reviewer cites only rubric items that exist', () => {
@@ -113,8 +113,8 @@ describe('teaching loop', () => {
     const rubric = read(siteRubricFile)
     expect(wrapper).toContain('agent/reviewer/rubric-site.md')
     expect(wrapper).not.toContain('agent/reviewer/rubric.md')
-    expect(wrapper).toContain("Read every anchor's `sheet` and every `_page` shot")
-    expect(wrapper).toContain('Read: <sheet file>')
+    expect(wrapper).toContain("Read every anchor's `sheets` and every `_page` shot")
+    expect(wrapper).toContain('Read: <sheet files>')
     for (const axis of ['Craft', 'Expression', 'Communication']) {
       expect(items(rubric, axis).length).toBeGreaterThan(0)
     }

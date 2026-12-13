@@ -14,7 +14,7 @@ import { join } from 'node:path'
 
 import { unknownFlag, USAGE } from '../help'
 import { run } from '../index'
-import { buildBoard, buildSheet } from './board'
+import { buildBoard, buildSheet, planSheets, SHEET_MAX_HEIGHT } from './board'
 import {
   capture,
   fileName,
@@ -955,7 +955,41 @@ describe('contact sheets', () => {
     expect(html).toContain('src="data:image/png;base64,AAAA"')
     expect(html).not.toContain('loading="lazy"')
   })
-  test('one sheet per anchor is written and listed on the anchor', async () => {
+  test('a sheet part is bounded: whole states share one, tall ones split by viewport then slice', () => {
+    const states = ['rest', 'hover'] as const
+    const viewports = [DESKTOP, PHONE]
+    expect(planSheets(states, viewports, () => 200)).toEqual([
+      { states: ['rest', 'hover'], viewports },
+    ])
+    expect(planSheets(states, viewports, () => 2000)).toEqual([
+      { states: ['rest'], viewports },
+      { states: ['hover'], viewports },
+    ])
+    expect(planSheets(['rest'], viewports, () => 4000)).toEqual([
+      { states: ['rest'], viewports: [DESKTOP] },
+      { states: ['rest'], viewports: [PHONE] },
+    ])
+    expect(
+      planSheets(['rest'], viewports, (_, v) => (v === PHONE ? SHEET_MAX_HEIGHT + 1 : 0)),
+    ).toEqual([
+      { states: ['rest'], viewports: [DESKTOP] },
+      { states: ['rest'], viewports: [PHONE], slice: { index: 0, count: 2 } },
+      { states: ['rest'], viewports: [PHONE], slice: { index: 1, count: 2 } },
+    ])
+  })
+  test('a later slice shows the crop from where the one before it ended', () => {
+    const html = buildSheet('/', 'table', {
+      viewports: [PHONE],
+      states: ['rest'],
+      shots: [
+        record({ route: '/', name: 'table', viewport: PHONE, file: 'data:image/png;base64,AAAA' }),
+      ],
+      slice: { index: 1, count: 2 },
+    })
+    expect(html).toContain('slice 2 of 2')
+    expect(html).toContain(`margin-top:-${SHEET_MAX_HEIGHT}px`)
+  })
+  test('the sheets of an anchor are written and all listed on it', async () => {
     const dir = tmp()
     const png = Buffer.from(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
@@ -980,9 +1014,9 @@ describe('contact sheets', () => {
         measure: () => Promise.resolve(measurement),
       }),
     )
-    const file = `png/${sheetName('/', 'card')}`
-    expect(out.anchors.every((a) => a.sheet === file)).toBe(true)
-    expect(existsSync(join(dir, sheetName('/', 'card')))).toBe(true)
+    const file = sheetName('/', 'card', 1)
+    expect(out.anchors.map((a) => a.sheets)).toEqual(out.anchors.map(() => [`png/${file}`]))
+    expect(existsSync(join(dir, file))).toBe(true)
     expect(html).toContain('data:image/png;base64,')
     expect(html).not.toContain('loading="lazy"')
   })
@@ -994,7 +1028,7 @@ describe('contact sheets', () => {
         { pngDir: tmp(), log: (l) => log.push(l), measure: () => Promise.resolve(measurement) },
       ),
     )
-    expect(out.anchors.some((a) => a.sheet !== undefined)).toBe(false)
+    expect(out.anchors.some((a) => a.sheets !== undefined)).toBe(false)
     expect(log.some((l) => /sheet not written/.test(l))).toBe(true)
   })
 })

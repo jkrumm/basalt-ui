@@ -1,0 +1,5 @@
+kind: Changed
+body: 'basalt-ui shot writes each anchor''s contact sheet as numbered parts no taller than 6000 px, each on a fresh page, so a tall anchor no longer sets the run''s peak memory (4 GiB before, about 1 GiB now); metrics.json lists them in anchors[].sheets, which replaces anchors[].sheet: run basalt-ui sync so the reviewer agent reads them'
+time: 2026-12-13T04:51:15.540804+01:00
+custom:
+    Issues: "7020"

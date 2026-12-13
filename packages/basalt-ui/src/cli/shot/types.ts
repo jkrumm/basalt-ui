@@ -124,8 +124,8 @@ export type AnchorMetrics = Measurement & {
   name: string
   scheme: Scheme
   viewport: Viewport
-  /** The anchor's contact sheet (`png/…__sheet.png`): every state × scheme × viewport on one image. */
-  sheet?: string
+  /** The anchor's contact sheets (`png/…__sheet-<n>.png`), in order: together they hold every state × scheme × viewport. */
+  sheets?: string[]
 }
 
 /** What the `keys` state read: the host it focused, the key its role takes, and the page after each press. */
