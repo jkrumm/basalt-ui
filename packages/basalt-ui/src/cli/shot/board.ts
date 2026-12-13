@@ -73,9 +73,8 @@ export const SHEET_WIDTH = 2000
 export const SHEET_CELL_WIDTH = (SHEET_WIDTH - 2 * 24 - 8) / 2 - 14
 
 /**
- * The px of rows one sheet is planned for; its headings and captions add about a hundred. The
- * screenshot of one sheet sets the run's peak memory, and a taller image is unreadable once an
- * image reader scales it down.
+ * The px of rows planned per sheet (headings add about a hundred): one sheet's screenshot sets
+ * the run's peak memory, and a taller image is unreadable once an image reader scales it down.
  */
 export const SHEET_MAX_HEIGHT = 6000
 
