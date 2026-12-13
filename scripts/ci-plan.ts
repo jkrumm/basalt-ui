@@ -10,7 +10,7 @@
  * suite, the unit step of `make check-fast`). `master` is a push to master: the whole unit and layout suites, the core cells of
  * the quality matrix and the Astro smoke parts, or every part when the pushed range (`--before`) changes a non-test file under packages/basalt-ui/src. `full` is the nightly run and a dispatch: every file, every cell and every part.
  * The number of jobs follows the run: a suite with nothing selected starts no job, a selection of the quality matrix is one job,
- * and only the whole matrix is sharded. The static jobs (checks, gate, node-cli, site) run on every run, whatever the plan selected.
+ * and only a whole matrix is sharded (of the Astro one, every part). The static jobs (checks, gate, node-cli, site) run on every run, whatever the plan selected.
  *
  * The layout suite is planned by measured seconds (scripts/ci-weights.json: the median over full runs of each file's elapsed time in the
  * layout job logs, written by `weights`), packed longest first onto the least loaded shard, so the shards of a full run end
@@ -84,6 +84,8 @@ export const LAYOUT_JOBS = 4
 export const LAYOUT_LANES = 3
 /** Quality-matrix shards of a whole run, one a job; each runs BASALT_MATRIX_CONCURRENCY cells at once (ci.yml). */
 export const MATRIX_SHARDS = 4
+/** Astro-matrix jobs of a run of every part (apps/playground-astro/scripts/measure.ts --shard), one a job. */
+export const ASTRO_SHARDS = 3
 /**
  * Seconds of tests (as the weights sum them, one file after another) a layout job carries before another pays for itself: a job
  * spends about a minute on setup, the builds and the browser install, which a second job would pay again.
@@ -387,6 +389,9 @@ export interface CiJob {
   core?: boolean
 }
 
+/** The Astro jobs that split every part, whose union the `ci` job checks; 0 for a selection, which is one job. */
+const astroShards = (plan: Plan): number => (plan.astro.mode === 'all' ? ASTRO_SHARDS : 0)
+
 /**
  * Every job of a run after `plan`, the static ones first. They are one matrix in the workflow so that `fail-fast` can stop a red pull
  * request's other jobs; a suite with nothing selected has no entry.
@@ -428,11 +433,15 @@ export function planJobs(plan: Plan): CiJob[] {
       routes,
       core,
     })
-  if (plan.astro.mode !== 'skip')
+  if (plan.astro.mode === 'pages')
+    jobs.push({ name: 'astro-matrix', kind: 'astro-matrix', history: '1' })
+  for (let n = 1; n <= astroShards(plan); n++)
     jobs.push({
-      name: `${plan.astro.mode === 'all' ? 'whole ' : ''}astro-matrix`,
+      name: `whole astro-matrix (${n}/${ASTRO_SHARDS})`,
       kind: 'astro-matrix',
       history: '1',
+      n,
+      of: ASTRO_SHARDS,
     })
   return jobs
 }
@@ -449,6 +458,7 @@ export function outputs(plan: Plan): Record<string, string> {
     quality_cells: plan.quality.cells === null ? '' : String(plan.quality.cells),
     astro_parts: plan.astro.mode === 'all' ? 'all' : plan.astro.parts.join(',') || 'none',
     astro_site: plan.astro.site ? '1' : '0',
+    astro_shards: String(astroShards(plan)),
   }
 }
 

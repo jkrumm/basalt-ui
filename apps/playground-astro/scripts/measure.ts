@@ -1,7 +1,10 @@
 /**
  * Measures the built playground (dist/) in a real browser and writes the raw results as JSON.
  *
- *   bun scripts/measure.ts [--out <file>] [--shots <dir>] [--parts a,b]
+ *   bun scripts/measure.ts [--out <file>] [--shots <dir>] [--parts a,b] [--shard n/of]
+ *
+ * `--shard` measures every `of`-th part from the `n`-th (CI splits the whole matrix over jobs); a family's page is measured
+ * by every shard that holds one of its parts.
  *
  * Per part and render mode, at 1440 px in the light scheme: the JavaScript and CSS the page loads (gzip
  * bytes of each file plus the inline scripts and styles of the HTML), console and page errors (the
@@ -35,6 +38,7 @@ const { values } = parseArgs({
     out: { type: 'string', default: join(ROOT, '.astro-matrix/results.json') },
     shots: { type: 'string', default: join(ROOT, '.astro-matrix/shots') },
     parts: { type: 'string' },
+    shard: { type: 'string' },
   },
 })
 
@@ -343,7 +347,13 @@ const server = serve()
 const base = `http://localhost:${server.port}`
 const browser = await chromium.launch(testBrowserOptions(readTestBrowser()))
 const only = values.parts ? new Set(values.parts.split(',')) : null
-const parts = PARTS.filter((p) => !only || only.has(p.id))
+const [shardN, shardOf] = (values.shard ?? '1/1').split('/').map(Number) as [number, number]
+if (!Number.isInteger(shardOf) || !(shardN >= 1 && shardN <= shardOf)) {
+  console.error(`measure: --shard is n/of, got ${values.shard}`)
+  process.exit(2)
+}
+// round-robin over the registry, so the heavier chart parts spread over the shards
+const parts = PARTS.filter((p, i) => (!only || only.has(p.id)) && i % shardOf === shardN - 1)
 const started = Date.now()
 
 const baseline: Record<string, Load> = {}
@@ -384,7 +394,8 @@ server.stop(true)
 const results: Results = {
   browser: readTestBrowser(),
   seconds: Math.round((Date.now() - started) / 1000),
-  ...(only ? { only: parts.map((p) => p.id) } : {}),
+  ...(only || values.shard ? { only: parts.map((p) => p.id) } : {}),
+  ...(values.shard ? { shard: values.shard, registry: PARTS.map((p) => p.id) } : {}),
   baseline: Object.fromEntries(
     Object.entries(baseline).map(([m, { files: _f, ...r }]) => [m, r]),
   ) as Results['baseline'],

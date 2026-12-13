@@ -50,6 +50,9 @@ export type Results = {
   seconds: number
   /** The part ids `--parts` kept (`ASTRO_PARTS`): a partial run is checked part by part and never recorded. */
   only?: string[]
+  /** `--shard n/of`: this run is one of CI's Astro jobs, and `registry` every part id it split (scripts/check-astro-shards.ts). */
+  shard?: string
+  registry?: string[]
   baseline: Record<Mode, ModeResult>
   parts: PartResult[]
   families: FamilyResult[]
