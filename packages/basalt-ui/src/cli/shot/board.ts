@@ -1,6 +1,6 @@
 /** `board.html`: one self-contained page (inline CSS, relative image paths) over a metrics.json. */
 import { FOLD_ANCHOR, PAGE_ANCHOR } from './types'
-import type { AnchorMetrics, ShotMetrics, ShotRecord } from './types'
+import type { AnchorMetrics, ShotMetrics, ShotRecord, ShotState, Viewport } from './types'
 
 type Sheet = Pick<ShotMetrics, 'viewports' | 'states' | 'shots'>
 
@@ -27,7 +27,8 @@ const keysNote = (shot: ShotRecord): string =>
         .join('; ')
     : ''
 
-const cell = (shot: ShotRecord | undefined, label: string): string => {
+/** A sheet's cell; `offset` shows one sheet's worth of a crop taller than a sheet, from that px down. */
+const cell = (shot: ShotRecord | undefined, label: string, offset?: number): string => {
   const caption = (extra = ''): string => `<figcaption>${esc(label)}${extra}</figcaption>`
   if (!shot) return `<figure><div class="empty">not captured</div>${caption()}</figure>`
   const note = [shot.note, shot.ignored && 'ignored the state', keysNote(shot)]
@@ -35,14 +36,20 @@ const cell = (shot: ShotRecord | undefined, label: string): string => {
     .join(' · ')
   if (shot.status === 'ok' && shot.file) {
     const alt = esc(`${shot.name} ${label}`)
-    return `<figure><img src="${esc(shot.file)}" loading="lazy" alt="${alt}">${caption(note && ` · ${esc(note)}`)}</figure>`
+    const shift = offset === undefined ? '' : ` style="margin-top:-${offset}px"`
+    const img = `<img src="${esc(shot.file)}" loading="lazy" alt="${alt}"${shift}>`
+    const shown =
+      offset === undefined
+        ? img
+        : `<div style="max-height:${SHEET_MAX_HEIGHT}px;overflow:hidden">${img}</div>`
+    return `<figure>${shown}${caption(note && ` · ${esc(note)}`)}</figure>`
   }
   const why = note ? `: ${esc(note)}` : ''
   return `<figure><div class="empty ${shot.status}">${shot.status}${why}</div>${caption()}</figure>`
 }
 
 /** Every state of one anchor: a grid of scheme × viewport per state. */
-const grid = (m: Sheet, route: string, name: string, state: string): string => {
+const grid = (m: Sheet, route: string, name: string, state: string, offset?: number): string => {
   const at = (s: ShotRecord, scheme: string, viewport: string): boolean =>
     s.route === route &&
     s.name === name &&
@@ -54,19 +61,98 @@ const grid = (m: Sheet, route: string, name: string, state: string): string => {
       cell(
         m.shots.find((s) => at(s, scheme, viewport)),
         `${scheme} · ${viewport}`,
+        offset,
       ),
     ),
   )
   return `<h4>${state}</h4><div class="grid">${cells.join('')}</div>`
 }
 
-/** An anchor's contact sheet: every state × scheme × viewport, labelled, on one standalone page. */
-export function buildSheet(route: string, name: string, m: Sheet): string {
-  const body = m.states.map((state) => grid(m, route, name, state)).join('')
+/** A sheet's page width in px, and what a crop gets of it: one of two columns, inside the body's padding and the figure's frame. */
+export const SHEET_WIDTH = 2000
+export const SHEET_CELL_WIDTH = (SHEET_WIDTH - 2 * 24 - 8) / 2 - 14
+
+/**
+ * The most px of height one sheet holds. The screenshot of one sheet sets the run's peak memory,
+ * and a taller image is unreadable once an image reader scales it down.
+ */
+export const SHEET_MAX_HEIGHT = 6000
+
+/** A state's heading and the margin under its grid; a cell's frame and caption; a cell with no image. */
+const STATE_HEAD = 40
+const CELL_FRAME = 32
+const EMPTY_CELL = 63
+
+/** `slice`: one sheet's worth of a single row that is taller than a sheet. */
+export type SheetPart = {
+  states: ShotState[]
+  viewports: Viewport[]
+  slice?: { index: number; count: number }
+}
+
+/**
+ * Splits an anchor's sheet so that none is taller than `SHEET_MAX_HEIGHT`: whole states share a
+ * sheet while they fit, a state taller than one sheet splits by viewport, and a crop taller than
+ * one sheet continues on the next. `imageHeight` is a row's image as the sheet draws it, 0 for none.
+ */
+export function planSheets(
+  states: readonly ShotState[],
+  viewports: readonly Viewport[],
+  imageHeight: (state: ShotState, viewport: Viewport) => number,
+): SheetPart[] {
+  const image = (state: ShotState, viewport: Viewport): number =>
+    imageHeight(state, viewport) || EMPTY_CELL
+  const height = (state: ShotState, rows: readonly Viewport[]): number =>
+    rows.reduce((sum, viewport) => sum + image(state, viewport) + CELL_FRAME, STATE_HEAD)
+  const parts: SheetPart[] = []
+  let used = Number.POSITIVE_INFINITY
+  for (const state of states) {
+    const whole = height(state, viewports)
+    if (whole <= SHEET_MAX_HEIGHT) {
+      if (used + whole > SHEET_MAX_HEIGHT) {
+        parts.push({ states: [], viewports: [...viewports] })
+        used = 0
+      }
+      parts.at(-1)?.states.push(state)
+      used += whole
+      continue
+    }
+    used = Number.POSITIVE_INFINITY
+    let rows: Viewport[] = []
+    const flush = (): void => {
+      if (rows.length > 0) parts.push({ states: [state], viewports: rows })
+      rows = []
+    }
+    for (const viewport of viewports) {
+      const count = Math.ceil(image(state, viewport) / SHEET_MAX_HEIGHT)
+      if (count > 1) {
+        flush()
+        for (let index = 0; index < count; index++)
+          parts.push({ states: [state], viewports: [viewport], slice: { index, count } })
+        continue
+      }
+      if (height(state, [...rows, viewport]) > SHEET_MAX_HEIGHT) flush()
+      rows.push(viewport)
+    }
+    flush()
+  }
+  return parts
+}
+
+/** One contact sheet of an anchor: its states × scheme × viewports, labelled, on one standalone page. */
+export function buildSheet(
+  route: string,
+  name: string,
+  m: Sheet & Pick<SheetPart, 'slice'>,
+): string {
+  const { slice } = m
+  const offset = slice && slice.index * SHEET_MAX_HEIGHT
+  const body = m.states.map((state) => grid(m, route, name, state, offset)).join('')
+  const part = slice ? ` · slice ${slice.index + 1} of ${slice.count}` : ''
   // Lazy images never load in a screenshot taken straight after `load`.
   return (
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${CSS}</style></head><body>` +
-    `<h3>${esc(name)} <span class="mut">${esc(route)}</span></h3>${body}</body></html>`
+    `<h3>${esc(name)} <span class="mut">${esc(route)}${part}</span></h3>${body}</body></html>`
   ).replaceAll(' loading="lazy"', '')
 }
 

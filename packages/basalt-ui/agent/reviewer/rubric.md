@@ -11,8 +11,8 @@ The review is valid only when the scorer did not write the UI. A builder that sc
 A shot out dir (the `out` named by `.basalt/last-shot.json`, else the `out` in `.basalt/shots/last.json`, else `.basalt/shots`), and optionally the previous round's `last.json` (diff mode).
 
 - `board.html` — every crop, labelled by component, scheme, viewport and state.
-- `metrics.json` — per anchor: `padding`, `gap`, `radius` (px, or `"full"` for a fully rounded box), `nested`, `fontSizes`, `emptyRatio`, `small` (controls whose target, the box or its invisible `::after` overlay, is under the 24 px hit floor), `overlaps` (text boxes covering each other), `sheet`; `pages[]` (`overflowX`: px the document is wider than the viewport); `scale` (the theme's resolved spacing, radius and font-size steps) and `scaleError`; `viewports`; `shots[]` with each file's `status`.
-- `png/*.png` — the crops. Each anchor has a contact sheet (`sheet`: its crop for every state × scheme × viewport, each labelled, with the status text where a crop does not exist) and each route a full-page shot (`_page`).
+- `metrics.json` — per anchor: `padding`, `gap`, `radius` (px, or `"full"` for a fully rounded box), `nested`, `fontSizes`, `emptyRatio`, `small` (controls whose target, the box or its invisible `::after` overlay, is under the 24 px hit floor), `overlaps` (text boxes covering each other), `sheets`; `pages[]` (`overflowX`: px the document is wider than the viewport); `scale` (the theme's resolved spacing, radius and font-size steps) and `scaleError`; `viewports`; `shots[]` with each file's `status`.
+- `png/*.png` — the crops. Each anchor has contact sheets (`sheets`: every state × scheme × viewport, labelled, with the status text where a crop does not exist; a slice edge is no defect) and each route a full-page shot (`_page`).
 - `detect.json`, only if the out dir has one (`basalt-ui shot detect`): the deterministic findings for the `[measured]` items and `basalt/*` lint. Cite each at its own severity as `metrics.json <anchor>`, do not re-derive them, and map the rule to its item: `craft-N/*` → Craft N, `lint/*` → its item, Craft 4 by default.
 - A layout-suite result, only if the out dir has one.
 - The page plan, `docs/design/<screen>.md`, when the caller names it or the app has one for the route: the contract the shots try to fail. A question, a figure or a part the plan names that no rest shot shows fails the page's Communication 5; a form that does not match the plan's relationship line fails Expression 1. The plan never excuses a defect a shot shows. With no plan, say "no page plan" in one line under the table.
@@ -27,7 +27,7 @@ A shot with status `not-declared`, `absent` (unreachable at that viewport, missi
 - `metrics.json` missing or unreadable → the whole run is `fail`: "metrics.json unreadable". Do not score by eye instead.
 - Zero anchors → the whole run is `fail`: "no anchors".
 - A shot with status `error` → its component is `fail`, naming the file.
-- Read every anchor's `sheet` and every `_page` shot, whatever else you open; open single crops only for detail. A component whose sheet was not read, or whose `sheet` is absent, is `unverified`.
+- Read every anchor's `sheets` and every `_page` shot, whatever else you open; open single crops only for detail. A component with a sheet unread or no `sheets` is `unverified`.
 - `scaleError` set, or `scale` absent or empty: Craft 1 is `unverified` for every component.
 - A `[measured]` item whose field is missing for a component cannot be checked: it is `unverified`, and `unverified` counts as a failure. Name the missing field.
 
@@ -119,7 +119,7 @@ Strict. Nothing before the table (but the `DEGRADED` line when it applies), no p
 - **layout**: Craft 1, 3, 6, 7, 9 and 10, Communication 5, Expression 5 and 6.
 - **style**: Craft 2, 4 and 8, Expression 3.
 
-1. A table, one row per component: `| component | verdict | failed items |` — `pass` or `fail`; failed items like `Craft 3, Communication 1`, or `—`; an `n/a` clause is listed as `n/a` after the verdict. Add one `page` line per route for the page items. Under it, one line per component: `Read: <sheet file>, <page shot files>, <any single crops opened>`.
+1. A table, one row per component: `| component | verdict | failed items |` — `pass` or `fail`; failed items like `Craft 3, Communication 1`, or `—`; an `n/a` clause is listed as `n/a` after the verdict. Add one `page` line per route for the page items. Under it, one line per component: `Read: <sheet files>, <page shot files>, <any single crops opened>`.
 2. Then, for EVERY failure, one line, content first: `[<new|carried|fixed>] <P0-P3> <axis> <n> — <png file> (<scheme>, <viewport>, <state>) — <defect in one sentence>`. The bracketed status appears only in diff mode. A `[measured]` item cites `metrics.json <anchor>` instead of a PNG; an `unverified` item names the missing input.
 3. `Counts: P0 <a>, P1 <b>, P2 <c>, P3 <d>`, in diff mode followed by ` — regression: <yes|no>`.
 4. Last line: `Score: <n>`, an integer that may be below 0. A DEGRADED run scores 0.
