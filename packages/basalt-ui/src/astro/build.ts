@@ -17,6 +17,7 @@ const MARKERS: readonly (readonly [SiteScriptPart, readonly string[]])[] = [
   ['copy', ['data-basalt-copy']],
   ['tabs', ['data-basalt-tabs']],
   ['nav', ['data-basalt-nav', 'data-basalt-top']],
+  ['picture', ['data-basalt-eager']],
 ]
 
 const ALL: readonly SiteScriptPart[] = MARKERS.map(([part]) => part)

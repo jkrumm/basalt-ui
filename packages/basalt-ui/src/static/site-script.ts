@@ -1,13 +1,13 @@
 /**
  * `siteScript()`: the one inline script the site parts share, for the document head after
  * `themeScript()`. Delegated listeners only, so it runs before the body exists and works for markup
- * added later. Five duties: a `[data-basalt-scheme]` button applies and stores the scheme (the
+ * added later. Six duties: a `[data-basalt-scheme]` button applies and stores the scheme (the
  * `setScheme` contract: `data-theme` on `<html>`, the `basalt:scheme` key) and every switch's
  * `aria-pressed` follows, honouring the same `key`, `attribute` and `cookie` options as `themeScript()`; a `[data-basalt-accent]` button sets or removes `data-accent` and stores it in `basalt:appearance` (the `setAppearance` contract, unless its group is `data-persist`); a `[data-basalt-copy]` button copies the text of its block's `pre` and
  * announces its `data-copied-label`; the header's menus get the arrow keys (Left, Right, mirrored under `dir="rtl"`, Home, End between
  * the items, Down into a panel) and, where the browser has no interest invokers, hover with a short delay; a followed link closes its menu; a `[role=tab]` button inside `[data-basalt-tabs]` shows its panel
  * (click, arrow keys, Home, End) and the head marks the document `data-basalt-js`, so the tabs hide
- * their panels only where a script can show them. Logic is its own copy of `setScheme` and `setAppearance`; parity is tested.
+ * their panels only where a script can show them; an `img[data-basalt-eager]` of a `<picture>` the page shows turns eager (as it enters the document, and after a scheme or accent switch). Logic is its own copy of `setScheme` and `setAppearance`; parity is tested.
  */
 import { APPEARANCE_KEY } from '../core/appearance'
 import { SCHEME_ATTRIBUTE, SCHEME_KEY } from '../core/scheme'
@@ -20,17 +20,17 @@ export type SiteScriptOptions = Pick<ThemeScriptOptions, 'key' | 'attribute' | '
 const COOKIE_MAX_AGE = 31536000
 
 /** The duties of the script, each shipped on its own: a page asks only for the parts it renders. */
-export type SiteScriptPart = 'scheme' | 'accent' | 'copy' | 'tabs' | 'nav'
+export type SiteScriptPart = 'scheme' | 'accent' | 'copy' | 'tabs' | 'nav' | 'picture'
 
-const ALL_PARTS: readonly SiteScriptPart[] = ['scheme', 'accent', 'copy', 'tabs', 'nav']
+const ALL_PARTS: readonly SiteScriptPart[] = ['scheme', 'accent', 'copy', 'tabs', 'nav', 'picture']
 
 /**
  * The inline script the static parts share: `ThemeSwitch` applies and stores the scheme, `AccentSwitch` the accent, `SiteCodeBlock`
- * copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, and a followed link closes its menu. `basaltAstro()`
+ * copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, a followed link closes its menu, and an eager `SitePicture` loads the file it shows. `basaltAstro()`
  * inlines it, after `themeScript()` with the same scheme options, into each built page that renders one of
- * those parts, with only the duties that page renders (`parts`, all five by default); a page with none ships
- * `themeScript()` alone. The dev server and a site with an adapter inline all five on every page.
- * A unit test holds it and `themeScript()` to about 2 kB gzip together.
+ * those parts, with only the duties that page renders (`parts`, all six by default); a page with none ships
+ * `themeScript()` alone. The dev server and a site with an adapter inline all six on every page.
+ * A unit test holds it and `themeScript()` to about 2.4 kB gzip together.
  * A TanStack Start or Vite content site inlines `themeScript()` then `siteScript()` in its head with the same scheme options.
  *
  * @useWhen a content site outside Astro (TanStack Start, Vite) needs the theme switch, the copy button and the tabs without the astro integration
@@ -42,8 +42,8 @@ export function siteScript(
   parts: readonly SiteScriptPart[] = ALL_PARTS,
 ): string {
   const has = (part: SiteScriptPart): boolean => parts.includes(part)
-  const [scheme, accent, copy, tabs, nav] = ALL_PARTS.map(has)
-  if (!scheme && !accent && !copy && !tabs && !nav) return ''
+  const [scheme, accent, copy, tabs, nav, picture] = ALL_PARTS.map(has)
+  if (!scheme && !accent && !copy && !tabs && !nav && !picture) return ''
   const key = JSON.stringify(options.key ?? SCHEME_KEY)
   const attr = JSON.stringify(options.attribute ?? SCHEME_ATTRIBUTE)
   const cookie = JSON.stringify(options.cookie ?? null)
@@ -135,6 +135,15 @@ export function siteScript(
       `d.addEventListener("pointerover",function(){x=0},!0);d.addEventListener("interest",function(e){x&&e.preventDefault()},!0);`,
       // a link in the sheet or a panel ends the menu it sits in: a same-page anchor does not unload the page
       `d.addEventListener("click",function(e){var t=e.target.closest("[data-slot^=site-menu] a");if(t)t.closest("[popover]").hidePopover()});`,
+    )
+  }
+  if (picture) {
+    // the shown `<picture>` is `block`, inside a closed panel too, and `inline` before the stylesheet
+    // applies; the observer sees each image as it is parsed or added later, `load` a late stylesheet
+    out.push(
+      `function ei(){for(var i of d.querySelectorAll("img[data-basalt-eager]"))if(getComputedStyle(i.parentNode).display=="block")i.loading="eager"}`,
+      `new MutationObserver(ei).observe(r,{childList:!0,subtree:!0,attributeFilter:[${attr},"data-accent"]});`,
+      'matchMedia("(prefers-color-scheme:dark)").onchange=ei;addEventListener("load",ei);',
     )
   }
   if (scheme || accent || tabs) {

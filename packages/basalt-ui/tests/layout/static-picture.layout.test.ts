@@ -10,6 +10,7 @@ import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { SitePicture } from '../../src/static/picture'
+import { siteScript } from '../../src/static/site-script'
 import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
@@ -64,6 +65,18 @@ const BODY = renderToStaticMarkup(
   }),
 )
 
+/** The same picture several screens down the page, eager or not. */
+const below = (loading: 'lazy' | 'eager') =>
+  '<div style="height: 20000px"></div>' +
+  renderToStaticMarkup(
+    createElement(SitePicture, {
+      alt: 'The dashboard',
+      light: shot('light'),
+      dark: shot('dark'),
+      loading,
+    }),
+  )
+
 const ACCENT_BODY = renderToStaticMarkup(
   createElement(SitePicture, {
     alt: 'The dashboard',
@@ -81,12 +94,16 @@ const open = async (
   theme: 'light' | 'dark' | undefined,
   system: 'light' | 'dark',
   viewport = DESKTOP_1440,
-  { accent, body = BODY }: { accent?: string | undefined; body?: string } = {},
+  {
+    accent,
+    body = BODY,
+    script = false,
+  }: { accent?: string | undefined; body?: string; script?: boolean } = {},
 ) => {
   const page = await openDocument(
     `<!doctype html><html lang="en"${theme ? ` data-theme="${theme}"` : ''}${accent ? ` data-accent="${accent}"` : ''}><head><meta charset="utf-8" />` +
       '<meta name="viewport" content="width=device-width, initial-scale=1" /><title>static-picture</title>' +
-      `<style>${css}</style></head><body>${body}</body></html>`,
+      `<style>${css}</style>${script ? `<script>${siteScript({}, ['picture'])}</script>` : ''}</head><body>${body}</body></html>`,
     viewport,
   )
   // the harness has already loaded the page under its own scheme: leave it, so that a late request of
@@ -177,6 +194,38 @@ layout('SitePicture', () => {
     )
     expect(Math.abs((await height()) - (width * 5) / 4)).toBeLessThan(1)
     release()
+  })
+
+  test('a lazy picture far down the page asks for nothing until scrolled to', async () => {
+    const { asked } = await open('dark', 'light', DESKTOP_1440, {
+      body: below('lazy'),
+      script: true,
+    })
+    expect(asked).toEqual([])
+  })
+
+  test('an eager one loads the shown file alone, and the other one after a scheme switch', async () => {
+    const { page, asked } = await open('dark', 'light', DESKTOP_1440, {
+      body: below('eager'),
+      script: true,
+    })
+    expect(asked).toEqual(['dark.svg'])
+    await page.raw.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'))
+    await page.raw.waitForFunction(() =>
+      [...document.images].every((node) => node.complete && node.naturalWidth > 0),
+    )
+    expect(asked).toEqual(['dark.svg', 'light.svg'])
+  })
+
+  test('an eager picture added after the load fetches the shown file too', async () => {
+    const { page, asked } = await open('dark', 'light', DESKTOP_1440, { body: '', script: true })
+    await page.raw.evaluate((html) => {
+      document.body.innerHTML = html
+    }, below('eager'))
+    await page.raw.waitForFunction(() =>
+      [...document.images].some((node) => node.complete && node.naturalWidth > 0),
+    )
+    expect(asked).toEqual(['dark.svg'])
   })
 
   const CASES = [

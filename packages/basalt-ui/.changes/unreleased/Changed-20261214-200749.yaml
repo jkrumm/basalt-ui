@@ -1,0 +1,5 @@
+kind: Changed
+body: '`SitePicture` holds a card-face fill until its file arrives; `imageClassName="bg-transparent"` removes it.'
+time: 2026-12-14T20:07:49.625417+01:00
+custom:
+    Issues: "7190"

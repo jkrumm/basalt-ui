@@ -1056,6 +1056,16 @@ describe('SitePicture', () => {
     ).toBe(true)
   })
 
+  test('an eager picture stays lazy in the markup and is marked for the script', () => {
+    const el = host(<SitePicture alt="a" light={shot('l')} dark={shot('d')} loading="eager" />)
+    const images = [...el.querySelectorAll('img')]
+    expect(images.map((node) => node.getAttribute('loading'))).toEqual(['lazy', 'lazy'])
+    expect(images.map((node) => node.getAttribute('data-basalt-eager'))).toEqual(['', ''])
+    expect(markup(<SitePicture alt="a" light={shot('l')} dark={shot('d')} />)).not.toContain(
+      'data-basalt-eager',
+    )
+  })
+
   test('adds no preload link, which would fetch the hidden file', () => {
     expect(markup(<SitePicture alt="a" light={shot('l')} dark={shot('d')} />)).not.toContain(
       '<link',
@@ -1070,9 +1080,11 @@ const ACCENT_OPTIONS = [
 ] as const
 
 describe('siteScript', () => {
-  test('stays inside the 2300 B gzip budget together with themeScript', () => {
+  // 2300 -> 2460 (Issue 7190): the eager-picture duty, ~160 B; a built page ships it only with an eager
+  // picture or a `client:only` island
+  test('stays inside the 2460 B gzip budget together with themeScript', () => {
     const bytes = gzipSync(`${themeScript()};${siteScript()}`).byteLength
-    expect(bytes).toBeLessThanOrEqual(2300)
+    expect(bytes).toBeLessThanOrEqual(2460)
   })
 
   test('the theme boot a page with no part ships stays inside 600 B gzip', () => {
@@ -1086,6 +1098,7 @@ describe('siteScript', () => {
       copy: 'data-basalt-copy',
       tabs: 'data-basalt-tabs',
       nav: 'data-basalt-top',
+      picture: 'data-basalt-eager',
     } as const
     for (const [part, mark] of Object.entries(marks) as [keyof typeof marks, string][]) {
       const script = siteScript({}, [part])

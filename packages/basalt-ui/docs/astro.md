@@ -37,8 +37,8 @@ faces with the Astro Fonts API (Fontsource), inlines `themeScript()`, the scheme
 At `astro:build:done` it runs the island check (below), then does two things to the built pages:
 
 - **The listeners ride on the pages that need them.** A page that renders `ThemeSwitch`, `AccentSwitch`, `SiteCodeBlock`,
-  `SiteTabs` or `SiteHeader` gets `siteScript()` in its head after the boot, with only the duties its markup
-  asks for (scheme switch, accent switch, copy, tabs, menu keys); a page with none ships the boot alone, 0.8 kB (0.5 kB
+  `SiteTabs`, `SiteHeader` or an eager `SitePicture` gets `siteScript()` in its head after the boot, with only the duties its markup
+  asks for (scheme switch, accent switch, copy, tabs, menu keys, eager pictures); a page with none ships the boot alone, 0.8 kB (0.5 kB
   gzip). A page with a `client:only` island gets every duty, since that island leaves no markup to read.
   The dev server and a site with an adapter (pages rendered on demand, which no build pass sees) inline
   all of them in every head.
@@ -140,7 +140,7 @@ part in it, for its islands.
 | `SiteTrace` | the waterfall of an agent run: a ruler, then a row per step (nested ones indented) with a bar on the run's time axis and its duration, failed steps in the bad tone | nothing |
 | `SiteTranscript` | the body of a terminal window: commands, the lines they printed (plain or a finding with rule, caught value and fix) and an exit chip; set it in a `SiteWindow` | nothing |
 | `SiteWindow` | a flat browser or app window around a product shot or an island, with an optional bar and a faded bottom edge | nothing |
-| `SitePicture` | a screenshot in a light and a dark file (and a narrow pair, and a pair per accent); the page's scheme and accent pick, and only that file is fetched | nothing |
+| `SitePicture` | a screenshot in a light and a dark file (and a narrow pair, and a pair per accent); the page's scheme and accent pick, and only that file is fetched; `loading="eager"` loads it ahead of the scroll | nothing (`loading="eager"`: `siteScript()`) |
 
 Actions are data, `{ href, label, primary? }`, at most one `primary` in a row. A slot takes an island
 too: an island inside a static block's slot hydrates on its own. No part and no `SiteHead` prop writes an
@@ -538,6 +538,6 @@ Named gaps: the charts draw left to right, and the app parts behind an island ar
 The parts are the same imports and render anywhere, server components included: import
 `basalt-ui/static.css` from your sheet, then put `themeScript()` and `siteScript()` from `basalt-ui/static`,
 with the same scheme options, in an inline script in the head. The menu needs no script; `ThemeSwitch`,
-`AccentSwitch`, the copy button and the tabs need `siteScript()`: all five duties by default, or the ones the page renders
+`AccentSwitch`, the copy button, the tabs and `SitePicture`'s `loading="eager"` need `siteScript()`: all six duties by default, or the ones the page renders
 (`siteScript(options, ['scheme', 'tabs'])`), as `basaltAstro()` does per page. A page with none needs
 `themeScript()` alone.

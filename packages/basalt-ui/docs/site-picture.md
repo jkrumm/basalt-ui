@@ -16,15 +16,18 @@ page needs no script and fetches only the file it shows (with scripting off a br
 `loading="lazy"` and fetches both). Switching the scheme loads the other file then. With `accent`, a
 pair per accent the reader can pick (`AccentSwitch`): CSS on `data-accent` shows that pair in place
 of the default one, and the other pairs are never fetched. A picture that reads the same in both
-schemes (a photo) is a plain `<img>`.
+schemes (a photo) is a plain `<img>`. The box holds a card-face fill until the file arrives. With
+`loading="eager"` the shown file loads with the page: `siteScript()` turns that image eager, and again
+after a scheme or accent switch, so this one needs the script.
 
 ## Signature
 
 ```ts
-SitePicture({ light, dark, narrow, accent, alt, className, imageClassName, }: SitePictureProps): ReactElement
+SitePicture({ light, dark, narrow, accent, alt, loading, className, imageClassName, }: SitePictureProps): ReactElement
   light: SiteShot
   dark: SiteShot
   alt: string  // What the picture shows, the same words for both schemes
+  loading?: "lazy" | "eager"  // `'eager'` loads the file the page shows with the page, ahead of the scroll, and still not the other scheme's; default 'lazy'
   narrow?: SiteShotPair  // Other files for a viewport up to 40rem wide: a phone shot of the same view
   accent?: Readonly<Partial<Record<"blue" | "violet" | "rose" | "orange" | "green" | "teal", SiteAccentShots>>>  // Files for the accents the reader can pick, each shown while `<html>` wears that `data-accent` and fetched then alone
   className?: string  // On the box around the picture: a width, margins, a grid area
