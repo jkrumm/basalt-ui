@@ -308,6 +308,11 @@
       "import": "./dist/core/sheet-tools.js",
       "default": "./dist/core/sheet-tools.js"
     },
+    "./core/slug": {
+      "types": "./dist/core/slug.d.ts",
+      "import": "./dist/core/slug.js",
+      "default": "./dist/core/slug.js"
+    },
     "./core/standard-actions": {
       "types": "./dist/core/standard-actions.d.ts",
       "import": "./dist/core/standard-actions.js",
