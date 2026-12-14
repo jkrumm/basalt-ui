@@ -22,7 +22,7 @@ export type Box = { x: number; y: number; width: number; height: number }
 
 export type ShotOptions = {
   path: string
-  animations: 'disabled'
+  animations: 'disabled' | 'allow'
   caret: 'hide'
   fullPage?: boolean
   clip?: Box
@@ -71,7 +71,7 @@ export type ContextOptions = {
   isMobile: boolean
   hasTouch: boolean
   colorScheme: Scheme
-  reducedMotion: 'reduce'
+  reducedMotion: 'reduce' | 'no-preference'
 }
 
 export type PwBrowser<C extends PwContext = PwContext> = {

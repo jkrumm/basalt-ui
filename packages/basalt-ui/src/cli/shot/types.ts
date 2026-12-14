@@ -69,6 +69,9 @@ export const PAGE_ANCHOR = '_page'
 /** The `name` of a route's first-screen crop: what one sees before scrolling. Not a valid anchor name. */
 export const FOLD_ANCHOR = '_fold'
 
+/** The `name` of a route's failed `--film`: there is no shot of it, only the error. Not a valid anchor name. */
+export const FILM_ANCHOR = '_film'
+
 export type Scheme = (typeof SCHEMES)[number]
 export type ShotState = (typeof STATES)[number]
 /** A viewport's label: the manifest's `WxH` string. */
@@ -208,6 +211,42 @@ export type Scale = {
   fontSizes: Record<string, number>
 }
 
+/** One `--film` frame: a viewport shot at a time of the load animations, or a pair at a scroll position. */
+export type FilmFrame = {
+  kind: 'time' | 'scroll'
+  /** ms of the animations' clock, or the scroll position in px. */
+  at: number
+  /** Relative to the out dir. */
+  file: string
+  hash: string
+  /** The second shot of a scroll position, 600 ms after the first. */
+  fileB?: string
+  hashB?: string
+  /** The two shots of a scroll position differ: something moved on its own. */
+  moved?: boolean
+}
+
+export type FilmAnimation = {
+  name: string
+  kind: 'css-animation' | 'css-transition' | 'other'
+  delay: number
+  /** ms; 0 for one a scroll position drives. */
+  duration: number
+}
+
+/** A selling route filmed at 1440×900, light scheme, motion on. */
+export type FilmRoute = {
+  route: string
+  frames: FilmFrame[]
+  animations: FilmAnimation[]
+  /** Distinct frames among the time frames: 1, nothing moved. */
+  timeFramesDistinct: number
+  /** Scroll positions (0 to 4) whose two shots differ. */
+  scrollFramesMoved: number
+  /** Scroll positions where a scroll- or view-timeline animation moved on from the one before. */
+  scrollLinkedMoved: number
+}
+
 export type ShotMetrics = {
   version: 1
   generatedAt: string
@@ -225,6 +264,8 @@ export type ShotMetrics = {
   scaleError?: string
   anchors: AnchorMetrics[]
   pages?: PageMetrics[]
+  /** `--film`: one entry per selling route. */
+  film?: FilmRoute[]
   shots: ShotRecord[]
 }
 

@@ -36,7 +36,7 @@ import {
 import type { ShotMetrics, ShotState, ViewportSpec } from './types'
 
 const USAGE_LINE =
-  'usage: basalt-ui shot <route…> (--base <url> | --dist <dir>) --out <fresh dir> [--states <list>] [--local-storage k=@env:X] [--api /p=origin] [--header n=@env:X] [--cookie n=@env:X] [--expect-status 401] [--api-allow-writes] [--wait <ms|networkidle>] [--auto-anchors] [--landing </,/route>]'
+  'usage: basalt-ui shot <route…> (--base <url> | --dist <dir>) --out <fresh dir> [--states <list>] [--local-storage k=@env:X] [--api /p=origin] [--header n=@env:X] [--cookie n=@env:X] [--expect-status 401] [--api-allow-writes] [--wait <ms|networkidle>] [--auto-anchors] [--landing </,/route>] [--film]'
 
 export type ShotDeps = {
   resolve?: PlaywrightResolver
@@ -73,6 +73,8 @@ export type ShotArgs = {
   site: boolean | 'detect'
   allowWrites: boolean
   autoAnchors: boolean
+  /** `--film`: record frames of each selling route with motion on. */
+  film: boolean
   /** `--landing`'s routes; absent: `capture` takes `/` where it reads as a content site's page. */
   landing?: string[]
 }
@@ -131,6 +133,7 @@ export function parseShotArgs(
         wait: { type: 'string' },
         'auto-anchors': { type: 'boolean' },
         landing: { type: 'string' },
+        film: { type: 'boolean' },
         'api-allow-writes': { type: 'boolean' },
       },
     })
@@ -200,6 +203,7 @@ export function parseShotArgs(
     site: manifestSite(src.cwd),
     allowWrites: values['api-allow-writes'] ?? false,
     autoAnchors: values['auto-anchors'] ?? false,
+    film: values.film ?? false,
     ...(landing && { landing }),
     ...(values.base ? { base: values.base.replace(/\/+$/, '') } : {}),
     ...(values.dist ? { dist: values.dist } : {}),
@@ -313,6 +317,7 @@ export async function shot(
           site: args.site,
           autoAnchors: args.autoAnchors,
           ...(args.landing && { landing: args.landing }),
+          ...(args.film && { filmDir: join(outDir, 'film') }),
           ...(proxy && { apiProblems: proxy.drain }),
           log,
         })

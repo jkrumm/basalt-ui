@@ -1315,6 +1315,23 @@ describe('shot()', () => {
     expect(taken).toEqual([undefined, ['/b'], []])
   })
 
+  test('`--film` hands the capture the out dir to film into; without it nothing is filmed', async () => {
+    const cwd = tmp()
+    const taken: (string | undefined)[] = []
+    const run = (flags: string[], out: string) =>
+      shot(['/', '--base', 'http://x', '--out', out, ...flags], cwd, {
+        resolve: () => fakePw([]),
+        log: () => undefined,
+        capture: ({ filmDir }) => {
+          taken.push(filmDir)
+          return Promise.resolve({ anchors: [], shots: [], scale: [], pages: [] })
+        },
+      })
+    await run([], 'a')
+    await run(['--film'], 'b')
+    expect(taken).toEqual([undefined, join(cwd, 'b', 'film')])
+  })
+
   test('writes metrics.json, board.html, last-shot.json and .gitignore; exits 1 when a shot errored', async () => {
     const cwd = tmp()
     const logs: string[] = []
