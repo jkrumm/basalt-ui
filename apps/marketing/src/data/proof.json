@@ -1288,6 +1288,87 @@
           "bytes": 41578
         }
       ]
+    },
+    {
+      "id": "fpp-room",
+      "source": "b8775842",
+      "route": "/test/ui/index.html?state=round--revealed",
+      "alt": "The Free Planning Poker room after the reveal: every vote, the result and the spread",
+      "accent": "blue",
+      "files": [
+        {
+          "viewport": "desktop",
+          "scheme": "light",
+          "format": "avif",
+          "file": "fpp-room-desktop-light.avif",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 51483
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "light",
+          "format": "webp",
+          "file": "fpp-room-desktop-light.webp",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 54414
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "dark",
+          "format": "avif",
+          "file": "fpp-room-desktop-dark.avif",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 47451
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "dark",
+          "format": "webp",
+          "file": "fpp-room-desktop-dark.webp",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 52752
+        },
+        {
+          "viewport": "phone",
+          "scheme": "light",
+          "format": "avif",
+          "file": "fpp-room-phone-light.avif",
+          "width": 780,
+          "height": 1688,
+          "bytes": 29100
+        },
+        {
+          "viewport": "phone",
+          "scheme": "light",
+          "format": "webp",
+          "file": "fpp-room-phone-light.webp",
+          "width": 780,
+          "height": 1688,
+          "bytes": 27180
+        },
+        {
+          "viewport": "phone",
+          "scheme": "dark",
+          "format": "avif",
+          "file": "fpp-room-phone-dark.avif",
+          "width": 780,
+          "height": 1688,
+          "bytes": 25810
+        },
+        {
+          "viewport": "phone",
+          "scheme": "dark",
+          "format": "webp",
+          "file": "fpp-room-phone-dark.webp",
+          "width": 780,
+          "height": 1688,
+          "bytes": 25874
+        }
+      ]
     }
   ]
 }

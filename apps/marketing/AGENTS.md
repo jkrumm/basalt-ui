@@ -25,15 +25,21 @@ bun scripts/docs-palette.ts                    # every Starlight / Expressive Co
 
 ## Proof objects
 
-The landing page shows only what `scripts/proof.ts` wrote: pictures of the built playground, real `init`, `doctor` and
+The landing page shows only what `scripts/proof.ts` wrote: pictures of built pages, real `init`, `doctor` and
 `lint` output, and the counts read from the package (`src/data/proof.json`, `src/assets/proof/`, both committed because
 the image has no browser). Never type a count or a transcript into a page.
 
 ```bash
 bun scripts/proof.ts            # build, then retake everything (needs the Playwright shell: make browser-shell)
+bun scripts/proof.ts --only <id>  # retake one picture; the other pictures and the rest of proof.json stay
 bun scripts/proof.ts --counts   # a package change moved a count: no build, no browser (the release runs it too)
 bun scripts/proof.ts --check    # the committed data against the package
 ```
+
+A picture's page has one of two sources (`scripts/proof/sources.ts`): `playground`, this checkout's built playground,
+or `fpp-room`, the Free Planning Poker room on its interface harness's own fixture, never a live room. `fpp-room` is
+built from a temporary worktree of free-planning-poker `origin/master`, removed after the run; its commit is the
+picture's `source` in `proof.json`. The repo is found under `PROOF_SOURCE_ROOT` (default `~/SourceRoot`).
 
 ## Budgets
 
