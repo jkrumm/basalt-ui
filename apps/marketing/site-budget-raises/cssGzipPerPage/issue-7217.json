@@ -1,0 +1,4 @@
+{
+  "by": 455,
+  "reason": "SiteBento's hover light, scroll stagger, asymmetric recipe and part body join the one static sheet every page loads: cssGzipPerPage measures 54800 B against 54358 B, so 455 B covers it with 13 B of headroom (Issue 7217)"
+}
