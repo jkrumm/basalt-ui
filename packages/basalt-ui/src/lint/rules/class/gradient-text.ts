@@ -7,15 +7,10 @@
  * stylesheet rule, and a gradient read from a custom property (`bg-(image:--x)`) are not read.
  */
 import type { Node, Visitor } from '../../factory'
-import {
-  CLASS_CALLEES,
-  classStringVisitor,
-  classTokens,
-  mergeVisitors,
-  topLevelConsts,
-} from '../../factory'
+import { classTokens, topLevelConsts } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { child, children, isNode, nameOf } from '../structure/ast'
+import { elementClassVisitor } from './element-classes'
 
 const CLIP = /(?:^|:)!?(?:bg-clip-text|\[(?:-webkit-)?background-clip:text\])!?$/
 const GRADIENT =
@@ -28,42 +23,12 @@ export function textGradient(tokens: readonly string[]): string | undefined {
   return clip === undefined || gradient === undefined ? undefined : `${clip} ${gradient}`
 }
 
-/** The attribute, or else the outermost class call, a class string belongs to. */
-function ownerOf(node: Node): Node {
-  let owner = node
-  for (let at: Node | undefined = node; at; at = at['parent'] as Node | undefined) {
-    if (at.type === 'JSXAttribute') return at
-    if (at.type === 'CallExpression' && CLASS_CALLEES.has(nameOf(child(at, 'callee')) ?? '')) {
-      owner = at
-    }
-  }
-  return owner
-}
-
 const classGradient: AstForm = {
   id: 'class',
   fix: 'Set the text in one ink, text-foreground, and let size and weight carry it: drop bg-clip-text, the gradient and text-transparent',
   next: 'A reasoned per-line waiver for a logotype',
   fixture: 'class/gradient-text/class.tsx',
-  detect: ({ report }): Visitor => {
-    const owners = new Map<Node, { node: Node; tokens: string[] }>()
-    return mergeVisitors([
-      classStringVisitor((node, text) => {
-        const owner = ownerOf(node)
-        const seen = owners.get(owner) ?? { node, tokens: [] }
-        seen.tokens.push(...classTokens(text))
-        owners.set(owner, seen)
-      }),
-      {
-        'Program:exit'() {
-          for (const { node, tokens } of owners.values()) {
-            const subject = textGradient(tokens)
-            if (subject !== undefined) report(node, subject)
-          }
-        },
-      },
-    ])
-  },
+  detect: ({ report }): Visitor => elementClassVisitor(report, textGradient),
 }
 
 const CLIP_KEYS: ReadonlySet<string> = new Set([

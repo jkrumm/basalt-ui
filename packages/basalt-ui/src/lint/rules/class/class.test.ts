@@ -217,11 +217,15 @@ describe('forms', () => {
     class: 'text-foreground',
     'style-object-gradient': 'backgroundClip',
   }
+  // Two rules name their one AST form `class`, so a rule's own fix token sits under its id.
+  const RULE_TOKEN: Record<string, string> = { 'no-eyebrow': 'sentence case' }
+  const tokenOf = (id: string, form: string): string | undefined =>
+    RULE_TOKEN[id] ?? FIX_TOKEN[form]
   const all = Object.entries(CLASS_RULES).flatMap(([id, entry]) =>
     entry.forms.map((form) => ({ id, form })),
   )
 
-  it('is thirty-seven enabled forms in ten ids, plus the padding form', () => {
+  it('is thirty-eight enabled forms in eleven ids, plus the padding form', () => {
     expect(Object.keys(CLASS_RULES)).toEqual([
       'viewport-keyed',
       'dark-fork',
@@ -232,10 +236,11 @@ describe('forms', () => {
       'app-spacing',
       'motion-off-scale',
       'gradient-text',
+      'no-eyebrow',
       'logical-properties',
     ])
-    expect(all.filter(({ form }) => isEnabled(form))).toHaveLength(37)
-    expect(all).toHaveLength(38)
+    expect(all.filter(({ form }) => isEnabled(form))).toHaveLength(38)
+    expect(all).toHaveLength(39)
   })
 
   it('runs viewport-keyed, dark-fork, fixed-color and status-fill-as-text from bridge up', () => {
@@ -268,19 +273,19 @@ describe('forms', () => {
     it(`${id}/${form.id}: fixtures exist and the message names its fix token`, () => {
       expect(readFixture(form.fixture)).toContain('// expect: ')
       expect(readFixture(validPath(form))).not.toContain('// expect: ')
-      const token = FIX_TOKEN[form.id]
+      const token = tokenOf(id, form.id)
       expect(token).toBeDefined()
       expect(formMessage(form)).toContain(token as string)
     })
   }
 
   it('reports the fix token in the message ESLint emits, per enabled form', () => {
-    for (const { form } of all.filter(({ form: f }) => isEnabled(f))) {
+    for (const { id, form } of all.filter(({ form: f }) => isEnabled(f))) {
       const messages = lint(readFixture(form.fixture)).filter(
-        ({ messageId }) => messageId === form.id,
+        ({ ruleId, messageId }) => ruleId === `basalt/${id}` && messageId === form.id,
       )
       expect(messages.length).toBeGreaterThan(0)
-      for (const { message } of messages) expect(message).toContain(FIX_TOKEN[form.id] as string)
+      for (const { message } of messages) expect(message).toContain(tokenOf(id, form.id) as string)
     }
   })
 

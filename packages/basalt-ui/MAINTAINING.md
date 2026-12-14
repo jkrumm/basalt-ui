@@ -299,7 +299,7 @@ basalt that can hard-fail their build.
   (`src/lint/rule-table.ts`, `src/lint/preset.ts`, `scripts/gen-oxlint.ts`), so a stricter rule ships
   `warn` in the preset first and promotes in its own commit. A table entry says so with `grace: true`,
   which the preset writes at `warn`; `basalt-ui lint` prints its findings without failing and the edit hook ignores them; removing the
-  line promotes. In grace since the release after 3.3.0: `gradient-text`, `emoji-chrome`, `inert-control`; since the release after 3.20.0: `native-title`; since the release after 3.29.0: `site-copy`.
+  line promotes. In grace since the release after 3.3.0: `gradient-text`, `emoji-chrome`, `inert-control`; since the release after 3.20.0: `native-title`; since the release after 3.29.0: `site-copy`, `no-eyebrow`.
   The 2.x plugin's `PLUGIN_RULE_GRACE` ledger retired with it, and `scripts/check-grace.ts` still takes any
   ledger (`scripts/release.sh` runs it against the version the dry run COMPUTED). The release gate
   exists because the test-time half reads the version already PUBLISHED, so it can only go red on the

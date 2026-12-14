@@ -15,6 +15,7 @@ import { formMessage } from '../../lint/factory'
 import { isClassForm, isEnabled } from '../../lint/rule-table'
 import type { Form } from '../../lint/rule-table'
 import { textGradient } from '../../lint/rules/class/gradient-text'
+import { eyebrow } from '../../lint/rules/class/no-eyebrow'
 import { CLASS_RULES } from '../../lint/rules/class/table'
 import { PLACEHOLDER_REASON } from '../../lint/rules/structure/waiver-needs-reason'
 import { lacksUpstreamId, UPSTREAM_FIX, UPSTREAM_SUBJECT } from '../../lint/upstream'
@@ -26,6 +27,12 @@ export const TEMPLATE_FILE = /\.(?:astro|mdx|html)$/
 const ATTRIBUTE = /\b(?:class|className)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*`([^`]*)`\s*\})/g
 const CLASS_LIST = /\bclass:list\s*=\s*\{([^}]*)\}/g
 const STRING = /"([^"]*)"|'([^']*)'|`([^`]*)`/g
+/** The class rules that read a whole element's classes, not one token. */
+const ELEMENT_RULES = [
+  ['gradient-text', textGradient],
+  ['no-eyebrow', eyebrow],
+] as const
+
 const COLOR =
   /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])|(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/i
 
@@ -148,16 +155,18 @@ export function templateClassFindings(
       })
     }
   }
-  const gradient = CLASS_RULES['gradient-text'].forms[0]
-  for (const { value, at } of enabled.has('gradient-text') ? elementClasses(text) : []) {
-    const line = lineOf(at)
-    const subject = textGradient(value.split(/\s+/))
-    if (subject === undefined || waived(line, 'gradient-text')) continue
-    findings.push({
-      line,
-      id: 'basalt/gradient-text',
-      message: formMessage(gradient).replace('{{subject}}', subject),
-    })
+  const elements = elementClasses(text)
+  for (const [id, subjectOf] of ELEMENT_RULES.filter(([name]) => enabled.has(name))) {
+    for (const { value, at } of elements) {
+      const line = lineOf(at)
+      const subject = subjectOf(value.split(/\s+/))
+      if (subject === undefined || waived(line, id)) continue
+      findings.push({
+        line,
+        id: `basalt/${id}`,
+        message: formMessage(CLASS_RULES[id].forms[0]).replace('{{subject}}', subject),
+      })
+    }
   }
   for (const { value, at } of classStrings(text)) {
     const line = lineOf(at)
