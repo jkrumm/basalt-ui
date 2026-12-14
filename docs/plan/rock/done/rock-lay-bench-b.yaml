@@ -1,8 +1,10 @@
-title: "The two pages the owner rejected on 2026-12-14, basalt-ui.com at 3.29 and the FPP beta landing, are committed as shot folders with words and film numbers, ready to be scored as negative fixtures"
+title: 'The two pages the owner rejected on 2026-12-14, basalt-ui.com at 3.29 and the FPP beta landing, are committed as shot folders with words and film numbers, ready to be scored as negative fixtures'
 kind: chore
 repo: basalt-ui
 prio: 70
 after: [rock-lay-film]
+issue: 7220
+outcome: done
 facts:
   why: |-
     Both pages scored 91 by the jury (docs/landing/round-2.md:16; free-planning-poker docs/v9/evidence/landing-round-2.md:27) and the owner rejected both on 2026-12-14. Decision 4 (the owner, 2026-12-14): they become negative fixtures, "pages he rejected" that "must score under 65" under any rubric edit (cause memo, owner calibration; precedent: owner-calibration-2 capped at 79). A fixture has to be the page as it was judged, with the same metrics the new rubric reads, so it must be shot with the new `shot` (words, film) and kept in git: they are our own pages, so committing the pictures is allowed (the competitor-picture ban of CONCEPT.md:54 does not apply).
