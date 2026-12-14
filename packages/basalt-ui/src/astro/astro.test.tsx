@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'bun:test'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { renderToString } from 'react-dom/server'
@@ -117,6 +124,29 @@ describe('the head scripts', () => {
       expect(script).toContain('data-basalt-js')
       expect(script).toContain('data-basalt-copy')
     }
+  })
+})
+
+describe('one basalt-ui copy', () => {
+  it('the site root that resolves basalt-ui dedupes it', async () => {
+    const root = tmp()
+    mkdirSync(join(root, 'node_modules/basalt-ui'), { recursive: true })
+    writeFileSync(join(root, 'node_modules/basalt-ui/package.json'), '{}')
+    writeFileSync(join(root, 'package.json'), '{}')
+    symlinkSync(
+      join(PKG, '../../apps/playground-astro/node_modules/@tailwindcss'),
+      join(root, 'node_modules/@tailwindcss'),
+    )
+    let config: { vite?: { resolve?: { dedupe?: string[] } } } = {}
+    await basaltAstro({ sources: false, fonts: false }).hooks['astro:config:setup']({
+      config: { root: new URL(`file://${root}/`) },
+      updateConfig: (next) => {
+        config = next as typeof config
+      },
+      addClientDirective: () => {},
+      injectScript: () => {},
+    })
+    expect(config.vite?.resolve?.dedupe).toEqual(['basalt-ui'])
   })
 })
 
