@@ -1,8 +1,10 @@
 title: 'The /components page is a dense gallery: every part is a name that opens the demo, grouped by area under one capture each, with no line of text per part'
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: basalt-ui
 prio: 30
+issue: 7187
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-14: Components, Charts and All components are "cool, but too much text ('yappa yappa, I want those components')"; let visitors reach the demo; "the whole components overview could be far denser; other component libraries do it much better." Today the page is 4,013 words (memo-basalt-audit.md): a when-to-use sentence under each of 191 components and 107 helpers.
