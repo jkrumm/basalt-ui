@@ -5,7 +5,24 @@ import type { SiteRelease } from "basalt-ui/static";
 // The build runs from apps/marketing (the Dockerfile and `bun run build`); the bundled page has no source URL to go by.
 const CHANGELOG = join(process.cwd(), "../../packages/basalt-ui/CHANGELOG.md");
 
-/** A commit line of the generated changelog without its trailing commit link, its markdown marks and its scope bold. */
+type Group = { label: string; items: string[] };
+type Parsed = { release: SiteRelease; lead: string[]; groups: Group[] };
+
+/** A version heading, semantic-release's and changie's: `## [3.0.0](url) (day) — title` or `# 0.1.0 (day)`. */
+const HEADING =
+  /^#{1,2} \[?(\d+\.\d+\.\d+[\w.-]*)\]?(?:\(([^)]*)\))? \((\d{4}-\d{2}-\d{2})\)(?: — (.+))?/;
+
+/** Which change of a release without a lead paragraph speaks for it; an older name ranks as its newer one. */
+const LEAD_ORDER = [
+  ["Breaking", "BREAKING CHANGES"],
+  ["Added", "Features"],
+  ["Changed"],
+  ["Fixed", "Bug Fixes"],
+  ["Removed"],
+  ["Security"],
+];
+
+/** A line of the changelog without its trailing commit link, its markdown marks and its scope bold. */
 const plain = (line: string): string =>
   line
     // the hidden Issue mark `basalt-ui doctor` reads
@@ -13,46 +30,84 @@ const plain = (line: string): string =>
     .replace(/\s*\(\[[0-9a-f]{7,}\]\([^)]*\)\)\s*$/, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replaceAll("`", "")
-    .replaceAll("**", "");
+    .replaceAll("**", "")
+    .trim();
+
+const rank = (group: Group): number => {
+  const at = LEAD_ORDER.findIndex((labels) => labels.includes(group.label));
+  return at === -1 ? LEAD_ORDER.length : at;
+};
+
+/** A release's lead is its own paragraph; without one, its first change, which then leaves its group. */
+function withLead({ release, lead, groups }: Parsed): SiteRelease {
+  const listed = groups.filter((group) => group.items.length > 0);
+  let summary = plain(lead.join(" "));
+  if (summary === "")
+    summary = listed.toSorted((a, b) => rank(a) - rank(b))[0]?.items.shift() ?? "";
+  return {
+    ...release,
+    ...(summary && { summary }),
+    groups: listed.filter((group) => group.items.length > 0),
+  };
+}
 
 /**
- * The newest `count` releases of the package's CHANGELOG.md (semantic-release's format: a `#` or `##`
- * heading per version with its compare link and day, a `###` group per kind or area, a `*` line per
- * entry). A `<details>` block, the release's raw commit list, is not read.
+ * The newest `count` releases of a CHANGELOG.md, every one without a count: a heading per version, a
+ * `###` group per kind or area, a `*` or `-` line per entry. A `<details>` block, the release's raw
+ * commit list, is not read.
  */
-export function releases(count: number): SiteRelease[] {
-  const found: SiteRelease[] = [];
-  let release: SiteRelease | undefined;
-  let items: string[] | undefined;
+export function releases(count = Number.POSITIVE_INFINITY, path = CHANGELOG): SiteRelease[] {
+  const found: Parsed[] = [];
+  let current: Parsed | undefined;
+  let group: Group | undefined;
   let collapsed = false;
-  for (const line of readFileSync(CHANGELOG, "utf8").split("\n")) {
-    const heading = /^#{1,2} \[?([\w.-]+)\]?(?:\(([^)]*)\))? \((\d{4}-\d{2}-\d{2})\)/.exec(line);
+  let leadEnded = false;
+  // An indented line continues the entry above it.
+  let entry = false;
+  for (const line of readFileSync(path, "utf8").split("\n")) {
+    const heading = HEADING.exec(line);
     if (heading !== null) {
       if (found.length === count) break;
-      release = {
-        version: heading[1] ?? "",
-        date: heading[3] ?? "",
-        ...(heading[2] && { href: heading[2] }),
+      const [, version = "", href, date = "", title] = heading;
+      current = {
+        release: { version, date, ...(href && { href }), ...(title && { title }), groups: [] },
+        lead: [],
         groups: [],
       };
-      found.push(release);
-      items = undefined;
+      found.push(current);
+      group = undefined;
       collapsed = false;
+      leadEnded = false;
+      entry = false;
       continue;
     }
     if (line === "<details>") collapsed = true;
     if (line === "</details>") collapsed = false;
-    if (collapsed) continue;
-    const group = /^### (.+)/.exec(line);
-    if (group !== null && release !== undefined) {
-      items = [];
-      (release.groups as { label: string; items: string[] }[]).push({
-        label: group[1] ?? "",
-        items,
-      });
+    if (collapsed || current === undefined) continue;
+    const label = /^### (.+)/.exec(line)?.[1];
+    if (label !== undefined) {
+      group = { label, items: [] };
+      current.groups.push(group);
+      entry = false;
       continue;
     }
-    if (line.startsWith("* ") && items !== undefined) items.push(plain(line.slice(2)));
+    // 1.0.0 lists two commits above its first heading.
+    if (group === undefined && /^[*-] /.test(line)) {
+      group = { label: "Changes", items: [] };
+      current.groups.push(group);
+    }
+    if (group === undefined) {
+      // The first paragraph before any group; a list or a comment there is no lead.
+      if (/^[^\s*<#-]/.test(line) && !leadEnded) current.lead.push(line);
+      else if (current.lead.length > 0) leadEnded = true;
+      continue;
+    }
+    if (/^[*-] /.test(line)) {
+      group.items.push(plain(line.slice(2)));
+      entry = true;
+    } else if (entry && /^\s+\S/.test(line)) {
+      group.items[group.items.length - 1] += ` ${plain(line)}`;
+    } else entry = false;
   }
-  return found;
+  return found.map(withLead);
 }
