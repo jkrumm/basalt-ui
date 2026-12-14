@@ -71,7 +71,7 @@ export function groupsOf(path: string): Group[] {
   if (under(path, '/ref')) return ['ref']
   if (under(path, '/kit/forms')) return ['forms']
   if (under(path, '/kit/reach')) return ['reach']
-  // The account settings are listed under Forms and draw its parts.
+  // The account settings draw the forms' parts too.
   if (under(path, '/kit/account')) return ['kit', 'forms']
   if (under(path, '/kit')) return ['kit']
   return []
