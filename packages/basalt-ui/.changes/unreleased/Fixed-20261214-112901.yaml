@@ -1,0 +1,5 @@
+kind: Fixed
+body: basalt() and basaltAstro() add basalt-ui to resolve.dedupe, so a monorepo whose app and workspace packages installed it twice bundles one copy.
+time: 2026-12-14T11:29:01.152944+01:00
+custom:
+    Issues: "7123"

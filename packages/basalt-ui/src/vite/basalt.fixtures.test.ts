@@ -4,7 +4,17 @@
  * that resolves through it), sources.css and the head.
  */
 import { afterEach, describe, expect, it } from 'bun:test'
-import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  appendFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -74,6 +84,63 @@ describe('peer gate', () => {
     expect(message).toContain('basalt-ui/ui/button needs react-dom')
     expect(message).toContain('npm install --save react@^19.3.0 react-dom@^19.3.0')
     expect(message).not.toContain('@base-ui/react')
+  })
+})
+
+/**
+ * A workspace library with its own install of basalt-ui, as an isolated linker lays it out for a
+ * second peer set: the app and the library each import `basalt-ui/core/cn`, marked per copy.
+ */
+function installTwice(app: App): void {
+  const mark = (pkg: string, copy: string): void =>
+    appendFileSync(join(pkg, 'src/core/cn.ts'), `\nexport const copy = '${copy}'\n`)
+  const lib = join(realpathSync(mkdtempSync(join(tmpdir(), 'basalt-lib-'))), 'ui-lib')
+  const second = join(lib, 'node_modules/basalt-ui')
+  cpSync(app.pkg, second, { recursive: true })
+  for (const peer of ['clsx', 'tailwind-merge']) {
+    const at = join(app.pkg, '../../node_modules', peer)
+    if (existsSync(at)) symlinkSync(realpathSync(at), join(lib, 'node_modules', peer))
+  }
+  mark(app.pkg, 'app-copy')
+  mark(second, 'second-copy')
+  mkdirSync(join(lib, 'src'), { recursive: true })
+  writeFileSync(join(lib, 'package.json'), '{ "name": "ui-lib", "exports": "./src/index.ts" }')
+  writeFileSync(join(lib, 'src/index.ts'), "export { copy } from 'basalt-ui/core/cn'\n")
+  symlinkSync(lib, join(app.dir, 'node_modules/ui-lib'))
+  writeFileSync(join(app.dir, 'package.json'), '{ "dependencies": { "ui-lib": "*" } }')
+  writeFileSync(
+    join(app.dir, 'src/main.tsx'),
+    "import { copy } from 'basalt-ui/core/cn'\nimport { copy as library } from 'ui-lib'\nconsole.log(copy, library)\n",
+  )
+}
+
+const builtJs = async (app: App, extra: InlineConfig = {}): Promise<string> => {
+  const out = (await build(config(app, { build: { write: false }, ...extra }))) as {
+    output: { code?: string }[]
+  }
+  return out.output.map((file) => file.code ?? '').join('\n')
+}
+
+describe('one basalt-ui copy', () => {
+  it('a workspace library with its own install gets the app copy', async () => {
+    const app = makeApp('parts')
+    installTwice(app)
+    const js = await builtJs(app)
+    expect(js).toContain('app-copy')
+    expect(js).not.toContain('second-copy')
+  })
+
+  it('without basalt() the same app bundles both', async () => {
+    const app = makeApp('parts')
+    installTwice(app)
+    expect(await builtJs(app, { plugins: [] })).toContain('second-copy')
+  })
+
+  it('a root that resolves no basalt-ui dedupes nothing', async () => {
+    const app = makeApp('parts')
+    rmSync(app.pkg, { recursive: true })
+    const resolved = await resolveConfig(config(app), 'build')
+    expect(resolved.resolve.dedupe).not.toContain('basalt-ui')
   })
 })
 

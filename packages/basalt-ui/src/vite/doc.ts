@@ -36,6 +36,11 @@ naming the one command that fixes it:
                     guard: "Run: basalt-ui sync". A release that does not touch the seed asks
                     nothing. origin "local" records no digest and is skipped.
 
+One copy: resolve.dedupe names 'basalt-ui' when the Vite root resolves it, so an import from a
+workspace package gets the app's copy. An isolated linker installs one copy per optional-peer set,
+and two of them in one bundle mean duplicated parts and React contexts. basaltAstro() adds the same
+entry from the site root.
+
 With ejects (manifest.ejected rows whose root lies inside this Vite root) it adds:
   resolve.alias          ^basalt-ui/ui/<name>$ -> the local file, so npm composites follow it
   ssr.noExternal         ['basalt-ui'], so the SSR build applies the alias (ERR_MODULE_NOT_FOUND
