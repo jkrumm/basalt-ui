@@ -1,5 +1,5 @@
 /**
- * The class-rule family: ten ids, thirty-seven enabled forms and one built-but-off form, all data
+ * The class-rule family: eleven ids, thirty-eight enabled forms and one built-but-off form, all data
  * (guardrails section 4, rows 1-7). The factory turns each entry into an oxlint/ESLint rule; this
  * module holds the patterns, the fix each message names and the next rung of the bending ladder.
  *
@@ -31,6 +31,7 @@ import {
   wholeString,
 } from './detect'
 import { GRADIENT_TEXT_FORMS } from './gradient-text'
+import { NO_EYEBROW_FORM } from './no-eyebrow'
 
 const ALL: readonly Profile[] = ['bridge', 'parts', 'app', 'repo', 'site']
 const PARTS_UP: readonly Profile[] = ['parts', 'app', 'repo']
@@ -496,6 +497,15 @@ export const CLASS_RULES = defineRules({
     defect:
       'consumer audit 2026-12-04: gradient headline text is a stock mark of generated pages, and nothing caught it; it also drops the contrast the derived ink guarantees',
     forms: [...GRADIENT_TEXT_FORMS],
+  },
+  'no-eyebrow': {
+    family: 'class',
+    profiles: ALL,
+    zonesOff: VENDORED,
+    grace: true,
+    defect:
+      'owner verdict 2026-12-14: no eyebrow labels. The shipped parts lost theirs, and a page still writes `font-mono text-xs uppercase tracking-wider` by hand, which prose alone refused',
+    forms: [NO_EYEBROW_FORM],
   },
   'logical-properties': {
     family: 'class',

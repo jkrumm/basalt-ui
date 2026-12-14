@@ -22,6 +22,7 @@ A content page is static HTML from `basalt-ui/static`, and JavaScript is an isla
 ## Words and layout
 
 - A heading in a words module names the thing in at most 6 words, with no period or second clause; no string has a "Not X. Y." turn, an "at your fingertips" metaphor or a filler word such as "seamless". [lint:site-copy]
+- A label is sentence case, `text-sm font-medium text-muted-foreground`; never an eyebrow, capitals with widened tracking, above a heading. [lint:no-eyebrow]
 - Every visible word and accessible name is a prop the page passes from the site's own words; a part never brings its copy, and the MDX parts take theirs through `siteMdxComponents(labels)`. [type:SiteMdxLabels] [type:SiteHeaderProps]
 - Key layout on the container (`@narrow:`, `@regular:`, `@wide:`), never on a viewport prefix such as `md:`. [lint:viewport-keyed]
 - A figure or date goes through `createFormat({ locale })`; never `Intl`, `toFixed` or `toLocaleString`. [lint:format-home]
