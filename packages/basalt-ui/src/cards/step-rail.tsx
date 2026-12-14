@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { useFormat } from '../core/format'
+import type { Format } from '../core/format'
 import { lists } from '../core/messages/lists'
 import { useMessages } from '../core/messages/use-messages'
 import type { IconComponent, Tone } from '../core/ports'
@@ -32,6 +33,8 @@ export type StepRailProps = {
   steps: readonly StepRailRow[]
   /** Write each step's time with its seconds, for steps that follow one another within a minute. */
   seconds?: boolean | undefined
+  /** Write each step's day before its time, for steps that run across days: a timeline reads without guessing. */
+  day?: boolean | undefined
   /** What a full bar stands for, so several rails share one scale. Default: this rail's longest step. */
   longestMs?: number | undefined
   /** The words get more of the line: the bar takes less room, and a long word wraps instead of overflowing. Two lines at most either way. */
@@ -39,6 +42,16 @@ export type StepRailProps = {
 }
 
 const SECONDS: Intl.DateTimeFormatOptions = { second: '2-digit' }
+
+/** A row's time: the time from the shared formatter, with the day before it when asked, as the locale's short day. */
+function stampText(
+  f: Format,
+  at: Date,
+  { day, clock }: { day: boolean; clock: Intl.DateTimeFormatOptions | undefined },
+): string {
+  const time = f.time(at, clock)
+  return day ? `${f.date(at, 'day')} ${time}` : time
+}
 
 const FILL: Record<Tone, string> = {
   good: 'bg-good',
@@ -94,6 +107,7 @@ export function StepRail({
   label,
   steps,
   seconds = false,
+  day = false,
   longestMs,
   wrap = false,
 }: StepRailProps): ReactElement {
@@ -110,12 +124,13 @@ export function StepRail({
     <div data-slot="step-rail" className="@container min-w-0">
       <ol aria-hidden="true" className="m-0 flex list-none flex-col gap-3 p-0">
         {steps.map((step) => (
-          <Row key={step.id} step={step} longest={longest} clock={clock} wrap={wrap} />
+          <Row key={step.id} step={step} longest={longest} clock={clock} day={day} wrap={wrap} />
         ))}
       </ol>
       <Facts
         steps={steps}
         clock={clock}
+        day={day}
         caption={scaled ? `${label}. ${t(scaleKey, longest)}` : label}
       />
     </div>
@@ -126,11 +141,13 @@ function Row({
   step,
   longest,
   clock,
+  day,
   wrap,
 }: {
   step: StepRailRow
   longest: number
   clock: Intl.DateTimeFormatOptions | undefined
+  day: boolean
   wrap: boolean
 }): ReactElement {
   const f = useFormat()
@@ -187,7 +204,7 @@ function Row({
           data-slot="step-rail-time"
           className="shrink-0 text-xs tabular-nums text-muted-foreground"
         >
-          {isInstant(at) ? f.time(at, clock) : '—'}
+          {isInstant(at) ? stampText(f, at, { day, clock }) : '—'}
         </span>
       </div>
       {step.detail !== undefined && (
@@ -207,10 +224,12 @@ function Facts({
   steps,
   caption,
   clock,
+  day,
 }: {
   steps: readonly StepRailRow[]
   caption: string
   clock: Intl.DateTimeFormatOptions | undefined
+  day: boolean
 }): ReactElement {
   const f = useFormat()
   const t = useMessages(lists)
@@ -241,7 +260,11 @@ function Facts({
                   {hasDuration(step.durationMs) ? t('lists.stepDuration', step.durationMs) : ''}
                 </td>
                 <td>
-                  {valid ? <time dateTime={at.toISOString()}>{f.time(at, clock)}</time> : '—'}
+                  {valid ? (
+                    <time dateTime={at.toISOString()}>{stampText(f, at, { day, clock })}</time>
+                  ) : (
+                    '—'
+                  )}
                 </td>
                 {detailed && <td>{step.detail ?? ''}</td>}
               </tr>

@@ -45,6 +45,18 @@ describe('StepRail', () => {
     )
   })
 
+  test('writes the day before the time only when asked', () => {
+    const time = (container: HTMLElement): string | null | undefined =>
+      container.querySelector('[data-slot="step-rail-time"]')?.textContent
+    const dayTime = `${createFormat().date(AT, 'day')} ${createFormat().time(AT)}`
+    cleanup()
+    expect(time(draw({ day: true }).container)).toBe(dayTime)
+    const table = draw({ day: true }).container.querySelector('[data-slot="step-rail-table"] time')
+    expect(table?.textContent).toBe(dayTime)
+    cleanup()
+    expect(time(draw().container)).toBe(createFormat().time(AT))
+  })
+
   test('a failed step takes the bad ink on its words and detail', () => {
     const { container } = draw()
     const part = (id: string, slot: string): string =>
