@@ -120,7 +120,8 @@ export interface Format {
   dateTime(v: Date | number, style?: 'short' | 'long', o?: Intl.DateTimeFormatOptions): string
   time(v: Date | number, o?: Intl.DateTimeFormatOptions): string // clock forms argo's 12 unexpressible sites need (guardrails S9)
   year(v: Date | number): number // the calendar year in the format's zone
-  relative(v: Date | number, now?: Date | number): string // tests pass `now`; no wall clock
+  bytes(n: number): string // steps of 1024, B to TB
+  relative(v: Date | number, now?: Date | number, o?: { style?: 'long' | 'compact' }): string // tests pass `now`; no wall clock
   duration(ms: number): string
   plural(n: number): Intl.LDMLPluralRule
 }
