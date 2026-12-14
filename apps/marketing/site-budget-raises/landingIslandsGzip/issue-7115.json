@@ -1,0 +1,4 @@
+{
+  "by": 130,
+  "reason": "persisted's `legacy` option (Issue 7115) sits in the shared runtime every island chart and table loads."
+}
