@@ -511,11 +511,38 @@ function bandSchemes(): Record<'both' | 'light' | 'dark', string> {
   return side
 }
 
+const meshLight = (at: string, size: string, token: string, share: number): string =>
+  `    radial-gradient(\n      ${size} at ${at},\n      color-mix(in srgb, var(--basalt-${token}) ${share}%, transparent),\n      transparent 70%\n    )`
+const MESH_X = 'var(--basalt-mesh-x, 20%)'
+const MESH_Y = 'var(--basalt-mesh-y, 10%)'
+
+/* The kit's mesh, drawn by `mesh-field` and by the band's `mesh` backdrop, each at its own shares. */
+const meshLights = (first: number, second: number, third: number): string =>
+  [
+    meshLight(`${MESH_X} ${MESH_Y}`, '60% 70%', 'brand-fill', first),
+    meshLight(`calc(100% - ${MESH_X}) calc(${MESH_Y} * 2)`, '50% 60%', 'ink', second),
+    meshLight(`calc(50% + ${MESH_X}) calc(70% - ${MESH_Y})`, '55% 65%', 'brand-fill', third),
+  ].join(',\n')
+const MESH_FEATURE = '(color: color-mix(in srgb, black, white))'
+const MESH_DRIFT =
+  'animation: basalt-mesh calc(var(--basalt-dur-slow) * 150) var(--basalt-ease) infinite alternate;\n'
+
+/*
+ * Fades on every side from the top edge, gone before the bottom one. The ellipse alone is still faint
+ * at the two top corners, so the lines also stop one step short of each side.
+ */
+const BAND_FADE =
+  '    inset-inline: calc(var(--basalt-space) * 6);\n' +
+  '    mask: radial-gradient(ellipse 70% 90% at 50% 0%, black, transparent 80%);\n'
+
 const BAND_PATTERNS = {
-  grid: `    background-image:\n      linear-gradient(to right, var(--basalt-grid) 1px, transparent 1px),\n      linear-gradient(var(--basalt-grid) 1px, transparent 1px);\n    background-size: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 12);\n    mask: linear-gradient(black, transparent 70%);\n`,
-  dots: `    background-image: radial-gradient(circle, var(--basalt-dim-bar) 1px, transparent 1.5px);\n    background-size: calc(var(--basalt-space) * 5) calc(var(--basalt-space) * 5);\n    mask: linear-gradient(black, transparent 70%);\n`,
+  grid: `    background-image:\n      linear-gradient(to right, var(--basalt-grid) 1px, transparent 1px),\n      linear-gradient(var(--basalt-grid) 1px, transparent 1px);\n    background-size: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 12);\n${BAND_FADE}`,
+  dots: `    background-image: radial-gradient(circle, var(--basalt-dim-bar) 1px, transparent 1.5px);\n    background-size: calc(var(--basalt-space) * 5) calc(var(--basalt-space) * 5);\n${BAND_FADE}`,
   // Under the faint ink 4.5:1 holds up to this share (`static-band.layout.test.ts`).
   field: `    background-image: linear-gradient(\n      transparent 30%,\n      color-mix(in srgb, var(--basalt-brand-fill) 7%, transparent)\n    );\n`,
+  // Under the faint ink 4.5:1 holds up to these shares. Masked, not faded to a color, so it ends on
+  // whatever surface the tone sets.
+  mesh: `    background-image:\n  ${meshLights(7, 2, 4).replaceAll('\n', '\n  ')};\n    mask: linear-gradient(black 55%, transparent);\n`,
 } as const
 
 /**
@@ -563,6 +590,9 @@ function siteBand(): string {
     Object.entries(BAND_PATTERNS)
       .map(([name, body]) => `  &[data-backdrop='${name}']::before {\n${body}  }\n`)
       .join('') +
+    // A dark `raised` surface leaves the faint ink little room over 4.5:1.
+    "  &[data-backdrop='mesh'][data-tone='raised']::before {\n    opacity: 0.5;\n  }\n" +
+    motionGuard(MESH_FEATURE, `&[data-backdrop='mesh']::before {\n  ${MESH_DRIFT}}\n`) +
     '  @media print, (forced-colors: active) {\n    &::before {\n      display: none;\n    }\n  }\n' +
     '  @media screen {\n' +
     `    ${inverted}, ${night} {\n    color-scheme: dark;\n${scheme.both}${scheme.dark}    }\n` +
@@ -837,24 +867,12 @@ const borderBeamHoverUtility =
   ) +
   '}\n'
 
-const meshLight = (at: string, size: string, token: string, share: number): string =>
-  `    radial-gradient(\n      ${size} at ${at},\n      color-mix(in srgb, var(--basalt-${token}) ${share}%, transparent),\n      transparent 70%\n    )`
-const MESH_X = 'var(--basalt-mesh-x, 20%)'
-const MESH_Y = 'var(--basalt-mesh-y, 10%)'
-
 /* The fade to the surface is a layer over the lights: a mask would take the text on the field with it. */
 const meshFieldUtility =
   '@utility mesh-field {\n  background-image:\n    linear-gradient(transparent 55%, var(--basalt-surface)),\n' +
-  [
-    meshLight(`${MESH_X} ${MESH_Y}`, '60% 70%', 'brand-fill', 18),
-    meshLight(`calc(100% - ${MESH_X}) calc(${MESH_Y} * 2)`, '50% 60%', 'ink', 6),
-    meshLight(`calc(50% + ${MESH_X}) calc(70% - ${MESH_Y})`, '55% 65%', 'brand-fill', 10),
-  ].join(',\n') +
+  meshLights(18, 6, 10) +
   ';\n' +
-  motionGuard(
-    '(color: color-mix(in srgb, black, white))',
-    'animation: basalt-mesh calc(var(--basalt-dur-slow) * 150) var(--basalt-ease) infinite alternate;\n',
-  ) +
+  motionGuard(MESH_FEATURE, MESH_DRIFT) +
   '}\n'
 
 /** A child's place on the scroll timeline: later siblings start later, the ninth and on with the eighth. */

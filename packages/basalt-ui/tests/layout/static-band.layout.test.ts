@@ -59,11 +59,12 @@ type Page = Awaited<ReturnType<typeof openDocument>>
 type Reading = { where: string; ratio: number }
 
 /**
- * Each text's contrast against what is painted behind it: the backgrounds from the root down, and
- * under a `field` the tint at its strongest. A 1px grid or dot line is no text background.
+ * Each text's contrast against what is painted behind it: the backgrounds from the root down, under a
+ * `field` the tint at its strongest, and under a `mesh` the darkest and the lightest pixel it paints
+ * anywhere. A 1px grid or dot line is no text background.
  */
-const readings = (page: Page): Promise<Reading[]> =>
-  page.raw.evaluate(() => {
+const readings = (page: Page, grounds: Record<string, string[]> = {}): Promise<Reading[]> =>
+  page.raw.evaluate((painted) => {
     const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
     const paint = (colors: readonly string[]): number => {
       for (const color of colors) {
@@ -85,22 +86,115 @@ const readings = (page: Page): Promise<Reading[]> =>
               ?.at(-1)
           : undefined
       for (const text of band.querySelectorAll<HTMLElement>('h1, p, a')) {
-        const behind: string[] = []
+        // The backgrounds up to the band are under its backdrop, the content's are over it.
+        const under: string[] = []
+        const over: string[] = []
+        let layer = over
         for (let el: HTMLElement | null = text; el !== null; el = el.parentElement) {
-          behind.unshift(getComputedStyle(el).backgroundColor)
-          if (el === band && tint !== undefined) behind.splice(1, 0, tint)
+          if (el === band) layer = under
+          layer.unshift(getComputedStyle(el).backgroundColor)
         }
-        const back = paint(['white', ...behind])
-        const ink = paint(['white', ...behind, getComputedStyle(text).color])
-        const [high, low] = ink > back ? [ink, back] : [back, ink]
-        found.push({
-          where: `${band.id} ${text.textContent}`,
-          ratio: (high + 0.05) / (low + 0.05),
+        const ratios = (painted[band.id] ?? [tint ?? 'transparent']).map((ground) => {
+          const stack = ['white', ...under, ground, ...over]
+          const back = paint(stack)
+          const ink = paint([...stack, getComputedStyle(text).color])
+          const [high, low] = ink > back ? [ink, back] : [back, ink]
+          return (high + 0.05) / (low + 0.05)
         })
+        found.push({ where: `${band.id} ${text.textContent}`, ratio: Math.min(...ratios) })
       }
     }
     return found
+  }, grounds)
+
+/**
+ * What a band's picture holds: the furthest any channel is from its surface color (over the whole
+ * band, over its last pixel row and over the 24px at both sides), and its darkest and lightest pixel.
+ * Hide the content first, so every pixel is backdrop.
+ */
+const picture = async (
+  page: Page,
+  id: string,
+): Promise<{ anywhere: number; lastRow: number; sides: number; extremes: string[] }> => {
+  const band = page.raw.locator(`#${id}`)
+  // Whole pixels inside the band: a fraction of a row would show the next band's color.
+  const clip = await band.evaluate((el) => {
+    const box = el.getBoundingClientRect()
+    const x = Math.ceil(box.left)
+    const y = Math.ceil(box.top + window.scrollY)
+    return {
+      x,
+      y,
+      width: Math.floor(box.right) - x,
+      height: Math.floor(box.bottom + window.scrollY) - y,
+    }
   })
+  const png = (await page.raw.screenshot({ clip, fullPage: true, scale: 'css' })).toString('base64')
+  return band.evaluate(async (el, data) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${data}`
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = image.width
+    canvas.height = image.height
+    const context = canvas.getContext('2d', { willReadFrequently: true })!
+    context.fillStyle = getComputedStyle(el).backgroundColor
+    context.fillRect(0, 0, 1, 1)
+    const surface = context.getImageData(0, 0, 1, 1).data
+    context.drawImage(image, 0, 0)
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
+    const away = { anywhere: 0, lastRow: 0, sides: 0 }
+    let darkest = { sum: Infinity, at: 0 }
+    let lightest = { sum: -Infinity, at: 0 }
+    for (let y = 0; y < canvas.height; y++) {
+      for (let x = 0; x < canvas.width; x++) {
+        const i = (y * canvas.width + x) * 4
+        const sum = 0.2126 * pixels[i]! + 0.7152 * pixels[i + 1]! + 0.0722 * pixels[i + 2]!
+        if (sum < darkest.sum) darkest = { sum, at: i }
+        if (sum > lightest.sum) lightest = { sum, at: i }
+        const off = Math.max(
+          Math.abs(pixels[i]! - surface[0]!),
+          Math.abs(pixels[i + 1]! - surface[1]!),
+          Math.abs(pixels[i + 2]! - surface[2]!),
+        )
+        away.anywhere = Math.max(away.anywhere, off)
+        if (y === canvas.height - 1) away.lastRow = Math.max(away.lastRow, off)
+        if (x < 24 || x >= canvas.width - 24) away.sides = Math.max(away.sides, off)
+      }
+    }
+    const extremes = [darkest.at, lightest.at].map(
+      (i) => `rgb(${pixels[i]} ${pixels[i + 1]} ${pixels[i + 2]})`,
+    )
+    return { ...away, extremes }
+  }, png)
+}
+
+const hideContent = (page: Page): Promise<unknown> =>
+  page.raw.addStyleTag({ content: '[data-slot="site-band"] > * { visibility: hidden }' })
+
+/** The darkest and the lightest pixel each `mesh` band paints over its drift, by band id. */
+const meshGrounds = async (page: Page): Promise<Record<string, string[]>> => {
+  await hideContent(page)
+  const ids = await page.raw.$$eval('[data-backdrop="mesh"]', (bands) => bands.map((el) => el.id))
+  const grounds: Record<string, string[]> = {}
+  for (const id of ids) {
+    grounds[id] = []
+    for (const at of [0, 30_000, 60_000]) {
+      const drifting = await page.raw.locator(`#${id}`).evaluate((el, time) => {
+        const animations = el.getAnimations({ subtree: true })
+        for (const animation of animations) {
+          animation.pause()
+          animation.currentTime = time
+        }
+        return animations.length
+      }, at)
+      // The lights drift where motion is allowed.
+      expect(drifting, id).toBe(1)
+      grounds[id].push(...(await picture(page, id)).extremes)
+    }
+  }
+  return grounds
+}
 
 const canvasOf = (page: Page, id: string): Promise<string> =>
   page.raw.$eval(`#${id}`, (el) => getComputedStyle(el).backgroundColor)
@@ -125,9 +219,16 @@ layout('static band', () => {
       const page = await openDocument(doc(theme), DESKTOP_1440, { reducedMotion: 'reduce' })
       await page.raw.emulateMedia({ colorScheme: scheme })
       await page.settle()
-      const all = await readings(page)
-      // 20 hero bands, each: title, description, two actions, brand ink, a primary pair, four inks and a card line.
-      expect(all).toHaveLength(20 * 11)
+      const moving = await openDocument(doc(theme), DESKTOP_1440, {
+        reducedMotion: 'no-preference',
+      })
+      await moving.raw.emulateMedia({ colorScheme: scheme })
+      await moving.settle()
+      const grounds = await meshGrounds(moving)
+      expect(Object.keys(grounds)).toHaveLength(5)
+      const all = await readings(page, grounds)
+      // 25 hero bands, each: title, description, two actions, brand ink, a primary pair, four inks and a card line.
+      expect(all).toHaveLength(25 * 11)
       expect(
         all.filter((r) => r.ratio < 4.5).map((r) => `${name} ${r.where} ${r.ratio.toFixed(2)}`),
       ).toEqual([])
@@ -183,6 +284,25 @@ layout('static band', () => {
           Number.parseFloat(getComputedStyle(screen).paddingTop),
         ),
       ).toBe(24)
+    }
+  })
+
+  test('grid, dots and mesh end on the surface at the bottom edge, and no line reaches a side', async () => {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const viewport of [PHONE, DESKTOP_1440]) {
+        const page = await openDocument(doc(theme), viewport, { reducedMotion: 'reduce' })
+        // The backdrop alone: the content is no pattern pixel.
+        await hideContent(page)
+        await page.settle()
+        for (const backdrop of ['grid', 'dots', 'mesh'] as const) {
+          const away = await picture(page, `raised-${backdrop}`)
+          const where = `${theme} ${viewport.width} ${backdrop}`
+          // The backdrop is drawn at all, so the two edges below are not empty by default.
+          expect(away.anywhere, where).toBeGreaterThan(2)
+          expect(away.lastRow, `${where} bottom row`).toBeLessThanOrEqual(2)
+          if (backdrop !== 'mesh') expect(away.sides, `${where} sides`).toBe(0)
+        }
+      }
     }
   })
 

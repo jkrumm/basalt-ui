@@ -620,18 +620,49 @@
       linear-gradient(to right, var(--basalt-grid) 1px, transparent 1px),
       linear-gradient(var(--basalt-grid) 1px, transparent 1px);
     background-size: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 12);
-    mask: linear-gradient(black, transparent 70%);
+    inset-inline: calc(var(--basalt-space) * 6);
+    mask: radial-gradient(ellipse 70% 90% at 50% 0%, black, transparent 80%);
   }
   &[data-backdrop='dots']::before {
     background-image: radial-gradient(circle, var(--basalt-dim-bar) 1px, transparent 1.5px);
     background-size: calc(var(--basalt-space) * 5) calc(var(--basalt-space) * 5);
-    mask: linear-gradient(black, transparent 70%);
+    inset-inline: calc(var(--basalt-space) * 6);
+    mask: radial-gradient(ellipse 70% 90% at 50% 0%, black, transparent 80%);
   }
   &[data-backdrop='field']::before {
     background-image: linear-gradient(
       transparent 30%,
       color-mix(in srgb, var(--basalt-brand-fill) 7%, transparent)
     );
+  }
+  &[data-backdrop='mesh']::before {
+    background-image:
+      radial-gradient(
+        60% 70% at var(--basalt-mesh-x, 20%) var(--basalt-mesh-y, 10%),
+        color-mix(in srgb, var(--basalt-brand-fill) 7%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        50% 60% at calc(100% - var(--basalt-mesh-x, 20%)) calc(var(--basalt-mesh-y, 10%) * 2),
+        color-mix(in srgb, var(--basalt-ink) 2%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        55% 65% at calc(50% + var(--basalt-mesh-x, 20%)) calc(70% - var(--basalt-mesh-y, 10%)),
+        color-mix(in srgb, var(--basalt-brand-fill) 4%, transparent),
+        transparent 70%
+      );
+    mask: linear-gradient(black 55%, transparent);
+  }
+  &[data-backdrop='mesh'][data-tone='raised']::before {
+    opacity: 0.5;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (color: color-mix(in srgb, black, white)) {
+      &[data-backdrop='mesh']::before {
+        animation: basalt-mesh calc(var(--basalt-dur-slow) * 150) var(--basalt-ease) infinite alternate;
+      }
+    }
   }
   @media print, (forced-colors: active) {
     &::before {
