@@ -680,6 +680,38 @@ describe('exit 1 on a bad invocation', () => {
   })
 })
 
+describe('a mixed workspace', () => {
+  const SITE_PEER = { id: 'peer-site', kind: 'manual', from: 'peer:astro', profiles: ['site'] }
+  const pkg = (): string => pkgWith({ 'areas/a.json': rowsFile({ rows: [SITE_PEER] }) })
+  const manifest = (roots: Record<string, string>) => ({ format: 1, profile: 'app', roots })
+  const workspace = (files: Record<string, unknown>): string =>
+    tree(tmp(), {
+      'src/a.ts': 'export {}\n',
+      'apps/site/package.json': '{\n  "dependencies": {\n    "astro": "7.4.13"\n  }\n}\n',
+      'apps/site/src/b.ts': 'export {}\n',
+      ...files,
+    })
+  const ids = (app: string): string[] =>
+    json(app, pkg(), ['--from', '2.29.0', '--profile', 'app']).report.rows.map((r) => r.id)
+
+  it('lists the rows of a site root under --profile app, at the install and inside the package', () => {
+    const app = workspace({
+      '.basalt/manifest.json': manifest({ src: 'app', 'apps/site/src': 'site' }),
+    })
+    expect(ids(app)).toEqual(['peer-site'])
+    expect(ids(join(app, 'apps/site'))).toEqual(['peer-site'])
+  })
+
+  it('reads an install a package below holds', () => {
+    const app = workspace({ 'apps/site/.basalt/manifest.json': manifest({ src: 'site' }) })
+    expect(ids(app)).toEqual(['peer-site'])
+  })
+
+  it('leaves them out where no manifest declares a site', () => {
+    expect(ids(workspace({ '.basalt/manifest.json': manifest({ src: 'app' }) }))).toEqual([])
+  })
+})
+
 describe('dispatch', () => {
   it('run() routes migrate here, not to the "not implemented" stub', () => {
     const app = tree(tmp(), { 'a.ts': 'export {}\n' })

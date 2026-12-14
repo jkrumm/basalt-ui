@@ -1,0 +1,5 @@
+{
+  "by": 45,
+  "consumer": "free-planning-poker's mixed app and site workspace: `migrate` selects rows for every profile the manifests declare (cli/migrate/index.ts presentProfiles, cli/manifest.ts profilesAt), so the site rows are not missed under --profile app (Issue 7110)",
+  "repo": "free-planning-poker"
+}

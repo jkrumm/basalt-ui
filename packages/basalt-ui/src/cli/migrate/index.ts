@@ -10,7 +10,11 @@
  *
  * `--json` shape: `MigrateReport` below, `schema: 1`. Changing a field name is a schema bump.
  */
+import { dirname, join, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
+
+import { findManifestAbove } from '../install-root'
+import { profilesAt, readManifest } from '../manifest'
 
 import { findCommand, findFile, findText, takeCensus } from './census'
 import { BRIDGE_IMPORT, lostClasses } from './lost-classes'
@@ -65,6 +69,8 @@ export interface MigrateReport {
   schema: 1
   from: string
   profile: Profile
+  /** The profiles rows were selected for: `--profile` and every one a manifest here declares. */
+  profiles: Profile[]
   /** Number of ts, tsx, astro and css files scanned (never 0: that is an error). */
   scanned: number
   /** Rows files holding at least one entry newer than `--from`. */
@@ -95,8 +101,28 @@ export interface MigrateReport {
 
 const isBasalt = (key: string): boolean => /^basalt-ui(?:[/#]|$)/.test(key)
 
-function rowApplies(profile: Profile, profiles: readonly string[] | undefined): boolean {
-  return profiles === undefined || profiles.includes(profile)
+function rowApplies(present: readonly Profile[], profiles: readonly string[] | undefined): boolean {
+  return profiles === undefined || present.some((p) => profiles.includes(p))
+}
+
+/**
+ * `--profile` and every profile a manifest declares for the scanned tree: the roots of the install at
+ * or above `cwd`, and of each install a package below it holds. A mixed workspace gets the rows of all
+ * of them in one run; a manifest this version cannot read adds none.
+ */
+function presentProfiles(profile: Profile, cwd: string, census: Census): Profile[] {
+  const present = new Set<Profile>([profile])
+  const add = (dir: string, scope: string): void => {
+    const read = readManifest(dir)
+    if (read === null || 'error' in read) return
+    for (const p of profilesAt(read.manifest, scope)) present.add(p)
+  }
+  const install = readManifest(cwd) === null ? findManifestAbove(cwd) : resolve(cwd)
+  if (install !== null) add(install, relative(install, resolve(cwd)).split(sep).join('/'))
+  for (const file of census.config.keys()) {
+    if (file.endsWith('/package.json')) add(join(cwd, dirname(file)), '')
+  }
+  return PROFILES.filter((p) => present.has(p))
 }
 
 const escapeRe = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -193,9 +219,10 @@ export function buildReport(input: ReportInput, cwd: string, pkgRoot: string): M
       `scanned 0 files under ${cwd} (looked for ts, tsx, astro and css); run it in the app directory.`,
     )
   }
+  const profiles = presentProfiles(input.profile, cwd, census)
   // Every version's entries decide which keys and symbols are mapped; the newer ones are the worklist.
   const known = loadMigrationFiles(pkgRoot).filter(
-    (f) => rowApplies(input.profile, f.profiles) && inRange(f, input.from),
+    (f) => rowApplies(profiles, f.profiles) && inRange(f, input.from),
   )
   const files: MigrationFile[] = newerFiles(known, input.from)
   const knownRows = known.flatMap((f) => f.rows)
@@ -209,7 +236,7 @@ export function buildReport(input: ReportInput, cwd: string, pkgRoot: string): M
 
   const rows: ReportRow[] = []
   for (const row of allRows) {
-    if (!rowApplies(input.profile, row.profiles)) continue
+    if (!rowApplies(profiles, row.profiles)) continue
     const { at, removed } = matchRow(row, census)
     if (at.length === 0) continue
     rows.push({ ...row, at })
@@ -274,12 +301,15 @@ export function buildReport(input: ReportInput, cwd: string, pkgRoot: string): M
     .map(([symbol, at]) => ({ symbol, at }))
     .toSorted((a, b) => a.symbol.localeCompare(b.symbol))
   // A tokens app keeps its own Tailwind theme, or has none.
-  const classes = input.profile === 'tokens' ? { lost: [], moved: [] } : lostClasses(census)
+  const classes = profiles.every((p) => p === 'tokens')
+    ? { lost: [], moved: [] }
+    : lostClasses(census)
 
   return {
     schema: 1,
     from: input.from,
     profile: input.profile,
+    profiles,
     scanned: census.files.length,
     sources: files.map((f) => f.source),
     rows,
@@ -328,8 +358,10 @@ function classLines(report: MigrateReport): string[] {
 }
 
 function formatReport(report: MigrateReport): string {
+  const others = report.profiles.filter((p) => p !== report.profile)
+  const also = others.length === 0 ? '' : ` (and ${others.join(', ')} from the manifest)`
   const lines = [
-    `basalt-ui migrate: from ${report.from}, profile ${report.profile}: ${report.scanned} files scanned, ${report.rows.length} rows apply`,
+    `basalt-ui migrate: from ${report.from}, profile ${report.profile}${also}: ${report.scanned} files scanned, ${report.rows.length} rows apply`,
   ]
   for (const row of report.rows) {
     lines.push(
