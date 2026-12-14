@@ -1240,8 +1240,8 @@ function TreeRow<T extends { id: string }>({
           aria-hidden="true"
           className={cn(
             'inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground',
-            // Above the row's link, with room at its sides: a miss would navigate.
-            linked && folder && 'relative z-1 after:absolute after:-inset-x-1 after:inset-y-0',
+            // Above the row's link, with a 24 px target that stays inside the row.
+            linked && folder && 'relative z-1 after:absolute after:-inset-1',
           )}
           // A click on the chevron opens or closes and never makes the node active; the keyboard has the arrows.
           onClick={(event) => {
