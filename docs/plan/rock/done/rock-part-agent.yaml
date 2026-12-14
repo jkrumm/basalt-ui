@@ -1,10 +1,12 @@
-title: "SiteTrace: a static trace waterfall that renders an agent run (model calls, tool calls, subagents, waits) with timing bars, durations and failed spans, with no client script"
+title: 'SiteTrace: a static trace waterfall that renders an agent run (model calls, tool calls, subagents, waits) with timing bars, durations and failed spans, with no client script'
 kind: feature
 seat:
   role: lead
   moveUp: true
 repo: basalt-ui
 prio: 20
+issue: 7181
+outcome: done
 facts:
   why: |-
     "Way too few beautiful UI renderings for a UI library" and basalt-ui.com is "the UI framework for agents" (the owner, 2026-12-14); agent-run renderings are a beyond-the-verdict decision: "agent-run renderings as parts" (the owner, 2026-12-14). The libraries memo found kobra's Trace Waterfall and affectUI's Agent Flame Graph as the pattern, in single-file CSS (memo-libs.md). basalt has `SiteTranscript` (packages/basalt-ui/src/static/transcript.tsx), a terminal run, and the chart `Waterfall` (an app island), but no static part that draws spans on a time axis.
