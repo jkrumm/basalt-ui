@@ -1,10 +1,12 @@
-title: "One code highlighter, step one: basaltShiki writes line highlight, diff lines and a file-tab or terminal variant on every fence, under both Astro Markdown processors"
+title: 'One code highlighter, step one: basaltShiki writes line highlight, diff lines and a file-tab or terminal variant on every fence, under both Astro Markdown processors'
 kind: feature
 seat:
   role: lead
   moveUp: true
 repo: basalt-ui
 prio: 55
+issue: 7182
+outcome: done
 facts:
   why: |-
     The owner called the guide code block "the worst I've ever seen" (the owner, 2026-12-14). Two highlighters run on basalt-ui.com: Starlight's Expressive Code frames every fence and the site's `pre` override wraps it again (packages/basalt-ui/src/static/mdx.tsx:120-126; memo-docs.md "Guide code block"). The fix is one highlighter: `basaltShiki` with `SiteCodeBlock`, as FPP does (free-planning-poker apps/site/astro.config.ts:38).
