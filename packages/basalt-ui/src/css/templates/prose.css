@@ -181,19 +181,21 @@
     cursor: pointer;
     font-weight: var(--basalt-weight-medium);
   }
-  /* basaltShiki writes --shiki-light and --shiki-dark on each token; the scheme picks one. */
+  /* basaltShiki writes --shiki-light and --shiki-dark on each token; the scheme picks one as
+     --shiki-now, so a marked line below can mix whichever it is. */
   :where(.basalt-prose .astro-code, .basalt-prose .astro-code span) {
-    color: var(--shiki-light);
+    --shiki-now: var(--shiki-light);
+    color: var(--shiki-now);
   }
   /* stylelint-disable-next-line selector-disallowed-list -- this sheet is where a color scheme is switched for a library's own palette */
   :where([data-theme='dark'] .astro-code, [data-theme='dark'] .astro-code span) {
-    color: var(--shiki-dark);
+    --shiki-now: var(--shiki-dark);
   }
   /* stylelint-disable-next-line media-feature-name-disallowed-list -- Shiki ships two palettes, and the system scheme picks one until the page sets a theme */
   @media (prefers-color-scheme: dark) {
     /* stylelint-disable-next-line selector-disallowed-list -- this sheet is where a color scheme is switched for a library's own palette */
     :where(:root:not([data-theme]) .astro-code, :root:not([data-theme]) .astro-code span) {
-      color: var(--shiki-dark);
+      --shiki-now: var(--shiki-dark);
     }
   }
   /* Last, so it outranks the element margins above (every rule here is zero-specificity). */

@@ -27,6 +27,16 @@ export const CODE_FRAME = [
 export const CODE_CAPTION = 'px-4 pt-2 pe-12 font-mono text-xs text-muted-foreground'
 
 /**
+ * The bar of a `file` or `terminal` code block: the tab or mark at its start, the copy button at its
+ * end. It is the figure's `figcaption`, so `m-0` drops the margin prose gives a caption.
+ */
+export const CODE_BAR =
+  'm-0 flex items-center gap-2 rounded-t-inset border-b border-border bg-card ps-4 pe-1 font-mono text-xs text-muted-foreground'
+
+/** The file name in a bar, with the tab's line under its text, on the bar's bottom border. */
+export const CODE_TAB = '-mb-px min-w-0 truncate border-b-2 border-brand py-3 text-foreground'
+
+/**
  * A labelled copy button under a code block: the filled action's size and type. Its two spans swap
  * on `data-copied`, as the icon button's do.
  */
@@ -35,3 +45,7 @@ export const ACTION_BUTTON =
 
 export const COPY_BUTTON =
   'focus-ring absolute end-2 top-2 inline-flex size-8 items-center justify-center rounded-ctrl bg-card text-muted-foreground shadow-raised transition-opacity hover:text-foreground pointer-fine:opacity-0 pointer-fine:group-focus-within/code:opacity-100 pointer-fine:group-hover/code:opacity-100 data-copied:opacity-100 [&[data-copied]>[data-glyph=copy]]:hidden [&:not([data-copied])>[data-glyph=check]]:hidden'
+
+/** The copy button at the end of a bar: always visible, and flat, since the bar is its surface. */
+export const COPY_BAR_BUTTON =
+  'focus-ring my-1 ms-auto inline-flex size-8 shrink-0 items-center justify-center rounded-ctrl text-muted-foreground hover:text-foreground [&[data-copied]>[data-glyph=copy]]:hidden [&:not([data-copied])>[data-glyph=check]]:hidden'
