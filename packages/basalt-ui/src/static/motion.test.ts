@@ -23,6 +23,12 @@ const CLASSES = [
   'animate-enter-overlay',
   'animate-enter-item',
   'animate-enter-card',
+  'border-beam',
+  'border-beam-hover',
+  'mesh-field',
+  'scroll-stagger',
+  'mark-fade',
+  'mark-hatch',
 ]
 
 const built = await (async () => {
@@ -105,8 +111,8 @@ const hides = ({ prop, value }: Declaration): boolean =>
 const noPreference = (path: readonly string[]): boolean =>
   path.some((p) => p.startsWith('@media') && p.includes('prefers-reduced-motion: no-preference'))
 const supported = (path: readonly string[]): boolean => path.some((p) => p.startsWith('@supports'))
-const UTILITY = /\.(reveal|count-up|marquee)\b/
-const MOTION_FRAMES = /^basalt-(enter-|count|marquee)/
+const UTILITY = /\.(reveal|count-up|marquee|border-beam|mesh-field|scroll-stagger)\b/
+const MOTION_FRAMES = /^basalt-(enter-|count|marquee|beam|mesh)/
 
 /** What would show a hidden or half-built page to a browser that runs no motion. */
 function violations(css: string): string[] {
@@ -126,7 +132,9 @@ function violations(css: string): string[] {
     if (path.some((p) => UTILITY.test(p))) {
       // The copy of a marquee group is no content: without motion it is gone.
       const copy = path.some((p) => p.endsWith("[aria-hidden='true']")) && value === 'none'
-      if (!guarded && !copy && (hides(declaration) || /^animation(-name)?$/.test(prop))) {
+      // The hover ring is ornament, not content: without motion it still shows only on hover and focus.
+      const ring = prop === 'opacity' && path.some((p) => p.includes('.border-beam-hover'))
+      if (!guarded && !copy && !ring && (hides(declaration) || /^animation(-name)?$/.test(prop))) {
         report(path, line)
       }
     }
@@ -147,6 +155,10 @@ describe('the static motion utilities', () => {
     expect(built).toContain('animation-timeline: view()')
     expect(built).toContain('animation-range: entry 0% entry 35%')
     expect(built).toContain('sibling-index()')
+    // The effects' keyframes and the preset a staggered child enters with.
+    for (const name of ['beam', 'mesh', 'enter-item']) {
+      expect(built).toContain(`@keyframes basalt-${name} {`)
+    }
   })
 
   test('nothing hides or moves content outside the two guards', () => {
@@ -171,7 +183,12 @@ describe('the static motion utilities', () => {
       '@utility reveal',
       '@utility count-up',
       '@utility marquee',
+      '@utility border-beam',
+      '@utility mesh-field',
+      '@utility scroll-stagger',
+      '@utility mark-',
       '@view-transition',
+      '@property --basalt-beam-angle',
     ]) {
       expect(app).not.toContain(name)
     }

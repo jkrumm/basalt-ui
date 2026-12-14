@@ -1094,3 +1094,157 @@
     }
   }
 }
+@property --basalt-beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 30deg;
+}
+@property --basalt-mesh-x {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 20%;
+}
+@property --basalt-mesh-y {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 10%;
+}
+@utility border-beam {
+  :where(&) {
+    position: relative;
+    isolation: isolate;
+  }
+  @supports (mask-composite: exclude) {
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      padding: 1px;
+      border-radius: inherit;
+      pointer-events: none;
+      background: conic-gradient(
+        from var(--basalt-beam-angle, 30deg),
+        transparent 0 70%,
+        var(--basalt-beam-ink, var(--basalt-brand)) 86%,
+        transparent
+      );
+      mask:
+        linear-gradient(black 0 0) content-box exclude,
+        linear-gradient(black 0 0);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (mask-composite: exclude) {
+      &::before {
+        animation: basalt-beam calc(var(--basalt-dur-slow) * 20) linear infinite;
+      }
+    }
+  }
+}
+@utility border-beam-hover {
+  :where(&) {
+    position: relative;
+    isolation: isolate;
+  }
+  @supports (mask-composite: exclude) {
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      padding: 1px;
+      border-radius: inherit;
+      pointer-events: none;
+      background: conic-gradient(
+        from var(--basalt-beam-angle, 30deg),
+        transparent 0 70%,
+        var(--basalt-beam-ink, var(--basalt-brand)) 86%,
+        transparent
+      );
+      mask:
+        linear-gradient(black 0 0) content-box exclude,
+        linear-gradient(black 0 0);
+      opacity: 0;
+    }
+  }
+  &:hover::before,
+  &:focus-within::before {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (mask-composite: exclude) {
+      &::before {
+        animation: basalt-beam calc(var(--basalt-dur-slow) * 20) linear infinite paused;
+        transition: opacity var(--basalt-dur-fast) var(--basalt-ease);
+      }
+      &:hover::before,
+      &:focus-within::before {
+        animation-play-state: running;
+      }
+    }
+  }
+}
+@utility mesh-field {
+  background-image:
+    linear-gradient(transparent 55%, var(--basalt-surface)),
+    radial-gradient(
+      60% 70% at var(--basalt-mesh-x, 20%) var(--basalt-mesh-y, 10%),
+      color-mix(in srgb, var(--basalt-brand-fill) 18%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 60% at calc(100% - var(--basalt-mesh-x, 20%)) calc(var(--basalt-mesh-y, 10%) * 2),
+      color-mix(in srgb, var(--basalt-ink) 6%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 65% at calc(50% + var(--basalt-mesh-x, 20%)) calc(70% - var(--basalt-mesh-y, 10%)),
+      color-mix(in srgb, var(--basalt-brand-fill) 10%, transparent),
+      transparent 70%
+    );
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (color: color-mix(in srgb, black, white)) {
+      animation: basalt-mesh calc(var(--basalt-dur-slow) * 150) var(--basalt-ease) infinite alternate;
+    }
+  }
+}
+@utility scroll-stagger {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) and (width: calc(sibling-index() * 1px)) {
+      & > * {
+        animation: basalt-enter-item linear both;
+        animation-timeline: view();
+        animation-range:
+          entry calc(min(sibling-index(), 8) * 4%)
+          entry calc(30% + min(sibling-index(), 8) * 4%);
+      }
+    }
+  }
+}
+@utility mark-fade {
+  @supports (mask-image: linear-gradient(black, transparent)) {
+    mask-image: linear-gradient(to bottom, black, transparent);
+  }
+}
+@utility mark-hatch {
+  @supports (mask-image: linear-gradient(black, transparent)) {
+    mask-image: repeating-linear-gradient(135deg, black 0 2px, transparent 2px 5px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes basalt-beam {
+    from {
+      --basalt-beam-angle: 0deg;
+    }
+    to {
+      --basalt-beam-angle: 360deg;
+    }
+  }
+  @keyframes basalt-mesh {
+    to {
+      --basalt-mesh-x: 40%;
+      --basalt-mesh-y: 30%;
+    }
+  }
+}

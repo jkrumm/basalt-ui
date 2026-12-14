@@ -2,7 +2,8 @@
  * The static motion utilities in real Chrome. A page that uses every one of them is, with reduced
  * motion, the same at load and two seconds later; with motion it moves, ends on the real content, and
  * a same-origin navigation is a view transition. `data-motion="reduced"` stops it as the system
- * setting does.
+ * setting does. The effect kit on the same page: the beam turns only with motion, a staggered child
+ * ends opaque, a hatched SVG mark is cut into stripes and text on the mesh field stays readable.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
@@ -42,6 +43,10 @@ const BODY =
   `<div id="marquee" class="marquee">${group(false)}${group(true)}</div><a id="after" href="#">After</a>` +
   '<div style="height: 1200px"></div>' +
   '<section id="reveal" class="reveal" style="height: 200px">Below the fold</section>' +
+  '<div id="beam" class="border-beam rounded-card" style="height: 80px">Beam</div>' +
+  '<ul id="stagger-grid" class="scroll-stagger"><li>one</li><li>two</li><li>three</li></ul>' +
+  '<svg width="60" height="40"><rect id="hatch" class="mark-hatch" width="60" height="40" fill="black" /></svg>' +
+  '<div id="mesh" class="mesh-field" style="height: 400px"></div>' +
   '<div style="height: 1200px"></div></main><footer data-slot="site-footer">Footer</footer>'
 
 let css = ''
@@ -93,7 +98,137 @@ const finished = {
   clip: 'visible',
 }
 
+/** The beam's angle in two frames 500 ms apart, read off the ring itself. */
+const beamAngles = async (page: LayoutPage): Promise<[string, string]> => {
+  const angle = (): Promise<string> =>
+    page.raw.evaluate(() =>
+      getComputedStyle(document.querySelector('#beam')!, '::before').getPropertyValue(
+        '--basalt-beam-angle',
+      ),
+    )
+  const first = await angle()
+  await page.raw.waitForTimeout(500)
+  return [first, await angle()]
+}
+
+/**
+ * The lowest contrast of each text ink against any pixel of the mesh field, over its drift. The field
+ * holds no text here, so every pixel is a ground a glyph could sit on.
+ */
+const meshContrast = async (page: LayoutPage): Promise<Record<string, number>> => {
+  const mesh = page.raw.locator('#mesh')
+  await mesh.scrollIntoViewIfNeeded()
+  const lowest: Record<string, number> = { ink: 21, 'ink-muted': 21 }
+  for (const at of [0, 30_000, 60_000]) {
+    await mesh.evaluate((node, time) => {
+      for (const animation of node.getAnimations()) {
+        animation.pause()
+        animation.currentTime = time
+      }
+    }, at)
+    const png = (await mesh.screenshot()).toString('base64')
+    const ratios = await page.raw.evaluate(async (data) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${data}`
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = image.width
+      canvas.height = image.height
+      const context = canvas.getContext('2d', { willReadFrequently: true })!
+      context.drawImage(image, 0, 0)
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
+      const luminance = (r: number, g: number, b: number): number => {
+        const [x, y, z] = [r, g, b].map((v) =>
+          v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+        ) as [number, number, number]
+        return 0.2126 * x + 0.7152 * y + 0.0722 * z
+      }
+      const ground: number[] = []
+      for (let i = 0; i < pixels.length; i += 4) {
+        ground.push(luminance(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!))
+      }
+      const probe = document.createElement('canvas').getContext('2d')!
+      return ['ink', 'ink-muted'].map((name) => {
+        probe.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(
+          `--basalt-${name}`,
+        )
+        probe.fillRect(0, 0, 1, 1)
+        const [r, g, b] = probe.getImageData(0, 0, 1, 1).data
+        const text = luminance(r!, g!, b!)
+        let worst = 21
+        for (const value of ground) {
+          const [high, low] = text > value ? [text, value] : [value, text]
+          worst = Math.min(worst, (high + 0.05) / (low + 0.05))
+        }
+        return [name, worst] as const
+      })
+    }, png)
+    for (const [name, ratio] of ratios) lowest[name] = Math.min(lowest[name]!, ratio)
+  }
+  return lowest
+}
+
 layout('static motion', () => {
+  test('the beam turns with motion and stays still without', async () => {
+    const [first, second] = await beamAngles(await open('no-preference'))
+    expect(second).not.toBe(first)
+    for (const page of [await open('reduce'), await open('no-preference', true)]) {
+      expect(await beamAngles(page)).toEqual(['30deg', '30deg'])
+    }
+  })
+
+  test('every scroll-stagger child ends opaque once its container has passed through', async () => {
+    const page = await open('no-preference')
+    const opacities = (): Promise<string[]> =>
+      page.raw.evaluate(() =>
+        [...document.querySelectorAll('#stagger-grid > li')].map(
+          (node) => getComputedStyle(node).opacity,
+        ),
+      )
+    expect(await opacities()).toEqual(['0', '0', '0'])
+    await page.raw.evaluate(() =>
+      document.querySelector('#stagger-grid')!.scrollIntoView({ block: 'start' }),
+    )
+    await page.raw.waitForFunction(() =>
+      [...document.querySelectorAll('#stagger-grid > li')].every(
+        (node) => getComputedStyle(node).opacity === '1',
+      ),
+    )
+    expect(await opacities()).toEqual(['1', '1', '1'])
+  })
+
+  test('a hatched SVG mark is cut into stripes', async () => {
+    const page = await open('reduce')
+    const rect = page.raw.locator('#hatch')
+    await rect.scrollIntoViewIfNeeded()
+    const png = (await rect.screenshot()).toString('base64')
+    const shades = await page.raw.evaluate(async (data) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${data}`
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = image.width
+      canvas.height = image.height
+      const context = canvas.getContext('2d')!
+      context.drawImage(image, 0, 0)
+      const row = context.getImageData(0, Math.floor(image.height / 2), image.width, 1).data
+      return new Set(Array.from({ length: image.width }, (_, x) => row[x * 4]!)).size
+    }, png)
+    expect(shades).toBeGreaterThan(1)
+  })
+
+  test('text on the mesh field keeps 4.5:1 in both schemes', async () => {
+    for (const scheme of ['light', 'dark']) {
+      const page = await open('no-preference')
+      await page.raw.evaluate((theme) => {
+        document.documentElement.dataset['theme'] = theme
+      }, scheme)
+      const lowest = await meshContrast(page)
+      expect(lowest['ink'], `${scheme} ink`).toBeGreaterThanOrEqual(4.5)
+      expect(lowest['ink-muted'], `${scheme} muted ink`).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
   test('with reduced motion the page is identical at load and after two seconds', async () => {
     const page = await open('reduce')
     const first = await page.raw.screenshot({ fullPage: true })

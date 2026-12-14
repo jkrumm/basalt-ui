@@ -1,0 +1,5 @@
+kind: Added
+body: 'A CSS effect kit for pages that sell, in static.css only: border-beam, border-beam-hover, mesh-field, scroll-stagger, mark-fade and mark-hatch, still or finished without motion.'
+time: 2026-12-14T20:00:06.012959+01:00
+custom:
+    Issues: "7202"

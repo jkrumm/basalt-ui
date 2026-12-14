@@ -200,7 +200,7 @@ object prop: Astro hands that over as an Astro template and the build fails. Lab
 
 ## Motion
 
-Static pages move in CSS alone. Four classes of `static.css`; a class's rules reach the sheet when a
+Static pages move in CSS alone. Four motion classes of `static.css`; a class's rules reach the sheet when a
 page uses it, and the keyframes they share are in every sheet:
 
 | Class | What it does | What it takes |
@@ -219,6 +219,26 @@ page uses it, and the keyframes they share are in every sheet:
   screen readers and search; the running count has no thousands separator.
 - A link in a `marquee` copy takes `tabindex="-1"`, so the keyboard meets each link once. A copy with
   nothing to click may take `inert` instead.
+
+### Effects
+
+Six more classes of `static.css`, for a page that sells. Use them on landing, product, feature and
+campaign pages only; one effect per section; never on docs, guides, articles or legal pages. The app
+sheet (`tailwind.css`) carries none of them.
+
+| Class | What it does | What it takes |
+|-|-|-|
+| `border-beam` | a 1 px ring of light turns round the element, once every 8 s | a rounded, positioned-or-static element; `--basalt-beam-ink` sets the light's color, the brand ink by default |
+| `border-beam-hover` | the same ring, shown and turning only while the element is hovered or holds focus; the hover light of a bento tile | the same |
+| `mesh-field` | three soft lights drift behind the content over 60 s and fade to the surface at the bottom | a block with no background image of its own; text on it takes `text-foreground` or `text-muted-foreground` |
+| `scroll-stagger` | each child rises in as it scrolls into view, later siblings later | a container; no class on the children. It takes a browser with `sibling-index()` and scroll timelines |
+| `mark-fade` | the mark fades out toward its bottom | an HTML bar or SVG shape already filled with its series color |
+| `mark-hatch` | the mark is cut into diagonal stripes | the same |
+
+- What moves or waits sits inside the same two guards as the classes above: without motion the
+  `border-beam` ring stands still, `mesh-field` does not drift and every `scroll-stagger` child is
+  there. `border-beam-hover` still shows its ring on hover and focus, without fade or turn.
+- `mark-fade` and `mark-hatch` are masks, not motion, and add no color.
 
 ## Interactive parts in MDX
 
