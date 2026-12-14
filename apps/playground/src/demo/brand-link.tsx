@@ -25,9 +25,10 @@ export const siteAction: GlobalAction = {
   kind: 'custom',
   label: SITE,
   mobile: 'bar',
-  render: () => (
+  // A compact strip drops the arrow: with it, a page whose own header action is long overflows 320 px.
+  render: ({ sizeClass }) => (
     <a href={SITE_URL} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
-      <ArrowLeft aria-hidden className="size-icon" />
+      {sizeClass !== 'compact' && <ArrowLeft aria-hidden className="size-icon" />}
       {SITE}
     </a>
   ),
