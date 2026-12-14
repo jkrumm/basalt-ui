@@ -1,0 +1,5 @@
+kind: Added
+body: 'persisted takes a legacy option: a value the app stored under its own raw key is read while basalt:<key> is absent, counts as set, and is removed by reset and clearOwner.'
+time: 2026-12-14T11:20:12.859933+01:00
+custom:
+    Issues: "7115"

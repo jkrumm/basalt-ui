@@ -31,6 +31,11 @@ export type PersistedOptions<T> = {
   migrate?: (old: unknown, from: number) => T
   /** Backend for this store. Wins over `persisted.setStorage`. */
   storage?: StorageLike
+  /**
+   * A value the app stored before this store existed, under its own raw key. Read while
+   * `basalt:<key>` is absent; `reset` and `clearOwner` remove it.
+   */
+  legacy?: { key: string; parse: (raw: string) => NoInfer<T> }
 }
 
 export type Persisted<T> = {
@@ -41,7 +46,7 @@ export type Persisted<T> = {
   subscribe(cb: () => void): () => void
   /** True once a value is written or an accepted one is stored. False for an unset or rejected key. */
   isSet(): boolean
-  /** Removes the key from storage and returns the store to `initial`. */
+  /** Removes the key (and the `legacy` one) from storage and returns the store to `initial`. */
   reset(): void
   /**
    * `'storage'` while listeners run for a change that arrived from another writer (a `storage` event
@@ -58,6 +63,7 @@ type Entry = {
   readonly nsKey: string
   readonly version: number
   readonly storage: StorageLike | undefined
+  readonly legacyKey: string | undefined
   readonly listeners: Set<() => void>
   readonly api: Persisted<unknown>
   detach: (() => void) | null
@@ -144,6 +150,20 @@ function backendOf(entry: Entry): StorageLike {
   return entry.storage ?? globalStorage ?? defaultStorage
 }
 
+function owns(entry: Entry, key: string | null): boolean {
+  return key === null || key === entry.nsKey || key === entry.legacyKey
+}
+
+/** Without this a removed `basalt:<key>` would fall back to the legacy value again. */
+function removeLegacy(entry: Entry): void {
+  if (entry.legacyKey === undefined) return
+  try {
+    backendOf(entry).removeItem(entry.legacyKey)
+  } catch {
+    // A blocked storage holds nothing to remove.
+  }
+}
+
 function notify(entry: Entry): void {
   for (const listener of entry.listeners) listener()
 }
@@ -166,7 +186,7 @@ function attach(entry: Entry): void {
   if (backend === defaultStorage) {
     if (typeof window === 'undefined') return
     const handler = (e: StorageEvent): void => {
-      if (e.key !== null && e.key !== entry.nsKey) return
+      if (!owns(entry, e.key)) return
       wake(entry)
     }
     window.addEventListener('storage', handler)
@@ -175,7 +195,7 @@ function attach(entry: Entry): void {
   }
   entry.detach =
     backend.subscribe?.((key) => {
-      if (key !== null && key !== entry.nsKey) return
+      if (!owns(entry, key)) return
       wake(entry)
     }) ?? null
 }
@@ -191,18 +211,34 @@ function isEnvelope(raw: unknown): raw is Envelope {
   return typeof (raw as Record<string, unknown>)['v'] === 'number' && 'value' in raw
 }
 
+type Parsed<T> = { value: T; accepted: boolean }
+
+/** The schema's verdict on a value of the current shape. An async schema counts as a rejection. */
+function accept<T>(value: unknown, o: PersistedOptions<T>): Parsed<T> {
+  if (!o.schema) return { value: value as T, accepted: true }
+  const result = o.schema['~standard'].validate(value)
+  if (result instanceof Promise || result.issues !== undefined) {
+    return { value: o.initial, accepted: false }
+  }
+  return { value: result.value, accepted: true }
+}
+
 /**
  * One parse pass over a raw string: the value, and whether the store ACCEPTED what it found.
  * `accepted` is false for a miss, garbage, a wrong version without `migrate`, or a value the schema
- * rejects (async schemas included), so `isSet` never claims a choice that was not honoured.
+ * rejects, so `isSet` never claims a choice that was not honoured. `legacyRaw` is non-null only
+ * while the store's own key is absent.
  */
 function parseStorage<T>(
   raw: string | null,
+  legacyRaw: string | null,
   o: PersistedOptions<T>,
-): { value: T; accepted: boolean } {
+): Parsed<T> {
   const miss = { value: o.initial, accepted: false }
-  if (raw === null) return miss
   try {
+    if (raw === null) {
+      return legacyRaw === null || !o.legacy ? miss : accept(o.legacy.parse(legacyRaw), o)
+    }
     const parsed: unknown = JSON.parse(raw)
     if (!isEnvelope(parsed)) return miss
 
@@ -212,11 +248,7 @@ function parseStorage<T>(
       value = o.migrate(parsed.value, parsed.v)
     }
 
-    if (!o.schema) return { value: value as T, accepted: true }
-    const result = o.schema['~standard'].validate(value)
-    if (result instanceof Promise) return miss
-    if (result.issues !== undefined) return miss
-    return { value: result.value, accepted: true }
+    return accept(value, o)
   } catch {
     return miss
   }
@@ -225,9 +257,10 @@ function parseStorage<T>(
 function define<T>(key: string, o: PersistedOptions<T>): Persisted<T> {
   const nsKey = `basalt:${key}`
 
-  // Snapshot cache keyed on the raw string: same string, same reference. useSyncExternalStore
+  // Snapshot cache keyed on the raw strings: same strings, same reference. useSyncExternalStore
   // needs a stable snapshot, and parseStorage allocates on every call.
   let cachedRaw: string | null = null
+  let cachedLegacyRaw: string | null = null
   let cachedValue: T = o.initial
   let cachedIsSet = false
   let primed = false
@@ -236,6 +269,7 @@ function define<T>(key: string, o: PersistedOptions<T>): Persisted<T> {
     nsKey,
     version: o.version,
     storage: o.storage,
+    legacyKey: o.legacy?.key,
     listeners: new Set(),
     api: undefined as unknown as Persisted<unknown>,
     detach: null,
@@ -244,9 +278,9 @@ function define<T>(key: string, o: PersistedOptions<T>): Persisted<T> {
     },
   }
 
-  const readRaw = (): string | null => {
+  const readRaw = (rawKey: string): string | null => {
     try {
-      return backendOf(entry).getItem(nsKey)
+      return backendOf(entry).getItem(rawKey)
     } catch {
       return null
     }
@@ -255,10 +289,12 @@ function define<T>(key: string, o: PersistedOptions<T>): Persisted<T> {
   const get = (): T => {
     const override = unpersisted.get(nsKey)
     if (override !== undefined) return override.value as T
-    const raw = readRaw()
-    if (primed && raw === cachedRaw) return cachedValue
-    const parsed = parseStorage(raw, o)
+    const raw = readRaw(nsKey)
+    const legacyRaw = raw === null && o.legacy ? readRaw(o.legacy.key) : null
+    if (primed && raw === cachedRaw && legacyRaw === cachedLegacyRaw) return cachedValue
+    const parsed = parseStorage(raw, legacyRaw, o)
     cachedRaw = raw
+    cachedLegacyRaw = legacyRaw
     cachedValue = parsed.value
     cachedIsSet = parsed.accepted
     primed = true
@@ -287,6 +323,7 @@ function define<T>(key: string, o: PersistedOptions<T>): Persisted<T> {
   const reset = (): void => {
     if (inbound.has(nsKey)) return
     unpersisted.delete(nsKey)
+    removeLegacy(entry)
     try {
       backendOf(entry).removeItem(nsKey)
     } catch {
@@ -430,6 +467,7 @@ persisted.clearOwner = function clearOwner(owner: string): void {
 
   for (const entry of entries.values()) {
     if (!matches(entry.nsKey)) continue
+    removeLegacy(entry)
     unpersisted.delete(entry.nsKey)
     entry.dropCache()
     notify(entry)

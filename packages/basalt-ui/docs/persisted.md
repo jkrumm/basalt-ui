@@ -23,7 +23,7 @@ The identity is frozen. Changing it resets every saved value.
 
 ## API
 
-`persisted(key, { version, initial, schema?, migrate?, storage? })` returns:
+`persisted(key, { version, initial, schema?, migrate?, storage?, legacy? })` returns:
 
 | Member          | Does                                                        |
 | --------------- | ----------------------------------------------------------- |
@@ -35,6 +35,24 @@ The identity is frozen. Changing it resets every saved value.
 | `reset()`       | Removes the key. The value is `initial` again.              |
 
 A key is defined once. A second `persisted(key, ...)` with the same version returns the first store. With another version it throws in development. In production the first definition wins.
+
+## A value stored before the store
+
+An app often has a value under its own raw key, without the envelope. `legacy` names that key and reads it:
+
+```ts
+const bookmarks = persisted('vault:bookmarks', {
+  version: 1,
+  initial: [] as string[],
+  legacy: { key: 'vault-bookmarks', parse: (raw) => JSON.parse(raw) as string[] },
+})
+```
+
+- The legacy key is read only while `basalt:<key>` is absent. An accepted value counts as set.
+- The next `set` writes `basalt:<key>`. The legacy key stays as it was, and is not read again.
+- `reset()` removes both keys, so the old value does not come back.
+- `parse` returns the current shape. A `schema` validates it. A throw or a rejection reads `initial`.
+- The server renders `initial`, as for any stored value.
 
 ## Storage
 
@@ -49,6 +67,8 @@ A `StorageLike` is synchronous. If it has `subscribe(cb)`, `cb(key)` wakes the s
 ## clearOwner
 
 `persisted.clearOwner(owner)` removes `basalt:<owner>:*` and `basalt:form:<owner>:*`. Other keys stay, including `basalt:ab:x` for owner `a`. Subscribers re-render with `initial`. It visits `window.localStorage` even after `setStorage`, because `createSyncedState` mirrors there, and the mirror of each `createSyncedState` with its own `storage`.
+
+A store with `legacy` whose key matches loses its legacy key too. A legacy key is not listed under the owner, so a store that nothing has defined yet keeps it.
 
 It can only remove keys it can list. A backend with the Storage-style `length` and `key(i)` is listed in full. Any other backend is cleared for the stores defined in this process, so keys from an earlier session that nothing has defined yet survive.
 
