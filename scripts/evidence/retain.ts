@@ -10,7 +10,8 @@
  *   bun scripts/evidence/retain.ts [--root <repo>] [--keep <n>] [--apply]
  *
  * The rule, with `keep` = 3 by default:
- * - `.design-parity/`: `keel/` (the Keel reference every board reads) always stays. Of the other
+ * - `.design-parity/`: `keel/` (the Keel reference every board reads) and `bench/` (the human reference
+ *   bench) always stay. Of the other
  *   label directories the `keep` most recently written stay, and so does the one the shot pointer
  *   (`.basalt/last-shot.json`) names; the rest are removed.
  * - `.evidence/v3-shots/`: of the folders that hold PNGs or a `dist/` build tree, the `keep` most
