@@ -64,19 +64,27 @@ describe('selectLayout', () => {
     expect(selectLayout({ changed, tests }).files).toEqual([])
   })
 
-  test('a changed playground route, demo or auth file runs all three page sweeps', () => {
+  test('a changed playground route, demo or auth file runs every page sweep', () => {
     const swept = [
       ...tests,
-      ...['cursor-sweep', 'control-fills', 'spacing-guard'].map((n) => `${L}/${n}.layout.test.ts`),
+      ...['cursor-sweep', 'control-fills', 'control-fills-dark', 'spacing-guard'].map(
+        (n) => `${L}/${n}.layout.test.ts`,
+      ),
     ]
     const pick = (file: string) =>
       names(selectLayout({ changed: [`apps/playground/src/${file}`], tests: swept }).files)
-    const all = ['control-fills', 'cursor-sweep', 'spacing-guard']
+    const all = ['control-fills-dark', 'control-fills', 'cursor-sweep', 'spacing-guard']
     expect(pick('routes/kit/tree.tsx')).toEqual(all)
     expect(pick('routes/ref/parts.tsx')).toEqual(all)
     expect(pick('demo/nav-model.tsx')).toEqual(all)
     expect(pick('auth/layout.tsx')).toEqual(all)
     expect(pick('locales/kit/de.po')).toEqual([])
+  })
+
+  test("a changed helper in a test's own folder runs every test of that name", () => {
+    const own = ['control-fills', 'control-fills-dark'].map((n) => `${L}/${n}.layout.test.ts`)
+    const changed = [`${L}/control-fills/suite.ts`]
+    expect(selectLayout({ changed, tests: [...tests, ...own] }).files).toEqual(own.toSorted())
   })
 
   test('a changed layout test runs itself and nothing else', () => {
