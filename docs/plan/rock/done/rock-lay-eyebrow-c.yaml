@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 prio: 60
 after: [rock-lay-lint, rock-lay-eyebrow-b]
+issue: 7215
+outcome: done
 facts:
   why: |-
     Removing the eyebrow from the parts (rock-lay-eyebrow, rock-lay-eyebrow-b) stops basalt's own label, but an agent writing a page still reaches for `font-mono text-xs uppercase tracking-wider` by hand: anti-defaults.md:21 and :25 refuse it in prose and the skills memo found no lint. The owner likes the "strict linting/guards" story (verdict, 2026-12-14: "our trick is to guide the agent with skills and linting and rules"); a class rule is the cheap guard, and the class rules read .astro templates too (gradient-text's `class:list` fix, raises/cli-lines/issue-4794.json).
