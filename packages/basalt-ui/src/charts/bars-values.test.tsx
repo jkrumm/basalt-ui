@@ -92,14 +92,12 @@ describe('value labels', () => {
     expect(labelsOf(html)).toEqual([])
   })
 
-  test('a zero bar is labelled at the baseline and draws a tick', () => {
+  test('a zero bar is labelled at the baseline and draws no mark', () => {
     const data = [...DATA, { k: 'none', a: 0, b: 0 }]
     const html = render({ data })
     expect(labelsOf(html)).toContain('0')
-    const tick = /<rect data-ts-key="zero-ticks[^"]*"[^>]*height="([\d.]+)"/.exec(html)
-    expect(tick).not.toBeNull()
-    expect(Number(tick?.[1])).toBeGreaterThan(1)
-    expect(Number(tick?.[1])).toBeLessThan(3)
+    expect(html).not.toContain('zero-ticks')
+    expect(html).not.toMatch(/data-ts-key="bars:[^"]*:none"/)
   })
 
   test('a gap draws no tick and no label', () => {

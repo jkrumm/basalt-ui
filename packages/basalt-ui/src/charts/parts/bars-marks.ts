@@ -87,9 +87,6 @@ function emptyBinTicks<D, X extends ChartX>(
   ]
 }
 
-/** A zero bar's tick is this tall, px. */
-const ZERO_TICK_PX = 2
-
 const rowKey = (row: PlotRow<unknown, ChartX>): string =>
   String(row.x instanceof Date ? row.x.getTime() : row.x)
 
@@ -156,60 +153,13 @@ export function clampStacks<D>(
   return rows.map((row) => cut.get(row) ?? row)
 }
 
-/**
- * The bars whose value is exactly 0 (a stack: whose whole stack sums to 0) as one bar mark of
- * {@link ZERO_TICK_PX} height on the baseline, laid out like the bars so a tick is as wide as its
- * bar. A gap (`y: null`) stays absent. Grouped keeps every row (a null `y` draws nothing but still
- * holds its slot), a stack gets one row per empty x. A normalized stack has no tick: a share of 0.
- */
-function zeroTicks<D>(
-  plot: PlotContext<D, ChartX>,
-  rows: readonly PlotRow<D, ChartX>[],
-  paint: BarPaint<D>,
-  layout: BarLayout,
-  order: readonly string[],
-  timing: { motion?: BarMotion<D> },
-): ChartMarks {
-  if (layout === 'normalized' || !floorIsZero(plot.yDomain)) return []
-  const valued = rows.filter((row) => row.y !== null && Number.isFinite(row.y))
-  const ticks =
-    layout === 'grouped'
-      ? valued.filter((row) => row.y === 0)
-      : stacksOf(valued)
-          .filter((stack) => stack.every((row) => row.y === 0))
-          .map((stack) => stack[0] as PlotRow<D, ChartX>)
-  if (ticks.length === 0) return []
-  const [lo, hi] = [Math.min(...plot.yDomain), Math.max(...plot.yDomain)]
-  const height = plot.plotHeight > 0 ? (ZERO_TICK_PX * (hi - lo)) / plot.plotHeight : 0
-  const drawn =
-    layout === 'grouped'
-      ? rows.map((row) => ({ ...row, y: ticks.includes(row) ? height : null }))
-      : ticks.map((row) => ({ ...row, y: height }))
-  // Decorative: the tick's height is a drawing size (`ZERO_TICK_PX`), not a value, so it must not be the
-  // focus point the hover chip and the cursor read ('0.03'); the zero rows' own 0 is.
-  return [
-    decorative(
-      barY(drawn, {
-        id: 'zero-ticks',
-        ...timing,
-        x: rowX,
-        y: 'y',
-        z: 'series',
-        fill: paint.fill,
-        states: [{ when: { focus: 'x' }, style: { fill: paint.solid } }],
-        layout: layout === 'grouped' ? group({ padding: 0.1 }) : stack({ order }),
-      }),
-    ),
-  ]
-}
-
-/** A bar of a non-zero value is drawn at least this tall, px: above the zero bar's {@link ZERO_TICK_PX} tick, so one item never reads as none. */
+/** A bar of a non-zero value is drawn at least this tall, px, so one item never reads as none. */
 const MIN_BAR_PX = 4
 
 /**
  * The bars of a non-zero value drawn thinner than {@link MIN_BAR_PX} (a value a few hundredths of the
  * domain) as one bar mark of that height from the baseline, laid out like the bars so it is as wide as its
- * bar and on the side of its sign. A stack is judged by its total. Decorative, as the zero ticks are: the
+ * bar and on the side of its sign. A stack is judged by its total. Decorative: the
  * height is a drawing size, never the value the hover chip and the cursor read. A normalized stack has none.
  */
 function minBars<D>(
@@ -371,8 +321,10 @@ export function barMarks<D>(plot: PlotContext<D, ChartX>, input: BarMarksInput<D
       ),
     ]
   // A stack stops at the plot's edge: a total past a bounded domain would overrun it.
+  // A zero value draws no bar: it is a gap to the mark (`y: null`), which still holds its slot in a group.
+  const shown = rows.map((row) => (row.y === 0 ? { ...row, y: null } : row))
   const drawn =
-    layout === 'stacked' ? clampStacks(rows, order, plot.yDomain, plot.plotHeight) : rows
+    layout === 'stacked' ? clampStacks(shown, order, plot.yDomain, plot.plotHeight) : shown
   return [
     bodies(
       barY(drawn, {
@@ -392,9 +344,7 @@ export function barMarks<D>(plot: PlotContext<D, ChartX>, input: BarMarksInput<D
             : stack({ order, ...(layout === 'normalized' && { offset: 'normalize' }) }),
       }),
     ),
-    ...(emptyTicks
-      ? emptyBinTicks(rows, plot.focused)
-      : zeroTicks(plot, rows, { fill, solid }, layout, order, timing)),
+    ...(emptyTicks ? emptyBinTicks(rows, plot.focused) : []),
     ...minBars(plot, rows, { fill, solid }, layout, order, timing),
   ]
 }
