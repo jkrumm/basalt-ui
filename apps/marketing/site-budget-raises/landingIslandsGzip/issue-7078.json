@@ -1,0 +1,4 @@
+{
+  "by": 150,
+  "reason": "Format.bytes and relative's compact style (Issue 7078) grow the shared format core the islands carry; CI measured 165917 further and 413424 landing B gz"
+}

@@ -44,10 +44,10 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | resizable | ResizablePanelGroup, ResizablePanel, ResizableHandle | clean | client:visible | 91.7 kB | 20.5 kB | 46.3 kB | Static picture first, the island adds behaviour: sizes render as static flex ratios; JS drags the divider. client:visible, up to 20.5 kB further (client:idle above the fold). |
 | virtual-list | VirtualList | clean | client:visible | 84.9 kB | 13.7 kB | 46.3 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 13.7 kB further (client:idle above the fold). |
 | stat-card | StatCard | clean | no directive | 112.0 kB | 40.8 kB | 48.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
-| stat-group | StatGroup, StatCell | clean | no directive | 116.3 kB | 45.1 kB | 48.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
-| bar-list | BarList | clean | no directive | 112.1 kB | 40.9 kB | 46.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
+| stat-group | StatGroup, StatCell | clean | no directive | 117.3 kB | 46.1 kB | 48.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
+| bar-list | BarList | clean | no directive | 113.3 kB | 42.0 kB | 46.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
 | chain-view | ChainView | clean | client:visible | 100.2 kB | 29.0 kB | 46.3 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 29.0 kB further (client:idle above the fold). |
-| data-panel | DataPanel | clean | no directive | 110.6 kB | 39.4 kB | 46.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: the card frame and its body list are drawn at rest. |
+| data-panel | DataPanel | clean | no directive | 111.7 kB | 40.4 kB | 46.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: the card frame and its body list are drawn at rest. |
 | event-list | EventList | clean | client:visible | 109.9 kB | 38.7 kB | 46.3 kB | Static picture first, the island adds behaviour: "Show more" pages the feed; the first page is the static picture. client:visible, up to 38.7 kB further (client:idle above the fold). |
 | kanban-card | KanbanCard | clean | client:visible | 104.0 kB | 32.8 kB | 46.3 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 32.8 kB further (client:idle above the fold). |
 | row-list | RowList | clean | client:visible | 114.9 kB | 43.7 kB | 46.3 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 43.7 kB further (client:idle above the fold). |
@@ -56,10 +56,10 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | bars | Bars | differs | client:visible | 211.3 kB | 140.1 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 140.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | cartesian-chart | CartesianChart | differs | client:visible | 211.3 kB | 140.1 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 140.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | chart-card | ChartCard | differs | client:visible | 235.9 kB | 164.7 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 164.7 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| heatmap | Heatmap | differs | client:visible | 202.4 kB | 131.2 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 131.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| interval-track | IntervalTrack | differs | client:visible | 204.2 kB | 133.0 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 133.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| heatmap | Heatmap | differs | client:visible | 203.4 kB | 132.2 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 132.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| interval-track | IntervalTrack | differs | client:visible | 205.3 kB | 134.0 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 134.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 48.8 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
-| band-strip | BandStrip | differs | client:visible | 198.4 kB | 127.2 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 127.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| band-strip | BandStrip | differs | client:visible | 199.4 kB | 128.2 kB | 48.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | data-table | DataTable | clean | client:visible | 373.1 kB | 301.9 kB | 46.3 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 301.9 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 46.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 46.3 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
@@ -86,7 +86,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | refresh-button | RefreshButton | differs | client:visible | 87.1 kB | 15.9 kB | 46.8 kB | Static picture first, the island adds behaviour: the press runs the refresh and needs JS; the age text is absent until hydration. client:visible, up to 15.9 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 1440-dark). |
 | connection-indicator | ConnectionIndicator | fails | none works | 136.2 kB | 65.1 kB | 46.8 kB | fails on the server (No QueryClient set, use QueryClientProvider to set one) and in the browser (No QueryClient set, use QueryClientProvider to set one) |
 | overlay-host | OverlayHost | clean | client:visible | 140.1 kB | 68.9 kB | 46.8 kB | Needs the island to work: overlays open by key from JS; nothing is open at rest, so the host draws nothing. client:idle above the fold, client:visible below, up to 68.9 kB further. |
-| toast-host | ToastHost | clean | client:visible | 114.1 kB | 42.9 kB | 46.8 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 42.9 kB further (client:idle above the fold). |
+| toast-host | ToastHost | clean | client:visible | 115.1 kB | 42.9 kB | 46.8 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 42.9 kB further (client:idle above the fold). |
 | app-shell | AppShell | fails | none works | 265.0 kB | 193.9 kB | 46.8 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
 | command-palette | CommandPalette | clean | client:visible | 193.4 kB | 122.2 kB | 46.3 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 122.2 kB further. |
 | controls | FilterSet, ViewTabs | fails | none works | 269.3 kB | 198.2 kB | 46.3 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
@@ -121,7 +121,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | ui | 26 | 0 | 144.0 kB | 265.5 kB | 265.5 kB | 265.5 kB |
 | cards | 9 | 0 | 147.0 kB | 167.5 kB | 167.5 kB | 167.5 kB |
 | table | 4 | 0 | 373.4 kB | 391.9 kB | 391.9 kB | 391.9 kB |
-| content | 9 | 0 | 275.9 kB | 284.3 kB | 284.3 kB | 284.3 kB |
+| content | 9 | 0 | 275.9 kB | 285.4 kB | 285.3 kB | 285.3 kB |
 | page | 19 | 0 | 223.5 kB | 315.0 kB | 314.9 kB | 412.8 kB |
 | forms | 19 | 0 | 188.5 kB | 260.6 kB | 260.5 kB | 260.5 kB |
 | charts | 8 | 0 | 236.9 kB | 256.6 kB | 256.5 kB | 256.5 kB |
@@ -136,10 +136,10 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 | bars | correct at the declared width only | client:visible, up to 140.1 kB further |
 | cartesian-chart | correct at the declared width only | client:visible, up to 140.1 kB further |
 | chart-card | correct at the declared width only | client:visible, up to 164.7 kB further |
-| heatmap | correct at the declared width only | client:visible, up to 131.2 kB further |
-| interval-track | correct at the declared width only | client:visible, up to 133.0 kB further |
+| heatmap | correct at the declared width only | client:visible, up to 132.2 kB further |
+| interval-track | correct at the declared width only | client:visible, up to 134.0 kB further |
 | sparkline | correct | client:visible, up to 18.4 kB further |
-| band-strip | correct at the declared width only | client:visible, up to 127.2 kB further |
+| band-strip | correct at the declared width only | client:visible, up to 128.2 kB further |
 
 ## Raised budgets
 
@@ -170,10 +170,10 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - resizable: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - virtual-list: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - stat-card: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
-- stat-group: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
-- bar-list: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
+- stat-group: Format.bytes and the compact relative time (Issue 7078) grow the shared format core these parts load
+- bar-list: Format.bytes and the compact relative time (Issue 7078) grow the shared format core these parts load
 - chain-view: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
-- data-panel: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
+- data-panel: Format.bytes and the compact relative time (Issue 7078) grow the shared format core these parts load
 - event-list: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - kanban-card: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - row-list: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
@@ -182,10 +182,10 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - bars: SiteLink and SiteCodeBlock pass data-* keys through the shared pickDataAttributes seam (Issue 6982): about 90 B gzip more on each chart kind's page family, on top of master's chart-card raise
 - cartesian-chart: SiteLink and SiteCodeBlock pass data-* keys through the shared pickDataAttributes seam (Issue 6982): about 90 B gzip more on each chart kind's page family, on top of master's chart-card raise
 - chart-card: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet; Issue 6980: the swatch-picker playground page regroups shared chunks that chart-card loads (about 57 B)
-- heatmap: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
-- interval-track: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
+- heatmap: Format.bytes and the compact relative time (Issue 7078) grow the shared format core these parts load
+- interval-track: Format.bytes and the compact relative time (Issue 7078) grow the shared format core these parts load
 - sparkline: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
-- band-strip: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
+- band-strip: Format.bytes and the compact relative time (Issue 7078) grow the shared format core these parts load
 - data-table: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - static-table: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - table-toolbar: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
@@ -212,7 +212,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - refresh-button: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - connection-indicator: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - overlay-host: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
-- toast-host: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
+- toast-host: Format.bytes and the compact relative time (Issue 7078) grow the shared format core these parts load
 - app-shell: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - command-palette: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - controls: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
@@ -239,7 +239,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family ui: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
 - family cards: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
 - family table: Issue 6749: the lazy tooltip chunk of RowList valueTooltip regroups the shared Base UI chunks; CI measured 400316 B idle and 400249 B load/only, the budget is that plus the matrix 1 KiB headroom
-- family content: Issue 6444: SitePostList gains the cards layout; the content family page JS measured 290122 B idle and 290055 B load/only on this branch, the budget is that plus the matrix 1 KiB headroom
+- family content: Issue 7078: Format.bytes and the compact relative time grow the shared format core; measured 291192 B idle and 291125 B load/only, the budget is that plus the matrix 1 KiB headroom. Issue 6444: SitePostList gains the cards layout; the content family page JS measured 290122 B idle and 290055 B load/only on this branch, the budget is that plus the matrix 1 KiB headroom
 - family page: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
 - family forms: Issue 6980: swatch-picker joins the Astro part table (forms, interaction required) so a site island may import it
 - family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom; Issue 6980: the swatch-picker playground page regroups shared chunks that the charts family loads (about 57 B)
