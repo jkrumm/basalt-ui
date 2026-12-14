@@ -101,6 +101,18 @@ describe('pre-edit denies what doctor rejects', () => {
     expect(shim.err).toContain('`basalt-ui init`, `sync`')
   })
 
+  it('allows the reviewer last.json of a shot out dir under .basalt, and nothing else there', () => {
+    const project = app({ '.basalt/shots/round-1/metrics.json': '{}\n' })
+    const code = (path: string): number => preEdit(project, path, '{ "score": 0 }\n').code
+    expect(code('.basalt/shots/last.json')).toBe(0)
+    expect(code('.basalt/shots-1/last.json')).toBe(0)
+    expect(code('.basalt/shot/round-2/last.json')).toBe(0)
+    expect(code('.basalt/last.json')).toBe(2)
+    expect(code('.basalt/shots/metrics.json')).toBe(2)
+    expect(code('.basalt/shots-notes.txt')).toBe(2)
+    expect(code('.basalt/hook.mjs')).toBe(2)
+  })
+
   it('denies a nested .oxlintrc.json without the basalt extends, and allows one that extends it', () => {
     const project = app({ 'src/features/f.tsx': 'export {}\n', '.oxlintrc.json': '{}' })
     const bare = preEdit(project, 'src/features/.oxlintrc.json', '{}')
