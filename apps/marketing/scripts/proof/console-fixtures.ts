@@ -29,13 +29,14 @@ const plan = (
 ) => {
   const done = chunks.reduce((sum, chunk) => sum + chunk[1], 0);
   const total = chunks.reduce((sum, chunk) => sum + chunk[2], 0);
+  const inWork = state === "building" ? 2 : 0;
   return {
     plan: `${product.toLowerCase()}/${slug}`,
     product,
     title,
     shelved: false,
     state,
-    rows: { done, inWork: state === "building" ? 2 : 0, waiting: total - done - 2, held: 0, total },
+    rows: { done, inWork, waiting: total - done - inWork, held: 0, total },
     chunks: chunks.map(([name, shipped, of]) => ({ name, done: shipped, total: of })),
     closed: closed.flatMap((rows, index) =>
       rows === 0 ? [] : [{ day: day(closed.length - 1 - index), rows }],
@@ -423,13 +424,16 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
 };
 
 /** The answers, each parsed with the contract of the console checkout under `root`. */
-export async function consoleFixtures(root: string): Promise<Map<string, unknown>> {
+export async function consoleFixtures(
+  root: string,
+  answers: typeof ANSWERS = ANSWERS,
+): Promise<Map<string, unknown>> {
   // a computed path: the site's typecheck must not follow into another repo's source
   const contract = (await import(
     join(root, "software-factory/packages/contract/src/index.ts")
   )) as Record<string, { parse: (data: unknown) => unknown } | undefined>;
   return new Map(
-    Object.entries(ANSWERS).map(([path, [name, body]]) => {
+    Object.entries(answers).map(([path, [name, body]]) => {
       const schema = contract[name];
       if (schema === undefined) throw new Error(`proof: the contract has no ${name}`);
       try {
