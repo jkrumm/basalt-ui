@@ -7,8 +7,6 @@ import type { SiteAction, Slot } from './types'
 export type SiteHeroProps = {
   /** The page's one `h1`. */
   title: Slot
-  /** A short line above the title: a product name, a version. */
-  eyebrow?: Slot
   /** The standfirst under the title. */
   description?: Slot
   /** The calls to action, as links; at most one `primary`. */
@@ -58,8 +56,8 @@ function Pill({ href, label }: Pick<SiteAction, 'href' | 'label'>): ReactElement
 }
 
 /**
- * The top of a landing page: pill, eyebrow, title, standfirst, actions and the picture, beside the
- * text or under it. The block is its own container: `split` puts the picture beside the text from
+ * The top of a landing page: pill, title, standfirst, actions and the picture, beside the text or
+ * under it. The block is its own container: `split` puts the picture beside the text from
  * 64rem and under it below that. A hero persuades: one promise and the real product, shown large in
  * `media` (it may hold an island) in a flat frame; tokens only, and no tilt, glow or drop shadow on
  * the picture.
@@ -86,7 +84,6 @@ function Pill({ href, label }: Pick<SiteAction, 'href' | 'label'>): ReactElement
  */
 export function SiteHero({
   title,
-  eyebrow,
   description,
   actions = [],
   children,
@@ -137,9 +134,6 @@ export function SiteHero({
       >
         <div className={cn('flex min-w-0 flex-col gap-6', centered && 'items-center text-center')}>
           {pill !== undefined && <Pill href={pill.href} label={pill.label} />}
-          {eyebrow !== undefined && (
-            <p className="font-mono text-xs tracking-wider text-brand uppercase">{eyebrow}</p>
-          )}
           <h1
             className={cn(
               wide ? 'max-w-[34ch] font-head' : 'max-w-[22ch] font-head',

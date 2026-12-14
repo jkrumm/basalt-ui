@@ -126,7 +126,7 @@ layout('static band', () => {
       await page.raw.emulateMedia({ colorScheme: scheme })
       await page.settle()
       const all = await readings(page)
-      // 20 hero bands, each: eyebrow, title, description, two actions, a primary pair, four inks and a card line.
+      // 20 hero bands, each: title, description, two actions, brand ink, a primary pair, four inks and a card line.
       expect(all).toHaveLength(20 * 11)
       expect(
         all.filter((r) => r.ratio < 4.5).map((r) => `${name} ${r.where} ${r.ratio.toFixed(2)}`),

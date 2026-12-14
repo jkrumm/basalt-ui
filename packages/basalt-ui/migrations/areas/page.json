@@ -259,6 +259,16 @@
       "manual": true,
       "note": "level 3 looked like level 2; it is now small and muted with its body closer, as is the new level 4. A section that needs the title look takes headingLevel={2}; a hand-written muted sub-heading can become a Section",
       "verify": "a screenshot of each page with a headingLevel={3} Section"
+    },
+    {
+      "id": "page-site-hero-eyebrow",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/static#SiteHero.eyebrow",
+      "profiles": ["site"],
+      "manual": true,
+      "note": "put the words in the description or drop them: the heading names the subject",
+      "verify": "tsc: eyebrow on a SiteHero does not compile"
     }
   ],
   "tokens": {
