@@ -1,5 +1,5 @@
 {
-  "by": 12,
-  "consumer": "software-factory (Issue 7079): StepRail's shared longestMs scale needs its own table caption, lists.stepScaleShared; the new message key adds 11 B gz to the table's closure through the lists messages",
+  "by": 19,
+  "consumer": "software-factory (Issue 7079): StepRail's shared longestMs scale needs its own table caption, lists.stepScaleShared; the new message key adds 11 B gz to the table's closure through the lists messages, and the rebase onto master added 7 B more (269422 B measured on the rebased tree)",
   "repo": "software-factory"
 }
