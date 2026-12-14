@@ -6,7 +6,7 @@ import type { ReactElement } from 'react'
 import { StatCard } from '../cards/stat-card'
 import { PageBar } from '../page/page-bar'
 import { col } from '../table/core/kinds'
-import { externalHref } from './href'
+import { externalHref, inAppHref } from './href'
 import type { LinkHref, NavTarget } from './ports'
 
 declare const target: NavTarget
@@ -20,6 +20,7 @@ export const literals: readonly LinkHref[] = [
   'mailto:a@b.c',
   '#row',
   externalHref(someUrl),
+  inAppHref(someUrl),
   target,
 ]
 

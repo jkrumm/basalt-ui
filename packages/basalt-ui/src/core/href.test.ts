@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { externalHref } from './href'
+import { externalHref, inAppHref } from './href'
 
 describe('externalHref', () => {
   test('throws on an in-app path, which a route opens through navTarget', () => {
@@ -33,6 +33,26 @@ describe('externalHref', () => {
       ' https://x.dev',
     ]) {
       expect(() => externalHref(url)).toThrow()
+    }
+  })
+})
+
+describe('inAppHref', () => {
+  test('returns a root-relative path unchanged', () => {
+    const href: string = inAppHref('/notes/a?b=1#c')
+    expect(href).toBe('/notes/a?b=1#c')
+  })
+
+  test('throws on anything that could leave the app', () => {
+    for (const path of [
+      '//evil.example',
+      '/\\evil.example',
+      'https://x.dev',
+      'notes/a',
+      '#a',
+      '/a\nb',
+    ]) {
+      expect(() => inAppHref(path)).toThrow()
     }
   })
 })

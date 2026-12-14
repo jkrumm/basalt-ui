@@ -42,7 +42,15 @@ import { persisted } from '../core/persisted'
 import type { Persisted } from '../core/persisted'
 import type { IconComponent, LinkHref, StorageLike, Tone } from '../core/ports'
 import { bindActions } from '../core/standard-actions'
-import { TREE_ROOT, byLabel, indexTree, isLoadingId, pathOf, viewOf } from '../core/tree-model'
+import {
+  TREE_ROOT,
+  byLabel,
+  foldAccents,
+  indexTree,
+  isLoadingId,
+  pathOf,
+  viewOf,
+} from '../core/tree-model'
 import type { TreeChildren, TreeIndex, TreeView } from '../core/tree-model'
 import { CountBadge } from './badge'
 import { Status } from './status'
@@ -231,7 +239,7 @@ export type TreeProps<T extends { id: string }> = {
   itemChildren: (item: T) => TreeChildren<NoInfer<T>>
   /** Fetches a `'load'` folder's children the first time it opens; a loading row shows meanwhile. */
   loadChildren?: ((item: T) => Promise<readonly NoInfer<T>[]>) | undefined
-  /** A node's own page: its row is a link through the installed `LinkComponent`, so Cmd or middle click opens a new tab, Enter follows it and only the chevron and the arrows open such a folder. */
+  /** A node's own page: its row is a link through the installed `LinkComponent`, so Cmd or middle click opens a new tab, Enter follows it and only the chevron and the arrows open such a folder. With no router, a path from data is `inAppHref(path)`. */
   itemHref?: ((item: T) => LinkHref | undefined) | undefined
   /** What Copy path writes; defaults to the labels from the root, joined by `/`. */
   itemPath?: ((item: T) => string) | undefined
@@ -243,7 +251,7 @@ export type TreeProps<T extends { id: string }> = {
   badge?: ((item: T) => TreeBadge | undefined) | undefined
   /** A seam (counted in the record): content before the row's menu button, Blueprint's `secondaryLabel`. */
   trailing?: ((item: T) => ReactNode) | undefined
-  /** The node's menu, in order: your actions and the built-ins by name (`[...TREE_DEFAULTS, archive]`). Default `TREE_DEFAULTS`; a built-in the tree cannot do here is left out. */
+  /** The node's menu, in order: your actions and the built-ins by name (`[...TREE_DEFAULTS, archive]`). Default `TREE_DEFAULTS`; a built-in the tree cannot do here is left out, and a node with no entry left draws no "..." button. Read for each drawn row. */
   actions?: ((target: TreeTarget<T>) => readonly TreeMenuEntry<T>[]) | undefined
   edit?: TreeEdit<T> | undefined
   /** `multiple` adds Ctrl or Cmd click, Shift click and Shift with the arrows. */
@@ -344,7 +352,8 @@ const COLOR_INK: Record<TreeColor, string> = {
 /**
  * A tree of the app's own nodes: files and folders, an outline, records in groups. Windowed (10,000
  * nodes keep about 40 rows in the DOM), keyboard as the ARIA tree pattern (arrows, Home, End,
- * typeahead, Enter, F2, Delete, Shift+F10), single or multiple selection, an active node, rename in
+ * typeahead that folds accents, Enter, F2, Delete, Shift+F10; in single selection Enter and Space
+ * also flip a folder with no page), single or multiple selection, an active node, rename in
  * place, drag and keyboard move, a filter that opens the parents of a match, and sticky parent rows
  * while a folder scrolls. Every node opens one menu (right click, long press, Shift+F10, the "..."
  * button) of your actions and the built-ins. With `itemHref` a row is a real link to its page. With `prefs` the user pins favorites above the tree,
@@ -462,6 +471,15 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
   const isFolder = (id: string): boolean => index.kids.has(id) || index.lazy.has(id)
   const manual = pref.sort === 'manual' && !filtering
 
+  /** Enter and Space flip a folder with no page of its own, as a click does; single selection only. */
+  const toggleByKey = (item: Item<T>): void => {
+    if (selection !== 'single' || !item.isFolder()) return
+    const found = node(item.getId())
+    if (found === undefined || itemHref?.(found) !== undefined) return
+    if (item.isExpanded()) item.collapse()
+    else item.expand()
+  }
+
   const engine = useEngine<T>({
     rootItemId: TREE_ROOT,
     getItemName: (item) => nameOf(item.getId()),
@@ -488,7 +506,8 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     },
     hotkeys: {
       ...(selection === 'single' && singleSelectionHotkeys),
-      // Enter opens the focused node (the active one), Space selects it: the ARIA tree pattern.
+      // Enter opens the focused node (the active one), Space selects it: the ARIA tree pattern. In
+      // single selection both also flip a folder with no page.
       customActivate: {
         hotkey: 'Enter',
         preventDefault: true,
@@ -504,6 +523,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
           }
           setSelected(selection === 'single' ? [item.getId()] : engineSelected)
           item.primaryAction()
+          toggleByKey(item)
         },
       },
       customSelect: {
@@ -511,10 +531,13 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
         preventDefault: true,
         isEnabled: (tree) => !tree.isRenamingItem() && !tree.getState().dnd,
         handler: (_event, tree) => {
-          const id = tree.getFocusedItem().getId()
+          const item = tree.getFocusedItem()
+          const id = item.getId()
           if (isLoadingId(id)) return
-          if (selection === 'single') setSelected([id])
-          else
+          if (selection === 'single') {
+            setSelected([id])
+            toggleByKey(item)
+          } else
             setSelected(
               engineSelected.includes(id)
                 ? engineSelected.filter((x) => x !== id)
@@ -795,13 +818,14 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     const now = event.timeStamp
     const buffer = now - typed.current.at < 500 ? typed.current.text + event.key : event.key
     typed.current = { text: buffer, at: now }
-    const needle = buffer.toLocaleLowerCase()
+    const needle = foldAccents(buffer)
+    if (needle === '') return
     const focused = engine.getFocusedItem().getItemMeta().index
     const order = [
       ...rows.slice(focused + (buffer.length === 1 ? 1 : 0)),
       ...rows.slice(0, focused + 1),
     ]
-    const hit = order.find((row) => row.getItemName().toLocaleLowerCase().startsWith(needle))
+    const hit = order.find((row) => foldAccents(row.getItemName()).startsWith(needle))
     if (hit === undefined) return
     event.preventDefault()
     hit.setFocused()
@@ -827,6 +851,8 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     active,
     compact,
     groupsOf,
+    // The defaults always hold Copy path, so only an app's own list is read per drawn row.
+    hasMenu: (id) => actions === undefined || groupsOf(id).length > 0,
     matches: view.matches,
   }
 
@@ -1039,6 +1065,7 @@ type RowContext<T> = {
   active: string | undefined
   compact: boolean
   groupsOf: (id: string) => ObjectMenuGroups
+  hasMenu: (id: string) => boolean
   matches: ReadonlySet<string> | null
 }
 
@@ -1203,7 +1230,9 @@ function TreeRow<T extends { id: string }>({
   'use no memo'
   const id = item.getId()
   const meta = item.getItemMeta()
-  const menu = useObjectMenu({ enabled: true, groups: () => ctx.groupsOf(id) })
+  // A node with no action keeps the browser's menu and draws no "..." button.
+  const hasMenu = ctx.hasMenu(id)
+  const menu = useObjectMenu({ enabled: hasMenu, groups: () => ctx.groupsOf(id) })
   const data = ctx.node(id)
   if (data === undefined) return null
   const folder = item.isFolder()
@@ -1292,7 +1321,9 @@ function TreeRow<T extends { id: string }>({
         ) : (
           trailing
         )}
-        <RowMenu name={name} groups={() => ctx.groupsOf(id)} t={ctx.t} raised={linked} />
+        {hasMenu && (
+          <RowMenu name={name} groups={() => ctx.groupsOf(id)} t={ctx.t} raised={linked} />
+        )}
       </div>
       {menu.popup}
     </>

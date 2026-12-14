@@ -108,6 +108,9 @@ export type TreeView = {
 
 const normal = (text: string): string => text.normalize('NFKD').toLocaleLowerCase()
 
+/** A name as typeahead reads it: case and Latin accents folded, so `a` reaches `Ärzte`. */
+export const foldAccents = (text: string): string => normal(text).replace(/[\u0300-\u036f]/g, '')
+
 /** The view of `index` the engine walks. */
 export function viewOf<T>(index: TreeIndex<T>, o: ViewOptions<T>): TreeView {
   const isFolder = (id: string): boolean => index.kids.has(id) || index.lazy.has(id)
