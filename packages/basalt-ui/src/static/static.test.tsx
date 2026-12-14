@@ -42,6 +42,7 @@ import {
   SitePicture,
   SiteWindow,
   SiteTrace,
+  SitePlanCard,
   SiteTranscript,
   SiteFooter,
   SiteHeader,
@@ -261,6 +262,16 @@ const PARTS: Record<string, ReactElement> = {
             { label: S('step'), detail: S('detail'), state: 'failed', start: 2, duration: 3 },
           ],
         },
+      ]}
+    />
+  ),
+  SitePlanCard: (
+    <SitePlanCard
+      title={S('plan')}
+      status={{ label: S('status'), tone: 'warn' }}
+      steps={[
+        { label: S('step'), stateLabel: S('done'), note: S('note'), state: 'done' },
+        { label: S('next'), stateLabel: S('queued'), state: 'queued' },
       ]}
     />
   ),

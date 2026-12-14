@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "consumer": "the landing pages of basalt-ui.com and free-planning-poker draw an agent plan (rows rock-site-landing and rock-fpp-landing); `SitePlanCard` and its props and step types from `./static` draw it with no script (Issue 7211)",
+  "repo": "basalt-ui"
+}
