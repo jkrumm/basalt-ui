@@ -43,6 +43,7 @@ import {
   SiteWindow,
   SiteTrace,
   SitePlanCard,
+  SiteAgentRun,
   SiteTranscript,
   SiteFooter,
   SiteHeader,
@@ -272,6 +273,25 @@ const PARTS: Record<string, ReactElement> = {
       steps={[
         { label: S('step'), stateLabel: S('done'), note: S('note'), state: 'done' },
         { label: S('next'), stateLabel: S('queued'), state: 'queued' },
+      ]}
+    />
+  ),
+  SiteAgentRun: (
+    <SiteAgentRun
+      reveal
+      label={S('run')}
+      roleLabels={{ user: S('you'), agent: S('agent') }}
+      turns={[
+        { role: 'user', text: S('ask') },
+        { role: 'agent', text: S('answer') },
+        {
+          tool: S('tool'),
+          input: S('input'),
+          output: S('output'),
+          state: 'ok',
+          stateLabel: S('passed'),
+          duration: S('took'),
+        },
       ]}
     />
   ),
