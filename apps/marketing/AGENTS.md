@@ -36,10 +36,21 @@ bun scripts/proof.ts --counts   # a package change moved a count: no build, no b
 bun scripts/proof.ts --check    # the committed data against the package
 ```
 
-A picture's page has one of two sources (`scripts/proof/sources.ts`): `playground`, this checkout's built playground,
-or `fpp-room`, the Free Planning Poker room on its interface harness's own fixture, never a live room. `fpp-room` is
-built from a temporary worktree of free-planning-poker `origin/master`, removed after the run; its commit is the
-picture's `source` in `proof.json`. The repo is found under `PROOF_SOURCE_ROOT` (default `~/SourceRoot`).
+A picture's page has one of four sources (`scripts/proof/sources.ts`). Another repo is found under
+`PROOF_SOURCE_ROOT` (default `~/SourceRoot`), and the commit it was built from is the picture's `source` in
+`proof.json`. No picture shows real data.
+
+- `playground`: this checkout's built playground.
+- `fpp-room`: the Free Planning Poker room on its interface harness's own fixture, never a live room, built from a
+  temporary worktree of free-planning-poker `origin/master` and removed after the run.
+- `console`: the Software Factory console, built in the software-factory checkout (`apps/console/dist`, gitignored; the
+  live console serves its own release). Every `/v1` call is answered from `scripts/proof/console-fixtures.ts`, made-up
+  projects and figures parsed with the checkout's contract; a path without a fixture fails the capture. When the
+  contract moves, fix the fixture, never the contract.
+- `obsidian`: the basalt-ui-obsidian demo over the made-up notes in `scripts/proof/vault/`, built into a temp
+  `--outDir`. Never its `make build` or default `VAULT_DIR`: that reads a private vault and writes the served
+  `dist`. The reader is dark only, so its light files show the dark app. After a capture, `make -C
+  <root>/basalt-ui-obsidian verify` still passes.
 
 ## Budgets
 

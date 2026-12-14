@@ -1,11 +1,12 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { ASSETS, type Facts, mergePictures, problems, readFacts, readProof } from "./proof";
 import { MAX_BYTES, expectedFiles } from "./proof/pictures";
-import { resolveSource } from "./proof/sources";
+import { ANSWERS, consoleFixtures } from "./proof/console-fixtures";
+import { resolveSource, sourceRoot } from "./proof/sources";
 
 const proof = readProof();
 let facts: Facts;
@@ -60,6 +61,13 @@ test("a source build that fails leaves no worktree behind", async () => {
     else process.env["PROOF_SOURCE_ROOT"] = previous;
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+const contract = join(sourceRoot(), "software-factory/packages/contract/src/index.ts");
+
+// the contract is another repo's: without its checkout there is nothing to parse with
+test.skipIf(!existsSync(contract))("the Console fixtures parse with the contract", async () => {
+  expect([...(await consoleFixtures(sourceRoot())).keys()]).toEqual(Object.keys(ANSWERS));
 });
 
 test("a count, the licence or a release that moved is reported", () => {
