@@ -1,10 +1,12 @@
-title: "SitePlanCard: a static plan card that renders an agent plan as a titled list of steps with done, running, queued and failed states, with no client script"
+title: 'SitePlanCard: a static plan card that renders an agent plan as a titled list of steps with done, running, queued and failed states, with no client script'
 kind: feature
 seat:
   role: lead
   moveUp: true
 repo: basalt-ui
 prio: 20
+issue: 7211
+outcome: done
 after: [rock-part-agent]
 facts:
   why: |-
