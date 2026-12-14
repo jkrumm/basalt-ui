@@ -1,9 +1,11 @@
 title: 'basalt-ui ships a docs page type without Starlight: sidebar groups and previous and next links from a content collection, on the article frame, documented in docs/astro.md'
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: basalt-ui
 prio: 60
 after: [rock-part-code]
+issue: 7209
+outcome: done
 facts:
   why: |-
     The owner reviewed basalt-ui.com on 2026-12-14: the docs on Starlight are "a completely different experience", they "leave the app shell and basalt navigation". He answered yes to dropping Starlight and making docs a basalt-native section with the same header, frame, footer and code block as guides. The parts for it exist (SiteArticle, SiteNav, SitePager) but nothing turns a docs collection into the sidebar groups and the pager, and the package's docs still send a docs site to Starlight.
