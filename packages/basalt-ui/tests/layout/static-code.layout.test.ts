@@ -39,6 +39,7 @@ const CODE = [
   '// the server reveals them [!code --]',
   'const after = room.reveal() // [!code ++]',
   "export const label = 'done' // [!code ++]",
+  "export async function leave(id = 'all', after = 30) { return new Room(id).close(after) }",
 ].join('\n')
 
 const VARIANTS = ['plain', 'file', 'terminal', 'diff'] as const
@@ -113,7 +114,8 @@ type Measured = {
   highlightTint: string
   /** How far the highlighted line's box stops short of the `pre`'s two edges. */
   short: [number, number]
-  /** The lowest text contrast on an added and on a removed line. */
+  /** The lowest text contrast on the plain lines, and on an added and a removed line. */
+  lowestPlain: number
   added: number
   removed: number
   text: string
@@ -196,6 +198,7 @@ async function measure(
               number,
               number,
             ],
+            lowestPlain: lowest([...figure.querySelectorAll('.line:not(.highlighted):not(.diff)')]),
             added: lowest([...figure.querySelectorAll('.line.diff.add')]),
             removed: lowest([...figure.querySelectorAll('.line.diff.remove')]),
             text: scroller.innerText,
@@ -233,6 +236,7 @@ layout('the code block variants', () => {
           expect(m.highlightTint).not.toBe(m.plainTint)
           expect(Math.abs(m.short[0])).toBeLessThan(1)
           expect(Math.abs(m.short[1])).toBeLessThan(1)
+          expect(m.lowestPlain).toBeGreaterThanOrEqual(4.5)
           expect(m.added).toBeGreaterThanOrEqual(4.5)
           expect(m.removed).toBeGreaterThanOrEqual(4.5)
           expect(trimLines(m.text).trimEnd()).toBe(SOURCE)

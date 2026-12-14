@@ -91,7 +91,7 @@ function basaltWholeLines(): ShikiTransformer {
  * export default defineConfig({ markdown: { shikiConfig: basaltShiki } })
  */
 export const basaltShiki: BasaltShikiConfig = {
-  themes: { light: 'github-light-high-contrast', dark: 'github-dark' },
+  themes: { light: 'github-light-high-contrast', dark: 'github-dark-default' },
   defaultColor: false,
   wrap: false,
   transformers: [
