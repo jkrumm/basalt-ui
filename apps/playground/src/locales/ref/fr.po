@@ -43,6 +43,10 @@ msgstr "Titre, texte ou fournisseur"
 msgid "Notifies"
 msgstr "Notifie"
 
+#: src/demo/ref-assistant.ts
+msgid "Bearings below their reorder point first, then the due day of each one’s next delivery against the daily draw."
+msgstr "D’abord les roulements sous leur point de commande, puis la date de la prochaine livraison de chacun face à la consommation quotidienne."
+
 #: src/demo/ref-words.ts
 msgid "Type"
 msgstr "Type"
@@ -306,6 +310,10 @@ msgstr "Marqué Critique ou Importé"
 msgid "Account"
 msgstr "Compte"
 
+#: src/demo/ref-assistant.ts
+msgid "All of them come from **{supplier}**, whose quoted lead time is {days} days."
+msgstr "Ils viennent tous de **{supplier}**, dont le délai de livraison annoncé est de {days} jours."
+
 #: src/demo/ref-words.ts
 msgid "Round up to the pack size"
 msgstr "Arrondir au multiple du conditionnement"
@@ -342,6 +350,7 @@ msgstr "Jours ouvrés"
 msgid "Set with the part"
 msgstr "Défini avec la pièce"
 
+#: src/demo/ref-assistant.ts
 #: src/demo/ref-words.ts
 msgid "Stock"
 msgstr "Stock"
@@ -373,6 +382,10 @@ msgstr "Manuel"
 #: src/demo/ref-words.ts
 msgid "Discard"
 msgstr "Abandonner"
+
+#: src/demo/ref-assistant.ts
+msgid "Reorder them from @{supplier}, one order."
+msgstr "Recommandez-les chez @{supplier}, en une seule commande."
 
 #: src/demo/ref-schedule.ts
 msgid "Supplier call"
@@ -562,6 +575,7 @@ msgstr "{name} a écrit :"
 msgid "Inbox"
 msgstr "Boîte de réception"
 
+#: src/demo/ref-assistant.ts
 #: src/demo/ref-words.ts
 msgid "Due"
 msgstr "Échéance"
@@ -656,6 +670,10 @@ msgstr "Nouvelle commande d'achat"
 #: src/demo/ref-words.ts
 msgid "Reply"
 msgstr "Répondre"
+
+#: src/demo/ref-assistant.ts
+msgid "{count, plural, one {One supplier, so one purchase order with # line, topped up to twice its reorder point.} other {One supplier, so one purchase order with # lines, each topped up to twice its reorder point.}}"
+msgstr "{count, plural, one {Un seul fournisseur, donc une commande de # ligne, complétée jusqu’au double de son point de commande.} other {Un seul fournisseur, donc une commande de # lignes, chacune complétée jusqu’au double de son point de commande.}}"
 
 #: src/demo/ref-words.ts
 msgid "Optional, up to 40 characters."
@@ -857,6 +875,10 @@ msgstr "Répondre dans le fil"
 msgid "Not set"
 msgstr "Non défini"
 
+#: src/demo/ref-assistant.ts
+msgid "The order is drafted. It goes out once you approve it above."
+msgstr "La commande est préparée. Elle partira dès que vous l’aurez approuvée ci-dessus."
+
 #: src/demo/ref-words.ts
 msgid "Ordered"
 msgstr "Commandé"
@@ -938,6 +960,10 @@ msgstr "Commande confirmée"
 msgid "Website"
 msgstr "Site web"
 
+#: src/demo/ref-assistant.ts
+msgid "Which bearings run out before their next delivery?"
+msgstr "Quels roulements seront épuisés avant leur prochaine livraison ?"
+
 #: src/routes/ref/schedule.tsx
 msgid "This month"
 msgstr "Ce mois-ci"
@@ -994,6 +1020,10 @@ msgstr "Prochaine livraison"
 #: src/demo/ref-words.ts
 msgid "The mail is not complete."
 msgstr "Le message est incomplet."
+
+#: src/demo/ref-assistant.ts
+msgid "{count, plural, one {# bearing runs short before its next delivery lands:} other {# bearings run short before their next delivery lands:}}"
+msgstr "{count, plural, one {# roulement viendra à manquer avant l’arrivée de sa prochaine livraison :} other {# roulements viendront à manquer avant l’arrivée de leur prochaine livraison :}}"
 
 #: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
@@ -1194,6 +1224,7 @@ msgstr "Exporter la liste de stock"
 msgid "Remove approval"
 msgstr "Supprimer l'approbation"
 
+#: src/demo/ref-assistant.ts
 #: src/demo/ref-words.ts
 #: src/routes/ref/part.$id.tsx
 msgid "Part"
