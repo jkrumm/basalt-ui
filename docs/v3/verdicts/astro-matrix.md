@@ -68,7 +68,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | code-block | CodeBlock | clean | client:visible | 173.0 kB | 101.8 kB | 46.3 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 101.8 kB further (client:idle above the fold). |
 | article-layout | ArticleLayout, Prose | clean | client:visible | 138.3 kB | 67.1 kB | 46.8 kB | Static picture first, the island adds behaviour: the scroll-spy TOC and reading progress need JS. client:visible, up to 67.1 kB further (client:idle above the fold). |
 | toc | Toc | clean | client:visible | 83.1 kB | 11.9 kB | 46.8 kB | Static picture first, the island adds behaviour: the scroll-spy marks the current section with JS. client:visible, up to 11.9 kB further (client:idle above the fold). |
-| site-header | SiteHeader | clean | no directive | 78.9 kB | 7.7 kB | 46.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: the panels are native popovers placed by CSS and the bar is the whole static picture; no component script. |
+| site-header | SiteHeader | clean | no directive | 80.0 kB | 8.8 kB | 46.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: the panels are native popovers placed by CSS and the bar is the whole static picture; no component script. |
 | site-nav | SiteNav | clean | no directive | 76.8 kB | 5.6 kB | 46.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: a list of links; the current page is marked in the markup. |
 | site-post-list | SitePostList | clean | no directive | 77.2 kB | 5.9 kB | 46.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: a list of links with dates and tags; no behaviour. |
 | site-changelog | SiteChangelog | clean | no directive | 77.2 kB | 6.0 kB | 46.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: anchored release notes; the version column is CSS-sticky. |
@@ -194,7 +194,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - code-block: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - article-layout: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - toc: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
-- site-header: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
+- site-header: SiteChangelog's fold chevron (Issue 7184) makes glyphs.tsx its own chunk in the island build: about 150 B gzip more on site-header
 - site-nav: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - site-post-list: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
 - site-changelog: SiteHeader and SiteFooter product-site parts (Issue 6842) on top of the hero and window classes: about 160 B gzip over the budget in the shared sheet
