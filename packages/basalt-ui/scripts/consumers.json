@@ -225,6 +225,7 @@
   "SiteHeader": "basalt-ui:apps/marketing/src/layouts/Layout.astro",
   "SitePager": "basalt-ui:apps/marketing/src/pages/guides/[...slug].astro",
   "SiteNav": "basalt-ui:apps/marketing/src/pages/guides/[...slug].astro",
+  "siteDocsNav": "basalt-ui:apps/marketing/src/pages/docs/[...slug].astro",
   "SitePostList": "basalt-ui:apps/marketing/src/pages/guides/index.astro",
   "SiteChangelog": "basalt-ui:apps/marketing/src/pages/changelog.astro",
   "basaltShiki": "basalt-ui:apps/playground-astro/astro.site.config.mjs",

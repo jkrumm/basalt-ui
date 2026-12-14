@@ -1,7 +1,7 @@
 ---
 name: SiteNav
-use when: 'a guide or docs section outside Starlight needs a sidebar of its sibling pages'
-never when: 'the site''s docs run on Starlight (it draws its own sidebar), or the links are the site header''s (use `SiteHeader`)'
+use when: 'a guide or docs section needs a sidebar of its sibling pages'
+never when: 'the links are the site header''s (use `SiteHeader`)'
 instead: [SiteHeader]
 subpath: basalt-ui/static
 peers: [react]
@@ -28,7 +28,8 @@ SiteNav({ groups, className }: SiteNavProps): ReactElement
 ## Example
 
 ```tsx
-<SiteArticle title="Setup" nav={<SiteNav groups={[{ title: 'Guides', links: [{ href: '/guides/setup', label: 'Setup', current: true }] }]} />} navLabel="Guides">
+const { groups } = siteDocsNav(pages, '/docs/setup/')
+<SiteArticle title="Setup" nav={<SiteNav groups={groups} />} navLabel="Docs">
   <Content />
 </SiteArticle>
 ```

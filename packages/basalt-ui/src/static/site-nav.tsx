@@ -53,12 +53,13 @@ function Node({ node }: { node: SiteNavNode }): ReactElement {
  * (`entries.map((e) => ({ href, label: e.data.title }))`), and the `nav` of `SiteArticle`, which
  * supplies the landmark and the narrow-layout disclosure. Outside `SiteArticle` wrap it in a `<nav aria-label>`.
  *
- * @useWhen a guide or docs section outside Starlight needs a sidebar of its sibling pages
- * @neverWhen the site's docs run on Starlight (it draws its own sidebar), or the links are the site header's (use `SiteHeader`)
+ * @useWhen a guide or docs section needs a sidebar of its sibling pages
+ * @neverWhen the links are the site header's (use `SiteHeader`)
  * @instead SiteHeader
  *
  * @example
- * <SiteArticle title="Setup" nav={<SiteNav groups={[{ title: 'Guides', links: [{ href: '/guides/setup', label: 'Setup', current: true }] }]} />} navLabel="Guides">
+ * const { groups } = siteDocsNav(pages, '/docs/setup/')
+ * <SiteArticle title="Setup" nav={<SiteNav groups={groups} />} navLabel="Docs">
  *   <Content />
  * </SiteArticle>
  */

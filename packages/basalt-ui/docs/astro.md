@@ -109,6 +109,7 @@ part in it, for its islands.
 | `SiteArticle` | title block, body, a table of contents and an optional docs nav | `<details>` below 64rem |
 | `SitePager` | previous and next links | nothing |
 | `SiteNav` | a section navigation: titled groups of links, nested, the current page marked; the `nav` of `SiteArticle` | nothing |
+| `siteDocsNav(pages, currentHref)` | a docs collection as `SiteNav` groups with the previous and next links | nothing |
 | `SitePostList` | posts or guides as rows: a day, a linked title, a description, a byline, tags (each a link to its tag page when you pass `tagHref`) | nothing |
 | `SiteChangelog` | releases, newest first: an anchored version, its day and changes grouped under your words | nothing |
 | `SiteCallout` | a tinted note with a tone | nothing |
@@ -188,8 +189,8 @@ object prop: Astro hands that over as an Astro template and the build fails. Lab
    one transition name skip the transition. Reduced motion and a browser without support navigate as
    before. `<ClientRouter />` stays off: it ships a router, turns on prefetch for every link and
    needs scripts re-initialised after each navigation.
-6. **Prefetch** is the site's call. basalt never turns it on. Starlight does, for every page; set
-   `prefetch: false` in `astro.config` to keep pages without islands at zero JavaScript.
+6. **Prefetch** is the site's call. basalt never turns it on. Where an integration does, for every
+   page, set `prefetch: false` in `astro.config` to keep pages without islands at zero JavaScript.
 7. **Measured, not claimed.** basalt-ui.com is held in CI (`apps/marketing/scripts/measure.ts --check
    --browser`) to the base ceilings in `apps/marketing/site-budgets.json` plus the per-Issue deltas
    in `apps/marketing/site-budget-raises/`. The check covers gzip bytes for inline scripts, the
@@ -323,7 +324,7 @@ It adds one plugin to Astro's Markdown processor, `satteri` (the default) or `un
 block (the markup of `SiteCodeBlock`, so the head script that copies needs no change), an anchored `h2`-`h4` and an
 id on every heading (repeated headings are numbered `-1`, `-2`, as GitHub does), and a sideways scroller around
 every table. The words are yours, as for the MDX map. An `.mdx` file is left to its map, so a site with both gets each
-part once. The option is off by default: a Starlight site keeps the Markdown it renders. Another processor throws at
+part once. The option is off by default: a site keeps the Markdown it renders. Another processor throws at
 startup, naming it. Render the notes in `Prose` and the Shiki colors follow `basaltShiki` as in an article.
 
 A tag filter is a page per tag, rendered at build time, not script: `getStaticPaths` over the collection's tags, a
@@ -360,7 +361,7 @@ basaltAstro({
 
 | File | Holds |
 |-|-|
-| `robots.txt` | a named group for each known search, user-triggered and training crawler (OpenAI, Anthropic, Perplexity, Google, Apple, Bing) and `*`, all allowed but the `disallow` paths, then the `Sitemap` line when the site runs `@astrojs/sitemap` or Starlight |
+| `robots.txt` | a named group for each known search, user-triggered and training crawler (OpenAI, Anthropic, Perplexity, Google, Apple, Bing) and `*`, all allowed but the `disallow` paths, then the `Sitemap` line when the site runs `@astrojs/sitemap` |
 | `llms.txt` | with `llms`: every page's title, address and description, one section per top-level folder (named after it); the heading and summary are the home page's site name and description, or `llms: { title, summary }` |
 | `<address>.md` | with `twins`: each content page's Markdown under its title, address and date |
 
@@ -429,8 +430,8 @@ beside the mark, the title, the description. A long title takes a smaller size a
 runs at request time. The option needs `site` in `astro.config` and refuses a site with an adapter; the dev server
 draws nothing.
 
-- **Who names the file.** `SiteHead` writes `og:image` for a page with no `image`; a page with another head
-  (Starlight's) gets the tags from the build. A page that names its own `og:image` keeps it.
+- **Who names the file.** `SiteHead` writes `og:image` for a page with no `image`; a page with another head gets
+  the tags from the build. A page that names its own `og:image` keeps it.
 - **Colors** are the light scheme of basalt's tokens with the `--accent`, `--neutral` and `--vibrancy` that
   `.basalt/manifest.json` records for a token output.
 - **Faces and mark.** basalt's heading face (latin and latin-ext) and `public/favicon.svg` by default.
@@ -511,40 +512,65 @@ The notation comment is the language's own (`#`, `<!-- -->`) and leaves the outp
 the lines that remain. A title wins over `terminal` and `diff`. Any other fence has no `data-variant`. The
 classes and attributes are all Shiki writes: basalt's sheets do not style them.
 
-A site on Starlight does not use this: its expressive-code colors the blocks (`themeCssSelector`, below).
+## Docs
 
-## Starlight
+A docs page is a guide with sidebar groups: `SiteArticle` on your layout, so it shares the header, frame, footer
+and code blocks of the rest of the site. The other recipes are under [Page types](#page-types).
 
-Starlight is the docs engine: a docs site (sidebar, search, versioned pages) is Starlight themed through
-the bridge sheet, and `SiteArticle` is for guides and articles. basalt ships the bridge and nothing past it:
-no Starlight plugin and no component of its own for Starlight. Docs on Starlight take basalt's look from
-that sheet and share basalt's scheme store:
+The collection names each page's group and its place in it:
 
-```js
-starlight({
-  customCss: ['basalt-ui/starlight.css'],
-  expressiveCode: {
-    useStarlightDarkModeSwitch: false,
-    useDarkModeMediaQuery: true,
-    themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
-  },
-  components: { Head, ThemeProvider, ThemeSelect }, // see apps/marketing/src/components/starlight
+```ts
+// src/content.config.ts
+import { defineCollection } from 'astro:content'
+import { glob } from 'astro/loaders'
+import { z } from 'astro/zod'
+
+const docs = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/docs' }),
+  schema: z.object({ title: z.string(), description: z.string(), group: z.string(), order: z.number() }),
 })
+
+export const collections = { docs }
 ```
 
-The sheet maps every `--sl-color-*` variable, Starlight's type scale, shadows and badges, and Expressive Code's
-frame, surface and text-marker variables (`--ec-*`) to `--basalt-*` tokens, so a code block is `CodeBlock`'s: the inset
-surface, a hairline ring, no shadow and no window dots. Only the syntax colors stay with the code theme; the GitHub pair in
-the snippet is what `CodeBlock` highlights with. The sidebar, the table of contents, asides and the pager take the
-app's type and density, and the current page is a selected row, never a brand fill.
+One route renders them all. `siteDocsNav` turns the collection into the `groups` of `SiteNav` and the `prev` and
+`next` of `SitePager`. Groups come in the order their pages arrive and `getCollection` promises none, so sort by
+`order` first and number the pages across the whole collection:
 
-The `ThemeProvider` override drops the `data-theme` Starlight renders on the server and runs
-`themeScript()`; the `ThemeSelect` override renders `ThemeSwitch` with Starlight's own translated labels.
+```astro
+---
+// src/pages/docs/[...slug].astro
+import { getCollection, render } from 'astro:content'
+import { SiteArticle, SiteNav, SitePager, siteDocsNav, siteMdxComponents } from 'basalt-ui/static'
+import Layout from '../../layouts/Layout.astro'
 
-On a site that also renders MDX through `siteMdxComponents`, add `mdx()` from `@astrojs/mdx` after
-`starlight()`. Without it Starlight registers `mdx({ optimize: true })`, which compiles plain elements to
-HTML strings, so the heading, link, table and code block overrides never run. Placed before
-`starlight()`, it breaks Starlight's code blocks, which must register ahead of MDX.
+export async function getStaticPaths() {
+  const docs = (await getCollection('docs')).toSorted((a, b) => a.data.order - b.data.order)
+  const pages = docs.map((entry) => ({ ...entry.data, href: `/docs/${entry.id}/` }))
+  return docs.map((entry) => ({ params: { slug: entry.id }, props: { entry, pages } }))
+}
+
+const { entry, pages } = Astro.props
+const { Content, headings } = await render(entry)
+const { groups, prev, next } = siteDocsNav(pages, `/docs/${entry.id}/`)
+const toc = headings.map((h) => ({ id: h.slug, label: h.text, level: h.depth }))
+const components = siteMdxComponents({ copyLabel: 'Copy code', copiedLabel: 'Copied' })
+---
+
+<Layout title={entry.data.title} description={entry.data.description}>
+  <SiteArticle
+    title={entry.data.title}
+    description={entry.data.description}
+    toc={toc}
+    tocLabel="On this page"
+    navLabel="Docs"
+  >
+    <SiteNav slot="nav" groups={groups} />
+    <Content components={components} />
+    <SitePager slot="footer" label="Pages" prevLabel="Previous" nextLabel="Next" prev={prev} next={next} />
+  </SiteArticle>
+</Layout>
+```
 
 ## Direction
 
