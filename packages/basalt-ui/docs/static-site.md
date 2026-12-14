@@ -54,11 +54,6 @@ long-form text the three `--basalt-rhythm-*` steps follow the type size.
   top: 0;
   z-index: var(--basalt-z-sticky);
 }
-
-.eyebrow {
-  text-transform: uppercase;
-  letter-spacing: var(--basalt-tracking-label);
-}
 ```
 
 Stack on a named layer. The package's own parts sit on these, so a page can place itself above or
@@ -75,7 +70,7 @@ below one without guessing:
 
 `0` to `3` stays a number: the order inside one part. `calc(var(--basalt-z-sticky) + 1)` puts one thing
 just over a layer. Two letter-spacing tokens: `--basalt-tracking-head` for a large heading,
-`--basalt-tracking-label` for an uppercase label. `basalt-ui lint` holds all three scales in
+`--basalt-tracking-label` for a small label that needs more room between letters. `basalt-ui lint` holds all three scales in
 `.css`, `.html`, `.astro` and `.mdx`.
 
 ## Diagrams (archify)

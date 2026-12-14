@@ -1,8 +1,8 @@
 /**
- * No shipped site part draws an eyebrow: no class string pairs `uppercase` with a `tracking-*`
+ * No shipped site or page part draws an eyebrow: no class string pairs `uppercase` with a `tracking-*`
  * class, no CSS block pairs `text-transform: uppercase` with `letter-spacing`, and no props type
- * has an eyebrow member. It reads the `basalt-ui/static` parts and the CSS generator. The
- * Starlight bridge (`starlight.css`, a template) styles Starlight's own labels and is not read.
+ * has an eyebrow member. It reads the `basalt-ui/static` and `basalt-ui/page` parts and every
+ * stylesheet the CSS generator emits, the Starlight bridge included.
  */
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -14,9 +14,11 @@ import { classTokens } from '../lint/factory'
 const SRC = join(import.meta.dirname, '..')
 
 const sources = [
-  ...readdirSync(join(SRC, 'static'), { recursive: true, encoding: 'utf8' })
-    .filter((name) => name.endsWith('.tsx') && !name.endsWith('.test.tsx'))
-    .map((name) => join(SRC, 'static', name)),
+  ...['static', 'page'].flatMap((dir) =>
+    readdirSync(join(SRC, dir), { recursive: true, encoding: 'utf8' })
+      .filter((name) => name.endsWith('.tsx') && !name.endsWith('.test.tsx'))
+      .map((name) => join(SRC, dir, name)),
+  ),
   join(SRC, 'css', 'generate.ts'),
 ]
 
@@ -76,13 +78,13 @@ function cssOffences(name: string, css: string): string[] {
 }
 
 describe('no eyebrow labels', () => {
-  test('no site part or generator string draws a tracked uppercase label or takes an eyebrow', () => {
+  test('no site or page part or generator string draws a tracked uppercase label or takes an eyebrow', () => {
     expect(sources.length).toBeGreaterThan(10)
     expect(sources.flatMap((path) => sourceOffences(path, readFileSync(path, 'utf8')))).toEqual([])
   })
 
   test('no block of a generated stylesheet tracks an uppercase label', () => {
-    const sheets = Object.entries(generateCss()).filter(([name]) => name !== 'starlight.css')
+    const sheets = Object.entries(generateCss())
     expect(sheets.flatMap(([name, css]) => cssOffences(name, css))).toEqual([])
   })
 

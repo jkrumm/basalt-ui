@@ -280,7 +280,7 @@ starlight-menu-button button:is(:hover, :focus-visible) {
   color: var(--basalt-ink);
 }
 
-/* Sidebar: SiteNav's rhythm. A small mono group label, 13 px links, the current page a selected row. */
+/* Sidebar: SiteNav's rhythm. A medium muted group label, 13 px links, the current page a selected row. */
 .sidebar-content {
   gap: calc(var(--basalt-space) * 2);
 }
@@ -289,12 +289,9 @@ starlight-menu-button button:is(:hover, :focus-visible) {
 }
 .sidebar-content summary .large,
 .sidebar-content .large {
-  font-family: var(--basalt-font-mono);
-  font-size: var(--basalt-text-micro);
-  font-weight: var(--basalt-weight-body);
-  letter-spacing: var(--basalt-tracking-label);
-  text-transform: uppercase;
-  color: var(--basalt-ink-faint);
+  font-size: var(--basalt-text-sm);
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink-muted);
 }
 .sidebar-content summary {
   padding-block: calc(var(--basalt-space) * 1.5);
@@ -319,12 +316,9 @@ starlight-menu-button button:is(:hover, :focus-visible) {
 
 /* On this page: small muted rows; the section in view takes ink, not brand blue. */
 starlight-toc h2 {
-  font-family: var(--basalt-font-mono);
-  font-size: var(--basalt-text-micro);
-  font-weight: var(--basalt-weight-body);
-  letter-spacing: var(--basalt-tracking-label);
-  text-transform: uppercase;
-  color: var(--basalt-ink-faint);
+  font-size: var(--basalt-text-sm);
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink-muted);
 }
 starlight-toc a {
   font-size: var(--basalt-text-sm);
