@@ -57,7 +57,7 @@ end either way.
 `highlight` paints the bars that answer in the brand accent, in the tooltip too, without a second
 series. `colorOf: (d) => pair | undefined` gives one bar series a hue per category (a distribution
 over ordinal rungs), a `{ light, dark }` pair from the series file, in the plot and the tooltip; never
-one stacked series per category. A bar of 0 keeps a tick on the baseline that takes focus.
+one stacked series per category. A bar of 0 draws no mark and still takes focus.
 
 ## Accessibility
 

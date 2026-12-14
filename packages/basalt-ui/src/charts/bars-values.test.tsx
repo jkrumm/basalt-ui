@@ -98,6 +98,7 @@ describe('value labels', () => {
     expect(labelsOf(html)).toContain('0')
     expect(html).not.toContain('zero-ticks')
     const zero = [...html.matchAll(/<rect data-ts-key="bars:[^"]*:none"[^>]*height="([\d.]+)"/g)]
+    expect(zero.length).toBeGreaterThan(0)
     for (const [, height] of zero) expect(Number(height)).toBe(0)
   })
 

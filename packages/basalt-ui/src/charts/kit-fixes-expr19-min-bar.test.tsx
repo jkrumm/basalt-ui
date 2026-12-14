@@ -40,7 +40,9 @@ describe('a non-zero bar next to a tall one', () => {
       const min = heights(html, 'min-bars')
       expect(min.length, layout).toBeGreaterThan(0)
       for (const h of min) expect(h, layout).toBeGreaterThanOrEqual(3.5)
-      for (const h of heights(html, 'bars:[^"]*:none')) expect(h, layout).toBe(0)
+      const zero = heights(html, 'bars:[^"]*:none')
+      expect(zero.length, layout).toBeGreaterThan(0)
+      for (const h of zero) expect(h, layout).toBe(0)
       expect(html, layout).not.toContain('zero-ticks')
     }
   })

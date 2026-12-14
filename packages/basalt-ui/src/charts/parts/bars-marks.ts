@@ -303,7 +303,7 @@ export function barMarks<D>(plot: PlotContext<D, ChartX>, input: BarMarksInput<D
     return dimmedPaint(color, strength)
   }
   const order = visibleBars.map((s) => s.key)
-  // A floating bar (a waterfall step) spans its base to its value: no stack, no zero tick.
+  // A floating bar (a waterfall step) spans its base to its value: no stack.
   const base = visibleBars.find((s) => s.base !== undefined)?.base
   if (base !== undefined)
     return [
