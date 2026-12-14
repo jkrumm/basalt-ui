@@ -1371,6 +1371,168 @@
           "bytes": 25874
         }
       ]
+    },
+    {
+      "id": "console",
+      "source": "46cf32059",
+      "route": "/",
+      "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
+      "accent": "blue",
+      "files": [
+        {
+          "viewport": "desktop",
+          "scheme": "light",
+          "format": "avif",
+          "file": "console-desktop-light.avif",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 91989
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "light",
+          "format": "webp",
+          "file": "console-desktop-light.webp",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 76932
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "dark",
+          "format": "avif",
+          "file": "console-desktop-dark.avif",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 89246
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "dark",
+          "format": "webp",
+          "file": "console-desktop-dark.webp",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 75136
+        },
+        {
+          "viewport": "phone",
+          "scheme": "light",
+          "format": "avif",
+          "file": "console-phone-light.avif",
+          "width": 780,
+          "height": 1688,
+          "bytes": 47282
+        },
+        {
+          "viewport": "phone",
+          "scheme": "light",
+          "format": "webp",
+          "file": "console-phone-light.webp",
+          "width": 780,
+          "height": 1688,
+          "bytes": 37430
+        },
+        {
+          "viewport": "phone",
+          "scheme": "dark",
+          "format": "avif",
+          "file": "console-phone-dark.avif",
+          "width": 780,
+          "height": 1688,
+          "bytes": 45587
+        },
+        {
+          "viewport": "phone",
+          "scheme": "dark",
+          "format": "webp",
+          "file": "console-phone-dark.webp",
+          "width": 780,
+          "height": 1688,
+          "bytes": 36144
+        }
+      ]
+    },
+    {
+      "id": "obsidian",
+      "source": "225e823",
+      "route": "/Garden/Planting%20plan",
+      "alt": "The basalt-ui-obsidian reader with its file tree beside an open note",
+      "accent": "blue",
+      "files": [
+        {
+          "viewport": "desktop",
+          "scheme": "light",
+          "format": "avif",
+          "file": "obsidian-desktop-light.avif",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 88934
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "light",
+          "format": "webp",
+          "file": "obsidian-desktop-light.webp",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 79468
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "dark",
+          "format": "avif",
+          "file": "obsidian-desktop-dark.avif",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 88934
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "dark",
+          "format": "webp",
+          "file": "obsidian-desktop-dark.webp",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 79468
+        },
+        {
+          "viewport": "phone",
+          "scheme": "light",
+          "format": "avif",
+          "file": "obsidian-phone-light.avif",
+          "width": 780,
+          "height": 1688,
+          "bytes": 51419
+        },
+        {
+          "viewport": "phone",
+          "scheme": "light",
+          "format": "webp",
+          "file": "obsidian-phone-light.webp",
+          "width": 780,
+          "height": 1688,
+          "bytes": 43098
+        },
+        {
+          "viewport": "phone",
+          "scheme": "dark",
+          "format": "avif",
+          "file": "obsidian-phone-dark.avif",
+          "width": 780,
+          "height": 1688,
+          "bytes": 51419
+        },
+        {
+          "viewport": "phone",
+          "scheme": "dark",
+          "format": "webp",
+          "file": "obsidian-phone-dark.webp",
+          "width": 780,
+          "height": 1688,
+          "bytes": 43098
+        }
+      ]
     }
   ]
 }

@@ -1,13 +1,18 @@
 /**
- * Where a picture's page comes from: the playground of this checkout, or another repo's harness, built from a
- * temporary worktree of its origin/master. The owner's checkout of that repo is never built or changed; only its git
- * data holds the worktree until the run removes it.
+ * Where a picture's page comes from: the playground of this checkout or another repo.
+ *
+ * `fpp-room` is that repo's interface harness, built from a temporary worktree of its origin/master: only the checkout's
+ * git data holds the worktree until the run removes it. `console` and `obsidian` are built in the checkout under
+ * PROOF_SOURCE_ROOT, which gets nothing but its gitignored build output.
  */
 import { mkdtempSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
+import type { Page } from "playwright-core";
 
-export type SourceName = "playground" | "fpp-room";
+import { consoleFixtures, mockConsole } from "./console-fixtures";
+
+export type SourceName = "playground" | "fpp-room" | "console" | "obsidian";
 
 export type Source = {
   /** The built directory to serve. */
@@ -16,18 +21,81 @@ export type Source = {
   commit?: string;
   /** Removes what resolving created. Call it in a `finally`. */
   remove: () => Promise<void>;
+  /** Stands in for the source's server on a page, before it loads; what it pushes to `errors` fails the capture. */
+  mock?: (page: Page, errors: string[]) => Promise<void>;
 };
 
 const PLAYGROUND = join(import.meta.dir, "../../../playground/dist");
+/** The made-up notes the obsidian picture shows. */
+const VAULT = join(import.meta.dir, "vault");
 
-export async function run(command: string[], cwd: string): Promise<void> {
-  const exit = await Bun.spawn(command, { cwd, stdout: "inherit", stderr: "inherit" }).exited;
+export const sourceRoot = (): string =>
+  process.env["PROOF_SOURCE_ROOT"] ?? join(homedir(), "SourceRoot");
+
+export async function run(
+  command: string[],
+  cwd: string,
+  env: Record<string, string> = {},
+): Promise<void> {
+  const exit = await Bun.spawn(command, {
+    cwd,
+    env: { ...process.env, ...env },
+    stdout: "inherit",
+    stderr: "inherit",
+  }).exited;
   if (exit !== 0) throw new Error(`proof: ${command.join(" ")} exited ${exit}`);
 }
 
+function headOf(dir: string): string {
+  const head = Bun.spawnSync(["git", "rev-parse", "--short", "HEAD"], { cwd: dir });
+  if (!head.success) throw new Error(`proof: cannot read the commit of ${dir}`);
+  return head.stdout.toString().trim();
+}
+
+async function softwareConsole(): Promise<Source> {
+  const repo = join(sourceRoot(), "software-factory");
+  const app = join(repo, "apps/console");
+  await run(["bunx", "--no-install", "vite", "build"], app);
+  const fixtures = await consoleFixtures(sourceRoot());
+  return {
+    dist: join(app, "dist"),
+    commit: headOf(repo),
+    remove: async () => {},
+    mock: (page, errors) => mockConsole(page, fixtures, errors),
+  };
+}
+
+/** The reader over our own notes, into a temp outDir: its default build reads a private vault and writes what it serves. */
+async function obsidian(): Promise<Source> {
+  const repo = join(sourceRoot(), "basalt-ui-obsidian");
+  await run(["bun", "run", "build"], repo);
+  const dist = mkdtempSync(join(tmpdir(), "proof-vault-"));
+  const remove = async (): Promise<void> => rmSync(dist, { recursive: true, force: true });
+  try {
+    await run(
+      [
+        "bunx",
+        "--no-install",
+        "vite",
+        "build",
+        "--outDir",
+        dist,
+        "--emptyOutDir",
+        "--logLevel",
+        "error",
+      ],
+      join(repo, "apps/demo"),
+      { VAULT_DIR: VAULT },
+    );
+    return { dist, commit: headOf(repo), remove };
+  } catch (error) {
+    await remove();
+    throw error;
+  }
+}
+
 async function fppRoom(): Promise<Source> {
-  const root = process.env["PROOF_SOURCE_ROOT"] ?? join(homedir(), "SourceRoot");
-  const repo = join(root, "free-planning-poker");
+  const repo = join(sourceRoot(), "free-planning-poker");
   await run(["git", "fetch", "origin", "master"], repo);
   const tree = mkdtempSync(join(tmpdir(), "proof-fpp-"));
   const remove = async (): Promise<void> => {
@@ -44,10 +112,7 @@ async function fppRoom(): Promise<Source> {
     await run(["bun", "install", "--frozen-lockfile", "--ignore-scripts"], tree);
     const room = join(tree, "apps/room");
     await run(["bunx", "--no-install", "vite", "build", "-c", "test/ui/vite.config.ts"], room);
-    const head = Bun.spawnSync(["git", "rev-parse", "--short", "HEAD"], { cwd: tree });
-    if (!head.success)
-      throw new Error("proof: cannot read the commit of the free-planning-poker build");
-    return { dist: join(room, "test/ui/dist"), commit: head.stdout.toString().trim(), remove };
+    return { dist: join(room, "test/ui/dist"), commit: headOf(tree), remove };
   } catch (error) {
     // a failed cleanup must not replace the reason the build failed
     await remove().catch((cleanup: unknown) => console.error(cleanup));
@@ -58,5 +123,7 @@ async function fppRoom(): Promise<Source> {
 /** The playground must be built already; another repo is built here. */
 export async function resolveSource(name: SourceName): Promise<Source> {
   if (name === "fpp-room") return fppRoom();
+  if (name === "console") return softwareConsole();
+  if (name === "obsidian") return obsidian();
   return { dist: PLAYGROUND, remove: async () => {} };
 }

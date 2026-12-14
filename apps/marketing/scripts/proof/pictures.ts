@@ -110,6 +110,18 @@ export const SHOTS: readonly Shot[] = [
       await page.locator(`[data-testid=room][data-layout=${phone ? "narrow" : "wide"}]`).waitFor();
     },
   },
+  {
+    id: "console",
+    source: "console",
+    route: "/",
+    alt: "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
+  },
+  {
+    id: "obsidian",
+    source: "obsidian",
+    route: "/Garden/Planting%20plan",
+    alt: "The basalt-ui-obsidian reader with its file tree beside an open note",
+  },
 ];
 
 export type PictureFile = {
@@ -188,6 +200,8 @@ export async function capturePictures(
             colorScheme: scheme,
             reducedMotion: "reduce",
             timezoneId: "Europe/Berlin",
+            // a source's own worker would answer past the mock and cache across runs
+            serviceWorkers: "block",
           });
           await context.addInitScript(
             ([theme, appearance]) => {
@@ -199,6 +213,7 @@ export async function capturePictures(
           const page = await context.newPage();
           const errors: string[] = [];
           page.on("pageerror", (error) => errors.push(error.message));
+          await source.mock?.(page, errors);
           await page.goto(server.origin + route, { waitUntil: "networkidle" });
           await prepare?.(page, viewport);
           await page.mouse.move(0, 0);
