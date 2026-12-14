@@ -268,6 +268,12 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
       ? '@layer basalt {\n  :where(:root) {\n    background-color: var(--basalt-canvas);\n    color: var(--basalt-ink);\n  }\n}\n'
       : ''
 
+  // `base.css` holds this for an app; a site's sheet does not import it.
+  const headStretch =
+    variant === 'static'
+      ? '@layer basalt {\n  :where(h1, h2, h3, h4, h5, h6, .font-head) {\n    font-stretch: var(--basalt-font-head-stretch);\n  }\n}\n'
+      : ''
+
   const base =
     '@layer basalt {\n' +
     borderRules +
@@ -345,6 +351,7 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     (variant === 'static' ? siteBand() : '') +
     (variant === 'static' ? siteQuestionItems() : '') +
     rootPaint +
+    headStretch +
     base +
     hanUtilities +
     (variant === 'static' ? siteMotion : '')

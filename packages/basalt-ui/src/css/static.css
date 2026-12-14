@@ -855,6 +855,11 @@
   }
 }
 @layer basalt {
+  :where(h1, h2, h3, h4, h5, h6, .font-head) {
+    font-stretch: var(--basalt-font-head-stretch);
+  }
+}
+@layer basalt {
   /* A border with no color utility is the hairline, not ink (Tailwind 4 defaults to currentColor). */
   *,
   ::after,

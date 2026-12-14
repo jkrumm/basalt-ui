@@ -213,6 +213,15 @@ test('the night tone is the dark set in both schemes, under no scheme override',
   expect(sheet).not.toMatch(/:not\(\[data-theme\]\) &\[data-tone='night'\]/)
 })
 
+// An app gets the rule from `base.css`, which a site's sheet does not import.
+test('the static sheet alone stretches every heading, prose or not', () => {
+  const rule =
+    /:where\(h1, h2, h3, h4, h5, h6, \.font-head\)\s*\{\s*font-stretch: var\(--basalt-font-head-stretch\);/
+  const sheets = generateCss()
+  expect(sheets['static.css']).toMatch(rule)
+  expect(sheets['tailwind.css']).not.toMatch(rule)
+})
+
 test('the static sheet paints the root the doctor check reads', () => {
   expect(generateCss()['static.css']).toMatch(
     /:where\(:root\)\s*\{\s*background-color:\s*var\(--basalt-canvas\)/,
