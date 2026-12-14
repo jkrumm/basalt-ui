@@ -4,7 +4,7 @@ use when: 'an Astro site highlights fenced code with Astro''s own Shiki and rend
 never when: 'the code is not a fence Astro highlights, such as a string a page or an island holds (use `CodeBlock`)'
 instead: [CodeBlock]
 subpath: basalt-ui/astro
-peers: ['@astrojs/react', '@resvg/resvg-js', '@tailwindcss/vite', astro, satori, tailwindcss]
+peers: ['@astrojs/react', '@resvg/resvg-js', '@tailwindcss/vite', astro, pagefind, satori, tailwindcss]
 slots: []
 ---
 

@@ -788,6 +788,7 @@ const STACK_PACKAGES: ReadonlySet<string> = new Set([
   'astro',
   'oxlint',
   'motion',
+  'pagefind',
   'd3-scale',
   'class-variance-authority',
   'rehype-sanitize',

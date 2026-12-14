@@ -550,6 +550,7 @@
     "eslint": "10.14.0",
     "motion": "14.14.0",
     "oxfmt": "0.81.0",
+    "pagefind": "1.6.0",
     "postcss-html": "2.0.1",
     "publint": "0.3.25",
     "satori": "0.63.2",
@@ -575,6 +576,7 @@
     "basalt-config": "^1.1.1",
     "motion": "^14.1.0",
     "oxlint": "1.96.0",
+    "pagefind": ">=1.6.0",
     "postcss-html": "^2.0.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
@@ -622,6 +624,9 @@
       "optional": true
     },
     "oxlint": {
+      "optional": true
+    },
+    "pagefind": {
       "optional": true
     },
     "postcss-html": {

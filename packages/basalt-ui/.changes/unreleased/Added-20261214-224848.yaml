@@ -1,0 +1,5 @@
+kind: Added
+body: basaltSearch() in basalt-ui/astro indexes the docs, guides and articles of a built Astro site with Pagefind, with a filter for the kind of page.
+time: 2026-12-14T22:48:48.065331+01:00
+custom:
+    Issues: "7222"

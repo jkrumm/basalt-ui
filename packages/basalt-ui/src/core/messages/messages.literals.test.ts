@@ -271,6 +271,7 @@ const EXEMPT: Exemption[] = [
   { file: 'astro/share-image.ts', text: 'og:description', reason: 'a meta property name' },
   { file: 'astro/share-image.ts', text: 'description', reason: 'a meta tag name' },
   { file: 'astro/index.ts', text: ' share images', reason: 'a build log line' },
+  { file: 'astro/search.ts', text: 'search:  pages indexed', reason: 'a build log line' },
 ]
 
 function sourcesUnder(dir: string): string[] {
