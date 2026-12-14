@@ -18,13 +18,14 @@ import {
   SiteSplit,
   SiteStory,
   SiteStoryStep,
+  SiteTrace,
   SiteWindow,
   SiteTab,
   SiteTabs,
 } from 'basalt-ui/static'
 import { CacheMeter, ModeTag, ServiceBars, StatCards } from '../components/Showcase'
 import type { Mode } from '../components/Showcase'
-import { COLUMNS, MODES, RECENT, SERIES, WEEKS } from '../data/showcase'
+import { COLUMNS, MODES, RECENT, RUN, RUN_SECONDS, SERIES, WEEKS } from '../data/showcase'
 import Layout from '../layouts/Layout.astro'
 
 const last = WEEKS.at(-1)
@@ -189,6 +190,12 @@ const parts: { id: string; mode: Mode; title: string; text: string }[] = [
       <CacheMeter />
     </SiteStoryStep>
   </SiteStory>
+
+  <SiteSection id="trace" title="Where a run spent its time" description="A finished agent run as HTML and CSS: model calls, tool calls, a subagent and a wait.">
+    <SiteWindow title="~/app">
+      <SiteTrace label="Run trace" unit="s" total={RUN_SECONDS} spans={RUN} />
+    </SiteWindow>
+  </SiteSection>
 
   <SiteSection id="start" title="A section of your own" description="The shared heading, then a body at the frame's full width.">
     <SiteCodeBlock copyLabel="Copy" copiedLabel="Copied" action="Copy the prompt">

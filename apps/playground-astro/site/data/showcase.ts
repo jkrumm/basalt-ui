@@ -23,6 +23,35 @@ export const COLUMNS = [
 
 export const RECENT = WEEKS.slice(-6)
 
+/** One finished agent run, in seconds. */
+export const RUN_SECONDS = 48
+
+export const RUN = [
+  {
+    label: 'Fix the failing check',
+    kind: 'agent' as const,
+    start: 0,
+    duration: RUN_SECONDS,
+    children: [
+      { label: 'Plan', kind: 'model' as const, start: 0, duration: 6 },
+      {
+        label: 'Search the code',
+        kind: 'agent' as const,
+        detail: 'subagent',
+        start: 6,
+        duration: 12,
+        children: [
+          { label: 'rg', start: 6, duration: 3 },
+          { label: 'Read findings', kind: 'model' as const, start: 9, duration: 9 },
+        ],
+      },
+      { label: 'Run tests', detail: 'exit 1', state: 'failed' as const, start: 18, duration: 9 },
+      { label: 'Approval', kind: 'wait' as const, start: 27, duration: 11 },
+      { label: 'Run tests', start: 38, duration: 10 },
+    ],
+  },
+]
+
 export const MODES = {
   title: 'Static, enhanced or island',
   description:
