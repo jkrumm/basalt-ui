@@ -8,7 +8,8 @@
  * frame (`useServerFrame`: `INITIAL_WIDTH`, or what a card leaves of it), and only the server pass
  * (the server render and the hydration render that must match it) hands the engine the height the
  * box resolves to in that frame, so the picture is the box's size rather than the engine's 640 x 320
- * scaled into it; once hydrated the engine measures the box again. Text is measured from
+ * scaled into it; in a box of another width the picture is parked out of sight ({@link parkedUnless}),
+ * so nothing is ever scaled; once hydrated the engine measures the box again. Text is measured from
  * basalt's label widths on both sides ({@link measureChartText}), so the gutters agree.
  */
 import { Chart, RendererChart } from '@tanstack/charts/react/tooltip'
@@ -85,6 +86,22 @@ const HOST_STYLE: CSSProperties = {
   fontVariantNumeric: 'tabular-nums',
 }
 const COARSE_STYLE: CSSProperties = { ...HOST_STYLE, touchAction: 'pan-y' }
+
+/** How far the box may be from the width the server drew for before the picture is parked, px. */
+const DRAWN_SLACK = 2
+
+/**
+ * The server picture shows only in a box of the width it was drawn for: any other box would scale
+ * the svg into itself, its tick labels with it, until the engine measures. The host is pushed off
+ * the top of the box (`100cqw` is the box, its `.frame` being the container), which keeps the box,
+ * the accessible name and the scroll size; upward overflow never scrolls. A box of no known height
+ * (`width` omitted) parks it everywhere.
+ */
+function parkedUnless(width: number | undefined): CSSProperties {
+  if (width === undefined) return { translate: '0 -100000px' }
+  const off = `max(100cqw - ${width}px, ${width}px - 100cqw)`
+  return { translate: `0 clamp(-100000px, (${DRAWN_SLACK}px - ${off}) * 100000, 0px)` }
+}
 
 /** The engine's motion renderer, loaded once, when a chart times its own arrival; `null` until then. */
 function useMotionRenderer(wanted: boolean): MotionRenderer | null {
@@ -187,7 +204,10 @@ export function ChartEngine({
       onFocusChange: (point: { datum: unknown } | null) => onFocusDatum(point?.datum ?? null),
     }),
     ...(isRich(definition) && { renderTooltipBody: richBody }),
-    style: coarse ? COARSE_STYLE : HOST_STYLE,
+    style: {
+      ...(coarse ? COARSE_STYLE : HOST_STYLE),
+      ...(serverPass && parkedUnless(serverHeight === undefined ? undefined : frame.width)),
+    },
   }
   return (
     <ChartBox height={height} ref={setBox}>

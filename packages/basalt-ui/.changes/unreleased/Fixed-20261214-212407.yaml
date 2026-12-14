@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A server-rendered chart is no longer scaled into a box of another width: the server picture shows only where the box is the width it was drawn for, and elsewhere the box stays empty until the chart measures it, so tick labels are never shrunk or letterboxed.'
+time: 2026-12-14T21:24:07.371587+01:00
+custom:
+    Issues: "7191"
