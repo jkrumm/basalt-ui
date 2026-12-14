@@ -27,7 +27,7 @@ CartesianChart<D, X extends number | Date | string = string | number | Date>(pro
   summary?: string
   table?: boolean
   height?: number | "fill"
-  initialSize?: { width: number; height?: number | undefined; }  // The chart box in px for a server render, where nothing is measured: the plot is drawn at this size instead of 640 wide and scaled into the box
+  initialSize?: { width: number; height?: number | undefined; }  // The chart box in px for a server render, where nothing is measured: the plot is drawn at this size instead of 640 wide, and shows only in a box that wide (the box stays empty otherwise)
   phase?: Phase | QueryStateLike
   tooltip?: false | ChartTooltipConfig<D>
   zones?: readonly ChartZone[]
