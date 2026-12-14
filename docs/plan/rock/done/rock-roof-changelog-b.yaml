@@ -2,6 +2,8 @@ title: 'A basalt-ui release note is checked before it merges: each pending fragm
 kind: chore
 repo: basalt-ui
 prio: 10
+issue: 7185
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-14: the changelog is "written for agents, not humans". The rule exists in words (docs/release.md:16-27: present tense, exact names, no file paths, Issue numbers or internal words) but nothing enforces it. A check exists only for presence and syntax: scripts/check-fragment.sh fails a feat or fix with no added fragment, and check-fragment-yaml (Makefile:108-109) runs changie batch 999.0.0 --dry-run to catch a malformed file. No script reads a fragment's sentence.
