@@ -144,6 +144,16 @@
       "to": "^1.3.0 || ^2.0.0",
       "profiles": ["parts", "app"],
       "note": "the peer range was `^1.3.0`; 2.0.0 needs Node 20.19 (below the floor basalt-ui already has) and allows @vite-pwa/assets-generator 2; no config changes"
+    },
+    {
+      "id": "peer-astro-floor",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:astro",
+      "to": "^7.5.0",
+      "profiles": ["site"],
+      "manual": true,
+      "note": "the peer range was `^7.3.8`; a fresh install of astro 7.4 can fail astro build on a page with an island (@astrojs/vite-plugin-astro 0.1.5 targets 7.5); upgrade astro to 7.5.0 or later and @astrojs/react to 7.1.10"
     }
   ],
   "tokens": {
