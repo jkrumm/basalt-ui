@@ -1,8 +1,10 @@
 title: 'The live demo opens on 10 curated pages instead of 25 nav entries, and its header has the basalt mark and a link back to basalt-ui.com'
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: basalt-ui
 prio: 30
+issue: 7186
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-14: the demo has "too many pages; truncate, less repetitive, better renderings", and "the demo must allow going back to the normal basalt-ui pages". The audit (memo-basalt-audit.md) found 25 nav entries and 73 route files, and no link to basalt-ui.com anywhere in the demo's DOM or source: the demo is a separate Vite app served at /demo/ and its shell header offers only the app's own controls.
