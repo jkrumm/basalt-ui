@@ -94,8 +94,8 @@ const DRAWN_SLACK = 2
  * The server picture shows only in a box of the width it was drawn for: any other box would scale
  * the svg into itself, its tick labels with it, until the engine measures. The host is pushed off
  * the top of the box (`100cqw` is the box, its `.frame` being the container), which keeps the box,
- * the accessible name and the scroll size; upward overflow never scrolls. A box of no known height
- * (`width` omitted) parks it everywhere.
+ * the accessible name and the scroll size; upward overflow never scrolls. A picture whose frame
+ * states no height (`width` omitted) is parked everywhere.
  */
 function parkedUnless(width: number | undefined): CSSProperties {
   if (width === undefined) return { translate: '0 -100000px' }
