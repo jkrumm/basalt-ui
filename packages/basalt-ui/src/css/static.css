@@ -1317,7 +1317,11 @@
   :where(.basalt-prose .astro-code .line.diff.remove) {
     background-color: color-mix(in srgb, var(--basalt-bad) var(--basalt-tint-pct), transparent);
   }
-  /* On a tinted line a token leans toward the ink: the themes' comment color is under 4.5:1 there. */
+  /* A token leans toward the ink: the light theme's comment color is under 4.5:1 on the inset surface,
+     and a tinted line takes more. */
+  :where(.basalt-prose .astro-code .line span) {
+    color: color-mix(in srgb, var(--shiki-now) 90%, var(--basalt-ink));
+  }
   :where(.basalt-prose .astro-code .line:is(.highlighted, .diff) span) {
     color: color-mix(in srgb, var(--shiki-now) 50%, var(--basalt-ink));
   }
