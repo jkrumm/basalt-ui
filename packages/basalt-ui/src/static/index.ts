@@ -53,6 +53,8 @@ export { SiteStory, SiteStoryStep } from './story'
 export { SiteWindow } from './window'
 export { SiteTrace } from './agent-trace'
 export type { SiteTraceProps, SiteTraceSpan } from './agent-trace'
+export { SitePlanCard } from './agent-plan'
+export type { SitePlanCardProps, SitePlanStep } from './agent-plan'
 export { SiteTranscript } from './transcript'
 export type {
   SiteTranscriptExit,
