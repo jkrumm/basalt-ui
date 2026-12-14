@@ -502,11 +502,14 @@ const PARTS: Record<string, ReactElement> = {
   ),
   SiteChangelog: (
     <SiteChangelog
+      foldAfter={0}
+      foldLabel={S('fold')}
       releases={[
         {
           version: '3.1.0',
           date: '2026-12-01',
           href: '/tag',
+          title: S('title'),
           summary: S('summary'),
           groups: [{ label: S('added'), items: [S('item')] }],
         },
@@ -544,6 +547,48 @@ function words(html: string): string[] {
   }
   return out
 }
+
+describe('SiteChangelog: titles and folded releases', () => {
+  const release = (version: string, groups: { label: string; items: string[] }[]) => ({
+    version,
+    date: '2026-12-01',
+    title: `Title ${version}`,
+    summary: `Lead ${version}`,
+    groups,
+  })
+  const changes = [{ label: 'Added', items: ['A change'] }]
+  const releases = [release('3.0.0', changes), release('2.0.0', changes), release('1.0.0', [])]
+  const articles = (node: ReactElement): Element[] => {
+    const host = document.createElement('div')
+    host.innerHTML = renderToStaticMarkup(node)
+    return Array.from(host.querySelectorAll('article'))
+  }
+
+  test('a title sits in the heading, after the version', () => {
+    const [first] = articles(<SiteChangelog releases={releases} />)
+    expect(first?.querySelector('h2')?.textContent).toBe('3.0.0 Title 3.0.0')
+  })
+
+  test('without foldAfter every release draws its changes open', () => {
+    const drawn = articles(<SiteChangelog releases={releases} />)
+    expect(drawn.filter((a) => a.querySelector('details') !== null)).toHaveLength(0)
+  })
+
+  test('from foldAfter on the changes are closed, the lead stays above them', () => {
+    const [newest, older, bare] = articles(
+      <SiteChangelog releases={releases} foldAfter={1} foldLabel="All changes" />,
+    )
+    expect(newest?.querySelector('details')).toBeNull()
+    const details = older?.querySelector('details')
+    expect(details?.hasAttribute('open')).toBe(false)
+    expect(details?.querySelector('summary')?.textContent).toBe('All changes')
+    expect(details?.textContent).toContain('A change')
+    expect(details?.textContent).not.toContain('Lead 2.0.0')
+    expect(older?.textContent).toContain('Lead 2.0.0')
+    // Nothing to open, so no disclosure.
+    expect(bare?.querySelector('details')).toBeNull()
+  })
+})
 
 describe('SiteSubmit: the look is a variant, primary by default', () => {
   test('no variant renders the primary look, and secondary renders the secondary one', () => {
