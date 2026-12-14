@@ -1,6 +1,6 @@
 /**
  * Expression cycle 19 (`v3-expr-19-kit-fixes` 3): a bar of a non-zero value never reads as none. One a few
- * hundredths of the domain draws a bar at least as tall as the zero bar's tick and taller.
+ * hundredths of the domain draws a bar at least 4 px tall. A zero bar draws no mark (basalt-ui 3.x).
  */
 import { describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
@@ -34,14 +34,14 @@ describe('a non-zero bar next to a tall one', () => {
     { k: 'many', a: 400 },
   ]
 
-  test('is drawn at least 4 px tall, above the zero bar tick', () => {
+  test('is drawn at least 4 px tall, and the zero bar draws none', () => {
     for (const layout of ['grouped', 'stacked'] as const) {
       const html = render(data, layout)
       const min = heights(html, 'min-bars')
       expect(min.length, layout).toBeGreaterThan(0)
       for (const h of min) expect(h, layout).toBeGreaterThanOrEqual(3.5)
-      const tick = heights(html, 'zero-ticks')
-      expect(Math.min(...min), layout).toBeGreaterThan(Math.max(...tick))
+      for (const h of heights(html, 'bars:[^"]*:none')) expect(h, layout).toBe(0)
+      expect(html, layout).not.toContain('zero-ticks')
     }
   })
 
