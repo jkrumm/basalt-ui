@@ -57,7 +57,9 @@ afterAll(() => {
   if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
-async function open(mode: 'small' | 'big' | 'links' = 'small'): Promise<LayoutPage> {
+async function open(
+  mode: 'small' | 'big' | 'links' | 'reveal' | 'free' = 'small',
+): Promise<LayoutPage> {
   const page = await openDocument(html.replace('"MODE"', JSON.stringify(mode)), WIDE, {
     pointer: 'fine',
   })
@@ -372,4 +374,35 @@ layout('tree rows with a page', () => {
     await press(page, 'Enter')
     expect(await hash(page)).toBe('#README.md')
   }, 30_000)
+})
+
+layout('tree with an active node', () => {
+  /** Whether the row is what a click at its middle would hit: inside every scroller, under nothing. */
+  const inView = (page: LayoutPage, name: string): Promise<boolean> =>
+    page.raw.evaluate((n) => {
+      const row = document.querySelector(`[role="treeitem"][aria-label="${n}"]`)
+      if (row === null) return false
+      const box = row.getBoundingClientRect()
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+      return hit !== null && row.contains(hit)
+    }, name)
+
+  for (const mode of ['reveal', 'free'] as const) {
+    test(`takes the Tab stop and is revealed, ${mode === 'free' ? 'unbounded' : 'bounded'}`, async () => {
+      const page = await open(mode)
+      expect(await item(page, 'f-4-10.ts').getAttribute('tabindex')).toBe('0')
+      expect(await inView(page, 'f-4-10.ts')).toBe(true)
+      for (const [button, name] of [
+        ['up', 'f-1-3.ts'],
+        ['down', 'f-5-15.ts'],
+        ['up', 'f-1-3.ts'],
+      ] as const) {
+        await page.raw.getByRole('button', { name: button }).click()
+        await page.settle()
+        await page.settle()
+        expect([name, await inView(page, name)]).toEqual([name, true])
+        expect(await item(page, name).getAttribute('tabindex')).toBe('0')
+      }
+    }, 30_000)
+  }
 })

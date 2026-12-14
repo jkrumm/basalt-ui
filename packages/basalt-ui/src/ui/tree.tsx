@@ -73,6 +73,9 @@ import { VirtualList } from './virtual-list'
 /** Indent per level in px: Obsidian's 12, the guide sits under the parent's chevron. */
 const INDENT = 12
 
+/** How many open parents stick to the top of a scrolled tree. */
+const STICKY_MAX = 3
+
 /**
  * The `Tree` cva table: the frame (a column the caller bounds in height), and a row: the hover
  * surface, the selected surface with the brand ink, a hidden node at half strength and the one focus
@@ -262,7 +265,7 @@ export type TreeProps<T extends { id: string }> = {
   expanded?: readonly string[] | undefined
   defaultExpanded?: readonly string[] | undefined
   onExpandedChange?: ((ids: readonly string[]) => void) | undefined
-  /** The open node (the record beside the tree): Enter or a click makes a node active. */
+  /** The open node (the record beside the tree): Enter or a click makes it active, its row is scrolled into view when this changes and holds the Tab stop until a row is focused; a closed folder stays closed. */
   active?: string | undefined
   onActiveChange?: ((id: string) => void) | undefined
   /** Remembered state from `treePrefs`; without it nothing survives a reload and Favorite, Hide and Icon and color are off. */
@@ -410,6 +413,9 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
   const [customizing, setCustomizing] = useState<string | null>(null)
   const [rowHeight, setRowHeight] = useState(compact ? 24 : 28)
   const [pendingRename, setPendingRename] = useState<string | null>(null)
+  // The row the user focused, `null` until then.
+  const [focusedId, setFocusedId] = useState<string | null>(null)
+  const revealed = useRef<string | undefined>(undefined)
   const failed = useRef(new Set<string>())
   const frame = useRef<HTMLDivElement>(null)
   const probe = useRef<HTMLDivElement>(null)
@@ -485,7 +491,8 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     getItemName: (item) => nameOf(item.getId()),
     isItemFolder: (item) => isFolder(item.getId()),
     dataLoader: { getItem: (id) => index.byId.get(id), getChildren: (id) => [...view.kids(id)] },
-    state: { expandedItems: engineExpanded, selectedItems: engineSelected },
+    state: { expandedItems: engineExpanded, selectedItems: engineSelected, focusedItem: focusedId },
+    setFocusedItem: setFocusedId,
     setExpandedItems: (u) => setExpanded(apply(u, engineExpanded)),
     setSelectedItems: (u) => setSelected(apply(u, engineSelected)),
     onPrimaryAction: (item) => {
@@ -572,6 +579,11 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     engine.scheduleRebuildTree()
   }
   const rows = engine.getItems()
+  // Until a row is focused the active one stands in: it takes the Tab stop and the keys start there.
+  const activeIndex = active === undefined ? -1 : rows.findIndex((row) => row.getId() === active)
+  const standsIn = focusedId === null && activeIndex >= 0
+  if (standsIn)
+    engine.setConfig((prev) => ({ ...prev, state: { ...prev.state, focusedItem: active ?? null } }))
 
   function drop(dragged: readonly Item<T>[], target: DragTarget<Node<T>>): void {
     const parentId = target.item.getId()
@@ -654,6 +666,24 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     observer.observe(element)
     return () => observer.disconnect()
   }, [compact])
+
+  // A new `active` is scrolled into view once, as soon as it has a row: in the tree's own scroller
+  // and in the host's.
+  useEffect(() => {
+    if (active === undefined) revealed.current = undefined
+    if (active === undefined || revealed.current === active || activeIndex < 0) return
+    const row = frame.current?.querySelector<HTMLElement>('[data-tree="item"][data-active]')
+    const scroller = row?.closest('[data-slot="virtual-list"]')
+    if (!row || !scroller) return
+    revealed.current = active
+    // A tree that scrolls itself covers its top rows with the open parents.
+    const covered = Math.min(rows[activeIndex]?.getItemMeta().level ?? 0, STICKY_MAX)
+    if (scroller.scrollHeight > scroller.clientHeight)
+      row.style.scrollMarginTop = `${covered * rowHeight}px`
+    row.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+    row.style.scrollMarginTop = ''
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- a reveal follows `active` and its row appearing, never a density or a data change
+  }, [active, activeIndex])
 
   const reveal = (id: string): void => {
     setQuery('')
@@ -849,6 +879,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     pref,
     hidden,
     active,
+    onRowFocus: active === undefined ? undefined : (id) => setFocusedId((current) => current ?? id),
     compact,
     groupsOf,
     // The defaults always hold Copy path, so only an app's own list is read per drawn row.
@@ -971,8 +1002,9 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
             count={rows.length}
             estimateSize={() => rowHeight}
             getItemKey={(i) => rows[i]?.getId() ?? i}
-            keepIndex={focusedIndex}
-            revealIndex={focusedIndex}
+            keepIndex={[focusedIndex, activeIndex]}
+            // The stand-in is revealed by the effect above, once: a row moving under it never scrolls.
+            revealIndex={standsIn ? -1 : focusedIndex}
             overscan={8}
             className="min-h-0 flex-1 [scrollbar-gutter:stable_both-edges]"
           >
@@ -1063,6 +1095,8 @@ type RowContext<T> = {
   pref: TreePrefsState
   hidden: ReadonlySet<string>
   active: string | undefined
+  /** Set with `active`: DOM focus on a row ends the active row's stand-in. */
+  onRowFocus: ((id: string) => void) | undefined
   compact: boolean
   groupsOf: (id: string) => ObjectMenuGroups
   hasMenu: (id: string) => boolean
@@ -1252,7 +1286,7 @@ function TreeRow<T extends { id: string }>({
   return (
     <>
       <div
-        {...props}
+        {...merge(props, { onFocus: () => ctx.onRowFocus?.(id) })}
         aria-selected={item.isSelected()}
         data-tree="item"
         data-selected={item.isSelected() ? '' : undefined}
@@ -1458,8 +1492,6 @@ function MenuGroupItems({
 }
 
 // ---- Sticky parents -------------------------------------------------------------------------------
-
-const STICKY_MAX = 3
 
 /**
  * The open ancestors of the first visible row, pinned over the top while their children scroll (VS

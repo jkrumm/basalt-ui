@@ -44,7 +44,7 @@ Tree<T extends { id: string; }>(props: TreeProps<T>): ReactElement
   expanded?: readonly string[]
   defaultExpanded?: readonly string[]
   onExpandedChange?: ((ids: readonly string[]) => void)
-  active?: string  // The open node (the record beside the tree): Enter or a click makes a node active
+  active?: string  // The open node (the record beside the tree): Enter or a click makes it active, its row is scrolled into view when this changes and holds the Tab stop until a row is focused; a closed folder stays closed
   onActiveChange?: ((id: string) => void)
   prefs?: TreePrefs  // Remembered state from `treePrefs`; without it nothing survives a reload and Favorite, Hide and Icon and color are off
   icons?: Readonly<Record<string, IconComponent>>  // The glyphs Icon and color offers, by key

@@ -1,0 +1,5 @@
+{
+  "by": 295,
+  "consumer": "basalt-ui-obsidian's VaultNav looks the active row up in the DOM frame by frame to scroll it into view (Issue 7158): Tree gives the `active` row the Tab stop and reveals it when `active` changes",
+  "repo": "basalt-ui-obsidian"
+}
