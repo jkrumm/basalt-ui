@@ -9,6 +9,7 @@ import { finishMeasurement, measureAnchor } from './measure'
 import type { Box, PwBrowser, PwContext, PwLocator, PwPage, ShotOptions } from './playwright'
 import { SEED_FLAG, seedScript } from './real-data'
 import type { Pair } from './real-data'
+import { readWordsInPage } from './words'
 import {
   ANCHOR_SLOTS,
   FOLD_ANCHOR,
@@ -1027,6 +1028,8 @@ async function capturePage(args: Visit): Promise<PageRun> {
   }
   const usable = c.facts.anchors.filter((n) => slug(n) !== '' && !isPageShot(n))
   c.facts.anchors = usable
+  if (sells(input, route, c.site === true))
+    out.page.words = await c.page.evaluate(readWordsInPage, usable)
   const first = scheme === 'light' && spec === input.viewports[0]
   if (input.site === 'detect' && first)
     input.log(

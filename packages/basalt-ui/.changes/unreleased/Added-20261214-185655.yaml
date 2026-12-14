@@ -1,0 +1,5 @@
+kind: Added
+body: '`shot` writes `words` to `metrics.json` for a route that sells: prose words per page, per 900 px screen and per section, heading words, section height and `h2` size, and picture area against text area. `data-shot-picture` marks a hand-built picture.'
+time: 2026-12-14T18:56:55.470761+01:00
+custom:
+    Issues: "7180"

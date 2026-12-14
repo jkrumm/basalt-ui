@@ -160,6 +160,32 @@ export type PageMetrics = {
   overflowX: number
   /** Figures (`data-basalt-figure`) whose text an ellipsis cuts at rest. Absent: none, or metrics written before it. */
   cutFigures?: CutFigure[]
+  /** Read on a route that sells only. */
+  words?: PageWords
+}
+
+/** The words and pictures of a page that sells, as served. Areas in px², `textArea` the summed line boxes. */
+export type PageWords = {
+  /** Prose words; headings count apart. */
+  page: number
+  headingWords: number
+  /** Prose words per 900 px window from the top, the windows not overlapping. */
+  screens: number[]
+  /** The fullest 900 px window, slid in steps of 100 px. */
+  maxWindow: { top: number; words: number }
+  /** One per anchor of the page. */
+  sections: {
+    anchor: string
+    words: number
+    headingWords: number
+    height: number
+    /** Font size of the anchor's first `h2`. */
+    h2px: number | null
+    pictureArea: number
+    textArea: number
+  }[]
+  /** The outermost tagged pictures against the text; `ratio` is `area / textArea`. */
+  picture: { area: number; textArea: number; ratio: number }
 }
 
 export type CutFigure = {
