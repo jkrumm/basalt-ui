@@ -1,0 +1,5 @@
+kind: Added
+body: '`inAppHref(path)` brands a root-relative path for any link prop, so a package with no router can give `Tree` an `itemHref`.'
+time: 2026-12-14T11:30:26.102807+01:00
+custom:
+    Issues: "7124"

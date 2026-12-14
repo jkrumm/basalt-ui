@@ -52,12 +52,13 @@ export type {
   IconComponent,
   ExternalHref,
   ExternalUrl,
+  InAppUrl,
   LinkComponent,
   LinkHref,
   NavTarget,
   RecordSequence,
 } from './core/ports'
-export { externalHref } from './core/href'
+export { externalHref, inAppHref } from './core/href'
 
 // The one action shape: a row's menu, a card's menu, the bulk bar, the palette and a chord.
 export type { Action } from './core/action'

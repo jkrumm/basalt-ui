@@ -12,7 +12,8 @@ slots: [tree]
 
 A tree of the app's own nodes: files and folders, an outline, records in groups. Windowed (10,000
 nodes keep about 40 rows in the DOM), keyboard as the ARIA tree pattern (arrows, Home, End,
-typeahead, Enter, F2, Delete, Shift+F10), single or multiple selection, an active node, rename in
+typeahead that folds accents, Enter, F2, Delete, Shift+F10; in single selection Enter and Space
+also flip a folder with no page), single or multiple selection, an active node, rename in
 place, drag and keyboard move, a filter that opens the parents of a match, and sticky parent rows
 while a folder scrolls. Every node opens one menu (right click, long press, Shift+F10, the "..."
 button) of your actions and the built-ins. With `itemHref` a row is a real link to its page. With `prefs` the user pins favorites above the tree,

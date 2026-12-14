@@ -113,10 +113,14 @@ export type NavTarget = { readonly __brand: 'NavTarget' }
 /** A URL string that passed `externalHref(url)`: checked at runtime to leave the app. */
 export type ExternalUrl = string & { readonly __brand: 'ExternalHref' }
 
+/** A root-relative path that passed `inAppHref(path)`: an in-app route an app with no router names at runtime. */
+export type InAppUrl = string & { readonly __brand: 'InAppHref' }
+
 /**
  * A destination outside the route tree: a literal `https:`, `http:`, `mailto:` or `tel:` URL, a
  * `#fragment` on this page, or a runtime string branded by `externalHref(url)`. A root-relative path
- * (`'/runs'`) is none of these, so it does not compile: an in-app route is a `NavTarget`.
+ * (`'/runs'`) is none of these, so it does not compile: an in-app route is a `NavTarget`, or
+ * `inAppHref(path)` where there is no route tree to check it against.
  */
 export type ExternalHref =
   | `https://${string}`
@@ -126,8 +130,8 @@ export type ExternalHref =
   | `#${string}`
   | ExternalUrl
 
-/** What every link prop takes: a typed route (`navTarget(...)`) or a URL that leaves the app. */
-export type LinkHref = NavTarget | ExternalHref
+/** What every link prop takes: a typed route (`navTarget(...)`), a URL that leaves the app or a branded in-app path. */
+export type LinkHref = NavTarget | ExternalHref | InAppUrl
 
 /**
  * Router-free link. Default is a plain `<a>` (a `NavTarget` has no plain form, so it renders without

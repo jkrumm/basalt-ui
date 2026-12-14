@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { LinkContext } from '../core/link'
+import { inAppHref } from '../core/href'
 import type { LinkComponent } from '../core/ports'
 import { Tree, treePrefs } from './tree'
 import type { TreeMove } from './tree'
@@ -335,5 +336,70 @@ describe('Tree rows with a page (itemHref)', () => {
       '#readme',
     )
     prefs.reset()
+  })
+})
+
+describe('Tree keys and menus', () => {
+  type N = { id: string; children?: readonly N[] }
+  const NODES: readonly N[] = [{ id: 'Areas', children: [{ id: 'League' }] }, { id: 'Ärzte' }]
+
+  function Plain(props: {
+    selection?: 'single' | 'multiple'
+    empty?: boolean
+    page?: boolean
+  }): ReactElement {
+    return (
+      <Tree
+        label="Notes"
+        header={false}
+        items={NODES}
+        itemLabel={(n) => n.id}
+        itemChildren={(n) => n.children}
+        selection={props.selection}
+        {...(props.empty === true && { actions: (t) => (t.item.id === 'Areas' ? [] : ['rename']) })}
+        {...(props.page === true && { itemHref: (n: N) => inAppHref(`/notes/${n.id}`) })}
+      />
+    )
+  }
+
+  const expandedOf = (): string | null => itemOf('Areas').getAttribute('aria-expanded')
+
+  test('Enter and Space open and close a folder with no page', async () => {
+    render(<Plain />)
+    for (const code of ['Enter', 'Space']) {
+      await press(itemOf('Areas'), code)
+      expect(expandedOf()).toBe('true')
+      await press(itemOf('Areas'), code)
+      expect(expandedOf()).toBe('false')
+    }
+  })
+
+  test('multiple selection keeps Enter and Space from flipping a folder', async () => {
+    render(<Plain selection="multiple" />)
+    await press(itemOf('Areas'), 'Enter')
+    await press(itemOf('Areas'), 'Space')
+    expect(expandedOf()).toBe('false')
+  })
+
+  test('Space leaves a folder with a page closed, and its row links to the in-app path', async () => {
+    render(<Plain page />)
+    await press(itemOf('Areas'), 'Space')
+    expect(expandedOf()).toBe('false')
+    expect(itemOf('Areas').querySelector('a')?.getAttribute('href')).toBe('/notes/Areas')
+  })
+
+  test('typeahead folds accents', async () => {
+    render(<Plain />)
+    await act(async () => fireEvent.keyDown(itemOf('Areas'), { key: 'a', code: 'KeyA' }))
+    await waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe('Ärzte'))
+  })
+
+  test('a node with no action draws no menu button', () => {
+    render(<Plain empty />)
+    // 'rename' resolves to nothing without `edit.rename`, so neither list leaves an entry.
+    expect(screen.queryAllByRole('button', { name: /Actions for/ })).toHaveLength(0)
+    cleanup()
+    render(<Plain />)
+    expect(screen.queryAllByRole('button', { name: /Actions for/ })).toHaveLength(2)
   })
 })

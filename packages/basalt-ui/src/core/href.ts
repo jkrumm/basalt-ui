@@ -1,10 +1,11 @@
 /**
- * `externalHref`: the one door from a runtime string to a link prop. A literal external URL
+ * The two doors from a runtime string to a link prop. A literal external URL
  * (`'https://…'`, `'mailto:…'`, `'#row'`) already is an `ExternalHref`; a string the app only
- * knows at runtime (a record's homepage, a CMS link) passes through here, and an in-app path is
- * refused: a route opens through `navTarget(...)`, which checks it against the route tree.
+ * knows at runtime (a record's homepage, a CMS link) passes through `externalHref`, which refuses
+ * an in-app path: a route opens through `navTarget(...)`, which checks it against the route tree.
+ * Code with no router passes such a path through `inAppHref`.
  */
-import type { ExternalUrl } from './ports'
+import type { ExternalUrl, InAppUrl } from './ports'
 import { classifyUrl, isInAppPath } from './url'
 
 /** The schemes an `ExternalHref` names; `classifyUrl` refuses `http:`, so it is read as `https:` there. */
@@ -39,7 +40,7 @@ function isExternal(url: string): boolean {
 export function externalHref(url: string): ExternalUrl {
   if (isInAppPath(url)) {
     throw new Error(
-      `basalt-ui: externalHref("${url}") is a path inside the app; open a route with navTarget(linkOptions({ to: ... }))`,
+      `basalt-ui: externalHref("${url}") is a path inside the app; open a route with navTarget(linkOptions({ to: ... })), or with inAppHref where there is no router`,
     )
   }
   if (!isExternal(url)) {
@@ -48,4 +49,24 @@ export function externalHref(url: string): ExternalUrl {
     )
   }
   return url as ExternalUrl
+}
+
+/**
+ * Brands a root-relative path known only at runtime, for any link prop (`LinkHref`), where no
+ * route tree can check it: a package with no router dependency. The installed `LinkComponent`
+ * opens it in place (`routerDefaults().link`); without one it is a plain anchor. Throws on
+ * anything that is not one leading slash (`//host`, a scheme, a relative path, a backslash).
+ *
+ * @useWhen a package or app with no router names a route of the host app from data
+ * @neverWhen the code has the route tree (use `navTarget(linkOptions({ ... }))`) or the URL leaves the app (use `externalHref`)
+ * @instead navTarget, externalHref
+ *
+ * @example
+ * <Tree label="Notes" items={notes} itemHref={(n) => inAppHref(`/notes/${n.path}`)} ... />
+ */
+export function inAppHref(path: string): InAppUrl {
+  if (!isInAppPath(path)) {
+    throw new Error(`basalt-ui: inAppHref("${path}") is not a root-relative path inside the app`)
+  }
+  return path as InAppUrl
 }
