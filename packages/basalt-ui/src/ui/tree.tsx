@@ -26,11 +26,12 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import type { CSSProperties, KeyboardEvent, ReactElement, ReactNode } from 'react'
+import type { CSSProperties, KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react'
 import type { Action } from '../core/action'
 import { actionMenuItems } from '../core/action-menu-items'
 import { writeClipboard } from '../core/clipboard'
 import { cn } from '../core/cn'
+import { AppLink } from '../core/link'
 import { tree as treeMessages } from '../core/messages/tree'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
@@ -39,7 +40,7 @@ import { useObjectMenu } from '../core/object-menu'
 import type { ObjectMenuGroups } from '../core/object-menu'
 import { persisted } from '../core/persisted'
 import type { Persisted } from '../core/persisted'
-import type { IconComponent, StorageLike, Tone } from '../core/ports'
+import type { IconComponent, LinkHref, StorageLike, Tone } from '../core/ports'
 import { bindActions } from '../core/standard-actions'
 import { TREE_ROOT, byLabel, indexTree, isLoadingId, pathOf, viewOf } from '../core/tree-model'
 import type { TreeChildren, TreeIndex, TreeView } from '../core/tree-model'
@@ -78,6 +79,23 @@ const ROW = cva(
   'group/row relative flex w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-ctrl pe-1 text-sm text-foreground outline-none select-none hover:bg-accent focus-ring focus-visible:-outline-offset-2 data-selected:bg-selected data-active:font-medium data-hidden:opacity-50 data-drop:bg-selected data-drop:ring-1 data-drop:ring-brand data-dragging:opacity-40',
   { variants: { compact: { true: 'h-6', false: 'h-ctl' } }, defaultVariants: { compact: false } },
 )
+
+/**
+ * The range and toggle keys off. An override replaces the preset whole, so each keeps its key: the
+ * engine reads every `hotkey` on every press and throws on a missing one.
+ */
+const singleSelectionHotkeys = Object.fromEntries(
+  Object.entries(selectionFeature.hotkeys ?? {}).map(([name, preset]) => [
+    name,
+    { ...preset, isEnabled: () => false },
+  ]),
+)
+
+/** The link of a row that has a page (`itemHref`). */
+const ROW_LINK = '[data-tree="name"] > a'
+
+/** A click the browser answers itself: a new tab, a new window or a download. */
+const opensElsewhere = (e: MouseEvent): boolean => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
 export const treeParts = ['tree'] as const
@@ -213,6 +231,8 @@ export type TreeProps<T extends { id: string }> = {
   itemChildren: (item: T) => TreeChildren<NoInfer<T>>
   /** Fetches a `'load'` folder's children the first time it opens; a loading row shows meanwhile. */
   loadChildren?: ((item: T) => Promise<readonly NoInfer<T>[]>) | undefined
+  /** A node's own page: its row is a link through the installed `LinkComponent`, so Cmd or middle click opens a new tab, Enter follows it and only the chevron and the arrows open such a folder. */
+  itemHref?: ((item: T) => LinkHref | undefined) | undefined
   /** What Copy path writes; defaults to the labels from the root, joined by `/`. */
   itemPath?: ((item: T) => string) | undefined
   /** A seam (counted in the record): the row's glyph; the default is a folder or a file. */
@@ -327,7 +347,7 @@ const COLOR_INK: Record<TreeColor, string> = {
  * typeahead, Enter, F2, Delete, Shift+F10), single or multiple selection, an active node, rename in
  * place, drag and keyboard move, a filter that opens the parents of a match, and sticky parent rows
  * while a folder scrolls. Every node opens one menu (right click, long press, Shift+F10, the "..."
- * button) of your actions and the built-ins. With `prefs` the user pins favorites above the tree,
+ * button) of your actions and the built-ins. With `itemHref` a row is a real link to its page. With `prefs` the user pins favorites above the tree,
  * hides nodes, picks an icon and a color per node and the tree remembers its sort and open folders.
  *
  * @useWhen nesting the user walks and edits: files and folders, an outline, records in groups of unknown depth
@@ -346,6 +366,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     itemLabel,
     itemChildren,
     loadChildren,
+    itemHref,
     itemPath,
     icon,
     badge,
@@ -466,12 +487,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
         edit?.rename?.(found, name)
     },
     hotkeys: {
-      ...(selection === 'single' && {
-        selectAll: { isEnabled: () => false },
-        selectUpwards: { isEnabled: () => false },
-        selectDownwards: { isEnabled: () => false },
-        toggleSelectedItem: { isEnabled: () => false },
-      }),
+      ...(selection === 'single' && singleSelectionHotkeys),
       // Enter opens the focused node (the active one), Space selects it: the ARIA tree pattern.
       customActivate: {
         hotkey: 'Enter',
@@ -480,6 +496,12 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
         handler: (_event, tree) => {
           const item = tree.getFocusedItem()
           if (isLoadingId(item.getId())) return
+          // A link row's Enter follows the link: the click selects and opens the row.
+          const link = item.getElement()?.querySelector<HTMLAnchorElement>(ROW_LINK)
+          if (link) {
+            link.click()
+            return
+          }
           setSelected(selection === 'single' ? [item.getId()] : engineSelected)
           item.primaryAction()
         },
@@ -795,6 +817,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     t,
     node,
     itemLabel,
+    itemHref,
     icon,
     badge,
     trailing,
@@ -849,22 +872,45 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
               const item = node(id)
               if (item === undefined) return null
               const Glyph = glyphOf({ pref, icons, icon }, item, false, isFolder(id))
+              const href = itemHref?.(item)
+              const open = (): void => {
+                reveal(id)
+                onActiveChange?.(id)
+              }
+              const content = (
+                <>
+                  <span className={cn('inline-flex shrink-0', inkOf(pref, id))}>
+                    {createElement(Glyph, { 'aria-hidden': true, size: 16 })}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">{itemLabel(item)}</span>
+                </>
+              )
               return (
                 <li key={id}>
-                  <button
-                    type="button"
-                    data-active={active === id ? '' : undefined}
-                    onClick={() => {
-                      reveal(id)
-                      onActiveChange?.(id)
-                    }}
-                    className={cn(ROW({ compact }), 'ps-2 text-start data-active:font-medium')}
-                  >
-                    <span className={cn('inline-flex shrink-0', inkOf(pref, id))}>
-                      {createElement(Glyph, { 'aria-hidden': true, size: 16 })}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate">{itemLabel(item)}</span>
-                  </button>
+                  {href === undefined ? (
+                    <button
+                      type="button"
+                      data-active={active === id ? '' : undefined}
+                      onClick={open}
+                      className={cn(ROW({ compact }), 'ps-2 text-start data-active:font-medium')}
+                    >
+                      {content}
+                    </button>
+                  ) : (
+                    <AppLink
+                      href={href}
+                      aria-current={active === id ? 'page' : undefined}
+                      onClick={(event: MouseEvent) => {
+                        if (!opensElsewhere(event)) open()
+                      }}
+                      className={cn(
+                        ROW({ compact }),
+                        'ps-2 no-underline aria-[current=page]:font-medium',
+                      )}
+                    >
+                      {content}
+                    </AppLink>
+                  )}
                 </li>
               )
             })}
@@ -983,6 +1029,7 @@ type RowContext<T> = {
   t: Translate<typeof treeMessages & typeof common>
   node: (id: string) => T | undefined
   itemLabel: (item: T) => string
+  itemHref: TreeProps<{ id: string } & T>['itemHref']
   icon: TreeProps<{ id: string } & T>['icon']
   badge: TreeProps<{ id: string } & T>['badge']
   trailing: TreeProps<{ id: string } & T>['trailing']
@@ -1126,6 +1173,26 @@ function merge(a: Record<string, unknown>, b: Record<string, unknown>): Record<s
   return out
 }
 
+/**
+ * A link row's click: only the link opens the row, a folder never toggles by it, and a modified click
+ * is left to the browser.
+ */
+function openByLink<T>(item: Item<T>): (event: MouseEvent<HTMLElement>) => void {
+  return (event) => {
+    if (!(event.target instanceof Element) || event.target.closest(ROW_LINK) === null) return
+    if (opensElsewhere(event)) return
+    const tree = item.getTree()
+    const id = item.getId()
+    tree.setSelectedItems([id])
+    // Where a later Shift click starts from, as the engine's own click keeps it.
+    tree.getDataRef<{ selectUpToAnchorId?: string }>().current.selectUpToAnchorId = id
+    item.setFocused()
+    item.primaryAction()
+    // The pointer focused the link; the tree's focus lives on the row.
+    event.currentTarget.focus({ preventScroll: true })
+  }
+}
+
 function TreeRow<T extends { id: string }>({
   item,
   ctx,
@@ -1146,7 +1213,10 @@ function TreeRow<T extends { id: string }>({
   const badge = ctx.badge?.(data)
   const favorite = ctx.pref.favorites.includes(id)
   const renaming = item.isRenaming()
-  const engineProps = item.getProps()
+  const href = renaming ? undefined : ctx.itemHref?.(data)
+  const linked = href !== undefined
+  const trailing = ctx.trailing?.(data)
+  const engineProps = linked ? { ...item.getProps(), onClick: openByLink(item) } : item.getProps()
   const props = merge(engineProps, menu.trigger as unknown as Record<string, unknown>)
   const tree = item.getTree()
   const dnd = tree.getState().dnd
@@ -1168,7 +1238,11 @@ function TreeRow<T extends { id: string }>({
         <Guides level={meta.level} />
         <span
           aria-hidden="true"
-          className="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground"
+          className={cn(
+            'inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground',
+            // Above the row's link, with room around it: a miss would navigate.
+            linked && folder && 'relative z-1 after:absolute after:-inset-1',
+          )}
           // A click on the chevron opens or closes and never makes the node active; the keyboard has the arrows.
           onClick={(event) => {
             if (!folder) return
@@ -1184,8 +1258,19 @@ function TreeRow<T extends { id: string }>({
         </span>
         {renaming ? (
           <RenameInput item={item} label={name} />
-        ) : (
+        ) : href === undefined ? (
           <span className="min-w-0 flex-1 truncate">{name}</span>
+        ) : (
+          // The link's `after` covers the row, so a click or a middle click anywhere on it is the link's.
+          <span data-tree="name" className="min-w-0 flex-1 truncate">
+            <AppLink
+              href={href}
+              tabIndex={-1}
+              className="text-inherit no-underline outline-none after:absolute after:inset-0"
+            >
+              {name}
+            </AppLink>
+          </span>
         )}
         {favorite && <Star />}
         {badge !== undefined &&
@@ -1202,8 +1287,12 @@ function TreeRow<T extends { id: string }>({
               {badge.label}
             </Status>
           ))}
-        {ctx.trailing?.(data)}
-        <RowMenu name={name} groups={() => ctx.groupsOf(id)} t={ctx.t} />
+        {linked ? (
+          <span className="relative z-1 inline-flex shrink-0 empty:hidden">{trailing}</span>
+        ) : (
+          trailing
+        )}
+        <RowMenu name={name} groups={() => ctx.groupsOf(id)} t={ctx.t} raised={linked} />
       </div>
       {menu.popup}
     </>
@@ -1276,17 +1365,23 @@ function RowMenu({
   name,
   groups,
   t,
+  raised,
 }: {
   name: string
   groups: () => ObjectMenuGroups
   t: Translate<typeof treeMessages & typeof common>
+  /** Above the row's link. */
+  raised: boolean
 }): ReactElement {
   const [open, setOpen] = useState(false)
   const shown = open ? groups() : []
   return (
     // The menu is portaled, but React bubbles its clicks through here to the row: they stop here.
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- stops propagation only; the button inside carries the interaction
-    <span className="ms-auto inline-flex shrink-0" onClick={(event) => event.stopPropagation()}>
+    <span
+      className={cn('ms-auto inline-flex shrink-0', raised && 'relative z-1')}
+      onClick={(event) => event.stopPropagation()}
+    >
       <Menu open={open} onOpenChange={setOpen}>
         <MenuTrigger
           render={

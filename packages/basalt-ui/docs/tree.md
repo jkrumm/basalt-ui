@@ -15,7 +15,7 @@ nodes keep about 40 rows in the DOM), keyboard as the ARIA tree pattern (arrows,
 typeahead, Enter, F2, Delete, Shift+F10), single or multiple selection, an active node, rename in
 place, drag and keyboard move, a filter that opens the parents of a match, and sticky parent rows
 while a folder scrolls. Every node opens one menu (right click, long press, Shift+F10, the "..."
-button) of your actions and the built-ins. With `prefs` the user pins favorites above the tree,
+button) of your actions and the built-ins. With `itemHref` a row is a real link to its page. With `prefs` the user pins favorites above the tree,
 hides nodes, picks an icon and a color per node and the tree remembers its sort and open folders.
 
 ## Props
@@ -29,6 +29,7 @@ Tree<T extends { id: string; }>(props: TreeProps<T>): ReactElement
   itemLabel: (item: T) => string  // The node's name: its row, rename, typeahead, the filter and its accessible name
   itemChildren: (item: T) => TreeChildren<NoInfer<T>>  // A folder's children, `'load'` for children `loadChildren` fetches on first open, `undefined` for a leaf
   loadChildren?: ((item: T) => Promise<readonly NoInfer<T>[]>)  // Fetches a `'load'` folder's children the first time it opens; a loading row shows meanwhile
+  itemHref?: ((item: T) => LinkHref | undefined)  // A node's own page: its row is a link through the installed `LinkComponent`, so Cmd or middle click opens a new tab, Enter follows it and only the chevron and the arrows open such a folder
   itemPath?: ((item: T) => string)  // What Copy path writes; defaults to the labels from the root, joined by `/`
   icon?: ((item: T, state: { expanded: boolean; folder: boolean; }) => IconComponent | undefined)  // A seam (counted in the record): the row's glyph; the default is a folder or a file
   badge?: ((item: T) => TreeBadge | undefined)  // A seam (counted in the record): a count or a toned word at the row's end
