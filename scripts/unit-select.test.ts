@@ -104,6 +104,15 @@ describe('selectUnit', () => {
     texts.delete(sweep)
   })
 
+  test('a source change runs the byte tests, which build their own probe; a docs or test change does not', () => {
+    const bytes = [S + '/charts/core/bytes.test.ts', S + '/charts/parts/sparkline.bytes.test.ts']
+    const pickBytes = (changed: string[]) =>
+      selectUnit({ changed, tests: [...tests, ...bytes], read }).always
+    expect(pickBytes([S + '/core/format.ts'])).toEqual(expect.arrayContaining(bytes))
+    for (const file of ['docs/v3/x.md', S + '/core/format.test.ts'])
+      for (const test of bytes) expect(pickBytes([file])).not.toContain(test)
+  })
+
   test('a short or index file name names nothing', () => {
     expect(pick([S + '/ui/index.ts', S + '/ui/a.ts']).always).not.toContain(
       S + '/charts/dim-floor.test.ts',
