@@ -1,4 +1,4 @@
-title: "SiteHero takes one kit effect (border beam or mesh field) around its picture, or a poster-first muted looping video with no script, both still under reduced motion"
+title: 'SiteHero takes one kit effect (border beam or mesh field) around its picture, or a poster-first muted looping video with no script, both still under reduced motion'
 kind: feature
 seat:
   role: lead
@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 prio: 40
 after: [rock-part-effects]
+issue: 7218
+outcome: done
 facts:
   why: |-
     "Missing animations and the rich experience SaaS landing pages usually have. Text, text, text" and the FPP beta "so flat, no soul" (the owner, 2026-12-14); motion is required in the hero (owner decision 3 of 2026-12-14). The libraries memo found motionsites-style looping video hero backgrounds and border-glow accents as the pattern (memo-libs.md).
