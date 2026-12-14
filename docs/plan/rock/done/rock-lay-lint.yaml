@@ -5,6 +5,8 @@ seat:
   moveUp: true
 repo: basalt-ui
 prio: 80
+issue: 7179
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-14: "Agents always build so much text everywhere and these sloppy titles" ("Your card sits under your thumb" for "mobile ready"). Today the only guard is prose a reviewer reads after a shot round: the slop list sits in copy.md:32 and rubric-site.md:64 (Banned filler), the 8-word heading cap in copy.md:7, which five of eight basalt-ui.com h2s break (cause memo), and the literal-text guards stand down in a words module (`label-literal` is off there, label-literal.ts:23-25 and the `WORD_MODULE` pattern at :331), so nothing reads the words at all. The skills memo found the fix in Hallmark and taste-skill: a static copy lint under a second, run by the edit hook.
