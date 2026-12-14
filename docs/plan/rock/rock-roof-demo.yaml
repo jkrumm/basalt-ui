@@ -1,0 +1,34 @@
+title: 'The live demo opens on 10 curated pages instead of 25 nav entries, and its header has the basalt mark and a link back to basalt-ui.com'
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: basalt-ui
+prio: 30
+facts:
+  why: |-
+    The owner, 2026-12-14: the demo has "too many pages; truncate, less repetitive, better renderings", and "the demo must allow going back to the normal basalt-ui pages". The audit (memo-basalt-audit.md) found 25 nav entries and 73 route files, and no link to basalt-ui.com anywhere in the demo's DOM or source: the demo is a separate Vite app served at /demo/ and its shell header offers only the app's own controls.
+  what: |-
+    - apps/playground/src/demo/nav-model.tsx:1-20 (header comment: "Trial builds and test fixtures have no entry ... to hold the 30-entry cap"), :47-165 (section 'tour' with 11 items; the Forms item at :89 holds a section column of 6 pages at :93-137), :166-204 (section 'reference': notes, mail, schedule, flow, assistant) and :205 on (section 'kit': 8 items)
+    - apps/playground/src/demo/kit-routes.test.tsx:88-151 (asserts the exact tour paths, the section ids ['tour','reference','kit'] at :103, a cap of 30 destinations at :116 and the Forms column at :131)
+    - apps/playground/src/routes/__root.tsx:62-70 (columnFooter keyed by the 'forms' column), :86-103 (globalActions: connection, appearance), :156 (brand={{ name: BRAND }})
+    - apps/playground/src/demo/untranslated.ts:5 (export const BRAND = 'Basalt')
+    - apps/playground/src/demo/brand-link.tsx and apps/playground/src/demo/brand-link.test.tsx (new)
+    - apps/playground/src/AGENTS.md:11 (the table row "Tour: the nav's tour section")
+  change: |-
+    1. nav-model.tsx: one section 'tour' with exactly these ten items, in this order, each keeping its current id, label and icon: Start '/', Parts '/ref/parts', Ledger '/table', Board '/kit/board', Dashboard '/kit/dashboard', Charts '/charts', Forms '/kit/forms/whole' (no section column), Settings '/ref/settings', Mail '/ref/mail', Assistant '/ref/assistant'. Delete the 'reference' and 'kit' sections and the Forms column; every route file stays, so every other page is reached by URL (the comment says so and lists the folded pages). The header comment drops the 30 cap and says "ten".
+    2. __root.tsx: delete columnFooter and its prop (its only key was the removed column); add the back link and the mark (change 3); brand gets logo: BasaltMark.
+    3. brand-link.tsx exports BasaltMark (an icon component drawing a 20 px rounded square in bg-brand-fill, the same mark basalt-ui.com's header draws at apps/marketing/src/layouts/Layout.astro:44-47, so row rock-id-apply changes both) and siteAction, a GlobalAction of kind 'custom', id 'site', mobile 'bar', rendering an anchor to https://basalt-ui.com/ with an arrow-left icon and the text from a new untranslated constant SITE = 'basalt-ui.com' (a name, not a sentence, so no catalogue entry); the action is first in globalActions.
+    4. kit-routes.test.tsx: assert the ten paths, a single section, no Forms column and a cap of 10; brand-link.test.tsx renders siteAction and asserts the anchor's href and its accessible name 'basalt-ui.com', and that BasaltMark renders without text.
+    5. apps/playground/src/AGENTS.md: the Tour row says ten stops; add one line that the folded pages (kit, reference and the form pages) are URL-only.
+    6. Run bun run extract in apps/playground so the catalogues drop the removed nav labels (generated .po files).
+    7. Before deleting an entry, grep each id and path in the places apps/playground/src/AGENTS.md lists (matrix waivers, core cells, TRIAL_PAGES, page-top bands, consumers.json): the routes stay, so nothing there should move.
+  acceptance: |-
+    - `bun test apps/playground/src/demo/kit-routes.test.tsx apps/playground/src/demo/brand-link.test.tsx` passes: ten tour paths, one section, an anchor to https://basalt-ui.com/ named basalt-ui.com.
+    - `cd apps/playground && bun run check` passes (lingui extract and strict compile, lint, build).
+    - `make check-fast` passes from the repo root.
+  decided: |-
+    - "The demo must allow going back to the normal basalt-ui pages" and "truncate, less repetitive": the owner, 2026-12-14. "Demo trimmed from 25 nav entries to about 10, with a way back to basalt-ui.com": this plan's decisions of 2026-12-14.
+    - The ten pages are those named in change 1: one per way of using the library (shell, parts, table, board, dashboard, charts, forms, settings, mail, assistant): this plan's.
+    - The way back is both the mark in the brand zone and a text link with the site's name in the header strip; the link goes to the absolute https://basalt-ui.com/ so it works from /demo/ and from a dev server alike: this plan's.
+    - The mark is today's square until the identity rows land: this plan's.
+  not: |-
+    Better renderings on the kept pages and new demo pages: not in this plan. The gallery's links into the demo: row rock-roof-gallery. The new mark: row rock-id-apply.

@@ -1,0 +1,35 @@
+title: "basalt-ui.com gets real renderings of the Software Factory console and basalt-ui-obsidian, captured from synthetic data only"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 25
+after:
+  - rock-site-captures
+facts:
+  why: |-
+    The owner, 2026-12-14: example apps are Free Planning Poker, the Software Factory console and basalt-ui-obsidian, as real renderings. rock-site-captures added a second kind of source to the proof pipeline; neither of these two can be photographed like the room.
+    The Console is a signed-in app: every screen fetches `/v1/*` and parses the answer with the contract's schema (`software-factory/apps/console/src/lib/api.ts:133` `getJson`, :141 `fetchPulse` → `/v1/pulse`), so a bare dist shows a lock or a failure note. basalt-ui-obsidian builds a vault: `basalt-ui-obsidian/Makefile:6` is `VAULT_DIR ?= $(HOME)/SourceRoot/brain` (the owner's private notes), and its build writes `apps/demo/dist`, which the mini serves live (`AGENTS.md:36`, Deploy).
+  what: |-
+    apps/marketing/scripts/proof/pictures.ts and apps/marketing/scripts/proof/sources.ts (from rock-site-captures); apps/marketing/scripts/proof/console-fixtures.ts (new); apps/marketing/scripts/proof/vault/ (new: four fictional notes); apps/marketing/scripts/proof.test.ts; apps/marketing/src/data/proof.json; apps/marketing/src/assets/proof/console-* and obsidian-* (16 new files); apps/marketing/AGENTS.md (`## Proof objects`).
+  change: |-
+    1. Console, source `'console'`: build `<root>/software-factory/apps/console` with `bunx --no-install vite build`, serve its dist, and answer every `/v1/*` call with Playwright `page.route` from console-fixtures.ts. An unlisted `/v1` call is answered 404 and fails the capture, naming the path. Shot id `console`, route `/` (the Pulse), alt naming what shows. All project names, Issue titles and numbers in the fixtures are fictional; none is a real repo or Issue.
+    2. The fixtures must parse: console-fixtures.ts imports the schemas (`PulseModel` and the others the Pulse calls) from `<root>/software-factory/packages/contract/src/index.ts` by a computed path, the way proof.ts reads the package's lint (`apps/marketing/scripts/proof.ts:50`, "a computed path: the site's typecheck must not follow into the package's source"), and throws when a fixture does not parse. If the Pulse needs a field the schema refuses, fix the fixture, never the contract.
+    3. basalt-ui-obsidian, source `'obsidian'`: in `<root>/basalt-ui-obsidian` run `bun run build` for the workspace package, then, in `apps/demo`, `VAULT_DIR=<this repo>/apps/marketing/scripts/proof/vault bunx --no-install vite build --outDir <mktemp dir> --emptyOutDir --logLevel error` (as `apps/demo/scripts/typecheck.sh` does), and serve the temp dir. Never `make build` and never the default `VAULT_DIR`: that writes the live `apps/demo/dist` and reads the owner's vault. Shot id `obsidian`, a route that shows the file tree and one open note.
+    4. The vault is four fictional notes of about 120 words with headings, a table and links between them. No text comes from the owner's notes or any private repo.
+    5. Both use the viewports, schemes and formats of rock-site-captures, run through `--only console` and `--only obsidian`; commit proof.json and the 16 files; read each desktop light and dark file with the Read tool: the Console shows a filled Pulse, obsidian a tree and a note.
+    6. proof.test.ts: a test that the Console fixtures parse with the contract, `test.skipIf` the software-factory checkout is absent (as articles.test.ts skips without jq). AGENTS.md documents both sources and the `make verify` check below.
+  acceptance: |-
+    - `bun apps/marketing/scripts/proof.ts --only console` and `bun apps/marketing/scripts/proof.ts --only obsidian` exit 0, and `ls apps/marketing/src/assets/proof/console-* apps/marketing/src/assets/proof/obsidian-* | wc -l` prints 16.
+    - `make -C ~/SourceRoot/basalt-ui-obsidian verify` exits 0 after the capture: the live bundle on the mini is untouched.
+    - `grep -rn 'SourceRoot/brain' apps/marketing/scripts` prints nothing.
+    - `bun apps/marketing/scripts/proof.ts --check` exits 0 and `bun test apps/marketing/scripts/proof.test.ts` passes.
+    - `bun run --cwd apps/marketing build` exits 0.
+  decided: |-
+    Synthetic data only: fixtures and the vault are fictional and committed here; the Console's answers are checked by its own contract: this plan's.
+    The obsidian build goes to a temp outDir and its own vault: this plan's, because the repo's default writes the live dist and reads the owner's brain vault.
+    Both repos are public; the checkouts are only read, plus their gitignored build output: this plan's.
+    Real renderings of the three apps: the owner, 2026-12-14.
+  not: |-
+    The Free Planning Poker room: rock-site-captures. A seam or demo mode in the Console or the obsidian demo: if one is needed, note it in the PR and file a signal on that repo, never patch it here. Any page that shows the pictures: rock-site-landing.

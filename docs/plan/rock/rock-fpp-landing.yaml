@@ -1,0 +1,50 @@
+title: "The landing page says it plainly: short headings, a privacy panel like version 1's, only real questions, and the comparison named by its domain"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+prio: 40
+after:
+  - rock-fpp-bump
+  - rock-fpp-strip
+  - rock-fpp-strip-b
+  - rock-fpp-logo
+  - rock-fpp-stats-b
+needs:
+  - rock-lay-words
+  - rock-lay-lint
+  - rock-lay-eyebrow-c
+facts:
+  why: |-
+      The owner, 2026-12-14: titles like "Your card sits under your thumb" are AI slop, "just 'mobile ready / fully responsive'"; "'Open source all of it' weird; the old v1 privacy/open-source view was cooler"; the FAQ has "weird questions, relevance doubtful"; the comparison competitor "Scrum Poker plays? can't find it". This plan's copy rules: headings name the thing in at most 6 words, no proof or KPI strip, FAQ only real objections, no eyebrow labels. Today the headings are claims (apps/site/src/strings.landing.en.ts:78 "The spread is the first thing you read.", :87 "Your cards sit under your thumb.", :97 "Open source, all of it.", :127 "Where the free plans stop.", :207 "Questions teams ask before they start.", :254 "Your next estimate starts here."), the open-source bento carries what-a-room-keeps and what-is-never-stored lists (:96-124, page.astro:180-199), the FAQ has five generic questions (:208-236: free, account, install, private, who sees votes) that the guide repeats, and the comparison row for scrumpokerplay.com is named "ScrumPokerPlay" (apps/site/src/content/vs/scrumpokerplay.md:2, :3, :8, :10, :65-81) while the site's own product at that address is titled "Scrum Poker Online - Free Planning Poker for Agile Teams" (agw web fetch https://scrumpokerplay.com/, 2026-12-14; it is real, 50 players, team chat) and "Planning Poker Online" (content/vs/planning-poker-online.md) is a different product. v1's panel (git show origin/v1:apps/web/src/components/index/privacy.tsx:1-70): a 6 px bordered rounded box, "Protecting Your Privacy", one sentence, two outline buttons (policy, GitHub) and five badges. The words "GDPR compliant", "anonymous", "no personal data" and "no cookie" are refused by apps/site/test/legal.site.test.ts:126.
+  what: |-
+      apps/site/src/strings.landing.en.ts, strings.landing.de.ts, strings.landing.es.ts, strings.landing.fr.ts, strings.landing.pt-br.ts, strings.landing.zh.ts
+      apps/site/src/components/landing/page.astro (:164-199 sections, :251-256 questions)
+      apps/site/src/components/landing/landing.module.css (the panel)
+      apps/site/src/content/vs/scrumpokerplay.md
+      apps/site/test/landing.site.test.ts (:60-70 headings)
+      apps/site/src/components/landing/AGENTS.md (the section list)
+  change: |-
+      1. Headings (English; translate the other five by the terms of docs/v9/glossary-i18n.md, every language complete in this change): result "Result at a glance", phone "Mobile ready", the new panel "Private votes", open source "Open source", comparison "Compare", questions "Questions", the closing band "Start planning". The h1 and its friction line stay. Each section's lead is one sentence of at most 20 words and a points list holds at most 3 items of at most 5 words (strings.landing.en.ts:78-94 are the ones to cut).
+      2. The privacy panel (page.astro, between the phone section and the open-source section; id="privacy" moves to it, so existing #privacy links hold): a bordered, rounded, centred panel in tokens, h2 "Private votes", one sentence "Cards stay on the server until the reveal. No account, no ads, and a room keeps seat numbers, not names.", five badges "We do not set a cookie", "No account", "Cards hidden until the reveal", "Self-hostable", "Open source (AGPLv3)", and two buttons: "Privacy policy" (/privacy, secondary) and "GitHub" (the repository, secondary, lucide-react Github icon). Every claim is one the site already states (strings.landing.en.ts:106-124, /privacy's privacyFacts); no word of the banned list.
+      3. The open-source section keeps its sentence (the AGPLv3 licence) and its source and self-hosting tiles (page.astro:182-184 renders `words.open.links.slice(1)`); the "What a room keeps" and "What is never stored" lists and the "Every detail" tile go (the panel and /privacy carry them).
+      4. Questions: keep three, in this order: "Is it really free?" (the existing answer), "Can I keep a room private?" (existing), "Who sees the votes?" (existing). Delete "Do I need an account?" and "Does my team have to install anything?": the hero and the mobile section already say it.
+      5. content/vs/scrumpokerplay.md: `tool.name` becomes "Scrum Poker Online (scrumpokerplay.com)", and the title, description, verdict and the body's mentions say it the same way (the landing table row and the comparison page read this one field); apps/site/src/lib/vs.test.ts and test/vs.site.test.ts stay green.
+      6. landing.site.test.ts: the h2s of the page are exactly the list above (plus "Back to …" hidden), each at most 6 words, and the panel holds the five badges and two links. AGENTS.md: the section list.
+      7. Measure the zh page (apps/site/test/budget.site.test.ts, 13,312 bytes; row rock-fpp-strip freed room): the panel must fit.
+      8. `bunx changie new --kind Changed --body "The landing page uses plain headings and a privacy panel, and compares Scrum Poker Online by its address." --interactive=false`.
+  acceptance: |-
+      - `make site` exits 0: landing.site.test.ts, legal.site.test.ts (no banned claim in any locale's page), vs tests, and the zh page within 13,312 bytes gzip.
+      - `make check-fast` exits 0, including `basalt-ui lint`; and `./node_modules/.bin/basalt-ui lint` (the command row rock-lay-lint names, `basalt-ui lint`) prints zero `basalt/site-copy` and zero `basalt/no-eyebrow` lines for the page's files (rules of rows rock-lay-lint and rock-lay-eyebrow-c), so no heading over six words, no trailing period, no slop phrase and no eyebrow label stands in the six words modules or the page's markup.
+      - `rg -c "Scrum Poker Online \(scrumpokerplay.com\)" apps/site/dist/beta/index.html apps/site/dist/beta/vs/scrumpokerplay.html` finds the name on both pages.
+      - `./node_modules/.bin/basalt-ui shot / --dist apps/site/dist/beta --out /tmp/landing`: metrics.json's prose-word count (the key row rock-lay-lint or rock-lay-film adds; read the file) is at most 450 for the page and at most 35 in the hero, and the shot looked at with Read at 1440 shows the panel.
+  decided: |-
+      The five badge words and the sentence of the panel: this plan's, kept inside legal.site.test.ts:126.
+      Three FAQ questions, the objections a team has before starting: this plan's (the owner: "weird questions, relevance doubtful").
+      Name: "Scrum Poker Online (scrumpokerplay.com)", the owner's 2026-12-14 instruction as the plan states it.
+      The five badges are words, not figures: the gate of row rock-lay-rules counts numeric figures only (a number with a unit or label), so the panel stays as the owner wants it (the old v1 view "was cooler"): this plan's. If a reviewer still scores the badges as a strip, that is a defect of the rubric row, not a reason to cut the panel.
+      The hero's h1 is kept: the owner objected to its font width, not its words (that fix is basalt-ui's, via row rock-fpp-bump).
+      Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record.
+  not: |-
+      Bento v2, the effect, motion and the jury: row rock-fpp-landing-b. The Reveal button and the demo's cadence: row rock-fpp-strip-b. The header chip: row rock-fpp-logo.

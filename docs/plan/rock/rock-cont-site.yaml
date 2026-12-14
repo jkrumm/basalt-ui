@@ -1,0 +1,36 @@
+title: "basalt-ui.com articles show each piece with a real picture and one line, and two new articles on agent-built UI replace the JS-cost piece as the lead"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 5
+needs:
+  - rock-cont-skill
+facts:
+  why: |-
+    The owner, 2026-12-14: "Articles: better overview needed. 'What a static page costs of JavaScript' is a weird article." Today: one article, `featured: true` at `apps/marketing/src/articles/what-a-static-page-costs.mdx:5`; the cards on `apps/marketing/src/pages/articles/index.astro:18` take their picture from `articleCover` (`apps/marketing/src/lib/articles.ts:37`), which is the share card `/og/articles/<slug>.png`, a text card; the schema at `apps/marketing/src/content.config.ts:26` has no cover field.
+  what: |-
+    apps/marketing/src/content.config.ts (:26); apps/marketing/src/lib/articles.ts (:37); apps/marketing/src/pages/articles/index.astro (:18); apps/marketing/src/articles/what-a-static-page-costs.mdx (:5); apps/marketing/src/articles/why-ai-built-dashboards-look-the-same.mdx (new); apps/marketing/src/articles/can-a-linter-keep-agents-from-ugly-ui.mdx (new); apps/marketing/scripts/articles.test.ts (a front-matter test); apps/marketing/src/AGENTS.md (the `/articles/*` bullet, line 66); apps/marketing/docs/design/article-<slug>.md (two records, new).
+  change: |-
+    1. Schema: `cover: z.string()`, required, the id of a picture in src/data/proof.json. `articleCover` resolves it the way `ProofShot.astro` does (an eager `import.meta.glob` of ../assets/proof/*.{avif,webp} with `query: '?url'`), returns the light and dark desktop WebP with the width and height from proof.json, and throws on an unknown id so the build fails. The share card stays the `og:image`.
+    2. index.astro keeps the cards: picture, title, and `description` as the one line. articles.test.ts gains a test over every src/articles/*.mdx front matter: `cover` is a proof id and `description` is at most 140 characters.
+    3. what-a-static-page-costs.mdx: delete `featured: true` and add `cover: charts`; the text is unchanged.
+    4. New article 1, `why-ai-built-dashboards-look-the-same.mdx`, title "Why every AI-built dashboard looks the same", `featured: true`, `cover: dashboard`, date 2026-12-14, tags [agents, design]. Claim: an agent with nothing that refuses its first draft ships the most common card grid, and only refusal (a linter, a compiler, a reviewer), not instruction, moves it. Evidence: the real lint transcript of `src/data/proof.json` (`lint.bad` and `lint.fixed`, shown with `SiteTranscript`), the `overview`, `dashboard` and `table` pictures, and the rule count read from `lintIds`. Counter-case: a design-system prompt alone does help on small pages; say where it stops.
+    5. New article 2, `can-a-linter-keep-agents-from-ugly-ui.mdx`, title "Can a linter keep an AI agent from building ugly UI?", `cover: chat`, date 2026-12-14, tags [agents, linting]. Claim: yes for the mechanical half (spacing, colour, a11y, states), no for taste, which needs a rendered review by an agent that did not build the page. Evidence: the rule counts and families read from proof.json, the `forms` and `charts` pictures, and one scored round quoted from docs/landing/round-2.md. Action: the reader opens the home page and copies the agent prompt (a link to `/`).
+    6. Both written with packages/basalt-ui/agent/skills/basalt-site/references/article.md (rock-cont-skill) and each leaves its topic evidence in apps/marketing/docs/design/article-<slug>.md. Every count in an article is read from proof.json or the package at build, never typed, and no article ships a module script (the pages stay out of `SCRIPTED`, apps/marketing/scripts/measure.ts:30).
+    7. src/AGENTS.md:66 names the `cover` field and the zero-JavaScript rule for articles other than the cost piece.
+  acceptance: |-
+    - `bun run --cwd apps/marketing build` exits 0.
+    - `grep -o '<img[^>]*>' apps/marketing/dist/articles/index.html | grep -c '/og/'` prints 0 (no card uses a share card as its picture).
+    - `grep -o 'href="/articles/[a-z-]*/"' apps/marketing/dist/articles/index.html | sort -u | wc -l` prints 3.
+    - `bun test apps/marketing/scripts/articles.test.ts` passes, including the new front-matter test.
+    - `bun run --cwd apps/marketing measure -- --check` exits 0 and the two new article routes show 0 module JavaScript.
+    - `grep -c '^featured: true' apps/marketing/src/articles/*.mdx` prints 0 for the cost piece and 1 for why-ai-built-dashboards-look-the-same.mdx.
+    - `bun test apps/marketing/scripts/head.test.ts` passes on the built site (no dead link).
+  decided: |-
+    Two articles about agent-built UI, sharp searchable titles with a real argument, no bait without payoff; the cost article stays, not featured: the owner, 2026-12-14 (decision 5).
+    The two titles, slugs, covers and claims above are this plan's; the register comes from the owner's examples "Is Agile dead?" and "Why still estimate?".
+    Covers are the existing proof pictures, no new capture: this plan's.
+  not: |-
+    The skill itself: rock-cont-skill. New captures: rock-site-captures and rock-site-captures-b. The four FPP posts: the FPP rows. The landing page: rock-site-landing. A larger articles overview (tags, search): rock-roof-search.

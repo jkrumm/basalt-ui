@@ -1,0 +1,36 @@
+title: "Blog post 4: the fourth sharp title, chosen by search demand, argued, with a visual in every section and a room at the end"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+prio: 17
+after:
+  - rock-fpp-posts
+needs:
+  - rock-cont-skill
+facts:
+  why: |-
+      The owner, 2026-12-14: "Blog/articles must be sharper and more search-worthy/click-baity: 'Is Agile dead', 'why you should still vote / estimate tickets' etc. Needs a better content machinery skill." Owner decision 5: sharp searchable titles with a real argument ("Is Agile dead?", "Why still estimate?", "Story points vs hours"), no bait without payoff; four FPP posts first. Today the blog holds three English posts with how-to titles (apps/site/src/content/blog/how-long-should-a-planning-poker-round-take.md, team-never-agrees-on-an-estimate.md, what-is-new-in-9-0-0.md), each opening with one room picture (frontmatter `figure`) and no picture per section. The blog is English only: src/pages/blog/[...slug].astro is the only blog route, and a translated page is added whole under src/pages/<locale>/ by its own row (apps/site/AGENTS.md, Languages), of which only the landing page has any. The owner left the fourth title to evidence.
+  what: |-
+      apps/site/src/content/blog/<slug of the chosen title>.mdx (new)
+      apps/site/src/data/posts/<slug>.json (new)
+      docs/design/article-<slug>.md (new: the demand table that picked it)
+  change: |-
+      1. Choose the title: the shortlist is this plan's, "Fibonacci or T-shirt sizes?", "Planning poker alternatives", "Is velocity a useful number?", "How to estimate a story you do not understand". For each, do the reference's topic step (three phrasings through `agw research` or `agw web search`; `agw web --help` lists the verbs; what the engines suggest, who ranks, our angle) and write the table into docs/design/article-<slug>.md. Take the query with the strongest demand evidence that no existing post or guide (apps/site/src/content/guides, src/content/pillar) already answers; the title is that query as a question or claim of at most 10 words. No volume number is invented.
+      2. Write the post by the basalt-site skill's article reference (.claude/skills/basalt-site/references/article.md: row rock-cont-skill wrote it; it reaches this repo with the bump of row rock-fpp-bump, `./node_modules/.bin/basalt-ui sync`). Follow its seven parts: topic from search demand (the record file docs/design/article-<slug>.md holds the candidate titles, the phrasings searched through `agw research` or a web search, what the top results argue and the gap; no invented volume), a title of at most 10 words that names the question or claim, one claim in the first 60 words, at most three reasons, one honest counter-case, a visual in every h2 section, the article parts, and the closing action. The thesis is the one the research supports, stated in the first 60 words. The post is 600 to 900 words, a section at most 150 words, h2s at most 6 words, the first paragraph is the lead (`Lead` in MDX), one `Pull` quote at most.
+      3. Facts are researched with `agw research` or `agw web read`, never from memory, and listed under "Sources" with the day each was read, as apps/site/src/content/blog/team-never-agrees-on-an-estimate.md does. A figure or a table's data is read at build from apps/site/src/data/posts/<slug>.json (each value with its source URL and read day), never typed into the MDX.
+      4. The visuals are static parts only (a table, a transcript, a callout, a figure with its caption, a room picture through components/article-shot.astro): no island, so test/scripts.site.test.ts and the script allowlist stay untouched (this plan's).
+      5. Frontmatter as the other posts: title, description (one sentence, the answer), published (the day written), updated, `figure` (an id of src/lib/figures.ts: split, agreement, result or voting; it is the card's cover), `draft: true` (the owner reads it and clears the flag; the beta host shows it with a draft line), 3 to 4 questions that are real objections. The voice: ~/SourceRoot/brain/voice.md; then `agw prose` over the finished text (`agw prose --medium article`) until it has no findings.
+      6. Nothing else is edited: blog.site.test.ts already holds the post to its checks.
+  acceptance: |-
+      - docs/design/article-<slug>.md holds the four candidates' evidence and names the chosen one with the reason.
+      - `make site` exits 0 (the visual-per-section check of blog.site.test.ts passes for this post; links, scripts and the page budget green).
+      - `agw prose --medium article` over the post's text reports no findings.
+      - `rg -o "<h2" apps/site/dist/beta/blog/<slug>.html` prints between 4 and 6 lines.
+      - `make check-fast` exits 0.
+  decided: |-
+      The shortlist of four and the way to choose among them (demand evidence, no overlap with an existing page): this plan's. English only; a draft until the owner reads it.
+      Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record.
+  not: |-
+      Posts 1 to 3: rows rock-fpp-posts, rock-fpp-posts-b, rock-fpp-posts-c.

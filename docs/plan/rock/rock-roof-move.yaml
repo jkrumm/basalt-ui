@@ -1,0 +1,39 @@
+title: 'basalt-ui.com docs use the site header, footer, sidebar and code block at the same /docs/* URLs, and Starlight is gone from the app'
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: basalt-ui
+prio: 60
+after: [rock-roof-docs, rock-part-code-b]
+needs: [rock-roof-docs, rock-part-code-b]
+facts:
+  why: |-
+    The owner, 2026-12-14: docs are "a different UX, leaves the app shell and basalt navigation (sad)", and the guide code block is "the worst I've ever seen". Both come from Starlight: it draws its own header with no site navigation and no footer (apps/marketing/src/components/starlight/*), and it registers Expressive Code for every fence, whose frame wraps the site's own SiteCodeBlock (memo-docs.md section 1, Guide code block). The docs are nine small files (576 lines), so the move is cheap.
+  what: |-
+    - apps/marketing/astro.config.mjs:5 (import starlight), :8 (guideStaticCode), :40-42 (prefetch comment), :67-110 (starlight({ sidebar, customCss, expressiveCode, components })), :111-117 (guideStaticCode(), mdx() after starlight)
+    - apps/marketing/src/content.config.ts:1-12 (the docs collection: docsLoader() and docsSchema() from Starlight)
+    - apps/marketing/src/content/docs/docs/ (astro-fonts.md, coding-agents.md, colors.md, first-page.md, installation.md, introduction.md, spacing.md, typography.md; index.md is a meta-refresh redirect)
+    - apps/marketing/src/pages/docs/[...slug].astro and apps/marketing/src/pages/docs/index.astro (new)
+    - apps/marketing/src/components/starlight/Head.astro, ThemeProvider.astro, ThemeSelect.astro (delete)
+    - apps/marketing/plugins/guide-static-code.mjs (delete)
+    - apps/marketing/package.json:22 ("@astrojs/starlight": "0.42.6") and bun.lock
+    - apps/marketing/scripts/head.test.ts:126-131 (the docs twin list: index.md filtered out, coding-agents.md mapped to /docs/agents)
+  change: |-
+    1. Rename the eight docs files from .md to .mdx in place (git mv; apps/marketing/src/content/docs/docs stays the folder, so the crawl twins row "src/content/docs": "/" in astro.config.mjs and every /docs/<slug> URL keep working) and delete index.md. Give each a group and an order in its front matter: Getting Started (introduction 1, installation 2, first-page 3, agents 4: coding-agents.mdx keeps slug apps/marketing/docs/agents), Design Tokens (colors 5, typography 6, spacing 7), Guides (astro-fonts 8): the groups and labels the Starlight sidebar has today at astro.config.mjs:71-92. A fence whose meta says title="..." (first-page.md) keeps it: row rock-part-code reads it into data-title and row rock-part-code-b draws the file tab; a fence with wrap (coding-agents.md) loses that word, which Expressive Code read and Shiki does not.
+    2. content.config.ts: docs becomes a glob collection over apps/marketing/src/content/docs/docs/*.mdx with the schema { title, description, group, order, slug optional }, like the guides collection beside it.
+    3. apps/marketing/src/pages/docs/[...slug].astro: the guide recipe (apps/marketing/src/pages/guides/[...slug].astro) with the docs collection: Layout, SiteArticle with SiteNav groups and prev and next from siteDocsNav, siteMdxComponents, the headings as toc, the breadcrumb Home > Docs > title, reading time. apps/marketing/src/pages/docs/index.astro redirects to /docs/introduction with Astro.redirect (a static meta refresh, as index.md does today).
+    4. astro.config.mjs: remove starlight(), guideStaticCode() and their imports; keep mdx(); set markdown: { shikiConfig: basaltShiki } as FPP does (apps/site/astro.config.ts) unless row rock-part-code already did; the prefetch: false comment no longer names Starlight. Delete apps/marketing/src/components/starlight/, apps/marketing/plugins/guide-static-code.mjs, the @astrojs/starlight dependency and its lockfile entries.
+    5. head.test.ts: the docs twin list reads the .mdx files, with no index and no coding-agents special case beyond the slug.
+    6. Search is not in this row (rock-roof-find adds it): the docs ship no script after this row, so /docs/ leaves the scripted list in row rock-roof-move-b.
+  acceptance: |-
+    - `bun --filter marketing build` passes and `ls apps/marketing/dist/docs` lists introduction, installation, first-page, agents, astro-fonts, colors, typography, spacing and an index page, the same nine URLs as today.
+    - `grep -c 'type="module"' apps/marketing/dist/docs/introduction/index.html` prints 0.
+    - `grep -c 'class="expressive-code"' apps/marketing/dist/docs/first-page/index.html apps/marketing/dist/guides/interactive-content/index.html` prints 0 for both, and `grep -c 'data-slot="site-header"' apps/marketing/dist/docs/introduction/index.html` prints 1.
+    - `grep -rn starlight apps/marketing/astro.config.mjs apps/marketing/package.json apps/marketing/src/content.config.ts` prints nothing.
+    - `SITE_BUILT=1 bun test apps/marketing/scripts/head.test.ts` passes (every docs link and every twin resolves).
+  decided: |-
+    - "Drop Starlight; docs become a basalt-native section with the same header, frame, footer and code block as guides": the owner, 2026-12-14.
+    - Expressive Code is gone, so every fence renders through the one highlighter basaltShiki and SiteCodeBlock: the owner, 2026-12-14 ("one highlighter basaltShiki + SiteCodeBlock" in this plan's decisions).
+    - URLs stay /docs/*; the docs files are renamed to .mdx so siteMdxComponents' pre override applies; the collection keeps the folder src/content/docs/docs: this plan's.
+    - The docs have no search until rock-roof-find: this plan's.
+  not: |-
+    Deleting the docs palette script and its CI step, rewriting the two AGENTS.md files and the measure lists: row rock-roof-move-b. Removing the basalt-ui/starlight.css export from the package: row rock-roof-move-c. Search: rows rock-roof-search, rock-roof-search-b, rock-roof-find. The code block's own look: row rock-part-code.

@@ -1,0 +1,34 @@
+title: "SiteAgentRun: a static transcript of an agent run, user and agent messages with tool calls, their results and durations, with no client script"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+prio: 20
+after: [rock-part-agent-b]
+facts:
+  why: |-
+    Agent-run renderings as parts (the owner, 2026-12-14): a run transcript is the third of the three named renderings. `SiteTranscript` is a terminal (a command, its lines, an exit chip; the types are transcript.tsx:19-45), not a conversation with tool calls. Same registration files as rows rock-part-agent and rock-part-agent-b, so it runs after them.
+  what: |-
+    packages/basalt-ui/src/static/agent-run.tsx (new)
+    packages/basalt-ui/src/static/agent-run.test.tsx (new)
+    packages/basalt-ui/src/static/index.ts
+    packages/basalt-ui/scripts/export-surface/static.json
+    packages/basalt-ui/scripts/consumers.json
+    apps/playground-astro/site/pages/showcase.astro
+    packages/basalt-ui/docs/astro.md (one row in the landing blocks table) and packages/basalt-ui/docs/site-agent-run.md (generated)
+    packages/basalt-ui/scripts/check-budgets/raises/barrel-types/issue-<this Issue>.json and .../non-chart-symbols/issue-<this Issue>.json
+    one changie fragment in packages/basalt-ui/.changes/unreleased/
+  change: |-
+    Add `SiteAgentRun` in agent-run.tsx:
+    `SiteAgentTurn = { role: 'user' | 'agent'; text: string } | { tool: string; input?: string; output?: string; state: 'ok' | 'failed'; stateLabel: string; duration?: string }`;
+    `SiteAgentRunProps = { turns: readonly SiteAgentTurn[]; roleLabels: { user: string; agent: string }; label: string; reveal?: boolean; className?: string }` (`label` names the landmark, "Agent run").
+    Markup: a `div` with `data-slot="site-agent-run"` and `role="log"` named by `label`; a user turn is a right-aligned `bg-inset` bubble, an agent turn a left-aligned plain block with a brand mark; a tool turn is a mono row: the tool name in ink, `input` on one line truncated, a chip with `stateLabel` in the good or bad tone, `duration` muted, and `output` on a second line in the muted mono face. `roleLabels` are `sr-only` prefixes. `reveal` stages the turns with `animate-enter-item stagger` and `--i`, as `SiteTranscript` does. Set it in a `SiteWindow` like the transcript.
+    JSDoc with `@useWhen`, `@neverWhen` (the shell is live, or the text is source to paste: `SiteTranscript`, `SiteCodeBlock`) and `@example`. Registration, raises (`barrel-types` by 2, `non-chart-symbols` by 1) and the fragment (`--kind Added`) as in row rock-part-agent.
+  acceptance: |-
+    `bun test packages/basalt-ui/src/static/agent-run.test.tsx` passes: a run of one user turn, one agent turn and two tool turns (one `failed`) renders 4 rows in order, the failed chip carries the bad tone and its `stateLabel`, `roleLabels` appear as `sr-only` text, `reveal` writes `--i` on every row, and the markup holds no `<script`.
+    `bun run check-budgets` exits 0; `bun packages/basalt-ui/scripts/gen-docs.ts --check` exits 0; `make check-fast` passes.
+  decided: |-
+    Static, zero client JavaScript, tokens only, every visible word a prop (this plan's, from the `basalt-ui/static` contract). The turn shapes are this plan's.
+  not: |-
+    The trace waterfall: row rock-part-agent. The plan card: row rock-part-agent-b. The terminal transcript is unchanged. Using the part on a page: rows rock-site-landing and rock-fpp-landing.

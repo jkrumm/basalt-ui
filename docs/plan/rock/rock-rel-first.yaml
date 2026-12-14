@@ -1,0 +1,39 @@
+title: "basalt-ui 3.30.0 is on npm with the new parts, the agent-layer changes and the docs and search changes of this plan"
+kind: chore
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 50
+after:
+  - rock-lay-rules-b
+  - rock-part-bento
+  - rock-part-hero
+  - rock-part-band
+  - rock-part-agent-c
+  - rock-roof-search-b
+  - rock-cont-skill
+template: library-release@b33d89c
+facts:
+  why: |-
+    The first loop of this plan changes what basalt-ui ships: new parts, the agent layer, a docs and search package. Free Planning Poker and the other consumers only get them through a release. The owner, 2026-12-14: two basalt-ui releases (3.x minors via `make release`) are part of the loop; each files the consumer bump Issues itself, and rock-fpp-bump names the one for Free Planning Poker. Current version 3.29.0 (`apps/marketing/.basalt/manifest.json` "version").
+    Release rules in this repo: a release only through `make release` (`Makefile:367`), after the `release-notes` skill; notes are changie fragments written with each change (`docs/release.md:11`, "Release notes"); a break is a `feat:` with a `migrations/` row on 3.x, never a major.
+  what: |-
+    Nothing is hand-edited except wording of packages/basalt-ui/.changes/unreleased/*.yaml. `make release` writes the release commit: packages/basalt-ui/.changes/3.30.0.md, packages/basalt-ui/CHANGELOG.md, packages/basalt-ui/MIGRATING.md, packages/basalt-ui/package.json. Scripts it runs: scripts/release.sh, scripts/bump-issues.ts.
+  change: |-
+    1. In the main checkout: `factory slot run -- bun install --frozen-lockfile` (the dry run builds there and a stale tree misses new peers).
+    2. Run the `release-notes` skill: read the fragments back, fix wording, merge duplicates, check each `Breaking` line (with its `basalt-ui migrate --from 3.29.0 --profile <profile>` line). Commit the result through a PR.
+    3. `make release-dry`: it must compute a minor, 3.30.0. Any other result stops the row: report the commit that caused it, never edit a commit type to change the bump.
+    4. Dispatch CI on the head (`gh workflow run ci.yml --ref master -f sha=<sha>`) and run `YES=1 make release` inside `factory merge-lock --project basalt-ui -- <script>`, where the script fast-forwards, reads HEAD, dispatches ci.yml for that sha, `gh run watch`es it and then runs the release: on a busy master the CI-green preflight of scripts/release.sh misses every new head otherwise.
+    5. After "registry serves 3.30.0", `curl --retry-all-errors` the tarball before saying it is live (it can 404 for about 4 minutes).
+    6. The release files one bump Issue per consumer itself (`scripts/bump-issues.ts`, docs/release.md "Bump Issues"): never file one by hand. A failed bump Issue (a repeat signal dropped by intake) does not fail the release; list it in the report.
+  acceptance: |-
+    - `npm view basalt-ui version` prints 3.30.0.
+    - `git tag --list v3.30.0` prints v3.30.0 and `test -f packages/basalt-ui/.changes/3.30.0.md` exits 0.
+    - `grep -c '^## \[3.30.0\]' packages/basalt-ui/CHANGELOG.md` prints 1.
+    - `gh issue list --repo jkrumm/basalt-ui --search "3.30.0" --state all` or the release's own output shows the bump Issues filed, one per consumer.
+  decided: |-
+    A 3.x minor, 3.30.0, via `make release`: the owner, 2026-12-14 (two releases are part of the loop; the earlier rule "release only when asked" is met by this row). The version number follows from `feat:` commits and no `feat!` (commitlint refuses it): this plan's.
+    Notes come from the release-notes skill and fragments, no model in CI: docs/release.md. The merge-lock recipe: memory release-needs-merge-lock.
+  not: |-
+    The consumers' bumps: the release files them, and rock-fpp-bump covers Free Planning Poker. The second release: rock-rel-second. Any change to a part or rule: the rows listed in after.

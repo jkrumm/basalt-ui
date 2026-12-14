@@ -1,0 +1,54 @@
+title: "The landing page gets motion and depth: bento v2, one effect from the kit, a moving hero and two moving sections, replacing the beta page only if a jury scores it higher"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+prio: 40
+after:
+  - rock-fpp-landing
+needs:
+  - rock-part-effects
+  - rock-part-bento
+  - rock-part-band
+  - rock-lay-rules
+  - rock-lay-film
+  - rock-lay-bench
+  - rock-lay-words
+  - rock-lay-eyebrow-c
+facts:
+  why: |-
+      The owner, 2026-12-14: "All so flat, no soul, not expressive; ... not a great SaaS landing page"; the result animation "too slow" but "cool that the intersection observer starts them"; basalt-ui's bento "nice but boring". Owner decision 3 (2026-12-14, "yes"): a landing page may use one effect from the shipped CSS kit (border beam, mesh gradient, gradient or hatched chart fills, scroll-driven stagger), with motion required in the hero and two more places. Decision 4: a jury winner goes live, now under hard gates (about 80 prose words per 900 px screen and 450 per page, recorded motion frames, a human reference bench from the owner's galleries, the two rejected pages as negative fixtures that must score under 65). Today the page is stock parts and tokens with no motion beyond the table's own (apps/site/src/components/landing/AGENTS.md "No shift", "A product shot is an island that waits"): the two shots are `client:interaction` islands that play after a pointer reaches them (page.astro:167 and :175), the open-source section is a SiteBento (page.astro:181-199), and the hero is the h1, one action and the game (page.astro:104-143). The memory fpp-landing-round-traps holds what a round costs: zh near its byte budget, no [data-slot] selectors, Astro cannot pass JSX to a React part (use <Fragment slot>), commitlint reads "Word:" body lines as footers.
+  what: |-
+      apps/site/src/components/landing/page.astro (:104-143 hero, :164-199 sections)
+      apps/site/src/components/landing/landing.module.css
+      apps/site/src/components/landing/shot.tsx (:12-40, the start of a play)
+      apps/site/test/landing.site.test.ts (:100-120 the islands' directives), e2e/site/landing.e2e.ts (no island loads before it is reached)
+      apps/site/test/script-allowlist.ts (only if a chunk name changes)
+      apps/site/src/components/landing/AGENTS.md
+      apps/site/src/strings.landing.<locale>.ts, all six, only if a word is added (a new tile's words)
+      docs/v9/evidence/landing-round-3.md (new: the scorecards, the words and picture-ratio numbers and the verdict)
+      apps/site/src/components/landing/page.astro and shot.tsx also carry the `data-shot-picture` attribute (step 1)
+  change: |-
+      0. Read first: the 3.30.0 docs of the parts (`./node_modules/.bin/basalt-ui docs site-bento`, `site-hero`, `site-band` and the effect kit's section in docs/astro.md, Motion; `basalt-ui parts` lists them): SiteBento takes `recipe="asymmetric"` (12 columns: 4, 8 and 8-over-two-rows tiles), `light` and `stagger` (both default on) and a tile body `part`; the kit's classes are `border-beam`, `border-beam-hover`, `mesh-field` and `scroll-stagger`; SiteHero takes `accent`; SiteBand a clean finished `mesh` backdrop. Also the skill .claude/skills/basalt-landing (copy.md, patterns.md, critique.md as row rock-lay-rules rewrote them) and the bench output of row rock-lay-bench (docs/landing/bench.json with the medians, and the shot folders under .design-parity/bench/<date>/<slug>/ in the basalt-ui checkout).
+      1. Build the candidate on a branch (the baseline is master's page, built and scored the same day: the rubric moved between rounds, memory fpp-landing-round-traps): the open-source section as `<SiteBento recipe="asymmetric">` whose tiles use the `part` body (source code with its clone line, self-hosting with its compose command as a terminal code block, the licence); the hero stays this page's own markup (it holds the playable game) with one action pair as row rock-fpp-strip-b left it; tag the hero's game wrapper (`[data-hero]`, page.astro:104-143) and the wrappers of both Shot islands with `data-shot-picture`, the attribute row rock-lay-words defines (`shot` leaves an element under it out of the prose count and into `words.picture`: the room is DOM, not an image, so without it the live game counts as prose and `picture.ratio` reads 0); the closing SiteBand takes the finished look of row rock-part-band (a tone and backdrop its doc names) and no grey-to-grey step.
+      2. One effect: the kit's `border-beam` class on the "Private votes" panel of row rock-fpp-landing and nowhere else (this plan's choice; the bento's own `light` and `stagger` are part of the part, not a second effect); no glow, no ornament elsewhere.
+      3. Motion in three places, each recorded by the film: (a) the hero: a CSS-only first-paint animation, no JavaScript: the bots' cards are dealt by CSS keyframes on the server-rendered cards (landing.module.css; the durations and easing read from the table's own deal animation, packages/table/src/motion.ts, copied as CSS values), so `shot --film` records it without any interaction; the `Game` island stays `client:interaction` (page.astro:142) and nothing is added to the room; (b) the result section and (c) the phone section play on entering the viewport: the two Shot islands move from `client:interaction` to `client:visible` (page.astro:167, :175; update the directive lines of landing.site.test.ts:107-109 and the e2e test that asserts no island loads before it is reached: the hero's game still waits for interaction and its test line stays, the shots load when 50% in view; apps/site/src/components/landing/AGENTS.md says the HTML holds the cards down: it now says the cards are dealt by CSS on first paint and the game island still waits). Reduced motion plays nothing, as shot.tsx has it.
+      4. Score it: at most four rounds. Each round: build, then `./node_modules/.bin/basalt-ui shot / --dist <dist> --landing / --film --out <dir>` at 1440 and 1920 first (desktop first), then 390 (the flags: `basalt-ui shot --help`; --film is row rock-lay-film). The rubric of row rock-lay-rules caps a page at 60 (not 69: the cap sits below the 65 pass line) for: more than 80 prose words in any 900 px window (metrics.json `pages[].words.maxWindow.words`) or 450 on the page (`words.page`); no `film` or `film.timeFramesDistinct` 1 with `film.scrollFramesMoved` 0 (each scroll position is shot twice, 600 ms apart, and counts as moved only if the pair differs); a row of three or more numeric figures (a number with a unit or label; word badges such as the privacy panel's are not figures); and for being worse than the bench median on two of three of `maxWindow.words`, `words.picture.ratio`, `film.timeFramesDistinct`. The negative fixtures (docs/landing/fixtures/fpp-beta-2026-12-14 and basalt-ui-com-3.29.0 in basalt-ui) already score under 65 in that rubric (rock-lay-rules proved it); the baseline here is the page row rock-fpp-landing shipped (built and scored the same day), not the rejected beta fixture, so there is no 65 stop: the new page must score higher than that baseline and pass every hard gate. Three `basalt-site-reviewer` agents (sonnet) score the candidate, and pairwise Claude judges compare it with the baseline over cropped slices in neutral A/B folders (memory fpp-landing-round-traps). Write every round's table into docs/v9/evidence/landing-round-3.md, with the candidate's and the baseline's `words.page`, `words.maxWindow.words`, `words.picture.ratio` and film counts quoted from metrics.json beside the bench medians.
+      5. Verdict: the candidate replaces the beta page (the pull request merges) only if it wins the pairwise jury against the baseline, passes every hard gate and scores above the bench median. Otherwise the page row rock-fpp-landing shipped stays, the pull request is closed unmerged, and landing-round-3.md lands alone as a docs commit with the rounds and what was missing.
+      6. Budgets that must hold: the zh page 13,312 bytes gzip (`make site`), JavaScript outside islands 12 kB (`make size-site`), `make lab-site` (LCP at most 2.0 s, CLS at most 0.1, TBT at most 200 ms), no [data-slot] selector in page CSS.
+      7. `bunx changie new --kind Changed --body "The landing page moves: the result and phone sections play as they scroll into view, and the open-source section is a bento." --interactive=false` (only when the candidate merges).
+  acceptance: |-
+      - docs/v9/evidence/landing-round-3.md exists with at most four rounds, each with the scores of candidate and baseline at 1440 and 1920, the word counts and the `words.picture.ratio` of both (quoted from metrics.json), the film's frame check, the bench median and the verdict.
+      - If the candidate merged: `make check-fast`, `make site`, `make site-browser` and `make lab-site` exit 0, and the metrics.json of the final `basalt-ui shot --film` shows `words.page` at most 450, `words.maxWindow.words` at most 80 and `film.timeFramesDistinct` at least 2 (the hero's CSS deal, with no interaction), `rg -c 'data-shot-picture' apps/site/dist/beta/index.html` prints 3 or more, `./node_modules/.bin/basalt-ui lint` (the command row rock-lay-lint names, `basalt-ui lint`) prints zero `basalt/site-copy` and zero `basalt/no-eyebrow` lines for the page's files, and the jury score is above the baseline's (the page rock-fpp-landing shipped) and the bench median.
+      - If it did not: `git diff origin/master --stat` of the landing files is empty and the evidence file says which gate or jury vote failed.
+  decided: |-
+      Border beam, on the privacy panel only: this plan's.
+      Motion places: hero, result, phone: this plan's; the shots start on 50% in view, the game still on interaction. The hero's motion is a CSS-only first-paint animation on the server-rendered cards, so the film can record it: this plan's.
+      The hero game wrapper and both Shot islands carry `data-shot-picture`, and their words and picture-ratio numbers are quoted in the evidence doc: this plan's.
+      The baseline is the page rock-fpp-landing shipped; the candidate must score higher and pass every hard gate: this plan's. Claude judges only: this plan's.
+      Winner rule: pairwise jury win and all hard gates and above the bench median, else the beta page stays: the owner, 2026-12-14 (decision 4, "jury winner goes live" with the new gates).
+      At most four rounds, desktop first at 1440 and 1920: the plan's brief for this row.
+      Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record.
+  not: |-
+      Headings, panel, questions, comparison naming: row rock-fpp-landing. The strips and the demo's cadence: rows rock-fpp-strip, rock-fpp-strip-b. basalt-ui.com's own landing: row rock-site-landing. The production site: nothing here.

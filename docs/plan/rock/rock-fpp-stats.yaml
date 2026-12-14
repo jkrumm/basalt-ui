@@ -1,0 +1,44 @@
+title: "The analytics page is a wide dashboard like version 1's: figures first, no intro text, charts at full width, live"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+prio: 35
+facts:
+  why: |-
+      The owner, 2026-12-14: the page is "not achieving basalt-ui's data rendering potential; the old v1 analytics page was more effective"; "text at the top". Today /analytics opens with four paragraphs (apps/site/src/pages/analytics.astro:25-32: intro, an "As of ... teams had played" sentence, a refresh note, the /data link), sits in a 72ch column (the `wide` prop of layouts/base.astro keeps Prose at max-w-[72ch]), shows six cards in a two-column grid (components/stats/figures.tsx:63-110), one 52-week bar chart, one chart per deck in two columns (cards.tsx:42-50) and the heatmap, and prints a red "-92% against last week" on a Monday of a week-old dataset (stats.seed.json: rounds 2, 5, 1 in its last three weeks). v1 (git show origin/v1:apps/web/src/pages/analytics.tsx) was 1200 px wide, refetched every 30 s (:62 refetchInterval 30000), had one intro paragraph and led with open rooms and today's numbers. The data is the API's version 1 answer (components/stats/contract.ts:11-30): no location, no user agent, no connected users, by design.
+  what: |-
+      apps/site/src/pages/analytics.astro
+      apps/site/src/components/stats/figures.tsx
+      apps/site/src/components/stats/weeks.tsx
+      apps/site/src/components/stats/cards.tsx
+      apps/site/src/components/stats/when.tsx
+      apps/site/src/components/stats/live.ts
+      apps/site/src/components/stats/model.ts and model.test.ts
+      apps/site/src/strings.stats.en.ts
+      apps/site/test/stats.site.test.ts
+      docs/site-stats.md (and e2e/site/stats.e2e.ts if its expectations break)
+  change: |-
+      1. analytics.astro: no `wide` Prose column. Use Base's `article` mode (its own frame, like the guide) and a container of max-w-[75rem] (v1's 1200 px) with the page's gutters. Delete the intro, the "As of ... played" summary, the refresh paragraph and the page-level read-at; the h1 "Analytics" stays, with the time of the figures small and muted at its right (the existing ReadAt text, once) and the /data link beside it only when the report exists. The description becomes "Public analytics of Free Planning Poker." (analytics.astro:19 says "statistics"). The four islands stay client:visible and in the order: figures, weeks, cards, when (the island count is asserted by stats.site.test.ts).
+      2. figures.tsx: the first thing under the h1 is one row of KPI cards, four across from 64rem, two across from 40rem: Tables open now (with the 30-day peak sparkline when there are two days of it), Rounds this week, Votes this week, Rooms created this week; the all-time totals are each card's footer ("All time N"), and the consensus rate is a fifth card with its weekly sparkline on the row under, full width. Delete the "This week / Last week" footer pairs and the explanatory paragraph under the grid (statsStrings.comparison.before/days/after go from strings.stats.en.ts).
+      3. Week over week shows only with a week of data behind it: new `showsChange(weeks, workingDays)` in model.ts, true when the current period has at least 3 working days (weekOverWeek.workingDays >= 3) and some week with rounds starts at least two weeks before the current week's Monday (weeks.at(-1)); false otherwise, and then no delta prop is passed to the StatCard. model.test.ts covers: the seed's dataset on 2026-12-03 (workingDays 4, first round in the week of 2026-11-16, last week 2026-11-30: shows), the same data on a Monday (workingDays 1: hidden), and an empty history (hidden).
+      4. Live: live.ts refetches /api/stats every 30 s while the document is visible (one timer for all four islands, cleared on unmount, paused when document.hidden), as v1 did; the shared first request stays. The ReadAt text updates with it.
+      5. weeks.tsx and when.tsx: the ChartCard fills the container's width; the weeks chart is taller (height from the box, at least 280 px at 1440). cards.tsx: one deck full width, several decks two across from 64rem.
+      6. strings.stats.en.ts: delete `intro`, `summary`, `refresh`, `comparison.before/days/after`; add only the labels the KPI row needs (`allTime`). The page is English only (no locale files).
+      7. stats.site.test.ts: the fixture page has no <p> between the h1 and the first `data-stats="figures"`; its text holds none of "teams had played" or "asks once for fresh figures"; the four KPI titles and the time of the figures are text in the HTML; the existing four-islands test holds. docs/site-stats.md: describe the layout, the 30 s refetch and the showsChange rule (and rename "statistics page" to "analytics page").
+      8. `bunx changie new --kind Changed --body "The analytics page is a wide dashboard that opens with the figures and refreshes itself." --interactive=false`.
+  acceptance: |-
+      - `bun test apps/site/src/components/stats` passes (showsChange cases above).
+      - `make site` exits 0: stats.site.test.ts passes on the fixture and the real builds, the page's HTML is at most 13 kB gzip outside islands, and no unexpected script appears (test/scripts.site.test.ts).
+      - `make site-browser` exits 0 (e2e/site/stats.e2e.ts: no island script before an island is visible; the snapshot's figures stay when the API fails).
+      - `./node_modules/.bin/basalt-ui shot /analytics --dist apps/site/dist/beta --out /tmp/stats` at 1440 x 900, looked at with Read: the first screen holds the h1 and the KPI cards with no paragraph of prose, the charts below run the container's full width, and no red week-over-week delta shows on the seed data's Monday.
+      - `make check-fast` exits 0.
+  decided: |-
+      The page keeps what the API's version 1 answer holds: v1's location, user-agent and connected-users blocks do not exist in v9 by design (privacy), so "like v1" means v1's shape: wide, KPIs first, one line of text, live.
+      Refetch every 30 s: v1's interval, this plan's.
+      Week over week needs 3 working days in the week and a week with rounds two or more weeks back: this plan's (the owner: "hide week-over-week until a week of data exists").
+      The page's name is "Analytics" everywhere, the owner 2026-12-14 ("top says statistics, page says analytics"); the nav and footer label are row rock-fpp-stats-b.
+      Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record.
+  not: |-
+      The nav, footer and chrome label "Statistics" in six languages: row rock-fpp-stats-b. The /data report page and the API. Any new metric: the API's answer is the contract (docs/v9/ARCHITECTURE.md, HTTP API).

@@ -1,0 +1,34 @@
+title: 'basalt-ui ships SiteSearch: a Cmd-K and button command palette over the Pagefind index that loads the index only when the reader reaches for it, with a docs, guides and articles filter'
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: basalt-ui
+prio: 50
+after: [rock-roof-search]
+needs: [rock-roof-search]
+facts:
+  why: |-
+    The owner, 2026-12-14: search moves into basalt-ui as a part, an inline palette as a React island that loads Pagefind's JS API on intent. Pagefind's own component UI is a module script outside an Astro island, which the site profile forbids (research-astro.md, Pagefind 1.6 section), so the palette is ours: keyboard, focus, Escape and a visible button, not a shortcut alone. The index it reads is written by basaltSearch() (row rock-roof-search).
+  what: |-
+    - packages/basalt-ui/src/search/site-search.tsx, packages/basalt-ui/src/search/site-search.test.tsx and packages/basalt-ui/src/search/index.ts (new subpath folder)
+    - packages/basalt-ui/package.json (a new "./search" export beside "./static" at :457)
+    - packages/basalt-ui/scripts/export-surface/search.json (new shard) and packages/basalt-ui/scripts/consumers.json (SiteSearch naming apps/marketing/src/layouts/Layout.astro, which row rock-roof-find edits)
+    - packages/basalt-ui/src/surfaces.ts (a './search' entry shaped like './static' at :413-421: kind tooling, layer ui, optionalPeers react, globs repo packages/basalt-ui/src/search/**) and docs/agents/subpaths.md (its table above :37 lists every published subpath)
+    - packages/basalt-ui/scripts/check-budgets/raises/subpaths/issue-<n>.json (the published-subpath ceiling at packages/basalt-ui/scripts/check-budgets/areas/surface.ts:101 is 43 and its raise rows are in that folder), plus raises/non-chart-symbols if the run names it
+    - packages/basalt-ui/docs/astro.md (a "## Search" section after "## Docs"; row rock-roof-docs adds that section) and packages/basalt-ui/.changes/unreleased/ (a fragment)
+  change: |-
+    1. packages/basalt-ui/src/search/site-search.tsx exports SiteSearch(props) and SiteSearchProps. It is one React component (react is the only peer, no provider, no router, no Base UI): a trigger button (an icon, the word from props.label, a Kbd hint "Ctrl K" or the platform's key) and a native <dialog> opened with showModal(), so focus is trapped and Escape closes it by the platform and focus returns to the trigger. Inside: a text input (role combobox, aria-controls the result list, aria-activedescendant the active row), a row of type buttons (all, docs, guide, article; aria-pressed), a result list (title, an excerpt with the match marked, a type badge) and an empty line. Arrow keys move the active row, Enter follows its link, Cmd or Ctrl K anywhere on the page opens it, "/" opens it outside a text field.
+    2. On intent only: the Pagefind module (props.pagefindUrl, default "/pagefind/pagefind.js") is loaded by a dynamic import the first time the trigger gets pointerenter, focus, or the shortcut or a click, once; nothing is fetched at mount. A search sets filters { type: [chosen] } when a type is chosen, debounces 120 ms and shows at most 8 results; props.load (default: that import) lets a test pass a fake module.
+    3. Every visible word is a prop (label, placeholder, closeLabel, allLabel, typeLabels, emptyLabel, resultsLabel, loadingLabel, errorLabel): the page's own words, as in basalt-ui/static.
+    4. site-search.test.tsx (bun test, happy-dom) asserts: the trigger has an accessible name and the loader is called 0 times after mount and 1 time after a focus; Cmd K and Ctrl K open the dialog; typing calls search with the typed term and, after choosing "docs", with filters { type: ['docs'] }; ArrowDown moves aria-activedescendant; Escape closes and the trigger has focus; an error from the loader shows errorLabel and the input stays usable.
+    5. packages/basalt-ui/docs/astro.md "## Search": how to wire basaltSearch() after basaltAstro() and <SiteSearch client:idle ... /> in the header's actions slot, and the cost (the island ships React once; measured in row rock-roof-find).
+    6. Export surface: the shard, consumers line, surfaces entry, subpaths row and the raise files make check-fast names; fragment: kind Added: "SiteSearch in basalt-ui/search is a keyboard-first search palette for an Astro site that loads the Pagefind index only when the reader reaches for it."
+  acceptance: |-
+    - `bun test packages/basalt-ui/src/search/site-search.test.tsx` passes with the six assertions of change 4.
+    - `make check-fast` passes (export surface, consumers, subpaths ledger, docs drift, fragment gate, budgets).
+  decided: |-
+    - "Inline palette as a React island loading Pagefind's JS API on intent; docs, guides, articles; filters by type": the owner, 2026-12-14.
+    - The dialog is the native <dialog>, not Base UI: no other dependency and the smallest island: this plan's.
+    - SiteSearch lives in a new subpath basalt-ui/search, because basalt-ui/static allows no hook and no script (src/static/index.ts:1-6): this plan's.
+    - Entry points are a visible button and Cmd or Ctrl K, with "/" as an extra: this plan's.
+  not: |-
+    The index writer: row rock-roof-search. Placing it in basalt-ui.com's header, its words and its budget raise on the site: row rock-roof-find. FPP's adoption: rock-fpp-search.

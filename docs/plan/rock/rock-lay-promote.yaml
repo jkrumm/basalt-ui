@@ -1,0 +1,23 @@
+title: 'The copy and eyebrow lint rules refuse an edit instead of printing a warning'
+kind: feature
+seat:
+  role: 'lead'
+  moveUp: true
+repo: basalt-ui
+prio: 10
+after:
+  - rock-site-landing
+  - rock-fpp-landing-b
+facts:
+  why: |-
+    rock-lay-lint and rock-lay-eyebrow-c ship basalt/site-copy and basalt/no-eyebrow in grace (warn), and the edit hook (.basalt/hook.mjs) ignores warnings, so an agent can still write a slogan heading or an eyebrow label. Both landing rounds of this plan have now been built under the rules.
+  what: |-
+    The lint rule registry and its grace list under packages/basalt-ui/src/lint (find where basalt/site-copy and basalt/no-eyebrow are registered as warn), the preset test that lists rule ids, and a changie fragment.
+  change: |-
+    Promote basalt/site-copy and basalt/no-eyebrow from warn to error in the shipped preset, so the edit hook refuses an edit that breaks them. Before the switch, run both rules over apps/marketing and the free-planning-poker checkout (apps/site) and fix or waive (with a reason) every hit they print.
+  acceptance: |-
+    `make check-fast` passes; a fixture heading of seven words and a fixture uppercase tracked label each make the rule report an error in the lint test; running the preset over apps/marketing reports no error.
+  decided: |-
+    Error, not warn, once both landing rounds pass: this plan's (owner, 2026-12-14: "fix our frontend skills" against slop titles).
+  not: |-
+    New rule content: rock-lay-lint and rock-lay-eyebrow-c. A consumer's own fixes: its bump row.

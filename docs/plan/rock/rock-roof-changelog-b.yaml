@@ -1,0 +1,28 @@
+title: 'A basalt-ui release note is checked before it merges: each pending fragment must be one plain sentence for an app developer, with no path, Issue number or commit prefix'
+kind: chore
+repo: basalt-ui
+prio: 10
+facts:
+  why: |-
+    The owner, 2026-12-14: the changelog is "written for agents, not humans". The rule exists in words (docs/release.md:16-27: present tense, exact names, no file paths, Issue numbers or internal words) but nothing enforces it. A check exists only for presence and syntax: scripts/check-fragment.sh fails a feat or fix with no added fragment, and check-fragment-yaml (Makefile:108-109) runs changie batch 999.0.0 --dry-run to catch a malformed file. No script reads a fragment's sentence.
+  what: |-
+    - scripts/check-fragment-text.ts and scripts/check-fragment-text.test.ts (new)
+    - Makefile:103-109 (the check-fragment target and check-fragment-yaml, the part CI also runs: "the YAML check also runs in CI, independently of git history")
+    - docs/release.md:16-27 (point 1, a fragment per change, the sentence rules) and :33-34 (point 3, a break is a Breaking fragment with its migrate line)
+    - .claude/skills/release-notes/SKILL.md:8-17 (the fragment rules the release-notes skill repeats)
+    - packages/basalt-ui/.changes/unreleased/*.yaml (read only: today one fragment, Changed-20261214-135659.yaml)
+  change: |-
+    1. scripts/check-fragment-text.ts reads every packages/basalt-ui/.changes/unreleased/*.yaml (not lead.md) and fails, naming the file and the rule, when a body: is empty or has a line break; is longer than 300 characters; starts with a conventional-commit prefix (feat, fix, chore, docs, refactor, test, perf, ci or revert followed by ( or :); names a repo path (a word starting src/, scripts/, apps/, packages/, docs/, tests/ or node_modules/, or ending .ts, .tsx, .mjs or .json outside backticks and outside a [MIGRATING.md](MIGRATING.md#anchor) link); holds an Issue reference (#, then three or more digits, or the word Issue followed by digits) or a hash of 7 to 40 hex characters; or, for kind Breaking, lacks the text "basalt-ui migrate --from". It exits 1 with all findings, 0 otherwise.
+    2. check-fragment-text.test.ts has one passing body (the existing 3.29.0 fragments' style, with a backticked subpath) and one failing body per rule above.
+    3. Makefile: check-fragment-yaml runs bun scripts/check-fragment-text.ts after the changie dry run, so make check, make check-fast and CI all run it; check-fragment.test.sh stays as is.
+    4. docs/release.md point 2 and the release-notes skill list the new rule in one sentence each: the gate also reads the sentence.
+  acceptance: |-
+    - `bun test scripts/check-fragment-text.test.ts` passes (one pass and one failing case per rule: empty or multi-line, over 300 characters, commit prefix, repo path, Issue or hash, Breaking without the migrate line).
+    - `bun scripts/check-fragment-text.ts` exits 0 on today's pending fragments.
+    - `make check-fragment-yaml` exits 0, and exits 1 with the file and rule named when a fragment body is "fix(tree): src/ui/tree.tsx handles Enter (#7077)".
+  decided: |-
+    - The check enforces only what a script can decide (the six rules of change 1); whether a sentence names a user-visible change stays with the lead who writes it and the release-notes skill, as docs/release.md says: this plan's.
+    - It runs in check-fragment-yaml so CI sees it too, not in the commit-aware check-fragment: this plan's.
+    - The cap is 300 characters: the one pending fragment is under 200, and the 3.27.0 line about basalt-ui shot that the owner read is 359: this plan's.
+  not: |-
+    The changelog page: row rock-roof-changelog. Rewriting past fragments or CHANGELOG.md: never (it is rebuilt by changie merge). A lead for minor releases: rock-rel-first.

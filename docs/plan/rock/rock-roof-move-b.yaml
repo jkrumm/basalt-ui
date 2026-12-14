@@ -1,0 +1,32 @@
+title: 'No Starlight leftovers remain in apps/marketing: palette check, CI step, icon component, scripted-page list and both AGENTS.md describe the site as it now is'
+kind: chore
+repo: basalt-ui
+prio: 50
+after: [rock-roof-move]
+needs: [rock-roof-move]
+facts:
+  why: |-
+    Row rock-roof-move removes Starlight from the build. Its checks and notes stay behind: a palette audit of Starlight and Expressive Code variables, a CI step for it, an icon component written for Starlight's head, a scripted-pages list that still allows /docs/ to ship JavaScript, and two AGENTS.md files that tell the next agent docs are Starlight. This split of row rock-roof-move keeps that row under the file budget.
+  what: |-
+    - apps/marketing/scripts/docs-palette.ts (delete; :2-4 "every Starlight and Expressive Code color variable in the built docs CSS resolves to a --basalt-* token")
+    - apps/marketing/scripts/docs-palette.test.ts (delete; :7 reads the Starlight sheet of the package)
+    - .github/workflows/ci.yml:277-280 (the step "Docs palette", which runs the palette script)
+    - apps/marketing/src/components/HeadIcons.astro (delete; :2 "Icons and browser chrome for Starlight's head") and apps/marketing/src/lib/site.ts:116 (its comment names HeadIcons and Starlight)
+    - apps/marketing/scripts/measure.ts:27 (comment "a Starlight docs page"), :29 ("Starlight's docs (search, menu)") and :34 (/^\/docs\//)
+    - apps/marketing/AGENTS.md:10 ("the Starlight overrides") and :23 (the line that runs the palette script)
+    - apps/marketing/src/AGENTS.md:14 (prefetch off "Starlight would turn it on"), :18 (integrations "starlight(...)"), :29-31 (/docs/* is Starlight), :33 (HeadIcons for Starlight) and :67-69 (a fence is highlighted by Starlight's expressive-code ... must follow starlight())
+  change: |-
+    1. Delete the two palette files, the CI step "Docs palette" and HeadIcons.astro (and the sentence about it in apps/marketing/src/lib/site.ts:116).
+    2. apps/marketing/scripts/measure.ts: remove /^\/docs\//, from the scripted list and rewrite the two comments: docs pages ship no JavaScript now, like guides (the search island arrives in row rock-roof-find, which adds docs, guides and articles back to the list).
+    3. Both AGENTS.md files of apps/marketing: rewrite each Starlight sentence listed above. /docs/* are the docs collection (the docs folder of the content collection, *.mdx, front matter title, description, group, order) rendered by the docs route in SiteArticle with SiteNav groups from siteDocsNav; a fence is highlighted by basaltShiki and drawn by SiteCodeBlock; prefetch stays off because Astro's own prefetch puts a module script on every page (link prefetch is the speculation rules); delete the last bullet about guide-static-code.mjs.
+    4. Keep both AGENTS.md files under their size limit and write no count that a script prints.
+  acceptance: |-
+    - `grep -rli starlight apps/marketing --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.astro` prints nothing.
+    - `grep -n "docs-palette" .github/workflows/ci.yml` prints nothing.
+    - `bun --filter marketing build` passes and `bun run measure -- --check` run in apps/marketing exits 0 (the docs pages count as static pages with zero module JavaScript).
+  decided: |-
+    - docs-palette.ts audits Starlight and Expressive Code variables only; with Starlight gone it has nothing to audit, so it is deleted, not kept as a generic palette check: this plan's.
+    - HeadIcons.astro had one caller (the deleted Starlight Head override), so it goes with it: this plan's.
+    - "Drop Starlight": the owner, 2026-12-14.
+  not: |-
+    The package side (basalt-ui/starlight.css and its generator): row rock-roof-move-c. Adding docs, guides and articles to the scripted list for search: row rock-roof-find. The docs route itself: row rock-roof-move.

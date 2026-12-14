@@ -1,0 +1,36 @@
+title: "basalt-ui shot --film records frames of a landing route with motion on, at fixed times and scroll positions, and retires apps/marketing's motion-strip script"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+prio: 85
+after: [rock-lay-words]
+facts:
+  why: |-
+    Every shot runs with reduced motion, so no reviewer has ever seen a page move: `openContext` sets `reducedMotion: 'reduce'` (capture.ts:1094, again at :1123 for the sheets) and the landing rubric gives Motion 5 of 100 with "Stills show no motion: both items together are 3" (rubric-landing.md:65-66). The owner, 2026-12-14: "Missing animations and the rich experience SaaS landing pages usually have." The only motion evidence today is `apps/marketing/scripts/motion-strip.mjs`, a one-off that seeks the hero's CSS animations at 7 times and shoots only the hero window. rock-lay-rules gives Motion 15 points and needs recorded frames as the evidence, so `shot` has to take them.
+  what: |-
+    packages/basalt-ui/src/cli/shot/film.ts (new): the film pass.
+    packages/basalt-ui/src/cli/shot/film.test.ts (new): real Chrome, like harness.test.ts.
+    packages/basalt-ui/src/cli/shot/capture.ts: `openContext` (capture.ts:1079) takes the motion preference as a last argument, default 'reduce'; the film pass runs once per selling route after the scheme loop and its `_fold` pass (capture.ts:1210-1238), before `const same` (capture.ts:1239).
+    packages/basalt-ui/src/cli/shot/playwright.ts: `ShotOptions.animations` (playwright.ts:25) is the literal 'disabled' and `ContextOptions.reducedMotion` (playwright.ts:74) the literal 'reduce'; both widen ('allow'; 'no-preference').
+    packages/basalt-ui/src/cli/shot/types.ts: `ShotMetrics` (types.ts:185) gets an optional `film`.
+    packages/basalt-ui/src/cli/shot/index.ts: the `--film` flag (parseArgs list at index.ts:122-135, `USAGE_LINE` at :38) and packages/basalt-ui/src/cli/help.ts:156 (the shot usage and flag text).
+    docs/agents/cli.md:17 (the shot line gets `--film`).
+    apps/marketing/scripts/motion-strip.mjs: deleted (its only reference outside docs/landing/round-2.md:21 is its own header).
+    packages/basalt-ui/scripts/check-budgets/raises/cli-lines/rock-lay-film.json and a changie fragment.
+  change: |-
+    Add `basalt-ui shot ... --landing / --film`. With the flag, after the normal rounds, for each route that sells (`sells`, capture.ts:1006), one context at 1440x900, light scheme, `reducedMotion: 'no-preference'` (the normal shots keep 'reduce'; nothing about them changes), opened at `load`:
+    - Time frames. Pause every animation on the document timeline at once (`document.getAnimations()`, skipping any whose `timeline` is not the document's), then for t of 0, 150, 300, 600, 900 and 1500 ms set `currentTime = t` on each and take a viewport screenshot with `animations: 'allow'` (the existing `snap`, capture.ts:214, passes 'disabled', which fast-forwards finite animations to their end and would hide all motion).
+    - Scroll frames. A scroll-driven animation (the `reveal` utility is `animation-timeline: view()`, generate.ts:707-711; the story blocks too) has no document time to seek, so unpause, then for scrollY of 450, 900, 1350 and 1800 px scroll instantly, wait 300 ms, take a viewport screenshot, wait 600 ms and take a second one at the same position (each scroll position is shot twice, 600 ms apart); a position counts as moved only if the pair differs. Scroll-linked motion (`animation-timeline: view()` or `scroll()`, which the pair cannot see) is read from the DOM instead: at each position collect `getComputedTiming().progress` of every animation in `document.getAnimations()` whose timeline is a ScrollTimeline or ViewTimeline; a position counts in `scrollLinkedMoved` when any such progress differs from the previous position by 0.1 or more.
+    - Files: `film/<route-slug>__t0000.png` and `film/<route-slug>__y0450a.png` with `film/<route-slug>__y0450b.png` and so on under the out dir (route slug as the `png/` names use it).
+    - metrics.json `film`: one entry per route: { route, frames: [{ kind: 'time' | 'scroll', at, file, hash, fileB?, hashB?, moved? }] (fileB, hashB and moved only on a scroll frame: the second shot and whether the two hashes differ), animations: [{ name, kind: 'css-animation' | 'css-transition' | 'other', delay, duration }], timeFramesDistinct, scrollFramesMoved, scrollLinkedMoved } where hash is the existing `hash` helper (capture.ts:155) over the file bytes, `timeFramesDistinct` counts distinct hashes among the time frames (1 means nothing moved) and `scrollFramesMoved` counts the scroll positions (0 to 4) whose two shots, 600 ms apart, hash differently (0 means nothing moved on its own; a page that merely looks different at four scroll positions counts 0).
+    - `--film` on a round with no route that sells logs one line and writes no `film`.
+    Delete motion-strip.mjs.
+  acceptance: |-
+    `bun test packages/basalt-ui/src/cli/shot/film.test.ts` passes in real Chrome: a fixture page with one 2 s CSS keyframe animation reads timeFramesDistinct 5 or more of the 6 frames and a list entry of kind 'css-animation'; a fixture with no animation reads timeFramesDistinct 1; a tall, non-uniform fixture with no animation reads scrollFramesMoved 0 (its four positions differ from one another, which no longer counts); a fixture whose below-the-fold block starts a 1.5 s CSS animation when it enters the viewport reads scrollFramesMoved 1 or more; a fixture using the `reveal` utility reads scrollLinkedMoved 1 or more; a plain `shot` without the flag writes no `film` key and no `film/` folder, and its `_fold` shots still run under reduced motion. `node packages/basalt-ui/bin/basalt-ui.mjs help` prints a line holding `--film` (rebuild with `bun run build` in packages/basalt-ui first, because the bin reads dist). `make check-fast` passes.
+  decided: |-
+    Six time frames (0, 150, 300, 600, 900, 1500 ms) and four scroll positions (450, 900, 1350, 1800 px), each shot twice 600 ms apart and counted as moved only if the pair differs (a non-uniform tall page no longer passes the scroll half by being tall), desktop and light only, a viewport crop (no clip to one element): this plan's. Seeking `currentTime` is deterministic for CSS and Web Animations; JavaScript-driven motion (an island using motion/react) is not seekable and shows whatever the clock gave it, which the cli.md line says: this plan's.
+    The flag is opt-in, so a plain round costs nothing: the cause memo's proposal to run it by default is dropped, because rock-lay-rules makes the critique command carry `--film` instead.
+  not: |-
+    The Motion points, the "no motion evidence caps at 60" gate and the three-motions rule: rock-lay-rules. The prose and picture numbers: rock-lay-words. The same capture of human reference pages: rock-lay-bench. The CSS effect kit and any new animation: rock-part-effects. docs/landing/round-2.md keeps its record of the old script as history.

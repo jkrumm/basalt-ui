@@ -1,0 +1,32 @@
+title: 'The /components page is a dense gallery: every part is a name that opens the demo, grouped by area under one capture each, with no line of text per part'
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: basalt-ui
+prio: 30
+facts:
+  why: |-
+    The owner, 2026-12-14: Components, Charts and All components are "cool, but too much text ('yappa yappa, I want those components')"; let visitors reach the demo; "the whole components overview could be far denser; other component libraries do it much better." Today the page is 4,013 words (memo-basalt-audit.md): a when-to-use sentence under each of 191 components and 107 helpers.
+  what: |-
+    - apps/marketing/src/pages/components.astro:22-105 (h1 "Everything in the package", the intro paragraph with the counts, an area chip nav, then one section per area: h2, a lead line, a count line, links, a ProofShot window for 7 areas, and PartList)
+    - apps/marketing/src/components/PartList.astro:1-24 (a dl of name plus the useWhen sentence in three columns)
+    - apps/marketing/src/lib/areas.ts:9-18 (Area type with lead at :13 and docs), :27-107 (the ten areas; each lead is a sentence), :114 (group())
+    - apps/marketing/scripts/components.test.ts:7-35 (every part in one area, no empty area, every demo route and doc link exists)
+    - apps/marketing/scripts/head.test.ts:100-112 (counts data-area, data-count and data-count-others per section; keep those attributes)
+  change: |-
+    1. components.astro: an h1 "Components" and the area chip nav; no intro paragraph. Each area is a section with data-area, a header row (title, the two counts in data-count and data-count-others, one link "Demo" to /demo + area.demo.route, one link "Reference" to area.docs) and a body: the area's existing capture (ProofShot, the shots map at :17-25, 7 areas) as a thumbnail of at most 14rem beside, on wide containers, a wrapping run of name chips. Areas with no capture show the chips alone.
+    2. PartList.astro renders chips only: a link per part, monospace name, no description; every chip of an area links to that area's demo page, /demo + area.demo.route, and for the area with no demo ('static') to its guide (area.docs.href). Hooks, helpers and constants stay in the closed details of the area.
+    3. areas.ts: remove the lead field and its ten sentences; Part.useWhen stays in the type (the package JSON has it) and is not printed.
+    4. Delete the SiteCallout, SiteTabs and BaseSample blocks of the 'static' and 'base' areas: they are text and code samples, not part names.
+    5. components.test.ts: assert every chip's href equals its area's demo or guide link and that the built page prints no dd element; head.test.ts keeps passing unchanged.
+  acceptance: |-
+    - `bun test apps/marketing/scripts/components.test.ts` passes with the chip assertions of change 5.
+    - `grep -c "<dd" apps/marketing/dist/components/index.html` prints 0, and `grep -o 'data-area=' apps/marketing/dist/components/index.html | wc -l` prints 10.
+    - `SITE_BUILT=1 bun test apps/marketing/scripts/head.test.ts` passes (counts per area match the package, every link resolves).
+    - `bun run measure -- --check` run in apps/marketing exits 0 (the page still ships zero module JavaScript).
+  decided: |-
+    - "Dense", "names only", grouped by area, each linking to its demo page: the owner, 2026-12-14 and this plan's decisions ("/components a dense thumbnail gallery with names only linking into the demo").
+    - The thumbnail is the area's existing capture (7 areas have one); there is no capture per part and none is made here: this plan's.
+    - A name links to the demo page of its area, because the demo has no page per part: this plan's.
+    - The area's lead sentence goes too: this plan's.
+  not: |-
+    A capture per part, or a demo page per part: no row in this plan. Trimming the demo's nav: row rock-roof-demo (the pages the chips link to stay reachable by URL). /charts: not in this plan.

@@ -1,0 +1,33 @@
+title: 'basalt-ui ships basaltSearch(): an Astro integration that indexes docs, guides and articles with Pagefind 1.6 after the build, over main content, with a type filter'
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: basalt-ui
+prio: 50
+after: [rock-roof-docs]
+facts:
+  why: |-
+    The owner, 2026-12-14: Starlight's search goes with Starlight; search moves into basalt-ui as a part (Pagefind 1.6, docs, guides and articles, filtered by type) and FPP drops its hand-rolled search. FPP's integration (apps/site/src/integrations/search-index.ts in free-planning-poker) is the prior art: it runs Pagefind at astro:build:done over docs/*.html and deletes Pagefind's own interface files. This row lifts that index step into the package; the palette that reads the index is row rock-roof-search-b.
+  what: |-
+    - packages/basalt-ui/src/astro/search.ts and packages/basalt-ui/src/astro/search.test.ts (new)
+    - packages/basalt-ui/src/astro/index.ts:45-52 (the export block: ASTRO_PARTS, basaltShiki and the types; basaltAstro is defined here at :207)
+    - packages/basalt-ui/package.json: the "./astro" export at :476 and peerDependencies (optional peers)
+    - packages/basalt-ui/scripts/export-surface/astro.json and packages/basalt-ui/scripts/consumers.json (a line for basaltSearch naming apps/marketing/astro.config.mjs, which row rock-roof-find wires)
+    - packages/basalt-ui/scripts/check-budgets/raises/non-chart-symbols/issue-<n>.json (one public symbol more)
+    - packages/basalt-ui/.changes/unreleased/ (a fragment)
+    - packages/basalt-ui/docs/basalt-search.md is generated from the JSDoc (make regen)
+  change: |-
+    1. packages/basalt-ui/src/astro/search.ts exports basaltSearch(options?): AstroIntegration, name 'basalt-search'. In astro:build:done it imports pagefind (optional peer), creates an index with forceLanguage from options.lang (default 'en'), and for each section adds every built HTML file of the section's glob: docs 'docs/**/*.html', guide 'guides/**/*.html', article 'articles/**/*.html' (option sections overrides the map of type name to glob). A section's own index page (the docs, guides and articles index) is not indexed. Each file goes in through index.addHTMLFile with its content changed in memory: the page's first <main> gets data-pagefind-body unless some element already has it, and a <meta data-pagefind-filter="type[content]" content="<type>"> is added before </head>. The files are written with index.writeFiles to <outDir>/pagefind, then pagefind-ui.js, pagefind-ui.css, pagefind-modular-ui.js, pagefind-modular-ui.css, pagefind-component-ui.js, pagefind-component-ui.css and pagefind-highlight.js are removed (the palette of row rock-roof-search-b uses the JS API only), as FPP's integration does. Errors from Pagefind throw with their text.
+    2. Export basaltSearch and its BasaltSearchOptions type from packages/basalt-ui/src/astro/index.ts, add the name to astro.json, a line to consumers.json, and pagefind as an optional peer (peerDependenciesMeta optional, range ">=1.6.0") plus an exact devDependency "1.6.0" (checked on 2026-12-14: Pagefind 1.6.0, released 2026-11-01).
+    3. search.test.ts builds a fixture site in a temp directory (three section pages, one landing page, three section index pages), runs the hook, and asserts: <outDir>/pagefind/pagefind.js and pagefind-entry.json exist; the entry's page count is 3; the unused interface files are gone; a page without <main> makes the hook throw a message that names the file; the HTML on disk is not changed.
+    4. Fragment: kind Added: "basaltSearch() in basalt-ui/astro indexes the docs, guides and articles of a built Astro site with Pagefind, with a filter for the kind of page."
+    5. A raise file for the public symbol count if make check-fast names it (packages/basalt-ui/scripts/check-budgets/raises/non-chart-symbols).
+  acceptance: |-
+    - `bun test packages/basalt-ui/src/astro/search.test.ts` passes with the five assertions of change 3 (page count 3 for a fixture of 3 section pages, 1 landing page and 3 section index pages).
+    - `make check-fast` passes (export surface, consumers, docs drift, fragment gate, budgets).
+  decided: |-
+    - Pagefind 1.6 over main content with a type filter named "type" and the values docs, guide, article: the owner, 2026-12-14 ("Pagefind 1.6, inline palette as a React island loading Pagefind's JS API on intent; docs, guides, articles; filters by type").
+    - The index is built through addHTMLFile with the filter meta added in memory, so no page template has to carry data attributes: this plan's. The filter syntax is data-pagefind-filter with an attribute value (pagefind.app/docs/filtering, read 2026-12-14).
+    - Pagefind is an optional peer of basalt-ui, imported only by this integration; the browser loads the files it writes, never the package: this plan's.
+    - Section index pages are not indexed: this plan's.
+  not: |-
+    The palette that queries the index and its keyboard behaviour: row rock-roof-search-b. Putting the search on basalt-ui.com: row rock-roof-find. FPP's own search page and its switch to this integration: rock-fpp-search.

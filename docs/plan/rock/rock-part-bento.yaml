@@ -1,0 +1,35 @@
+title: "SiteBento v2: tiles that hold a real part, an asymmetric 12-column recipe, hover light and an enter stagger from the effect kit"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+prio: 40
+after: [rock-part-effects]
+facts:
+  why: |-
+    "Bento grid is nice but boring; far cooler bento grids exist in the shadcn world" (the owner, 2026-12-14). The libraries memo's gap for bento: "flat tiles; no live part per tile, hover light, or enter stagger" (memo-libs.md, basalt's matching parts and gap).
+    Current state: packages/basalt-ui/src/static/bento.tsx:50-55 lays tiles on a grid of one column, two from 40rem and three from 64rem, every default tile one cell; `span` is `wide`, `tall` or `large` (:83-87); a tile's body is an inset well (:166) or `bleed` (:149-160); a tile carries no motion and no light (:139-148).
+  what: |-
+    packages/basalt-ui/src/static/bento.tsx
+    packages/basalt-ui/src/static/bento-v2.test.tsx (new; the part's tests do not go into the 1743-line static.test.tsx)
+    packages/basalt-ui/tests/layout/static-bento.layout.test.ts (new)
+    packages/basalt-ui/docs/site-bento.md (generated: `bun packages/basalt-ui/scripts/gen-docs.ts`)
+    packages/basalt-ui/docs/astro.md (the SiteBento row of the landing blocks table, :130)
+    one changie fragment in packages/basalt-ui/.changes/unreleased/
+    apps/marketing/site-budget-raises/cssGzipPerPage/issue-<this Issue>.json (own commit, only if the measure grows)
+  change: |-
+    1. `SiteBento` gets `recipe?: 'even' | 'asymmetric'` (default `even`, today's grid, so no consumer changes) and `light?: boolean` and `stagger?: boolean` (both default true). In `asymmetric`, from 64rem the grid has 12 columns: a default tile takes 4, `wide` 8, `tall` 4 over two rows, `large` 8 over two rows; from 40rem to 64rem it stays two columns with today's spans; below it one column.
+    2. `light`: every tile carries `border-beam-hover` (row rock-part-effects). `stagger`: the grid carries `scroll-stagger`. Neither class is written when its prop is false.
+    3. `SiteFeature` `body` gains `part`: the body fills the tile's remaining height, centered, with no inset well and no padding, at least 16rem tall, so a chart, a room or a console capture fits as the tile's picture. `inset` and `bleed` stay as they are.
+    4. Update the JSDoc (:22-38 and :93-104) with the asymmetric example (an 8 plus 4 row, a 4 plus 4 plus 4 row) and regenerate docs; add the fragment (`--kind Added`).
+  acceptance: |-
+    `bun test packages/basalt-ui/src/static/bento-v2.test.tsx` passes: `asymmetric` writes the 12-column classes, the default writes none of them, `light` and `stagger` write `border-beam-hover` and `scroll-stagger` by default and neither when set false, `body="part"` writes no `bg-inset` well.
+    `make layout-fast` runs static-bento.layout.test.ts green: at 1440 px an `asymmetric` grid has 12 tracks and a `wide` tile is 2 times a default tile's width within 4 px (8 to 4); at 390 px no tile overflows; with reduced motion every tile has opacity 1 at load.
+    `bun packages/basalt-ui/scripts/gen-docs.ts --check` exits 0 and `make check-fast` passes.
+  decided: |-
+    "Bento grid is nice but boring; far cooler bento grids exist in the shadcn world": the owner, 2026-12-14. "A landing page may use one effect from a shipped CSS kit": the owner, 2026-12-14.
+    `even` stays the default and `asymmetric` is opt-in, so no site changes until it asks (this plan's). The 4, 8 and 12 column numbers are this plan's.
+    The tiles use only the kit's two classes; this row adds no CSS of its own to generate.ts (this plan's).
+  not: |-
+    The kit's CSS: row rock-part-effects. The marketing and FPP pages that use the recipe: rows rock-site-landing and rock-fpp-landing. The live parts and captures that fill the tiles: row rock-site-captures.

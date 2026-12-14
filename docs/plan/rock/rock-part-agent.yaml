@@ -1,0 +1,36 @@
+title: "SiteTrace: a static trace waterfall that renders an agent run (model calls, tool calls, subagents, waits) with timing bars, durations and failed spans, with no client script"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+prio: 20
+facts:
+  why: |-
+    "Way too few beautiful UI renderings for a UI library" and basalt-ui.com is "the UI framework for agents" (the owner, 2026-12-14); agent-run renderings are a beyond-the-verdict decision: "agent-run renderings as parts" (the owner, 2026-12-14). The libraries memo found kobra's Trace Waterfall and affectUI's Agent Flame Graph as the pattern, in single-file CSS (memo-libs.md). basalt has `SiteTranscript` (packages/basalt-ui/src/static/transcript.tsx), a terminal run, and the chart `Waterfall` (an app island), but no static part that draws spans on a time axis.
+    The pattern for a new static part is the SiteTranscript commit: part file, index export, `scripts/export-surface/static.json`, `scripts/consumers.json`, two budget raises, a generated doc, a docs row and a fragment.
+  what: |-
+    packages/basalt-ui/src/static/agent-trace.tsx (new)
+    packages/basalt-ui/src/static/agent-trace.test.tsx (new)
+    packages/basalt-ui/src/static/index.ts (the export, beside `SiteTranscript` at :52-58)
+    packages/basalt-ui/scripts/export-surface/static.json (sorted names)
+    packages/basalt-ui/scripts/consumers.json (one line, next to :217)
+    apps/playground-astro/site/pages/showcase.astro (the part drawn once, as the consumer)
+    packages/basalt-ui/docs/astro.md (one row in the landing blocks table, after SiteTranscript :140) and packages/basalt-ui/docs/site-trace.md (generated)
+    packages/basalt-ui/scripts/check-budgets/raises/barrel-types/issue-<this Issue>.json and .../non-chart-symbols/issue-<this Issue>.json
+    one changie fragment in packages/basalt-ui/.changes/unreleased/
+  change: |-
+    Add `SiteTrace`, a static part (React, no hook, no context, no script), in agent-trace.tsx:
+    `SiteTraceSpan = { label: string; start: number; duration: number; kind?: 'agent' | 'model' | 'tool' | 'wait'; detail?: string; state?: 'ok' | 'failed'; children?: readonly SiteTraceSpan[] }`;
+    `SiteTraceProps = { spans: readonly SiteTraceSpan[]; total: number; unit: string; label: string; reveal?: boolean; className?: string }` (`label` is the landmark name, "Run trace"; `unit` is the word after a number, "s").
+    Markup: a `div` with `data-slot="site-trace"` and `role="group"` named by `label`; a ruler row with ticks at 0, 25, 50, 75 and 100% of `total`; then one `ol` row per span, depth first, each a grid of label column (indented 1rem per depth, `detail` under the label in the muted mono face), a track whose bar sits at `--from` and `--span` percentages set as inline custom properties, and the duration in `data-numeric` text. The bar is `aria-hidden`; the row text carries the label, duration and unit. Colors by `kind` from tokens (`agent` info, `model` brand, `tool` ink-muted, `wait` the hairline), `failed` draws the bad tone. `reveal` puts `animate-enter-item stagger` and `--i` on each row, as `SiteTranscript` does (transcript.tsx:46 and :112-117). It is the box its own text sizes by (`@container`); a narrow container drops the duration column under the label.
+    JSDoc with `@useWhen`, `@neverWhen` (the run is live or the data is a chart of an app: use the `Waterfall` chart) and `@example`; the tests render a nested run through `renderToStaticMarkup`.
+    Registration as in the commit named above; `barrel-types` is raised by the number of exported types (`SiteTraceSpan`, `SiteTraceProps`: 2) and `non-chart-symbols` by 1, each file with a `consumer` sentence naming the agent-run picture on the landing pages (rows rock-site-landing and rock-fpp-landing). Fragment: `--kind Added`.
+  acceptance: |-
+    `bun test packages/basalt-ui/src/static/agent-trace.test.tsx` passes: a run of 5 spans in 2 levels renders 5 rows in depth order, each bar's `--from` and `--span` equal `start / total` and `duration / total` as percentages, a `failed` span carries the bad tone, `reveal` writes `--i` on every row, and the markup holds no `<script` and no `on` attribute.
+    `bun run check-budgets` exits 0 with the two raise files; `bun packages/basalt-ui/scripts/gen-docs.ts --check` exits 0; `make check-fast` passes.
+  decided: |-
+    Static, zero client JavaScript, tokens only, every visible word a prop (the `basalt-ui/static` contract, packages/basalt-ui/src/static/index.ts:1-6).
+    The field names and the four kinds are this plan's. One part per row: the plan card is row rock-part-agent-b and the run transcript row rock-part-agent-c.
+  not: |-
+    The plan card: row rock-part-agent-b. The conversation transcript: row rock-part-agent-c. Using the part on a landing page: rows rock-site-landing and rock-fpp-landing.

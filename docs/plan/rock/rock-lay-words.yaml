@@ -1,0 +1,33 @@
+title: "basalt-ui shot records prose words per 900 px screen, per section and per page, section heights, h2 size and picture-to-text area in metrics.json for a landing route"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+prio: 90
+facts:
+  why: |-
+    The owner, 2026-12-14: "WAY too much text, especially for a UI library" on basalt-ui.com, and the same for the FPP beta. The cause memo measured 676 prose words on basalt-ui.com (91 per 1000 px, longest section 199) against 292 on linear.app, and no reviewer saw it, because `basalt-ui shot` records no word count: `measure.ts` reads one anchor's boxes and type sizes (measure.ts:1-5, `measureAnchor`), and `PageMetrics` holds only `overflowX` and `cutFigures` (types.ts:155-163). The owner's decision 4 (2026-12-14) makes about 80 prose words per 900 px screen and 450 per page a hard gate; rock-lay-rules writes that gate and can only apply it to numbers this row puts in metrics.json.
+  what: |-
+    packages/basalt-ui/src/cli/shot/words.ts (new): `readWordsInPage`, a page function that closes over nothing, like `readScaleInPage` (capture.ts:919).
+    packages/basalt-ui/src/cli/shot/words.test.ts (new): runs in real Chrome like harness.test.ts:567 (`readFactsInPage`).
+    packages/basalt-ui/src/cli/shot/capture.ts: the call, where the page entry is built (capture.ts:1022, `out.page = { route, scheme, viewport, overflowX, ... }`), for a route that sells only (`sells`, capture.ts:1006).
+    packages/basalt-ui/src/cli/shot/types.ts: `PageMetrics` (types.ts:155) gets one optional field `words`.
+    docs/agents/cli.md: the `data-shot-picture` attribute, one line beside the `shot` line (cli.md:17).
+    packages/basalt-ui/scripts/check-budgets/raises/cli-lines/rock-lay-words.json (the cli line budget; the file format is the one in raises/cli-lines/issue-6891-shot-site-anchors.json).
+    A changie fragment in packages/basalt-ui/.changes/unreleased/ (AGENTS.md: a releasing commit that an app can notice carries one).
+  change: |-
+    Read the page once, as served, after the facts read (no scroll needed: boxes are document-relative, `rect.top + scrollY`). Define:
+    - A prose word is a whitespace-separated token of a visible text node that sits outside h1 to h6 (counted apart as heading words), `header`, `nav`, `footer`, `[role="navigation"]`, `button`, `[role="button"]`, `script`, `style`, `noscript`, `[aria-hidden="true"]` and a tagged picture. Visible means display is not none, visibility is not hidden and the text box has width and height; opacity is not read (a `reveal` element shows finished under the shot's reduced motion).
+    - A tagged picture is the outermost element matching `[data-slot="site-window"], [data-slot="site-phone-frame"], [data-slot="site-transcript"], [data-slot="site-picture"], [data-slot="code-block"], [data-shot-picture]`. `data-shot-picture` is the attribute a page puts on a hand-built picture or a live DOM island (the FPP room is DOM, so an image count would read 0: cause memo).
+    - `PageMetrics.words` is { page: prose words; headingWords; screens: number[] (non-overlapping 900 px windows from the top of the document, a word counted in the window holding the centre of its line box); maxWindow: { top, words } (a 900 px window slid in steps of 100 px); sections: [{ anchor, words, headingWords, height, h2px, pictureArea, textArea }] for each name in `c.facts.anchors` (the `data-shot-anchor` names `readFactsInPage` sets), `h2px` the computed font size of the anchor's first h2 or null; picture: { area, textArea, ratio } page-wide, area the summed boxes of the outermost tagged pictures, textArea the summed line boxes of prose and heading text, ratio = area / textArea to 2 decimals, 0 when textArea is 0 }.
+    - Written for every scheme x viewport entry of a selling route, beside `overflowX`. Nothing else in the entry changes.
+    The thresholds are not applied here: this row measures, rock-lay-rules judges.
+  acceptance: |-
+    `bun test packages/basalt-ui/src/cli/shot/words.test.ts` passes in real Chrome. Its fixture is a 1440 px page of three 900 px screens holding 100, 40 and 60 prose words, the first screen also holding a 30-word `data-slot="site-window"`, a 12-word `nav` and one 6-word h2 set at 40 px: it reads words.screens [100, 40, 60], words.page 200, headingWords 6, maxWindow.words 100, h2px 40 on that section, and picture.ratio above 0. A second fixture puts the same 30 words under `data-shot-picture` and reads the same numbers. `make check-fast` passes with the cli-lines raise file sized to the measured added lines.
+  decided: |-
+    The tagged-picture list, the `data-shot-picture` name, the exclusion list for prose, the 900 px window with a 100 px slide and the field names: this plan's.
+    Headings are counted apart (headingWords) and stay out of the prose number, as in the cause memo's table (prose = p and li, no nav or footer); the 80 and 450 limits are the owner's, 2026-12-14, and apply to the prose number.
+    Only a route that sells reads words, so a docs page or an app route pays nothing.
+  not: |-
+    The gate, its cap and the rubric text: rock-lay-rules. Motion frames: rock-lay-film. The human reference numbers: rock-lay-bench. Linting the words themselves: rock-lay-lint. metrics.json is the only output: no change to board.html (board.ts) or to `shot detect` (detect.ts).

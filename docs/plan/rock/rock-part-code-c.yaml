@@ -1,0 +1,27 @@
+title: "Plain Markdown notes get the same code frames: a `.md` fence with a title, a shell or a diff draws the file tab, terminal bar and diff lines the MDX map draws"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+prio: 35
+after: [rock-part-code-b]
+facts:
+  why: |-
+    FPP's blog and docs are `.md` (free-planning-poker apps/site/src/content/blog/*.md) and take their code frame from `basaltAstro({ markdown })`, not from the MDX map (apps/site/astro.config.ts:52). The notes plugin wraps every `pre` in a bare figure with a copy button and knows nothing of a title or a variant: packages/basalt-ui/src/astro/notes.ts:62 (`FIGURE`), :112-115 (the satteri visitor), :143-150 (the unified branch). Its own comment says a note and an article "read alike" (:1-8), so after row rock-part-code-b they must still do.
+  what: |-
+    packages/basalt-ui/src/astro/notes.ts
+    packages/basalt-ui/src/astro/notes-variants.test.ts (new)
+    packages/basalt-ui/docs/astro.md (Notes in plain Markdown, :292-316)
+    one changie fragment in packages/basalt-ui/.changes/unreleased/
+  change: |-
+    1. Both paths (the satteri visitor :112-115 and `visitUnified` :143-150) read the `pre`'s `dataTitle` and `dataVariant` properties (written by `basaltShiki`, row rock-part-code) and draw the bar, the tab, the `>_` mark and the copy button exactly as `SiteCodeBlock` does, from the constants row rock-part-code-b added to markup.ts (import them; copy no class string).
+    2. The figure keeps `data-slot="code-block"` and gains `data-variant`.
+    3. notes-variants.test.ts renders one fence per variant through both processors' plugin entries and the MDX map and asserts the three outputs have the same figure markup; docs and the fragment (`--kind Changed`).
+  acceptance: |-
+    `bun test packages/basalt-ui/src/astro/notes-variants.test.ts packages/basalt-ui/src/static/notes-parts.test.tsx` passes: for `plain`, `file`, `terminal` and `diff` the figure markup from `satteriNotes`, from `rehypeNotes` and from `siteMdxComponents`' `pre` is identical after the highlight pass.
+    `make check-fast` passes.
+  decided: |-
+    Plain Markdown follows the MDX map's markup; it has no markup of its own (this plan's).
+  not: |-
+    The variants' markup and CSS: row rock-part-code-b. The lead paragraph and pull quote for notes: row rock-part-article-b.

@@ -1,0 +1,29 @@
+title: "basalt-ui's own parts stop drawing small mono uppercase tracked labels: the Toc, footer, comparison, changelog and article-nav labels and the site nav CSS turn plain sentence case"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+prio: 80
+facts:
+  why: |-
+    The shipped parts wear the label the guidance bans: anti-defaults.md:21 says "A kicker or eyebrow above a heading. The heading names the subject", and copy.md and patterns.md refuse "A small mono label above every heading", but basalt-ui.com and every site built on the parts inherits the label from the parts themselves (skills memo: toc.tsx:35, site-footer.tsx:81, comparison.tsx:119, generate.ts:362). The owner, 2026-12-14, on both sites: "so flat, no soul", "AI slop"; this plan's decision (copy rules): no eyebrow labels. The SiteHero prop is the other half, in rock-lay-eyebrow-b.
+  what: |-
+    packages/basalt-ui/src/static/toc.tsx:35 (`<p className="font-mono text-micro tracking-wider text-faint uppercase">{label}</p>`)
+    packages/basalt-ui/src/static/site-footer.tsx:81 (the group `h2`, same classes)
+    packages/basalt-ui/src/static/comparison.tsx:119 (the row-header `th`: `font-mono text-micro font-normal tracking-wider text-faint uppercase`)
+    packages/basalt-ui/src/static/changelog.tsx:92 (the `Group` label, same classes)
+    packages/basalt-ui/src/static/article-layout.tsx:284 (the "Previous" and "Next" word over each link, same classes)
+    packages/basalt-ui/src/css/generate.ts:362 (`SITE_EYEBROW`: mono, micro, `letter-spacing: 0.05em`, `text-transform: uppercase`), used at :394 (the rail's `::before` label) and :663 (`site-links` group titles), with the `:lang(zh)` untrack rules at :395 and :665 and `SITE_UNTRACKED` (:385) that exist only for it
+    packages/basalt-ui/src/static/static.test.tsx (the class-string expectations of the parts above, if any assert the old classes)
+    A changie fragment in packages/basalt-ui/.changes/unreleased/.
+  change: |-
+    Replace each of the six class strings with `text-sm font-medium text-muted-foreground` (comparison.tsx keeps its `sticky start-0 bg-card-face px-4 py-3 text-start`): no `font-mono`, no `tracking-*`, no `uppercase`, sentence case as the host wrote the words. Replace `SITE_EYEBROW` with the declarations `font-size: var(--basalt-text-sm); line-height: var(--basalt-text-sm-lh); font-weight: var(--basalt-weight-medium); color: var(--basalt-ink-muted);` (rename it `SITE_LABEL`), and delete the `:lang(zh)` untrack rules and `SITE_UNTRACKED` where nothing else reads them. Regenerate what the build derives (`make regen`).
+    Where a bytes or size ratchet names the smaller generated CSS, lower the number it names (packages/basalt-ui/scripts/check-budgets/ and apps/marketing/site-budgets.json); this row adds no raise.
+  acceptance: |-
+    `rg -n "uppercase" packages/basalt-ui/src/static packages/basalt-ui/src/css/generate.ts --glob '!*.test.*'` prints only `hero.tsx:141` (the SiteHero eyebrow, removed by rock-lay-eyebrow-b) and `generate.ts:179-183` (the Han `.uppercase:lang(zh)` utility, which stays); the same search with `tracking-wider` prints only `hero.tsx:141`. `bun test packages/basalt-ui/src/static/static.test.tsx` passes and `make check-fast` passes.
+  decided: |-
+    The plain label is `text-sm font-medium text-muted-foreground`, sentence case, no mono: this plan's. The Han `.uppercase:lang(zh)` utility at generate.ts:179-183 stays, since a consumer's own class may still use `uppercase`.
+    A change a consumer notices: a feat with a changie `Changed` fragment; no migration row, since no name or prop moves.
+  not: |-
+    The `eyebrow` prop of SiteHero and the guard test: rock-lay-eyebrow-b. A lint rule for a consumer's own labels: rock-lay-eyebrow-c. The skill and rubric prose: rock-lay-rules and rock-lay-rules-b (anti-defaults.md already says it).

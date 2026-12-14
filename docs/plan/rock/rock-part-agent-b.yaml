@@ -1,0 +1,34 @@
+title: "SitePlanCard: a static plan card that renders an agent plan as a titled list of steps with done, running, queued and failed states, with no client script"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+prio: 20
+after: [rock-part-agent]
+facts:
+  why: |-
+    Agent-run renderings as parts (the owner, 2026-12-14); kobra's Plan Card is the named pattern (memo-libs.md). basalt has no static part for a plan. This row repeats the new-part pattern of row rock-part-agent and edits the same registration files (index.ts, static.json, consumers.json, showcase.astro), so it runs after it.
+  what: |-
+    packages/basalt-ui/src/static/agent-plan.tsx (new)
+    packages/basalt-ui/src/static/agent-plan.test.tsx (new)
+    packages/basalt-ui/src/static/index.ts (the export, after `SiteTrace`)
+    packages/basalt-ui/scripts/export-surface/static.json
+    packages/basalt-ui/scripts/consumers.json
+    apps/playground-astro/site/pages/showcase.astro
+    packages/basalt-ui/docs/astro.md (one row in the landing blocks table) and packages/basalt-ui/docs/site-plan-card.md (generated)
+    packages/basalt-ui/scripts/check-budgets/raises/barrel-types/issue-<this Issue>.json and .../non-chart-symbols/issue-<this Issue>.json
+    one changie fragment in packages/basalt-ui/.changes/unreleased/
+  change: |-
+    Add `SitePlanCard` in agent-plan.tsx:
+    `SitePlanStep = { label: string; state: 'done' | 'running' | 'queued' | 'failed'; stateLabel: string; note?: string }` (`stateLabel` is the word, "Done", so no word is baked in);
+    `SitePlanCardProps = { title: Slot; status?: { label: string; tone: 'good' | 'warn' | 'bad' | 'neutral' }; steps: readonly SitePlanStep[]; className?: string }`.
+    Markup: an `article` with `data-slot="site-plan-card"`, `rounded-card bg-card-face shadow-card`, an `h3` title with the status as a chip like `SiteTranscript`'s exit chip (transcript.tsx:150-175), and an `ol` of steps: a 16 px mark (`done` a filled good circle holding the `check` glyph, `running` a brand ring with a half-filled center, `queued` an empty hairline ring, `failed` a filled bad circle), the label, the note muted under it, and the `stateLabel` as `sr-only` text. A connector line joins the marks. No motion of its own.
+    JSDoc with `@useWhen`, `@neverWhen` (the plan is an app's editable list: use `Card` and `DividedList`) and `@example`. Registration, raises (`barrel-types` by 2 for the two types, `non-chart-symbols` by 1) and the fragment (`--kind Added`) as in row rock-part-agent.
+  acceptance: |-
+    `bun test packages/basalt-ui/src/static/agent-plan.test.tsx` passes: 4 steps with the four states render 4 list items with `data-state` equal to their state, each mark has a non-color cue (the check glyph for `done`, a different shape for each other state), each `stateLabel` is in the text, and the markup holds no `<script`.
+    `bun run check-budgets` exits 0; `bun packages/basalt-ui/scripts/gen-docs.ts --check` exits 0; `make check-fast` passes.
+  decided: |-
+    Static, zero client JavaScript, tokens only, every visible word a prop (this plan's, from the `basalt-ui/static` contract). The four states and the field names are this plan's.
+  not: |-
+    The trace waterfall: row rock-part-agent. The conversation transcript: row rock-part-agent-c. Using the part on a page: rows rock-site-landing and rock-fpp-landing.

@@ -1,0 +1,43 @@
+title: "A CSS effect kit for landing pages: border beam, mesh gradient field, scroll-driven stagger, gradient and hatched chart fills, all behind reduced motion and @supports, in the site sheet only"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+prio: 50
+after: [rock-part-font]
+facts:
+  why: |-
+    The owner wants rich-experience landing pages and said basalt-ui.com has "missing animations and the rich experience SaaS landing pages usually have" (the owner, 2026-12-14); the libraries memo found the missing pieces are all CSS-only in affectUI and libraries.dev (memo-libs.md "What to build" 1). Today the static sheet has four motion classes (reveal, stagger, count-up, marquee: generate.ts:707-788) and no effect at all, and SiteHero forbids glow (hero.tsx:63-66).
+    Current anchors: `motionGuard` (generate.ts:701) wraps a body in `prefers-reduced-motion: no-preference` plus an `@supports`; `revealUtility` (:707) is the pattern to copy; `siteMotion` (:788) is appended to the static sheet only (:350); the existing contract test is packages/basalt-ui/src/static/motion.test.ts (the class list at :18) and the browser test is packages/basalt-ui/tests/layout/static-motion.layout.test.ts.
+  what: |-
+    packages/basalt-ui/src/css/generate.ts (a `siteEffects` block appended beside `siteMotion`, :350 and :788)
+    packages/basalt-ui/src/css/static.css (generated)
+    packages/basalt-ui/src/lint/generated/site-classes.ts (regenerated: `bun packages/basalt-ui/src/lint/generated/gen-site-classes.ts --write`)
+    packages/basalt-ui/src/static/motion.test.ts (add the new class names to `CLASSES`, :18)
+    packages/basalt-ui/tests/layout/static-motion.layout.test.ts
+    packages/basalt-ui/docs/astro.md (the Motion section, :200-221, gets an Effects subsection)
+    one changie fragment in packages/basalt-ui/.changes/unreleased/
+    apps/marketing/site-budget-raises/cssGzipPerPage/issue-<this Issue>.json (own commit, apart from packages/basalt-ui; only the measured delta)
+  change: |-
+    Add six utilities to the static sheet (the app sheet gets none, which is how the kit stays out of apps, docs and articles). Colors are tokens only (`--basalt-brand-fill`, `--basalt-ink`, `color-mix`), no JS.
+    - `border-beam`: on a rounded element, a ring drawn like `shadow-card`'s lit edge (generate.ts, `cardEdge`: a 1px padded `::after` with an exclude mask) filled by `conic-gradient(from var(--basalt-beam-angle), transparent 0 70%, var(--basalt-beam-ink, var(--basalt-brand)) 86%, transparent)`. `@property --basalt-beam-angle` is an `<angle>`; one keyframe turns it 0 to 360deg over `calc(var(--basalt-dur-slow) * 20)`, linear, infinite. Without motion or without the feature the ring stays still at 30deg.
+    - `border-beam-hover`: the same ring, invisible until the element is hovered or holds focus, then it fades in (`--basalt-dur-fast`) and turns.
+    - `mesh-field`: a background of three radial gradients (brand fill at 18% mixed to transparent, ink at 6%, brand fill at 10%) whose centers drift by two registered `<percentage>` properties, 60 s alternate; a bottom mask fades it to the surface; text on it keeps 4.5:1 in both schemes.
+    - `scroll-stagger`: on a container; each child enters on the scroll timeline: `animation: basalt-enter-item linear both; animation-timeline: view(); animation-range: entry calc(min(sibling-index(), 8) * 4%) entry calc(30% + min(sibling-index(), 8) * 4%)`, inside `motionGuard('(animation-timeline: view()) and (width: calc(sibling-index() * 1px))', ...)`.
+    - `mark-fade` and `mark-hatch`: for a chart mark (an HTML bar or an SVG shape) that is already filled with its series color: `mask-image: linear-gradient(to bottom, black, transparent)` and `mask-image: repeating-linear-gradient(135deg, black 0 2px, transparent 2px 5px)`, inside `@supports (mask-image: linear-gradient(black, transparent))`. They are not motion, so no `prefers-reduced-motion` wrapper.
+    Every state that hides or moves content sits inside `prefers-reduced-motion: no-preference` and an `@supports` of its finishing feature (`motionGuard`), so the fallback is the finished page; `data-motion="reduced"` stops the animations through the existing STILL_RULES (generate.ts:110). `@property` and `@keyframes` are written once at top level beside `motionKeyframes`.
+    Regenerate (`bun packages/basalt-ui/src/css/generate.ts`, the site-classes list, `make regen`), add the classes to motion.test.ts's list, add layout cases, document the six in docs/astro.md as "landing, product, feature and campaign pages only; one effect per section; never on docs, guides, articles or legal pages" (packages/basalt-ui/agent/rules/basalt-site.md:31, posture follows the page kind), add the fragment (`--kind Added`) and the measured raise file.
+  acceptance: |-
+    `bun test packages/basalt-ui/src/static/motion.test.ts packages/basalt-ui/src/css/generate.test.ts packages/basalt-ui/src/lint/generated/site-classes.test.ts` passes with the six classes in the contract list.
+    `bun packages/basalt-ui/src/css/generate.ts --check` exits 0, and `rg -c "border-beam|mesh-field|scroll-stagger|mark-fade|mark-hatch" packages/basalt-ui/src/css/tailwind.css` finds no match (the app sheet carries none).
+    `make layout-fast` runs static-motion.layout.test.ts green with three new cases: under motion the computed `--basalt-beam-angle` of a `border-beam` element differs between two frames 500 ms apart and under reduced motion and under `data-motion="reduced"` it does not; every `scroll-stagger` child ends at opacity 1 after scrolling the container through the viewport; a `mark-hatch` SVG rect renders with a non-uniform alpha (two sampled pixels differ).
+    `make check-fast` passes.
+  decided: |-
+    "A landing page may use one effect from a shipped CSS kit (border beam, mesh gradient, gradient/hatched chart fills, scroll-driven stagger); motion required in the hero and two more places; 'no glow, no ornament' stays for apps, docs, articles": the owner, 2026-12-14.
+    The class names above and their meaning are this plan's; so is "static sheet only" as the way the kit stays out of apps.
+    `mark-fade` and `mark-hatch` are masks, not paint servers, because an SVG `fill` cannot take a CSS gradient; the series color stays the mark's own fill, so the kit adds no color (this plan's).
+    The hover light of a bento tile is `border-beam-hover`; there is no cursor-tracking light, which would need script (this plan's).
+  not: |-
+    Using the kit: bento tiles are row rock-part-bento, the hero accent row rock-part-hero, the band's mesh backdrop row rock-part-band; the pages that adopt them are rows rock-site-landing and rock-fpp-landing.
+    A lint that refuses the kit outside a persuade page, and the skill and rubric text: rows rock-lay-lint and rock-lay-rules.

@@ -1,0 +1,48 @@
+title: "basalt-ui.com wears the chosen identity: a real mark in the header, favicon, app icons and share card, and an Identity section in DESIGN.md"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 15
+after:
+  - rock-roof-find
+needs:
+  - rock-id-directions
+gates:
+  - owner: Which identity direction should basalt-ui take?
+    answers:
+      - answer: the jury's pick
+        does: the direction the jury ranked first in docs/landing/identity.md (the line "Jury pick:") is applied to the mark files, favicons, share card, DESIGN.md identity section, brand-surface tokens and the site header
+      - answer: none of them
+        does: nothing is applied and the row closes dropped
+    default: the jury's pick
+    by: '2026-12-17'
+facts:
+  why: |-
+    The owner, 2026-12-14: basalt-ui needs an identity ("basalt = volcanic rock: rock-solid, fire, strong professional data visualisation"). rock-id-directions rendered three and a jury ranked them in docs/landing/identity.md; this row applies the one the owner picks (default: the jury's).
+    Today: the header brand is a plain square, `apps/marketing/src/layouts/Layout.astro:45` (`bg-brand-fill`), repeated in the footer at :55-57 as bare text; `apps/marketing/public/favicon.svg:1` is a #4374a6 rounded square; the share card is drawn by `shareImages: true` at `apps/marketing/astro.config.mjs:50`, which takes a `mark` option (packages/basalt-ui/docs/astro.md:416); `apps/marketing/DESIGN.md:8` names no value.
+  what: |-
+    apps/marketing/public/favicon.svg, favicon.ico, apple-touch-icon.png (named by `ICONS`, apps/marketing/src/lib/site.ts:117); apps/marketing/scripts/brand-icons.ts (new); apps/marketing/src/components/BrandMark.astro (new); apps/marketing/src/brand.css (new); apps/marketing/src/layouts/Layout.astro (:45 and the footer brand); apps/marketing/astro.config.mjs (:50); apps/marketing/DESIGN.md (:8); docs/landing/identity.md (an "Applied" line). The chosen record is read from apps/marketing/src/components/identity/directions.ts (rock-id-directions).
+  change: |-
+    1. Read the gate's answer and the `Jury pick:` line of docs/landing/identity.md; the applied letter is the answer's.
+    2. BrandMark.astro draws the chosen mark (moved out of directions.ts), 20 px, `aria-hidden`, driven by `currentColor` so both schemes work. Layout.astro:45 uses it in place of the `bg-brand-fill` span; the footer brand uses it too.
+    3. Replace favicon.svg with the mark (a `prefers-color-scheme` rule inside the SVG for the dark tab). scripts/brand-icons.ts renders it with playwright-core, the way scripts/proof/pictures.ts does, and writes favicon.ico (a PNG-in-ICO container, 16 and 32 px) and apple-touch-icon.png (180 px); run it and commit its outputs.
+    4. astro.config.mjs:50: `shareImages: { mark: ... }` with the mark, and `fonts` when the direction's heading face differs from the shipped one (satori reads .woff, .ttf and .otf only, not .woff2).
+    5. brand.css holds the brand-surface tokens as site custom properties named `--brand-*` (the accent, its hover step, the texture), imported by Layout.astro, used only on the mark, the header ground and the share card, never on a part and never as a `--basalt-*` override. apps/marketing/.basalt/manifest.json stays untouched (a tokens output there ships on every page).
+    6. DESIGN.md `## Identity`: replace "names no value" with the direction's thesis, mark file, faces, texture, motion durations and the accent value, and keep the rule "brand surfaces only; apps stay zinc and #0077bd".
+    7. Append to docs/landing/identity.md: `Applied: <letter>, <date>, gate answer: <answer>`.
+  acceptance: |-
+    - `bun run --cwd apps/marketing build` exits 0, and `file apps/marketing/dist/og/articles/what-a-static-page-costs.png` prints "PNG image data, 1200 x 630" (Read the PNG: the mark sits beside the site name).
+    - `file apps/marketing/public/favicon.ico apps/marketing/public/apple-touch-icon.png` prints "MS Windows icon resource" and "PNG image data, 180 x 180".
+    - `grep -c 'bg-brand-fill' apps/marketing/src/layouts/Layout.astro` prints 0.
+    - `grep -c 'names no value' apps/marketing/DESIGN.md` prints 0.
+    - `bun run --cwd apps/marketing measure -- --check` exits 0, and `cd apps/marketing && ./node_modules/.bin/basalt-ui doctor && ./node_modules/.bin/basalt-ui lint --changed` exits 0.
+    - `git diff --stat origin/master -- packages/basalt-ui` prints nothing.
+    - On the answer "none of them" the row closes dropped and the diff is empty.
+  decided: |-
+    The applied direction is the owner's answer at the gate; default the jury's pick, taken on 2026-12-17: the owner, 2026-12-14 (his gate, worded by this plan).
+    Zinc and #0077bd stay for apps; the accent is for brand surfaces only: the owner, 2026-11-11 and 2026-12-14.
+    Icons come from a script, so the next mark change is one command: this plan's.
+  not: |-
+    Type pairing, texture and motion on pages: rock-site-landing builds them on the landing; other pages adopt them in their own rows. The package (tokens, parts, the README): untouched. The release that carries nothing from this row: rock-rel-second.

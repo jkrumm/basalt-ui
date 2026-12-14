@@ -1,0 +1,33 @@
+title: 'The basalt-site skill and rule teach docs pages built from SiteArticle with a sidebar and pager, and no longer send a docs site to Starlight'
+kind: feature
+repo: basalt-ui
+prio: 55
+after: [rock-roof-docs, rock-cont-skill, rock-lay-eyebrow-c]
+needs: [rock-roof-docs]
+facts:
+  why: |-
+    An agent that builds a docs site reads the basalt-site skill first. It says "Docs with a sidebar and search: Starlight through basalt-ui/starlight.css" and the rule repeats it, so the owner's decision of 2026-12-14 to drop Starlight (docs as a basalt-native section) would be undone by the next agent. The skill and the rule are held to byte and line budgets, so the recipe goes in a reference file.
+  what: |-
+    - packages/basalt-ui/agent/skills/basalt-site/SKILL.md:3 (description "docs on Starlight"), :4 (when_to_use "also when adding basalt-ui or Starlight to an Astro site") and :20 ("**Docs with a sidebar and search**: Starlight through the sheet of the starlight.css subpath")
+    - packages/basalt-ui/agent/skills/basalt-site/references/docs.md (new)
+    - packages/basalt-ui/agent/rules/basalt-site.md:31 ("docs on Starlight through the starlight.css subpath") and :34 ("Keep prefetch: false ...: Starlight turns prefetch on for every page")
+    - packages/basalt-ui/scripts/check-coverage.ts:102 (the skill is held at 4_112 bytes; it is 4076 today), :128 (the byte budget of the content reference, 2_172, sits here; the new reference gets its row beside it) and :82 (the rule is held at 35 lines)
+    - packages/basalt-ui/MAINTAINING.md:399-401 ("Starlight is the docs engine of a site, themed through the starlight.css bridge ... Keep the bridge current")
+    - a changie fragment under packages/basalt-ui/.changes/unreleased/
+  change: |-
+    1. The new reference (at most 1,500 bytes): the docs page type as steps: a docs collection with title, description, group and order; one docs route (getStaticPaths over the sorted collection, siteDocsNav for the groups and for prev and next, SiteArticle with nav, navLabel, toc and the pager in footer, siteMdxComponents for the body); an index page that redirects to the first page; the same header, footer and code block as a guide; and that search is an addition, basaltSearch and SiteSearch (the Search section of the package docs, which row rock-roof-search-b writes). Add its row to the byte budgets at its landed size.
+    2. SKILL.md: description and when_to_use drop Starlight; line 20 becomes one line: "**Docs**: a `docs` collection in `SiteArticle` with `siteDocsNav` and `SitePager`: the docs reference." The file stays within 4_112 bytes.
+    3. The rule: line 31 drops the clause about docs on Starlight ("a guide, article or docs page in SiteArticle"); line 34 becomes "Keep Astro's own prefetch option off while a page must ship no module script; link prefetch is basaltAstro({ speculation })." The file stays 35 lines or fewer.
+    4. MAINTAINING.md:399-401 becomes one sentence: docs are SiteArticle pages (section Docs of the package docs); the bridge sheet goes with row rock-roof-move-c.
+    5. Fragment, kind Changed: "The basalt-site skill and rule build docs pages from SiteArticle, SiteNav and SitePager instead of Starlight."
+    6. Run make regen so the dogfooded copies of the skill and rule follow.
+  acceptance: |-
+    - `grep -rli starlight packages/basalt-ui/agent` prints nothing.
+    - `bun scripts/check-coverage.ts` run in packages/basalt-ui exits 0 (the skill under 4_112 bytes, the rule at 35 lines or fewer, references/docs.md under its new budget).
+    - `make check-fast` passes.
+  decided: |-
+    - "Drop Starlight; docs become a basalt-native section": the owner, 2026-12-14.
+    - The recipe lives in references/docs.md, not in the skill: the skill has 36 bytes free (4076 of 4_112): this plan's.
+    - This row follows rock-cont-skill because both edit SKILL.md and check-coverage.ts: this plan's.
+  not: |-
+    The helper siteDocsNav and docs/astro.md: row rock-roof-docs. Article-writing guidance: row rock-cont-skill. New bullets of the rule (copy and eyebrow lint): rows rock-lay-lint and rock-lay-eyebrow-c.

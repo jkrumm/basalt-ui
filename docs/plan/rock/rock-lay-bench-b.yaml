@@ -1,0 +1,28 @@
+title: "The two pages the owner rejected on 2026-12-14, basalt-ui.com at 3.29 and the FPP beta landing, are committed as shot folders with words and film numbers, ready to be scored as negative fixtures"
+kind: chore
+repo: basalt-ui
+prio: 70
+after: [rock-lay-film]
+facts:
+  why: |-
+    Both pages scored 91 by the jury (docs/landing/round-2.md:16; free-planning-poker docs/v9/evidence/landing-round-2.md:27) and the owner rejected both on 2026-12-14. Decision 4 (the owner, 2026-12-14): they become negative fixtures, "pages he rejected" that "must score under 65" under any rubric edit (cause memo, owner calibration; precedent: owner-calibration-2 capped at 79). A fixture has to be the page as it was judged, with the same metrics the new rubric reads, so it must be shot with the new `shot` (words, film) and kept in git: they are our own pages, so committing the pictures is allowed (the competitor-picture ban of CONCEPT.md:54 does not apply).
+  what: |-
+    docs/landing/fixtures/basalt-ui-com-3.29.0/ (new): a `basalt-ui shot` out dir of https://basalt-ui.com/ .
+    docs/landing/fixtures/fpp-beta-2026-12-14/ (new): a `basalt-ui shot` out dir of https://next.free-planning-poker.com/ .
+    docs/landing/fixtures/README.md (new): per fixture, the URL, the date, the version the page showed, the exact command, and one line "a negative fixture: it must score under 65; never refresh it".
+    scripts/evidence/fixtures.test.ts (new): the guard below.
+    .oxfmtignore: one line `docs/landing/fixtures/**` (the folders are tool output: shot writes metrics.json as JSON.stringify, which oxfmt would reflow).
+  change: |-
+    Run, from the repo root, once per page (the `--film` and words numbers come from rock-lay-film and rock-lay-words, the reason for the edges):
+    `./node_modules/.bin/basalt-ui shot / --base https://basalt-ui.com --landing / --film --states rest --out docs/landing/fixtures/basalt-ui-com-3.29.0`
+    `./node_modules/.bin/basalt-ui shot / --base https://next.free-planning-poker.com --landing / --film --states rest --out docs/landing/fixtures/fpp-beta-2026-12-14`
+    (use the root's local bin; if it does not resolve, `node packages/basalt-ui/bin/basalt-ui.mjs` after `bun run build` in packages/basalt-ui). Delete each folder's `board.html` and any `last.json`; commit everything else, PNGs included.
+    The page must still be the judged one. Before shooting, `curl -s https://basalt-ui.com/ | rg -c "3\.29\.0"` must print 1 or more; and the beta must still show the "estimations on version one" figure (`curl -s https://next.free-planning-poker.com/ | rg -ci "estimations on version"` prints 1 or more). If one of the two checks fails because the site already changed, build the page as it was: basalt-ui.com from the release commit 1897a2799 (`git worktree add` it under /tmp, `bun install`, `bun run build` in apps/marketing, then `--dist` in place of `--base`); FPP from its commit f3b90cdc (a worktree of /Users/jkrumm/SourceRoot/free-planning-poker, `make site`, `--dist` the built folder). The README names which of the two ways each fixture came from.
+    fixtures.test.ts: for each fixture, metrics.json parses, has `rubric: "content"`, `landing` equal to ["/"], `pages[].words.page` and `film[0].frames` present, and every `shots[].file` that is not null exists on disk; no `board.html` and no `last.json` in the folder.
+  acceptance: |-
+    `bun test scripts/evidence/fixtures.test.ts` passes. `jq '.pages[] | select(.viewport=="1440x900" and .scheme=="light") | .words.page' docs/landing/fixtures/basalt-ui-com-3.29.0/metrics.json` prints a number of 600 or more (the cause memo read 676 prose words on that page; this metric also counts div text, so it is not lower), and the same query on the FPP fixture prints 350 or more (memo: 373). `ls docs/landing/fixtures/*/png | rg "_fold|_page"` lists both light and dark shots at 1440x900 and 390x844 for both; `du -sh docs/landing/fixtures/*` is reported in the PR. `bun run fmt:check` and `make check-fast` pass.
+  decided: |-
+    Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record. (This row reads the beta with two GETs and writes only into basalt-ui.)
+    The fixture names, the `--states rest` limit (anchor crops of the rest state only, to keep the folders small), committing the PNGs, and the worktree fallback: this plan's.
+  not: |-
+    Scoring them: rock-lay-rules records the three reviewers' scores in docs/landing/round-3-calibration.md. Fixing either page: rock-site-landing and rock-fpp-landing (rock-site-landing should land after this row, because it replaces the page the first fixture is a shot of). The human bench: rock-lay-bench.

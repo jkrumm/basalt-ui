@@ -1,0 +1,37 @@
+title: 'basalt-ui no longer ships the Starlight bridge sheet: the basalt-ui/starlight.css export, its generator and its docs are removed with a migration row'
+kind: chore
+seat: {role: lead, moveUp: true}
+repo: basalt-ui
+prio: 40
+after: [rock-roof-move-b, rock-roof-search-b]
+needs: [rock-roof-move-b, rock-roof-search-b]
+facts:
+  why: |-
+    With Starlight gone from basalt-ui.com the sheet basalt-ui/starlight.css has no consumer in the owner's apps (a search of ~/SourceRoot finds it only in apps/marketing and the package's own files). It is 342 lines of CSS, a template, a generator branch and a published subpath entry that the package keeps current for nothing. basalt is greenfield: a break ships as feat on 3.x with a migrations row.
+  what: |-
+    - packages/basalt-ui/src/css/starlight.css (342 lines) and packages/basalt-ui/src/css/templates/starlight.css (356 lines): delete
+    - packages/basalt-ui/src/css/generate.ts:3, :33 ('starlight.css'), :50 (template name), :887 (starlightCss), :900 and packages/basalt-ui/src/css/generate.test.ts (the generated-file list)
+    - packages/basalt-ui/package.json:451 (the "./starlight.css" export)
+    - packages/basalt-ui/src/surfaces.ts:465-471 (the './starlight.css' entry)
+    - packages/basalt-ui/scripts/pack-test.sh:30, :57, :80, :233 (it lists the sheet among the excluded entrypoints and the expected files)
+    - packages/basalt-ui/scripts/check-budgets/areas/surface.ts:101 (the subpaths ceiling, 43 when this was planned; rock-roof-search-b raises it for `./search` first, so read the number when this row runs)
+    - docs/agents/subpaths.md:37 (the v3 CSS entries list "tokens,typography,prose,fonts,tailwind,static,starlight,bridge")
+    - packages/basalt-ui/migrations/areas/tokens.json (the area file that holds the CSS rows)
+    - a Breaking fragment under packages/basalt-ui/.changes/unreleased/ (llms.txt regenerates)
+  change: |-
+    1. Delete the two CSS files and every reference listed above; the generator no longer writes starlight.css and its test lists one file fewer.
+    2. package.json drops the export, surfaces.ts drops the entry, pack-test.sh drops its four mentions, subpaths.md drops the word from the CSS list.
+    3. surface.ts:101: the published-subpath ceiling falls by one from whatever it is when this row runs ("ceiling minus one"; rock-roof-search-b has added `./search` by then, so it is not a fixed 43 to 42) and its history comment gains "was <N>: the Starlight sheet removed" with N the value read (the file header says a ceiling falls to its target in the commit that lands the work).
+    4. In that tokens.json: one row, kind removed, from the module basalt-ui plus the subpath ./starlight.css, since "next", profiles ["site"], note: "docs are SiteArticle pages with siteDocsNav; see the Docs section of the package docs". The release step writes the version over "next".
+    5. Fragment, kind Breaking: "The starlight.css sheet of basalt-ui is removed; docs are built from SiteArticle, SiteNav and siteDocsNav. Run basalt-ui migrate --from 3.29.0 --profile site." (the version in --from is the last tag at the time of the commit).
+  acceptance: |-
+    - `grep -rli "starlight.css" packages/basalt-ui --exclude-dir=node_modules --exclude-dir=dist --exclude=CHANGELOG.md --exclude-dir=.changes` prints nothing except migrations/areas/tokens.json.
+    - `make check-fast` passes, including the budgets (published subpaths one below the ceiling read at the start of this row) and release-migrating --check for the new row.
+    - `ls packages/basalt-ui/dist/css | grep -c starlight` prints 0 after `cd packages/basalt-ui && bun run build`.
+  decided: |-
+    - Greenfield posture: "a break ships as feat: on 3.x with a migrations row, never as a major" (AGENTS.md of basalt-ui, Posture): the owner's standing rule.
+    - The Starlight checks in basaltAstro's sitemap hook and its crawl test detect a Starlight sitemap; they stay, because a consumer may still add Starlight: this plan's.
+    - The ceiling is lowered by one from its current value, after rock-roof-search-b: this plan's.
+    - Remove the bridge now, not after a deprecation: its only consumer was apps/marketing: this plan's.
+  not: |-
+    Anything under apps/marketing (rows rock-roof-move and rock-roof-move-b). Docs of the replacement page type, the skill and MAINTAINING.md: rows rock-roof-docs and rock-roof-docs-b.

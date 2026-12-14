@@ -1,0 +1,27 @@
+title: "Plain Markdown posts get the lead paragraph and the pull quote: a bold-only first paragraph is the lead, a `> [!pull]` blockquote is the pull quote"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+prio: 25
+after: [rock-part-article, rock-part-code-c]
+facts:
+  why: |-
+    FPP's posts are plain `.md` (free-planning-poker apps/site/src/content/blog/*.md) and take their parts from the notes plugin, not from the MDX map (packages/basalt-ui/src/astro/notes.ts:1-8), so the `Lead` and `Pull` components of row rock-part-article cannot reach them. The plugin's visitors today do anchors (:96-110), the code figure (:112-115) and the table scroller (:116-122 in the satteri path; :152-155 in `visitUnified`).
+  what: |-
+    packages/basalt-ui/src/astro/notes.ts
+    packages/basalt-ui/src/astro/notes-article.test.ts (new)
+    packages/basalt-ui/docs/astro.md (Notes in plain Markdown, :292-316)
+    one changie fragment in packages/basalt-ui/.changes/unreleased/
+  change: |-
+    1. In both paths (the satteri visitor list and `visitUnified`): a `p` that is the document's first block and whose only child is a `strong` element becomes the lead: the `strong` is unwrapped and the `p` gets `data-lead`. A `blockquote` whose first paragraph starts with the text `[!pull]` loses that marker and gets `data-pull` and `data-wide`; a final paragraph that starts with an em dash inside it becomes its `footer` with a `cite`.
+    2. notes-article.test.ts runs a fixture document through `satteriNotes` and `rehypeNotes` and asserts the same markup as the MDX `Lead` and `Pull` write; a document without the two forms is byte-equal to today's output.
+    3. Document both forms in the Notes section of astro.md; add the fragment (`--kind Added`).
+  acceptance: |-
+    `bun test packages/basalt-ui/src/astro/notes-article.test.ts packages/basalt-ui/src/static/notes-parts.test.tsx` passes: a first paragraph `**An intro.**` gives `<p data-lead>An intro.</p>`, a `> [!pull]` quote gives `<blockquote data-pull data-wide>` with the marker gone, the output of both processors is the same, and a document with neither form is unchanged.
+    `make check-fast` passes.
+  decided: |-
+    Both conventions are plain Markdown a human can read unrendered: a bold first paragraph and a GitHub-alert style marker (this plan's). No new syntax library.
+  not: |-
+    The CSS and the MDX components: row rock-part-article. The posts that use it: row rock-fpp-posts.

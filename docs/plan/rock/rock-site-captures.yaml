@@ -1,0 +1,37 @@
+title: "basalt-ui.com gets a real rendering of the Free Planning Poker room, captured at build time in both schemes and widths by the existing proof pipeline"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 30
+after:
+  - rock-fpp-logo-b
+facts:
+  why: |-
+    The owner, 2026-12-14: "Way too few beautiful UI renderings for a UI library" and "Example apps: point to Free Planning Poker, Software Factory console, basalt-ui-obsidian". Today the apps section is three text facts (`apps/marketing/src/components/landing-b/words.ts:137`, `APPS_SECTION`), and the proof pipeline can only photograph the playground: `apps/marketing/scripts/proof/pictures.ts:138` is `serveDist(join(import.meta.dir, "../../../playground/dist"))`, `SHOTS` (pictures.ts:33) lists 11 playground routes, and `apps/marketing/scripts/proof.ts:151` builds only the playground.
+    This row teaches the pipeline a second kind of source and takes the Free Planning Poker room; rock-site-captures-b takes the Console and basalt-ui-obsidian on the same mechanism.
+  what: |-
+    apps/marketing/scripts/proof/pictures.ts (:11 `MAX_BYTES`, :33 `SHOTS`, :138); apps/marketing/scripts/proof/sources.ts (new, holds the temporary worktree); apps/marketing/scripts/proof.ts (:87 `problems`, :151); apps/marketing/scripts/proof.test.ts; apps/marketing/src/data/proof.json; apps/marketing/src/assets/proof/fpp-room-{desktop,phone}-{light,dark}.{avif,webp} (8 new); apps/marketing/AGENTS.md (`## Proof objects`, line 26). Read only, in the FPP checkout: apps/room/test/ui/cases.ts (:139 `revealed: { scenario: '9-split-reveal' }`, :162 `revealed: { ready: 'result', ... }`), apps/room/test/ui/mount.ts:47 (waits for `getByTestId(to.ready)`), apps/room/AGENTS.md:49.
+  change: |-
+    1. `Shot` gets an optional `source` (`'playground'` by default, `'fpp-room'` here). sources.ts exports `resolveSource(name)` returning the dist directory to serve and, for another repo, its short commit. `'fpp-room'` is built from a clean temporary git worktree of free-planning-poker `origin/master`, never from the owner's checkout (which may hold untracked or dirty files): sources.ts runs `git -C <root>/free-planning-poker fetch origin master`, then `git -C <root>/free-planning-poker worktree add --detach <tmpdir> origin/master` (a fresh directory under the OS temp folder), `bun install --frozen-lockfile` in it, then `bunx --no-install vite build -c test/ui/vite.config.ts` in `<tmpdir>/apps/room` (the command of apps/room/AGENTS.md:49 in that repo), and serves `<tmpdir>/apps/room/test/ui/dist`. `<root>` is the env `PROOF_SOURCE_ROOT`, default `homedir()/SourceRoot`. The script records `git -C <tmpdir> rev-parse --short HEAD` in the picture's new `source` field, and removes the worktree in a `finally` (`git -C <root>/free-planning-poker worktree remove --force <tmpdir>`, then `worktree prune`) whether the build passed or not. The owner's checkout is neither read for the build nor checked for cleanliness, and nothing in it changes.
+    2. `capturePictures` serves each source's dist with `serveDist` (one server per source) and keeps the viewports (1440x900, 390x844), both schemes, AVIF and WebP, 2x, and `MAX_BYTES` (250_000).
+    3. New shot: id `fpp-room`, route `/test/ui/?state=round--revealed` (the nine-vote split reveal), wait for the state's ready marker as mount.ts does, alt "The Free Planning Poker room after the reveal: every vote, the result and the spread". The room is its own fixture; no real room, name or vote is on the picture.
+    4. `--only <id>` on proof.ts retakes one picture and writes it into proof.json and the assets folder without wiping the others (`capturePictures` today removes the folder first, which would churn the 11 playground pictures). `--check` and `--counts` keep working as they do today.
+    5. Run `bun apps/marketing/scripts/proof.ts --only fpp-room`; commit proof.json and the eight files. Read the desktop light and dark files with the Read tool: the revealed round shows at least five cards and a result.
+    6. AGENTS.md (`## Proof objects`) documents `PROOF_SOURCE_ROOT`, the sources and `--only`.
+  acceptance: |-
+    - `bun apps/marketing/scripts/proof.ts --only fpp-room` exits 0 and `ls apps/marketing/src/assets/proof/fpp-room-* | wc -l` prints 8.
+    - `bun apps/marketing/scripts/proof.ts --check` prints "proof: the committed objects match the package" and exits 0.
+    - `bun test apps/marketing/scripts/proof.test.ts` passes.
+    - After the run `git -C ~/SourceRoot/free-planning-poker worktree list` shows no temporary worktree and `git -C ~/SourceRoot/free-planning-poker status --porcelain` is exactly what it was before the run (the room is built in the temporary worktree only).
+    - `jq -r '.pictures[].id' apps/marketing/src/data/proof.json | grep -c fpp-room` prints 1.
+    - `wc -c apps/marketing/src/assets/proof/fpp-room-*` shows no file over 250000 bytes.
+    - `bun run --cwd apps/marketing build` exits 0.
+  decided: |-
+    The room is photographed from Free Planning Poker's own interface-test harness state `round--revealed`, never from a live room: this plan's.
+    `--only` and a source field: this plan's. The pictures are real renderings, not text cards: the owner, 2026-12-14.
+    The room is built from a clean temporary worktree of free-planning-poker `origin/master`, removed after the run, never from the owner's checkout; nothing in free-planning-poker changes: this plan's.
+    The row follows rock-fpp-logo-b, so the committed room picture shows the new logo and font: this plan's.
+  not: |-
+    The Console and basalt-ui-obsidian pictures: rock-site-captures-b. No new playground picture: the 11 stay as committed. No page shows the picture yet: rock-site-landing. Any change in the free-planning-poker repo.

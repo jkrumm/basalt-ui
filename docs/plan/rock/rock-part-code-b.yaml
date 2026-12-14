@@ -1,0 +1,37 @@
+title: "SiteCodeBlock draws the code variants: a file tab, a terminal bar, diff and highlighted lines, with the copy button top-right inside the frame in every MDX fence"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+prio: 50
+after: [rock-part-code]
+facts:
+  why: |-
+    The guide code block rendered "a white terminal title bar with three grey dots, a drop shadow, a one-line pale code box inset 40 px, and the copy button below the code (not top-right)" (memo-basalt-audit.md; the owner called it "the worst I've ever seen", 2026-12-14). The copy button misplacement came from Expressive Code's `all: revert`; with one highlighter the frame is basalt's own.
+    Current state: packages/basalt-ui/src/static/code-block.tsx:55-61 draws a figure with an optional caption (:60) and the copy button (:62-77, class COPY_BUTTON in markup.ts:36-37: `absolute end-2 top-2`, on a fine pointer invisible until hover); CODE_FRAME and CODE_CAPTION are markup.ts:21-27; the MDX `pre` is mdx.tsx:120-126 and drops every attribute but `style` and `class`; the highlight colors are templates/prose.css:185-199 and no rule styles `.line`, `.highlighted` or `.diff`. The existing assertions that pin CODE_FRAME's `[&_pre]:me-12` and the caption's `px-4 pt-2 pe-12` are packages/basalt-ui/src/static/notes-parts.test.tsx:31-52 (the SiteCodeBlock describe).
+  what: |-
+    packages/basalt-ui/src/static/code-block.tsx
+    packages/basalt-ui/src/static/markup.ts (CODE_FRAME, CODE_CAPTION, a bar constant for the variants)
+    packages/basalt-ui/src/static/mdx.tsx (`Pre`, :120-126)
+    packages/basalt-ui/src/css/templates/prose.css and packages/basalt-ui/src/css/prose.css (generated; the `.astro-code` block :185-199)
+    packages/basalt-ui/src/static/code-variants.test.tsx (new; also update the two notes-parts.test.tsx assertions named above)
+    packages/basalt-ui/tests/layout/static-code.layout.test.ts (new)
+    packages/basalt-ui/docs/site-code-block.md (generated)
+    one changie fragment in packages/basalt-ui/.changes/unreleased/
+    apps/marketing/site-budget-raises/cssGzipPerPage/issue-<this Issue>.json (own commit, only the measured delta)
+  change: |-
+    1. `SiteCodeBlock` gets `variant?: 'plain' | 'file' | 'terminal' | 'diff'` (default `plain`, markup unchanged). `file`: a bar across the top (`border-b`, `bg-card`) holding the `caption` as a tab (mono, the title underlined by a 2px `brand` line under the text) and the copy button at the bar's end. `terminal`: the same bar with a mono `>_` mark (`aria-hidden`, no words) and the `caption` if there is one. `diff` and `plain`: no bar, the copy button top-right in the frame. In a variant with a bar the copy button is always visible; on `plain` it keeps the hover reveal. No window dots, no shadow.
+    2. `Pre` in mdx.tsx reads `data-title` and `data-variant` (written by row rock-part-code), passes them to `SiteCodeBlock` as `caption` and `variant`, and keeps `astro-code` as today. No new label enters `SiteMdxLabels`: the variants show no word of their own.
+    3. prose.css template: under `.astro-code` style `.line` as a block that runs the frame's full width (negative inline margin equal to the frame's padding), `.line.highlighted` with `--basalt-selected`, `.line.diff.add` and `.line.diff.remove` with `--basalt-good-tint` and `--basalt-bad-tint` and a `+` or `-` gutter mark in the margin; tokens only, stylelint waivers with a reason where the sheet needs one.
+    4. Update the tests that pin the old caption and frame classes deliberately; write code-variants.test.tsx for the markup of each variant; regenerate prose.css and the docs; add the fragment (`--kind Changed`).
+  acceptance: |-
+    `bun test packages/basalt-ui/src/static/code-variants.test.tsx packages/basalt-ui/src/static/notes-parts.test.tsx` passes: `file` writes a `figcaption` bar holding the title and the button, `terminal` writes the `>_` mark, `plain` markup equals today's, no variant writes a `<script`.
+    `make layout-fast` runs static-code.layout.test.ts green at 390 and 1440 px for `plain`, `file`, `terminal` and `diff` inside `.basalt-prose`: the copy button's box lies within 48 px of the figure's top and within 16 px of its inline end, is visible (opacity 1) in `file` and `terminal`, a `highlighted` line's background differs from a plain line's, and text on a `diff add` and a `diff remove` line reads 4.5:1 in both schemes.
+    `bun packages/basalt-ui/src/css/generate.ts --check` and `bun packages/basalt-ui/scripts/gen-docs.ts --check` exit 0; `make check-fast` passes.
+  decided: |-
+    The copy button goes top-right inside the frame, the placement the owner asked for in the same verdict ("copy button top-right"); terminal frames carry no window dots, because the three grey dots are named as a defect in the 2026-12-14 audit.
+    The variants show no visible string of their own, so `SiteMdxLabels` and every site's catalogue stay as they are (this plan's).
+    The tab's underline is a 2px line under the title text, not a colored side stripe (this plan's).
+  not: |-
+    The Shiki side that writes the attributes: row rock-part-code. Plain `.md` notes: row rock-part-code-c. The article heading and caption scale in the same prose.css: row rock-part-article. Deleting Expressive Code from the marketing app: row rock-roof-move.

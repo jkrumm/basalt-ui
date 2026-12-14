@@ -1,0 +1,38 @@
+title: "A measured answer on moving Dialog, Menu, Combobox and an agent bridge onto UI SDK: a draft-PR branch and docs/research/ui-sdk-spike.md with a verdict"
+kind: chore
+seat:
+  tier: "opus"
+  effort: "high"
+  why: "Seat: opus because this is a novel migration across the primitive layer on a beta package: rebuilding three overlays behind an unchanged API and judging bundle, SSR, a11y and an agent bridge against thresholds steers the owner's next plan."
+repo: basalt-ui
+prio: -10
+facts:
+  why: |-
+    The owner, 2026-12-14: "We should probably transition from base UI to UI SDK as well ... Deeply research and understand UI SDK and fully transition to it." He answered yes to decision 1: one opus spike on a branch whose result table decides; Base UI stays until then.
+    Research (planning session, 2026-12-14, verified): UI SDK is Vercel Labs' headless library, Apache-2.0, launched 2026-11-12; `@ui-sdk/react` is at `0.1.0-beta.25` on npm that day and its authors say APIs may change before GA; React 19 or newer; behaviours (focus, keyboard, selection, popups, drag, ARIA) compose into primitives with React adapters; its agent bridge exposes component state and actions through `createAgent`, `snapshot` and `act` with an `allow` callback (docs: https://ui-sdk.dev/docs/agents, repo github.com/vercel-labs/ui). An independent comparison finds a different popup anatomy and DOM than Base UI, so it is not a drop-in. Re-read the docs on the day (`agw web read <url> --ask "<question>"`); do not trust this paragraph over them.
+    Today: `packages/basalt-ui/src/ui/dialog.tsx:2`, `menu.tsx:1` and `combobox.tsx:2` import `@base-ui/react/*`; `packages/basalt-ui/package.json:503` pins `"@base-ui/react": "~1.9.0"`; their bundle ceilings are dialog 34500, combobox 100900, menu 92500 (`packages/basalt-ui/scripts/check-budgets/areas/ui.ts:59,55,64`, measured 34310, 100738, 92351 bytes gzip).
+  what: |-
+    On the branch `spike/ui-sdk` (never merged): packages/basalt-ui/src/ui/dialog.tsx, menu.tsx, combobox.tsx; packages/basalt-ui/package.json (an exact pin of @ui-sdk/react); apps/playground/src/routes/kit/agent-bridge.tsx (new; read apps/playground/src/AGENTS.md first). On master, by its own docs-only PR: docs/research/ui-sdk-spike.md (new, the only file that lands). Run, not edited: packages/basalt-ui/tests/layout/ui-dialogs.layout.test.ts, ui-popups.layout.test.ts, ui-context-menu.layout.test.ts, popup-fit.layout.test.ts, option-list.layout.test.ts; `make astro-matrix`; `bun scripts/check-budgets.ts`.
+  change: |-
+    1. Branch `spike/ui-sdk` from master; add `@ui-sdk/react` at the exact version `agw web package npm @ui-sdk/react` shows that day.
+    2. Rebuild the insides of Dialog, Menu and Combobox on `@ui-sdk/react`. The public props, exports and docs stay as they are; the existing unit tests of those three parts and `bun scripts/unit-test.ts packages/basalt-ui` pass with no assertion edited.
+    3. Measure five things, one table row each with the number, the threshold and pass or fail:
+     - Bundle: `cd packages/basalt-ui && bun scripts/check-budgets.ts --report` (the rows for dialog, menu and combobox), gzip of dialog, menu, combobox on master against the branch. Pass: each at most +15 %.
+     - Astro SSR and hydration: `make astro-matrix ASTRO_PARTS=dialog,menu,combobox` in the branch and one built page of apps/playground-astro with each part; pass: server HTML renders each closed part, hydration logs no console error, the matrix verdict for each part stays "ssr: ok".
+     - Keyboard and axe: the layout tests above, which assert Escape closes and returns focus and run axe with the overlay open (ui-dialogs.layout.test.ts header, lines 3-8). Pass: zero serious or critical findings, no keyboard assertion edited.
+     - Layout tests: the same five files, run one at a time with `factory slot run -- sh -c 'bun --config=./packages/basalt-ui/tests/layout/bunfig.toml test --timeout 60000 <name>.layout'`. Pass: all green with no assertion edited.
+     - Agent bridge: the page `kit/agent-bridge` holds a Dialog, a Menu and a Combobox wired through `createAgent`; a playwright-core script calls `snapshot` and `act` to open the dialog, pick the menu item "Archive" and pick a combobox option, and `allow` refuses a "Delete" action. Pass: three acts succeed, the refused one is refused, and the doc records the number of calls against driving the same page with browser tools.
+    4. docs/research/ui-sdk-spike.md holds that table, the per-part API and DOM differences a migration must handle (popup anatomy first), the pinned version, and one line `Verdict: migrate` or `Verdict: Base UI stays`. Consequence table: all five rows pass, so `Verdict: migrate`, the owner's next plan sitting cuts the migration rows from this document and the branch stays as the draft PR; any of bundle above +15 %, an SSR break or an accessibility regression, so `Verdict: Base UI stays` and the document says which row failed and why. Any other failing row is written up and decides nothing alone: the verdict line says so.
+    5. Open the branch as a draft PR (`gh pr create --draft`) that is never merged and whose body links the document; land the document through a separate docs-only PR from a branch off master.
+  acceptance: |-
+    - `grep -n '^Verdict:' docs/research/ui-sdk-spike.md` prints exactly one line, `Verdict: migrate` or `Verdict: Base UI stays`.
+    - The table has five rows (bundle, SSR, keyboard and axe, layout tests, agent bridge), each with a measured number, its threshold and pass or fail: `grep -c '^| ' docs/research/ui-sdk-spike.md` prints at least 7.
+    - `gh pr list --head spike/ui-sdk --state open --json isDraft,number` prints one entry with `"isDraft":true`.
+    - `gh pr diff <the docs PR number> --name-only` prints only docs/research/ui-sdk-spike.md, and `git diff --stat origin/master -- packages/basalt-ui apps` on master prints nothing from the spike.
+    - On master `grep -n '@ui-sdk' packages/basalt-ui/package.json` prints nothing.
+  decided: |-
+    One opus spike on a branch behind the public API; its result table decides; Base UI stays until then: the owner, 2026-12-14 (decision 1, "yes").
+    Thresholds and the consequence table (bundle above +15 %, an SSR break or an accessibility regression keeps Base UI): the owner's decision 1 as the planning session worded it, 2026-12-14. The five measurements, the exact pin and the draft PR: this plan's.
+    Nothing merges into the public API; no changie fragment, since nothing ships: this plan's.
+  not: |-
+    The other 45 files that import `@base-ui/react`, and any migration: rows the owner's next plan sitting cuts from the document. Base UI as the dependency on master. UI SDK's agent bridge in the Free Planning Poker room: later, not planned here. The test-runner spike: rock-spike-tests.

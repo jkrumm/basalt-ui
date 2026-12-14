@@ -1,0 +1,41 @@
+title: "The shipped agent layer teaches article writing: search-led topics, sharp titles with a real argument, a visual per section, an action at the end"
+kind: feature
+seat:
+  role: "lead"
+  moveUp: true
+repo: basalt-ui
+prio: 10
+after:
+  - rock-part-article-b
+  - rock-lay-lint
+facts:
+  why: |-
+    The owner, 2026-12-14: articles must be "sharper and more search-worthy/click-baity: 'Is Agile dead', 'why you should still vote / estimate tickets'", and "needs a better content machinery skill"; tone with "no bait without payoff" (decision 5).
+    Today the shipped layer says one line about articles: `packages/basalt-ui/agent/skills/basalt-site/SKILL.md:19` ("**Article, blog post**: a `posts` collection in `SiteArticle`; the list is `SitePostList`") and `references/content.md` holds recipes only, nothing about what an article says. So an agent writes the article it can verify, a maintainer's measurement ("What a static page costs in JavaScript"), which the owner called weird.
+  what: |-
+    packages/basalt-ui/agent/skills/basalt-site/references/article.md (new); packages/basalt-ui/agent/skills/basalt-site/SKILL.md (line 19; its byte budget is 4_112, packages/basalt-ui/scripts/check-coverage.ts:102); packages/basalt-ui/scripts/check-coverage.ts (a row for article.md beside :128, `REFERENCE_BYTE_BUDGETS`); packages/basalt-ui/tests/cli/invariants/placement.test.ts (beside :93-102); packages/basalt-ui/.changes/unreleased/Added-<time>.yaml (changie); apps/marketing/.basalt/manifest.json (the `managed` hash row, a separate commit).
+  change: |-
+    1. article.md, read when the page is an article, holds seven parts, in this order (a reference of `basalt-site`, not a new skill: a new skill needs `render.ts`, `wiring.ts`, two budget totals and a block line, and articles are a page type `basalt-site` already names):
+     - Topic: write three to five candidate titles as a reader types the question; for each, run at least three phrasings through the user's research tool (examples: `/research`, `agw research`, a web search) and note in the article's record file `docs/design/article-<slug>.md` what the top results argue and the gap; never invent a volume number. The owner's examples set the register: "Is Agile dead?", "Why still estimate?", "Story points vs hours".
+     - Title: at most 10 words, names the question or the claim, contains the phrase a reader searches; no bait without payoff: the first paragraph answers or takes a side, the last section pays what the title promised. Refused shapes: "X: a guide", "Everything you need to know", a question the article never answers.
+     - Argument: one claim in the first 60 words; at most three reasons; one honest counter-case and where it holds; order claim, evidence, counter, what to do.
+     - A visual per section: every `h2` carries one real visual from the shipped parts (a `Chart`, a table, a transcript, a rendered part, a `ProofShot` picture, a figure with its caption), its data read at build from a file or the repository, never typed; a section without one is merged or cut.
+     - The article parts: the lead paragraph, the pull quote and the wider figures as `rock-part-article` and `rock-part-article-b` document them (read their docs under packages/basalt-ui/docs before writing this part, and name each by its shipped syntax).
+     - Word rhythm: 600 to 900 words, a section at most 150, a paragraph at most four lines, average sentence at most 20 words with a short one now and then; headings at most 6 words naming the thing; no eyebrow labels.
+     - End with an action: one link or command the reader can run now, not a summary.
+    2. SKILL.md:19 gains one clause pointing at `references/article.md` without a new line; raise its budget in check-coverage.ts:102 to the measured size, and add `'agent/skills/basalt-site/references/article.md': <bytes>` with a comment, at most 3_800 bytes.
+    3. One source, both harnesses: `basalt-ui sync` places a skill's whole folder, so Claude Code reads `.claude/skills/basalt-site/references/article.md` and OpenCode `.agents/skills/basalt-site/references/article.md`. Add two `existsSync` assertions in placement.test.ts for exactly those paths. The reference runs in consumer repos that have no `agw`: name the research step by role, with `/research` and `agw research` as examples only.
+    4. `bunx changie new --kind Added --body "The basalt-site skill gains an article reference: topic from search demand, a sharp title with a real argument, a visual per section and a closing action." --interactive=false`.
+    5. Run `make sync-self` and commit the rewritten apps/marketing/.basalt/manifest.json hash row on its own (the lefthook `isolated-basalt-ui` guard refuses a mixed commit).
+  acceptance: |-
+    - `bun packages/basalt-ui/scripts/check-coverage.ts --check` exits 0.
+    - `bun test packages/basalt-ui/tests/cli/invariants/placement.test.ts` passes with the two new assertions.
+    - `wc -c packages/basalt-ui/agent/skills/basalt-site/references/article.md` prints at most 3800.
+    - `grep -c 'references/article.md' packages/basalt-ui/agent/skills/basalt-site/SKILL.md` prints 1.
+    - `make check-fast` exits 0 (it runs the changie fragment gate).
+  decided: |-
+    A reference in basalt-site, not a new skill: this plan's.
+    The owner's examples "Is Agile dead?" and "Why still estimate?" and his rule of sharp titles with a real argument and no bait without payoff: the owner, 2026-12-14. The limits (10-word title, 600 to 900 words, 150 words a section, 3_800 bytes): this plan's.
+    Topic selection runs on the user's research tool; the shipped text assumes no agw: this plan's.
+  not: |-
+    The two articles written with it: rock-cont-site. The article parts the reference names: rock-part-article and rock-part-article-b. The reviewer rubric and copy rules for landing pages: rock-lay-rules. FPP posts: the FPP rows.

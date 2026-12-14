@@ -1,0 +1,36 @@
+title: 'basalt-ui.com has search in the header on every docs, guide and article page: a visible button and Cmd-K, results filtered by docs, guides or articles'
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: basalt-ui
+prio: 40
+after: [rock-roof-search-b, rock-roof-move, rock-roof-move-b]
+needs: [rock-roof-search-b, rock-roof-move, rock-roof-move-b]
+facts:
+  why: |-
+    Starlight's search left with Starlight (row rock-roof-move), so the docs have none today, and the guides and articles never had one. The owner, 2026-12-14: search is a basalt-ui part used on one roof, "docs, guides, articles; filters by type". basalt-ui.com is its first user, the way FPP's site is the proof for the landing parts.
+  what: |-
+    - apps/marketing/astro.config.mjs:44-62 (basaltAstro({ speculation, shareImages, crawl }) is listed at the head of integrations; basaltSearch() goes after it)
+    - apps/marketing/src/layouts/Layout.astro:43-52 (SiteHeader with a slot="actions" holding the GitHub link and ThemeSwitch) and :53 (<main class="flex-1">)
+    - apps/marketing/src/lib/site.ts:133-148 (LABELS: the one place for the words a part takes)
+    - apps/marketing/scripts/measure.ts:30-39 (the SCRIPTED list of pages that ship JavaScript on purpose; /docs/ was removed by row rock-roof-move-b)
+    - apps/marketing/site-budget-raises/furtherIslandGzip/ (one raise file; the last is issue-7078.json) and, if the measure run names them, apps/marketing/site-budget-raises/inlineJsGzip/
+    - apps/marketing/src/guides/interactive-content.mdx:8 ("This page loads no JavaScript of its own beyond the two kilobytes every page of this site carries") and :58 ("so it adds no module script either"), apps/marketing/src/guides/content-sites.mdx:47 and :50 ("zero module JavaScript on a page without an island")
+    - apps/marketing/src/AGENTS.md:62 ("/guides/interactive-content is held at zero module JavaScript (it is not in SCRIPTED)")
+  change: |-
+    1. astro.config.mjs: add basaltSearch() from basalt-ui/astro right after basaltAstro(), with the default sections (docs, guides, articles).
+    2. Layout.astro: render <SiteSearch client:idle ...> from basalt-ui/search first in the header's slot="actions" (before the GitHub link) only when Astro.url.pathname starts with /docs/, /guides/ or /articles/; the landing page, /components, /charts, /colors, /typography, /spacing, /changelog, /lab and the 404 get no search and keep zero module JavaScript. The words (label "Search", placeholder "Search docs, guides and articles", type labels "All", "Docs", "Guides", "Articles", empty, loading and error lines, close label) are one SEARCH entry in LABELS.
+    3. measure.ts: add /^\/docs\//, /^\/guides\//, /^\/articles\// to SCRIPTED with a comment that the header's search island is the one script; the landing page and the other static pages stay out of the list, so staticModuleJsGzip stays 0 for them. Measure the island on /docs/introduction/ and /guides/content-sites/ (bun run measure -- --check --browser, in apps/marketing) and write the raise file(s) with the measured gzip figures and their reason; CLS of every guide stays 0 (the trigger is server-rendered at its final size).
+    4. Reword the four guide sentences and the AGENTS.md line: the guide's own body ships no module script, and the header's search island is the one script of a guide; /guides/interactive-content leaves the "held at zero module JavaScript" claim.
+    5. Fix `make check-fast`/site tests that name a page's script count (apps/marketing/scripts/head.test.ts, apps/marketing/scripts/events.test.ts) only where they fail; add to apps/marketing/scripts/head.test.ts a check that dist/pagefind/pagefind-entry.json exists and its page count equals the number of index.html files below dist/docs, dist/guides and dist/articles, minus their three section index pages.
+  acceptance: |-
+    - `bun --filter marketing build` passes and `node -e "const e=require('./apps/marketing/dist/pagefind/pagefind-entry.json');console.log(Object.values(e.languages)[0].page_count)"` prints the number of docs, guide and article pages without their index pages: 13 today (8 docs, 4 guides, 1 article; more if other rows add pages).
+    - `grep -c 'type="module"' apps/marketing/dist/index.html apps/marketing/dist/components/index.html` prints 0 for both, and `grep -c 'type="module"' apps/marketing/dist/docs/introduction/index.html` prints 1 or more.
+    - `bun run measure -- --check --browser` run in apps/marketing exits 0, with guideCls 0.
+    - `SITE_BUILT=1 bun test apps/marketing/scripts/head.test.ts apps/marketing/scripts/events.test.ts` passes.
+  decided: |-
+    - Search on docs, guides and articles; filters by type: the owner, 2026-12-14.
+    - The header carries the island only on those three sections, so the landing page and the static pages keep the zero module JavaScript the site is held to (apps/marketing/AGENTS.md, Validate): this plan's.
+    - The island hydrates with client:idle, so the page paints without waiting for it; the trigger's box is the same size before and after hydration: this plan's.
+    - The count in the first acceptance line is today's: 8 docs pages (introduction, installation, first-page, agents, astro-fonts, colors, typography, spacing), 4 guides, 1 article; the build prints the real number: this plan's.
+  not: |-
+    The palette and the index writer: rows rock-roof-search-b and rock-roof-search. The docs move: rock-roof-move. Search on the landing page or in the app demo: not planned.

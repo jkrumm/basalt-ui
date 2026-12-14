@@ -1,0 +1,28 @@
+title: "A measured verdict on Vitest Browser Mode and Playwright's component gallery against the layout tier on ten parts, in docs/research/test-runner-spike.md"
+kind: chore
+repo: basalt-ui
+prio: -10
+facts:
+  why: |-
+    The owner, 2026-12-14: "There are way more modern end-to-end tests and play-by-play tests or other competitors achieving way higher and more efficient and faster frontend tests that we may want to use." Today the browser tier is 217 files, `packages/basalt-ui/tests/layout/*.layout.test.ts`, run by `bun --config=./packages/basalt-ui/tests/layout/bunfig.toml test --timeout 60000 .layout.test.ts` (`package.json:27`); the whole suite takes 18 to 53 minutes (`Makefile:227`); one shared Chrome serves every file (`tests/layout/bunfig.toml:10-16` preloads harness/shared.ts); each file compiles its fixture CSS with the Tailwind CLI and bundles its fixture in memory (header of `ui-dialogs.layout.test.ts:9-13`).
+    Research (planning session, 2026-12-14): npm lists Vitest 5.1.2 (Browser Mode; Node at least 22.12) and `@playwright/test` 1.66.0, whose stable component testing is a gallery page you own plus `mount()` (the old experimental component-testing packages are removed). No source shows a universal winner: Vitest's own benchmark compares Vitest 4.1.10 with 5.0 (2.40 s to 2.01 s), and the Playwright "2 to 5 s cold, 50 to 200 ms warm" figure is for the retired architecture. Verify the versions on the day. Bun with happy-dom stays for logic tests.
+  what: |-
+    Read only: ten files in packages/basalt-ui/tests/layout/: static-tabs, page-bar-tabs, option-list, ui-context-menu, ui-date, meter-links, toast-shell, remote-pad, shell-slots, kit-expr14-stat-card (each `.layout.test.ts`, 1,033 lines together) and the harness in packages/basalt-ui/tests/layout/harness/. On the branch `spike/test-runner` (draft PR, never merged): packages/basalt-ui/tests/layout-spike/gallery.tsx, playwright.config.ts, parts.spec.ts, vitest.config.ts, parts.browser.test.tsx, bench.ts; packages/basalt-ui/package.json (exact-pinned dev dependencies). On master by a docs-only PR: docs/research/test-runner-spike.md (new).
+  change: |-
+    1. Baseline: run the ten files today, five runs one after the other on the mini, each as `factory slot run -- sh -c 'bun --config=./packages/basalt-ui/tests/layout/bunfig.toml test --timeout 60000 <ten names>'`; record wall seconds, tests run and failures.
+    2. Port the ten files' tests one to one to each contender, same Chrome, same viewports (the harness's DESKTOP_1440, TABLET_768, PHONE, PHONE_SMALL): Playwright's component gallery (one gallery page with the ten fixtures as stories, `mount()` from `@playwright/test` 1.66.0, one parts.spec.ts) and Vitest Browser Mode 5.x with the Playwright provider (one parts.browser.test.tsx). Pins exact, checked the same day with `agw web package npm <name>`.
+    3. Equal coverage means: per file, the same list of test names and the same number of assertion calls as the original, shown in a parity table, plus a mutation check: change one expected value in each port and confirm that test, and only that test, turns red; revert. Ten red and green pairs per contender go in the document.
+    4. Measure on the mini, runs strictly one after the other: cold is run 1 after `rm -rf node_modules/.vite node_modules/.cache` in a fresh process, warm is the median of runs 2 to 5 of five consecutive runs, flake is the number of tests that fail in at least one run and pass in another. bench.ts prints the table.
+    5. docs/research/test-runner-spike.md: the table (today, Playwright gallery, Vitest Browser Mode: cold seconds, warm seconds, flake over five runs, parity tests and assertions, mutation pairs), the setup cost each needs (new dev dependencies, config files), and one line `Winner: <name>` when a contender is at least 30 % faster in the warm median at equal coverage with no more flake, else `Winner: none` with the reason.
+    6. Branch as a draft PR, never merged; the document lands by its own docs-only PR.
+  acceptance: |-
+    - `grep -n '^Winner:' docs/research/test-runner-spike.md` prints exactly one line.
+    - The table has three rows with cold, warm and flake numbers and a parity column: `grep -c '^| ' docs/research/test-runner-spike.md` prints at least 5.
+    - `bun packages/basalt-ui/tests/layout-spike/bench.ts` on the branch reprints the same table within 10 %.
+    - `gh pr list --head spike/test-runner --state open --json isDraft` shows `"isDraft":true`, and `gh pr diff <the docs PR number> --name-only` prints only docs/research/test-runner-spike.md.
+  decided: |-
+    Vitest Browser Mode and Playwright's component gallery, against today's layout tier on ten parts; the faster one at equal coverage replaces the layout tier for those parts; Bun with happy-dom stays: the owner's decision, 2026-12-14 (the planning session's test-spike line).
+    The ten files (the smallest set that still spans overlays, tabs, a list, a date, a meter, a toast, the remote pad, the shell and a stat card), the 30 % rule, the parity and mutation definition, five runs with cold and warm defined as above: this plan's.
+    No Storybook, no cloud visual service (spend) and no agent-generated tests in this row: this plan's, from the research.
+  not: |-
+    Moving any test: rock-spike-tests-move. The Bun and happy-dom tier, the Playwright end-to-end and screenshot gates, the quality matrix: unchanged. The UI SDK spike: rock-spike-uisdk.

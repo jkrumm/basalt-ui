@@ -1,0 +1,25 @@
+title: "If the test-runner spike found a winner, the ten measured parts' layout tests run on it and a row for the rest is committed; otherwise nothing moves"
+kind: chore
+repo: basalt-ui
+prio: -10
+after:
+  - rock-spike-tests
+facts:
+  why: |-
+    rock-spike-tests ends with `Winner: <name>` or `Winner: none` in docs/research/test-runner-spike.md. The owner's rule (decision, 2026-12-14): the faster runner at equal coverage replaces the layout tier for the ten measured parts; with no winner nothing moves and the document says why.
+    Today the layout tier is `packages/basalt-ui/tests/layout/*.layout.test.ts` (217 files) behind `package.json:27` (`test:layout`) and `:28` (`test:layout:harness`), run by `Makefile:225-230` (`layout`, `layout-fast`).
+  what: |-
+    Read: docs/research/test-runner-spike.md. If a winner: the ten original files in packages/basalt-ui/tests/layout/ (static-tabs, page-bar-tabs, option-list, ui-context-menu, ui-date, meter-links, toast-shell, remote-pad, shell-slots, kit-expr14-stat-card) are deleted; their ports from the branch `spike/test-runner` land under packages/basalt-ui/tests/browser/; package.json (a `test:browser` script beside :27); Makefile (:225-230, `layout` and `layout-fast` run both tiers); .github/workflows/ci.yml (the layout job); docs/validation.md; docs/plan/rock/rock-tests-move-rest.yaml (new row).
+  change: |-
+    1. Read the `Winner:` line on master. `Winner: none`: close this Issue dropped with the document's reason as the note; nothing else changes.
+    2. A winner: rebase the ports from the branch onto master, land them under packages/basalt-ui/tests/browser/ with the winner's config, delete the ten originals, add `test:browser` to package.json, make `make layout` and `make layout-fast` and CI's layout job run both tiers, and describe the new tier in docs/validation.md with the spike's measured numbers.
+    3. Commit one plan row, docs/plan/rock/rock-tests-move-rest.yaml (key `rock-tests-move-rest`, `after: [rock-spike-tests-move]`), that moves the other 207 layout files in batches by name prefix (`ui-`, `charts-`, `kit-expr`, `cards-`, the rest), each batch one pull request, with the same parity and mutation proof. A lead commits rows to its repo's plan; it does not file an Issue.
+  acceptance: |-
+    - On `Winner: none`: the Issue is closed dropped, and `git diff --stat origin/master -- packages/basalt-ui/tests` prints nothing.
+    - On a winner: `ls packages/basalt-ui/tests/layout/static-tabs.layout.test.ts` fails (file gone), `bun run test:browser` exits 0, and `make layout-fast` exits 0.
+    - On a winner: the ten ports' wall time in `bun run test:browser` is at least 30 % under the spike's baseline number for the same ten files (the document's table).
+    - `factory plan check docs/plan/rock` exits 0 with the new row file.
+  decided: |-
+    The winner rule (at least 30 % faster at equal coverage) and Bun with happy-dom staying: the owner, 2026-12-14 (decision, test spike). The tests/browser folder name, running both tiers until the rest has moved, and batches by prefix: this plan's.
+  not: |-
+    The other 207 files: rock-tests-move-rest, if it is committed. Playwright end-to-end and screenshot tests, the quality matrix and the Astro matrix. A different runner than the one the document names.

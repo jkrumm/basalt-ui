@@ -1,0 +1,34 @@
+title: "The guide has no 900-pixel blank hole under \"What a spread means\": the two figures stand in one row and show a frame while they load"
+kind: bug
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+prio: 30
+facts:
+  why: |-
+      The owner, 2026-12-14, about the guide: a ~900 px blank gap at the "What a spread means" figure slot. Reproduced on the beta page at 1440 x 900 with playwright-cli (2026-12-14): under the section's last paragraph two figures stack, the result card at y 5032 (439 px high, max-w-sm) and the agreement figure at y 5502 (332 px), 'complete: false, naturalWidth: 0' until scrolled to, because basalt-ui's SitePicture hard-codes loading="lazy" (packages/basalt-ui/src/static/picture.tsx:182, no prop), so a reader who scrolls fast or a full-page screenshot sees about 900 px of empty bordered boxes. The markers are content/pillar/guide.md:105 (`<!-- figure:result -->`) and :107 (`<!-- figure:agreement -->`), rendered by components/figure-slots.astro:7-17 from guide.astro:65-70 through components/article-shot.astro:15-21 (className my-8, max-w-sm for the result).
+  what: |-
+      apps/site/src/content/pillar/guide.md (:105, :107)
+      apps/site/src/pages/guide.astro (:65-71)
+      apps/site/src/components/figure-slots.astro
+      apps/site/src/components/article-shot.astro
+      e2e/site/articles.e2e.ts (a new test)
+      apps/site/AGENTS.md (the Articles bullet, one clause)
+  change: |-
+      1. guide.md: the two markers become one, `<!-- figure:spread -->`. guide.astro: a slot named `spread` holds both ArticleShots (result, agreement) inside one wrapper, a two-column grid from 48rem (result column 22rem, agreement the rest), one column below, items aligned to the top, gap 4 (tailwind classes, no component CSS). figure-slots.astro loops over `[...figureIds, 'spread']` so the new slot name is accepted and a missing marker still fails the build. article-shot.astro: each picture's frame gets `bg-card-face` so a figure that has not loaded is a filled tile, not a hole.
+      2. The guide sits at the page budget (12.97 of 13 kB, memory fpp-guide-page-budget; the limit is 13 * 1024 = 13,312 bytes gzip in the fixture-beta build, test/budget.site.test.ts), so measure `gzipSync(outsideIslands(html))` of dist/fixture-beta/guide.html before and after. If the change leaves it over, delete the guide's FAQ block (the `<Questions>` call at guide.astro and its FAQPage JSON-LD, about 580 bytes; FAQ rich results ended 2026-05, same memory) and say so in the pull request: this plan's rule, no other content is cut.
+      3. e2e/site/articles.e2e.ts: at 1440 x 900, on /guide with no scrolling, the two figures' common parent is no taller than 480 px, the distance from the top of the paragraph that begins "In Free Planning Poker the cards turn over" to the top of the heading "Remote planning poker" is at most 700 px (it is about 1,000 today), and after scrolling to them both images have naturalWidth > 0.
+      4. Upstream: a `loading` prop on SitePicture is a gap in basalt-ui: file it with the repro above (`factory signal file --repo basalt-ui --text @file`; multi-line text goes in from a file, memory factory-signal-text-from-file). The row does not wait for it and does not copy the part.
+      5. Fragment: `bunx changie new --kind Fixed --body "The guide's two pictures of a spread sit side by side instead of leaving a tall blank space." --interactive=false`.
+  acceptance: |-
+      - `make site` exits 0 (budget test: dist/fixture-beta/guide.html at most 13,312 bytes gzip outside islands; `make size-site` too).
+      - `make site-browser` exits 0 with the new test: figure row at most 480 px, spread section at most 700 px at 1440 (about 1,000 before).
+      - `make check-fast` exits 0.
+      - The signal's id is quoted in the pull request.
+  decided: |-
+      Two figures in one row, not a smaller figure: this plan's (the result card is a 350 x 400 crop and the agreement a 1150 x 700 crop; side by side they take the height of the taller, 439 px, instead of 439 + 332).
+      No eager loading: SitePicture has no prop for it and the part is not copied (AGENTS.md, upstream-first).
+      Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record.
+  not: |-
+      Other pages' figures (a blog post opens with one ArticleShot and has no stack). The guide's text and the second/third figure's content. Any change in packages/basalt-ui: upstream only.

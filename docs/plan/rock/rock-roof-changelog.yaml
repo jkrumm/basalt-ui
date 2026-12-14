@@ -1,0 +1,35 @@
+title: 'The basalt-ui.com changelog lists every release back to 0.1.0, each opening with its title and a one-line lead, with the full list of changes folded below'
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: basalt-ui
+prio: 30
+facts:
+  why: |-
+    The owner, 2026-12-14: the changelog "stops at 3.27" and has "way too much yappa yappa, written for agents, not humans". It does not stop because it is stale: pages/changelog.astro:11 calls releases(3), the teaser count, so only the newest three of the 147 releases in packages/basalt-ui/CHANGELOG.md show (the live page lists 3.29.0, 3.28.0 and 3.27.0). Each release prints every fragment at the same weight, so the one sentence a reader wants is buried.
+  what: |-
+    - apps/marketing/src/pages/changelog.astro:5-12 (SiteChangelog over releases(3), h1 "Changelog")
+    - apps/marketing/src/lib/changelog.ts:23-58 (releases(count): the heading regex at :29 stops at the date, so a title after it is lost; text between a heading and its first "###" is ignored; every "* " line becomes an item)
+    - apps/marketing/scripts/changelog.test.ts (new)
+    - packages/basalt-ui/src/static/changelog.tsx:12-24 (SiteRelease has version, date, href, summary, groups and no title) and :54-107 (SiteChangelog prints every group of every release)
+    - packages/basalt-ui/src/static/static.test.tsx:503 (the SiteChangelog case)
+    - packages/basalt-ui/CHANGELOG.md:689-701 (3.0.0: a title after the date and a lead paragraph before "### What you build with it"; minors and patches have neither, docs/release.md point 4)
+    - packages/basalt-ui/.changes/unreleased/ (a fragment for the package part)
+  change: |-
+    Two commits in one pull request, the package first (basalt-ui is always its own commit).
+    1. changelog.tsx: SiteRelease takes title?: string (drawn after the version on the same line, in the heading); SiteChangelog takes foldAfter?: number and foldLabel?: string: the groups of every release from index foldAfter on are drawn inside a native <details> whose <summary> is foldLabel (required with foldAfter), the summary row shows the release's lead first. No script. Update the JSDoc and static.test.tsx. Fragment: kind Added: "SiteChangelog takes foldAfter and foldLabel to fold the change lists of older releases, and a release takes a title."
+    2. changelog.ts: releases() with no count returns every release (a path argument defaults to the package CHANGELOG.md, so a test can pass a fixture). It reads a title from " — <title>" after the date, a lead from the paragraph between the heading and the first "###"; for a release with no lead paragraph the lead is the first item of its first non-empty group in the order Breaking, Added, Changed, Fixed, Removed, Security (shown first and removed from that group's folded list); the older "###" names (Features, Bug Fixes) are kept as written. Any release heading of the form "# 0.1.0 (date)" or "## [x.y.z](url) (date)" counts, 147 today.
+    3. changelog.astro: <SiteChangelog releases={releases()} foldAfter={3} foldLabel="All changes" />: the newest three releases show their groups open, the rest folded.
+    4. scripts/changelog.test.ts: a fixture changelog with a titled release, a release with a lead paragraph, a release with fragments only and an old-style "# [2.0.0]" release; asserts title, lead, the removed duplicate, and that releases() on the real file returns as many releases as it has version headings.
+    5. Do not edit CHANGELOG.md (AGENTS.md of the repo, factory leads).
+  acceptance: |-
+    - `grep -cE '^#{1,2} \[?[0-9]+\.[0-9]+\.[0-9]+' packages/basalt-ui/CHANGELOG.md` prints the release count (147 today) and `grep -o 'id="release-' apps/marketing/dist/changelog/index.html | wc -l` prints the same number after `bun --filter marketing build`.
+    - `grep -c "Rebuilt from scratch for rich, data-dense apps" apps/marketing/dist/changelog/index.html` prints 1 or more (the 3.0.0 title), and `grep -c "<details" apps/marketing/dist/changelog/index.html` prints the release count minus 3.
+    - `cd apps/marketing && bun test scripts/changelog.test.ts` and `bun test packages/basalt-ui/src/static/static.test.tsx` pass.
+    - `bun run measure -- --check` run in apps/marketing exits 0 (zero module JavaScript on /changelog).
+  decided: |-
+    - "Changelog stops at 3.27. Way too much yappa yappa": the owner, 2026-12-14; "changelog pages all 71 releases, leads first": this plan's decisions, where 71 counted only the "## [" headings; the file holds 147 version headings and the page shows all of them: this plan's.
+    - One page, folded, not paginated: this plan's.
+    - Minors and patches have no lead or title (docs/release.md point 4), so the lead is the first fragment in the order given in change 2: this plan's.
+    - Folding is a native <details>, so the page stays at zero JavaScript: this plan's.
+  not: |-
+    Writing better fragments: row rock-roof-changelog-b checks them; older releases are not rewritten. The release process and a lead for minors: rock-rel-first and rock-rel-second.

@@ -1,0 +1,29 @@
+title: "One command shoots a human reference bench of ten SaaS landing pages (screens, words, pictures, motion) into a gitignored folder and commits only the numbers to docs/landing/bench.json"
+kind: feature
+repo: basalt-ui
+prio: 75
+after: [rock-lay-film]
+facts:
+  why: |-
+    The jury has only ever compared Claude's pages with Claude's pages: the cause memo notes CONCEPT.md:45 concedes agent judges disagree with the human on most pairs, and the round-1 bench was three React-library first screens (round-1.md:64). The owner, 2026-12-14, sent his galleries (godly.website, recent.design, land-book.com, landdding.com) as the standard and decision 4 puts "a human reference bench from his galleries (gitignored shots)" into the hard gates. The rubric can only apply a "bench median" with numbers read from the same measurer, so the bench must run through `basalt-ui shot`.
+  what: |-
+    scripts/evidence/bench-capture.ts (new): the command; modelled on scripts/evidence/keel-capture.ts (look-only capture, sequential, PNGs under the gitignored .design-parity/) and compare.ts:21-27 (it imports the shot internals from packages/basalt-ui/src/cli/shot).
+    scripts/evidence/bench-pages.json (new): the ten pages.
+    scripts/evidence/bench.test.ts (new): the list's shape, the licence guard.
+    scripts/evidence/paths.ts: one constant, `IMG_BENCH` (paths.ts has IMG_ROOT = .design-parity and IMG_KEEL).
+    Makefile: a `bench` target beside `compare` (Makefile:357) and its entry in the `.PHONY` line (Makefile:2).
+    docs/landing/bench.json (new, committed): numbers and slugs only.
+    Output folder: .design-parity/bench/<yyyy-mm-dd>/<slug>/ (a `basalt-ui shot` out dir each), already ignored by .gitignore:37.
+  change: |-
+    `make bench` runs `bun scripts/evidence/bench-capture.ts`. For each entry of bench-pages.json, one at a time with a 600 ms pause (keel-capture.ts:43), it calls the exported `shot(['/', '--base', url, '--landing', '/', '--film', '--states', 'rest', '--out', dir], REPO_ROOT)` (index.ts:266) with dir = .design-parity/bench/<date>/<slug> (shot refuses an existing out dir, index.ts:222, so a re-run uses a new date or `BENCH_DATE=`), so each page gets `_fold` (1440x900 and 390x844) and `_page` shots, the `words` numbers of rock-lay-words and the `film` frames of rock-lay-film. A page that fails to load is logged, listed in the run's exit text, and replaced by the next entry of `reserve` in the file.
+    The ten pages (decided here): linear.app, ui.shadcn.com, vercel.com, resend.com, raycast.com (the calibration pages of docs/landing/rubric.md:15-16 and the 12-page measurement of CONCEPT.md:71) and fal.ai, inferact.ai, strawberrybrowser.com, mistral.ai, coframe.com (read on land-book.com and landdding.com on 2026-12-14, as SaaS and dev-tool landings). Reserve: supabase.com, clerk.com. Each entry has { slug, url, source }: slug is the hostname with dots as dashes (linear-app), source the gallery or doc it came from.
+    docs/landing/bench.json is { pages: [{ slug, words: { screens, maxWindow, page, ratio, h2px }, film: { time, scroll } }], median: { words: { maxWindow, page, ratio, h2px }, film: { time, scroll } } } and holds per slug: prose words per screen (`words.screens`), `words.maxWindow.words`, `words.page`, `words.picture.ratio`, h2px of the first h2, `film.timeFramesDistinct` and `scrollFramesDistinct`, plus the median of each across the ten. No text of any page, no URL beyond the list, no file name of a shot.
+    bench.test.ts: the list has exactly 10 entries and 2 reserve, every url is https and a bare origin; `git check-ignore .design-parity/bench/x/y.png` succeeds; bench.json has only numbers and slugs (every leaf is a number or a slug string from the list); the capture script never opens a gallery origin (godly.website, recent.design, land-book.com, landdding.com): CONCEPT.md:111 records that Godly's robots.txt refuses agents, and the pages are picked by hand from the galleries, not scraped from them.
+    After writing docs/landing/bench.json the script runs the repo formatter on it (`bun run fmt` as oxfmt would write it), so `bun run fmt:check` holds.
+  acceptance: |-
+    `bun test scripts/evidence/bench.test.ts` passes. `make bench` exits 0 and prints ten slugs with their words.maxWindow and film counts; `ls .design-parity/bench/*/linear-app/png | rg "_fold|_page"` lists the first-screen and full-page shots; `git status --short` after the run lists only docs/landing/bench.json (the PNGs never show). `jq '.median.words.maxWindow' docs/landing/bench.json` prints one number, and `jq '.pages | length' docs/landing/bench.json` prints 10. `make check-fast` passes.
+  decided: |-
+    The ten pages, the reserve and the choice to shoot with `shot --film` (so the film numbers have a human median too): this plan's. godly.website and recent.design could not be read by `agw web read` on 2026-12-14 (a WebSocket page; recent.design did not resolve), so none of the ten is claimed as listed there: they are sources the owner named, and the galleries stay the human source for the next pick, by hand.
+    Look-only licence stance, as the Keel capture has it: screenshots stay in the gitignored folder, only numbers are committed; this row adds no competitor picture to git (CONCEPT.md:54).
+  not: |-
+    The two negative fixtures of the owner's own rejected pages: rock-lay-bench-b. The rubric's use of the medians: rock-lay-rules (the rubric ships in the package, so it copies the median numbers in; docs/landing/bench.json does not ship). A non-Claude judge: none, by the owner's decision (no non-Claude API judges).
