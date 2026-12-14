@@ -13,7 +13,7 @@ import { join, relative, resolve } from 'node:path'
 const ROOT = resolve(import.meta.dirname, '..')
 const MAX_LENGTH = 300
 
-const COMMIT_PREFIX = /^(?:feat|fix|chore|docs|refactor|test|perf|ci|revert)(?:\(|!?:)/
+const COMMIT_PREFIX = /^(?:feat|fix|chore|docs|refactor|test|perf|ci|revert)(?:\(|!?:)/i
 // The one path a sentence has to name: the row of a rename or removal, made absolute in the GitHub release.
 const MIGRATING_LINK = /\[MIGRATING\.md\]\(MIGRATING\.md#[^)\s]*\)/g
 const CODE_SPAN = /`[^`]*`/g
