@@ -8,7 +8,7 @@ const names = (list: string): string[] => list.trim().split(/\s*\|\s*/)
 export const FIXTURE_NAMES: readonly string[] = [
   // brands, products and code names
   ...names(
-    `Basalt | basalt-ui | ReUI | TanStack Form | FormField | toSubmitErrors | bun | npm | demo | Bitcoin`,
+    `Basalt | basalt-ui | basalt-ui.com | ReUI | TanStack Form | FormField | toSubmitErrors | bun | npm | demo | Bitcoin`,
   ),
   // acronyms and units
   ...names(
