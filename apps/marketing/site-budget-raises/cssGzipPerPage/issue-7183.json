@@ -1,0 +1,4 @@
+{
+  "by": 46,
+  "reason": "The static sheet's heading stretch rule and the Hubot face's width range join the sheet every page loads: cssGzipPerPage measures 54304 B against 54268 B, locally and in CI, so 46 B covers it with 10 B of headroom (Issue 7183)"
+}
