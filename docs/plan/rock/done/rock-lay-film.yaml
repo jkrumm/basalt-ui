@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 prio: 85
 after: [rock-lay-words]
+issue: 7203
+outcome: done
 facts:
   why: |-
     Every shot runs with reduced motion, so no reviewer has ever seen a page move: `openContext` sets `reducedMotion: 'reduce'` (capture.ts:1094, again at :1123 for the sheets) and the landing rubric gives Motion 5 of 100 with "Stills show no motion: both items together are 3" (rubric-landing.md:65-66). The owner, 2026-12-14: "Missing animations and the rich experience SaaS landing pages usually have." The only motion evidence today is `apps/marketing/scripts/motion-strip.mjs`, a one-off that seeks the hero's CSS animations at 7 times and shoots only the hero window. rock-lay-rules gives Motion 15 points and needs recorded frames as the evidence, so `shot` has to take them.
