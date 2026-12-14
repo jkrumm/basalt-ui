@@ -1,0 +1,5 @@
+kind: Added
+body: '`SiteTrace` from `basalt-ui/static`: a static waterfall of an agent run, with a bar on the time axis and the duration for every step, nested steps indented and failed ones in the bad tone.'
+time: 2026-12-14T19:05:03.456032+01:00
+custom:
+    Issues: "7181"
