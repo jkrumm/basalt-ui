@@ -349,7 +349,7 @@ describe('Tree keys and menus', () => {
     page?: boolean
   }): ReactElement {
     return (
-      <Tree
+      <Tree<N>
         label="Notes"
         header={false}
         items={NODES}
