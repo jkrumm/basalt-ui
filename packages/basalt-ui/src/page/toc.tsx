@@ -216,7 +216,7 @@ export function Toc({
       aria-label={heading}
       className={cn('flex flex-col gap-2', className)}
     >
-      <div className="font-mono text-micro tracking-wider text-faint uppercase">{heading}</div>
+      <div className="text-sm font-medium text-muted-foreground">{heading}</div>
       <ul className="flex flex-col border-l border-border">
         {resolvedItems.map((item) => (
           <li key={item.id}>

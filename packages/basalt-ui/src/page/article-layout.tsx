@@ -77,7 +77,7 @@ function NavCell({
   return renderLink(
     target,
     <span className={cn('group flex flex-col gap-1', side === 'next' && 'items-end text-right')}>
-      <span className="font-mono text-micro tracking-wider text-faint uppercase">{label}</span>
+      <span className="text-sm font-medium text-muted-foreground">{label}</span>
       <span className="flex items-center gap-1.5 font-head text-md font-medium text-foreground group-hover:text-brand">
         {side === 'prev' && <span aria-hidden="true">←</span>}
         <span>{target.label}</span>
@@ -171,7 +171,7 @@ export function ArticleLayout({
                 <p className="text-base text-muted-foreground">{meta.description}</p>
               )}
               {hasMetaRow && (
-                <div className="flex items-center gap-2 font-mono text-micro tracking-wider text-faint uppercase">
+                <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                   {meta.date !== undefined && <span>{formatArticleDate(meta.date, locale)}</span>}
                   {meta.date !== undefined && meta.readingTime !== undefined && (
                     <span aria-hidden="true">·</span>

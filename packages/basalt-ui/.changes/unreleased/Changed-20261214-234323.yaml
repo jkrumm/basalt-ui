@@ -1,0 +1,5 @@
+kind: Changed
+body: The article meta line, the previous and next labels, the table of contents heading and the Starlight sidebar group and table of contents headings read as sentence-case medium muted text, no longer as mono capitals with widened letters.
+time: 2026-12-14T23:43:23.573273+01:00
+custom:
+    Issues: "7212"
