@@ -1,0 +1,6163 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-14T21:22:45.976Z",
+  "base": "https://basalt-ui.com",
+  "routes": [
+    "/"
+  ],
+  "viewports": [
+    "1800x1200",
+    "390x844"
+  ],
+  "schemes": [
+    "light",
+    "dark"
+  ],
+  "states": [
+    "rest"
+  ],
+  "rubric": "content",
+  "anchors": [
+    {
+      "route": "/",
+      "name": "section-1",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 894.77
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        18,
+        52
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.036,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.hidden > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.hidden > div.flex > a.focus-ring",
+          "parent": null,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.min-w-0 > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.min-w-0 > figure.group/code > div.px-4 > button.focus-ring",
+          "parent": 2,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip > div.@container > div.grid > div.@container > div.flex > div.flex > p.animate-enter-item > span.inline-flex",
+          "parent": 4,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip > div.@container > div.grid > div.@container > div.flex > div.flex > p.animate-enter-item > span.inline-flex",
+          "parent": 4,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip > div.@container > div.grid > a.focus-ring",
+          "parent": 4,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip > div.@container > div.grid > a.focus-ring > div.hidden > div.@container > picture.block > img.h-auto",
+          "parent": 7,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__section-1-33f3c6__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-facts-1",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 78
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 24
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        13,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.077,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [],
+      "sheets": [
+        "png/root-42099b__site-facts-1-ced33f__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-2",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 810
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.079,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.grid > div.flex > span.inline-flex",
+          "parent": null,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > span.inline-flex",
+          "parent": null,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__section-2-f51a44__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-split-1",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 570
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 64,
+        "column": 64
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.112,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.flex > div.flex > a.focus-ring",
+          "parent": null,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > div.@container",
+          "parent": 1,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 1,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 1,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex",
+          "parent": 1,
+          "radius": 0,
+          "padding": {
+            "top": 20,
+            "right": 20,
+            "bottom": 20,
+            "left": 20
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 5,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex",
+          "parent": 1,
+          "radius": 0,
+          "padding": {
+            "top": 20,
+            "right": 20,
+            "bottom": 20,
+            "left": 20
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 7,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex",
+          "parent": 1,
+          "radius": 0,
+          "padding": {
+            "top": 20,
+            "right": 20,
+            "bottom": 20,
+            "left": 20
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 9,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 9,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 9,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 9,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__site-split-1-da91bc__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-split-2",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 530
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 64,
+        "column": 64
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.136,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > thead.[&_th]:sticky > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 12,
+            "bottom": 0,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > thead.[&_th]:sticky > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 12,
+            "bottom": 0,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > thead.[&_th]:sticky > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__site-split-2-0bcefb__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-3",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 849
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.086,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.flex > div.grid > div.overflow-clip",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.grid > div.overflow-clip > div.@container",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.grid > div.overflow-clip",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.grid > div.overflow-clip > div.@container",
+          "parent": 2,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__section-3-d30568__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-bento-1",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 1408.94
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        16,
+        18,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.04,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.grid > article.flex",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex > div.flex > div.@container > div.hidden > div.@container > picture.block > img.h-auto",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex > div.flex > div.@container > picture.block > img.h-auto",
+          "parent": 2,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex > div.flex > div.@container > picture.block > img.h-auto",
+          "parent": 4,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex > div.flex > div.@container > div.hidden > div.@container > picture.block > img.h-auto",
+          "parent": 6,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__site-bento-1-b95ab5__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-4",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 284
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        13,
+        16,
+        18,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.225,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [],
+      "sheets": [
+        "png/root-42099b__section-4-562f24__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-question-list-1",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 471
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 64,
+        "column": 64
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        16,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.136,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.site-question-items",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__site-question-list-1-6ee58d__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-5",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 372
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.089,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.flex > div.min-w-0 > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.min-w-0 > figure.group/code > div.px-4 > button.focus-ring",
+          "parent": 0,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.flex > a.focus-ring",
+          "parent": null,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__section-5-7c8b78__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-1",
+      "scheme": "light",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 1684.5
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        18,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.028,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.min-w-0 > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.min-w-0 > figure.group/code > div.px-4 > button.focus-ring",
+          "parent": 0,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.@wide:hidden > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.@wide:hidden > div.flex > figure.group/code > button.focus-ring",
+          "parent": 2,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.@wide:hidden > div.flex > a.focus-ring",
+          "parent": null,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip > div.@container > div.grid > div.@container > div.flex > div.flex > p.animate-enter-item > span.inline-flex",
+          "parent": 5,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip > div.@container > div.grid > div.@container > div.flex > div.flex > p.animate-enter-item > span.inline-flex",
+          "parent": 5,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip > div.@container > div.grid > a.focus-ring",
+          "parent": 5,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip > div.@container > div.grid > a.focus-ring > div.@regular:hidden > div.@container > picture.block > img.h-auto",
+          "parent": 8,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__section-1-33f3c6__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-facts-1",
+      "scheme": "light",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 208
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 24
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        13,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.149,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [],
+      "sheets": [
+        "png/root-42099b__site-facts-1-ced33f__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-2",
+      "scheme": "light",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 1548
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.031,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.grid > div.flex > span.inline-flex",
+          "parent": null,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > figure.group/code > button.focus-ring",
+          "parent": 1,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > span.inline-flex",
+          "parent": null,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > figure.group/code > button.focus-ring",
+          "parent": 4,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "control": true
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__section-2-f51a44__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-split-1",
+      "scheme": "light",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 1028
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.047,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.flex > div.flex > a.focus-ring",
+          "parent": null,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > div.@container",
+          "parent": 1,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 1,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 1,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex",
+          "parent": 1,
+          "radius": 0,
+          "padding": {
+            "top": 16,
+            "right": 16,
+            "bottom": 16,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 5,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex",
+          "parent": 1,
+          "radius": 0,
+          "padding": {
+            "top": 16,
+            "right": 16,
+            "bottom": 16,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 7,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex",
+          "parent": 1,
+          "radius": 0,
+          "padding": {
+            "top": 16,
+            "right": 16,
+            "bottom": 16,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 9,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 9,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 9,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 9,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__site-split-1-da91bc__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-split-2",
+      "scheme": "light",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 1098
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.051,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > figure.group/code > button.focus-ring",
+          "parent": 0,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > thead.[&_th]:sticky > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 12,
+            "bottom": 0,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > thead.[&_th]:sticky > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 12,
+            "bottom": 0,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > thead.[&_th]:sticky > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__site-split-2-0bcefb__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-3",
+      "scheme": "light",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 1288.5
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.044,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.flex > div.grid > div.overflow-clip",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.grid > div.overflow-clip > div.@container",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.grid > div.overflow-clip",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.grid > div.overflow-clip > div.@container",
+          "parent": 2,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__section-3-d30568__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-bento-1",
+      "scheme": "light",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 2415.44
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        16,
+        18,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.02,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.grid > article.flex",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex > div.flex > div.@container > div.@regular:hidden > div.@container > picture.block > img.h-auto",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex > div.flex > div.@container > picture.block > img.h-auto",
+          "parent": 2,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex > div.flex > div.@container > picture.block > img.h-auto",
+          "parent": 4,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex > div.flex > div.@container > div.@regular:hidden > div.@container > picture.block > img.h-auto",
+          "parent": 6,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__site-bento-1-b95ab5__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-4",
+      "scheme": "light",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 468
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        13,
+        16,
+        18,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.137,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [],
+      "sheets": [
+        "png/root-42099b__section-4-562f24__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-question-list-1",
+      "scheme": "light",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 531
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        16,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.09,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.site-question-items",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__site-question-list-1-6ee58d__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-5",
+      "scheme": "light",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 528
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.063,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.flex > div.min-w-0 > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.min-w-0 > figure.group/code > div.px-4 > button.focus-ring",
+          "parent": 0,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.flex > figure.group/code > button.focus-ring",
+          "parent": 2,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.flex > a.focus-ring",
+          "parent": null,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__section-5-7c8b78__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-1",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 894.77
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        18,
+        52
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.036,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.hidden > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.hidden > div.flex > a.focus-ring",
+          "parent": null,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.min-w-0 > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.min-w-0 > figure.group/code > div.px-4 > button.focus-ring",
+          "parent": 2,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip > div.@container > div.grid > div.@container > div.flex > div.flex > p.animate-enter-item > span.inline-flex",
+          "parent": 4,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip > div.@container > div.grid > div.@container > div.flex > div.flex > p.animate-enter-item > span.inline-flex",
+          "parent": 4,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip > div.@container > div.grid > a.focus-ring",
+          "parent": 4,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip > div.@container > div.grid > a.focus-ring > div.hidden > div.@container > picture.hidden > img.h-auto",
+          "parent": 7,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__section-1-33f3c6__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-facts-1",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 78
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 24
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        13,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.077,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [],
+      "sheets": [
+        "png/root-42099b__site-facts-1-ced33f__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-2",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 810
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.079,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.grid > div.flex > span.inline-flex",
+          "parent": null,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > span.inline-flex",
+          "parent": null,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__section-2-f51a44__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-split-1",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 570
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 64,
+        "column": 64
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.112,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.flex > div.flex > a.focus-ring",
+          "parent": null,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > div.@container",
+          "parent": 1,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 1,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 1,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex",
+          "parent": 1,
+          "radius": 0,
+          "padding": {
+            "top": 20,
+            "right": 20,
+            "bottom": 20,
+            "left": 20
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 5,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex",
+          "parent": 1,
+          "radius": 0,
+          "padding": {
+            "top": 20,
+            "right": 20,
+            "bottom": 20,
+            "left": 20
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 7,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex",
+          "parent": 1,
+          "radius": 0,
+          "padding": {
+            "top": 20,
+            "right": 20,
+            "bottom": 20,
+            "left": 20
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 9,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 9,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 9,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 9,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__site-split-1-da91bc__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-split-2",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 530
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 64,
+        "column": 64
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.136,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > thead.[&_th]:sticky > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 12,
+            "bottom": 0,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > thead.[&_th]:sticky > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 12,
+            "bottom": 0,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > thead.[&_th]:sticky > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__site-split-2-0bcefb__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-3",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 849
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.086,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.flex > div.grid > div.overflow-clip",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.grid > div.overflow-clip > div.@container",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.grid > div.overflow-clip",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.grid > div.overflow-clip > div.@container",
+          "parent": 2,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__section-3-d30568__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-bento-1",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 1408.94
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        16,
+        18,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.04,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.grid > article.flex",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex > div.flex > div.@container > div.hidden > div.@container > picture.hidden > img.h-auto",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex > div.flex > div.@container > picture.hidden > img.h-auto",
+          "parent": 2,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex > div.flex > div.@container > picture.hidden > img.h-auto",
+          "parent": 4,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex > div.flex > div.@container > div.hidden > div.@container > picture.hidden > img.h-auto",
+          "parent": 6,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__site-bento-1-b95ab5__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-4",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 284
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        13,
+        16,
+        18,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.225,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [],
+      "sheets": [
+        "png/root-42099b__section-4-562f24__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-question-list-1",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 471
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 64,
+        "column": 64
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        16,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.136,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.site-question-items",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__site-question-list-1-6ee58d__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-5",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "box": {
+        "width": 1800,
+        "height": 372
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.089,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.flex > div.min-w-0 > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.min-w-0 > figure.group/code > div.px-4 > button.focus-ring",
+          "parent": 0,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.flex > a.focus-ring",
+          "parent": null,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__section-5-7c8b78__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-1",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 1684.5
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        18,
+        30
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.028,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.min-w-0 > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.min-w-0 > figure.group/code > div.px-4 > button.focus-ring",
+          "parent": 0,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.@wide:hidden > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.@wide:hidden > div.flex > figure.group/code > button.focus-ring",
+          "parent": 2,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > div.@wide:hidden > div.flex > a.focus-ring",
+          "parent": null,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip > div.@container > div.grid > div.@container > div.flex > div.flex > p.animate-enter-item > span.inline-flex",
+          "parent": 5,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip > div.@container > div.grid > div.@container > div.flex > div.flex > p.animate-enter-item > span.inline-flex",
+          "parent": 5,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip > div.@container > div.grid > a.focus-ring",
+          "parent": 5,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.overflow-clip > div.@container > div.grid > a.focus-ring > div.@regular:hidden > div.@container > picture.hidden > img.h-auto",
+          "parent": 8,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__section-1-33f3c6__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-facts-1",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 208
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 24
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        13,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.149,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [],
+      "sheets": [
+        "png/root-42099b__site-facts-1-ced33f__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-2",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 1548
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.031,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.grid > div.flex > span.inline-flex",
+          "parent": null,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > figure.group/code > button.focus-ring",
+          "parent": 1,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > span.inline-flex",
+          "parent": null,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > div.flex > figure.group/code > button.focus-ring",
+          "parent": 4,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "control": true
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__section-2-f51a44__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-split-1",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 1028
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.047,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.flex > div.flex > a.focus-ring",
+          "parent": null,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > div.@container",
+          "parent": 1,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 1,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 1,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex",
+          "parent": 1,
+          "radius": 0,
+          "padding": {
+            "top": 16,
+            "right": 16,
+            "bottom": 16,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 5,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex",
+          "parent": 1,
+          "radius": 0,
+          "padding": {
+            "top": 16,
+            "right": 16,
+            "bottom": 16,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 7,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex",
+          "parent": 1,
+          "radius": 0,
+          "padding": {
+            "top": 16,
+            "right": 16,
+            "bottom": 16,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 9,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 9,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 9,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.overflow-clip > ul.flex > li.flex > p.flex > span.inline-flex",
+          "parent": 9,
+          "radius": 5,
+          "padding": {
+            "top": 0,
+            "right": 6,
+            "bottom": 0,
+            "left": 6
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__site-split-1-da91bc__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-split-2",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 1098
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.051,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > figure.group/code > button.focus-ring",
+          "parent": 0,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > thead.[&_th]:sticky > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 12,
+            "bottom": 0,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > thead.[&_th]:sticky > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 12,
+            "bottom": 0,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > thead.[&_th]:sticky > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > th.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 16
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 12,
+            "bottom": 8,
+            "left": 12
+          }
+        },
+        {
+          "path": "div.mx-auto > div.min-w-0 > div.flex > div.overflow-x-auto > table.w-full > tbody.[&_tr:last-child>*]:border-b-0 > tr.h-(--basalt-table-row-h) > td.border-b",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 8,
+            "right": 16,
+            "bottom": 8,
+            "left": 12
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__site-split-2-0bcefb__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-3",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 1288.5
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.044,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.flex > div.grid > div.overflow-clip",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.grid > div.overflow-clip > div.@container",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.grid > div.overflow-clip",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.grid > div.overflow-clip > div.@container",
+          "parent": 2,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__section-3-d30568__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-bento-1",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 2415.44
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        16,
+        18,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.02,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.grid > article.flex",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex > div.flex > div.@container > div.@regular:hidden > div.@container > picture.hidden > img.h-auto",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex > div.flex > div.@container > picture.hidden > img.h-auto",
+          "parent": 2,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex > div.flex > div.@container > picture.hidden > img.h-auto",
+          "parent": 4,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex",
+          "parent": null,
+          "radius": 14,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.grid > article.flex > div.flex > div.@container > div.@regular:hidden > div.@container > picture.hidden > img.h-auto",
+          "parent": 6,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__site-bento-1-b95ab5__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-4",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 468
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        13,
+        16,
+        18,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.137,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [],
+      "sheets": [
+        "png/root-42099b__section-4-562f24__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "site-question-list-1",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 531
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        16,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.09,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.site-question-items",
+          "parent": null,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.site-question-items > details",
+          "parent": 0,
+          "radius": 0,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__site-question-list-1-6ee58d__sheet-1.png"
+      ]
+    },
+    {
+      "route": "/",
+      "name": "section-5",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "box": {
+        "width": 390,
+        "height": 528
+      },
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gap": {
+        "row": 32,
+        "column": 32
+      },
+      "borderWidth": 0,
+      "fontSizes": [
+        12,
+        13,
+        16,
+        24
+      ],
+      "figureSizes": [],
+      "emptyRatio": 0.063,
+      "small": [],
+      "overlaps": [],
+      "hiddenColumns": [],
+      "cardLeftColumns": [],
+      "emptyAtRest": [],
+      "radius": 0,
+      "nested": [
+        {
+          "path": "div.mx-auto > div.flex > div.min-w-0 > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.min-w-0 > figure.group/code > div.px-4 > button.focus-ring",
+          "parent": 0,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.flex > figure.group/code",
+          "parent": null,
+          "radius": 10,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.flex > figure.group/code > button.focus-ring",
+          "parent": 2,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "control": true
+        },
+        {
+          "path": "div.mx-auto > div.flex > div.flex > a.focus-ring",
+          "parent": null,
+          "radius": 8,
+          "padding": {
+            "top": 0,
+            "right": 16,
+            "bottom": 0,
+            "left": 16
+          },
+          "control": true
+        }
+      ],
+      "sheets": [
+        "png/root-42099b__section-5-7c8b78__sheet-1.png"
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "route": "/",
+      "name": "_page",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b___page-8b9a99__light__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-1",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__section-1-33f3c6__light__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-facts-1",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__site-facts-1-ced33f__light__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-2",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__section-2-f51a44__light__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-split-1",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__site-split-1-da91bc__light__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-split-2",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__site-split-2-0bcefb__light__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-3",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__section-3-d30568__light__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-bento-1",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__site-bento-1-b95ab5__light__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-4",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__section-4-562f24__light__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-question-list-1",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__site-question-list-1-6ee58d__light__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-5",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__section-5-7c8b78__light__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "_page",
+      "scheme": "light",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b___page-8b9a99__light__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-1",
+      "scheme": "light",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__section-1-33f3c6__light__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-facts-1",
+      "scheme": "light",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__site-facts-1-ced33f__light__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-2",
+      "scheme": "light",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__section-2-f51a44__light__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-split-1",
+      "scheme": "light",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__site-split-1-da91bc__light__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-split-2",
+      "scheme": "light",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__site-split-2-0bcefb__light__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-3",
+      "scheme": "light",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__section-3-d30568__light__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-bento-1",
+      "scheme": "light",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__site-bento-1-b95ab5__light__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-4",
+      "scheme": "light",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__section-4-562f24__light__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-question-list-1",
+      "scheme": "light",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__site-question-list-1-6ee58d__light__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-5",
+      "scheme": "light",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__section-5-7c8b78__light__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "_fold",
+      "scheme": "light",
+      "viewport": "1440x900",
+      "state": "rest",
+      "file": "png/root-42099b___fold-34ba80__light__1440x900__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "_fold",
+      "scheme": "light",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b___fold-34ba80__light__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "_page",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b___page-8b9a99__dark__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-1",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__section-1-33f3c6__dark__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-facts-1",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__site-facts-1-ced33f__dark__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-2",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__section-2-f51a44__dark__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-split-1",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__site-split-1-da91bc__dark__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-split-2",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__site-split-2-0bcefb__dark__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-3",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__section-3-d30568__dark__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-bento-1",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__site-bento-1-b95ab5__dark__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-4",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__section-4-562f24__dark__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-question-list-1",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__site-question-list-1-6ee58d__dark__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-5",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "state": "rest",
+      "file": "png/root-42099b__section-5-7c8b78__dark__1800x1200__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "_page",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b___page-8b9a99__dark__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-1",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__section-1-33f3c6__dark__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-facts-1",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__site-facts-1-ced33f__dark__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-2",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__section-2-f51a44__dark__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-split-1",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__site-split-1-da91bc__dark__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-split-2",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__site-split-2-0bcefb__dark__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-3",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__section-3-d30568__dark__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-bento-1",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__site-bento-1-b95ab5__dark__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-4",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__section-4-562f24__dark__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "site-question-list-1",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__site-question-list-1-6ee58d__dark__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "section-5",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b__section-5-7c8b78__dark__390x844__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "_fold",
+      "scheme": "dark",
+      "viewport": "1440x900",
+      "state": "rest",
+      "file": "png/root-42099b___fold-34ba80__dark__1440x900__rest.png",
+      "status": "ok"
+    },
+    {
+      "route": "/",
+      "name": "_fold",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "state": "rest",
+      "file": "png/root-42099b___fold-34ba80__dark__390x844__rest.png",
+      "status": "ok"
+    }
+  ],
+  "scale": [
+    {
+      "route": "/",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "spacing": {
+        "1": 4,
+        "2": 8,
+        "3": 12,
+        "4": 16,
+        "5": 20,
+        "6": 24,
+        "7": 28,
+        "8": 32,
+        "9": 36,
+        "10": 40,
+        "11": 44,
+        "12": 48,
+        "13": 52,
+        "14": 56,
+        "15": 60,
+        "16": 64,
+        "17": 68,
+        "18": 72,
+        "19": 76,
+        "20": 80,
+        "21": 84,
+        "22": 88,
+        "23": 92,
+        "24": 96,
+        "0.5": 2,
+        "1.5": 6,
+        "2.5": 10,
+        "3.5": 14
+      },
+      "radius": {
+        "radius-card": 14,
+        "radius-inset": 10,
+        "radius-ctrl": 8,
+        "basalt-radius-card": 14,
+        "basalt-radius-inset": 10,
+        "basalt-radius-ctrl": 8,
+        "basalt-radius-chip": 5
+      },
+      "fontSizes": {
+        "basalt-text-micro": 11,
+        "basalt-text-xs": 12,
+        "basalt-text-sm": 13,
+        "basalt-text-md": 15,
+        "basalt-text-base": 16,
+        "basalt-text-lg": 18,
+        "basalt-text-display": 30
+      }
+    },
+    {
+      "route": "/",
+      "scheme": "light",
+      "viewport": "390x844",
+      "spacing": {
+        "1": 4,
+        "2": 8,
+        "3": 12,
+        "4": 16,
+        "5": 20,
+        "6": 24,
+        "7": 28,
+        "8": 32,
+        "9": 36,
+        "10": 40,
+        "11": 44,
+        "12": 48,
+        "13": 52,
+        "14": 56,
+        "15": 60,
+        "16": 64,
+        "17": 68,
+        "18": 72,
+        "19": 76,
+        "20": 80,
+        "21": 84,
+        "22": 88,
+        "23": 92,
+        "24": 96,
+        "0.5": 2,
+        "1.5": 6,
+        "2.5": 10,
+        "3.5": 14
+      },
+      "radius": {
+        "radius-card": 14,
+        "radius-inset": 10,
+        "radius-ctrl": 8,
+        "basalt-radius-card": 14,
+        "basalt-radius-inset": 10,
+        "basalt-radius-ctrl": 8,
+        "basalt-radius-chip": 5
+      },
+      "fontSizes": {
+        "basalt-text-micro": 11,
+        "basalt-text-xs": 12,
+        "basalt-text-sm": 13,
+        "basalt-text-md": 15,
+        "basalt-text-base": 16,
+        "basalt-text-lg": 18,
+        "basalt-text-display": 30
+      }
+    },
+    {
+      "route": "/",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "spacing": {
+        "1": 4,
+        "2": 8,
+        "3": 12,
+        "4": 16,
+        "5": 20,
+        "6": 24,
+        "7": 28,
+        "8": 32,
+        "9": 36,
+        "10": 40,
+        "11": 44,
+        "12": 48,
+        "13": 52,
+        "14": 56,
+        "15": 60,
+        "16": 64,
+        "17": 68,
+        "18": 72,
+        "19": 76,
+        "20": 80,
+        "21": 84,
+        "22": 88,
+        "23": 92,
+        "24": 96,
+        "0.5": 2,
+        "1.5": 6,
+        "2.5": 10,
+        "3.5": 14
+      },
+      "radius": {
+        "radius-card": 14,
+        "radius-inset": 10,
+        "radius-ctrl": 8,
+        "basalt-radius-card": 14,
+        "basalt-radius-inset": 10,
+        "basalt-radius-ctrl": 8,
+        "basalt-radius-chip": 5
+      },
+      "fontSizes": {
+        "basalt-text-micro": 11,
+        "basalt-text-xs": 12,
+        "basalt-text-sm": 13,
+        "basalt-text-md": 15,
+        "basalt-text-base": 16,
+        "basalt-text-lg": 18,
+        "basalt-text-display": 30
+      }
+    },
+    {
+      "route": "/",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "spacing": {
+        "1": 4,
+        "2": 8,
+        "3": 12,
+        "4": 16,
+        "5": 20,
+        "6": 24,
+        "7": 28,
+        "8": 32,
+        "9": 36,
+        "10": 40,
+        "11": 44,
+        "12": 48,
+        "13": 52,
+        "14": 56,
+        "15": 60,
+        "16": 64,
+        "17": 68,
+        "18": 72,
+        "19": 76,
+        "20": 80,
+        "21": 84,
+        "22": 88,
+        "23": 92,
+        "24": 96,
+        "0.5": 2,
+        "1.5": 6,
+        "2.5": 10,
+        "3.5": 14
+      },
+      "radius": {
+        "radius-card": 14,
+        "radius-inset": 10,
+        "radius-ctrl": 8,
+        "basalt-radius-card": 14,
+        "basalt-radius-inset": 10,
+        "basalt-radius-ctrl": 8,
+        "basalt-radius-chip": 5
+      },
+      "fontSizes": {
+        "basalt-text-micro": 11,
+        "basalt-text-xs": 12,
+        "basalt-text-sm": 13,
+        "basalt-text-md": 15,
+        "basalt-text-base": 16,
+        "basalt-text-lg": 18,
+        "basalt-text-display": 30
+      }
+    }
+  ],
+  "pages": [
+    {
+      "route": "/",
+      "scheme": "light",
+      "viewport": "1800x1200",
+      "overflowX": 0,
+      "words": {
+        "page": 581,
+        "headingWords": 108,
+        "screens": [
+          30,
+          91,
+          65,
+          222,
+          19,
+          36,
+          85,
+          33,
+          0
+        ],
+        "maxWindow": {
+          "top": 2200,
+          "words": 233
+        },
+        "sections": [
+          {
+            "anchor": "section-1",
+            "words": 30,
+            "headingWords": 9,
+            "height": 895,
+            "h2px": null,
+            "pictureArea": 767362,
+            "textArea": 111445
+          },
+          {
+            "anchor": "site-facts-1",
+            "words": 32,
+            "headingWords": 0,
+            "height": 78,
+            "h2px": null,
+            "pictureArea": 0,
+            "textArea": 24949
+          },
+          {
+            "anchor": "section-2",
+            "words": 59,
+            "headingWords": 8,
+            "height": 810,
+            "h2px": 30,
+            "pictureArea": 556928,
+            "textArea": 67773
+          },
+          {
+            "anchor": "site-split-1",
+            "words": 65,
+            "headingWords": 6,
+            "height": 570,
+            "h2px": 30,
+            "pictureArea": 301147,
+            "textArea": 62573
+          },
+          {
+            "anchor": "site-split-2",
+            "words": 176,
+            "headingWords": 10,
+            "height": 530,
+            "h2px": 30,
+            "pictureArea": 43606,
+            "textArea": 135329
+          },
+          {
+            "anchor": "section-3",
+            "words": 50,
+            "headingWords": 8,
+            "height": 849,
+            "h2px": 30,
+            "pictureArea": 570304,
+            "textArea": 71819
+          },
+          {
+            "anchor": "site-bento-1",
+            "words": 51,
+            "headingWords": 36,
+            "height": 1409,
+            "h2px": 30,
+            "pictureArea": 1467006,
+            "textArea": 103891
+          },
+          {
+            "anchor": "section-4",
+            "words": 59,
+            "headingWords": 10,
+            "height": 284,
+            "h2px": 30,
+            "pictureArea": 0,
+            "textArea": 75426
+          },
+          {
+            "anchor": "site-question-list-1",
+            "words": 37,
+            "headingWords": 11,
+            "height": 471,
+            "h2px": 30,
+            "pictureArea": 0,
+            "textArea": 56444
+          },
+          {
+            "anchor": "section-5",
+            "words": 22,
+            "headingWords": 10,
+            "height": 372,
+            "h2px": 30,
+            "pictureArea": 135307,
+            "textArea": 47054
+          }
+        ],
+        "picture": {
+          "area": 3841659,
+          "textArea": 756702,
+          "ratio": 5.08
+        }
+      }
+    },
+    {
+      "route": "/",
+      "scheme": "light",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "words": {
+        "page": 581,
+        "headingWords": 108,
+        "screens": [
+          30,
+          0,
+          89,
+          2,
+          65,
+          126,
+          96,
+          19,
+          10,
+          17,
+          68,
+          55,
+          4,
+          0
+        ],
+        "maxWindow": {
+          "top": 5100,
+          "words": 162
+        },
+        "sections": [
+          {
+            "anchor": "section-1",
+            "words": 30,
+            "headingWords": 9,
+            "height": 1685,
+            "h2px": null,
+            "pictureArea": 465579,
+            "textArea": 55869
+          },
+          {
+            "anchor": "site-facts-1",
+            "words": 32,
+            "headingWords": 0,
+            "height": 208,
+            "h2px": null,
+            "pictureArea": 0,
+            "textArea": 24889
+          },
+          {
+            "anchor": "section-2",
+            "words": 59,
+            "headingWords": 8,
+            "height": 1548,
+            "h2px": 24,
+            "pictureArea": 406688,
+            "textArea": 58829
+          },
+          {
+            "anchor": "site-split-1",
+            "words": 65,
+            "headingWords": 6,
+            "height": 1028,
+            "h2px": 24,
+            "pictureArea": 199764,
+            "textArea": 55860
+          },
+          {
+            "anchor": "site-split-2",
+            "words": 176,
+            "headingWords": 10,
+            "height": 1098,
+            "h2px": 24,
+            "pictureArea": 30072,
+            "textArea": 125141
+          },
+          {
+            "anchor": "section-3",
+            "words": 50,
+            "headingWords": 8,
+            "height": 1289,
+            "h2px": 24,
+            "pictureArea": 313787,
+            "textArea": 62453
+          },
+          {
+            "anchor": "site-bento-1",
+            "words": 51,
+            "headingWords": 36,
+            "height": 2415,
+            "h2px": 24,
+            "pictureArea": 602671,
+            "textArea": 93937
+          },
+          {
+            "anchor": "section-4",
+            "words": 59,
+            "headingWords": 10,
+            "height": 468,
+            "h2px": 24,
+            "pictureArea": 0,
+            "textArea": 66030
+          },
+          {
+            "anchor": "site-question-list-1",
+            "words": 37,
+            "headingWords": 11,
+            "height": 531,
+            "h2px": 24,
+            "pictureArea": 0,
+            "textArea": 46471
+          },
+          {
+            "anchor": "section-5",
+            "words": 22,
+            "headingWords": 10,
+            "height": 528,
+            "h2px": 24,
+            "pictureArea": 103104,
+            "textArea": 36380
+          }
+        ],
+        "picture": {
+          "area": 2121665,
+          "textArea": 625859,
+          "ratio": 3.39
+        }
+      }
+    },
+    {
+      "route": "/",
+      "scheme": "dark",
+      "viewport": "1800x1200",
+      "overflowX": 0,
+      "words": {
+        "page": 581,
+        "headingWords": 108,
+        "screens": [
+          30,
+          91,
+          65,
+          222,
+          19,
+          36,
+          85,
+          33,
+          0
+        ],
+        "maxWindow": {
+          "top": 2200,
+          "words": 233
+        },
+        "sections": [
+          {
+            "anchor": "section-1",
+            "words": 30,
+            "headingWords": 9,
+            "height": 895,
+            "h2px": null,
+            "pictureArea": 767362,
+            "textArea": 111445
+          },
+          {
+            "anchor": "site-facts-1",
+            "words": 32,
+            "headingWords": 0,
+            "height": 78,
+            "h2px": null,
+            "pictureArea": 0,
+            "textArea": 24949
+          },
+          {
+            "anchor": "section-2",
+            "words": 59,
+            "headingWords": 8,
+            "height": 810,
+            "h2px": 30,
+            "pictureArea": 556928,
+            "textArea": 67773
+          },
+          {
+            "anchor": "site-split-1",
+            "words": 65,
+            "headingWords": 6,
+            "height": 570,
+            "h2px": 30,
+            "pictureArea": 301147,
+            "textArea": 62573
+          },
+          {
+            "anchor": "site-split-2",
+            "words": 176,
+            "headingWords": 10,
+            "height": 530,
+            "h2px": 30,
+            "pictureArea": 43606,
+            "textArea": 135329
+          },
+          {
+            "anchor": "section-3",
+            "words": 50,
+            "headingWords": 8,
+            "height": 849,
+            "h2px": 30,
+            "pictureArea": 570304,
+            "textArea": 71819
+          },
+          {
+            "anchor": "site-bento-1",
+            "words": 51,
+            "headingWords": 36,
+            "height": 1409,
+            "h2px": 30,
+            "pictureArea": 1467006,
+            "textArea": 103891
+          },
+          {
+            "anchor": "section-4",
+            "words": 59,
+            "headingWords": 10,
+            "height": 284,
+            "h2px": 30,
+            "pictureArea": 0,
+            "textArea": 75426
+          },
+          {
+            "anchor": "site-question-list-1",
+            "words": 37,
+            "headingWords": 11,
+            "height": 471,
+            "h2px": 30,
+            "pictureArea": 0,
+            "textArea": 56444
+          },
+          {
+            "anchor": "section-5",
+            "words": 22,
+            "headingWords": 10,
+            "height": 372,
+            "h2px": 30,
+            "pictureArea": 135307,
+            "textArea": 47054
+          }
+        ],
+        "picture": {
+          "area": 3841659,
+          "textArea": 756702,
+          "ratio": 5.08
+        }
+      }
+    },
+    {
+      "route": "/",
+      "scheme": "dark",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "words": {
+        "page": 581,
+        "headingWords": 108,
+        "screens": [
+          30,
+          0,
+          89,
+          2,
+          65,
+          126,
+          96,
+          19,
+          10,
+          17,
+          68,
+          55,
+          4,
+          0
+        ],
+        "maxWindow": {
+          "top": 5100,
+          "words": 162
+        },
+        "sections": [
+          {
+            "anchor": "section-1",
+            "words": 30,
+            "headingWords": 9,
+            "height": 1685,
+            "h2px": null,
+            "pictureArea": 465579,
+            "textArea": 55869
+          },
+          {
+            "anchor": "site-facts-1",
+            "words": 32,
+            "headingWords": 0,
+            "height": 208,
+            "h2px": null,
+            "pictureArea": 0,
+            "textArea": 24889
+          },
+          {
+            "anchor": "section-2",
+            "words": 59,
+            "headingWords": 8,
+            "height": 1548,
+            "h2px": 24,
+            "pictureArea": 406688,
+            "textArea": 58829
+          },
+          {
+            "anchor": "site-split-1",
+            "words": 65,
+            "headingWords": 6,
+            "height": 1028,
+            "h2px": 24,
+            "pictureArea": 199764,
+            "textArea": 55860
+          },
+          {
+            "anchor": "site-split-2",
+            "words": 176,
+            "headingWords": 10,
+            "height": 1098,
+            "h2px": 24,
+            "pictureArea": 30072,
+            "textArea": 125141
+          },
+          {
+            "anchor": "section-3",
+            "words": 50,
+            "headingWords": 8,
+            "height": 1289,
+            "h2px": 24,
+            "pictureArea": 313787,
+            "textArea": 62453
+          },
+          {
+            "anchor": "site-bento-1",
+            "words": 51,
+            "headingWords": 36,
+            "height": 2415,
+            "h2px": 24,
+            "pictureArea": 602671,
+            "textArea": 93937
+          },
+          {
+            "anchor": "section-4",
+            "words": 59,
+            "headingWords": 10,
+            "height": 468,
+            "h2px": 24,
+            "pictureArea": 0,
+            "textArea": 66030
+          },
+          {
+            "anchor": "site-question-list-1",
+            "words": 37,
+            "headingWords": 11,
+            "height": 531,
+            "h2px": 24,
+            "pictureArea": 0,
+            "textArea": 46471
+          },
+          {
+            "anchor": "section-5",
+            "words": 22,
+            "headingWords": 10,
+            "height": 528,
+            "h2px": 24,
+            "pictureArea": 103104,
+            "textArea": 36380
+          }
+        ],
+        "picture": {
+          "area": 2121665,
+          "textArea": 625859,
+          "ratio": 3.39
+        }
+      }
+    }
+  ],
+  "landing": [
+    "/"
+  ],
+  "film": [
+    {
+      "route": "/",
+      "frames": [
+        {
+          "kind": "time",
+          "at": 0,
+          "file": "film/root-42099b__t0000.png",
+          "hash": "fc40fa"
+        },
+        {
+          "kind": "time",
+          "at": 150,
+          "file": "film/root-42099b__t0150.png",
+          "hash": "491447"
+        },
+        {
+          "kind": "time",
+          "at": 300,
+          "file": "film/root-42099b__t0300.png",
+          "hash": "c415f5"
+        },
+        {
+          "kind": "time",
+          "at": 600,
+          "file": "film/root-42099b__t0600.png",
+          "hash": "10138b"
+        },
+        {
+          "kind": "time",
+          "at": 900,
+          "file": "film/root-42099b__t0900.png",
+          "hash": "10138b"
+        },
+        {
+          "kind": "time",
+          "at": 1500,
+          "file": "film/root-42099b__t1500.png",
+          "hash": "10138b"
+        },
+        {
+          "kind": "scroll",
+          "at": 450,
+          "file": "film/root-42099b__y0450a.png",
+          "hash": "f78464",
+          "fileB": "film/root-42099b__y0450b.png",
+          "hashB": "f78464",
+          "moved": false
+        },
+        {
+          "kind": "scroll",
+          "at": 900,
+          "file": "film/root-42099b__y0900a.png",
+          "hash": "be0f1f",
+          "fileB": "film/root-42099b__y0900b.png",
+          "hashB": "be0f1f",
+          "moved": false
+        },
+        {
+          "kind": "scroll",
+          "at": 1350,
+          "file": "film/root-42099b__y1350a.png",
+          "hash": "4401f6",
+          "fileB": "film/root-42099b__y1350b.png",
+          "hashB": "4401f6",
+          "moved": false
+        },
+        {
+          "kind": "scroll",
+          "at": 1800,
+          "file": "film/root-42099b__y1800a.png",
+          "hash": "9666e7",
+          "fileB": "film/root-42099b__y1800b.png",
+          "hashB": "9666e7",
+          "moved": false
+        }
+      ],
+      "animations": [
+        {
+          "name": "basalt-enter-item",
+          "kind": "css-animation",
+          "delay": 0,
+          "duration": 250
+        },
+        {
+          "name": "basalt-enter-item",
+          "kind": "css-animation",
+          "delay": 30,
+          "duration": 250
+        },
+        {
+          "name": "basalt-enter-item",
+          "kind": "css-animation",
+          "delay": 60,
+          "duration": 250
+        },
+        {
+          "name": "basalt-enter-item",
+          "kind": "css-animation",
+          "delay": 90,
+          "duration": 250
+        },
+        {
+          "name": "basalt-enter-item",
+          "kind": "css-animation",
+          "delay": 120,
+          "duration": 250
+        },
+        {
+          "name": "basalt-enter-item",
+          "kind": "css-animation",
+          "delay": 150,
+          "duration": 250
+        },
+        {
+          "name": "basalt-enter-item",
+          "kind": "css-animation",
+          "delay": 180,
+          "duration": 250
+        },
+        {
+          "name": "basalt-enter-item",
+          "kind": "css-animation",
+          "delay": 210,
+          "duration": 250
+        },
+        {
+          "name": "basalt-enter-item",
+          "kind": "css-animation",
+          "delay": 240,
+          "duration": 250
+        },
+        {
+          "name": "basalt-enter-item",
+          "kind": "css-animation",
+          "delay": 270,
+          "duration": 250
+        },
+        {
+          "name": "basalt-enter-item",
+          "kind": "css-animation",
+          "delay": 300,
+          "duration": 250
+        }
+      ],
+      "timeFramesDistinct": 4,
+      "scrollFramesMoved": 0,
+      "scrollLinkedMoved": 0
+    }
+  ]
+}
