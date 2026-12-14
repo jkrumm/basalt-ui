@@ -1,0 +1,5 @@
+{
+  "by": 380,
+  "consumer": "basalt-ui-obsidian hand-builds its vault nav because a Tree row cannot be a link (Issue 7077): itemHref renders the row's anchor through AppLink, and single selection's key overrides keep their keys so Enter follows it",
+  "repo": "basalt-ui-obsidian"
+}
