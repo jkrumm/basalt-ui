@@ -137,6 +137,14 @@ layout('owner review 2 rerun: chart hover chips and focus ring', () => {
     const page = await open()
     const svg = page.raw.locator('[data-testid="or-zero"] svg.ts-chart')
     await svg.scrollIntoViewIfNeeded()
+    const bars = await svg.evaluate((chart) =>
+      [...chart.querySelectorAll('rect[data-ts-key]')].map((rect) => ({
+        key: rect.getAttribute('data-ts-key') ?? '',
+        height: rect.getBoundingClientRect().height,
+      })),
+    )
+    expect(bars.filter((bar) => bar.key.startsWith('zero-ticks'))).toEqual([])
+    expect(bars.some((bar) => bar.key.startsWith('bars:') && bar.height === 0)).toBe(true)
     await svg.focus()
     const seen: string[] = []
     for (let step = 0; step < DAYS_IN_ZERO; step++) {
