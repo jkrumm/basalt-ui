@@ -44,8 +44,8 @@ describe('labelsToRemove', () => {
     expect(labelsToRemove(labels, 2)).toEqual(['w1', 'w2'])
   })
 
-  test('never removes keel, however old', () => {
-    expect(labelsToRemove([dated('keel', 1)], 1)).toEqual([])
+  test('never removes keel or bench, however old', () => {
+    expect(labelsToRemove([dated('keel', 1), dated('bench', 1)], 1)).toEqual([])
   })
 })
 
