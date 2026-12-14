@@ -2,6 +2,20 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.29.0](https://github.com/jkrumm/basalt-ui/compare/v3.28.0...v3.29.0) (2026-12-14)
+
+### Added
+
+* `basalt-ui/core/slug` exports `headingSlug` and `SlugTracker` from a React-free subpath, so the content surface and basalt-ui-obsidian share one heading-id rule without a copy. <!-- upstream: 7114 -->
+* persisted takes a legacy option: a value the app stored under its own raw key is read while basalt:<key> is absent, counts as set, and is removed by reset and clearOwner. <!-- upstream: 7115 -->
+* StepRail takes `day` to write each step's day before its time; the default output is unchanged. <!-- upstream: 7125 -->
+* `inAppHref(path)` brands a root-relative path for any link prop, so a package with no router can give `Tree` an `itemHref`. <!-- upstream: 7124 -->
+
+### Fixed
+
+* A mixed app and site workspace gets the site rows in one `migrate` run: it lists the rows of every profile the manifest declares, not only the `--profile` one. <!-- upstream: 7110 -->
+* basalt() and basaltAstro() add basalt-ui to resolve.dedupe, so a monorepo whose app and workspace packages installed it twice bundles one copy. <!-- upstream: 7123 -->
+* `Tree`: in single selection Enter and Space open and close a folder with no page, typeahead folds accents, and a node with no action draws no menu button. <!-- upstream: 7124 -->
 ## [3.28.0](https://github.com/jkrumm/basalt-ui/compare/v3.27.0...v3.28.0) (2026-12-14)
 
 ### Breaking

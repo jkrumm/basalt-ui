@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`Tree`: in single selection Enter and Space open and close a folder with no page, typeahead folds accents, and a node with no action draws no menu button.'
-time: 2026-12-14T11:30:27.782648+01:00
-custom:
-    Issues: "7124"

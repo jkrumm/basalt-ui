@@ -1,5 +1,0 @@
-kind: Added
-body: '`basalt-ui/core/slug` exports `headingSlug` and `SlugTracker` from a React-free subpath, so the content surface and basalt-ui-obsidian share one heading-id rule without a copy.'
-time: 2026-12-14T11:17:56.813219+01:00
-custom:
-    Issues: "7114"
