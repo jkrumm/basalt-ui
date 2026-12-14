@@ -1,0 +1,4 @@
+{
+  "by": 44,
+  "reason": "static.css sources every static part, so the SiteTrace utilities (two subgrid column templates, the bar offset and width, the narrow-container placement) land in every page sheet"
+}
