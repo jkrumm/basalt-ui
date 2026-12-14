@@ -2,7 +2,9 @@
  * The `tree` fixture: a `Tree` of a small repository (`?mode=big`: about 10,000 nodes) in a
  * 480 px frame, with rename, drag and Move to, delete, favorites, hidden nodes and icons on a prefs
  * store, and an app action (`Pin note`) after the built-ins. Probes: `tree-frame`, `tree-active`,
- * `tree-note`. `?mode=links` gives every row a page (`itemHref`, a `#` fragment). No shell.
+ * `tree-note`. `?mode=links` gives every row a page (`itemHref`, a `#` fragment). `?mode=reveal`
+ * and `?mode=free` open with an active file that two buttons move, in a tree that scrolls itself and
+ * in one as tall as its rows inside a scrolling host (`tree-host`). No shell.
  */
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
@@ -142,4 +144,40 @@ function App(): ReactElement {
   )
 }
 
-createRoot(document.getElementById('root')!).render(<App />)
+const dirs = Array.from({ length: 6 }, (_, a) => ({
+  id: `d${a}`,
+  name: `dir-${a}`,
+  children: Array.from({ length: 20 }, (_, b) => ({ id: `d${a}/${b}`, name: `f-${a}-${b}.ts` })),
+}))
+
+function Reveal({ free }: { free: boolean }): ReactElement {
+  const [active, setActive] = useState('d4/10')
+  const tree = (
+    <Tree
+      label="Files"
+      header={false}
+      items={dirs as readonly F[]}
+      itemLabel={(f) => f.name}
+      itemChildren={(f) => f.children}
+      defaultExpanded={dirs.map((d) => d.id)}
+      active={active}
+    />
+  )
+  return (
+    <main className="min-h-screen bg-background p-4 text-foreground">
+      <button type="button" onClick={() => setActive('d1/3')}>
+        up
+      </button>
+      <button type="button" onClick={() => setActive('d5/15')}>
+        down
+      </button>
+      <div data-testid="tree-host" className={free ? 'h-120 w-80 overflow-auto' : 'h-120 w-80'}>
+        {free ? <div>{tree}</div> : tree}
+      </div>
+    </main>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(
+  mode === 'reveal' || mode === 'free' ? <Reveal free={mode === 'free'} /> : <App />,
+)

@@ -403,3 +403,46 @@ describe('Tree keys and menus', () => {
     expect(screen.queryAllByRole('button', { name: /Actions for/ })).toHaveLength(2)
   })
 })
+
+describe('Tree with an active node', () => {
+  const stops = (): string[] =>
+    [...document.querySelectorAll('[role="treeitem"][tabindex="0"]')].map(
+      (el) => el.getAttribute('aria-label') ?? '',
+    )
+  const view = (active?: string): ReactElement => (
+    <Tree
+      label="Files"
+      items={FILES}
+      itemLabel={(f) => f.name}
+      itemChildren={(f) => f.children}
+      defaultExpanded={['src']}
+      active={active}
+    />
+  )
+
+  test('the active row holds the Tab stop until a row is focused', () => {
+    const { rerender } = render(view('readme'))
+    expect(stops()).toEqual(['README.md'])
+    rerender(view('index'))
+    expect(stops()).toEqual(['index.ts'])
+    act(() => itemOf('src').focus())
+    expect(stops()).toEqual(['src'])
+    rerender(view('readme'))
+    expect(stops()).toEqual(['src'])
+  })
+
+  test('the keys start at the active row', async () => {
+    render(view('index'))
+    await act(async () => {
+      fireEvent.keyDown(itemOf('index.ts'), { key: 'ArrowDown', code: 'ArrowDown' })
+    })
+    expect(stops()).toEqual(['README.md'])
+  })
+
+  test('an active node in a closed folder or none leaves the stop on the first row', () => {
+    const { rerender } = render(view('button'))
+    expect(stops()).toEqual(['src'])
+    rerender(view())
+    expect(stops()).toEqual(['src'])
+  })
+})

@@ -1,0 +1,5 @@
+kind: Changed
+body: 'Tree: the `active` row holds the Tab stop until a row is focused, and is scrolled into view when `active` changes, in the tree''s own scroller and the host''s.'
+time: 2026-12-14T13:56:59.77679+01:00
+custom:
+    Issues: "7158"
