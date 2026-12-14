@@ -1,4 +1,4 @@
-title: "SiteAgentRun: a static transcript of an agent run, user and agent messages with tool calls, their results and durations, with no client script"
+title: 'SiteAgentRun: a static transcript of an agent run, user and agent messages with tool calls, their results and durations, with no client script'
 kind: feature
 seat:
   role: lead
@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 prio: 20
 after: [rock-part-agent-b]
+issue: 7226
+outcome: done
 facts:
   why: |-
     Agent-run renderings as parts (the owner, 2026-12-14): a run transcript is the third of the three named renderings. `SiteTranscript` is a terminal (a command, its lines, an exit chip; the types are transcript.tsx:19-45), not a conversation with tool calls. Same registration files as rows rock-part-agent and rock-part-agent-b, so it runs after them.
