@@ -98,12 +98,13 @@ const open = async (
     accent,
     body = BODY,
     script = false,
-  }: { accent?: string | undefined; body?: string; script?: boolean } = {},
+    lateSheet = false,
+  }: { accent?: string | undefined; body?: string; script?: boolean; lateSheet?: boolean } = {},
 ) => {
   const page = await openDocument(
     `<!doctype html><html lang="en"${theme ? ` data-theme="${theme}"` : ''}${accent ? ` data-accent="${accent}"` : ''}><head><meta charset="utf-8" />` +
       '<meta name="viewport" content="width=device-width, initial-scale=1" /><title>static-picture</title>' +
-      `<style>${css}</style>${script ? `<script>${siteScript({}, ['picture'])}</script>` : ''}</head><body>${body}</body></html>`,
+      `${script ? `<script>${siteScript({}, ['picture'])}</script>` : ''}${lateSheet ? '<link rel="stylesheet" href="/late.css" />' : `<style>${css}</style>`}</head><body>${body}</body></html>`,
     viewport,
   )
   // the harness has already loaded the page under its own scheme: leave it, so that a late request of
@@ -115,6 +116,11 @@ const open = async (
   await page.raw.route('**/shot/*', async (route) => {
     asked.push(new URL(route.request().url()).pathname.slice('/shot/'.length))
     await route.fulfill({ contentType: 'image/svg+xml', body: SVG })
+  })
+  // a stylesheet that applies after the body is parsed, as one linked behind the script does
+  await page.raw.route('**/late.css', async (route) => {
+    await Bun.sleep(200)
+    await route.fulfill({ contentType: 'text/css', body: css })
   })
   await page.raw.goto(url, { waitUntil: 'networkidle' })
   return { page, asked }
@@ -222,6 +228,18 @@ layout('SitePicture', () => {
     await page.raw.evaluate((html) => {
       document.body.innerHTML = html
     }, below('eager'))
+    await page.raw.waitForFunction(() =>
+      [...document.images].some((node) => node.complete && node.naturalWidth > 0),
+    )
+    expect(asked).toEqual(['dark.svg'])
+  })
+
+  test('an eager picture whose stylesheet applies late still fetches the shown file alone', async () => {
+    const { page, asked } = await open('dark', 'light', DESKTOP_1440, {
+      body: below('eager'),
+      script: true,
+      lateSheet: true,
+    })
     await page.raw.waitForFunction(() =>
       [...document.images].some((node) => node.complete && node.naturalWidth > 0),
     )
