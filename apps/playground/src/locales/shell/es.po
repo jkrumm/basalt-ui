@@ -23,10 +23,6 @@ msgstr "Resumen (ciclo dogfood 5)"
 msgid "Mentions"
 msgstr "Menciones"
 
-#: src/demo/nav-model.tsx
-msgid "Tree"
-msgstr "Árbol"
-
 #: src/demo/kit-projects.ts
 msgid "Other"
 msgstr "Otros"
@@ -125,10 +121,6 @@ msgstr "Incidencias"
 #: src/routes/settings.tsx
 msgid "Search settings"
 msgstr "Buscar ajustes"
-
-#: src/demo/nav-model.tsx
-msgid "Notes"
-msgstr "Notas"
 
 #: src/demo/overlays.tsx
 msgid "Roll back this deploy?"
@@ -245,10 +237,6 @@ msgstr "Ciudad"
 msgid "Shown to your team. Saved together."
 msgstr "Visible para tu equipo. Se guarda todo junto."
 
-#: src/demo/nav-model.tsx
-msgid "Content"
-msgstr "Contenido"
-
 #: src/cycle/shell-6/settings-page.tsx
 msgid "A deploy failed"
 msgstr "Un despliegue ha fallado"
@@ -348,10 +336,6 @@ msgstr "No tienes acceso a esta página."
 #: src/demo/start/company.tsx
 msgid "Total"
 msgstr "Total"
-
-#: src/routes/__root.tsx
-msgid "Whole forms"
-msgstr "Formularios completos"
 
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "{countWord} Issues, peak and average per bucket"
@@ -609,10 +593,6 @@ msgstr "Hacer fallar la siguiente llamada"
 msgid "Most since March"
 msgstr "El máximo desde marzo"
 
-#: src/demo/nav-model.tsx
-msgid "States"
-msgstr "Estados"
-
 #: src/demo/part-facts.ts
 msgid "Stock"
 msgstr "Existencias"
@@ -703,10 +683,6 @@ msgstr "Tarjetas"
 #: src/demo/start/more-pages.tsx
 msgid "Service visits"
 msgstr "Visitas al servicio"
-
-#: src/demo/nav-model.tsx
-msgid "Dates and numbers"
-msgstr "Fechas y números"
 
 #: src/cycle/dogfood-5/overview-fixtures.ts
 msgid "Now"
@@ -853,10 +829,6 @@ msgstr "En almacén"
 #: src/auth/sign-in-page.tsx
 msgid "Send reset link"
 msgstr "Enviar enlace de restablecimiento"
-
-#: src/demo/nav-model.tsx
-msgid "Reorder workflow"
-msgstr "Flujo de reposición"
 
 #: src/demo/kit-photo-detail.tsx
 #: src/routes/cards.tsx
@@ -1017,10 +989,6 @@ msgstr "Despliegue"
 msgid "Forgot your password?"
 msgstr "¿Olvidaste tu contraseña?"
 
-#: src/demo/nav-model.tsx
-msgid "Schedule"
-msgstr "Programación"
-
 #: src/scenarios/ScenarioView.tsx
 msgid "No scenario named \"{name}\""
 msgstr "No existe ningún escenario llamado \"{name}\""
@@ -1049,10 +1017,6 @@ msgstr "Exportar"
 msgid "vs last week"
 msgstr "frente a la semana pasada"
 
-#: src/demo/nav-model.tsx
-msgid "Overlays"
-msgstr "Superposiciones"
-
 #: src/components/route-error.tsx
 msgid "Signed out"
 msgstr "Sesión cerrada"
@@ -1060,10 +1024,6 @@ msgstr "Sesión cerrada"
 #: src/demo/overlays.tsx
 msgid "Deploy steps"
 msgstr "Pasos del despliegue"
-
-#: src/demo/nav-model.tsx
-msgid "Buttons"
-msgstr "Botones"
 
 #: src/demo/start/company.tsx
 msgctxt "purchase order"
@@ -1148,10 +1108,6 @@ msgstr "Enviado a la dirección de alertas."
 #: src/demo/tree-files.ts
 msgid "Added"
 msgstr "Añadido"
-
-#: src/demo/nav-model.tsx
-msgid "Choices"
-msgstr "Opciones"
 
 #: src/demo/cbbi.ts
 msgid "50 to 25 BTC"
@@ -1354,10 +1310,6 @@ msgstr "Correcto"
 msgid "Demo"
 msgstr "Demo"
 
-#: src/demo/nav-model.tsx
-msgid "Dependency chain"
-msgstr "Cadena de dependencias"
-
 #: src/components/route-error.tsx
 msgid "Try again"
 msgstr "Intentar de nuevo"
@@ -1374,10 +1326,6 @@ msgstr "Nota"
 #: src/demo/deploys.ts
 msgid "GET /health answered 503 three times in a row"
 msgstr "GET /health respondió 503 tres veces seguidas"
-
-#: src/demo/nav-model.tsx
-msgid "Tree and record"
-msgstr "Árbol y registro"
 
 #: src/routes/settings.tsx
 msgid "Activity notifications"
@@ -1444,11 +1392,6 @@ msgstr "Mejor"
 #: src/routes/settings.tsx
 msgid "Delete workspace"
 msgstr "Eliminar espacio de trabajo"
-
-#: src/demo/nav-model.tsx
-#: src/routes/__root.tsx
-msgid "Controls"
-msgstr "Controles"
 
 #: src/scenarios/linked-windows/LinkedWindows.tsx
 msgid "Water over the bar, next 24 hours"
@@ -1527,10 +1470,6 @@ msgstr "No existe la pieza."
 msgid "near a top"
 msgstr "cerca de un máximo"
 
-#: src/demo/nav-model.tsx
-msgid "Page controls"
-msgstr "Controles de página"
-
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Since"
 msgstr "Desde"
@@ -1595,10 +1534,6 @@ msgstr "No existe la foto."
 #: src/cycle/shell-6/settings-page.tsx
 msgid "Time zone"
 msgstr "Zona horaria"
-
-#: src/demo/nav-model.tsx
-msgid "Reference"
-msgstr "Referencia"
 
 #: src/cycle/shell-6/services-page.tsx
 #: src/demo/kit-projects.ts
@@ -1781,7 +1716,6 @@ msgstr "volumen · vía i-0a1b2c"
 msgid "Requests"
 msgstr "Solicitudes"
 
-#: src/demo/nav-model.tsx
 #: src/demo/palette-sources.ts
 #: src/demo/start/company.tsx
 msgid "Supplier"
@@ -1799,10 +1733,6 @@ msgstr "Preferencias"
 #: src/demo/start/more-pages.tsx
 msgid "Job health tiles"
 msgstr "Mosaicos de estado de trabajos"
-
-#: src/demo/nav-model.tsx
-msgid "Option lists"
-msgstr "Listas de opciones"
 
 #: src/demo/start/more-pages.tsx
 msgid "Campaign performance"
@@ -2046,10 +1976,6 @@ msgstr "Escenarios"
 msgid "Rolling"
 msgstr "Progresivo"
 
-#: src/demo/nav-model.tsx
-msgid "Inspector aside"
-msgstr "Panel lateral de inspección"
-
 #: src/routes/cards.tsx
 msgid "Shipped per day, {days} days"
 msgstr "Desplegado por día, {days} días"
@@ -2057,10 +1983,6 @@ msgstr "Desplegado por día, {days} días"
 #: src/demo/start/company.tsx
 msgid "Purchase orders"
 msgstr "Pedidos de compra"
-
-#: src/demo/nav-model.tsx
-msgid "Projects (monitoring)"
-msgstr "Proyectos (monitorización)"
 
 #: src/demo/deploy-menus.tsx
 msgid "{name} reviewed"
@@ -2121,10 +2043,6 @@ msgstr "pico {peakWord} en la ventana"
 #: src/cycle/shell-6/services-page.tsx
 msgid "Service"
 msgstr "Servicio"
-
-#: src/demo/nav-model.tsx
-msgid "Account settings"
-msgstr "Ajustes de cuenta"
 
 #: src/cycle/dogfood-5/Overview.tsx
 #: src/cycle/shell-6/overview-page.tsx
@@ -2461,10 +2379,6 @@ msgstr "General"
 msgid "Up to 160 characters."
 msgstr "Hasta 160 caracteres."
 
-#: src/demo/nav-model.tsx
-msgid "Kit"
-msgstr "Kit"
-
 #: src/cycle/dogfood-5/flow-fixtures.ts
 msgid "Factory"
 msgstr "Factory"
@@ -2473,7 +2387,6 @@ msgstr "Factory"
 msgid "Go to the start page"
 msgstr "Ir a la página de inicio"
 
-#: src/demo/nav-model.tsx
 #: src/routes/peek.$id.tsx
 msgid "Peek"
 msgstr "Vista rápida"
@@ -2481,10 +2394,6 @@ msgstr "Vista rápida"
 #: src/routes/overview.tsx
 msgid "Requests per day, 30 days"
 msgstr "Solicitudes por día, 30 días"
-
-#: src/demo/nav-model.tsx
-msgid "Pages"
-msgstr "Páginas"
 
 #: src/scenarios/linked-windows/LinkedWindows.tsx
 msgid "Bar needs"
@@ -2643,10 +2552,6 @@ msgstr "Cerrar"
 #: src/demo/start/more-pages.tsx
 msgid "Prospects"
 msgstr "Prospectos"
-
-#: src/demo/nav-model.tsx
-msgid "Inputs and states"
-msgstr "Entradas y estados"
 
 #: src/demo/commands.ts
 msgid "Greet user (sequence)"

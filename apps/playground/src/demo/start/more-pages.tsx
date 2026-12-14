@@ -1,5 +1,5 @@
 /**
- * The pages the nav does not list, linked from the start page: the rebuilt references
+ * The unlisted pages the start page links: the rebuilt references
  * (docs/v3/verdicts/reach-references.md) and the auth pages.
  */
 import { msg } from '@lingui/core/macro'

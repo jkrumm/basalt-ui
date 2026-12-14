@@ -27,9 +27,10 @@ import { AppearanceSwitcher } from 'basalt-ui/controls'
 import { useConnection } from 'basalt-ui/data'
 import { ConnectionIndicator, OverlayHost } from 'basalt-ui/page'
 import { AppShell, CommandPalette } from 'basalt-ui/shell'
-import { Building2, Globe, Palette, Rocket } from 'lucide-react'
+import { Building2, Globe, Palette } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ComponentProps, ReactElement } from 'react'
+import { BasaltMark, siteAction } from '../demo/brand-link'
 import { groupsOf } from '../demo/catalogues'
 import { COMMANDS } from '../demo/commands'
 import { globals } from '../demo/globals'
@@ -58,17 +59,6 @@ const OWN_FRAME_PATHS = ['/kit/panel-rail']
 /** The fixture page that draws the shell's top layout (`routes/kit/top-layout.tsx`), reached by URL. */
 const TOP_LAYOUT_PATH = '/kit/top-layout'
 
-/** The foot of the Forms section column: two facts, keyed by the item that opens it. */
-const columnFooter = (t: Translate): NonNullable<ShellProps['columnFooter']> => ({
-  forms: {
-    kind: 'facts',
-    facts: [
-      { label: t(msg`Controls`), value: 5 },
-      { label: t(msg`Whole forms`), value: 3 },
-    ],
-  },
-})
-
 /** Rail blocks: a progress row pinned at the bottom of the rail. */
 const blocksOf = (t: Translate): Blocks => [
   { kind: 'progress', id: 'getting-started', label: t(msg`Getting started`), value: 0.2 },
@@ -80,10 +70,11 @@ function ConnectionStatus(): ReactElement {
 }
 
 /**
- * The strip's trailing slot: the connection state, then the appearance popover (the same part the
- * settings page's Appearance pane draws).
+ * The strip's trailing slot: the link back to basalt-ui.com, the connection state, then the
+ * appearance popover (the same part the settings page's Appearance pane draws).
  */
 const globalActions = (t: Translate): NonNullable<ShellProps['globalActions']> => [
+  siteAction,
   {
     id: 'connection',
     kind: 'custom',
@@ -115,7 +106,7 @@ type Translate = ReturnType<typeof useLingui>['t']
 
 /** The workspaces the switcher lists: the playground has no tenancy, so choosing one only changes the face. */
 const WORKSPACES = [
-  { id: 'basalt', label: BRAND, icon: Rocket },
+  { id: 'basalt', label: BRAND, icon: BasaltMark },
   { id: 'acme', label: WORKSPACE_NAMES.acme, icon: Building2 },
   { id: 'globex', label: WORKSPACE_NAMES.globex, icon: Globe },
 ] as const
@@ -153,10 +144,9 @@ function RootLayout() {
   return (
     <AppShell
       nav={NAV}
-      brand={{ name: BRAND }}
+      brand={{ name: BRAND, logo: BasaltMark }}
       badges={BADGES}
       {...(top ? { layout: 'top' as const } : { blocks: blocksOf(t) })}
-      columnFooter={columnFooter(t)}
       search={{ onOpen: () => setPaletteOpen(true) }}
       globalActions={globalActions(t)}
       settings={{

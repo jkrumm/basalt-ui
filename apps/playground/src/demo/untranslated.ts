@@ -3,6 +3,8 @@
  * none of these belongs in a catalogue (`i18n.ts`).
  */
 export const BRAND = 'Basalt'
+/** The library's site, a name a reader reads as an address. */
+export const SITE = 'basalt-ui.com'
 /** The invented workspaces of the shell's switcher. */
 export const WORKSPACE_NAMES = { acme: 'Acme Corp', globex: 'Globex' } as const
 

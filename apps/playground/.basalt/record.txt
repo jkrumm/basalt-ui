@@ -33,6 +33,7 @@ seam frame-region src/routes/cards.tsx
 seam frame-region src/routes/cards.tsx
 seam hand-frame src/recipes/card-regions.tsx
 seam hand-frame src/routes/kit/frames.tsx
+seam shell-custom src/demo/brand-link.tsx
 seam shell-custom src/routes/__root.tsx
 seam tree-row src/routes/kit/tree-record.tsx
 seam tree-row src/routes/kit/tree-record.tsx

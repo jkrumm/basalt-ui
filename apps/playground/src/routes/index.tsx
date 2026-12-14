@@ -1,5 +1,5 @@
 /**
- * The start page: the demo company at a glance, over the links to the pages the nav does not list.
+ * The start page: the demo company at a glance, over links to unlisted pages.
  */
 import { msg } from '@lingui/core/macro'
 import { createFileRoute } from '@tanstack/react-router'

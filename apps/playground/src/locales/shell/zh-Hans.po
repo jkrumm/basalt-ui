@@ -23,10 +23,6 @@ msgstr "概览（dogfood 周期 5）"
 msgid "Mentions"
 msgstr "提及"
 
-#: src/demo/nav-model.tsx
-msgid "Tree"
-msgstr "树形"
-
 #: src/demo/kit-projects.ts
 msgid "Other"
 msgstr "其他"
@@ -125,10 +121,6 @@ msgstr "工单"
 #: src/routes/settings.tsx
 msgid "Search settings"
 msgstr "搜索设置"
-
-#: src/demo/nav-model.tsx
-msgid "Notes"
-msgstr "备注"
 
 #: src/demo/overlays.tsx
 msgid "Roll back this deploy?"
@@ -245,10 +237,6 @@ msgstr "城市"
 msgid "Shown to your team. Saved together."
 msgstr "对团队可见。一并保存。"
 
-#: src/demo/nav-model.tsx
-msgid "Content"
-msgstr "内容"
-
 #: src/cycle/shell-6/settings-page.tsx
 msgid "A deploy failed"
 msgstr "部署失败"
@@ -348,10 +336,6 @@ msgstr "您无权访问此页面。"
 #: src/demo/start/company.tsx
 msgid "Total"
 msgstr "合计"
-
-#: src/routes/__root.tsx
-msgid "Whole forms"
-msgstr "整页表单"
 
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "{countWord} Issues, peak and average per bucket"
@@ -609,10 +593,6 @@ msgstr "下次调用失败"
 msgid "Most since March"
 msgstr "3 月以来最高"
 
-#: src/demo/nav-model.tsx
-msgid "States"
-msgstr "状态"
-
 #: src/demo/part-facts.ts
 msgid "Stock"
 msgstr "库存"
@@ -703,10 +683,6 @@ msgstr "卡片"
 #: src/demo/start/more-pages.tsx
 msgid "Service visits"
 msgstr "服务访问"
-
-#: src/demo/nav-model.tsx
-msgid "Dates and numbers"
-msgstr "日期与数字"
 
 #: src/cycle/dogfood-5/overview-fixtures.ts
 msgid "Now"
@@ -853,10 +829,6 @@ msgstr "现有库存"
 #: src/auth/sign-in-page.tsx
 msgid "Send reset link"
 msgstr "发送重置链接"
-
-#: src/demo/nav-model.tsx
-msgid "Reorder workflow"
-msgstr "补货流程"
 
 #: src/demo/kit-photo-detail.tsx
 #: src/routes/cards.tsx
@@ -1017,10 +989,6 @@ msgstr "部署"
 msgid "Forgot your password?"
 msgstr "忘记密码？"
 
-#: src/demo/nav-model.tsx
-msgid "Schedule"
-msgstr "计划"
-
 #: src/scenarios/ScenarioView.tsx
 msgid "No scenario named \"{name}\""
 msgstr "未找到名为“{name}”的场景"
@@ -1049,10 +1017,6 @@ msgstr "导出"
 msgid "vs last week"
 msgstr "对比上周"
 
-#: src/demo/nav-model.tsx
-msgid "Overlays"
-msgstr "浮层"
-
 #: src/components/route-error.tsx
 msgid "Signed out"
 msgstr "已退出登录"
@@ -1060,10 +1024,6 @@ msgstr "已退出登录"
 #: src/demo/overlays.tsx
 msgid "Deploy steps"
 msgstr "部署步骤"
-
-#: src/demo/nav-model.tsx
-msgid "Buttons"
-msgstr "按钮"
 
 #: src/demo/start/company.tsx
 msgctxt "purchase order"
@@ -1148,10 +1108,6 @@ msgstr "已发送至警报地址。"
 #: src/demo/tree-files.ts
 msgid "Added"
 msgstr "新增"
-
-#: src/demo/nav-model.tsx
-msgid "Choices"
-msgstr "选项"
 
 #: src/demo/cbbi.ts
 msgid "50 to 25 BTC"
@@ -1354,10 +1310,6 @@ msgstr "成功"
 msgid "Demo"
 msgstr "演示"
 
-#: src/demo/nav-model.tsx
-msgid "Dependency chain"
-msgstr "依赖链"
-
 #: src/components/route-error.tsx
 msgid "Try again"
 msgstr "重试"
@@ -1374,10 +1326,6 @@ msgstr "备注"
 #: src/demo/deploys.ts
 msgid "GET /health answered 503 three times in a row"
 msgstr "GET /health 连续三次返回 503"
-
-#: src/demo/nav-model.tsx
-msgid "Tree and record"
-msgstr "树形与记录"
 
 #: src/routes/settings.tsx
 msgid "Activity notifications"
@@ -1444,11 +1392,6 @@ msgstr "最佳"
 #: src/routes/settings.tsx
 msgid "Delete workspace"
 msgstr "删除工作区"
-
-#: src/demo/nav-model.tsx
-#: src/routes/__root.tsx
-msgid "Controls"
-msgstr "控件"
 
 #: src/scenarios/linked-windows/LinkedWindows.tsx
 msgid "Water over the bar, next 24 hours"
@@ -1527,10 +1470,6 @@ msgstr "无此零件。"
 msgid "near a top"
 msgstr "接近顶部"
 
-#: src/demo/nav-model.tsx
-msgid "Page controls"
-msgstr "页面控件"
-
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Since"
 msgstr "自"
@@ -1595,10 +1534,6 @@ msgstr "无此照片。"
 #: src/cycle/shell-6/settings-page.tsx
 msgid "Time zone"
 msgstr "时区"
-
-#: src/demo/nav-model.tsx
-msgid "Reference"
-msgstr "参考"
 
 #: src/cycle/shell-6/services-page.tsx
 #: src/demo/kit-projects.ts
@@ -1781,7 +1716,6 @@ msgstr "卷 · 经由 i-0a1b2c"
 msgid "Requests"
 msgstr "请求数"
 
-#: src/demo/nav-model.tsx
 #: src/demo/palette-sources.ts
 #: src/demo/start/company.tsx
 msgid "Supplier"
@@ -1799,10 +1733,6 @@ msgstr "偏好设置"
 #: src/demo/start/more-pages.tsx
 msgid "Job health tiles"
 msgstr "任务健康卡片"
-
-#: src/demo/nav-model.tsx
-msgid "Option lists"
-msgstr "选项列表"
 
 #: src/demo/start/more-pages.tsx
 msgid "Campaign performance"
@@ -2046,10 +1976,6 @@ msgstr "场景"
 msgid "Rolling"
 msgstr "滚动"
 
-#: src/demo/nav-model.tsx
-msgid "Inspector aside"
-msgstr "检查器侧栏"
-
 #: src/routes/cards.tsx
 msgid "Shipped per day, {days} days"
 msgstr "每日发布数，{days}天"
@@ -2057,10 +1983,6 @@ msgstr "每日发布数，{days}天"
 #: src/demo/start/company.tsx
 msgid "Purchase orders"
 msgstr "采购订单"
-
-#: src/demo/nav-model.tsx
-msgid "Projects (monitoring)"
-msgstr "项目（监控）"
 
 #: src/demo/deploy-menus.tsx
 msgid "{name} reviewed"
@@ -2121,10 +2043,6 @@ msgstr "窗口内峰值 {peakWord}"
 #: src/cycle/shell-6/services-page.tsx
 msgid "Service"
 msgstr "服务"
-
-#: src/demo/nav-model.tsx
-msgid "Account settings"
-msgstr "账户设置"
 
 #: src/cycle/dogfood-5/Overview.tsx
 #: src/cycle/shell-6/overview-page.tsx
@@ -2461,10 +2379,6 @@ msgstr "通用"
 msgid "Up to 160 characters."
 msgstr "最多160个字符。"
 
-#: src/demo/nav-model.tsx
-msgid "Kit"
-msgstr "组件库"
-
 #: src/cycle/dogfood-5/flow-fixtures.ts
 msgid "Factory"
 msgstr "工厂"
@@ -2473,7 +2387,6 @@ msgstr "工厂"
 msgid "Go to the start page"
 msgstr "前往首页"
 
-#: src/demo/nav-model.tsx
 #: src/routes/peek.$id.tsx
 msgid "Peek"
 msgstr "速览"
@@ -2481,10 +2394,6 @@ msgstr "速览"
 #: src/routes/overview.tsx
 msgid "Requests per day, 30 days"
 msgstr "近 30 天每日请求数"
-
-#: src/demo/nav-model.tsx
-msgid "Pages"
-msgstr "页面"
 
 #: src/scenarios/linked-windows/LinkedWindows.tsx
 msgid "Bar needs"
@@ -2643,10 +2552,6 @@ msgstr "关闭"
 #: src/demo/start/more-pages.tsx
 msgid "Prospects"
 msgstr "潜在客户"
-
-#: src/demo/nav-model.tsx
-msgid "Inputs and states"
-msgstr "输入与状态"
 
 #: src/demo/commands.ts
 msgid "Greet user (sequence)"
