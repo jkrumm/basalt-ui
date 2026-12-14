@@ -23,7 +23,7 @@ node ../../packages/basalt-ui/bin/basalt-ui.mjs shot / --base https://basalt-ui.
 
 ```sh
 # FPP beta, built from the judged commit
-git -C ~/SourceRoot/free-planning-poker archive f3b90cdc | tar -x -C /tmp/fpp-7220
+git -C <free-planning-poker checkout> archive f3b90cdc | tar -x -C /tmp/fpp-7220
 (cd /tmp/fpp-7220 && bun install --frozen-lockfile --ignore-scripts && ASTRO_TELEMETRY_DISABLED=1 bun run --filter '@fpp/site' build)
 cd apps/marketing
 node ../../packages/basalt-ui/bin/basalt-ui.mjs shot / --dist /tmp/fpp-7220/apps/site/dist/beta --landing / --film --states rest --out .shot-fixtures/fpp-beta-2026-12-14
