@@ -150,6 +150,8 @@ export const fr: BasaltMessages = {
   'lists.stepDuration': stepDuration,
   'lists.stepScale': (f, longest) =>
     `Barres à l’échelle de l’étape la plus longue\u00a0: ${stepDuration(f, longest)}`,
+  'lists.stepScaleShared': (f, longest) =>
+    `Barres à une échelle commune\u00a0: ${stepDuration(f, longest)}`,
 
   // chain
   'chain.blocks': 'Bloque',

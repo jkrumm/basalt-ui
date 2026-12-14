@@ -145,6 +145,8 @@ export const es: BasaltMessages = {
   'lists.stepDuration': stepDuration,
   'lists.stepScale': (f, longest) =>
     `Barras a escala del paso más largo, ${stepDuration(f, longest)}`,
+  'lists.stepScaleShared': (f, longest) =>
+    `Barras a una escala compartida, ${stepDuration(f, longest)}`,
 
   // chain
   'chain.blocks': 'Bloquea',

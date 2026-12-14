@@ -146,6 +146,8 @@ export const de: BasaltMessages = {
   'lists.stepDuration': stepDuration,
   'lists.stepScale': (f, longest) =>
     `Balken relativ zum längsten Schritt: ${stepDuration(f, longest)}`,
+  'lists.stepScaleShared': (f, longest) =>
+    `Balken relativ zu einer gemeinsamen Skala: ${stepDuration(f, longest)}`,
 
   // chain
   'chain.blocks': 'Blockierend',

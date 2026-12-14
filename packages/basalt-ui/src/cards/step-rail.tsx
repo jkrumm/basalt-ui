@@ -32,6 +32,10 @@ export type StepRailProps = {
   steps: readonly StepRailRow[]
   /** Write each step's time with its seconds, for steps that follow one another within a minute. */
   seconds?: boolean | undefined
+  /** What a full bar stands for, so several rails share one scale. Default: this rail's longest step. */
+  longestMs?: number | undefined
+  /** The words get more of the line: the bar takes less room, and a long word wraps instead of overflowing. Two lines at most either way. */
+  wrap?: boolean | undefined
 }
 
 const SECONDS: Intl.DateTimeFormatOptions = { second: '2-digit' }
@@ -57,11 +61,17 @@ const INK: Record<Tone, string> = {
 /** The narrowest a drawn bar gets, in percent: a quick step still shows. */
 const MIN_BAR = 2
 
+const BAR = 'order-last flex basis-full items-center gap-2 ps-8 @regular:order-none @regular:ps-0'
+const BAR_ROOM = { wide: '@regular:basis-48', tight: '@regular:basis-32' } as const
+
 const hasDuration = (ms: number | null): ms is number =>
   ms !== null && Number.isFinite(ms) && ms >= 0
 
+const hasScale = (ms: number | undefined): ms is number =>
+  ms !== undefined && Number.isFinite(ms) && ms > 0
+
 /**
- * A vertical list of steps, each with a bar scaled to the longest one: where the time went, at a
+ * A vertical list of steps, each with a bar scaled to the longest one (or to a shared `longestMs`): where the time went, at a
  * glance. A row is a glyph, the words, the bar with its duration and the time; a step with a
  * `detail` carries that line underneath. The picture is hidden from assistive technology and a
  * table behind it says the same, scale included. It has no frame and no phase: compose it in a
@@ -80,25 +90,33 @@ const hasDuration = (ms: number | null): ms is number =>
  *   ]}
  * />
  */
-export function StepRail({ label, steps, seconds = false }: StepRailProps): ReactElement {
+export function StepRail({
+  label,
+  steps,
+  seconds = false,
+  longestMs,
+  wrap = false,
+}: StepRailProps): ReactElement {
   const t = useMessages(lists)
   const clock = seconds ? SECONDS : undefined
-  let longest = 0
+  let ownLongest = 0
   for (const step of steps) {
-    if (hasDuration(step.durationMs) && step.durationMs > longest) longest = step.durationMs
+    if (hasDuration(step.durationMs) && step.durationMs > ownLongest) ownLongest = step.durationMs
   }
+  const longest = hasScale(longestMs) ? longestMs : ownLongest
   const scaled = steps.some((step) => hasDuration(step.durationMs))
+  const scaleKey = hasScale(longestMs) ? 'lists.stepScaleShared' : 'lists.stepScale'
   return (
     <div data-slot="step-rail" className="@container min-w-0">
       <ol aria-hidden="true" className="m-0 flex list-none flex-col gap-3 p-0">
         {steps.map((step) => (
-          <Row key={step.id} step={step} longest={longest} clock={clock} />
+          <Row key={step.id} step={step} longest={longest} clock={clock} wrap={wrap} />
         ))}
       </ol>
       <Facts
         steps={steps}
         clock={clock}
-        caption={scaled ? `${label}. ${t('lists.stepScale', longest)}` : label}
+        caption={scaled ? `${label}. ${t(scaleKey, longest)}` : label}
       />
     </div>
   )
@@ -108,10 +126,12 @@ function Row({
   step,
   longest,
   clock,
+  wrap,
 }: {
   step: StepRailRow
   longest: number
   clock: Intl.DateTimeFormatOptions | undefined
+  wrap: boolean
 }): ReactElement {
   const f = useFormat()
   const t = useMessages(lists)
@@ -136,20 +156,26 @@ function Row({
         </span>
         <span
           data-slot="step-rail-label"
-          className={cn('min-w-0 flex-1 line-clamp-2 text-sm', tone === 'bad' && INK.bad)}
+          className={cn(
+            'min-w-0 flex-1 line-clamp-2 text-sm',
+            wrap && 'wrap-anywhere',
+            tone === 'bad' && INK.bad,
+          )}
         >
           {step.label}
         </span>
         {ms !== null && (
           <span
             data-slot="step-rail-bar"
-            className="order-last flex basis-full items-center gap-2 ps-8 @regular:order-none @regular:basis-48 @regular:ps-0"
+            className={cn(BAR, wrap ? BAR_ROOM.tight : BAR_ROOM.wide)}
           >
             <span className="h-1.5 flex-1 overflow-hidden rounded-chip bg-foreground/10">
               <span
                 data-slot="step-rail-fill"
                 className={cn('block h-full rounded-chip', FILL[tone])}
-                style={{ width: `${Math.max(MIN_BAR, longest > 0 ? (ms / longest) * 100 : 0)}%` }}
+                style={{
+                  width: `${Math.max(MIN_BAR, longest > 0 ? Math.min(100, (ms / longest) * 100) : 0)}%`,
+                }}
               />
             </span>
             <span className="w-14 shrink-0 text-end text-xs tabular-nums text-muted-foreground">
