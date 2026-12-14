@@ -243,7 +243,7 @@ const linkOf = (name: string): HTMLAnchorElement | null => itemOf(name).querySel
 const activeNow = (): string | undefined | null =>
   document.querySelector('[data-testid="active"]')?.textContent
 const chevronOf = (name: string): HTMLElement =>
-  itemOf(name).querySelector<HTMLElement>('span[aria-hidden="true"]:not([class*="inset-y-0"])')!
+  itemOf(name).querySelector<HTMLElement>('span.size-4[aria-hidden="true"]')!
 
 describe('Tree rows with a page (itemHref)', () => {
   // The link records what was followed; happy-dom must not navigate.

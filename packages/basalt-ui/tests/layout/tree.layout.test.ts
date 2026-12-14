@@ -329,8 +329,12 @@ layout('tree rows with a page', () => {
   test('the link covers the row, under the chevron and the menu button', async () => {
     const page = await open('links')
     const indent = await at(page, 'README.md', 4)
-    const end = await at(page, 'README.md', 250)
-    expect([indent.tag, end.tag]).toEqual(['A', 'A'])
+    const middle = await at(page, 'README.md', 160)
+    // Just before the menu button at the row's end.
+    const width = (await item(page, 'README.md').boundingBox())!.width
+    const end = await at(page, 'README.md', width - 36)
+    const menu = await at(page, 'README.md', width - 14)
+    expect([indent.tag, middle.tag, end.tag, menu.tag]).toEqual(['A', 'A', 'A', 'BUTTON'])
 
     await item(page, 'src').locator('span[aria-hidden="true"]').first().click()
     await page.settle()

@@ -1,5 +1,5 @@
 kind: Added
-body: ' takes : a node with a page renders a real link through the installed link, so Cmd and middle click open a new tab, Enter follows it and the chevron still opens the folder.'
+body: '`Tree` takes `itemHref`: a node with a page renders a real link through the installed link, so Cmd and middle click open a new tab, Enter follows it and the chevron still opens the folder.'
 time: 2026-12-14T07:20:32.897774+01:00
 custom:
     Issues: "7077"
