@@ -1,4 +1,4 @@
-title: "SiteCodeBlock draws the code variants: a file tab, a terminal bar, diff and highlighted lines, with the copy button top-right inside the frame in every MDX fence"
+title: 'SiteCodeBlock draws the code variants: a file tab, a terminal bar, diff and highlighted lines, with the copy button top-right inside the frame in every MDX fence'
 kind: feature
 seat:
   role: lead
@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 prio: 50
 after: [rock-part-code]
+issue: 7208
+outcome: done
 facts:
   why: |-
     The guide code block rendered "a white terminal title bar with three grey dots, a drop shadow, a one-line pale code box inset 40 px, and the copy button below the code (not top-right)" (memo-basalt-audit.md; the owner called it "the worst I've ever seen", 2026-12-14). The copy button misplacement came from Expressive Code's `all: revert`; with one highlighter the frame is basalt's own.
