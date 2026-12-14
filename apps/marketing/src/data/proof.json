@@ -235,7 +235,8 @@
     "label-literal",
     "emoji-chrome",
     "inert-control",
-    "native-title"
+    "native-title",
+    "site-copy"
   ],
   "tanstack": [
     "@tanstack/charts",
