@@ -1696,7 +1696,7 @@ describe('SiteBento and SiteFeature: the kinds of tile', () => {
         </SiteFeature>,
       ),
     ).toBe(
-      '<article data-slot="site-feature" class="flex min-w-0 flex-col gap-4 rounded-card bg-card-face p-4 shadow-card @[40rem]:p-5 @[40rem]:col-span-2"><div class="flex flex-col gap-1.5"><h3 class="font-head text-lg font-semibold text-foreground">t</h3><p class="text-muted-foreground">d</p></div><div class="flex min-w-0 flex-1 flex-col justify-center rounded-inset bg-inset p-3 @[40rem]:p-4"><p>x</p></div></article>',
+      '<article data-slot="site-feature" data-span="wide" class="flex min-w-0 flex-col gap-4 rounded-card bg-card-face p-4 shadow-card @[40rem]:p-5 @[40rem]:col-span-2"><div class="flex flex-col gap-1.5"><h3 class="font-head text-lg font-semibold text-foreground">t</h3><p class="text-muted-foreground">d</p></div><div class="flex min-w-0 flex-1 flex-col justify-center rounded-inset bg-inset p-3 @[40rem]:p-4"><p>x</p></div></article>',
     )
   })
 

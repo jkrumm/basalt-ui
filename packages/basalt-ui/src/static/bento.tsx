@@ -12,6 +12,15 @@ export type SiteBentoProps = {
   children: Slot
   /** One frame around all tiles, a hairline between them in place of the gap. */
   joined?: boolean
+  /**
+   * `even` (default): three columns from 64rem. `asymmetric`: twelve, where a tile takes 4, a
+   * `wide` or `large` one 8.
+   */
+  recipe?: 'even' | 'asymmetric'
+  /** A tile shows a ring of light while it is hovered or holds focus. Default `true`. */
+  light?: boolean
+  /** The tiles rise in one after the other as they scroll into view. Default `true`. */
+  stagger?: boolean
   className?: string
 }
 
@@ -19,11 +28,17 @@ export type SiteBentoProps = {
 const JOINED =
   'gap-px overflow-clip rounded-card bg-card-face shadow-card *:rounded-none *:shadow-none *:outline-1 *:outline-border'
 
+/** From the grid too. `data-span` outranks the default 4, so no class order is relied on. */
+const ASYMMETRIC =
+  '@[64rem]:grid-cols-12 @[64rem]:*:col-span-4 @[64rem]:*:data-[span=wide]:col-span-8 @[64rem]:*:data-[span=large]:col-span-8'
+
 /**
  * A grid of feature tiles of mixed size. The grid keys on its own container: one column, two from
  * 40rem, three from 64rem; a `wide` tile spans two columns and a `tall` one two rows, and the grid
- * packs the gaps densely. With `joined` the tiles share one frame with hairlines between them: use
- * it for claims that belong together.
+ * packs the gaps densely. With `recipe="asymmetric"` it has twelve columns from 64rem: a tile takes
+ * 4, a `wide` one 8, `tall` 4 over two rows and `large` 8 over two rows. Each tile lights up on
+ * hover and focus and rises in on scroll (`light`, `stagger`). With `joined` the tiles share one
+ * frame with hairlines between them: use it for claims that belong together.
  *
  * @useWhen a landing page shows what a product does, each claim with a real part as its picture
  * @neverWhen the tiles are records or figures of an app (use `CardGrid` with cards)
@@ -35,12 +50,24 @@ const JOINED =
  *     <SiteCodeBlock copyLabel="Copy" copiedLabel="Copied"><pre><code>bun add basalt-ui</code></pre></SiteCodeBlock>
  *   </SiteFeature>
  * </SiteBento>
+ *
+ * @example
+ * <SiteBento title="What you get" recipe="asymmetric">
+ *   <SiteFeature title="A chart" span="wide" body="part"><Revenue /></SiteFeature>
+ *   <SiteFeature title="A figure" figure={{ value: '42' }} />
+ *   <SiteFeature title="Rooms" body="part"><RoomPicture /></SiteFeature>
+ *   <SiteFeature title="Console" body="part"><ConsolePicture /></SiteFeature>
+ *   <SiteFeature title="Your words" description="Every label is a prop." />
+ * </SiteBento>
  */
 export function SiteBento({
   title,
   description,
   children,
   joined = false,
+  recipe = 'even',
+  light = true,
+  stagger = true,
   className,
 }: SiteBentoProps): ReactElement {
   return (
@@ -49,8 +76,11 @@ export function SiteBento({
         <BlockHead title={title} description={description} />
         <div
           className={cn(
-            'grid grid-flow-row-dense grid-cols-[minmax(0,1fr)] gap-4 @[40rem]:grid-cols-2 @[64rem]:grid-cols-3',
+            'grid grid-flow-row-dense grid-cols-[minmax(0,1fr)] gap-4 @[40rem]:grid-cols-2',
+            recipe === 'asymmetric' ? ASYMMETRIC : '@[64rem]:grid-cols-3',
             joined && JOINED,
+            light && '*:border-beam-hover',
+            stagger && 'scroll-stagger',
           )}
         >
           {children}
@@ -68,9 +98,10 @@ export type SiteFeatureProps = {
   children?: Slot
   /**
    * `inset` sets the body in a well under the text. `bleed` puts it first, flush with the top and
-   * side edges of the tile, which crop it, with the text below.
+   * side edges of the tile, which crop it, with the text below. `part` makes it the tile's picture:
+   * it fills the remaining height, at least 16rem, centered, with no well around it.
    */
-  body?: 'inset' | 'bleed'
+  body?: 'inset' | 'bleed' | 'part'
   /** The whole tile links here, through one link on the title. */
   href?: string
   /** A large number and where it comes from. In a tile with `href` the source is printed as text. */
@@ -138,6 +169,7 @@ export function SiteFeature({
   return (
     <article
       data-slot="site-feature"
+      data-span={span}
       className={cn(
         'flex min-w-0 flex-col gap-4 rounded-card bg-card-face p-4 shadow-card @[40rem]:p-5',
         bleed && 'gap-0 overflow-clip p-0 @[40rem]:p-0',
@@ -163,7 +195,13 @@ export function SiteFeature({
           {head}
           {number}
           {children !== undefined && (
-            <div className="flex min-w-0 flex-1 flex-col justify-center rounded-inset bg-inset p-3 @[40rem]:p-4">
+            <div
+              className={
+                body === 'part'
+                  ? 'grid min-h-64 min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-center [&>img]:justify-self-center'
+                  : 'flex min-w-0 flex-1 flex-col justify-center rounded-inset bg-inset p-3 @[40rem]:p-4'
+              }
+            >
               {children}
             </div>
           )}
