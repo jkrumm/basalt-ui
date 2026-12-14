@@ -1,0 +1,5 @@
+kind: Fixed
+body: The edit hook lets a shot out dir under .basalt/ take a write, so the design reviewer's last.json is no longer refused; the rest of .basalt/** stays denied.
+time: 2026-12-14T19:33:30.933356+01:00
+custom:
+    Issues: "7193"

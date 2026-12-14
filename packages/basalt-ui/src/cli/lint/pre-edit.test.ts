@@ -101,6 +101,15 @@ describe('pre-edit denies what doctor rejects', () => {
     expect(shim.err).toContain('`basalt-ui init`, `sync`')
   })
 
+  it('allows a shot out dir under .basalt (the reviewer last.json), and still denies the shim beside it', () => {
+    const project = app({ '.basalt/shots/round-1/metrics.json': '{}\n' })
+    expect(preEdit(project, '.basalt/shots/round-1/last.json', '{ "score": 0 }\n').code).toBe(0)
+    expect(preEdit(project, '.basalt/shot/round-2/last.json', '{ "score": 0 }\n').code).toBe(0)
+    expect(preEdit(project, '.basalt/shots-1/last.json', '{ "score": 0 }\n').code).toBe(0)
+    expect(preEdit(project, '.basalt/hook.mjs', '').code).toBe(2)
+    expect(preEdit(project, '.basalt/shot-notes.txt', 'x').code).toBe(2)
+  })
+
   it('denies a nested .oxlintrc.json without the basalt extends, and allows one that extends it', () => {
     const project = app({ 'src/features/f.tsx': 'export {}\n', '.oxlintrc.json': '{}' })
     const bare = preEdit(project, 'src/features/.oxlintrc.json', '{}')

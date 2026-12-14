@@ -284,8 +284,8 @@ function denial(
     return `${BASELINE_PATH} is the adoption baseline, which only goes down: fix the finding at its source; \`basalt-ui lint --stats\` lowers it.`
   }
   if (rel === MANIFEST_PATH) return manifestDenial(current, next)
-  if (rel === '.basalt' || rel.startsWith('.basalt/')) {
-    return ".basalt/** is basalt-ui's ledger and shim; `basalt-ui init`, `sync` and `eject <name> --reason` write it, never edit it by hand. The consumer keys of .basalt/manifest.json are the one exception."
+  if (/^\.basalt(\/|$)/.test(rel) && !/^\.basalt\/(shots?\/|shots-)/.test(rel)) {
+    return ".basalt/** is basalt-ui's ledger and shim; `basalt-ui init`, `sync` and `eject <name> --reason` write it, never edit it by hand. The consumer keys of .basalt/manifest.json and a shot out dir (.basalt/shots/, .basalt/shots-N/) are the exceptions."
   }
   if (HOOK_PLUGINS.has(rel)) {
     return `${rel} is the basalt edit hook; \`basalt-ui sync\` writes it. To turn the hook off, set \`"hook": false\` in ${MANIFEST_PATH} and run \`basalt-ui sync\`.`
