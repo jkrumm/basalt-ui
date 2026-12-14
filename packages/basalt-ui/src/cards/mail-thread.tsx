@@ -55,19 +55,6 @@ export type MailThreadProps = {
   reply?: ReactNode
 }
 
-function size(f: ReturnType<typeof useFormat>, bytes: number): string {
-  if (bytes < 1024) return f.number(bytes, { style: 'unit', unit: 'byte', unitDisplay: 'short' })
-  const kb = bytes / 1024
-  if (kb < 1024)
-    return f.number(Math.round(kb), { style: 'unit', unit: 'kilobyte', unitDisplay: 'short' })
-  return f.number(kb / 1024, {
-    style: 'unit',
-    unit: 'megabyte',
-    unitDisplay: 'short',
-    maximumFractionDigits: 1,
-  })
-}
-
 /** The day of a message: the year too when it is not this year, so an old thread does not read as one year. */
 function dayOf(f: ReturnType<typeof useFormat>, at: Date | number): string {
   return f.date(at, f.year(at) === f.year(Date.now()) ? 'day' : 'short')
@@ -97,7 +84,7 @@ function FileCard({ file }: { file: MailAttachment }): ReactElement {
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm text-foreground">{file.name}</span>
         <span className="text-xs text-muted-foreground tabular-nums">
-          {file.kind} · {size(f, file.size)}
+          {file.kind} · {f.bytes(file.size)}
         </span>
       </span>
       {file.href !== undefined && (
