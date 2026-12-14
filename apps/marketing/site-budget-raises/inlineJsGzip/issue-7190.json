@@ -1,0 +1,4 @@
+{
+  "by": 129,
+  "reason": "siteScript() gains the eager-picture duty (SitePicture loading=\"eager\"): the page that inlines every duty (/charts/, a client:only island) grows 129 B gzip, 4231 B measured, 10 B of headroom so a build elsewhere does not fail on a byte."
+}
