@@ -1,4 +1,4 @@
-title: "SiteBand gets a clean finished look: grid and dots fade evenly on every tone, a mesh backdrop from the kit, and no step between the band and its surface at the closing edge"
+title: 'SiteBand gets a clean finished look: grid and dots fade evenly on every tone, a mesh backdrop from the kit, and no step between the band and its surface at the closing edge'
 kind: feature
 seat:
   role: lead
@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 prio: 40
 after: [rock-part-effects]
+issue: 7216
+outcome: done
 facts:
   why: |-
     "Bottom CTA: grey to darker grey and the grid looks poor, not a professional clean aesthetic" (the owner, 2026-12-14). The page closes with `<SiteBand backdrop="grid" tone="raised">` (apps/marketing/src/components/landing-b/Sections.astro:149). The grid pattern is two 1px linear gradients masked by one downward fade (packages/basalt-ui/src/css/generate.ts:511-512: `mask: linear-gradient(black, transparent 70%)`) over the `raised` surface (:555), so the lines are cut hard at both sides and fade only from the top.
