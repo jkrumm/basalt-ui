@@ -21,7 +21,7 @@ SiteFeature({ title, description, children, body, href, figure, span, className,
   title: ReactNode  // The tile's `h3`
   description?: ReactNode
   children?: ReactNode  // The tile's body: a real part, an image or an island
-  body?: "inset" | "bleed"  // `inset` sets the body in a well under the text
+  body?: "inset" | "part" | "bleed"  // `inset` sets the body in a well under the text
   href?: string  // The whole tile links here, through one link on the title
   figure?: { value: string; source?: SiteLink; }  // A large number and where it comes from
   span?: "tall" | "wide" | "large"  // `wide` spans two columns, `tall` two rows, `large` both; from the grid's two-column size

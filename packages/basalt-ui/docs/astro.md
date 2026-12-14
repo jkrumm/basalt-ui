@@ -128,7 +128,7 @@ part in it, for its islands.
 | Block | What it is | Interactive through |
 |-|-|-|
 | `SiteHero` | pill, `h1`, standfirst, actions, note; `media` beside the text from 64rem (`split`) or under it (`stacked`, `centered`); one effect, `accent` (`beam`, `mesh`) or a decorative `video` behind the content | nothing |
-| `SiteBento`, `SiteFeature` | a grid of tiles, one to three columns by its container, `joined` into one frame; a tile's body is a slot for the real part (`body="bleed"` to its edges), or a `figure`; `href` makes it one link | nothing |
+| `SiteBento`, `SiteFeature` | a grid of tiles, one to three columns by its container, `joined` into one frame; `recipe="asymmetric"` is twelve columns from 64rem (4, or 8 for `wide` and `large`); a tile's body is a slot for the real part (`body="bleed"` to its edges, `body="part"` as the tile's picture), or a `figure`; `href` makes it one link; hover light (`light`) and enter stagger (`stagger`) are on by default and are that section's effect | nothing |
 | `SiteFacts` | three to five checkable facts, each a value, a label and an optional source link; two columns on a phone | nothing |
 | `SiteComparison` | a versus table: options as columns, traits as rows, a `footnote` slot for the dated sources | nothing |
 | `SiteQuestionList` | questions as data, rendered as `<details>` | the `<details>` element |
