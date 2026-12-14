@@ -535,7 +535,7 @@ export const collections = { docs }
 
 One route renders them all. `siteDocsNav` turns the collection into the `groups` of `SiteNav` and the `prev` and
 `next` of `SitePager`. Groups come in the order their pages arrive and `getCollection` promises none, so sort by
-`order` first and number the pages across the whole collection:
+`order` first and number the pages across the whole collection, each group's pages in one run:
 
 ```astro
 ---
