@@ -18,6 +18,7 @@ bunx changie new ... --custom Issues="4586 4625"   # the factory Issues this cha
 - A rename or removal links its row: `[MIGRATING.md](MIGRATING.md#<anchor>)` (made absolute in the GitHub release).
 - `Breaking` is a break (a row marked `"since": "next"` in `packages/basalt-ui/migrations/areas` makes an app edit something or look different): what changed, what to do, and `basalt-ui migrate --from <previous version> --profile <profile>`. One fragment per break, never repeated under another kind.
 - No fragment for a refactor, a test, CI, internal docs, or the fix of a bug that never shipped (`Changelog: none` trailer).
+- The gate also reads the sentence (`scripts/check-fragment-text.ts`, in `make check-fast` and CI): at most 300 characters, no commit prefix, repo path, Issue number or hash, and a `Breaking` one without its `basalt-ui migrate --from` line fails.
 - Plain verbs. No "powerful", "seamless" or "we are excited". Verify each claim in the docs or the source.
 
 ## Before a release
