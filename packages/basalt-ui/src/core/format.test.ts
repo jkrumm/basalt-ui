@@ -76,6 +76,81 @@ describe('relative', () => {
   })
 })
 
+describe('bytes', () => {
+  const de = createFormat({ locale: 'de' })
+
+  test('binary steps with one fraction digit above B', () => {
+    expect([f.bytes(512), f.bytes(1536), f.bytes(5 * 1024 ** 3)]).toEqual([
+      '512 B',
+      '1.5 KB',
+      '5.0 GB',
+    ])
+    expect([de.bytes(512), de.bytes(1536), de.bytes(5 * 1024 ** 3)]).toEqual([
+      '512 B',
+      '1,5 KB',
+      '5,0 GB',
+    ])
+  })
+
+  test('steps up at the printed figure, groups past TB, and keeps the sign', () => {
+    expect(f.bytes(0)).toBe('0 B')
+    expect(f.bytes(1023)).toBe('1,023 B')
+    expect(f.bytes(1023.6)).toBe('1.0 KB')
+    expect(f.bytes(1024 ** 2 - 1)).toBe('1.0 MB')
+    expect(f.bytes(2048 * 1024 ** 4)).toBe('2,048.0 TB')
+    expect(de.bytes(2048 * 1024 ** 4)).toBe('2.048,0 TB')
+    expect(f.bytes(-1536)).toBe('-1.5 KB')
+    expect(f.bytes(Number.NaN)).toBe('—')
+  })
+})
+
+describe('relative compact', () => {
+  const now = AT.getTime()
+  const day = 86_400_000
+  const de = createFormat({ locale: 'de' })
+  const compact = (format: typeof f, days: number) =>
+    format.relative(now - days * day, now, { style: 'compact' })
+
+  test('the narrow form for days, weeks and months, counted in digits', () => {
+    expect([1, 3, 7, 14, 31, 92].map((n) => compact(f, n))).toEqual([
+      '1d ago',
+      '3d ago',
+      '1w ago',
+      '2w ago',
+      '1mo ago',
+      '3mo ago',
+    ])
+    expect([1, 3, 7, 14, 31, 92].map((n) => compact(de, n))).toEqual([
+      'vor 1 Tag',
+      'vor 3 Tagen',
+      'vor 1 Wo.',
+      'vor 2 Wo.',
+      'vor 1\u00a0Monat',
+      'vor 3 Monaten',
+    ])
+  })
+
+  test('under a minute reads as now', () => {
+    expect(compact(f, 0)).toBe('now')
+    expect(compact(de, 0)).toBe('jetzt')
+  })
+
+  test('long stays the default', () => {
+    for (const days of [1, 3, 7, 14, 31, 92]) {
+      expect(f.relative(now - days * day, now, { style: 'long' })).toBe(
+        f.relative(now - days * day, now),
+      )
+    }
+    expect([1, 3, 14, 92].map((n) => f.relative(now - n * day, now))).toEqual([
+      'yesterday',
+      '3 days ago',
+      '2 weeks ago',
+      '3 months ago',
+    ])
+    expect(de.relative(now - 14 * day, now)).toBe('vor 2 Wochen')
+  })
+})
+
 describe('duration, plural', () => {
   test('clock form of milliseconds', () => {
     expect(f.duration(3_723_000)).toBe('1:02:03')

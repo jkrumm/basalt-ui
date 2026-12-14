@@ -44,6 +44,9 @@ export type DateStyle = 'short' | 'long' | 'month' | 'weekday' | 'day'
  */
 export type DurationStyle = 'clock' | 'words' | 'compact'
 
+/** `long` `3 weeks ago`; `compact` the locale's narrow form, the count always in digits: `3w ago`. */
+export type RelativeStyle = 'long' | 'compact'
+
 export interface Format {
   /** The BCP 47 tag this formatter prints in. */
   readonly locale: string
@@ -61,8 +64,16 @@ export interface Format {
   time(v: Date | number, o?: Intl.DateTimeFormatOptions): string
   /** The calendar year of an instant in this format's zone: 2025 for 2025-12-31T20:00Z in UTC, 2026 in Asia/Tokyo. `NaN` for an invalid instant. */
   year(v: Date | number): number
-  /** `"3 hours ago"`. Pass `now` wherever the output must match between server and client. */
-  relative(v: Date | number, now?: Date | number): string
+  /**
+   * A size in bytes, in binary steps of 1024: `"512 B"`, `"1.5 KB"`, `"5.0 GB"`, up to `TB`. The
+   * figure is grouped in the locale with exactly one fraction digit above B; the symbols are fixed.
+   */
+  bytes(n: number): string
+  /**
+   * `"3 hours ago"`; `style: 'compact'` prints `"3h ago"`, for a column or a reading. Under a minute
+   * both read as now. Pass `now` wherever the output must match between server and client.
+   */
+  relative(v: Date | number, now?: Date | number, o?: { style?: RelativeStyle | undefined }): string
   /**
    * A span in milliseconds. `clock` (default): `"1:02:03"`, `"04:12"`. `words`: the two largest
    * units in the locale's short unit names, rounded at the smaller one: `"12 hr 30 min"`, `"2 days 4 hr"`, `"45 sec"`.
@@ -174,6 +185,9 @@ const RELATIVE_UNITS: readonly {
   { unit: 'minute', ms: 60_000 },
 ]
 
+/** 1024 apart. The symbols are fixed; the figure takes the locale. */
+const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'] as const
+
 /** ICU writes September `Sept` in en-GB and kin, `Sep` in en-US: one short form across English. */
 const shortSeptember = (text: string): string => text.replace(/\bSept\b/g, 'Sep')
 
@@ -198,6 +212,7 @@ export function createFormat(o: FormatOptions = {}): Format {
   const numbers = new Map<string, Intl.NumberFormat>()
   const dates = new Map<string, Intl.DateTimeFormat>()
   let relatives: Intl.RelativeTimeFormat | undefined
+  let compactRelatives: Intl.RelativeTimeFormat | undefined
   let plurals: Intl.PluralRules | undefined
   let collator: Intl.Collator | undefined
 
@@ -253,6 +268,18 @@ export function createFormat(o: FormatOptions = {}): Format {
     percent: (fraction, options) =>
       Number.isFinite(fraction) ? print(fraction, options, { style: 'percent' }) : NON_FINITE,
 
+    bytes: (n) => {
+      if (!Number.isFinite(n)) return NON_FINITE
+      let value = n
+      let unit = 0
+      // The printed figure picks the unit: 1,023.96 KB reads `1.0 MB`.
+      while (unit < BYTE_UNITS.length - 1 && Math.abs(value) >= (unit === 0 ? 1023.5 : 1023.95)) {
+        value /= 1024
+        unit += 1
+      }
+      return `${print(value, { digits: unit === 0 ? 0 : 1 }, {})} ${BYTE_UNITS[unit]}`
+    },
+
     money: (n, currency, options) =>
       Number.isFinite(n)
         ? print(n, options, { style: 'currency', currency }).replaceAll('-', TRUE_MINUS)
@@ -288,11 +315,19 @@ export function createFormat(o: FormatOptions = {}): Format {
         : Number(dateFormat({ timeZone: zone, ...GREGORIAN_YEAR }).format(instant))
     },
 
-    relative: (v, now = Date.now()) => {
+    relative: (v, now = Date.now(), options) => {
       const instant = toInstant(v)
       const reference = toInstant(now instanceof Date ? now : new Date(now))
       if (instant === null || reference === null) return NON_FINITE
       relatives ??= new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'long' })
+      // `auto` would spell the narrow form out again (`letzte Woche`), so compact counts in digits.
+      const counted =
+        options?.style === 'compact'
+          ? (compactRelatives ??= new Intl.RelativeTimeFormat(locale, {
+              numeric: 'always',
+              style: 'narrow',
+            }))
+          : relatives
       const diff = instant.getTime() - reference.getTime()
       const magnitude = Math.abs(diff)
       const index = RELATIVE_UNITS.findIndex(({ ms }) => magnitude >= ms)
@@ -303,7 +338,7 @@ export function createFormat(o: FormatOptions = {}): Format {
         larger !== undefined && Math.round(magnitude / picked.ms) * picked.ms >= larger.ms
           ? larger
           : picked
-      return relatives.format((diff < 0 ? -1 : 1) * Math.round(magnitude / unit.ms), unit.unit)
+      return counted.format((diff < 0 ? -1 : 1) * Math.round(magnitude / unit.ms), unit.unit)
     },
 
     duration: (ms, style) => {
@@ -347,7 +382,7 @@ function sharedFormat(locale: string | undefined, timeZone: string | undefined):
  * The formatter for the current locale and time zone: the provider's `locale` and `timeZone` props,
  * else English and UTC. Built on first use, not when the provider mounts.
  *
- * @useWhen a component prints a number, date, money amount, relative time or duration for a reader
+ * @useWhen a component prints a number, date, money amount, byte size, relative time or duration for a reader
  * @neverWhen the code runs outside React (a model module, a server function): use `createFormat`
  * @instead createFormat
  *
@@ -356,6 +391,8 @@ function sharedFormat(locale: string | undefined, timeZone: string | undefined):
  * f.duration(45_000_000, 'words') // '12 hr 30 min', not the clock's '12:30:00'
  * f.date(day, 'day') // 'Nov 12': a day and month, no year
  * f.date(day) // 'Nov 12, 2026'
+ * f.bytes(1536) // '1.5 KB'
+ * f.relative(at, now, { style: 'compact' }) // '2w ago', not '2 weeks ago'
  */
 export function useFormat(): Format {
   const { locale, timeZone } = useIntl()
