@@ -3,7 +3,15 @@ import { cn } from '../core/cn'
 import { pickDataAttributes } from '../common/props'
 import { FILLED_ACTION } from './blocks'
 import { Glyph } from './glyphs'
-import { ACTION_BUTTON, CODE_CAPTION, CODE_FRAME, COPY_BUTTON } from './markup'
+import {
+  ACTION_BUTTON,
+  CODE_BAR,
+  CODE_CAPTION,
+  CODE_FRAME,
+  CODE_TAB,
+  COPY_BAR_BUTTON,
+  COPY_BUTTON,
+} from './markup'
 import type { Slot } from './types'
 
 export type SiteCodeBlockProps = {
@@ -18,8 +26,14 @@ export type SiteCodeBlockProps = {
   action?: string
   /** Announced once the copy succeeded ("Copied"). */
   copiedLabel: string
-  /** A caption above the block: a file name, a language. */
+  /** A caption above the block: a file name, a language. In `file` and `terminal` it sits in the bar. */
   caption?: Slot
+  /**
+   * What the block shows. `file` draws a bar with `caption` as a tab, `terminal` a bar with a `>_`
+   * mark; both keep the copy button visible at the bar's end. `diff` and `plain` have no bar.
+   * `basaltShiki` writes the kind of a fence on its `pre`, and `siteMdxComponents` passes it on.
+   */
+  variant?: 'plain' | 'file' | 'terminal' | 'diff' | undefined
   className?: string
   /** `data-*` attributes go on the copy button, an analytics hook such as `data-umami-event`. */
   [attribute: `data-${string}`]: string | undefined
@@ -47,34 +61,51 @@ export function SiteCodeBlock({
   copiedLabel,
   action,
   caption,
+  variant = 'plain',
   className,
   ...rest
 }: SiteCodeBlockProps): ReactElement {
   const data = pickDataAttributes(rest)
+  const bar = variant === 'file' || variant === 'terminal'
+  const copy = (buttonClass: string): ReactElement => (
+    <button
+      type="button"
+      {...data}
+      data-basalt-copy=""
+      aria-label={copyLabel}
+      data-copied-label={copiedLabel}
+      className={buttonClass}
+    >
+      <span data-glyph="copy" className="contents">
+        <Glyph name="copy" />
+      </span>
+      <span data-glyph="check" className="contents text-good">
+        <Glyph name="check" />
+      </span>
+    </button>
+  )
   return (
     <figure
       data-slot="code-block"
       data-basalt-code=""
-      className={cn(CODE_FRAME, action !== undefined && '[&_pre]:me-0', className)}
+      className={cn(CODE_FRAME, (action !== undefined || bar) && '[&_pre]:me-0', className)}
     >
-      {caption !== undefined && <figcaption className={CODE_CAPTION}>{caption}</figcaption>}
+      {bar ? (
+        <figcaption className={CODE_BAR}>
+          {variant === 'terminal' && (
+            <span aria-hidden="true" className="py-3">
+              {'>_'}
+            </span>
+          )}
+          {caption !== undefined && <span className={CODE_TAB}>{caption}</span>}
+          {action === undefined && copy(COPY_BAR_BUTTON)}
+        </figcaption>
+      ) : (
+        caption !== undefined && <figcaption className={CODE_CAPTION}>{caption}</figcaption>
+      )}
       {children}
       {action === undefined ? (
-        <button
-          type="button"
-          {...data}
-          data-basalt-copy=""
-          aria-label={copyLabel}
-          data-copied-label={copiedLabel}
-          className={COPY_BUTTON}
-        >
-          <span data-glyph="copy" className="contents">
-            <Glyph name="copy" />
-          </span>
-          <span data-glyph="check" className="contents text-good">
-            <Glyph name="check" />
-          </span>
-        </button>
+        !bar && copy(COPY_BUTTON)
       ) : (
         <div className="px-4 pb-4">
           <button

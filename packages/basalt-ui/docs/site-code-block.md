@@ -18,12 +18,13 @@ markup; `siteScript()` copies the block's text, flips the glyph for a moment and
 ## Signature
 
 ```ts
-SiteCodeBlock({ children, copyLabel, copiedLabel, action, caption, className, ...rest }: SiteCodeBlockProps): ReactElement
+SiteCodeBlock({ children, copyLabel, copiedLabel, action, caption, variant, className, ...rest }: SiteCodeBlockProps): ReactElement
   children: ReactNode  // The block itself: a `<pre>` your toolchain rendered (Astro's Shiki, an MDX `pre`), or plain text
   copyLabel: string  // The icon copy button's accessible name ("Copy code")
   action?: string  // The label of a filled button under the block that copies it ("Copy the prompt"): the page's one action, always visible
   copiedLabel: string  // Announced once the copy succeeded ("Copied")
   caption?: ReactNode  // A caption above the block: a file name, a language
+  variant?: "plain" | "file" | "terminal" | "diff"  // What the block shows
   className?: string
 ```
 

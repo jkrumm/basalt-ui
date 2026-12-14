@@ -5,6 +5,7 @@ import { headingSlug } from '../core/slug'
 import { safeUrl } from '../core/url'
 import { SiteCallout } from './callout'
 import { SiteCodeBlock } from './code-block'
+import type { SiteCodeBlockProps } from './code-block'
 import { BLOCK, HEADING_LINK, TABLE_SCROLLER } from './markup'
 import { SiteField, SiteForm, SiteSubmit } from './form'
 import { SiteTab, SiteTabs } from './tabs'
@@ -117,9 +118,20 @@ function Figure({
 export function siteMdxComponents(
   labels: SiteMdxLabels,
 ): Readonly<Record<string, ComponentType<never>>> {
-  function Pre({ className, ...rest }: ComponentProps<'pre'>): ReactElement {
+  function Pre({
+    className,
+    ...rest
+  }: ComponentProps<'pre'> & {
+    'data-title'?: string
+    'data-variant'?: SiteCodeBlockProps['variant']
+  }): ReactElement {
     return (
-      <SiteCodeBlock copyLabel={labels.copyLabel} copiedLabel={labels.copiedLabel}>
+      <SiteCodeBlock
+        copyLabel={labels.copyLabel}
+        copiedLabel={labels.copiedLabel}
+        caption={rest['data-title']}
+        variant={rest['data-variant']}
+      >
         <pre {...rest} className={cn(isHighlighted(rest.style) && SHIKI_CLASS, className)} />
       </SiteCodeBlock>
     )

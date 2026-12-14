@@ -1,0 +1,57 @@
+/* A site's code frames and the line classes basaltShiki writes. In static.css only: an app renders
+   neither, and prose.css is held to the app sheet's ceiling. Its own layer, after basalt.prose: a site
+   that imports prose.css again after static.css still gets these over the token colors. */
+@layer basalt.code {
+  /* The frame of a code block draws the edge: the `pre` inside it keeps no box of its own. */
+  :where(.basalt-prose [data-basalt-code] pre) {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  /* basaltShiki's line classes. A line is an inline block, so the newlines between lines stay text and
+     the copy button copies blank lines too. Its box runs the frame's full width: the code grows to the
+     longest line, and each line reaches back over the frame's padding. */
+  :where(.basalt-prose pre.astro-code) {
+    padding-inline: calc(var(--basalt-space) * 4);
+  }
+  :where(.basalt-prose .astro-code code) {
+    display: inline-block;
+    min-inline-size: 100%;
+    vertical-align: top;
+  }
+  :where(.basalt-prose .astro-code .line) {
+    position: relative;
+    display: inline-block;
+    min-inline-size: calc(100% + var(--basalt-space) * 8);
+    min-block-size: 1lh;
+    margin-inline: calc(var(--basalt-space) * -4);
+    padding-inline: calc(var(--basalt-space) * 4);
+    vertical-align: top;
+  }
+  :where(.basalt-prose .astro-code .line.highlighted) {
+    background-color: var(--basalt-selected);
+  }
+  :where(.basalt-prose .astro-code .line.diff.add) {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a line of an authored diff has no part to carry its status tint */
+    background-color: color-mix(in srgb, var(--basalt-good) var(--basalt-tint-pct), transparent);
+  }
+  :where(.basalt-prose .astro-code .line.diff.remove) {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a line of an authored diff has no part to carry its status tint */
+    background-color: color-mix(in srgb, var(--basalt-bad) var(--basalt-tint-pct), transparent);
+  }
+  /* On a tinted line a token leans toward the ink: the themes' comment color is under 4.5:1 there. */
+  :where(.basalt-prose .astro-code .line:is(.highlighted, .diff) span) {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- Shiki's token color is the library's own, lifted toward the ink for contrast */
+    color: color-mix(in srgb, var(--shiki-now) 50%, var(--basalt-ink));
+  }
+  :where(.basalt-prose .astro-code .line.diff)::before {
+    position: absolute;
+    inset-inline-start: var(--basalt-space);
+    color: var(--basalt-ink-muted);
+  }
+  :where(.basalt-prose .astro-code .line.diff.add)::before {
+    content: '+';
+  }
+  :where(.basalt-prose .astro-code .line.diff.remove)::before {
+    content: '-';
+  }
+}
