@@ -42,7 +42,8 @@ function measure(slug: string, metrics: ShotMetrics): Measured | string {
     (p) => p.route === '/' && p.scheme === 'light' && isDesktop(p.viewport),
   )
   const film = metrics.film?.find((f) => f.route === '/')
-  if (!page?.words) return 'no words reading on the landing route'
+  // A page that reads no prose words is unrendered or blocked: it is replaced from reserve, never kept as zeros.
+  if (!page?.words || page.words.page === 0) return 'no prose words read on the landing route'
   if (!film) return 'no film reading on the landing route'
   const { words } = page
   return {
