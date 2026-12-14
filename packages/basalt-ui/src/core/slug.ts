@@ -29,7 +29,7 @@ export function headingSlug(text: string): string {
  * third `-2`, and so on (matches github-slugger's own collision behavior). Create one instance
  * per document/render pass; it carries no global state.
  *
- * @remarks not a component — an ordinary PascalCase utility class on the `content` barrel
+ * @remarks not a component — an ordinary PascalCase utility class, published on the `basalt-ui/core/slug` subpath
  * (isomorphic harness finding F-DET-1). It carries no `prototype.isReactComponent` marker, so
  * `new SlugTracker()`, not `<SlugTracker />`.
  */
