@@ -227,12 +227,21 @@ layout('ui disclosure group', () => {
                 requestAnimationFrame(() => requestAnimationFrame(() => done()))
               }),
           )
+        // A control inside the opening region is brought into view; a clipped box cannot scroll.
+        const scrolledWhileOpening = (): Promise<number> =>
+          page.raw.evaluate((sel) => {
+            const region = document.querySelector(sel) as HTMLElement
+            const links = region.querySelectorAll('a')
+            ;(links[links.length - 1] as HTMLElement).scrollIntoView()
+            return region.scrollTop
+          }, panel)
 
         // The harness asks for reduced motion, where nothing moves and nothing clips.
         await page.raw.emulateMedia({ reducedMotion: 'no-preference' })
         await page.raw.click(button)
+        expect(await scrolledWhileOpening()).toBe(0)
         await nextFrames()
-        expect(await overflow()).toBe('hidden')
+        expect(await overflow()).toBe('clip')
         await page.raw.waitForFunction(
           (sel) => getComputedStyle(document.querySelector(sel) as Element).overflowY === 'visible',
           panel,
@@ -244,7 +253,7 @@ layout('ui disclosure group', () => {
 
         await page.raw.click(button)
         await nextFrames()
-        expect(await overflow()).toBe('hidden')
+        expect(await overflow()).toBe('clip')
       })
 
       test('the disclosure row wraps its label inside a 264 px box', async () => {

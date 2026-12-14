@@ -1,0 +1,5 @@
+{
+  "by": 2,
+  "consumer": "free-planning-poker's master went red on a Collapsible scroll (Issue 7207): the Collapsible and Accordion panels clip with overflow-clip, so a region cannot be a scroll container while it opens; the class swap adds 2 B gzip to the page barrel",
+  "repo": "free-planning-poker"
+}

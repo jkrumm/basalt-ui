@@ -1,0 +1,5 @@
+kind: Fixed
+body: Collapsible and Accordion panels no longer scroll while they open, so a click inside a long panel is no longer lost
+time: 2026-12-14T20:32:56.247029+01:00
+custom:
+    Issues: "7207"

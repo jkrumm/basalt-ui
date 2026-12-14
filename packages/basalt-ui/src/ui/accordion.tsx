@@ -132,7 +132,7 @@ export function AccordionContent({
       {...props}
       data-slot="accordion-content"
       className={cn(
-        'flow-root h-(--accordion-panel-height) text-sm text-muted-foreground transition-[height,overflow] transition-discrete ease-standard [transition-delay:0s,var(--basalt-dur-fast)] [transition-duration:var(--basalt-dur-fast),0s] data-closed:overflow-hidden data-closed:[transition-delay:0s] data-ending-style:overflow-hidden data-starting-style:overflow-hidden motion-reduce:transition-none [&[hidden]:not([hidden="until-found"])]:hidden data-ending-style:h-0 data-starting-style:h-0',
+        'flow-root h-(--accordion-panel-height) text-sm text-muted-foreground transition-[height,overflow] transition-discrete ease-standard [transition-delay:0s,var(--basalt-dur-fast)] [transition-duration:var(--basalt-dur-fast),0s] data-closed:overflow-clip data-closed:[transition-delay:0s] data-ending-style:overflow-clip data-starting-style:overflow-clip motion-reduce:transition-none [&[hidden]:not([hidden="until-found"])]:hidden data-ending-style:h-0 data-starting-style:h-0',
         className,
       )}
     >

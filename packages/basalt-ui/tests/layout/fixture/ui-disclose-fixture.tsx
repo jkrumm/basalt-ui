@@ -151,6 +151,10 @@ function UiDiscloseFixture(): ReactElement {
             <a href="#notes" className="rounded-ctrl text-sm focus-ring">
               Read the full changelog
             </a>
+            <span aria-hidden="true" className="block h-72" />
+            <a href="#notes-end" className="rounded-ctrl text-sm focus-ring">
+              Jump to the end of the notes
+            </a>
           </CollapsibleContent>
         </Collapsible>
       </section>
