@@ -8,7 +8,7 @@
  * run. So the step only has to answer "did the files this branch touched break THEIR layout tests", and this script picks those:
  *
  *   - a changed `*.layout.test.ts` runs itself;
- *   - a changed helper in a folder named for a test (`control-fills/suite.ts`) runs the tests so named;
+ *   - a changed helper in a folder named for a test (`control-fills/suite.ts`) runs the tests so named beside the SMOKE set;
  *   - a changed fixture runs the tests named for it (`fixture/ui-choice-fixture.tsx` -> `ui-choice`), and the
  *     tests named for any `src/` module the fixture imports directly;
  *   - a changed `src/` file runs the tests whose name carries the file's name or its folder's
@@ -259,13 +259,10 @@ export function selectLayout({
         byWords(words(stem), `fixture ${base}`) > 0
       )
         continue
-      // a test's own helpers sit in a folder of its name (`control-fills/suite.ts`): it runs every test so named
+      // a test's own helpers sit in a folder of its name (`control-fills/suite.ts`): every test so named runs, beside the
+      // smoke set, since a folder can hold a helper another test reads (`one-look/scheme-entry.ts`)
       const folder = file.slice(LAYOUT.length + 1).split('/')
-      if (
-        folder.length > 1 &&
-        byWords(words(folder[0] as string), `helper ${folder.join('/')}`) > 0
-      )
-        continue
+      if (folder.length > 1) byWords(words(folder[0] as string), `helper ${folder.join('/')}`)
       smoke ||= `harness or shared fixture changed: ${file}`
       continue
     }
