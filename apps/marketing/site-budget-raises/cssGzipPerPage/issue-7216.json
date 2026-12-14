@@ -1,0 +1,4 @@
+{
+  "by": 236,
+  "reason": "SiteBand (Issue 7216): the radial fade on grid and dots and the mesh backdrop enter the static sheet every page loads; 54531 B measured, 54295 B without"
+}
