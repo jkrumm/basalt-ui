@@ -141,16 +141,13 @@ layout('the frame top row on the playground', () => {
   }
 
   test('1800: a route two levels deep shows every ancestor, each a link, joined by the separator', async () => {
-    // The supplier record sits under the tour's nav section, its page names the parts list as parent.
+    // A record is in no nav section: its trail is the parent its page names, then its name.
     const supplier = await trailOf(await open('/ref/suppliers/sup-1', DESKTOP_1800, SUPPLIER))
     expect(supplier).toEqual([
-      { text: 'Tour', link: null },
-      { text: '/', link: null },
       { text: 'Parts', link: '/ref/parts' },
       { text: '/', link: null },
       { text: SUPPLIER, link: null },
     ])
-    // A part's record is in no nav section: its trail is the parent it names, then its name.
     const part = await trailOf(await open('/ref/part/fa-1008', DESKTOP_1800, PART))
     expect(part).toEqual([
       { text: 'Parts', link: '/ref/parts' },
@@ -188,7 +185,7 @@ layout('the frame top row on the playground', () => {
         (el) => el.dataset['item'],
       ),
     )
-    expect(items).toEqual(['connection', 'appearance'])
+    expect(items).toEqual(['site', 'connection', 'appearance'])
     expect(await page.count('[data-slot="shell-trail"] [data-slot="connection-indicator"]')).toBe(1)
   })
 })
