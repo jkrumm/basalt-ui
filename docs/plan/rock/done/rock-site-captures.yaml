@@ -1,12 +1,14 @@
-title: "basalt-ui.com gets a real rendering of the Free Planning Poker room, captured at build time in both schemes and widths by the existing proof pipeline"
+title: 'basalt-ui.com gets a real rendering of the Free Planning Poker room, captured at build time in both schemes and widths by the existing proof pipeline'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 30
 after:
   - rock-fpp-logo-b
+issue: 7210
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-14: "Way too few beautiful UI renderings for a UI library" and "Example apps: point to Free Planning Poker, Software Factory console, basalt-ui-obsidian". Today the apps section is three text facts (`apps/marketing/src/components/landing-b/words.ts:137`, `APPS_SECTION`), and the proof pipeline can only photograph the playground: `apps/marketing/scripts/proof/pictures.ts:138` is `serveDist(join(import.meta.dir, "../../../playground/dist"))`, `SHOTS` (pictures.ts:33) lists 11 playground routes, and `apps/marketing/scripts/proof.ts:151` builds only the playground.
