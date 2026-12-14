@@ -68,6 +68,8 @@ const contract = join(sourceRoot(), "software-factory/packages/contract/src/inde
 // the contract is another repo's: without its checkout there is nothing to parse with
 test.skipIf(!existsSync(contract))("the Console fixtures parse with the contract", async () => {
   expect([...(await consoleFixtures(sourceRoot())).keys()]).toEqual(Object.keys(ANSWERS));
+  const broken = { "/v1/pulse": ["PulseModel", { at: "2026-12-01T09:00:00.000Z" }] } as const;
+  await expect(consoleFixtures(sourceRoot(), broken)).rejects.toThrow("no PulseModel");
 });
 
 test("a count, the licence or a release that moved is reported", () => {
