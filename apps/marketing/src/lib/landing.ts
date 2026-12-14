@@ -8,7 +8,6 @@ import { createFormat } from "basalt-ui/core/format";
 
 /** The landing page's words and data; the page only arranges them. */
 export const HERO = {
-  eyebrow: "basalt-ui 3",
   title: "Dashboards, docs and content sites in one look.",
   description:
     "A React framework on Base UI and Tailwind 4. Apps get the shell, charts and tables; content sites get static parts with no client JavaScript.",
