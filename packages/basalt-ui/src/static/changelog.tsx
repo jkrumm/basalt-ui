@@ -89,7 +89,7 @@ export function SiteChangelog({
               )}
               {release.groups.map((group) => (
                 <section key={group.label} className="flex flex-col gap-1.5">
-                  <Group className="m-0 font-mono text-micro tracking-wider text-faint uppercase">
+                  <Group className="m-0 text-sm font-medium text-muted-foreground">
                     {group.label}
                   </Group>
                   <ul className="m-0 flex list-disc flex-col gap-1 ps-5 marker:text-faint">

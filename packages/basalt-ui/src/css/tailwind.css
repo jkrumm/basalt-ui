@@ -232,16 +232,10 @@
     gap: calc(var(--basalt-space) * 2);
   }
   & p {
-    font-family: var(--basalt-font-mono);
-    font-size: var(--basalt-text-micro);
-    line-height: var(--basalt-text-micro-lh);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--basalt-ink-faint);
-  }
-  & p:lang(zh) {
-    letter-spacing: normal;
-    text-transform: none;
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink-muted);
   }
   & ul {
     display: flex;
@@ -350,16 +344,10 @@
   content: attr(aria-label);
   display: block;
   margin-block-end: calc(var(--basalt-space) * 2);
-  font-family: var(--basalt-font-mono);
-    font-size: var(--basalt-text-micro);
-    line-height: var(--basalt-text-micro-lh);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--basalt-ink-faint);
-  }
-      &:lang(zh)::before {
-  letter-spacing: normal;
-    text-transform: none;
+  font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink-muted);
   }
       & > details {
         border: 0;

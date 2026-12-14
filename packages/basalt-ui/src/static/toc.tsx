@@ -32,7 +32,7 @@ export function SiteToc({
   if (listed.length === 0) return null
   return (
     <nav data-slot="toc" aria-label={label} className={cn('flex flex-col gap-2', className)}>
-      <p className="font-mono text-micro tracking-wider text-faint uppercase">{label}</p>
+      <p className="text-sm font-medium text-muted-foreground">{label}</p>
       <TocList entries={listed} />
     </nav>
   )

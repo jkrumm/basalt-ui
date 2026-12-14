@@ -78,9 +78,7 @@ export function SiteFooter({
             {brand !== undefined && <div className="flex max-w-xs flex-col gap-2">{brand}</div>}
             {groups.map((group) => (
               <div key={group.title} className="flex min-w-36 flex-col gap-3">
-                <h2 className="font-mono text-micro tracking-wider text-faint uppercase">
-                  {group.title}
-                </h2>
+                <h2 className="text-sm font-medium text-muted-foreground">{group.title}</h2>
                 <ul className="flex flex-col gap-2">
                   {group.links.map((link) => (
                     <li key={link.href}>

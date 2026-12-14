@@ -116,7 +116,7 @@ export function SiteComparison({
                   <tr className="border-b border-border">
                     <th
                       scope="col"
-                      className="sticky start-0 bg-card-face px-4 py-3 text-start font-mono text-micro font-normal tracking-wider text-faint uppercase"
+                      className="sticky start-0 bg-card-face px-4 py-3 text-start text-sm font-medium text-muted-foreground"
                     >
                       {rowHeader}
                     </th>
