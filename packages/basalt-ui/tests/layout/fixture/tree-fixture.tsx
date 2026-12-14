@@ -2,7 +2,7 @@
  * The `tree` fixture: a `Tree` of a small repository (`?mode=big`: about 10,000 nodes) in a
  * 480 px frame, with rename, drag and Move to, delete, favorites, hidden nodes and icons on a prefs
  * store, and an app action (`Pin note`) after the built-ins. Probes: `tree-frame`, `tree-active`,
- * `tree-note`. No shell.
+ * `tree-note`. `?mode=links` gives every row a page (`itemHref`, a `#` fragment). No shell.
  */
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
@@ -116,6 +116,7 @@ function App(): ReactElement {
           onActiveChange={setActive}
           selection="multiple"
           prefs={prefs}
+          itemHref={mode === 'links' ? (f) => `#${f.id}` : undefined}
           icons={{ star: StarGlyph, flag: FlagGlyph }}
           actions={() => [
             ...TREE_DEFAULTS,

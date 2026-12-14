@@ -1,4 +1,4 @@
-import type { IconComponent } from '../core/ports'
+import type { IconComponent, LinkHref } from '../core/ports'
 import type {
   TreeBadge,
   TreeChildren,
@@ -25,6 +25,7 @@ type CalledTree = {
   itemLabel: (item: Node) => string
   itemChildren: (item: Node) => TreeChildren<Node>
   loadChildren?: (item: Node) => Promise<readonly Node[]>
+  itemHref?: (item: Node) => LinkHref | undefined
   icon?: (item: Node, state: { expanded: boolean; folder: boolean }) => IconComponent | undefined
   badge?: (item: Node) => TreeBadge | undefined
   actions?: (target: TreeTarget<Node>) => readonly TreeMenuEntry<Node>[]
@@ -48,6 +49,7 @@ export const requiresTree = (
   | 'itemLabel'
   | 'itemChildren'
   | 'loadChildren'
+  | 'itemHref'
   | 'icon'
   | 'badge'
   | 'actions'
@@ -70,3 +72,6 @@ type ItemLabel = TreeProps<Node>['itemLabel']
 export const numbered: ItemLabel = (n: Node) => n.name.length
 // @ts-expect-error a selection mode outside single and multiple is a type error
 export const many: Pick<TreeProps<Node>, 'selection'> = { selection: 'many' }
+type ItemHref = NonNullable<TreeProps<Node>['itemHref']>
+// @ts-expect-error a row's page is a LinkHref, not a bare path
+export const barePage: ItemHref = () => '/notes'

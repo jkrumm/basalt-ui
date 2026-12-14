@@ -57,7 +57,7 @@ afterAll(() => {
   if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
-async function open(mode: 'small' | 'big' = 'small'): Promise<LayoutPage> {
+async function open(mode: 'small' | 'big' | 'links' = 'small'): Promise<LayoutPage> {
   const page = await openDocument(html.replace('"MODE"', JSON.stringify(mode)), WIDE, {
     pointer: 'fine',
   })
@@ -309,4 +309,61 @@ layout('tree', () => {
     console.log(`[tree-scroll] ${JSON.stringify(frames)}`)
     expect(frames.frames).toBeGreaterThan(200)
   })
+})
+
+layout('tree rows with a page', () => {
+  const hash = (page: LayoutPage): Promise<string> => page.raw.evaluate(() => location.hash)
+  /** A point of the row, from its start edge, and what a click there would hit. */
+  const at = (page: LayoutPage, name: string, x: number) =>
+    page.raw.evaluate(
+      ([n, dx]) => {
+        const row = document.querySelector(`[role="treeitem"][aria-label="${n}"]`)!
+        const box = row.getBoundingClientRect()
+        const point = { x: box.left + (dx as number), y: box.top + box.height / 2 }
+        const hit = document.elementFromPoint(point.x, point.y)
+        return { ...point, tag: hit?.closest('a, button')?.tagName ?? '' }
+      },
+      [name, x] as const,
+    )
+
+  test('the link covers the row, under the chevron and the menu button', async () => {
+    const page = await open('links')
+    const indent = await at(page, 'README.md', 4)
+    const end = await at(page, 'README.md', 250)
+    expect([indent.tag, end.tag]).toEqual(['A', 'A'])
+
+    await item(page, 'src').locator('span[aria-hidden="true"]').first().click()
+    await page.settle()
+    expect(await item(page, 'src').getAttribute('aria-expanded')).toBe('true')
+    expect(await hash(page)).toBe('')
+
+    await item(page, 'src').hover()
+    await item(page, 'src').getByRole('button', { name: 'Actions for src' }).click()
+    await page.raw.waitForSelector('[role="menu"]')
+    expect(await hash(page)).toBe('')
+    await press(page, 'Escape')
+
+    // The open folder moved the rows below it.
+    const moved = await at(page, 'README.md', 4)
+    await page.raw.mouse.click(moved.x, moved.y)
+    await page.settle()
+    expect(await hash(page)).toBe('#README.md')
+  }, 30_000)
+
+  test('Enter follows the link; a modified click leaves this page alone', async () => {
+    const page = await open('links')
+    await item(page, 'README.md').click({ modifiers: ['Shift'] })
+    await page.settle()
+    expect(await hash(page)).toBe('')
+    expect(await item(page, 'README.md').getAttribute('aria-selected')).toBe('false')
+
+    await item(page, 'package.json').click()
+    await page.settle()
+    expect(await hash(page)).toBe('#package.json')
+    await focusOn(page, 'package.json')
+    await press(page, 'ArrowUp')
+    await focusOn(page, 'README.md')
+    await press(page, 'Enter')
+    expect(await hash(page)).toBe('#README.md')
+  }, 30_000)
 })

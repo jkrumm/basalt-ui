@@ -2,6 +2,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
+import { LinkContext } from '../core/link'
+import type { LinkComponent } from '../core/ports'
 import { Tree, treePrefs } from './tree'
 import type { TreeMove } from './tree'
 
@@ -114,7 +116,21 @@ function renameIn(nodes: readonly F[], id: string, name: string): F[] {
   )
 }
 
+/** A key pressed and let go: the engine counts the keys held. */
+async function press(element: HTMLElement, code: string): Promise<void> {
+  await act(async () => fireEvent.keyDown(element, { key: code, code }))
+  await act(async () => fireEvent.keyUp(element, { key: code, code }))
+}
+
 describe('Tree', () => {
+  test('Enter activates the focused row in single selection', async () => {
+    render(<Files />)
+    await press(itemOf('src'), 'ArrowDown')
+    await press(itemOf('README.md'), 'Enter')
+    expect(document.querySelector('[data-testid="active"]')?.textContent).toBe('readme')
+    expect(itemOf('README.md').getAttribute('aria-selected')).toBe('true')
+  })
+
   test('renders the top level as an ARIA tree with levels and set sizes', () => {
     render(<Files />)
     expect(document.querySelector('[role="tree"]')?.getAttribute('aria-label')).toBe('Files')
@@ -219,6 +235,105 @@ describe('Tree', () => {
     const section = document.querySelector('[data-tree="favorites"]')
     expect(section?.textContent).toContain('README.md')
     expect(localStorage.getItem('basalt:tree:unit-favorites')).toContain('readme')
+    prefs.reset()
+  })
+})
+
+const linkOf = (name: string): HTMLAnchorElement | null => itemOf(name).querySelector('a')
+const activeNow = (): string | undefined | null =>
+  document.querySelector('[data-testid="active"]')?.textContent
+const chevronOf = (name: string): HTMLElement =>
+  itemOf(name).querySelector<HTMLElement>('span[aria-hidden="true"]:not([class*="inset-y-0"])')!
+
+describe('Tree rows with a page (itemHref)', () => {
+  // The link records what was followed; happy-dom must not navigate.
+  const followed: string[] = []
+  const Recording: LinkComponent = ({ href, match: _match, onClick, ...rest }) => (
+    // oxlint-disable-next-line jsx-a11y/anchor-has-content -- the children arrive in the spread
+    <a
+      href={String(href)}
+      {...rest}
+      onClick={(event) => {
+        ;(onClick as ((e: typeof event) => void) | undefined)?.(event)
+        if (!(event.metaKey || event.ctrlKey || event.shiftKey)) followed.push(String(href))
+        event.preventDefault()
+      }}
+    />
+  )
+  beforeEach(() => {
+    followed.length = 0
+  })
+
+  function Linked({ prefsKey }: { prefsKey?: string }): ReactElement {
+    const [active, setActive] = useState<string>()
+    return (
+      <LinkContext.Provider value={Recording}>
+        <Tree
+          label="Notes"
+          items={FILES}
+          itemLabel={(f) => f.name}
+          itemChildren={(f) => f.children}
+          itemHref={(f) => (f.id === 'docs' ? undefined : `#${f.id}`)}
+          active={active}
+          onActiveChange={setActive}
+          prefs={prefsKey === undefined ? undefined : treePrefs(prefsKey)}
+        />
+        <output data-testid="active">{active ?? ''}</output>
+      </LinkContext.Provider>
+    )
+  }
+
+  test('a leaf and a folder row carry an anchor with their href, out of the tab order', () => {
+    render(<Linked />)
+    expect(linkOf('src')?.getAttribute('href')).toBe('#src')
+    expect(linkOf('README.md')?.getAttribute('href')).toBe('#readme')
+    expect(linkOf('README.md')?.getAttribute('tabindex')).toBe('-1')
+    expect(linkOf('docs')).toBeNull()
+  })
+
+  test('the chevron opens a folder without following its link', async () => {
+    render(<Linked />)
+    await act(async () => fireEvent.click(chevronOf('src')))
+    expect(itemOf('src').getAttribute('aria-expanded')).toBe('true')
+    expect(followed).toEqual([])
+    expect(activeNow()).toBe('')
+  })
+
+  test('a click on the link opens the page and leaves the folder as it was', async () => {
+    render(<Linked />)
+    await act(async () => fireEvent.click(linkOf('src')!))
+    expect(followed).toEqual(['#src'])
+    expect(activeNow()).toBe('src')
+    expect(itemOf('src').getAttribute('aria-selected')).toBe('true')
+    expect(itemOf('src').getAttribute('aria-expanded')).toBe('false')
+  })
+
+  test('a Cmd or Ctrl click is the browser’s: nothing is selected or opened', async () => {
+    render(<Linked />)
+    await act(async () => fireEvent.click(linkOf('README.md')!, { metaKey: true }))
+    await act(async () => fireEvent.click(linkOf('README.md')!, { ctrlKey: true }))
+    expect(activeNow()).toBe('')
+    expect(itemOf('README.md').getAttribute('aria-selected')).toBe('false')
+  })
+
+  test('Enter on the focused row follows its link; the arrows keep expanding', async () => {
+    render(<Linked />)
+    await act(async () => itemOf('src').focus())
+    await press(itemOf('src'), 'ArrowRight')
+    expect(itemOf('src').getAttribute('aria-expanded')).toBe('true')
+    await press(itemOf('src'), 'Enter')
+    expect(followed).toEqual(['#src'])
+    expect(activeNow()).toBe('src')
+  })
+
+  test('a favorite with a page is a link too', () => {
+    const prefs = treePrefs('unit-linked')
+    prefs.reset()
+    prefs.set((old) => ({ ...old, favorites: ['readme'] }))
+    render(<Linked prefsKey="unit-linked" />)
+    expect(document.querySelector('[data-tree="favorites"] a')?.getAttribute('href')).toBe(
+      '#readme',
+    )
     prefs.reset()
   })
 })
