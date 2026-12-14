@@ -1,5 +1,5 @@
 /**
- * What `control-fills.layout.test.ts` measures in the page (Issue 3482). Both functions run in the
+ * What `suite.ts` measures in the page (Issue 3482). Both functions run in the
  * browser through `page.evaluate`, so each is self-contained: no import, no outer name.
  *
  * - `fill`: a form control, or a part drawn inside one, paints a background darker than the surface
