@@ -144,7 +144,7 @@ async function browserNumbers(): Promise<Record<string, { lcpMs: number; cls: nu
   try {
     for (const path of BROWSER_PAGES) {
       const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-      await page.goto(`http://localhost:${server.port}${path}`, { waitUntil: "networkidle" });
+      await page.goto(`http://localhost:${server.port}${path}`, { waitUntil: "load" });
       out[path] = await page.evaluate(
         () =>
           new Promise<{ lcpMs: number; cls: number }>((resolve) => {
