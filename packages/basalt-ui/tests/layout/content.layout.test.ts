@@ -3,7 +3,7 @@
  * ai-mdx.md section 7, P8 and P9; Issue v3-ai-i2): no sideways scroll at 390, code scrolls in its
  * own box instead of widening the page, the table of contents is a rail from a wide container (50rem) and a trigger
  * below it, headings carry anchors, the diagram renders, and axe finds nothing serious or
- * critical. Asserted here because happy-dom has no geometry and no color computation.
+ * critical, and every CodeBlock token reads at 4.5:1 or more on its surface. Asserted here because happy-dom has no geometry and no color computation.
  *
  * The page is self-contained: `fixture/content.css` is compiled with the Tailwind CLI into a temp
  * directory and `fixture/content-fixture.tsx` is bundled in memory, both inlined into a document
@@ -98,6 +98,56 @@ async function open(viewport: Viewport, scheme?: 'dark'): Promise<LayoutPage> {
   return page
 }
 
+/**
+ * The weakest text in the sample blocks against what is painted behind it, and how many colors the
+ * samples paint: tokens that lost their theme color would all read in the ink and still pass.
+ */
+async function tokenPaint(page: LayoutPage): Promise<{ lowest: number; colors: number }> {
+  // The callback runs in the page, so its helpers cannot live in this module's scope.
+  /* oxlint-disable unicorn/consistent-function-scoping */
+  return page.raw.evaluate(() => {
+    // Painting onto a canvas turns any CSS color (oklab, color-mix) into the sRGB bytes on screen.
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+    if (context === null) throw new Error('no 2d context')
+    const paint = (colors: string[]): number[] => {
+      context.clearRect(0, 0, 1, 1)
+      for (const color of ['white', ...colors]) {
+        context.fillStyle = color
+        context.fillRect(0, 0, 1, 1)
+      }
+      return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
+    }
+    const behind = (element: Element): string[] => {
+      const colors: string[] = []
+      for (let node: Element | null = element; node !== null; node = node.parentElement) {
+        colors.unshift(getComputedStyle(node).backgroundColor)
+      }
+      return colors
+    }
+    const luminance = ([r = 0, g = 0, b = 0]: number[]): number => {
+      const linear = (byte: number): number =>
+        byte / 255 <= 0.04045 ? byte / 255 / 12.92 : ((byte / 255 + 0.055) / 1.055) ** 2.4
+      return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+    }
+    const painted = new Set<string>()
+    const ratios = [...document.querySelectorAll('[data-testid="content-tokens"] .shiki span')]
+      .filter((span) => span.childElementCount === 0 && (span.textContent ?? '').trim() !== '')
+      .map((span) => {
+        const background = behind(span)
+        const a = luminance(paint(background))
+        const color = paint([...background, getComputedStyle(span).color])
+        painted.add(color.join())
+        const b = luminance(color)
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+      })
+    if (ratios.length === 0) throw new Error('no highlighted token')
+    return { lowest: Math.min(...ratios), colors: painted.size }
+  })
+  /* oxlint-enable unicorn/consistent-function-scoping */
+}
+
 layout('Markdown region', () => {
   for (const viewport of VIEWPORTS) {
     describe(`${viewport.name} ${viewport.width}`, () => {
@@ -106,6 +156,24 @@ layout('Markdown region', () => {
         const overflow = await page.horizontalOverflow()
         expectNoHorizontalOverflow(overflow, 'the markdown region', viewport)
       })
+
+      for (const scheme of ['light', 'dark'] as const) {
+        test(`the weakest code token reads at 4.5:1, ${scheme}`, async () => {
+          const page = await open(viewport, scheme === 'dark' ? scheme : undefined)
+          await page.raw.waitForFunction(
+            () =>
+              document.querySelectorAll('[data-testid="content-tokens"] .shiki').length ===
+              document.querySelectorAll('[data-testid="content-tokens"] [data-slot="code-block"]')
+                .length,
+            undefined,
+            { timeout: 20_000 },
+          )
+          await page.settle()
+          const paint = await tokenPaint(page)
+          expect(paint.lowest).toBeGreaterThanOrEqual(4.5)
+          expect(paint.colors).toBeGreaterThan(3)
+        })
+      }
 
       test('a long code line scrolls inside its own box', async () => {
         const page = await open(viewport)
