@@ -7,7 +7,7 @@ import type { ReactElement } from 'react'
 import { Assistant } from '../../../../../packages/basalt-ui/blocks/assistant/Assistant'
 import type { Turn } from '../../../../../packages/basalt-ui/blocks/assistant/model'
 import { label } from '../../demo/i18n'
-import { MODELS, TURNS, mentionLoader } from '../../demo/ref-assistant'
+import { MODELS, mentionLoader, useSeedTurns } from '../../demo/ref-assistant'
 import { useAssistantWords } from '../../demo/ref-words'
 
 /** `?draft=` opens the composer with a draft: `?draft=Ask @nord` shows the mention list open. */
@@ -22,7 +22,10 @@ let turnId = 100
 function AssistantRoute(): ReactElement {
   const { t } = useLingui()
   const { draft } = assistantControls.useValues()
-  const [turns, setTurns] = useState<readonly Turn[]>(TURNS)
+  // Null until the reader sends or starts over: the seeded exchanges follow the language till then.
+  const seeded = useSeedTurns()
+  const [own, setTurns] = useState<readonly Turn[] | null>(null)
+  const turns = own ?? seeded
   const words = useAssistantWords()
   return (
     <Assistant
@@ -40,7 +43,7 @@ function AssistantRoute(): ReactElement {
       onSend={({ text }) => {
         turnId += 2
         setTurns((before) => [
-          ...before,
+          ...(before ?? seeded),
           { id: `t${turnId}`, from: 'user', parts: [{ type: 'text', text }] },
           {
             id: `t${turnId + 1}`,

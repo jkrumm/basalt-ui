@@ -43,6 +43,10 @@ msgstr "Title, text or supplier"
 msgid "Notifies"
 msgstr "Notifies"
 
+#: src/demo/ref-assistant.ts
+msgid "Bearings below their reorder point first, then the due day of each one’s next delivery against the daily draw."
+msgstr "Bearings below their reorder point first, then the due day of each one’s next delivery against the daily draw."
+
 #: src/demo/ref-words.ts
 msgid "Type"
 msgstr "Type"
@@ -306,6 +310,10 @@ msgstr "Tagged Critical or Imported"
 msgid "Account"
 msgstr "Account"
 
+#: src/demo/ref-assistant.ts
+msgid "All of them come from **{supplier}**, whose quoted lead time is {days} days."
+msgstr "All of them come from **{supplier}**, whose quoted lead time is {days} days."
+
 #: src/demo/ref-words.ts
 msgid "Round up to the pack size"
 msgstr "Round up to the pack size"
@@ -342,6 +350,7 @@ msgstr "Weekdays"
 msgid "Set with the part"
 msgstr "Set with the part"
 
+#: src/demo/ref-assistant.ts
 #: src/demo/ref-words.ts
 msgid "Stock"
 msgstr "Stock"
@@ -373,6 +382,10 @@ msgstr "Manual"
 #: src/demo/ref-words.ts
 msgid "Discard"
 msgstr "Discard"
+
+#: src/demo/ref-assistant.ts
+msgid "Reorder them from @{supplier}, one order."
+msgstr "Reorder them from @{supplier}, one order."
 
 #: src/demo/ref-schedule.ts
 msgid "Supplier call"
@@ -562,6 +575,7 @@ msgstr "{name} wrote:"
 msgid "Inbox"
 msgstr "Inbox"
 
+#: src/demo/ref-assistant.ts
 #: src/demo/ref-words.ts
 msgid "Due"
 msgstr "Due"
@@ -656,6 +670,10 @@ msgstr "New purchase order"
 #: src/demo/ref-words.ts
 msgid "Reply"
 msgstr "Reply"
+
+#: src/demo/ref-assistant.ts
+msgid "{count, plural, one {One supplier, so one purchase order with # line, topped up to twice its reorder point.} other {One supplier, so one purchase order with # lines, each topped up to twice its reorder point.}}"
+msgstr "{count, plural, one {One supplier, so one purchase order with # line, topped up to twice its reorder point.} other {One supplier, so one purchase order with # lines, each topped up to twice its reorder point.}}"
 
 #: src/demo/ref-words.ts
 msgid "Optional, up to 40 characters."
@@ -857,6 +875,10 @@ msgstr "Reply under the thread"
 msgid "Not set"
 msgstr "Not set"
 
+#: src/demo/ref-assistant.ts
+msgid "The order is drafted. It goes out once you approve it above."
+msgstr "The order is drafted. It goes out once you approve it above."
+
 #: src/demo/ref-words.ts
 msgid "Ordered"
 msgstr "Ordered"
@@ -938,6 +960,10 @@ msgstr "Order confirmed"
 msgid "Website"
 msgstr "Website"
 
+#: src/demo/ref-assistant.ts
+msgid "Which bearings run out before their next delivery?"
+msgstr "Which bearings run out before their next delivery?"
+
 #: src/routes/ref/schedule.tsx
 msgid "This month"
 msgstr "This month"
@@ -994,6 +1020,10 @@ msgstr "Next delivery"
 #: src/demo/ref-words.ts
 msgid "The mail is not complete."
 msgstr "The mail is not complete."
+
+#: src/demo/ref-assistant.ts
+msgid "{count, plural, one {# bearing runs short before its next delivery lands:} other {# bearings run short before their next delivery lands:}}"
+msgstr "{count, plural, one {# bearing runs short before its next delivery lands:} other {# bearings run short before their next delivery lands:}}"
 
 #: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
@@ -1194,6 +1224,7 @@ msgstr "Export stock list"
 msgid "Remove approval"
 msgstr "Remove approval"
 
+#: src/demo/ref-assistant.ts
 #: src/demo/ref-words.ts
 #: src/routes/ref/part.$id.tsx
 msgid "Part"

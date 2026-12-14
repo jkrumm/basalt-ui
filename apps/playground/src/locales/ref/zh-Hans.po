@@ -43,6 +43,10 @@ msgstr "标题、正文或供应商"
 msgid "Notifies"
 msgstr "通知"
 
+#: src/demo/ref-assistant.ts
+msgid "Bearings below their reorder point first, then the due day of each one’s next delivery against the daily draw."
+msgstr "先找出低于再订货点的轴承，再将各自下次到货日期与日消耗量对比。"
+
 #: src/demo/ref-words.ts
 msgid "Type"
 msgstr "类型"
@@ -306,6 +310,10 @@ msgstr "标记为关键或已导入"
 msgid "Account"
 msgstr "账户"
 
+#: src/demo/ref-assistant.ts
+msgid "All of them come from **{supplier}**, whose quoted lead time is {days} days."
+msgstr "它们全部来自 **{supplier}**，其报价交货周期为 {days} 天。"
+
 #: src/demo/ref-words.ts
 msgid "Round up to the pack size"
 msgstr "向上取整到包装规格"
@@ -342,6 +350,7 @@ msgstr "工作日"
 msgid "Set with the part"
 msgstr "随零件设置"
 
+#: src/demo/ref-assistant.ts
 #: src/demo/ref-words.ts
 msgid "Stock"
 msgstr "库存"
@@ -373,6 +382,10 @@ msgstr "手动"
 #: src/demo/ref-words.ts
 msgid "Discard"
 msgstr "放弃"
+
+#: src/demo/ref-assistant.ts
+msgid "Reorder them from @{supplier}, one order."
+msgstr "向 @{supplier} 补货，合并为一个订单。"
 
 #: src/demo/ref-schedule.ts
 msgid "Supplier call"
@@ -562,6 +575,7 @@ msgstr "{name} 写道："
 msgid "Inbox"
 msgstr "收件箱"
 
+#: src/demo/ref-assistant.ts
 #: src/demo/ref-words.ts
 msgid "Due"
 msgstr "到期"
@@ -656,6 +670,10 @@ msgstr "新建采购订单"
 #: src/demo/ref-words.ts
 msgid "Reply"
 msgstr "回复"
+
+#: src/demo/ref-assistant.ts
+msgid "{count, plural, one {One supplier, so one purchase order with # line, topped up to twice its reorder point.} other {One supplier, so one purchase order with # lines, each topped up to twice its reorder point.}}"
+msgstr "{count, plural, other {只有一家供应商，因此下一个含 # 行的订单，每行补足到再订货点的两倍。}}"
 
 #: src/demo/ref-words.ts
 msgid "Optional, up to 40 characters."
@@ -857,6 +875,10 @@ msgstr "在对话下回复"
 msgid "Not set"
 msgstr "未设置"
 
+#: src/demo/ref-assistant.ts
+msgid "The order is drafted. It goes out once you approve it above."
+msgstr "订单已拟好，您在上方批准后即会发出。"
+
 #: src/demo/ref-words.ts
 msgid "Ordered"
 msgstr "已订购"
@@ -938,6 +960,10 @@ msgstr "订单已确认"
 msgid "Website"
 msgstr "网站"
 
+#: src/demo/ref-assistant.ts
+msgid "Which bearings run out before their next delivery?"
+msgstr "哪些轴承会在下次到货前用完？"
+
 #: src/routes/ref/schedule.tsx
 msgid "This month"
 msgstr "本月"
@@ -994,6 +1020,10 @@ msgstr "下次到货"
 #: src/demo/ref-words.ts
 msgid "The mail is not complete."
 msgstr "邮件尚未填写完整。"
+
+#: src/demo/ref-assistant.ts
+msgid "{count, plural, one {# bearing runs short before its next delivery lands:} other {# bearings run short before their next delivery lands:}}"
+msgstr "{count, plural, other {有 # 种轴承在下次到货前会短缺：}}"
 
 #: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
@@ -1194,6 +1224,7 @@ msgstr "导出库存清单"
 msgid "Remove approval"
 msgstr "移除审批"
 
+#: src/demo/ref-assistant.ts
 #: src/demo/ref-words.ts
 #: src/routes/ref/part.$id.tsx
 msgid "Part"
