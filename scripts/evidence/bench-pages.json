@@ -1,0 +1,66 @@
+{
+  "pages": [
+    {
+      "slug": "linear-app",
+      "url": "https://linear.app/",
+      "source": "docs/landing/rubric.md calibration"
+    },
+    {
+      "slug": "ui-shadcn-com",
+      "url": "https://ui.shadcn.com/",
+      "source": "docs/landing/rubric.md calibration"
+    },
+    {
+      "slug": "vercel-com",
+      "url": "https://vercel.com/",
+      "source": "docs/landing/CONCEPT.md:71 measurement"
+    },
+    {
+      "slug": "resend-com",
+      "url": "https://resend.com/",
+      "source": "docs/landing/CONCEPT.md:71 measurement"
+    },
+    {
+      "slug": "raycast-com",
+      "url": "https://raycast.com/",
+      "source": "docs/landing/CONCEPT.md:71 measurement"
+    },
+    {
+      "slug": "fal-ai",
+      "url": "https://fal.ai/",
+      "source": "land-book.com or landdding.com, 2026-12-14"
+    },
+    {
+      "slug": "inferact-ai",
+      "url": "https://inferact.ai/",
+      "source": "land-book.com or landdding.com, 2026-12-14"
+    },
+    {
+      "slug": "strawberrybrowser-com",
+      "url": "https://strawberrybrowser.com/",
+      "source": "land-book.com or landdding.com, 2026-12-14"
+    },
+    {
+      "slug": "mistral-ai",
+      "url": "https://mistral.ai/",
+      "source": "land-book.com or landdding.com, 2026-12-14"
+    },
+    {
+      "slug": "coframe-com",
+      "url": "https://coframe.com/",
+      "source": "land-book.com or landdding.com, 2026-12-14"
+    }
+  ],
+  "reserve": [
+    {
+      "slug": "supabase-com",
+      "url": "https://supabase.com/",
+      "source": "reserve, dev-tool landing"
+    },
+    {
+      "slug": "clerk-com",
+      "url": "https://clerk.com/",
+      "source": "reserve, SaaS landing"
+    }
+  ]
+}

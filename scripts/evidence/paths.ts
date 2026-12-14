@@ -6,6 +6,8 @@ export const REPO_ROOT = resolve(import.meta.dirname, '../..')
 /** PNGs and `board.html`; gitignored (public repo, unlicensed benchmark). */
 export const IMG_ROOT = resolve(REPO_ROOT, '.design-parity')
 export const IMG_KEEL = resolve(IMG_ROOT, 'keel')
+/** The human reference bench's shots, one `<date>/<slug>/` folder per run (`make bench`); gitignored. */
+export const IMG_BENCH = resolve(IMG_ROOT, 'bench')
 /** Local text artefacts: BENCHMARK.md, keel/*.{md,json}, <label>/compare.json (gitignored with `.evidence/`). */
 export const PARITY_DIR = resolve(REPO_ROOT, '.evidence/design-parity')
 

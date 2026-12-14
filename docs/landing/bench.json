@@ -1,0 +1,156 @@
+{
+  "pages": [
+    {
+      "slug": "linear-app",
+      "words": {
+        "screens": [28, 5, 28, 31, 41, 34, 30, 95, 29, 0],
+        "maxWindow": 119,
+        "page": 321,
+        "ratio": 0,
+        "h2px": null
+      },
+      "film": {
+        "time": 6,
+        "scroll": 0
+      }
+    },
+    {
+      "slug": "vercel-com",
+      "words": {
+        "screens": [14, 12, 22, 19, 5, 2, 0],
+        "maxWindow": 22,
+        "page": 74,
+        "ratio": 0,
+        "h2px": null
+      },
+      "film": {
+        "time": 2,
+        "scroll": 2
+      }
+    },
+    {
+      "slug": "resend-com",
+      "words": {
+        "screens": [19, 14, 126, 75, 150, 80, 17, 63, 80, 472, 188, 31, 9, 1086, 0],
+        "maxWindow": 1095,
+        "page": 2410,
+        "ratio": 0,
+        "h2px": null
+      },
+      "film": {
+        "time": 6,
+        "scroll": 4
+      }
+    },
+    {
+      "slug": "raycast-com",
+      "words": {
+        "screens": [36, 8, 30, 111, 196, 15, 56, 166, 41, 33, 65, 130, 34, 40, 16, 6, 63, 92],
+        "maxWindow": 245,
+        "page": 1138,
+        "ratio": 0,
+        "h2px": null
+      },
+      "film": {
+        "time": 6,
+        "scroll": 4
+      }
+    },
+    {
+      "slug": "fal-ai",
+      "words": {
+        "screens": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "maxWindow": 0,
+        "page": 0,
+        "ratio": 0,
+        "h2px": null
+      },
+      "film": {
+        "time": 6,
+        "scroll": 4
+      }
+    },
+    {
+      "slug": "inferact-ai",
+      "words": {
+        "screens": [5, 0, 26, 56, 45, 91, 151, 74, 132, 19, 83, 44, 11],
+        "maxWindow": 204,
+        "page": 737,
+        "ratio": 0,
+        "h2px": null
+      },
+      "film": {
+        "time": 6,
+        "scroll": 1
+      }
+    },
+    {
+      "slug": "strawberrybrowser-com",
+      "words": {
+        "screens": [20, 51, 41, 110, 33, 75, 0, 3, 191, 61, 8, 0],
+        "maxWindow": 216,
+        "page": 593,
+        "ratio": 0,
+        "h2px": null
+      },
+      "film": {
+        "time": 6,
+        "scroll": 4
+      }
+    },
+    {
+      "slug": "mistral-ai",
+      "words": {
+        "screens": [0, 35, 38, 33, 64, 220, 37, 0],
+        "maxWindow": 220,
+        "page": 427,
+        "ratio": 0,
+        "h2px": null
+      },
+      "film": {
+        "time": 6,
+        "scroll": 2
+      }
+    },
+    {
+      "slug": "coframe-com",
+      "words": {
+        "screens": [51, 50, 2, 61, 37, 8, 120, 33, 0, 0, 0, 113, 0, 54, 61, 84, 0],
+        "maxWindow": 120,
+        "page": 674,
+        "ratio": 0,
+        "h2px": null
+      },
+      "film": {
+        "time": 6,
+        "scroll": 4
+      }
+    },
+    {
+      "slug": "supabase-com",
+      "words": {
+        "screens": [49, 66, 0, 118, 66, 15, 35, 6, 0],
+        "maxWindow": 118,
+        "page": 355,
+        "ratio": 0,
+        "h2px": null
+      },
+      "film": {
+        "time": 3,
+        "scroll": 3
+      }
+    }
+  ],
+  "median": {
+    "words": {
+      "maxWindow": 162,
+      "page": 510,
+      "ratio": 0,
+      "h2px": null
+    },
+    "film": {
+      "time": 6,
+      "scroll": 3.5
+    }
+  }
+}
