@@ -52,6 +52,23 @@ export const RUN = [
   },
 ]
 
+export const PLAN = [
+  {
+    label: 'Read the failing log',
+    state: 'done' as const,
+    stateLabel: 'Done',
+    note: 'exit 1 in the check',
+  },
+  { label: 'Edit the page', state: 'running' as const, stateLabel: 'Running' },
+  {
+    label: 'Open the pull request',
+    state: 'failed' as const,
+    stateLabel: 'Failed',
+    note: 'the branch is behind',
+  },
+  { label: 'Run the check again', state: 'queued' as const, stateLabel: 'Queued' },
+]
+
 export const MODES = {
   title: 'Static, enhanced or island',
   description:

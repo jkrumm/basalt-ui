@@ -154,6 +154,7 @@
     "SitePager",
     "SitePhoneFrame",
     "SitePicture",
+    "SitePlanCard",
     "SitePostList",
     "SiteQuestionList",
     "SiteSection",
