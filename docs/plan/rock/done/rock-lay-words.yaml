@@ -1,10 +1,12 @@
-title: "basalt-ui shot records prose words per 900 px screen, per section and per page, section heights, h2 size and picture-to-text area in metrics.json for a landing route"
+title: 'basalt-ui shot records prose words per 900 px screen, per section and per page, section heights, h2 size and picture-to-text area in metrics.json for a landing route'
 kind: feature
 seat:
   role: lead
   moveUp: true
 repo: basalt-ui
 prio: 90
+issue: 7180
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-14: "WAY too much text, especially for a UI library" on basalt-ui.com, and the same for the FPP beta. The cause memo measured 676 prose words on basalt-ui.com (91 per 1000 px, longest section 199) against 292 on linear.app, and no reviewer saw it, because `basalt-ui shot` records no word count: `measure.ts` reads one anchor's boxes and type sizes (measure.ts:1-5, `measureAnchor`), and `PageMetrics` holds only `overflowX` and `cutFigures` (types.ts:155-163). The owner's decision 4 (2026-12-14) makes about 80 prose words per 900 px screen and 450 per page a hard gate; rock-lay-rules writes that gate and can only apply it to numbers this row puts in metrics.json.
