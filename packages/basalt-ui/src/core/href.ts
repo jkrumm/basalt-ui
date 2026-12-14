@@ -31,8 +31,8 @@ function isExternal(url: string): boolean {
  * relative path, a backslash), so a URL from a record or a CMS cannot open a script.
  *
  * @useWhen a link's URL is data known only at runtime and points outside the app
- * @neverWhen the destination is a route of this app (use `navTarget(linkOptions({ ... }))`) or a literal URL (pass it as it is)
- * @instead navTarget
+ * @neverWhen the destination is a route of this app (use `navTarget(linkOptions({ ... }))`, or `inAppHref` with no router) or a literal URL (pass it as it is)
+ * @instead navTarget, inAppHref
  *
  * @example
  * <StatCard label="Homepage" value={site.name} href={externalHref(site.url)} />
