@@ -416,7 +416,8 @@ function isEnumerable(backend: StorageLike): backend is StorageLike & Enumerable
 }
 
 /**
- * Removes every key of one owner: `basalt:<owner>:*` and `basalt:form:<owner>:*`. Keys that only
+ * Removes every key of one owner: `basalt:<owner>:*` and `basalt:form:<owner>:*`, and the `legacy`
+ * key of each defined store that matches. Keys that only
  * contain the owner elsewhere (or share a prefix, like `basalt:ab:x` for owner `a`) stay. It visits
  * `localStorage`, the `setStorage` backend, each `persisted` store's own `storage`, and the mirror of each
  * `createSyncedState` with its own `storage`.

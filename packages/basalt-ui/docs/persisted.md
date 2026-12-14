@@ -49,7 +49,7 @@ const bookmarks = persisted('vault:bookmarks', {
 ```
 
 - The legacy key is read only while `basalt:<key>` is absent. An accepted value counts as set.
-- The next `set` writes `basalt:<key>`. The legacy key stays as it was, and is not read again.
+- The next `set` writes `basalt:<key>`. The legacy key stays as it was, and is not read while `basalt:<key>` exists.
 - `reset()` removes both keys, so the old value does not come back.
 - `parse` returns the current shape. A `schema` validates it. A throw or a rejection reads `initial`.
 - The server renders `initial`, as for any stored value.
