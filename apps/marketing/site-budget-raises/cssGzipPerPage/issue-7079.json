@@ -1,0 +1,4 @@
+{
+  "by": 10,
+  "reason": "StepRail's wrap prop: the bar's basis-32 and the label's wrap-anywhere utilities join the sheet every page loads; CI measured cssGzipPerPage at 54259 against a ceiling of 54254 (Issue 7079), so 10 B of headroom"
+}
