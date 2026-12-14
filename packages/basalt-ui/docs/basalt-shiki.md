@@ -11,12 +11,13 @@ slots: []
 # basaltShiki
 
 Astro's `markdown.shikiConfig` for basalt: a light and a dark theme, both written as custom
-properties, so the page's scheme decides which one a block shows with no script and no repaint.
+properties, so the page's scheme decides which one a block shows with no script and no repaint. Its
+transformers mark highlighted and diff lines and write a fence's title and kind on the `pre`.
 
 ## Signature
 
 ```ts
-basaltShiki: { themes: { light, dark }, defaultColor, wrap }
+basaltShiki: { themes: { light, dark }, defaultColor, wrap, transformers }
 ```
 
 ## Example

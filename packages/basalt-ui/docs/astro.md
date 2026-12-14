@@ -475,6 +475,21 @@ import { basaltShiki } from 'basalt-ui/astro'
 export default defineConfig({ markdown: { shikiConfig: basaltShiki } })
 ```
 
+It also reads these fence forms:
+
+| In the fence | Writes |
+|-|-|
+| ``ts title="room.ts"`` | `data-title="room.ts"` and `data-variant="file"` on the `pre` |
+| ``ts {2,4-6}`` | the class `highlighted` on those lines |
+| `// [!code highlight]` at a line's end | the class `highlighted` on the line |
+| `// [!code ++]`, `// [!code --]` | the classes `diff add`, `diff remove` on the line |
+| `bash`, `sh`, `shell`, `zsh`, `console`, `powershell` | `data-variant="terminal"` |
+| `diff` | `data-variant="diff"` |
+
+The notation comment is the language's own (`#`, `<!-- -->`) and leaves the output; line numbers in braces count
+the lines that remain. A title wins over `terminal` and `diff`. Any other fence has no `data-variant`. The
+classes and attributes are all Shiki writes: basalt's sheets do not style them.
+
 A site on Starlight does not use this: its expressive-code colors the blocks (`themeCssSelector`, below).
 
 ## Starlight

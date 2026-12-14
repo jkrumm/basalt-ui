@@ -504,6 +504,7 @@
     "@headless-tree/core": "~1.8.1",
     "@shikijs/langs": "^4.5.0",
     "@shikijs/themes": "^4.5.0",
+    "@shikijs/transformers": "^4.5.0",
     "@tanstack/charts": "~1.5.0",
     "@tanstack/react-hotkeys": "0.29.1",
     "@tanstack/react-table": "~9.3.1",
