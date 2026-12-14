@@ -18,6 +18,7 @@ import type { Form, RuleTable } from '../../rule-table'
 import { colorLiteralRules } from './color-literal'
 import { dataPrimitiveRules } from './data-primitive'
 import { emojiChromeRules } from './emoji-chrome'
+import { siteCopyRules } from './site-copy'
 import { waiverRules } from './waiver-needs-reason'
 
 type CaseBase = {
@@ -113,4 +114,5 @@ export const SUITES: Suite[] = [
   suiteFor(waiverRules, 'waiver-needs-reason'),
   suiteFor(dataPrimitiveRules, 'data-primitive'),
   suiteFor(emojiChromeRules, 'emoji-chrome'),
+  suiteFor(siteCopyRules, 'site-copy'),
 ]
