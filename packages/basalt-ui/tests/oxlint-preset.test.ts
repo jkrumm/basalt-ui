@@ -67,6 +67,7 @@ const NUMBERED = [
   'emoji-chrome',
   'inert-control',
   'native-title',
+  'site-copy',
 ]
 /** Runs only where the manifest declares two or more `locales`, so no shipped preset holds it on. */
 const TRANSLATED_ONLY = 'label-literal'
@@ -114,16 +115,19 @@ describe('profiles', () => {
         expect(rules[`basalt/${id}`]).toBe('warn')
       }
     }
+    expect(read('oxlint-site.json').rules['basalt/site-copy']).toBe('warn')
   })
 
   it('app runs ids 1-24 (page-root is app-only)', () => {
-    expect(basaltOn(read('oxlint-app.json'))).toEqual(numbers(...NUMBERED.map((_, i) => i + 1)))
+    expect(basaltOn(read('oxlint-app.json'))).toEqual(
+      numbers(...NUMBERED.slice(0, 24).map((_, i) => i + 1)),
+    )
   })
 
-  it('site runs the bridge ids and logical-properties, and no app-structure id', () => {
+  it('site runs the bridge ids, logical-properties and site-copy (25), and no app-structure id', () => {
     expect(basaltOn(read('oxlint-site.json'))).toEqual(
       [
-        ...numbers(1, 2, 3, 4, 6, 14, 15, 17, 18, 20, 21, 22, 23, 24),
+        ...numbers(1, 2, 3, 4, 6, 14, 15, 17, 18, 20, 21, 22, 23, 24, 25),
         'basalt/logical-properties',
       ].toSorted(),
     )

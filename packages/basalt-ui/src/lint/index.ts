@@ -24,6 +24,7 @@ import { pageRootRules } from './rules/structure/page-root'
 import { primitiveBypassRules } from './rules/structure/primitive-bypass'
 import { queryHomeRules } from './rules/structure/query-home'
 import { routerSearchRules } from './rules/structure/router-search'
+import { siteCopyRules } from './rules/structure/site-copy'
 import { untrustedMarkdownRules } from './rules/structure/untrusted-markdown'
 import { waiverRules } from './rules/structure/waiver-needs-reason'
 
@@ -46,6 +47,7 @@ const FAMILIES: readonly RuleTable[] = [
   emojiChromeRules,
   inertControlRules,
   nativeTitleRules,
+  siteCopyRules,
 ]
 
 /** The plugin oxlint loads through `jsPlugins: ["basalt-ui/lint"]`; rules report as `basalt/<id>`. */

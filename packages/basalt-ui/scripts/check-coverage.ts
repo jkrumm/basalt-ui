@@ -56,7 +56,7 @@ export const SITE_LAYER_FILES: readonly string[] = [
   LANDING_SKILL,
   'agent/templates/AGENTS-block.site.md.tpl',
 ]
-export const SITE_LAYER_TOTAL_BUDGET = 184 // the gradient-text bullet (Issue 4794); tokens 45, site rule 35, skill 43, block 15; + the basalt-landing skill, 46 lines (land-skill-landing)
+export const SITE_LAYER_TOTAL_BUDGET = 185 // the site-copy bullet (Issue 7179); the gradient-text bullet (Issue 4794); tokens 45, site rule 36, skill 43, block 15; + the basalt-landing skill, 46 lines (land-skill-landing)
 
 // ──────────────────────────────────────────────────────────────────────────────
 // check-coverage — 7-assertion coverage gate
@@ -79,7 +79,7 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-charts/SKILL.md': 25,
   'agent/templates/AGENTS-block.md.tpl': 17, // about 1.5 kB rendered; imports nothing; names every skill and, through {{RULES_AT}}, where the rules are; + the feedback and icons paragraph (Issue 4549)
   'agent/templates/AGENTS-block.tokens.md.tpl': 11, // the tokens-profile variant
-  'agent/rules/basalt-site.md': 35, // + format-home (Issue 3946)
+  'agent/rules/basalt-site.md': 36, // + site-copy (Issue 7179); + format-home (Issue 3946)
   'agent/skills/basalt-site/SKILL.md': 43,
   'agent/skills/basalt-landing/SKILL.md': 46, // the five phases of a page that sells (land-skill-landing)
   'agent/templates/AGENTS-block.site.md.tpl': 15, // the site-profile variant: names the site set only, rules through {{RULES_AT}}
