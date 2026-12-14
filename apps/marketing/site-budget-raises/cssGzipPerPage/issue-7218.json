@@ -1,4 +1,4 @@
 {
-  "by": 398,
-  "reason": "static.css sources every static part, so SiteHero's effects (the kit's mesh-field and border-beam utilities, the video backdrop and its scrim) land in every page sheet: cssGzipPerPage measures 54746 B against 54358 B, so 398 B covers it with 10 B of headroom (Issue 7218)"
+  "by": 416,
+  "reason": "static.css sources every static part, so SiteHero's effects (the kit's mesh-field and border-beam utilities, the video backdrop and its scrim) land in every page sheet: after the rebase onto the code block variants cssGzipPerPage measures 55262 B against 55254 B with the earlier 398, so 416 B covers it with 10 B of headroom (Issue 7218)"
 }
