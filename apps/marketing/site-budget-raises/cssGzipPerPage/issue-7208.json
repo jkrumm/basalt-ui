@@ -1,4 +1,4 @@
 {
-  "by": 132,
+  "by": 262,
   "reason": "static.css gains the code block variants: the bar and tab utilities and basaltShiki's line rules (tints, diff marks, contrast lift), on every page sheet"
 }
