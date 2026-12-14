@@ -1,0 +1,5 @@
+kind: Added
+body: '`basalt-ui shot --film` records each route that sells with motion on: viewport frames of its load animations at fixed times and at four scroll positions, in `film/` and `metrics.json` `film`.'
+time: 2026-12-14T19:30:00.000000+01:00
+custom:
+    Issues: "7203"

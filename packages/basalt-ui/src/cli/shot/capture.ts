@@ -5,13 +5,23 @@ import { basename, join } from 'node:path'
 
 import { SHOT_FLAG } from '../../data/shot-state'
 import { buildSheet, planSheets, SHEET_CELL_WIDTH, SHEET_WIDTH } from './board'
+import { filmRoute } from './film'
 import { finishMeasurement, measureAnchor } from './measure'
-import type { Box, PwBrowser, PwContext, PwLocator, PwPage, ShotOptions } from './playwright'
+import type {
+  Box,
+  ContextOptions,
+  PwBrowser,
+  PwContext,
+  PwLocator,
+  PwPage,
+  ShotOptions,
+} from './playwright'
 import { SEED_FLAG, seedScript } from './real-data'
 import type { Pair } from './real-data'
 import { readWordsInPage } from './words'
 import {
   ANCHOR_SLOTS,
+  FILM_ANCHOR,
   FOLD_ANCHOR,
   SITE_ANCHORS,
   NO_STATES_NOTE,
@@ -23,6 +33,7 @@ import {
 import type {
   AnchorMetrics,
   CutFigure,
+  FilmRoute,
   KeyLog,
   Measurement,
   PageMetrics,
@@ -84,6 +95,8 @@ export type CaptureInput = {
   apiProblems?: () => string[]
   /** `--landing`'s routes (absent: `/` of a content round): walked before the full page, shot at both first screens. */
   landing?: readonly string[]
+  /** `--film`: where the frames of each selling route go; absent, nothing is filmed. */
+  filmDir?: string
   /** On a page with no anchor, tag each large card and table as one. */
   autoAnchors?: boolean
   /** The longest the first read of a page waits for an anchor to render (tests shorten it). */
@@ -153,7 +166,8 @@ function within<T>(what: string, work: Promise<T>, ms = STEP_MS): Promise<T> {
 export const SAME_CONTENT_WARNING =
   '[shot] warning: every route rendered the same content — a lock screen or auth wall? see --api'
 
-const hash = (text: string): string => createHash('sha1').update(text).digest('hex').slice(0, 6)
+const hash = (data: string | Buffer): string =>
+  createHash('sha1').update(data).digest('hex').slice(0, 6)
 const slug = (text: string): string => text.replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '')
 const firstLine = (error: unknown): string =>
   (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? ''
@@ -167,11 +181,13 @@ function stackLine(error: Error): string {
   return `${error.message.split('\n')[0]}${frames.length > 0 ? ` (${frames.join(' < ')})` : ''}`
 }
 /** A shot of the page itself, not of a component on it. */
-const isPageShot = (name: string): boolean => name === PAGE_ANCHOR || name === FOLD_ANCHOR
+const isPageShot = (name: string): boolean =>
+  name === PAGE_ANCHOR || name === FOLD_ANCHOR || name === FILM_ANCHOR
 const sel = (name: string): string => `[data-shot-anchor=${JSON.stringify(name)}]`
 const anchorOf = (c: Ctx, name: string): PwLocator => c.page.locator(sel(name)).first()
+const routeStem = (route: string): string => `${slug(route) || 'root'}-${hash(route)}`
 const stem = (route: string, name: string): string =>
-  `${slug(route) || 'root'}-${hash(route)}__${slug(name)}-${hash(name)}`
+  `${routeStem(route)}__${slug(name)}-${hash(name)}`
 
 /** `<route>-<hash>__<name>-<hash>__…`: the hash of the RAW text keeps `/a/b` and `/a-b` apart. */
 export const fileName = (
@@ -1086,6 +1102,7 @@ export async function openContext<C extends PwContext>(
   seeded: readonly Pair[] = [],
   origin = '',
   cookies: readonly Pair[] = [],
+  reducedMotion: ContextOptions['reducedMotion'] = 'reduce',
 ): Promise<C> {
   const spec = typeof viewport === 'string' ? VIEWPORT_SPECS[viewport] : viewport
   const context = await browser.newContext({
@@ -1094,7 +1111,7 @@ export async function openContext<C extends PwContext>(
     isMobile: spec.mobile,
     hasTouch: spec.mobile,
     colorScheme: scheme,
-    reducedMotion: 'reduce',
+    reducedMotion,
   })
   await context.addInitScript(
     `window.${SHOT_FLAG}=true;try{localStorage.setItem('basalt:scheme','${scheme}');document.documentElement.setAttribute('data-theme','${scheme}')}catch{}`,
@@ -1178,7 +1195,10 @@ async function writeSheets(
 export async function capture(
   input: CaptureInput,
 ): Promise<
-  Pick<ShotMetrics, 'anchors' | 'shots' | 'scale' | 'pages' | 'scaleError' | 'rubric' | 'landing'>
+  Pick<
+    ShotMetrics,
+    'anchors' | 'shots' | 'scale' | 'pages' | 'scaleError' | 'rubric' | 'landing' | 'film'
+  >
 > {
   const out = {
     anchors: [] as AnchorMetrics[],
@@ -1198,10 +1218,11 @@ export async function capture(
     scheme: Scheme,
     spec: ViewportSpec,
     work: (page: PwPage) => Promise<void>,
+    motion?: ContextOptions['reducedMotion'],
   ): Promise<void> => {
     input.apiProblems?.() // a new context starts with a clean queue
     const { browser, localStorage, cookies } = input
-    const context = await openContext(browser, scheme, spec, localStorage, origin, cookies)
+    const context = await openContext(browser, scheme, spec, localStorage, origin, cookies, motion)
     try {
       const page = await context.newPage()
       page.setDefaultTimeout(NAV_TIMEOUT_MS)
@@ -1239,6 +1260,33 @@ export async function capture(
       })
     }
   }
+  let film: FilmRoute[] | undefined
+  if (input.filmDir !== undefined) {
+    const dir = input.filmDir
+    const spec = VIEWPORT_SPECS.desktop
+    const routes = input.routes.filter((route) => selling.has(route))
+    if (routes.length === 0)
+      input.log('[shot] --film: no route of this round sells; nothing filmed')
+    else film = []
+    for (const route of routes)
+      try {
+        await inContext(
+          'light',
+          spec,
+          async (page) => {
+            const url = input.base + route
+            const stem = routeStem(route)
+            film?.push(await filmRoute(page, { route, url, dir, stem, digest: hash }))
+          },
+          'no-preference',
+        )
+      } catch (error) {
+        const note = `film failed: ${firstLine(error)}`
+        const where = { route, name: FILM_ANCHOR, scheme: 'light' as const, viewport: spec.label }
+        out.shots.push({ ...where, state: 'rest', file: null, status: 'error', note })
+        input.log(`[shot] ${route}: ${note}`)
+      }
+  }
   const same = new Set(contents.values()).size === 1
   if (input.routes.length > 1 && contents.size === new Set(input.routes).size && same)
     input.log(SAME_CONTENT_WARNING)
@@ -1254,6 +1302,7 @@ export async function capture(
     ...found,
     ...(content && { rubric: 'content' as const }),
     ...(landing.length > 0 && { landing: [...landing] }),
+    ...(film && { film }),
   }
   if (rest.scale.length > 0 || scaleError === undefined) return rest
   input.log(`[shot] scale unavailable: ${scaleError}`)

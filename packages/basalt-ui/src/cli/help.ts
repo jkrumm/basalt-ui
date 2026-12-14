@@ -95,6 +95,7 @@ export const COMMAND_OPTIONS: Record<
     wait: { type: 'string' },
     'auto-anchors': { type: 'boolean' },
     landing: { type: 'string' },
+    film: { type: 'boolean' },
     'api-allow-writes': { type: 'boolean' },
     lint: { type: 'string' },
     facts: { type: 'string' },
@@ -153,7 +154,7 @@ export const USAGE =
   'parts [--json]\n' +
   '  One line per part: name, import specifier, use when. --json prints an array of\n' +
   '  {name, useWhen, neverWhen, instead, import, doc}.\n\n' +
-  'shot <route…> (--base <url> | --dist <dir>) --out <dir> [--states <list>] [--landing <routes>]\n' +
+  'shot <route…> (--base <url> | --dist <dir>) --out <dir> [--states <list>] [--landing <routes>] [--film]\n' +
   '  Render routes in Chromium (Playwright from YOUR project: playwright, @playwright/test or playwright-core,\n' +
   '  here or in any workspace package that declares it) and write\n' +
   '  board.html, metrics.json and png/* — every anchor × light/dark × the manifest viewports ×\n' +
@@ -188,7 +189,10 @@ export const USAGE =
   '  reviewer subagent and so to its model provider: point --api at staging or synthetic data when the\n' +
   "  app holds other people's data. [--landing </,/route>] names the pages that sell (default / on a content round):\n" +
   '  metrics.json records them and the site reviewer scores them by the landing rubric. Each route also gets one first-screen\n' +
-  '  crop per scheme (_fold): 1440x900, and 390x844 for a phone viewport (always both on a landing route). Example:\n' +
+  '  crop per scheme (_fold): 1440x900, and 390x844 for a phone viewport (always both on a landing route). [--film] also\n' +
+  '  films each of those routes with motion on (every other shot has reduced motion): 1440x900, light, the load\n' +
+  '  animations at 0 to 1500 ms and a pair 600 ms apart at four scroll positions, in film/ and metrics.json film.\n' +
+  '  JavaScript-driven motion cannot be seeked: a time frame shows what the clock gave it. Example:\n' +
   '    basalt-ui shot /overview --dist dist --api /api=https://app.example.com \\\n' +
   '      --local-storage auth-token=@env:APP_TOKEN --header authorization=@env:APP_BEARER --auto-anchors\n\n' +
   'shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir|file.tsx>] [--verdict <file>]\n' +
