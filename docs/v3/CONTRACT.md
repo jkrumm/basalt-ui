@@ -40,7 +40,7 @@ composite directory. **Declared L1 exception:** `src/core/list` (the option mode
 
 Every published subpath, its layer and its optional peers, from `src/surfaces.ts`. No peer is required: a consumer
 installs the framework it builds on, the engines are `dependencies` of the package and in no row, and `basalt()` and
-`doctor` name a missing peer. A public type is importable from a published entry, never from `basalt-ui/core/*` alone.
+`doctor` name a missing peer. A public type is importable from a published entry, never from `basalt-ui/core/*` alone, except `basalt-ui/core/slug`: its `headingSlug` and `SlugTracker` are the one heading-id rule basalt-ui-obsidian imports, and no other entry re-exports them.
 One import path per symbol; `basalt-ui/core/rich-tooltip` is the one ejected `tooltip` copies use, an app takes `RichTooltip` from `ui/tooltip`. The generated docs under `node_modules/basalt-ui/docs/` and `llms.txt` carry each export.
 
 <!-- generated:subpaths -->
