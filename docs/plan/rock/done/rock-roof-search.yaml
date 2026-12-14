@@ -1,9 +1,11 @@
 title: 'basalt-ui ships basaltSearch(): an Astro integration that indexes docs, guides and articles with Pagefind 1.6 after the build, over main content, with a type filter'
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: basalt-ui
 prio: 50
 after: [rock-roof-docs]
+issue: 7222
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-14: Starlight's search goes with Starlight; search moves into basalt-ui as a part (Pagefind 1.6, docs, guides and articles, filtered by type) and FPP drops its hand-rolled search. FPP's integration (apps/site/src/integrations/search-index.ts in free-planning-poker) is the prior art: it runs Pagefind at astro:build:done over docs/*.html and deletes Pagefind's own interface files. This row lifts that index step into the package; the palette that reads the index is row rock-roof-search-b.
