@@ -1,24 +1,19 @@
 ---
-/** Part names with their one line, in as many columns as fit. A name links to its reference doc. */
-import { docHref, type Part } from '../lib/areas'
+/** Part names alone, as a wrapping run of chips. Every chip of an area links to the one page that shows the area. */
+import type { Part } from '../lib/areas'
 
 interface Props {
   parts: readonly Part[]
+  href: string
 }
 
-/** The doc's line, split at backticks: every second piece is code. */
-const pieces = (line: string): string[] => (line.charAt(0).toUpperCase() + line.slice(1)).split('`')
+const { parts, href } = Astro.props
 ---
 
-<dl class="grid grid-cols-1 gap-x-8 gap-y-4 @regular:grid-cols-2 @wide:grid-cols-3">
-  {Astro.props.parts.map((part) => (
-    <div class="min-w-0">
-      <dt>
-        <a href={docHref(part.doc)} class="focus-ring rounded-chip font-mono text-sm font-medium text-foreground underline-offset-4 hover:underline">{part.name}</a>
-      </dt>
-      <dd class="text-sm wrap-break-word text-muted-foreground">
-        {pieces(part.useWhen).map((piece, i) => (i % 2 === 1 ? <code class="font-mono">{piece}</code> : piece))}
-      </dd>
-    </div>
+<ul class="flex flex-wrap gap-1">
+  {parts.map((part) => (
+    <li>
+      <a href={href} data-chip class="focus-ring block rounded-chip bg-inset px-2 py-1 font-mono text-xs text-foreground hover:bg-accent">{part.name}</a>
+    </li>
   ))}
-</dl>
+</ul>

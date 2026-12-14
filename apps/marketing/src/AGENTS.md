@@ -45,7 +45,8 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   The page before the jury is `/lab/before` (`src/lib/landing.ts`, `src/components/HeroConsole.tsx`): two `client:visible` islands,
   `LiveTable` and `LinkedData`, so it is in `SCRIPTED` with its own `landingIslandsGzip` ceiling.
 - `/components` lists every part with an import path by area: the areas and their words are `src/lib/areas.ts`, the
-  parts come from `basalt-ui parts --json` at build time (`src/lib/parts.ts`), so no count or part line is typed. A
+  parts come from `basalt-ui parts --json` at build time (`src/lib/parts.ts`), so no count or part name is typed. The
+  page is names only: a chip per part, linking to its area's demo (the guide for `static`), with no line of text. A
   picture there or on a landing page is `<ProofShot id>` over `src/data/proof.json`; it draws `SitePicture`, which follows
   the theme switch (`viewport` pins the phone or desktop capture, for a narrow tile). `scripts/head.test.ts` (CI, on
   the built site) fails on any dead link, anchor or `/demo/` route.

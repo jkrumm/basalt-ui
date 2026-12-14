@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { AREAS, docHref, group } from "../src/lib/areas";
@@ -9,6 +9,9 @@ import { demoRoute, repoFile, sourceParts } from "./package-parts";
 const APP = join(import.meta.dir, "..");
 const parts = await sourceParts();
 const areas = group(parts);
+const page = join(APP, "dist/components/index.html");
+// As in head.test.ts: skipped with no site build, failing in CI's site job, which sets SITE_BUILT.
+const unbuilt = !existsSync(page) && !process.env.SITE_BUILT;
 
 test("every part with an import path is in exactly one area", () => {
   const listed = areas.flatMap((area) => [...area.components, ...area.others]).map((p) => p.name);
@@ -30,6 +33,25 @@ test("every area, demo and doc link names something that exists", () => {
     expect(repoFile(area.docs.href)).toBe(true);
   }
   for (const part of parts) expect(repoFile(docHref(part.doc))).toBe(true);
+});
+
+test.skipIf(unbuilt)("every chip links to its area's demo or guide, with no line of text", () => {
+  const html = readFileSync(page, "utf8");
+  expect(html).not.toContain("<dd");
+  const shown = html
+    .split("data-area=")
+    .slice(1)
+    .map((section) =>
+      [...section.matchAll(/<a\b[^>]*\bdata-chip\b[^>]*>/g)].map(
+        (tag) => /\shref="([^"]*)"/.exec(tag[0])?.[1],
+      ),
+    );
+  const expected = areas.map((area) =>
+    Array.from({ length: area.components.length + area.others.length }, () =>
+      area.demo === undefined ? area.docs.href : `/demo${area.demo.route}`,
+    ),
+  );
+  expect(shown).toEqual(expected);
 });
 
 test("the header reaches every page of the site", () => {
