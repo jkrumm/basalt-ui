@@ -35,7 +35,7 @@ Table priority 1 and 2 columns (name 40 ch, state 20 ch, reason 26 ch, bill 14 c
 - Loading, error and empty keep every slot (held `Delta`, empty row values, `bodyRows`, `bodySize`). Error: two sources, two retries (library index, usage log). Empty: one cause, "The library is empty", passed to every part.
 - `?fixture=fresh`: 120 entries, nothing enriched, no spend, no cache reads: zeros at rest, the bill dash with its cause, the chart cause.
 - `?fixture=outage`: 232 failed with one day of 190 transport failures (the failure spark takes the kit's `cap`), a 38 min lag.
-- The rest fixture holds 3 unpriced entries, a day without reads (15 Nov, a zero bar tick and a gap in the line), 4 orphaned and 2 unreadable entries, an 11 min lag.
+- The rest fixture holds 3 unpriced entries, a day without reads (15 Nov, a zero bar with no mark and a label at the baseline, and a gap in the line), 4 orphaned and 2 unreadable entries, an 11 min lag.
 
 ## Fact count
 
