@@ -708,7 +708,7 @@ SCRATCH3=$(mktemp -d)
 cd "$SCRATCH3"
 echo '{ "name": "scratch-light", "private": true, "type": "module" }' >package.json
 scratch_install "$ABS_TGZ"
-for framework in vite tailwindcss @tailwindcss/vite astro @astrojs/react @tanstack/react-router @tanstack/react-query @tanstack/react-form motion ai satori @resvg/resvg-js; do
+for framework in vite tailwindcss @tailwindcss/vite astro @astrojs/react @tanstack/react-router @tanstack/react-query @tanstack/react-form motion ai satori @resvg/resvg-js pagefind; do
   if [ -d "node_modules/$framework" ]; then
     echo "FAILED: $framework came with a bare install — a framework the app configures is an optional peer"
     exit 1

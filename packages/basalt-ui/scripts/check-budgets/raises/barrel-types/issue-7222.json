@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "consumer": "basalt-ui.com types the options it passes `basaltSearch` in its astro.config (row rock-roof-find, Issue 7222): `BasaltSearchOptions` from `./astro`; the integration's own type stays unexported (`ReturnType<typeof basaltSearch>`)",
+  "repo": "basalt-ui"
+}

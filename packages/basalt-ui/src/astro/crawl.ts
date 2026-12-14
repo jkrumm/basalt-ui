@@ -102,6 +102,11 @@ function tags(html: string, name: string): Record<string, string>[] {
   )
 }
 
+/** Whether the page is a redirect stub: a meta refresh stands in place of content. */
+export function isRedirect(html: string): boolean {
+  return tags(html, 'meta').some((m) => m['http-equiv']?.toLowerCase() === 'refresh')
+}
+
 /** The path a built file is served at: `guides/a/index.html` and `guides/a.html` are `/guides/a`. */
 function pathOf(outDir: string, file: string): string {
   const rel = relative(outDir, file).split(sep).join('/')
@@ -116,11 +121,7 @@ function readPage(outDir: string, file: string, home: URL): Page | null {
   const meta = tags(head, 'meta')
   const content = (key: string): string | undefined =>
     meta.find((m) => m['name'] === key || m['property'] === key)?.['content']
-  if (
-    path === '/404' ||
-    content('robots')?.includes('noindex') === true ||
-    meta.some((m) => m['http-equiv']?.toLowerCase() === 'refresh')
-  )
+  if (path === '/404' || content('robots')?.includes('noindex') === true || isRedirect(head))
     return null
   const siteName = content('og:site_name')
   const full = content('og:title') ?? decode(/<title>([^<]*)<\/title>/i.exec(head)?.[1] ?? path)
