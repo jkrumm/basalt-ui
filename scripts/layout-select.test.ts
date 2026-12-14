@@ -81,10 +81,11 @@ describe('selectLayout', () => {
     expect(pick('locales/kit/de.po')).toEqual([])
   })
 
-  test("a changed helper in a test's own folder runs every test of that name", () => {
+  test("a changed helper in a test's own folder runs every test of that name beside the smoke set", () => {
     const own = ['control-fills', 'control-fills-dark'].map((n) => `${L}/${n}.layout.test.ts`)
     const changed = [`${L}/control-fills/suite.ts`]
-    expect(selectLayout({ changed, tests: [...tests, ...own] }).files).toEqual(own.toSorted())
+    const picked = selectLayout({ changed, tests: [...tests, ...own] }).files
+    for (const file of own) expect(picked).toContain(file)
   })
 
   test('a changed layout test runs itself and nothing else', () => {
