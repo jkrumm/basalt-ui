@@ -1,8 +1,10 @@
 title: 'The basalt-ui.com changelog lists every release back to 0.1.0, each opening with its title and a one-line lead, with the full list of changes folded below'
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: basalt-ui
 prio: 30
+issue: 7184
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-14: the changelog "stops at 3.27" and has "way too much yappa yappa, written for agents, not humans". It does not stop because it is stale: pages/changelog.astro:11 calls releases(3), the teaser count, so only the newest three of the 147 releases in packages/basalt-ui/CHANGELOG.md show (the live page lists 3.29.0, 3.28.0 and 3.27.0). Each release prints every fragment at the same weight, so the one sentence a reader wants is buried.
