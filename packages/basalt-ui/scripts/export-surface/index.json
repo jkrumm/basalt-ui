@@ -4,6 +4,7 @@
   "createFormat",
   "externalField",
   "externalHref",
+  "inAppHref",
   "notify",
   "persisted",
   "setAppearance",
