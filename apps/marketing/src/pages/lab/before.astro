@@ -37,7 +37,7 @@ const themes = { light: lightTheme, dark: 'github-dark' } as const
 ---
 
 <Layout noindex>
-  <SiteHero eyebrow={HERO.eyebrow} title={HERO.title} description={HERO.description} actions={HERO.actions}>
+  <SiteHero title={HERO.title} description={HERO.description} actions={HERO.actions}>
     <SiteCodeBlock caption={HERO.codeCaption} copyLabel={LABELS.copy} copiedLabel={LABELS.copied}>
       <Code code="bun add basalt-ui" lang="bash" themes={themes} defaultColor={false} />
     </SiteCodeBlock>
