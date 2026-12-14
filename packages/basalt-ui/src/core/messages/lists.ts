@@ -27,7 +27,11 @@ export type ListsMessages = Record<
   string
 > &
   Record<
-    'lists.showMore' | 'lists.eventCount' | 'lists.stepDuration' | 'lists.stepScale',
+    | 'lists.showMore'
+    | 'lists.eventCount'
+    | 'lists.stepDuration'
+    | 'lists.stepScale'
+    | 'lists.stepScaleShared',
     (f: Format, n: number) => string
   > &
   Record<'lists.rowsShown', (f: Format, shown: number, total: number) => string> &
@@ -75,4 +79,6 @@ export const lists = {
   'lists.stepDuration': stepDuration,
   'lists.stepScale': (f, longest) =>
     `Bars are scaled to the longest step, ${stepDuration(f, longest)}`,
+  'lists.stepScaleShared': (f, longest) =>
+    `Bars are scaled to one shared scale, ${stepDuration(f, longest)}`,
 } satisfies Partial<BasaltMessages>

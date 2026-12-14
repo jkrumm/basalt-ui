@@ -170,6 +170,61 @@ describe('StepRail', () => {
     expect(container.querySelector('[data-testid="i"]')).not.toBeNull()
   })
 
+  test('longestMs puts several rails on one scale', () => {
+    const { container } = draw({
+      steps: [
+        { id: 'half', label: 'Half', durationMs: 30_000, at: AT },
+        { id: 'quick', label: 'Quick', durationMs: 3_000, at: AT },
+      ],
+      longestMs: 60_000,
+    })
+    expect(widthOf(container, 'half')).toBe('50%')
+    expect(widthOf(container, 'quick')).toBe('5%')
+  })
+
+  test('a step under the sliver floor still draws the floor on a shared scale', () => {
+    const { container } = draw({
+      steps: [{ id: 'a', label: 'A', durationMs: 1_000, at: AT }],
+      longestMs: 60_000,
+    })
+    expect(widthOf(container, 'a')).toBe('2%')
+  })
+
+  test('a step longer than longestMs fills its bar and no more', () => {
+    const { container } = draw({ longestMs: 10_000 })
+    expect(widthOf(container, 'build')).toBe('100%')
+  })
+
+  test('longestMs names the shared scale in the table caption', () => {
+    const { container } = draw({ longestMs: 60_000 })
+    expect(container.querySelector('caption')?.textContent).toBe(
+      'Deploy steps. Bars are scaled to one shared scale, 1 min',
+    )
+  })
+
+  test('wrap lets the words wrap and gives the bar less room', () => {
+    const { container } = draw({ wrap: true })
+    const row = container.querySelector('[data-step-id="build"]')
+    expect(row?.querySelector('[data-slot="step-rail-label"]')?.className).toContain(
+      'wrap-anywhere',
+    )
+    expect(row?.querySelector('[data-slot="step-rail-label"]')?.className).toContain('line-clamp-2')
+    expect(row?.querySelector('[data-slot="step-rail-bar"]')?.className).toContain(
+      '@regular:basis-32',
+    )
+  })
+
+  test('by default the words do not wrap and the bar keeps its room', () => {
+    const { container } = draw()
+    const row = container.querySelector('[data-step-id="build"]')
+    expect(row?.querySelector('[data-slot="step-rail-label"]')?.className).not.toContain(
+      'wrap-anywhere',
+    )
+    expect(row?.querySelector('[data-slot="step-rail-bar"]')?.className).toContain(
+      '@regular:basis-48',
+    )
+  })
+
   test('server render and hydrating render match markup', () => {
     const html = renderToString(<StepRail label="Deploy steps" steps={STEPS} />)
     expect(html).toContain('data-step-id="build"')

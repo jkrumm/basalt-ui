@@ -10,7 +10,7 @@ slots: [step-rail, step-rail-bar, step-rail-detail, step-rail-fill, step-rail-la
 
 # StepRail
 
-A vertical list of steps, each with a bar scaled to the longest one: where the time went, at a
+A vertical list of steps, each with a bar scaled to the longest one (or to a shared `longestMs`): where the time went, at a
 glance. A row is a glyph, the words, the bar with its duration and the time; a step with a
 `detail` carries that line underneath. The picture is hidden from assistive technology and a
 table behind it says the same, scale included. It has no frame and no phase: compose it in a
@@ -19,10 +19,12 @@ table behind it says the same, scale included. It has no frame and no phase: com
 ## Signature
 
 ```ts
-StepRail({ label, steps, seconds }: StepRailProps): ReactElement
+StepRail({ label, steps, seconds, longestMs, wrap, }: StepRailProps): ReactElement
   label: string  // Names the rail for assistive technology; the page already shows its heading
   steps: readonly StepRailRow[]  // Steps in display order: the rail never re-sorts
   seconds?: boolean  // Write each step's time with its seconds, for steps that follow one another within a minute
+  longestMs?: number  // What a full bar stands for, so several rails share one scale
+  wrap?: boolean  // The words get more of the line: the bar takes less room, and a long word wraps instead of overflowing
 ```
 
 `StepRailProps`, `StepRailRow` import from `basalt-ui/cards`: `import type { StepRailProps, StepRailRow } from 'basalt-ui/cards'`.
