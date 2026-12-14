@@ -26,6 +26,8 @@ import { parseArgs } from 'node:util'
 
 export const KEEP = 3
 const KEEL = 'keel'
+/** The human reference bench (`make bench`): its shots are the reference, never swept. */
+const BENCH = 'bench'
 
 export type Dated = { readonly name: string; readonly mtimeMs: number }
 export type RetainReport = {
@@ -43,13 +45,13 @@ export function newestNames(items: readonly Dated[], keep: number): string[] {
     .map((item) => item.name)
 }
 
-/** Label directories to remove: all but `keel`, the `pinned` label and the `keep` most recently written. */
+/** Label directories to remove: all but `keel` and `bench`, the `pinned` label and the `keep` most recently written. */
 export function labelsToRemove(
   labels: readonly Dated[],
   keep: number,
   pinned: ReadonlySet<string> = new Set(),
 ): string[] {
-  const candidates = labels.filter((label) => label.name !== KEEL)
+  const candidates = labels.filter((label) => label.name !== KEEL && label.name !== BENCH)
   const kept = new Set([...newestNames(candidates, keep), ...pinned])
   return candidates
     .map((label) => label.name)
