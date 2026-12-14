@@ -1,5 +1,0 @@
-kind: Changed
-body: MailThread prints an attachment size through Format.bytes, so 1536 bytes reads 1.5 KB instead of 2 kB.
-time: 2026-12-14T08:13:12.195487+01:00
-custom:
-    Issues: "7078"

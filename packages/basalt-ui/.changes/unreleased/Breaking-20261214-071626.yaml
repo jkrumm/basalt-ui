@@ -1,5 +1,0 @@
-kind: Breaking
-body: 'The astro peer floor is now 7.5.0, because a fresh install of astro 7.4 can fail `astro build` on a page with an island: a site on an older astro upgrades it. Run `basalt-ui migrate --from 3.27.0 --profile site`.'
-time: 2026-12-14T07:16:26.621662+01:00
-custom:
-    Issues: "6548"

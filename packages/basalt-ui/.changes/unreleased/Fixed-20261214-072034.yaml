@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`Tree` in single selection answers Enter, Space, F2 and Delete again: its key handler threw on every press that reached the range keys.'
-time: 2026-12-14T07:20:34.527109+01:00
-custom:
-    Issues: "7077"

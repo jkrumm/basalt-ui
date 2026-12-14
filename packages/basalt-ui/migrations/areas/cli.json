@@ -147,7 +147,7 @@
     },
     {
       "id": "peer-astro-floor",
-      "since": "next",
+      "since": "3.28.0",
       "kind": "manual",
       "from": "peer:astro",
       "to": "^7.5.0",
