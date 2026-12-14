@@ -5,6 +5,8 @@ seat:
   moveUp: true
 repo: basalt-ui
 prio: 80
+issue: 7178
+outcome: done
 facts:
   why: |-
     The shipped parts wear the label the guidance bans: anti-defaults.md:21 says "A kicker or eyebrow above a heading. The heading names the subject", and copy.md and patterns.md refuse "A small mono label above every heading", but basalt-ui.com and every site built on the parts inherits the label from the parts themselves (skills memo: toc.tsx:35, site-footer.tsx:81, comparison.tsx:119, generate.ts:362). The owner, 2026-12-14, on both sites: "so flat, no soul", "AI slop"; this plan's decision (copy rules): no eyebrow labels. The SiteHero prop is the other half, in rock-lay-eyebrow-b.
