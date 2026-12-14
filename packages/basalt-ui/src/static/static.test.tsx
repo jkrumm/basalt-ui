@@ -214,7 +214,6 @@ const PARTS: Record<string, ReactElement> = {
   ),
   SiteHero: (
     <SiteHero
-      eyebrow={S('eyebrow')}
       title={S('title')}
       description={S('description')}
       actions={[
@@ -785,7 +784,6 @@ describe('SiteHero: layouts', () => {
   test('the default hero renders the markup it rendered before the layouts', () => {
     const full = (
       <SiteHero
-        eyebrow="e"
         title="t"
         description="d"
         actions={[
@@ -798,7 +796,7 @@ describe('SiteHero: layouts', () => {
       </SiteHero>
     )
     expect(markup(full)).toBe(
-      '<section data-slot="site-hero" class="@container"><div class="mx-auto w-full max-w-[80rem] px-4 @regular:px-6 grid grid-cols-[minmax(0,1fr)] items-center gap-10 py-12 @[64rem]:py-20 @[64rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @[64rem]:gap-16"><div class="flex min-w-0 flex-col gap-6"><p class="font-mono text-xs tracking-wider text-brand uppercase">e</p><h1 class="max-w-[22ch] font-head text-display font-semibold text-balance text-foreground @[64rem]:text-hero">t</h1><p class="max-w-[60ch] text-lg text-muted-foreground">d</p><div class="flex flex-wrap items-center gap-3"><a href="/a" class="focus-ring inline-flex h-10 items-center rounded-ctrl px-4 text-sm font-medium no-underline bg-brand-fill text-on-brand hover:bg-brand-fill/90">a</a><a href="/b" class="focus-ring inline-flex h-10 items-center rounded-ctrl px-4 text-sm font-medium no-underline border border-border bg-card text-foreground hover:bg-accent">b</a></div><div class="max-w-[40rem]">c</div></div><div class="min-w-0"><p>m</p></div></div></section>',
+      '<section data-slot="site-hero" class="@container"><div class="mx-auto w-full max-w-[80rem] px-4 @regular:px-6 grid grid-cols-[minmax(0,1fr)] items-center gap-10 py-12 @[64rem]:py-20 @[64rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @[64rem]:gap-16"><div class="flex min-w-0 flex-col gap-6"><h1 class="max-w-[22ch] font-head text-display font-semibold text-balance text-foreground @[64rem]:text-hero">t</h1><p class="max-w-[60ch] text-lg text-muted-foreground">d</p><div class="flex flex-wrap items-center gap-3"><a href="/a" class="focus-ring inline-flex h-10 items-center rounded-ctrl px-4 text-sm font-medium no-underline bg-brand-fill text-on-brand hover:bg-brand-fill/90">a</a><a href="/b" class="focus-ring inline-flex h-10 items-center rounded-ctrl px-4 text-sm font-medium no-underline border border-border bg-card text-foreground hover:bg-accent">b</a></div><div class="max-w-[40rem]">c</div></div><div class="min-w-0"><p>m</p></div></div></section>',
     )
     expect(markup(<SiteHero title="t" />)).toBe(
       '<section data-slot="site-hero" class="@container"><div class="mx-auto w-full max-w-[80rem] px-4 @regular:px-6 grid grid-cols-[minmax(0,1fr)] items-center gap-10 py-12 @[64rem]:py-20"><div class="flex min-w-0 flex-col gap-6"><h1 class="max-w-[22ch] font-head text-display font-semibold text-balance text-foreground @[64rem]:text-hero">t</h1></div></div></section>',

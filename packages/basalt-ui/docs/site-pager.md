@@ -10,7 +10,7 @@ slots: [pager]
 
 # SitePager
 
-Previous and next links at the foot of a docs page or a guide, each with its own eyebrow word.
+Previous and next links at the foot of a docs page or a guide, each with a word over it.
 
 ## Signature
 
@@ -18,7 +18,7 @@ Previous and next links at the foot of a docs page or a guide, each with its own
 SitePager({ prev, next, prevLabel, nextLabel, label, }: SitePagerProps): ReactElement
   prev?: SiteLink
   next?: SiteLink
-  prevLabel: string  // The eyebrow words over each link ("Previous", "Next")
+  prevLabel: string  // The words over each link ("Previous", "Next")
   nextLabel: string
   label: string  // The landmark's accessible name ("Pages")
 ```

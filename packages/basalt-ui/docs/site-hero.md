@@ -10,8 +10,8 @@ slots: [site-hero]
 
 # SiteHero
 
-The top of a landing page: pill, eyebrow, title, standfirst, actions and the picture, beside the
-text or under it. The block is its own container: `split` puts the picture beside the text from
+The top of a landing page: pill, title, standfirst, actions and the picture, beside the text or
+under it. The block is its own container: `split` puts the picture beside the text from
 64rem and under it below that. A hero persuades: one promise and the real product, shown large in
 `media` (it may hold an island) in a flat frame; tokens only, and no tilt, glow or drop shadow on
 the picture.
@@ -20,9 +20,8 @@ It does not move by itself: the motion classes of a static page are in `basalt-u
 ## Signature
 
 ```ts
-SiteHero({ title, eyebrow, description, actions, children, media, layout, bleed, pill, note, titleSize, titleWidth, actionsAfter, className, }: SiteHeroProps): ReactElement
+SiteHero({ title, description, actions, children, media, layout, bleed, pill, note, titleSize, titleWidth, actionsAfter, className, }: SiteHeroProps): ReactElement
   title: ReactNode  // The page's one `h1`
-  eyebrow?: ReactNode  // A short line above the title: a product name, a version
   description?: ReactNode  // The standfirst under the title
   actions?: readonly SiteAction[]  // The calls to action, as links; at most one `primary`
   children?: ReactNode  // Under the title and standfirst: an install command, a line of fine print

@@ -8,7 +8,6 @@ const BACKDROPS = ['none', 'grid', 'dots', 'field'] as const
 const hero = (name: string, props: Omit<SiteBandProps, 'children'>): ReactElement => (
   <SiteBand key={name} id={name} {...props}>
     <SiteHero
-      eyebrow="Brand text"
       title="Title"
       description="Muted text"
       actions={[
@@ -16,6 +15,7 @@ const hero = (name: string, props: Omit<SiteBandProps, 'children'>): ReactElemen
         { href: '#b', label: 'Outline' },
       ]}
     >
+      <p className="text-brand">Brand text</p>
       <p className="bg-primary text-primary-foreground">Primary ink</p>
       <p className="text-faint">Faint text</p>
       <p className="text-good">Good text</p>

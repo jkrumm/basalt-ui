@@ -249,7 +249,7 @@ export function SiteArticle({
 export type SitePagerProps = {
   prev?: SiteLink
   next?: SiteLink
-  /** The eyebrow words over each link ("Previous", "Next"). */
+  /** The words over each link ("Previous", "Next"). */
   prevLabel: string
   nextLabel: string
   /** The landmark's accessible name ("Pages"). */
@@ -257,7 +257,7 @@ export type SitePagerProps = {
 }
 
 /**
- * Previous and next links at the foot of a docs page or a guide, each with its own eyebrow word.
+ * Previous and next links at the foot of a docs page or a guide, each with a word over it.
  *
  * @useWhen a page sits in an ordered series (docs, a multi-part guide) and the reader moves to its neighbours
  * @neverWhen the page stands alone, or the series lives in an app (use the router's links)
@@ -273,7 +273,7 @@ export function SitePager({
   nextLabel,
   label,
 }: SitePagerProps): ReactElement {
-  const cell = (link: SiteLink, eyebrow: string, side: 'prev' | 'next'): ReactElement => (
+  const cell = (link: SiteLink, words: string, side: 'prev' | 'next'): ReactElement => (
     <a
       href={link.href}
       className={cn(
@@ -281,7 +281,7 @@ export function SitePager({
         side === 'next' && 'col-start-2 items-end text-end',
       )}
     >
-      <span className="text-sm font-medium text-muted-foreground">{eyebrow}</span>
+      <span className="text-sm font-medium text-muted-foreground">{words}</span>
       <span className="font-head text-md font-medium text-foreground">{link.label}</span>
     </a>
   )
