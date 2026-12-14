@@ -31,9 +31,9 @@
     {
       "slug": "resend-com",
       "words": {
-        "screens": [19, 14, 126, 75, 150, 80, 17, 63, 80, 472, 188, 31, 9, 1086, 0],
+        "screens": [19, 14, 126, 74, 150, 80, 17, 63, 80, 472, 188, 31, 9, 1086, 0],
         "maxWindow": 1095,
-        "page": 2410,
+        "page": 2409,
         "ratio": 0,
         "h2px": null
       },
@@ -48,20 +48,6 @@
         "screens": [36, 8, 30, 111, 196, 15, 56, 166, 41, 33, 65, 130, 34, 40, 16, 6, 63, 92],
         "maxWindow": 245,
         "page": 1138,
-        "ratio": 0,
-        "h2px": null
-      },
-      "film": {
-        "time": 6,
-        "scroll": 4
-      }
-    },
-    {
-      "slug": "fal-ai",
-      "words": {
-        "screens": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        "maxWindow": 0,
-        "page": 0,
         "ratio": 0,
         "h2px": null
       },
@@ -87,9 +73,9 @@
     {
       "slug": "strawberrybrowser-com",
       "words": {
-        "screens": [20, 51, 41, 110, 33, 75, 0, 3, 191, 61, 8, 0],
+        "screens": [20, 51, 44, 110, 33, 75, 0, 3, 191, 61, 8, 0],
         "maxWindow": 216,
-        "page": 593,
+        "page": 596,
         "ratio": 0,
         "h2px": null
       },
@@ -115,9 +101,9 @@
     {
       "slug": "coframe-com",
       "words": {
-        "screens": [51, 50, 2, 61, 37, 8, 120, 33, 0, 0, 0, 113, 0, 54, 61, 84, 0],
+        "screens": [48, 50, 2, 61, 37, 8, 120, 33, 0, 0, 0, 113, 0, 54, 61, 84, 0],
         "maxWindow": 120,
-        "page": 674,
+        "page": 671,
         "ratio": 0,
         "h2px": null
       },
@@ -136,21 +122,35 @@
         "h2px": null
       },
       "film": {
-        "time": 3,
+        "time": 4,
+        "scroll": 2
+      }
+    },
+    {
+      "slug": "clerk-com",
+      "words": {
+        "screens": [205, 238, 297, 146, 74, 53, 60, 281, 301],
+        "maxWindow": 407,
+        "page": 1655,
+        "ratio": 0,
+        "h2px": null
+      },
+      "film": {
+        "time": 4,
         "scroll": 3
       }
     }
   ],
   "median": {
     "words": {
-      "maxWindow": 162,
-      "page": 510,
+      "maxWindow": 210,
+      "page": 633.5,
       "ratio": 0,
       "h2px": null
     },
     "film": {
       "time": 6,
-      "scroll": 3.5
+      "scroll": 2.5
     }
   }
 }
