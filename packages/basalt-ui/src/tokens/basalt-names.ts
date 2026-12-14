@@ -13,6 +13,7 @@ export const BASALT_NAMES: readonly string[] = [
   '--basalt-bad',
   '--basalt-bad-ref',
   '--basalt-bad-solid',
+  '--basalt-beam-ink',
   '--basalt-board-fade-left',
   '--basalt-board-fade-right',
   '--basalt-board-lanes',

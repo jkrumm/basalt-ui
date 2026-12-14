@@ -32,6 +32,8 @@ const sources = (pattern: string): { file: string; text: string }[] =>
         .replace(/^\s*\/\/.*$/gm, ''),
     }))
 
+/** Inputs an app may set that only a generated sheet reads, so no source outside `src/css` spells them. */
+const SHEET_INPUTS = ['--basalt-beam-ink']
 const NAME = '(--[A-Za-z][\\w-]*)'
 /** A stylesheet's declaration, `var()` read or `@property`. */
 const IN_CSS = [
@@ -81,7 +83,9 @@ describe('custom properties', () => {
 
   test('PART_VARS is exactly the --basalt-* names the source spells beyond the tokens', () => {
     const tokens = new Set(tokenNames())
-    const spelled = new Set<string>()
+    const spelled = new Set<string>(SHEET_INPUTS)
+    const sheet = readFileSync(resolve(ROOT, 'src/css/static.css'), 'utf8')
+    for (const name of SHEET_INPUTS) expect(sheet).toContain(`var(${name},`)
     // `src/tokens` and `src/css` hold the token table, its 2.x predecessor and the generated sheets;
     // `src/css/base.css` is the one hand-written sheet there, so it is read like any source.
     for (const { file, text } of sources('src/**/*.{ts,tsx,css,astro}')) {
