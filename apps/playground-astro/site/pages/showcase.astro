@@ -14,6 +14,7 @@ import {
   SiteFacts,
   SiteFeature,
   SitePhoneFrame,
+  SitePlanCard,
   SiteSection,
   SiteSplit,
   SiteStory,
@@ -25,7 +26,7 @@ import {
 } from 'basalt-ui/static'
 import { CacheMeter, ModeTag, ServiceBars, StatCards } from '../components/Showcase'
 import type { Mode } from '../components/Showcase'
-import { COLUMNS, MODES, RECENT, RUN, RUN_SECONDS, SERIES, WEEKS } from '../data/showcase'
+import { COLUMNS, MODES, PLAN, RECENT, RUN, RUN_SECONDS, SERIES, WEEKS } from '../data/showcase'
 import Layout from '../layouts/Layout.astro'
 
 const last = WEEKS.at(-1)
@@ -195,6 +196,10 @@ const parts: { id: string; mode: Mode; title: string; text: string }[] = [
     <SiteWindow title="~/app">
       <SiteTrace label="Run trace" unit="s" total={RUN_SECONDS} spans={RUN} />
     </SiteWindow>
+  </SiteSection>
+
+  <SiteSection id="plan" title="What a run set out to do" description="An agent's plan as HTML and CSS: each step with how far it got.">
+    <SitePlanCard title="Fix the failing check" status={{ label: 'Running', tone: 'neutral' }} steps={PLAN} />
   </SiteSection>
 
   <SiteSection id="start" title="A section of your own" description="The shared heading, then a body at the frame's full width.">
