@@ -75,6 +75,6 @@ Loading holds every slot; the frame ends at the same y as ready. Two sources, tw
 1. The Votes card reads the last 24 hours and its signed difference to the typical day at rest.
 2. The chart card says the number of unusual days at rest.
 3. The 500 spike and the 148 page views read true at rest.
-4. A zero day draws a tick; the last bar's zero is not struck by the typical line.
+4. A zero day draws no mark, its label sits at the baseline; the last bar's zero is not struck by the typical line.
 5. Pointing at a Rule breaks row dims every pane to that day.
 6. Focusing the chart at 390 does not scroll the page.

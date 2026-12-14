@@ -31,7 +31,7 @@ Fail checks: no two parts answer one question; the table has four rows and share
 
 1. The hero states the money left with its unit; the pill names its base ("vs usual") and its sign.
 2. Income, payday and the one-off are drawn on the chart, each named on its mark.
-3. A zero day (two weekdays with nothing spent) keeps a baseline tick; the one-off and the first-day payment are cut by the kit's caret with the true value kept in the readout.
+3. A zero day (two weekdays with nothing spent) draws no mark, its label sits at the baseline; the one-off and the first-day payment are cut by the kit's caret with the true value kept in the readout.
 4. Loading, empty and error hold the ready height on all three parts; the empty sentence stands once per source.
 5. Pointing at a bill or a bar moves the chart's readout to that day; arrows step the chart by day.
 6. At 390 the answer, the plot with its axis and the first bills sit above or just under the fold.
