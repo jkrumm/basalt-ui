@@ -3,7 +3,7 @@ import { SiteBand, SiteFacts, SiteHero, SitePhoneFrame } from '../../../src/stat
 import type { SiteBandProps } from '../../../src/static/band'
 
 const TONES = ['canvas', 'raised', 'inverted', 'night', 'brand'] as const
-const BACKDROPS = ['none', 'grid', 'dots', 'field'] as const
+const BACKDROPS = ['none', 'grid', 'dots', 'field', 'mesh'] as const
 
 const hero = (name: string, props: Omit<SiteBandProps, 'children'>): ReactElement => (
   <SiteBand key={name} id={name} {...props}>
