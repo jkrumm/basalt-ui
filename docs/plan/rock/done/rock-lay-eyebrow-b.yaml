@@ -1,4 +1,4 @@
-title: "SiteHero loses its eyebrow prop, and a test fails the build if any shipped part ever draws a mono uppercase tracked label again"
+title: 'SiteHero loses its eyebrow prop, and a test fails the build if any shipped part ever draws a mono uppercase tracked label again'
 kind: feature
 seat:
   role: lead
@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 prio: 75
 after: [rock-lay-eyebrow]
+issue: 7195
+outcome: done
 facts:
   why: |-
     SiteHero's `eyebrow` is the one eyebrow API the package ships: hero.tsx:11 (`eyebrow?: Slot`), :89 (the parameter) and :140-142 (`<p className="font-mono text-xs tracking-wider text-brand uppercase">`). The owner's verdict (2026-12-14) and this plan's copy rules drop eyebrow labels, and basalt-ui breaks on 3.x with a migration row rather than keep a worse shape (AGENTS.md, Posture). It follows rock-lay-eyebrow because both edit src/static/static.test.tsx and the guard test below needs every part clean.
