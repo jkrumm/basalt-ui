@@ -1,0 +1,5 @@
+kind: Fixed
+body: Headings on a site draw at the 88% stretch of the heading face, and the Hubot face declares its width range.
+time: 2026-12-14T18:53:47.203872+01:00
+custom:
+    Issues: "7183"
