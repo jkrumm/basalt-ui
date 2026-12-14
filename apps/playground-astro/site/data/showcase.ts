@@ -1,4 +1,6 @@
 /** The data of the showcase page: twelve weeks of deploys and the tables read from them. */
+import type { SiteAgentTurn } from 'basalt-ui/static'
+
 const START = Date.UTC(2026, 6, 6)
 const WEEK_MS = 7 * 24 * 3_600_000
 const DEPLOYS = [14, 18, 17, 22, 19, 25, 24, 28, 26, 31, 29, 34]
@@ -68,6 +70,38 @@ export const PLAN = [
   },
   { label: 'Run the check again', state: 'queued' as const, stateLabel: 'Queued' },
 ]
+
+export const TURNS = [
+  { role: 'user', text: 'The lint check fails on the pricing page. Fix it.' },
+  { role: 'agent', text: 'I run the check to see what it reports.' },
+  {
+    tool: 'bash',
+    input: 'bun run lint',
+    output: 'src/pages/pricing.tsx:12  basalt/color-literal  #0077bd',
+    state: 'failed',
+    stateLabel: 'Exit 1',
+    duration: '4.1 s',
+  },
+  {
+    tool: 'edit',
+    input: 'src/pages/pricing.tsx',
+    state: 'ok',
+    stateLabel: 'Saved',
+    duration: '0.2 s',
+  },
+  {
+    tool: 'bash',
+    input: 'bun run lint',
+    output: '0 findings',
+    state: 'ok',
+    stateLabel: 'Passed',
+    duration: '3.8 s',
+  },
+  {
+    role: 'agent',
+    text: 'One color literal. The page takes the brand token now and the check passes.',
+  },
+] satisfies SiteAgentTurn[]
 
 export const MODES = {
   title: 'Static, enhanced or island',
