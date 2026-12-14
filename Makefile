@@ -107,6 +107,7 @@ check-fragment: ## Release-notes gate: a feat/fix commit under packages/basalt-u
 
 check-fragment-yaml:
 	@node_modules/.bin/changie batch 999.0.0 --dry-run >/dev/null
+	@bun scripts/check-fragment-text.ts
 
 # What CI's `gate` job runs as `make check CI_SPLIT=1` (.github/workflows/ci.yml): the steps of `check` that no other CI job runs. The `checks`
 # job runs the formatters, lint, typecheck, budgets, coverage, drift and contract-frozen gates (the `gate` job runs the pack test after `ci-gate`), the `unit` job
