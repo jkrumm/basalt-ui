@@ -41,6 +41,7 @@ import {
   SiteStoryStep,
   SitePicture,
   SiteWindow,
+  SiteTrace,
   SiteTranscript,
   SiteFooter,
   SiteHeader,
@@ -244,6 +245,25 @@ const PARTS: Record<string, ReactElement> = {
     <SiteWindow variant="browser" title={S('address')} toolbar={<a href="/x">{S('tool')}</a>} crop>
       <p>{S('screen')}</p>
     </SiteWindow>
+  ),
+  SiteTrace: (
+    <SiteTrace
+      reveal
+      label={S('trace')}
+      unit={S('unit')}
+      total={10}
+      spans={[
+        {
+          label: S('agent'),
+          kind: 'agent',
+          start: 0,
+          duration: 10,
+          children: [
+            { label: S('step'), detail: S('detail'), state: 'failed', start: 2, duration: 3 },
+          ],
+        },
+      ]}
+    />
   ),
   SiteTranscript: (
     <SiteTranscript

@@ -49,6 +49,8 @@ export { SiteSplit } from './split'
 export { SiteSection } from './section'
 export { SiteStory, SiteStoryStep } from './story'
 export { SiteWindow } from './window'
+export { SiteTrace } from './agent-trace'
+export type { SiteTraceProps, SiteTraceSpan } from './agent-trace'
 export { SiteTranscript } from './transcript'
 export type {
   SiteTranscriptExit,
