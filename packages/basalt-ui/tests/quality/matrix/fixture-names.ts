@@ -8,7 +8,7 @@ const names = (list: string): string[] => list.trim().split(/\s*\|\s*/)
 export const FIXTURE_NAMES: readonly string[] = [
   // brands, products and code names
   ...names(
-    `Basalt | basalt-ui | basalt-ui.com | ReUI | TanStack Form | FormField | toSubmitErrors | bun | npm | demo | Bitcoin`,
+    `Basalt | basalt-ui | basalt-ui.com | ReUI | TanStack Form | FormField | toSubmitErrors | place_order | bun | npm | demo | Bitcoin`,
   ),
   // acronyms and units
   ...names(
@@ -23,7 +23,7 @@ export const FIXTURE_NAMES: readonly string[] = [
     `Gear pump lead time slips to week 51 | Q1 price review | Shaft seals leaking at 3 bar | Bearing certificates for the audit | Probation review: on-time rate 71 % | Sensor substitute approved | Customs hold on lithium cells | Consignment stock for fasteners | Pillow block casting marks | New contact for Atlas orders`,
   ),
   ...names(
-    `Brenner Verbindungstechnik | Kaneda Precision | Nordlager Bearings | Atlas Seal Co. | Fluidra Hydraulik | Voltera Components | Mara Okafor | Tomás Ferreira | Priya Raman | Jonas Lindqvist | Katrin Brenner | Key account manager | Stuttgart, Germany`,
+    `Brenner Verbindungstechnik | Kaneda Precision | Nordlager Bearings | Atlas Seal Co. | Fluidra Hydraulik | Voltera Components | Mara Okafor | Tomás Ferreira | Priya Raman | Jonas Lindqvist | Katrin Brenner | Key account manager | Stuttgart, Germany | Erik Holm | Hannah Pryce | Lukas Gruber | Inês Carvalho | Haruto Kaneda`,
   ),
   // bookings, rooms and notes
   ...names(
@@ -48,10 +48,54 @@ export const FIXTURE_NAMES: readonly string[] = [
 ]
 
 /**
+ * The reference mailbox's supplier correspondence, in the language its writer sent it: subjects and the
+ * first line of each listed message (apps/playground/src/demo/ref-mail.ts), and the senders' initials.
+ */
+const MAIL: readonly string[] = [
+  'EH',
+  'HP',
+  'LG',
+  'KB',
+  'IC',
+  'HK',
+  'Order confirmation PO-2026-0142',
+  'we confirm PO-2026-0142 in full. The bearings leave Gothenburg on 1 December and arrive at your main warehouse on the 3rd.',
+  'Lead time change for O-ring kits',
+  'our compound supplier had a furnace outage. O-ring kits ORK-120 ship two weeks later than confirmed, on 15 December instead of 1 December.',
+  'Invoice 2026-11873 for PO-2026-0131',
+  'please find invoice 2026-11873 for PO-2026-0131 attached. Payment terms net 30.',
+  'Re: Thread pitch on the M8 batch',
+  'the dies were worn. We replace the 200 bolts free of charge; the new batch ships on Wednesday. Please return the faulty batch with the attached RMA.',
+  'Price list 2027',
+  'our price list for 2027 is attached. Connectors rise by 3.5 %, relays stay at 2026 prices. Orders placed before 31 December keep the current prices.',
+  'Shipping documents PO-2026-0128',
+  'the linear guides for PO-2026-0128 left Yokohama today. Bill of lading and packing list are attached. ETA Hamburg 18 December.',
+  'Re: Sample request for sealed bearings',
+  "Of course. They go out with tomorrow's shipment, no charge.",
+  'Quality certificate for batch 4410',
+  'as requested, the 3.1 certificate for batch 4410 is attached.',
+  'Re: Hydraulic hoses, partial delivery',
+  'Hello Mara, the remaining 40 leave on Friday. Sorry for the split.',
+  'Framework agreement 2027',
+  'attached is our draft for the 2027 framework agreement with the volume tiers we discussed. Could we review it in a call next week?',
+  'Delivery note PO-2026-0117',
+  'Delivery note for PO-2026-0117 attached.',
+  'Re: Customs tariff code for guide rails',
+  'The tariff code is 8482 99 00. It is also on the commercial invoice.',
+  // the older monthly mail
+  'We confirm the order in full. The confirmation is attached.',
+  'Please find the invoice attached. Payment terms as agreed.',
+  'The goods left our warehouse today. The delivery note is attached.',
+  'The order ships one day earlier than confirmed.',
+  'For the short delivery we credit the difference, see attached.',
+]
+
+/**
  * Ordinary words that are fixture records here (a category, a room, a tag, a channel). They count only
  * when a text is that word and nothing else, so an untranslated label never hides behind them.
  */
 export const FIXTURE_TEXTS: ReadonlySet<string> = new Set([
+  ...MAIL,
   'Search',
   'Payments',
   'Software',
@@ -92,7 +136,11 @@ export const FIXTURE_TEXTS: ReadonlySet<string> = new Set([
 ])
 
 /** Whole texts that are a fixture record with a number. */
-export const FIXTURE_TEXT_PATTERNS: readonly RegExp[] = [/^(Floor|Booking) \d+$/]
+export const FIXTURE_TEXT_PATTERNS: readonly RegExp[] = [
+  /^(Floor|Booking) \d+$/,
+  // the older mail's subjects, one per order
+  /^(Order confirmation|Invoice|Delivery note|Re: Delivery date|Credit note) PO-2026-\d{4}$/,
+]
 
 /** Records no list names one by one: ids, web and mail addresses. */
 export const FIXTURE_PATTERNS: readonly RegExp[] = [

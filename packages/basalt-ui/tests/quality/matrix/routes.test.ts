@@ -1,5 +1,24 @@
 import { describe, expect, test } from 'bun:test'
-import { appOf, expressionPaths, parseRoutes, routePaths, scenarioPaths } from './routes'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { TOUR_STOPS } from './english'
+import {
+  PLAYGROUND,
+  appOf,
+  expressionPaths,
+  parseRoutes,
+  routePaths,
+  scenarioPaths,
+} from './routes'
+
+describe('TOUR_STOPS', () => {
+  test('reads every destination of the demo nav for English', () => {
+    const nav = readFileSync(join(PLAYGROUND, 'src/demo/nav-model.tsx'), 'utf8')
+    const paths = [...nav.matchAll(/linkOptions\(\{ to: '([^']+)'/g)].map((m) => m[1] as string)
+    expect(paths.length).toBeGreaterThan(0)
+    expect(paths.filter((path) => TOUR_STOPS[path] === undefined)).toEqual([])
+  })
+})
 
 describe('parseRoutes', () => {
   test('unset or empty keeps every route', () => {

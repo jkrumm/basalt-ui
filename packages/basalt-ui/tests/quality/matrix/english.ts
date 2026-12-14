@@ -17,7 +17,11 @@ import {
 } from './fixture-names'
 import { PLAYGROUND } from './routes'
 
-/** The tour's stops by the matrix's route path, with the address a reader opens. */
+/**
+ * The pages read for English, by the matrix's route path, with the address a reader opens: every
+ * destination of the demo nav's tour (`routes.test.ts` holds the two together), and translated pages
+ * reached by URL alone.
+ */
 export const TOUR_STOPS: Readonly<Record<string, string>> = {
   '/': '/',
   '/ref/parts': '/ref/parts',
@@ -28,6 +32,8 @@ export const TOUR_STOPS: Readonly<Record<string, string>> = {
   '/kit/forms/whole': '/kit/forms/whole',
   '/kit/dashboard': '/kit/dashboard',
   '/charts': '/charts',
+  '/ref/mail': '/ref/mail',
+  '/ref/assistant': '/ref/assistant',
   '/kit/content': '/kit/content',
   '/kit/states': '/kit/states',
 }
