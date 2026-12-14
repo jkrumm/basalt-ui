@@ -9,8 +9,11 @@ import type { AstForm } from '../../rule-table'
 import { elementClassVisitor } from './element-classes'
 
 const UPPERCASE = /(?:^|:)!?uppercase!?$/
-/** A negative arbitrary value (`tracking-[-0.02em]`) tightens, so it is no eyebrow's half. */
-const WIDENED = /(?:^|:)!?tracking-(?:wide|wider|widest|\[(?!-)[^\]]*\])!?$/
+/**
+ * `tracking-label` is the package's own step for a label in capitals. A negative arbitrary value
+ * (`tracking-[-0.02em]`) tightens, so it is no eyebrow's half.
+ */
+const WIDENED = /(?:^|:)!?tracking-(?:wide|wider|widest|label|\[(?!-)[^\]]*\]|\([^)]*\))!?$/
 
 /** The two classes that make an eyebrow, or undefined when a half is missing. */
 export function eyebrow(tokens: readonly string[]): string | undefined {
