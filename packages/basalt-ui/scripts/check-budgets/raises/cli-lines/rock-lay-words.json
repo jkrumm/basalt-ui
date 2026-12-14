@@ -1,0 +1,5 @@
+{
+  "by": 123,
+  "consumer": "rock-lay-words (Issue 7180): `shot` reads a selling route's words into metrics.json `pages[].words` (cli/shot/words.ts, types.ts, capture.ts). Consumer: basalt-ui.com and the free-planning-poker beta landing pages, held to a word budget by rock-lay-rules.",
+  "repo": "basalt-ui"
+}
