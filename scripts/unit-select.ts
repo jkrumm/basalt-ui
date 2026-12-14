@@ -13,7 +13,8 @@
  *     'packages/basalt-ui/src/<folder>/' (the root 'tests/', 'scripts/', 'packages/basalt-ui/scripts' and
  *     'packages/basalt-ui/tests', 'tools/', the files directly in 'src/') is always on, so is every test of 'apps/' once the
  *     package changed (they import it by name, which resolves to dist, never to the changed src), so is a test of a
- *     'src/<folder>/' that lists a directory (it sweeps source files it never imports), and so is any test whose
+ *     'src/<folder>/' that lists a directory (it sweeps source files it never imports), so is every byte test ('bytes.test.ts', '*.bytes.test.ts') once
+ *     a source file changed (it builds its probe itself), and so is any test whose
  *     text names a changed file by its file name ('styles.css', 'dim-floor.tsx') or the folder it sits in.
  *
  * The always-on set leaves out ONE kind of test: the slow ones (SLOW below, 8 s to 90 s each, ~240 s of the ~330 s the set
@@ -93,6 +94,9 @@ const DOCUMENTS: readonly (readonly [test: RegExp, document: RegExp])[] = [
 
 /** A test that lists a directory sweeps files its imports never name (every message key read once, no raw hex). */
 const SWEEPS = /\breaddirSync\b|\bglobSync\b|\bnew (?:Bun\.)?Glob\b/
+
+/** A byte test bundles a probe with its own build: no import edge leads from the source it measures to the test. */
+const BYTES = /[./]bytes\.test\.tsx?$/
 
 /** File names shorter than this are too common to name a test's subject. */
 const MIN_NAME = 6
@@ -181,6 +185,12 @@ export function selectUnit({
     for (const test of tests) {
       if (test.startsWith(SRC) && !why.has(test) && SWEEPS.test(read(test)))
         why.set(test, 'lists a directory of the package')
+    }
+  }
+  // any module of the package can grow a bundle a byte test measures, so a source change runs them all (a few seconds)
+  if (changed.some((file) => file.startsWith(SRC) && !isTest(file))) {
+    for (const test of tests) {
+      if (BYTES.test(test) && !why.has(test)) why.set(test, 'measures a bundle of the package')
     }
   }
   // 'apps/' tests import the package by name ('basalt-ui/charts'), which resolves to the gitignored dist, not to the src
