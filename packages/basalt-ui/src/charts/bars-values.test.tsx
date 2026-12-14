@@ -1,5 +1,5 @@
 /**
- * Bar value labels, the highlighted bar, the zero bar's tick, the stack cap and the x rules as label
+ * Bar value labels, the highlighted bar, the zero bar's baseline label, the stack cap and the x rules as label
  * obstacles (`Series.values`, `Series.highlight`). The rendered SVG is read, as the first pass draws it.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
