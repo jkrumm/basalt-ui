@@ -354,7 +354,7 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     headStretch +
     base +
     hanUtilities +
-    (variant === 'static' ? siteMotion : '')
+    (variant === 'static' ? siteMotion + siteEffects : '')
   )
 }
 
@@ -795,6 +795,108 @@ const siteMotion =
   marqueeUtility +
   motionKeyframes +
   pageTransition
+
+// ── the landing page effect kit (static.css only) ───────────────────────────────────────────────
+
+/*
+ * Six effects for a page that sells, in CSS alone and in the tokens' colors. What moves sits inside
+ * `motionGuard` and only drifts or enters, so a still page is the finished one; the two `mark-*`
+ * masks are no motion. A utility's class rule reaches a page's sheet when the class is used; the
+ * keyframes and the registered properties are in every one.
+ */
+const BEAM_FEATURE = '(mask-composite: exclude)'
+const BEAM_TURN = 'basalt-beam calc(var(--basalt-dur-slow) * 20) linear infinite'
+
+/** `shadow-card`'s lit edge as a ring of light, on `::before` so one element takes both. */
+const beamRing = (more = ''): string =>
+  '  :where(&) {\n    position: relative;\n    isolation: isolate;\n  }\n' +
+  `  @supports ${BEAM_FEATURE} {\n` +
+  "    &::before {\n      content: '';\n      position: absolute;\n      inset: 0;\n      z-index: -1;\n" +
+  '      padding: 1px;\n      border-radius: inherit;\n      pointer-events: none;\n' +
+  '      background: conic-gradient(\n        from var(--basalt-beam-angle, 30deg),\n        transparent 0 70%,\n' +
+  '        var(--basalt-beam-ink, var(--basalt-brand)) 86%,\n        transparent\n      );\n' +
+  '      mask:\n        linear-gradient(black 0 0) content-box exclude,\n        linear-gradient(black 0 0);\n' +
+  more +
+  '    }\n  }\n'
+
+const borderBeamUtility =
+  '@utility border-beam {\n' +
+  beamRing() +
+  motionGuard(BEAM_FEATURE, `&::before {\n  animation: ${BEAM_TURN};\n}\n`) +
+  '}\n'
+
+/* The turn is paused, not absent, at rest: the ring fades out where it is instead of jumping back. */
+const borderBeamHoverUtility =
+  '@utility border-beam-hover {\n' +
+  beamRing('      opacity: 0;\n') +
+  '  &:hover::before,\n  &:focus-within::before {\n    opacity: 1;\n  }\n' +
+  motionGuard(
+    BEAM_FEATURE,
+    `&::before {\n  animation: ${BEAM_TURN} paused;\n  transition: opacity var(--basalt-dur-fast) var(--basalt-ease);\n}\n` +
+      '&:hover::before,\n&:focus-within::before {\n  animation-play-state: running;\n}\n',
+  ) +
+  '}\n'
+
+const meshLight = (at: string, size: string, token: string, share: number): string =>
+  `    radial-gradient(\n      ${size} at ${at},\n      color-mix(in srgb, var(--basalt-${token}) ${share}%, transparent),\n      transparent 70%\n    )`
+const MESH_X = 'var(--basalt-mesh-x, 20%)'
+const MESH_Y = 'var(--basalt-mesh-y, 10%)'
+
+/* The fade to the surface is a layer over the lights: a mask would take the text on the field with it. */
+const meshFieldUtility =
+  '@utility mesh-field {\n  background-image:\n    linear-gradient(transparent 55%, var(--basalt-surface)),\n' +
+  [
+    meshLight(`${MESH_X} ${MESH_Y}`, '60% 70%', 'brand-fill', 18),
+    meshLight(`calc(100% - ${MESH_X}) calc(${MESH_Y} * 2)`, '50% 60%', 'ink', 6),
+    meshLight(`calc(50% + ${MESH_X}) calc(70% - ${MESH_Y})`, '55% 65%', 'brand-fill', 10),
+  ].join(',\n') +
+  ';\n' +
+  motionGuard(
+    '(color: color-mix(in srgb, black, white))',
+    'animation: basalt-mesh calc(var(--basalt-dur-slow) * 150) var(--basalt-ease) infinite alternate;\n',
+  ) +
+  '}\n'
+
+/** A child's place on the scroll timeline: later siblings start later, the ninth and on with the eighth. */
+const STAGGER_STEP = 'min(sibling-index(), 8) * 4%'
+const scrollStaggerUtility =
+  '@utility scroll-stagger {\n' +
+  motionGuard(
+    '(animation-timeline: view()) and (width: calc(sibling-index() * 1px))',
+    '& > * {\n  animation: basalt-enter-item linear both;\n  animation-timeline: view();\n' +
+      `  animation-range:\n    entry calc(${STAGGER_STEP})\n    entry calc(30% + ${STAGGER_STEP});\n}\n`,
+  ) +
+  '}\n'
+
+/*
+ * For a mark already filled with its series color. A mask and no paint server: an SVG `fill` takes no
+ * CSS gradient.
+ */
+const markUtility = (name: string, image: string): string =>
+  `@utility ${name} {\n  @supports (mask-image: linear-gradient(black, transparent)) {\n    mask-image: ${image};\n  }\n}\n`
+
+const effectProperty = (name: string, syntax: string, initial: string): string =>
+  `@property --basalt-${name} {\n  syntax: '${syntax}';\n  inherits: false;\n  initial-value: ${initial};\n}\n`
+
+const effectKeyframes =
+  '@media (prefers-reduced-motion: no-preference) {\n' +
+  indent(
+    '@keyframes basalt-beam {\n  from {\n    --basalt-beam-angle: 0deg;\n  }\n  to {\n    --basalt-beam-angle: 360deg;\n  }\n}\n' +
+      '@keyframes basalt-mesh {\n  to {\n    --basalt-mesh-x: 40%;\n    --basalt-mesh-y: 30%;\n  }\n}\n',
+  ) +
+  '}\n'
+
+const siteEffects =
+  effectProperty('beam-angle', '<angle>', '30deg') +
+  effectProperty('mesh-x', '<percentage>', '20%') +
+  effectProperty('mesh-y', '<percentage>', '10%') +
+  borderBeamUtility +
+  borderBeamHoverUtility +
+  meshFieldUtility +
+  scrollStaggerUtility +
+  markUtility('mark-fade', 'linear-gradient(to bottom, black, transparent)') +
+  markUtility('mark-hatch', 'repeating-linear-gradient(135deg, black 0 2px, transparent 2px 5px)') +
+  effectKeyframes
 
 // ── archify.css ─────────────────────────────────────────────────────────────────────────────────
 
