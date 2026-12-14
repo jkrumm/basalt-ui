@@ -1,10 +1,12 @@
-title: "Every heading on a basalt site draws in the condensed Hubot Sans: the width axis is declared and the 88% stretch reaches every heading, not only prose h2 to h4"
+title: 'Every heading on a basalt site draws in the condensed Hubot Sans: the width axis is declared and the 88% stretch reaches every heading, not only prose h2 to h4'
 kind: bug
 seat:
   role: lead
   moveUp: true
 repo: basalt-ui
 prio: 60
+issue: 7183
+outcome: done
 facts:
   why: |-
     The owner saw a "weird heading, weirdly stretched font" on the FPP beta site and "fonts differ slightly from the demo room" (the owner, 2026-12-14). Two causes, read from the code on 2026-12-14.
