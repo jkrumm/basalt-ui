@@ -65,6 +65,19 @@ function basaltCodeMeta(): ShikiTransformer {
 }
 
 /**
+ * Lifts Shiki's 500 ms tokenize limit per line. A line that runs into it on a loaded machine comes back as
+ * one token, so no notation comment is found and `[!code --]` reaches the page as text.
+ */
+function basaltWholeLines(): ShikiTransformer {
+  return {
+    name: 'basalt:whole-lines',
+    preprocess(_code, options) {
+      options.tokenizeTimeLimit = 0
+    },
+  }
+}
+
+/**
  * Astro's `markdown.shikiConfig` for basalt: a light and a dark theme, both written as custom
  * properties, so the page's scheme decides which one a block shows with no script and no repaint. Its
  * transformers mark highlighted and diff lines and write a fence's title and kind on the `pre`.
@@ -81,5 +94,10 @@ export const basaltShiki: BasaltShikiConfig = {
   themes: { light: 'github-light-high-contrast', dark: 'github-dark' },
   defaultColor: false,
   wrap: false,
-  transformers: [transformerNotationHighlight(), transformerNotationDiff(), basaltCodeMeta()],
+  transformers: [
+    basaltWholeLines(),
+    transformerNotationHighlight(),
+    transformerNotationDiff(),
+    basaltCodeMeta(),
+  ],
 }

@@ -3,7 +3,7 @@
  * `{ __raw }`, so both shapes are asserted. The JavaScript regex engine, because the DOM preload's
  * `Response` cannot unpack the inlined WebAssembly one.
  */
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, spyOn, test } from 'bun:test'
 import { createHighlighter } from 'shiki'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 import { basaltShiki } from './shiki'
@@ -95,6 +95,21 @@ describe('notation comments', () => {
       ['line', 'diff', 'remove'],
     ])
     expect(JSON.stringify(lines)).not.toContain('[!code')
+  })
+
+  test('a slow machine drops no comment: every line takes longer than Shiki allows by default', () => {
+    let now = 0
+    const clock = spyOn(Date, 'now').mockImplementation(() => (now += 1000))
+    try {
+      const { lines } = render('const a = 1 // [!code --]\n// gone [!code --]', 'ts')
+      expect(lines.map(classes)).toEqual([
+        ['line', 'diff', 'remove'],
+        ['line', 'diff', 'remove'],
+      ])
+      expect(JSON.stringify(lines)).not.toContain('[!code')
+    } finally {
+      clock.mockRestore()
+    }
   })
 
   test('a brace number counts the lines left after a comment-only line is dropped', () => {
