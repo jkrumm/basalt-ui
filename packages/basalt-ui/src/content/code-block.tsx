@@ -20,9 +20,12 @@ const COPIED_MS = 1500
 const BODY =
   'm-0 block overflow-x-auto bg-transparent py-3 ps-3 pe-10 font-mono text-sm leading-relaxed text-foreground focus-ring pointer-coarse:pt-10'
 
-/** Shiki emits `--shiki-light` and `--shiki-dark` per token; the scheme picks one (`[data-theme]`). */
+/**
+ * Shiki emits `--shiki-light` and `--shiki-dark` per token; the scheme picks one (`[data-theme]`). The
+ * light one leans 10% toward the ink: its comment color is under 4.5:1 on the inset surface.
+ */
 const HIGHLIGHTED =
-  '[&_.shiki_span]:text-(--shiki-light) dark:[&_.shiki_span]:text-(--shiki-dark) [&_pre]:m-0 [&_pre]:overflow-x-auto [&_pre]:bg-transparent! [&_pre]:py-3 pointer-coarse:[&_pre]:pt-10 [&_pre]:ps-3 [&_pre]:pe-10 [&_pre]:text-sm [&_pre]:leading-relaxed [&_pre]:shadow-none [&_pre]:ring-0'
+  '[&_.shiki_span]:text-[color-mix(in_srgb,var(--shiki-light)_90%,var(--basalt-ink))] dark:[&_.shiki_span]:text-(--shiki-dark) [&_pre]:m-0 [&_pre]:overflow-x-auto [&_pre]:bg-transparent! [&_pre]:py-3 pointer-coarse:[&_pre]:pt-10 [&_pre]:ps-3 [&_pre]:pe-10 [&_pre]:text-sm [&_pre]:leading-relaxed [&_pre]:shadow-none [&_pre]:ring-0'
 
 function CopyGlyph({ copied }: { copied: boolean }): ReactElement {
   return (

@@ -6,7 +6,8 @@
  * `window.basaltMountFixture`.
  *
  * Probes, each carrying a `data-testid`: `content-region` (the layout), `content-long-code` (a
- * CodeBlock with a line far wider than any viewport).
+ * CodeBlock with a line far wider than any viewport), `content-tokens` (CodeBlocks over comments and
+ * the other token kinds, for the contrast measurement).
  */
 import { createRoot } from 'react-dom/client'
 import { Markdown } from '../../../src/content/markdown'
@@ -15,6 +16,20 @@ import { ArticleLayout } from '../../../src/page/article-layout'
 import { Callout } from '../../../src/page/callout'
 
 const LONG_LINE = `export const handler = (request: Request, context: HandlerContext) => respond(request, context, { cache: 'no-store', retries: 3, timeoutMs: 15000 })`
+
+/* One sample per grammar family, comments first: the themes' comment color is their weakest. */
+const SAMPLES = [
+  [
+    'ts',
+    `// a comment about the handler\n/** @param id the room */\nexport async function leave(id = 'all', after = 30) {\n  return new Room<string>(id).close(after ?? null, /ab+c/g, \`at \${id}\`)\n}`,
+  ],
+  ['bash', `# install first\nexport FOO="bar" && bun run build --filter=$FOO | tee out.log`],
+  ['diff', `@@ -1,2 +1,2 @@\n-const before = 1\n+const after = 2`],
+  ['html', `<!-- a note -->\n<a href="/docs" data-x="1">Docs &amp; more</a>`],
+  ['css', `/* a note */\n.card > a:hover { color: var(--ink); margin: 0 4px !important; }`],
+  ['yaml', `# a note\nname: basalt\nflags: [true, 3, null]`],
+  ['markdown', `# Title\n> quoted **bold** _em_ [link](/docs) \`code\``],
+] as const
 
 const REPLY = [
   '## Reading the page',
@@ -44,6 +59,11 @@ function Fixture() {
         <Markdown contentTrust="untrusted">{REPLY}</Markdown>
         <div data-testid="content-long-code">
           <CodeBlock lang="ts" code={LONG_LINE} />
+        </div>
+        <div data-testid="content-tokens">
+          {SAMPLES.map(([lang, code]) => (
+            <CodeBlock key={lang} lang={lang} code={code} />
+          ))}
         </div>
       </ArticleLayout>
     </main>

@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'Every token in CodeBlock reaches 4.5:1 on its surface in both color schemes: the dark theme is now github-dark-default and light tokens lean 10% toward the ink.'
+time: 2026-12-15T00:36:45.543738+01:00
+custom:
+    Issues: "7235"
