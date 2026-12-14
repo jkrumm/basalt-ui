@@ -1,4 +1,4 @@
-title: "SiteBento v2: tiles that hold a real part, an asymmetric 12-column recipe, hover light and an enter stagger from the effect kit"
+title: 'SiteBento v2: tiles that hold a real part, an asymmetric 12-column recipe, hover light and an enter stagger from the effect kit'
 kind: feature
 seat:
   role: lead
@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 prio: 40
 after: [rock-part-effects]
+issue: 7217
+outcome: done
 facts:
   why: |-
     "Bento grid is nice but boring; far cooler bento grids exist in the shadcn world" (the owner, 2026-12-14). The libraries memo's gap for bento: "flat tiles; no live part per tile, hover light, or enter stagger" (memo-libs.md, basalt's matching parts and gap).
