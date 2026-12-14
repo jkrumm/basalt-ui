@@ -561,7 +561,7 @@ export type CartesianChartBase<D, X extends number | Date | string = number | Da
   height?: number | 'fill'
   /**
    * The chart box in px for a server render, where nothing is measured: the plot is drawn at this
-   * size instead of 640 wide and scaled into the box. Only a `'fill'` chart reads the `height` here;
+   * size instead of 640 wide, and shows only in a box that wide (the box stays empty otherwise). Only a `'fill'` chart reads the `height` here;
    * any other draws at its `height` prop or the height law for the width. Without a legend the box is
    * the chart's whole size. Once mounted the chart measures its box.
    */
