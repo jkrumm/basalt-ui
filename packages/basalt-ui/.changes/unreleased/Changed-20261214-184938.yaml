@@ -1,0 +1,5 @@
+kind: Changed
+body: SiteToc, SiteFooter, SiteComparison, SiteChangelog, SitePager and the titles in the site nav and contents rail draw their labels in plain sentence case, no longer as small mono uppercase tracked text.
+time: 2026-12-14T18:49:38.913445+01:00
+custom:
+    Issues: "7178"

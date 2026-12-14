@@ -359,8 +359,8 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
  * budgets its HTML pays for the words, not for the classes.
  */
 const SITE_FOCUS = 'outline: 2px solid var(--basalt-brand);\n    outline-offset: 2px;\n  '
-const SITE_EYEBROW =
-  'font-family: var(--basalt-font-mono);\n    font-size: var(--basalt-text-micro);\n    line-height: var(--basalt-text-micro-lh);\n    letter-spacing: 0.05em;\n    text-transform: uppercase;\n    color: var(--basalt-ink-faint);\n  '
+const SITE_LABEL =
+  'font-size: var(--basalt-text-sm);\n    line-height: var(--basalt-text-sm-lh);\n    font-weight: var(--basalt-weight-medium);\n    color: var(--basalt-ink-muted);\n  '
 const siteLinkRules =
   '  & a {\n    display: block;\n    margin-inline-start: -1px;\n    border-inline-start: 1px solid transparent;\n' +
   '    padding-block: var(--basalt-space);\n    padding-inline-start: calc(var(--basalt-space) * 3);\n' +
@@ -383,16 +383,13 @@ type SiteAside = {
   beside?: string
 }
 
-const SITE_UNTRACKED = 'letter-spacing: normal;\n    text-transform: none;\n  '
-
 /**
  * A browser without `::details-content` cannot show a closed list, so there the rail stays a
  * disclosure.
  */
 function siteAside(name: string, { from, narrow, inset, column, head, beside }: SiteAside): string {
   const heading = head
-    ? `      &::before {\n  content: attr(aria-label);\n  display: block;\n  margin-block-end: calc(var(--basalt-space) * 2);\n  ${SITE_EYEBROW}}\n` +
-      `      &:lang(zh)::before {\n  ${SITE_UNTRACKED}}\n`
+    ? `      &::before {\n  content: attr(aria-label);\n  display: block;\n  margin-block-end: calc(var(--basalt-space) * 2);\n  ${SITE_LABEL}}\n`
     : ''
   return (
     `@utility ${name} {\n  ${narrow}\n` +
@@ -660,8 +657,7 @@ const siteUtilities =
   // `SiteNav`: titled groups of links, nested lists, the current page in neutral ink.
   '@utility site-links {\n  display: flex;\n  flex-direction: column;\n  gap: calc(var(--basalt-space) * 6);\n' +
   '  & > div {\n    display: flex;\n    flex-direction: column;\n    gap: calc(var(--basalt-space) * 2);\n  }\n' +
-  `  & p {\n    ${SITE_EYEBROW}}\n` +
-  '  & p:lang(zh) {\n    letter-spacing: normal;\n    text-transform: none;\n  }\n' +
+  `  & p {\n    ${SITE_LABEL}}\n` +
   '  & ul {\n    display: flex;\n    flex-direction: column;\n    border-inline-start: 1px solid var(--basalt-hairline);\n  }\n' +
   '  & li > ul {\n    margin-inline-start: calc(var(--basalt-space) * 3);\n  }\n' +
   '  & li > span {\n    display: block;\n    padding-block: var(--basalt-space);\n    font-weight: var(--basalt-weight-medium);\n    color: var(--basalt-ink);\n  }\n' +

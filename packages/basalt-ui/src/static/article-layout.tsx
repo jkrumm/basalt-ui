@@ -281,7 +281,7 @@ export function SitePager({
         side === 'next' && 'col-start-2 items-end text-end',
       )}
     >
-      <span className="font-mono text-micro tracking-wider text-faint uppercase">{eyebrow}</span>
+      <span className="text-sm font-medium text-muted-foreground">{eyebrow}</span>
       <span className="font-head text-md font-medium text-foreground">{link.label}</span>
     </a>
   )
