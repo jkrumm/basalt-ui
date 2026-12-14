@@ -1,6 +1,6 @@
 ---
 name: useFormat
-use when: 'a component prints a number, date, money amount, relative time or duration for a reader'
+use when: 'a component prints a number, date, money amount, byte size, relative time or duration for a reader'
 never when: 'the code runs outside React (a model module, a server function): use `createFormat`'
 instead: [createFormat]
 subpath: basalt-ui
@@ -28,4 +28,6 @@ const f = useFormat()
 f.duration(45_000_000, 'words') // '12 hr 30 min', not the clock's '12:30:00'
 f.date(day, 'day') // 'Nov 12': a day and month, no year
 f.date(day) // 'Nov 12, 2026'
+f.bytes(1536) // '1.5 KB'
+f.relative(at, now, { style: 'compact' }) // '2w ago', not '2 weeks ago'
 ```

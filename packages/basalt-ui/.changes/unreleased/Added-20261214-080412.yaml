@@ -1,0 +1,5 @@
+kind: Added
+body: 'Format has bytes(n) for byte sizes in steps of 1024, and relative() takes { style: ''compact'' } for the locale''s narrow form such as 3w ago.'
+time: 2026-12-14T08:04:12.700371+01:00
+custom:
+    Issues: "7078"
