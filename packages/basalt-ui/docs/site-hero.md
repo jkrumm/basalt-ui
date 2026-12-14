@@ -13,14 +13,17 @@ slots: [site-hero]
 The top of a landing page: pill, title, standfirst, actions and the picture, beside the text or
 under it. The block is its own container: `split` puts the picture beside the text from
 64rem and under it below that. A hero persuades: one promise and the real product, shown large in
-`media` (it may hold an island) in a flat frame; tokens only, and no tilt, glow or drop shadow on
-the picture.
-It does not move by itself: the motion classes of a static page are in `basalt-ui docs astro`.
+`media` (it may hold an island) in a flat, frontal frame: tokens only, with no tilt and no drop
+shadow on the picture. It may take one effect, an `accent` or a `video`; without one it does not
+move by itself, and the motion classes of a static page are in `basalt-ui docs astro`.
 
 ## Signature
 
 ```ts
-SiteHero({ title, description, actions, children, media, layout, bleed, pill, note, titleSize, titleWidth, actionsAfter, className, }: SiteHeroProps): ReactElement
+SiteHero({ title, description, actions, children, media, layout, bleed, pill, note, titleSize, titleWidth, actionsAfter, accent, video, className, }: SiteHeroProps): ReactElement
+  // either accent or video
+  accent?: "beam" | "mesh"  // One effect of the static kit: `beam` rings the picture with light, `mesh` drifts soft light behind the whole hero
+  video?: { src: string; type: string; poster: string; }  // A decorative background behind the content: the poster, and over it the video, muted and looping, under a scrim
   title: ReactNode  // The page's one `h1`
   description?: ReactNode  // The standfirst under the title
   actions?: readonly SiteAction[]  // The calls to action, as links; at most one `primary`
