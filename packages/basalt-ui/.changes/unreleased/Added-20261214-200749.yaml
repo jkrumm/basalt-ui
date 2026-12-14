@@ -1,0 +1,5 @@
+kind: Added
+body: '`SitePicture` takes `loading="eager"`: the file the page shows loads ahead of the scroll and the other scheme''s stays off the wire (needs `siteScript()`, which `basaltAstro()` inlines).'
+time: 2026-12-14T20:07:49.543257+01:00
+custom:
+    Issues: "7190"

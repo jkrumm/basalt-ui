@@ -26,6 +26,12 @@ type SiteAccentShots = SiteShotPair & { narrow?: SiteShotPair }
 export type SitePictureProps = SiteShotPair & {
   /** What the picture shows, the same words for both schemes. */
   alt: string
+  /**
+   * `'eager'` loads the file the page shows with the page, ahead of the scroll, and still not the other
+   * scheme's. `siteScript()` does it (`basaltAstro()` inlines it); without it the picture stays lazy.
+   * @default 'lazy'
+   */
+  loading?: 'lazy' | 'eager'
   /** Other files for a viewport up to 40rem wide: a phone shot of the same view. */
   narrow?: SiteShotPair
   /**
@@ -141,7 +147,9 @@ function sources(wide: SiteShot, narrow: SiteShot | undefined): ReactElement[] {
  * `loading="lazy"` and fetches both). Switching the scheme loads the other file then. With `accent`, a
  * pair per accent the reader can pick (`AccentSwitch`): CSS on `data-accent` shows that pair in place
  * of the default one, and the other pairs are never fetched. A picture that reads the same in both
- * schemes (a photo) is a plain `<img>`.
+ * schemes (a photo) is a plain `<img>`. The box holds a card-face fill until the file arrives. With
+ * `loading="eager"` the shown file loads with the page: `siteScript()` turns that image eager, and again
+ * after a scheme or accent switch, so this one needs the script.
  *
  * @useWhen a content page shows a screenshot that exists in light and dark
  * @neverWhen the picture is a post's cover in a list (use `SitePostList layout="cards"`'s `image`)
@@ -168,6 +176,7 @@ export function SitePicture({
   narrow,
   accent,
   alt,
+  loading = 'lazy',
   className,
   imageClassName,
 }: SitePictureProps): ReactElement {
@@ -178,10 +187,17 @@ export function SitePicture({
       width={shot.width}
       height={shot.height}
       alt={alt}
-      // a hidden lazy image is never fetched, which is what keeps the other scheme's file off the wire
+      // a hidden lazy image is never fetched, which is what keeps the other scheme's file off the wire;
+      // an eager picture is lazy in the markup too, and the script makes the shown file eager
       loading="lazy"
+      data-basalt-eager={loading === 'eager' ? '' : undefined}
+      suppressHydrationWarning={loading === 'eager'}
       decoding="async"
-      className={cn('h-auto w-full', RATIO_OF_SHOWN_FILE, withFileRatio(imageClassName))}
+      className={cn(
+        'h-auto w-full bg-card-face',
+        RATIO_OF_SHOWN_FILE,
+        withFileRatio(imageClassName),
+      )}
       style={vars({
         '--site-picture-wide': ratioOf(shot),
         '--site-picture-narrow': ratioOf(phone ?? shot),

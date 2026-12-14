@@ -25,13 +25,14 @@ describe('partsOf', () => {
     expect(partsOf(page('<button data-basalt-copy=""></button>'))).toEqual(['copy'])
     expect(partsOf(page('<div data-basalt-tabs=""></div>'))).toEqual(['tabs'])
     expect(partsOf(page('<nav data-basalt-nav=""></nav>'))).toEqual(['nav'])
+    expect(partsOf(page('<img data-basalt-eager="">'))).toEqual(['picture'])
   })
 
   it('gives a page with a client-only island every duty: nothing of that island is in the markup', () => {
     const html = page(
       '<astro-island uid="x" client="only" component-url="/_astro/c.js"></astro-island>',
     )
-    expect(partsOf(html)).toEqual(['scheme', 'accent', 'copy', 'tabs', 'nav'])
+    expect(partsOf(html)).toEqual(['scheme', 'accent', 'copy', 'tabs', 'nav', 'picture'])
   })
 })
 
