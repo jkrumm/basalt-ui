@@ -10,7 +10,7 @@
       "to": "basalt/no-eyebrow at warn",
       "profiles": ["site", "bridge", "parts", "app"],
       "manual": true,
-      "note": "run basalt-ui sync to take the rule. An element whose classes hold uppercase and a widening tracking step (tracking-wide, -wider, -widest, -label, a positive tracking-[...] or a tracking-(...) variable) is a finding, in .tsx and in .astro, .mdx and .html: set the label in sentence case, text-sm font-medium text-muted-foreground, and let the heading below it name the subject. basalt-ui lint prints the finding without failing and the edit hook ignores it; a later release may make it an error. A line that has to stay, a table header that reads as a unit label, is waived with // oxlint-disable-next-line basalt/no-eyebrow -- <why>. An oxlint run with --deny-warnings fails on it at once",
+      "note": "run basalt-ui sync to take the rule. An element whose classes hold uppercase and a widening tracking step (tracking-wide, -wider, -widest, -label, a positive tracking-[...] or tracking-(--basalt-tracking-label)) is a finding, in .tsx and in .astro, .mdx and .html: set the label in sentence case, text-sm font-medium text-muted-foreground, and let the heading below it name the subject. basalt-ui lint prints the finding without failing and the edit hook ignores it; a later release may make it an error. A line that has to stay, a table header that reads as a unit label, is waived with // oxlint-disable-next-line basalt/no-eyebrow -- <why>. An oxlint run with --deny-warnings fails on it at once",
       "verify": "basalt-ui lint prints no no-eyebrow warning"
     },
     {

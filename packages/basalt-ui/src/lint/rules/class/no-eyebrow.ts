@@ -10,10 +10,12 @@ import { elementClassVisitor } from './element-classes'
 
 const UPPERCASE = /(?:^|:)!?uppercase!?$/
 /**
- * `tracking-label` is the package's own step for a label in capitals. A negative arbitrary value
+ * `tracking-label` is the package's own step for a label in capitals, and the one variable read in
+ * the `tracking-(…)` shorthand, since another may tighten. A negative arbitrary value
  * (`tracking-[-0.02em]`) tightens, so it is no eyebrow's half.
  */
-const WIDENED = /(?:^|:)!?tracking-(?:wide|wider|widest|label|\[(?!-)[^\]]*\]|\([^)]*\))!?$/
+const WIDENED =
+  /(?:^|:)!?tracking-(?:wide|wider|widest|label|\[(?!-)[^\]]*\]|\(--basalt-tracking-label\))!?$/
 
 /** The two classes that make an eyebrow, or undefined when a half is missing. */
 export function eyebrow(tokens: readonly string[]): string | undefined {
