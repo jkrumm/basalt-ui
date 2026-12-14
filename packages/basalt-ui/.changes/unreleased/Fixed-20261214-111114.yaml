@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A mixed app and site workspace gets the site rows in one `migrate` run: it lists the rows of every profile the manifest declares, not only the `--profile` one.'
+time: 2026-12-14T11:11:14.282041+01:00
+custom:
+    Issues: "7110"

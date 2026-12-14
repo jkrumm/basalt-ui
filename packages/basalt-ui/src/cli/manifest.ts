@@ -43,6 +43,25 @@ export function isSiteManifest(manifest: Pick<Manifest, 'profile' | 'roots'>): b
 }
 
 /**
+ * The profiles the directory at `scope` (relative to the manifest's, `''` for its own) holds: those of the roots under
+ * it, else of the deepest root above it, else the manifest's own.
+ */
+export function profilesAt(
+  manifest: Pick<Manifest, 'profile' | 'roots'>,
+  scope: string,
+): Profile[] {
+  const roots = Object.entries(manifest.roots).map(
+    ([root, profile]) => [cleanRoot(root).replace(/^\.$/, ''), profile] as const,
+  )
+  const under = roots.filter(([root]) => within(root, scope))
+  const above = roots
+    .filter(([root]) => within(scope, root))
+    .toSorted(([a], [b]) => b.length - a.length)
+  const owners = under.length > 0 ? under : above.slice(0, 1)
+  return owners.length > 0 ? owners.map(([, profile]) => profile) : [manifest.profile]
+}
+
+/**
  * What the directory at `scope` (relative to the manifest's, `''` for its own) holds: the roots under it, else the
  * deepest root above it, else the profile. `mixed` when it covers a site beside a root that is not one.
  */
@@ -50,15 +69,8 @@ export function scopeKind(
   manifest: Pick<Manifest, 'profile' | 'roots'>,
   scope: string,
 ): 'site' | 'app' | 'mixed' {
-  const roots = Object.entries(manifest.roots)
-    .filter(([, profile]) => profile !== 'tokens')
-    .map(([root, profile]) => [cleanRoot(root).replace(/^\.$/, ''), profile] as const)
-  const under = roots.filter(([root]) => within(root, scope))
-  const above = roots
-    .filter(([root]) => within(scope, root))
-    .toSorted(([a], [b]) => b.length - a.length)
-  const owners = under.length > 0 ? under : above.slice(0, 1)
-  const profiles = owners.length > 0 ? owners.map(([, profile]) => profile) : [manifest.profile]
+  const code = Object.entries(manifest.roots).filter(([, profile]) => profile !== 'tokens')
+  const profiles = profilesAt({ profile: manifest.profile, roots: Object.fromEntries(code) }, scope)
   if (profiles.every((profile) => profile === 'site')) return 'site'
   return profiles.includes('site') ? 'mixed' : 'app'
 }
