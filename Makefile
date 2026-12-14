@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-gates check-pack check-pack-fast check-static check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare release release-dry retain-output sync-self regen merge-guard quality-matrix browser-shell
+.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-gates check-pack check-pack-fast check-static check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare bench release release-dry retain-output sync-self regen merge-guard quality-matrix browser-shell
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -358,6 +358,11 @@ astro-matrix-run:
 compare: ## Side-by-side design-parity board: make compare LABEL=<label> [OUT=<dir>] [DIST=<dir>] [PATTERNS=a,b]
 	@test -n "$(LABEL)" || { echo "usage: make compare LABEL=<label> [OUT=<dir>] [DIST=<dir>] [PATTERNS=a,b]"; exit 2; }
 	@bun scripts/evidence/compare.ts --label "$(LABEL)" $(if $(OUT),--out "$(OUT)") $(if $(DIST),--dist "$(DIST)") $(if $(PATTERNS),--patterns "$(PATTERNS)")
+
+# Human reference bench (scripts/evidence/bench-capture.ts): ten landing pages shot with `basalt-ui shot --film` into the
+# gitignored .design-parity/bench/<date>/; only docs/landing/bench.json is committed. BENCH_DATE=<yyyy-mm-dd> picks a fresh folder.
+bench: ## Shoot the human reference bench: make bench [BENCH_DATE=<yyyy-mm-dd>]
+	@$(call slot,bench) bun scripts/evidence/bench-capture.ts
 
 retain-output: ## Harness-output retention: dry run by default, APPLY=1 removes (keeps the newest 3 per tree)
 	@bun scripts/evidence/retain.ts $(if $(APPLY),--apply)
