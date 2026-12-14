@@ -1,12 +1,14 @@
-title: "basalt-ui.com gets real renderings of the Software Factory console and basalt-ui-obsidian, captured from synthetic data only"
+title: 'basalt-ui.com gets real renderings of the Software Factory console and basalt-ui-obsidian, captured from synthetic data only'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 25
 after:
   - rock-site-captures
+issue: 7223
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-14: example apps are Free Planning Poker, the Software Factory console and basalt-ui-obsidian, as real renderings. rock-site-captures added a second kind of source to the proof pipeline; neither of these two can be photographed like the room.
