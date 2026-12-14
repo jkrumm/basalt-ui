@@ -3,8 +3,9 @@ import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { ASSETS, type Facts, problems, readFacts, readProof } from "./proof";
+import { ASSETS, type Facts, mergePictures, problems, readFacts, readProof } from "./proof";
 import { MAX_BYTES, expectedFiles } from "./proof/pictures";
+import { resolveSource } from "./proof/sources";
 
 const proof = readProof();
 let facts: Facts;
@@ -25,6 +26,40 @@ test("every list the page counts is filled", () => {
     expect(facts[key].length).toBeGreaterThan(0);
   }
   expect(facts.release.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+});
+
+test("one retaken picture replaces itself and keeps the others in order", () => {
+  const room = proof.pictures.find((picture) => picture.id === "fpp-room")!;
+  const retaken = { ...room, source: "0000000" };
+  const merged = mergePictures(proof.pictures.toReversed(), [retaken]);
+  expect(merged.map((picture) => picture.id)).toEqual(proof.pictures.map((picture) => picture.id));
+  expect(merged).toEqual(proof.pictures.map((picture) => (picture === room ? retaken : picture)));
+});
+
+test("a source build that fails leaves no worktree behind", async () => {
+  const root = mkdtempSync(join(tmpdir(), "proof-source-"));
+  const repo = join(root, "free-planning-poker");
+  const git = (cwd: string, ...args: string[]): string => {
+    const done = Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@t", ...args], {
+      cwd,
+    });
+    if (!done.success) throw new Error(done.stderr.toString());
+    return done.stdout.toString();
+  };
+  const previous = process.env["PROOF_SOURCE_ROOT"];
+  try {
+    // an origin with no package.json, so the install fails after the worktree is there
+    git(root, "init", "-q", "-b", "master", "origin");
+    git(join(root, "origin"), "commit", "-q", "--allow-empty", "-m", "empty");
+    git(root, "clone", "-q", "origin", "free-planning-poker");
+    process.env["PROOF_SOURCE_ROOT"] = root;
+    await expect(resolveSource("fpp-room")).rejects.toThrow("bun install");
+    expect(git(repo, "worktree", "list").trim().split("\n")).toHaveLength(1);
+  } finally {
+    if (previous === undefined) delete process.env["PROOF_SOURCE_ROOT"];
+    else process.env["PROOF_SOURCE_ROOT"] = previous;
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("a count, the licence or a release that moved is reported", () => {

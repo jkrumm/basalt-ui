@@ -1,12 +1,13 @@
 /**
- * The pictures: built playground pages in headless Chromium, at a desktop and a phone width, 2x, both schemes, each as
+ * The pictures: built pages (sources.ts) in headless Chromium, at a desktop and a phone width, 2x, both schemes, each as
  * AVIF and WebP under MAX_BYTES. Playwright is loaded on capture alone, so the check needs no browser.
  */
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Page } from "playwright-core";
+import type { Browser, Page } from "playwright-core";
 
-import { serveDist } from "../../../../scripts/evidence/serve";
+import { type DistServer, serveDist } from "../../../../scripts/evidence/serve";
+import { type Source, type SourceName, resolveSource } from "./sources";
 
 export const MAX_BYTES = 250_000;
 
@@ -21,8 +22,10 @@ const SCALE = 2;
 
 type Viewport = keyof typeof VIEWPORTS;
 
-type Shot = {
+export type Shot = {
   id: string;
+  /** Where the route is served from; the playground without one. */
+  source?: SourceName;
   route: string;
   alt: string;
   accent?: "violet" | "orange";
@@ -91,6 +94,22 @@ export const SHOTS: readonly Shot[] = [
       if (viewport === "phone") await page.getByRole("link", { name: "Reordering" }).click();
     },
   },
+  // the room's interface harness on its own fixture, never a live room; the harness mounts by its query
+  {
+    id: "fpp-room",
+    source: "fpp-room",
+    route: "/test/ui/index.html?state=round--revealed",
+    alt: "The Free Planning Poker room after the reveal: every vote, the result and the spread",
+    // the ready marker and the layout the harness's own mount waits for
+    prepare: async (page, viewport) => {
+      const phone = viewport === "phone";
+      await page
+        .getByTestId(phone ? "phone-outcome" : "result")
+        .first()
+        .waitFor();
+      await page.locator(`[data-testid=room][data-layout=${phone ? "narrow" : "wide"}]`).waitFor();
+    },
+  },
 ];
 
 export type PictureFile = {
@@ -106,6 +125,8 @@ export type PictureFile = {
 
 export type Picture = {
   id: string;
+  /** The short commit of the other repo the page was built from. */
+  source?: string;
   route: string;
   alt: string;
   accent: "blue" | "violet" | "orange";
@@ -132,16 +153,29 @@ async function encode(png: Uint8Array, format: (typeof FORMATS)[number]): Promis
   throw new Error(`proof: a ${format} stays over ${MAX_BYTES} bytes at the lowest quality`);
 }
 
-/** Replaces every picture in `dir` from the built playground (apps/playground/dist). */
-export async function capturePictures(dir: string): Promise<Picture[]> {
+type Served = { source: Source; server: DistServer };
+
+/** Takes the given shots into `dir`. All of SHOTS replaces the folder; a part of them leaves the other files alone. */
+export async function capturePictures(
+  dir: string,
+  shots: readonly Shot[] = SHOTS,
+): Promise<Picture[]> {
   const { chromium } = await import("playwright-core");
-  const server = serveDist(join(import.meta.dir, "../../../playground/dist"));
-  const browser = await chromium.launch();
-  rmSync(dir, { recursive: true, force: true });
-  mkdirSync(dir, { recursive: true });
+  const served = new Map<SourceName, Served>();
   const pictures: Picture[] = [];
+  let browser: Browser | undefined;
   try {
-    for (const { id, route, alt, accent, prepare } of SHOTS) {
+    // every source first: a build that fails leaves the committed pictures where they are
+    for (const { source: name = "playground" } of shots) {
+      if (served.has(name)) continue;
+      const source = await resolveSource(name);
+      served.set(name, { source, server: serveDist(source.dist) });
+    }
+    browser = await chromium.launch();
+    if (shots === SHOTS) rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir, { recursive: true });
+    for (const { id, source: name = "playground", route, alt, accent, prepare } of shots) {
+      const { source, server } = served.get(name)!;
       const files: PictureFile[] = [];
       for (const viewport of Object.keys(VIEWPORTS) as Viewport[]) {
         for (const scheme of SCHEMES) {
@@ -190,12 +224,16 @@ export async function capturePictures(dir: string): Promise<Picture[]> {
           await context.close();
         }
       }
-      pictures.push({ id, route, alt, accent: accent ?? "blue", files });
+      const commit = source.commit === undefined ? {} : { source: source.commit };
+      pictures.push({ id, ...commit, route, alt, accent: accent ?? "blue", files });
       console.log(`proof: ${id}`);
     }
   } finally {
-    await browser.close();
-    server.stop();
+    await browser?.close();
+    for (const { source, server } of served.values()) {
+      server.stop();
+      await source.remove();
+    }
   }
   return pictures;
 }

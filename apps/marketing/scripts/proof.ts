@@ -5,6 +5,7 @@
  * no browser.
  *
  *   bun apps/marketing/scripts/proof.ts            build the package and the playground, then write everything
+ *   bun apps/marketing/scripts/proof.ts --only <id>  retake one picture and leave the rest of the data alone
  *   bun apps/marketing/scripts/proof.ts --counts   counts, licence and release only (no build, no browser)
  *   bun apps/marketing/scripts/proof.ts --check    compare the committed data with the package; writes nothing
  */
@@ -13,8 +14,9 @@ import { dirname, join } from "node:path";
 
 import { isComponent } from "../src/lib/areas";
 import { sourceParts } from "./package-parts";
-import { MAX_BYTES, expectedFiles } from "./proof/pictures";
+import { MAX_BYTES, SHOTS, capturePictures, expectedFiles } from "./proof/pictures";
 import type { Picture } from "./proof/pictures";
+import { run } from "./proof/sources";
 import type { Transcripts } from "./proof/transcripts";
 
 const ROOT = join(import.meta.dir, "../../..");
@@ -127,9 +129,20 @@ const save = (proof: Proof): void => {
   writeFileSync(DATA, `${JSON.stringify(proof, null, 2)}\n`);
 };
 
-async function run(command: string[], cwd: string): Promise<void> {
-  const exit = await Bun.spawn(command, { cwd, stdout: "inherit", stderr: "inherit" }).exited;
-  if (exit !== 0) throw new Error(`proof: ${command.join(" ")} exited ${exit}`);
+/** The pictures with the retaken ones in place of their old selves, in the order of SHOTS. */
+export const mergePictures = (committed: Picture[], taken: Picture[]): Picture[] =>
+  SHOTS.flatMap(
+    ({ id }) =>
+      taken.find((picture) => picture.id === id) ??
+      committed.find((picture) => picture.id === id) ??
+      [],
+  );
+
+/** The playground shows the built package; another source builds itself (sources.ts). */
+async function buildFor(shots: typeof SHOTS): Promise<void> {
+  if (shots.every((shot) => shot.source !== undefined && shot.source !== "playground")) return;
+  await run(["bun", "run", "build"], PACKAGE);
+  await run(["bun", "--filter", "@basalt-ui/playground", "build"], ROOT);
 }
 
 async function main(args: string[]): Promise<number> {
@@ -143,14 +156,21 @@ async function main(args: string[]): Promise<number> {
     save({ ...readProof(), ...(await readFacts()) });
     return 0;
   }
-  if (args.length > 0) {
-    console.error("usage: bun apps/marketing/scripts/proof.ts [--check | --counts]");
+  const only = args.length === 2 && args[0] === "--only" ? args[1] : undefined;
+  const shots = only === undefined ? SHOTS : SHOTS.filter((shot) => shot.id === only);
+  if ((args.length > 0 && only === undefined) || shots.length === 0) {
+    console.error("usage: bun apps/marketing/scripts/proof.ts [--check | --counts | --only <id>]");
+    console.error(`ids: ${SHOTS.map((shot) => shot.id).join(", ")}`);
     return 2;
   }
-  await run(["bun", "run", "build"], PACKAGE);
-  await run(["bun", "--filter", "@basalt-ui/playground", "build"], ROOT);
+  await buildFor(shots);
+  if (only !== undefined) {
+    const taken = await capturePictures(ASSETS, shots);
+    const proof = readProof();
+    save({ ...proof, pictures: mergePictures(proof.pictures, taken) });
+    return 0;
+  }
   const { captureTranscripts } = await import("./proof/transcripts");
-  const { capturePictures } = await import("./proof/pictures");
   save({
     ...(await readFacts()),
     ...(await captureTranscripts()),
