@@ -79,79 +79,29 @@ function mountLocalized(url: string): void {
   )
 }
 
-/** Every nav destination's path, by section id. */
-function navPaths(section: string): string[] {
-  const found = NAV.sections.find((s) => s.id === section)
-  return (found?.items ?? []).map((item) => String(item.link.to))
-}
-
 describe('the nav', () => {
-  test('opens on the tour, its stops in order, and folds the rest', () => {
-    expect(navPaths('tour')).toEqual([
+  test('is one section of ten stops in order, none with a column', () => {
+    expect(NAV.sections.map((s) => s.id)).toEqual(['tour'])
+    const items = NAV.sections.flatMap((s) => s.items)
+    expect(items.map((item) => String(item.link.to))).toEqual([
       '/',
       '/ref/parts',
       '/table',
       '/kit/board',
-      '/ref/suppliers/$id',
-      '/ref/settings',
-      '/kit/forms/whole',
       '/kit/dashboard',
       '/charts',
-      '/kit/content',
-      '/kit/states',
+      '/kit/forms/whole',
+      '/ref/settings',
+      '/ref/mail',
+      '/ref/assistant',
     ])
-    expect(NAV.sections.map((s) => s.id)).toEqual(['tour', 'reference', 'kit'])
-    for (const section of NAV.sections.slice(1)) {
-      expect('defaultCollapsed' in section && section.defaultCollapsed).toBe(true)
-    }
-    // The cap counts every destination, the ones a section column holds included.
-    type Column = readonly { items: readonly unknown[] }[]
-    const columnItems = (item: object): number =>
-      'sections' in item ? (item.sections as Column).reduce((n, g) => n + g.items.length, 0) : 0
-    const destinations = NAV.sections.reduce(
-      (n, s) => n + s.items.length + s.items.reduce((m, item) => m + columnItems(item), 0),
-      0,
-    )
-    // The census of rc-playground landed the nav at 30: a new destination replaces one.
-    expect(destinations).toBeLessThanOrEqual(30)
-  })
-
-  test('names one Kit destination per capability no tour stop shows', () => {
-    expect(navPaths('kit')).toEqual([
-      '/kit/controls',
-      '/kit/aside',
-      '/kit/peek',
-      '/kit/overlays',
-      '/kit/projects',
-      '/kit/chain',
-      '/kit/tree',
-      '/kit/tree-record',
-    ])
-    // The Forms stop's section column: the controls in their states, then the routed settings.
-    const forms = NAV.sections[0].items.find((item) => item.id === 'forms')
-    expect(
-      (forms && 'sections' in forms ? forms.sections : []).map((group) => [
-        group.id,
-        group.items.map((item) => String(item.link.to)),
-      ]),
-    ).toEqual([
-      [
-        'forms-controls',
-        [
-          '/kit/forms/inputs',
-          '/kit/forms/choices',
-          '/kit/forms/lists',
-          '/kit/forms/dates',
-          '/kit/forms/buttons',
-        ],
-      ],
-      ['forms-pages', ['/kit/account']],
-    ])
+    expect(items.filter((item) => 'sections' in item)).toEqual([])
+    expect(items.length).toBeLessThanOrEqual(10)
   })
 })
 
 describe('the tree pages', () => {
-  test('both Kit entries draw their tree', async () => {
+  test('both tree pages draw their tree', async () => {
     mount('/kit/tree')
     expect((await screen.findAllByRole('tree')).length).toBeGreaterThan(0)
     cleanup()
@@ -306,16 +256,6 @@ describe('the Kit forms', () => {
 })
 
 describe('the reference pages', () => {
-  test('the nav names the archetypes the tour does not', () => {
-    expect(navPaths('reference')).toEqual([
-      '/ref/notes',
-      '/ref/mail',
-      '/ref/schedule',
-      '/ref/flow',
-      '/ref/assistant',
-    ])
-  })
-
   test('list: the parts load into the grid under the saved views', async () => {
     mount('/ref/parts')
     expect(await screen.findByText('Hex bolt M8 x 40, A2 stainless')).toBeDefined()
