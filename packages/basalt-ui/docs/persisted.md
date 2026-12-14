@@ -32,7 +32,7 @@ The identity is frozen. Changing it resets every saved value.
 | `set(next)`     | Writes a value, or `set((prev) => next)`.                   |
 | `subscribe(cb)` | Calls `cb` on every change. Returns an unsubscribe.         |
 | `isSet()`       | True once a value was written or an accepted one is stored. |
-| `reset()`       | Removes the key. The value is `initial` again.              |
+| `reset()`       | Removes the key and the `legacy` one. Back to `initial`.    |
 
 A key is defined once. A second `persisted(key, ...)` with the same version returns the first store. With another version it throws in development. In production the first definition wins.
 
