@@ -24,7 +24,7 @@ draws nothing on it.
 ```ts
 SiteBand({ children, backdrop, tone, id, className, }: SiteBandProps): ReactElement
   children: ReactNode  // The blocks of one section
-  backdrop?: "none" | "field" | "grid" | "dots" | "mesh"  // The pattern behind the content
+  backdrop?: "none" | "field" | "grid" | "mesh" | "dots"  // The pattern behind the content
   tone?: "canvas" | "raised" | "inverted" | "night" | "brand"  // The band's surface
   id?: string  // An anchor target for the section
   className?: string
