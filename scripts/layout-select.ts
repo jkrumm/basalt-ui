@@ -15,7 +15,7 @@
  *     `src/table/table.css` is read off disk, not imported, so the import walk cannot see it), or import a shared helper that does;
  *   - a change the name cannot place (the theme, the tokens, the provider, the harness, a dependency bump) runs
  *     the SMOKE set, a few small files that fail on a broken page, a broken token layer or a broken harness;
- *   - a changed playground route, demo or auth file runs the three sweeps that open every page (`PAGE_SWEEPS`);
+ *   - a changed playground route, demo or auth file runs the sweeps that open every page (`PAGE_SWEEPS`);
  *   - a changed `src/table/` file runs the kit pages that render a DataTable (`TABLE_PAGES`);
  *   - a change no page can see (docs, scripts, unit tests, the CLI, the linter) runs nothing.
  *
@@ -69,10 +69,10 @@ const PLAYGROUND = 'apps/playground/src'
  * The layout tests that sweep playground pages they read off disk or off the nav, so no name places them: a new
  * or changed page reaches them with no `src/` file named for it.
  */
-const SWEEPS = ['control-fills', 'cursor-sweep', 'spacing-guard'] as const
+const SWEEPS = ['control-fills', 'control-fills-dark', 'cursor-sweep', 'spacing-guard'] as const
 const PAGE_SWEEPS: readonly { prefix: string; tests: readonly string[] }[] = [
-  // The three sweeps open every playground page (`tests/layout/playground-dist.ts` `playgroundPages()`), so a
-  // route, the demo data and the auth forms each reach all three.
+  // The sweeps open every playground page (`tests/layout/playground-dist.ts` `playgroundPages()`), so a
+  // route, the demo data and the auth forms each reach all of them.
   { prefix: `${PLAYGROUND}/routes/`, tests: SWEEPS },
   { prefix: `${PLAYGROUND}/demo/`, tests: SWEEPS },
   { prefix: `${PLAYGROUND}/auth/`, tests: SWEEPS },
