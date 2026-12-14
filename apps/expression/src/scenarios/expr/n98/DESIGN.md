@@ -17,7 +17,7 @@ Reads from the playground DESIGN.md: identity unchanged, no deviations. Accent: 
 ## Fixtures
 
 - rest: five models, about 400 generations, 20 with no measured cost; Quill estimated by a placeholder, Vesper extrapolated, Lumen priced HD at the Standard rate (HD misses by about +101%).
-- `?fixture=exact`: every estimate held, no unpriced entry; the zero cue (baseline ticks, US$0.00, empty meter).
+- `?fixture=exact`: every estimate held, no unpriced entry; the zero cue (zero bars with no mark at the baseline, US$0.00, empty meter).
 - `?fixture=extreme`: Prism HD misses by +383%; the plot caps at +150% and the kit draws the caret and keeps the true value.
 - `?fixture=fresh` and `?shot-state=empty`: a library with no generations.
 

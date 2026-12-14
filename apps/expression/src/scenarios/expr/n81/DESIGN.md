@@ -9,7 +9,7 @@
 ## Surface
 
 - Practice: the answer to "building up". Bars per day for 30 days, the most practised item in the accent against everyone else in an ink step. 25 of the 60 sessions sit on one item, so the stack shows it and the footer says its share. A zone names the last 15 days that the pill compares with the 15 before.
-- Confidence: the answer to "how sure". Items per confidence 1 to 5 and none, stacked by status in three ink steps. The 5 bar is a zero with a baseline tick. The unrated stack (23) is capped at 8 with the kit's off-scale caret and keeps its true total.
+- Confidence: the answer to "how sure". Items per confidence 1 to 5 and none, stacked by status in three ink steps. The 5 bar is a zero: no mark, its label at the baseline. The unrated stack (23) is capped at 8 with the kit's off-scale caret and keeps its true total.
 - Reviews: the answer to "how many due". A day axis a week either side of today, past-due in the status red, not-yet-due in an ink step, a dashed rule at today, ticks on the review days only.
 - Items: the 40 items as a table, weakest first, joined to the Confidence chart (`focusItems`: a row holds its confidence level, a bar holds the rows at that level). It is the list the learner acts from.
 - Fixtures: default (the case), `?fixture=fresh` (no session, no confidence, no review; every item not started). `?shot-state=empty` draws the fresh library.
