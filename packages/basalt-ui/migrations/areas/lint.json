@@ -3,6 +3,17 @@
   "area": "lint",
   "rows": [
     {
+      "id": "lint-site-copy",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "basalt/site-copy at warn",
+      "profiles": ["site"],
+      "manual": true,
+      "note": "run basalt-ui sync to take the rule. In a words module (words, untranslated, site or strings*.ts, translations skipped) a heading, headline or title over 6 words, with a trailing period or a second clause, and a string with a \"Not X. Y.\" turn, a second-person metaphor or a filler word is a finding: name the thing instead (\"Mobile ready\"). basalt-ui lint prints the finding without failing and the edit hook ignores it; a later release may make it an error. A line that has to stay is waived with // oxlint-disable-next-line basalt/site-copy -- <why>. An oxlint run with --deny-warnings fails on it at once",
+      "verify": "basalt-ui lint prints no site-copy warning"
+    },
+    {
       "id": "lint-native-title",
       "since": "3.21.0",
       "kind": "manual",

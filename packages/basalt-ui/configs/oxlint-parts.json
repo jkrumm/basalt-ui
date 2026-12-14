@@ -196,6 +196,7 @@
     "basalt/emoji-chrome": "warn",
     "basalt/inert-control": "warn",
     "basalt/native-title": "warn",
+    "basalt/site-copy": "off",
     "shadcn/no-raw-colors": [
       "error",
       {
