@@ -1,4 +1,4 @@
-title: "A CSS effect kit for landing pages: border beam, mesh gradient field, scroll-driven stagger, gradient and hatched chart fills, all behind reduced motion and @supports, in the site sheet only"
+title: 'A CSS effect kit for landing pages: border beam, mesh gradient field, scroll-driven stagger, gradient and hatched chart fills, all behind reduced motion and @supports, in the site sheet only'
 kind: feature
 seat:
   role: lead
@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 prio: 50
 after: [rock-part-font]
+issue: 7202
+outcome: done
 facts:
   why: |-
     The owner wants rich-experience landing pages and said basalt-ui.com has "missing animations and the rich experience SaaS landing pages usually have" (the owner, 2026-12-14); the libraries memo found the missing pieces are all CSS-only in affectUI and libraries.dev (memo-libs.md "What to build" 1). Today the static sheet has four motion classes (reveal, stagger, count-up, marquee: generate.ts:707-788) and no effect at all, and SiteHero forbids glow (hero.tsx:63-66).
