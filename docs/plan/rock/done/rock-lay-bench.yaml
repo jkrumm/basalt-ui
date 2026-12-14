@@ -1,8 +1,10 @@
-title: "One command shoots a human reference bench of ten SaaS landing pages (screens, words, pictures, motion) into a gitignored folder and commits only the numbers to docs/landing/bench.json"
+title: 'One command shoots a human reference bench of ten SaaS landing pages (screens, words, pictures, motion) into a gitignored folder and commits only the numbers to docs/landing/bench.json'
 kind: feature
 repo: basalt-ui
 prio: 75
 after: [rock-lay-film]
+issue: 7219
+outcome: done
 facts:
   why: |-
     The jury has only ever compared Claude's pages with Claude's pages: the cause memo notes CONCEPT.md:45 concedes agent judges disagree with the human on most pairs, and the round-1 bench was three React-library first screens (round-1.md:64). The owner, 2026-12-14, sent his galleries (godly.website, recent.design, land-book.com, landdding.com) as the standard and decision 4 puts "a human reference bench from his galleries (gitignored shots)" into the hard gates. The rubric can only apply a "bench median" with numbers read from the same measurer, so the bench must run through `basalt-ui shot`.
