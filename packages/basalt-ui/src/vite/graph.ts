@@ -57,6 +57,15 @@ export function hasPackage(from: string, peer: string): boolean {
   }
 }
 
+/**
+ * basalt-ui's `resolve.dedupe` entry: a workspace package's import resolves to the copy the app
+ * installs, so an isolated linker's second peer set never bundles basalt-ui twice. Empty where
+ * `root` resolves none, as Vite would then fail the import that resolves from the package.
+ */
+export function dedupeBasalt(root: string): string[] {
+  return hasPackage(root, 'basalt-ui') ? ['basalt-ui'] : []
+}
+
 /** An installed package ships its code under `dist`, so only its own dependencies are left out. */
 const SKIP_INSTALLED = new Set(['node_modules', '.git'])
 

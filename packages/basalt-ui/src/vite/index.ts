@@ -2,6 +2,7 @@
  * `basalt-ui/vite`: `basalt()`, the v3 Vite plugin (docs/v3/ARCHITECTURE.md 4.3). It runs where CI
  * does not, in deploy builds:
  *
+ * - It adds `basalt-ui` to `resolve.dedupe`, so the app and its workspace packages bundle one copy.
  * - At build start it fails naming the exact command on a missing peer of an imported subpath
  *   (the package manager's `add …`) and on an ejected file whose recorded seed digest differs from the installed
  *   seed (`basalt-ui sync`).
@@ -29,6 +30,7 @@ import type { AppEjects } from './ejects'
 import {
   appImports,
   closureOf,
+  dedupeBasalt,
   hasPackage,
   installedPackage,
   packageGraph,
@@ -200,7 +202,8 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
     config(config) {
       root = resolve(config.root ?? process.cwd())
       ejects = appEjects(root)
-      return ejectConfig(ejects)
+      const eject = ejectConfig(ejects)
+      return { ...eject, resolve: { ...eject?.resolve, dedupe: dedupeBasalt(root) } }
     },
     configEnvironment(name, options, env) {
       return name === 'client' && env.command === 'build' ? vendorChunks(options) : null

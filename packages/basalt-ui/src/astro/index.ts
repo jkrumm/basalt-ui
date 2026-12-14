@@ -21,7 +21,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { themeScript } from '../css/theme-script'
 import type { ThemeScriptOptions } from '../css/theme-script'
 import { siteScript } from '../static/site-script'
-import { installedPackage } from '../vite/graph'
+import { dedupeBasalt, installedPackage } from '../vite/graph'
 import { SOURCES_PATH } from '../vite/sources'
 import { withTableSheet } from '../vite/table-sheet'
 import type { SiteMdxLabels } from '../static/mdx'
@@ -273,7 +273,11 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
               })
           }
         }
-        const vite = { plugins, ...(define !== undefined && { define }) }
+        const vite = {
+          plugins,
+          resolve: { dedupe: dedupeBasalt(fileURLToPath(config.root)) },
+          ...(define !== undefined && { define }),
+        }
         if (options.fonts === false) {
           updateConfig({ vite })
         } else {
