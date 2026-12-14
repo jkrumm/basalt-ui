@@ -13,7 +13,7 @@
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { findManifestAbove } from '../install-root'
+import { locateInstall } from '../install-root'
 import { profilesAt, readManifest } from '../manifest'
 
 import { findCommand, findFile, findText, takeCensus } from './census'
@@ -87,9 +87,9 @@ export interface MigrateReport {
   attrs: (LegacySelector & { at: string[] })[]
   /** Passed through: a lint rule row has no import to census. */
   rules: RuleRow[]
-  /** Class names the app writes that the 3.x theme does not emit; empty at `tokens`. */
+  /** Class names the app writes that the 3.x theme does not emit; empty when every profile is `tokens`. */
   lostClasses: LostClass[]
-  /** `md:` and `xl:` uses, which emit at other widths than Tailwind's; empty at `tokens`. */
+  /** `md:` and `xl:` uses, which emit at other widths than Tailwind's; empty when every profile is `tokens`. */
   movedBreakpoints: ClassUse[]
   /** Imported basalt-ui symbols (`module#name`) that no row of any version mentions. */
   unmapped: { symbol: string; at: string[] }[]
@@ -112,15 +112,16 @@ function rowApplies(present: readonly Profile[], profiles: readonly string[] | u
  */
 function presentProfiles(profile: Profile, cwd: string, census: Census): Profile[] {
   const present = new Set<Profile>([profile])
-  const add = (dir: string, scope: string): void => {
-    const read = readManifest(dir)
-    if (read === null || 'error' in read) return
-    for (const p of profilesAt(read.manifest, scope)) present.add(p)
+  const install = locateInstall(resolve(cwd), profile)
+  if ('manifest' in install) {
+    const scope = relative(install.installRoot, resolve(cwd)).split(sep).join('/')
+    for (const p of profilesAt(install.manifest, scope)) present.add(p)
   }
-  const install = readManifest(cwd) === null ? findManifestAbove(cwd) : resolve(cwd)
-  if (install !== null) add(install, relative(install, resolve(cwd)).split(sep).join('/'))
   for (const file of census.config.keys()) {
-    if (file.endsWith('/package.json')) add(join(cwd, dirname(file)), '')
+    if (!file.endsWith('/package.json')) continue
+    const read = readManifest(join(cwd, dirname(file)))
+    if (read === null || 'error' in read) continue
+    for (const p of profilesAt(read.manifest, '')) present.add(p)
   }
   return PROFILES.filter((p) => present.has(p))
 }
