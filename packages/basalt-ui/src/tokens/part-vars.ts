@@ -5,6 +5,7 @@
  * `tests/custom-properties.test.ts` holds this list to what the source spells, both ways.
  */
 export const PART_VARS: readonly string[] = [
+  '--basalt-beam-ink',
   '--basalt-board-fade-left',
   '--basalt-board-fade-right',
   '--basalt-board-lanes',
