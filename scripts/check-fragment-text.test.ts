@@ -31,6 +31,7 @@ describe('findings', () => {
     ['multi-line', 'Changed', 'One line.\nAnother.', 'line break'],
     ['too long', 'Changed', 'a '.repeat(151), 'over 300'],
     ['commit prefix', 'Fixed', 'fix: Enter opens a folder.', 'commit prefix'],
+    ['capitalised prefix', 'Fixed', 'Fix: Enter opens a folder.', 'commit prefix'],
     ['scoped prefix', 'Added', 'feat(tree) Enter opens a folder.', 'commit prefix'],
     ['repo directory', 'Fixed', 'The key handler in `src/ui/tree` answers Enter.', 'repo path'],
     ['source file', 'Fixed', 'The tree.tsx key handler answers Enter.', 'repo path'],
