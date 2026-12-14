@@ -4,7 +4,30 @@ import { ActionRow, BLOCK_FRAME } from './blocks'
 import { Glyph } from './glyphs'
 import type { SiteAction, Slot } from './types'
 
-export type SiteHeroProps = {
+/** One effect per hero: `accent` or `video`, never both. */
+type SiteHeroEffect =
+  | {
+      /** One effect of the static kit: `beam` rings the picture with light, `mesh` drifts soft light behind the whole hero. */
+      accent?: 'beam' | 'mesh'
+      video?: never
+    }
+  | {
+      /**
+       * A decorative background behind the content: the poster, and over it the video, muted and
+       * looping, under a scrim. It takes no script and carries no text track; under reduced motion
+       * the poster stays.
+       */
+      video: {
+        src: string
+        /** The source's media type (`video/mp4`). */
+        type: string
+        /** The frame shown before the video plays, and in its place under reduced motion. */
+        poster: string
+      }
+      accent?: never
+    }
+
+export type SiteHeroProps = SiteHeroEffect & {
   /** The page's one `h1`. */
   title: Slot
   /** The standfirst under the title. */
@@ -43,6 +66,31 @@ export type SiteHeroProps = {
   className?: string
 }
 
+/** React 19 writes `muted` into server markup, which is what lets the video autoplay without script. */
+function Backdrop({ src, type, poster }: NonNullable<SiteHeroProps['video']>): ReactElement {
+  const fill = 'absolute inset-0 size-full object-cover'
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+      <img src={poster} alt="" loading="eager" fetchPriority="high" className={fill} />
+      <video
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="none"
+        aria-hidden="true"
+        tabIndex={-1}
+        poster={poster}
+        className={cn(fill, 'motion-reduce:hidden [[data-motion=reduced]_&]:hidden')}
+      >
+        {/* A reader who asks the system for less motion never fetches the loop. */}
+        <source src={src} type={type} media="(prefers-reduced-motion: no-preference)" />
+      </video>
+      <div className="absolute inset-0 bg-[linear-gradient(color-mix(in_srgb,var(--basalt-canvas)_70%,transparent),var(--basalt-canvas))]" />
+    </div>
+  )
+}
+
 function Pill({ href, label }: Pick<SiteAction, 'href' | 'label'>): ReactElement {
   return (
     <a
@@ -59,9 +107,9 @@ function Pill({ href, label }: Pick<SiteAction, 'href' | 'label'>): ReactElement
  * The top of a landing page: pill, title, standfirst, actions and the picture, beside the text or
  * under it. The block is its own container: `split` puts the picture beside the text from
  * 64rem and under it below that. A hero persuades: one promise and the real product, shown large in
- * `media` (it may hold an island) in a flat frame; tokens only, and no tilt, glow or drop shadow on
- * the picture.
- * It does not move by itself: the motion classes of a static page are in `basalt-ui docs astro`.
+ * `media` (it may hold an island) in a flat, frontal frame: tokens only, with no tilt and no drop
+ * shadow on the picture. It may take one effect, an `accent` or a `video`; without one it does not
+ * move by itself, and the motion classes of a static page are in `basalt-ui docs astro`.
  *
  * @useWhen a landing or product page opens with what the product is and what to do next
  * @neverWhen the page is an article or a docs entry (use `SiteArticle`)
@@ -95,6 +143,8 @@ export function SiteHero({
   titleSize = 'hero',
   titleWidth = 'narrow',
   actionsAfter = false,
+  accent,
+  video,
   className,
 }: SiteHeroProps): ReactElement {
   const split = layout === 'split'
@@ -119,8 +169,18 @@ export function SiteHero({
   return (
     <section
       data-slot="site-hero"
-      className={cn('@container', runsOff && 'overflow-x-clip', className)}
+      className={cn(
+        '@container',
+        runsOff && 'overflow-x-clip',
+        // The effect's layer sits behind the content and inside the section.
+        (accent === 'mesh' || video !== undefined) && 'relative isolate',
+        className,
+      )}
     >
+      {accent === 'mesh' && (
+        <div aria-hidden="true" className="mesh-field pointer-events-none absolute inset-0 -z-10" />
+      )}
+      {video !== undefined && <Backdrop {...video} />}
       <div
         className={cn(
           BLOCK_FRAME,
@@ -159,6 +219,8 @@ export function SiteHero({
           <div
             className={cn(
               'min-w-0',
+              // The 1px keeps the picture off the ring.
+              accent === 'beam' && 'border-beam rounded-card p-px',
               // Past the frame's end gutter and the frame's radius, so no end corner shows.
               runsOff && '@wide:-me-[calc(max(0px,(100cqi-80rem)/2)+var(--spacing)*12)]',
             )}
