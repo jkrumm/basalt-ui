@@ -25,6 +25,8 @@ const pkgRoot = join(import.meta.dir, '..')
 const APP_MAY_IMPORT: Readonly<Record<string, string>> = {
   '@shikijs/langs': 'a site config names grammars for its own build-time highlighting',
   '@shikijs/themes': 'a site config names themes for its own build-time highlighting',
+  '@shikijs/transformers':
+    'a site config adds transformers of its own for its build-time highlighting',
   shiki: 'a site config names themes for its own build-time highlighting',
   'remark-gfm': 'an MDX config takes it as a plugin',
   '@tanstack/react-table': 'column types and helpers are legal; the hook is refused',

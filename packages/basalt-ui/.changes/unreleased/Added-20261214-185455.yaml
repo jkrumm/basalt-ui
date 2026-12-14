@@ -1,0 +1,5 @@
+kind: Added
+body: basaltShiki marks highlighted and diff lines (a {2,4-6} brace list or [!code] comments) and writes data-title and data-variant on a fence's pre.
+time: 2026-12-14T18:54:55.213797+01:00
+custom:
+    Issues: "7182"
