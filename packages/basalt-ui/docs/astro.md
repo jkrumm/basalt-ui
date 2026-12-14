@@ -139,6 +139,7 @@ part in it, for its islands.
 | `SiteStory`, `SiteStoryStep` | three to five steps; from 64rem the text scrolls and a sticky stage shows the step in view | CSS scroll timelines; without them or under reduced motion the steps stack |
 | `SiteSection` | a section of your own: the shared `h2` and standfirst, then any body at the frame's full width; `id` anchors it | nothing |
 | `SitePlanCard` | an agent's plan as a card: a title and status chip, then the steps joined by a line, each marked done, running, queued or failed with an optional note | nothing |
+| `SiteAgentRun` | the transcript of an agent run: user bubbles, agent messages and a row per tool call with its input, state chip, duration and output; set it in a `SiteWindow` | nothing |
 | `SiteTrace` | the waterfall of an agent run: a ruler, then a row per step (nested ones indented) with a bar on the run's time axis and its duration, failed steps in the bad tone | nothing |
 | `SiteTranscript` | the body of a terminal window: commands, the lines they printed (plain or a finding with rule, caught value and fix) and an exit chip; set it in a `SiteWindow` | nothing |
 | `SiteWindow` | a flat browser or app window around a product shot or an island, with an optional bar and a faded bottom edge | nothing |
