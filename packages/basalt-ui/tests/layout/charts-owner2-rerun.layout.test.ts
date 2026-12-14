@@ -3,7 +3,7 @@
  *
  * - charts stacked on one x draw the x chip once, on the panel that labels the axis, and no chip covers
  *   a tick label (the same check the quality matrix's hover guard runs);
- * - a stack of zeros reads 0 under the pointer, never the 0.03 its zero tick is drawn at;
+ * - a stack of zeros draws no mark and reads 0 under the pointer;
  * - a y title keeps clear of the keyboard focus ring.
  *
  * The page is self-contained: `fixture/charts-owner2-rerun.css` is compiled with the Tailwind CLI into a
@@ -133,7 +133,7 @@ layout('owner review 2 rerun: chart hover chips and focus ring', () => {
     expect(drawn, 'the labelled panel draws the x chip').toBeGreaterThan(0)
   })
 
-  test('a day of zeros reads 0 under the keyboard, never the height its tick is drawn at', async () => {
+  test('a day of zeros draws no mark and reads 0 under the keyboard', async () => {
     const page = await open()
     const svg = page.raw.locator('[data-testid="or-zero"] svg.ts-chart')
     await svg.scrollIntoViewIfNeeded()

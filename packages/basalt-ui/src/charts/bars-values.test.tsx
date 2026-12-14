@@ -1,5 +1,5 @@
 /**
- * Bar value labels, the highlighted bar, the zero bar's tick, the stack cap and the x rules as label
+ * Bar value labels, the highlighted bar, the zero bar's baseline label, the stack cap and the x rules as label
  * obstacles (`Series.values`, `Series.highlight`). The rendered SVG is read, as the first pass draws it.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
@@ -92,14 +92,13 @@ describe('value labels', () => {
     expect(labelsOf(html)).toEqual([])
   })
 
-  test('a zero bar is labelled at the baseline and draws a tick', () => {
+  test('a zero bar is labelled at the baseline and draws no mark', () => {
     const data = [...DATA, { k: 'none', a: 0, b: 0 }]
     const html = render({ data })
     expect(labelsOf(html)).toContain('0')
-    const tick = /<rect data-ts-key="zero-ticks[^"]*"[^>]*height="([\d.]+)"/.exec(html)
-    expect(tick).not.toBeNull()
-    expect(Number(tick?.[1])).toBeGreaterThan(1)
-    expect(Number(tick?.[1])).toBeLessThan(3)
+    expect(html).not.toContain('zero-ticks')
+    const zero = [...html.matchAll(/<rect data-ts-key="bars:[^"]*:none"[^>]*height="([\d.]+)"/g)]
+    for (const [, height] of zero) expect(Number(height)).toBe(0)
   })
 
   test('a gap draws no tick and no label', () => {
