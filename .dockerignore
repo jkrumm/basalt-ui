@@ -21,7 +21,7 @@
 # builds already run without it.
 **/.astro
 
-# VCS — nothing reads git metadata at build time (starlight `lastUpdated` is off)
+# VCS — nothing reads git metadata at build time (no page reads a file date from git)
 .git
 .gitignore
 

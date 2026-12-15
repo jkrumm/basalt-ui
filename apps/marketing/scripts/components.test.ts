@@ -65,9 +65,10 @@ test("the header reaches every page of the site", () => {
   const guides = readdirSync(join(APP, "src/guides"))
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => `/guides/${file.replace(/\.mdx$/, "")}`);
-  // "/" is the brand link; a guide no menu names is on /guides, which one does;
-  // /lab holds landing variants kept outside the navigation on purpose (noindex)
-  expect(pages.filter((page) => page !== "/" && !reached.has(page))).toEqual([]);
+  // "/" is the brand link; a guide no menu names is on /guides, which one does; /docs only redirects and
+  // /404 is nginx's error page; /lab holds landing variants kept outside the navigation on purpose (noindex)
+  const unlinked = new Set(["/", "/docs", "/404"]);
+  expect(pages.filter((page) => !unlinked.has(page) && !reached.has(page))).toEqual([]);
   expect(reached.has("/guides")).toBe(true);
   expect(guides.length).toBeGreaterThan(0);
   expect(reached.has("/demo/")).toBe(true);

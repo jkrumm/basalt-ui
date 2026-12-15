@@ -140,6 +140,7 @@ export const LABELS = {
   toc: "On this page",
   home: "Home",
   guides: "Guides",
+  docs: "Docs",
   pages: "Pages",
   previous: "Previous",
   next: "Next",

@@ -16,12 +16,12 @@ const fail = (what: string): never => {
 
 /** The agent prompt as the Agents docs page states it, so the page and the docs never drift apart. */
 const agentsDoc = readFileSync(
-  join(process.cwd(), "src/content/docs/docs/coding-agents.md"),
+  join(process.cwd(), "src/content/docs/docs/coding-agents.mdx"),
   "utf8",
 );
 export const PROMPT =
   /## The prompt[\s\S]*?```text[^\n]*\n([\s\S]*?)\n```/.exec(agentsDoc)?.[1] ??
-  fail("no prompt under '## The prompt' in coding-agents.md");
+  fail("no prompt under '## The prompt' in coding-agents.mdx");
 
 const doctor =
   proof.setup.runs.find((run) => run.command.endsWith("doctor")) ??

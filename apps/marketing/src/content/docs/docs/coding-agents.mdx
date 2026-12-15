@@ -2,6 +2,8 @@
 title: Agents
 description: The prompt to paste, and what basalt-ui places for Claude Code, Codex, OpenCode and Pi.
 slug: docs/agents
+group: Getting Started
+order: 4
 ---
 
 `init` sets a repository up for coding agents as well as for you: rules that load with the files they
@@ -11,7 +13,7 @@ apply to, skills for the longer procedures, and a hook that lints the agent's ed
 
 Paste this into your agent in a fresh Vite React app, and change step 3 to the page you want:
 
-```text wrap
+```text
 Set up basalt-ui in this project, a React app on Vite.
 
 1. Run `bun add basalt-ui`, then `./node_modules/.bin/basalt-ui init --profile app --root src`. Never run the CLI through bunx.
@@ -53,7 +55,7 @@ in `AGENTS.md` tells every agent where they are.
 The hook runs around the agent's edits. After a write it lints the file and hands a finding back with
 its fix. A raw color comes back like this, shortened:
 
-```text wrap
+```text
 src/lib/bad.ts:1 basalt/color-literal: `#ff0000`: A BASALT.* token, alpha(BASALT.x, n) or the series file (src/basalt.tokens.ts)
 ```
 
