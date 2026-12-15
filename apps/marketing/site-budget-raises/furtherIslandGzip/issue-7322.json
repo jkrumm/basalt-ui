@@ -1,0 +1,4 @@
+{
+  "by": 300,
+  "reason": "The card portal forwards a wheel turn from a pinned chart tooltip to the chart's scroller (Issue 7322); measured 168381 against 168130"
+}
