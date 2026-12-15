@@ -148,7 +148,7 @@ layout('an article that leads somewhere', () => {
   test('on a phone the h1 steps down and nothing overflows', async () => {
     const page = await openDocument(document_('light'), PHONE, { pointer: 'coarse' })
     await page.settle()
-    expect(await type(page)).toMatchObject({ h1: '30px', overflow: 0 })
+    expect(await type(page)).toMatchObject({ h1: '30px', h2: '28px', h3: '22px', overflow: 0 })
   })
 
   test('the featured cover sits beside its words with room, above them on a phone', async () => {

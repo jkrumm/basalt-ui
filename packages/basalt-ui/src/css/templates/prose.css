@@ -41,6 +41,18 @@
     line-height: var(--basalt-text-lg-lh);
     margin-block-start: var(--basalt-rhythm-2);
   }
+  /* Below the width where an article's title takes its large size, a 32px section heading would
+     outrank the 30px title. */
+  @container (width < 64rem) {
+    :where(.basalt-prose h2) {
+      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a prose heading step between the type rungs */
+      font-size: 1.75rem;
+    }
+    :where(.basalt-prose h3) {
+      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a prose heading step between the type rungs */
+      font-size: 1.375rem;
+    }
+  }
   :where(.basalt-prose :is(h2, h3, h4) + :is(p, ul, ol, blockquote, pre, figure, table)) {
     margin-block-start: var(--basalt-rhythm-1);
   }
