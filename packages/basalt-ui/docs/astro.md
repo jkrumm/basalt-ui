@@ -586,7 +586,8 @@ const components = siteMdxComponents({ copyLabel: 'Copy code', copiedLabel: 'Cop
 integrations: [react(), basaltAstro(), basaltSearch()]
 ```
 
-Put the palette in the header's `actions` slot with a `client:*` directive; without one the button does nothing.
+Put the palette in the header's `actions` slot with a `client:*` directive; without one the button would do nothing,
+so `basaltAstro()` fails the build.
 The words are the page's own, and the keys of `typeLabels` are the type names `basaltSearch()` indexes (its
 `sections`):
 
