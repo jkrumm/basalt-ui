@@ -46,7 +46,9 @@ const rule = (selector: string, body: string): string => `${selector} {\n${body}
 /** A template's stylelint waivers are for the template: the generated sheet is not linted, so it ships none. */
 const WAIVER_LINE = /^[ \t]*\/\* stylelint-(?:disable|enable)[^\n]*\*\/\n/gm
 
-const template = (name: 'fonts' | 'typography' | 'prose' | 'static-code'): string =>
+const template = (
+  name: 'fonts' | 'typography' | 'prose' | 'static-article' | 'static-code',
+): string =>
   readFileSync(join(import.meta.dir, 'templates', `${name}.css`), 'utf8').replace(WAIVER_LINE, '')
 
 const fontsCss = (): string => header() + template('fonts')
@@ -1004,7 +1006,8 @@ const bridgeCss = (): string =>
 
 // ── entry ───────────────────────────────────────────────────────────────────────────────────────
 
-const staticCss = (): string => tailwindCss('static') + template('static-code')
+const staticCss = (): string =>
+  tailwindCss('static') + template('static-article') + template('static-code')
 
 /** The eight CSS entries, byte for byte as committed. */
 export function generateCss(): Record<CssFileName, string> {

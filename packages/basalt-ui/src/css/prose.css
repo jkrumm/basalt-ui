@@ -25,28 +25,18 @@
     scroll-margin-block-start: var(--basalt-rhythm-3);
   }
   :where(.basalt-prose h2) {
-    font-size: 2rem;
-    line-height: 1.15;
+    font-size: 1.625rem;
+    line-height: 1.2;
     letter-spacing: var(--basalt-tracking-head);
   }
   :where(.basalt-prose h3) {
-    font-size: 1.5rem;
-    line-height: 1.2;
+    font-size: 1.3125rem;
+    line-height: 1.25;
   }
   :where(.basalt-prose h4) {
     font-size: var(--basalt-text-lg);
     line-height: var(--basalt-text-lg-lh);
     margin-block-start: var(--basalt-rhythm-2);
-  }
-  /* Below the width where an article's title takes its large size, a 32px section heading would
-     outrank the 30px title. */
-  @container (width < 64rem) {
-    :where(.basalt-prose h2) {
-      font-size: 1.75rem;
-    }
-    :where(.basalt-prose h3) {
-      font-size: 1.375rem;
-    }
   }
   :where(.basalt-prose :is(h2, h3, h4) + :is(p, ul, ol, blockquote, pre, figure, table)) {
     margin-block-start: var(--basalt-rhythm-1);
@@ -97,34 +87,6 @@
   }
   :where(.basalt-prose blockquote > :first-child) {
     margin-block-start: 0;
-  }
-  :where(.basalt-prose [data-lead]) {
-    font-size: 1.375rem;
-    line-height: 1.5;
-    color: var(--basalt-ink);
-    text-wrap: balance;
-  }
-  /* A pull quote is display text between two hairlines, not the indented quote above. */
-  :where(.basalt-prose [data-pull]) {
-    padding-inline: 0;
-    padding-block: var(--basalt-rhythm-2);
-    border-inline-start: 0;
-    border-block: 1px solid var(--basalt-hairline);
-    font-family: var(--basalt-font-head);
-    font-stretch: var(--basalt-font-head-stretch);
-    font-weight: var(--basalt-weight-strong);
-    font-size: 1.75rem;
-    line-height: 1.25;
-    color: var(--basalt-ink);
-  }
-  :where(.basalt-prose [data-pull] footer) {
-    margin-block-start: var(--basalt-rhythm-1);
-    font-family: var(--basalt-font-sans);
-    font-stretch: normal;
-    font-weight: var(--basalt-weight-body);
-    font-size: var(--basalt-text-sm);
-    line-height: var(--basalt-text-sm-lh);
-    color: var(--basalt-ink-muted);
   }
   :where(.basalt-prose hr) {
     border: 0;
@@ -182,13 +144,6 @@
     font-size: var(--basalt-text-sm);
     line-height: var(--basalt-text-sm-lh);
     color: var(--basalt-ink-muted);
-  }
-  /* A wide figure's caption sits centered at the reading measure. The measure counts characters of the
-     body size, so the smaller caption scales it back up by body over sm (16 over 13). */
-  :where(.basalt-prose figure[data-wide] > figcaption) {
-    max-inline-size: calc(var(--basalt-measure) * 16 / 13);
-    margin-inline: auto;
-    text-align: center;
   }
   :where(.basalt-prose sup) {
     line-height: 0;
