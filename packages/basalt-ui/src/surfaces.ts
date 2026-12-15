@@ -472,13 +472,6 @@ export const SURFACES = {
     optionalPeers: ['tailwindcss'],
     forbiddenImports: [],
   },
-  './starlight.css': {
-    kind: 'tooling',
-    layer: 'non-js-asset',
-    description:
-      "v3 Starlight bridge — Starlight's --sl-* theme variables read from the --basalt-* tokens; list it in Starlight's customCss",
-    forbiddenImports: [],
-  },
   './astro/BasaltFonts.astro': {
     kind: 'tooling',
     layer: 'non-js-asset',

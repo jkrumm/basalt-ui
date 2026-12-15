@@ -2,7 +2,7 @@
  * No shipped site or page part draws an eyebrow: no class string pairs `uppercase` with a `tracking-*`
  * class, no CSS block pairs `text-transform: uppercase` with `letter-spacing`, and no props type
  * has an eyebrow member. It reads the `basalt-ui/static` and `basalt-ui/page` parts and every
- * stylesheet the CSS generator emits, the Starlight bridge included.
+ * stylesheet the CSS generator emits.
  */
 import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'

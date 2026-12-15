@@ -1,6 +1,6 @@
 /**
- * Renders the nine committed CSS entries (`tokens`, `typography`, `prose`, `fonts`, `tailwind`, `static`,
- * `starlight`, `archify`, `bridge`) from
+ * Renders the eight committed CSS entries (`tokens`, `typography`, `prose`, `fonts`, `tailwind`, `static`,
+ * `archify`, `bridge`) from
  * the token table. Pure and deterministic: no clock, no environment. The provenance version is the
  * fixed contract major, so a release bump never dirties a committed file.
  *
@@ -30,7 +30,6 @@ export type CssFileName =
   | 'fonts.css'
   | 'tailwind.css'
   | 'static.css'
-  | 'starlight.css'
   | 'archify.css'
   | 'bridge.css'
 
@@ -47,7 +46,7 @@ const rule = (selector: string, body: string): string => `${selector} {\n${body}
 /** A template's stylelint waivers are for the template: the generated sheet is not linted, so it ships none. */
 const WAIVER_LINE = /^[ \t]*\/\* stylelint-(?:disable|enable)[^\n]*\*\/\n/gm
 
-const template = (name: 'fonts' | 'typography' | 'prose' | 'starlight' | 'static-code'): string =>
+const template = (name: 'fonts' | 'typography' | 'prose' | 'static-code'): string =>
   readFileSync(join(import.meta.dir, 'templates', `${name}.css`), 'utf8').replace(WAIVER_LINE, '')
 
 const fontsCss = (): string => header() + template('fonts')
@@ -1007,9 +1006,7 @@ const bridgeCss = (): string =>
 
 const staticCss = (): string => tailwindCss('static') + template('static-code')
 
-const starlightCss = (): string => header() + template('starlight')
-
-/** The nine CSS entries, byte for byte as committed. */
+/** The eight CSS entries, byte for byte as committed. */
 export function generateCss(): Record<CssFileName, string> {
   return {
     'archify.css': archifyCss(),
@@ -1020,7 +1017,6 @@ export function generateCss(): Record<CssFileName, string> {
     'fonts.css': fontsCss(),
     'tailwind.css': tailwindCss(),
     'static.css': staticCss(),
-    'starlight.css': starlightCss(),
   }
 }
 

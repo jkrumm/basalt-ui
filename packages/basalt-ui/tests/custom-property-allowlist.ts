@@ -22,8 +22,8 @@ export const FOREIGN: readonly RegExp[] = [
   /^--transform-origin$/,
   /^--(?:accordion|collapsible)-panel-height$/,
   /^--drawer-(?:snap-point-offset|swipe-movement-[xy])$/,
-  // Starlight, Expressive Code, TanStack Charts, Shiki and the Mermaid renderer.
-  /^--(?:sl|ec|ts-chart|shiki|pele)-/,
+  // TanStack Charts, Shiki and the Mermaid renderer.
+  /^--(?:ts-chart|shiki|pele)-/,
 ]
 
 /** archify's `classic` theme variables: its sheet and the generator that writes it. */
