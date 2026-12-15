@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>offender: no-frames</title>
+    <script>
+      // A page that stopped drawing: its timers run, no animation frame ever does (Issue 7252).
+      window.requestAnimationFrame = () => 0
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>no-frames</h1>
+    </main>
+  </body>
+</html>

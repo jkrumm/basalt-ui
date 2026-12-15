@@ -1,0 +1,5 @@
+kind: Fixed
+body: quality.overflow from basalt-ui/testing fails after 10 s and says the page stopped drawing frames, instead of running into the test timeout when headless Chromium stalls after a resize; run it again on a new page.
+time: 2026-12-15T04:52:59.792682+01:00
+custom:
+    Issues: "7252"

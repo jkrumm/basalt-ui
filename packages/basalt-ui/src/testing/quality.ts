@@ -278,21 +278,52 @@ export interface OverflowOptions {
   widths?: readonly number[]
 }
 
+/** How long a page gets to take a new size and draw a frame. A stalled page never does. */
+const RESIZE_LIMIT_MS = 10_000
+
+/**
+ * Resizes the page and waits for its next frame; false when that takes too long. The clock runs here,
+ * not in the page, so it also bounds a resize that never returns.
+ */
+async function resizes(page: PageLike, size: { width: number; height: number }): Promise<boolean> {
+  const drawn = (async () => {
+    await page.setViewportSize(size)
+    await run(page, () => new Promise<void>((done) => requestAnimationFrame(() => done())))
+    return true
+  })()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<boolean>((done) => {
+    timer = setTimeout(() => done(false), RESIZE_LIMIT_MS)
+  })
+  try {
+    return await Promise.race([drawn, late])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 /**
  * The document never scrolls horizontally: only the main scrollport may (the shell invariant).
  * Sweeps the widths and restores the viewport; the failure names the elements crossing the edge.
  * Run it after the other assertions on a page: after the resizes, headless Chrome can deadlock in a later
  * `elementFromPoint` (`focusNotObscured`, a Playwright click), and the test then runs into its timeout.
+ * A resize can also stop the page's frames for good: the sweep then fails with "the page stopped drawing
+ * frames", which says nothing about the page. Run it again on a new page.
  */
 async function overflow(page: PageLike, options: OverflowOptions = {}): Promise<void> {
   await expectScheme(page)
   const widths = options.widths ?? [320, 390, 768, 1440, 1800]
   const original = page.viewportSize()
   const failures: string[] = []
+  let stalled = false
   try {
     for (const width of widths) {
-      await page.setViewportSize({ width, height: original?.height ?? 900 })
-      await run(page, () => new Promise<void>((done) => requestAnimationFrame(() => done())))
+      if (!(await resizes(page, { width, height: original?.height ?? 900 }))) {
+        stalled = true
+        throw new Error(
+          `quality.overflow: the page stopped drawing frames after the resize to ${width}px (a headless Chromium stall: run it again on a new page)`,
+        )
+      }
       const found = await run(page, () => {
         const root = document.scrollingElement ?? document.documentElement
         if (root.scrollWidth <= document.documentElement.clientWidth + 1) return null
@@ -324,7 +355,8 @@ async function overflow(page: PageLike, options: OverflowOptions = {}): Promise<
       }
     }
   } finally {
-    if (original !== null) await page.setViewportSize(original)
+    // A stalled page answers no resize: restoring it would hang until the test's timeout.
+    if (!stalled && original !== null) await page.setViewportSize(original)
   }
   if (failures.length > 0) throw new Error(`quality.overflow:\n  ${failures.join('\n  ')}`)
 }
