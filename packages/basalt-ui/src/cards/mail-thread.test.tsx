@@ -38,3 +38,22 @@ describe('MailThread day', () => {
     expect(screen.getByText('Dec 31, 2025')).toBeTruthy()
   })
 })
+
+describe('MailThread detail', () => {
+  test('detail renders under each open message and receives that message', () => {
+    render(
+      <MailThread
+        label="Order"
+        messages={MESSAGES}
+        defaultActive="last-year"
+        detail={(m) => <span>{`detail ${m.id}`}</span>}
+      />,
+    )
+    expect(screen.getByText('detail last-year')).toBeTruthy()
+  })
+
+  test('without detail no slot renders', () => {
+    const { container } = render(<MailThread label="Order" messages={MESSAGES} />)
+    expect(container.querySelector('[data-slot="mail-message-detail"]')).toBeNull()
+  })
+})
