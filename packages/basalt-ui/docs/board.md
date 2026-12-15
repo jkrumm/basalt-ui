@@ -25,6 +25,8 @@ cell. `virtual` is not combined with `rows`. With `layout="matrix"` and `axes` t
 are a two by two grid: each cell scrolls inside its own height, the axis labels sit above and
 left of the grid, and nothing scrolls sideways. `sorted` says the app orders every cell: a card's
 menu lists column moves only, a drop inside its own column does nothing and no slot line is drawn.
+`onAdd` draws a plus button on every enabled column head (a swimlane cell, a matrix cell) that calls it
+with the `column` (and `row`); `addLabel` names it, a disabled column has none.
 
 ## Signature
 
@@ -33,6 +35,8 @@ Board<C extends string, T extends { id: string; title: string; }>(props: BoardPr
   // either onMove, move, layout + axes + onMove, layout + axes + move, rows + rowOf + onMove or rows + rowOf + move
   label: string  // The board's accessible name
   columns: readonly { id: C; label: string; tone?: Tone | undefined; total?: string | undefined; disabled?: boolean | undefined; }[] | readonly { id: C; label: string; tone?: Tone | undefined; total?: string | undefined; disabled?: boolean | undefined; }[] & { readonly length: 4; }  // In order
+  onAdd?: ((at: { column: C; row?: string; }) => void)  // Adds a card where the reader points: with it every enabled column head, every cell of a swimlane row and every matrix cell draws a plus button that calls it with the place (`row` is set in a swimlane cell)
+  addLabel?: ((at: { column: C; row?: string; }) => string)  // The accessible name of a plus button, default "Add to <column>" (`<row> · <column>` in a swimlane cell)
   items: Readonly<Record<C, readonly T[]>>  // Every column's cards in order; a column's count is its length
   active?: C  // The one column shown below the regular container tier, where a switch above the board picks it
   onActiveChange?: ((column: C) => void)

@@ -8,9 +8,11 @@ import { landing } from '../core/drag-landing'
 import { kanban } from '../core/messages/kanban'
 import { useMessages } from '../core/messages/use-messages'
 import type { DragData, DragEdge, DragLike, Tone, VirtualLike } from '../core/ports'
+import { Button } from '../ui/button'
 import { ScrollArea } from '../ui/scroll-area'
 import { Segmented } from '../ui/segmented'
 import { statusVariants } from '../ui/status'
+import { Tooltip } from '../ui/tooltip'
 import type { ColumnRef, KanbanCardProps, Move } from './contract'
 
 type CardMove<C extends string> = Exclude<KanbanCardProps<C>['move'], 'static'>
@@ -27,6 +29,14 @@ type BoardBase<C extends string, T extends { id: string; title: string }> = {
     /** Takes no card, by drag or by menu. */
     disabled?: boolean | undefined
   }[]
+  /**
+   * Adds a card where the reader points: with it every enabled column head, every cell of a swimlane
+   * row and every matrix cell draws a plus button that calls it with the place (`row` is set in a
+   * swimlane cell). A `disabled` column draws none, and what an add prefills is the app's.
+   */
+  onAdd?: ((at: { column: C; row?: string }) => void) | undefined
+  /** The accessible name of a plus button, default "Add to <column>" (`<row> · <column>` in a swimlane cell). */
+  addLabel?: ((at: { column: C; row?: string }) => string) | undefined
   /** Every column's cards in order; a column's count is its length. */
   items: Readonly<Record<C, readonly T[]>>
   /**
@@ -168,6 +178,8 @@ export function applyMove<C extends string, T extends { id: string }>(
  * are a two by two grid: each cell scrolls inside its own height, the axis labels sit above and
  * left of the grid, and nothing scrolls sideways. `sorted` says the app orders every cell: a card's
  * menu lists column moves only, a drop inside its own column does nothing and no slot line is drawn.
+ * `onAdd` draws a plus button on every enabled column head (a swimlane cell, a matrix cell) that calls it
+ * with the `column` (and `row`); `addLabel` names it, a disabled column has none.
  *
  * @useWhen work items sit in states read as columns: a pipeline or an issue flow, moved by the user or (move="static") by the system
  * @neverWhen the items are rows to compare (use DataTable) or the states are few and read as one list (a grouped list)
@@ -180,7 +192,8 @@ export function applyMove<C extends string, T extends { id: string }>(
 export function Board<C extends string, T extends { id: string; title: string }>(
   props: BoardProps<C, T>,
 ): ReactElement {
-  const { label, columns, items, active, onActiveChange, virtual, rows, rowOf } = props
+  const { label, columns, items, active, onActiveChange, virtual, rows, rowOf, onAdd, addLabel } =
+    props
   const drag = props.move === 'static' ? undefined : props.drag
   const sorted = props.move !== 'static' && props.sorted === true
   const axes = props.layout === 'matrix' ? props.axes : undefined
@@ -404,6 +417,18 @@ export function Board<C extends string, T extends { id: string; title: string }>
     return sorted && items[col.id].some((item) => item.id === dragId) ? undefined : drag
   }
 
+  // The plus of a column head or a swimlane cell: none without `onAdd` and none in a disabled column.
+  const addAt = (col: (typeof columns)[number], row?: { id: string; label: string }): ReactNode => {
+    if (onAdd === undefined || col.disabled === true) return null
+    const at = row === undefined ? { column: col.id } : { column: col.id, row: row.id }
+    const place = row === undefined ? col.label : `${row.label} · ${col.label}`
+    const button = (
+      <AddButton label={addLabel?.(at) ?? t('kanban.addTo', place)} onAdd={() => onAdd(at)} />
+    )
+    // A swimlane cell has no head: its plus ends the cell.
+    return row === undefined ? button : <div className="flex justify-end">{button}</div>
+  }
+
   // A column of the board, or a cell of the matrix: its header, then its cards or the empty box.
   const renderColumn = (col: (typeof columns)[number], c: number): ReactElement => (
     <BoardColumn
@@ -415,7 +440,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
       scope={scope}
       drag={targetOf(col, undefined)}
     >
-      <ColumnHead col={col} count={lanes[c]!.count} />
+      <ColumnHead col={col} count={lanes[c]!.count} add={addAt(col)} />
       {lanes[c]!.count === 0 ? (
         <div className={cn('overflow-hidden', BODY)}>
           <p
@@ -524,6 +549,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
                             drag={targetOf(col, row.id)}
                           >
                             {renderCards(col, row.id, refs)}
+                            {addAt(col, row)}
                           </BoardColumn>
                         ))}
                     </Fragment>
@@ -601,10 +627,13 @@ function ColumnHead<C extends string>({
   col,
   count,
   strip,
+  add,
 }: {
   col: Column<C>
   count: number
   strip?: { shown: boolean }
+  /** The plus button; the strip over swimlane rows has none, for it names no row. */
+  add?: ReactNode
 }): ReactElement {
   const numbers = useFormat()
   return (
@@ -639,10 +668,35 @@ function ColumnHead<C extends string>({
           {numbers.number(count)}
         </span>
       </span>
-      {col.total !== undefined && (
-        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{col.total}</span>
+      {(col.total !== undefined || add) && (
+        <span className="flex shrink-0 items-center gap-1">
+          {col.total !== undefined && (
+            <span className="text-xs text-muted-foreground tabular-nums">{col.total}</span>
+          )}
+          {add}
+        </span>
       )}
     </header>
+  )
+}
+
+/** The plus of a column head or a swimlane cell: an icon button named for its place. */
+function AddButton({ label, onAdd }: { label: string; onAdd(): void }): ReactElement {
+  return (
+    <Tooltip label={label}>
+      <Button
+        variant="ghost"
+        size="sm"
+        shape="icon"
+        data-board-add=""
+        aria-label={label}
+        onClick={onAdd}
+      >
+        <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
+          <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      </Button>
+    </Tooltip>
   )
 }
 

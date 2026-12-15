@@ -183,6 +183,7 @@ export const es: BasaltMessages = {
     `${title} se movió a ${column}, posición ${position} de ${of}`,
   'kanban.movedTo': (_f, title, column) => `${title} se movió a ${column}`,
   'kanban.empty': 'Sin tarjetas',
+  'kanban.addTo': (_f, place) => `Añadir a ${place}`,
 
   // sortable
   'sortable.handle': (_f, name) => `Reordenar ${name}`,

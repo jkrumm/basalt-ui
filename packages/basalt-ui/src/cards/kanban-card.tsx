@@ -15,8 +15,10 @@ import { kanban } from '../core/messages/kanban'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { Card } from '../ui/card'
+import { Tooltip } from '../ui/tooltip'
 import type { KanbanCardProps } from './contract'
 import { kanbanActions } from './kanban-actions'
+import { actionEnabled } from '../core/action'
 import type { Action } from '../core/action'
 import { StatusMark } from './stat-card-parts'
 
@@ -162,7 +164,65 @@ function CardMenu({
   )
 }
 
-function Glyph({ kind }: { kind: 'dots' | 'arrow' }): ReactElement {
+/**
+ * The card's primary action: one icon button at the leading edge, drawn on hover and focus (always
+ * under a coarse pointer) with its label as a tooltip. It sits in the title row's first column, so
+ * the title never moves when it appears.
+ */
+function PrimaryAction({ action, title }: { action: Action; title: string }): ReactElement {
+  const t = useMessages(kanban)
+  const locale = useLocale()
+  const label = readLabel(action.label, locale)
+  const Icon = action.icon
+  const glyph =
+    Icon === undefined ? <Glyph kind="check" /> : <Icon className="size-icon" aria-hidden />
+  const className = cn(
+    BUTTON,
+    'z-1 opacity-0 group-focus-within/kanban:opacity-100 group-hover/kanban:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100',
+  )
+  const name = t('kanban.actionFor', label, title)
+  const control =
+    'href' in action ? (
+      <AppLink
+        data-slot="kanban-primary"
+        href={action.href}
+        aria-label={name}
+        className={className}
+      >
+        {glyph}
+      </AppLink>
+    ) : (
+      <button
+        type="button"
+        data-slot="kanban-primary"
+        aria-label={name}
+        disabled={!actionEnabled(action, undefined)}
+        onClick={() => void action.run?.()}
+        className={className}
+      >
+        {glyph}
+      </button>
+    )
+  return (
+    <div className="shrink-0">
+      <Tooltip label={label}>{control}</Tooltip>
+    </div>
+  )
+}
+
+function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
+  if (kind === 'check')
+    return (
+      <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
+        <path
+          d="m3.5 8.5 3 3 6-7"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    )
   return kind === 'dots' ? (
     <svg viewBox="0 0 16 16" className="size-icon" fill="currentColor" aria-hidden="true">
       <circle cx="3.5" cy="8" r="1.25" />
@@ -193,7 +253,9 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' }): ReactElement {
  * Move up and Move down where `index` allows and one move per other column, and calls `onMove`
  * with the `Move` a drop produces. `move.sorted` leaves Move up and Move down out. `'static'` is a read-only board. `Board` draws the columns and
  * owns the drag (through the `DragLike` port); `dragging` dims the source card. The menu loads on
- * first intent.
+ * first intent. `primary` is one action (Complete, Start) as an icon button at the leading edge,
+ * drawn on hover and focus and always under a coarse pointer, named by a tooltip; it runs in one
+ * click and is not repeated in the menu.
  *
  * @useWhen a board column lists work items that move between states
  * @neverWhen the items are rows to compare (use a table) or a headline figure (use a stat card)
@@ -211,14 +273,15 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' }): ReactElement {
  * />
  */
 export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement {
-  const { id, title, href, age, meta, chips, reason, status, menu, move, contextMenu } = props
+  const { id, title, href, age, meta, chips, reason, status, primary, menu, move, contextMenu } =
+    props
   const t = useMessages(kanban, common)
   const root = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const isStatic = move === 'static'
   useEffect(() => assertMovable(root.current, isStatic), [isStatic])
 
-  const { moves, extras } = kanbanActions(id, move, menu, t)
+  const { moves, extras } = kanbanActions(id, move, menu, t, primary?.id)
   const hasMenu = moves.length + extras.length > 0
   // One action is a plain button with no menu to open; several are the "..." menu a right click opens too.
   const several = moves.length + extras.length > 1
@@ -268,6 +331,7 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
         )}
         <div className="flex flex-col gap-1.5 px-3 py-2.5">
           <div className="flex items-start gap-2">
+            {primary !== undefined && <PrimaryAction action={primary} title={title} />}
             <p
               data-slot="kanban-title"
               className="m-0 min-w-0 flex-1 break-words line-clamp-2 text-sm font-medium text-foreground"

@@ -9,7 +9,8 @@ type MoveSpec<C extends string> = Exclude<KanbanCardProps<C>['move'], 'static'>
 /**
  * The ordered actions of one card: Move up and Move down where the index allows (none in a
  * `sorted` column), one move per
- * other (enabled) column appending at its `count`, then the consumer's own `menu` entries. Every
+ * other (enabled) column appending at its `count`, then the consumer's own `menu` entries, less the
+ * one that is the card's `primary` (it has its own button). Every
  * move goes through `onMove` with the same `Move` a drop would produce.
  */
 export function kanbanActions<C extends string>(
@@ -17,6 +18,7 @@ export function kanbanActions<C extends string>(
   move: MoveSpec<C> | 'static',
   menu: readonly Action[] | undefined,
   t: Translate<typeof kanban & typeof common>,
+  primaryId?: string,
 ): { moves: Action[]; extras: Action[] } {
   const moves: Action[] = []
   if (move !== 'static') {
@@ -37,6 +39,8 @@ export function kanbanActions<C extends string>(
       })
     }
   }
-  const extras = (menu ?? []).map((a): Action => ({ ...a, id: `x:${a.id}` }))
+  const extras = (menu ?? [])
+    .filter((a) => a.id !== primaryId)
+    .map((a): Action => ({ ...a, id: `x:${a.id}` }))
   return { moves, extras }
 }

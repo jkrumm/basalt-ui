@@ -1,0 +1,5 @@
+kind: Added
+body: 'Board takes `onAdd` and `addLabel`: a plus button on every enabled column head, swimlane cell and matrix cell. KanbanCard takes `primary`: one action as an icon button at the leading edge, shown on hover and focus, kept out of the menu.'
+time: 2026-12-15T17:47:50.316757+01:00
+custom:
+    Issues: "7290"

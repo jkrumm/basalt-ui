@@ -5,7 +5,7 @@ never when: 'the items are rows to compare (use a table) or a headline figure (u
 instead: [Card, Board]
 subpath: basalt-ui/cards
 peers: []
-slots: [kanban-age, kanban-card, kanban-chips, kanban-menu, kanban-meta, kanban-target, kanban-title]
+slots: [kanban-age, kanban-card, kanban-chips, kanban-menu, kanban-meta, kanban-primary, kanban-target, kanban-title]
 ---
 
 # KanbanCard
@@ -28,6 +28,7 @@ KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement
   chips?: readonly [CardChip?, CardChip?, CardChip?, CardChip?]
   reason?: { icon?: IconComponent; text: string; }
   status?: Verdict
+  primary?: Action  // The card's one primary action (Complete, Start): an icon button at the card's leading edge, drawn on hover and focus and always under a coarse pointer, named by a tooltip of its `label`
   menu?: readonly Action[]  // Entries after the move rows the card always offers, so one entry is enough
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens its menu where the pointer is: the entries of its "..." button, then Open, Open in new tab and Copy link of its `href`; default true
   move: "static" | { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; sorted?: boolean; onMove: (m: Move<C>) => void; dragging?: boolean; }  // Required: no card exists without the non-drag path
