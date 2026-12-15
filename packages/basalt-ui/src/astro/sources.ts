@@ -1,6 +1,6 @@
 /**
  * `<root>/.basalt/sources.css` for an Astro site: `basalt-ui/static.css`, the token sheets the manifest
- * records, and the `@source` lines of everything the site's own imports reach in the installed
+ * records, and the `@source` lines of everything the site's own imports and those of its workspace libraries reach in the installed
  * package: the subpath directories, and the `ui` directory less each primitive nothing reaches. The
  * reach is the closure `basalt()` computes for a Vite app (`closureOf` over the package graph), so a
  * dialog island brings the button it draws. Paths resolve from the installed package, so a hoisted
@@ -10,7 +10,13 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 
-import { closureOf, packageGraph, shippedPrimitives, subpathOf } from '../vite/graph'
+import {
+  closureOf,
+  packageGraph,
+  shippedPrimitives,
+  subpathOf,
+  workspaceLibraries,
+} from '../vite/graph'
 import { renderSources } from '../vite/sources'
 
 /** What an import of an MDX island tag reaches: the subpath its island imports. */
@@ -28,6 +34,8 @@ const STATIC_PRIMITIVES = new Set(['alert', 'table'])
 
 const SOURCE = /\.(?:astro|mdx|md|[cm]?[jt]sx?)$/
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*)(['"])(basalt-ui(?:\/[\w./-]+)?)\1/g
+/** Directories holding installed or built output, never source a site or its libraries import from. */
+const SKIP = new Set(['node_modules', 'dist', '.git', '.astro', '.basalt'])
 const FENCE = /^ {0,3}(```|~~~)[\s\S]*?^ {0,3}\1/gm
 
 function sourceFiles(dir: string): string[] {
@@ -36,16 +44,21 @@ function sourceFiles(dir: string): string[] {
     .toSorted()
     .flatMap((name) => {
       const path = join(dir, name)
-      if (statSync(path).isDirectory()) return sourceFiles(path)
+      if (statSync(path).isDirectory()) return SKIP.has(name) ? [] : sourceFiles(path)
       return SOURCE.test(name) && !/\.(?:test|d)\./.test(name) ? [path] : []
     })
 }
 
-/** What the files under `srcDir` import: the closure keys (`charts`, `ui/button`) and whether an MDX tag is used. */
+/**
+ * What the files under `srcDir` and under the source of the workspace libraries the site depends on
+ * import: the closure keys (`charts`, `ui/button`) and whether an MDX tag is used. A library's parts
+ * need their utilities in the site's stylesheet too, as `basalt()` reads them for an app.
+ */
 export function siteImports(srcDir: string): { keys: string[]; tags: boolean } {
   const keys = new Set<string>()
   let tags = false
-  for (const file of sourceFiles(srcDir)) {
+  const libraries = existsSync(srcDir) ? workspaceLibraries(srcDir) : []
+  for (const file of [srcDir, ...libraries].flatMap(sourceFiles)) {
     let text = readFileSync(file, 'utf8')
     if (!text.includes('basalt-ui')) continue
     if (/\.mdx?$/.test(file)) text = text.replace(FENCE, '')

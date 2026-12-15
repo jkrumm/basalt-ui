@@ -219,6 +219,27 @@ describe('.basalt/sources.css', () => {
     })
   })
 
+  it('follows the workspace libraries the site depends on, and skips their installed and built output', () => {
+    const root = tmp()
+    mkdirSync(join(root, 'site/src'), { recursive: true })
+    mkdirSync(join(root, 'site/node_modules/@app'), { recursive: true })
+    mkdirSync(join(root, 'table/src'), { recursive: true })
+    mkdirSync(join(root, 'table/dist'), { recursive: true })
+    writeFileSync(
+      join(root, 'site/package.json'),
+      JSON.stringify({ dependencies: { '@app/table': '*' } }),
+    )
+    writeFileSync(join(root, 'site/src/page.tsx'), "import { Lines } from 'basalt-ui/charts'\n")
+    writeFileSync(join(root, 'table/package.json'), JSON.stringify({ name: '@app/table' }))
+    symlinkSync(join(root, 'table'), join(root, 'site/node_modules/@app/table'))
+    writeFileSync(
+      join(root, 'table/src/table.tsx'),
+      "import { ButtonGroup } from 'basalt-ui/ui/control-group'\n",
+    )
+    writeFileSync(join(root, 'table/dist/out.js'), "import 'basalt-ui/ui/menu'\n")
+    expect(siteImports(join(root, 'site/src')).keys).toEqual(['charts', 'ui/control-group'])
+  })
+
   it('sources what a dialog island reaches, its button included, and never drops a static.css primitive', () => {
     const css = renderSiteSources({
       outFile: '/site/.basalt/sources.css',
