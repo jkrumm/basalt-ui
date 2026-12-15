@@ -55,7 +55,7 @@ ifeq ($(CHECK_NARROW),1)
 	@$(MAKE) --no-print-directory quality-matrix QUALITY_MATRIX=reached
 	@$(MAKE) --no-print-directory astro-matrix-run
 else
-	@$(call slot,layout) sh -c 'bun run test:layout $(bail) && bun run test:layout:harness $(bail)'
+	@$(call slot,layout) sh -c 'bun run test:layout $(bail) && bun run test:layout:harness $(bail) && bun run test:browser $(if $(bail),--bail=1,)'
 	@$(MAKE) --no-print-directory quality-matrix QUALITY_MATRIX=sampled
 	@$(MAKE) --no-print-directory astro-matrix-run ASTRO_PARTS=all
 endif
@@ -228,7 +228,7 @@ ifeq ($(CHECK_NARROW),1)
 	@echo "layout: a slot lasts 30 min and the whole suite takes 18 to 53: running layout-fast (CHECK_WHOLE=1 runs the whole suite)" >&2
 	@$(MAKE) --no-print-directory layout-fast
 else
-	@$(call slot,layout) sh -c 'bun run test:layout $(bail) && bun run test:layout:harness $(bail)'
+	@$(call slot,layout) sh -c 'bun run test:layout $(bail) && bun run test:layout:harness $(bail) && bun run test:browser $(if $(bail),--bail=1,)'
 endif
 
 # The layout files the branch's changes reach (scripts/layout-select.ts prints them and why, on stderr), plus the
@@ -241,7 +241,7 @@ layout-fast: browser-shell ## Run only the layout files the branch's changes rea
 	@files="$$(bun scripts/layout-select.ts --base $(or $(BASE),origin/master))" || exit $$?; \
 	if [ -z "$$files" ]; then exit 0; fi; \
 	files="$$(bun scripts/failed-first.ts order layout-fast $$files)"; \
-	$(call slot,layout-fast) bun scripts/failed-first.ts run layout-fast -- sh -c 'bun scripts/ci-lanes.ts local $(bail) '"$$(echo $$files)"' && bun run test:layout:harness $(bail)'
+	$(call slot,layout-fast) bun scripts/failed-first.ts run layout-fast -- sh -c 'bun scripts/ci-lanes.ts local $(bail) '"$$(echo $$files)"' && bun run test:layout:harness $(bail) && bun run test:browser $(if $(bail),--bail=1,)'
 
 # The unit tests the branch's changes reach (scripts/unit-select.ts): bun's module graph through `bun test --changed`
 # plus the always-on set of tests that read files. A pull request's CI run runs the same selection; master's CI run and `make check` run the whole suite. Its slot is `unit-fast`, not

@@ -26,6 +26,7 @@
     "test": "bun scripts/unit-test.ts",
     "test:layout": "bun --config=./packages/basalt-ui/tests/layout/bunfig.toml test --timeout 60000 .layout.test.ts",
     "test:layout:harness": "bun --config=./packages/basalt-ui/tests/layout/bunfig.toml test --timeout 60000 packages/basalt-ui/tests/layout/harness",
+    "test:browser": "bun run --cwd packages/basalt-ui test:browser",
     "pre:first": "bun run fmt:check && bun run check-literals && bun run check-budgets",
     "pre:rest": "bun run lint && bun run typecheck && bun run check-recipes-lint && bun run check-readme-types && bun run check-playground-lint",
     "pre:static": "bun run pre:first && bun run pre:rest",
