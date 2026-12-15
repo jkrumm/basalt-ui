@@ -1,0 +1,44 @@
+/** The words of /lab/components (design session round 2, 2026-12-15): the component showcase. */
+export const SHOWCASE = {
+  title: "Components | Basalt UI lab",
+  description:
+    "Every basalt-ui component by area, each area shown working, with what each part is for.",
+  heading: "Components",
+  lead: (count: number, areas: number): string =>
+    `${count} components in ${areas} areas, from the app shell to the static site parts. Each area shows itself working; each part says when to reach for it.`,
+  demo: "Open the demo",
+  reference: "Reference",
+  helpers: (n: number): string => `Hooks, helpers and constants (${n})`,
+  count: (n: number): string => (n === 1 ? "1 component" : `${n} components`),
+  live: "Live, on this page",
+} as const;
+
+/** One sentence per area: what the area is for. */
+export const AREA_TEXT: Record<string, string> = {
+  shell:
+    "The frame of an app: header, rail, one scroll area and the phone's section bar, from one navigation list.",
+  page: "What a route returns: the page bar, sections, split views, peeks and the states in between.",
+  cards:
+    "Figures, lists, boards and feeds in one card frame, each with its loading and empty state.",
+  table: "One DataTable for sorting, filters, saved views, boards and galleries.",
+  charts: "Chart kinds on one engine, each card leading with its figure.",
+  controls:
+    "Filters, view switches and form rows that keep their state in the URL or on the device.",
+  form: "Typed forms with errors on blur and one submit.",
+  ai: "Messages, a composer and streamed replies for an assistant inside the app.",
+  static:
+    "Astro parts that render to HTML with no script: heroes, bands, articles and docs navigation.",
+  base: "The primitives on Base UI: buttons, fields, pickers, overlays and the small parts in between.",
+};
+
+/** The picture of each area: a capture of a built page (proof.json), or the live wall for the primitives. */
+export const AREA_SHOT: Record<string, string> = {
+  shell: "overview",
+  page: "phone-list",
+  cards: "board",
+  table: "table",
+  charts: "charts",
+  controls: "forms",
+  form: "form",
+  ai: "chat",
+};

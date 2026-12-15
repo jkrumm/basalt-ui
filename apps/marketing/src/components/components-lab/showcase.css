@@ -1,0 +1,231 @@
+/*
+ * /lab/components (design session round 2, 2026-12-15): the component showcase. Inlined by that page only (?raw).
+ * An overview map first, then one band per area: its name held in view beside the picture and the parts while
+ * the reader scrolls through them.
+ */
+
+.cl-page {
+  container-type: inline-size;
+}
+
+.cl-frame {
+  inline-size: 100%;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding-inline: calc(var(--basalt-space) * 5);
+}
+
+.cl-head {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 4);
+  padding-block: calc(var(--basalt-space) * 16) calc(var(--basalt-space) * 10);
+
+  & h1 {
+    margin: 0;
+    font-family: var(--basalt-font-head);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+  & p {
+    margin: 0;
+    max-inline-size: 44rem;
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    color: var(--basalt-ink-muted);
+    text-wrap: pretty;
+  }
+}
+
+.cl-map {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--basalt-space) * 3);
+  margin: 0;
+  padding-block-end: calc(var(--basalt-space) * 16);
+  list-style: none;
+}
+
+.cl-tile {
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  block-size: 100%;
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-surface);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    translate var(--basalt-dur-base) var(--basalt-ease),
+    box-shadow var(--basalt-dur-base) var(--basalt-ease);
+
+  &:hover {
+    translate: 0 calc(var(--basalt-space) * -1);
+    box-shadow: var(--basalt-shadow-overlay);
+  }
+}
+
+.cl-thumb {
+  aspect-ratio: 16 / 10;
+  overflow: clip;
+  border-block-end: 1px solid var(--basalt-hairline);
+  background: var(--basalt-inset);
+
+  & img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+}
+
+.cl-thumb-word {
+  display: grid;
+  place-items: center;
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-display);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink-faint);
+}
+
+.cl-tile-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--basalt-space) * 2);
+  padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 4);
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink);
+
+  & span {
+    font-size: var(--basalt-text-sm);
+    font-weight: var(--basalt-weight-body);
+    color: var(--basalt-ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.cl-area {
+  padding-block: calc(var(--basalt-space) * 16);
+  border-block-start: 1px solid var(--basalt-hairline);
+  scroll-margin-block-start: calc(var(--basalt-space) * 4);
+}
+
+.cl-area-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 8);
+}
+
+.cl-side {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 3);
+  align-self: start;
+
+  & h2 {
+    margin: 0;
+    font-family: var(--basalt-font-head);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+  & p {
+    margin: 0;
+    color: var(--basalt-ink-muted);
+    text-wrap: pretty;
+  }
+}
+
+.cl-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--basalt-space) * 3);
+  font-size: var(--basalt-text-sm);
+}
+
+.cl-main {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 6);
+  min-inline-size: 0;
+}
+
+.cl-shot {
+  aspect-ratio: 16 / 9;
+  overflow: clip;
+
+  & img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+}
+
+.cl-parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cl-part {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 1);
+  block-size: 100%;
+  padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 4);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-ctrl);
+  background: var(--basalt-surface);
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--basalt-dur-fast) var(--basalt-ease);
+
+  &:hover {
+    background: var(--basalt-hover);
+  }
+  & b {
+    font-family: var(--basalt-font-mono);
+    font-size: var(--basalt-text-sm);
+    font-weight: var(--basalt-weight-medium);
+    color: var(--basalt-ink);
+  }
+  & span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: var(--basalt-text-xs);
+    line-height: var(--basalt-text-xs-lh);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+@container (width >= 40rem) {
+  .cl-map {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cl-parts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (width >= 64rem) {
+  .cl-map {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .cl-area-grid {
+    grid-template-columns: 1fr 3fr;
+  }
+  .cl-side {
+    position: sticky;
+    inset-block-start: calc(var(--basalt-space) * 20);
+  }
+  .cl-parts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,163 @@
+/*
+ * /lab/palette (design session round 2, 2026-12-15): series palettes and input borders as candidates for the owner
+ * to pick. Inlined by that page only (?raw). A series candidate reaches the charts as their { light, dark } colour
+ * pairs from candidates.json; an input border candidate rebinds the border token inside its own card. Nothing here
+ * changes the shipped tokens.
+ */
+
+.pal-page {
+  container-type: inline-size;
+}
+
+.pal-frame {
+  inline-size: 100%;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding-inline: calc(var(--basalt-space) * 5);
+}
+
+.pal-head {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 3);
+  max-inline-size: 46rem;
+  padding-block: calc(var(--basalt-space) * 16) calc(var(--basalt-space) * 10);
+
+  & h1 {
+    margin: 0;
+    font-family: var(--basalt-font-head);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+  & p {
+    margin: 0;
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    color: var(--basalt-ink-muted);
+    text-wrap: pretty;
+  }
+}
+
+.pal-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--basalt-space) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pal-scope {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 5);
+  padding-block: calc(var(--basalt-space) * 12);
+  border-block-start: 1px solid var(--basalt-hairline);
+  scroll-margin-block-start: calc(var(--basalt-space) * 16);
+}
+
+.pal-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 4);
+
+  & h2 {
+    margin: 0;
+    font-family: var(--basalt-font-head);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+  & p {
+    margin: 0;
+    color: var(--basalt-ink-muted);
+  }
+}
+
+.pal-swatches {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: calc(var(--basalt-space) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pal-swatch {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 1.5);
+  font-size: var(--basalt-text-xs);
+  color: var(--basalt-ink-muted);
+  font-variant-numeric: tabular-nums;
+
+  & [data-low] {
+    color: var(--basalt-bad);
+    font-weight: var(--basalt-weight-medium);
+  }
+}
+
+.pal-chips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: clip;
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-ctrl);
+}
+
+.pal-chip {
+  display: grid;
+  place-items: center;
+  block-size: calc(var(--basalt-space) * 14);
+}
+
+.pal-chip-dot {
+  inline-size: calc(var(--basalt-space) * 8);
+  block-size: calc(var(--basalt-space) * 8);
+  border-radius: var(--basalt-radius-ctrl);
+}
+
+.pal-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 4);
+}
+
+.pal-input {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 4);
+  padding: calc(var(--basalt-space) * 5);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-surface);
+
+  & h3 {
+    margin: 0;
+    font-size: var(--basalt-text-md);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+  & p {
+    margin: 0;
+    font-size: var(--basalt-text-sm);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+/* The candidates rebind the input border inside their card only, so the owner sees each on the same form. */
+.pal-input[data-id="soft"] {
+  /* stylelint-disable-next-line property-disallowed-list -- design session 2026-12-15, lab route: an input border candidate for the owner to pick, scoped to its card */
+  --basalt-input: color-mix(in srgb, var(--basalt-ink) 30%, transparent);
+}
+
+.pal-input[data-id="softer"] {
+  /* stylelint-disable-next-line property-disallowed-list -- design session 2026-12-15, lab route: an input border candidate for the owner to pick, scoped to its card */
+  --basalt-input: color-mix(in srgb, var(--basalt-ink) 20%, transparent);
+}
+
+@container (width >= 48rem) {
+  .pal-inputs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
