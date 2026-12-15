@@ -224,7 +224,8 @@ describe('.basalt/sources.css', () => {
     mkdirSync(join(root, 'site/src'), { recursive: true })
     mkdirSync(join(root, 'site/node_modules/@app'), { recursive: true })
     mkdirSync(join(root, 'table/src'), { recursive: true })
-    mkdirSync(join(root, 'table/dist'), { recursive: true })
+    for (const dir of ['dist', 'node_modules/basalt-ui', '.astro'])
+      mkdirSync(join(root, 'table', dir), { recursive: true })
     writeFileSync(
       join(root, 'site/package.json'),
       JSON.stringify({ dependencies: { '@app/table': '*' } }),
@@ -236,7 +237,8 @@ describe('.basalt/sources.css', () => {
       join(root, 'table/src/table.tsx'),
       "import { ButtonGroup } from 'basalt-ui/ui/control-group'\n",
     )
-    writeFileSync(join(root, 'table/dist/out.js'), "import 'basalt-ui/ui/menu'\n")
+    for (const dir of ['dist', 'node_modules/basalt-ui', '.astro'])
+      writeFileSync(join(root, 'table', dir, 'out.js'), "import 'basalt-ui/ui/menu'\n")
     expect(siteImports(join(root, 'site/src')).keys).toEqual(['charts', 'ui/control-group'])
   })
 

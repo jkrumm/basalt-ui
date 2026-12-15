@@ -13,6 +13,7 @@ import { dirname, join, relative, sep } from 'node:path'
 import {
   closureOf,
   packageGraph,
+  SKIP_DIRS,
   shippedPrimitives,
   subpathOf,
   workspaceLibraries,
@@ -34,8 +35,8 @@ const STATIC_PRIMITIVES = new Set(['alert', 'table'])
 
 const SOURCE = /\.(?:astro|mdx|md|[cm]?[jt]sx?)$/
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*)(['"])(basalt-ui(?:\/[\w./-]+)?)\1/g
-/** Directories holding installed or built output, never source a site or its libraries import from. */
-const SKIP = new Set(['node_modules', 'dist', '.git', '.astro', '.basalt'])
+/** The Vite scan's skip list, plus Astro's generated `.astro`. */
+const SKIP = new Set([...SKIP_DIRS, '.astro'])
 const FENCE = /^ {0,3}(```|~~~)[\s\S]*?^ {0,3}\1/gm
 
 function sourceFiles(dir: string): string[] {
@@ -44,7 +45,9 @@ function sourceFiles(dir: string): string[] {
     .toSorted()
     .flatMap((name) => {
       const path = join(dir, name)
-      if (statSync(path).isDirectory()) return SKIP.has(name) ? [] : sourceFiles(path)
+      const stat = statSync(path, { throwIfNoEntry: false })
+      if (stat === undefined) return []
+      if (stat.isDirectory()) return SKIP.has(name) ? [] : sourceFiles(path)
       return SOURCE.test(name) && !/\.(?:test|d)\./.test(name) ? [path] : []
     })
 }
