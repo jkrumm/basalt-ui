@@ -122,6 +122,12 @@ const CASES: Case[] = [
       /(?=[\s\S]*planted-ellipsis: ellipsised)(?=[\s\S]*planted-wide: wider than its box)(?=[\s\S]*planted-screen: leaves the screen)(?=[\s\S]*planted-clamp: clipped)(?=[\s\S]*planted-nested > span: ellipsised)(?=[\s\S]*planted-escaped: leaves the screen)(?=[\s\S]*planted-field: "a label far too long" is clipped)/,
   },
   {
+    assertion: 'overflow (no frames)',
+    offender: 'no-frames',
+    run: (p) => quality.overflow(like(p), { widths: [390] }),
+    fails: /stopped drawing frames after the resize to 390px/,
+  },
+  {
     assertion: 'setScheme',
     offender: 'no-theme',
     run: (p) => quality.setScheme(like(p), 'dark'),
