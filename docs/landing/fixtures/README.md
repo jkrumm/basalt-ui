@@ -13,7 +13,7 @@ A negative fixture: it must score under 65; never refresh it.
 
 ## Commands
 
-Run from `apps/marketing`. Its `.basalt/manifest.json` declares a site root, so the round reads the content rubric (`rubric: "content"`); from the repo root the same run reads the app rubric. `--out` must sit inside the app, so shoot into `.shot-fixtures/` and move the folder here. Build the CLI first: `bun run build` in `packages/basalt-ui`.
+Run from `apps/marketing`. Its `.basalt/manifest.json` declares a site root, so the round reads the content rubric (`rubric: "content"`); from the repo root the same run reads the app rubric. `--out` must sit inside the app, so shoot into `.shot-fixtures/` and move the folder here. Build the CLI first: `bun run --cwd packages/basalt-ui build`.
 
 ```sh
 # basalt-ui.com, live
