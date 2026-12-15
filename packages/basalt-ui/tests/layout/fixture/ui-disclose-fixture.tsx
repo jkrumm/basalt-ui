@@ -109,7 +109,7 @@ function UiDiscloseFixture(): ReactElement {
               <input
                 aria-label="Gate code"
                 defaultValue=""
-                className="h-ctl w-full rounded-ctrl border border-input bg-background px-3 text-sm"
+                className="box-border h-ctl w-full rounded-ctrl border border-input bg-background px-3 text-sm"
               />
             </AccordionContent>
           </AccordionItem>
@@ -136,7 +136,7 @@ function UiDiscloseFixture(): ReactElement {
             <input
               aria-label="Secret"
               defaultValue=""
-              className="h-ctl w-full rounded-ctrl border border-input bg-background px-3 text-sm"
+              className="box-border h-ctl w-full rounded-ctrl border border-input bg-background px-3 text-sm"
             />
           </CollapsibleContent>
         </Collapsible>
