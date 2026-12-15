@@ -448,7 +448,6 @@
       "import": "./dist/shell/index.js",
       "default": "./dist/shell/index.js"
     },
-    "./starlight.css": "./dist/css/starlight.css",
     "./stylelint": {
       "types": "./dist/lint/stylelint/index.d.ts",
       "import": "./dist/lint/stylelint/index.js",

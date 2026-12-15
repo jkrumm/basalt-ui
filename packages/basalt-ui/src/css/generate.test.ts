@@ -90,14 +90,6 @@ describe('generateCss', () => {
     expect(prose.lastIndexOf('all: revert-layer')).toBeGreaterThan(prose.lastIndexOf('break-after'))
   })
 
-  test('starlight header links and the menu toggle take the muted ink, never the accent', () => {
-    const starlight = generated['starlight.css']
-    expect(starlight).toMatch(/\.social-icons a,[^{]*\{\s*color: var\(--basalt-ink-muted\);/)
-    expect(starlight).toMatch(
-      /\.social-icons a:is\(:hover, :focus-visible\),[^{]*\{\s*color: var\(--basalt-ink\);/,
-    )
-  })
-
   test('typography has the :where(:root) base in basalt.type, no bare heading rule, and the reset', () => {
     const type = generated['typography.css']
     expect(type).toContain('@layer basalt.type {')
