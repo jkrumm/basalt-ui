@@ -22,12 +22,21 @@ export type NotifyUndo = {
   windowMs?: number
 }
 
+export type NotifyAction = {
+  /** The button's text, in the app's own words: the toast has no catalogue key for it. */
+  label: string
+  /** Runs at most once, from the toast button; the toast closes after it. Never inverts the change: that is `undo`. */
+  run(): void | Promise<void>
+}
+
 export type NotificationPayload = {
   message: string
   title?: string
   /** Milliseconds, clamped to at least 5000; `false` keeps the toast until dismissed. */
   autoClose?: number | false
   undo?: NotifyUndo
+  /** A second action beside Undo (never instead of it), e.g. "Always for this merchant". */
+  action?: NotifyAction
   /**
    * Short lines behind a "Details" disclosure in the toast (a failed command's step list). The toast
    * stays as short as without it: the lines show only when the reader opens it. Blank lines are
@@ -58,6 +67,8 @@ export type NotifyEntry = {
   /** Milliseconds; 0 keeps the toast until dismissed. */
   timeout: number
   undo?: { revert: () => void; windowMs: number }
+  /** The once-guarded action; absent when the payload had none. */
+  action?: { label: string; run: () => void }
 }
 
 /** The host's side of the queue. `ToastHost` connects one on mount. */
@@ -96,6 +107,7 @@ function dedupKey(kind: string, p: NotificationPayload): string {
     p.title ?? null,
     p.message,
     p.undo === undefined,
+    p.action === undefined,
     p.key ?? null,
     p.details ?? null,
   ])
@@ -141,7 +153,8 @@ function armNoHostWarning(): void {
  * Show a toast. Returns its id. Errors stay until dismissed; every other kind closes after 5 s; an
  * explicit `autoClose` under 5000 is raised to 5000. An identical payload within 1,500 ms returns
  * the first toast's id and shows nothing new. A `key` makes a re-emit replace the earlier toast of
- * that key instead of stacking beside it.
+ * that key instead of stacking beside it. `undo` offers Undo, which inverts the change; `action` adds
+ * one more button beside it for a follow-up (`run` fires at most once, the toast closes after it).
  *
  * @useWhen a result needs a short, passing note the user can ignore
  * @neverWhen the message must be read to continue, or belongs next to a field
@@ -151,13 +164,15 @@ function armNoHostWarning(): void {
  * notify('success', { message: 'Saved' })
  * notify('error', { message: 'Upload failed', title: 'photo.jpg' })
  * notify('error', { message: 'Sync failed', key: 'sync' })
+ * notify('info', { message: 'Category set', action: { label: 'Always for Rewe', run: () => saveRule() } })
  * notify('error', { title: 'TV off failed', message: 'soundbar.off: no IR answer', details: ['tv.off: ok', 'soundbar.off: no IR answer'] })
  */
 export function notify(kind: NotifyKind, payload: NotificationPayload): string {
   const now = Date.now()
-  // An undoable payload is never a duplicate: each carries its own revert.
+  // An undoable or actionable payload is never a duplicate: each carries its own callback.
   const key = dedupKey(kind, payload)
-  const last = payload.undo === undefined ? recent.get(key) : undefined
+  const last =
+    payload.undo === undefined && payload.action === undefined ? recent.get(key) : undefined
   if (last !== undefined && now - last.at < NOTIFY_DEDUP_MS) return last.id
 
   if (payload.key !== undefined) retire(payload.key)
@@ -187,6 +202,16 @@ export function notify(kind: NotifyKind, payload: NotificationPayload): string {
       if (oldest !== undefined) live.delete(oldest)
     }
   }
+  let acted = false
+  const { action } = payload
+  const runAction =
+    action === undefined
+      ? undefined
+      : () => {
+          if (acted) return
+          acted = true
+          void action.run()
+        }
   payloads.set(id, payload)
   const details = payload.details?.filter((line) => line.trim() !== '') ?? []
 
@@ -201,6 +226,9 @@ export function notify(kind: NotifyKind, payload: NotificationPayload): string {
     ...(state.revert === undefined
       ? {}
       : { undo: { revert: state.revert, windowMs: undo?.windowMs ?? UNDO_WINDOW_MS } }),
+    ...(action === undefined || runAction === undefined
+      ? {}
+      : { action: { label: action.label, run: runAction } }),
   }
 
   if (sink === undefined) {

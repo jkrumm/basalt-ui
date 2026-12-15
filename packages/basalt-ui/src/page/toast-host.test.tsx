@@ -63,6 +63,52 @@ describe('ToastHost', () => {
     expect(runs).toBe(1)
   })
 
+  test('an action button shows beside Undo; a click runs it once and closes the toast', async () => {
+    let runs = 0
+    let reverts = 0
+    render(<ToastHost />)
+    const before = document.activeElement
+    await act(async () => {
+      notify('info', {
+        message: 'Category set',
+        action: { label: 'Always for Rewe', run: () => void (runs += 1) },
+        undo: { revert: () => void (reverts += 1) },
+      })
+    })
+    expect(document.activeElement).toBe(before)
+    const labels = [...document.querySelectorAll('[data-slot="toast"] button')].map(
+      (b) => b.textContent,
+    )
+    expect(labels).toContain('Undo')
+    expect(labels).toContain('Always for Rewe')
+    const button = [...document.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Always for Rewe',
+    )
+    await act(async () => {
+      fireEvent.click(button!)
+      fireEvent.click(button!)
+    })
+    expect(runs).toBe(1)
+    expect(reverts).toBe(0)
+    await act(async () => {})
+    expect(
+      [...document.querySelectorAll('button')].some((b) => b.textContent === 'Always for Rewe'),
+    ).toBe(false)
+  })
+
+  test('an action alone shows no Undo, and a toast without one has no extra button', async () => {
+    render(<ToastHost />)
+    await act(async () => {
+      notify('info', { message: 'With', action: { label: 'Do it', run: () => {} } })
+      notify('info', { message: 'Without' })
+    })
+    const labels = [...document.querySelectorAll('[data-slot="toast"] button')].map(
+      (b) => b.textContent,
+    )
+    expect(labels.filter((l) => l === 'Do it')).toHaveLength(1)
+    expect(labels).not.toContain('Undo')
+  })
+
   test('details sit behind a Details disclosure, closed until opened, and keep an error sticky', async () => {
     render(<ToastHost />)
     const before = document.activeElement

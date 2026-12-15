@@ -119,6 +119,35 @@ describe('queue (S5)', () => {
   })
 })
 
+describe('action', () => {
+  test('the entry carries the label and a run that fires once', () => {
+    const h = host()
+    let runs = 0
+    notify('info', { message: 'Set', action: { label: 'Always', run: () => void (runs += 1) } })
+    const action = h.entries[0]?.action
+    expect(action?.label).toBe('Always')
+    action?.run()
+    action?.run()
+    expect(runs).toBe(1)
+  })
+
+  test('a payload without an action has no action field, and the undo path is untouched', () => {
+    const h = host()
+    notify('info', { message: 'Plain' })
+    expect(h.entries[0]).not.toHaveProperty('action')
+  })
+
+  test('two actionable notifications with the same text each keep their own run', () => {
+    const h = host()
+    const calls: string[] = []
+    notify('info', { message: 'Set', action: { label: 'Always', run: () => void calls.push('a') } })
+    notify('info', { message: 'Set', action: { label: 'Always', run: () => void calls.push('b') } })
+    expect(h.entries).toHaveLength(2)
+    h.entries[1]?.action?.run()
+    expect(calls).toEqual(['b'])
+  })
+})
+
 describe('undo', () => {
   test('revert runs exactly once across the toast action and notify.undo', () => {
     const h = host()

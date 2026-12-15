@@ -13,7 +13,11 @@ type Tone = 'good' | 'warn' | 'bad' | 'info' | 'neutral'
 
 const TONE: Record<string, Tone> = { error: 'bad', success: 'good', warning: 'warn', info: 'info' }
 
-type ToastData = { revert?: () => void; details?: readonly string[] }
+type ToastData = {
+  revert?: () => void
+  action?: { label: string; run: () => void }
+  details?: readonly string[]
+}
 
 function Stack(): ReactElement {
   const t = useMessages(dialogs)
@@ -32,11 +36,12 @@ function Stack(): ReactElement {
             : Math.max(entry.timeout, entry.undo.windowMs),
         title: entry.title ?? entry.message,
         ...(entry.title === undefined ? {} : { description: entry.message }),
-        ...(entry.undo === undefined && entry.details === undefined
+        ...(entry.undo === undefined && entry.action === undefined && entry.details === undefined
           ? {}
           : {
               data: {
                 ...(entry.undo === undefined ? {} : { revert: entry.undo.revert }),
+                ...(entry.action === undefined ? {} : { action: entry.action }),
                 ...(entry.details === undefined ? {} : { details: entry.details }),
               },
             }),
@@ -49,6 +54,7 @@ function Stack(): ReactElement {
     <ToastViewport className="print:hidden">
       {toasts.map((toast) => {
         const revert = toast.data?.revert
+        const action = toast.data?.action
         const details = toast.data?.details
         return (
           <Toast key={toast.id} toast={toast} tone={TONE[toast.type ?? ''] ?? 'neutral'}>
@@ -69,18 +75,33 @@ function Stack(): ReactElement {
                   </CollapsibleContent>
                 </Collapsible>
               )}
-              {revert === undefined ? null : (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="self-start"
-                  onClick={() => {
-                    revert()
-                    close(toast.id)
-                  }}
-                >
-                  {t('toast.undo')}
-                </Button>
+              {revert === undefined && action === undefined ? null : (
+                <div className="flex flex-wrap gap-1 self-start">
+                  {revert === undefined ? null : (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        revert()
+                        close(toast.id)
+                      }}
+                    >
+                      {t('toast.undo')}
+                    </Button>
+                  )}
+                  {action === undefined ? null : (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        action.run()
+                        close(toast.id)
+                      }}
+                    >
+                      {action.label}
+                    </Button>
+                  )}
+                </div>
               )}
             </div>
             <ToastClose />
