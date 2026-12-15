@@ -3,8 +3,9 @@
  * Every call goes to `commands.ts`, which runs it with Playwright on the frame, so selectors, auto-waiting and input
  * are the engine's own. A function passed to `evaluate` runs in the story's document, as it did on a page.
  */
-import { afterEach, expect, vi } from 'vitest'
-import { cdp, commands, page as tester } from 'vitest/browser'
+import { afterEach, expect } from 'vitest'
+import { commands } from 'vitest/browser'
+import { closeFrames, mountStory, openFrame } from './frame'
 import type { Viewport } from './shared'
 
 declare module 'vitest/browser' {
@@ -111,19 +112,7 @@ export type LayoutPage = {
   horizontalOverflow(): Promise<HorizontalOverflow>
 }
 
-function clear(): void {
-  for (const node of document.querySelectorAll('[data-testid="story"], [data-story-edge]'))
-    node.remove()
-  localStorage.clear()
-  sessionStorage.clear()
-}
-
-afterEach(clear)
-
-type Win = Window &
-  typeof globalThis & {
-    mount?: (params: { story: string }) => Promise<void>
-  }
+afterEach(closeFrames)
 
 /** A fresh document showing one gallery story, as `openFixture` gave a fresh page. */
 export async function openStory(
@@ -132,41 +121,12 @@ export async function openStory(
   motion: 'reduce' | 'no-preference' = 'reduce',
   pointer: 'coarse' | 'fine' = 'coarse',
 ): Promise<LayoutPage> {
-  clear()
+  closeFrames()
   await call('reset')
-  await tester.viewport(viewport.width, viewport.height)
-  const coarse = pointer === 'coarse'
-  await (cdp() as unknown as { send: (method: string, params: object) => Promise<void> }).send(
-    'Emulation.setTouchEmulationEnabled',
-    coarse ? { enabled: true, maxTouchPoints: 5 } : { enabled: false },
-  )
-  const frame = document.createElement('iframe')
-  frame.name = 'story'
-  frame.dataset['testid'] = 'story'
-  frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0'
-  document.body.style.margin = '0'
-  // A page has nothing to tab into beyond itself: a stop on each side of the frame stands for the browser's own,
-  // so Shift+Tab off the first control and Tab back lands on it again.
-  const edge = (): HTMLElement => {
-    const stop = document.createElement('span')
-    stop.tabIndex = 0
-    stop.dataset['storyEdge'] = ''
-    return stop
-  }
-  document.body.append(edge(), frame, edge())
-  await new Promise((resolve) => {
-    frame.onload = resolve
-    frame.src = '/gallery.html'
-  })
-  const win = frame.contentWindow as Win
+  const frame = await openFrame(viewport, '/gallery.html', pointer === 'coarse')
   await call('emulateMedia', { reducedMotion: motion })
-  const mount = await vi.waitUntil(() => win.mount)
-  // Vitest rewrites every dynamic import its server serves to go through this runner object.
-  Object.assign(win, {
-    __vitest_browser_runner__: { wrapDynamicImport: (go: () => unknown) => go() },
-  })
-  await mount({ story: id })
-  win.focus()
+  await mountStory(frame, id)
+  frame.win.focus()
 
   const settle = (): Promise<void> =>
     raw.evaluate(

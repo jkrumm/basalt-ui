@@ -84,7 +84,7 @@ describe('tabs module', () => {
     expect(queryByText('Beta panel')).toBeNull()
   })
 
-  // Arrow-key focus order is proven in a real browser (tests/layout/ui-disclose.layout.test.ts):
+  // Arrow-key focus order is proven in a real browser (tests/browser/ui-disclose.browser.test.ts):
   // Base UI orders the roving items by their rendered geometry, which happy-dom does not compute.
 
   test('Enter and Space activate the focused tab', () => {

@@ -1,8 +1,6 @@
 /**
  * The `ui-choice` fixture (docs/v3/concepts/primitives-distribution.md section 4, rows 7-9): the
- * radio group and the switch on their own markup, no shell and no provider. It is the entry the
- * `ui-choice` layout test bundles; the harness is told to "mount" it by a no-op
- * `window.basaltMountFixture`, since the page renders itself on load.
+ * radio group and the switch on their own markup, no shell and no provider. It is the entry the browser tier's `ui-choice` story imports; the page renders itself on load.
  *
  * Probes, each in a `data-testid` box:
  * - `uc-plan`: a three-option group, `b` selected, labelled by wrapping `<label>`s;

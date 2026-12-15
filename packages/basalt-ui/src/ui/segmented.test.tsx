@@ -94,7 +94,7 @@ describe('segmented module', () => {
   })
 
   test('focus that an arrow key moves becomes the selection; focus from Tab does not', () => {
-    // happy-dom does not move focus on an arrow key; the real keys run in ui-range.layout.test.ts.
+    // happy-dom does not move focus on an arrow key; the real keys run in tests/browser/ui-range.browser.test.ts.
     const seen: string[] = []
     const { container, getByText } = render(<Controlled onChange={(v) => seen.push(v)} />)
     const group = container.querySelector('[role="group"]')!

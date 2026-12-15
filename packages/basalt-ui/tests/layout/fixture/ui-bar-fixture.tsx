@@ -1,8 +1,7 @@
 /**
  * The `ui-bar` fixture (docs/v3/concepts/primitives-distribution.md section 4, rows 33, 34, 36):
  * the toolbar, num and virtual-list primitives on their own markup, no shell and no provider, the
- * page set to `de-DE` by an `IntlScope`. It is the entry the `ui-bar` layout test bundles; the
- * harness is told to "mount" it by a no-op `window.basaltMountFixture`.
+ * page set to `de-DE` by an `IntlScope`. It is the entry the browser tier's `ui-bar` story imports; the page renders itself on load.
  *
  * Probes, each carrying a `data-testid`:
  * - `ui-bar-toolbar`: a Button, a group of two, a Select trigger, a Segmented and a last Button;

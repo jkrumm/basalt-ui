@@ -1,8 +1,7 @@
 /**
  * The `ui-select` fixture (docs/v3/concepts/primitives-distribution.md section 4, rows 5-6): the
  * select, native select, combobox, multi combobox and autocomplete on their own markup, no shell
- * and no provider. It is the entry the `ui-select` layout test bundles; the harness is told to
- * "mount" it by a no-op `window.basaltMountFixture`, since the page renders itself on load.
+ * and no provider. It is the entry the browser tier's `ui-select` story imports; the page renders itself on load.
  *
  * Probes, each in a `data-testid` box:
  * - `us-select`: a 60-option `Select` (taller than any phone viewport), `w-40`;
