@@ -112,6 +112,24 @@ describe('MailList', () => {
     expect(screen.getByRole('button', { name: 'Karim Haddad, Revised lead time' })).toBeTruthy()
   })
 
+  test('strong sets the heavier weight with no dot and no unread name', () => {
+    const items = ITEMS.map((i) => (i.id === 'm2' ? { ...i, strong: true } : i))
+    render(<Harness items={items} />)
+    const strong = screen
+      .getByRole('button', { name: 'Karim Haddad, Revised lead time' })
+      .closest('[data-slot="mail-row"]')
+    expect(strong?.hasAttribute('data-unread')).toBe(false)
+    expect(strong?.querySelector('[data-slot="mail-unread"]')).toBeNull()
+    expect(strong?.querySelector('[data-slot="mail-sender"]')?.className).toContain('font-medium')
+    expect(strong?.querySelector('[data-slot="mail-subject"]')?.className).toContain('font-medium')
+    const plain = screen
+      .getByRole('button', { name: 'Ines Vogel, Invoice 7781' })
+      .closest('[data-slot="mail-row"]')
+    expect(plain?.querySelector('[data-slot="mail-subject"]')?.className).toContain(
+      'text-foreground/80',
+    )
+  })
+
   test('opens a row on click and marks the open one current', () => {
     const onActive = mock((id: string) => id)
     render(<Harness onActiveChange={onActive} active="m2" />)
