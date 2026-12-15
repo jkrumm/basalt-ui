@@ -205,6 +205,13 @@ export type KanbanCardProps<C extends string> = {
   chips?: readonly [CardChip?, CardChip?, CardChip?, CardChip?]
   reason?: { icon?: IconComponent; text: string }
   status?: Verdict
+  /**
+   * The card's one primary action (Complete, Start): an icon button at the card's leading edge, drawn
+   * on hover and focus and always under a coarse pointer, named by a tooltip of its `label`. It is
+   * one click where `menu` is two, and the menu leaves an entry with its `id` out. A link action
+   * (`href`) draws an anchor. Without an `icon` it draws a check.
+   */
+  primary?: Action
   /** Entries after the move rows the card always offers, so one entry is enough. */
   menu?: readonly Action[]
   /**
