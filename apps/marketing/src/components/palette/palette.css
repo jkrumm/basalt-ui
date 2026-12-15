@@ -145,7 +145,8 @@
   }
 }
 
-/* The candidates rebind the input border inside their card only, so the owner sees each on the same form. */
+/* The candidates rebind the input border inside their card only, so the owner sees each on the same form. Their
+   names and notes are candidates.json's; the strengths live here alone. */
 .pal-input[data-id="soft"] {
   /* stylelint-disable-next-line property-disallowed-list -- design session 2026-12-15, lab route: an input border candidate for the owner to pick, scoped to its card */
   --basalt-input: color-mix(in srgb, var(--basalt-ink) 30%, transparent);

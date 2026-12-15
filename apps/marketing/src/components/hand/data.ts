@@ -197,7 +197,7 @@ export const UPTIME: readonly number[] = Array.from({ length: 60 }, (_, d) =>
   d === 21 ? 98.9 : d === 47 ? 99.4 : Math.round((99.92 + rand() * 0.08) * 100) / 100,
 );
 
-/** Net revenue retention and monthly churn, as the hero, the wipe and its clean card print them. */
+/** A payment the hero's feed lands: who paid, on which plan, and what it adds to monthly revenue. */
 export type Payment = {
   account: string;
   plan: Plan;
@@ -261,4 +261,5 @@ export const PAYMENTS: readonly Payment[] = [
   },
 ];
 
+/** Net revenue retention and monthly churn, as the hero and the guided session print them. */
 export const RATES = { retention: "118%", churn: "1.9%" } as const;

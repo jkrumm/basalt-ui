@@ -17,7 +17,7 @@ export const HERO = {
   description:
     "Dashboards, docs and landing pages in one design language. Your agent builds them. Skills, rules and lint keep them rock solid.",
   prompt:
-    "Let's build something together with basalt-ui (basalt-ui.com). Before you write code, ask me what I want to make: an app, a docs site or a landing page, who it is for and what it should show. Then set it up with bunx basalt-ui init, read the skills it installs and build it with me, one page at a time.",
+    "Let's build something together with basalt-ui (basalt-ui.com). Before you write code, ask me what I want to make: an app, a docs site or a landing page, who it is for and what it should show. Then run `bun add basalt-ui` and `./node_modules/.bin/basalt-ui init --profile app --root src` (`--profile site` for a docs or landing site; never through bunx), do what init prints until `./node_modules/.bin/basalt-ui doctor` passes, and build it with me one page at a time.",
   promptLabel: "The agent prompt",
   copy: "Copy the agent prompt",
   copied: "Copied",
