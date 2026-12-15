@@ -1,0 +1,495 @@
+/*
+ * /lab/hand, the design session's landing page (2026-12-15). Inlined by that page only (?raw), so no other page
+ * pays for it. Colour is a palette token or a color-mix of two; space is the basalt step; motion is the basalt scale.
+ * Every animation sits inside prefers-reduced-motion: no-preference and an @supports, and the finished state is the
+ * resting style: a still page is the whole page.
+ */
+
+@property --hand-wipe {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+.hand-page {
+  container-type: inline-size;
+  overflow-x: clip;
+}
+
+.hand-frame {
+  inline-size: 100%;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding-inline: calc(var(--basalt-space) * 5);
+}
+
+/* ── hero ─────────────────────────────────────────────────────────────────────────────────────── */
+
+.hand-hero {
+  position: relative;
+  isolation: isolate;
+  padding-block-start: calc(var(--basalt-space) * 20);
+}
+
+.hand-glow {
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 46rem;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(var(--basalt-ink) 40%, transparent);
+}
+
+.hand-hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 6);
+  text-align: center;
+}
+
+.hand-hero-text h1 {
+  margin: 0;
+  max-inline-size: 16ch;
+  font-family: var(--basalt-font-head);
+  font-weight: var(--basalt-weight-strong);
+  text-wrap: balance;
+  word-spacing: 0.08em;
+  color: var(--basalt-ink);
+}
+
+.hand-sub {
+  margin: 0;
+  max-inline-size: 38rem;
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+  color: var(--basalt-ink-muted);
+  text-wrap: balance;
+}
+
+.hand-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 3);
+  inline-size: 100%;
+  max-inline-size: 40rem;
+}
+
+.hand-note {
+  margin: 0;
+  font-size: var(--basalt-text-sm);
+  color: var(--basalt-ink-muted);
+}
+
+.hand-shot {
+  position: relative;
+  margin-block-start: calc(var(--basalt-space) * 16);
+}
+
+.hand-shot-box {
+  block-size: 40rem;
+  overflow: clip;
+}
+
+/* ── sections ─────────────────────────────────────────────────────────────────────────────────── */
+
+.hand-section {
+  padding-block: calc(var(--basalt-space) * 28);
+}
+
+.hand-head {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 4);
+  max-inline-size: 44rem;
+  margin-block-end: calc(var(--basalt-space) * 12);
+}
+
+.hand-head[data-center] {
+  align-items: center;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.hand-head h2 {
+  margin: 0;
+  font-family: var(--basalt-font-head);
+  font-weight: var(--basalt-weight-strong);
+  color: var(--basalt-ink);
+  text-wrap: balance;
+}
+
+.hand-head p {
+  margin: 0;
+  font-size: var(--basalt-text-lg);
+  line-height: var(--basalt-text-lg-lh);
+  color: var(--basalt-ink-muted);
+  text-wrap: balance;
+}
+
+.hand-panel {
+  padding: calc(var(--basalt-space) * 4);
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-surface);
+}
+
+/* ── guided: the wipe ─────────────────────────────────────────────────────────────────────────── */
+
+.hand-guided-stick {
+  display: flex;
+  flex-direction: column;
+}
+
+.hand-wipe {
+  position: relative;
+  display: grid;
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  overflow: clip;
+  background: var(--basalt-canvas);
+}
+
+.hand-wipe > div {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+.hand-wipe-before {
+  position: relative;
+}
+
+.hand-wipe-after {
+  clip-path: inset(0 0 0 var(--hand-wipe));
+  background: var(--basalt-canvas);
+}
+
+.hand-wipe-line {
+  display: none;
+}
+
+.hand-slop {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 4);
+  padding: calc(var(--basalt-space) * 6);
+}
+
+/* The unguided exhibit paints what the stylesheet law refuses, on purpose: its eyebrow, gradient text, chart colours as
+   ground, off-scale radii. Waived as one block (design session 2026-12-15, lab route). */
+/* stylelint-disable declaration-property-value-disallowed-list, declaration-property-value-allowed-list -- design session 2026-12-15, lab route: the exhibit shows the refused styles */
+.hand-slop {
+  text-align: center;
+}
+
+.hand-slop-eyebrow {
+  margin: 0;
+  font-size: var(--basalt-text-xs);
+  font-weight: var(--basalt-weight-strong);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--basalt-chart-4);
+}
+
+.hand-slop-title {
+  margin: 0;
+  font-size: var(--basalt-text-display);
+  line-height: var(--basalt-text-display-lh);
+  font-weight: 800;
+  background: linear-gradient(
+    90deg,
+    var(--basalt-chart-4),
+    var(--basalt-chart-5),
+    var(--basalt-chart-1)
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+.hand-slop-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--basalt-space) * 5);
+}
+
+.hand-slop-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 1);
+  padding: calc(var(--basalt-space) * 5) calc(var(--basalt-space) * 2);
+  border-radius: calc(var(--basalt-space) * 6);
+  box-shadow: var(--basalt-shadow-overlay);
+  color: var(--basalt-on-brand);
+  background: linear-gradient(135deg, var(--basalt-chart-4), var(--basalt-chart-5));
+
+  &[data-hue="2"] {
+    background: linear-gradient(135deg, var(--basalt-chart-2), var(--basalt-chart-4));
+  }
+  &[data-hue="3"] {
+    background: linear-gradient(135deg, var(--basalt-chart-5), var(--basalt-chart-3));
+  }
+  & span {
+    font-size: var(--basalt-text-display);
+  }
+  & b {
+    font-size: var(--basalt-text-lg);
+  }
+  & small {
+    font-size: var(--basalt-text-xs);
+    text-transform: uppercase;
+  }
+}
+
+.hand-slop-table {
+  display: flex;
+  flex-direction: column;
+  border-radius: calc(var(--basalt-space) * 3);
+  overflow: clip;
+  font-size: var(--basalt-text-sm);
+
+  & div {
+    display: flex;
+    justify-content: space-around;
+    padding: calc(var(--basalt-space) * 2.5);
+    background: color-mix(in srgb, var(--basalt-chart-4) 10%, var(--basalt-canvas));
+  }
+  & div:nth-child(odd) {
+    background: color-mix(in srgb, var(--basalt-chart-4) 22%, var(--basalt-canvas));
+  }
+}
+
+/* stylelint-enable declaration-property-value-disallowed-list, declaration-property-value-allowed-list */
+
+.hand-pins {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+
+  & li {
+    position: absolute;
+  }
+  & [data-pin="0"] {
+    inset-block-start: 14%;
+    inset-inline-end: 6%;
+  }
+  & [data-pin="1"] {
+    inset-block-start: 5%;
+    inset-inline-start: 6%;
+  }
+  & [data-pin="2"] {
+    inset-block-start: 44%;
+    inset-inline-start: 4%;
+  }
+  & [data-pin="3"] {
+    inset-block-end: 12%;
+    inset-inline-end: 5%;
+  }
+}
+
+.hand-pillars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 8);
+  margin-block-start: calc(var(--basalt-space) * 12);
+}
+
+.hand-pillar {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 2);
+  padding-block-start: calc(var(--basalt-space) * 4);
+  border-block-start: 1px solid var(--basalt-hairline);
+
+  & h3 {
+    margin: 0;
+    font-size: var(--basalt-text-md);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+  & p {
+    margin: 0;
+    color: var(--basalt-ink-muted);
+  }
+}
+
+@container (width >= 48rem) {
+  .hand-pillars {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ── products ─────────────────────────────────────────────────────────────────────────────────── */
+
+.hand-apps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--basalt-space) * 6);
+}
+
+.hand-app-card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 4);
+  color: inherit;
+  text-decoration: none;
+
+  & h3 {
+    margin: 0;
+    font-size: var(--basalt-text-md);
+    font-weight: var(--basalt-weight-strong);
+    color: var(--basalt-ink);
+  }
+  & p {
+    margin: 0;
+    font-size: var(--basalt-text-sm);
+    color: var(--basalt-ink-muted);
+  }
+}
+
+.hand-app-crop {
+  aspect-ratio: 16 / 11;
+  overflow: clip;
+
+  & img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+}
+
+@container (width >= 48rem) {
+  .hand-apps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ── close ────────────────────────────────────────────────────────────────────────────────────── */
+
+.hand-close {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--basalt-space) * 6);
+  padding-block: calc(var(--basalt-space) * 28) calc(var(--basalt-space) * 32);
+  text-align: center;
+}
+
+.hand-mark {
+  inline-size: calc(var(--basalt-space) * 20);
+  block-size: calc(var(--basalt-space) * 20);
+}
+
+/* ── motion ───────────────────────────────────────────────────────────────────────────────────── */
+
+@keyframes hand-rise {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--basalt-space) * 6);
+  }
+}
+
+@keyframes hand-window {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--basalt-space) * 16);
+    scale: 0.97;
+  }
+}
+
+@keyframes hand-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes hand-wipe {
+  0%,
+  12% {
+    --hand-wipe: 100%;
+  }
+  88%,
+  100% {
+    --hand-wipe: 0%;
+  }
+}
+
+@keyframes hand-pin {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hand-hero-text > * {
+    animation: hand-rise var(--basalt-dur-slow) var(--basalt-ease-enter) both;
+    animation-delay: calc(sibling-index() * var(--basalt-stagger) * 3);
+  }
+  .hand-shot {
+    animation: hand-window calc(var(--basalt-dur-slow) * 2) var(--basalt-ease-enter)
+      var(--basalt-dur-base) both;
+  }
+  .hand-draw {
+    animation: hand-draw calc(var(--basalt-dur-slow) * 3) var(--basalt-ease)
+      calc(var(--basalt-dur-slow) * 2) both;
+  }
+  .hand-pins li {
+    animation: hand-pin var(--basalt-dur-base) var(--basalt-spring) both;
+    animation-delay: calc(var(--i) * var(--basalt-dur-fast) + var(--basalt-dur-base));
+  }
+
+  @supports (animation-timeline: view()) {
+    .hand-guided-track {
+      block-size: 240vh;
+      view-timeline: --hand-guided block;
+    }
+    .hand-guided-stick {
+      position: sticky;
+      inset-block-start: calc(var(--basalt-space) * 20);
+    }
+    .hand-wipe {
+      /* stylelint-disable-next-line declaration-property-value-disallowed-list -- design session 2026-12-15, lab route: a scroll-driven animation needs linear timing, which the motion law refuses */
+      animation: hand-wipe linear both;
+      animation-timeline: --hand-guided;
+      animation-range: contain 0% contain 100%;
+    }
+    .hand-wipe-line {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: var(--hand-wipe);
+      display: flex;
+      align-items: flex-start;
+      gap: calc(var(--basalt-space) * 4);
+      translate: -50% 0;
+      pointer-events: none;
+    }
+    .hand-wipe-line::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 50%;
+      inline-size: 2px;
+      background: var(--basalt-ink);
+    }
+    .hand-wipe-line span {
+      margin-block-start: calc(var(--basalt-space) * 3);
+      padding: calc(var(--basalt-space) * 1) calc(var(--basalt-space) * 2.5);
+      border-radius: var(--basalt-radius-chip);
+      background: var(--basalt-surface);
+      border: 1px solid var(--basalt-hairline);
+      font-size: var(--basalt-text-xs);
+      font-weight: var(--basalt-weight-medium);
+      white-space: nowrap;
+      color: var(--basalt-ink);
+    }
+    .hand-wipe-line span:last-child {
+      color: var(--basalt-brand);
+    }
+  }
+}

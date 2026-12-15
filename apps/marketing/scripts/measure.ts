@@ -34,6 +34,7 @@ const SCRIPTED = [
   /^\/lab\/before\//,
   /^\/lab\/a\//,
   /^\/lab\/c\//,
+  /^\/lab\/hand\//,
   /^\/404\//,
   /^\/charts\//,
 ];
