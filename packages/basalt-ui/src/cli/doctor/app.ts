@@ -87,17 +87,23 @@ function siteFindings(ctx: Ctx, roots: readonly string[]): string[] {
 
 /**
  * A site's sitemap.xml and robots.txt are basalt's only with the deployed address, `@astrojs/sitemap` and
- * `crawl` (`basaltAstro()` writes both from them): each one missing is a finding with its fix.
+ * `crawl` (`basaltAstro()` writes both): each one missing is a finding. Comments do not count.
  */
 function seoFindings(c: Source): string[] {
+  const code = codeOf(c.text)
+  const args = /\bbasaltAstro\s*\(((?:[^()]|\([^()]*\))*)\)/.exec(code)?.[1] ?? ''
   const out: string[] = []
-  if (!hasSiteUrl(c.text)) out.push(`site: ${c.file} sets no site: set the deployed URL`)
-  if (!/\b(?:sitemap|starlight)\s*\(/.test(c.text))
+  if (!hasSiteUrl(code)) out.push(`site: ${c.file} sets no site: set the deployed URL`)
+  if (!/\b(?:sitemap|starlight)\s*\(/.test(code))
     out.push(`site: ${c.file} adds no @astrojs/sitemap: install it, add sitemap()`)
-  if (!/\bbasaltAstro\s*\(\s*\{[\s\S]*?\bcrawl\s*:(?!\s*undefined\b)/.test(c.text))
+  if (!/\bcrawl\s*:(?!\s*undefined\b)/.test(args))
     out.push(`site: ${c.file} sets no crawl: add crawl: {} to basaltAstro() for robots.txt`)
   return out
 }
+
+/** The config with its comments blanked. */
+const codeOf = (text: string): string =>
+  text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/[^\n]*/g, '$1')
 
 const SHEET = 'node_modules/basalt-ui/dist/css/static.css'
 const ROOT_PAINT = /:where\(:root\)\s*\{\s*background-color:\s*var\(--basalt-canvas\)/
