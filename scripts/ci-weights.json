@@ -120,6 +120,7 @@
     "apps/marketing/scripts/components.test.ts": 0.1,
     "apps/marketing/scripts/events.test.ts": 0.1,
     "apps/marketing/scripts/head.test.ts": 0.1,
+    "apps/marketing/scripts/header.test.ts": 0.1,
     "apps/marketing/scripts/proof.test.ts": 0.1,
     "apps/marketing/scripts/site-budgets.test.ts": 0.1,
     "apps/playground-astro/scripts/matrix.test.ts": 0.1,
