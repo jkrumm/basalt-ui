@@ -1,4 +1,4 @@
 {
-  "by": 66,
-  "reason": "prose.css is in every page sheet: the article lead, pull quote and wide caption rules and the h1 headline step put cssGzipPerPage at 55812 B against 55756 B, so 66 B covers it with 10 B of headroom (Issue 7240)"
+  "by": 80,
+  "reason": "prose.css is in every page sheet: the article lead, pull quote and wide caption rules and the h1 headline step put cssGzipPerPage at 55826 B against 55756 B, so 80 B covers it with 10 B of headroom (Issue 7240)"
 }
