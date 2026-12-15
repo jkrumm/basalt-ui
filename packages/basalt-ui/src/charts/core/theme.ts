@@ -26,6 +26,8 @@ export const CV = {
   crosshair: 'var(--basalt-crosshair)',
   line: 'var(--basalt-line)',
   brand: 'var(--basalt-brand)',
+  /** A lone series with no color of its own: the muted ink, as a `Sparkline` draws its line. */
+  seriesNeutral: 'var(--basalt-ink-muted)',
   /** The surface a chart sits on: a card's. A halo, a marker ring and a ghost baseline mix with it. */
   surface: 'var(--basalt-card-face)',
   inset: 'var(--basalt-inset)',

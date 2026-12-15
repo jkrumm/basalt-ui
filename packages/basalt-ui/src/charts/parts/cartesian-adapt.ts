@@ -62,9 +62,29 @@ const TONE_INK: Record<Tone, string> = {
 
 export const toneInk = (tone: Tone): string => TONE_INK[tone]
 
-/** The flat series the compiler, legend and tooltip read. */
-export function toEngineSeries<D>(s: Series<D>): ChartSeries<D> {
-  const color = cssColor(s.color)
+/** The categorical steps of the token sheet, for a chart of several series that left a color out. */
+const CATEGORICAL = [1, 2, 3, 4, 5].map((n) => `var(--basalt-chart-${n})`)
+
+/**
+ * The ink of each series that gave no color: neutral when the chart has one series of its own (an
+ * overlay or a reference draws beside it), else the next categorical step in the order they come.
+ */
+export function inksOf<D>(series: readonly Series<D>[]): readonly (string | undefined)[] {
+  const own = series.filter((s) => s.role !== 'overlay' && s.role !== 'reference').length
+  let next = 0
+  return series.map((s) => {
+    if (s.color !== undefined) return undefined
+    if (own <= 1) return CV.seriesNeutral
+    return CATEGORICAL[next++ % CATEGORICAL.length]
+  })
+}
+
+/** The flat series the compiler, legend and tooltip read. `fallback` is the ink of a series with no color. */
+export function toEngineSeries<D>(
+  s: Series<D>,
+  fallback: string = CV.seriesNeutral,
+): ChartSeries<D> {
+  const color = s.color === undefined ? fallback : cssColor(s.color)
   const base: ChartSeries<D> = {
     key: s.key,
     label: s.label,
@@ -324,7 +344,7 @@ export function toEngineSpec<D>(
   return {
     data: props.data,
     x: x.value,
-    series: series.map(toEngineSeries),
+    series: series.map((s, i) => toEngineSeries(s, inksOf(series)[i])),
     ...(engineY !== undefined && { y: engineY }),
     // A right-axis series needs the chart's second axis, configured by `y2` or by default.
     ...(series.some((s) => s.axis === 'right') && { y2: toEngineY<D>(props.y2) ?? {} }),
