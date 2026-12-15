@@ -41,7 +41,7 @@ export const SMOKE: readonly string[] = [
   'shell-invariants',
   'base-border',
   'shot-hit-overlay',
-  'kit-expr14-stat-card',
+  'kit-expr14-chip',
 ]
 
 /** `src/` folders no page renders: the CLI, the linter and the guard registry. (`testing` is NOT one: the layout suite imports it.) */
