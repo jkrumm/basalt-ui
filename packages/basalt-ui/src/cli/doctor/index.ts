@@ -13,7 +13,7 @@ import { findBasaltInstall, noteRelocation, packageRoot, resolveProjectDir } fro
 import { findManifestAbove } from '../install-root'
 import { isSiteManifest, MANIFEST_PATH, readManifest } from '../manifest'
 import { renameRefs, siblingOf } from '../sync/sibling'
-import { appChecks, siteUrlNotice } from './app'
+import { appChecks } from './app'
 import { guardChecks } from './guards'
 import { hookChecks } from './hook'
 import { installChecks } from './install'
@@ -106,8 +106,6 @@ export async function doctor(
   for (const line of designLoopLines(ctx.root, Object.keys(ctx.manifest?.roots ?? {}), {}, site)) {
     console.log(sibling === null ? line : renameRefs(line, sibling.prefix, ['basalt-design']))
   }
-  const siteUrl = siteUrlNotice(ctx)
-  if (siteUrl !== null) console.log(`  → ${siteUrl}`)
   // Warnings only: prose drifts legitimately, so a version mention never changes the verdict.
   for (const notice of versionNotices(ctx)) console.log(`  ⚠ ${notice}`)
 
