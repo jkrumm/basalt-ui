@@ -6,9 +6,9 @@
       "source": "docs/landing/rubric.md calibration"
     },
     {
-      "slug": "ui-shadcn-com",
-      "url": "https://ui.shadcn.com/",
-      "source": "docs/landing/rubric.md calibration"
+      "slug": "attio-com",
+      "url": "https://attio.com/",
+      "source": "docs/landing/CONCEPT.md:11 first-screen competitor, replaces ui-shadcn-com 2026-12-15"
     },
     {
       "slug": "vercel-com",
@@ -26,9 +26,9 @@
       "source": "docs/landing/CONCEPT.md:71 measurement"
     },
     {
-      "slug": "fal-ai",
-      "url": "https://fal.ai/",
-      "source": "land-book.com or landdding.com, 2026-12-14"
+      "slug": "posthog-com",
+      "url": "https://posthog.com/",
+      "source": "dev-tool landing, replaces fal-ai 2026-12-15 (no prose on its landing route)"
     },
     {
       "slug": "inferact-ai",
