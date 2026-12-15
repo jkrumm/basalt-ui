@@ -2149,6 +2149,10 @@ msgstr "Usar los valores predeterminados"
 msgid "Saving"
 msgstr "Guardando"
 
+#: src/demo/start/company.tsx
+msgid "{number} received from {supplier}"
+msgstr "{number} recibido de {supplier}"
+
 #: src/routes/overview.tsx
 msgid "Errors"
 msgstr "Errores"

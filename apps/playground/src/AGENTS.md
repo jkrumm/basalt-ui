@@ -16,7 +16,7 @@ for:
 
 `src/routes/kit/reach/` holds the ten ReUI references rebuilt from public exports (`docs/v3/verdicts/reach-references.md`), linked from the landing with no nav entry; a `reach-fix-*` row that changes a part they work around updates its page.
 
-The start page is the demo company at a glance (`src/demo/start/`): it shows the kit working, it does not list the stops, which the rail does.
+The start page is the demo company at a glance (`src/demo/start/`): it shows the kit working, it does not list the stops, which the rail does. It is live: `queries/start.ts` is a ticker `liveQuery` over `demo/start/live.ts`, which receives the open order due soonest every few seconds and starts over after a few, so a test that reads its figures reads the first frame.
 
 The folded pages (the kit, the reference pages and the form pages) have no nav entry: they are reached by URL.
 
