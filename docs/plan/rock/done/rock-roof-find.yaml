@@ -1,10 +1,12 @@
 title: 'basalt-ui.com has search in the header on every docs, guide and article page: a visible button and Cmd-K, results filtered by docs, guides or articles'
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: basalt-ui
 prio: 40
 after: [rock-roof-search-b, rock-roof-move, rock-roof-move-b]
 needs: [rock-roof-search-b, rock-roof-move, rock-roof-move-b]
+issue: 7246
+outcome: done
 facts:
   why: |-
     Starlight's search left with Starlight (row rock-roof-move), so the docs have none today, and the guides and articles never had one. The owner, 2026-12-14: search is a basalt-ui part used on one roof, "docs, guides, articles; filters by type". basalt-ui.com is its first user, the way FPP's site is the proof for the landing parts.
