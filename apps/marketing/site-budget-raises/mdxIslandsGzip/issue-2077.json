@@ -1,0 +1,4 @@
+{
+  "by": 6400,
+  "reason": "The /lab/hand islands (design session, PR 2077) regroup the chunks Vite shares between islands, so this page's island closure grows though its own code is unchanged."
+}
