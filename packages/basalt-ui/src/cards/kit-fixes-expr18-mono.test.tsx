@@ -1,7 +1,7 @@
 /**
  * Expression cycle 18 (`v3-expr-18-contract`, n87 .8 and n90 .27): a time or an id in a `StatRow` value
  * or a `PageSummary` fact sets `mono`, the slots the rule "a time or an id sets mono" could not reach.
- * The face itself is measured by `tests/layout/kit-expr18-meters.layout.test.ts`; here the markup.
+ * The face itself is measured by `tests/browser/kit-expr18-meters.browser.test.ts`; here the markup.
  */
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'

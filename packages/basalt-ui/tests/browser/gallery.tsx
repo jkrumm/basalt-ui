@@ -9,6 +9,14 @@ import type { FixtureSpec } from '../layout/fixture/spec'
 
 const root = document.getElementById('root')!
 
+/** A kit page as its layout document was built: the Tailwind entry, the table tier sheet, then the fixture. */
+const tiered =
+  (sheet: () => Promise<unknown>, fixture: () => Promise<unknown>) => async (): Promise<void> => {
+    await sheet()
+    await import('../../src/table/table.css')
+    await fixture()
+  }
+
 const STORIES: Record<string, (props: Record<string, unknown>) => Promise<void>> = {
   'ui-avatar': async () => {
     await import('../layout/fixture/ui-avatar.css')
@@ -236,6 +244,244 @@ const STORIES: Record<string, (props: Record<string, unknown>) => Promise<void>>
     await import('../../src/table/table.css')
     await import('../layout/fixture/kit-expr14-stat-card-fixture')
   },
+  'kit-c14-columns': tiered(
+    () => import('../layout/fixture/kit-c14.css'),
+    () => import('../layout/fixture/kit-c14-columns-fixture'),
+  ),
+  'kit-c14-panes': tiered(
+    () => import('../layout/fixture/kit-c14.css'),
+    () => import('../layout/fixture/kit-c14-panes-fixture'),
+  ),
+  'kit-c14-row': tiered(
+    () => import('../layout/fixture/kit-c14.css'),
+    () => import('../layout/fixture/kit-c14-row-fixture'),
+  ),
+  'kit-expr12-focus': tiered(
+    () => import('../layout/fixture/kit-expr12.css'),
+    () => import('../layout/fixture/kit-expr12-focus-fixture'),
+  ),
+  'kit-expr12-frame': tiered(
+    () => import('../layout/fixture/kit-expr12.css'),
+    () => import('../layout/fixture/kit-expr12-frame-fixture'),
+  ),
+  'kit-expr12-panel': tiered(
+    () => import('../layout/fixture/kit-expr12.css'),
+    () => import('../layout/fixture/kit-expr12-panel-fixture'),
+  ),
+  'kit-expr12-rules': tiered(
+    () => import('../layout/fixture/kit-expr12.css'),
+    () => import('../layout/fixture/kit-expr12-rules-fixture'),
+  ),
+  'kit-expr13-captions': tiered(
+    () => import('../layout/fixture/kit-expr13.css'),
+    () => import('../layout/fixture/kit-expr13-captions-fixture'),
+  ),
+  'kit-expr13-carets': tiered(
+    () => import('../layout/fixture/kit-expr13.css'),
+    () => import('../layout/fixture/kit-expr13-carets-fixture'),
+  ),
+  'kit-expr13-endlabels': tiered(
+    () => import('../layout/fixture/kit-expr13.css'),
+    () => import('../layout/fixture/kit-expr13-endlabels-fixture'),
+  ),
+  'kit-expr13-gap': tiered(
+    () => import('../layout/fixture/kit-expr13.css'),
+    () => import('../layout/fixture/kit-expr13-gap-fixture'),
+  ),
+  'kit-expr13-half-table': tiered(
+    () => import('../layout/fixture/kit-expr13.css'),
+    () => import('../layout/fixture/kit-expr13-half-table-fixture'),
+  ),
+  'kit-expr13-heatmap': tiered(
+    () => import('../layout/fixture/kit-expr13.css'),
+    () => import('../layout/fixture/kit-expr13-heatmap-fixture'),
+  ),
+  'kit-expr13-hold': tiered(
+    () => import('../layout/fixture/kit-expr13.css'),
+    () => import('../layout/fixture/kit-expr13-hold-fixture'),
+  ),
+  'kit-expr13-interval-legend': tiered(
+    () => import('../layout/fixture/kit-expr13.css'),
+    () => import('../layout/fixture/kit-expr13-interval-legend-fixture'),
+  ),
+  'kit-expr13-panel': tiered(
+    () => import('../layout/fixture/kit-expr13.css'),
+    () => import('../layout/fixture/kit-expr13-panel-fixture'),
+  ),
+  'kit-expr13-phone': tiered(
+    () => import('../layout/fixture/kit-expr13.css'),
+    () => import('../layout/fixture/kit-expr13-phone-fixture'),
+  ),
+  'kit-expr13-real': tiered(
+    () => import('../layout/fixture/kit-expr13.css'),
+    () => import('../layout/fixture/kit-expr13-real-fixture'),
+  ),
+  'kit-expr14-focus-phone': tiered(
+    () => import('../layout/fixture/kit-expr14.css'),
+    () => import('../layout/fixture/kit-expr14-focus-phone-fixture'),
+  ),
+  'kit-expr14-panel': tiered(
+    () => import('../layout/fixture/kit-expr14.css'),
+    () => import('../layout/fixture/kit-expr14-panel-fixture'),
+  ),
+  'kit-expr14-phone': tiered(
+    () => import('../layout/fixture/kit-expr14.css'),
+    () => import('../layout/fixture/kit-expr14-phone-fixture'),
+  ),
+  'kit-expr15-chart': tiered(
+    () => import('../layout/fixture/kit-expr15.css'),
+    () => import('../layout/fixture/kit-expr15-chart-fixture'),
+  ),
+  'kit-expr15-empty': tiered(
+    () => import('../layout/fixture/kit-expr15.css'),
+    () => import('../layout/fixture/kit-expr15-empty-fixture'),
+  ),
+  'kit-expr15-fillshrink': tiered(
+    () => import('../layout/fixture/kit-expr15.css'),
+    () => import('../layout/fixture/kit-expr15-fillshrink-fixture'),
+  ),
+  'kit-expr15-labels': tiered(
+    () => import('../layout/fixture/kit-expr15.css'),
+    () => import('../layout/fixture/kit-expr15-labels-fixture'),
+  ),
+  'kit-expr15-stretch': tiered(
+    () => import('../layout/fixture/kit-expr15.css'),
+    () => import('../layout/fixture/kit-expr15-stretch-fixture'),
+  ),
+  'kit-expr16f-dim': tiered(
+    () => import('../layout/fixture/kit-expr16f.css'),
+    () => import('../layout/fixture/kit-expr16f-dim-fixture'),
+  ),
+  'kit-expr16f-keys': tiered(
+    () => import('../layout/fixture/kit-expr16f.css'),
+    () => import('../layout/fixture/kit-expr16f-keys-fixture'),
+  ),
+  'kit-expr16f-run': tiered(
+    () => import('../layout/fixture/kit-expr16f.css'),
+    () => import('../layout/fixture/kit-expr16f-run-fixture'),
+  ),
+  'kit-expr16l-ends': tiered(
+    () => import('../layout/fixture/kit-expr16l.css'),
+    () => import('../layout/fixture/kit-expr16l-ends-fixture'),
+  ),
+  'kit-expr16l-labels': tiered(
+    () => import('../layout/fixture/kit-expr16l.css'),
+    () => import('../layout/fixture/kit-expr16l-labels-fixture'),
+  ),
+  'kit-expr17-ids': tiered(
+    () => import('../layout/fixture/kit-expr17.css'),
+    () => import('../layout/fixture/kit-expr17-ids-fixture'),
+  ),
+  'kit-expr17-panel': tiered(
+    () => import('../layout/fixture/kit-expr17.css'),
+    () => import('../layout/fixture/kit-expr17-panel-fixture'),
+  ),
+  'kit-expr17-panes': tiered(
+    () => import('../layout/fixture/kit-expr17.css'),
+    () => import('../layout/fixture/kit-expr17-panes-fixture'),
+  ),
+  'kit-expr18-columns': tiered(
+    () => import('../layout/fixture/kit-expr18.css'),
+    () => import('../layout/fixture/kit-expr18-columns-fixture'),
+  ),
+  'kit-expr18-empty': tiered(
+    () => import('../layout/fixture/kit-expr18.css'),
+    () => import('../layout/fixture/kit-expr18-empty-fixture'),
+  ),
+  'kit-expr18-focus': tiered(
+    () => import('../layout/fixture/kit-expr18.css'),
+    () => import('../layout/fixture/kit-expr18-focus-fixture'),
+  ),
+  'kit-expr18-labels': tiered(
+    () => import('../layout/fixture/kit-expr18.css'),
+    () => import('../layout/fixture/kit-expr18-labels-fixture'),
+  ),
+  'kit-expr18-meters': tiered(
+    () => import('../layout/fixture/kit-expr18.css'),
+    () => import('../layout/fixture/kit-expr18-meters-fixture'),
+  ),
+  'kit-expr18-stretch': tiered(
+    () => import('../layout/fixture/kit-expr18.css'),
+    () => import('../layout/fixture/kit-expr18-stretch-fixture'),
+  ),
+  'kit-expr19-captions': tiered(
+    () => import('../layout/fixture/kit-expr19.css'),
+    () => import('../layout/fixture/kit-expr19-captions-fixture'),
+  ),
+  'kit-expr19-columns': tiered(
+    () => import('../layout/fixture/kit-expr19.css'),
+    () => import('../layout/fixture/kit-expr19-columns-fixture'),
+  ),
+  'kit-expr19-fillloop': tiered(
+    () => import('../layout/fixture/kit-expr19.css'),
+    () => import('../layout/fixture/kit-expr19-fillloop-fixture'),
+  ),
+  'kit-expr19-gaps': tiered(
+    () => import('../layout/fixture/kit-expr19.css'),
+    () => import('../layout/fixture/kit-expr19-gaps-fixture'),
+  ),
+  'kit-expr19-reading': tiered(
+    () => import('../layout/fixture/kit-expr19.css'),
+    () => import('../layout/fixture/kit-expr19-reading-fixture'),
+  ),
+  'kit-expr19-stretch': tiered(
+    () => import('../layout/fixture/kit-expr19.css'),
+    () => import('../layout/fixture/kit-expr19-stretch-fixture'),
+  ),
+  'kit-marks': tiered(
+    () => import('../layout/kit-marks.css'),
+    // @ts-expect-error a .jsx fixture has no declaration
+    () => import('../layout/kit-marks-fixture'),
+  ),
+  'kit-projects': tiered(
+    () => import('../layout/kit-projects.css'),
+    // @ts-expect-error a .jsx fixture has no declaration
+    () => import('../layout/kit-projects-fixture'),
+  ),
+  'kit-n352-table': tiered(
+    () => import('../layout/fixture/kit-n352.css'),
+    () => import('../layout/fixture/kit-n352-table-fixture'),
+  ),
+  'kit-parts-inline': tiered(
+    () => import('../layout/fixture/kit-parts.css'),
+    () => import('../layout/fixture/kit-parts-inline-fixture'),
+  ),
+  'kit-plan-table': tiered(
+    () => import('../layout/fixture/kit-plan.css'),
+    () => import('../layout/fixture/kit-plan-table-fixture'),
+  ),
+  'kit-work-console': tiered(
+    () => import('../layout/fixture/kit-work.css'),
+    () => import('../layout/fixture/kit-work-console-fixture'),
+  ),
+  'kit-expr16-cards-text': tiered(
+    () => import('../layout/fixture/kit-expr16-cards.css'),
+    () => import('../layout/fixture/kit-expr16-cards-text-fixture'),
+  ),
+  'kit-expr16-cards-stretch': tiered(
+    () => import('../layout/fixture/kit-expr16-cards.css'),
+    () => import('../layout/fixture/kit-expr16-cards-stretch-fixture'),
+  ),
+  'kit-expr16-cards-phone': tiered(
+    () => import('../layout/fixture/kit-expr16-cards.css'),
+    () => import('../layout/fixture/kit-expr16-cards-phone-fixture'),
+  ),
+  'kit-expr16-cards-delta': tiered(
+    () => import('../layout/fixture/kit-expr16-cards.css'),
+    () => import('../layout/fixture/kit-expr16-cards-delta-fixture'),
+  ),
+  'kit-expr16t-columns': tiered(
+    () => import('../layout/fixture/kit-expr16t.css'),
+    () => import('../layout/fixture/kit-expr16t-columns-fixture'),
+  ),
+  'kit-expr16t-long': tiered(
+    () => import('../layout/fixture/kit-expr16t.css'),
+    () => import('../layout/fixture/kit-expr16t-long-fixture'),
+  ),
+  'kit-expr16h-heatmap': tiered(
+    () => import('../layout/fixture/kit-expr16h.css'),
+    () => import('../layout/fixture/kit-expr16h-heatmap-fixture'),
+  ),
 }
 
 const mount = async ({
@@ -250,6 +496,7 @@ const mount = async ({
   // The language and title each layout document declared.
   document.documentElement.lang = ['ui-bar', 'ui-range', 'ui-status'].includes(story) ? 'de' : 'en'
   document.title = story === 'ui-disclose' ? 'ui disclose' : story
+  if (typeof props['search'] === 'string') history.replaceState(null, '', props['search'])
   await render(props)
   await Promise.all([...document.fonts].map((face) => face.load()))
 }

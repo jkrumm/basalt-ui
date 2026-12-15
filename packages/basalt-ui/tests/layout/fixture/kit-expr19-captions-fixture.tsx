@@ -1,7 +1,7 @@
 /**
  * Issue 2889 kit fixes: n96's bar cards (a 1 % band across every bucket, a caption wider than the
  * gaps between the bars) and n97's stack (the
- * y hover chip beside the ticks), as their scenarios build them. Read by `kit-expr19-captions.layout.test.ts`.
+ * y hover chip beside the ticks), as their scenarios build them. Read by `kit-expr19-captions.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import { alpha, BASALT } from '../../../src/tokens'
@@ -110,8 +110,6 @@ function Stack() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(
   <main className="flex max-w-[1100px] min-w-0 flex-col gap-6 p-4 text-foreground">

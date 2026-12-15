@@ -2,7 +2,7 @@
  * Expression cycle 14, the chart focus over a phone list (n42 shape, `v3-expr-14-kit-fixes` 7a): one
  * `ChartCard` with a `Lines` chart and a `DataPanel` whose `DataTable` (`phone: 'cards'`, four body rows)
  * holds one event per item, as phone cards. `data-testid="k14-root"` carries `focus.index`. Entry of
- * `kit-expr14-focus-phone.layout.test.ts`.
+ * `kit-expr14-focus-phone.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -121,7 +121,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

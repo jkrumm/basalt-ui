@@ -2,7 +2,7 @@
  * A `height="fill"` Bars in a flex column item that shrinks after mount (Issue 5214): the chart
  * redraws at the item's height. Two columns: one with a definite height, one that is only capped
  * (`max-height`), each with the chart's item (`flex: 1 1 0`, floor 72 px) above a sibling that
- * grows from nothing to 220 px on `window.growSiblings()`. Entry of `kit-expr15-fillshrink.layout.test.ts`.
+ * grows from nothing to 220 px on `window.growSiblings()`. Entry of `kit-expr15-fillshrink.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState } from 'react'
@@ -57,7 +57,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

@@ -2,7 +2,7 @@
  * Expression cycle 16 kit fixes, labels (`v3-expr-16-kit-fixes` 3, 4 and 8): a bar value is kept where its bar has
  * room and the values keep apart (n70, n76), a clamped value is never dropped for a line (n67), a displaced end label
  * on the plot's edge keeps its leader (n74), a dense column of dots swells to a swarm (n72) and an x chip covers no
- * tick label, its own included (n80, n67). The browser half is `kit-expr16l-labels.layout.test.ts`.
+ * tick label, its own included (n80, n67). The browser half is `kit-expr16l-labels.browser.test.ts`.
  */
 import { describe, expect, test } from 'bun:test'
 import type { LabelBox } from './chart-labels'

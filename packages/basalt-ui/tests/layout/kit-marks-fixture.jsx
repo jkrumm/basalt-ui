@@ -31,7 +31,6 @@ const router = createRouter({
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-window.basaltMountFixture = async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(
   <WordsProvider>

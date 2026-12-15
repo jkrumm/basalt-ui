@@ -2,7 +2,7 @@
  * Expression cycle 18, a `phone: 'columns'` table in a DataPanel at 390 (`v3-expr-18-kit-fixes` 9, n91 .33 and .36,
  * probe n86): the table fits its card with its headers whole, and the loading frame ends at the ready rows.
  * `?phase=loading` draws the loading frame. `data-testid` `k18-columns` boxes the panel. Entry of
- * `kit-expr18-columns.layout.test.ts`.
+ * `kit-expr18-columns.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -66,7 +66,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

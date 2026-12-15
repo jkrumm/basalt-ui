@@ -1,7 +1,7 @@
 /**
  * Expression cycle 12 kit fixes, the rule group (`v3-expr-12-kit-fixes` 8): n46's chart, three
  * labelled reference rules and two labelled zones over a month of bars that write their values.
- * Entry of `kit-expr12-rules.layout.test.ts`.
+ * Entry of `kit-expr12-rules.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import { CartesianChart } from '../../../src/charts/parts/cartesian'
@@ -60,8 +60,6 @@ function Probe() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(
   <main className="flex max-w-3xl min-w-0 flex-col gap-6 p-4 text-foreground">

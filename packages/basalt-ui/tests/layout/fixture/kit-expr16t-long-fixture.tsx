@@ -1,6 +1,6 @@
 /**
  * Expression cycle 16 (`v3-expr-16-kit-fixes` 9): a 200-row DataTable in a DataPanel (`e16-long`, n75) and a
- * grouped DataTable in a DataPanel (`e16-grouped`, n80). Entry of `kit-expr16-table.layout.test.ts`.
+ * grouped DataTable in a DataPanel (`e16-grouped`, n80). Entry of `kit-expr16-table.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -103,7 +103,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

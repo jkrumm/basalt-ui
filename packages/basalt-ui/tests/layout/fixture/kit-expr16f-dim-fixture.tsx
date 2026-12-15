@@ -2,7 +2,7 @@
  * Expression cycle 16, the dim on an ink-step bar series (`v3-expr-16-kit-fixes` 6, n75 and n76): one
  * `Bars` series in a grey step of the ink scale with the chart's focus, and one in a chromatic color
  * for comparison. `data-testid="k16f-ink"` and `k16f-hue` box each chart; `k16f-ink-focus` carries
- * `focus.index`. Entry of `kit-expr16f-dim.layout.test.ts`.
+ * `focus.index`. Entry of `kit-expr16f-dim.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -61,7 +61,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

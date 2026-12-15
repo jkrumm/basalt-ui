@@ -1,7 +1,7 @@
 /**
  * Expression cycle 12 kit fixes, the DataPanel group: a half-width table keeps every column that
  * fits (`x12-half`, `x12-over`), a rows body shows every phone card with a loading frame as tall as
- * the loaded one (`x12-bills-ready|loading|error|empty`). Entry of `kit-expr12-panel.layout.test.ts`.
+ * the loaded one (`x12-bills-ready|loading|error|empty`). Entry of `kit-expr12-panel.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import { useCallback, useEffect, useState } from 'react'
@@ -272,7 +272,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

@@ -2,7 +2,7 @@
  * The Console's Work screen reduced to its kit parts: a four-lane read-only board, the Issue table
  * (loaded, loading, failed), a failed stat strip and the table's toolbar. `data-testid` is
  * `"wk-board"`, `"wk-bones"`, `"wk-bar"`, `"wk-table"`, `"wk-loading"`, `"wk-error"`, `"wk-stats"`, `"wk-stats-cell"` and
- * `"wk-toolbar"`. Entry of `kit-work-console.layout.test.ts`.
+ * `"wk-toolbar"`. Entry of `kit-work-console.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import { useEffect } from 'react'
@@ -210,7 +210,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

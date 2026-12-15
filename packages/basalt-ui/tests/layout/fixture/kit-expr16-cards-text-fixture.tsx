@@ -2,7 +2,7 @@
  * Expression cycle 16 cards kit fixes, kit-drawn text at 390 (`v3-expr-16-kit-fixes` 1b, n73 and n78 round 0):
  * a StatGroup of cards whose cells each fail with their own cause, a strip whose cells fail with theirs, and a
  * StatCell whose delta pill and base label are wider than the cell. `data-testid="k16-errors"`,
- * `"k16-strip"` and `"k16-delta"` frame the three. Entry of `kit-expr16-cards-text.layout.test.ts`.
+ * `"k16-strip"` and `"k16-delta"` frame the three. Entry of `kit-expr16-cards-text.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -88,7 +88,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

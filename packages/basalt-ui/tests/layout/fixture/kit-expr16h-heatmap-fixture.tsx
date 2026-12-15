@@ -1,7 +1,7 @@
 /**
  * Expression cycle 16 kit fixes, the Heatmap x ticks (`v3-expr-16-kit-fixes` 2): n77's grid (14 days,
  * every day named in `tickCols`) and n78's (30 days, weekly names) in a card-wide box. Entry of
- * `kit-expr16h-heatmap.layout.test.ts`.
+ * `kit-expr16h-heatmap.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -61,7 +61,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

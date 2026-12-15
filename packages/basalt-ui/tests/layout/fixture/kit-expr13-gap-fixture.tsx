@@ -2,7 +2,7 @@
  * Expression cycle 13 kit fixes, the phone-card focus gap (`v3-expr-13-kit-fixes` 11): one chart focus
  * shared by two DataTable cards (`k13-a` with 16 rows clipped to 4, `k13-b`) and a BarList card
  * (`k13-c`) at 390, a 32 px gap between the cards. `data-focus-index` carries `focus.index`. Entry of
- * `kit-expr13-gap.layout.test.ts`.
+ * `kit-expr13-gap.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -95,7 +95,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

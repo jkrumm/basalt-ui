@@ -4,7 +4,7 @@
  * reason as `cause`, and join one `useChartFocus` through the seam (the list spreads `focus.target`,
  * each `Meter` `focus.item(i)`), read by the card's `sub` (`k18-pairs`, `k18-balance`). n87's and
  * n91's meters print a `caption` (`k18-cells`); n90's held step id is a mono `StatRow` value and
- * n87's last reindex a mono summary fact (`k18-summary`). Entry of `kit-expr18-meters.layout.test.ts`.
+ * n87's last reindex a mono summary fact (`k18-summary`). Entry of `kit-expr18-meters.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -146,7 +146,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

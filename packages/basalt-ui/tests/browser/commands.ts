@@ -4,6 +4,9 @@
  */
 import type { ElementHandle, Frame, Locator, Page } from 'playwright'
 import type { BrowserCommand, BrowserCommandContext } from 'vitest/node'
+import { readScaleInPage } from '../../src/cli/shot/capture'
+import { detectFindings } from '../../src/cli/shot/detect'
+import type { ShotMetrics } from '../../src/cli/shot/types'
 
 export type Step = readonly [method: 'locator' | 'filter' | 'nth' | 'getByText', arg: unknown]
 
@@ -82,6 +85,7 @@ const ops: Ops = {
   locator: (frame, _page, steps: Step[], method: string, source?: string, arg?: unknown) => {
     const at = chain(frame, steps)
     if (method === 'evaluate') return at.evaluate(revive(source!) as never, arg)
+    if (method === 'evaluateAll') return at.evaluateAll(revive(source!) as never, arg)
     return (at as unknown as Record<string, () => Promise<unknown>>)[method]!()
   },
   queryAll: async (frame, _page, selector: string) =>
@@ -90,6 +94,9 @@ const ops: Ops = {
       return handleId
     }),
   handleClick: (_frame, _page, id: number) => handles.get(id)!.click(),
+  // `shot`'s own modules import node, so the two calls a test makes of them run on this side.
+  readScale: (frame) => frame.evaluate(readScaleInPage),
+  detectFindings: async (_frame, _page, metrics: ShotMetrics) => detectFindings(metrics),
   keyboardPress: (_frame, page, key: string) => page.keyboard.press(key),
   keyboardType: (_frame, page, text: string) => page.keyboard.type(text),
   mouseMove: async (frame, page, x: number, y: number, options?: { steps?: number }) => {
@@ -103,6 +110,10 @@ const ops: Ops = {
   mouseDown: (_frame, page) => page.mouse.down(),
   mouseUp: (_frame, page) => page.mouse.up(),
   emulateMedia: (_frame, page, options: object) => page.emulateMedia(options),
+  // The whole story document, not the tester page around it.
+  screenshot: async (frame, _page, options: { path: string }) => {
+    await frame.locator(':root').screenshot({ path: options.path })
+  },
 }
 
 export const story: BrowserCommand<[op: string, ...args: unknown[]]> = async (

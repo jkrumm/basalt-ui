@@ -2,7 +2,7 @@
  * Expression cycle 16 cards kit fixes, a delta pill in a table cell (`v3-expr-16-kit-fixes` 9, n74
  * `?fixture=runaway`): a DataPanel half the page wide whose Change column holds a money delta as wide as
  * '+US$9,362.00'. `data-testid="k16-delta-table"` is the panel. Entry of
- * `kit-expr16-cards-delta.layout.test.ts`.
+ * `kit-expr16-cards-delta.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -56,7 +56,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

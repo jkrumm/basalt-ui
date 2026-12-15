@@ -1,7 +1,7 @@
 /**
  * Expression cycle 14 contract (3), a phone form for a long numeric table (n65 .23, cycle 13 n62 .57): twelve
  * reasons over five columns as `phone: 'columns'` (`c14-columns`) and the same table as fields
- * (`c14-cards`, the label-and-value grid). Entry of `kit-c14-columns.layout.test.ts`.
+ * (`c14-cards`, the label-and-value grid). Entry of `kit-c14-columns.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -123,7 +123,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

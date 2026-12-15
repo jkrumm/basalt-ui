@@ -2,7 +2,7 @@
  * Expression cycle 16, a held run in a fill table (`v3-expr-16-kit-fixes` 10d, n61): a `BarList` of
  * states whose rows hold every Issue in that state, over a `DataPanel` whose `DataTable` shares the
  * focus by id (`focus`, not `{ focus, holds }`), so a table row and a list row stand on one index.
- * Entry of `kit-expr16f-run.layout.test.ts`.
+ * Entry of `kit-expr16f-run.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -71,7 +71,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

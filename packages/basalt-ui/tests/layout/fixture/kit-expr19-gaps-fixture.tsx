@@ -1,7 +1,7 @@
 /**
  * Issue 2911 kit gaps: n79's end labels at 390 (a rising line through the stack), n72's dot cloud with its
  * page labels, and n71's few-photos zones, as their scenarios build them (same series, zones, naming and
- * label pass; the data is the scenarios' own, written out). Read by `kit-expr19-gaps.layout.test.ts`.
+ * label pass; the data is the scenarios' own, written out). Read by `kit-expr19-gaps.browser.test.ts`.
  */
 import { text } from '@tanstack/charts/text'
 import { createRoot } from 'react-dom/client'
@@ -277,8 +277,6 @@ function Stars({ id }: { id: string }) {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(
   <main className="flex max-w-[1100px] min-w-0 flex-col gap-6 p-4 text-foreground">

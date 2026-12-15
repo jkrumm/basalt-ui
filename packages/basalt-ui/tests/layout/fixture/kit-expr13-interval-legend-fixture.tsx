@@ -1,7 +1,7 @@
 /**
  * Expression cycle 13 kit fixes, the IntervalTrack legend (`v3-expr-13-kit-fixes` 9, finding .37): a solid
  * series' swatch shows the tint its spans are painted with, an outline series' swatch its stroke. Two
- * solid series and one outline series on two rows. Entry of `kit-expr13-interval-legend.layout.test.ts`.
+ * solid series and one outline series on two rows. Entry of `kit-expr13-interval-legend.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -59,7 +59,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

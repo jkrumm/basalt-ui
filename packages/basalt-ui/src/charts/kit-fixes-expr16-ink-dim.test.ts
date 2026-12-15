@@ -1,7 +1,7 @@
 /**
  * Expression cycle 16 (`v3-expr-16-kit-fixes` 6, n75 and n76): an ink-step bar series dims by opacity,
  * since `dimmedPaint`'s floor is the muted ink those bars are drawn in. The rendered geometry is
- * `tests/layout/kit-expr16f-dim.layout.test.ts`.
+ * `tests/browser/kit-expr16f-dim.browser.test.ts`.
  */
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'

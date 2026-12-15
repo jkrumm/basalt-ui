@@ -1,6 +1,6 @@
 /**
  * Expression cycle 14, the phone card's mono id (`v3-expr-14-kit-fixes` 7e, n61): a title and a mono entity id
- * at 390 px, the rows as cards. `data-testid="k14-phone"` is the table. Entry of `kit-expr14-phone.layout.test.ts`.
+ * at 390 px, the rows as cards. `data-testid="k14-phone"` is the table. Entry of `kit-expr14-phone.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -45,7 +45,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

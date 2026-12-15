@@ -1,7 +1,7 @@
 /**
  * Expression cycle 14 contract (2), panes that share a card's box (n63 .7, n67): a ChartCard (`panes`) of two panes
  * weighted 2 and 1 (`c14-two`) and one of three equal panes (`c14-three`), no pixel height anywhere. Entry
- * of `kit-c14-panes.layout.test.ts`.
+ * of `kit-c14-panes.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -67,7 +67,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

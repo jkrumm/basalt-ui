@@ -2,7 +2,7 @@
  * Expression cycle 16 (`v3-expr-16-kit-fixes` 1b, 9d): text a StatCell draws is never truncated, so it wraps at
  * 390 (an error cause, a delta pill's base label); the compact chart error line keeps its one truncated line;
  * a stacked BarList part is never narrower than a mark. The widths themselves are measured by
- * `tests/layout/kit-expr16-cards.layout.test.ts`; here the classes that decide them.
+ * `tests/browser/kit-expr16-cards.browser.test.ts`; here the classes that decide them.
  */
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'

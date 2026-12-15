@@ -2,7 +2,7 @@
  * Expression cycle 15 kit fixes, bar value labels (`v3-expr-15-kit-fixes` 1 and 2): the bar charts of
  * n70 (a negative bar and a limit rule), n71 (a fixed domain top and zone captions), n64 (a stack total
  * under a zone caption) and n68 (long labels and a caption) as their scenarios build them. Read by
- * `kit-expr15-labels.layout.test.ts`.
+ * `kit-expr15-labels.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import { alpha, BASALT } from '../../../src/tokens'
@@ -231,8 +231,6 @@ function Probe() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(
   <main className="flex max-w-[1500px] min-w-0 flex-col gap-6 p-4 text-foreground">

@@ -1,7 +1,7 @@
 /**
  * The table plan and its kit defects (`v3-table-plan`): a table keeps its caption out of the first row at
  * 1800 and 390, a `phone: 'columns'` table shows a whole meter value, and a nine-column table has columns
- * the plan hides. `?view=plain|meter|nine` picks the table. Entry of `kit-plan-table.layout.test.ts`.
+ * the plan hides. `?view=plain|meter|nine` picks the table. Entry of `kit-plan-table.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -160,8 +160,6 @@ const Table = VIEWS[view as keyof typeof VIEWS] ?? Plain
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(
   <main className="grid content-start gap-4 p-4 text-foreground">

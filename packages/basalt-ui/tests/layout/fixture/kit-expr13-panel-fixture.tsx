@@ -1,5 +1,5 @@
 /**
- * Expression cycle 13 kit fixes, the DataPanel group: the rows body of `kit-expr13-panel.layout.test.ts`.
+ * Expression cycle 13 kit fixes, the DataPanel group: the rows body of `kit-expr13-panel.browser.test.ts`.
  * Each panel mirrors a cycle 13 scenario's columns, series and `bodySize` (n57 SitesPanel, n58 Pools, n59, n60, n62).
  */
 import { createRoot } from 'react-dom/client'
@@ -112,7 +112,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

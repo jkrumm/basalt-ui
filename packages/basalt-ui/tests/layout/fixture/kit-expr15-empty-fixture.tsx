@@ -1,7 +1,7 @@
 /**
  * Expression cycle 15, a StatCell empty cause wraps at 390 (`v3-expr-15-kit-fixes` 4, n73 .41): a strip whose
  * first cell has a long cause and no other track, beside a figure. `data-testid="ex-strip"` frames the
- * group. Entry of `kit-expr15-empty.layout.test.ts`.
+ * group. Entry of `kit-expr15-empty.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -28,7 +28,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)
