@@ -4,7 +4,7 @@ import { ChartCard, Lines, Sparkline } from "basalt-ui/charts";
 import { Segmented } from "basalt-ui/ui/segmented";
 import { useState } from "react";
 import type { ReactElement } from "react";
-import { ACCOUNTS, MRR } from "../../components/hand/data";
+import { ACCOUNTS, MRR, RATES } from "../../components/hand/data";
 import { APP } from "../../components/hand/app-words";
 
 const SERIES = {
@@ -108,7 +108,7 @@ export function HeroApp(): ReactElement {
           />
           <StatCard
             title="Net retention"
-            value="118%"
+            value={RATES.retention}
             status={{ tone: "good", label: "Above target" }}
             sub="target 110%"
             chart={(box) => (
@@ -123,7 +123,7 @@ export function HeroApp(): ReactElement {
           />
           <StatCard
             title="Churn"
-            value="1.9%"
+            value={RATES.churn}
             delta={{ value: "-0.4 pt", polarity: "up-bad" }}
             sub="of revenue, this month"
             chart={(box) => (

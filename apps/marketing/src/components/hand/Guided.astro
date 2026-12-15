@@ -7,7 +7,7 @@
  */
 import { Badge } from 'basalt-ui/ui/badge'
 import { GuidedClean } from '../../islands/hand/GuidedClean'
-import { ACCOUNTS, MRR } from './data'
+import { ACCOUNTS, MRR, RATES } from './data'
 import { GUIDED } from './words'
 
 const top = ACCOUNTS.toSorted((a, b) => b.mrr - a.mrr).slice(0, 4)
@@ -22,8 +22,8 @@ const total = `€${Math.round((MRR.at(-1)?.total ?? 0) * 10) / 10}K`
       <p class="hand-slop-title">Supercharge your revenue journey 🚀</p>
       <div class="hand-slop-cards">
         <div class="hand-slop-card" data-hue="1"><span>💰</span><b>{total}</b><small>Total MRR!!</small></div>
-        <div class="hand-slop-card" data-hue="2"><span>📈</span><b>118%</b><small>Retention rate</small></div>
-        <div class="hand-slop-card" data-hue="3"><span>🔥</span><b>1.9%</b><small>Churn (low!)</small></div>
+        <div class="hand-slop-card" data-hue="2"><span>📈</span><b>{RATES.retention}</b><small>Retention rate</small></div>
+        <div class="hand-slop-card" data-hue="3"><span>🔥</span><b>{RATES.churn}</b><small>Churn (low!)</small></div>
       </div>
       <div class="hand-slop-table">
         {top.map((a) => (<div><span>{a.name}</span><span>{euro(a.mrr)}</span></div>))}
