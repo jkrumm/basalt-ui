@@ -2,10 +2,11 @@
 
 Winner: Vitest Browser Mode
 
-Vitest ran ten layout files 32 % faster than today's tier (14.4 s against 21.3 s, warm) with the same tests, the same assertion calls and no flake. Two limits on that:
+Vitest ran ten layout files 32 % faster than today's tier (14.4 s against 21.3 s, warm) with the same tests, the same assertion calls and no flake. Three limits on that:
 
 - **The margin over the 30 % bar is thin.** Four passes read 29.9, 33.5, 30.7 and 33.2 %.
 - **The saving is one file.** `ui-date` takes half of today's run. On the other nine files Vitest is not faster than today.
+- **The gain includes context reuse, not only the runner.** Both contenders reuse one browser context; today's harness opens a new one for each page. Today's tier with a reused context was not measured and could erase the margin.
 
 The Playwright gallery is 24 % faster: under the bar.
 
@@ -28,7 +29,7 @@ Seconds inside test bodies, warm median over three of the passes:
 | Vitest Browser Mode | 5.6                  | 8.1                         |
 
 - Setup is not most of the gap. Today's run spends about 2 s outside its test bodies, the gallery 3 s, Vitest 1 s. Compiling one fixture's CSS takes about 0.2 s.
-- Both contenders reuse one browser context across tests; today's harness opens a new one for each page. That is the likely reason for the `ui-date` difference, not measured on its own.
+- Context reuse is the likely reason for the `ui-date` difference, not measured on its own.
 - The gallery needs `reuseContext: true`, as its documentation configures it. Without it, three passes read 9 to 12 % faster than today.
 
 So the verdict holds for these ten files. It does not predict the other 207: measure each batch before moving it.
@@ -88,7 +89,7 @@ Browser Mode gives one document to a test file, and these fixtures carry differe
 - Vitest rewrites dynamic imports, so each frame gets a one-line `__vitest_browser_runner__` shim.
 - Touch is emulated per test over CDP. The pointer and hover media queries follow; Playwright's `isMobile` is not set.
 - `vi.setSystemTime` does not reach the frame, so `ui-date` replaces the frame's `Date`.
-- One context serves the whole file, so the test clears storage itself. Today's tier and the gallery reset state for free.
+- One context serves the whole file and Vitest does not reset it, so the test clears storage itself. Playwright resets a reused context between tests (`resetForReuse`), and today's tier opens a new one.
 
 ## Method
 
