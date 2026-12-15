@@ -1,14 +1,19 @@
-import { docsLoader } from "@astrojs/starlight/loaders";
-import { docsSchema } from "@astrojs/starlight/schema";
-
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { defineCollection } from "astro:content";
 
 export const collections = {
+  // One MDX file per docs page (src/content/docs/docs/<slug>.mdx). `group` is its sidebar heading and `order`
+  // its place in the reading order; `slug` overrides the file name in the address.
   docs: defineCollection({
-    loader: docsLoader(),
-    schema: docsSchema(),
+    loader: glob({ pattern: "*.mdx", base: "./src/content/docs/docs" }),
+    schema: z.object({
+      title: z.string(),
+      description: z.string(),
+      group: z.string(),
+      order: z.number(),
+      slug: z.string().optional(),
+    }),
   }),
   // One MDX file per guide (src/guides/<slug>.mdx): adding a guide is adding the file. `order` places it in
   // the series, which the sidebar, the index and the pager follow.

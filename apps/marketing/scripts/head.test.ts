@@ -123,12 +123,10 @@ test.skipIf(unbuilt)(
     );
     const sources = (folder: string): string[] =>
       readdirSync(join(import.meta.dir, "..", folder)).filter((name) => /\.mdx?$/.test(name));
-    // docs/index.md only redirects, and coding-agents.md is served as /docs/agents (its frontmatter slug)
-    const docs = sources("src/content/docs/docs")
-      .filter((name) => name !== "index.md")
-      .map(
-        (name) => `docs/${name === "coding-agents.md" ? "agents" : name.replace(/\.mdx?$/, "")}.md`,
-      );
+    // coding-agents.mdx is served as /docs/agents (its frontmatter slug)
+    const docs = sources("src/content/docs/docs").map(
+      (name) => `docs/${name === "coding-agents.mdx" ? "agents" : name.replace(/\.mdx?$/, "")}.md`,
+    );
     const guides = sources("src/guides").map((name) => `guides/${name.replace(/\.mdx?$/, "")}.md`);
     const articles = sources("src/articles").map(
       (name) => `articles/${name.replace(/\.mdx?$/, "")}.md`,
