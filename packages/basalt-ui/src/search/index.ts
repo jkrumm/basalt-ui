@@ -4,4 +4,4 @@
  * the browser. Peers: react and react-dom only.
  */
 export { SiteSearch } from './site-search'
-export type { SiteSearchHit, SiteSearchPagefind, SiteSearchProps } from './site-search'
+export type { SiteSearchPagefind, SiteSearchProps } from './site-search'

@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { cn } from '../core/cn'
 
 /** One result as Pagefind's `data()` gives it. */
-export type SiteSearchHit = {
+type SiteSearchHit = {
   url: string
   /** The words around the match, with the match in `<mark>`. */
   excerpt: string
