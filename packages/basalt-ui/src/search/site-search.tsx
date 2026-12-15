@@ -197,7 +197,10 @@ function Palette({
       if (hits.length > 0) setActive((current + step + hits.length) % hits.length)
     } else if (event.key === 'Enter' && activeId !== undefined) {
       event.preventDefault()
-      document.getElementById(activeId)?.click()
+      const link = document.getElementById(activeId)
+      // `click()` carries no modifier keys, so a new tab is opened here.
+      if (event.metaKey || event.ctrlKey) window.open(hits[current]?.url, '_blank', 'noopener')
+      else link?.click()
     }
   }
 

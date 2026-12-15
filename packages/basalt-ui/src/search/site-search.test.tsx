@@ -3,7 +3,7 @@
  * shortcuts and the trigger open one dialog, and a search carries the typed term and the type filter.
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, mock, test } from 'bun:test'
+import { describe, expect, mock, spyOn, test } from 'bun:test'
 import { SiteSearch } from './site-search'
 import type { SiteSearchPagefind, SiteSearchProps } from './site-search'
 
@@ -107,6 +107,28 @@ describe('SiteSearch', () => {
     expect(field().getAttribute('aria-activedescendant')).toBe(
       screen.getAllByRole('option')[1]?.id ?? '',
     )
+  })
+
+  test('Cmd Enter opens the active result in a new tab and leaves the palette', async () => {
+    const open = spyOn(window, 'open').mockImplementation(() => null)
+    render(<SiteSearch {...WORDS} load={fake().load} />)
+    fireEvent.click(trigger())
+    type('rock')
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(8))
+    fireEvent.keyDown(field(), { key: 'Enter', metaKey: true })
+    expect(open).toHaveBeenCalledWith('/docs/page-0/', '_blank', 'noopener')
+    expect(screen.queryByRole('dialog')).not.toBeNull()
+    open.mockRestore()
+  })
+
+  test('without load, imports the module at pagefindUrl', async () => {
+    const module = 'export const search = async () => ({ results: [] })'
+    render(
+      <SiteSearch {...WORDS} pagefindUrl={`data:text/javascript,${encodeURIComponent(module)}`} />,
+    )
+    fireEvent.click(trigger())
+    type('rock')
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe(WORDS.emptyLabel))
   })
 
   test('Escape closes and the trigger has focus', async () => {
