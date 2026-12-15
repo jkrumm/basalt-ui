@@ -336,10 +336,10 @@ jobs:
         if: matrix.kind == 'layout' && matrix.n == 1
         run: bun run test:layout:harness
 
-      # The browser tier (Vitest Browser Mode): the ported layout parts, one run on the first shard.
-      - name: Browser tier (Vitest Browser Mode, this job's first shard)
-        if: matrix.kind == 'layout' && matrix.n == 1
-        run: bun run test:browser
+      # The browser tier (Vitest Browser Mode): the ported layout files, split over the layout jobs.
+      - name: Browser tier (Vitest Browser Mode, this job's share)
+        if: matrix.kind == 'layout'
+        run: bun run test:browser --shard=${{ matrix.n }}/${{ matrix.of }}
 
       # ---- quality-matrix ----
       # The quality matrix (playground routes in real browser geometry). A pull request runs the cells its changes reach

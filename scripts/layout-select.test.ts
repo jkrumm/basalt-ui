@@ -218,6 +218,31 @@ describe('selectLayout', () => {
   })
 })
 
+describe('browser tier', () => {
+  const B = 'packages/basalt-ui/tests/browser'
+  const browserTests = [`${B}/ui-badge.browser.test.ts`, `${B}/parts.browser.test.tsx`]
+  const pick = (changed: string[]) => names(selectLayout({ changed, tests, browserTests }).files)
+
+  test('a change only its files are named for still earns a shard, and none of them is a shard file', () => {
+    for (const changed of [
+      [`${SRC}/ui/badge.tsx`],
+      [`${L}/fixture/ui-badge-fixture.tsx`],
+      [`${B}/ui-badge.browser.test.ts`],
+      [`${B}/page.ts`],
+    ]) {
+      expect(pick(changed)).toEqual([...SMOKE].toSorted())
+    }
+  })
+
+  test('a change a layout file is named for runs that file alone', () => {
+    expect(pick([`${SRC}/ui/select.tsx`])).toEqual(['ui-select'])
+  })
+
+  test('a change no page can see runs nothing', () => {
+    expect(pick(['docs/validation.md'])).toEqual([])
+  })
+})
+
 describe('fixtureImports', () => {
   test('keeps direct src modules, drops barrels and anything outside src', () => {
     const source = [
