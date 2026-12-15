@@ -7,6 +7,7 @@ import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
 import type { Plugin } from 'vite'
 import { executablePath } from './chrome.ts'
+import { story } from './commands.ts'
 
 const DIST = join(import.meta.dirname, '../../../../apps/playground/dist')
 /** The page-bar-tabs tests read the built playground: build it when no run has, as the layout tier does. */
@@ -51,12 +52,15 @@ export default defineConfig({
   plugins: [tailwindcss(), playgroundDist],
   define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
   // Every fixture's dependencies before the first test, so a cold run never reloads mid-test.
-  optimizeDeps: { entries: ['gallery.html', 'parts.browser.test.tsx'] },
+  optimizeDeps: { entries: ['gallery.html', '*.browser.test.{ts,tsx}'] },
   test: {
-    include: ['parts.browser.test.tsx'],
+    include: ['*.browser.test.{ts,tsx}'],
+    // One file at a time: they share the page's keyboard, mouse and media emulation.
+    fileParallelism: false,
     testTimeout: 60_000,
     browser: {
       enabled: true,
+      commands: { story },
       headless: true,
       screenshotFailures: false,
       viewport: { width: 1440, height: 900 },

@@ -3,74 +3,18 @@
  * with a coarse pointer and as the anchored popup everywhere else, `present` forces either, the
  * rows are selectable by touch, focus returns to the trigger, axe passes with the sheet open, and a
  * Select inside a Sheet opens a nested sheet that closes first.
- *
- * Self-contained like `ui-select`: `fixture/ui-sheets.css` is compiled with the Tailwind CLI into a
- * temp directory and `fixture/ui-sheets-fixture.tsx` is bundled in memory.
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import type { FixtureSpec } from './fixture/spec'
-import { heightSpread, onlyRises, onlySinks, recordFrames } from './sheet-frames'
-import {
-  CLOSE_BUDGET_MS,
-  DESKTOP_1440,
-  PHONE,
-  closeLayoutSuite,
-  initLayoutSuite,
-  openFixture,
-  serveDocument,
-} from './harness'
-import type { LayoutPage, Viewport } from './harness'
-
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
-
-let documentPath = ''
-let axeSource = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'ui-sheets-'))
-  const cssOut = join(scratch, 'ui-sheets.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'ui-sheets.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0) throw new Error(`ui-sheets: tailwind failed:\n${css.stderr.toString()}`)
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'ui-sheets-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
-  })
-  if (!build.success)
-    throw new Error(`ui-sheets: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
-  documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>ui-sheets</title><style>${readFileSync(cssOut, 'utf8')}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
-  )
-  axeSource = readFileSync(join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
+import { describe, expect, test } from 'vitest'
+// @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
+import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { DESKTOP_1440, PHONE } from './shared'
+import type { Viewport } from './shared'
+import { openStory } from './page'
+import type { LayoutPage } from './page'
+import { heightSpread, onlyRises, onlySinks, recordFrames } from '../layout/sheet-frames'
 
 async function open(viewport: Viewport, pointer: 'fine' | 'coarse'): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', pointer)
+  const page = await openStory('ui-sheets', viewport, 'reduce', pointer)
   await page.raw.waitForSelector('[data-slot="select-trigger"]')
   await page.settle()
   return page
@@ -104,7 +48,7 @@ const axeViolations = async (page: LayoutPage): Promise<string[]> => {
   }, BASE_UI_FOCUS_MACHINERY)
 }
 
-layout('list overlays on a phone', () => {
+describe('list overlays on a phone', () => {
   describe('390 coarse: one motion, one height', () => {
     const MENU_TRIGGER = '[data-testid="us-menu"] button'
 
@@ -116,7 +60,7 @@ layout('list overlays on a phone', () => {
       opening: Awaited<ReturnType<typeof recordFrames>>
       closing: Awaited<ReturnType<typeof recordFrames>>
     }> {
-      const page = await openFixture(EMPTY_SPEC, PHONE, documentPath, 'no-preference', 'coarse')
+      const page = await openStory('ui-sheets', PHONE, 'no-preference', 'coarse')
       await page.raw.waitForSelector('[data-slot="select-trigger"]')
       await page.settle()
       const opening = await recordFrames(page, SHEET, async () => {
