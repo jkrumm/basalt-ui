@@ -1,0 +1,4 @@
+{
+  "by": 4,
+  "reason": "The identity directions' hero heading adds the @wide:text-masthead utility to the shared sheet: +4 B gzip on every page (measured on /docs/agents/, 55236 to 55240). The pages' own identity.css is inlined on /lab/identity-* only (40.4 kB there)."
+}
