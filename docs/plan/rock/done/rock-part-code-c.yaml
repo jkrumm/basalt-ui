@@ -1,4 +1,4 @@
-title: "Plain Markdown notes get the same code frames: a `.md` fence with a title, a shell or a diff draws the file tab, terminal bar and diff lines the MDX map draws"
+title: 'Plain Markdown notes get the same code frames: a `.md` fence with a title, a shell or a diff draws the file tab, terminal bar and diff lines the MDX map draws'
 kind: feature
 seat:
   role: lead
@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 prio: 35
 after: [rock-part-code-b]
+issue: 7241
+outcome: done
 facts:
   why: |-
     FPP's blog and docs are `.md` (free-planning-poker apps/site/src/content/blog/*.md) and take their code frame from `basaltAstro({ markdown })`, not from the MDX map (apps/site/astro.config.ts:52). The notes plugin wraps every `pre` in a bare figure with a copy button and knows nothing of a title or a variant: packages/basalt-ui/src/astro/notes.ts:62 (`FIGURE`), :112-115 (the satteri visitor), :143-150 (the unified branch). Its own comment says a note and an article "read alike" (:1-8), so after row rock-part-code-b they must still do.
