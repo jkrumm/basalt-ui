@@ -45,19 +45,22 @@ export type SiteArticleProps = {
   nav?: Slot
   /** The section navigation's landmark name and disclosure label ("Docs"); the nav renders only with it. */
   navLabel?: string
-  /** The article body: Markdown or MDX output, styled by element. A block with `data-wide` (a wide table or figure) breaks out of the reading measure where no TOC rail takes the room: from 64rem, beside a section navigation too (from 80rem the navigation's column gives it the room). */
+  /** The article body: Markdown or MDX output, styled by element. A code frame and a block with `data-wide` (a wide table or figure) break out of the reading measure: beside a TOC rail they take the body column, else the room an absent rail leaves, from 64rem, beside a section navigation too (from 80rem the navigation's column gives it the room). */
   children: Slot
   /** Under the body: a `SitePager`, an edit link. */
   footer?: Slot
   className?: string
 }
 
-// A `data-wide` block takes the room an absent TOC rail leaves: centered on a page of one column, the
-// rail's track and gap (14rem + 3rem) to the end side beside a section navigation.
+// A `data-wide` block and a code frame take the room an absent TOC rail leaves: centered on a page of
+// one column, the rail's track and gap (14rem + 3rem) to the end side beside a section navigation.
 const WIDE_CENTERED =
-  '@[64rem]:**:data-wide:w-[min(60rem,100cqi-3rem)] @[64rem]:**:data-wide:ms-[calc((100%-min(60rem,100cqi-3rem))/2)]'
+  '@[64rem]:**:data-wide:w-[min(60rem,100cqi-3rem)] @[64rem]:**:data-wide:ms-[calc((100%-min(60rem,100cqi-3rem))/2)] @[64rem]:**:data-basalt-code:w-[min(60rem,100cqi-3rem)] @[64rem]:**:data-basalt-code:ms-[calc((100%-min(60rem,100cqi-3rem))/2)]'
 const WIDE_BESIDE_NAV =
-  '@[64rem]:**:data-wide:w-[min(60rem,100cqi-3rem)] @[64rem]:**:data-wide:ms-[calc((100%-min(60rem,100cqi-3rem))/2)] @[80rem]:**:data-wide:w-[calc(100%+17rem)] @[80rem]:**:data-wide:ms-0'
+  '@[64rem]:**:data-wide:w-[min(60rem,100cqi-3rem)] @[64rem]:**:data-wide:ms-[calc((100%-min(60rem,100cqi-3rem))/2)] @[64rem]:**:data-basalt-code:w-[min(60rem,100cqi-3rem)] @[64rem]:**:data-basalt-code:ms-[calc((100%-min(60rem,100cqi-3rem))/2)] @[80rem]:**:data-wide:w-[calc(100%+17rem)] @[80rem]:**:data-wide:ms-0 @[80rem]:**:data-basalt-code:w-[calc(100%+17rem)] @[80rem]:**:data-basalt-code:ms-0'
+// Beside a TOC rail the body column is a track wider than the measure: running text keeps the measure
+// and a code frame or `data-wide` block takes the whole track, so no block crosses into the rail.
+const TEXT_AT_MEASURE = '[&>*:not([data-basalt-code],[data-wide])]:max-w-(--basalt-measure)'
 
 /** One list in a closed `<details>`; its utility draws it as a rail on a wide layout. */
 function Aside({
@@ -118,8 +121,10 @@ function Action({ children }: { children: Slot }): ReactElement {
  * joins from 64rem, the section column from 80rem; below each, the same list sits in a native
  * `<details>` above the body. Each list is in the HTML once; a browser without `::details-content`
  * keeps the disclosure at every width. No script: a browser with `:target-current` marks the section being read. A
- * block in the body with `data-wide` (`<div data-wide>` around a Markdown table in MDX) leaves the reading
- * measure where no TOC rail takes the room: from 64rem, beside a section navigation too (from 80rem the navigation's column gives it the room).
+ * code frame, and a block in the body with `data-wide` (`<div data-wide>` around a Markdown table in MDX), leave
+ * the reading measure: beside a TOC rail the body column is wider than the measure and they take all of it, so a
+ * line of 80 to 100 characters fits at 1440 and the text stays at the measure; without a rail they break out from 64rem,
+ * beside a section navigation too (from 80rem the navigation's column gives it the room).
  * An article can lead somewhere: `breadcrumb` over the title, `author` and `modified` under it, `action`
  * after the first section and again under the body, and `related` posts before the footer. The first
  * section ends at the second `h2` that nothing wraps, read from an Astro slot's HTML or from `h2`
@@ -160,18 +165,25 @@ export function SiteArticle({
   const hasNav = nav !== undefined && navLabel !== undefined
   const split = action === undefined ? null : splitFirstSection(children)
   const prose = (body: Slot): ReactElement => (
-    <Prose className={cn(!hasToc && (hasNav ? WIDE_BESIDE_NAV : WIDE_CENTERED))}>{body}</Prose>
+    <Prose
+      measure={!hasToc}
+      className={cn(hasToc ? TEXT_AT_MEASURE : hasNav ? WIDE_BESIDE_NAV : WIDE_CENTERED)}
+    >
+      {body}
+    </Prose>
   )
   return (
     <div data-slot="article-layout" className={cn('@container', className)}>
       <div
         className={cn(
-          'mx-auto grid max-w-[80rem] grid-cols-[minmax(0,1fr)] gap-x-12 px-4 py-10 @regular:px-6 @wide:py-14',
+          'mx-auto grid grid-cols-[minmax(0,1fr)] gap-x-12 px-4 py-10 @regular:px-6 @wide:py-14',
+          hasToc && hasNav ? 'max-w-[90rem]' : 'max-w-[80rem]',
           !hasToc && '@[64rem]:grid-cols-[minmax(0,var(--basalt-measure))] @[64rem]:justify-center',
-          hasToc &&
-            '@[64rem]:grid-cols-[minmax(0,var(--basalt-measure))_14rem] @[64rem]:justify-center',
+          hasToc && '@[64rem]:grid-cols-[minmax(0,56rem)_14rem] @[64rem]:justify-center',
           hasNav &&
-            '@[80rem]:grid-cols-[14rem_minmax(0,var(--basalt-measure))_14rem] @[80rem]:justify-between',
+            (hasToc
+              ? '@[80rem]:grid-cols-[14rem_minmax(0,1fr)_14rem]'
+              : '@[80rem]:grid-cols-[14rem_minmax(0,var(--basalt-measure))_14rem] @[80rem]:justify-between'),
         )}
       >
         {hasNav && (
