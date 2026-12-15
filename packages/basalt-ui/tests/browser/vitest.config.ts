@@ -1,4 +1,5 @@
 /** Vitest Browser Mode on the Playwright provider: the playground's built dist, the Tailwind plugin, the headless shell of chrome.ts. */
+import { spawnSync } from 'node:child_process'
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
@@ -8,6 +9,17 @@ import type { Plugin } from 'vite'
 import { executablePath } from './chrome.ts'
 
 const DIST = join(import.meta.dirname, '../../../../apps/playground/dist')
+/** The page-bar-tabs tests read the built playground: build it when no run has, as the layout tier does. */
+function ensurePlaygroundBuilt(): void {
+  if (existsSync(join(DIST, 'index.html'))) return
+  const build = spawnSync('bun', ['--filter', '@basalt-ui/playground', 'build'], {
+    cwd: join(DIST, '../../..'),
+    encoding: 'utf8',
+  })
+  if (build.status !== 0 || !existsSync(join(DIST, 'index.html')))
+    throw new Error(`browser tier: the playground did not build:\n${build.stderr}`)
+}
+ensurePlaygroundBuilt()
 const TYPES: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'text/javascript',
