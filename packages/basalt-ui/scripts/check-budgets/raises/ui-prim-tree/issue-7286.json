@@ -1,0 +1,5 @@
+{
+  "by": 6,
+  "consumer": "basalt-ui.com's hand page (Issue 7286): `PopoverContent` takes `collisionAvoidance`, so the table toolbar's Display popup holds below its trigger instead of flipping above it",
+  "repo": "basalt-ui"
+}

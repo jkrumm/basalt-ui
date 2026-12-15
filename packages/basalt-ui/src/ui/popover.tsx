@@ -40,10 +40,14 @@ type Layout<P> = Omit<P, 'className'> & {
 /** The accessible name a popover panel must carry: a label, or the id of one. */
 export type PopoverName = { 'aria-label': string } | { 'aria-labelledby': string }
 
-/** Where the panel sits against its anchor. Collisions flip it; the panel never leaves the screen. */
+/**
+ * Where the panel sits against its anchor. Collisions flip it; the panel never leaves the screen.
+ * `collisionAvoidance` replaces the shared rule (flip, shift, fall to the other axis) for a panel
+ * that holds its side and scrolls inside the room it has.
+ */
 export type PopoverPlacement = Pick<
   BasePopover.Positioner.Props,
-  'anchor' | 'side' | 'align' | 'sideOffset' | 'alignOffset'
+  'anchor' | 'side' | 'align' | 'sideOffset' | 'alignOffset' | 'collisionAvoidance'
 >
 
 export type PopoverProps = BasePopover.Root.Props & {
@@ -163,6 +167,7 @@ export function PopoverContent({
   align,
   sideOffset = 4,
   alignOffset,
+  collisionAvoidance,
   container,
   className,
   children,
@@ -193,6 +198,7 @@ export function PopoverContent({
           {...(align !== undefined && { align })}
           {...(alignOffset !== undefined && { alignOffset })}
           {...POPUP_POSITIONER}
+          {...(collisionAvoidance !== undefined && { collisionAvoidance })}
           sideOffset={sideOffset}
           className={POPUP_POSITIONER_CLASS}
         >

@@ -9,6 +9,7 @@ import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import type { ControlHandle, IconComponent } from '../../core/ports'
 import { Button } from '../../ui/button'
+import { Tooltip } from '../../ui/tooltip'
 import type { TableModel } from '../use-data-table'
 
 export type LayoutOption = {
@@ -46,7 +47,7 @@ export function layoutHandle<T>(model: TableModel<T>): ControlHandle<string> {
 
 /**
  * The toggle beside Edit view in `TableToolbar`: pressed icon buttons on a tinted track, the look of
- * `PageBar`'s layout toggle. Nothing when the table offers one layout.
+ * `PageBar`'s layout toggle, each naming its layout in a `Tooltip`. Nothing when the table offers one layout.
  */
 export function LayoutToggle<T>({ model }: { model: TableModel<T> }): ReactElement | null {
   const options = useLayoutOptions(model)
@@ -59,18 +60,18 @@ export function LayoutToggle<T>({ model }: { model: TableModel<T> }): ReactEleme
       className="m-0 inline-flex shrink-0 items-center gap-0.5 rounded-ctrl border-0 bg-accent p-0.5"
     >
       {options.map(({ value, label: name, icon: Icon }) => (
-        <Button
-          key={value}
-          variant="ghost"
-          shape="icon"
-          aria-label={name}
-          aria-pressed={value === model.layout}
-          title={name}
-          className="size-[calc(var(--basalt-ctl-h)-0.25rem)] rounded-chip text-muted-foreground hover:bg-transparent hover:text-foreground aria-pressed:bg-segment aria-pressed:text-foreground aria-pressed:shadow-raised forced-colors:border forced-colors:border-current forced-colors:aria-pressed:border-2"
-          onClick={() => model.setLayout(value)}
-        >
-          <Icon className="size-icon" aria-hidden="true" />
-        </Button>
+        <Tooltip key={value} label={name}>
+          <Button
+            variant="ghost"
+            shape="icon"
+            aria-label={name}
+            aria-pressed={value === model.layout}
+            className="size-[calc(var(--basalt-ctl-h)-0.25rem)] rounded-chip text-muted-foreground hover:bg-transparent hover:text-foreground aria-pressed:bg-segment aria-pressed:text-foreground aria-pressed:shadow-raised forced-colors:border forced-colors:border-current forced-colors:aria-pressed:border-2"
+            onClick={() => model.setLayout(value)}
+          >
+            <Icon className="size-icon" aria-hidden="true" />
+          </Button>
+        </Tooltip>
       ))}
     </fieldset>
   )

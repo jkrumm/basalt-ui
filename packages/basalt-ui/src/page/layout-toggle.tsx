@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import { Button } from '../ui/button'
+import { Tooltip } from '../ui/tooltip'
 import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from '../ui/menu'
 import type { PageLayout } from './contract'
 
@@ -25,20 +26,20 @@ export function LayoutToggle<L extends string>({
       className="m-0 hidden shrink-0 items-center gap-0.5 rounded-ctrl border-0 bg-accent p-0.5 @regular:inline-flex"
     >
       {layout.options.map(({ value: option, label, icon: Icon }) => (
-        <Button
-          key={option}
-          variant="ghost"
-          shape="icon"
-          aria-label={label}
-          aria-pressed={option === value}
-          title={label}
-          className="size-[calc(var(--basalt-ctl-h)-0.25rem)] rounded-chip text-muted-foreground hover:bg-transparent hover:text-foreground aria-pressed:bg-segment aria-pressed:text-foreground aria-pressed:shadow-raised forced-colors:border forced-colors:border-current forced-colors:aria-pressed:border-2"
-          onClick={() => {
-            set(option)
-          }}
-        >
-          <Icon className="size-icon" aria-hidden="true" />
-        </Button>
+        <Tooltip key={option} label={label}>
+          <Button
+            variant="ghost"
+            shape="icon"
+            aria-label={label}
+            aria-pressed={option === value}
+            className="size-[calc(var(--basalt-ctl-h)-0.25rem)] rounded-chip text-muted-foreground hover:bg-transparent hover:text-foreground aria-pressed:bg-segment aria-pressed:text-foreground aria-pressed:shadow-raised forced-colors:border forced-colors:border-current forced-colors:aria-pressed:border-2"
+            onClick={() => {
+              set(option)
+            }}
+          >
+            <Icon className="size-icon" aria-hidden="true" />
+          </Button>
+        </Tooltip>
       ))}
     </fieldset>
   )
