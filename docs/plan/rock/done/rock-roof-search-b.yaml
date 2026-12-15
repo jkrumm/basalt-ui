@@ -1,10 +1,12 @@
 title: 'basalt-ui ships SiteSearch: a Cmd-K and button command palette over the Pagefind index that loads the index only when the reader reaches for it, with a docs, guides and articles filter'
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: basalt-ui
 prio: 50
 after: [rock-roof-search]
 needs: [rock-roof-search]
+issue: 7238
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-14: search moves into basalt-ui as a part, an inline palette as a React island that loads Pagefind's JS API on intent. Pagefind's own component UI is a module script outside an Astro island, which the site profile forbids (research-astro.md, Pagefind 1.6 section), so the palette is ours: keyboard, focus, Escape and a visible button, not a shortcut alone. The index it reads is written by basaltSearch() (row rock-roof-search).
