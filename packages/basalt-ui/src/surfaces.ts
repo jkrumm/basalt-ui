@@ -419,6 +419,15 @@ export const SURFACES = {
     globs: { shipped: [], repo: ['packages/basalt-ui/src/static/**'] },
     forbiddenImports: [],
   },
+  './search': {
+    kind: 'tooling',
+    layer: 'ui',
+    description:
+      "SiteSearch, a content site's search as an island: a button and a keyboard-first palette over the Pagefind index basaltSearch() writes, loaded when the reader reaches for it; the site profile",
+    optionalPeers: ['react', 'react-dom'],
+    globs: { shipped: [], repo: ['packages/basalt-ui/src/search/**'] },
+    forbiddenImports: [],
+  },
   './astro': {
     kind: 'tooling',
     layer: 'build-tooling',

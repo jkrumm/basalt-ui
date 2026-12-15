@@ -195,6 +195,7 @@
   "withForm": "basalt-ui:apps/playground/src/routes/kit/forms/-steps-form.tsx",
   "basaltAstro": "basalt-ui:apps/marketing/astro.config.mjs",
   "basaltSearch": "basalt-ui:apps/marketing/astro.config.mjs (plan row rock-roof-find wires the search into the site)",
+  "SiteSearch": "basalt-ui:apps/marketing/src/layouts/Layout.astro (plan row rock-roof-find puts the search in the docs, guide and article header)",
   "ASTRO_PARTS": "basalt-ui:packages/basalt-ui/src/cli/doctor/install.ts (doctor's site profile map; basaltAstro() fails a build on its required parts outside an island)",
   "SiteArticle": "basalt-ui:apps/marketing/src/pages/typography.astro",
   "SiteCallout": "basalt-ui:apps/marketing/src/pages/charts.astro",

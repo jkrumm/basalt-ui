@@ -576,6 +576,42 @@ const components = siteMdxComponents({ copyLabel: 'Copy code', copiedLabel: 'Cop
 </Layout>
 ```
 
+## Search
+
+`basaltSearch()` writes the index, `SiteSearch` from `basalt-ui/search` reads it. It needs the optional peer
+`pagefind`:
+
+```js
+// astro.config.mjs
+integrations: [react(), basaltAstro(), basaltSearch()]
+```
+
+Put the palette in the header's `actions` slot with a `client:*` directive; without one the button does nothing.
+The words are the page's own, and the keys of `typeLabels` are the type names `basaltSearch()` indexes (its
+`sections`):
+
+```astro
+<SiteHeader links={links} navLabel="Main" menuLabel="Menu">
+  <SiteSearch
+    slot="actions"
+    client:idle
+    label="Search"
+    placeholder="Search docs, guides and articles"
+    closeLabel="Close search"
+    allLabel="All"
+    typeLabels={{ docs: 'Docs', guide: 'Guides', article: 'Articles' }}
+    emptyLabel="No page matches."
+    resultsLabel="Results"
+    loadingLabel="Searching"
+    errorLabel="Search could not load."
+  />
+</SiteHeader>
+```
+
+A page that carries it is no longer script-free: the island ships React, once for all islands of the page.
+Pagefind's own files are fetched only when the reader reaches for the button or presses Cmd or Ctrl K or `/`. The
+index is written by the build, so `astro dev` has none and the palette shows `errorLabel`.
+
 ## Direction
 
 Right-to-left is supported for the static parts: they and `prose.css` use logical properties throughout,

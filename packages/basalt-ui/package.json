@@ -460,6 +460,11 @@
       "default": "./dist/static/index.js"
     },
     "./static.css": "./dist/css/static.css",
+    "./search": {
+      "types": "./dist/search/index.d.ts",
+      "import": "./dist/search/index.js",
+      "default": "./dist/search/index.js"
+    },
     "./theme-script": {
       "types": "./dist/css/theme-script.d.ts",
       "import": "./dist/css/theme-script.js",
