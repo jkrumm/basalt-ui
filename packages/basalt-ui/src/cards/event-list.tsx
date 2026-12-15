@@ -166,9 +166,13 @@ type Arrivals = { ids: readonly string[]; arrived: ReadonlySet<string> }
  * The ids that were not in the previous render's items, so a live feed shows what arrived. The first
  * render with rows, a feed that went empty and a feed whose rows were all replaced (a filter, a new
  * query) arrive nothing: those are a load, not an arrival. Held in state, derived while rendering, so
- * the row that arrived is drawn with its enter in the same commit.
+ * the row that arrived is drawn with its enter in the same commit. A row that arrives beyond the `shown`
+ * rows is no arrival: "Show more" reveals it without an enter.
  */
-function useArrivals(items: readonly { readonly id: string }[]): ReadonlySet<string> {
+function useArrivals(
+  items: readonly { readonly id: string }[],
+  shown: number,
+): ReadonlySet<string> {
   const ids = items.map(idOf)
   const [state, setState] = useState<Arrivals | null>(null)
   if (ids.length === 0) {
@@ -183,8 +187,11 @@ function useArrivals(items: readonly { readonly id: string }[]): ReadonlySet<str
     return state.arrived
   }
   const before = new Set(state.ids)
-  const arrived = new Set(ids.filter((id) => !before.has(id)))
-  const next = arrived.size === ids.length ? NO_ARRIVALS : arrived
+  const fresh = ids.filter((id) => !before.has(id))
+  const next =
+    fresh.length === ids.length
+      ? NO_ARRIVALS
+      : new Set(fresh.filter((id) => ids.indexOf(id) < shown))
   setState({ ids, arrived: next })
   return next
 }
@@ -328,7 +335,7 @@ export function EventList(props: EventListProps): ReactElement {
   const clock = useClientClock()
   const [pages, setPages] = useState(1)
   useEffect(() => warnLargeFeed(items.length), [items.length])
-  const arrivals = useArrivals(items)
+  const arrivals = useArrivals(items, pageSize * pages)
 
   const today = now !== undefined ? toInstant(now) : clock === null ? null : new Date(clock)
   const dayOf = (at: Date): string => f.date(at, 'short')

@@ -480,6 +480,25 @@ describe('EventList arrivals', () => {
     expect(entered(container)).toEqual([])
   })
 
+  test('a row that arrives beyond the shown page enters nothing when Show more reveals it', () => {
+    const items = many(30)
+    const { container, rerender } = render(
+      <EventList title="Activity" items={items} now={NOW} pageSize={10} />,
+    )
+    const late = { id: 'late', at: NOW - 500 * 60_000, title: 'back-dated' }
+    rerender(
+      <EventList
+        title="Activity"
+        items={[...items.slice(0, 15), late, ...items.slice(15)]}
+        now={NOW}
+        pageSize={10}
+      />,
+    )
+    fireEvent.click(container.querySelector('[data-slot="event-list-more"]')!)
+    expect(rowIds(container)).toHaveLength(20)
+    expect(entered(container)).toEqual([])
+  })
+
   test('the server markup carries no enter', () => {
     expect(renderToString(feed(EVENTS))).not.toContain('animate-enter-item')
   })
