@@ -1,13 +1,15 @@
-title: "Three identity directions for basalt-ui (rock-solid, fire, data) shown at basalt-ui.com/lab/identity-a, -b, -c and ranked by a jury of five"
+title: 'Three identity directions for basalt-ui (rock-solid, fire, data) shown at basalt-ui.com/lab/identity-a, -b, -c and ranked by a jury of five'
 kind: feature
 seat:
-  tier: "opus"
-  effort: "high"
-  why: "Seat: opus because the identity is the shape every surface after it takes (site, brand surfaces, the next landing page), and three weak directions cannot be repaired by a later row."
+  tier: 'opus'
+  effort: 'high'
+  why: 'Seat: opus because the identity is the shape every surface after it takes (site, brand surfaces, the next landing page), and three weak directions cannot be repaired by a later row.'
 repo: basalt-ui
 prio: 20
 after:
   - rock-lay-bench
+issue: 7236
+outcome: done
 facts:
   why: |-
     basalt-ui has no identity. The site brand is a blue square: `apps/marketing/src/layouts/Layout.astro:45` is `<span class="inline-block size-5 rounded-chip bg-brand-fill" aria-hidden="true"></span>` and the favicon is the same square, `apps/marketing/public/favicon.svg:1` (`<rect width="32" height="32" rx="8" fill="#4374a6"/>`). `apps/marketing/DESIGN.md:8` (`## Identity`) says marketing "inherits the basalt-ui identity" and "names no value".
