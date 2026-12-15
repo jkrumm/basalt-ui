@@ -213,7 +213,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - refresh-button: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - connection-indicator: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - overlay-host: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
-- toast-host: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
+- toast-host: notify's action button adds 27 B gzip to the ToastHost island (Issue 7312)
 - app-shell: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - command-palette: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - controls: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
