@@ -14,6 +14,7 @@
 import { resolveChartTooltipPlacement } from '@tanstack/charts/tooltip/model'
 import type { TooltipBounds, TooltipSize } from '@tanstack/charts/tooltip/model'
 import type { ChartTooltipPlacement } from '@tanstack/charts/types/core'
+import { forwardWheel } from './wheel-forward'
 import type {
   ChartTooltipPortalExtension,
   ChartTooltipPortalPositionContext,
@@ -105,6 +106,11 @@ function create(mode: TipMode): ChartTooltipPortalExtension['create'] {
     Object.assign(element.style, { position: 'fixed', margin: '0', right: 'auto', bottom: 'auto' })
     // The one-line chip's look (`chart-box.module.css`) hangs on this marker.
     if (mode === 'slot') element.dataset['basaltSlot'] = ''
+    // The chart this tooltip belongs to: a pinned tooltip passes a wheel turn on to the chart's scroller.
+    let chart: Element | undefined
+    element.addEventListener('wheel', (event) => forwardWheel(event, element, chart), {
+      passive: false,
+    })
     let listening = false
     const listen = (on: boolean): void => {
       if (on === listening) return
@@ -124,6 +130,7 @@ function create(mode: TipMode): ChartTooltipPortalExtension['create'] {
     return {
       update: () => {},
       position(ctx) {
+        chart = ctx.surface.element as Element
         element.hidden = false
         if (popover && !element.matches(':popover-open')) element.showPopover()
         listen(true)

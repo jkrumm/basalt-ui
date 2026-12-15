@@ -111,6 +111,7 @@ const ops: Ops = {
     const at = await onPage(frame, x, y)
     await page.mouse.click(at.x, at.y)
   },
+  mouseWheel: (_frame, page, dx: number, dy: number) => page.mouse.wheel(dx, dy),
   mouseDown: (_frame, page) => page.mouse.down(),
   mouseUp: (_frame, page) => page.mouse.up(),
   emulateMedia: (_frame, page, options: object) => page.emulateMedia(options),
