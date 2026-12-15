@@ -9,8 +9,6 @@ import { dirname, join, resolve } from 'node:path'
 
 import { loadProject, runTemplateClasses } from '../lint/engine'
 import { templateClassFindings } from '../lint/template-classes'
-import { buildContext } from '../doctor'
-import { siteUrlNotice } from '../doctor/app'
 import { designLoopLines } from '../board-freshness'
 import { parts } from '../docs'
 import { packageRoot } from '../index'
@@ -178,17 +176,6 @@ describe('init --profile site: a stock create-astro project', () => {
       ),
     )
     expect(shorthand.log).not.toContain('set `site`')
-  })
-
-  it('doctor names a missing `site` as an advisory line, never a finding', async () => {
-    const { dir } = await siteRepo()
-    const notice = siteUrlNotice(buildContext(dir, {}))
-    expect(notice).toContain('astro.config.mjs sets no `site`')
-    writeFileSync(
-      join(dir, 'astro.config.mjs'),
-      WIRED.replace('integrations:', "site: 'https://example.com',\n  integrations:"),
-    )
-    expect(siteUrlNotice(buildContext(dir, {}))).toBeNull()
   })
 
   it('makes check type-check, and installs astro check, typescript 6 and the MDX integration', async () => {

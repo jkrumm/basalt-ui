@@ -185,7 +185,7 @@ export function makeTree(profile: Profile = 'app', files: Patch = {}): string {
     put(
       dir,
       'astro.config.mjs',
-      "import react from '@astrojs/react'\nimport { basaltAstro } from 'basalt-ui/astro'\nexport default { integrations: [react(), basaltAstro()] }\n",
+      "import react from '@astrojs/react'\nimport sitemap from '@astrojs/sitemap'\nimport { basaltAstro } from 'basalt-ui/astro'\nexport default { site: 'https://example.com', integrations: [react(), basaltAstro({ crawl: {} }), sitemap()] }\n",
     )
   }
   put(dir, 'src/main.tsx', 'export const page = 1\n')

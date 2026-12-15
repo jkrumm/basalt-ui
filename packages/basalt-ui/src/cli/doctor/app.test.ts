@@ -429,3 +429,26 @@ describe('check 12: site root paint', () => {
     expect((await runCheck(dir, 12)).status).toBe('pass')
   })
 })
+
+const SITE =
+  "import react from '@astrojs/react'\nimport sitemap from '@astrojs/sitemap'\nimport { basaltAstro } from 'basalt-ui/astro'\nexport default { site: 'https://example.com', integrations: [react(), basaltAstro({ crawl: {} }), sitemap()] }\n"
+
+describe('check 12: site address, sitemap and crawl', () => {
+  it('passes a site with its address, @astrojs/sitemap and crawl', async () => {
+    expect((await runCheck(makeTree('site'), 12)).status).toBe('pass')
+  })
+
+  it.each([
+    ['sets no site', SITE.replace("site: 'https://example.com', ", ''), 'sets no site:'],
+    [
+      'has no @astrojs/sitemap',
+      SITE.replace("import sitemap from '@astrojs/sitemap'\n", '').replace(', sitemap()', ''),
+      'adds no @astrojs/sitemap',
+    ],
+    ['has no crawl', SITE.replace('({ crawl: {} })', '()'), 'sets no crawl'],
+  ])('fails a site that %s', async (_, source, message) => {
+    const r = await runCheck(makeTree('site', { 'astro.config.mjs': source }), 12)
+    expect(r.status).toBe('fail')
+    expect(r.detail).toContain(message)
+  })
+})

@@ -410,7 +410,7 @@ place:
 
 | What | Package | Where |
 |-|-|-|
-| Sitemap | `@astrojs/sitemap` | the `integrations` array, with `site` set in `astro.config` |
+| Sitemap | `@astrojs/sitemap` | the `integrations` array, with `site` set in `astro.config`; `basaltAstro()` writes `/sitemap.xml`, an index of the package's files |
 | Feed | `@astrojs/rss` | `src/pages/rss.xml.ts`: `rss({ title, description, site, items })` over the same collections |
 
 `@astrojs/mdx` is the site's own dependency: `init` does not install it.

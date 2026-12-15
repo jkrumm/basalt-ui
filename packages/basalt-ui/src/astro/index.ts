@@ -26,7 +26,7 @@ import { SOURCES_PATH } from '../vite/sources'
 import { withTableSheet } from '../vite/table-sheet'
 import type { SiteMdxLabels } from '../static/mdx'
 import { injectPageScripts, removeUnusedBundles } from './build'
-import { writeCrawlFiles } from './crawl'
+import { writeCrawlFiles, writeSitemapIndex } from './crawl'
 import type { BasaltCrawlOptions, CrawlBuild } from './crawl'
 import { deadIslandMessage, deadIslands } from './islands'
 import { wireNotes } from './notes'
@@ -324,6 +324,8 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
           const written = writeCrawlFiles({ ...project, options: options.crawl, outDir: out })
           logger.info(`crawl: ${written.length} files (robots.txt, llms.txt, Markdown twins)`)
         }
+        if (project?.sitemap === true && project.site !== undefined)
+          writeSitemapIndex({ outDir: out, site: project.site, base: project.base })
         if (!perPage) return
         injectPageScripts(out, options.scheme)
         removeUnusedBundles(out)

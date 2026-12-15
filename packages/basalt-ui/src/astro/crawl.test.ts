@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { CRAWLERS, llmsTxt, robotsTxt, writeCrawlFiles } from './crawl'
+import { CRAWLERS, llmsTxt, robotsTxt, writeCrawlFiles, writeSitemapIndex } from './crawl'
 import type { CrawlBuild } from './crawl'
 import { basaltAstro } from './index'
 
@@ -98,6 +98,37 @@ describe('llms.txt', () => {
   })
 })
 
+describe('sitemap.xml', () => {
+  const index = (outDir: string): string => readFileSync(join(outDir, 'sitemap.xml'), 'utf8')
+
+  it('lists the sitemap file under the site, and under its base', () => {
+    const plain = dist()
+    writeSitemapIndex({ outDir: plain, site: 'https://acme.test' })
+    expect(index(plain)).toContain('<sitemapindex')
+    expect(index(plain)).toContain('<loc>https://acme.test/sitemap-0.xml</loc>')
+    const sub = dist()
+    writeSitemapIndex({ outDir: sub, site: 'https://acme.test', base: '/sub' })
+    expect(index(sub)).toContain('<loc>https://acme.test/sub/sitemap-0.xml</loc>')
+  })
+
+  it('lists every sitemap file the integration wrote', () => {
+    const out = dist()
+    writeFileSync(join(out, 'sitemap-0.xml'), '<urlset/>')
+    writeFileSync(join(out, 'sitemap-1.xml'), '<urlset/>')
+    writeSitemapIndex({ outDir: out, site: 'https://acme.test' })
+    expect(index(out).match(/<loc>/g)).toHaveLength(2)
+    expect(index(out)).toContain('<loc>https://acme.test/sitemap-1.xml</loc>')
+  })
+
+  it("refuses to overwrite the site's own sitemap.xml", () => {
+    const out = dist()
+    writeFileSync(join(out, 'sitemap.xml'), '<urlset/>')
+    expect(() => writeSitemapIndex({ outDir: out, site: 'https://acme.test' })).toThrow(
+      'would overwrite sitemap.xml',
+    )
+  })
+})
+
 describe('writeCrawlFiles', () => {
   it('writes robots.txt, llms.txt and one twin per built content page', () => {
     const b = build()
@@ -168,6 +199,9 @@ describe('writeCrawlFiles', () => {
     })
     const out = dist()
     await hooks['astro:build:done']({ dir: pathToFileURL(`${out}/`), logger: { info: () => {} } })
+    expect(readFileSync(join(out, 'sitemap.xml'), 'utf8')).toContain(
+      '<loc>https://acme.test/sitemap-0.xml</loc>',
+    )
     expect(readFileSync(join(out, 'robots.txt'), 'utf8')).toContain(
       'Sitemap: https://acme.test/sitemap-index.xml',
     )
