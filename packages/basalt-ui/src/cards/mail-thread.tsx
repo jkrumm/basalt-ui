@@ -53,6 +53,8 @@ export type MailThreadProps = {
   defaultActive?: string | undefined
   /** The reply under the thread's card: the reply buttons, or an open composer. */
   reply?: ReactNode
+  /** Content under an open message's body and attachments, given that message: a disclosure of the full mail, say. Nothing renders where it returns `undefined`, `null` or `false`. */
+  detail?: ((message: MailMessage) => ReactNode) | undefined
 }
 
 /** The day of a message: the year too when it is not this year, so an old thread does not read as one year. */
@@ -114,8 +116,9 @@ function FileCard({ file }: { file: MailAttachment }): ReactElement {
  * open is one row of face, sender, a line of its text and its day; opening one closes the one that
  * was open, and the latest is open at first. The open message shows the sender's address, who it
  * went to, the full time, the body with its line breaks and the attachments as file cards with a
- * download. `reply` sits under the thread's card: the reply buttons, or an inline
- * composer once the reader replies.
+ * download. `detail` adds a node under each open message's body and attachments (a "show full
+ * mail" disclosure, say); it is given the message it belongs to. `reply` sits under the thread's
+ * card: the reply buttons, or an inline composer once the reader replies.
  *
  * @useWhen a reader shows one mail conversation, or any thread of long messages where one is read at a time
  * @neverWhen short chat messages that are all read at once (use the chat parts' Message), or a feed of events (use EventList)
@@ -129,6 +132,7 @@ export function MailThread({
   messages,
   defaultActive,
   reply,
+  detail,
 }: MailThreadProps): ReactElement {
   const f = useFormat()
   const latest = messages.at(-1)?.id
@@ -149,6 +153,7 @@ export function MailThread({
         >
           {messages.map((m, index) => {
             const isOpen = open.includes(m.id)
+            const extra = isOpen ? detail?.(m) : undefined
             return (
               <AccordionItem key={m.id} value={m.id} data-slot="mail-message">
                 <AccordionTrigger
@@ -203,6 +208,9 @@ export function MailThread({
                           <FileCard key={file.name} file={file} />
                         ))}
                       </ul>
+                    )}
+                    {extra !== undefined && extra !== null && extra !== false && (
+                      <div data-slot="mail-message-detail">{extra}</div>
                     )}
                   </div>
                 </AccordionContent>
