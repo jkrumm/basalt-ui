@@ -1,5 +1,5 @@
 kind: Changed
-body: 'Articles get a larger heading scale (h2 32 px, h3 24 px), a 40 px title on wide pages, `sm` figure captions that sit centered under a wide figure, and two new MDX parts in `siteMdxComponents`: `Lead` for the opening paragraph and `Pull` for a pull quote.'
+body: 'Site articles get a larger heading scale (h2 32 px, h3 24 px, 28 and 22 px below 64rem), a 40 px title on wide pages, `sm` figure captions that sit centered under a wide figure, and two new MDX parts in `siteMdxComponents`: `Lead` for the opening paragraph and `Pull` for a pull quote.'
 time: 2026-12-15T01:34:53.221123+01:00
 custom:
     Issues: "7240"

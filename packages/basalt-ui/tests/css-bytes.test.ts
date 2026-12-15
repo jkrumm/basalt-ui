@@ -13,10 +13,9 @@ import { describe, expect, test } from 'bun:test'
  * 17705 bytes at 3.0.0, 19332 with the motion scale (Issue 2529: two spring curves, the reduced-motion
  * zeros, the enter keyframes), 20349 with the prose surface reset (Issue 3488), 21462 with the
  * data-motion="reduced" subtree selector (Issue 4835), 22722 with the card face and lit edge tokens and
- * the stilled-subtree rules in typography.css (Issue 5436), 24264 with the article lead, pull quote and
- * wide caption rules in prose.css (Issue 7240).
+ * the stilled-subtree rules in typography.css (Issue 5436).
  */
-const CSS_BYTES_MEASURED = 24_264
+const CSS_BYTES_MEASURED = 22_722
 const CSS_BYTES_CEILING = Math.ceil(CSS_BYTES_MEASURED * 1.05)
 
 const ENTRIES = ['tokens.css', 'typography.css', 'prose.css', 'fonts.css'] as const
