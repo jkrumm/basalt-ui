@@ -19,7 +19,10 @@ A long body under a title folds to one line with an expander (`text="whole"` pri
 body in full instead); an entry with no `title` is its body, printed whole with its line breaks. A `status` is the entry's verdict beside its time. It reads in
 order; a table compares rows. By default it holds one body height at every phase and scrolls past `bodyRows`. It
 never windows: it shows `pageSize` rows and a "Show more" control, and warns once in development
-above 200 rows. `bodyRows: 'fit'` drops the fixed body for a feed as tall as its entries.
+above 200 rows. `bodyRows: 'fit'` drops the fixed body for a feed as tall as its entries. A row whose
+`id` was not in the previous render enters with the shipped enter motion (none under reduced
+motion), so a live feed shows what arrived; the first render with rows and a list replaced whole
+enter nothing.
 Context menu: a right click, a long press or Shift+F10 on an event lists its `actions`, then Open
 for one with `href` or `onClick`, Open in new tab and Copy link for one with `href`; an event with
 none of them keeps the browser's menu.
