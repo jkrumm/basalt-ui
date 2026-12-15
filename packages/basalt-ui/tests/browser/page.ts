@@ -115,6 +115,7 @@ const raw = {
   mouse: {
     move: (x: number, y: number, options?: { steps?: number }) => call('mouseMove', x, y, options),
     click: (x: number, y: number) => call('mouseClick', x, y),
+    wheel: (dx: number, dy: number) => call('mouseWheel', dx, dy),
     down: () => call('mouseDown'),
     up: () => call('mouseUp'),
   },

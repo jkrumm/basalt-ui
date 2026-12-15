@@ -117,6 +117,10 @@ const STORIES: Record<string, (props: Record<string, unknown>) => Promise<void>>
     await import('../layout/fixture/charts-click-focus.css')
     await import('../layout/fixture/charts-click-focus-fixture')
   },
+  'charts-pinned-tooltip': async () => {
+    await import('../layout/fixture/charts-pinned-tooltip.css')
+    await import('../layout/fixture/charts-pinned-tooltip-fixture')
+  },
   'charts-contract': async () => {
     await import('../layout/fixture/charts-contract.css')
     await import('../layout/fixture/charts-contract-fixture')

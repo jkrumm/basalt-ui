@@ -1,0 +1,5 @@
+{
+  "by": 430,
+  "consumer": "every app that draws a chart inside a shell scroller, reported on argo's /status (Issue 7322): the card portal forwards a wheel turn from a pinned tooltip to that scroller, in the chart core every cartesian kind bundles",
+  "repo": "basalt-ui"
+}
