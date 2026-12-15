@@ -183,6 +183,7 @@ export const ptBR: BasaltMessages = {
     `${title} foi para ${column}, posição ${position} de ${of}`,
   'kanban.movedTo': (_f, title, column) => `${title} foi para ${column}`,
   'kanban.empty': 'Nenhum cartão',
+  'kanban.addTo': (_f, place) => `Adicionar a ${place}`,
 
   // sortable
   'sortable.handle': (_f, name) => `Reordenar ${name}`,

@@ -651,6 +651,116 @@ describe('Board virtual', () => {
   })
 })
 
+describe('Board add', () => {
+  const COLS: BoardProps<Col, Card>['columns'] = [
+    { id: 'todo', label: 'To do' },
+    { id: 'doing', label: 'Doing' },
+    { id: 'done', label: 'Done', disabled: true },
+  ]
+  type At = { column: Col; row?: string }
+  const plus = (name: string): HTMLButtonElement | null =>
+    document.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)
+
+  function Add({
+    onAdd,
+    addLabel,
+    rows,
+  }: {
+    onAdd?: (at: At) => void
+    addLabel?: (at: At) => string
+    rows?: boolean
+  }): ReactElement {
+    const shared = {
+      label: 'Issues',
+      columns: COLS,
+      items: { todo: cards('a', 1), doing: [], done: [] },
+      onMove: () => undefined,
+      onAdd,
+      addLabel,
+      card: (item: Card, move: Parameters<typeof KanbanCard<Col>>[0]['move']) => (
+        <KanbanCard id={item.id} title={item.title} move={move} />
+      ),
+    }
+    return rows === true ? (
+      <Board {...shared} rows={[{ id: 'r1', label: 'Basalt' }]} rowOf={() => 'r1'} />
+    ) : (
+      <Board {...shared} />
+    )
+  }
+
+  test('a column head offers add', () => {
+    const adds: At[] = []
+    render(<Add onAdd={(at) => adds.push(at)} />)
+    const head = plus('Add to Doing')!
+    expect(head.closest('header')).not.toBeNull()
+    fireEvent.click(head)
+    fireEvent.click(plus('Add to To do')!)
+    expect(adds).toEqual([{ column: 'doing' }, { column: 'todo' }])
+  })
+
+  test('a disabled column has no plus, and no column has one without onAdd', () => {
+    const { unmount } = render(<Add onAdd={() => undefined} />)
+    expect(document.querySelectorAll('[data-board-add]')).toHaveLength(2)
+    expect(plus('Add to Done')).toBeNull()
+    unmount()
+    render(<Add />)
+    expect(document.querySelector('[data-board-add]')).toBeNull()
+  })
+
+  test('addLabel names the plus', () => {
+    render(<Add onAdd={() => undefined} addLabel={(at) => `New card in ${at.column}`} />)
+    expect(plus('New card in doing')).not.toBeNull()
+  })
+
+  test('the plus is a native button the keyboard reaches, and a coarse pointer gets the 44 px floor', () => {
+    const adds: At[] = []
+    render(<Add onAdd={(at) => adds.push(at)} />)
+    const button = plus('Add to To do')!
+    expect(button.tagName).toBe('BUTTON')
+    expect(button.tabIndex).toBe(0)
+    act(() => button.focus())
+    expect(document.activeElement).toBe(button)
+    expect(button.className).toContain('pointer-coarse:')
+  })
+
+  test('a swimlane cell has its own plus with its row, and the strip over the rows has none', () => {
+    const adds: At[] = []
+    render(<Add rows onAdd={(at) => adds.push(at)} />)
+    expect(document.querySelectorAll('[data-slot="board-column-head"] button')).toHaveLength(0)
+    const cell = plus('Add to Basalt · Doing')!
+    expect(cell.closest('[data-slot="board-column"]')?.getAttribute('data-row')).toBe('r1')
+    expect(plus('Add to Basalt · Done')).toBeNull()
+    fireEvent.click(cell)
+    expect(adds).toEqual([{ column: 'doing', row: 'r1' }])
+  })
+
+  test('a matrix cell offers add', () => {
+    const adds: { column: string; row?: string }[] = []
+    render(
+      <Board
+        label="Priorities"
+        layout="matrix"
+        axes={{ across: ['Urgent', 'Not urgent'], down: ['Important', 'Not important'] }}
+        columns={
+          [
+            { id: 'now', label: 'Do now' },
+            { id: 'plan', label: 'Plan' },
+            { id: 'hand', label: 'Hand off' },
+            { id: 'drop', label: 'Let go', disabled: true },
+          ] as const
+        }
+        items={{ now: cards('a', 1), plan: [], hand: [], drop: [] }}
+        onMove={() => undefined}
+        onAdd={(at) => adds.push(at)}
+        card={(item, move) => <KanbanCard id={item.id} title={item.title} move={move} />}
+      />,
+    )
+    expect(document.querySelectorAll('[data-board-add]')).toHaveLength(3)
+    fireEvent.click(plus('Add to Plan')!)
+    expect(adds).toEqual([{ column: 'plan' }])
+  })
+})
+
 describe('applyMove', () => {
   test('moves within and between columns and leaves the input untouched', () => {
     const start = base()

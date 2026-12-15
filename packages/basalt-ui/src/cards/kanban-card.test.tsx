@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -279,5 +279,60 @@ describe('dev assertion', () => {
     )
     render(<KanbanCard id="c2" title="Plain" move="static" />)
     expect(warn).not.toHaveBeenCalled()
+  })
+})
+
+describe('KanbanCard primary action', () => {
+  const ran: string[] = []
+  const complete = { id: 'done', label: 'Complete', run: () => void ran.push('done') }
+  beforeEach(() => void (ran.length = 0))
+
+  test('a primary action runs in one click', () => {
+    const { getByRole } = draw({ ...movable(0), primary: complete })
+    fireEvent.click(getByRole('button', { name: 'Complete: Fix the cache key' }))
+    expect(ran).toEqual(['done'])
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+  })
+
+  test('it is a native button in the tab order, shown on hover, focus and a coarse pointer', () => {
+    const { container } = draw({ ...movable(0), primary: complete })
+    const button = container.querySelector<HTMLButtonElement>('[data-slot="kanban-primary"]')!
+    expect(button.tagName).toBe('BUTTON')
+    expect(button.tabIndex).toBe(0)
+    act(() => button.focus())
+    expect(document.activeElement).toBe(button)
+    for (const cls of [
+      'opacity-0',
+      'group-hover/kanban:opacity-100',
+      'group-focus-within/kanban:opacity-100',
+      'pointer-coarse:opacity-100',
+      'pointer-coarse:size-11',
+    ])
+      expect(button.className).toContain(cls)
+  })
+
+  test('it is not repeated in the menu, which keeps the other entries', async () => {
+    draw({
+      ...movable(0),
+      primary: complete,
+      menu: [complete, { id: 'archive', label: 'Archive', run: () => undefined }],
+    })
+    const items = await open()
+    expect(items).toContain('Archive')
+    expect(items).not.toContain('Complete')
+  })
+
+  test('a disabled primary action does not run', () => {
+    const { getByRole } = draw({
+      ...movable(0),
+      primary: { ...complete, enabled: () => false },
+    })
+    fireEvent.click(getByRole('button', { name: 'Complete: Fix the cache key' }))
+    expect(ran).toEqual([])
+  })
+
+  test('a card without one draws none', () => {
+    const { container } = draw(movable(0))
+    expect(container.querySelector('[data-slot="kanban-primary"]')).toBeNull()
   })
 })

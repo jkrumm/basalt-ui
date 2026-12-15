@@ -178,6 +178,7 @@ export const zhHans: BasaltMessages = {
     `“${title}”已移至“${column}”，第 ${position} 位，共 ${of} 位`,
   'kanban.movedTo': (_f, title, column) => `“${title}”已移至“${column}”`,
   'kanban.empty': '没有卡片',
+  'kanban.addTo': (_f, place) => `添加到“${place}”`,
 
   // sortable
   'sortable.handle': (_f, name) => `调整“${name}”的顺序`,
