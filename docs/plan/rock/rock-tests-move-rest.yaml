@@ -1,0 +1,24 @@
+title: 'Move the other 207 layout files to the winning runner in batches by name prefix, one pull request each'
+kind: chore
+repo: basalt-ui
+prio: -10
+after:
+  - rock-spike-tests-move
+facts:
+  why: |-
+    rock-spike-tests-move ported the ten measured parts to Vitest Browser Mode (packages/basalt-ui/tests/browser/) and deleted their originals, because the spike named Vitest the winner at 32 % less warm wall time. The owner's rule (decision, 2026-12-14): the faster runner at equal coverage replaces the layout tier. The other 207 files in packages/basalt-ui/tests/layout/ still run on bun test with playwright-core, and both tiers run in make layout, make layout-fast and CI's layout job until they have moved.
+  what: |-
+    Read: docs/research/test-runner-spike.md (its caveats: the margin over 30 % is thin, the saving is one file, and context reuse is part of the gain). The remaining layout files, by name prefix: ui-, charts-, kit-expr, cards-, and the rest (shell-, page-, panel-, and the others).
+  change: |-
+    1. One batch per pull request. Each batch moves its files from packages/basalt-ui/tests/layout/ to packages/basalt-ui/tests/browser/, same test names and assertion calls per file, with a parity table in the pull request description.
+    2. Each batch proves equal coverage: one expected value changed per file turns that test, and only that test, red; reverted, it is green again.
+    3. Each batch measures its wall time in bun run test:browser against the same files on bun test, warm, five runs.
+    4. A file the measurement shows the new runner is not faster on stays in the old tier, named in the row's outcome.
+  acceptance: |-
+    - Each batch's pull request states the parity table and the mutation pairs.
+    - When the last batch lands, no file matches packages/basalt-ui/tests/layout/*.layout.test.ts except the harness and the fixtures.
+    - `factory plan check docs/plan/rock` exits 0.
+  decided: |-
+    The batches by name prefix and one pull request each: this plan's. Running both tiers until the rest has moved: rock-spike-tests-move.
+  not: |-
+    Playwright end-to-end and screenshot tests, the quality matrix and the Astro matrix. The Bun and happy-dom tier.
