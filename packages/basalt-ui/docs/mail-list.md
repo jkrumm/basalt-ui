@@ -12,7 +12,7 @@ slots: [mail-list, mail-list-bulk, mail-list-header, mail-row, mail-row-actions,
 
 A mailbox's list: each row a face (the organisation as a corner badge), the sender, a star, the
 time, the subject, a snippet and the record it is about; an unread row carries a dot and the
-heavier weight. With `onSelectedChange`, the face turns into a checkbox while the row is hovered or holds focus, and on
+heavier weight, and `strong` sets the heavier weight alone. With `onSelectedChange`, the face turns into a checkbox while the row is hovered or holds focus, and on
 every row while any is selected; the selection is the caller's, and `bulk` floats at the foot
 inside the list's box. Rows sit under sticky period headers and are windowed, so a mailbox of
 thousands mounts a screenful. ArrowUp, ArrowDown, Home and End move between rows; `x` selects

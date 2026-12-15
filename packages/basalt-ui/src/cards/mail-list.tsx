@@ -57,6 +57,8 @@ export type MailItem = {
   at: Date | number
   /** Draws the unread dot and sets sender and subject in the heavier weight. */
   unread?: boolean | undefined
+  /** Sets sender and subject in the heavier weight with no dot, for a row that is not unread but must stand out. */
+  strong?: boolean | undefined
   starred?: boolean | undefined
   /** Messages in the conversation, printed after the sender from 2. */
   count?: number | undefined
@@ -177,6 +179,7 @@ function MailRow({
   const numbers = useFormat()
   const { locale } = useIntl()
   const unread = item.unread === true
+  const heavy = unread || item.strong === true
   const starred = item.starred === true
   const name = `${unread ? `${unreadWord}, ` : ''}${item.from.name}, ${item.subject}`
   return (
@@ -246,7 +249,7 @@ function MailRow({
             data-slot="mail-sender"
             className={cn(
               'min-w-0 truncate text-sm',
-              unread ? 'font-medium text-foreground' : 'text-muted-foreground',
+              heavy ? 'font-medium text-foreground' : 'text-muted-foreground',
             )}
           >
             {item.from.name}
@@ -288,7 +291,7 @@ function MailRow({
           data-slot="mail-subject"
           className={cn(
             'h-5 shrink-0 truncate text-sm',
-            unread ? 'font-medium text-foreground' : 'text-foreground/80',
+            heavy ? 'font-medium text-foreground' : 'text-foreground/80',
           )}
         >
           {item.subject}
@@ -375,7 +378,7 @@ function MailSkeleton(): ReactElement {
 /**
  * A mailbox's list: each row a face (the organisation as a corner badge), the sender, a star, the
  * time, the subject, a snippet and the record it is about; an unread row carries a dot and the
- * heavier weight. With `onSelectedChange`, the face turns into a checkbox while the row is hovered or holds focus, and on
+ * heavier weight, and `strong` sets the heavier weight alone. With `onSelectedChange`, the face turns into a checkbox while the row is hovered or holds focus, and on
  * every row while any is selected; the selection is the caller's, and `bulk` floats at the foot
  * inside the list's box. Rows sit under sticky period headers and are windowed, so a mailbox of
  * thousands mounts a screenful. ArrowUp, ArrowDown, Home and End move between rows; `x` selects
