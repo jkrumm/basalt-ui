@@ -14,6 +14,7 @@ import {
   pool,
   readoutOf,
   summaryOf,
+  tipOf,
   toRows,
   useSparkFormat,
 } from './sparkline-shared'
@@ -164,6 +165,13 @@ export function MiniBarsView(
       focus={focus}
       onRead={props.onRead}
       tabStop={props.tabStop}
+      tooltip={props.tooltip}
+      tip={(row) => tipOf(stated(row, form), fmt, f)}
+      xOf={(index, plot) => {
+        const el = plot.querySelector<HTMLElement>(`[data-index="${index}"]`)
+        const box = (el ?? plot).getBoundingClientRect()
+        return box.left + box.width / 2
+      }}
       readout={(row) => readoutOf(stated(row, form), fmt, f)}
       announce={(row) => announceOf(stated(row, form), fmt, f, t)}
       indexAt={(clientX, plot) => {
