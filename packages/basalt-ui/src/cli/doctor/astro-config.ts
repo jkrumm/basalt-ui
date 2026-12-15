@@ -13,6 +13,8 @@ export type AstroConfigReading = {
   site: boolean
   /** The local name `specifier` is imported under (default or named export), or null. */
   imports: (specifier: string, exportName: string) => string | null
+  /** The object literal a `const`, `let` or `var` of this name holds, or null. */
+  objectOf: (name: string) => string | null
   /** The calls in `integrations: [...]`, in order; a spread or a bare identifier is not a call. */
   integrations: IntegrationCall[]
 }
@@ -111,24 +113,42 @@ export function readAstroConfig(text: string): AstroConfigReading | null {
     ({ text: part }) =>
       /^\s*site\s*(?:$|,)/.test(part) || /^\s*site\s*:\s*(?!undefined\s*$)\S/.test(part),
   )
-  return { site, imports: namesImported(code, inLiteral), integrations }
+  const objectOf = (name: string): string | null => {
+    const decl = new RegExp(
+      `\\b(?:const|let|var)\\s+${name.replace(/\W/g, '')}\\s*(?::[^=]+)?=\\s*\\{`,
+    ).exec(masked)
+    if (decl === null) return null
+    const open = decl.index + decl[0].length - 1
+    const close = closeOf(masked, open)
+    return close === -1 ? null : masked.slice(open, close + 1)
+  }
+  return { site, imports: namesImported(code, inLiteral), objectOf, integrations }
 }
 
 /**
  * Whether `args` (the text inside a call's parentheses) sets `key` in its first object to something but
- * `undefined` or `false`. An argument that is no object literal, or a spread in it, is true: doctor cannot
- * read what it holds and does not fail a config it cannot tell.
+ * `undefined` or `false`. A bare name or a spread is read through `resolve` (the object a config
+ * constant holds); one that does not resolve to an object literal sets nothing.
  */
-export function setsOption(args: string, key: string): boolean {
-  const open = args.indexOf('{')
-  if (args.trim() !== '' && !args.trim().startsWith('{')) return true
-  if (open === -1) return false
-  const end = closeOf(args, open)
-  return partsBetween(args, open + 1, end === -1 ? args.length : end).some(({ text: part }) => {
-    if (part.trim().startsWith('...')) return true
-    const m = /^\s*([\w$]+)\s*(?::\s*([\s\S]*))?$/.exec(part)
-    if (m?.[1] !== key) return false
-    const value = m[2]?.trim()
-    return value === undefined || !/^(?:undefined|false)$/.test(value)
-  })
+export function setsOption(
+  args: string,
+  key: string,
+  resolve: (name: string) => string | null,
+  depth = 0,
+): boolean {
+  const bare = /^\s*([\w$]+)\s*$/.exec(args)?.[1]
+  const literal = bare === undefined ? args : (resolve(bare) ?? '')
+  const open = literal.indexOf('{')
+  if (open === -1 || depth > 4) return false
+  const end = closeOf(literal, open)
+  return partsBetween(literal, open + 1, end === -1 ? literal.length : end).some(
+    ({ text: part }) => {
+      const spread = /^\s*\.\.\.\s*([\w$]+)\s*$/.exec(part)?.[1]
+      if (spread !== undefined) return setsOption(spread, key, resolve, depth + 1)
+      const m = /^\s*([\w$]+)\s*(?::\s*([\s\S]*))?$/.exec(part)
+      if (m?.[1] !== key) return false
+      const value = m[2]?.trim()
+      return value === undefined || !/^(?:undefined|false)$/.test(value)
+    },
+  )
 }
