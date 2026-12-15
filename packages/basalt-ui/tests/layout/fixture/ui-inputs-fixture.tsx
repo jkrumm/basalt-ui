@@ -1,8 +1,7 @@
 /**
  * The `ui-inputs` fixture (docs/v3/concepts/primitives-distribution.md section 4, rows 3-4 and 8):
  * the textarea, the number field and the checkbox on their own markup, no shell and no provider.
- * It is the entry the `ui-inputs` layout test bundles; the harness is told to "mount" it by a no-op
- * `window.basaltMountFixture`, since the page renders itself on load.
+ * It is the entry the browser tier's `ui-inputs` story imports; the page renders itself on load.
  *
  * Probes, each carrying a `data-testid`:
  * - `ui-note`: a textarea, three rows; `ui-note-one`: one row;

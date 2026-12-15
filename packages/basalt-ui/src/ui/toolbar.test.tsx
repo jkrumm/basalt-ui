@@ -83,7 +83,7 @@ describe('toolbar module', () => {
     expect(toolbarGroupVariants()).toContain('h-ctl')
   })
 
-  // Arrow-key travel needs real focus geometry: tests/layout/ui-bar.layout.test.ts drives it in Chrome.
+  // Arrow-key travel needs real focus geometry: tests/browser/ui-bar.browser.test.ts drives it in Chrome.
   test('roving focus: one tab stop in the row', () => {
     const { container } = render(bar)
     const buttons = [...container.querySelectorAll<HTMLElement>('[data-slot="toolbar-button"]')]

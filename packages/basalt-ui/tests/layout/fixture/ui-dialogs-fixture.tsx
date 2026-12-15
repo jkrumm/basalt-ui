@@ -1,8 +1,7 @@
 /**
  * The `ui-dialogs` fixture (docs/v3/concepts/primitives-distribution.md section 4, rows 13, 14 and
  * 18): a dialog, an alert dialog, a sheet and a toast stack on their own markup, no shell and no
- * provider. It is the entry the `ui-dialogs` layout test bundles; the harness is told to "mount" it
- * by a no-op `window.basaltMountFixture`, since the page renders itself on load.
+ * provider. It is the entry the browser tier's `ui-dialogs` story imports; the page renders itself on load.
  *
  * Probes, each a `data-testid`:
  * - `ud-open-dialog`, `ud-open-wide`, `ud-open-wizard`, `ud-open-alert`, `ud-open-sheet`: the

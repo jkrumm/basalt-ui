@@ -7,8 +7,10 @@
  * through its document.
  */
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { cdp, locators, page, userEvent } from 'vitest/browser'
+import { locators, page, userEvent } from 'vitest/browser'
 import type { Locator } from 'vitest/browser'
+import { closeFrames, mountStory, openFrame } from './frame'
+import type { Frame } from './frame'
 // @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
 import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
 import { SHELL_SLOTS } from '../layout/shell-slots'
@@ -26,55 +28,17 @@ locators.extend({ getByCss: (css: string) => css })
 const input = () => page.frameLocator(page.getByTestId('story'))
 const at = (css: string): Locator => input().getByCss(css)
 
-/** The story frame as the test reads it. */
-type Win = Window &
-  typeof globalThis & {
-    mount?: (params: { story: string; props?: Record<string, unknown> }) => Promise<void>
-  }
-type Frame = { win: Win; doc: Document }
-
-async function touch(enabled: boolean): Promise<void> {
-  await (cdp() as unknown as { send: (method: string, params: object) => Promise<void> }).send(
-    'Emulation.setTouchEmulationEnabled',
-    enabled ? { enabled, maxTouchPoints: 5 } : { enabled },
-  )
-}
-
-async function load(viewport: Viewport, url: string, coarse: boolean): Promise<Frame> {
-  await page.viewport(viewport.width, viewport.height)
-  await touch(coarse)
-  const frame = document.createElement('iframe')
-  frame.dataset['testid'] = 'story'
-  frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0'
-  document.body.style.margin = '0'
-  document.body.append(frame)
-  await new Promise((resolve) => {
-    frame.onload = resolve
-    frame.src = url
-  })
-  return { win: frame.contentWindow as Win, doc: frame.contentDocument! }
-}
-
 async function story(
   viewport: Viewport,
   id: string,
   { props, coarse = false }: { props?: Record<string, unknown>; coarse?: boolean } = {},
 ): Promise<Frame> {
-  const frame = await load(viewport, '/gallery.html', coarse)
-  const mount = await vi.waitUntil(() => frame.win.mount)
-  // Vitest rewrites every dynamic import its server serves to go through this runner object.
-  Object.assign(frame.win, {
-    __vitest_browser_runner__: { wrapDynamicImport: (go: () => unknown) => go() },
-  })
-  await mount({ story: id, ...(props && { props }) })
+  const frame = await openFrame(viewport, '/gallery.html', coarse)
+  await mountStory(frame, id, props)
   return frame
 }
 
-afterEach(() => {
-  for (const frame of document.querySelectorAll('iframe[data-testid="story"]')) frame.remove()
-  localStorage.clear()
-  sessionStorage.clear()
-})
+afterEach(closeFrames)
 
 const settle = ({ win }: Frame): Promise<void> =>
   new Promise<void>((r) => win.requestAnimationFrame(() => win.requestAnimationFrame(() => r())))
@@ -148,7 +112,7 @@ describe('page-bar-tabs', () => {
     )
 
   async function openParts(viewport: Viewport): Promise<Frame> {
-    const frame = await load(viewport, '/ref/parts', false)
+    const frame = await openFrame(viewport, '/ref/parts', false)
     await vi.waitUntil(() => tabNamed(frame, /^Catalogue/), { timeout: 10_000 })
     await frame.doc.fonts.ready
     await settle(frame)

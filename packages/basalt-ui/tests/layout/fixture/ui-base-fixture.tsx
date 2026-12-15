@@ -1,8 +1,7 @@
 /**
  * The `ui-base` fixture (docs/v3/concepts/primitives-distribution.md section 4, rows 24-26 and 30):
  * skeleton, spinner, separator, kbd and scroll-area on their own markup, no shell and no provider.
- * It is the entry the `ui-base` layout test bundles; the harness is told to "mount" it by a no-op
- * `window.basaltMountFixture`, since the page renders itself on load.
+ * It is the entry the browser tier's `ui-base` story imports; the page renders itself on load.
  *
  * Probes, each carrying a `data-testid`:
  * - `ui-text-{sm,lg}` / `ui-skel-{sm,lg}`: a text line and the skeleton that stands for it;

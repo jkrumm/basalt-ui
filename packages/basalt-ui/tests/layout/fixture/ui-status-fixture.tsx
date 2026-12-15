@@ -1,8 +1,7 @@
 /**
  * The `ui-status` fixture (docs/v3/concepts/primitives-distribution.md section 4, rows 27-32): the
  * status, alert, progress and meter primitives on their own markup, no shell and no provider, the
- * page set to `de-DE` by an `IntlScope`. It is the entry the `ui-status` layout test bundles; the
- * harness is told to "mount" it by a no-op `window.basaltMountFixture`.
+ * page set to `de-DE` by an `IntlScope`. It is the entry the browser tier's `ui-status` story imports; the page renders itself on load.
  *
  * Probes, each carrying a `data-testid`:
  * - `ui-status-<tone>` and `ui-swatch-<n>`: a status per tone and three series swatches;

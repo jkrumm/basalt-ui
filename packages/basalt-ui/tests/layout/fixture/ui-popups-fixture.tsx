@@ -1,9 +1,7 @@
 /**
  * The `ui-popups` fixture (docs/v3/concepts/primitives-distribution.md section 4, rows 15 to 17): a
  * popover, a tooltip, a menu with every part, a trigger-less menu on a virtual anchor, and a dialog
- * that holds a popover, on their own markup, no shell and no provider. It is the entry the
- * `ui-popups` layout test bundles; the harness is told to "mount" it by a no-op
- * `window.basaltMountFixture`, since the page renders itself on load.
+ * that holds a popover, on their own markup, no shell and no provider. It is the entry the browser tier's `ui-popups` story imports; the page renders itself on load.
  *
  * Probes, each a `data-testid`:
  * - `up-open-popover`, `up-open-menu`, `up-tip`, `up-open-virtual`, `up-open-dialog`: the triggers

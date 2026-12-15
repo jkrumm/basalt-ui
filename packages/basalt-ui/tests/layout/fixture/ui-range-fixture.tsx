@@ -1,8 +1,7 @@
 /**
  * The `ui-range` fixture (docs/v3/concepts/primitives-distribution.md section 4, rows 10-11): the
  * slider and segmented primitives on their own markup, no shell, the page set to `de-DE` by an
- * `IntlScope`. It is the entry the `ui-range` layout test bundles; the harness is told to "mount" it
- * by a no-op `window.basaltMountFixture`.
+ * `IntlScope`. It is the entry the browser tier's `ui-range` story imports; the page renders itself on load.
  *
  * Probes, each in a `data-testid` box:
  * - `ur-seg`: a three-option `Segmented` on `day`; `ur-seg-small`: `size="sm"`;

@@ -5,7 +5,7 @@
  * opens by hover, by keyboard focus and by tap. Asserted here because happy-dom has no geometry, no
  * hover and no popover.
  *
- * Self-contained like `ui-base.layout.test.ts`: the fixture CSS is compiled with the Tailwind CLI and
+ * Self-contained like `tests/browser/ui-base.browser.test.ts`: the fixture CSS is compiled with the Tailwind CLI and
  * the fixture bundled in memory, both inlined into one document.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
