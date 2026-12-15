@@ -61,7 +61,7 @@ function figureOf(html: string): string {
   for (const element of [figure, ...figure.querySelectorAll('*')]) {
     const attributes = [...element.attributes].map((a) => [a.name, a.value] as const)
     for (const [name] of attributes) element.removeAttribute(name)
-    for (const [name, value] of attributes.sort(([a], [b]) => a.localeCompare(b)))
+    for (const [name, value] of attributes.toSorted(([a], [b]) => a.localeCompare(b)))
       element.setAttribute(name, value)
   }
   return figure.outerHTML
