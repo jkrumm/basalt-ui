@@ -278,6 +278,15 @@ describe('control vocabulary and groups', () => {
             insets[0],
             'a fused secondary button draws one inset hairline more than a stacked one',
           ).toBe(insets[1]! + 1)
+          const primary = await page.raw.evaluate(
+            () =>
+              getComputedStyle(
+                document.querySelector(
+                  '[data-testid="bg-mixed"] [data-slot="button-group"] > :first-child',
+                )!,
+              ).boxShadow,
+          )
+          expect(primary, 'a primary child of a secondary group keeps its own look').toBe('none')
           const rule = await page.raw.evaluate(() => {
             const second = document.querySelector(
               '[data-testid="bg-v"] [data-slot="button-group"] > :nth-child(2)',

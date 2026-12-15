@@ -7,7 +7,8 @@
  * Probes, each a `data-testid`:
  * - `row-md`, `row-sm`: each control alone at that size; `group-sm`: the same controls in a
  *   `ControlGroup size="sm"` with no size of their own;
- * - `bg-h`, `bg-v`: a three-button `ButtonGroup`, horizontal and vertical; `bg-fill`: filled
+ * - `bg-h`, `bg-v`: a three-button `ButtonGroup`, horizontal and vertical; `bg-mixed`: a primary
+ *   button beside a secondary one; `bg-fill`: filled
  *   in a 384 px box, its last button `grow-0`; `bg-optout`: `size="sm"` with one `md` button;
  * - `cg`, `cg-fill`, `cg-v`: a `ControlGroup` of a select, an input and a button;
  * - `ig`: an `InputGroup` of an addon, an input and a native select;
@@ -140,6 +141,12 @@ function Fixture(): ReactElement {
       <Labelled id="bg-v">
         <ButtonGroup aria-label="Period, stacked" orientation="vertical">
           <Three />
+        </ButtonGroup>
+      </Labelled>
+      <Labelled id="bg-mixed">
+        <ButtonGroup aria-label="Mixed">
+          <Button variant="primary">Save</Button>
+          <Button>Cancel</Button>
         </ButtonGroup>
       </Labelled>
       <Labelled id="bg-fill">

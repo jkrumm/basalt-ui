@@ -24,8 +24,9 @@ const DIVIDE_Y =
 
 // A fused row of secondary buttons has only a drop shadow in light, so it reads as loose raised tiles.
 // An inset hairline on each child, 1 px apart under the overlap, is one shared line between neighbours
-// and one outline around the group, with the outer corners rounded. Ghost and primary rows keep their look.
-const EDGE_X = '[&>*]:shadow-[var(--basalt-shadow-raised),inset_0_0_0_1px_var(--basalt-hairline)]'
+// and one outline around the group, with the outer corners rounded. A ghost or primary child keeps its look, so the edge reaches only secondary children.
+const EDGE_X =
+  '[&>.bg-secondary]:shadow-[var(--basalt-shadow-raised),inset_0_0_0_1px_var(--basalt-hairline)]'
 
 /**
  * The `ButtonGroup` cva table: buttons drawn as one, fused edges, the outer corners rounded and a
