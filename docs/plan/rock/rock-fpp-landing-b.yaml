@@ -7,6 +7,7 @@ repo: free-planning-poker
 prio: 40
 after:
   - rock-fpp-landing
+  - rock-id-apply
 needs:
   - rock-part-effects
   - rock-part-bento
