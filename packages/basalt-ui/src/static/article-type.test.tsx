@@ -27,6 +27,13 @@ describe('siteMdxComponents: the article type parts', () => {
     expect(markup('Lead', { children })).toBe('<p data-lead="">The answer first.</p>')
   })
 
+  test('Lead takes the paragraph out of the HTML Astro hands it as a slot', () => {
+    const Slot = ({ value }: { value: string }) =>
+      createElement('span', { dangerouslySetInnerHTML: { __html: value } })
+    const children = createElement(Slot, { value: '<p>The answer first.</p>' })
+    expect(markup('Lead', { children })).toBe('<p data-lead=""><span>The answer first.</span></p>')
+  })
+
   test('Pull is a wide quote with no footer unless someone said it', () => {
     expect(markup('Pull', { children: 'Nothing, until it opens.' })).toBe(
       '<blockquote data-pull="" data-wide="">Nothing, until it opens.</blockquote>',

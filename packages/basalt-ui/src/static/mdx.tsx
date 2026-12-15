@@ -1,5 +1,5 @@
 import type { ComponentProps, ComponentType, ReactElement, ReactNode } from 'react'
-import { Children, isValidElement } from 'react'
+import { Children, cloneElement, isValidElement } from 'react'
 import { cn } from '../core/cn'
 import { headingSlug } from '../core/slug'
 import { safeUrl } from '../core/url'
@@ -97,18 +97,27 @@ function Figure({
   )
 }
 
+/**
+ * The words without the `p` MDX wraps around them when a tag's words sit on their own lines: a `p` cannot
+ * hold one. Astro hands a React component its children as rendered HTML on `value`; elsewhere they are elements.
+ */
+function unwrapParagraphs(children: ReactNode): ReactNode {
+  if (isValidElement<{ value?: unknown }>(children) && typeof children.type !== 'string') {
+    const { value } = children.props
+    if (typeof value === 'string' || value instanceof String) {
+      return cloneElement(children, { value: String(value).replace(/<\/?p>/g, '') })
+    }
+  }
+  return Children.map(children, (child) =>
+    isValidElement<{ children?: ReactNode }>(child) && child.type === 'p'
+      ? child.props.children
+      : child,
+  )
+}
+
 /** An article's opening paragraph, set larger than the body. */
 function Lead({ children }: { children?: ReactNode }): ReactElement {
-  // MDX wraps words written on their own lines in a `p`, which a `p` cannot hold.
-  return (
-    <p data-lead="">
-      {Children.map(children, (child) =>
-        isValidElement<{ children?: ReactNode }>(child) && child.type === 'p'
-          ? child.props.children
-          : child,
-      )}
-    </p>
-  )
+  return <p data-lead="">{unwrapParagraphs(children)}</p>
 }
 
 /** A sentence pulled out of the text, with who said it; it leaves the reading measure like a wide figure. */
