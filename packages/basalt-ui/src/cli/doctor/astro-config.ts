@@ -114,12 +114,18 @@ export function readAstroConfig(text: string): AstroConfigReading | null {
   return { site, imports: namesImported(code, inLiteral), integrations }
 }
 
-/** Whether `args` (the text inside a call's parentheses) sets `key` in its first object to something but `undefined` or `false`. */
+/**
+ * Whether `args` (the text inside a call's parentheses) sets `key` in its first object to something but
+ * `undefined` or `false`. An argument that is no object literal, or a spread in it, is true: doctor cannot
+ * read what it holds and does not fail a config it cannot tell.
+ */
 export function setsOption(args: string, key: string): boolean {
   const open = args.indexOf('{')
+  if (args.trim() !== '' && !args.trim().startsWith('{')) return true
   if (open === -1) return false
   const end = closeOf(args, open)
   return partsBetween(args, open + 1, end === -1 ? args.length : end).some(({ text: part }) => {
+    if (part.trim().startsWith('...')) return true
     const m = /^\s*([\w$]+)\s*(?::\s*([\s\S]*))?$/.exec(part)
     if (m?.[1] !== key) return false
     const value = m[2]?.trim()

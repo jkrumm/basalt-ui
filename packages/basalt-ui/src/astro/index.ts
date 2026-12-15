@@ -26,7 +26,7 @@ import { SOURCES_PATH } from '../vite/sources'
 import { withTableSheet } from '../vite/table-sheet'
 import type { SiteMdxLabels } from '../static/mdx'
 import { injectPageScripts, removeUnusedBundles } from './build'
-import { writeCrawlFiles, writeSitemapIndex } from './crawl'
+import { writeCrawlFiles, writeSitemapXml } from './crawl'
 import type { BasaltCrawlOptions, CrawlBuild } from './crawl'
 import { deadIslandMessage, deadIslands } from './islands'
 import { wireNotes } from './notes'
@@ -75,6 +75,33 @@ export type AstroBuildDoneHook = (options: {
   dir: URL
   logger: { info: (message: string) => void }
 }) => void | Promise<void>
+
+type LastIntegration = {
+  name: string
+  hooks: Record<string, (options: never) => unknown>
+}
+
+/**
+ * An integration whose `astro:build:done` runs after every other's. Astro runs an integration added from a
+ * setup hook after the ones listed, and runs that one's own setup after `@astrojs/starlight` has added its
+ * sitemap, so a second hop puts `done` behind that too.
+ */
+function afterOthers(name: string, done: AstroBuildDoneHook): LastIntegration {
+  const last: LastIntegration = { name, hooks: { 'astro:build:done': done } }
+  return {
+    name: `${name}-hop`,
+    hooks: {
+      'astro:config:setup': ({
+        updateConfig,
+      }: Pick<Parameters<AstroSetupHook>[0], 'updateConfig'>) =>
+        updateConfig({ integrations: [last] }),
+    },
+  }
+}
+
+const writeSitemapIndexCopy: AstroBuildDoneHook = ({ dir, logger }) => {
+  if (writeSitemapXml(fileURLToPath(dir))) logger.info('sitemap.xml: a copy of sitemap-index.xml')
+}
 
 /** The integration object Astro reads from `integrations`. */
 export type BasaltAstroIntegration = {
@@ -307,6 +334,10 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
             ? 'basalt-ui/static.css'
             : writeSiteSources(fileURLToPath(config.root)).split('\\').join('/')
         injectScript('page-ssr', `import ${JSON.stringify(sheet)};`)
+        // After every integration's build hook, so after @astrojs/sitemap wrote the index it copies.
+        updateConfig({
+          integrations: [afterOthers('basalt-ui:sitemap-xml', writeSitemapIndexCopy)],
+        })
         injectScript('head-inline', headScript(options, perPage))
         addClientDirective({ name: 'interaction', entrypoint: INTERACTION_ENTRYPOINT })
       },
@@ -324,8 +355,6 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
           const written = writeCrawlFiles({ ...project, options: options.crawl, outDir: out })
           logger.info(`crawl: ${written.length} files (robots.txt, llms.txt, Markdown twins)`)
         }
-        if (project?.sitemap === true && project.site !== undefined)
-          writeSitemapIndex({ outDir: out, site: project.site, base: project.base })
         if (!perPage) return
         injectPageScripts(out, options.scheme)
         removeUnusedBundles(out)
