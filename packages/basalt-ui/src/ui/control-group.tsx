@@ -22,6 +22,11 @@ const STACK =
 const DIVIDE_Y =
   '[&>*:not(:first-child)]:before:pointer-events-none [&>*:not(:first-child)]:before:absolute [&>*:not(:first-child)]:before:inset-x-0 [&>*:not(:first-child)]:before:top-0 [&>*:not(:first-child)]:before:h-px [&>*:not(:first-child)]:before:bg-border'
 
+// A fused row of secondary buttons has only a drop shadow in light, so it reads as loose raised tiles.
+// An inset hairline on each child, 1 px apart under the overlap, is one shared line between neighbours
+// and one outline around the group, with the outer corners rounded. Ghost and primary rows keep their look.
+const EDGE_X = '[&>*]:shadow-[var(--basalt-shadow-raised),inset_0_0_0_1px_var(--basalt-hairline)]'
+
 /**
  * The `ButtonGroup` cva table: buttons drawn as one, fused edges, the outer corners rounded and a
  * stacking order that keeps a hovered or focused button's edge and ring above its neighbours.
@@ -131,7 +136,7 @@ export type ButtonGroupProps = FieldsetProps &
   }
 
 /**
- * Buttons shown as one: fused edges, the outer corners rounded, in a `<fieldset>`. The group sets
+ * Buttons shown as one: fused edges (secondary buttons outlined as one control), the outer corners rounded, in a `<fieldset>`. The group sets
  * `size` and `variant` for its buttons; a button that passes its own keeps it. Tab still visits each
  * button in order; for one tab stop with arrow keys, use `Toolbar`.
  *
@@ -154,13 +159,19 @@ export function ButtonGroup({
   ...props
 }: ButtonGroupProps): ReactElement {
   const scope = useInherited(size, variant)
+  const outlined = orientation === 'horizontal' && (scope.variant ?? 'secondary') === 'secondary'
   return (
     <fieldset
       {...props}
       data-slot="button-group"
       data-orientation={orientation}
       data-size={scope.size}
-      className={cn(FIELDSET, buttonGroupVariants({ orientation, fill }), className)}
+      className={cn(
+        FIELDSET,
+        buttonGroupVariants({ orientation, fill }),
+        outlined && EDGE_X,
+        className,
+      )}
     >
       <ControlScopeProvider value={{ ...scope, fill }}>{children}</ControlScopeProvider>
     </fieldset>

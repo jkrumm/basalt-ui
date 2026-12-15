@@ -1,0 +1,5 @@
+{
+  "by": 30,
+  "consumer": "the room's Decide group is a horizontal ButtonGroup of secondary buttons that must read as one outlined control (Issue 7308); the edge class joins control-group, which the page barrel bundles",
+  "repo": "free-planning-poker"
+}

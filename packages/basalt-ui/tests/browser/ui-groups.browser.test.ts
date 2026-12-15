@@ -265,6 +265,19 @@ describe('control vocabulary and groups', () => {
             near(v.kids[i]!.top, v.kids[i - 1]!.bottom - 1, `v overlap ${i}`)
             near(v.kids[i]!.width, v.kids[0]!.width, `v width ${i}`)
           }
+          const insets = await page.raw.evaluate((): number[] =>
+            ['bg-h', 'bg-v'].map((id) => {
+              const middle = document.querySelector(
+                `[data-testid="${id}"] [data-slot="button-group"] > :nth-child(2)`,
+              )
+              const shadow = middle === null ? '' : getComputedStyle(middle).boxShadow
+              return shadow.split('inset').length - 1
+            }),
+          )
+          expect(
+            insets[0],
+            'a fused secondary button draws one inset hairline more than a stacked one',
+          ).toBe(insets[1]! + 1)
           const rule = await page.raw.evaluate(() => {
             const second = document.querySelector(
               '[data-testid="bg-v"] [data-slot="button-group"] > :nth-child(2)',
