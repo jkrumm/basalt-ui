@@ -64,8 +64,8 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 47.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 47.3 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
 | data-table-body | DataTableBody | clean | client:visible | 361.5 kB | 290.2 kB | 47.3 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 290.2 kB further (client:idle above the fold). |
-| markdown | Markdown | clean | client:visible | 217.2 kB | 145.9 kB | 47.3 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 145.9 kB further (client:idle above the fold). |
-| code-block | CodeBlock | clean | client:visible | 173.0 kB | 101.8 kB | 47.3 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 101.8 kB further (client:idle above the fold). |
+| markdown | Markdown | clean | client:visible | 218.6 kB | 147.3 kB | 47.3 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 147.3 kB further (client:idle above the fold). |
+| code-block | CodeBlock | clean | client:visible | 174.1 kB | 102.9 kB | 47.3 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 102.9 kB further (client:idle above the fold). |
 | article-layout | ArticleLayout, Prose | clean | client:visible | 138.3 kB | 67.1 kB | 47.8 kB | Static picture first, the island adds behaviour: the scroll-spy TOC and reading progress need JS. client:visible, up to 67.1 kB further (client:idle above the fold). |
 | toc | Toc | clean | client:visible | 83.1 kB | 11.9 kB | 47.8 kB | Static picture first, the island adds behaviour: the scroll-spy marks the current section with JS. client:visible, up to 11.9 kB further (client:idle above the fold). |
 | site-header | SiteHeader | clean | no directive | 80.0 kB | 8.8 kB | 47.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: the panels are native popovers placed by CSS and the bar is the whole static picture; no component script. |
@@ -121,7 +121,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | ui | 26 | 0 | 144.0 kB | 265.5 kB | 265.5 kB | 265.5 kB |
 | cards | 9 | 0 | 147.0 kB | 167.5 kB | 167.5 kB | 167.5 kB |
 | table | 4 | 0 | 373.4 kB | 391.9 kB | 391.9 kB | 391.9 kB |
-| content | 9 | 0 | 275.9 kB | 285.4 kB | 285.3 kB | 285.3 kB |
+| content | 9 | 0 | 277.4 kB | 285.4 kB | 285.3 kB | 285.3 kB |
 | page | 19 | 0 | 223.5 kB | 315.0 kB | 314.9 kB | 412.8 kB |
 | forms | 19 | 0 | 188.5 kB | 260.6 kB | 260.5 kB | 260.5 kB |
 | charts | 8 | 0 | 236.9 kB | 256.6 kB | 256.5 kB | 256.5 kB |
@@ -190,8 +190,8 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - static-table: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - table-toolbar: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - data-table-body: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
-- markdown: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
-- code-block: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
+- markdown: Issue 7235: github-dark-default replaces github-dark so CodeBlock comments clear 4.5:1, and its theme file is larger
+- code-block: Issue 7235: github-dark-default replaces github-dark so CodeBlock comments clear 4.5:1, and its theme file is larger
 - article-layout: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - toc: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - site-header: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
@@ -239,7 +239,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family ui: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
 - family cards: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
 - family table: Issue 6749: the lazy tooltip chunk of RowList valueTooltip regroups the shared Base UI chunks; CI measured 400316 B idle and 400249 B load/only, the budget is that plus the matrix 1 KiB headroom
-- family content: Issue 7078: Format.bytes and the compact relative time grow the shared format core; measured 291192 B idle and 291125 B load/only, the budget is that plus the matrix 1 KiB headroom. Issue 6444: SitePostList gains the cards layout; the content family page JS measured 290122 B idle and 290055 B load/only on this branch, the budget is that plus the matrix 1 KiB headroom
+- family content: Issue 7235: github-dark-default replaces github-dark so CodeBlock comments clear 4.5:1, and its theme file is larger
 - family page: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
 - family forms: Issue 6980: swatch-picker joins the Astro part table (forms, interaction required) so a site island may import it
 - family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom; Issue 6980: the swatch-picker playground page regroups shared chunks that the charts family loads (about 57 B)
