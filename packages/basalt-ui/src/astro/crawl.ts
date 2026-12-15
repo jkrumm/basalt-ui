@@ -117,7 +117,9 @@ function pathOf(outDir: string, file: string): string {
 function readPage(outDir: string, file: string, home: URL): Page | null {
   const path = pathOf(outDir, file)
   const html = readFileSync(file, 'utf8')
-  const head = html.slice(0, html.indexOf('</head>') + 1)
+  // Astro's redirect stub has no `</head>`: the whole file is then its head.
+  const end = html.indexOf('</head>')
+  const head = end === -1 ? html : html.slice(0, end + 1)
   const meta = tags(head, 'meta')
   const content = (key: string): string | undefined =>
     meta.find((m) => m['name'] === key || m['property'] === key)?.['content']

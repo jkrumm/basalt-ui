@@ -1,0 +1,5 @@
+kind: Fixed
+body: The crawl option of basaltAstro no longer lists an Astro redirect page in llms.txt as a page of the site.
+time: 2026-12-15T01:29:03.627139+01:00
+custom:
+    Issues: "7242"
