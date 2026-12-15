@@ -75,6 +75,32 @@ async function violations(page: LayoutPage): Promise<string[]> {
   })
 }
 
+/** What the article's type renders at, and which blocks are wider than a paragraph. */
+const type = (page: LayoutPage) =>
+  page.raw.evaluate(() => {
+    const one = (selector: string): HTMLElement => {
+      const node = document.querySelector<HTMLElement>(selector)
+      if (node === null) throw new Error(`no ${selector}`)
+      return node
+    }
+    const style = (selector: string) => getComputedStyle(one(selector))
+    const width = (selector: string) => one(selector).getBoundingClientRect().width
+    const measure = width('.basalt-prose p:not([data-lead])')
+    return {
+      h1: style('h1').fontSize,
+      h2: style('.basalt-prose h2').fontSize,
+      h3: style('.basalt-prose h3').fontSize,
+      lead: style('.basalt-prose [data-lead]').fontSize,
+      pull: style('.basalt-prose [data-pull]').fontSize,
+      pullStretch: style('.basalt-prose [data-pull]').fontStretch,
+      pullSide: style('.basalt-prose [data-pull]').borderInlineStartWidth,
+      caption: style('.basalt-prose figcaption').fontSize,
+      pullWide: width('.basalt-prose [data-pull]') > measure + 1,
+      figureWide: width('.basalt-prose figure[data-wide]') > measure + 1,
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+    }
+  })
+
 /** The featured tile's cover and words, and how far the page scrolls sideways. */
 const boxes = (page: LayoutPage) =>
   page.raw.evaluate(() => {
@@ -98,6 +124,30 @@ layout('an article that leads somewhere', () => {
       expect(await violations(page)).toEqual([])
     })
   }
+
+  test('the type steps up, and the pull quote and the wide figure leave the measure', async () => {
+    const page = await openDocument(document_('light'), DESKTOP_1440, { pointer: 'fine' })
+    await page.settle()
+    expect(await type(page)).toEqual({
+      h1: '40px',
+      h2: '32px',
+      h3: '24px',
+      lead: '22px',
+      pull: '28px',
+      pullStretch: '88%',
+      pullSide: '0px',
+      caption: '13px',
+      pullWide: true,
+      figureWide: true,
+      overflow: 0,
+    })
+  })
+
+  test('on a phone the h1 steps down and nothing overflows', async () => {
+    const page = await openDocument(document_('light'), PHONE, { pointer: 'coarse' })
+    await page.settle()
+    expect(await type(page)).toMatchObject({ h1: '30px', overflow: 0 })
+  })
 
   test('the featured cover sits beside its words with room, above them on a phone', async () => {
     const wide = await openDocument(document_('light'), DESKTOP_1440, { pointer: 'fine' })

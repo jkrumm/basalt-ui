@@ -13,7 +13,8 @@ slots: []
 The MDX component map for static pages: anchored `h2`-`h4`, `a` through the url policy, a
 scrolling `table`, every fenced block in a `SiteCodeBlock` with a copy button (a block Shiki colored keeps its
 `astro-code` class, which Astro's MDX drops from a component's `pre`), and `SiteCallout`,
-`Steps`, `Step`, `Figure` (a `caption`, and `width="wide"` to leave the reading measure), `Tabs` and `Tab`, and `Form`, `Field` and `SubmitButton` for the tags an
+`Steps`, `Step`, `Figure` (a `caption`, and `width="wide"` to leave the reading measure), `Lead` (the
+opening paragraph, larger), `Pull` (a pull quote with an optional `cite`), `Tabs` and `Tab`, and `Form`, `Field` and `SubmitButton` for the tags an
 author writes. Nothing in it hydrates; the copy button and the tabs need `siteScript()`. A sortable
 table and a chart are islands: add `basalt-ui/astro/mdx/DataTable.astro` and `Chart.astro` as the
 `DataTable` and `Chart` entries. Pass the result as the compiled module's `components` inside

@@ -25,16 +25,16 @@
   }
   :where(.basalt-prose h2) {
     /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a prose heading step between the type rungs */
-    font-size: 1.625rem;
+    font-size: 2rem;
     /* stylelint-disable-next-line declaration-property-value-allowed-list -- this text's own leading, which no type rung carries */
-    line-height: 1.2;
+    line-height: 1.15;
     letter-spacing: var(--basalt-tracking-head);
   }
   :where(.basalt-prose h3) {
     /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a prose heading step between the type rungs */
-    font-size: 1.3125rem;
+    font-size: 1.5rem;
     /* stylelint-disable-next-line declaration-property-value-allowed-list -- this text's own leading, which no type rung carries */
-    line-height: 1.25;
+    line-height: 1.2;
   }
   :where(.basalt-prose h4) {
     font-size: var(--basalt-text-lg);
@@ -94,6 +94,38 @@
   :where(.basalt-prose blockquote > :first-child) {
     margin-block-start: 0;
   }
+  :where(.basalt-prose [data-lead]) {
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the opening paragraph sits between the type rungs */
+    font-size: 1.375rem;
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- this text's own leading, which no type rung carries */
+    line-height: 1.5;
+    color: var(--basalt-ink);
+    text-wrap: balance;
+  }
+  /* A pull quote is display text between two hairlines, not the indented quote above. */
+  :where(.basalt-prose [data-pull]) {
+    padding-inline: 0;
+    padding-block: var(--basalt-rhythm-2);
+    border-inline-start: 0;
+    border-block: 1px solid var(--basalt-hairline);
+    font-family: var(--basalt-font-head);
+    font-stretch: var(--basalt-font-head-stretch);
+    font-weight: var(--basalt-weight-strong);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- display text between the type rungs */
+    font-size: 1.75rem;
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- this text's own leading, which no type rung carries */
+    line-height: 1.25;
+    color: var(--basalt-ink);
+  }
+  :where(.basalt-prose [data-pull] footer) {
+    margin-block-start: var(--basalt-rhythm-1);
+    font-family: var(--basalt-font-sans);
+    font-stretch: normal;
+    font-weight: var(--basalt-weight-body);
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+    color: var(--basalt-ink-muted);
+  }
   :where(.basalt-prose hr) {
     border: 0;
     border-block-start: 1px solid var(--basalt-hairline);
@@ -152,9 +184,15 @@
   }
   :where(.basalt-prose figcaption) {
     margin-block-start: var(--basalt-rhythm-1);
-    font-size: var(--basalt-text-xs);
-    line-height: var(--basalt-text-xs-lh);
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
     color: var(--basalt-ink-muted);
+  }
+  /* A wide figure's caption keeps a readable line under it, centered, not the figure's width. */
+  :where(.basalt-prose figure[data-wide] > figcaption) {
+    max-inline-size: var(--basalt-measure);
+    margin-inline: auto;
+    text-align: center;
   }
   :where(.basalt-prose sup) {
     line-height: 0;

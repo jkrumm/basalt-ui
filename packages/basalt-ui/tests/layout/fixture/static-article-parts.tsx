@@ -3,9 +3,14 @@ import { SiteArticle, SitePostList, siteMdxComponents } from '../../../src/stati
 
 const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAMLCwgAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw=='
 const image = { light: PIXEL, dark: PIXEL, width: 1200, height: 630 }
-const Figure = siteMdxComponents({ copyLabel: 'Copy code', copiedLabel: 'Copied' })[
-  'Figure'
-] as unknown as ComponentType<{ caption: string; width: 'wide'; children: ReactNode }>
+const parts = siteMdxComponents({ copyLabel: 'Copy code', copiedLabel: 'Copied' })
+const Figure = parts['Figure'] as unknown as ComponentType<{
+  caption: string
+  width: 'wide'
+  children: ReactNode
+}>
+const Lead = parts['Lead'] as unknown as ComponentType<{ children: ReactNode }>
+const Pull = parts['Pull'] as unknown as ComponentType<{ cite: string; children: ReactNode }>
 
 /** One article that uses every part of the way on, and the index that leads to it. */
 export function Parts(): ReactElement {
@@ -26,6 +31,7 @@ export function Parts(): ReactElement {
         related={[{ href: '/articles/islands', title: 'Islands', date: '2026-11-20' }]}
         relatedLabel="Read next"
       >
+        <Lead>A static page ships no script until a part on it has to open.</Lead>
         <h2>The answer</h2>
         <p>Nothing, until a part needs to open.</p>
         <Figure caption="Bytes per part." width="wide">
@@ -33,6 +39,8 @@ export function Parts(): ReactElement {
         </Figure>
         <h2>The measurement</h2>
         <p>Each part is built alone and its script is counted.</p>
+        <h3>What is counted</h3>
+        <Pull cite="Ada">The cheapest script is the one the page never asks for.</Pull>
       </SiteArticle>
       <SitePostList
         layout="cards"

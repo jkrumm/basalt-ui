@@ -121,7 +121,7 @@ part in it, for its islands.
 | `SiteTabs`, `SiteTab` | tabs as platform markup; panels named by `label` | the integration's head script |
 | `SiteForm`, `SiteField`, `SiteSubmit` | a native form that posts to `action` | the browser: `required`, `type`, `:user-invalid` |
 | `SiteDataTable` | a table of plain columns and rows, numbers and dates formatted | nothing |
-| `siteMdxComponents(labels)` | the MDX map: anchored headings, safe links, scrolling tables, colored code blocks, `SiteCallout`, `Steps`, `Figure`, `Tabs`, `Tab`, `Form`, `Field`, `SubmitButton` | the head script, for copy and tabs |
+| `siteMdxComponents(labels)` | the MDX map: anchored headings, safe links, scrolling tables, colored code blocks, `SiteCallout`, `Steps`, `Figure`, `Lead`, `Pull`, `Tabs`, `Tab`, `Form`, `Field`, `SubmitButton` | the head script, for copy and tabs |
 
 ### Landing blocks
 
