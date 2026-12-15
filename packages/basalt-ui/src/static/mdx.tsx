@@ -105,14 +105,19 @@ function unwrapParagraphs(children: ReactNode): ReactNode {
   if (isValidElement<{ value?: unknown }>(children) && typeof children.type !== 'string') {
     const { value } = children.props
     if (typeof value === 'string' || value instanceof String) {
-      return cloneElement(children, { value: String(value).replace(/<\/?p>/g, '') })
+      const html = String(value).replace(/<\/p>\s*<p>/g, ' ')
+      return cloneElement(children, { value: html.replace(/<\/?p>/g, '') })
     }
   }
-  return Children.map(children, (child) =>
-    isValidElement<{ children?: ReactNode }>(child) && child.type === 'p'
-      ? child.props.children
-      : child,
-  )
+  return Children.map(children, (child, index) => {
+    if (!isValidElement<{ children?: ReactNode }>(child) || child.type !== 'p') return child
+    return (
+      <>
+        {index > 0 && ' '}
+        {child.props.children}
+      </>
+    )
+  })
 }
 
 /** An article's opening paragraph, set larger than the body. */
