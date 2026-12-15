@@ -2,6 +2,7 @@
 import BasaltFonts from 'basalt-ui/astro/BasaltFonts.astro'
 import SiteHead from 'basalt-ui/astro/SiteHead.astro'
 import type { SiteHeadProps } from 'basalt-ui/astro'
+import { SiteSearch } from 'basalt-ui/search'
 import { SiteFooter, SiteHeader, ThemeSwitch } from 'basalt-ui/static'
 import type { SiteLink } from 'basalt-ui/static'
 import { FOOTER, ICONS, LABELS, NAV, PRIMARY, SITE, current } from '../lib/site'
@@ -20,6 +21,8 @@ const {
 
 const links = current(NAV, Astro.url.pathname)
 const home = Astro.url.pathname === '/'
+// The search island is a module script: only the sections its index covers carry it.
+const searchable = /^\/(docs|guides|articles)\//.test(Astro.url.pathname)
 ---
 
 <!doctype html>
@@ -40,12 +43,13 @@ const home = Astro.url.pathname === '/'
     <BasaltFonts />
   </head>
   <body class="flex min-h-dvh flex-col bg-background text-foreground antialiased">
-    <SiteHeader links={links} navLabel={LABELS.nav} menuLabel={LABELS.menu} primary={primary ?? undefined}>
+    <SiteHeader links={links} navLabel={LABELS.nav} menuLabel={LABELS.menu} primary={primary ?? undefined} inlineFrom="64rem">
       <a slot="brand" href="/" class="flex items-center gap-2">
         <span class="inline-block size-5 rounded-chip bg-brand-fill" aria-hidden="true"></span>
         Basalt UI
       </a>
       <Fragment slot="actions">
+        {searchable && <SiteSearch client:idle {...LABELS.search} />}
         <a href="https://github.com/jkrumm/basalt-ui" data-umami-event="github_click" data-umami-event-section="header" class="text-sm text-muted-foreground hover:text-foreground">GitHub</a>
         <ThemeSwitch label={LABELS.scheme} labels={LABELS.schemes} />
       </Fragment>

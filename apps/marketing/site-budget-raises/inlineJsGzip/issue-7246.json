@@ -1,0 +1,4 @@
+{
+  "by": 70,
+  "reason": "The header's search island (Issue 7246) adds Astro's client:idle directive script to the pages that already carry client:visible; measured 4300 against 4241"
+}

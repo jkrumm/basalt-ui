@@ -44,10 +44,10 @@ The `site` lint preset rejects a physical left or right utility in a part or a p
 
 ## JavaScript budget
 
-The parts ship no JavaScript of their own. The two inline scripts share one gzip budget that CI measures, so a page keeps room for its own islands.
+The static parts ship no JavaScript of their own. The two inline scripts share one gzip budget that CI measures, so a page keeps room for its own islands. On this site a guide carries one module script, the search island in its header.
 
 <SiteCallout tone="info" title="Measured, not claimed">
-  CI checks the base ceilings in `site-budgets.json` plus any per-Issue raises: zero module JavaScript on a page without an island, the inline script, the CSS per page, LCP and CLS.
+  CI checks the base ceilings in `site-budgets.json` plus any per-Issue raises: zero module JavaScript on the landing page and the other pages without an island, the inline script, the CSS per page, LCP and CLS.
 </SiteCallout>
 
 ## Interactive parts

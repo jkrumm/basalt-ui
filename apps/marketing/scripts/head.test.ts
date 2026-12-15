@@ -140,3 +140,45 @@ test.skipIf(unbuilt)(
     );
   },
 );
+
+test.skipIf(unbuilt)("the search index holds every docs, guide and article page", () => {
+  const sections = ["docs", "guides", "articles"];
+  const expected = sections.flatMap((section) =>
+    readdirSync(join(dist, section), { recursive: true, encoding: "utf8" }).filter(
+      (name) => name.endsWith("index.html") && name !== "index.html",
+    ),
+  );
+  const entry = JSON.parse(readFileSync(join(dist, "pagefind/pagefind-entry.json"), "utf8")) as {
+    languages: Record<string, { page_count: number }>;
+  };
+  expect(Object.values(entry.languages).map((language) => language.page_count)).toEqual([
+    expected.length,
+  ]);
+});
+
+// The guides whose bodies carry islands on purpose; every other content page has the search alone.
+const MDX_ISLANDS = [
+  "guides/islands-in-mdx/index.html",
+  "articles/what-a-static-page-costs/index.html",
+];
+
+test.skipIf(unbuilt)(
+  "search is the one island of a docs, guide or article page, and only indexed sections carry it",
+  () => {
+    const wrong: string[] = [];
+    for (const page of pages()) {
+      const name = relative(dist, page);
+      const html = readFileSync(page, "utf8");
+      const islands = new Set(
+        [...html.matchAll(/<astro-island\b[^>]*?\scomponent-export="([^"]*)"/g)].map((m) => m[1]),
+      );
+      // /docs/ is a redirect, no page of its own
+      const content = /^(docs|guides|articles)\//.test(name) && name !== "docs/index.html";
+      const ok = !content
+        ? !islands.has("SiteSearch")
+        : islands.has("SiteSearch") && (MDX_ISLANDS.includes(name) || islands.size === 1);
+      if (!ok) wrong.push(`${name}: ${[...islands].join(", ") || "no island"}`);
+    }
+    expect(wrong).toEqual([]);
+  },
+);

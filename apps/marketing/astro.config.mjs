@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
-import { basaltAstro, basaltShiki } from "basalt-ui/astro";
+import { basaltAstro, basaltSearch, basaltShiki } from "basalt-ui/astro";
 import { defineConfig } from "astro/config";
 
 /** The day each article last changed (`updated`, else `date`), by slug: the lastmod of its sitemap entry. */
@@ -58,6 +58,8 @@ export default defineConfig({
         },
       },
     }),
+    // The Pagefind index of the docs, guides and articles, which the header's search reads.
+    basaltSearch(),
     // The landing variants (/lab), the demo app (/demo) and the /docs redirect are not for search engines.
     sitemap({
       filter: (page) => !/^\/(lab|demo)(\/|$)|^\/docs\/$/.test(new URL(page).pathname),

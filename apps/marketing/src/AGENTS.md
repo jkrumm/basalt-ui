@@ -26,6 +26,7 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
 - `src/layouts/Layout.astro` is the one layout for every page, docs included: `<SiteHead>` and `<BasaltFonts />` in the head,
   `SiteHeader`, `SiteFooter`, `ThemeSwitch`. Links and every visible word live in `src/lib/site.ts`;
   a part takes its words as props, never from basalt.
+- Under `/docs/`, `/guides/` and `/articles/` the layout puts `SiteSearch` (`basalt-ui/search`, `client:idle`) first in the header's actions, over the index `basaltSearch()` writes. Every other page stays without it and at zero module JavaScript.
 - `/docs/*` are the `docs` collection (`src/content/docs/docs/*.mdx`: `title`, `description`, `group`, `order`). `pages/docs/[...slug].astro` renders one in `SiteArticle` with `siteDocsNav` groups; `/docs` redirects.
 - `/guides/*` are the `guides` collection (`src/content.config.ts`: a glob over `src/guides/*.mdx`, front matter
   `title`, `description`, `date`, `order`). Adding a guide is adding one MDX file: `pages/guides/[...slug].astro` renders it
@@ -59,8 +60,8 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   classes reach the sheet through `basaltAstro()`'s generated sources, never a hand-written `@source` line.
 - MDX pages take `Tabs`, `Tab`, `Form`, `Field` and `SubmitButton` from `siteMdxComponents(...)`, which render
   with no JavaScript; `DataTable` and `Chart` are the package's `basalt-ui/astro/mdx/*.astro` tags, added to
-  `components` by the page. `/guides/interactive-content` is held at zero module JavaScript (it is not in
-  `SCRIPTED`); `/guides/islands-in-mdx` carries the two islands. `/guides/what-needs-no-script` shows the parts that
+  `components` by the page. A guide's own body ships no module
+  script (`/guides/islands-in-mdx` carries the two islands); the header's search island is the one script of the others (`scripts/head.test.ts` holds it: the measure script's zero-JS row skips these sections). `/guides/what-needs-no-script` shows the parts that
   ship none (stat cards, a static table, tabs, a note), each marked `ModeTag` static, enhanced or island. Every
   guide is held at a layout shift of 0 (`guideCls`): a `Chart` waits behind its own card loading, never a box.
 - `/articles/*` are the `articles` collection (a glob over `src/articles/*.mdx`, front matter `title`, `description`, `date`, optional `updated`, `featured`, `tags`): `pages/articles/[...slug].astro` renders it in `SiteArticle` with the breadcrumb, the author's page, both dates and three related entries (other articles, then guides); `/articles` lists them as cards, featured first, with each page's share image as its cover; `/articles/rss.xml` is the feed (`@astrojs/rss`); `astro.config.mjs` gives the list and each article a sitemap `lastmod` from `updated`, else `date`. `what-a-static-page-costs` reads `docs/v3/verdicts/astro-matrix.json` through `src/lib/matrix.ts` (the Dockerfile copies the file); `scripts/articles.test.ts` runs every `jq` command of that article. Its page is in `SCRIPTED`, its islands count toward `mdxIslandsGzip` and its layout shift is held at 0 like a guide's.
