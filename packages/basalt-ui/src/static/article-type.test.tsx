@@ -11,6 +11,11 @@ function markup(name: string, props: Record<string, unknown>): string {
   return renderToStaticMarkup(createElement(Part, props) as ReactElement)
 }
 
+/** Stands in for Astro's slot element: rendered HTML carried on `value`. */
+function Slot({ value }: { value: string }): ReactElement {
+  return createElement('span', { dangerouslySetInnerHTML: { __html: value } })
+}
+
 describe('siteMdxComponents: the article type parts', () => {
   test('the map carries Lead and Pull', () => {
     expect(Object.keys(mdx)).toEqual(expect.arrayContaining(['Lead', 'Pull']))
@@ -27,11 +32,14 @@ describe('siteMdxComponents: the article type parts', () => {
     expect(markup('Lead', { children })).toBe('<p data-lead="">The answer first.</p>')
   })
 
-  test('Lead takes the paragraph out of the HTML Astro hands it as a slot', () => {
-    const Slot = ({ value }: { value: string }) =>
-      createElement('span', { dangerouslySetInnerHTML: { __html: value } })
-    const children = createElement(Slot, { value: '<p>The answer first.</p>' })
-    expect(markup('Lead', { children })).toBe('<p data-lead=""><span>The answer first.</span></p>')
+  test('Lead takes the paragraphs out of the HTML Astro hands it as a slot', () => {
+    const slot = (value: string) => createElement(Slot, { value })
+    expect(markup('Lead', { children: slot('<p>The answer first.</p>') })).toBe(
+      '<p data-lead=""><span>The answer first.</span></p>',
+    )
+    expect(markup('Lead', { children: slot('<p>One.</p><p>Two.</p>') })).toBe(
+      '<p data-lead=""><span>One. Two.</span></p>',
+    )
   })
 
   test('Lead keeps two paragraphs apart', () => {
