@@ -12,7 +12,7 @@ slots: [kanban-age, kanban-card, kanban-chips, kanban-menu, kanban-meta, kanban-
 
 A work item on a board: a title that is the card's link (two lines, then clipped), an age that
 gives way to the menu on hover and focus (and sits beside it on a coarse pointer), up to two
-meta lines, up to four chips, a reason line and a verdict. Two tab stops: the link and the menu.
+meta lines, up to four chips, a reason line and a verdict. Two tab stops, the link and the menu, and a third with `primary`.
 Context menu: a right click, a long press or Shift+F10 lists the moves and the `menu`, then Open,
 Open in new tab and Copy link of its `href`; `contextMenu={false}` leaves the browser menu.
 
