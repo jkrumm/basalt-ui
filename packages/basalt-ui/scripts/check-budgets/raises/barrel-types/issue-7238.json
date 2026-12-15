@@ -1,0 +1,5 @@
+{
+  "by": 2,
+  "consumer": "basalt-ui (Issue 7238): `SiteSearchProps` and `SiteSearchPagefind` from `./search` (a site types the words it passes, a test types the fake index behind `load`)",
+  "repo": "basalt-ui"
+}
