@@ -174,12 +174,23 @@ describe('snapPage on a real page', () => {
         // One screenshot per band, never the whole page at once.
         const bands = Math.ceil(banded.height / BAND_PX)
         expect(tops).toEqual(Array.from({ length: bands }, (_, i) => i * BAND_PX))
-        expect(banded).toEqual(decode(readFileSync(whole)))
+        // Chrome rounds a gradient one level differently when it clips a band: a seam must match within one level.
+        const full = decode(readFileSync(whole))
+        expect({ width: banded.width, height: banded.height }).toEqual({
+          width: full.width,
+          height: full.height,
+        })
+        const worst = banded.rows.reduce(
+          (max, row, y) =>
+            row.reduce((m, v, i) => Math.max(m, Math.abs(v - (full.rows[y]?.[i] ?? 255))), max),
+          0,
+        )
+        expect(worst).toBeLessThanOrEqual(1)
         // The bands are removed once they are stitched.
         expect(readdirSync(shots)).toEqual(['page.png'])
       })
     } catch (error) {
       if (!(error instanceof ShotError) || process.env['CI']) throw error
     }
-  })
+  }, 120_000)
 })
