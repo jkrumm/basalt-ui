@@ -21,7 +21,7 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   with the Astro Fonts API, inlines the scheme script and the parts' listeners in the head, and fails the
   build on a part that needs JavaScript rendered outside an island.
   Never add `tailwindcss()` to `vite.plugins` by hand: the integration adds it once.
-- `basaltAstro({ crawl })` writes `robots.txt`, `llms.txt` and the Markdown twins at build time, and `basaltAstro()` writes `sitemap.xml` over `@astrojs/sitemap`'s files: never add one to
+- `basaltAstro({ crawl })` writes `robots.txt`, `llms.txt` and the Markdown twins at build time, and `basaltAstro()` copies `@astrojs/sitemap`'s index to `sitemap.xml`: never add one to
   `public/` (the build refuses to overwrite it). A new content folder gets its own `twins` row.
 - `src/layouts/Layout.astro` is the one layout for every page, docs included: `<SiteHead>` and `<BasaltFonts />` in the head,
   `SiteHeader`, `SiteFooter`, `ThemeSwitch`. Links and every visible word live in `src/lib/site.ts`;
