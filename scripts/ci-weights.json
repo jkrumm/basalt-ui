@@ -196,22 +196,7 @@
     "packages/basalt-ui/tests/layout/table-virtual.layout.test.ts": 4.5,
     "packages/basalt-ui/tests/layout/toast-viewport.layout.test.ts": 4.8,
     "packages/basalt-ui/tests/layout/tree.layout.test.ts": 14.3,
-    "packages/basalt-ui/tests/layout/two-pane.layout.test.ts": 0.7,
-    "packages/basalt-ui/tests/layout/ui-avatar.layout.test.ts": 13.5,
-    "packages/basalt-ui/tests/layout/ui-badge.layout.test.ts": 3.2,
-    "packages/basalt-ui/tests/layout/ui-bar.layout.test.ts": 18.2,
-    "packages/basalt-ui/tests/layout/ui-base.layout.test.ts": 12.6,
-    "packages/basalt-ui/tests/layout/ui-choice.layout.test.ts": 17.1,
-    "packages/basalt-ui/tests/layout/ui-dialogs.layout.test.ts": 62.9,
-    "packages/basalt-ui/tests/layout/ui-disclose.layout.test.ts": 26.7,
-    "packages/basalt-ui/tests/layout/ui-form-parts.layout.test.ts": 15.6,
-    "packages/basalt-ui/tests/layout/ui-groups.layout.test.ts": 16.6,
-    "packages/basalt-ui/tests/layout/ui-inputs.layout.test.ts": 24.4,
-    "packages/basalt-ui/tests/layout/ui-popups.layout.test.ts": 29.5,
-    "packages/basalt-ui/tests/layout/ui-range.layout.test.ts": 30.8,
-    "packages/basalt-ui/tests/layout/ui-select.layout.test.ts": 36.3,
-    "packages/basalt-ui/tests/layout/ui-sheets.layout.test.ts": 18.8,
-    "packages/basalt-ui/tests/layout/ui-status.layout.test.ts": 11.7
+    "packages/basalt-ui/tests/layout/two-pane.layout.test.ts": 0.7
   },
   "unit": {
     "apps/expression/src/scenarios/scenarios.test.ts": 0.1,

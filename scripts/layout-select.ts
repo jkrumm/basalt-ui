@@ -20,6 +20,9 @@
  *   - a changed `src/table/` file runs the kit pages that render a DataTable (`TABLE_PAGES`);
  *   - a change no page can see (docs, scripts, unit tests, the CLI, the linter) runs nothing.
  *
+ * The files of the Vitest tier (`tests/browser`) are matched the same way but never listed: that tier runs whole beside
+ * the shards, so a change that reaches only its files (or the tier's own) lists the SMOKE set.
+ *
  * The match is by NAME (or by the path a test reads), and a name is a heuristic: it can miss a test that guards a component indirectly. That
  * is the price of the speed, and the reason master keeps the full suite: a test the pick missed fails in master's next full run.
  * Every pick prints its reason on stderr.
@@ -34,6 +37,8 @@ import { join, resolve } from 'node:path'
 
 const PKG = 'packages/basalt-ui'
 const LAYOUT = `${PKG}/tests/layout`
+/** The Vitest tier: ported layout files. Its run is whole, after the shards, so a change that reaches it needs any shard. */
+const BROWSER = `${PKG}/tests/browser`
 const SRC = `${PKG}/src`
 
 /** Small, fast files that fail on a broken page, token layer or harness; run when a change cannot be placed. */
@@ -158,7 +163,7 @@ export function carries(testName: string, key: string[]): boolean {
 
 /** The name a test goes by: its path without folder or `.layout.test.ts`. */
 function testName(file: string): string {
-  return (file.split('/').pop() ?? file).replace(/\.layout\.test\.ts$/, '')
+  return (file.split('/').pop() ?? file).replace(/\.(layout|browser)\.test\.tsx?$/, '')
 }
 
 /** `scripts/x.test.ts`-style unit tests, type guards and stories sit beside src files and render nothing. */
@@ -208,6 +213,8 @@ export interface SelectInput {
   changed: readonly string[]
   /** every layout test file, repo-relative */
   tests: readonly string[]
+  /** every browser-tier test file, repo-relative: matched by name like a layout file, never a shard's file */
+  browserTests?: readonly string[]
   /** fixture file (repo-relative) -> its source text; only the `*-fixture.tsx` files are read */
   fixtureSources?: ReadonlyMap<string, string>
   /** every layout test file (repo-relative) -> its source text: a test that reads a `src/` file by path runs with it */
@@ -216,10 +223,12 @@ export interface SelectInput {
 
 export function selectLayout({
   changed,
-  tests,
+  tests: layoutTests,
+  browserTests = [],
   fixtureSources,
   testSources,
 }: SelectInput): Selection {
+  const tests = [...layoutTests, ...browserTests]
   const picked = new Map<string, string>()
   let smoke = ''
   const pick = (file: string, why: string) => {
@@ -246,6 +255,10 @@ export function selectLayout({
   }
 
   for (const file of changed) {
+    if (file.startsWith(`${BROWSER}/`)) {
+      smoke ||= `browser tier changed: ${file}`
+      continue
+    }
     if (file.startsWith(`${LAYOUT}/`)) {
       if (file.endsWith('.layout.test.ts')) {
         if (tests.includes(file)) pick(file, `changed: ${file}`)
@@ -311,9 +324,15 @@ export function selectLayout({
     if (n === 0) smoke ||= `no layout test is named for ${file}`
   }
 
-  if (smoke)
-    for (const s of SMOKE) for (const t of tests) if (testName(t) === s) pick(t, `smoke: ${smoke}`)
-  const files = [...picked.keys()].toSorted()
+  const runSmoke = (why: string) => {
+    for (const s of SMOKE) for (const t of layoutTests) if (testName(t) === s) pick(t, why)
+  }
+  if (smoke) runSmoke(`smoke: ${smoke}`)
+  // the browser tier runs beside a shard, so a change only its files are named for still needs one
+  const reached = [...picked.keys()].find((f) => browserTests.includes(f))
+  if (reached && [...picked.keys()].every((f) => browserTests.includes(f)))
+    runSmoke(`browser tier reached: ${reached}`)
+  const files = [...picked.keys()].filter((f) => !browserTests.includes(f)).toSorted()
   return { files, reasons: files.map((f) => `${f}  <- ${picked.get(f)}`) }
 }
 
@@ -342,7 +361,7 @@ function listTests(dir: string): string[] {
     const path = join(dir, entry.name)
     if (entry.isDirectory()) {
       if (entry.name !== 'node_modules') out.push(...listTests(path))
-    } else if (entry.name.endsWith('.layout.test.ts')) out.push(path)
+    } else if (/\.(layout|browser)\.test\.tsx?$/.test(entry.name)) out.push(path)
   }
   return out.toSorted()
 }
@@ -379,10 +398,15 @@ if (import.meta.main) {
         fixtureSources.set(`${fixtureDir}/${f}`, readFileSync(`${fixtureDir}/${f}`, 'utf8'))
     }
   }
-  const testSources = new Map(listSources(LAYOUT).map((t) => [t, readFileSync(t, 'utf8')] as const))
+  const testSources = new Map(
+    [...listSources(LAYOUT), ...listSources(BROWSER)].map(
+      (t) => [t, readFileSync(t, 'utf8')] as const,
+    ),
+  )
   const { files, reasons } = selectLayout({
     changed: [...changed],
     tests,
+    browserTests: listTests(BROWSER),
     fixtureSources,
     testSources,
   })
