@@ -30,6 +30,7 @@ import { bootMatrix } from './harness'
 import { hoverFindings, KNOWN_SHIFTS, REBUILT_PAGES, TRIAL_PAGES } from './hover-shift'
 import { EXPRESSION_INDEX, appOf, parseRoutes, routePaths, scenarioPaths } from './routes'
 import { inShard, parseShard, shardLine } from './shard'
+import { onDrawingPage } from './wedge'
 
 const mode = process.env['BASALT_MATRIX']
 const enabled = mode === 'sampled' || mode === 'whole' || mode === 'full'
@@ -104,27 +105,21 @@ describe.skipIf(harness === null)(`quality matrix (${mode})`, () => {
     async (cell) => {
       if (harness === null) return
       ran += 1
-      const page = await harness.open({
-        width: cell.width,
-        height: cell.height,
-        pointer: cell.width <= 600 ? 'coarse' : 'fine',
-      })
-      try {
-        const { quality } = await import('../../../src/testing/quality')
-        await quality.setScheme(page, cell.scheme)
-        const origin = cell.pseudo ? harness.pseudoOrigin : harness.origin
-        await page.goto(origin(appOf(cell.route)) + cell.route)
-        await page.waitForSelector('[data-slot], main', { timeout: 15_000 })
-        const failures = await runCell(page, {
-          pointer: cell.width <= 600 ? 'coarse' : 'fine',
-          pseudo: cell.pseudo,
-        })
-        const { unexpected, matched } = classify(cell.route, failures)
-        for (const entry of matched) used.add(entry)
-        expect(unexpected.join('\n')).toBe('')
-      } finally {
-        await page.context().close()
-      }
+      const pointer = cell.width <= 600 ? 'coarse' : 'fine'
+      const failures = await onDrawingPage(
+        () => harness.open({ width: cell.width, height: cell.height, pointer }),
+        async (page) => {
+          const { quality } = await import('../../../src/testing/quality')
+          await quality.setScheme(page, cell.scheme)
+          const origin = cell.pseudo ? harness.pseudoOrigin : harness.origin
+          await page.goto(origin(appOf(cell.route)) + cell.route)
+          await page.waitForSelector('[data-slot], main', { timeout: 15_000 })
+          return runCell(page, { pointer, pseudo: cell.pseudo })
+        },
+      )
+      const { unexpected, matched } = classify(cell.route, failures)
+      for (const entry of matched) used.add(entry)
+      expect(unexpected.join('\n')).toBe('')
     },
     180_000,
   )
@@ -162,30 +157,31 @@ describe.skipIf(harness === null)('language cells: no cut or overlapping built-i
     async ({ route, language }) => {
       if (harness === null) return
       ran += 1
-      const page = await harness.open({ ...PHONE, pointer: 'coarse' })
-      try {
-        const stored = JSON.stringify(JSON.stringify({ v: 1, value: LOCALES[language] }))
-        await page.addInitScript(`localStorage.setItem('basalt:playground:locale', ${stored})`)
-        const stop = TOUR_STOPS[route]
-        await page.goto(harness.origin('playground') + (stop ?? route))
-        // The provider writes `<html lang>` once the pack has loaded: without it the cell reads English.
-        await page.waitForSelector(`html[lang="${LOCALES[language]}"]`, { timeout: 15_000 })
-        await page.waitForSelector('[data-slot], main', { timeout: 15_000 })
-        const core = CORE.some((cell) => cell.kind === language && cell.route === route)
-        const failures = await runLanguageCell(page, builtinsOf(language), core)
-        if (stop !== undefined && (language === 'de' || language === 'zh-Hans')) {
-          // A tour stop also reads no English, with the rail and every column drawn.
-          const found = new Set(await englishOnPage(page, language))
-          await page.setViewportSize(DESKTOP)
-          for (const text of await englishOnPage(page, language)) found.add(text)
-          if (found.size > 0) failures.push(`english: ${[...found].slice(0, 12).join(' | ')}`)
-        }
-        const { unexpected, matched } = classify(route, failures)
-        for (const entry of matched) used.add(entry)
-        expect(unexpected.join('\n')).toBe('')
-      } finally {
-        await page.context().close()
-      }
+      const failures = await onDrawingPage(
+        () => harness.open({ ...PHONE, pointer: 'coarse' }),
+        async (page) => {
+          const stored = JSON.stringify(JSON.stringify({ v: 1, value: LOCALES[language] }))
+          await page.addInitScript(`localStorage.setItem('basalt:playground:locale', ${stored})`)
+          const stop = TOUR_STOPS[route]
+          await page.goto(harness.origin('playground') + (stop ?? route))
+          // The provider writes `<html lang>` once the pack has loaded: without it the cell reads English.
+          await page.waitForSelector(`html[lang="${LOCALES[language]}"]`, { timeout: 15_000 })
+          await page.waitForSelector('[data-slot], main', { timeout: 15_000 })
+          const core = CORE.some((cell) => cell.kind === language && cell.route === route)
+          const found = await runLanguageCell(page, builtinsOf(language), core)
+          if (stop !== undefined && (language === 'de' || language === 'zh-Hans')) {
+            // A tour stop also reads no English, with the rail and every column drawn.
+            const english = new Set(await englishOnPage(page, language))
+            await page.setViewportSize(DESKTOP)
+            for (const text of await englishOnPage(page, language)) english.add(text)
+            if (english.size > 0) found.push(`english: ${[...english].slice(0, 12).join(' | ')}`)
+          }
+          return found
+        },
+      )
+      const { unexpected, matched } = classify(route, failures)
+      for (const entry of matched) used.add(entry)
+      expect(unexpected.join('\n')).toBe('')
     },
     90_000,
   )
