@@ -17,6 +17,7 @@ import {
   COPY_BAR_BUTTON,
   COPY_BUTTON,
   HEADING_LINK,
+  isBarred,
   TABLE_SCROLLER,
 } from '../static/markup'
 import type { SiteMdxLabels } from '../static/mdx'
@@ -77,7 +78,7 @@ function codeFrame(
 ): { properties: Properties; before: Hast[]; after: Hast[] } {
   const title = pre?.['dataTitle']
   const variant = pre?.['dataVariant']
-  const barred = variant === 'file' || variant === 'terminal'
+  const barred = isBarred(variant)
   const properties: Properties = {
     dataSlot: 'code-block',
     dataBasaltCode: '',
