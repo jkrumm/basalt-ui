@@ -51,17 +51,17 @@ export const GUIDED = {
 
 export const TABLE = {
   title: "One table, every view",
-  text: "Sort, filter and search. Switch the same rows to a board or a gallery.",
+  text: "Filter, select and act on rows, page through them, group by any column, or switch the same rows to a board or a gallery.",
 } as const;
 
 export const CHARTS = {
-  title: "Charts with the answer on top",
-  text: `${proof.chartKinds.length} chart kinds on one engine. Each card leads with its figure.`,
+  title: "Expressive charts",
+  text: `${proof.chartKinds.length} chart kinds on one engine, with zones, labels on the marks and a hover that reads every point.`,
 } as const;
 
 export const PARTS = {
-  title: "Every part, working",
-  text: "Each tile is a shipped part in a real setting, live on this page. Click, type and drag.",
+  title: "One look across every part",
+  text: "Every control is drawn from the same tokens, so a form, a picker and a menu line up without a single override. Each tile is live.",
   all: { href: "/lab/components/", label: "See every component" } satisfies SiteLink,
 } as const;
 

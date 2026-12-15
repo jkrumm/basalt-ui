@@ -71,6 +71,71 @@ const TITLES = [
   "Accounts by plan",
 ];
 
+const SIGNUPS = WEEKS.map((week, i) => ({ week, count: [212, 236, 228, 251, 318, 274][i] ?? 0 }));
+const LATENCY = MONTHS.map((month, i) => ({
+  month,
+  ms: Math.round(182 - i * 4 + Math.sin(i * 1.3) * 9),
+}));
+const NEUTRAL = {
+  line: { light: "var(--basalt-line)", dark: "var(--basalt-line)" },
+  bar: { light: "var(--basalt-dim-bar)", dark: "var(--basalt-dim-bar)" },
+};
+
+/** One series, the proposed default: the neutral data ink, the accent only on the bar the headline names. */
+export function NeutralCharts(): ReactElement {
+  const best = SIGNUPS.reduce((top, d) => (d.count > top.count ? d : top));
+  const last = LATENCY.at(-1);
+  return (
+    <div className="grid grid-cols-1 gap-3 @wide:grid-cols-2">
+      <ChartCard
+        title="Sign-ups per week"
+        figure={{ value: String(best.count), period: `best week, ${best.week}` }}
+        height="tall"
+        chart={() => (
+          <Bars
+            label="Weekly sign-ups; the best week is highlighted"
+            data={SIGNUPS}
+            height="fill"
+            x={{ value: (d) => d.week }}
+            series={[
+              {
+                mark: "bar" as const,
+                key: "count",
+                label: "Sign-ups",
+                color: NEUTRAL.bar,
+                y: (d: (typeof SIGNUPS)[number]) => d.count,
+                highlight: (d: (typeof SIGNUPS)[number]) => d.week === best.week,
+              },
+            ]}
+          />
+        )}
+      />
+      <ChartCard
+        title="Median response time"
+        figure={{ value: `${last?.ms ?? 0} ms`, period: "December" }}
+        height="tall"
+        chart={() => (
+          <Lines
+            label="Median response time per month, in milliseconds"
+            data={LATENCY}
+            height="fill"
+            x={{ value: (d) => d.month }}
+            series={[
+              {
+                mark: "line" as const,
+                key: "ms",
+                label: "Median",
+                color: NEUTRAL.line,
+                y: (d: (typeof LATENCY)[number]) => d.ms,
+              },
+            ]}
+          />
+        )}
+      />
+    </div>
+  );
+}
+
 /** What the island waits behind: the four cards loading, each as tall as the ready one. */
 export function PaletteChartsFallback(): ReactElement {
   return (

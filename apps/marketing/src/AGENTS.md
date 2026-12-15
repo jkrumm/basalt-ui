@@ -57,10 +57,12 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   sitemap and the navigation, in `SCRIPTED`. The hero, the table, the chart wall and the parts wall are live islands over the made-up company in
   `hand/data.ts`; the page inlines `hand.css` (`?raw`) and passes the generated mark (`public/hand/`) to the layout's `mark` prop. Its waivers
   each name the design session.
-- `/lab/palette` (round two of the design session) puts series palette and input border candidates side by side for the owner to pick: the
-  candidates are data (`src/components/palette/candidates.json`), the charts get them as `{ light, dark }` series pairs, and an input border
-  candidate rebinds `--basalt-input` inside its own card only (a waiver per declaration). `/lab/components` is the showcase that may replace
-  `/components`: an overview map, then one band per area with its picture, the live parts wall for the primitives and each part's `useWhen`.
+- `/lab/palette` (rounds two and three of the design session) puts series palette candidates side by side for the owner to pick:
+  the candidates are data (`src/components/palette/candidates.json`: each source's hues fitted to 3:1 in light, muted to one
+  lightness band in dark), the charts get them as `{ light, dark }` series pairs, beside the neutral single-series default; the
+  picked input border previews by rebinding `--basalt-input` inside its own card only (one waiver). `/lab/components` is the
+  showcase that may replace `/components`: an overview map, then one band per area with its picture at full width, the live
+  parts wall for the primitives and each part's `useWhen` folded under a disclosure.
   Both are in `SCRIPTED`.
 - `/lab/c` is landing variant C (`src/components/landing-c/`, its record `docs/design/landing-lab-c.md`): noindex, outside
   the sitemap and the navigation, one seed-switch island (`src/islands/SeedSwitch.tsx`). Its pictures are

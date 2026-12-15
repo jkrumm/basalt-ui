@@ -145,20 +145,14 @@
   }
 }
 
-/* The candidates rebind the input border inside their card only, so the owner sees each on the same form. Their
-   names and notes are candidates.json's; the strengths live here alone. */
-.pal-input[data-id="soft"] {
-  /* stylelint-disable-next-line property-disallowed-list -- design session 2026-12-15, lab route: an input border candidate for the owner to pick, scoped to its card */
-  --basalt-input: color-mix(in srgb, var(--basalt-ink) 30%, transparent);
-}
-
+/* The owner's pick previews inside its card only, beside today's border, until the token change ships. */
 .pal-input[data-id="softer"] {
-  /* stylelint-disable-next-line property-disallowed-list -- design session 2026-12-15, lab route: an input border candidate for the owner to pick, scoped to its card */
+  /* stylelint-disable-next-line property-disallowed-list -- design session 2026-12-15, lab route: the owner's input border pick, previewed in its card until the token change ships */
   --basalt-input: color-mix(in srgb, var(--basalt-ink) 20%, transparent);
 }
 
 @container (width >= 48rem) {
   .pal-inputs {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

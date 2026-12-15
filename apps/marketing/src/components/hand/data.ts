@@ -22,6 +22,8 @@ export type Account = {
   owner: string;
   renewal: Date;
   health: number;
+  /** Revenue against the month before, in percent: the delta column. */
+  change: number;
 };
 
 /** A small deterministic generator: the same seed draws the same page on every build. */
@@ -119,6 +121,7 @@ export const ACCOUNTS: readonly Account[] = NAMES.map(([name, domain, plan, stag
       TODAY + Math.round(stage === "trial" ? 3 + rand() * 11 : 6 + rand() * 210) * DAY,
     ),
     health: Math.round(health * 100) / 100,
+    change: mrrBefore === 0 ? 0 : Math.round(((mrr - mrrBefore) / mrrBefore) * 1000) / 10,
   };
 });
 
