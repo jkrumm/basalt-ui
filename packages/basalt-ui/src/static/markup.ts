@@ -33,6 +33,12 @@ export const CODE_CAPTION = 'px-4 pt-2 pe-12 font-mono text-xs text-muted-foregr
 export const CODE_BAR =
   'm-0 flex items-center gap-2 rounded-t-inset border-b border-border bg-card ps-4 pe-1 font-mono text-xs text-muted-foreground'
 
+/** A bar holds the copy button, so the `pre` under it runs the frame's full width. */
+export const CODE_FRAME_BARRED = '[&_pre]:me-0'
+
+/** The `>_` mark of a `terminal` bar; it gives a bar without a tab its height. */
+export const CODE_MARK = 'py-3'
+
 /** The file name in a bar, with the tab's line under its text, on the bar's bottom border. */
 export const CODE_TAB = '-mb-px min-w-0 truncate border-b-2 border-brand py-3 text-foreground'
 
