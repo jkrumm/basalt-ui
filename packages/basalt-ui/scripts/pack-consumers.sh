@@ -42,6 +42,7 @@ REACT=$(pin "$REPO/apps/playground/package.json" dependencies react)
 PLUGIN_REACT=$(pin "$REPO/apps/playground/package.json" devDependencies @vitejs/plugin-react)
 ASTRO=$(pin "$REPO/apps/playground-astro/package.json" dependencies astro)
 ASTRO_REACT=$(pin "$REPO/apps/playground-astro/package.json" dependencies @astrojs/react)
+SITEMAP=$(pin "$REPO/apps/marketing/package.json" dependencies @astrojs/sitemap)
 
 STOCK="$PKG/tests/fixtures/stock/create-vite-react-ts"
 # bun extracts each warm install into $TMPDIR and never removes it: keep the extractions in this run's scratch.
@@ -436,9 +437,27 @@ grep -qE '^@source "[^"]*/dist/ui";$' .basalt/sources.css && ! grep -qF 'ui/butt
 no_engine
 frozen
 quiet ./node_modules/.bin/astro build
+# doctor asks a site for three things init does not write: the deployed address, @astrojs/sitemap and crawl
+# (basaltAstro() then writes robots.txt and sitemap.xml). The consumer adds them, then doctor passes.
+quiet bun add "@astrojs/sitemap@$SITEMAP"
+cat >astro.config.mjs <<'ASTRO'
+// @ts-check
+import react from '@astrojs/react'
+import sitemap from '@astrojs/sitemap'
+import { defineConfig } from 'astro/config'
+import { basaltAstro } from 'basalt-ui/astro'
+
+// https://astro.build/config
+export default defineConfig({
+  site: 'https://example.com',
+  integrations: [react(), basaltAstro({ crawl: {} }), sitemap()],
+})
+ASTRO
+quiet ./node_modules/.bin/astro build
+grep -qF '<loc>https://example.com/sitemap-0.xml</loc>' dist/sitemap.xml || { echo "FAILED: basaltAstro() wrote no sitemap.xml index over the sitemap files"; exit 1; }
 quiet ./node_modules/.bin/basalt-ui doctor
 grep -qF '"check": "bun run lint && astro check && bun run build"' package.json || { echo "FAILED: init wrote no check script on a site"; exit 1; }
-echo "site: init wired it with no hand edit but \`site\`; the frozen reinstall builds and doctor passes"
+echo "site: init wired it; the consumer adds site, sitemap and crawl; the frozen reinstall builds, sitemap.xml names the sitemap, doctor passes"
 
 echo "==> site: a Dialog outside an island fails the build, naming the part and the fix"
 # The silent case: a component of the site's own that composes the Dialog, placed with no directive,
