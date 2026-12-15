@@ -53,6 +53,10 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
 - `/lab/identity-a`, `-b`, `-c` are the three identity directions (`src/components/identity/`, verdict `docs/landing/identity.md`): one record each in
   `directions.ts` drawn by `IdentityPage.astro`; the page inlines `identity.css` (`?raw`), so no page but these three pays for it. Every accent is a
   `color-mix` of palette tokens and basalt-black is the ink multiplied over the canvas: the site's stylesheet law admits no authored colour and no scheme fork.
+- `/lab/hand` is the design session's page of 2026-12-15 (`src/components/hand/`, islands in `src/islands/hand/`): noindex, outside the
+  sitemap and the navigation, in `SCRIPTED`. The hero, the table, the chart wall and the parts wall are live islands over the made-up company in
+  `hand/data.ts`; the page inlines `hand.css` (`?raw`) and passes the generated mark (`public/hand/`) to the layout's `mark` prop. Its waivers
+  each name the design session.
 - `/lab/c` is landing variant C (`src/components/landing-c/`, its record `docs/design/landing-lab-c.md`): noindex, outside
   the sitemap and the navigation, one seed-switch island (`src/islands/SeedSwitch.tsx`). Its pictures are
   `landing-c/Shot.astro`: a crop, and either a fixed scheme or `SitePicture` for one that follows the switch.

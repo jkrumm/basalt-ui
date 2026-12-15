@@ -1,0 +1,143 @@
+---
+// The design session's landing page (2026-12-15): live parts as the picture, the agent story told without code.
+// Not indexed and outside the sitemap (astro.config.mjs) and the navigation. Its words are components/hand/words.ts,
+// its made-up company components/hand/data.ts, its stylesheet components/hand/hand.css (inlined here only).
+import { SiteWindow } from 'basalt-ui/static'
+import Guided from '../../components/hand/Guided.astro'
+import css from '../../components/hand/hand.css?raw'
+import { APPS, CHARTS, CLOSE, GUIDED, HEAD, HERO, PARTS, TABLE } from '../../components/hand/words'
+import PromptBar from '../../components/landing-a/PromptBar.astro'
+import ProofShot from '../../components/ProofShot.astro'
+import { Accounts } from '../../islands/hand/Accounts'
+import { ChartWall, ChartWallFallback } from '../../islands/hand/ChartWall'
+import { HeroApp } from '../../islands/hand/HeroApp'
+import { PartsWall } from '../../islands/hand/PartsWall'
+import Layout from '../../layouts/Layout.astro'
+
+const MARK = '/hand/mark-128.webp'
+---
+
+<Layout title={HEAD.title} description={HEAD.description} primary={null} mark={MARK} noindex>
+  <style is:inline set:html={css}></style>
+  <div class="hand-page">
+    <section class="hand-hero" aria-labelledby="hand-title">
+      <div class="hand-glow mesh-field" aria-hidden="true"></div>
+      <div class="hand-frame">
+        <div class="hand-hero-text">
+          <h1 id="hand-title" class="text-hero @wide:text-masthead">{HERO.title}</h1>
+          <p class="hand-sub">{HERO.description}</p>
+          <div class="hand-actions">
+            <div class="border-beam w-full rounded-card">
+              <PromptBar prompt={HERO.prompt} label={HERO.promptLabel} copy={HERO.copy} copied={HERO.copied} event="copy_agent_prompt" />
+            </div>
+            <p class="hand-note">
+              {HERO.note}{' '}
+              <a href={HERO.demo.href} data-umami-event="open_demo" class="focus-ring rounded-sm text-foreground underline underline-offset-4 hover:text-brand">{HERO.demo.label}</a>
+            </p>
+          </div>
+        </div>
+        <div class="hand-shot">
+          <SiteWindow variant="browser" title={HERO.window} crop>
+            <div class="hand-shot-box">
+              <HeroApp client:load />
+            </div>
+          </SiteWindow>
+        </div>
+      </div>
+    </section>
+
+    <section class="hand-section" aria-labelledby="hand-guided">
+      <div class="hand-guided-track">
+        <div class="hand-guided-stick hand-frame">
+          <div class="hand-head">
+            <h2 id="hand-guided" class="text-title @wide:text-headline">{GUIDED.title}</h2>
+            <p>{GUIDED.text}</p>
+          </div>
+          <Guided />
+        </div>
+      </div>
+      <div class="hand-frame">
+        <div class="hand-pillars scroll-stagger">
+          {GUIDED.pillars.map((pillar) => (
+            <div class="hand-pillar">
+              <h3>{pillar.title}</h3>
+              <p>{pillar.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="hand-section" aria-labelledby="hand-table">
+      <div class="hand-frame">
+        <div class="hand-head">
+          <h2 id="hand-table" class="text-title @wide:text-headline">{TABLE.title}</h2>
+          <p>{TABLE.text}</p>
+        </div>
+        <div class="hand-panel reveal">
+          <Accounts client:visible />
+        </div>
+      </div>
+    </section>
+
+    <section class="hand-section" aria-labelledby="hand-charts">
+      <div class="hand-frame">
+        <div class="hand-head">
+          <h2 id="hand-charts" class="text-title @wide:text-headline">{CHARTS.title}</h2>
+          <p>{CHARTS.text}</p>
+        </div>
+        <ChartWall client:only="react">
+          <ChartWallFallback slot="fallback" />
+        </ChartWall>
+      </div>
+    </section>
+
+    <section class="hand-section" aria-labelledby="hand-parts">
+      <div class="hand-frame">
+        <div class="hand-head">
+          <h2 id="hand-parts" class="text-title @wide:text-headline">{PARTS.title}</h2>
+          <p>{PARTS.text}</p>
+        </div>
+        <PartsWall client:visible />
+      </div>
+    </section>
+
+    <section class="hand-section" aria-labelledby="hand-apps">
+      <div class="hand-frame">
+        <div class="hand-head">
+          <h2 id="hand-apps" class="text-title @wide:text-headline">{APPS.title}</h2>
+        </div>
+        <div class="hand-apps scroll-stagger">
+          {APPS.items.map((app) => {
+            const Tag = app.href === null ? 'div' : 'a'
+            return (
+              <Tag class="hand-app-card" {...(app.href !== null && { href: app.href })}>
+                <SiteWindow className="border-beam-hover">
+                  <div class="hand-app-crop">
+                    <ProofShot id={app.id} viewport="desktop" imageClassName="" />
+                  </div>
+                </SiteWindow>
+                <div class="flex flex-col gap-1">
+                  <h3>{app.name}</h3>
+                  <p>{app.text}</p>
+                </div>
+              </Tag>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+
+    <section class="hand-frame" aria-labelledby="hand-close">
+      <div class="hand-close">
+        <img src="/hand/mark-512.webp" alt="" width="80" height="80" class="hand-mark" />
+        <h2 id="hand-close" class="text-hero font-head font-semibold text-foreground">{CLOSE.title}</h2>
+        <p class="hand-sub">{CLOSE.text}</p>
+        <div class="hand-actions">
+          <PromptBar prompt={HERO.prompt} label={HERO.promptLabel} copy={HERO.copy} copied={HERO.copied} event="copy_agent_prompt" />
+          <a href={HERO.demo.href} data-umami-event="open_demo" class="focus-ring rounded-sm text-sm text-foreground underline underline-offset-4 hover:text-brand">{HERO.demo.label}</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</Layout>
