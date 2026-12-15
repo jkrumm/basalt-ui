@@ -29,6 +29,9 @@ const dist = (): string =>
       'Redirect.',
       '<meta http-equiv="refresh" content="0;url=/docs/start">',
     ),
+    // What `Astro.redirect` writes: no `<head>` at all.
+    'old/index.html':
+      '<!doctype html><title>Redirecting to: /about</title><meta http-equiv="refresh" content="0;url=/about"><body></body>',
     'docs/agents/index.html': page(
       'Agents',
       'For agents.',
