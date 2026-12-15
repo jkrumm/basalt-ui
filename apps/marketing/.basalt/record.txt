@@ -1,2 +1,7 @@
 # Every waived rule and every seam use in this app, one line each.
 # Written by `basalt-ui lint --stats`: commit it, never edit it by hand.
+seam frame-body src/islands/hand/HeroApp.tsx
+waiver declaration-property-value-allowed-list src/components/hand/hand.css -- design session 2026-12-15, lab route: the exhibit shows the refused styles
+waiver declaration-property-value-disallowed-list src/components/hand/hand.css -- design session 2026-12-15, lab route: a scroll-driven animation needs linear timing, which the motion law refuses
+waiver declaration-property-value-disallowed-list src/components/hand/hand.css -- design session 2026-12-15, lab route: the exhibit shows the refused styles
+waiver shadcn/no-unknown-classes src/islands/hand/HeroApp.tsx -- design session 2026-12-15, lab route: a chart draw-in has no shipped motion utility

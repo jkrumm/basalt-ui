@@ -1,7 +1,6 @@
 import { useFormat } from "basalt-ui";
 import { BarList, StatCard } from "basalt-ui/cards";
 import { ChartCard, Lines, Sparkline } from "basalt-ui/charts";
-import { Avatar } from "basalt-ui/ui/avatar";
 import { Segmented } from "basalt-ui/ui/segmented";
 import { useState } from "react";
 import type { ReactElement } from "react";
@@ -60,7 +59,9 @@ export function HeroApp(): ReactElement {
           ))}
         </ul>
         <div className="mt-auto flex items-center gap-2 px-2">
-          <Avatar name={APP.user} size="sm" aria-hidden />
+          <span className="grid size-6 place-items-center rounded-full bg-inset text-xs text-foreground">
+            ML
+          </span>
           {APP.user}
         </div>
       </aside>
