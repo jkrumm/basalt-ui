@@ -1,5 +1,0 @@
-{
-  "by": 1100,
-  "consumer": "Board add and KanbanCard primary: the card draws a Tooltip for its primary action, so the Base UI tooltip joins the table's board layout closure: 270801 B gz measured (Issue 7290)",
-  "repo": "basalt-ui"
-}

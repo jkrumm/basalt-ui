@@ -15,7 +15,7 @@ import { kanban } from '../core/messages/kanban'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { Card } from '../ui/card'
-import { Tooltip } from '../ui/tooltip'
+import { RichTooltip } from '../core/rich-tooltip'
 import type { KanbanCardProps } from './contract'
 import { kanbanActions } from './kanban-actions'
 import { actionEnabled } from '../core/action'
@@ -166,7 +166,7 @@ function CardMenu({
 
 /**
  * The card's primary action: one icon button at the leading edge, drawn on hover and focus (always
- * under a coarse pointer) with its label as a tooltip. It sits in the title row's first column, so
+ * under a coarse pointer) with its label as a tooltip, whose popup loads on the first hover or focus. It sits in the title row's first column, so
  * the title never moves when it appears.
  */
 function PrimaryAction({ action, title }: { action: Action; title: string }): ReactElement {
@@ -205,7 +205,7 @@ function PrimaryAction({ action, title }: { action: Action; title: string }): Re
     )
   return (
     <div className="shrink-0">
-      <Tooltip label={label}>{control}</Tooltip>
+      <RichTooltip title={label}>{control}</RichTooltip>
     </div>
   )
 }

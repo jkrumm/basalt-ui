@@ -12,7 +12,7 @@ import { Button } from '../ui/button'
 import { ScrollArea } from '../ui/scroll-area'
 import { Segmented } from '../ui/segmented'
 import { statusVariants } from '../ui/status'
-import { Tooltip } from '../ui/tooltip'
+import { RichTooltip } from '../core/rich-tooltip'
 import type { ColumnRef, KanbanCardProps, Move } from './contract'
 
 type CardMove<C extends string> = Exclude<KanbanCardProps<C>['move'], 'static'>
@@ -683,7 +683,7 @@ function ColumnHead<C extends string>({
 /** The plus of a column head or a swimlane cell: an icon button named for its place. */
 function AddButton({ label, onAdd }: { label: string; onAdd(): void }): ReactElement {
   return (
-    <Tooltip label={label}>
+    <RichTooltip title={label}>
       <Button
         variant="ghost"
         size="sm"
@@ -696,7 +696,7 @@ function AddButton({ label, onAdd }: { label: string; onAdd(): void }): ReactEle
           <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
       </Button>
-    </Tooltip>
+    </RichTooltip>
   )
 }
 
