@@ -2,6 +2,7 @@ import type { KeyboardEvent, MouseEvent, ReactElement } from 'react'
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '../core/cn'
+import { Glyph } from '../static/glyphs'
 
 /** One result as Pagefind's `data()` gives it. */
 type SiteSearchHit = {
@@ -59,7 +60,7 @@ const isApple = (): boolean => /mac|iphone|ipad/i.test(navigator.userAgent)
 /** A target the reader types into, where `/` is a character and not a shortcut. */
 const isTextField = (target: EventTarget | undefined): boolean =>
   target instanceof HTMLElement &&
-  (target.isContentEditable || target.matches('input, textarea, select'))
+  (target.isContentEditable || target.matches('input,textarea,select'))
 
 /** Pagefind escapes `<` and `>` in an excerpt and nothing else. */
 const unescapeExcerpt = (text: string): string =>
@@ -242,9 +243,9 @@ function Palette({
           type="button"
           aria-label={closeLabel}
           onClick={() => dialog.current?.close()}
-          className={cn(KBD, 'focus-ring pointer-coarse:h-9 pointer-coarse:px-3')}
+          className="focus-ring inline-flex size-7 shrink-0 items-center justify-center rounded-ctrl text-muted-foreground hover:bg-accent hover:text-foreground pointer-coarse:size-11"
         >
-          Esc
+          <Glyph name="close" />
         </button>
       </div>
       <div className="flex shrink-0 flex-wrap gap-1 border-b border-border px-3 py-2">
