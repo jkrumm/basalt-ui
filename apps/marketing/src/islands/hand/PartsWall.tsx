@@ -1,19 +1,23 @@
 import { Stepper } from "basalt-ui/controls";
-import { AvatarStack } from "basalt-ui/ui/avatar";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "basalt-ui/ui/accordion";
 import { Badge } from "basalt-ui/ui/badge";
 import { Button } from "basalt-ui/ui/button";
-import { Calendar } from "basalt-ui/ui/calendar";
+import { CheckboxGroup } from "basalt-ui/ui/checkbox";
 import { Input } from "basalt-ui/ui/input";
 import { Kbd } from "basalt-ui/ui/kbd";
+import { Meter } from "basalt-ui/ui/meter";
 import { NumberField } from "basalt-ui/ui/number-field";
-import { OneTimeCode } from "basalt-ui/ui/one-time-code";
 import { Progress } from "basalt-ui/ui/progress";
 import { RadioGroup } from "basalt-ui/ui/radio-group";
 import { Select } from "basalt-ui/ui/select";
 import { Slider } from "basalt-ui/ui/slider";
 import { Status } from "basalt-ui/ui/status";
 import { Switch } from "basalt-ui/ui/switch";
-import { TagInput } from "basalt-ui/ui/tag-input";
 import { Search } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 
@@ -78,8 +82,27 @@ export function PartsWall(): ReactElement {
           ))}
         </div>
       </Tile>
-      <Tile name="Calendar" span="tall">
-        <Calendar aria-label="December 2026" defaultMonth="2026-12-01" />
+      <Tile name="Accordion" span="tall">
+        <Accordion defaultValue={["seats"]} className="w-full">
+          {[
+            [
+              "seats",
+              "How are seats counted?",
+              "Every member with a login in the last 30 days counts as one seat.",
+            ],
+            [
+              "plan",
+              "Can we change plans?",
+              "Any time. The new price starts with the next invoice.",
+            ],
+            ["data", "Where is our data?", "In one EU region, encrypted at rest."],
+          ].map(([value, question, answer]) => (
+            <AccordionItem key={value} value={value}>
+              <AccordionTrigger>{question}</AccordionTrigger>
+              <AccordionContent>{answer}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
       </Tile>
       <Tile name="Slider and Progress">
         <div className="flex w-full flex-col gap-5">
@@ -99,8 +122,19 @@ export function PartsWall(): ReactElement {
           <Status tone="bad">Degraded</Status>
         </div>
       </Tile>
-      <Tile name="OneTimeCode" span="wide">
-        <OneTimeCode length={6} aria-label="Verification code" defaultValue="4819" />
+      <Tile name="Meter" span="wide">
+        <Meter
+          className="w-full"
+          sentence="API quota at 78% of the monthly limit"
+          value={78}
+          max={100}
+          format={(v: number) => `${v}%`}
+          zones={[
+            { to: 60, tone: "good", label: "Healthy" },
+            { to: 90, tone: "warn", label: "Watch" },
+            { to: 100, tone: "bad", label: "Over" },
+          ]}
+        />
       </Tile>
       <Tile name="Stepper" span="wide">
         <Stepper
@@ -117,29 +151,42 @@ export function PartsWall(): ReactElement {
       </Tile>
       <Tile name="Avatar and Kbd">
         <div className="flex flex-col items-center gap-3">
-          <AvatarStack
-            label="Account owners"
-            people={PEOPLE.map((name) => ({ name }))}
-            max={5}
-            size="md"
-          />
+          <div className="flex">
+            {PEOPLE.map((name) => (
+              <span
+                key={name}
+                className="-ms-2 grid size-9 place-items-center rounded-full border-2 border-card bg-inset text-xs font-medium text-foreground first:ms-0"
+              >
+                {name
+                  .split(" ")
+                  .map((part) => part[0])
+                  .join("")}
+              </span>
+            ))}
+          </div>
           <div className="flex items-center gap-1 text-sm text-muted-foreground">
             <Kbd>⌘</Kbd>
             <Kbd>K</Kbd>
           </div>
         </div>
       </Tile>
-      <Tile name="Input and NumberField">
+      <Tile name="Input and NumberField" span="wide">
         <div className="flex w-full flex-col gap-2">
           <Input start={Search} placeholder="Search accounts" aria-label="Search accounts" />
           <NumberField aria-label="Seats" defaultValue={24} min={1} max={500} />
         </div>
       </Tile>
-      <Tile name="TagInput" span="wide">
-        <TagInput
-          aria-label="Invite by email"
-          defaultValue={["mara@northwind.io", "jonas@halcyonlabs.com"]}
-          placeholder="Add an email"
+      <Tile name="CheckboxGroup">
+        <CheckboxGroup
+          variant="list"
+          aria-label="Notify me about"
+          defaultValue={["renewals", "churn"]}
+          className="w-full"
+          options={[
+            { value: "renewals", label: "Renewals", description: "30 days ahead" },
+            { value: "churn", label: "Churn risk", description: "Health under 45%" },
+            { value: "payments", label: "Failed payments", description: "Within the hour" },
+          ]}
         />
       </Tile>
       <Tile name="Select and Button">
