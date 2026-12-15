@@ -1,10 +1,12 @@
 title: 'basalt-ui.com docs use the site header, footer, sidebar and code block at the same /docs/* URLs, and Starlight is gone from the app'
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: basalt-ui
 prio: 60
 after: [rock-roof-docs, rock-part-code-b]
 needs: [rock-roof-docs, rock-part-code-b]
+issue: 7242
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-14: docs are "a different UX, leaves the app shell and basalt navigation (sad)", and the guide code block is "the worst I've ever seen". Both come from Starlight: it draws its own header with no site navigation and no footer (apps/marketing/src/components/starlight/*), and it registers Expressive Code for every fence, whose frame wraps the site's own SiteCodeBlock (memo-docs.md section 1, Guide code block). The docs are nine small files (576 lines), so the move is cheap.
