@@ -1,5 +1,5 @@
 import type { ComponentProps, ComponentType, ReactElement, ReactNode } from 'react'
-import { isValidElement } from 'react'
+import { Children, isValidElement } from 'react'
 import { cn } from '../core/cn'
 import { headingSlug } from '../core/slug'
 import { safeUrl } from '../core/url'
@@ -97,11 +97,36 @@ function Figure({
   )
 }
 
+/** An article's opening paragraph, set larger than the body. */
+function Lead({ children }: { children?: ReactNode }): ReactElement {
+  // MDX wraps words written on their own lines in a `p`, which a `p` cannot hold.
+  return (
+    <p data-lead="">
+      {Children.map(children, (child) =>
+        isValidElement<{ children?: ReactNode }>(child) && child.type === 'p'
+          ? child.props.children
+          : child,
+      )}
+    </p>
+  )
+}
+
+/** A sentence pulled out of the text, with who said it; it leaves the reading measure like a wide figure. */
+function Pull({ cite, children }: { cite?: string; children?: ReactNode }): ReactElement {
+  return (
+    <blockquote data-pull="" data-wide="">
+      {children}
+      {cite !== undefined && <footer>{cite}</footer>}
+    </blockquote>
+  )
+}
+
 /**
  * The MDX component map for static pages: anchored `h2`-`h4`, `a` through the url policy, a
  * scrolling `table`, every fenced block in a `SiteCodeBlock` with a copy button (a block Shiki colored keeps its
  * `astro-code` class, which Astro's MDX drops from a component's `pre`), and `SiteCallout`,
- * `Steps`, `Step`, `Figure` (a `caption`, and `width="wide"` to leave the reading measure), `Tabs` and `Tab`, and `Form`, `Field` and `SubmitButton` for the tags an
+ * `Steps`, `Step`, `Figure` (a `caption`, and `width="wide"` to leave the reading measure), `Lead` (the
+ * opening paragraph, larger), `Pull` (a pull quote with an optional `cite`), `Tabs` and `Tab`, and `Form`, `Field` and `SubmitButton` for the tags an
  * author writes. Nothing in it hydrates; the copy button and the tabs need `siteScript()`. A sortable
  * table and a chart are islands: add `basalt-ui/astro/mdx/DataTable.astro` and `Chart.astro` as the
  * `DataTable` and `Chart` entries. Pass the result as the compiled module's `components` inside
@@ -147,6 +172,8 @@ export function siteMdxComponents(
     Steps,
     Step,
     Figure,
+    Lead,
+    Pull,
     Tabs: SiteTabs,
     Tab: SiteTab,
     Form: SiteForm,

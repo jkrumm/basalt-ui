@@ -183,7 +183,7 @@ export function SiteArticle({
           {breadcrumbLabel !== undefined && breadcrumb !== undefined && breadcrumb.length > 0 && (
             <Breadcrumb label={breadcrumbLabel} links={breadcrumb} />
           )}
-          <h1 className="font-head text-display font-semibold text-balance text-foreground">
+          <h1 className="font-head text-display font-semibold text-balance text-foreground @[64rem]:text-headline">
             {title}
           </h1>
           {description !== undefined && (
