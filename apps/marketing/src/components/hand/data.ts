@@ -198,4 +198,67 @@ export const UPTIME: readonly number[] = Array.from({ length: 60 }, (_, d) =>
 );
 
 /** Net revenue retention and monthly churn, as the hero, the wipe and its clean card print them. */
+export type Payment = {
+  account: string;
+  plan: Plan;
+  /** Monthly recurring revenue the payment adds, in euros. */
+  amount: number;
+  kind: "new" | "upgrade" | "seats";
+  text: string;
+};
+
+/** The payments the hero's feed lands one by one, in order; the list repeats. */
+export const PAYMENTS: readonly Payment[] = [
+  {
+    account: "Juniper Bank",
+    plan: "Enterprise",
+    amount: 2400,
+    kind: "upgrade",
+    text: "upgraded to Enterprise",
+  },
+  {
+    account: "Atlas Clinics",
+    plan: "Business",
+    amount: 890,
+    kind: "new",
+    text: "started paying after the trial",
+  },
+  { account: "Elm Street Media", plan: "Team", amount: 180, kind: "seats", text: "added 6 seats" },
+  {
+    account: "Ferrous Robotics",
+    plan: "Enterprise",
+    amount: 3200,
+    kind: "new",
+    text: "signed a yearly contract",
+  },
+  {
+    account: "Nimbus Energy",
+    plan: "Business",
+    amount: 420,
+    kind: "seats",
+    text: "added 14 seats",
+  },
+  {
+    account: "Ridgeway Motors",
+    plan: "Business",
+    amount: 760,
+    kind: "new",
+    text: "started paying after the trial",
+  },
+  {
+    account: "Pinecrest Schools",
+    plan: "Team",
+    amount: 240,
+    kind: "upgrade",
+    text: "moved to yearly billing",
+  },
+  {
+    account: "Sable Security",
+    plan: "Enterprise",
+    amount: 1850,
+    kind: "seats",
+    text: "added a second region",
+  },
+];
+
 export const RATES = { retention: "118%", churn: "1.9%" } as const;

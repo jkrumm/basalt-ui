@@ -1,10 +1,13 @@
 import { useFormat } from "basalt-ui";
-import { BarList, StatCard } from "basalt-ui/cards";
+import { EventList, StatCard } from "basalt-ui/cards";
+import type { EventListItem } from "basalt-ui/cards";
 import { ChartCard, Lines, Sparkline } from "basalt-ui/charts";
 import { Segmented } from "basalt-ui/ui/segmented";
-import { useState } from "react";
-import type { ReactElement } from "react";
-import { ACCOUNTS, MRR, RATES } from "../../components/hand/data";
+import { Status } from "basalt-ui/ui/status";
+import { useEffect, useRef, useState } from "react";
+import type { ReactElement, RefObject } from "react";
+import { ACCOUNTS, MRR, PAYMENTS, RATES, TODAY } from "../../components/hand/data";
+import type { Payment } from "../../components/hand/data";
 import { APP } from "../../components/hand/app-words";
 
 const SERIES = {
@@ -17,25 +20,95 @@ const SPAN = { "3M": 3, "6M": 6, "12M": 12 } as const;
 type Span = keyof typeof SPAN;
 const SPANS = Object.keys(SPAN) as Span[];
 
+/** How often a payment lands while the window is on screen. */
+const EVERY_MS = 2800;
+/** The payments the feed holds when the page loads; one more lands on each beat. */
+const SEEDED = 3;
+const SHOWN = 5;
+const MINUTE = 60_000;
+/** The afternoon the feed runs on: the made-up company's day, 14:00 UTC. */
+const OPENED = TODAY + 14 * 60 * MINUTE;
+
 const last = MRR.at(-1) ?? MRR[0];
 const before = MRR.at(-2) ?? MRR[0];
 const paying = ACCOUNTS.filter((a) => a.stage === "active" || a.stage === "risk");
 const atRisk = ACCOUNTS.filter((a) => a.stage === "risk");
-const top = ACCOUNTS.toSorted((a, b) => b.mrr - a.mrr).slice(0, 6);
+
+/** The payment that lands on beat n (the list repeats), stamped a few minutes after the one before. */
+function paymentAt(n: number): Payment & { id: string; at: number } {
+  const p = PAYMENTS[n % PAYMENTS.length] ?? PAYMENTS[0];
+  return { ...p, id: `pay-${n}`, at: OPENED + n * 4 * MINUTE + (n % 3) * MINUTE };
+}
+
+/** Counts the beats while the root is on screen and the reader allows motion; a still page stays on the first frame. */
+function useBeat(root: RefObject<HTMLElement | null>): number {
+  const [beat, setBeat] = useState(0);
+  useEffect(() => {
+    const element = root.current;
+    if (element === null) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      window.clearInterval(timer);
+      if (entry?.isIntersecting) timer = window.setInterval(() => setBeat((n) => n + 1), EVERY_MS);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+    };
+  }, [root]);
+  return beat;
+}
 
 /**
- * The hero's picture: a revenue page of a made-up app, drawn live from the shipped cards and charts.
- * The rail is page markup (the app's own shell would take the whole viewport); everything right of it
- * is the parts an agent composes.
+ * The hero's picture: a revenue page of a made-up app, drawn live from the shipped cards and charts, and
+ * running: a payment lands every few seconds, the figures count it and the month's point on the chart rises.
+ * The rail is page markup (the app's own shell would take the whole viewport); everything right of it is the
+ * parts an agent composes.
  */
 export function HeroApp(): ReactElement {
   const f = useFormat();
+  const root = useRef<HTMLDivElement>(null);
+  const beat = useBeat(root);
   const [span, setSpan] = useState<Span>("12M");
-  const months = MRR.slice(-SPAN[span]);
+  const landed = Array.from({ length: SEEDED + beat }, (_, n) => paymentAt(n));
+  const added = { Enterprise: 0, Business: 0, Team: 0 };
+  for (const p of landed) added[p.plan] += p.amount / 1000;
+  const newAccounts = landed.filter((p) => p.kind === "new").length;
+  const now = (last?.total ?? 0) + added.Enterprise + added.Business + added.Team;
+  const months = MRR.slice(-SPAN[span]).map((m, i, all) =>
+    i === all.length - 1
+      ? {
+          ...m,
+          enterprise: m.enterprise + added.Enterprise,
+          business: m.business + added.Business,
+          team: m.team + added.Team,
+          total: now,
+        }
+      : m,
+  );
   const eur = (k: number): string => f.money(k * 1000, "EUR", { notation: "compact", digits: 1 });
-  const growth = (last?.total ?? 0) / (before?.total ?? 1) - 1;
+  const growth = now / (before?.total ?? 1) - 1;
+  const feed: EventListItem[] = landed
+    .slice(-SHOWN)
+    .toReversed()
+    .map((p) => ({
+      id: p.id,
+      at: p.at,
+      actor: p.account,
+      title: p.text,
+      chips: [p.plan],
+      status: {
+        tone: p.kind === "new" ? "good" : "info",
+        label: `+${f.money(p.amount, "EUR", { digits: 0 })}`,
+      },
+    }));
   return (
-    <div className="grid h-full grid-cols-1 bg-background text-start @wide:grid-cols-[auto_minmax(0,1fr)]">
+    <div
+      ref={root}
+      className="grid h-full grid-cols-1 bg-background text-start @wide:grid-cols-[auto_minmax(0,1fr)]"
+    >
       <aside
         className="hidden w-52 flex-col gap-6 border-e border-border bg-card px-3 py-4 text-sm text-muted-foreground @wide:flex"
         aria-hidden="true"
@@ -67,7 +140,10 @@ export function HeroApp(): ReactElement {
       </aside>
       <div className="flex min-w-0 flex-col gap-3 p-4">
         <div className="flex items-center justify-between gap-3">
-          <span className="font-head text-lg font-semibold text-foreground">{APP.title}</span>
+          <div className="flex items-center gap-3">
+            <span className="font-head text-lg font-semibold text-foreground">{APP.title}</span>
+            <Status tone="good">Live</Status>
+          </div>
           <Segmented<Span>
             aria-label="Period"
             value={span}
@@ -78,9 +154,9 @@ export function HeroApp(): ReactElement {
         <div className="grid grid-cols-1 gap-3 @regular:grid-cols-2 @wide:grid-cols-4">
           <StatCard
             title="Monthly revenue"
-            value={eur(last?.total ?? 0)}
+            value={eur(now)}
             delta={{ value: f.percent(growth, { digits: 1, signed: true }), polarity: "up-good" }}
-            sub="all plans, this month"
+            sub="all plans, this month so far"
             chart={(box) => (
               <Sparkline
                 points={months.map((m) => ({ value: m.total }))}
@@ -94,8 +170,8 @@ export function HeroApp(): ReactElement {
           />
           <StatCard
             title="Paying accounts"
-            value={f.number(paying.length * 53)}
-            delta={{ value: "+38", polarity: "up-good" }}
+            value={f.number(paying.length * 53 + newAccounts)}
+            delta={{ value: `+${38 + newAccounts}`, polarity: "up-good" }}
             sub={`${atRisk.length * 11} at risk of churn`}
             chart={(box) => (
               <Sparkline
@@ -139,7 +215,7 @@ export function HeroApp(): ReactElement {
         <div className="grid min-h-88 grid-cols-1 gap-3 @wide:grid-cols-[5fr_3fr]">
           <ChartCard
             title="Revenue by plan"
-            figure={{ value: eur(last?.total ?? 0), period: `last ${SPAN[span]} months` }}
+            figure={{ value: eur(now), period: `last ${SPAN[span]} months, this one so far` }}
             height="fill"
             chart={() => (
               // oxlint-disable-next-line shadcn/no-unknown-classes -- design session 2026-12-15, lab route: a chart draw-in has no shipped motion utility
@@ -178,13 +254,15 @@ export function HeroApp(): ReactElement {
               </div>
             )}
           />
-          <BarList
-            title="Top accounts"
-            subtitle="by monthly revenue"
-            bodyRows={top.length}
-            format={(v) => f.money(v, "EUR", { digits: 0 })}
-            items={top.map((a) => ({ label: a.name, value: a.mrr }))}
-          />
+          <div className="flex min-h-0 flex-col [&_li:first-of-type]:animate-enter-item">
+            <EventList
+              title="Payments"
+              subtitle="today, as they land"
+              items={feed}
+              now={landed.at(-1)?.at}
+              bodyRows={SHOWN}
+            />
+          </div>
         </div>
       </div>
     </div>

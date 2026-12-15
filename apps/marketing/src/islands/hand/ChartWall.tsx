@@ -18,6 +18,12 @@ const token = (n: number) => ({
   light: `var(--basalt-chart-${n})`,
   dark: `var(--basalt-chart-${n})`,
 });
+/** One series hue in three strengths, the blue family of the brand series over the card: the channels of one
+ * quantity, stacked, read as parts of one bar rather than three unrelated colours. */
+const shade = (pct: number) => ({
+  light: `color-mix(in oklab, var(--basalt-chart-1) ${pct}%, var(--basalt-surface))`,
+  dark: `color-mix(in oklab, var(--basalt-chart-1) ${pct}%, var(--basalt-surface))`,
+});
 const BAD = { light: "var(--basalt-bad)", dark: "var(--basalt-bad)" };
 const SLO = 250;
 
@@ -177,10 +183,10 @@ export function ChartWall(): ReactElement {
                   mark: "bar",
                   key: "referral",
                   label: "Referral",
-                  color: token(2),
+                  color: shade(58),
                   y: (d) => d.referral,
                 },
-                { mark: "bar", key: "paid", label: "Paid", color: token(4), y: (d) => d.paid },
+                { mark: "bar", key: "paid", label: "Paid", color: shade(30), y: (d) => d.paid },
               ]}
             />
           )}
