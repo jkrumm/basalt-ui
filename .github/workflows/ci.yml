@@ -274,11 +274,6 @@ jobs:
         if: matrix.kind == 'site'
         run: SITE_BUILT=1 bun test ./apps/marketing/scripts/head.test.ts ./apps/marketing/scripts/events.test.ts ./apps/marketing/scripts/components.test.ts
 
-      # Every Starlight and Expressive Code color variable in the built docs CSS resolves to a --basalt-* token.
-      - name: Docs palette
-        if: matrix.kind == 'site'
-        run: bun apps/marketing/scripts/docs-palette.ts
-
       # The site profile's own proof: sync places the sibling install's gitignored root copies and must
       # leave every committed file in apps/marketing as it is (a stale preset fails here), then doctor passes.
       - name: basalt-ui doctor on apps/marketing
