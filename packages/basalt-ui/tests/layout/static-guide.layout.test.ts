@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createElement } from 'react'
+import { createElement, Fragment } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createHighlighter } from 'shiki'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
@@ -82,32 +82,35 @@ const SENTENCE =
 
 function guide(): string {
   const html = renderToStaticMarkup(
-    createElement(
-      SiteArticle,
-      {
-        title: 'Estimating with story points',
-        toc: [
-          { id: 'one', label: 'The room', level: 2 },
-          { id: 'two', label: 'The vote', level: 2 },
-        ],
-        tocLabel: 'On this page',
-        nav: createElement(
-          'ul',
-          null,
-          createElement('li', null, createElement('a', { href: '/' }, 'Start')),
-        ),
-        navLabel: 'Guides',
-      },
-      createElement('h2', { id: 'one' }, 'The room'),
-      paragraph(SENTENCE.repeat(6)),
-      createElement(
-        SiteCodeBlock,
-        { copyLabel: 'Copy code', copiedLabel: 'Copied' },
-        createElement('pre'),
+    createElement(SiteArticle, {
+      title: 'Estimating with story points',
+      toc: [
+        { id: 'one', label: 'The room', level: 2 },
+        { id: 'two', label: 'The vote', level: 2 },
+      ],
+      tocLabel: 'On this page',
+      nav: createElement(
+        'ul',
+        null,
+        createElement('li', null, createElement('a', { href: '/' }, 'Start')),
       ),
-      createElement('h2', { id: 'two' }, 'The vote'),
-      paragraph(SENTENCE.repeat(6)),
-    ),
+      navLabel: 'Guides',
+      // oxlint-disable-next-line react/no-children-prop -- a .ts file, and the props type requires it
+      children: createElement(
+        Fragment,
+        null,
+        createElement('h2', { id: 'one' }, 'The room'),
+        paragraph(SENTENCE.repeat(6)),
+        createElement(SiteCodeBlock, {
+          copyLabel: 'Copy code',
+          copiedLabel: 'Copied',
+          // oxlint-disable-next-line react/no-children-prop -- a .ts file, and the props type requires it
+          children: createElement('pre'),
+        }),
+        createElement('h2', { id: 'two' }, 'The vote'),
+        paragraph(SENTENCE.repeat(6)),
+      ),
+    }),
   )
   return html.replace('<pre></pre>', () => pre)
 }
