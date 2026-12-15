@@ -173,9 +173,10 @@
     line-height: var(--basalt-text-sm-lh);
     color: var(--basalt-ink-muted);
   }
-  /* A wide figure's caption keeps a readable line under it, centered, not the figure's width. */
+  /* A wide figure's caption sits centered at the reading measure. The measure counts characters of the
+     body size, so the smaller caption scales it back up by body over sm (16 over 13). */
   :where(.basalt-prose figure[data-wide] > figcaption) {
-    max-inline-size: var(--basalt-measure);
+    max-inline-size: calc(var(--basalt-measure) * 16 / 13);
     margin-inline: auto;
     text-align: center;
   }

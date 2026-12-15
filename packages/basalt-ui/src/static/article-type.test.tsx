@@ -34,6 +34,14 @@ describe('siteMdxComponents: the article type parts', () => {
     expect(markup('Lead', { children })).toBe('<p data-lead=""><span>The answer first.</span></p>')
   })
 
+  test('Lead keeps two paragraphs apart', () => {
+    const children = [
+      createElement('p', { key: 'a' }, 'One.'),
+      createElement('p', { key: 'b' }, 'Two.'),
+    ]
+    expect(markup('Lead', { children })).toBe('<p data-lead="">One. Two.</p>')
+  })
+
   test('Pull is a wide quote with no footer unless someone said it', () => {
     expect(markup('Pull', { children: 'Nothing, until it opens.' })).toBe(
       '<blockquote data-pull="" data-wide="">Nothing, until it opens.</blockquote>',
