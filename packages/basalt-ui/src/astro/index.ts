@@ -259,6 +259,8 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
             ['@astrojs/sitemap', '@astrojs/starlight'].includes(i.name),
           ),
         }
+        // After every integration's build hook, so after @astrojs/sitemap wrote the index it copies.
+        updateConfig({ integrations: [afterOthers('basalt-ui:sitemap-xml', copySitemapIndex)] })
         const tailwind = await fromSite<{ default: () => unknown }>(
           config.root,
           '@tailwindcss/vite',
@@ -334,10 +336,6 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
             ? 'basalt-ui/static.css'
             : writeSiteSources(fileURLToPath(config.root)).split('\\').join('/')
         injectScript('page-ssr', `import ${JSON.stringify(sheet)};`)
-        // After every integration's build hook, so after @astrojs/sitemap wrote the index it copies.
-        updateConfig({
-          integrations: [afterOthers('basalt-ui:sitemap-xml', copySitemapIndex)],
-        })
         injectScript('head-inline', headScript(options, perPage))
         addClientDirective({ name: 'interaction', entrypoint: INTERACTION_ENTRYPOINT })
       },
