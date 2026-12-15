@@ -147,7 +147,8 @@ function Group({
     <div
       data-slot="inner-nav-group"
       className={cn(
-        'flex gap-1',
+        // `relative` keeps the strip's `sr-only` label inside the scroller that clips it.
+        'relative flex gap-1',
         strip ? 'shrink-0 items-center @wide:flex-col @wide:items-stretch' : 'flex-col',
       )}
     >
