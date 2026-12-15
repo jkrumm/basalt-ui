@@ -1,0 +1,138 @@
+---
+/**
+ * One identity direction (directions.ts) on four surfaces: the landing first screen in the direction's type, texture and
+ * motion, the mark at 16, 32 and 64 px and as a header brand, an app shell whose header carries the mark, and a chart in
+ * the direction's frame and numeral face. No client JavaScript: motion is CSS behind prefers-reduced-motion. The page's
+ * stylesheet is inlined by the page itself (identity.css), so nothing reaches the sheet every page links.
+ */
+import { BLOCK_FRAME } from 'basalt-ui/static'
+import bricolage from '@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-700-normal.woff2?url'
+import ProofShot from '../ProofShot.astro'
+import { WORDS, type Direction } from './directions'
+
+interface Props {
+  direction: Direction
+}
+
+const { direction: d } = Astro.props
+const { head, body, numerals } = d.type
+
+/** The one added face, declared on the page that uses it only (a whole tag, so the template holds no style block). */
+const face =
+  head.package === undefined
+    ? ''
+    : `<style>@font-face{font-family:'${head.family}';font-style:normal;font-display:swap;font-weight:${head.weight};src:url('${bricolage}') format('woff2');}</style>`
+
+const vars = [
+  `--id-accent: ${d.accent.value}`,
+  `--id-head: ${head.stack}`,
+  `--id-head-weight: ${head.weight}`,
+  `--id-head-stretch: ${head.stretch ?? 'normal'}`,
+  `--id-body: ${body.stack}`,
+  `--id-num: ${numerals.stack}`,
+  `--id-num-weight: ${numerals.weight}`,
+  `--id-num-stretch: ${numerals.stretch ?? 'normal'}`,
+  `--id-ease: ${d.motion.easing.value}`,
+  ...d.motion.durations.map((duration) => `--id-dur-${duration.name}: ${duration.value}`),
+  ...(d.texture.mask === undefined ? [] : [`--id-texture: ${d.texture.mask.uri}`, `--id-texture-size: ${d.texture.mask.size}`]),
+].join('; ')
+
+const SIZES = [16, 32, 64] as const
+const record = [
+  { term: WORDS.record.thesis, text: d.thesis },
+  { term: WORDS.record.type, text: `${head.family} ${head.weight} / ${body.family} / ${numerals.family} figures. ${d.type.note}` },
+  { term: WORDS.record.texture, text: `${d.texture.name}. ${d.texture.note}` },
+  {
+    term: WORDS.record.motion,
+    text: `${d.motion.name}: ${d.motion.durations.map((x) => `${x.name} ${x.ms} ms`).join(', ')}, easing ${d.motion.easing.name} ${d.motion.easing.value}. ${d.motion.note}`,
+  },
+  { term: WORDS.record.accent, text: `${d.accent.name}: ${d.accent.value}. ${d.accent.note}` },
+]
+---
+
+<Fragment set:html={face} />
+<div class="id-page" data-direction={d.id} style={vars}>
+  <section class="id-hero @container" data-shot="hero" aria-labelledby="id-title">
+    <div class="id-ground" aria-hidden="true"></div>
+    <div class={`${BLOCK_FRAME} id-hero-body`}>
+      <div class="id-hero-top">
+        <div class="id-hero-text">
+          <span class="id-mark id-hero-mark" set:html={d.mark} />
+          <h1 id="id-title" class:list={['id-head', d.headSize]}>{WORDS.hero.title}</h1>
+          <p class="id-subline">{WORDS.hero.subline}</p>
+        </div>
+        {d.texture.svg !== undefined && <div class="id-field" set:html={d.texture.svg} />}
+      </div>
+      <div class="id-frame id-hero-shot">
+        <ProofShot id="overview" viewport="desktop" imageClassName="" />
+      </div>
+    </div>
+  </section>
+
+  <section class="id-band @container" aria-labelledby="id-mark-title">
+    <div class={`${BLOCK_FRAME} id-stack`}>
+      <h2 id="id-mark-title" class="id-head id-title text-display">{WORDS.sections.mark}: {d.markName}</h2>
+      <div class="id-marks" data-shot="mark">
+        {
+          (['accent', 'ink', 'brand'] as const).map((tone) => (
+            <div class="id-tile" data-tone={tone}>
+              {SIZES.map((size) => (
+                <figure class="id-size">
+                  <span class="id-mark" style={`--size: ${size}px`} set:html={d.mark} />
+                  <figcaption>{WORDS.sections.sizes[SIZES.indexOf(size)]}</figcaption>
+                </figure>
+              ))}
+            </div>
+          ))
+        }
+        <div class="id-brandbar" data-shot="brand">
+          <span class="id-mark" style="--size: 20px" set:html={d.mark} />
+          <span class="id-head id-wordmark">{WORDS.brand}</span>
+          <span class="id-brandnav">{WORDS.nav.map((item) => <span>{item}</span>)}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="id-band @container" aria-labelledby="id-shell-title">
+    <div class={`${BLOCK_FRAME} id-stack`}>
+      <h2 id="id-shell-title" class="id-head id-title text-display">{WORDS.sections.shell}</h2>
+      <p class="id-note">{WORDS.sections.shellNote}</p>
+      <div class="id-shell" data-shot="shell">
+        <div class="id-shellbar">
+          <span class="id-mark" style="--size: 20px" set:html={d.mark} />
+          <span class="id-head id-wordmark">{WORDS.brand}</span>
+        </div>
+        <ProofShot id="dashboard" viewport="desktop" imageClassName="" />
+      </div>
+    </div>
+  </section>
+
+  <section class="id-band @container" aria-labelledby="id-chart-title">
+    <div class={`${BLOCK_FRAME} id-stack`}>
+      <div class="id-frame id-chart" data-shot="chart">
+        <div class="id-charthead">
+          <h2 id="id-chart-title" class="id-head id-title text-display">{WORDS.sections.chart}</h2>
+          <span class="id-num text-hero">{WORDS.sections.numerals}</span>
+        </div>
+        <ProofShot id="charts" viewport="desktop" imageClassName="" />
+      </div>
+    </div>
+  </section>
+
+  <section class="id-band @container" aria-labelledby="id-record-title">
+    <div class={`${BLOCK_FRAME} id-stack`}>
+      <h2 id="id-record-title" class="id-head id-title text-display">{WORDS.sections.record}: {d.name}</h2>
+      <dl class="id-record">
+        {
+          record.map((row) => (
+            <div>
+              <dt>{row.term}</dt>
+              <dd>{row.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+</div>
