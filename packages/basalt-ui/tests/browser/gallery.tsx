@@ -4,6 +4,7 @@
  * playground and `shell-slots` is pure data, so neither is a story.
  */
 import { createElement } from 'react'
+import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import type { FixtureSpec } from '../layout/fixture/spec'
 
@@ -190,6 +191,34 @@ const STORIES: Record<string, (props: Record<string, unknown>) => Promise<void>>
   'charts-sparkline': async () => {
     await import('../layout/fixture/charts-sparkline.css')
     await import('../layout/fixture/charts-sparkline-fixture')
+  },
+  'cards-exemplar': async () => {
+    // The layout tier mounted this on the compiled sheet without preflight and a one-line reset of its own.
+    await import('../layout/fixture/tailwind-layers.css')
+    await import('../layout/fixture/tailwind.css')
+    const reset = document.createElement('style')
+    reset.textContent = '*,::before,::after{box-sizing:border-box}body{margin:0}'
+    document.head.append(reset)
+    document.documentElement.dataset['theme'] =
+      new URLSearchParams(window.location.search).get('scheme') ?? 'dark'
+    const { CardsExemplarFixture } = await import('../layout/fixture/cards-exemplar-fixture')
+    createRoot(root).render(createElement(CardsExemplarFixture))
+  },
+  'cards-group': async () => {
+    await import('../layout/fixture/cards-group.css')
+    await import('../layout/fixture/cards-group-fixture')
+  },
+  'cards-kanban': async () => {
+    await import('../layout/fixture/cards-kanban.css')
+    await import('../layout/fixture/cards-kanban-fixture')
+  },
+  'cards-lists': async () => {
+    await import('../layout/fixture/cards-lists.css')
+    await import('../layout/fixture/cards-lists-fixture')
+  },
+  'cards-schedule': async () => {
+    await import('../layout/fixture/cards-schedule.css')
+    await import('../layout/fixture/cards-schedule-fixture')
   },
   'static-tabs': async ({ script }) => {
     await import('../layout/fixture/static-tabs.css')

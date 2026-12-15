@@ -34,7 +34,7 @@ import type { FaceValue, Pending } from './model'
 
 /**
  * The px of one board card in a windowed column, its row on a coarse pointer: a title of up to two
- * lines (the 44 px menu is taller), two meta lines and one row of chips. Measured by cards-kanban.layout.
+ * lines (the 44 px menu is taller), two meta lines and one row of chips. Measured by cards-kanban.browser.test.ts.
  */
 export const BOARD_CARD_PX = 134
 

@@ -4,23 +4,14 @@
  * here: one height across every phase, one left edge from tile to figure to footer label, controls
  * that wrap below `@regular`, a chart slot that cannot move the card, a focus ring that paints, and
  * a phone with no sideways scroll.
+ *
+ * The page is the gallery story `cards-exemplar` (`gallery.tsx`); `?scheme=` picks the color scheme.
  */
-import { afterAll, describe, expect, test } from 'bun:test'
-import type { FixtureSpec } from './fixture/spec'
-import {
-  CLOSE_BUDGET_MS,
-  PHONE,
-  closeLayoutSuite,
-  expectNoHorizontalOverflow,
-  initLayoutSuite,
-  openFixture,
-} from './harness'
-import type { LayoutPage, Viewport } from './harness'
-
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
+import { describe, expect, test } from 'vitest'
+import { expectNoHorizontalOverflow, openStory } from './page'
+import type { LayoutPage } from './page'
+import { PHONE } from './shared'
+import type { Viewport } from './shared'
 
 const DESKTOP: Viewport = { name: 'desktop 1800', width: 1800, height: 1200 }
 const VIEWPORTS: Viewport[] = [DESKTOP, PHONE]
@@ -35,19 +26,13 @@ const LAST_ROW: Record<(typeof ANATOMIES)[number], string> = {
   both: '[data-slot="stat-chart"]',
 }
 
-const specOf = (colorScheme: 'light' | 'dark'): FixtureSpec => ({
-  sections: [{ label: 'Main', items: [{ key: 'a', label: 'Overview', active: true }] }],
-  colorScheme,
-  cardsExemplar: true,
-})
-
 async function open(viewport: Viewport, scheme: 'light' | 'dark'): Promise<LayoutPage> {
-  const page = await openFixture(
-    specOf(scheme),
+  const page = await openStory(
+    'cards-exemplar',
     viewport,
-    '/',
     'reduce',
     viewport === PHONE ? 'coarse' : 'fine',
+    `?scheme=${scheme}`,
   )
   await page.settle()
   return page
@@ -58,7 +43,7 @@ const EDGE_TOLERANCE = 0.5
 const titleOf = (id: string): string => within(id, '[data-slot="card-band"] p')
 const controlsOf = (id: string): string => within(id, '[data-slot="stat-controls"]')
 
-layout('StatCard exemplar', () => {
+describe('StatCard exemplar', () => {
   test('fills a fixed-width flex parent', async () => {
     const page = await open(DESKTOP, 'light')
     const widths = await page.raw.evaluate(() => {

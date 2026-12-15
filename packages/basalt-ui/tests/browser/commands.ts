@@ -64,11 +64,15 @@ const ops: Ops = {
   },
   evalOn: (frame, _page, selector: string, source: string, arg: unknown) =>
     frame.$eval(selector, revive(source) as never, arg),
+  evalAll: (frame, _page, selector: string, source: string, arg: unknown) =>
+    frame.$$eval(selector, revive(source) as never, arg),
   waitForSelector: async (frame, _page, selector: string, options?: object) => {
     await frame.waitForSelector(selector, options)
   },
   click: (frame, _page, selector: string, options?: object) => frame.click(selector, options),
   dblclick: (frame, _page, selector: string) => frame.dblclick(selector),
+  dragAndDrop: (frame, _page, source: string, target: string, options?: object) =>
+    frame.dragAndDrop(source, target, options),
   tap: (frame, page, selector: string) => tap(page, frame, selector),
   focus: (frame, _page, selector: string) => frame.focus(selector),
   hover: (frame, _page, selector: string, options?: object) => frame.hover(selector, options),

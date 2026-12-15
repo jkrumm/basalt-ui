@@ -1,7 +1,6 @@
 /**
  * The `cards-group` fixture (docs/v3/issues/g1/v3-cards-1-statgroup.json): `StatGroup`, `StatCell`
- * and `DataPanel` on their own markup, no shell and no provider. It is the entry the `cards-group`
- * layout test bundles; the harness is told to "mount" it by a no-op `window.basaltMountFixture`.
+ * and `DataPanel` on their own markup, no shell and no provider. Entry of `cards-group.browser.test.ts`.
  *
  * Probes, each a `data-testid` box around one composite:
  * - `cg-strip-<ready|loading|stale|empty|error|forbidden|not-found|throw>`: the same six cells in a
@@ -388,7 +387,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)
