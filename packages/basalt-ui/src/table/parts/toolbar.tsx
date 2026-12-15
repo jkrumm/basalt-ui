@@ -10,7 +10,7 @@
  * through `setRequest` / `setDisplay`, so the chips, the header menu and a cell filter stay in
  * step with it. A write that changes the scope returns to page 1 (`core/state`).
  */
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
@@ -20,6 +20,7 @@ import { Button } from '../../ui/button'
 import { Checkbox } from '../../ui/checkbox'
 import { Input } from '../../ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover'
+import type { PopoverContentProps } from '../../ui/popover'
 import { Sheet, SheetContent, SheetTrigger } from '../../ui/sheet'
 import type { DataTableInstance } from '../contract'
 import { useSearchDraft } from '../core/state'
@@ -66,10 +67,21 @@ function Search<T>({ model }: { model: TableModel<T> }): ReactElement {
   )
 }
 
+/** The room in px under Display's trigger that keeps its popup below: the popup scrolls inside it. */
+const DISPLAY_ROOM_BELOW = 192
+
+/** The popup holds its side and shrinks into the room under the trigger instead of flipping. */
+const HOLD_BELOW: NonNullable<PopoverContentProps['collisionAvoidance']> = {
+  side: 'none',
+  align: 'shift',
+  fallbackAxisSide: 'none',
+}
+
 /**
  * `Display`: which columns the table shows and in what order, written to the device lane
  * (`display.visibility`, `display.order`). The identity column is listed first, always shown and
- * never moved; the trigger names how many columns are hidden.
+ * never moved; the trigger names how many columns are hidden. The popup opens below the trigger
+ * and scrolls inside the room there; it flips above only when less than `DISPLAY_ROOM_BELOW` is left.
  */
 function Display<T>({ model }: { model: TableModel<T> }): ReactElement {
   const t = useMessages(table, common)
@@ -78,12 +90,25 @@ function Display<T>({ model }: { model: TableModel<T> }): ReactElement {
   const headerOf = (id: string): string => model.specs.find((spec) => spec.id === id)?.header ?? id
   const identity = model.specs.find((_, index) => model.plan.columns[index]?.identity === true)
   const hidden = model.movable.filter((id) => visibility[id] === false).length
+  const trigger = useRef<HTMLButtonElement>(null)
+  const [holdBelow, setHoldBelow] = useState(true)
   return (
-    <Popover>
-      <PopoverTrigger render={<Button />}>
+    <Popover
+      onOpenChange={(open) => {
+        const box = trigger.current?.getBoundingClientRect()
+        if (open && box !== undefined)
+          setHoldBelow(window.innerHeight - box.bottom >= DISPLAY_ROOM_BELOW)
+      }}
+    >
+      <PopoverTrigger render={<Button ref={trigger} />}>
         {hidden > 0 ? t('table.displayHidden', hidden) : t('table.display')}
       </PopoverTrigger>
-      <PopoverContent aria-label={t('table.display')} align="end">
+      <PopoverContent
+        aria-label={t('table.display')}
+        side="bottom"
+        align="end"
+        {...(holdBelow && { collisionAvoidance: HOLD_BELOW })}
+      >
         <div className="flex min-w-0 flex-col gap-2">
           <span id={titleId} className="font-medium">
             {t('common.columns')}

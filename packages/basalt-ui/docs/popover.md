@@ -40,7 +40,7 @@ The panel, portalled and positioned by Base UI. It must be named: pass `aria-lab
 where focus goes when it closes and opens.
 
 ```ts
-PopoverContent({ anchor, side, align, sideOffset, alignOffset, container, className, children, ...props }: PopoverContentProps): ReactElement
+PopoverContent({ anchor, side, align, sideOffset, alignOffset, collisionAvoidance, container, className, children, ...props }: PopoverContentProps): ReactElement
   // either aria-label or aria-labelledby
   aria-label: string
   className?: string  // Layout only (`w-96`, `mt-2`)
