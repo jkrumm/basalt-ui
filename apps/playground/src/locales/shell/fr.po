@@ -2149,6 +2149,10 @@ msgstr "Utiliser les valeurs par défaut"
 msgid "Saving"
 msgstr "Enregistrement"
 
+#: src/demo/start/company.tsx
+msgid "{number} received from {supplier}"
+msgstr "{number} reçu de {supplier}"
+
 #: src/routes/overview.tsx
 msgid "Errors"
 msgstr "Erreurs"

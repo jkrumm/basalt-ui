@@ -24,25 +24,27 @@ import { BASALT } from 'basalt-ui/tokens'
 import { buttonVariants } from 'basalt-ui/ui/button'
 import { drag } from 'basalt-ui/ui/sortable-list'
 import { ArrowUpRight } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { shotState } from 'basalt-ui/data'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
-import { useFixture } from '../fixture'
+import { startQuery } from '../../queries/start'
 import {
   BASELINE,
   NOTES,
   ORDER_LABELS,
   ORDER_STATES,
   ORDER_TONE,
-  ORDERS,
   PARTS,
   SUPPLIERS,
   supplierOf,
   TODAY,
 } from '../ref-inventory'
 import type { Order, Part, Plan } from '../ref-inventory'
+import { weekHolds } from './live'
+import type { Company, Week } from './live'
 
 const DAY = 86_400_000
-const WEEK = 7 * DAY
 
 const NEUTRAL = { light: BASALT.inkMuted, dark: BASALT.inkMuted }
 const ACCENT = { light: BASALT.brand, dark: BASALT.brand }
@@ -54,41 +56,9 @@ const boardLink = linkOptions({ to: '/kit/board' })
 const supplierHref = (id: string) =>
   navTarget(linkOptions({ to: '/ref/suppliers/$id', params: { id } }))
 
-type Week = { start: Date; received: number; open: number }
-
-/** Order value by the week it was placed in, oldest first; the last week ends today. */
-const WEEKS: readonly Week[] = Array.from({ length: 10 }, (_, i) => {
-  const from = TODAY - (10 - i) * WEEK
-  const placed = ORDERS.filter((o) => weekHolds(from, o))
-  const sum = (list: readonly Order[]): number => list.reduce((total, o) => total + o.total, 0)
-  return {
-    start: new Date(from),
-    received: sum(placed.filter((o) => o.state === 'received')),
-    open: sum(placed.filter((o) => o.state !== 'received')),
-  }
-})
-
-function weekHolds(from: number, order: Order): boolean {
-  const at = Date.parse(order.ordered)
-  return at >= from - DAY / 2 && at < from + WEEK - DAY / 2
-}
-
-const OPEN_ORDERS: readonly Order[] = ORDERS.filter((o) => o.state !== 'received').toSorted(
-  (a, b) => a.due.localeCompare(b.due),
-)
-
-const total = (list: readonly { total: number }[]): number =>
-  list.reduce((sum, item) => sum + item.total, 0)
-
 const weekTotal = (week: Week): number => week.received + week.open
 
-type Company = {
-  parts: readonly Part[]
-  orders: readonly Order[]
-  weeks: readonly Week[]
-}
-
-const COMPANY: Company = { parts: PARTS, orders: OPEN_ORDERS, weeks: WEEKS }
+const EMPTY: Company = { parts: [], orders: [], weeks: [], receipts: [], receivedValue: 0 }
 
 const order = col<Order>()
 
@@ -106,7 +76,7 @@ const stagesOf = (parts: readonly Part[]): Record<Stage, Replenishment[]> => {
 export function StartCompany(): ReactElement {
   const { t } = useLingui()
   const f = useFormat()
-  const query = useFixture<Company>(['start'], COMPANY, { parts: [], orders: [], weeks: [] })
+  const query = shotState(useQuery(startQuery), { empty: EMPTY })
   const data = query.data
   const eur = (value: number): string => f.money(value, 'EUR', { maximumFractionDigits: 0 })
 
@@ -114,10 +84,11 @@ export function StartCompany(): ReactElement {
     announce: (w) => `${f.date(w.start)}: ${eur(weekTotal(w))}`,
   })
 
-  const stockValue = data?.parts.reduce((sum, p) => sum + p.value, 0) ?? null
+  const stockValue =
+    data === undefined ? null : data.parts.reduce((sum, p) => sum + p.value, 0) + data.receivedValue
   const short = data?.parts.filter((p) => p.stock !== 'in-stock').length ?? null
   const out = data?.parts.filter((p) => p.stock === 'out').length ?? 0
-  const openValue = data === undefined ? null : total(data.orders)
+  const openValue = data === undefined ? null : data.orders.reduce((sum, o) => sum + o.total, 0)
   const onTime = SUPPLIERS.reduce((sum, s) => sum + s.onTime, 0) / SUPPLIERS.length
   const worst = SUPPLIERS.reduce((low, s) => (s.onTime < low.onTime ? s : low))
   const worstName = worst.name
@@ -309,14 +280,28 @@ export function StartCompany(): ReactElement {
           phase={query}
           bodyRows={10}
           pageSize={10}
-          items={NOTES.slice(0, 10).map((n) => ({
-            id: n.id,
-            at: Date.parse(n.updated),
-            actor: n.author,
-            title: n.title,
-            chips: [supplierOf(n.supplierId)?.name ?? n.supplier],
-            href: supplierHref(n.supplierId),
-          }))}
+          items={[
+            ...(data?.receipts ?? []).map(({ order: o, at }) => {
+              const number = o.number
+              const supplier = supplierOf(o.supplierId)?.name ?? o.supplierId
+              return {
+                id: `receipt-${o.id}`,
+                at,
+                actor: o.buyer,
+                title: t`${number} received from ${supplier}`,
+                chips: [ORDER_LABELS.received],
+                href: supplierHref(o.supplierId),
+              }
+            }),
+            ...NOTES.slice(0, 10).map((n) => ({
+              id: n.id,
+              at: Date.parse(n.updated),
+              actor: n.author,
+              title: n.title,
+              chips: [supplierOf(n.supplierId)?.name ?? n.supplier],
+              href: supplierHref(n.supplierId),
+            })),
+          ].slice(0, 10)}
         />
       </CardGrid>
       <Section

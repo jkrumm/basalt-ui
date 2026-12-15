@@ -2149,6 +2149,10 @@ msgstr "使用默认值"
 msgid "Saving"
 msgstr "保存中"
 
+#: src/demo/start/company.tsx
+msgid "{number} received from {supplier}"
+msgstr "{number} 已从 {supplier} 收货"
+
 #: src/routes/overview.tsx
 msgid "Errors"
 msgstr "错误"
