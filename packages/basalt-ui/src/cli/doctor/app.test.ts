@@ -452,6 +452,12 @@ describe('check 12: site address, sitemap and crawl', () => {
     ],
     ['has no crawl', SITE.replace('({ crawl: {} })', '()'), 'sets no crawl'],
     [
+      'comments out sitemap()',
+      SITE.replace(', sitemap()', ' /* sitemap() */'),
+      'adds no @astrojs/sitemap',
+    ],
+    ['comments out crawl', SITE.replace('crawl: {} ', '/* crawl: {} */ '), 'sets no crawl'],
+    [
       'sets crawl to undefined',
       SITE.replace('({ crawl: {} })', '({ crawl: undefined })'),
       'sets no crawl',
