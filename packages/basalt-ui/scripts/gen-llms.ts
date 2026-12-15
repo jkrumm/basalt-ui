@@ -161,9 +161,10 @@ const ENTRY_POINTS: readonly (readonly [string, readonly string[]])[] = [
   ['basalt-ui/vite', ['basalt']],
 ]
 
-/** The site profile's entry points: a content site on Astro imports from these two, never from the app's. */
+/** The site profile's entry points: a content site on Astro imports from these, never from the app's. */
 const SITE_ENTRY_POINTS: readonly (readonly [string, readonly string[]])[] = [
   ['basalt-ui/static', ['Prose', 'SiteArticle', 'SiteHeader', 'SiteFooter']],
+  ['basalt-ui/search', ['SiteSearch']],
   ['basalt-ui/astro', ['basaltAstro', 'basaltSearch', 'basaltShiki', 'ASTRO_PARTS']],
 ]
 

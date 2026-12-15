@@ -26,6 +26,7 @@ const BLOCK_HEADING = 'Start a page from a block'
 /** Site profile subpaths: owned by the static and astro skills, not this index. */
 export const SKIPPED_SUBPATHS: ReadonlySet<string> = new Set([
   'basalt-ui/static',
+  'basalt-ui/search',
   'basalt-ui/astro',
 ])
 

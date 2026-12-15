@@ -35,12 +35,12 @@ export const VERSION_FLOOR = '2.29.0'
 
 /**
  * The lowest profile each subpath needs (primitives-distribution L4): `ui/*` parts, `shell` app;
- * `static` and `astro` site, and `charts`, `cards`, `table` and `page` site too, since a site draws
+ * `static`, `astro` and `search` site, and `charts`, `cards`, `table` and `page` site too, since a site draws
  * them in islands. A `tokens` root imports none of them.
  */
 export const SUBPATH_PROFILE: readonly (readonly [RegExp, Profile])[] = [
   [/^basalt-ui\/shell(?:\/|$)/, 'app'],
-  [/^basalt-ui\/(?:static|astro)(?:\/|$)/, 'site'],
+  [/^basalt-ui\/(?:static|astro|search)(?:\/|$)/, 'site'],
   [/^basalt-ui\/(?:charts|cards|table|page)(?:\/|$)/, 'site'],
   [/^basalt-ui\/ui(?:\/|$)/, 'parts'],
 ]
