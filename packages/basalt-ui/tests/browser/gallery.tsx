@@ -193,9 +193,9 @@ const STORIES: Record<string, (props: Record<string, unknown>) => Promise<void>>
     await import('../layout/fixture/charts-sparkline-fixture')
   },
   'cards-exemplar': async () => {
-    // The layout tier mounted this on the compiled sheet without preflight and a one-line reset of its own.
+    // The layout tier mounted this on the precompiled sheet, which has no preflight, and a one-line reset of its own.
     await import('../layout/fixture/tailwind-layers.css')
-    await import('../layout/fixture/tailwind.css')
+    await import('../layout/fixture/tailwind.generated.css')
     const reset = document.createElement('style')
     reset.textContent = '*,::before,::after{box-sizing:border-box}body{margin:0}'
     document.head.append(reset)
