@@ -33,6 +33,9 @@ export const CODE_CAPTION = 'px-4 pt-2 pe-12 font-mono text-xs text-muted-foregr
 export const CODE_BAR =
   'm-0 flex items-center gap-2 rounded-t-inset border-b border-border bg-card ps-4 pe-1 font-mono text-xs text-muted-foreground'
 
+/** The variants that draw a bar: it holds the tab or mark and the copy button. */
+export const isBarred = (variant: unknown): boolean => variant === 'file' || variant === 'terminal'
+
 /** A bar holds the copy button, so the `pre` under it runs the frame's full width. */
 export const CODE_FRAME_BARRED = '[&_pre]:me-0'
 

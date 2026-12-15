@@ -11,6 +11,7 @@ import {
   CODE_FRAME_BARRED,
   CODE_MARK,
   CODE_TAB,
+  isBarred,
   COPY_BAR_BUTTON,
   COPY_BUTTON,
 } from './markup'
@@ -68,7 +69,7 @@ export function SiteCodeBlock({
   ...rest
 }: SiteCodeBlockProps): ReactElement {
   const data = pickDataAttributes(rest)
-  const bar = variant === 'file' || variant === 'terminal'
+  const bar = isBarred(variant)
   const copy = (buttonClass: string): ReactElement => (
     <button
       type="button"
