@@ -6,96 +6,22 @@
  * `@regular`, a virtualised Done column, a menu that opens and returns focus, a native drag between
  * columns on the shipped engine, no sideways scroll, and axe.
  *
- * Self-contained like `cards-group`: `fixture/cards-kanban.css` is compiled with the Tailwind CLI
- * into a temp directory and `fixture/cards-kanban-fixture.tsx` is bundled in memory.
+ * The page is the gallery story `cards-kanban` (`gallery.tsx`).
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import type { FixtureSpec } from './fixture/spec'
-import {
-  CLOSE_BUDGET_MS,
-  PHONE,
-  closeLayoutSuite,
-  expectNoHorizontalOverflow,
-  initLayoutSuite,
-  openFixture,
-  serveDocument,
-} from './harness'
-import type { LayoutPage, Viewport } from './harness'
+import { describe, expect, test } from 'vitest'
+// @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
+import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { expectNoHorizontalOverflow, openStory } from './page'
+import type { LayoutPage } from './page'
+import { PHONE } from './shared'
+import type { Viewport } from './shared'
 
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const DESKTOP: Viewport = { name: 'desktop 1800', width: 1800, height: 1200 }
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
-
-let documentPath = ''
-let axeSource = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'cards-kanban-'))
-  const cssOut = join(scratch, 'cards-kanban.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'cards-kanban.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`cards-kanban: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'cards-kanban-fixture.tsx')],
-    target: 'browser',
-    plugins: [
-      {
-        name: 'recipe',
-        setup(builder) {
-          builder.onResolve({ filter: /^@recipe\// }, (args) => ({
-            path: join(
-              REPO_ROOT,
-              'apps',
-              'playground',
-              'src',
-              'recipes',
-              `${args.path.slice(8)}.tsx`,
-            ),
-          }))
-        },
-      },
-    ],
-    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
-  })
-  if (!build.success)
-    throw new Error(`cards-kanban: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
-
-  documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>cards-kanban</title><style>${readFileSync(cssOut, 'utf8')}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
-  )
-  axeSource = readFileSync(join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
 
 async function open(viewport: Viewport, scheme: 'light' | 'dark'): Promise<LayoutPage> {
-  const page = await openFixture(
-    EMPTY_SPEC,
+  const page = await openStory(
+    'cards-kanban',
     viewport,
-    documentPath,
     'reduce',
     viewport === PHONE ? 'coarse' : 'fine',
   )
@@ -137,7 +63,7 @@ async function visibleBoxes(
 const intersects = (a: DOMRect, b: DOMRect): boolean =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
 
-layout('KanbanCard and Board', () => {
+describe('KanbanCard and Board', () => {
   for (const scheme of ['light', 'dark'] as const) {
     for (const viewport of [DESKTOP, PHONE]) {
       const coarse = viewport === PHONE

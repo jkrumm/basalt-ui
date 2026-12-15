@@ -5,86 +5,27 @@
  * truncating label that never widens the card, a row that is a link only when it has an `href`, and
  * a page with no sideways scroll.
  *
- * The page is self-contained like `ui-status`: `fixture/cards-lists.css` is compiled with the
- * Tailwind CLI into a temp directory and `fixture/cards-lists-fixture.tsx` is bundled in memory, both
- * inlined into a document served beside the shared fixture.
+ * The page is the gallery story `cards-lists` (`gallery.tsx`).
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import type { FixtureSpec } from './fixture/spec'
-import {
-  CLOSE_BUDGET_MS,
-  DESKTOP_1440,
-  PHONE,
-  PHONE_SMALL,
-  TABLET_768,
-  closeLayoutSuite,
-  expectNoHorizontalOverflow,
-  initLayoutSuite,
-  openFixture,
-  serveDocument,
-} from './harness'
-import type { LayoutPage, Viewport } from './harness'
+import { describe, expect, test } from 'vitest'
+// @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
+import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { expectNoHorizontalOverflow, openStory } from './page'
+import type { LayoutPage } from './page'
+import { DESKTOP_1440, PHONE, PHONE_SMALL, TABLET_768 } from './shared'
+import type { Viewport } from './shared'
 
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const VIEWPORTS: Viewport[] = [DESKTOP_1440, TABLET_768, PHONE, PHONE_SMALL]
 const PHASES = ['ready', 'loading', 'stale', 'empty', 'error'] as const
 const KINDS = ['bar', 'event', 'row'] as const
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
 const TOLERANCE = 0.5
-
-let documentPath = ''
-let axeSource = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'cards-lists-'))
-  const cssOut = join(scratch, 'cards-lists.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'cards-lists.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0) throw new Error(`cards-lists: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'cards-lists-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
-  })
-  if (!build.success)
-    throw new Error(`cards-lists: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
-
-  documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>cards-lists</title><style>${readFileSync(cssOut, 'utf8')}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
-  )
-  axeSource = readFileSync(join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
 
 async function open(
   viewport: Viewport,
   scheme?: 'dark',
   pointer: 'fine' | 'coarse' = 'fine',
 ): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', pointer)
+  const page = await openStory('cards-lists', viewport, 'reduce', pointer)
   await page.raw.waitForSelector('[data-slot="bar-list"]')
   if (scheme === 'dark') {
     await page.raw.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'))
@@ -98,7 +39,7 @@ async function open(
 
 const within = (id: string, selector: string): string => `[data-testid="${id}"] ${selector}`
 
-layout('BarList and EventList', () => {
+describe('BarList and EventList', () => {
   test('on a touch pointer a bar row, its skeleton and the body take one 44 px step', async () => {
     const page = await open(PHONE, undefined, 'coarse')
     const read = await page.raw.evaluate(() => {

@@ -5,34 +5,15 @@
  * the now line sits at its minute, one day shows under the week strip below `@regular`, and the month
  * is seven columns.
  *
- * Self-contained like `cards-kanban`: `fixture/cards-schedule.css` is compiled with the Tailwind CLI
- * into a temp directory and `fixture/cards-schedule-fixture.tsx` is bundled in memory.
+ * The page is the gallery story `cards-schedule` (`gallery.tsx`).
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import type { FixtureSpec } from './fixture/spec'
-import {
-  CLOSE_BUDGET_MS,
-  PHONE,
-  closeLayoutSuite,
-  expectNoHorizontalOverflow,
-  initLayoutSuite,
-  openFixture,
-  serveDocument,
-} from './harness'
-import type { LayoutPage, Viewport } from './harness'
+import { describe, expect, test } from 'vitest'
+import { expectNoHorizontalOverflow, openStory } from './page'
+import type { LayoutPage } from './page'
+import { PHONE } from './shared'
+import type { Viewport } from './shared'
 
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const DESKTOP: Viewport = { name: 'desktop 1800', width: 1800, height: 1200 }
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
 const TODAY = '2026-11-23'
 /** The cluster of four that overlaps on the shown day, by title. */
 const CLUSTER = ['Bearing delivery', 'Supplier call', 'Crate handover', 'Seal check']
@@ -45,49 +26,14 @@ type Rect = { left: number; top: number; right: number; bottom: number }
 type Placed = Rect & { label: string }
 type Column = Rect & { day: string | null; events: Placed[] }
 
-let documentPath = ''
-let scratch = ''
-
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'cards-schedule-'))
-  const cssOut = join(scratch, 'cards-schedule.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'cards-schedule.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`cards-schedule: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'cards-schedule-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
-  })
-  if (!build.success)
-    throw new Error(`cards-schedule: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
-
-  documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" ` +
-      `/><meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>cards-schedule</title><style>${readFileSync(cssOut, 'utf8')}</style></head>` +
-      `<body><div id="root"></div><script type="module">${js.replaceAll('</script', '<\\/script')}</script></body></html>`,
-  )
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
-
-/** Opens the fixture; `query` is appended to the document path (`?view=month`). */
+/** Opens the story; `query` is appended to its URL (`?view=month`). */
 async function open(viewport: Viewport, query = ''): Promise<LayoutPage> {
-  const page = await openFixture(
-    EMPTY_SPEC,
+  const page = await openStory(
+    'cards-schedule',
     viewport,
-    `${documentPath}${query}`,
     'reduce',
     viewport === PHONE ? 'coarse' : 'fine',
+    query,
   )
   await page.raw.waitForSelector('[data-slot="schedule"]')
   await page.settle()
@@ -139,7 +85,7 @@ function columnFor(columns: Column[], day: string): Column {
   return found
 }
 
-layout('Schedule', () => {
+describe('Schedule', () => {
   describe(`${DESKTOP.name}, week`, () => {
     test('events that overlap in a day column stand side by side, inside the column', async () => {
       const page = await open(DESKTOP)

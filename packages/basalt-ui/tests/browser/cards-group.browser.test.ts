@@ -5,36 +5,16 @@
  * error kinds included), one left edge in a cell, a cards group that never scrolls sideways,
  * no sideways scroll, and axe.
  *
- * The page is self-contained like `cards-lists`: `fixture/cards-group.css` is compiled with the
- * Tailwind CLI into a temp directory and `fixture/cards-group-fixture.tsx` is bundled in memory,
- * both inlined into a document served beside the shared fixture.
+ * The page is the gallery story `cards-group` (`gallery.tsx`).
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import type { FixtureSpec } from './fixture/spec'
-import {
-  CLOSE_BUDGET_MS,
-  DESKTOP_1440,
-  PHONE,
-  PHONE_SMALL,
-  TABLET_768,
-  closeLayoutSuite,
-  expectNoHorizontalOverflow,
-  initLayoutSuite,
-  openFixture,
-  serveDocument,
-} from './harness'
-import type { LayoutPage, Viewport } from './harness'
+import { describe, expect, test } from 'vitest'
+// @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
+import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { expectNoHorizontalOverflow, openStory } from './page'
+import type { LayoutPage } from './page'
+import { DESKTOP_1440, PHONE, PHONE_SMALL, TABLET_768 } from './shared'
+import type { Viewport } from './shared'
 
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const VIEWPORTS: Viewport[] = [DESKTOP_1440, TABLET_768, PHONE, PHONE_SMALL]
 const PROBES = [
   'ready',
@@ -46,49 +26,10 @@ const PROBES = [
   'not-found',
   'throw',
 ] as const
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
 const TOLERANCE = 0.5
 
-let documentPath = ''
-let axeSource = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'cards-group-'))
-  const cssOut = join(scratch, 'cards-group.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'cards-group.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0) throw new Error(`cards-group: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'cards-group-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
-  })
-  if (!build.success)
-    throw new Error(`cards-group: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
-
-  documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>cards-group</title><style>${readFileSync(cssOut, 'utf8')}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
-  )
-  axeSource = readFileSync(join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
-
 async function open(viewport: Viewport, scheme?: 'dark'): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
+  const page = await openStory('cards-group', viewport, 'reduce', 'fine')
   await page.raw.waitForSelector('[data-slot="stat-group"]')
   if (scheme === 'dark') {
     await page.raw.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'))
@@ -131,7 +72,7 @@ const near = (a: number, b: number, label: string): void => {
   expect(Math.abs(a - b), `${label}: ${a} against ${b}`).toBeLessThanOrEqual(TOLERANCE)
 }
 
-layout('StatGroup shared failure on a phone', () => {
+describe('StatGroup shared failure on a phone', () => {
   test('one message that wraps keeps clear of every caption in the strip', async () => {
     const page = await open(PHONE)
     const [message] = await rects(page, 'cg-strip-failed-long', '[data-slot="stat-group-message"]')
@@ -150,7 +91,7 @@ layout('StatGroup shared failure on a phone', () => {
   })
 })
 
-layout('StatGroup strip errors on a phone', () => {
+describe('StatGroup strip errors on a phone', () => {
   test('the shared message and its Retry cross no visible column divider', async () => {
     const page = await open(PHONE)
     const crossed = await page.raw.evaluate(() => {
@@ -197,7 +138,7 @@ layout('StatGroup strip errors on a phone', () => {
   })
 })
 
-layout('StatGroup strip on a phone', () => {
+describe('StatGroup strip on a phone', () => {
   test('the strip lays out two stats per row at 390', async () => {
     const page = await open(PHONE)
     const cells = await rects(page, 'cg-strip-ready', CELL)
@@ -211,7 +152,7 @@ layout('StatGroup strip on a phone', () => {
   })
 })
 
-layout('StatGroup with an odd count on two tracks', () => {
+describe('StatGroup with an odd count on two tracks', () => {
   for (const probe of ['cg-strip-three', 'cg-cards-three'] as const) {
     test(`${probe} at 390: the first cell takes the first line, the other two share the second`, async () => {
       const page = await open(PHONE)
@@ -274,7 +215,7 @@ async function ruledCells(
   }, id)
 }
 
-layout('StatGroup strip: ruled cells at 1800 and 390', () => {
+describe('StatGroup strip: ruled cells at 1800 and 390', () => {
   for (const [viewport, perLine] of [
     [DESKTOP_1800, 4],
     [PHONE, 2],
@@ -321,7 +262,7 @@ layout('StatGroup strip: ruled cells at 1800 and 390', () => {
   }
 })
 
-layout('StatCell with a figure and a status too wide for one line', () => {
+describe('StatCell with a figure and a status too wide for one line', () => {
   for (const viewport of VIEWPORTS) {
     test(`at ${viewport.width} no figure is cut, the status gives way and figures stay level`, async () => {
       const page = await open(viewport)
@@ -368,7 +309,7 @@ layout('StatCell with a figure and a status too wide for one line', () => {
   }
 })
 
-layout('StatCell rows with a long value', () => {
+describe('StatCell rows with a long value', () => {
   test('a trend row keeps its label whole too', async () => {
     const page = await open(PHONE)
     const cut = await page.raw.evaluate(() => {
@@ -411,7 +352,7 @@ layout('StatCell rows with a long value', () => {
   }
 })
 
-layout('StatCell rows with a micro trend', () => {
+describe('StatCell rows with a micro trend', () => {
   test('in a tight row the trend gives way before the label', async () => {
     const page = await open(PHONE)
     const cut = await page.raw.evaluate(() => {
@@ -480,7 +421,7 @@ layout('StatCell rows with a micro trend', () => {
   }
 })
 
-layout('StatGroup, StatCell and DataPanel', () => {
+describe('StatGroup, StatCell and DataPanel', () => {
   for (const viewport of VIEWPORTS) {
     describe(`${viewport.name} ${viewport.width}`, () => {
       test('a strip of six 230 px cells aligns every track across its cells', async () => {

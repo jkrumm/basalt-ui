@@ -59,6 +59,15 @@ export default defineConfig({
       MARKS_FRAMES: process.env['MARKS_FRAMES'],
     }),
   },
+  // The playground recipes a fixture mounts as written, as the layout tier's bundler resolved them.
+  resolve: {
+    alias: [
+      {
+        find: /^@recipe\/(.*)$/,
+        replacement: join(import.meta.dirname, '../../../../apps/playground/src/recipes/$1.tsx'),
+      },
+    ],
+  },
   // Every fixture's dependencies before the first test, so a cold run never reloads mid-test.
   optimizeDeps: { entries: ['gallery.html', '*.browser.test.{ts,tsx}'] },
   test: {

@@ -1,7 +1,6 @@
 /*
  * The `cards-lists` fixture's Tailwind v4 entry: compiled WITH preflight, the way a Tailwind
- * consumer renders the two list cards. `cards-lists.layout.test.ts` compiles it into a temp
- * directory; nothing generated lands in the repo.
+ * consumer renders the two list cards. `cards-lists.browser.test.ts` loads it as a gallery story.
  */
 @import '../../../src/css/tailwind.css' source(none);
 @source './cards-lists-fixture.tsx';

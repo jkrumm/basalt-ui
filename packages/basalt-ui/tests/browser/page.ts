@@ -36,6 +36,7 @@ function locator(steps: Step[]) {
     getByText: (text: string, options?: { exact: boolean }) =>
       locator([...steps, ['getByText', [text, options]]]),
     focus: () => call('locator', steps, 'focus'),
+    isHidden: () => call<boolean>('locator', steps, 'isHidden'),
     scrollIntoViewIfNeeded: () => call('locator', steps, 'scrollIntoViewIfNeeded'),
     innerText: () => call<string>('locator', steps, 'innerText'),
     click: () => call('locator', steps, 'click'),
@@ -78,11 +79,21 @@ const raw = {
     (await call<number[]>('queryAll', selector)).map((id) => ({
       click: () => call('handleClick', id),
     })),
+  $$eval: <R, E extends HTMLElement | SVGElement = HTMLElement | SVGElement, A = undefined>(
+    selector: string,
+    fn: (els: E[], arg: A) => R | Promise<R>,
+    arg?: A,
+  ): Promise<R> => call<R>('evalAll', selector, fn.toString(), arg),
   locator: (selector: string) => locator([['locator', selector]]),
   waitForSelector: (selector: string, options?: { state?: State; timeout?: number }) =>
     call('waitForSelector', selector, options),
   click: (selector: string, options?: object) => call('click', selector, options),
   dblclick: (selector: string) => call('dblclick', selector),
+  dragAndDrop: (
+    source: string,
+    target: string,
+    options?: { targetPosition?: { x: number; y: number } },
+  ) => call('dragAndDrop', source, target, options),
   tap: (selector: string) => call('tap', selector),
   focus: (selector: string) => call('focus', selector),
   hover: (selector: string, options?: object) => call('hover', selector, options),
@@ -141,6 +152,10 @@ export type LayoutPage = {
   readonly raw: typeof raw
   settle(): Promise<void>
   count(selector: string): Promise<number>
+  /** The scroll box of one node (`'page'` is the document's scrolling element). */
+  scroll(
+    selector: string,
+  ): Promise<{ readonly scrollHeight: number; readonly clientHeight: number }>
   computed(selector: string, property: string): Promise<string>
   horizontalOverflow(): Promise<HorizontalOverflow>
   box(name: string, selector: string): Promise<{ readonly name: string; readonly box: Box }>
@@ -227,6 +242,13 @@ export async function openStory(
         timeoutMs,
       ),
     count: (selector) => raw.evaluate((s) => document.querySelectorAll(s).length, selector),
+    scroll: (selector) =>
+      raw.evaluate((s) => {
+        const element =
+          s === 'page' ? document.scrollingElement : (document.querySelector(s) as Element | null)
+        if (!element) throw new Error(`LAYOUT: no scroll container matched \`${s}\``)
+        return { scrollHeight: element.scrollHeight, clientHeight: element.clientHeight }
+      }, selector),
     computed: (selector, property) =>
       raw.evaluate(
         ([sel, prop]) => {

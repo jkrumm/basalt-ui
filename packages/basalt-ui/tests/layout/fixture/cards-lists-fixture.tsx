@@ -1,7 +1,6 @@
 /**
  * The `cards-lists` fixture (docs/v3/issues/g1/v3-cards-2-lists.json): `BarList` and `EventList` on
- * their own markup, no shell and no provider. It is the entry the `cards-lists` layout test
- * bundles; the harness is told to "mount" it by a no-op `window.basaltMountFixture`.
+ * their own markup, no shell and no provider. Entry of `cards-lists.browser.test.ts`.
  *
  * Probes, each a `data-testid` box around one card:
  * - `cl-bar-<ready|loading|stale|empty|error>` and `cl-event-<...>`: one card per phase, same props,
@@ -248,7 +247,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)
