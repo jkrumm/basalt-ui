@@ -379,7 +379,7 @@ page is found by its name, or its frontmatter `slug`, and a file with no built p
 date is the content's own (the first of `lastUpdated`, `updated`, `modified`, `date` and `published`, else the page's article date), else the day of the build, labeled
 `Built`. An `.mdx` file keeps its component tags and loses its `import` and `export` lines.
 
-The build fails rather than overwrite a file the site has itself (`public/robots.txt`, an `llms.txt` endpoint),
+The build fails rather than overwrite a file the site has itself (`public/robots.txt`, `public/sitemap.xml`, an `llms.txt` endpoint),
 and on a `twins` folder that matches no page. Serve `.md` as `text/markdown; charset=utf-8`: nginx's
 `mime.types` does not know the extension.
 

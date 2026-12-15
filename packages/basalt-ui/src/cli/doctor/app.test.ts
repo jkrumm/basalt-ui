@@ -445,7 +445,17 @@ describe('check 12: site address, sitemap and crawl', () => {
       SITE.replace("import sitemap from '@astrojs/sitemap'\n", '').replace(', sitemap()', ''),
       'adds no @astrojs/sitemap',
     ],
+    [
+      'imports @astrojs/sitemap and never lists it',
+      SITE.replace(', sitemap()', ''),
+      'adds no @astrojs/sitemap',
+    ],
     ['has no crawl', SITE.replace('({ crawl: {} })', '()'), 'sets no crawl'],
+    [
+      'sets crawl to undefined',
+      SITE.replace('({ crawl: {} })', '({ crawl: undefined })'),
+      'sets no crawl',
+    ],
   ])('fails a site that %s', async (_, source, message) => {
     const r = await runCheck(makeTree('site', { 'astro.config.mjs': source }), 12)
     expect(r.status).toBe('fail')

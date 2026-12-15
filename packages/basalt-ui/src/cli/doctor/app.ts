@@ -92,9 +92,9 @@ function siteFindings(ctx: Ctx, roots: readonly string[]): string[] {
 function seoFindings(c: Source): string[] {
   const out: string[] = []
   if (!hasSiteUrl(c.text)) out.push(`site: ${c.file} sets no site: set the deployed URL`)
-  if (!/['"]@astrojs\/(?:sitemap|starlight)['"]/.test(c.text))
+  if (!/\b(?:sitemap|starlight)\s*\(/.test(c.text))
     out.push(`site: ${c.file} adds no @astrojs/sitemap: install it, add sitemap()`)
-  if (!/\bcrawl\s*:/.test(c.text))
+  if (!/\bbasaltAstro\s*\(\s*\{[\s\S]*?\bcrawl\s*:(?!\s*undefined\b)/.test(c.text))
     out.push(`site: ${c.file} sets no crawl: add crawl: {} to basaltAstro() for robots.txt`)
   return out
 }
