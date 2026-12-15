@@ -1,0 +1,40 @@
+title: 'The white poker chip of version 1 is back on the beta site: beside the wordmark in header and footer, and as favicon, touch icon and app icons'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+prio: 45
+issue: 7174
+outcome: done
+closed: 2026-12-14T18:30:02.474Z
+facts:
+  why: |-
+    The owner, 2026-12-14: the beta site "misses the old simple white poker-chip logo (v1)". Today the header and footer brand is the text alone (apps/site/src/layouts/base.astro:98 and :119, `<a slot="brand" href={language.path}>{strings.siteName}</a>`) and the favicon is a blue card (apps/site/public/favicon.svg:1-7, a #4374a6 tile with a white card). Version 1 shipped a chip: Phosphor's poker-chip path with a vertical gradient #f8fafc to #94a3b8, inline as a data URI in `.logo` (git show origin/v1:apps/web/src/styles/global.css:307-315, the path is on line 312), and the icon set in origin/v1:apps/web/public/ (favicon.svg is the chip on a #1a1b1e tile).
+  what: |-
+    apps/site/public/favicon.svg (:1-7 the blue card today)
+    apps/site/public/favicon.ico (48 and 32 px frames)
+    apps/site/public/apple-touch-icon.png (180 x 180)
+    apps/site/public/icon-192.png and apps/site/public/icon-512.png (the manifest's icons; apps/site/public/site.webmanifest names them and stays unchanged)
+    apps/site/src/layouts/base.astro (:98 header brand, :119 footer brand)
+    apps/site/test/head.site.test.ts (:65-68 icon tags, :115-141 icon files and PNG sizes)
+    docs/site-look.md (one line)
+  change: |-
+    1. apps/site/public/favicon.svg: write the chip on a rounded tile as one clean SVG, viewBox 0 0 256 256: a rect with fill #1a1b1e and rx 56, the one path of origin/v1:apps/web/src/styles/global.css:312 (decode the %-escapes of the data URI) filled with a vertical linearGradient #f8fafc to #94a3b8, no svgjs wrapper, no clipPath, under 1 kB. v1's own file (git show origin/v1:apps/web/public/favicon.svg) is the reference for the look.
+    2. The binaries come from version 1, byte for byte: `git show origin/v1:apps/web/public/favicon.ico > apps/site/public/favicon.ico`, apple-touch-icon.png to apps/site/public/apple-touch-icon.png, web-app-manifest-192x192.png to apps/site/public/icon-192.png, web-app-manifest-512x512.png to apps/site/public/icon-512.png. v1's files are 180, 192 and 512 px with 48 and 32 px ico frames, the sizes the manifest and test/head.site.test.ts name. Open each with Read first; if one is not the chip, regenerate all four from the new favicon.svg with the img skill's favicon set instead.
+    3. base.astro, both brand slots: `<a slot="brand" href={language.path} class="inline-flex items-center gap-2"><img src="/favicon.svg" alt="" width="28" height="28" />{strings.siteName}</a>`. The mark is the favicon file itself (decorative, empty alt, the name stays the link text), so no path is copied into the HTML and the zh page, which sits at 13,126 of 13,312 bytes gzip (apps/site/test/budget.site.test.ts), grows by the tag only. Measure zh before and after.
+    4. test/head.site.test.ts: every page's header brand link holds an img with src /favicon.svg and alt ""; favicon.svg holds the chip's path (it starts with M202.2 200.8).
+    5. docs/site-look.md: one line naming the mark, its source (origin/v1:apps/web/src/styles/global.css:312) and that the header uses the favicon file.
+    6. A user notices this: `bunx changie new --kind Changed --body "The header and the app icons show the white poker chip of version 1 again." --interactive=false`.
+  acceptance: |-
+    - `make site` exits 0 (head.site.test.ts and favicon.site.test.ts pass: every linked icon is a file of the build, the PNGs have the sizes they name) and the zh page stays within its 13,312-byte budget.
+    - `rg -c "M202.2 200.8" apps/site/public/favicon.svg` prints 1, and `file apps/site/public/apple-touch-icon.png apps/site/public/icon-192.png apps/site/public/icon-512.png apps/site/public/favicon.ico` prints 180 x 180, 192 x 192, 512 x 512 and an icon resource with 48x48 and 32x32.
+    - `./node_modules/.bin/basalt-ui shot / --dist apps/site/dist/beta --out /tmp/logo-shot` at 1440 and 390 px, looked at with Read: the chip shows beside the wordmark in the header and the footer, legible in light and dark.
+    - `make check-fast` exits 0.
+  decided: |-
+    The header mark is the favicon file, 28 px, decorative: this plan's (it reuses one asset and copies no path or colour into the page).
+    The tile is #1a1b1e as version 1's favicon has it, because a white chip on the light header (#efeff3) would vanish: this plan's.
+    The binaries are version 1's own files unless they are not the chip: this plan's.
+    Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record.
+  not: |-
+    The room's header (apps/room/src/features/language/app-header.tsx): row rock-fpp-logo-b. A chip in the landing hero: row rock-fpp-landing-b. The stretched heading font: basalt-ui's row rock-part-font, which arrives with row rock-fpp-bump.

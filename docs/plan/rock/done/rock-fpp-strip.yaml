@@ -1,0 +1,39 @@
+title: 'The landing page drops the WebSocket network section, the v1 figures row and the latest release'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+prio: 50
+issue: 7177
+outcome: done
+closed: 2026-12-14T18:21:52.516Z
+facts:
+  why: |-
+    The owner, 2026-12-14: the "Nobody sees the vote before the reveal" section with the big network WebSocket window is "terrible UX, no human would want it"; "Estimations on version one" is "stupid, remove"; "Latest release: nobody cares". Today page.astro draws a SiteFacts row of v1 figures (apps/site/src/components/landing/page.astro:63-70 builds users 20,450, estimations 170,444, release 8.5.0 and the licence; :146 renders it) and the proof section (:71-86 builds the transcript runs from src/lib/reveal-capture.ts; :148-162 draws it in a SiteWindow with SiteTranscript, the check text and the capture link). The words are strings.landing.en.ts:19-25 (facts) and :63-76 (features.table, with proof), and the same keys in the five other locales.
+  what: |-
+    apps/site/src/components/landing/page.astro
+    apps/site/src/components/landing/landing.module.css (:240-253 .wire and .check, and .more only if nothing else uses it)
+    apps/site/src/strings.landing.en.ts, strings.landing.de.ts, strings.landing.es.ts, strings.landing.fr.ts, strings.landing.pt-br.ts, strings.landing.zh.ts
+    apps/site/test/landing.site.test.ts (:72-92 the facts test, :126-137 the proof test, :119-121 the comment on pictures)
+    apps/site/src/components/landing/AGENTS.md (the bullets "The proof is captured" and "The facts row", and the description of the sections)
+  change: |-
+    1. page.astro: delete the `facts` array, the `read` constant, `<SiteFacts>` and its import, the `proof`, `sent`, `runs` and `SCRIPT` constants, the `<div id="features">` SiteSplit with its SiteWindow, SiteTranscript and two paragraphs, and the imports they leave unused (SiteFacts, SiteTranscript, SiteWindow, v1Figures, shownMessages). The whole facts row goes, the licence cell too: the licence stays named in the open-source section.
+    2. landing.module.css: delete .wire and .check; delete .more only if no remaining markup uses it (the comparison footnote does: check).
+    3. The six strings.landing.<locale>.ts files: delete `facts` and `features.table`, in every locale, in the same change (the types fail on a missing or an extra key). No new word is added.
+    4. test/landing.site.test.ts: replace the facts and proof tests with one that fails on their return: the landing HTML of every build holds no `data-slot="site-facts"`, no `data-wire`, none of `20,450`, `170,444`, `8.5.0`, `/api/ws`; the first section after the hero is #result.
+    5. Keep src/data/v1-figures.ts, src/lib/reveal-capture.ts and their tests: the lab challenger /lab/a imports them (components/landing-a/page.astro:56-61, wire.ts). Only the main landing page stops using them.
+    6. AGENTS.md of the landing: describe the sections as they are (the result, the phone, open source, the free plans, the questions, the close), drop the two bullets.
+    7. `bunx changie new --kind Removed --body "The landing page no longer shows the network proof or the version 1 figures." --interactive=false`.
+  acceptance: |-
+    - `make site` exits 0, and the zh page is smaller than before: its gzip HTML stays under 13,126 bytes (the number before this row, memory fpp-landing-round-traps) and under the 13,312-byte limit.
+    - `rg -c "20,450|170,444|8\\.5\\.0|api/ws|data-wire|site-facts" apps/site/dist/beta --glob "{index,de,es,fr,pt-br,zh}.html"` finds nothing (exit 1).
+    - `make check-fast` exits 0 (the types prove the six locales hold the same keys).
+    - `make site-browser` exits 0.
+  decided: |-
+    The whole facts row goes, not only the v1 cells: this plan's (its fourth cell is the licence, which the open-source section names; the owner, 2026-12-14: "Estimations on version one etc: stupid, remove").
+    No replacement for the network window on this row: the private-vote claim returns as a plain panel in row rock-fpp-landing (the owner, 2026-12-14: the old v1 privacy view "was cooler").
+    The lab data and libraries stay: /lab/a still uses them.
+    Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record.
+  not: |-
+    The Reveal button, the cadence and the text links: row rock-fpp-strip-b. Headings, the privacy panel, the questions: row rock-fpp-landing.

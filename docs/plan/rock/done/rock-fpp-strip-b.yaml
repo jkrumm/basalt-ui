@@ -1,0 +1,43 @@
+title: 'The landing demo plays at the pace of a real room, Reveal is a filled button on the felt, and the links around the demo are buttons'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+prio: 45
+after:
+  - rock-fpp-strip
+issue: 7200
+outcome: done
+closed: 2026-12-14T19:44:43.867Z
+facts:
+  why: |-
+    The owner, 2026-12-14: "'Reveal' could already be an action button (like 'Start planning')"; "the animation of people popping up is too slow". Today the felt's Reveal is variant 'secondary' until everyone has voted (packages/table/src/table.tsx:805-811, `variant={status.everyoneVoted ? 'primary' : 'secondary'}`), so in the demo, where the bots' cards are down and the visitor's is missing, it is the small white button. The result section replays resultScript with a vote every 450 ms and 900 ms before the reveal (apps/site/src/components/landing/scripts.ts:75-91, nine votes, about 4 s). The two underlined links around the demo are a styled <summary> ("Have an invite? Join a room", landing.module.css:128-145) and an <a> ("Skip the round: start a real table", game.tsx:264, game.module.css:131-145).
+  what: |-
+    packages/table/src/contract.ts (:251-282, the optional host props next to docked and hostReveals)
+    packages/table/src/table.tsx (:805-815)
+    packages/table/src/table.test.tsx
+    apps/site/src/components/landing/stage.tsx (:41-76, the one place the landing draws a PokerTable)
+    apps/site/src/components/landing/scripts.ts (:75-91)
+    apps/site/src/components/landing/scripts.test.ts (new)
+    apps/site/src/components/landing/game.tsx (:264) and game.module.css (:131-145 .skip)
+    apps/site/src/components/landing/page.astro (:93-96 the join summary) and landing.module.css (:115-145 .quiet, .join, .joinSummary)
+  change: |-
+    1. packages/table: a new optional prop on PokerTableProps, `emphasizeReveal?: boolean` (default false, so the room and every arena entry are unchanged; contract.ts says a new prop is optional): when true the felt's Reveal button is variant 'primary' in every state, still disabled while no card is down. Document it in the prop's comment in contract.ts. A test in table.test.tsx: with the prop and one vote in, the centre-reveal button has the classes of the primary Button; without the prop it is secondary.
+    2. stage.tsx passes emphasizeReveal to the table, so the game and the two shots draw a filled Reveal.
+    3. scripts.ts resultScript: the nine votes' gap 450 -> 130 ms and the reveal's `after` 900 -> 400 ms. The shot replays recorded frame times (shot.tsx:17-19, START_MS 160, SETTLE_MS 1600), so nothing else changes. Leave phoneScript (600 / 900) as it is. scripts.test.ts (new): every vote step of resultScript(demo) has `after` <= 130 and the reveal step's `after` is 400.
+    4. The text links become buttons without a change of words (no catalogue or locale change): the join <summary> gets `buttonVariants({ variant: 'secondary', size: 'md' })` and loses its underline styling, so the hero's two actions are two buttons, "Start planning" (primary) and "Have an invite? Join a room" (secondary), side by side from 64rem (adjust .quiet and the justify-self rules at landing.module.css:176-190); the demo's "Skip the round: start a real table" is the same <a> (role link stays, so e2e/site/landing.e2e.ts:84 and :278 still find it) styled `buttonVariants({ variant: 'secondary', size: 'sm' })`; delete the .skip rules.
+    5. `bunx changie new --kind Changed --body "The landing demo's Reveal is a button like Start planning, and the result plays faster." --interactive=false`.
+  acceptance: |-
+    - `bun test packages/table/src/table.test.tsx apps/site/src/components/landing/scripts.test.ts` passes: with emphasizeReveal the Reveal button is primary; resultScript's vote gaps are 130 ms and its reveal waits 400 ms.
+    - `make check-fast` exits 0 (the arena's entries still type-check against the contract).
+    - `make site-browser` exits 0 (the join and skip paths of e2e/site/landing.e2e.ts still work).
+    - `make site` exits 0 and the zh page stays under 13,312 bytes gzip.
+    - `./node_modules/.bin/basalt-ui shot / --dist apps/site/dist/beta --out /tmp/strip-b` at 1440, looked at with Read: the felt's Reveal is a filled button, the hero shows two buttons and no underlined text link around the demo.
+  decided: |-
+    A prop on the table, not a landing-only restyle: this plan's (stylelint refuses [data-slot] selectors in a page's CSS, memory fpp-landing-round-traps, so the part can be changed only through its props).
+    Skip stays an <a> styled as a button, join stays a <details>/<summary> styled as a button: this plan's (no JavaScript is added, the e2e paths hold).
+    The phone shot's cadence is not changed: the owner named the result section.
+    Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record.
+  not: |-
+    Headings and copy: row rock-fpp-landing. Motion in the hero and the shots, bento, effects: row rock-fpp-landing-b. The room's Reveal: unchanged.

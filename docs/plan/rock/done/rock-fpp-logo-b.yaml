@@ -1,0 +1,37 @@
+title: "The room's header carries the poker chip too, so the room and the site look like one product"
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+prio: 20
+after:
+  - rock-fpp-logo
+issue: 7201
+outcome: done
+closed: 2026-12-14T20:04:14.084Z
+facts:
+  why: |-
+    The room does not share the site's header: it draws its own, apps/room/src/features/language/app-header.tsx:11-27, a ghost button with the text "Free Planning Poker" and the language switch. The owner missed the v1 chip on the site (row rock-fpp-logo); the room is the other half of the product. The room is served by the API under /room and /_room while /favicon.svg is served by the site at the same origin (apps/site/AGENTS.md, The edge), so the room can use the file row rock-fpp-logo wrote.
+  what: |-
+    apps/room/src/features/language/app-header.tsx (:20-27 the Button with the text)
+    apps/room/src/features/language/language.test.tsx (the header's test)
+    apps/room/test/ui/vite.config.ts (the interface harness' build)
+    apps/room/ui-shots/ (the baselines every screen's PNG, via make ui-shots-update)
+    apps/room/AGENTS.md (one line under Conventions if a trap is found)
+  change: |-
+    1. app-header.tsx: inside the home Button, before the text, `<img src="/favicon.svg" alt="" width={24} height={24} />` (decorative; the Button's text stays the accessible name; no new string, so no catalogue change). Do not inline the chip's SVG: the privacy check searches the page for 8, 13 and 21 as tokens, SVG path data included (apps/room/AGENTS.md, Conventions), and the chip's path holds a 13 (global.css:312, "0 0 0 13 31.2").
+    2. apps/room/test/ui/vite.config.ts: serve apps/site/public as the harness' publicDir so the screenshots show the mark instead of a broken image.
+    3. language.test.tsx: the header holds an img with src /favicon.svg and empty alt, inside the element with data-testid="home".
+    4. `make ui-shots STATES=<each state>`, look at the PNGs, then `make ui-shots-update` whole (the header is on every screen), and commit the baselines; restore any baseline whose only difference is byte churn (memory fpp-ui-baseline-byte-churn).
+  acceptance: |-
+    - `bun test apps/room/src/features/language` passes with the new assertion.
+    - `make ui-test` exits 0 against the updated baselines and no axe violation is new.
+    - A PNG of ui-shots read with Read shows the 24 px chip left of "Free Planning Poker" in light and dark.
+    - `make check-fast` exits 0.
+  decided: |-
+    The room uses the same file as the site's header, by URL, not an inline copy: this plan's (the privacy check refuses the path's 13).
+    24 px: this plan's (the bar is a 44 px target row).
+    Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record.
+  not: |-
+    The site's header and the icons: row rock-fpp-logo. A change to the table or the felt.
