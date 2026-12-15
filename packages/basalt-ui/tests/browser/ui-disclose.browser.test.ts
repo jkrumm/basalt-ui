@@ -7,72 +7,20 @@
  * panel opens when the browser searches it (`beforematch`), `keepMounted` keeps typed state, an open
  * region does not clip a focused flush-left link while a moving one does, the disclosure row wraps
  * a long label inside its box, and axe finds nothing serious or critical.
- *
- * The fixture is bundled here, not by the harness: the shared host builds `fixture/main.tsx`, which
- * mounts specs through `fixtures.tsx`, and this group owns neither. The bundle plus the compiled
- * Tailwind sheet are inlined into one document and served beside the host with `openDocument`.
  */
-import { afterAll, describe, expect, test } from 'bun:test'
-import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import {
-  CLOSE_BUDGET_MS,
-  DESKTOP_1440,
-  PHONE,
-  PHONE_SMALL,
-  TABLET_768,
-  closeLayoutSuite,
-  expectNoHorizontalOverflow,
-  initLayoutSuite,
-  openDocument,
-} from './harness'
-import type { LayoutPage, Viewport } from './harness'
-
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
+import { describe, expect, test } from 'vitest'
+// @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
+import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { DESKTOP_1440, PHONE, PHONE_SMALL, TABLET_768 } from './shared'
+import type { Viewport } from './shared'
+import { expectNoHorizontalOverflow, openStory } from './page'
+import type { LayoutPage } from './page'
 
 const VIEWPORTS: Viewport[] = [DESKTOP_1440, TABLET_768, PHONE, PHONE_SMALL]
 const HIT_FLOOR = 44
 
-const escapeScript = (js: string): string => js.replaceAll('</script', '<\\/script')
-
-/** The fixture bundle and its stylesheet as one self-contained document. */
-async function buildDocument(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'basalt-ui-disclose-'))
-  try {
-    const build = await Bun.build({
-      entrypoints: [new URL('./fixture/ui-disclose-fixture.tsx', import.meta.url).pathname],
-      outdir: dir,
-      naming: '[name].[ext]',
-      target: 'browser',
-      define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
-    })
-    if (!build.success) {
-      throw new Error(`FAILED: the ui-disclose fixture did not build: ${build.logs.join('\n')}`)
-    }
-    const js = await Bun.file(join(dir, 'ui-disclose-fixture.js')).text()
-    const css = await Bun.file(join(dir, 'ui-disclose-fixture.css')).text()
-    return (
-      '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
-      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-      `<title>ui disclose</title><style>${css}</style></head>` +
-      `<body><div id="root"></div><script type="module">${escapeScript(js)}</script></body></html>`
-    )
-  } finally {
-    await rm(dir, { recursive: true, force: true })
-  }
-}
-
-const html = ready ? await buildDocument() : ''
-const axeSource = await Bun.file(
-  new URL('../../../../node_modules/axe-core/axe.min.js', import.meta.url).pathname,
-).text()
-
 async function open(viewport: Viewport): Promise<LayoutPage> {
-  const page = await openDocument(html, viewport)
+  const page = await openStory('ui-disclose', viewport)
   await page.raw.waitForSelector('[data-testid="tabs-md"] [role="tab"]')
   await page.settle()
   return page
@@ -106,7 +54,7 @@ async function axeSerious(page: LayoutPage): Promise<string[]> {
     .map((v) => `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)
 }
 
-layout('ui disclosure group', () => {
+describe('ui disclosure group', () => {
   for (const viewport of VIEWPORTS) {
     describe(viewport.name, () => {
       test('the page does not scroll sideways', async () => {

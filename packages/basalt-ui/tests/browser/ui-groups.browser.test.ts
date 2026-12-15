@@ -6,35 +6,16 @@
  * opts out work horizontally and vertically, in light and dark; PageBar's group draws the frames its
  * private group drew; axe finds nothing serious or critical. Asserted here because happy-dom has no
  * geometry and no focus-visible.
- *
- * Self-contained like `ui-inputs.layout.test.ts`: the fixture CSS is compiled with the Tailwind CLI
- * and the fixture bundled in memory, both inlined into one document.
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import type { FixtureSpec } from './fixture/spec'
-import {
-  CLOSE_BUDGET_MS,
-  DESKTOP_1440,
-  PHONE,
-  closeLayoutSuite,
-  initLayoutSuite,
-  openFixture,
-  serveDocument,
-} from './harness'
-import type { LayoutPage, Viewport } from './harness'
+import { describe, expect, test } from 'vitest'
+// @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
+import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { DESKTOP_1440, PHONE } from './shared'
+import type { Viewport } from './shared'
+import { openStory } from './page'
+import type { LayoutPage } from './page'
 
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const VIEWPORTS: Viewport[] = [DESKTOP_1440, PHONE]
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
 
 /** The drawn box of each control: the element that carries its border or its fill. */
 const BOXES = [
@@ -55,44 +36,8 @@ const near = (got: number, want: number, label: string): void => {
   expect(Math.abs(got - want), `${label}: ${got} against ${want}`).toBeLessThan(0.6)
 }
 
-let documentPath = ''
-let axeSource = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'ui-groups-'))
-  const cssOut = join(scratch, 'ui-groups.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'ui-groups.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0) throw new Error(`ui-groups: tailwind failed:\n${css.stderr.toString()}`)
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'ui-groups-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
-  })
-  if (!build.success)
-    throw new Error(`ui-groups: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
-  documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>ui-groups</title><style>${readFileSync(cssOut, 'utf8')}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
-  )
-  axeSource = readFileSync(join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
-
 async function open(viewport: Viewport, pointer: 'fine' | 'coarse'): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', pointer)
+  const page = await openStory('ui-groups', viewport, 'reduce', pointer)
   await page.raw.waitForSelector('[data-testid="pagebar"] [data-slot="button-group"]')
   await page.settle()
   return page
@@ -172,7 +117,7 @@ async function keyboardFocus(page: LayoutPage, selector: string): Promise<void> 
   await page.raw.keyboard.press('Tab')
 }
 
-layout('control vocabulary and groups', () => {
+describe('control vocabulary and groups', () => {
   test('documented button spacing keeps each 44 px square on coarse pointers', async () => {
     const page = await open(PHONE, 'coarse')
     for (const density of ['dense', 'normal', 'comfortable']) {

@@ -6,80 +6,19 @@
  * position, the active zone word is on screen, the ring prints `42,5 %` in `de-DE`, a long alert
  * body wraps instead of pushing the page sideways, the dots and chips are drawn, and axe finds
  * nothing serious or critical (color contrast included, in both color schemes).
- *
- * The page is self-contained: `fixture/ui-status.css` is compiled with the Tailwind CLI into a temp
- * directory and `fixture/ui-status-fixture.tsx` is bundled in memory, both inlined into a document
- * served beside the shared fixture, so no shared fixture file carries a line for this suite.
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import type { FixtureSpec } from './fixture/spec'
-import {
-  CLOSE_BUDGET_MS,
-  DESKTOP_1440,
-  PHONE,
-  PHONE_SMALL,
-  TABLET_768,
-  closeLayoutSuite,
-  initLayoutSuite,
-  openFixture,
-  serveDocument,
-} from './harness'
-import type { LayoutPage, Viewport } from './harness'
+import { describe, expect, test } from 'vitest'
+// @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
+import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { DESKTOP_1440, PHONE, PHONE_SMALL, TABLET_768 } from './shared'
+import type { Viewport } from './shared'
+import { openStory } from './page'
+import type { LayoutPage } from './page'
 
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const VIEWPORTS: Viewport[] = [DESKTOP_1440, TABLET_768, PHONE, PHONE_SMALL]
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
-
-let documentPath = ''
-let axeSource = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'ui-status-'))
-  const cssOut = join(scratch, 'ui-status.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'ui-status.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0) throw new Error(`ui-status: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'ui-status-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
-  })
-  if (!build.success)
-    throw new Error(`ui-status: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
-
-  documentPath = serveDocument(
-    `<!doctype html><html lang="de"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>ui-status</title><style>${readFileSync(cssOut, 'utf8')}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
-  )
-
-  axeSource = readFileSync(join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
 
 async function open(viewport: Viewport, scheme?: 'dark'): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
+  const page = await openStory('ui-status', viewport, 'reduce', 'fine')
   await page.raw.waitForSelector('[data-slot="meter"]')
   if (scheme === 'dark') {
     await page.raw.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'))
@@ -116,7 +55,7 @@ const zonedMeter = (page: LayoutPage, id: string): Promise<Zoned> =>
     }
   }, id)
 
-layout('Status, Alert, Progress and Meter', () => {
+describe('Status, Alert, Progress and Meter', () => {
   for (const viewport of VIEWPORTS) {
     describe(`${viewport.name} ${viewport.width}`, () => {
       test('zones partition the track in proportion to their bounds, marker at the value', async () => {

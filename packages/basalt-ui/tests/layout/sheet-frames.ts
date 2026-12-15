@@ -3,7 +3,13 @@
  * sheet that opens at its content's height keeps that height from its first frame to its last:
  * only its `top` moves. Run these with `reducedMotion: 'no-preference'`, so the transition plays.
  */
-import type { LayoutPage } from './harness'
+/** The two page calls a recording needs, as the browser tier's page has them. */
+type Framed = {
+  raw: {
+    evaluate<R, A = undefined>(fn: (arg: A) => R | Promise<R>, arg?: A): Promise<R>
+    waitForTimeout(ms: number): Promise<unknown>
+  }
+}
 
 export type SheetFrame = { t: number; top: number; height: number; starting: boolean }
 
@@ -13,7 +19,7 @@ export type SheetFrame = { t: number; top: number; height: number; starting: boo
  * mounts in is the first sample.
  */
 export async function recordFrames(
-  page: LayoutPage,
+  page: Framed,
   selector: string,
   act: () => Promise<void>,
   afterMs = 1100,

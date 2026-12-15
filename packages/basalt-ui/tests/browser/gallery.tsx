@@ -1,5 +1,5 @@
 /**
- * The story gallery the Vitest tier loads: one page, one story per fixture of the ten files. A story imports
+ * The story gallery the Vitest tier loads: one page, one story per fixture of its test files. A story imports
  * its own sheet, so a document carries only the CSS its original had. `page-bar-tabs` measures the built
  * playground and `shell-slots` is pure data, so neither is a story.
  */
@@ -10,6 +10,70 @@ import type { FixtureSpec } from '../layout/fixture/spec'
 const root = document.getElementById('root')!
 
 const STORIES: Record<string, (props: Record<string, unknown>) => Promise<void>> = {
+  'ui-avatar': async () => {
+    await import('../layout/fixture/ui-avatar.css')
+    await import('../layout/fixture/ui-avatar-fixture')
+  },
+  'ui-badge': async () => {
+    await import('../layout/fixture/ui-badge.css')
+    await import('../layout/fixture/ui-badge-fixture')
+  },
+  'ui-bar': async () => {
+    await import('../layout/fixture/ui-bar.css')
+    await import('../layout/fixture/ui-bar-fixture')
+  },
+  'ui-base': async () => {
+    await import('../layout/fixture/ui-base.css')
+    await import('../layout/fixture/ui-base-fixture')
+  },
+  'ui-choice': async () => {
+    await import('../layout/fixture/ui-choice.css')
+    await import('../layout/fixture/ui-choice-fixture')
+  },
+  'ui-dialogs': async () => {
+    await import('../layout/fixture/ui-dialogs.css')
+    await import('../layout/fixture/ui-dialogs-fixture')
+  },
+  'ui-disclose': async () => {
+    // The fixture's sheet ships without preflight. The layout tier's overflow check could not see the inputs it
+    // left 2px too wide (a mobile viewport grows to fit them), so the story takes preflight's box model.
+    const style = document.createElement('style')
+    style.textContent = '@layer base { *, ::after, ::before { box-sizing: border-box } }'
+    document.head.append(style)
+    await import('../layout/fixture/ui-disclose-fixture')
+  },
+  'ui-form-parts': async () => {
+    await import('../layout/fixture/ui-form-parts.css')
+    await import('../layout/fixture/ui-form-parts-fixture')
+  },
+  'ui-groups': async () => {
+    await import('../layout/fixture/ui-groups.css')
+    await import('../layout/fixture/ui-groups-fixture')
+  },
+  'ui-inputs': async () => {
+    await import('../layout/fixture/ui-inputs.css')
+    await import('../layout/fixture/ui-inputs-fixture')
+  },
+  'ui-popups': async () => {
+    await import('../layout/fixture/ui-popups.css')
+    await import('../layout/fixture/ui-popups-fixture')
+  },
+  'ui-range': async () => {
+    await import('../layout/fixture/ui-range.css')
+    await import('../layout/fixture/ui-range-fixture')
+  },
+  'ui-select': async () => {
+    await import('../layout/fixture/ui-select.css')
+    await import('../layout/fixture/ui-select-fixture')
+  },
+  'ui-sheets': async () => {
+    await import('../layout/fixture/ui-sheets.css')
+    await import('../layout/fixture/ui-sheets-fixture')
+  },
+  'ui-status': async () => {
+    await import('../layout/fixture/ui-status.css')
+    await import('../layout/fixture/ui-status-fixture')
+  },
   'static-tabs': async ({ script }) => {
     await import('../layout/fixture/static-tabs.css')
     if (script === true) {
@@ -74,6 +138,9 @@ const mount = async ({
 }): Promise<void> => {
   const render = STORIES[story]
   if (!render) throw new Error(`gallery: no story ${story}`)
+  // The language and title each layout document declared.
+  document.documentElement.lang = ['ui-bar', 'ui-range', 'ui-status'].includes(story) ? 'de' : 'en'
+  document.title = story === 'ui-disclose' ? 'ui disclose' : story
   await render(props)
   await Promise.all([...document.fonts].map((face) => face.load()))
 }

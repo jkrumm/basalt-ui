@@ -7,39 +7,16 @@
  * on a virtual anchor opens at the point, focuses its first item and returns focus on close, a
  * tooltip opens on keyboard focus (the touch-equivalent), and Escape closes only the top overlay
  * when a popover sits in a dialog.
- *
- * The page is self-contained: `fixture/ui-popups.css` is compiled with the Tailwind CLI into a
- * temp directory and `fixture/ui-popups-fixture.tsx` is bundled in memory, both inlined into a
- * document served beside the shared fixture, so no shared fixture file carries a line for this
- * suite.
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import type { FixtureSpec } from './fixture/spec'
-import {
-  CLOSE_BUDGET_MS,
-  DESKTOP_1440,
-  PHONE,
-  PHONE_SMALL,
-  TABLET_768,
-  closeLayoutSuite,
-  initLayoutSuite,
-  openFixture,
-  serveDocument,
-} from './harness'
-import type { LayoutPage, Viewport } from './harness'
+import { describe, expect, test } from 'vitest'
+// @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
+import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { DESKTOP_1440, PHONE, PHONE_SMALL, TABLET_768 } from './shared'
+import type { Viewport } from './shared'
+import { openStory } from './page'
+import type { LayoutPage } from './page'
 
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const VIEWPORTS: Viewport[] = [DESKTOP_1440, TABLET_768, PHONE, PHONE_SMALL]
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
 
 type Popup = { name: string; trigger: string; popup: string }
 const POPUPS: Popup[] = [
@@ -56,47 +33,8 @@ const POPUPS: Popup[] = [
   { name: 'tooltip', trigger: 'up-tip', popup: '[data-slot="tooltip"]' },
 ]
 
-let documentPath = ''
-let axeSource = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'ui-popups-'))
-  const cssOut = join(scratch, 'ui-popups.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'ui-popups.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0) throw new Error(`ui-popups: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'ui-popups-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
-  })
-  if (!build.success)
-    throw new Error(`ui-popups: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
-
-  documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>ui-popups</title><style>${readFileSync(cssOut, 'utf8')}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
-  )
-
-  axeSource = readFileSync(join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
-
 async function open(viewport: Viewport): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
+  const page = await openStory('ui-popups', viewport, 'reduce', 'fine')
   await page.raw.waitForSelector('[data-testid="up-open-popover"]')
   await page.settle()
   return page
@@ -156,7 +94,7 @@ const slotAt = (page: LayoutPage, x: number, y: number): Promise<string | null> 
     { x, y },
   )
 
-layout('Popover, Tooltip and Menu', () => {
+describe('Popover, Tooltip and Menu', () => {
   for (const viewport of VIEWPORTS) {
     describe(`${viewport.name} ${viewport.width}`, () => {
       for (const popup of POPUPS) {

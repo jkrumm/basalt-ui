@@ -1,6 +1,6 @@
 /*
  * The `ui-form-parts` fixture's Tailwind v4 entry, compiled WITH preflight like `ui-groups.css`, because
- * the parts are measured the way a Tailwind consumer renders them. `ui-form-parts.layout.test.ts`
+ * the parts are measured the way a Tailwind consumer renders them. `ui-form-parts.browser.test.ts`
  * compiles it into a temp directory; nothing generated lands in the repo.
  */
 @import '../../../src/css/tailwind.css' source(none);

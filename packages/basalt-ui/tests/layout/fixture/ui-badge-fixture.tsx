@@ -1,6 +1,6 @@
 /**
  * The `ui-badge` fixture: every `Badge` tone, `CountBadge` form and `DeltaBadge` tone on the page
- * ground and inside a `Card`, no shell and no provider. The entry `ui-badge.layout.test.ts` bundles;
+ * ground and inside a `Card`, no shell and no provider. The entry `ui-badge.browser.test.ts` bundles;
  * the harness is told to "mount" it by a no-op `window.basaltMountFixture`.
  *
  * Probes, each carrying a `data-testid`: `ui-badge-page` and `ui-badge-card` hold the chips on that ground.

@@ -1,6 +1,6 @@
 /*
  * The `ui-sheets` fixture's Tailwind v4 entry: the list overlays presented as sheets on a phone,
- * compiled with preflight like `ui-select.css`. `ui-sheets.layout.test.ts` compiles it into a temp
+ * compiled with preflight like `ui-select.css`. `ui-sheets.browser.test.ts` compiles it into a temp
  * directory; nothing generated lands in the repo.
  */
 @import '../../../src/css/tailwind.css' source(none);
