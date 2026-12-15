@@ -2,7 +2,7 @@
  * The geometry seam's second cut (`v3-expr-2-seam-tracks`): a focus that survives the gap between two
  * marks, the kit's own dim on a seam-drawn mark, group stepping with a linked list of groups, the
  * keyboard step scrolling the focused mark into view, the track axis and row labels, and the card's
- * legend row for seam-drawn marks. Real CSS geometry is in `tests/layout/charts-seam-track`.
+ * legend row for seam-drawn marks. Real CSS geometry is in `tests/browser/charts-seam-track.browser.test.ts`.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
