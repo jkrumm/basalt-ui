@@ -388,6 +388,7 @@ export function SiteSearch({
       event.preventDefault()
       setOpen(true)
     }
+    // key-listener: the site profile has no shell and no `defineCommands`; the island's own shortcut.
     window.addEventListener('keydown', onShortcut)
     return () => window.removeEventListener('keydown', onShortcut)
   }, [])
