@@ -6,7 +6,7 @@ Every basalt-ui part rendered by `apps/playground-astro` (Astro 7, @astrojs/reac
 
 ## Summary
 
-- **94 parts**, **80** static-clean: the HTML Astro writes with no directive matches the client:only render word for word and to within 4 pixels (a measured flake) at 1440 and 390 px, light and dark.
+- **95 parts**, **80** static-clean: the HTML Astro writes with no directive matches the client:only render word for word and to within 4 pixels (a measured flake) at 1440 and 390 px, light and dark.
 - **Zero JavaScript without an island:** a page without an island loads no script, checked on every run.
 - **The first React island** (React, react-dom and the Astro island runtime, before any basalt code) is budgeted at 72.3 kB of gzip JavaScript.
 - **Budgets** are gzip ceilings, set at the size measured then plus 1.0 kB. A run fails past one and never below one; a budget is raised on purpose, with its reason, and an improvement leaves the record as it is.
@@ -72,6 +72,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | site-nav | SiteNav | clean | no directive | 76.8 kB | 5.6 kB | 47.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: a list of links; the current page is marked in the markup. |
 | site-post-list | SitePostList | clean | no directive | 77.2 kB | 5.9 kB | 47.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: a list of links with dates and tags; no behaviour. |
 | site-changelog | SiteChangelog | clean | no directive | 77.2 kB | 6.0 kB | 47.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: anchored release notes; the version column is CSS-sticky. |
+| site-search | SiteSearch | differs | client:visible | 80.8 kB | 9.5 kB | 47.6 kB | Needs the island to work: the button opens the palette with JS; at rest only the trigger is drawn. client:idle above the fold, client:visible below, up to 9.5 kB further. The static picture differs from the hydrated one until it hydrates (most at 1440-dark). |
 | callout | Callout | clean | no directive | 80.9 kB | 9.7 kB | 47.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static note; no behaviour. |
 | prose | Prose | clean | no directive | 76.7 kB | 5.5 kB | 47.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: typography only. |
 | page | Page, PageBar, PageSummary, Section, CardGrid | clean | client:visible | 220.7 kB | 149.5 kB | 47.8 kB | Static picture first, the island adds behaviour: action buttons need JS; the frame, title, summary and figures are the static picture. client:visible, up to 149.5 kB further (client:idle above the fold). |
@@ -121,7 +122,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | ui | 26 | 0 | 144.0 kB | 265.5 kB | 265.5 kB | 265.5 kB |
 | cards | 9 | 0 | 147.0 kB | 167.5 kB | 167.5 kB | 167.5 kB |
 | table | 4 | 0 | 373.4 kB | 391.9 kB | 391.9 kB | 391.9 kB |
-| content | 9 | 0 | 277.4 kB | 285.4 kB | 285.3 kB | 285.3 kB |
+| content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
 | page | 19 | 0 | 223.5 kB | 315.0 kB | 314.9 kB | 412.8 kB |
 | forms | 19 | 0 | 188.5 kB | 260.6 kB | 260.5 kB | 260.5 kB |
 | charts | 8 | 0 | 236.9 kB | 256.6 kB | 256.5 kB | 256.5 kB |
@@ -239,7 +240,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family ui: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
 - family cards: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
 - family table: Issue 6749: the lazy tooltip chunk of RowList valueTooltip regroups the shared Base UI chunks; CI measured 400316 B idle and 400249 B load/only, the budget is that plus the matrix 1 KiB headroom
-- family content: Issue 7235: github-dark-default replaces github-dark so CodeBlock comments clear 4.5:1, and its theme file is larger
+- family content: SiteSearch joins the matrix as a required part (Issue 7243)
 - family page: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
 - family forms: Issue 6980: swatch-picker joins the Astro part table (forms, interaction required) so a site island may import it
 - family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom; Issue 6980: the swatch-picker playground page regroups shared chunks that the charts family loads (about 57 B)
