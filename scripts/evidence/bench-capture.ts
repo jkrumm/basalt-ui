@@ -31,6 +31,11 @@ type Measured = { slug: string; words: Words; film: { time: number; scroll: numb
 
 const TARGET = 10
 const PAUSE_MS = 600
+/**
+ * Chrome's low-end device mode, for the bench's peak memory: a heavy landing page keeps a smaller tile and image
+ * cache (~230 MiB less) and screenshots the same pixels. The page reads `navigator.deviceMemory` as 2.
+ */
+const CHROME_ARGS = ['--enable-low-end-device-mode']
 const LIST_FILE = join(import.meta.dirname, 'bench-pages.json')
 const OUT_FILE = join(REPO_ROOT, 'docs/landing/bench.json')
 
@@ -66,6 +71,7 @@ async function capture(entry: BenchPage, root: string): Promise<Measured | strin
     code = await shot(
       ['/', '--base', entry.url, '--landing', '/', '--film', '--states', 'rest', '--out', out],
       REPO_ROOT,
+      { chromeArgs: CHROME_ARGS },
     )
   } catch (error) {
     return `shot threw: ${error instanceof Error ? error.message : String(error)}`
