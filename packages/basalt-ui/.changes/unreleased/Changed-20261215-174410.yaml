@@ -1,0 +1,5 @@
+kind: Changed
+body: 'Guides and articles read wider: the reading measure is 72ch (was 54ch), and a code frame or wide figure takes the whole body column beside a TOC rail, so a line of about 100 characters fits at 1440 without scrolling while the text stays at the measure.'
+time: 2026-12-15T17:44:10.675912+01:00
+custom:
+    Issues: "7287"
