@@ -196,10 +196,10 @@ cp -R "$APP/." "$FIRST"
 cd "$FIRST"
 node -e "
   const fs = require('node:fs')
-  const doc = fs.readFileSync('$REPO/apps/marketing/src/content/docs/docs/first-page.md', 'utf8')
+  const doc = fs.readFileSync('$REPO/apps/marketing/src/content/docs/docs/first-page.mdx', 'utf8')
   for (const file of ['src/basalt.tokens.ts', 'src/routes/_app/index.tsx']) {
     const block = doc.split(' title=\"' + file + '\"\\n')[1]?.split('\\n\`\`\`')[0]
-    if (!block) { console.error('FAILED: first-page.md has no code block for ' + file); process.exit(1) }
+    if (!block) { console.error('FAILED: first-page.mdx has no code block for ' + file); process.exit(1) }
     fs.writeFileSync(file, block + '\\n')
   }
 "
