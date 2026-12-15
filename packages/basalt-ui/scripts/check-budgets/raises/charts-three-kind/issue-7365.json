@@ -1,0 +1,5 @@
+{
+  "by": 827,
+  "consumer": "owner 2026-12-15: stat card sparklines on basalt-ui.com/lab/hand have no hover tooltip (Issue 7365); the frame's name-over-value tip is the same one every chart shows",
+  "repo": "free-planning-poker"
+}
