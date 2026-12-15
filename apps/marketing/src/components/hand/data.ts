@@ -35,7 +35,8 @@ function seeded(seed: number): () => number {
 
 const rand = seeded(42);
 const DAY = 86_400_000;
-const TODAY = Date.UTC(2026, 11, 15);
+/** The day the made-up company is drawn on: every date derives from it, and the table counts from it too. */
+export const TODAY = Date.UTC(2026, 11, 15);
 
 const NAMES: readonly [string, string, Plan, Stage][] = [
   ["Northwind Freight", "northwind.io", "Enterprise", "active"],

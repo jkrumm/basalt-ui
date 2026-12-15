@@ -1,7 +1,7 @@
 import { col, DataTable, TableToolbar, useDataTable } from "basalt-ui/table";
 import type { Tone } from "basalt-ui/table";
 import type { ReactElement } from "react";
-import { ACCOUNTS } from "../../components/hand/data";
+import { ACCOUNTS, TODAY } from "../../components/hand/data";
 import type { Account, Plan, Stage } from "../../components/hand/data";
 
 const STAGE_TONE: Record<Stage, Tone> = {
@@ -67,6 +67,7 @@ export function Accounts(): ReactElement {
     data: ACCOUNTS.slice(0, 16),
     getRowId: (row) => row.id,
     mode: { kind: "client" },
+    now: TODAY,
     layouts: ["table", "board", "gallery"],
   });
   return (

@@ -48,7 +48,7 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   the theme switch (`viewport` pins the phone or desktop capture, for a narrow tile). `scripts/head.test.ts` (CI, on
   the built site) fails on any dead link, anchor or `/demo/` route.
 - Umami events on `/` are `data-umami-event` attributes on the page's own links and buttons, with `data-umami-event-section` (`hero`, `close`, `header`) naming where each sits; no script of ours. The main rate is `copy_agent_prompt` per visit. Live on `/`: `copy_agent_prompt`, `open_demo`, `github_click`, `copy_install` (the install block's copy button) and `docs_open` (the header's Docs link; `SiteLink` and `SiteCodeBlock` pass `data-*` through). `scripts/events.test.ts` checks the built page.
-- `/lab/` lists the versions that are not live (`/lab/before`, `/lab/a`, `/lab/c`, `/lab/identity-a`, `-b`, `-c`): every page under it is noindex, outside
+- `/lab/` lists the versions that are not live (`/lab/before`, `/lab/a`, `/lab/c`, `/lab/identity-a`, `-b`, `-c`, `/lab/hand`): every page under it is noindex, outside
   the sitemap and the navigation.
 - `/lab/identity-a`, `-b`, `-c` are the three identity directions (`src/components/identity/`, verdict `docs/landing/identity.md`): one record each in
   `directions.ts` drawn by `IdentityPage.astro`; the page inlines `identity.css` (`?raw`), so no page but these three pays for it. Every accent is a

@@ -7,11 +7,12 @@
  */
 import { Badge } from 'basalt-ui/ui/badge'
 import { GuidedClean } from '../../islands/hand/GuidedClean'
-import { ACCOUNTS } from './data'
+import { ACCOUNTS, MRR } from './data'
 import { GUIDED } from './words'
 
 const top = ACCOUNTS.toSorted((a, b) => b.mrr - a.mrr).slice(0, 4)
 const euro = (n: number) => `€${Math.round(n / 100) / 10}K`
+const total = `€${Math.round((MRR.at(-1)?.total ?? 0) * 10) / 10}K`
 ---
 
 <div class="hand-wipe" role="img" aria-label={`${GUIDED.before} and ${GUIDED.after}: the same revenue card`}>
@@ -20,7 +21,7 @@ const euro = (n: number) => `€${Math.round(n / 100) / 10}K`
       <p class="hand-slop-eyebrow">✨ AI-powered insights</p>
       <p class="hand-slop-title">Supercharge your revenue journey 🚀</p>
       <div class="hand-slop-cards">
-        <div class="hand-slop-card" data-hue="1"><span>💰</span><b>€186.8K</b><small>Total MRR!!</small></div>
+        <div class="hand-slop-card" data-hue="1"><span>💰</span><b>{total}</b><small>Total MRR!!</small></div>
         <div class="hand-slop-card" data-hue="2"><span>📈</span><b>118%</b><small>Retention rate</small></div>
         <div class="hand-slop-card" data-hue="3"><span>🔥</span><b>1.9%</b><small>Churn (low!)</small></div>
       </div>
