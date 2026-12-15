@@ -54,7 +54,13 @@ export type Extent = readonly [number, number]
 export type SeriesBase<D> = {
   key: string
   label: string
-  color: SeriesColor
+  /**
+   * The series color, a pair from the app's series file. Color separates: leave it out for a lone
+   * series, which draws in neutral ink (the accent marks the answer, with `highlight` or a mark's
+   * own tone). A chart with several series gives each its pair; one left out takes the next
+   * categorical step of the token sheet. An explicit pair always wins.
+   */
+  color?: SeriesColor
   /** Partial data: legend reads unavailable, nothing is drawn, phase stays ready. */
   failed?: boolean
   axis?: 'left' | 'right'
