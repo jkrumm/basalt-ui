@@ -1,8 +1,8 @@
 /**
  * The files `basaltAstro({ crawl })` writes into a built site: `robots.txt`, `llms.txt` and a Markdown
- * twin per content page; `writeSitemapIndex` writes the `sitemap.xml` index. Apart from Astro so a test can run it on a folder. Titles, descriptions and
- * addresses come from the built pages' heads, so a file never says other than its page; a twin's body is
- * the content file's own Markdown.
+ * twin per content page; `writeSitemapXml` copies the sitemap index to `sitemap.xml`. Apart from Astro so a
+ * test can run it on a folder. Titles, descriptions and addresses come from the built pages' heads, so a
+ * file never says other than its page; a twin's body is the content file's own Markdown.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
@@ -295,42 +295,21 @@ export type CrawlBuild = {
   today?: string
 }
 
-/** The address a built site is served at: `site` under its `base`, with a trailing slash. */
-function homeOf(site: string, base: string | undefined): URL {
-  return new URL(`${(base ?? '/').replace(/\/*$/, '')}/`, site)
-}
-
 /**
- * `sitemap.xml`: a sitemap index at the path crawlers and SEO tools try first, listing the sitemap files
- * `@astrojs/sitemap` writes under the base (`sitemap-N.xml`). That integration writes its own index after
- * this hook when it is listed after `basaltAstro()`, so this names the files already built and, when none
- * is, `sitemap-0.xml`: the one file of a site under the sitemap's 45,000-entry limit.
+ * `sitemap.xml`: a copy of the index `@astrojs/sitemap` wrote as `sitemap-index.xml`, at the path crawlers and
+ * SEO tools try first. The integration names its own files under `site` and `base`, so the copy lists them
+ * all, however many there are. Writes nothing, and returns false, when the build wrote no index.
  */
-export function writeSitemapIndex(build: {
-  outDir: string
-  site: string
-  base?: string | undefined
-}): void {
-  const target = join(build.outDir, 'sitemap.xml')
+export function writeSitemapXml(outDir: string): boolean {
+  const source = join(outDir, 'sitemap-index.xml')
+  if (!existsSync(source)) return false
+  const target = join(outDir, 'sitemap.xml')
   if (existsSync(target))
     throw new Error(
       "basalt-ui: sitemap would overwrite sitemap.xml: remove the site's own file (public/ or an endpoint) or drop @astrojs/sitemap",
     )
-  const home = homeOf(build.site, build.base)
-  const built = readdirSync(build.outDir)
-    .filter((name) => /^sitemap-\d+\.xml$/.test(name))
-    .toSorted()
-  const files = built.length > 0 ? built : ['sitemap-0.xml']
-  const entries = files.map((name) => `  <sitemap><loc>${new URL(name, home).href}</loc></sitemap>`)
-  writeFileSync(
-    target,
-    [
-      '<?xml version="1.0" encoding="UTF-8"?>',
-      '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-      ...entries,
-      '</sitemapindex>',
-    ].join('\n') + '\n',
-  )
+  writeFileSync(target, readFileSync(source))
+  return true
 }
 
 /** Writes the crawl files into the built site; returns their paths relative to it. */
@@ -338,7 +317,7 @@ export function writeCrawlFiles(build: CrawlBuild): string[] {
   const { options, outDir, site } = build
   if (site === undefined)
     throw new Error('basalt-ui: crawl needs `site` in astro.config: its files name full addresses')
-  const home = homeOf(site, build.base)
+  const home = new URL(`${(build.base ?? '/').replace(/\/*$/, '')}/`, site)
   const disallow = options.disallow ?? []
   const pages = new Map(
     htmlFiles(outDir).flatMap((file) => {

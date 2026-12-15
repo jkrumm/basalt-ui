@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { CRAWLERS, llmsTxt, robotsTxt, writeCrawlFiles, writeSitemapIndex } from './crawl'
+import { CRAWLERS, llmsTxt, robotsTxt, writeCrawlFiles, writeSitemapXml } from './crawl'
 import type { CrawlBuild } from './crawl'
 import { basaltAstro } from './index'
 
@@ -99,33 +99,40 @@ describe('llms.txt', () => {
 })
 
 describe('sitemap.xml', () => {
-  const index = (outDir: string): string => readFileSync(join(outDir, 'sitemap.xml'), 'utf8')
+  const indexOf = (urls: string[]): string =>
+    `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls
+      .map((url) => `<sitemap><loc>${url}</loc></sitemap>`)
+      .join('')}</sitemapindex>`
 
-  it('lists the sitemap file under the site, and under its base', () => {
-    const plain = dist()
-    writeSitemapIndex({ outDir: plain, site: 'https://acme.test' })
-    expect(index(plain)).toContain('<sitemapindex')
-    expect(index(plain)).toContain('<loc>https://acme.test/sitemap-0.xml</loc>')
-    const sub = dist()
-    writeSitemapIndex({ outDir: sub, site: 'https://acme.test', base: '/sub' })
-    expect(index(sub)).toContain('<loc>https://acme.test/sub/sitemap-0.xml</loc>')
+  it('copies the index the sitemap integration wrote, under the site and under its base', () => {
+    for (const base of ['', '/sub']) {
+      const out = dist()
+      const index = indexOf([`https://acme.test${base}/sitemap-0.xml`])
+      writeFileSync(join(out, 'sitemap-index.xml'), index)
+      expect(writeSitemapXml(out)).toBe(true)
+      expect(readFileSync(join(out, 'sitemap.xml'), 'utf8')).toBe(index)
+    }
   })
 
-  it('lists every sitemap file the integration wrote', () => {
+  it('lists every file of a site over the sitemap entry limit', () => {
     const out = dist()
-    writeFileSync(join(out, 'sitemap-0.xml'), '<urlset/>')
-    writeFileSync(join(out, 'sitemap-1.xml'), '<urlset/>')
-    writeSitemapIndex({ outDir: out, site: 'https://acme.test' })
-    expect(index(out).match(/<loc>/g)).toHaveLength(2)
-    expect(index(out)).toContain('<loc>https://acme.test/sitemap-1.xml</loc>')
+    const index = indexOf(['https://acme.test/sitemap-0.xml', 'https://acme.test/sitemap-1.xml'])
+    writeFileSync(join(out, 'sitemap-index.xml'), index)
+    writeSitemapXml(out)
+    expect(readFileSync(join(out, 'sitemap.xml'), 'utf8').match(/<loc>/g)).toHaveLength(2)
+  })
+
+  it('writes nothing for a build with no sitemap index', () => {
+    const out = dist()
+    expect(writeSitemapXml(out)).toBe(false)
+    expect(existsSync(join(out, 'sitemap.xml'))).toBe(false)
   })
 
   it("refuses to overwrite the site's own sitemap.xml", () => {
     const out = dist()
+    writeFileSync(join(out, 'sitemap-index.xml'), indexOf([]))
     writeFileSync(join(out, 'sitemap.xml'), '<urlset/>')
-    expect(() => writeSitemapIndex({ outDir: out, site: 'https://acme.test' })).toThrow(
-      'would overwrite sitemap.xml',
-    )
+    expect(() => writeSitemapXml(out)).toThrow('would overwrite sitemap.xml')
   })
 })
 
@@ -186,6 +193,15 @@ describe('writeCrawlFiles', () => {
       'node_modules/@tailwindcss/vite/index.js': 'export default () => null\n',
     })
     const { hooks } = basaltAstro({ crawl: {}, fonts: false, sources: false })
+    type AddedIntegration = {
+      hooks: Record<string, ((options: never) => unknown) | undefined> & {
+        'astro:config:setup'?: (options: {
+          updateConfig: (config: Record<string, unknown>) => unknown
+        }) => unknown
+        'astro:build:done'?: (options: { dir: URL; logger: { info: () => void } }) => unknown
+      }
+    }
+    const added: AddedIntegration[] = []
     await hooks['astro:config:setup']({
       command: 'build',
       config: {
@@ -193,15 +209,26 @@ describe('writeCrawlFiles', () => {
         site: 'https://acme.test',
         integrations: [{ name: '@astrojs/starlight' }],
       },
-      updateConfig: () => {},
+      updateConfig: (config) => added.push(...((config.integrations as AddedIntegration[]) ?? [])),
       injectScript: () => {},
       addClientDirective: () => {},
     })
+    // Astro runs the added integration's own setup, which adds the one that copies the index.
+    const [hop] = added
+    await hop?.hooks['astro:config:setup']?.({
+      updateConfig: (config) => added.push(...((config.integrations as AddedIntegration[]) ?? [])),
+    })
+    const last = added.at(-1)
     const out = dist()
     await hooks['astro:build:done']({ dir: pathToFileURL(`${out}/`), logger: { info: () => {} } })
-    expect(readFileSync(join(out, 'sitemap.xml'), 'utf8')).toContain(
-      '<loc>https://acme.test/sitemap-0.xml</loc>',
-    )
+    expect(existsSync(join(out, 'sitemap.xml'))).toBe(false)
+    // The sitemap integration's own hook runs between the two.
+    writeFileSync(join(out, 'sitemap-index.xml'), '<sitemapindex/>')
+    await last?.hooks['astro:build:done']?.({
+      dir: pathToFileURL(`${out}/`),
+      logger: { info: () => {} },
+    })
+    expect(readFileSync(join(out, 'sitemap.xml'), 'utf8')).toBe('<sitemapindex/>')
     expect(readFileSync(join(out, 'robots.txt'), 'utf8')).toContain(
       'Sitemap: https://acme.test/sitemap-index.xml',
     )

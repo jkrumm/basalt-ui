@@ -438,6 +438,18 @@ describe('check 12: site address, sitemap and crawl', () => {
     expect((await runCheck(makeTree('site'), 12)).status).toBe('pass')
   })
 
+  it('does not fail a crawl option it cannot read', async () => {
+    for (const args of ['opts', '{ ...opts }']) {
+      const source = SITE.replace('{ crawl: {} }', args).replace(
+        'export',
+        'const opts = {}\nexport',
+      )
+      expect((await runCheck(makeTree('site', { 'astro.config.mjs': source }), 12)).status).toBe(
+        'pass',
+      )
+    }
+  })
+
   it('reads an aliased import, a shorthand site and a nested options object', async () => {
     const source = SITE.replace('import sitemap from', 'import map from')
       .replace(', sitemap()', ', map()')

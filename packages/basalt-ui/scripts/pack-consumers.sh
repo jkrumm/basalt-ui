@@ -455,6 +455,7 @@ export default defineConfig({
 ASTRO
 quiet ./node_modules/.bin/astro build
 grep -qF '<loc>https://example.com/sitemap-0.xml</loc>' dist/sitemap.xml || { echo "FAILED: basaltAstro() wrote no sitemap.xml index over the sitemap files"; exit 1; }
+cmp -s dist/sitemap.xml dist/sitemap-index.xml || { echo "FAILED: sitemap.xml is not the index @astrojs/sitemap wrote, which comes after basaltAstro() in integrations"; exit 1; }
 quiet ./node_modules/.bin/basalt-ui doctor
 grep -qF '"check": "bun run lint && astro check && bun run build"' package.json || { echo "FAILED: init wrote no check script on a site"; exit 1; }
 echo "site: init wired it; the consumer adds site, sitemap and crawl; the frozen reinstall builds, sitemap.xml names the sitemap, doctor passes"
