@@ -10,7 +10,7 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { capture, coveredInPage, readFactsInPage, readScaleInPage } from './capture'
+import { capture, coveredInPage, pageSize, readFactsInPage, readScaleInPage } from './capture'
 import type { PwBrowser, PwPage } from './playwright'
 import { ShotError, resolvePlaywright, withBrowser } from './playwright'
 import { NO_STATES_NOTE, parseViewport } from './types'
@@ -51,15 +51,17 @@ const fakePage = (
   off: () => undefined,
   evaluate: (expression: unknown, _arg?: unknown): Promise<unknown> =>
     Promise.resolve(
-      expression === readFactsInPage
-        ? {
-            anchors: ['strip'],
-            states: { strip: declared },
-            absent: { strip: absent['strip'] ?? [] },
-            content: '',
-            overflowX: 0,
-          }
-        : undefined,
+      expression === pageSize
+        ? { width: 0, height: 0 }
+        : expression === readFactsInPage
+          ? {
+              anchors: ['strip'],
+              states: { strip: declared },
+              absent: { strip: absent['strip'] ?? [] },
+              content: '',
+              overflowX: 0,
+            }
+          : undefined,
     ),
 })
 

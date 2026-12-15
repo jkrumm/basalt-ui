@@ -1,6 +1,6 @@
 /** Per route × scheme × viewport: full-page shot, then every anchor through every state. */
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
 
 import { SHOT_FLAG } from '../../data/shot-state'
@@ -18,6 +18,7 @@ import type {
 } from './playwright'
 import { SEED_FLAG, seedScript } from './real-data'
 import type { Pair } from './real-data'
+import { stitch } from './stitch'
 import { readWordsInPage } from './words'
 import {
   ANCHOR_SLOTS,
@@ -60,6 +61,11 @@ const PARK = { x: -1, y: -1 } as const
 const KEYS_MS = 250
 /** Chromium refuses screenshots past ~16k px. */
 const MAX_PX = 16_000
+/**
+ * A full-page shot taller than this is taken in bands and stitched: one shot rasters the whole page at once, which
+ * costs hundreds of MB on a tall page, and a band costs only its own height.
+ */
+export const BAND_PX = 2000
 /** A page navigates to `load`, then waits this long at most for its first anchor: data-driven anchors render after load. */
 const ANCHOR_WAIT_MS = 3000
 /** The pause between anchor reads, and the settle once the first one is there. */
@@ -613,11 +619,38 @@ export function hiddenScrollPx(): number {
   return extra
 }
 
+/** Runs in the page: the size a `fullPage` screenshot takes, read as Playwright reads it. */
+export function pageSize(): { width: number; height: number } {
+  const roots = [document.body, document.documentElement]
+  return {
+    width: Math.max(...roots.flatMap((el) => [el.scrollWidth, el.offsetWidth, el.clientWidth])),
+    height: Math.max(...roots.flatMap((el) => [el.scrollHeight, el.offsetHeight, el.clientHeight])),
+  }
+}
+
+/** The whole page into `path`, band by band where it is taller than one. */
+export async function snapPage(page: PwPage, path: string): Promise<void> {
+  const { width, height } = await page.evaluate(pageSize, undefined)
+  if (height <= BAND_PX) return void (await snap(page, path, { fullPage: true }))
+  const bands: string[] = []
+  try {
+    for (let y = 0; y < height; y += BAND_PX) {
+      const band = `${path}.band${bands.length}.png`
+      bands.push(band)
+      const clip = { x: 0, y, width, height: Math.min(BAND_PX, height - y) }
+      await snap(page, band, { fullPage: true, clip })
+    }
+    await stitch(bands, path)
+  } finally {
+    for (const band of bands) rmSync(band, { force: true })
+  }
+}
+
 async function fullPage(c: Ctx, path: string): Promise<void> {
   const extra = Number(await c.page.evaluate(hiddenScrollPx, undefined))
   if (extra > 0) await resize(c, Math.min(MAX_PX, c.spec.height + Math.ceil(extra)))
   try {
-    await snap(c.page, path, { fullPage: true })
+    await snapPage(c.page, path)
   } finally {
     if (extra > 0) await resize(c, c.spec.height)
   }
@@ -1145,7 +1178,7 @@ async function writeSheet(browser: PwBrowser, html: string, path: string): Promi
   try {
     const page = await context.newPage()
     await page.setContent(html, { waitUntil: 'load' })
-    await snap(page, path, { fullPage: true })
+    await snapPage(page, path)
   } finally {
     await context.close().catch(() => undefined)
   }

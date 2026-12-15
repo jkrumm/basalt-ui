@@ -1,0 +1,5 @@
+kind: Fixed
+body: shot takes a full-page screenshot taller than 2000 px in bands and stitches them, so a long page needs a few hundred MB less memory.
+time: 2026-12-15T05:19:37.089402+01:00
+custom:
+    Issues: "7248"

@@ -1,0 +1,5 @@
+{
+  "by": 166,
+  "consumer": "make bench and every consumer's design round (Issue 7248): `shot` takes a tall full-page screenshot in bands and stitches them (cli/shot/stitch.ts, capture.ts) and takes extra Chrome switches from a caller (index.ts, playwright.ts), so a long page costs a few hundred MiB less.",
+  "repo": "basalt-ui"
+}

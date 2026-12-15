@@ -42,6 +42,8 @@ export type ShotDeps = {
   resolve?: PlaywrightResolver
   /** Replaces the browser run (tests): returns what `capture` would. */
   capture?: typeof capture
+  /** Chrome switches a caller adds to the launch (`make bench` caps what a heavy page holds in memory). */
+  chromeArgs?: readonly string[]
   now?: () => Date
   log?: (line: string) => void
 }
@@ -322,7 +324,7 @@ export async function shot(
           log,
         })
       },
-      { stops, install: launchLine(cwd) },
+      { stops, install: launchLine(cwd), args: deps.chromeArgs ?? [] },
     ).catch((error: unknown) => {
       rmSync(outDir, { recursive: true, force: true })
       throw error

@@ -146,11 +146,14 @@ export async function withBrowser<B extends PwBrowser, T>(
     channels = [undefined, 'chrome'],
     stops,
     install = installLine(process.cwd()),
+    args = [],
   }: {
     channels?: readonly (string | undefined)[]
     stops?: (() => unknown)[]
     /** The install line a failed launch leads with. */
     install?: string
+    /** Chrome switches after the pointer ones. */
+    args?: readonly string[]
   } = {},
 ): Promise<T> {
   const chromiumSandbox = !process.env['CI']
@@ -162,7 +165,7 @@ export async function withBrowser<B extends PwBrowser, T>(
       server = await pw.chromium.launchServer({
         ...(channel && { channel }),
         chromiumSandbox,
-        args: POINTER_ARGS,
+        args: [...POINTER_ARGS, ...args],
       })
       browser = await pw.chromium.connect(server.wsEndpoint())
     } catch (error) {
