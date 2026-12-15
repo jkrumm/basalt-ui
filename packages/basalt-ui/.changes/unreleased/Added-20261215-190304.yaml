@@ -1,5 +1,0 @@
-kind: Added
-body: '`notify` takes an optional `action: { label, run }` that shows as a button beside Undo; `run` fires at most once and the toast closes after it.'
-time: 2026-12-15T19:03:04.05572+01:00
-custom:
-    Issues: "7312"

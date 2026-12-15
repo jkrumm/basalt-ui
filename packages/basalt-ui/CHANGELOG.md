@@ -2,6 +2,12 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.31.0](https://github.com/jkrumm/basalt-ui/compare/v3.30.0...v3.31.0) (2026-12-15)
+
+### Added
+
+* `notify` takes an optional `action: { label, run }` that shows as a button beside Undo; `run` fires at most once and the toast closes after it. <!-- upstream: 7312 -->
+* MailItem takes a strong flag that sets the heavier sender and subject weight with no unread dot, so a row can stand out without claiming it is unread <!-- upstream: 7338 -->
 ## [3.30.0](https://github.com/jkrumm/basalt-ui/compare/v3.29.0...v3.30.0) (2026-12-15)
 
 ### Breaking

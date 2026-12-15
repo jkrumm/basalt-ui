@@ -1,5 +1,0 @@
-kind: Added
-body: MailItem takes a strong flag that sets the heavier sender and subject weight with no unread dot, so a row can stand out without claiming it is unread
-time: 2026-12-15T21:09:21.233899+01:00
-custom:
-    Issues: "7338"
