@@ -1,7 +1,7 @@
 /**
  * Expression cycle 14, the StatCard string figure (`v3-expr-14-kit-fixes` 5, n65): a short name as the value of a
  * 358 px card, beside a delta pill and a status. `data-testid="k14-stat"` is the card's frame. Entry of
- * `kit-expr14-stat-card.layout.test.ts`.
+ * `tests/browser/gallery.tsx`, its `kit-expr14-stat-card` story.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
