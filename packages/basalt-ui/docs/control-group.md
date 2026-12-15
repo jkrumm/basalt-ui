@@ -18,7 +18,7 @@ keeps it. Inside the group a field sizes to its content, and with `fill` every c
 
 ### `ButtonGroup`
 
-Buttons shown as one: fused edges, the outer corners rounded, in a `<fieldset>`. The group sets
+Buttons shown as one: fused edges (secondary buttons outlined as one control), the outer corners rounded, in a `<fieldset>`. The group sets
 `size` and `variant` for its buttons; a button that passes its own keeps it. Tab still visits each
 button in order; for one tab stop with arrow keys, use `Toolbar`.
 
