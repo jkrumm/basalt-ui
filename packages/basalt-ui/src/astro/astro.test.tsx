@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { renderToString } from 'react-dom/server'
 
+import { SiteSearch } from '../search'
 import { Dialog, DialogContent, DialogTrigger } from '../ui/dialog'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../ui/menu'
 import { MATRIX, partsSource } from '../../scripts/gen-astro-parts'
@@ -61,6 +62,25 @@ describe('the island check', () => {
       'dialog',
       'menu',
     ])
+  })
+
+  it('finds SiteSearch outside an island, and names it in the error', () => {
+    const search = renderToString(
+      <SiteSearch
+        label="Search"
+        placeholder="Search"
+        closeLabel="Close"
+        allLabel="All"
+        typeLabels={{}}
+        emptyLabel="Empty"
+        resultsLabel="Results"
+        loadingLabel="Loading"
+        errorLabel="Error"
+      />,
+    )
+    const dead = deadSlots(`<header>${search}</header>`).map((d) => ({ page: '/index.html', ...d }))
+    expect(dead.map((d) => d.part.id)).toEqual(['site-search'])
+    expect(deadIslandMessage(dead)).toContain('SiteSearch (data-slot="site-search")')
   })
 
   it('passes the same markup inside an astro-island, and static parts anywhere', () => {

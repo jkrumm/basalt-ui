@@ -1,0 +1,5 @@
+kind: Changed
+body: 'A build with `basaltAstro()` now fails when `SiteSearch` sits outside an island, instead of shipping a button that does nothing: give it a `client:idle` directive.'
+time: 2026-12-15T02:31:57.237829+01:00
+custom:
+    Issues: "7243"

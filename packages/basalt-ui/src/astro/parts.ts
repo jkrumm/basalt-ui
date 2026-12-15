@@ -314,6 +314,13 @@ export const ASTRO_PARTS: readonly AstroPart[] = [
     interaction: 'none',
     best: 'static',
   },
+  {
+    id: 'site-search',
+    family: 'content',
+    covers: ['SiteSearch'],
+    interaction: 'required',
+    best: 'visible',
+  },
   { id: 'callout', family: 'content', covers: ['Callout'], interaction: 'none', best: 'static' },
   { id: 'prose', family: 'page', covers: ['Prose'], interaction: 'none', best: 'static' },
   {
