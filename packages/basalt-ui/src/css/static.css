@@ -1329,6 +1329,11 @@
     line-height: var(--basalt-text-sm-lh);
     color: var(--basalt-ink-muted);
   }
+  /* Article captions take the sm rung (13px) over prose.css's xs (12px): docs/DESIGN-CORE.md. */
+  :where(.basalt-prose figcaption) {
+    font-size: var(--basalt-text-sm);
+    line-height: var(--basalt-text-sm-lh);
+  }
   /* A wide figure's caption sits centered at the reading measure. The measure counts characters of the
      body size, so the smaller caption scales it back up by body over sm (16 over 13). */
   :where(.basalt-prose figure[data-wide] > figcaption) {

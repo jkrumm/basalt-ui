@@ -141,8 +141,8 @@
   }
   :where(.basalt-prose figcaption) {
     margin-block-start: var(--basalt-rhythm-1);
-    font-size: var(--basalt-text-sm);
-    line-height: var(--basalt-text-sm-lh);
+    font-size: var(--basalt-text-xs);
+    line-height: var(--basalt-text-xs-lh);
     color: var(--basalt-ink-muted);
   }
   :where(.basalt-prose sup) {
