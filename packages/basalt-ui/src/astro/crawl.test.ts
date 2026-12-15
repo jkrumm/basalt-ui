@@ -209,14 +209,16 @@ describe('writeCrawlFiles', () => {
         site: 'https://acme.test',
         integrations: [{ name: '@astrojs/starlight' }],
       },
-      updateConfig: (config) => added.push(...((config.integrations as AddedIntegration[]) ?? [])),
+      updateConfig: (config) =>
+        added.push(...((config['integrations'] as AddedIntegration[]) ?? [])),
       injectScript: () => {},
       addClientDirective: () => {},
     })
     // Astro runs the added integration's own setup, which adds the one that copies the index.
     const [hop] = added
     await hop?.hooks['astro:config:setup']?.({
-      updateConfig: (config) => added.push(...((config.integrations as AddedIntegration[]) ?? [])),
+      updateConfig: (config) =>
+        added.push(...((config['integrations'] as AddedIntegration[]) ?? [])),
     })
     const last = added.at(-1)
     const out = dist()
