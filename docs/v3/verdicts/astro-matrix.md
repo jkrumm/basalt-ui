@@ -125,7 +125,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
 | page | 19 | 0 | 223.5 kB | 315.0 kB | 314.9 kB | 412.8 kB |
 | forms | 19 | 0 | 188.5 kB | 260.6 kB | 260.5 kB | 260.5 kB |
-| charts | 8 | 0 | 236.9 kB | 256.6 kB | 256.5 kB | 256.5 kB |
+| charts | 8 | 0 | 236.9 kB | 257.6 kB | 257.6 kB | 257.6 kB |
 
 ## Charts: is the static picture correct?
 
@@ -244,7 +244,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
 - family page: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
 - family forms: Issue 6980: swatch-picker joins the Astro part table (forms, interaction required) so a site island may import it
-- family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom; Issue 6980: the swatch-picker playground page regroups shared chunks that the charts family loads (about 57 B)
+- family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom; Issue 6980: the swatch-picker playground page regroups shared chunks that the charts family loads (about 57 B); Issue 7322: the card portal forwards a wheel turn from a pinned tooltip to the chart's scroller (about 1.1 kB over the previous budget)
 
 ## Findings
 
