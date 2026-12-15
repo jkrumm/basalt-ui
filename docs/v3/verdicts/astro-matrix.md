@@ -123,7 +123,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | cards | 9 | 0 | 147.0 kB | 169.8 kB | 169.7 kB | 169.7 kB |
 | table | 4 | 0 | 373.4 kB | 391.9 kB | 391.9 kB | 391.9 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
-| page | 19 | 0 | 223.5 kB | 315.0 kB | 314.9 kB | 412.8 kB |
+| page | 19 | 0 | 223.5 kB | 315.0 kB | 314.9 kB | 412.9 kB |
 | forms | 19 | 0 | 188.5 kB | 260.6 kB | 260.5 kB | 260.5 kB |
 | charts | 8 | 0 | 236.9 kB | 257.6 kB | 257.6 kB | 257.6 kB |
 
@@ -242,7 +242,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: KanbanCard primary: the leading icon button, its lazily loaded tooltip wrapper and the check glyph (Issue 7290)
 - family table: Issue 6749: the lazy tooltip chunk of RowList valueTooltip regroups the shared Base UI chunks; CI measured 400316 B idle and 400249 B load/only, the budget is that plus the matrix 1 KiB headroom
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
-- family page: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
+- family page: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB; Issue 7312: notify's action button adds 12 B gzip to the page family only-JS (CI measured 422763 B)
 - family forms: Issue 6980: swatch-picker joins the Astro part table (forms, interaction required) so a site island may import it
 - family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom; Issue 6980: the swatch-picker playground page regroups shared chunks that the charts family loads (about 57 B); Issue 7322: the card portal forwards a wheel turn from a pinned tooltip to the chart's scroller (about 1.1 kB over the previous budget)
 
