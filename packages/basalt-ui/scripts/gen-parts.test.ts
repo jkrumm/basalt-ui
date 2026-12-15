@@ -42,7 +42,7 @@ export function findUncoveredExports(input: {
 }
 
 /** The site profile's subpaths carry their own agent set (the static and astro skills), not this index. */
-const SITE_SHARDS: ReadonlySet<string> = new Set(['./static', './astro'])
+const SITE_SHARDS: ReadonlySet<string> = new Set(['./static', './search', './astro'])
 
 function valueExports(): string[] {
   return Object.entries(readShards(join(PKG, 'scripts/export-surface')) as Record<string, string[]>)

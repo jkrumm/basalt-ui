@@ -224,6 +224,7 @@ const subpaths = [
   'basalt-ui/table.css',
   // the site profile: static parts, the Astro integration and its head component, two sheets
   'basalt-ui/static',
+  'basalt-ui/search',
   'basalt-ui/astro',
   'basalt-ui/astro/BasaltFonts.astro',
   'basalt-ui/astro/SiteHead.astro',
@@ -258,6 +259,8 @@ console.log('smoke: basalt-ui/data createChannel OK')
 // the site profile: the parts load with react alone, and the integration needs no astro install to import
 const staticMod = await import('basalt-ui/static')
 if (typeof staticMod.SiteHeader !== 'function') throw new Error('static.SiteHeader missing')
+const searchMod = await import('basalt-ui/search')
+if (typeof searchMod.SiteSearch !== 'function') throw new Error('search.SiteSearch missing')
 const astroMod = await import('basalt-ui/astro')
 if (astroMod.basaltAstro().name !== 'basalt-ui') throw new Error('astro.basaltAstro() is not the basalt-ui integration')
 console.log('smoke: basalt-ui/static and basalt-ui/astro OK')
