@@ -3,7 +3,7 @@
  * chosen against the fill the bar shows in its state (at rest, focused, dimmed), not fixed to the
  * card's color or ink: that was 2.96:1 light and 1.44:1 dark on a highlighted bar, and a white label
  * on a dimmed bar took the bar's own dimmed color. Computed from the shipped tokens in both schemes;
- * the rendered geometry is `tests/layout/charts-expr11-labels.layout.test.ts`.
+ * the rendered geometry is `tests/browser/charts-expr11-labels.browser.test.ts`.
  */
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'

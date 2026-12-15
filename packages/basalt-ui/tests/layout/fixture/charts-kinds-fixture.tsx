@@ -1,7 +1,6 @@
 /**
  * The `charts-kinds` fixture: `Lines`, `Bars` and `CartesianChart` (bars, a line and dots) on their own
- * markup, plus a `Lines` with `selection`. Entry of `charts-kinds.layout.test.ts`, which bundles it
- * in memory; the harness is told to "mount" it by a no-op `window.basaltMountFixture`.
+ * markup, plus a `Lines` with `selection`. Entry of `charts-kinds.browser.test.ts`.
  *
  * Probes, each in a `data-testid` box: `ck-lines` (two lines, a hidden table), `ck-bars` (stacked),
  * `ck-mixed` (bars, a line and dots), `ck-select` (selection); `ck-log` prints the selected day.
@@ -99,7 +98,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

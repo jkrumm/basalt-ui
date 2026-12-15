@@ -1,7 +1,7 @@
 /**
  * The `charts-contract` fixture (v3-expr-4-contract): custom marks that place labels in plot pixels
  * through `chartLabels.place`, and labelled x-range zones with a y bound. No shell. Entry of
- * `charts-contract.layout.test.ts`.
+ * `charts-contract.browser.test.ts`.
  *
  * Probes, each in a `data-testid` box: `cc-labels` (a dot cluster with three named dots, labels
  * drawn as an engine `text` mark with the placed `dx`/`dy`), `cc-zone-time` (a line over a time
@@ -172,7 +172,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

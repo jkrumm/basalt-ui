@@ -2,81 +2,23 @@
  * `IntervalTrack` at expression cycle 11's shapes, in real Chrome at 390 and 1800 px: no span label is
  * ellipsised (it is placed whole or dropped); every span draws at least 5.5 px, one-day marks
  * included; three coincident points in one row each keep their own mark; and the lifted span's ring clears
- * every label, row label and tick. The page is self-contained, as `charts-interval-track.layout.test.ts`.
+ * every label, row label and tick.
+ *
+ * The page is the gallery story `charts-interval-track-expr11` (`gallery.tsx`).
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import type { FixtureSpec } from './fixture/spec'
-import {
-  CLOSE_BUDGET_MS,
-  PHONE,
-  closeLayoutSuite,
-  initLayoutSuite,
-  openFixture,
-  serveDocument,
-} from './harness'
-import type { LayoutPage, Viewport } from './harness'
+import { describe, expect, test } from 'vitest'
+import { openStory } from './page'
+import type { LayoutPage } from './page'
+import { PHONE } from './shared'
+import type { Viewport } from './shared'
 
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const WIDE_1800: Viewport = { name: 'wide desktop', width: 1800, height: 1200 }
 const VIEWPORTS: Viewport[] = [PHONE, WIDE_1800]
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
 /** The narrowest a drawn span may be, px: the 6 px minimum less a rounding allowance. */
 const MIN_MARK_PX = 5.5
 
-let documentPath = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'charts-interval-track-expr11-'))
-  const cssOut = join(scratch, 'charts-interval-track.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'charts-interval-track.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`charts-interval-track-expr11: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'charts-interval-track-expr11-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
-  })
-  if (!build.success)
-    throw new Error(
-      `charts-interval-track-expr11: the fixture did not build:\n${build.logs.join('\n')}`,
-    )
-  const js = await build.outputs.find((o) => o.kind === 'entry-point')!.text()
-  const moduleCss = (
-    await Promise.all(build.outputs.filter((o) => o.path.endsWith('.css')).map((o) => o.text()))
-  ).join('\n')
-
-  documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>charts-interval-track-expr11</title><style>${readFileSync(cssOut, 'utf8')}</style>` +
-      `<style>${moduleCss}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
-  )
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
-
 async function open(viewport: Viewport): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
+  const page = await openStory('charts-interval-track-expr11', viewport, 'reduce', 'fine')
   await page.raw.waitForSelector('[data-testid="expr11-card"] svg rect[data-ts-key^="lift"]')
   await page.settle()
   return page
@@ -143,7 +85,7 @@ const within = (outer: Box, b: Box): boolean =>
 /** A box that crosses the stroke: it meets the band and is not wholly inside the ring. */
 const crossesRing = (ring: Ring, b: Box): boolean => meets(ring.outer, b) && !within(ring.inner, b)
 
-layout('interval track, expression cycle 11 shapes', () => {
+describe('interval track, expression cycle 11 shapes', () => {
   for (const viewport of VIEWPORTS) {
     describe(`${viewport.name} ${viewport.width}`, () => {
       test('no span label is ellipsised: each is whole or dropped', async () => {

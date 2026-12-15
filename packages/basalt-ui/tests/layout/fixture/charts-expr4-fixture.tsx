@@ -1,7 +1,7 @@
 /**
  * The `charts-expr4` fixture (v3-expr-4-kit-fixes): a `ChartCard` with a figure, a legend and a fill
  * `CartesianChart` (`ex-fill`), a card with a nine-character figure and a 30-character period
- * (`ex-figure`). No shell. Entry of `charts-expr4.layout.test.ts`.
+ * (`ex-figure`). No shell. Entry of `charts-expr4.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import { CartesianChart } from '../../../src/charts/parts/cartesian'
@@ -149,7 +149,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

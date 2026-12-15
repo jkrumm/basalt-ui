@@ -3,7 +3,7 @@
  * must show beside the caret, and a dimmed bar's value label. Each probe sits in a `data-testid` box:
  * `e11-cloud` (rain per hour on a 0 to 10 mm axis, three bars past it, a labelled zone over the last
  * bars, the wettest bar highlighted) and `e11-cost` (cost per Issue on a 0 to 20 dollar axis, one bar
- * past it, highlighted). No shell. Entry of `charts-expr11-labels.layout.test.ts`.
+ * past it, highlighted). No shell. Entry of `charts-expr11-labels.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import { text } from '@tanstack/charts/text'
@@ -311,7 +311,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

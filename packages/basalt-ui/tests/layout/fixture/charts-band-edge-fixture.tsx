@@ -1,6 +1,6 @@
 /**
  * The `charts-band-edge` fixture: `Bars` over 52, 30 and 12 weeks with a category x (`Dec 15`). Entry of
- * `charts-band-edge.layout.test.ts`, which bundles it in memory.
+ * `charts-band-edge.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import { Bars } from '../../../src/charts/parts/bars'
@@ -32,6 +32,4 @@ function Fixture() {
     </main>
   )
 }
-const w = window as unknown as { basaltMountFixture: () => void }
-w.basaltMountFixture = () => {}
 createRoot(document.getElementById('root')!).render(<Fixture />)

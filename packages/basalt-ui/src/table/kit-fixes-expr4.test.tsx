@@ -1,7 +1,7 @@
 /**
  * The table kit fixes of expression cycle 4 (`v3-expr-4-kit-fixes`): a money delta, a column kept
  * off the phone cards, and a grouping by a column the table does not show. The geometry lives in
- * `tests/layout/charts-expr4.layout.test.ts`.
+ * `tests/browser/charts-expr4.browser.test.ts`.
  */
 import { readFileSync } from 'node:fs'
 import { cleanup, render } from '@testing-library/react'

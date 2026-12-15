@@ -74,6 +74,115 @@ const STORIES: Record<string, (props: Record<string, unknown>) => Promise<void>>
     await import('../layout/fixture/ui-status.css')
     await import('../layout/fixture/ui-status-fixture')
   },
+  'charts-axes': async () => {
+    await import('../layout/fixture/charts-axes.css')
+    await import('../layout/fixture/charts-axes-fixture')
+  },
+  'charts-band-edge': async () => {
+    await import('../layout/fixture/charts-band-edge.css')
+    await import('../layout/fixture/charts-band-edge-fixture')
+  },
+  'charts-bar-values': async () => {
+    await import('../layout/fixture/charts-bar-values.css')
+    await import('../layout/fixture/charts-bar-values-fixture')
+  },
+  'charts-canvas': async () => {
+    await import('../layout/fixture/charts-canvas.css')
+    await import('../../src/table/table.css')
+    const { emitAccentsCss } = await import('../../src/tokens/emit')
+    const accents = document.createElement('style')
+    accents.textContent = emitAccentsCss({ version: 'layout', accents: ['violet'] })
+    document.head.append(accents)
+    await import('../layout/fixture/charts-canvas-fixture')
+  },
+  'charts-card': async () => {
+    await import('../layout/fixture/charts-card.css')
+    await import('../layout/fixture/charts-card-fixture')
+  },
+  'charts-chip-ticks': async () => {
+    await import('../layout/fixture/kit-expr14.css')
+    await import('../../src/table/table.css')
+    await import('../layout/fixture/kit-expr14-chip-ticks-fixture')
+  },
+  'charts-click-focus': async () => {
+    await import('../layout/fixture/charts-click-focus.css')
+    await import('../layout/fixture/charts-click-focus-fixture')
+  },
+  'charts-contract': async () => {
+    await import('../layout/fixture/charts-contract.css')
+    await import('../layout/fixture/charts-contract-fixture')
+  },
+  'charts-expr10-labels': async () => {
+    await import('../layout/fixture/charts-expr10-labels.css')
+    await import('../layout/fixture/charts-expr10-labels-fixture')
+  },
+  'charts-expr11-labels': async () => {
+    await import('../layout/fixture/charts-expr11-labels.css')
+    await import('../layout/fixture/charts-expr11-labels-fixture')
+  },
+  'charts-expr11-readout': async () => {
+    await import('../layout/fixture/charts-expr11-readout.css')
+    await import('../layout/fixture/charts-expr11-readout-fixture')
+  },
+  'charts-expr19-stack-values': async () => {
+    await import('../layout/fixture/charts-expr19-stack-values.css')
+    await import('../layout/fixture/charts-expr19-stack-values-fixture')
+  },
+  'charts-expr4': async () => {
+    await import('../layout/fixture/charts-expr4.css')
+    await import('../layout/fixture/charts-expr4-fixture')
+  },
+  'charts-expr6-contract': async () => {
+    await import('../layout/fixture/charts-expr6-contract.css')
+    await import('../../src/table/table.css')
+    await import('../layout/fixture/charts-expr6-contract-fixture')
+  },
+  'charts-expr7-contract': async () => {
+    await import('../layout/fixture/charts-expr7-contract.css')
+    await import('../layout/fixture/charts-expr7-contract-fixture')
+  },
+  'charts-gallery': async () => {
+    await import('../layout/fixture/charts-gallery.css')
+    await import('../layout/fixture/charts-gallery-fixture')
+  },
+  'charts-interval-track-expr11': async () => {
+    await import('../layout/fixture/charts-interval-track.css')
+    await import('../layout/fixture/charts-interval-track-expr11-fixture')
+  },
+  'charts-interval-track': async () => {
+    await import('../layout/fixture/charts-interval-track.css')
+    await import('../layout/fixture/charts-interval-track-fixture')
+  },
+  'charts-kinds': async () => {
+    await import('../layout/fixture/charts-kinds.css')
+    await import('../layout/fixture/charts-kinds-fixture')
+  },
+  'charts-kit-fixes': async () => {
+    await import('../layout/fixture/charts-kit-fixes.css')
+    await import('../layout/fixture/charts-kit-fixes-fixture')
+  },
+  'charts-labels': async () => {
+    await import('../layout/fixture/charts-labels.css')
+    await import('../layout/fixture/charts-labels-fixture')
+  },
+  'charts-owner2-rerun': async () => {
+    await import('../layout/fixture/charts-owner2-rerun.css')
+    await import('../layout/fixture/charts-owner2-rerun-fixture')
+  },
+  'charts-seam-track': async () => {
+    await import('../layout/fixture/charts-seam-track.css')
+    await import('../layout/fixture/charts-seam-track-fixture')
+  },
+  'charts-server-picture': async () => {
+    const style = document.createElement('style')
+    style.textContent = 'body { margin: 0 }'
+    document.head.append(style)
+    await import('../layout/fixture/charts-server-picture-fixture')
+  },
+  'charts-sparkline': async () => {
+    await import('../layout/fixture/charts-sparkline.css')
+    await import('../layout/fixture/charts-sparkline-fixture')
+  },
   'static-tabs': async ({ script }) => {
     await import('../layout/fixture/static-tabs.css')
     if (script === true) {

@@ -2,7 +2,7 @@
  * The `charts-expr19-stack-values` fixture (expression cycle 19, n93 and n97): two stacked minutes charts
  * capped by a `y.domain` function, over 90 days with one 269-minute day and over the 14 days after it,
  * and a monthly stack whose unrated count is labelled on its own segment in the run that fell behind.
- * Entry of `charts-expr19-stack-values.layout.test.ts`.
+ * Entry of `charts-expr19-stack-values.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import { Bars } from '../../../src/charts/parts/bars'
@@ -104,7 +104,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

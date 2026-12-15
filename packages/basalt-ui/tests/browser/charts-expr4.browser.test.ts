@@ -2,77 +2,19 @@
  * The kit fixes of expression cycle 4 (`v3-expr-4-kit-fixes`) in real Chrome at 1800 and 390.
  * Asserted here because happy-dom has no geometry.
  *
- * The page is self-contained like `charts-kit-fixes.layout.test.ts`.
+ * The page is the gallery story `charts-expr4` (`gallery.tsx`).
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import type { FixtureSpec } from './fixture/spec'
-import {
-  CLOSE_BUDGET_MS,
-  PHONE,
-  closeLayoutSuite,
-  initLayoutSuite,
-  openFixture,
-  serveDocument,
-} from './harness'
-import type { LayoutPage, Viewport } from './harness'
+import { describe, expect, test } from 'vitest'
+import { openStory } from './page'
+import type { LayoutPage } from './page'
+import { PHONE } from './shared'
+import type { Viewport } from './shared'
 
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 const VIEWPORTS: Viewport[] = [WIDE, PHONE]
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
-
-let documentPath = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'charts-expr4-'))
-  const cssOut = join(scratch, 'charts-expr4.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'charts-expr4.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`charts-expr4: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'charts-expr4-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
-  })
-  if (!build.success)
-    throw new Error(`charts-expr4: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs.find((o) => o.kind === 'entry-point')!.text()
-  const moduleCss = (
-    await Promise.all(build.outputs.filter((o) => o.path.endsWith('.css')).map((o) => o.text()))
-  ).join('\n')
-
-  documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>charts-expr4</title><style>${readFileSync(cssOut, 'utf8')}</style>` +
-      `<style>${moduleCss}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
-  )
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
 
 async function open(viewport: Viewport, scheme?: 'dark'): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
+  const page = await openStory('charts-expr4', viewport, 'reduce', 'fine')
   await page.raw.waitForSelector('[data-testid="ex-fill"] svg')
   if (scheme === 'dark') {
     await page.raw.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'))
@@ -89,7 +31,7 @@ const rectOf = (page: LayoutPage, selector: string): Promise<Rect> =>
     return { l: r.left, t: r.top, r: r.right, b: r.bottom }
   }, selector)
 
-layout('chart kit fixes, expression cycle 4', () => {
+describe('chart kit fixes, expression cycle 4', () => {
   for (const viewport of VIEWPORTS) {
     describe(`${viewport.name}`, () => {
       test('a fill chart fills its card box: nothing clipped at 390, no band at 1800', async () => {

@@ -1,8 +1,7 @@
 /**
  * The `charts-click-focus` fixture: one probe per chart kind. The sparkline comes last: its decorative
  * line svg is hit-testable beyond its box and would take a click meant for the probe below it., each after a plain `button` so a Tab from
- * that button lands on the probe's tab stop. Entry of `charts-click-focus.layout.test.ts`, which bundles
- * it in memory; the harness is told to "mount" it by a no-op `window.basaltMountFixture`.
+ * that button lands on the probe's tab stop. Entry of `charts-click-focus.browser.test.ts`.
  *
  * Probes, each in a `data-testid` section preceded by a `cf-before-<kind>` button: `cf-lines`, `cf-bars`,
  * `cf-cartesian`, `cf-heatmap`, `cf-band-strip`, `cf-interval-track`, `cf-sparkline`, and `cf-seam`, a
@@ -321,7 +320,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

@@ -1,7 +1,7 @@
 /**
  * The `charts-kit-fixes` fixture (v3-expr-3-kit-fixes): `Bars` and `CartesianChart` in a `ChartCard`
  * with a reference line that meets bars, a legend, negative bars, a dot on the plot floor, and a
- * scroll region of rows linked to a chart. No shell. Entry of `charts-kit-fixes.layout.test.ts`.
+ * scroll region of rows linked to a chart. No shell. Entry of `charts-kit-fixes.browser.test.ts`.
  *
  * Probes, each in a `data-testid` box: `kf-ref` (a line a tall last bar covers), `kf-ref-start`
  * (the same with a spot at the start), `kf-legend` (two bar series), `kf-neg` (negative bars and a
@@ -174,7 +174,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

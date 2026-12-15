@@ -1,8 +1,7 @@
 /**
  * The `charts-interval-track` fixture (Issue 2306): a workweek of meetings, focus time and declined
  * events drawn by `IntervalTrack` inside the v3 `ChartCard`, with each day's longest free block on
- * the back layer. Entry of `charts-interval-track.layout.test.ts`, which bundles it in memory; the
- * harness is told to "mount" it by a no-op `window.basaltMountFixture`.
+ * the back layer. Entry of `charts-interval-track.browser.test.ts`.
  *
  * Probes: `it-card` (the card), the engine's `svg` inside it.
  */
@@ -105,7 +104,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

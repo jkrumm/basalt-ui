@@ -1,7 +1,6 @@
 /**
  * The `charts-axes` fixture: `CartesianChart` with the three axis props of `v3-expr-3-kit-fixes`.
- * Entry of `charts-axes.layout.test.ts`, which bundles it in memory; the harness is told to "mount"
- * it by a no-op `window.basaltMountFixture`.
+ * Entry of `charts-axes.browser.test.ts`.
  *
  * Probes, each in a `data-testid` box: `ax-band` (five long stage names, `x.ticks: 3`), `ax-edge`
  * (the same bars with a rule on a band's leading edge), `ax-clamp` (31 dots and a 40x outlier under
@@ -84,7 +83,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

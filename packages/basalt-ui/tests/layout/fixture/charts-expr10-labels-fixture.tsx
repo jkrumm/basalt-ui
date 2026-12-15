@@ -4,7 +4,7 @@
  * hour under a vertical rule and a peak rule, value labels on), `e10-zone` (three lines crossing a
  * frost rule, a labelled zone per run), `e10-today` (dense dots under a labelled 'Today' rule) and
  * `e10-end` (three lines that end among each other, named at their ends). No shell. Entry of
- * `charts-expr10-labels.layout.test.ts`.
+ * `charts-expr10-labels.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import { Bars } from '../../../src/charts/parts/bars'
@@ -187,7 +187,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

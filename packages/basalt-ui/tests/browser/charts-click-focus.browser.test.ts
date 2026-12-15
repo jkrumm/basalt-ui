@@ -4,33 +4,12 @@
  * paints the kit ring, a solid outline of at least 2 px (`:where([tabindex]):focus-visible` in
  * `typography.css`). Asserted here because happy-dom has no paint and no focus-visible.
  *
- * The page is self-contained: `fixture/charts-click-focus.css` is compiled with the Tailwind CLI into a
- * temp directory and `fixture/charts-click-focus-fixture.tsx` is bundled in memory (its CSS modules
- * included), both inlined into a document served beside the shared fixture.
+ * The page is the gallery story `charts-click-focus` (`gallery.tsx`).
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import type { FixtureSpec } from './fixture/spec'
-import {
-  CLOSE_BUDGET_MS,
-  DESKTOP_1440,
-  closeLayoutSuite,
-  initLayoutSuite,
-  openFixture,
-  serveDocument,
-} from './harness'
-import type { LayoutPage } from './harness'
-
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
+import { describe, expect, test } from 'vitest'
+import { openStory } from './page'
+import type { LayoutPage } from './page'
+import { DESKTOP_1440 } from './shared'
 
 /**
  * Each kind's probe. `target` is what a pointer click aims at, `click` is the element that then takes
@@ -88,50 +67,8 @@ const KINDS = [
   },
 ] as const
 
-let documentPath = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'charts-click-focus-'))
-  const cssOut = join(scratch, 'charts-click-focus.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'charts-click-focus.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`charts-click-focus: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'charts-click-focus-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
-  })
-  if (!build.success)
-    throw new Error(`charts-click-focus: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs.find((o) => o.kind === 'entry-point')!.text()
-  // The chart CSS modules come out as sibling artifacts: inline them beside the Tailwind sheet.
-  const moduleCss = (
-    await Promise.all(build.outputs.filter((o) => o.path.endsWith('.css')).map((o) => o.text()))
-  ).join('\n')
-
-  documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>charts-click-focus</title><style>${readFileSync(cssOut, 'utf8')}</style>` +
-      `<style>${moduleCss}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
-  )
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
-
 async function open(): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, DESKTOP_1440, documentPath, 'reduce')
+  const page = await openStory('charts-click-focus', DESKTOP_1440, 'reduce')
   await page.raw.waitForSelector('[data-testid="cf-lines"] svg.ts-chart')
   await page.raw.waitForSelector('[data-testid="cf-seam"] [role="group"]')
   await page.settle()
@@ -169,7 +106,7 @@ const focused = (page: LayoutPage, testId: string, focus: string): Promise<Focus
     { testId, focus },
   )
 
-layout('chart focus paint, click and Tab', () => {
+describe('chart focus paint, click and Tab', () => {
   for (const { id, target, click, tab } of KINDS) {
     const testId = `cf-${id}`
 
