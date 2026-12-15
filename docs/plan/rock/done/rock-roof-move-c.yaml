@@ -1,10 +1,12 @@
 title: 'basalt-ui no longer ships the Starlight bridge sheet: the basalt-ui/starlight.css export, its generator and its docs are removed with a migration row'
 kind: chore
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: basalt-ui
 prio: 40
 after: [rock-roof-move-b, rock-roof-search-b]
 needs: [rock-roof-move-b, rock-roof-search-b]
+issue: 7247
+outcome: done
 facts:
   why: |-
     With Starlight gone from basalt-ui.com the sheet basalt-ui/starlight.css has no consumer in the owner's apps (a search of ~/SourceRoot finds it only in apps/marketing and the package's own files). It is 342 lines of CSS, a template, a generator branch and a published subpath entry that the package keeps current for nothing. basalt is greenfield: a break ships as feat on 3.x with a migrations row.
