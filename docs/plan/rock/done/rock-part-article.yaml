@@ -1,4 +1,4 @@
-title: "Articles and guides vary in size: a larger lead paragraph, a pull quote, wider figures with readable captions and a stronger heading scale in the prose sheet"
+title: 'Articles and guides vary in size: a larger lead paragraph, a pull quote, wider figures with readable captions and a stronger heading scale in the prose sheet'
 kind: feature
 seat:
   role: lead
@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 prio: 30
 after: [rock-part-code-b]
+issue: 7240
+outcome: done
 facts:
   why: |-
     The FPP guide is "a single article, very tight content; changing font sizes and visuals of content would be great for basalt-ui" (the owner, 2026-12-14).
