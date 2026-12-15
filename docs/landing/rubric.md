@@ -21,3 +21,9 @@ The first item set scored shadcn/ui 49 and Linear 48. What changed: the product 
 fires on a plain headline over the real product or on faint fine print, a short page is not asked for sections it has no room for, a
 blemish a visitor would not notice costs nothing, and the full-page shot of a landing route scrolls the page first, so lazy pictures
 are in it.
+
+## Round 3 (2026-12-15, rock-lay-rules)
+
+The gated rubric (words, motion, numeric figures, bench median; weights 20/10/20/10/15/10/15), three fresh scorers per page,
+medians: basalt-ui.com 3.29.0 60, FPP beta 60, linear.app 60 (the 80-word window gate; 73 to 75 before it), ui.shadcn.com 76. The
+negatives pass, both positives miss 78, so the row is blocked. Every score and the reasons: `round-3-calibration.md`.
