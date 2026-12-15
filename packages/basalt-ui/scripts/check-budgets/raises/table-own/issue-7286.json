@@ -1,0 +1,5 @@
+{
+  "by": 25,
+  "consumer": "basalt-ui.com's hand page (Issue 7286): the layout switch names each layout in a Tooltip and the Display popup holds below its trigger through `PopoverContent` `collisionAvoidance`",
+  "repo": "basalt-ui"
+}
