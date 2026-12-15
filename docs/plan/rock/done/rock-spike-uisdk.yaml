@@ -1,11 +1,13 @@
-title: "A measured answer on moving Dialog, Menu, Combobox and an agent bridge onto UI SDK: a draft-PR branch and docs/research/ui-sdk-spike.md with a verdict"
+title: 'A measured answer on moving Dialog, Menu, Combobox and an agent bridge onto UI SDK: a draft-PR branch and docs/research/ui-sdk-spike.md with a verdict'
 kind: chore
 seat:
-  tier: "opus"
-  effort: "high"
+  tier: 'opus'
+  effort: 'high'
   why: "Seat: opus because this is a novel migration across the primitive layer on a beta package: rebuilding three overlays behind an unchanged API and judging bundle, SSR, a11y and an agent bridge against thresholds steers the owner's next plan."
 repo: basalt-ui
 prio: -10
+issue: 7189
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-14: "We should probably transition from base UI to UI SDK as well ... Deeply research and understand UI SDK and fully transition to it." He answered yes to decision 1: one opus spike on a branch whose result table decides; Base UI stays until then.
