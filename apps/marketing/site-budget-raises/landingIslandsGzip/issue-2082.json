@@ -1,0 +1,4 @@
+{
+  "by": 5200,
+  "reason": "The design session's round two (PR 2082) adds the /lab/palette and /lab/components islands and grows the /lab/hand ones; Vite regroups the chunks islands share, so this page's island closure grows though its own code is unchanged."
+}
