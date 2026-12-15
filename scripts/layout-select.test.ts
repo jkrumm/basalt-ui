@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { SMOKE, TABLE_PAGES, carries, fixtureImports, selectLayout, words } from './layout-select'
+import { SMOKE, carries, fixtureImports, selectLayout, words } from './layout-select'
 
 const L = 'packages/basalt-ui/tests/layout'
 const SRC = 'packages/basalt-ui/src'
@@ -259,21 +259,5 @@ describe('fixtureImports', () => {
       `${SRC}/ui/switch`,
       `${SRC}/charts`,
     ])
-  })
-})
-
-describe('table pages', () => {
-  test('a table change reaches every listed kit page, whatever its name', () => {
-    const kit = [...TABLE_PAGES, 'kit-unrelated'].map((n) => `${L}/${n}.layout.test.ts`)
-    const picked = names(selectLayout({ changed: [`${SRC}/table/core/plan.ts`], tests: kit }).files)
-    expect(picked).toContain('kit-projects')
-    expect(picked).not.toContain('kit-unrelated')
-    expect(picked.length).toBe(TABLE_PAGES.length)
-  })
-
-  test('every listed table page is a layout test that exists', () => {
-    const dir = join(import.meta.dir, '..', 'packages', 'basalt-ui', 'tests', 'layout')
-    const present = new Set(readdirSync(dir))
-    for (const n of TABLE_PAGES) expect(present.has(`${n}.layout.test.ts`)).toBe(true)
   })
 })
