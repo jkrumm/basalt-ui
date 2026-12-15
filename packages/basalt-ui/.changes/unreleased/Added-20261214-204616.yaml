@@ -1,5 +1,0 @@
-kind: Added
-body: siteDocsNav in basalt-ui/static turns a docs collection into SiteNav groups with previous and next links, and the docs describe docs pages built from SiteArticle.
-time: 2026-12-14T20:46:16.97857+01:00
-custom:
-    Issues: "7209"

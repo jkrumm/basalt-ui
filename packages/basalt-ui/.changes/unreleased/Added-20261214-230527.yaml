@@ -1,5 +1,0 @@
-kind: Added
-body: '`SiteHero` from `basalt-ui/static` takes one effect: `accent` (`beam` rings the picture, `mesh` drifts soft light behind the hero) or a `video` background, muted and looping with no script, its poster alone under reduced motion.'
-time: 2026-12-14T23:05:27.70576+01:00
-custom:
-    Issues: "7218"

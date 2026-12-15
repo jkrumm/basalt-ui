@@ -262,7 +262,7 @@
     },
     {
       "id": "page-site-hero-eyebrow",
-      "since": "next",
+      "since": "3.30.0",
       "kind": "removed-prop",
       "from": "basalt-ui/static#SiteHero.eyebrow",
       "profiles": ["site"],

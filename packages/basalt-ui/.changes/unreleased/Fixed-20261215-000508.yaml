@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'basaltShiki no longer drops notation comments on a loaded machine: a line that hit Shiki''s 500 ms tokenize limit printed its [!code] comment as text.'
-time: 2026-12-15T00:05:08.105443+01:00
-custom:
-    Issues: "7234"

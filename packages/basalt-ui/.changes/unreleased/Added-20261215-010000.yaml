@@ -1,5 +1,0 @@
-kind: Added
-body: SiteSearch in basalt-ui/search is a keyboard-first search palette for an Astro site that loads the Pagefind index only when the reader reaches for it.
-time: 2026-12-15T01:00:00.000000+01:00
-custom:
-    Issues: "7238"

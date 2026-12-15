@@ -1,5 +1,0 @@
-kind: Changed
-body: SiteBand's grid and dots backdrops fade on every side and end before the bottom edge, and a new mesh backdrop draws the mesh lights behind a closing section, on a page that sells.
-time: 2026-12-14T22:08:06.068472+01:00
-custom:
-    Issues: "7216"

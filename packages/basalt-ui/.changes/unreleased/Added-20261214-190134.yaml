@@ -1,5 +1,0 @@
-kind: Added
-body: SiteChangelog takes foldAfter and foldLabel to fold the change lists of older releases, and a release takes a title.
-time: 2026-12-14T19:01:34.021348+01:00
-custom:
-    Issues: "7184"

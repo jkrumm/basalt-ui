@@ -1,5 +1,0 @@
-kind: Added
-body: MailThread takes a detail render prop that is given each message and renders under that message's body, so a consumer can put a disclosure inside each message.
-time: 2026-12-15T19:27:11.330858+01:00
-custom:
-    Issues: "7325"

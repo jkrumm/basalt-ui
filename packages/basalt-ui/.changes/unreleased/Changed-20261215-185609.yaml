@@ -1,5 +1,0 @@
-kind: Changed
-body: A horizontal ButtonGroup of secondary buttons now draws a shared hairline between buttons and one outline around the group, so it reads as one joined control in light and dark.
-time: 2026-12-15T18:56:09.251916+01:00
-custom:
-    Issues: "7308"

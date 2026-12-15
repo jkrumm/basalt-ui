@@ -1,5 +1,0 @@
-kind: Added
-body: A site's words module now gets a `basalt/site-copy` warning for a heading over six words, with a trailing period or a second clause, and for a "Not X. Y." turn, a second-person metaphor or a filler word.
-time: 2026-12-14T18:53:41.034675+01:00
-custom:
-    Issues: "7179"

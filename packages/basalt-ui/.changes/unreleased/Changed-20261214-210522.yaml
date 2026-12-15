@@ -1,5 +1,0 @@
-kind: Changed
-body: 'SiteCodeBlock draws a variant per fence: a file tab or a terminal bar with a visible copy button, and tinted highlighted and diff lines in prose; the MDX pre reads data-title and data-variant.'
-time: 2026-12-14T21:05:22.065506+01:00
-custom:
-    Issues: "7208"

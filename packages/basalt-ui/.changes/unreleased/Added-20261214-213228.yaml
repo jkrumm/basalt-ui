@@ -1,5 +1,0 @@
-kind: Added
-body: A hand-written eyebrow (`uppercase` with widened tracking on one element) now gets a `basalt/no-eyebrow` warning that names the plain label, in `.tsx` and in `.astro`, `.mdx` and `.html` templates.
-time: 2026-12-14T21:32:28.701384+01:00
-custom:
-    Issues: "7215"

@@ -1,5 +1,0 @@
-kind: Added
-body: basaltAstro() copies the sitemap index to /sitemap.xml, and doctor fails a site with no site URL, no @astrojs/sitemap or no crawl option, and the build refuses a site's own sitemap.xml
-time: 2026-12-15T08:56:25.554443+01:00
-custom:
-    Issues: "7271"

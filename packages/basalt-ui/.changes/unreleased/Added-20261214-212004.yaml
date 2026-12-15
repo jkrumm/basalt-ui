@@ -1,5 +1,0 @@
-kind: Added
-body: '`SitePlanCard` from `basalt-ui/static`: an agent plan as a static card, a titled list of steps with done, running, queued and failed marks, notes and an optional status chip.'
-time: 2026-12-14T21:20:04.834412+01:00
-custom:
-    Issues: "7211"

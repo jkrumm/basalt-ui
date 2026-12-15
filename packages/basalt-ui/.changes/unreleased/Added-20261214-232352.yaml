@@ -1,5 +1,0 @@
-kind: Added
-body: '`SiteAgentRun` from `basalt-ui/static`: the transcript of an agent run as static HTML, user and agent messages with each tool call, its input, state, duration and output.'
-time: 2026-12-14T23:23:52.858767+01:00
-custom:
-    Issues: "7226"

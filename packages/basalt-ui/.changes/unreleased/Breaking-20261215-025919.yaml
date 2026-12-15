@@ -1,5 +1,0 @@
-kind: Breaking
-body: The `starlight.css` sheet of basalt-ui is removed; docs are built from `SiteArticle`, `SiteNav` and `siteDocsNav`. Run `basalt-ui migrate --from 3.29.0 --profile site`.
-time: 2026-12-15T02:59:19.334583+01:00
-custom:
-    Issues: "7247"

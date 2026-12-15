@@ -1,5 +1,0 @@
-kind: Fixed
-body: A standalone InnerNav with group labels no longer makes a phone page scroll sideways.
-time: 2026-12-15T05:48:10.488641+01:00
-custom:
-    Issues: "7257"

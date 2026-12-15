@@ -1,5 +1,0 @@
-kind: Added
-body: '`SiteBento` from `basalt-ui/static` takes `recipe="asymmetric"` (twelve columns from 64rem) and a tile takes `body="part"` for a real part as its picture; its tiles now light up on hover and focus and rise in on scroll (`light={false}`, `stagger={false}` turn either off).'
-time: 2026-12-14T22:58:37.217387+01:00
-custom:
-    Issues: "7217"

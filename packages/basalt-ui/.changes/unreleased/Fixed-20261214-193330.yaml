@@ -1,5 +1,0 @@
-kind: Fixed
-body: The edit hook no longer refuses the design reviewer's result file for a shot round; the rest of basalt-ui's own directory stays refused.
-time: 2026-12-14T20:16:00.000000+01:00
-custom:
-    Issues: "7193"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: The table's layout switch names each layout in a tooltip, in the table toolbar and in the page bar. The Display popup opens below its trigger and scrolls inside the room there, flipping above only when under 12 rem is left; `PopoverContent` takes `collisionAvoidance`.
-time: 2026-12-15T17:44:42.540934+01:00
-custom:
-    Issues: "7286"

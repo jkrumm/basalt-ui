@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A zero value draws no bar: Bars no longer paints a 2 px mark for a value of 0. The zero still takes keyboard focus, hover and its readout.'
-time: 2026-12-14T19:14:18.834061+01:00
-custom:
-    Issues: "7192"

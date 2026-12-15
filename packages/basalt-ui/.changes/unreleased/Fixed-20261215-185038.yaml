@@ -1,5 +1,0 @@
-kind: Fixed
-body: basaltAstro() now reads the basalt-ui subpaths that the site's workspace libraries import, so a part a library renders (a ButtonGroup in a table package) is styled on the site without an import in the site's own source.
-time: 2026-12-15T18:50:38.762971+01:00
-custom:
-    Issues: "7307"

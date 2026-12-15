@@ -1,5 +1,0 @@
-kind: Fixed
-body: Code comments in a site's fenced code blocks reach 4.5:1 in both color schemes; basaltShiki's dark theme is now github-dark-default.
-time: 2026-12-15T00:01:09.772401+01:00
-custom:
-    Issues: "7232"

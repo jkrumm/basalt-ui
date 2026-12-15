@@ -4,7 +4,7 @@
   "rows": [
     {
       "id": "lint-no-eyebrow",
-      "since": "next",
+      "since": "3.30.0",
       "kind": "manual",
       "from": "peer:oxlint",
       "to": "basalt/no-eyebrow at warn",
@@ -15,7 +15,7 @@
     },
     {
       "id": "lint-site-copy",
-      "since": "next",
+      "since": "3.30.0",
       "kind": "manual",
       "from": "peer:oxlint",
       "to": "basalt/site-copy at warn",
