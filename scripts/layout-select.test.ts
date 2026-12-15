@@ -234,8 +234,11 @@ describe('browser tier', () => {
     }
   })
 
-  test('a change a layout file is named for runs that file alone', () => {
-    expect(pick([`${SRC}/ui/select.tsx`])).toEqual(['ui-select'])
+  test('a change a layout file is named for runs that file alone, with no smoke set', () => {
+    // `ui-choice` has a file in both tiers here, so the browser one is reached too
+    const both = [...browserTests, `${B}/ui-choice.browser.test.ts`]
+    const changed = [`${L}/fixture/ui-choice-fixture.tsx`]
+    expect(names(selectLayout({ changed, tests, browserTests: both }).files)).toEqual(['ui-choice'])
   })
 
   test('a change no page can see runs nothing', () => {
