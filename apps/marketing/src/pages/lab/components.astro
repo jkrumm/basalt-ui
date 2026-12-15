@@ -1,7 +1,7 @@
 ---
-// /lab/components (design session round 2, 2026-12-15): the component showcase that may replace /components. An
-// overview map, then a band per area: the area's name held beside a picture of it working and its parts, each with
-// the line that says when to reach for it. The parts come from the package (lib/parts.ts), never typed here.
+// /lab/components (design session rounds 2 and 3, 2026-12-15): the component showcase that may replace /components.
+// An overview map, then a band per area: its name and sentence on one line, a full-width picture of it working, and
+// its parts folded under one disclosure, each with the line that says when to reach for it. The parts come from the package (lib/parts.ts), never typed here.
 // Not indexed, outside the sitemap and the navigation.
 import { SiteWindow } from 'basalt-ui/static'
 import ProofShot from '../../components/ProofShot.astro'
@@ -52,13 +52,14 @@ const total = areas.reduce((sum, area) => sum + area.components.length, 0)
           <div class="cl-frame cl-area-grid">
             <div class="cl-side">
               <h2 id={`${area.id}-title`} class="text-title @wide:text-headline">{area.title}</h2>
+              <div class="cl-about">
               <p>{AREA_TEXT[area.id]}</p>
-              <p class="text-sm tabular-nums">{SHOWCASE.count(area.components.length)}</p>
               <div class="cl-links">
                 {demo !== undefined && (
                   <a href={demo} class="focus-ring rounded-sm text-foreground underline underline-offset-4 hover:text-brand">{SHOWCASE.demo}</a>
                 )}
                 <a href={area.docs.href} class="focus-ring rounded-sm text-foreground underline underline-offset-4 hover:text-brand">{SHOWCASE.reference}</a>
+              </div>
               </div>
             </div>
             <div class="cl-main">
@@ -69,6 +70,8 @@ const total = areas.reduce((sum, area) => sum + area.components.length, 0)
               )}
               {area.id === 'base' && <PartsWall client:visible />}
               {area.components.length > 0 && (
+                <details class="cl-list" open={area.id === 'shell' ? true : undefined}>
+                  <summary class="cl-summary focus-ring">{SHOWCASE.list(area.components.length)}</summary>
                 <ul class="cl-parts">
                   {area.components.map((part) => (
                     <li>
@@ -79,6 +82,7 @@ const total = areas.reduce((sum, area) => sum + area.components.length, 0)
                     </li>
                   ))}
                 </ul>
+                </details>
               )}
               {area.others.length > 0 && (
                 <details>

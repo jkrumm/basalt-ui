@@ -1,4 +1,4 @@
-/** The words of /lab/components (design session round 2, 2026-12-15): the component showcase. */
+/** The words of /lab/components (design session rounds 2 and 3, 2026-12-15): the component showcase. */
 export const SHOWCASE = {
   title: "Components | Basalt UI lab",
   description:
@@ -10,6 +10,7 @@ export const SHOWCASE = {
   reference: "Reference",
   helpers: (n: number): string => `Hooks, helpers and constants (${n})`,
   count: (n: number): string => (n === 1 ? "1 component" : `${n} components`),
+  list: (n: number): string => (n === 1 ? "The 1 component" : `All ${n} components`),
   live: "Live, on this page",
 } as const;
 

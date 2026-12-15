@@ -47,15 +47,26 @@ const SPAN = {
 function Tile({
   name,
   span,
+  fit,
   children,
 }: {
   name: string;
   span?: keyof typeof SPAN;
+  /** As tall as its content, for a tile that is one row. */
+  fit?: boolean;
   children: ReactNode;
 }): ReactElement {
   return (
     <figure className={span === undefined ? TILE : `${TILE} ${SPAN[span]}`}>
-      <div className="flex min-h-40 flex-1 flex-col justify-center gap-3 p-5">{children}</div>
+      <div
+        className={
+          fit === true
+            ? "flex flex-col justify-start gap-3 p-5"
+            : "flex min-h-40 flex-1 flex-col justify-start gap-3 p-5"
+        }
+      >
+        {children}
+      </div>
       <figcaption className="border-t border-border px-4 py-2 font-mono text-xs text-muted-foreground">
         {name}
       </figcaption>
@@ -175,7 +186,77 @@ function Billing(): ReactElement {
 }
 
 /** A wall of live parts, each in a setting an app has: every one is the shipped part, working. */
+type Density = "dense" | "normal" | "comfortable";
+
+/**
+ * One row of different controls at one height: the guides mark the control height they all share, at every density.
+ */
+function OneHeight(): ReactElement {
+  return (
+    <div className="relative grid grid-cols-1 items-center gap-2 @wide:grid-cols-[3fr_2fr_2fr_3fr_auto_auto] before:pointer-events-none before:absolute before:-inset-x-5 before:top-0 before:h-ctl before:border-y before:border-dashed before:border-faint">
+      <Input
+        start={Mail}
+        type="email"
+        placeholder="name@company.com"
+        aria-label="Email"
+        autoComplete="off"
+      />
+      <Select
+        aria-label="Plan"
+        defaultValue="business"
+        options={[
+          { value: "team", label: "Team" },
+          { value: "business", label: "Business" },
+          { value: "enterprise", label: "Enterprise" },
+        ]}
+      />
+      <NumberField aria-label="Seats" defaultValue={24} min={1} />
+      <DatePicker aria-label="Start date" />
+      <Segmented<"month" | "year">
+        aria-label="Billing cycle"
+        defaultValue="year"
+        options={[
+          { value: "month", label: "Monthly" },
+          { value: "year", label: "Yearly" },
+        ]}
+      />
+      <Button variant="primary">Save</Button>
+    </div>
+  );
+}
+
+/**
+ * The parts wall of /lab/hand: one look across every part. The density switch sets data-density on the wall, so
+ * every part on it takes the new control and row height at once; the first tile lines six controls up on one height.
+ */
 export function PartsWall(): ReactElement {
+  const [density, setDensity] = useState<Density>("dense");
+  return (
+    <div className="flex flex-col gap-4" data-density={density}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          One height, one radius, one ink. Change the density and every part follows.
+        </p>
+        <Segmented<Density>
+          aria-label="Density"
+          value={density}
+          onValueChange={setDensity}
+          options={[
+            { value: "dense", label: "Dense" },
+            { value: "normal", label: "Normal" },
+            { value: "comfortable", label: "Comfortable" },
+          ]}
+        />
+      </div>
+      <Tile name="Input · Select · NumberField · DatePicker · Segmented · Button on one height" fit>
+        <OneHeight />
+      </Tile>
+      <Wall />
+    </div>
+  );
+}
+
+function Wall(): ReactElement {
   return (
     <div className="grid grid-cols-1 gap-3 @regular:grid-cols-2 @wide:grid-flow-dense @wide:grid-cols-4">
       <Tile name="Input · Select · Tooltip · Menu · Badge" span="wide">

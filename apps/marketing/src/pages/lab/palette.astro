@@ -1,5 +1,6 @@
 ---
-// /lab/palette (design session round 2, 2026-12-15): series palettes and input borders for the owner to pick.
+// /lab/palette (design session rounds 2 and 3, 2026-12-15): series palettes for the owner to pick, the neutral
+// single-series default, and the input border he picked previewed beside today's.
 // Not indexed, outside the sitemap and the navigation. The candidates are data (components/palette/candidates.json),
 // the words components/palette/words.ts, the stylesheet components/palette/palette.css (inlined here only).
 import { createFormat } from 'basalt-ui'
@@ -8,7 +9,7 @@ import { contrast } from '../../components/palette/contrast'
 import css from '../../components/palette/palette.css?raw'
 import { PALETTE } from '../../components/palette/words'
 import { BorderForm } from '../../islands/palette/BorderForm'
-import { PaletteCharts, PaletteChartsFallback } from '../../islands/palette/PaletteCharts'
+import { NeutralCharts, PaletteCharts, PaletteChartsFallback } from '../../islands/palette/PaletteCharts'
 import Layout from '../../layouts/Layout.astro'
 
 const f = createFormat({ locale: 'en' })
@@ -26,6 +27,7 @@ const ratio = (value: number): string => `${f.number(value, { digits: 1 })}:1`
           {candidates.series.map((c) => (
             <li><a href={`#${c.id}`} class="focus-ring flex rounded-ctrl bg-inset px-3 py-1.5 text-sm text-foreground hover:bg-accent">{c.name}</a></li>
           ))}
+          <li><a href="#neutral" class="focus-ring flex rounded-ctrl bg-inset px-3 py-1.5 text-sm text-foreground hover:bg-accent">{PALETTE.neutral.heading}</a></li>
           <li><a href="#inputs" class="focus-ring flex rounded-ctrl bg-inset px-3 py-1.5 text-sm text-foreground hover:bg-accent">{PALETTE.inputs.heading}</a></li>
         </ul>
       </header>
@@ -49,6 +51,7 @@ const ratio = (value: number): string => `${f.number(value, { digits: 1 })}:1`
                     <span class="pal-chip" style={`background:${candidates.canvas.dark}`}><span class="pal-chip-dot" style={`background:${dark}`}></span></span>
                   </div>
                   <span>{light} · {dark}</span>
+                  {c.from[n] && c.from[n] !== light && <span>{PALETTE.from} {c.from[n]}</span>}
                   <span>
                     {PALETTE.contrast.light} <span data-low={onLight < 3 ? '' : undefined}>{ratio(onLight)}</span>
                     · {PALETTE.contrast.dark} <span data-low={onDark < 3 ? '' : undefined}>{ratio(onDark)}</span>
@@ -62,6 +65,16 @@ const ratio = (value: number): string => `${f.number(value, { digits: 1 })}:1`
           </PaletteCharts>
         </section>
       ))}
+
+      <section class="pal-scope" id="neutral" aria-labelledby="neutral-title">
+        <div class="pal-title">
+          <h2 id="neutral-title" class="text-title">{PALETTE.neutral.heading}</h2>
+          <p>{PALETTE.neutral.lead}</p>
+        </div>
+        <NeutralCharts client:only="react">
+          <PaletteChartsFallback slot="fallback" />
+        </NeutralCharts>
+      </section>
 
       <section class="pal-scope" id="inputs" aria-labelledby="inputs-title">
         <div class="pal-title">

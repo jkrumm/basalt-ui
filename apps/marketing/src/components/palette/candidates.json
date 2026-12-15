@@ -1,36 +1,67 @@
 {
   "series": [
     {
+      "id": "quiet",
+      "name": "Basalt, quiet",
+      "source": "Basalt, tuned in light; in dark the same hues at 70 % chroma, all at one lightness",
+      "note": "Round two's favourite with a calmer dark: the hues stay, the glare goes.",
+      "from": ["#2d72d2", "#00857a", "#b86e00", "#7961db", "#c22762"],
+      "light": ["#2d72d2", "#00857a", "#b86e00", "#7961db", "#c22762"],
+      "dark": ["#4d7bbd", "#45867e", "#a97640", "#7b6fc2", "#be5774"]
+    },
+    {
+      "id": "tableau",
+      "name": "Tableau 10",
+      "source": "Tableau 10, the first five, as d3-scale-chromatic ships it",
+      "note": "Muted by design, the house style of a whole analytics generation.",
+      "from": ["#4e79a7", "#f28e2c", "#e15759", "#76b7b2", "#59a14f"],
+      "light": ["#4e79a7", "#cd7100", "#e15759", "#549590", "#509846"],
+      "dark": ["#5e7c9c", "#ca864d", "#cb6c69", "#729d9a", "#6b9c64"]
+    },
+    {
+      "id": "carbon",
+      "name": "IBM Carbon",
+      "source": "Carbon's categorical palette, light theme, the first five (purple 70, cyan 50, teal 70, magenta 70, red 50)",
+      "note": "Deep and serious; the order alternates light and dark for neighbouring series.",
+      "from": ["#6929c4", "#1192e8", "#005d5d", "#9f1853", "#fa4d56"],
+      "light": ["#6929c4", "#078fe5", "#005d5d", "#9f1853", "#f64953"],
+      "dark": ["#8869d0", "#4d92cd", "#538282", "#b85d7a", "#df6b6a"]
+    },
+    {
+      "id": "grafana",
+      "name": "Grafana",
+      "source": "Grafana's classic palette, light theme hues, blue first",
+      "note": "The operations look: clear signal colours, loud in yellow and orange.",
+      "from": ["#3274d9", "#56a64b", "#e0b400", "#ff780a", "#e02f44"],
+      "light": ["#3274d9", "#49993f", "#a58400", "#db6503", "#e02f44"],
+      "dark": ["#4e7ac0", "#6ba063", "#ae9137", "#d97d48", "#c75457"]
+    },
+    {
+      "id": "observable",
+      "name": "Observable 10",
+      "source": "Observable Plot's observable10, the first five",
+      "note": "Friendly and bright; the source needs the most deepening for a light canvas.",
+      "from": ["#4269d0", "#efb118", "#ff725c", "#6cc5b0", "#3ca951"],
+      "light": ["#4269d0", "#b28206", "#e65b47", "#3d9985", "#2c9c45"],
+      "dark": ["#5977be", "#b68d39", "#d97968", "#67a092", "#5ea267"]
+    },
+    {
+      "id": "nord",
+      "name": "Nord",
+      "source": "Nord: frost nord10 and the aurora nord14, nord13, nord15, nord11",
+      "note": "Pastel and quiet; made for dark screens, so light deepens it a lot.",
+      "from": ["#5e81ac", "#a3be8c", "#ebcb8b", "#b48ead", "#bf616a"],
+      "light": ["#5e81ac", "#799262", "#a48647", "#a47f9d", "#bf616a"],
+      "dark": ["#68819f", "#869977", "#a69167", "#a78ca2", "#af6d71"]
+    },
+    {
       "id": "today",
       "name": "Today",
       "source": "basalt-ui 3.29, derived from the accent seed",
-      "note": "Every series clears 3:1 on both canvases, but the floor pulls the warm hues to brown and olive.",
+      "note": "Every series clears 3:1, but the floor pulls the warm hues to brown and olive.",
       "light": ["#4374a6", "#9a6632", "#3a7c74", "#7e397d", "#1c5b1f"],
-      "dark": ["#4374a6", "#9a6632", "#3a7c74", "#c57bc2", "#619e5c"]
-    },
-    {
-      "id": "blueprint",
-      "name": "Blueprint",
-      "source": "Blueprint.js core and extended colors: blue, turquoise, gold, indigo, rose; step 3 in light, step 4 in dark",
-      "note": "Clear and confident. Turquoise and gold fall under 3:1 on the light canvas.",
-      "light": ["#2d72d2", "#00a396", "#d1980b", "#7961db", "#db2c6f"],
-      "dark": ["#4c90f0", "#13c9ba", "#f0b726", "#9881f3", "#f5498b"]
-    },
-    {
-      "id": "tremor",
-      "name": "Tremor",
-      "source": "Tremor's chart colors: Tailwind blue, emerald, violet, amber and cyan at 500, the same in both schemes",
-      "note": "The familiar SaaS look. Three of five fall under 3:1 on the light canvas.",
-      "light": ["#3b82f6", "#10b981", "#8b5cf6", "#f59e0b", "#06b6d4"],
-      "dark": ["#3b82f6", "#10b981", "#8b5cf6", "#f59e0b", "#06b6d4"]
-    },
-    {
-      "id": "tuned",
-      "name": "Basalt, tuned",
-      "source": "Blueprint's hues, one step deeper where the light canvas needs it: blue, teal, amber, indigo, rose",
-      "note": "Saturated like Blueprint, and every series clears 3:1 on both canvases.",
-      "light": ["#2d72d2", "#00857a", "#b86e00", "#7961db", "#c22762"],
-      "dark": ["#4c90f0", "#13c9ba", "#f0b726", "#9881f3", "#f5498b"]
+      "dark": ["#4374a6", "#9a6632", "#3a7c74", "#c57bc2", "#619e5c"],
+      "from": ["#4374a6", "#9a6632", "#3a7c74", "#7e397d", "#1c5b1f"]
     }
   ],
   "inputs": [
@@ -40,14 +71,9 @@
       "note": "Ink at 52 % in light, 44 % in dark"
     },
     {
-      "id": "soft",
-      "name": "Soft",
-      "note": "Ink at 30 % in both schemes"
-    },
-    {
       "id": "softer",
-      "name": "Softer",
-      "note": "Ink at 20 % in both schemes: one step over the hairline"
+      "name": "Softer, picked",
+      "note": "Ink at 20 % in both schemes: the owner's pick on 2026-12-15, now a token change in the factory"
     }
   ],
   "canvas": {

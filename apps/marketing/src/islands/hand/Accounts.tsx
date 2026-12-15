@@ -1,8 +1,10 @@
 import { col, DataTable, TableToolbar, useDataTable } from "basalt-ui/table";
 import type { Tone } from "basalt-ui/table";
+import { ArchiveRestore, TriangleAlert } from "lucide-react";
+import { useState } from "react";
 import type { ReactElement } from "react";
 import { ACCOUNTS, TODAY } from "../../components/hand/data";
-import type { Account, Plan, Stage } from "../../components/hand/data";
+import type { Account, Stage } from "../../components/hand/data";
 
 const STAGE_TONE: Record<Stage, Tone> = {
   trial: "info",
@@ -16,10 +18,9 @@ const STAGE_LABEL: Record<Stage, string> = {
   risk: "At risk",
   churned: "Churned",
 };
-const PLAN_TONE: Record<Plan, Tone> = { Team: "neutral", Business: "info", Enterprise: "good" };
 
 const c = col<Account>();
-const COLUMNS = [
+const BASE = [
   c.entity("name", { header: "Account", sub: (row) => row.domain, stacked: true, filter: "text" }),
   c.status("stage", {
     header: "Stage",
@@ -29,19 +30,15 @@ const COLUMNS = [
     filter: "multi",
     board: true,
   }),
-  c.tags("plans", {
-    header: "Plan",
-    priority: 2,
-    tone: (tag) => PLAN_TONE[tag as Plan] ?? "neutral",
-    filter: "multi",
-  }),
   c.money("mrr", {
     header: "Revenue",
     currency: "EUR",
     per: "mo",
     digits: 0,
     footer: "sum",
+    filter: "range",
   }),
+  c.delta("change", { header: "vs last month", polarity: "up-good", unit: "%" }),
   c.number("seats", {
     header: "Seats",
     of: (row) => row.seatsBought,
@@ -58,17 +55,61 @@ const COLUMNS = [
   c.countdown("renewal", { header: "Renews", warn: 30, bad: 7, priority: 2 }),
 ];
 
-/** The accounts of the made-up company: one table with its toolbar, switchable to a board by stage or a gallery. */
+/**
+ * The accounts of the made-up company: every column kind a revenue team reads, filters on the toolbar, selection
+ * with bulk actions, a menu per row, pages, grouping by any column, and a board by stage or a gallery of the same rows.
+ * The actions change the rows on this page, so the board and the footer follow them.
+ */
 export function Accounts(): ReactElement {
+  const [rows, setRows] = useState<readonly Account[]>(ACCOUNTS);
+  const move = (ids: ReadonlySet<string>, stage: Stage) =>
+    setRows((all) => all.map((row) => (ids.has(row.id) ? { ...row, stage } : row)));
+  const columns = [
+    ...BASE,
+    c.actions([
+      {
+        id: "risk",
+        label: "Flag as at risk",
+        icon: TriangleAlert,
+        enabled: (row: Account) => row.stage !== "risk",
+        run: (row: Account) => move(new Set([row.id]), "risk"),
+      },
+      {
+        id: "win-back",
+        label: "Win back",
+        icon: ArchiveRestore,
+        enabled: (row: Account) => row.stage === "churned",
+        run: (row: Account) => move(new Set([row.id]), "active"),
+      },
+    ]),
+  ];
   const table = useDataTable({
     id: "hand-accounts",
     label: "Accounts",
-    columns: COLUMNS,
-    data: ACCOUNTS.slice(0, 16),
+    columns,
+    data: rows,
     getRowId: (row) => row.id,
     mode: { kind: "client" },
     now: TODAY,
+    pager: "pages",
+    pageSizes: [10, 20],
     layouts: ["table", "board", "gallery"],
+    rowTone: (row) => (row.stage === "risk" ? "warn" : undefined),
+    selection: {
+      bulk: [
+        {
+          id: "active",
+          label: "Mark active",
+          run: ({ rows: chosen }) => move(new Set(chosen.map((row) => row.id)), "active"),
+        },
+        {
+          id: "risk",
+          label: "Flag as at risk",
+          icon: TriangleAlert,
+          run: ({ rows: chosen }) => move(new Set(chosen.map((row) => row.id)), "risk"),
+        },
+      ],
+    },
   });
   return (
     <div className="flex min-w-0 flex-col gap-3">

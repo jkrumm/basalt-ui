@@ -1,13 +1,18 @@
-/** The words of /lab/palette (design session round 2, 2026-12-15): candidates for the owner to pick from. */
+/** The words of /lab/palette (design session rounds 2 and 3, 2026-12-15): candidates for the owner to pick from. */
 export const PALETTE = {
   title: "Palettes | Basalt UI lab",
   description:
-    "Candidate chart series palettes and input borders for basalt-ui, side by side on the same charts and form.",
+    "Candidate chart series palettes for basalt-ui, side by side on the same charts, with the neutral single-series default.",
   heading: "Pick a series palette",
-  lead: "Four palettes on the same four charts: today's, Blueprint's, Tremor's and a tuned one. Each swatch shows its light and dark value on its canvas, with its contrast; a series mark needs 3:1. Switch the theme in the header to see the charts in dark. Nothing here changes the shipped tokens.",
+  lead: "Six professional palettes on the same four charts, with today's last. Each keeps its source hues: in light a hue only deepens until it clears 3:1 on the canvas, and in dark every hue loses 30 % of its chroma and sits in one lightness band, so dark is calmer than light. Switch the theme in the header to compare.",
+  from: "Source",
   contrast: { light: "Light", dark: "Dark" },
+  neutral: {
+    heading: "One series stays neutral",
+    lead: "A chart with one series draws it in the neutral data ink and keeps the accent for the answer: the bar or point the headline names. Colour starts at the second series.",
+  },
   inputs: {
-    heading: "Pick an input border",
-    lead: "The same form with three borders. Today's is ink at 52 % in light; the softer two sit closer to the hairline and let the focus ring carry the active field.",
+    heading: "Input border",
+    lead: "Today's border beside the owner's pick, ink at 20 %. The token change ships from the factory; this card only previews it.",
   },
 } as const;
