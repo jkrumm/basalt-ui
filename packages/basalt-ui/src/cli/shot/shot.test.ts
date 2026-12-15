@@ -27,6 +27,7 @@ import {
   unionClip,
   walkPageInPage,
   withParam,
+  pageSize,
 } from './capture'
 import type { CaptureInput } from './capture'
 import {
@@ -205,6 +206,7 @@ const evaluating =
   ) =>
   (e: unknown, _arg?: unknown): Promise<unknown> => {
     if (e === readFactsInPage) return Promise.resolve().then(read)
+    if (e === pageSize) return Promise.resolve({ width: 0, height: 0 })
     if (typeof e === 'function')
       return Promise.resolve().then(() => (e.name === 'readScaleInPage' ? scale() : undefined))
     return Promise.resolve().then(() => other(e))
@@ -298,6 +300,8 @@ describe('withBrowser launch flags', () => {
     await withBrowser(pw, () => Promise.resolve())
     expect(args[0]?.join(' ')).toContain('--blink-settings=primaryHoverType=2')
     expect(args[0]?.join(' ')).toContain('primaryPointerType=4')
+    await withBrowser(pw, () => Promise.resolve(), { args: ['--extra'] })
+    expect(args[1]).toEqual([...(args[0] ?? []), '--extra'])
   })
 })
 
