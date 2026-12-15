@@ -2,6 +2,8 @@ title: "A measured verdict on Vitest Browser Mode and Playwright's component gal
 kind: chore
 repo: basalt-ui
 prio: -10
+issue: 7188
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-14: "There are way more modern end-to-end tests and play-by-play tests or other competitors achieving way higher and more efficient and faster frontend tests that we may want to use." Today the browser tier is 217 files, `packages/basalt-ui/tests/layout/*.layout.test.ts`, run by `bun --config=./packages/basalt-ui/tests/layout/bunfig.toml test --timeout 60000 .layout.test.ts` (`package.json:27`); the whole suite takes 18 to 53 minutes (`Makefile:227`); one shared Chrome serves every file (`tests/layout/bunfig.toml:10-16` preloads harness/shared.ts); each file compiles its fixture CSS with the Tailwind CLI and bundles its fixture in memory (header of `ui-dialogs.layout.test.ts:9-13`).
