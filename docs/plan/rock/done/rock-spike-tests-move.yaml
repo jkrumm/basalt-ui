@@ -4,6 +4,8 @@ repo: basalt-ui
 prio: -10
 after:
   - rock-spike-tests
+issue: 7245
+outcome: done
 facts:
   why: |-
     rock-spike-tests ends with `Winner: <name>` or `Winner: none` in docs/research/test-runner-spike.md. The owner's rule (decision, 2026-12-14): the faster runner at equal coverage replaces the layout tier for the ten measured parts; with no winner nothing moves and the document says why.
