@@ -4,6 +4,8 @@ repo: basalt-ui
 prio: 50
 after: [rock-roof-move]
 needs: [rock-roof-move]
+issue: 7244
+outcome: done
 facts:
   why: |-
     Row rock-roof-move removes Starlight from the build. Its checks and notes stay behind: a palette audit of Starlight and Expressive Code variables, a CI step for it, an icon component written for Starlight's head, a scripted-pages list that still allows /docs/ to ship JavaScript, and two AGENTS.md files that tell the next agent docs are Starlight. This split of row rock-roof-move keeps that row under the file budget.
