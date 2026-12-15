@@ -1,7 +1,7 @@
 import { BarList, StatCard } from "basalt-ui/cards";
 import { Sparkline } from "basalt-ui/charts";
 import type { ReactElement } from "react";
-import { ACCOUNTS, MRR } from "../../components/hand/data";
+import { ACCOUNTS, MRR, RATES } from "../../components/hand/data";
 
 const top = ACCOUNTS.toSorted((a, b) => b.mrr - a.mrr).slice(0, 4);
 const totals = MRR.map((m) => ({ value: m.total }));
@@ -31,13 +31,13 @@ export function GuidedClean(): ReactElement {
         />
         <StatCard
           title="Net retention"
-          value="118%"
+          value={RATES.retention}
           status={{ tone: "good", label: "Above target" }}
           sub="target 110%"
         />
         <StatCard
           title="Churn"
-          value="1.9%"
+          value={RATES.churn}
           delta={{ value: "-0.4 pt", polarity: "up-bad" }}
           sub="of revenue, this month"
         />
