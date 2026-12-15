@@ -37,23 +37,17 @@
     {
       "id": "today",
       "name": "Today",
-      "note": "Ink at 52 % in light, 44 % in dark",
-      "light": 52,
-      "dark": 44
+      "note": "Ink at 52 % in light, 44 % in dark"
     },
     {
       "id": "soft",
       "name": "Soft",
-      "note": "Ink at 30 % in both schemes",
-      "light": 30,
-      "dark": 30
+      "note": "Ink at 30 % in both schemes"
     },
     {
       "id": "softer",
       "name": "Softer",
-      "note": "Ink at 20 % in both schemes: one step over the hairline",
-      "light": 20,
-      "dark": 20
+      "note": "Ink at 20 % in both schemes: one step over the hairline"
     }
   ],
   "canvas": {
