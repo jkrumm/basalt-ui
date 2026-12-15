@@ -11,11 +11,11 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
 - A node passed to a part is a named slot (`<Fragment slot="meta">`), never JSX inside an object
   prop: Astro hands that over as an Astro template and the build fails.
 - Keep every URL: the site is linked from npm, GitHub and search results.
-- `prefetch` stays off: Starlight would turn it on and put a module script on every page. Link prefetch is the speculation rules: `basaltAstro({ speculation: 'prefetch' })` writes the file, and `nginx.conf` sends the `Speculation-Rules` header on `location /`.
+- `prefetch` stays off: Astro's own prefetch puts a module script on every page. Link prefetch is the speculation rules: `basaltAstro({ speculation: 'prefetch' })` writes the file, and `nginx.conf` sends the `Speculation-Rules` header on `location /`.
 
 ## How it is wired
 
-- `astro.config.mjs`: `integrations: [react(), basaltAstro(), starlight(...)]`. `basaltAstro()` from
+- `astro.config.mjs`: `integrations: [react(), basaltAstro(), sitemap(...), mdx()]`. `basaltAstro()` from
   `basalt-ui/astro` adds `@tailwindcss/vite`, injects its generated `.basalt/sources.css` (`basalt-ui/static.css`
   and the `@source` lines of what the site's basalt imports reach) on every page, registers the three faces
   with the Astro Fonts API, inlines the scheme script and the parts' listeners in the head, and fails the
@@ -26,18 +26,14 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
 - `src/layouts/Layout.astro` is the one layout for non-docs pages: `<SiteHead>` and `<BasaltFonts />` in the head,
   `SiteHeader`, `SiteFooter`, `ThemeSwitch`. Links and every visible word live in `src/lib/site.ts`;
   a part takes its words as props, never from basalt.
-- `/docs/*` is Starlight (`src/content/docs/docs/`), themed by `basalt-ui/starlight.css` in
-  `customCss`. `src/components/starlight/` overrides `Head` (fonts, `HeadIcons`), `ThemeProvider` (basalt's scheme
-  script) and `ThemeSelect` (basalt's `ThemeSwitch`), so docs and site share one stored scheme.
-- Icons, theme color and the Dark Reader lock: `SiteHead` writes them for `Layout.astro` (paths in `ICONS`, `src/lib/site.ts`),
-  `src/components/HeadIcons.astro` for Starlight, whose pair comes from `src/lib/tokens.json` (`basalt-ui sync` writes it, never edit it).
+- `/docs/*` are the `docs` collection (`src/content/docs/docs/*.mdx`: `title`, `description`, `group`, `order`). `pages/docs/[...slug].astro` renders one in `SiteArticle` with `siteDocsNav` groups; `/docs` redirects.
 - `/guides/*` are the `guides` collection (`src/content.config.ts`: a glob over `src/guides/*.mdx`, front matter
   `title`, `description`, `date`, `order`). Adding a guide is adding one MDX file: `pages/guides/[...slug].astro` renders it
   in `SiteArticle` with `SiteNav` as the sidebar, the headings as the TOC, the reading time and the pager from the
   collection, and `siteMdxComponents(...)`, `Chart` and `DataTable` as its components. `/guides` lists them with
   `SitePostList`; `/changelog` is `SiteChangelog` over `src/lib/changelog.ts`, which reads the package's CHANGELOG.md.
   Raw Markdown is styled by element through `.basalt-prose`, and `<SiteCallout>`, `<Steps>` and `<Figure>` need no import.
-- `Layout.astro` writes the head with `SiteHead` (canonical, Open Graph; `SITE` as structured data on `/`; article and breadcrumb JSON-LD for a guide).
+- `Layout.astro` writes the head with `SiteHead` (canonical, Open Graph, icons, theme color; `SITE` as structured data on `/`; article and breadcrumb JSON-LD for a guide).
 - `/` is landing variant B, the guards (`src/components/landing-b/`), which the jury of `docs/landing/round-1.md` picked and round two
   (`docs/landing/round-2.md`) reworked on the shipped parts (`SiteSplit` with a `media` slot, `SiteSection`, `SiteCodeBlock` `action`): no island, so it is held
   at zero module JavaScript; its words and build-time data are `words.ts` and `data.ts` there. A bento picture is a CSS crop of a 2x capture (the image's own width and
@@ -68,6 +64,4 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   ship none (stat cards, a static table, tabs, a note), each marked `ModeTag` static, enhanced or island. Every
   guide is held at a layout shift of 0 (`guideCls`): a `Chart` waits behind its own card loading, never a box.
 - `/articles/*` are the `articles` collection (a glob over `src/articles/*.mdx`, front matter `title`, `description`, `date`, optional `updated`, `featured`, `tags`): `pages/articles/[...slug].astro` renders it in `SiteArticle` with the breadcrumb, the author's page, both dates and three related entries (other articles, then guides); `/articles` lists them as cards, featured first, with each page's share image as its cover; `/articles/rss.xml` is the feed (`@astrojs/rss`); `astro.config.mjs` gives the list and each article a sitemap `lastmod` from `updated`, else `date`. `what-a-static-page-costs` reads `docs/v3/verdicts/astro-matrix.json` through `src/lib/matrix.ts` (the Dockerfile copies the file); `scripts/articles.test.ts` runs every `jq` command of that article. Its page is in `SCRIPTED`, its islands count toward `mdxIslandsGzip` and its layout shift is held at 0 like a guide's.
-- A fence in a guide or an article is highlighted by Starlight's expressive-code, whose copy-button module script
-  `plugins/guide-static-code.mjs` removes from `src/guides/` and `src/articles/` pages (the site's `SiteCodeBlock` button stays);
-  the docs keep it. The integration must follow `starlight()` in `integrations`.
+- A fence in any MDX page is highlighted at build time by `basaltShiki` and drawn by `SiteCodeBlock`.

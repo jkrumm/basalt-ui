@@ -7,7 +7,7 @@ works here, so a shortcut taken on this site becomes theirs. Root `AGENTS.md` ho
 
 ## How it is wired
 
-The Astro integration, the layout, the Starlight overrides, the guides and the landing blocks are wired in
+The Astro integration, the layout, the docs route, the guides and the landing blocks are wired in
 `src/AGENTS.md` (section How it is wired): read it before changing `astro.config.mjs`, a layout or a guide.
 
 ## Rules for a page
@@ -20,7 +20,6 @@ Before changing a page, component, island, layout or guide under `src/`, Read `s
 bun run build                                  # astro build, then the agent-skills index (needs packages/basalt-ui built first)
 bun run typecheck                              # astro check, also part of the root typecheck
 bun run measure -- --check [--browser]         # site-budgets.json: zero JS on static pages, island cost, CSS, LCP, CLS, and a layout shift of 0 on every guide
-bun scripts/docs-palette.ts                    # every Starlight / Expressive Code color variable in dist resolves to --basalt-*
 ```
 
 ## Proof objects
