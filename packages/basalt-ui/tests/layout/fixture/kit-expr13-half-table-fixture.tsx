@@ -1,7 +1,7 @@
 /**
  * Expression cycle 13 kit fixes, the DataTable half-width group: the windows table of n62 and the charges
  * table of n51, each in a DataPanel in a 750 px cell, two cells side by side on an 1800 px page. The
- * columns, the row count and the `bodySize` are the scenarios'. Entry of `kit-expr13-half-table.layout.test.ts`.
+ * columns, the row count and the `bodySize` are the scenarios'. Entry of `kit-expr13-half-table.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -130,7 +130,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

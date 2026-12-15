@@ -2,7 +2,7 @@
  * Expression cycle 16 kit fixes, end labels (`v3-expr-16-kit-fixes` 3, n79 `?fixture=surge`): a plan never drops an end
  * label. Eight lines converge on the plot's right edge at 390 and no height clears them all for some labels; a
  * chart named by `endLabels` has no legend, so a dropped label would leave its series unnamed. Every series
- * keeps its label, once. The browser half is `kit-expr16l-ends.layout.test.ts`.
+ * keeps its label, once. The browser half is `kit-expr16l-ends.browser.test.ts`.
  */
 import { describe, expect, test } from 'bun:test'
 import { endLabelPlan } from './labels'

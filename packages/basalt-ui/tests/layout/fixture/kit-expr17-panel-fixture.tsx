@@ -2,7 +2,7 @@
  * Expression cycle 17, a DataPanel whose table follows a chart's focus (`v3-expr-17-kit-fixes` 1 and 7, n82):
  * the table holds more rows than the body, so a focus on a late bar scrolls the table to its row. The panel
  * keeps its height through that scroll and shows whole rows. `data-testid` `k17-chart` boxes the chart and
- * `k17-panel` the panel. Entry of `kit-expr17-panel.layout.test.ts`.
+ * `k17-panel` the panel. Entry of `kit-expr17-panel.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -65,7 +65,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

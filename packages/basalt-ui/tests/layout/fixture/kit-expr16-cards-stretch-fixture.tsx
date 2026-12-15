@@ -2,7 +2,7 @@
  * Expression cycle 16 cards kit fixes, a short column (`v3-expr-16-kit-fixes` 5, n76 `?fixture=finished`): a
  * right-hand column of two cards (a BarList and a DataPanel) beside a taller card, and the BarList's stacked
  * parts (9d, n76 failures as slivers). `data-testid="k16-column"` frames the grid. Entry of
- * `kit-expr16-cards-stretch.layout.test.ts`.
+ * `kit-expr16-cards-stretch.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -74,7 +74,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

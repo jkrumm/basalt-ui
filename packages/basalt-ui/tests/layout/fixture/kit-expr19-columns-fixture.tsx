@@ -2,7 +2,7 @@
  * Expression cycle 19, a `phone: 'columns'` table with unit headers in a card (`v3-expr-19-kit-fixes` 6; n93 .9 and .5):
  * at 390 its three columns and their headers sit inside the card with no sideways scroll, and in a half-width card at
  * 1800 the empty and error frames keep the header row inside the card. `?phase=empty|error` draws the arm;
- * `data-testid` `k19-columns` boxes the panel. Entry of `kit-expr19-columns.layout.test.ts`.
+ * `data-testid` `k19-columns` boxes the panel. Entry of `kit-expr19-columns.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -81,7 +81,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

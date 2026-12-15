@@ -1,7 +1,7 @@
 /**
  * A `DataPanel` with a table in a grid row a taller neighbour stretches: a card whose form mounts after
  * its skeleton, beside 30 rows under `bodySize={{ rows: 13 }}`. `window.load` mounts the page afresh
- * and returns what React threw. Entry of `kit-expr19-fillloop.layout.test.ts`.
+ * and returns what React threw. Entry of `kit-expr19-fillloop.browser.test.ts`.
  */
 import { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
@@ -135,10 +135,8 @@ const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
 
 const host = window as unknown as {
-  basaltMountFixture: () => Promise<void>
   load: (load: Load) => Promise<string[]>
 }
-host.basaltMountFixture = async () => {}
 
 let unmount: (() => void) | undefined
 host.load = async ({ form, panelMs, formMs, fill }) => {

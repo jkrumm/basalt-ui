@@ -1,6 +1,6 @@
 /**
  * Expression cycle 16 (`v3-expr-16-kit-fixes` 1): the n77 round-0 deploy table as `phone: 'columns'` in a
- * `DataPanel` (`e16-columns`). Entry of `kit-expr16-table.layout.test.ts`.
+ * `DataPanel` (`e16-columns`). Entry of `kit-expr16-table.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -52,8 +52,6 @@ function Panel(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(
   <main className="flex flex-col gap-8 p-4 text-foreground">

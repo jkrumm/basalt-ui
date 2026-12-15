@@ -2,7 +2,7 @@
  * Expression cycle 16, the keys of a chart at 390 inside the shell's scroll region (`v3-expr-16-kit-fixes`
  * 7, n73, n78, n80): the n42 shape of `kit-expr14-focus-phone-fixture.tsx` in a box that scrolls itself
  * (`k16f-page`, as the shell's main does), with room between the chart and the phone list so the
- * list is below the fold. Entry of `kit-expr16f-keys.layout.test.ts`.
+ * list is below the fold. Entry of `kit-expr16f-keys.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -113,7 +113,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

@@ -2,7 +2,7 @@
  * Expression cycle 16 kit fixes, chart labels (`v3-expr-16-kit-fixes` 3 and 4): the charts of n64 (a stack total
  * beside a zone caption), n68 (a caption over the bars), n70 (a bar filling its slot under a limit), n72 (a dense
  * column of dots, a zone caption) and n76 (twenty-four hourly bars) as their scenarios build them. Read by
- * `kit-expr16l-labels.layout.test.ts`.
+ * `kit-expr16l-labels.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import { alpha, BASALT } from '../../../src/tokens'
@@ -268,8 +268,6 @@ function Probe() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(
   <main className="flex max-w-[1500px] min-w-0 flex-col gap-6 p-4 text-foreground">

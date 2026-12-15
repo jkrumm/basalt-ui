@@ -91,8 +91,6 @@ function Probe() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(
   <main className="flex max-w-[1100px] min-w-0 flex-col gap-6 p-4 text-foreground">

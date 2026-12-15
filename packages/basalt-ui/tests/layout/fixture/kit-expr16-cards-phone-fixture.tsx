@@ -1,7 +1,7 @@
 /**
  * Expression cycle 16 cards kit fixes, the phone card id (`v3-expr-16-kit-fixes` 10, n61): one DataTable with the
  * n61 columns (an identity title, a mono id as a card meta value) at 390 px, where the id rides on the card's
- * title line. `data-testid="k16-phone"` is the table. Entry of `kit-expr16-cards-phone.layout.test.ts`.
+ * title line. `data-testid="k16-phone"` is the table. Entry of `kit-expr16-cards-phone.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -50,7 +50,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

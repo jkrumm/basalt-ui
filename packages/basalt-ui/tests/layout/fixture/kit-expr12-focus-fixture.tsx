@@ -1,7 +1,7 @@
 /**
  * Expression cycle 12 kit fixes, the shared focus across a card gap: two DataPanels with a table
  * each share one chart focus, side by side with a 44 px gap at 1800 and stacked with a 32 px gap
- * at 390 (`x12-focus`). Entry of `kit-expr12-focus.layout.test.ts`.
+ * at 390 (`x12-focus`). Entry of `kit-expr12-focus.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -73,7 +73,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

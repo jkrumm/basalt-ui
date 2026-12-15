@@ -2,7 +2,7 @@
  * Expression cycle 15, a stretched card keeps its extra height below its content (`v3-expr-15-kit-fixes` 3,
  * n70 .15 and n71 .20): a DataPanel of nine ledger rows and a StatCard, each in a grid row beside a tall
  * neighbour. `data-testid="st-panel"` and `"st-stat"` frame the two cards. Entry of
- * `kit-expr15-stretch.layout.test.ts`.
+ * `kit-expr15-stretch.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -73,7 +73,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

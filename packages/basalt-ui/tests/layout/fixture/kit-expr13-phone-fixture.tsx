@@ -2,7 +2,7 @@
  * Expression cycle 13 kit fixes, the phone card and the header controls (`v3-expr-13-kit-fixes` 10): one
  * DataTable with the n61 columns (an identity title, a mono id as a card meta value, a text origin and a
  * number attempts) at 390 px. `data-testid="k13-phone"` is the table; `k13-scroll` the same in the
- * `phone: 'scroll'` arm. Entry of `kit-expr13-phone.layout.test.ts`.
+ * `phone: 'scroll'` arm. Entry of `kit-expr13-phone.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -74,7 +74,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

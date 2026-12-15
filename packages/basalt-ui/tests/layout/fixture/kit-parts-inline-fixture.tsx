@@ -4,7 +4,7 @@
  * kind that takes a `useChartFocus` has its focus built over that array. Bundled with the
  * production build and no compiler plugin, as a stock init'd app is. `window.fixtureProbe` counts every
  * component's renders and collects what React reports as an uncaught error. Entry of
- * `kit-parts-inline.layout.test.ts`.
+ * `kit-parts-inline.browser.test.ts`.
  */
 import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -221,8 +221,6 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container, {
   onUncaughtError: (error) => probe.errors.push(String(error)),

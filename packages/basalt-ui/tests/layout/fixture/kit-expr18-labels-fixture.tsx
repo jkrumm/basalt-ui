@@ -1,7 +1,7 @@
 /**
  * Expression cycle 18, chart labels (`v3-expr-18-kit-fixes` 7, 8 and 10): n91's two panes (daily spend bars that
  * print their values over a cache-hit line, one card, no page `y.gutter`) at `k18-panes`. Entry of
- * `kit-expr18-labels.layout.test.ts`.
+ * `kit-expr18-labels.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -89,7 +89,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

@@ -2,7 +2,7 @@
  * Expression cycle 13 kit fixes, the real-page shapes (`v3-expr-13-kit-fixes`): the charts of n57
  * (night zones), n58 (credit pools, round 0), n59 (six machines, a disk and a CPU chart) and n62 (wind
  * zones, a storm past the cap) as their scenarios build them: same series, zones, rules, naming and
- * custom marks, data of the same shape. Read by `kit-expr13-real.layout.test.ts`.
+ * custom marks, data of the same shape. Read by `kit-expr13-real.browser.test.ts`.
  */
 import { text } from '@tanstack/charts/text'
 import { createRoot } from 'react-dom/client'
@@ -412,8 +412,6 @@ function Probe() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(
   <main className="flex max-w-[1500px] min-w-0 flex-col gap-6 p-4 text-foreground">

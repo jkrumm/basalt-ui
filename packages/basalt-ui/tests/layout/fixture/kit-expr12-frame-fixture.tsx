@@ -1,6 +1,6 @@
 /**
  * Expression cycle 12 kit fixes, the frame group: a StatGroup in ready, loading and error, as n53
- * draws it (a figure, a sub line and a delta per cell). Entry of `kit-expr12-frame.layout.test.ts`.
+ * draws it (a figure, a sub line and a delta per cell). Entry of `kit-expr12-frame.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -81,7 +81,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

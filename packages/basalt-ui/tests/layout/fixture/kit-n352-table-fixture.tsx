@@ -1,7 +1,7 @@
 /**
  * A 352 px column (the card beside a poker table, Issue 5088): a table of a card, the names that
  * voted it and a meter, a nested table whose child row is a line of names, a row state that speaks
- * once, and the two lists that write a row of names. Entry of `kit-n352.layout.test.ts`.
+ * once, and the two lists that write a row of names. Entry of `kit-n352.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -130,7 +130,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

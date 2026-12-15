@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
 import type { Plugin } from 'vite'
+import { playgroundLingui } from '../../../../apps/playground/scripts/lingui-vite.ts'
 import { executablePath } from './chrome.ts'
 import { story } from './commands.ts'
 
@@ -49,8 +50,15 @@ const playgroundDist: Plugin = {
 // oxlint-disable-next-line import/no-default-export -- Vitest reads a config's default export
 export default defineConfig({
   root: import.meta.dirname,
-  plugins: [tailwindcss(), playgroundDist],
-  define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
+  // Lingui: the `kit-marks` and `kit-projects` stories bundle playground source.
+  plugins: [playgroundLingui(), tailwindcss(), playgroundDist],
+  // MARKS_FRAMES=<dir> makes `kit-marks` write its frames there.
+  define: {
+    'process.env': JSON.stringify({
+      NODE_ENV: 'production',
+      MARKS_FRAMES: process.env['MARKS_FRAMES'],
+    }),
+  },
   // Every fixture's dependencies before the first test, so a cold run never reloads mid-test.
   optimizeDeps: { entries: ['gallery.html', '*.browser.test.{ts,tsx}'] },
   test: {

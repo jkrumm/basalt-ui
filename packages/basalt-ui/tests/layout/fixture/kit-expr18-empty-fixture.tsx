@@ -1,7 +1,7 @@
 /**
  * Expression cycle 18, an empty `DataPanel` over a table (`v3-expr-18-kit-fixes` 4, n87): the table keeps
  * its columns across the panel and the cause stays in view. `data-testid` `k18-panel` boxes the panel; the
- * `?phase=error` query draws the failed arm instead. Entry of `kit-expr18-empty.layout.test.ts`.
+ * `?phase=error` query draws the failed arm instead. Entry of `kit-expr18-empty.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -59,7 +59,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

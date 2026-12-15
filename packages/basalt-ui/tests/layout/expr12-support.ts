@@ -1,7 +1,7 @@
 /**
  * The document of one expression cycle 12 kit-fix fixture: the shared Tailwind entry compiled into a
  * temp directory, the fixture bundled in memory, the table tier sheet inlined beside them. Used by
- * the `kit-expr12-*.layout.test.ts` files.
+ * `kit-expr14-chip`, `table-phone-list` and `table-entity-sub-wrap`.
  */
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

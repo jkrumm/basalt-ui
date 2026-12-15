@@ -5,6 +5,9 @@
  */
 import { afterEach, expect } from 'vitest'
 import { commands } from 'vitest/browser'
+import type { readScaleInPage } from '../../src/cli/shot/capture'
+import type { detectFindings as shotFindings } from '../../src/cli/shot/detect'
+import type { ShotMetrics } from '../../src/cli/shot/types'
 import { closeFrames, mountStory, openFrame } from './frame'
 import type { Viewport } from './shared'
 
@@ -36,6 +39,26 @@ function locator(steps: Step[]) {
     scrollIntoViewIfNeeded: () => call('locator', steps, 'scrollIntoViewIfNeeded'),
     innerText: () => call<string>('locator', steps, 'innerText'),
     click: () => call('locator', steps, 'click'),
+    hover: () => call('locator', steps, 'hover'),
+    count: () => call<number>('locator', steps, 'count'),
+    getAttribute: (name: string) =>
+      call<string | null>(
+        'locator',
+        steps,
+        'evaluate',
+        source((el: HTMLElement, attr: string) => el.getAttribute(attr)),
+        name,
+      ),
+    /** The box in the story's own viewport, the coordinates `mouse.move` takes. */
+    boundingBox: () =>
+      call<Box>(
+        'locator',
+        steps,
+        'evaluate',
+        source((el: HTMLElement) => el.getBoundingClientRect().toJSON()),
+      ),
+    evaluateAll: <R>(fn: (els: HTMLElement[]) => R | Promise<R>) =>
+      call<R>('locator', steps, 'evaluateAll', source(fn)),
     evaluate: <R, A = undefined>(fn: (el: HTMLElement, arg: A) => R | Promise<R>, arg?: A) =>
       call<R>('locator', steps, 'evaluate', source(fn), arg),
   }
@@ -71,6 +94,7 @@ const raw = {
     call<string>('inputValue', selector, options),
   addScriptTag: (options: { content: string }) => call('addScriptTag', options),
   waitForTimeout: (ms: number) => call('waitForTimeout', ms),
+  screenshot: (options: { path: string; fullPage?: boolean }) => call('screenshot', options),
   emulateMedia: (options: { reducedMotion: 'reduce' | 'no-preference' }) =>
     call('emulateMedia', options),
   keyboard: {
@@ -137,18 +161,26 @@ export type Box = {
 
 afterEach(closeFrames)
 
+/** `shot`'s token scale, read off the story's sheets. */
+export const readScale = () => call<ReturnType<typeof readScaleInPage>>('readScale')
+
+export const detectFindings = (metrics: ShotMetrics) =>
+  call<ReturnType<typeof shotFindings>>('detectFindings', metrics)
+
 /** A fresh document showing one gallery story, as `openFixture` gave a fresh page. */
 export async function openStory(
   id: string,
   viewport: Viewport,
   motion: 'reduce' | 'no-preference' = 'reduce',
   pointer: 'coarse' | 'fine' = 'coarse',
+  /** The query string the story reads, as a fixture document's URL carried it. */
+  search = '',
 ): Promise<LayoutPage> {
   closeFrames()
   await call('reset')
   const frame = await openFrame(viewport, '/gallery.html', pointer === 'coarse')
   await call('emulateMedia', { reducedMotion: motion })
-  await mountStory(frame, id)
+  await mountStory(frame, id, search ? { search } : undefined)
   frame.win.focus()
 
   const settle = (): Promise<void> =>

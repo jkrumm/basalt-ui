@@ -1,7 +1,7 @@
 /**
  * Expression cycle 14, a DataPanel body with fewer rows than its `rows` count (`v3-expr-14-kit-fixes` 7b, n57 and
  * n60): a short table in a six-row body beside a long one. `data-testid` `k14-short`, `k14-long` and `k14-full`
- * wrap the three panels. Entry of `kit-expr14-panel.layout.test.ts`.
+ * wrap the three panels. Entry of `kit-expr14-panel.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -63,7 +63,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

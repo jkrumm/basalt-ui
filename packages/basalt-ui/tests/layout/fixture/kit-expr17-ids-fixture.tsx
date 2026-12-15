@@ -1,7 +1,7 @@
 /**
  * Expression cycle 17, a mono id in a phone row (`v3-expr-17-kit-fixes` 8, n84 and n86): a `phone: 'columns'`
  * table whose identity column is a mono id with hyphens, in a DataPanel (`k17-ids`). Entry of
- * `kit-expr17-ids.layout.test.ts`.
+ * `kit-expr17-ids.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -85,8 +85,6 @@ function Panel(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(
   <main className="grid gap-4 p-4 text-foreground">

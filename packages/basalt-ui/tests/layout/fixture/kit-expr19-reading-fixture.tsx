@@ -1,6 +1,6 @@
 /**
  * Issue 3162, the DataTable reading look: a five-column table in a 1500 px container (`fill`), and a phone-width
- * table (390 px) with a meter and three number columns (`phone`). Entry of `kit-expr19-reading.layout.test.ts`.
+ * table (390 px) with a meter and three number columns (`phone`). Entry of `kit-expr19-reading.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -79,7 +79,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

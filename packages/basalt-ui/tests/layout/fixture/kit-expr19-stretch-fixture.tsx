@@ -1,7 +1,7 @@
 /**
  * Expression cycle 19, no blank band under a stretched card's painted content (`v3-expr-19-kit-fixes` 1, n98 .38,
  * probe n88, n90, n92, n70, n76): a ranked list and a table panel each sit beside a 380 px neighbour, so the grid row
- * stretches them. `data-testid` `k19-<card>` frames one. Entry of `kit-expr19-stretch.layout.test.ts`.
+ * stretches them. `data-testid` `k19-<card>` frames one. Entry of `kit-expr19-stretch.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -95,7 +95,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

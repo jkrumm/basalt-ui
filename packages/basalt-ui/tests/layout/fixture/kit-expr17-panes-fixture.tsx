@@ -5,7 +5,7 @@
  * rolling-total `Lines` pane weighted 3 over a daily `Bars` pane weighted 2 in a `tall` card, in n84's
  * two-of-three column; `k17-nav` is a price pane over a `RangeNavigator` pane that states no `weight`, `k17-bleed` the same
  * on a bleeding card.
- * Entry of `kit-expr17-panes.layout.test.ts`.
+ * Entry of `kit-expr17-panes.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -206,7 +206,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

@@ -1,7 +1,7 @@
 /**
  * Expression cycle 18, axis focus (`v3-expr-18-kit-fixes` 7, n89 .19, n88): a four-bar band chart with the n89
  * names, in a card, focused through `useChartFocus`. `data-testid` `k18-focus`. Entry of
- * `kit-expr18-focus.layout.test.ts`.
+ * `kit-expr18-focus.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -56,7 +56,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

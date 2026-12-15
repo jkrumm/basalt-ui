@@ -2,7 +2,7 @@
  * Expression cycle 13 kit fixes, the Heatmap annotations (`v3-expr-13-kit-fixes` 8): n57's grid in a
  * 390 px card with a keyboard- or pointer-focused cell, a "best" annotation on the top cell and one
  * moon state. The annotations are not held back for the focused cell, as the scenario does.
- * Entry of `kit-expr13-heatmap.layout.test.ts`.
+ * Entry of `kit-expr13-heatmap.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -66,7 +66,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

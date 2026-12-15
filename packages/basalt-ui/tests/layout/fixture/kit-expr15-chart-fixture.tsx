@@ -1,7 +1,7 @@
 /**
  * Expression cycle 15 kit fixes, chart behaviours (`v3-expr-15-kit-fixes` 6 to 9): a `ChartCard` legend on a
  * `Bars` chart with `highlight` (n73), the shape that looped the plot measure. Read by
- * `kit-expr15-chart.layout.test.ts`.
+ * `kit-expr15-chart.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import { alpha, BASALT } from '../../../src/tokens'
@@ -80,8 +80,6 @@ function Legend({ id, legend }: { id: string; legend: Entry[] }) {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container, {
   onUncaughtError: (error) => {

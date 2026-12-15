@@ -2,7 +2,7 @@
  * Expression cycle 13 kit fixes, the chart focus over a table: a row that holds no item dims with the
  * rest (`k13-dim`), and a held run reveals its first row in a fill table (`k13-run`). Buttons set the
  * focus, so the test drives the same handle a chart or a list does. Entry of
- * `kit-expr13-hold.layout.test.ts`.
+ * `kit-expr13-hold.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -105,7 +105,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)
