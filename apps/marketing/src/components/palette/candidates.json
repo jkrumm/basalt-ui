@@ -1,0 +1,63 @@
+{
+  "series": [
+    {
+      "id": "today",
+      "name": "Today",
+      "source": "basalt-ui 3.29, derived from the accent seed",
+      "note": "Every series clears 3:1 on both canvases, but the floor pulls the warm hues to brown and olive.",
+      "light": ["#4374a6", "#9a6632", "#3a7c74", "#7e397d", "#1c5b1f"],
+      "dark": ["#4374a6", "#9a6632", "#3a7c74", "#c57bc2", "#619e5c"]
+    },
+    {
+      "id": "blueprint",
+      "name": "Blueprint",
+      "source": "Blueprint.js core and extended colors: blue, turquoise, gold, indigo, rose; step 3 in light, step 4 in dark",
+      "note": "Clear and confident. Turquoise and gold fall under 3:1 on the light canvas.",
+      "light": ["#2d72d2", "#00a396", "#d1980b", "#7961db", "#db2c6f"],
+      "dark": ["#4c90f0", "#13c9ba", "#f0b726", "#9881f3", "#f5498b"]
+    },
+    {
+      "id": "tremor",
+      "name": "Tremor",
+      "source": "Tremor's chart colors: Tailwind blue, emerald, violet, amber and cyan at 500, the same in both schemes",
+      "note": "The familiar SaaS look. Three of five fall under 3:1 on the light canvas.",
+      "light": ["#3b82f6", "#10b981", "#8b5cf6", "#f59e0b", "#06b6d4"],
+      "dark": ["#3b82f6", "#10b981", "#8b5cf6", "#f59e0b", "#06b6d4"]
+    },
+    {
+      "id": "tuned",
+      "name": "Basalt, tuned",
+      "source": "Blueprint's hues, one step deeper where the light canvas needs it: blue, teal, amber, indigo, rose",
+      "note": "Saturated like Blueprint, and every series clears 3:1 on both canvases.",
+      "light": ["#2d72d2", "#00857a", "#b86e00", "#7961db", "#c22762"],
+      "dark": ["#4c90f0", "#13c9ba", "#f0b726", "#9881f3", "#f5498b"]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "today",
+      "name": "Today",
+      "note": "Ink at 52 % in light, 44 % in dark",
+      "light": 52,
+      "dark": 44
+    },
+    {
+      "id": "soft",
+      "name": "Soft",
+      "note": "Ink at 30 % in both schemes",
+      "light": 30,
+      "dark": 30
+    },
+    {
+      "id": "softer",
+      "name": "Softer",
+      "note": "Ink at 20 % in both schemes: one step over the hairline",
+      "light": 20,
+      "dark": 20
+    }
+  ],
+  "canvas": {
+    "light": "#efeff3",
+    "dark": "#27272a"
+  }
+}

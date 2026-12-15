@@ -1,0 +1,106 @@
+---
+// /lab/components (design session round 2, 2026-12-15): the component showcase that may replace /components. An
+// overview map, then a band per area: the area's name held beside a picture of it working and its parts, each with
+// the line that says when to reach for it. The parts come from the package (lib/parts.ts), never typed here.
+// Not indexed, outside the sitemap and the navigation.
+import { SiteWindow } from 'basalt-ui/static'
+import ProofShot from '../../components/ProofShot.astro'
+import css from '../../components/components-lab/showcase.css?raw'
+import { AREA_SHOT, AREA_TEXT, SHOWCASE } from '../../components/components-lab/words'
+import { PartsWall } from '../../islands/hand/PartsWall'
+import Layout from '../../layouts/Layout.astro'
+import { docHref, group } from '../../lib/areas'
+import { readParts } from '../../lib/parts'
+
+const areas = group(readParts())
+const total = areas.reduce((sum, area) => sum + area.components.length, 0)
+---
+
+<Layout title={SHOWCASE.title} description={SHOWCASE.description} noindex>
+  <style is:inline set:html={css}></style>
+  <div class="cl-page">
+    <header class="cl-frame cl-head">
+      <h1 class="text-hero @wide:text-masthead">{SHOWCASE.heading}</h1>
+      <p>{SHOWCASE.lead(total, areas.length)}</p>
+    </header>
+
+    <nav class="cl-frame" aria-label="Areas">
+      <ul class="cl-map scroll-stagger">
+        {areas.map((area) => {
+          const shot = AREA_SHOT[area.id]
+          return (
+            <li>
+              <a href={`#${area.id}`} class="cl-tile focus-ring">
+                {shot === undefined ? (
+                  <div class="cl-thumb cl-thumb-word" aria-hidden="true">{area.components.length}</div>
+                ) : (
+                  <div class="cl-thumb"><ProofShot id={shot} viewport="desktop" imageClassName="" /></div>
+                )}
+                <span class="cl-tile-name">{area.title}<span>{area.components.length || area.others.length}</span></span>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+
+    {areas.map((area) => {
+      const shot = AREA_SHOT[area.id]
+      const demo = area.demo === undefined ? undefined : `/demo${area.demo.route}`
+      return (
+        <section class="cl-area" id={area.id} aria-labelledby={`${area.id}-title`}>
+          <div class="cl-frame cl-area-grid">
+            <div class="cl-side">
+              <h2 id={`${area.id}-title`} class="text-title @wide:text-headline">{area.title}</h2>
+              <p>{AREA_TEXT[area.id]}</p>
+              <p class="text-sm tabular-nums">{SHOWCASE.count(area.components.length)}</p>
+              <div class="cl-links">
+                {demo !== undefined && (
+                  <a href={demo} class="focus-ring rounded-sm text-foreground underline underline-offset-4 hover:text-brand">{SHOWCASE.demo}</a>
+                )}
+                <a href={area.docs.href} class="focus-ring rounded-sm text-foreground underline underline-offset-4 hover:text-brand">{SHOWCASE.reference}</a>
+              </div>
+            </div>
+            <div class="cl-main">
+              {shot !== undefined && (
+                <SiteWindow className="reveal">
+                  <div class="cl-shot"><ProofShot id={shot} viewport="desktop" imageClassName="" /></div>
+                </SiteWindow>
+              )}
+              {area.id === 'base' && <PartsWall client:visible />}
+              {area.components.length > 0 && (
+                <ul class="cl-parts">
+                  {area.components.map((part) => (
+                    <li>
+                      <a href={docHref(part.doc)} class="cl-part focus-ring">
+                        <b>{part.name}</b>
+                        <span>{part.useWhen}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {area.others.length > 0 && (
+                <details>
+                  <summary class="focus-ring cursor-pointer rounded-chip text-sm text-muted-foreground hover:text-foreground">
+                    {SHOWCASE.helpers(area.others.length)}
+                  </summary>
+                  <ul class="cl-parts pt-3">
+                    {area.others.map((part) => (
+                      <li>
+                        <a href={docHref(part.doc)} class="cl-part focus-ring">
+                          <b>{part.name}</b>
+                          <span>{part.useWhen}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </div>
+          </div>
+        </section>
+      )
+    })}
+  </div>
+</Layout>

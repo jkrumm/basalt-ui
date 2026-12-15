@@ -3,13 +3,13 @@
 // Not indexed and outside the sitemap (astro.config.mjs) and the navigation. Its words are components/hand/words.ts,
 // its made-up company components/hand/data.ts, its stylesheet components/hand/hand.css (inlined here only).
 import { SiteWindow } from 'basalt-ui/static'
-import Guided from '../../components/hand/Guided.astro'
 import css from '../../components/hand/hand.css?raw'
 import { APPS, CHARTS, CLOSE, GUIDED, HEAD, HERO, PARTS, TABLE } from '../../components/hand/words'
 import PromptBar from '../../components/landing-a/PromptBar.astro'
 import ProofShot from '../../components/ProofShot.astro'
 import { Accounts } from '../../islands/hand/Accounts'
 import { ChartWall, ChartWallFallback } from '../../islands/hand/ChartWall'
+import { GuidedSession } from '../../islands/hand/GuidedSession'
 import { HeroApp } from '../../islands/hand/HeroApp'
 import { PartsWall } from '../../islands/hand/PartsWall'
 import Layout from '../../layouts/Layout.astro'
@@ -47,16 +47,12 @@ const MARK = '/hand/mark-128.webp'
     </section>
 
     <section class="hand-section" aria-labelledby="hand-guided">
-      <div class="hand-guided-track">
-        <div class="hand-guided-stick hand-frame">
-          <div class="hand-head">
-            <h2 id="hand-guided" class="text-title @wide:text-headline">{GUIDED.title}</h2>
-            <p>{GUIDED.text}</p>
-          </div>
-          <Guided />
-        </div>
-      </div>
       <div class="hand-frame">
+        <div class="hand-head">
+          <h2 id="hand-guided" class="text-title @wide:text-headline">{GUIDED.title}</h2>
+          <p>{GUIDED.text}</p>
+        </div>
+        <GuidedSession client:visible />
         <div class="hand-pillars scroll-stagger">
           {GUIDED.pillars.map((pillar) => (
             <div class="hand-pillar">
@@ -99,6 +95,9 @@ const MARK = '/hand/mark-128.webp'
           <p>{PARTS.text}</p>
         </div>
         <PartsWall client:visible />
+        <p class="hand-more">
+          <a href={PARTS.all.href} class="focus-ring rounded-sm text-foreground underline underline-offset-4 hover:text-brand">{PARTS.all.label}</a>
+        </p>
       </div>
     </section>
 

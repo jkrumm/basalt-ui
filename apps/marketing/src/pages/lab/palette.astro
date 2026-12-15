@@ -1,0 +1,85 @@
+---
+// /lab/palette (design session round 2, 2026-12-15): series palettes and input borders for the owner to pick.
+// Not indexed, outside the sitemap and the navigation. The candidates are data (components/palette/candidates.json),
+// the words components/palette/words.ts, the stylesheet components/palette/palette.css (inlined here only).
+import { createFormat } from 'basalt-ui'
+import candidates from '../../components/palette/candidates.json'
+import { contrast } from '../../components/palette/contrast'
+import css from '../../components/palette/palette.css?raw'
+import { PALETTE } from '../../components/palette/words'
+import { BorderForm } from '../../islands/palette/BorderForm'
+import { PaletteCharts, PaletteChartsFallback } from '../../islands/palette/PaletteCharts'
+import Layout from '../../layouts/Layout.astro'
+
+const f = createFormat({ locale: 'en' })
+const ratio = (value: number): string => `${f.number(value, { digits: 1 })}:1`
+---
+
+<Layout title={PALETTE.title} description={PALETTE.description} noindex>
+  <style is:inline set:html={css}></style>
+  <div class="pal-page">
+    <div class="pal-frame">
+      <header class="pal-head">
+        <h1 class="text-hero">{PALETTE.heading}</h1>
+        <p>{PALETTE.lead}</p>
+        <ul class="pal-jump">
+          {candidates.series.map((c) => (
+            <li><a href={`#${c.id}`} class="focus-ring flex rounded-ctrl bg-inset px-3 py-1.5 text-sm text-foreground hover:bg-accent">{c.name}</a></li>
+          ))}
+          <li><a href="#inputs" class="focus-ring flex rounded-ctrl bg-inset px-3 py-1.5 text-sm text-foreground hover:bg-accent">{PALETTE.inputs.heading}</a></li>
+        </ul>
+      </header>
+
+      {candidates.series.map((c) => (
+        <section class="pal-scope" id={c.id} aria-labelledby={`${c.id}-title`}>
+          <div class="pal-title">
+            <h2 id={`${c.id}-title`} class="text-title">{c.name}</h2>
+            <p>{c.note}</p>
+          </div>
+          <p class="text-sm text-muted-foreground">{c.source}</p>
+          <ol class="pal-swatches">
+            {c.light.map((light, n) => {
+              const dark = c.dark[n] ?? light
+              const onLight = contrast(light, candidates.canvas.light)
+              const onDark = contrast(dark, candidates.canvas.dark)
+              return (
+                <li class="pal-swatch">
+                  <div class="pal-chips" aria-hidden="true">
+                    <span class="pal-chip" style={`background:${candidates.canvas.light}`}><span class="pal-chip-dot" style={`background:${light}`}></span></span>
+                    <span class="pal-chip" style={`background:${candidates.canvas.dark}`}><span class="pal-chip-dot" style={`background:${dark}`}></span></span>
+                  </div>
+                  <span>{light} · {dark}</span>
+                  <span>
+                    {PALETTE.contrast.light} <span data-low={onLight < 3 ? '' : undefined}>{ratio(onLight)}</span>
+                    · {PALETTE.contrast.dark} <span data-low={onDark < 3 ? '' : undefined}>{ratio(onDark)}</span>
+                  </span>
+                </li>
+              )
+            })}
+          </ol>
+          <PaletteCharts client:only="react" colors={{ light: c.light, dark: c.dark }}>
+            <PaletteChartsFallback slot="fallback" />
+          </PaletteCharts>
+        </section>
+      ))}
+
+      <section class="pal-scope" id="inputs" aria-labelledby="inputs-title">
+        <div class="pal-title">
+          <h2 id="inputs-title" class="text-title">{PALETTE.inputs.heading}</h2>
+          <p>{PALETTE.inputs.lead}</p>
+        </div>
+        <div class="pal-inputs">
+          {candidates.inputs.map((input) => (
+            <div class="pal-input" data-id={input.id}>
+              <div class="flex flex-col gap-1">
+                <h3>{input.name}</h3>
+                <p>{input.note}</p>
+              </div>
+              <BorderForm client:visible />
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  </div>
+</Layout>
