@@ -23,7 +23,6 @@ import {
   verdictOf,
 } from './types'
 import type { Check, Ctx } from './types'
-import { isSiteManifest } from '../manifest'
 import type { Manifest, Profile } from '../manifest'
 
 const SOURCE = /\.[cm]?[jt]sx?$/
@@ -82,8 +81,22 @@ function siteFindings(ctx: Ctx, roots: readonly string[]): string[] {
     if (react === -1 || react > at) {
       return [`site: ${c.file} adds basaltAstro() before react() or without it; ${fix}`]
     }
-    return trackedSources(ctx, [c])
+    return [...seoFindings(c), ...trackedSources(ctx, [c])]
   })
+}
+
+/**
+ * A site's sitemap.xml and robots.txt are basalt's only with the deployed address, `@astrojs/sitemap` and
+ * `crawl` (`basaltAstro()` writes both from them): each one missing is a finding with its fix.
+ */
+function seoFindings(c: Source): string[] {
+  const out: string[] = []
+  if (!hasSiteUrl(c.text)) out.push(`site: ${c.file} sets no site: set the deployed URL`)
+  if (!/['"]@astrojs\/(?:sitemap|starlight)['"]/.test(c.text))
+    out.push(`site: ${c.file} adds no @astrojs/sitemap: install it, add sitemap()`)
+  if (!/\bcrawl\s*:/.test(c.text))
+    out.push(`site: ${c.file} sets no crawl: add crawl: {} to basaltAstro() for robots.txt`)
+  return out
 }
 
 const SHEET = 'node_modules/basalt-ui/dist/css/static.css'
@@ -422,22 +435,5 @@ const check12 = (name: string): Check => ({
     return verdictOf(findings, 'app wiring is complete')
   },
 })
-
-/**
- * An advisory line for a site whose Astro config sets no `site`: `SiteHead` writes no canonical URL
- * without it. Not a finding: the URL is the owner's, so a fresh `init` still passes doctor.
- */
-export function siteUrlNotice(ctx: Ctx): string | null {
-  const manifest = ctx.manifest
-  if (manifest === null || !isSiteManifest(manifest)) return null
-  const configs = astroConfigs(
-    ctx,
-    rootsOf(manifest).map(([root]) => root),
-  )
-  const bare = configs.find((c) => !hasSiteUrl(c.text))
-  return bare === undefined
-    ? null
-    : `${bare.file} sets no \`site\`: SiteHead writes no canonical URL; set it to the deployed URL`
-}
 
 export const appChecks: Check[] = [check12('app-wiring')]

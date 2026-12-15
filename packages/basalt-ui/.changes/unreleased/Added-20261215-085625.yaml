@@ -1,0 +1,5 @@
+kind: Added
+body: basaltAstro() writes /sitemap.xml, an index of the sitemap files, and doctor fails a site with no site URL, no @astrojs/sitemap or no crawl option
+time: 2026-12-15T08:56:25.554443+01:00
+custom:
+    Issues: "7271"
