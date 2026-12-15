@@ -99,8 +99,8 @@ function afterOthers(name: string, done: AstroBuildDoneHook): LastIntegration {
   }
 }
 
-const writeSitemapIndexCopy: AstroBuildDoneHook = ({ dir, logger }) => {
-  if (writeSitemapXml(fileURLToPath(dir))) logger.info('sitemap.xml: a copy of sitemap-index.xml')
+const copySitemapIndex: AstroBuildDoneHook = ({ dir }) => {
+  writeSitemapXml(fileURLToPath(dir))
 }
 
 /** The integration object Astro reads from `integrations`. */
@@ -336,7 +336,7 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
         injectScript('page-ssr', `import ${JSON.stringify(sheet)};`)
         // After every integration's build hook, so after @astrojs/sitemap wrote the index it copies.
         updateConfig({
-          integrations: [afterOthers('basalt-ui:sitemap-xml', writeSitemapIndexCopy)],
+          integrations: [afterOthers('basalt-ui:sitemap-xml', copySitemapIndex)],
         })
         injectScript('head-inline', headScript(options, perPage))
         addClientDirective({ name: 'interaction', entrypoint: INTERACTION_ENTRYPOINT })
