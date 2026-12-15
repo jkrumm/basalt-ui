@@ -101,11 +101,10 @@ describe('RadioGroup and Switch', () => {
 
         test('the page does not scroll sideways', async () => {
           const page = await open(viewport, pointer)
-          const { scrollWidth, innerWidth } = await page.raw.evaluate(() => ({
+          const { scrollWidth } = await page.raw.evaluate(() => ({
             scrollWidth: document.documentElement.scrollWidth,
-            innerWidth: window.innerWidth,
           }))
-          expect(scrollWidth).toBeLessThanOrEqual(innerWidth)
+          expect(scrollWidth).toBeLessThanOrEqual(page.viewport.width)
         })
 
         test('axe finds nothing serious or critical', async () => {

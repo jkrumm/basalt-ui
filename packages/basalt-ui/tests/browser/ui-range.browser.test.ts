@@ -168,11 +168,10 @@ describe('Slider and Segmented', () => {
 
         test('a long-label group and the sliders do not push the page sideways', async () => {
           const page = await open(viewport, pointer)
-          const { scrollWidth, innerWidth } = await page.raw.evaluate(() => ({
+          const { scrollWidth } = await page.raw.evaluate(() => ({
             scrollWidth: document.documentElement.scrollWidth,
-            innerWidth: window.innerWidth,
           }))
-          expect(scrollWidth).toBeLessThanOrEqual(innerWidth)
+          expect(scrollWidth).toBeLessThanOrEqual(page.viewport.width)
         })
 
         test('the slider reads 1,5 in de-DE and a range has two named thumbs', async () => {

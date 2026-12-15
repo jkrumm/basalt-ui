@@ -122,16 +122,14 @@ layout('site header menus', () => {
     const boxes = await page.raw.evaluate(() => {
       const t = document.querySelector('button[data-basalt-top]')?.getBoundingClientRect()
       const p = document.getElementById('basalt-site-menu-p1')?.getBoundingClientRect()
-      return t && p
-        ? { tl: t.left, tb: t.bottom, pl: p.left, pt: p.top, pr: p.right, vw: innerWidth }
-        : null
+      return t && p ? { tl: t.left, tb: t.bottom, pl: p.left, pt: p.top, pr: p.right } : null
     })
     expect(boxes).not.toBeNull()
     if (!boxes) return
     expect(Math.abs(boxes.pl - boxes.tl)).toBeLessThan(2)
     expect(boxes.pt).toBeGreaterThanOrEqual(boxes.tb)
     expect(boxes.pt - boxes.tb).toBeLessThan(16)
-    expect(boxes.pr).toBeLessThanOrEqual(boxes.vw)
+    expect(boxes.pr).toBeLessThanOrEqual(page.viewport.width)
     const tiles = await page.raw.$$eval('#basalt-site-menu-p1 a', (a) =>
       a.map((el) => el.getBoundingClientRect().width),
     )
@@ -303,9 +301,7 @@ layout('site header menus', () => {
     const box = await page.raw.evaluate(() => {
       const t = document.querySelector('button[data-basalt-top]')?.getBoundingClientRect()
       const p = document.getElementById('basalt-site-menu-p1')?.getBoundingClientRect()
-      return t && p
-        ? { tr: t.right, tb: t.bottom, pr: p.right, pl: p.left, pt: p.top, vw: innerWidth }
-        : null
+      return t && p ? { tr: t.right, tb: t.bottom, pr: p.right, pl: p.left, pt: p.top } : null
     })
     expect(box).not.toBeNull()
     if (!box) return

@@ -112,7 +112,6 @@ layout('toast viewport', () => {
             left: r.left,
             right: r.right,
             bottom: r.bottom,
-            innerWidth: window.innerWidth,
             innerHeight: window.innerHeight,
             scrollWidth: document.documentElement.scrollWidth,
           }
@@ -121,9 +120,9 @@ layout('toast viewport', () => {
         expect(info.live).toBe('polite')
         expect(info.label).toBe('Notifications')
         expect(info.left).toBeGreaterThanOrEqual(-0.5)
-        expect(info.right).toBeLessThanOrEqual(info.innerWidth + 0.5)
+        expect(info.right).toBeLessThanOrEqual(page.viewport.width + 0.5)
         expect(info.bottom).toBeLessThanOrEqual(info.innerHeight + 0.5)
-        expect(info.scrollWidth).toBeLessThanOrEqual(info.innerWidth)
+        expect(info.scrollWidth).toBeLessThanOrEqual(page.viewport.width)
       })
 
       test('an error mirrors into role=alert and no toast takes focus', async () => {

@@ -89,7 +89,12 @@ export type ScrollInfo = { readonly scrollHeight: number; readonly clientHeight:
  * MAIN instead of the document and the document reading alone would go quietly green.
  */
 export type HorizontalOverflow = {
-  readonly innerWidth: number
+  /**
+   * The width the page was opened at (or last resized to), never `window.innerWidth`: a touch page is
+   * `isMobile`, and a mobile viewport grows `innerWidth` to fit what overflows it, so a comparison
+   * against it cannot fail.
+   */
+  readonly viewportWidth: number
   readonly documentScrollWidth: number
   /** `null` when nothing declares `[data-basalt-scrollport]` — a shell-less tree. */
   readonly main: { readonly scrollWidth: number; readonly clientWidth: number } | null
@@ -600,34 +605,38 @@ async function openPage({
         return { scrollHeight: element.scrollHeight, clientHeight: element.clientHeight }
       }, selector),
     horizontalOverflow: () =>
-      page.evaluate<HorizontalOverflow, string>((mainSelector) => {
-        const innerWidth = window.innerWidth
-        const main = document.querySelector(mainSelector)
-        // The offender list is what turns "something is 71px too wide" into a fix. Zero-box
-        // elements are skipped: an `aria-hidden` measuring span is not the thing that widened
-        // the page, and listing it buries the one element that did.
-        const offenders: string[] = []
-        for (const element of document.querySelectorAll('*')) {
-          const rect = element.getBoundingClientRect()
-          if (rect.width === 0 || rect.height === 0) continue
-          if (rect.right <= innerWidth + 0.5) continue
-          const cls = String(element.className || '')
-            .split(/\s+/)
-            .filter(Boolean)
-            .slice(0, 2)
-          offenders.push(
-            `${element.tagName.toLowerCase()}${cls.map((c) => `.${c}`).join('')} ` +
-              `right=${rect.right.toFixed(1)} width=${rect.width.toFixed(1)}`,
-          )
-        }
-        return {
-          innerWidth,
-          documentScrollWidth: document.documentElement.scrollWidth,
-          main:
-            main === null ? null : { scrollWidth: main.scrollWidth, clientWidth: main.clientWidth },
-          offenders: offenders.slice(-8),
-        }
-      }, MAIN),
+      page.evaluate(
+        ([mainSelector, viewportWidth]): HorizontalOverflow => {
+          const main = document.querySelector(mainSelector)
+          // The offender list is what turns "something is 71px too wide" into a fix. Zero-box
+          // elements are skipped: an `aria-hidden` measuring span is not the thing that widened
+          // the page, and listing it buries the one element that did.
+          const offenders: string[] = []
+          for (const element of document.querySelectorAll('*')) {
+            const rect = element.getBoundingClientRect()
+            if (rect.width === 0 || rect.height === 0) continue
+            if (rect.right <= viewportWidth + 0.5) continue
+            const cls = String(element.className || '')
+              .split(/\s+/)
+              .filter(Boolean)
+              .slice(0, 2)
+            offenders.push(
+              `${element.tagName.toLowerCase()}${cls.map((c) => `.${c}`).join('')} ` +
+                `right=${rect.right.toFixed(1)} width=${rect.width.toFixed(1)}`,
+            )
+          }
+          return {
+            viewportWidth,
+            documentScrollWidth: document.documentElement.scrollWidth,
+            main:
+              main === null
+                ? null
+                : { scrollWidth: main.scrollWidth, clientWidth: main.clientWidth },
+            offenders: offenders.slice(-8),
+          }
+        },
+        [MAIN, page.viewportSize()?.width ?? viewport.width] as const,
+      ),
     census: () =>
       page.evaluate(
         (sels) => ({
@@ -964,9 +973,9 @@ export function expectNoHorizontalOverflow(
   viewport?: Viewport,
 ): void {
   const breaches = [
-    overflow.documentScrollWidth > overflow.innerWidth + 0.5
-      ? `document.scrollWidth = ${px(overflow.documentScrollWidth)} > innerWidth ` +
-        `${px(overflow.innerWidth)}`
+    overflow.documentScrollWidth > overflow.viewportWidth + 0.5
+      ? `document.scrollWidth = ${px(overflow.documentScrollWidth)} > viewport width ` +
+        `${px(overflow.viewportWidth)}`
       : '',
     overflow.main !== null && overflow.main.scrollWidth > overflow.main.clientWidth + 0.5
       ? `main.scrollWidth = ${px(overflow.main.scrollWidth)} > clientWidth ` +
@@ -976,7 +985,7 @@ export function expectNoHorizontalOverflow(
   if (breaches.length === 0) return
   fail(
     why,
-    'document.scrollWidth <= innerWidth AND main.scrollWidth <= main.clientWidth',
+    'document.scrollWidth <= viewport width AND main.scrollWidth <= main.clientWidth',
     `${breaches.join('; ')}\n  widest boxes: ${overflow.offenders.join('\n                ') || '(none)'}`,
     [],
     viewport,

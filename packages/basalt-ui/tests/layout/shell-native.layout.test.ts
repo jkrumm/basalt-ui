@@ -177,7 +177,7 @@ layout('command palette', () => {
         expect(row.right).toBeLessThanOrEqual(dialog.right + 1)
       }
       const overflow = await p.horizontalOverflow()
-      expect(overflow.documentScrollWidth).toBeLessThanOrEqual(overflow.innerWidth)
+      expect(overflow.documentScrollWidth).toBeLessThanOrEqual(overflow.viewportWidth)
     })
   }
 

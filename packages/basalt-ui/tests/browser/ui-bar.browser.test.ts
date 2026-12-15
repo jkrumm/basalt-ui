@@ -117,11 +117,10 @@ describe('Toolbar, Num and VirtualList', () => {
             scroll: bar.scrollWidth,
             client: bar.clientWidth,
             page: document.documentElement.scrollWidth,
-            inner: window.innerWidth,
           }
         })
         expect(info.scroll).toBeLessThanOrEqual(info.client)
-        expect(info.page).toBeLessThanOrEqual(info.inner)
+        expect(info.page).toBeLessThanOrEqual(page.viewport.width)
       })
 
       test('absent and non-finite figures print a muted dash; a finite one has tabular numerals', async () => {

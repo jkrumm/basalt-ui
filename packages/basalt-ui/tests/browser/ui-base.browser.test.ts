@@ -133,15 +133,14 @@ describe('ScrollArea, Separator, Skeleton, Spinner and Kbd', () => {
 
       test('the page does not scroll sideways and the wide scroller keeps its own overflow', async () => {
         const page = await open(viewport)
-        const { scrollWidth, innerWidth, wideScrolls } = await page.raw.evaluate(() => {
+        const { scrollWidth, wideScrolls } = await page.raw.evaluate(() => {
           const wide = document.querySelector<HTMLElement>('[data-testid="ui-scroll-wide"]')!
           return {
             scrollWidth: document.documentElement.scrollWidth,
-            innerWidth: window.innerWidth,
             wideScrolls: wide.scrollWidth > wide.clientWidth,
           }
         })
-        expect(scrollWidth).toBeLessThanOrEqual(innerWidth)
+        expect(scrollWidth).toBeLessThanOrEqual(page.viewport.width)
         expect(wideScrolls).toBe(true)
       })
 

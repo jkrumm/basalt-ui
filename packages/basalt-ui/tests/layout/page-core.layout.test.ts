@@ -175,7 +175,6 @@ layout('the aside, shell-less', () => {
           asideWidth: ar.width,
           mainRight: cr.right,
           barRight: bar.getBoundingClientRect().right,
-          viewport: window.innerWidth,
         }
       },
       { aside: slot('page-aside'), main: slot('page-main') },
@@ -183,7 +182,7 @@ layout('the aside, shell-less', () => {
     expect(m.asideWidth).toBeCloseTo(360, 0)
     expect(m.asideLeft).toBeGreaterThanOrEqual(m.mainRight - TOLERANCE)
     expect(m.barRight).toBeLessThanOrEqual(m.mainRight + TOLERANCE)
-    expect(m.asideLeft + m.asideWidth).toBeLessThanOrEqual(m.viewport + TOLERANCE)
+    expect(m.asideLeft + m.asideWidth).toBeLessThanOrEqual(page.viewport.width + TOLERANCE)
   })
 
   test('390: no column; a trigger opens the same content in a sheet', async () => {

@@ -283,10 +283,10 @@ layout('InfoHint', () => {
           await page.settle()
           const box = await page.raw.evaluate((sel) => {
             const r = document.querySelector<HTMLElement>(sel)!.getBoundingClientRect()
-            return { left: r.left, right: r.right, width: r.width, inner: window.innerWidth }
+            return { left: r.left, right: r.right, width: r.width }
           }, OPEN)
           expect(box.left).toBeGreaterThanOrEqual(0)
-          expect(box.right).toBeLessThanOrEqual(box.inner)
+          expect(box.right).toBeLessThanOrEqual(page.viewport.width)
           expect(box.width).toBeLessThanOrEqual(320)
         })
       }

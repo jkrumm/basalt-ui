@@ -80,11 +80,8 @@ describe('form parts', () => {
     describe(`${viewport.name} ${viewport.width}`, () => {
       test('nothing makes the page scroll sideways', async () => {
         const page = await open(viewport)
-        const [scroll, inner] = await page.raw.evaluate(() => [
-          document.documentElement.scrollWidth,
-          window.innerWidth,
-        ])
-        expect(scroll).toBeLessThanOrEqual(inner!)
+        const scroll = await page.raw.evaluate(() => document.documentElement.scrollWidth)
+        expect(scroll).toBeLessThanOrEqual(page.viewport.width)
       })
 
       for (const scheme of ['light', 'dark'] as const) {
@@ -143,7 +140,7 @@ describe('form parts', () => {
             colHeads: table.querySelectorAll('th[scope="col"]').length,
             rowHeads: table.querySelectorAll('th[scope="row"]').length,
             boxes: table.querySelectorAll('[role="checkbox"]').length,
-            frameFits: frame.getBoundingClientRect().right <= window.innerWidth + 0.5,
+            frameRight: frame.getBoundingClientRect().right,
             // Four roles and the toggles read whole at 390: no column hides behind a sideways scroll.
             noScroll: frame.scrollWidth <= frame.clientWidth + 1,
           }
@@ -151,7 +148,7 @@ describe('form parts', () => {
         expect(shape.colHeads).toBe(6)
         expect(shape.rowHeads).toBe(3)
         expect(shape.boxes).toBe(3 * 4 + 3 + 4)
-        expect(shape.frameFits).toBe(true)
+        expect(shape.frameRight).toBeLessThanOrEqual(page.viewport.width + 0.5)
         expect(shape.noScroll).toBe(true)
       })
 
@@ -247,12 +244,12 @@ describe('form parts', () => {
         ).toBe('none')
         await page.raw.click('[data-testid="swatch-menu"] button')
         await page.raw.waitForSelector('[role="radiogroup"][aria-label="Label color"]')
-        const inside = await page.raw.evaluate(() => {
+        const inside = await page.raw.evaluate((width) => {
           const r = document
             .querySelector('[role="radiogroup"][aria-label="Label color"]')!
             .getBoundingClientRect()
-          return r.left >= 0 && r.right <= window.innerWidth
-        })
+          return r.left >= 0 && r.right <= width
+        }, page.viewport.width)
         expect(inside).toBe(true)
       })
 

@@ -98,14 +98,14 @@ async function surfaceOf(p: LayoutPage) {
 const SEAM_TOLERANCE = 1
 
 async function overflowOf(p: LayoutPage) {
-  return p.raw.evaluate(() => {
+  return p.raw.evaluate((width) => {
     const main = document.querySelector('[data-slot="shell-main"]')
     return {
-      docX: document.documentElement.scrollWidth - window.innerWidth,
+      docX: document.documentElement.scrollWidth - width,
       docY: document.documentElement.scrollHeight - document.documentElement.clientHeight,
       mainX: main === null ? 0 : main.scrollWidth - main.clientWidth,
     }
-  })
+  }, p.viewport.width)
 }
 
 layout('AppShell frame — real layout', () => {

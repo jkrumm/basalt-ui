@@ -187,12 +187,11 @@ layout('Markdown region', () => {
             clientWidth: pre.clientWidth,
             overflowX: getComputedStyle(pre).overflowX,
             rootRight: root.getBoundingClientRect().right,
-            innerWidth: window.innerWidth,
           }
         })
         expect(box.scrollWidth).toBeGreaterThan(box.clientWidth)
         expect(box.overflowX).toBe('auto')
-        expect(box.rootRight).toBeLessThanOrEqual(box.innerWidth + 0.5)
+        expect(box.rootRight).toBeLessThanOrEqual(page.viewport.width + 0.5)
       })
 
       test('the table of contents is a rail from 1200 and a trigger below', async () => {
@@ -220,12 +219,11 @@ layout('Markdown region', () => {
             clientWidth: wrapper.clientWidth,
             wrapperRight: wrapper.getBoundingClientRect().right,
             svgRight: svg.getBoundingClientRect().right,
-            innerWidth: window.innerWidth,
           }
         })
         expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth)
         expect(box.svgRight).toBeLessThanOrEqual(box.wrapperRight + 0.5)
-        expect(box.wrapperRight).toBeLessThanOrEqual(box.innerWidth + 0.5)
+        expect(box.wrapperRight).toBeLessThanOrEqual(page.viewport.width + 0.5)
       })
 
       test('headings carry an anchor and the diagram renders', async () => {

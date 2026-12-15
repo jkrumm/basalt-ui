@@ -45,7 +45,7 @@ layout('the media-rail recipe holds its height in every phase', () => {
     test(`${viewport.name}: four phases, one height, whole cards`, async () => {
       const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
       await page.raw.waitForSelector('[data-rail="ready"] a')
-      const probe = await page.raw.evaluate(() => {
+      const probe = await page.raw.evaluate((screen) => {
         // oxlint-disable-next-line unicorn/consistent-function-scoping -- runs in the page
         const rail = (name: string): HTMLElement =>
           document.querySelector<HTMLElement>(`[data-rail="${name}"]`)!
@@ -73,11 +73,11 @@ layout('the media-rail recipe holds its height in every phase', () => {
             .getBoundingClientRect().height,
           ringRoom: Math.min(first.left - box.left, first.top - box.top, box.bottom - first.bottom),
           scrolls: scroller.scrollWidth > scroller.clientWidth + 1,
-          pageOverflows: document.documentElement.scrollWidth > window.innerWidth,
+          pageOverflows: document.documentElement.scrollWidth > screen,
           sizer: getComputedStyle(rail('empty').querySelector('[data-slot="scroll-area"]')!)
             .visibility,
         }
-      })
+      }, page.viewport.width)
 
       expect(probe.phases).toEqual(['loading', 'empty', 'error', 'ready'])
       for (const [name, height] of Object.entries(probe.heights)) {
