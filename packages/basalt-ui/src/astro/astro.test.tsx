@@ -239,6 +239,7 @@ describe('.basalt/sources.css', () => {
     )
     for (const dir of ['dist', 'node_modules/basalt-ui', '.astro'])
       writeFileSync(join(root, 'table', dir, 'out.js'), "import 'basalt-ui/ui/menu'\n")
+    symlinkSync(join(root, 'table/gone.tsx'), join(root, 'table/src/old.tsx'))
     expect(siteImports(join(root, 'site/src')).keys).toEqual(['charts', 'ui/control-group'])
   })
 
