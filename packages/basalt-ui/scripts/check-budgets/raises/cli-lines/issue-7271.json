@@ -1,5 +1,5 @@
 {
-  "by": 143,
+  "by": 163,
   "consumer": "Issue 7271: doctor check 12 reads a site's Astro config as data, not text (cli/doctor/astro-config.ts) and fails a site with no `site`, no @astrojs/sitemap or no `crawl`. Consumer: every basalt-ui site (basalt-ui.com, the free-planning-poker landing).",
   "repo": "basalt-ui"
 }

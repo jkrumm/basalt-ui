@@ -438,16 +438,28 @@ describe('check 12: site address, sitemap and crawl', () => {
     expect((await runCheck(makeTree('site'), 12)).status).toBe('pass')
   })
 
-  it('does not fail a crawl option it cannot read', async () => {
+  it('reads a crawl option held in a config constant', async () => {
     for (const args of ['opts', '{ ...opts }']) {
-      const source = SITE.replace('{ crawl: {} }', args).replace(
-        'export',
-        'const opts = {}\nexport',
-      )
-      expect((await runCheck(makeTree('site', { 'astro.config.mjs': source }), 12)).status).toBe(
-        'pass',
-      )
+      for (const [held, status] of [
+        ['{ crawl: {} }', 'pass'],
+        ['{}', 'fail'],
+      ] as const) {
+        const source = SITE.replace('{ crawl: {} }', args).replace(
+          'export',
+          `const opts = ${held}\nexport`,
+        )
+        expect((await runCheck(makeTree('site', { 'astro.config.mjs': source }), 12)).status).toBe(
+          status,
+        )
+      }
     }
+  })
+
+  it('fails a crawl option it cannot resolve to an object', async () => {
+    const source = SITE.replace('{ crawl: {} }', 'optionsFromElsewhere')
+    expect((await runCheck(makeTree('site', { 'astro.config.mjs': source }), 12)).status).toBe(
+      'fail',
+    )
   })
 
   it('reads an aliased import, a shorthand site and a nested options object', async () => {

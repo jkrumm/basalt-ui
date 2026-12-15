@@ -108,7 +108,7 @@ function seoFindings(c: Source): string[] {
   if (sitemap.length === 0)
     out.push(`site: ${c.file} adds no @astrojs/sitemap: install it, add sitemap()`)
   const basalt = named('basalt-ui/astro', 'basaltAstro')
-  if (!basalt.some((call) => setsOption(call.args, 'crawl')))
+  if (!basalt.some((call) => setsOption(call.args, 'crawl', config.objectOf)))
     out.push(`site: ${c.file} sets no crawl: add crawl: {} to basaltAstro() for robots.txt`)
   return out
 }
