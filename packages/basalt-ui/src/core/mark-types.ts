@@ -82,6 +82,11 @@ export type SparklineBase = {
    * line round the point.
    */
   axisLabels?: readonly [string, string, string]
+  /**
+   * `false` leaves out the tooltip a hover or a key step shows: the point's name over its value, as
+   * the chart kinds' tooltip does. A mark with a `focus` or read by a table cell has none.
+   */
+  tooltip?: false | undefined
   format?: (v: number) => string
   summary?: string
 }

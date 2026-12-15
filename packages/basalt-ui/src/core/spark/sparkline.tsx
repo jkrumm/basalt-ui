@@ -16,6 +16,7 @@ import {
   pool,
   readoutOf,
   summaryOf,
+  tipOf,
   toRows,
   useSparkFormat,
 } from './sparkline-shared'
@@ -69,7 +70,8 @@ const isFinite = (v: number | null): v is number => v !== null && Number.isFinit
 
 /**
  * A quiet inline trend: a neutral line, or an area that fades to nothing, with the now dot on the
- * last point. Hand SVG, no engine and no tooltip. Without `axisLabels` it is an image with a name and
+ * last point. Hand SVG, no engine. A hover (or the keys, with `axisLabels`) shows the point's name over its
+ * value in a tooltip, as the chart kinds do; `tooltip={false}` leaves it out. Without `axisLabels` it is an image with a name and
  * no tab stop; with them it is a chart host: the arrow keys, Home and End (or a pointer) move a readout
  * of the point's x and y (`18 · W41`: its `label`, else its day, else its place, `#8`) into the label
  * row's middle slot, a polite live region reads each step, the line dims round the point and a guide
@@ -206,6 +208,16 @@ export function SparklineView(
       width={width}
       axisLabels={axisLabels}
       rows={rows}
+      tooltip={props.tooltip}
+      tip={(row) => ({
+        title: tipOf(row, fmt, f).title,
+        value: reading(row, rows.indexOf(row!), (r, fm, ff) => tipOf(r, fm, ff).value),
+      })}
+      xOf={(index, plot) => {
+        const box = plot.getBoundingClientRect()
+        const share = rows.length <= 1 ? 1 : index / (rows.length - 1)
+        return box.left + DOT_RADIUS + share * Math.max(0, box.width - 2 * DOT_RADIUS)
+      }}
       readout={(row) => reading(row, rows.indexOf(row!), readoutOf)}
       announce={(row) => reading(row, rows.indexOf(row!), (r, fm, ff) => announceOf(r, fm, ff, t))}
       indexAt={(clientX, plot) => {

@@ -35,6 +35,7 @@ MiniBars(props: MiniBarsProps): ReactElement
   format?: (v: number) => string
   summary?: string
   height: number | "fill"
+  tooltip?: false  // `false` leaves out the tooltip a hover or a key step shows: the point's name over its value, as the chart kinds' tooltip does
   focus?: ListFocus<unknown>  // The one focus seam (`useChartFocus`) over the points: arrow keys and a pointer walk them and the page reads `focus.readout`
   width?: number
   cap?: number  // The highest value the plot scales to: a point above it is drawn on the top edge with the off-scale caret, so one outlier does not flatten the rest

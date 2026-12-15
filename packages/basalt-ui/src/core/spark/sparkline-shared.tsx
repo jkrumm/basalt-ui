@@ -16,6 +16,7 @@ import { mark } from '../messages/mark'
 import { plainMessages } from '../messages/use-messages'
 import type { Translate } from '../messages/use-messages'
 import { useText } from '../messages/use-text'
+import { SparkTip } from './spark-tip'
 
 /** The words a sparkline prints for a reader: its own and the shared ones. */
 export type SparkText = Translate<typeof mark>
@@ -219,6 +220,18 @@ export function announceOf(
   return name === null ? value : `${name}: ${value}`
 }
 
+/** A point's tooltip: its name over its value, a gap reading as an em dash. */
+export function tipOf(
+  row: Row | undefined,
+  format: (v: number) => string,
+  f: Format,
+): { title: string | null; value: string } {
+  const value =
+    row?.text ??
+    (row !== undefined && finite(row.v) ? printed({ ...row, v: row.v }, format) : NON_FINITE)
+  return { title: pointName(row, f), value }
+}
+
 /** The sentence every chart carries: min, max and last. */
 export function summaryOf(
   rows: readonly Row[],
@@ -252,6 +265,12 @@ export type SparkFrameProps = {
   announce: (row: Row | undefined) => string
   /** The row under a pointer, from its x and the plot element. */
   indexAt: (clientX: number, plot: HTMLElement) => number
+  /** The client x of a row on the plot: where its tooltip points. */
+  xOf: (index: number, plot: HTMLElement) => number
+  /** What the tooltip says of a row. */
+  tip: (row: Row | undefined) => { title: string | null; value: string }
+  /** `false`: no tooltip. */
+  tooltip?: boolean | undefined
   /** The page's shared focus over the rows: it replaces the frame's own active row. */
   focus?: ListFocus<unknown> | undefined
   /** Walks without a label row, the reading handed out (a table cell's figure beside the mark). */
@@ -274,7 +293,8 @@ export type SparkFrameProps = {
 export function SparkFrame(props: SparkFrameProps): ReactElement {
   const { slot, ariaLabel, summary, height, width, axisLabels, rows, readout, announce, indexAt } =
     props
-  const { focus, onRead, tabStop } = props
+  const { focus, onRead, tabStop, xOf, tip } = props
+  const [plot, setPlot] = useState<HTMLElement | null>(null)
   const summaryId = useId()
   const chartRole = useText(mark)('mark.chartRole')
   const [own, setOwn] = useState<number | null>(null)
@@ -289,6 +309,9 @@ export function SparkFrame(props: SparkFrameProps): ReactElement {
   const active = focus === undefined ? own : shared !== null && shared <= last ? shared : null
   const interactive =
     (axisLabels !== undefined || focus !== undefined || onRead !== undefined) && rows.length > 0
+  // A page's focus or a table cell's own figure already says the reading; anything else tips.
+  const tipped = focus === undefined && onRead === undefined && props.tooltip !== false && last >= 0
+  const pointed = interactive || tipped
   const current = active ?? last
   const setActive = (next: number | null): void => {
     // Under a shared focus only the pointer arrives here: its keys are the mark target's.
@@ -317,6 +340,8 @@ export function SparkFrame(props: SparkFrameProps): ReactElement {
     setActive(Math.min(last, Math.max(0, step)))
   }
   const onPointer = (e: PointerEvent<HTMLElement>): void => {
+    // A touch on a mark that cannot answer is a press on what holds it (a card), not a reading.
+    if (!interactive && e.pointerType === 'touch') return
     setActive(indexAt(e.clientX, e.currentTarget))
   }
 
@@ -364,10 +389,11 @@ export function SparkFrame(props: SparkFrameProps): ReactElement {
         </span>
       )}
       <div
+        ref={setPlot}
         data-slot="spark-plot"
         aria-hidden="true"
         className="relative mx-0.75 min-h-0 flex-1"
-        {...(interactive
+        {...(pointed
           ? {
               onPointerMove: onPointer,
               onPointerDown: onPointer,
@@ -382,6 +408,9 @@ export function SparkFrame(props: SparkFrameProps): ReactElement {
       >
         {props.children(active, span)}
       </div>
+      {tipped && plot !== null && active !== null && rows[active] !== undefined && (
+        <SparkTip plot={plot} index={active} xOf={xOf} {...tip(rows[active])} />
+      )}
       {axisLabels === undefined ? null : (
         <div
           data-slot="spark-labels"

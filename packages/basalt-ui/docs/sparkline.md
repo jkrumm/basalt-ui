@@ -11,7 +11,8 @@ slots: [spark-band, spark-breach, spark-caret, spark-compare, spark-guide, spark
 # Sparkline
 
 A quiet inline trend: a neutral line, or an area that fades to nothing, with the now dot on the
-last point. Hand SVG, no engine and no tooltip. Without `axisLabels` it is an image with a name and
+last point. Hand SVG, no engine. A hover (or the keys, with `axisLabels`) shows the point's name over its
+value in a tooltip, as the chart kinds do; `tooltip={false}` leaves it out. Without `axisLabels` it is an image with a name and
 no tab stop; with them it is a chart host: the arrow keys, Home and End (or a pointer) move a readout
 of the point's x and y (`18 · W41`: its `label`, else its day, else its place, `#8`) into the label
 row's middle slot, a polite live region reads each step, the line dims round the point and a guide
@@ -37,6 +38,7 @@ Sparkline(props: SparklineProps): ReactElement
   focus?: ListFocus<unknown>  // The one focus seam (`useChartFocus`) over the points: arrow keys and a pointer walk them and the page reads `focus.readout`
   cap?: number  // The highest value the plot scales to: a point above it is drawn on the top edge with the off-scale caret, so one outlier does not flatten the rest
   axisLabels?: readonly [string, string, string]  // The label row (start, middle, end)
+  tooltip?: false  // `false` leaves out the tooltip a hover or a key step shows: the point's name over its value, as the chart kinds' tooltip does
   format?: (v: number) => string
   summary?: string
   sentence: string  // What the mark shows, in one sentence ("ROAS 4.3x against a 2.5x target")

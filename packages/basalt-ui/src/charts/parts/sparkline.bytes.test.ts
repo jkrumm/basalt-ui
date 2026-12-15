@@ -36,9 +36,10 @@ const S2 = { sparkline: 40_699, bar: 42_344 } as const
  * 2026-12-07 (Issue 5357): the mini bars stack a second series and take a caller's `max` (+~0.45 KB).
  * 2026-12-07 (Issue 5533): the now dot sits inside the plot, its line inset by the dot's radius and each dot placed by a calc() (+74 B sparkline, +99 B both).
  * 2026-12-14 (Issue 7078): the shared format core both load gains `bytes` and the compact `relative` (+~0.4 KB).
+ * 2026-12-16 (Issue 7365): the frame's tooltip (`spark-tip`): name over value in the top layer, on every hover (+~0.8 KB).
  */
-const MEASURED = { sparkline: 12720, miniBars: 12317, both: 14808 }
-const CEILING_KB = { sparkline: 13.5, miniBars: 13, both: 15.5 }
+const MEASURED = { sparkline: 13508, miniBars: 13066, both: 15637 }
+const CEILING_KB = { sparkline: 14.5, miniBars: 14, both: 16.5 }
 
 async function gzOf(entry: string): Promise<number> {
   const result = await build({
