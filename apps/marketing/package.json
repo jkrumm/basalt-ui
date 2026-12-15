@@ -19,6 +19,7 @@
     "@astrojs/react": "7.1.10",
     "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "3.7.4",
+    "@fontsource/bricolage-grotesque": "5.3.1",
     "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/charts": "1.5.0",
