@@ -1,20 +1,25 @@
-import { Menu as BaseMenu } from '@base-ui/react/menu'
+import {
+  Menu as SdkMenu,
+  MenuCheckboxItem as SdkMenuCheckboxItem,
+  MenuContent as SdkMenuContent,
+  MenuGroup as SdkMenuGroup,
+  MenuGroupLabel as SdkMenuGroupLabel,
+  MenuItem as SdkMenuItem,
+  MenuItemIndicator as SdkMenuItemIndicator,
+  MenuRadioGroup as SdkMenuRadioGroup,
+  MenuRadioItem as SdkMenuRadioItem,
+  MenuSeparator as SdkMenuSeparator,
+  MenuSub as SdkMenuSub,
+  MenuSubContent as SdkMenuSubContent,
+  MenuSubTrigger as SdkMenuSubTrigger,
+  MenuTrigger as SdkMenuTrigger,
+} from '@ui-sdk/react/menu'
 import { cva } from 'class-variance-authority'
-import { useState } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import { useId } from 'react'
+import type { ComponentProps, MouseEvent, ReactElement, ReactNode, RefObject } from 'react'
 import { cn } from '../core/cn'
 import { ControlScopeProvider } from '../core/control-scope'
-import { ListSheet } from './list-sheet'
-import {
-  OverlayProvider,
-  SHEET_LIST_CLASS,
-  SHEET_POSITIONER,
-  SHEET_POSITIONER_CLASS,
-  useOverlay,
-  useOverlayRoot,
-} from './overlay-presenter'
 import type { OverlayPresent } from './overlay-presenter'
-import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from '../core/popup-position'
 
 /**
  * The `MenuContent` cva table: the popup of a list of actions, at least 10 rem wide and never taller
@@ -37,7 +42,7 @@ export const menuContentVariants = cva(
  * menuItemVariants({ destructive: true })
  */
 export const menuItemVariants = cva(
-  'relative flex w-full items-center justify-start gap-2 rounded-chip px-2 py-1.5 text-sm outline-none select-none data-highlighted:bg-accent active:bg-accent data-popup-open:bg-accent data-disabled:pointer-events-none data-disabled:opacity-50 pointer-coarse:min-h-11',
+  'relative flex w-full items-center justify-start gap-2 rounded-chip px-2 py-1.5 text-sm outline-none select-none data-highlighted:bg-accent active:bg-accent data-popup-open:bg-accent data-open:bg-accent data-disabled:pointer-events-none data-disabled:opacity-50 pointer-coarse:min-h-11',
   {
     variants: {
       destructive: { true: 'text-bad data-highlighted:bg-bad-tint' },
@@ -54,8 +59,10 @@ export const menuParts = [
   'menu-checkbox-item',
   'menu-radio-group',
   'menu-radio-item',
-  'menu-sub',
   'menu-separator',
+  // UI SDK owns data-slot: its names for the parts basalt draws
+  'menu-group-label',
+  'menu-item-indicator',
 ] as const
 
 type Layout<P> = Omit<P, 'className'> & {
@@ -65,54 +72,71 @@ type Layout<P> = Omit<P, 'className'> & {
 
 /** Where the popup sits against its anchor. Collisions flip it; the popup never leaves the screen. */
 export type MenuPlacement = Pick<
-  BaseMenu.Positioner.Props,
+  ComponentProps<typeof SdkMenuContent>,
   'anchor' | 'side' | 'align' | 'sideOffset' | 'alignOffset'
 >
 
-export type MenuProps = BaseMenu.Root.Props & {
+export type MenuProps = Omit<ComponentProps<typeof SdkMenu>, 'presentation'> & {
   /**
    * How the list opens: `auto` is an action sheet from the bottom on a phone (compact width,
    * coarse pointer) and the anchored popup elsewhere; `popup` and `sheet` force one.
    */
   present?: OverlayPresent
 }
-export type MenuTriggerProps = Layout<BaseMenu.Trigger.Props>
-export type MenuContentProps = Layout<Omit<BaseMenu.Popup.Props, 'ref'>> &
-  MenuPlacement & {
-    /** Where the popup renders. Default `document.body`. */
-    container?: BaseMenu.Portal.Props['container']
+export type MenuTriggerProps = Layout<ComponentProps<typeof SdkMenuTrigger>>
+export type MenuContentProps = Layout<Omit<ComponentProps<typeof SdkMenuContent>, 'anchor'>> &
+  Omit<MenuPlacement, 'anchor'> & {
+    /** An element, a selector, a point, a virtual rect, or a ref to an element (Base UI's form). */
+    anchor?: MenuPlacement['anchor'] | RefObject<Element | null> | undefined
   }
-export type MenuItemProps = Layout<BaseMenu.Item.Props> & {
+export type MenuItemProps = Layout<
+  Omit<ComponentProps<typeof SdkMenuItem>, 'closeOnSelect' | 'disabled' | 'aria-busy'>
+> & {
+  disabled?: boolean | undefined
+  'aria-busy'?: boolean | 'true' | 'false' | undefined
   /** Deletes or cannot be undone: drawn in the destructive ink. */
   destructive?: boolean | undefined
+  /** Whether running the item closes the menu. Default true. */
+  closeOnClick?: boolean | undefined
+  /** Runs the item, by pointer or keyboard. */
+  onClick?: ((event: MouseEvent<HTMLElement>) => void) | undefined
 }
-export type MenuGroupProps = Layout<BaseMenu.Group.Props> & {
+export type MenuGroupProps = Layout<Omit<ComponentProps<typeof SdkMenuGroup>, 'children'>> & {
+  children?: ReactNode
   /** The group heading; it names the group for assistive tech. */
   label: ReactNode
 }
-export type MenuCheckboxItemProps = Layout<BaseMenu.CheckboxItem.Props>
-export type MenuRadioGroupProps = Layout<BaseMenu.RadioGroup.Props>
-export type MenuRadioItemProps = Layout<BaseMenu.RadioItem.Props>
-export type MenuSubProps = Layout<Omit<BaseMenu.SubmenuTrigger.Props, 'children' | 'label'>> &
+type CloseOnClick = {
+  /** Whether choosing the item closes the menu. */
+  closeOnClick?: boolean
+}
+export type MenuCheckboxItemProps = Layout<
+  Omit<ComponentProps<typeof SdkMenuCheckboxItem>, 'value' | 'closeOnSelect' | 'children'>
+> &
+  CloseOnClick & {
+    children?: ReactNode
+    /** Identifies the item in the menu's `onCheckedChange`. Default a generated id. */
+    value?: string
+  }
+export type MenuRadioGroupProps = Layout<ComponentProps<typeof SdkMenuRadioGroup>>
+export type MenuRadioItemProps = Layout<
+  Omit<ComponentProps<typeof SdkMenuRadioItem>, 'closeOnSelect' | 'children'>
+> &
+  CloseOnClick & { children?: ReactNode }
+export type MenuSubProps = Layout<Omit<ComponentProps<typeof SdkMenuSubTrigger>, 'children'>> &
   Pick<MenuPlacement, 'sideOffset' | 'alignOffset'> & {
     /** The row that opens the submenu. Also the typeahead text, so keep it short. */
     label: string
     /** The submenu's items. */
     children: ReactNode
   }
-export type MenuSeparatorProps = Layout<BaseMenu.Separator.Props>
+export type MenuSeparatorProps = Layout<ComponentProps<typeof SdkMenuSeparator>>
 
-/**
- * A menu with an `anchor` has no trigger to hand focus to its list, and Base UI focuses the popup
- * itself for a pointer open. Move focus onto the first enabled row once the popup is on screen, the
- * way a keyboard open does.
- */
-function focusFirstItem(popup: HTMLElement | null): void {
-  if (popup === null) return
-  requestAnimationFrame(() => {
-    popup.querySelector<HTMLElement>('[role^="menuitem"]:not([data-disabled])')?.focus()
-  })
-}
+/** UI SDK's name for each basalt presentation. */
+const PRESENTATION = { popup: 'popover', sheet: 'sheet', auto: 'auto' } as const
+
+/** UI SDK leaves the browser's popover colour on a menu's content: the panel takes the page's ink. */
+const TOP_LAYER = 'z-overlay text-foreground'
 
 function Glyph({ d, className }: { d: string; className?: string }): ReactElement {
   return (
@@ -129,10 +153,10 @@ function Glyph({ d, className }: { d: string; className?: string }): ReactElemen
 }
 
 /**
- * A list of actions on Base UI: Enter, Space or a click opens it, arrows and typeahead move,
- * Enter or a click runs an item, Escape closes it and gives focus back, and it is always portalled
- * above the page. Open state stays with the caller (`open`/`onOpenChange`) or the trigger. Works
- * with no provider.
+ * A list of actions on UI SDK: Enter, Space or a click opens it, arrows and typeahead move,
+ * Enter or a click runs an item, Escape closes it and gives focus back, and it opens in the top
+ * layer above the page. Open state stays with the caller (`open`/`onOpenChange`) or the trigger.
+ * Works with no provider.
  *
  * A pointer-anchored menu (a right click, a registry command) needs no trigger: control `open` and
  * pass `MenuContent anchor` an element or a virtual `{ getBoundingClientRect }`.
@@ -154,26 +178,8 @@ function Glyph({ d, className }: { d: string; className?: string }): ReactElemen
  *   </MenuContent>
  * </Menu>
  */
-export function Menu({
-  present,
-  open,
-  defaultOpen,
-  onOpenChange,
-  ...props
-}: MenuProps): ReactElement {
-  const presenter = useOverlayRoot<Parameters<NonNullable<BaseMenu.Root.Props['onOpenChange']>>[1]>(
-    {
-      present,
-      open,
-      defaultOpen,
-      onOpenChange,
-    },
-  )
-  return (
-    <OverlayProvider value={presenter.overlay}>
-      <BaseMenu.Root {...props} {...presenter.root} />
-    </OverlayProvider>
-  )
+export function Menu({ present = 'auto', ...props }: MenuProps): ReactElement {
+  return <SdkMenu {...props} presentation={PRESENTATION[present]} />
 }
 
 /**
@@ -184,81 +190,58 @@ export function Menu({
  */
 export function MenuTrigger({ className, ...props }: MenuTriggerProps): ReactElement {
   return (
-    <BaseMenu.Trigger {...props} data-slot="menu-trigger" className={cn('focus-ring', className)} />
+    <SdkMenuTrigger {...props} data-slot="menu-trigger" className={cn('focus-ring', className)} />
   )
 }
 
 /**
- * The popup, portalled and positioned by Base UI. `anchor` takes an element or a virtual rect when
- * the menu has no trigger, and then focus lands on the first item. `finalFocus` names where focus
- * goes when it closes (a ref, an element, or `false` to leave it); the default is the trigger, or
+ * The popup, in the top layer and positioned by UI SDK. `anchor` takes an element, a point or a
+ * virtual rect when the menu has no trigger. `finalFocus` names where focus goes when it closes
+ * (`"trigger"`, `"none"`, a selector, an element or a function); the default is the trigger, or
  * the element that held focus before.
  *
  * @example
  * <MenuContent anchor={{ getBoundingClientRect: () => rectAt(x, y) }}>...</MenuContent>
  */
+/**
+ * A menu with an `anchor` has no trigger to hand focus to its list, and UI SDK focuses the content
+ * itself. Move focus onto the first enabled row once the popup is on screen, the way a keyboard
+ * open does.
+ */
+function focusFirstItem(popup: HTMLElement | null): void {
+  if (popup === null) return
+  requestAnimationFrame(() => {
+    popup.querySelector<HTMLElement>('[role^="menuitem"]:not([data-disabled])')?.focus()
+  })
+}
+
+/** Base UI took a ref as an anchor; UI SDK takes anything with a rect. */
+function anchorFrom(anchor: MenuContentProps['anchor']): MenuPlacement['anchor'] {
+  if (anchor === null || anchor === undefined || typeof anchor === 'string') return anchor
+  if ('current' in anchor) {
+    return { getBoundingClientRect: () => anchor.current?.getBoundingClientRect() ?? new DOMRect() }
+  }
+  return anchor
+}
+
 export function MenuContent({
-  anchor,
-  side,
-  align,
   sideOffset = 4,
-  alignOffset,
-  container,
   className,
-  children,
+  anchor,
   ...props
 }: MenuContentProps): ReactElement {
-  const overlay = useOverlay()
-  // Base UI may name a menu by its trigger; the sheet around it then takes the same name
-  const [labelledBy, setLabelledBy] = useState<string | null>(null)
-  if (overlay?.sheet === true) {
-    const label = props['aria-label']
-    const name =
-      label !== undefined
-        ? { 'aria-label': label }
-        : labelledBy !== null
-          ? { 'aria-labelledby': labelledBy }
-          : undefined
-    return (
-      <ListSheet portal={BaseMenu.Portal} name={name}>
-        <BaseMenu.Positioner style={SHEET_POSITIONER} className={SHEET_POSITIONER_CLASS}>
-          <BaseMenu.Popup
-            {...props}
-            ref={(el: HTMLDivElement | null) => {
-              const id = el?.getAttribute('aria-labelledby')
-              if (id !== null && id !== undefined) setLabelledBy(id)
-            }}
-            data-slot="menu-content"
-            className={SHEET_LIST_CLASS}
-          >
-            {children}
-          </BaseMenu.Popup>
-        </BaseMenu.Positioner>
-      </ListSheet>
-    )
-  }
   return (
     <ControlScopeProvider value={null}>
-      <BaseMenu.Portal {...(container !== undefined && { container })}>
-        <BaseMenu.Positioner
-          {...(anchor !== undefined && { anchor })}
-          {...(side !== undefined && { side })}
-          {...(align !== undefined && { align })}
-          {...(alignOffset !== undefined && { alignOffset })}
-          {...POPUP_POSITIONER}
-          sideOffset={sideOffset}
-          className={POPUP_POSITIONER_CLASS}
-        >
-          <BaseMenu.Popup
-            {...props}
-            {...(anchor !== undefined && { ref: focusFirstItem })}
-            data-slot="menu-content"
-            className={cn(menuContentVariants(), className)}
-          >
-            {children}
-          </BaseMenu.Popup>
-        </BaseMenu.Positioner>
-      </BaseMenu.Portal>
+      <SdkMenuContent
+        {...(props as ComponentProps<typeof SdkMenuContent>)}
+        {...(anchor !== undefined && {
+          anchor: anchorFrom(anchor) as string | null,
+          ref: focusFirstItem,
+        })}
+        sideOffset={sideOffset}
+        data-slot="menu-content"
+        className={cn(TOP_LAYER, menuContentVariants(), className)}
+      />
     </ControlScopeProvider>
   )
 }
@@ -269,10 +252,27 @@ export function MenuContent({
  * @example
  * <MenuItem onClick={rename}>Rename</MenuItem>
  */
-export function MenuItem({ className, destructive, ...props }: MenuItemProps): ReactElement {
+export function MenuItem({
+  className,
+  destructive,
+  closeOnClick,
+  onClick,
+  onSelect,
+  disabled,
+  'aria-busy': busy,
+  ...props
+}: MenuItemProps): ReactElement {
   return (
-    <BaseMenu.Item
+    <SdkMenuItem
       {...props}
+      {...(disabled !== undefined && { disabled })}
+      {...(busy !== undefined && { 'aria-busy': busy })}
+      {...(closeOnClick !== undefined && { closeOnSelect: closeOnClick })}
+      {...(destructive === true && { destructive })}
+      onSelect={(event, details) => {
+        onClick?.(event as unknown as MouseEvent<HTMLElement>)
+        return onSelect?.(event, details)
+      }}
       data-slot="menu-item"
       className={cn(menuItemVariants({ destructive }), className)}
     />
@@ -287,12 +287,12 @@ export function MenuItem({ className, destructive, ...props }: MenuItemProps): R
  */
 export function MenuGroup({ className, label, children, ...props }: MenuGroupProps): ReactElement {
   return (
-    <BaseMenu.Group {...props} data-slot="menu-group" className={className}>
-      <BaseMenu.GroupLabel className="px-2 py-1.5 text-xs text-muted-foreground">
+    <SdkMenuGroup {...props} data-slot="menu-group" {...(className !== undefined && { className })}>
+      <SdkMenuGroupLabel className="px-2 py-1.5 text-xs text-muted-foreground">
         {label}
-      </BaseMenu.GroupLabel>
+      </SdkMenuGroupLabel>
       {children}
-    </BaseMenu.Group>
+    </SdkMenuGroup>
   )
 }
 
@@ -307,20 +307,23 @@ export function MenuCheckboxItem({
   className,
   children,
   closeOnClick = false,
+  value,
   ...props
 }: MenuCheckboxItemProps): ReactElement {
+  const id = useId()
   return (
-    <BaseMenu.CheckboxItem
+    <SdkMenuCheckboxItem
       {...props}
-      closeOnClick={closeOnClick}
+      value={value ?? id}
+      closeOnSelect={closeOnClick}
       data-slot="menu-checkbox-item"
       className={cn(menuItemVariants(), className)}
     >
       {children}
-      <BaseMenu.CheckboxItemIndicator className="ms-auto">
+      <SdkMenuItemIndicator className="ms-auto">
         <Glyph d="M3.5 8.5l3 3 6-7" />
-      </BaseMenu.CheckboxItemIndicator>
-    </BaseMenu.CheckboxItem>
+      </SdkMenuItemIndicator>
+    </SdkMenuCheckboxItem>
   )
 }
 
@@ -331,7 +334,13 @@ export function MenuCheckboxItem({
  * <MenuRadioGroup value={sort} onValueChange={setSort}><MenuRadioItem value="name">Name</MenuRadioItem></MenuRadioGroup>
  */
 export function MenuRadioGroup({ className, ...props }: MenuRadioGroupProps): ReactElement {
-  return <BaseMenu.RadioGroup {...props} data-slot="menu-radio-group" className={className} />
+  return (
+    <SdkMenuRadioGroup
+      {...props}
+      data-slot="menu-radio-group"
+      {...(className !== undefined && { className })}
+    />
+  )
 }
 
 /**
@@ -348,25 +357,25 @@ export function MenuRadioItem({
   ...props
 }: MenuRadioItemProps): ReactElement {
   return (
-    <BaseMenu.RadioItem
+    <SdkMenuRadioItem
       {...props}
-      closeOnClick={closeOnClick}
+      closeOnSelect={closeOnClick}
       data-slot="menu-radio-item"
       className={cn(menuItemVariants(), className)}
     >
       {children}
-      <BaseMenu.RadioItemIndicator className="ms-auto">
+      <SdkMenuItemIndicator className="ms-auto">
         <svg viewBox="0 0 16 16" className="size-icon" fill="currentColor" aria-hidden="true">
           <circle cx="8" cy="8" r="2.5" />
         </svg>
-      </BaseMenu.RadioItemIndicator>
-    </BaseMenu.RadioItem>
+      </SdkMenuItemIndicator>
+    </SdkMenuRadioItem>
   )
 }
 
 /**
  * A nested menu: the row (`label`) opens a submenu of its `children` to the side on hover, click or
- * the arrow key. The submenu is portalled and stacks above its parent.
+ * the arrow key. The submenu opens in the top layer above its parent.
  *
  * @example
  * <MenuSub label="Move to"><MenuItem>Inbox</MenuItem><MenuItem>Archive</MenuItem></MenuSub>
@@ -379,50 +388,25 @@ export function MenuSub({
   className,
   ...props
 }: MenuSubProps): ReactElement {
-  const parent = useOverlay()
-  // a submenu of an action sheet is a second sheet over it; of a popup, a popup beside it
-  const presenter = useOverlayRoot<Parameters<NonNullable<BaseMenu.Root.Props['onOpenChange']>>[1]>(
-    {
-      present: parent?.sheet === true ? 'sheet' : 'popup',
-    },
-  )
-  const sheet = presenter.overlay.sheet
   return (
-    <OverlayProvider value={presenter.overlay}>
-      <BaseMenu.SubmenuRoot {...presenter.root}>
-        <BaseMenu.SubmenuTrigger
-          {...props}
-          label={label}
-          data-slot="menu-sub"
-          className={cn(menuItemVariants(), className)}
-        >
-          {label}
-          <Glyph d="M6 4l4 4-4 4" className="ms-auto text-muted-foreground" />
-        </BaseMenu.SubmenuTrigger>
-        {sheet ? (
-          <ListSheet name={{ 'aria-label': label }} portal={BaseMenu.Portal}>
-            <BaseMenu.Positioner style={SHEET_POSITIONER} className={SHEET_POSITIONER_CLASS}>
-              <BaseMenu.Popup data-slot="menu-content" className={SHEET_LIST_CLASS}>
-                {children}
-              </BaseMenu.Popup>
-            </BaseMenu.Positioner>
-          </ListSheet>
-        ) : (
-          <BaseMenu.Portal>
-            <BaseMenu.Positioner
-              {...POPUP_POSITIONER}
-              {...(sideOffset !== undefined && { sideOffset })}
-              alignOffset={alignOffset}
-              className={POPUP_POSITIONER_CLASS}
-            >
-              <BaseMenu.Popup data-slot="menu-content" className={menuContentVariants()}>
-                {children}
-              </BaseMenu.Popup>
-            </BaseMenu.Positioner>
-          </BaseMenu.Portal>
-        )}
-      </BaseMenu.SubmenuRoot>
-    </OverlayProvider>
+    <SdkMenuSub>
+      <SdkMenuSubTrigger
+        {...props}
+        data-slot="menu-sub"
+        className={cn(menuItemVariants(), className)}
+      >
+        {label}
+        <Glyph d="M6 4l4 4-4 4" className="ms-auto text-muted-foreground" />
+      </SdkMenuSubTrigger>
+      <SdkMenuSubContent
+        {...(sideOffset !== undefined && { sideOffset })}
+        alignOffset={alignOffset}
+        data-slot="menu-content"
+        className={cn(TOP_LAYER, menuContentVariants())}
+      >
+        {children}
+      </SdkMenuSubContent>
+    </SdkMenuSub>
   )
 }
 
@@ -434,7 +418,7 @@ export function MenuSub({
  */
 export function MenuSeparator({ className, ...props }: MenuSeparatorProps): ReactElement {
   return (
-    <BaseMenu.Separator
+    <SdkMenuSeparator
       {...props}
       data-slot="menu-separator"
       className={cn('-mx-1 my-1 h-px bg-border', className)}

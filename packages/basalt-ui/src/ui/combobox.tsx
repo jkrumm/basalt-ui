@@ -1,30 +1,49 @@
-import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'
-import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
+import {
+  Autocomplete as SdkAutocomplete,
+  AutocompleteContent as SdkAutocompleteContent,
+  AutocompleteEmpty as SdkAutocompleteEmpty,
+  AutocompleteInput as SdkAutocompleteInput,
+  AutocompleteItem as SdkAutocompleteItem,
+  AutocompleteList as SdkAutocompleteList,
+} from '@ui-sdk/react/autocomplete'
+import {
+  Combobox as SdkCombobox,
+  ComboboxChip as SdkComboboxChip,
+  ComboboxChipRemove as SdkComboboxChipRemove,
+  ComboboxChips as SdkComboboxChips,
+  ComboboxContent as SdkComboboxContent,
+  ComboboxEmpty as SdkComboboxEmpty,
+  ComboboxGroup as SdkComboboxGroup,
+  ComboboxGroupLabel as SdkComboboxGroupLabel,
+  ComboboxInput as SdkComboboxInput,
+  ComboboxItem as SdkComboboxItem,
+  ComboboxItemIndicator as SdkComboboxItemIndicator,
+  ComboboxList as SdkComboboxList,
+  ComboboxValue as SdkComboboxValue,
+} from '@ui-sdk/react/combobox'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
-import { createContext, useCallback, useContext, useRef, useState } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import { createContext, useContext, useMemo, useRef, useState } from 'react'
+import type { ComponentProps, ReactElement, ReactNode, RefObject } from 'react'
 import { cn } from '../core/cn'
-import { scopeClass, useControlScope } from '../core/control-scope'
+import { ControlScopeProvider, scopeClass, useControlScope } from '../core/control-scope'
 import { select } from '../core/messages/select'
 import { useLocale } from '../core/use-locale'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
-import { OptionListBody, useListRoot } from '../core/list/engine'
-import { AnchorContext, PopupFrame, useDismissRef } from '../core/list/popup'
-import { CheckMark, CreateRowText } from '../core/list/option-row'
-import { ListSheet } from './list-sheet'
+import { useOptionList, windowed } from '../core/list/engine'
 import {
-  OverlayProvider,
-  SHEET_LIST_CLASS,
-  SHEET_POSITIONER,
-  SHEET_POSITIONER_CLASS,
-  useOverlay,
-  useOverlayRoot,
-} from './overlay-presenter'
+  CheckMark,
+  CreateRowText,
+  ListStatusRow,
+  OptionRowBody,
+  groupLabelVariants,
+  optionRowVariants,
+} from '../core/list/option-row'
 import type { OverlayPresent } from './overlay-presenter'
 import type { ListVirtual } from '../core/list/engine'
-import type { ListOption, ListSource } from '../core/list/options'
+import { CREATE_ROW, flatOptions, optionText } from '../core/list/options'
+import type { ListOption, ListRow, ListSource } from '../core/list/options'
 import { defaultRank } from '../core/list/rank'
 import type { RankFn } from '../core/list/rank'
 
@@ -203,43 +222,138 @@ type Layout = {
   className?: string
 }
 
+/** UI SDK's name for each basalt presentation. */
+const PRESENTATION = { popup: 'popover', sheet: 'sheet', auto: 'auto' } as const
+
+/** UI SDK leaves the browser's popover box on a combobox's content: margin and ink come off it. */
+const TOP_LAYER = 'z-overlay m-0 text-foreground'
+
+/** The row a creatable combobox appends to its items for the typed text; never a selected value. */
+const CREATE_ITEM = Object.freeze({ create: true })
+/** The string identity UI SDK keys the create row by. */
+const CREATE_KEY = '\u0000basalt-create'
+
+/**
+ * What the root hands its parts: the box the popup anchors to, the items that match the typed text
+ * (the parts form filters here, since UI SDK sees only the rendered items) and the create text.
+ */
+type ComboState = {
+  anchor: RefObject<HTMLDivElement | null>
+  items: readonly unknown[] | undefined
+  matches: (item: unknown) => boolean
+  createText: string | undefined
+  label: (value: unknown) => string
+}
+
+const ComboContext = createContext<ComboState | null>(null)
+
+/** A rect source for UI SDK's `anchor`: the whole field box, read on every check. */
+function anchorOf(ref: RefObject<HTMLElement | null>): { getBoundingClientRect(): DOMRect } {
+  return {
+    getBoundingClientRect: () => ref.current?.getBoundingClientRect() ?? new DOMRect(),
+  }
+}
+
 function Field({
   slot,
   table,
   className,
+  anchor,
   children,
 }: {
   slot: string
   table: string
   className: string | undefined
+  anchor: RefObject<HTMLDivElement | null>
   children: ReactNode
 }): ReactElement {
-  const dismiss = useDismissRef()
   const scope = useControlScope()
-  const anchor = useRef<HTMLDivElement | null>(null)
-  const ref = useCallback(
-    (node: HTMLDivElement | null) => {
-      anchor.current = node
-      return dismiss(node)
-    },
-    [dismiss],
-  )
   return (
-    <div data-slot={slot} className={cn(table, scopeClass(scope), className)} ref={ref}>
-      <AnchorContext value={anchor}>{children}</AnchorContext>
+    <div data-slot={slot} className={cn(table, scopeClass(scope), className)} ref={anchor}>
+      {children}
     </div>
   )
 }
 
+function labelOf(item: unknown, toLabel: ((item: never) => string) | undefined): string {
+  if (item === null || item === undefined) return ''
+  if (toLabel !== undefined) return toLabel(item as never)
+  if (typeof item === 'object' && 'label' in item) return String(item.label)
+  return String(item)
+}
+
+function valueOf(item: unknown, toValue: ((item: never) => string) | undefined): string {
+  if (item === CREATE_ITEM || item === CREATE_ROW) return CREATE_KEY
+  if (toValue !== undefined) return toValue(item as never)
+  if (typeof item === 'object' && item !== null) {
+    if ('value' in item) return String(item.value)
+    if ('id' in item) return String(item.id)
+  }
+  return String(item)
+}
+
+/**
+ * True when `items` is a flat list. A list whose first item has an `items` array is groups.
+ */
+function isFlat(items: unknown): items is readonly unknown[] {
+  if (!Array.isArray(items)) return false
+  const first: unknown = items[0]
+  return !(
+    typeof first === 'object' &&
+    first !== null &&
+    Array.isArray((first as { items?: unknown }).items)
+  )
+}
+
+type SdkRootProps = ComponentProps<typeof SdkCombobox>
+type Filter = ((item: never, query: string, toString?: (item: never) => string) => boolean) | null
+
 /** The parts form: `items` and composed `ComboboxInput` (or `ComboboxChips`) and `ComboboxContent`. */
 export type ComboboxPartsProps<Value = string, Multiple extends boolean | undefined = false> = Omit<
-  BaseCombobox.Root.Props<Value, Multiple>,
-  'children'
+  SdkRootProps,
+  | 'children'
+  | 'items'
+  | 'value'
+  | 'defaultValue'
+  | 'onValueChange'
+  | 'multiple'
+  | 'filter'
+  | 'query'
+  | 'defaultQuery'
+  | 'onQueryChange'
+  | 'presentation'
+  | 'itemToLabel'
+  | 'itemToValue'
 > &
   Layout & {
     options?: never
     children?: ReactNode
     present?: OverlayPresent
+    open?: boolean | undefined
+    defaultOpen?: boolean | undefined
+    onOpenChange?: ((open: boolean, details: never) => void) | undefined
+    autoHighlight?: boolean | 'always' | 'selected' | undefined
+    container?: Element | DocumentFragment | null | undefined
+    /** The items the content's render function draws, filtered by the typed text. */
+    items?: readonly unknown[]
+    multiple?: Multiple
+    value?: (Multiple extends true ? Value[] : Value | null) | undefined
+    defaultValue?: (Multiple extends true ? Value[] : Value | null) | undefined
+    onValueChange?: (
+      value: Multiple extends true ? Value[] : Value | null,
+      details: { reason: string; cancel(): void },
+    ) => void
+    /** The typed text. */
+    inputValue?: string
+    defaultInputValue?: string
+    onInputValueChange?: (text: string, details: never) => void
+    /** The text an item shows in the input and the list. */
+    itemToStringLabel?: (item: Value) => string
+    /** The string identity and form value of an object item. */
+    itemToStringValue?: (item: Value) => string
+    /** Narrows the items for the typed text; `null` keeps every item. Default: contains, any case. */
+    filter?: Filter
+    locale?: string | undefined
     /**
      * Makes the combobox creatable. When the trimmed text typed matches no item's label (ignoring
      * case), the popup ends with a `Create "<text>"` row; choosing it calls `onCreate(text)`, adds the
@@ -258,16 +372,15 @@ export type ComboboxOptionsProps<
   Value = string,
   Multiple extends boolean | undefined = false,
 > = Omit<
-  BaseCombobox.Root.Props<Value, Multiple>,
+  ComboboxPartsProps<Value, Multiple>,
   | 'children'
   | 'items'
   | 'filter'
-  | 'filteredItems'
   | 'itemToStringLabel'
   | 'itemToStringValue'
-  | 'virtualized'
-  | 'limit'
-  | 'inline'
+  | 'options'
+  | 'onCreate'
+  | 'className'
 > &
   Layout &
   VariantProps<typeof comboboxInputVariants> & {
@@ -293,8 +406,8 @@ export type ComboboxOptionsProps<
     rank?: RankFn<ListOption<Value>> | undefined
     /** Shown when nothing matches. Default the message key `select.empty`. */
     empty?: ReactNode
-    /** Where the popup renders. Default `document.body`. */
-    container?: BaseCombobox.Portal.Props['container']
+    /** Where the popup renders. Default in place, in the top layer. */
+    container?: Element | DocumentFragment | null | undefined
     /**
      * The windowing port for a long list: pass `VirtualList` from `basalt-ui/ui/virtual-list` and
      * past 100 rows only the rows in view mount, with the keyboard and the active row intact.
@@ -316,126 +429,7 @@ export type ComboboxProps<Value = string, Multiple extends boolean | undefined =
   | ComboboxOptionsProps<Value, Multiple>
 
 /**
- * True when `items` is a flat list. Base UI reads a list as groups when its first item has an
- * `items` array (`isGroupedItems`), so this asks the same question.
- */
-function isFlat(items: unknown): items is readonly unknown[] {
-  if (!Array.isArray(items)) return false
-  const first: unknown = items[0]
-  return !(
-    typeof first === 'object' &&
-    first !== null &&
-    Array.isArray((first as { items?: unknown }).items)
-  )
-}
-
-/** The row a creatable combobox appends to its items for the typed text; never a selected value. */
-const CREATE_ITEM = Object.freeze({ create: true })
-
-/** The typed text while the create row shows, for `ComboboxContent` to name the row. */
-const CreateContext = createContext<string | undefined>(undefined)
-
-function labelOf(item: unknown, toLabel: ((item: never) => string) | undefined): string {
-  if (toLabel !== undefined) return toLabel(item as never)
-  if (typeof item === 'object' && item !== null && 'label' in item) return String(item.label)
-  return String(item)
-}
-
-type CreatableRootProps = Omit<
-  ComboboxPartsProps<unknown, boolean | undefined>,
-  'className' | 'onCreate'
-> & {
-  items: readonly unknown[]
-  onCreate: (text: string) => unknown
-}
-
-/**
- * Base UI has no creatable mode, so the wrapper composes one: it owns the typed text, the created
- * values and the selection, and appends the create row to the items while it applies. Choosing the
- * row arrives as a value change carrying `CREATE_ITEM`, which is swapped for the created value.
- */
-function CreatableRoot({
-  items,
-  onCreate,
-  multiple,
-  value,
-  defaultValue,
-  onValueChange,
-  inputValue,
-  defaultInputValue,
-  onInputValueChange,
-  itemToStringLabel,
-  filter,
-  autoHighlight,
-  locale: ownLocale,
-  children,
-  ...props
-}: CreatableRootProps): ReactElement {
-  const appLocale = useLocale()
-  const locale = ownLocale ?? appLocale
-  const matcher = BaseCombobox.useFilter({ locale })
-  const [created, setCreated] = useState<readonly unknown[]>([])
-  const [inner, setInner] = useState<unknown>(defaultValue ?? (multiple === true ? [] : null))
-  const current = value !== undefined ? value : inner
-  const [typedState, setTypedState] = useState<string>(
-    String(
-      inputValue ??
-        defaultInputValue ??
-        (multiple === true || current === null ? '' : labelOf(current, itemToStringLabel)),
-    ),
-  )
-  const typed = inputValue !== undefined ? String(inputValue) : typedState
-  const text = typed.trim()
-  const known = [...items, ...created]
-  const taken = known.some(
-    (item) => labelOf(item, itemToStringLabel).toLowerCase() === text.toLowerCase(),
-  )
-  const showCreate = text !== '' && !taken
-  const toLabel = (item: unknown): string =>
-    item === CREATE_ITEM ? text : labelOf(item, itemToStringLabel)
-
-  const commit = (next: unknown, details: never): void => {
-    setInner(next)
-    ;(onValueChange as ((v: unknown, d: never) => void) | undefined)?.(next, details)
-  }
-  const change = (next: unknown, details: never): void => {
-    const picked = Array.isArray(next) ? next.includes(CREATE_ITEM) : next === CREATE_ITEM
-    if (!picked) return commit(next, details)
-    const made = onCreate(text)
-    setCreated([...created, made])
-    setTypedState('')
-    commit(Array.isArray(next) ? next.map((v) => (v === CREATE_ITEM ? made : v)) : made, details)
-  }
-  const typing = (next: string, details: never): void => {
-    setTypedState(next)
-    ;(onInputValueChange as ((v: string, d: never) => void) | undefined)?.(next, details)
-  }
-  const matches = (item: unknown, query: string, toString?: (item: unknown) => string): boolean => {
-    if (item === CREATE_ITEM) return true
-    return (filter ?? matcher.contains)(item, query, toString)
-  }
-
-  return (
-    <BaseCombobox.Root<unknown, boolean | undefined>
-      {...props}
-      locale={locale}
-      multiple={multiple}
-      items={showCreate ? [...known, CREATE_ITEM] : known}
-      value={current}
-      onValueChange={change as never}
-      inputValue={typed}
-      onInputValueChange={typing as never}
-      itemToStringLabel={toLabel}
-      filter={filter === null ? null : matches}
-      autoHighlight={autoHighlight ?? true}
-    >
-      <CreateContext value={showCreate ? text : undefined}>{children}</CreateContext>
-    </BaseCombobox.Root>
-  )
-}
-
-/**
- * A searchable select on Base UI. Which job, which part: fewer than 10 known values, `Select`;
+ * A searchable select on UI SDK. Which job, which part: fewer than 10 known values, `Select`;
  * search, async, multi or 50+ options, `Combobox`; free text with suggestions, `Autocomplete`.
  *
  * Give `options` (options and groups, or a loader) and the input and the list are built: the rows
@@ -444,9 +438,8 @@ function CreatableRoot({
  * drops a late answer, and past 100 rows a `virtual` port (`VirtualList`) windows the list with
  * the keyboard intact. Or pass
  * `items` and compose `ComboboxInput` and `ComboboxContent`. `multiple` selects several as chips.
- * The hidden close buttons are named from the message key `common.dismiss`. Works with no
- * provider and joins a Base UI `Field` when wrapped in one. `onCreate` makes it creatable (a tag
- * input): typed text that matches no option ends the list with a `Create "<text>"` row.
+ * Works with no provider. `onCreate` makes it creatable (a tag input): typed text that matches no
+ * option ends the list with a `Create "<text>"` row.
  *
  * @useWhen search, async or multi-select, or 50 or more options
  * @neverWhen fewer than 10 known values (Select) or free text (Autocomplete)
@@ -465,75 +458,142 @@ function CreatableRoot({
 export function Combobox<Value = string, Multiple extends boolean | undefined = false>(
   props: ComboboxProps<Value, Multiple>,
 ): ReactElement {
-  const { present, open, defaultOpen, onOpenChange } = props
-  const appLocale = useLocale()
-  const presenter = useOverlayRoot<
-    Parameters<
-      NonNullable<BaseCombobox.Root.Props<unknown, boolean | undefined>['onOpenChange']>
-    >[1]
-  >({
-    present: props.multiple === true ? 'popup' : present,
-    open,
-    defaultOpen,
-    onOpenChange: onOpenChange as never,
-  })
-  // the presenter owns the open state: it is the root's `open` from here on
-  const opened = { ...presenter.root } as { open: boolean; onOpenChange: never }
+  const anchor = useRef<HTMLDivElement | null>(null)
   if (props.options !== undefined) {
-    const { className, present: _present, defaultOpen: _default, ...rest } = props
+    const { className, ...rest } = props
     return (
-      <Field slot="combobox" table={comboboxVariants()} className={className}>
-        <OverlayProvider value={presenter.overlay}>
-          <OptionsCombobox
-            locale={appLocale}
-            {...(rest as unknown as OptionsComboboxProps)}
-            {...opened}
-            options={props.options as ListSource<unknown>}
-          />
-        </OverlayProvider>
+      <Field slot="combobox" table={comboboxVariants()} className={className} anchor={anchor}>
+        <OptionsCombobox
+          {...(rest as unknown as OptionsComboboxProps)}
+          anchor={anchor}
+          options={props.options as ListSource<unknown>}
+        />
       </Field>
     )
   }
-  const {
-    className,
-    children,
-    onCreate,
-    present: _present,
-    defaultOpen: _default,
-    ...parts
-  } = props
+  const { className, ...parts } = props
   return (
-    <Field slot="combobox" table={comboboxVariants()} className={className}>
-      <OverlayProvider value={presenter.overlay}>
-        {onCreate !== undefined && isFlat(parts.items) ? (
-          <CreatableRoot
-            {...(parts as unknown as Omit<CreatableRootProps, 'items' | 'onCreate' | 'children'>)}
-            {...opened}
-            items={parts.items}
-            onCreate={onCreate}
-          >
-            {children}
-          </CreatableRoot>
-        ) : (
-          <BaseCombobox.Root<Value, Multiple> locale={appLocale} {...parts} {...opened}>
-            {children}
-          </BaseCombobox.Root>
-        )}
-      </OverlayProvider>
+    <Field slot="combobox" table={comboboxVariants()} className={className} anchor={anchor}>
+      <PartsRoot {...(parts as unknown as PartsRootProps)} anchor={anchor} />
     </Field>
+  )
+}
+
+type PartsRootProps = Omit<ComboboxPartsProps<unknown, boolean | undefined>, 'className'> & {
+  anchor: RefObject<HTMLDivElement | null>
+}
+
+/**
+ * The parts form's root: it owns the selection, the typed text and the created values, filters
+ * the items for the content, and appends the create row while it applies. Choosing the row arrives
+ * as a value change carrying `CREATE_ITEM`, which is swapped for the created value.
+ */
+function PartsRoot({
+  anchor,
+  items,
+  onCreate,
+  multiple,
+  value,
+  defaultValue,
+  onValueChange,
+  inputValue,
+  defaultInputValue,
+  onInputValueChange,
+  itemToStringLabel,
+  itemToStringValue,
+  filter,
+  locale: ownLocale,
+  present = 'auto',
+  autoHighlight,
+  children,
+  ...props
+}: PartsRootProps): ReactElement {
+  const appLocale = useLocale()
+  const locale = ownLocale ?? appLocale
+  const single = multiple !== true
+  const [created, setCreated] = useState<readonly unknown[]>([])
+  const [inner, setInner] = useState<unknown>(defaultValue ?? (single ? null : []))
+  const current = value !== undefined ? value : inner
+  const toLabel = (item: unknown): string =>
+    item === CREATE_ITEM ? text : labelOf(item, itemToStringLabel as never)
+  const [typedState, setTypedState] = useState<string>(() =>
+    String(
+      inputValue ??
+        defaultInputValue ??
+        (single && current !== null ? labelOf(current, itemToStringLabel as never) : ''),
+    ),
+  )
+  const typed = inputValue ?? typedState
+  const text = typed.trim()
+  const flat = isFlat(items)
+  const known = flat ? [...items, ...created] : items
+  const taken =
+    flat && (known ?? []).some((item) => toLabel(item).toLowerCase() === text.toLowerCase())
+  const showCreate = onCreate !== undefined && flat && text !== '' && !taken
+  // a single combobox shows its whole list while the input holds the selected label
+  const query = single && current !== null && typed === toLabel(current) ? '' : typed
+  const needle = query.trim().toLocaleLowerCase(locale)
+  const matches = (item: unknown): boolean => {
+    if (item === CREATE_ITEM || filter === null) return true
+    if (filter !== undefined) return filter(item as never, query, toLabel as never)
+    return toLabel(item).toLocaleLowerCase(locale).includes(needle)
+  }
+
+  const commit = (next: unknown, details: never): void => {
+    setInner(next)
+    ;(onValueChange as ((v: unknown, d: never) => void) | undefined)?.(next, details)
+  }
+  const change = (next: unknown, details: never): void => {
+    const picked = Array.isArray(next) ? next.includes(CREATE_ITEM) : next === CREATE_ITEM
+    if (!picked || onCreate === undefined) return commit(next, details)
+    const made = onCreate(text)
+    setCreated([...created, made])
+    setTypedState(single ? labelOf(made, itemToStringLabel as never) : '')
+    commit(Array.isArray(next) ? next.map((v) => (v === CREATE_ITEM ? made : v)) : made, details)
+  }
+  const typing = (next: string, details: never): void => {
+    setTypedState(next)
+    ;(onInputValueChange as ((v: string, d: never) => void) | undefined)?.(next, details)
+  }
+
+  const state: ComboState = {
+    anchor,
+    items: known,
+    matches,
+    createText: showCreate ? text : undefined,
+    label: toLabel,
+  }
+  return (
+    <SdkCombobox
+      {...(props as Omit<SdkRootProps, 'children'>)}
+      {...(multiple === true && { multiple: true })}
+      presentation={multiple === true ? 'popover' : PRESENTATION[present]}
+      value={current as never}
+      onValueChange={change as never}
+      query={typed}
+      onQueryChange={typing as never}
+      filter={false}
+      itemToLabel={toLabel as never}
+      itemToValue={((item: unknown) => valueOf(item, itemToStringValue as never)) as never}
+      autoHighlight={autoHighlight ?? true}
+    >
+      <ComboContext value={state}>{children}</ComboContext>
+    </SdkCombobox>
   )
 }
 
 type OptionsComboboxProps = Omit<
   ComboboxOptionsProps<unknown, boolean | undefined>,
   'className' | 'options'
-> & { options: ListSource<unknown> }
+> & { options: ListSource<unknown>; anchor: RefObject<HTMLDivElement | null> }
 
 /**
- * The options form: `useListRoot` owns the selection, the text and the open state, and hands Base
- * UI the exact rows the body draws.
+ * The options form: the list hook ranks or loads the rows, the root owns the selection, the text
+ * and the open state, and UI SDK draws the rows it is handed (all of them as data when windowed,
+ * so the keyboard walks past the window).
  */
 function OptionsCombobox({
+  anchor,
   options,
   rank = defaultRank,
   onCreate,
@@ -552,45 +612,99 @@ function OptionsCombobox({
   open,
   defaultOpen,
   onOpenChange,
-  onItemHighlighted,
   autoHighlight,
+  present = 'auto',
   virtual: port,
   ...rest
 }: OptionsComboboxProps): ReactElement {
   const scope = useControlScope()
-  const { list, highlight, selectedIndex, virtual, root } = useListRoot({
-    options,
-    rank,
-    onCreate,
-    multiple,
-    value,
-    defaultValue,
-    onValueChange,
-    inputValue,
-    defaultInputValue,
-    onInputValueChange,
-    open,
-    defaultOpen,
-    onOpenChange,
-    onItemHighlighted,
-    virtual: port,
-  })
-  const sheet = useOverlay()
-  const rows = (
-    <OptionListBody
-      list={list}
-      size={size ?? scope?.size ?? 'md'}
-      kind="combobox"
-      highlight={highlight}
-      virtual={virtual}
-      empty={empty}
-      selectedIndex={selectedIndex}
-    />
+  const single = multiple !== true
+  const [created, setCreated] = useState<readonly ListOption<unknown>[]>([])
+  const [inner, setInner] = useState<unknown>(defaultValue ?? (single ? null : []))
+  const current = value !== undefined ? value : inner
+  const [ownOpen, setOwnOpen] = useState(defaultOpen ?? false)
+  const isOpen = open ?? ownOpen
+  const [typedState, setTypedState] = useState(() =>
+    String(inputValue ?? defaultInputValue ?? (single ? staticText(options, current) : '')),
   )
+  const typed = inputValue ?? typedState
+  const [typedSinceOpen, setTypedSinceOpen] = useState(false)
+  const query = !single || typedSinceOpen ? typed : ''
+  const list = useOptionList({
+    source: options,
+    query,
+    open: isOpen,
+    rank,
+    creatable: onCreate !== undefined,
+    created,
+  })
+  const virtual = windowed(port, list.rows.length)
+  const [active, setActive] = useState(-1)
+  const textOf = (item: unknown): string => (item === CREATE_ROW ? query.trim() : list.textOf(item))
+
+  const [synced, setSynced] = useState<unknown>(current)
+  if (single && !Object.is(synced, current)) {
+    setSynced(current)
+    setTypedState(list.textOf(current))
+  }
+  const commit = (next: unknown, details: never): void => {
+    setInner(next)
+    if (single) {
+      setSynced(next)
+      setTypedState(list.textOf(next))
+      setTypedSinceOpen(false)
+    }
+    ;(onValueChange as ((v: unknown, d: never) => void) | undefined)?.(next, details)
+  }
+  const change = (next: unknown, details: never): void => {
+    const picked = Array.isArray(next) ? next.includes(CREATE_ROW) : next === CREATE_ROW
+    if (!picked || onCreate === undefined) return commit(next, details)
+    const text = query.trim()
+    const made = onCreate(text)
+    setCreated([...created, { value: made, label: text }])
+    if (!single) setTypedState('')
+    commit(Array.isArray(next) ? next.map((v) => (v === CREATE_ROW ? made : v)) : made, details)
+    if (single) setTypedState(text)
+  }
+  const typing = (next: string, details: { reason?: string }): void => {
+    setTypedState(next)
+    if (details.reason === 'input-change') setTypedSinceOpen(true)
+    ;(onInputValueChange as ((v: string, d: never) => void) | undefined)?.(next, details as never)
+  }
+  const opening = (next: boolean, details: { reason?: string }): void => {
+    setOwnOpen(next)
+    setTypedSinceOpen(next && details.reason === 'input-change')
+    if (!next && single) setTypedState(list.textOf(current))
+    ;(onOpenChange as ((v: boolean, d: never) => void) | undefined)?.(next, details as never)
+  }
+
+  const rowSize = size ?? scope?.size ?? 'md'
+  const at = single ? list.values.indexOf(current) : -1
+  const selectedIndex = at >= 0 ? at : undefined
+  const data = useMemo(
+    () =>
+      virtual === undefined ? undefined : list.values.map((v) => ({ value: v, label: textOf(v) })),
+    // the rows are the data; textOf reads them
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- spike: the rows are the key
+    [virtual, list.values],
+  )
+
   return (
-    <BaseCombobox.Root<unknown, boolean | undefined>
-      {...(rest as Omit<BaseCombobox.Root.Props<unknown, boolean | undefined>, 'items'>)}
-      {...root}
+    <SdkCombobox
+      {...(rest as Omit<SdkRootProps, 'children'>)}
+      {...(multiple === true && { multiple: true })}
+      {...(data !== undefined && { items: data as never })}
+      presentation={multiple === true ? 'popover' : PRESENTATION[present]}
+      value={current as never}
+      onValueChange={change as never}
+      query={typed}
+      onQueryChange={typing as never}
+      open={isOpen}
+      onOpenChange={opening as never}
+      filter={false}
+      itemToLabel={textOf as never}
+      itemToValue={((item: unknown) => valueOf(item, undefined)) as never}
+      onHighlight={(_value: unknown, details: { index: number }) => setActive(details.index)}
       autoHighlight={autoHighlight ?? true}
     >
       {multiple === true ? (
@@ -607,76 +721,172 @@ function OptionsCombobox({
           {...(placeholder !== undefined && { placeholder })}
         />
       )}
-      {sheet?.sheet === true ? (
-        <SearchSheet
-          label={label}
-          className={cn('relative', virtual !== undefined && 'overflow-hidden')}
-        >
-          {rows}
-        </SearchSheet>
-      ) : (
-        <PopupFrame
-          kind="combobox"
-          slot="combobox-content"
+      <ControlScopeProvider value={null}>
+        <SdkComboboxContent
+          anchor={anchorOf(anchor)}
+          sideOffset={4}
+          {...(container !== undefined && { container })}
+          data-slot="combobox-content"
           className={cn(
+            TOP_LAYER,
             comboboxContentVariants(),
             'relative',
             virtual !== undefined && 'overflow-hidden',
           )}
-          container={container}
         >
-          {rows}
-        </PopupFrame>
-      )}
-    </BaseCombobox.Root>
-  )
-}
-
-/**
- * The sheet a phone opens a single-value combobox in: the search field at the top, the list
- * scrolling under it. The field on the page is only the button that opens it.
- */
-function SearchSheet({
-  label,
-  className,
-  children,
-}: {
-  label?: string | undefined
-  className?: string
-  children: ReactNode
-}): ReactElement {
-  const t = useMessages(select, common)
-  const dismiss = useDismissRef()
-  return (
-    <ListSheet
-      height="tall"
-      portal={BaseCombobox.Portal}
-      name={{ 'aria-label': label ?? t('common.search') }}
-    >
-      <BaseCombobox.Positioner
-        style={SHEET_POSITIONER}
-        className={SHEET_POSITIONER_CLASS}
-        ref={dismiss}
-      >
-        <BaseCombobox.Popup
-          aria-label={label ?? t('common.search')}
-          data-slot="combobox-content"
-          className={cn(SHEET_LIST_CLASS, className)}
-        >
-          <BaseCombobox.Input
-            aria-label={label ?? t('common.search')}
-            data-slot="select-search"
-            placeholder={t('common.search')}
-            className="mb-1 h-ctl w-full shrink-0 rounded-chip border border-input bg-field px-2 text-sm text-foreground focus-ring placeholder:text-faint"
+          <ListStatusRow
+            status={list.status}
+            error={list.error}
+            empty={empty}
+            hasRows={list.rows.length > 0}
+            size={rowSize}
           />
-          {children}
-        </BaseCombobox.Popup>
-      </BaseCombobox.Positioner>
-    </ListSheet>
+          <SdkComboboxList data-name="option-list" className="outline-none">
+            {virtual === undefined ? (
+              <Rows rows={list.rows} size={rowSize} />
+            ) : (
+              <Windowed
+                Window={virtual}
+                rows={list.rows}
+                size={rowSize}
+                keep={active >= 0 ? active : selectedIndex}
+              />
+            )}
+          </SdkComboboxList>
+        </SdkComboboxContent>
+      </ControlScopeProvider>
+    </SdkCombobox>
   )
 }
 
-export type ComboboxInputProps = Omit<BaseCombobox.Input.Props, 'className' | 'size'> &
+/** The text of a value before any list has rendered: a static option's label, else the value. */
+function staticText(options: ListSource<unknown>, value: unknown): string {
+  if (value === null || value === undefined) return ''
+  const option =
+    typeof options === 'function'
+      ? undefined
+      : flatOptions(options).find((candidate) => Object.is(candidate.value, value))
+  return option === undefined ? String(value) : optionText(option)
+}
+
+function Row({
+  row,
+  size,
+  index,
+}: {
+  row: ListRow<unknown>
+  size: 'sm' | 'md' | 'lg'
+  index?: number | undefined
+}): ReactNode {
+  if (row.kind === 'header') return null
+  if (row.kind === 'create') {
+    return (
+      <SdkComboboxItem
+        value={CREATE_ROW as never}
+        label={row.text}
+        {...(index !== undefined && { index })}
+        data-name="option-create"
+        className={optionRowVariants({ size })}
+      >
+        <CreateRowText text={row.text} />
+      </SdkComboboxItem>
+    )
+  }
+  const { option } = row
+  return (
+    <SdkComboboxItem
+      value={option.value as never}
+      label={optionText(option)}
+      disabled={option.disabled ?? false}
+      {...(index !== undefined && { index })}
+      data-name="option-row"
+      className={optionRowVariants({ size })}
+    >
+      <OptionRowBody
+        option={option}
+        size={size}
+        check={
+          <SdkComboboxItemIndicator>
+            <CheckMark />
+          </SdkComboboxItemIndicator>
+        }
+      />
+    </SdkComboboxItem>
+  )
+}
+
+/** The rows in UI SDK groups under their headers, every row mounted. */
+function Rows({
+  rows,
+  size,
+}: {
+  rows: readonly ListRow<unknown>[]
+  size: 'sm' | 'md' | 'lg'
+}): ReactElement {
+  const runs: ReactNode[] = []
+  for (let at = 0; at < rows.length; at += 1) {
+    const row = rows[at] as ListRow<unknown>
+    if (row.kind !== 'header') {
+      runs.push(<Row key={row.key} row={row} size={size} />)
+      continue
+    }
+    const members: ReactNode[] = []
+    while (rows[at + 1]?.kind === 'option' && (rows[at + 1] as { grouped: boolean }).grouped) {
+      at += 1
+      const member = rows[at] as ListRow<unknown>
+      members.push(<Row key={member.key} row={member} size={size} />)
+    }
+    runs.push(
+      <SdkComboboxGroup key={row.key} data-name="option-group">
+        <SdkComboboxGroupLabel className={groupLabelVariants({ size })}>
+          {row.label}
+        </SdkComboboxGroupLabel>
+        {members}
+      </SdkComboboxGroup>,
+    )
+  }
+  return <>{runs}</>
+}
+
+/** Row heights before measuring: the windowed list positions rows at these. */
+const HEIGHTS = { sm: 24, md: 32, lg: 40 } as const
+
+/** Past the threshold only the rows in view mount; UI SDK holds every row as data for the keys. */
+function Windowed({
+  Window,
+  rows,
+  size,
+  keep,
+}: {
+  Window: ListVirtual
+  rows: readonly ListRow<unknown>[]
+  size: 'sm' | 'md' | 'lg'
+  keep: number | undefined
+}): ReactElement {
+  const picks = rows.filter((row) => row.kind !== 'header')
+  return (
+    <Window
+      className="max-h-80"
+      count={picks.length}
+      estimateSize={() => HEIGHTS[size]}
+      getItemKey={(at) => picks[at]?.key ?? at}
+      keepIndex={keep}
+      revealIndex={keep}
+      initialHeight={320}
+    >
+      {([entry]) =>
+        entry === undefined ? null : (
+          <Row row={picks[entry.index] as ListRow<unknown>} size={size} index={entry.index} />
+        )
+      }
+    </Window>
+  )
+}
+
+export type ComboboxInputProps = Omit<
+  ComponentProps<typeof SdkComboboxInput>,
+  'className' | 'size'
+> &
   Layout &
   VariantProps<typeof comboboxInputVariants> & { 'aria-label': string }
 
@@ -688,63 +898,30 @@ export type ComboboxInputProps = Omit<BaseCombobox.Input.Props, 'className' | 's
  */
 export function ComboboxInput({ size, className, ...props }: ComboboxInputProps): ReactElement {
   const scope = useControlScope()
-  const overlay = useOverlay()
-  if (overlay?.sheet === true) {
-    // on a phone the field is a button that opens the sheet; the search field lives in the sheet
-    const { 'aria-label': label, placeholder } = props
-    return (
-      <BaseCombobox.Trigger
-        data-slot="combobox-input"
-        aria-label={label}
-        className={cn(
-          comboboxInputVariants({ size: size ?? scope?.size }),
-          'justify-between text-left focus-ring data-placeholder:text-faint',
-          className,
-        )}
-      >
-        <span className="min-w-0 flex-1 truncate">
-          <BaseCombobox.Value {...(placeholder !== undefined && { placeholder })} />
-        </span>
-        <svg
-          viewBox="0 0 16 16"
-          className="size-icon shrink-0 text-muted-foreground"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M4 6l4 4 4-4"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </BaseCombobox.Trigger>
-    )
-  }
   return (
-    <BaseCombobox.InputGroup
-      data-slot="combobox-input"
+    <div
+      data-name="combobox-box"
       className={cn(comboboxInputVariants({ size: size ?? scope?.size }), className)}
     >
-      <BaseCombobox.Input {...props} />
-    </BaseCombobox.InputGroup>
+      <SdkComboboxInput {...props} />
+    </div>
   )
 }
 
-export type ComboboxContentProps = Omit<BaseCombobox.Popup.Props, 'className' | 'children'> &
+export type ComboboxContentProps = Omit<
+  ComponentProps<typeof SdkComboboxContent>,
+  'className' | 'children'
+> &
   Layout & {
     /** Rendered in place of the list while nothing matches. */
     empty?: ReactNode
-    /** Where the popup renders. Default `document.body`. */
-    container?: BaseCombobox.Portal.Props['container']
     /** Items, or a function from an item to its `ComboboxItem`. */
     children?: ReactNode | ((item: never, index: number) => ReactNode)
   }
 
 /**
- * The popup, portalled and anchored to the field. It lists the items that match the input and
- * scrolls inside the room left on screen.
+ * The popup, in the top layer and anchored to the field. It lists the items that match the input
+ * and scrolls inside the room left on screen.
  *
  * @example
  * <ComboboxContent empty="No results">{(item) => <ComboboxItem key={item} value={item}>{item}</ComboboxItem>}</ComboboxContent>
@@ -752,62 +929,54 @@ export type ComboboxContentProps = Omit<BaseCombobox.Popup.Props, 'className' | 
 export function ComboboxContent({
   className,
   empty,
-  container,
   children,
   ...props
 }: ComboboxContentProps): ReactElement {
-  const createText = useContext(CreateContext)
+  const combo = useContext(ComboContext)
+  const createText = combo?.createText
   const createRow = (
-    <ComboboxItem key="create" value={CREATE_ITEM}>
+    <ComboboxItem key="create" value={CREATE_ITEM} label={createText ?? ''}>
       <CreateRowText text={createText ?? ''} />
     </ComboboxItem>
   )
-  const list =
-    createText === undefined ? (
-      children
-    ) : typeof children === 'function' ? (
-      (item: never, index: number): ReactNode =>
-        (item as unknown) === CREATE_ITEM ? createRow : children(item, index)
-    ) : (
-      <>
-        {children}
-        {createRow}
-      </>
-    )
-  const overlay = useOverlay()
-  if (overlay?.sheet === true) {
-    return (
-      <SearchSheet label={props['aria-label']}>
-        {empty !== undefined && (
-          <BaseCombobox.Empty className="px-2 py-1.5 text-sm text-muted-foreground empty:hidden">
-            {empty}
-          </BaseCombobox.Empty>
-        )}
-        <BaseCombobox.List>{list as ReactNode}</BaseCombobox.List>
-      </SearchSheet>
-    )
-  }
+  const items = combo?.items
+  const rendered =
+    typeof children === 'function'
+      ? (isFlat(items) ? items.filter((item) => combo?.matches(item) ?? true) : (items ?? [])).map(
+          (item, index) => children(item as never, index),
+        )
+      : children
   return (
-    <PopupFrame
-      kind="combobox"
-      slot="combobox-content"
-      className={cn(comboboxContentVariants(), className)}
-      container={container}
-      popupProps={props}
-    >
-      {empty !== undefined && (
-        <BaseCombobox.Empty className="px-2 py-1.5 text-sm text-muted-foreground empty:hidden">
-          {empty}
-        </BaseCombobox.Empty>
-      )}
-      <BaseCombobox.List>{list as ReactNode}</BaseCombobox.List>
-    </PopupFrame>
+    <ControlScopeProvider value={null}>
+      <SdkComboboxContent
+        {...(combo !== null && { anchor: anchorOf(combo.anchor) })}
+        sideOffset={4}
+        {...props}
+        data-slot="combobox-content"
+        className={cn(TOP_LAYER, comboboxContentVariants(), className)}
+      >
+        {empty !== undefined && (
+          <SdkComboboxEmpty className="px-2 py-1.5 text-sm text-muted-foreground empty:hidden">
+            {empty}
+          </SdkComboboxEmpty>
+        )}
+        <SdkComboboxList>
+          {rendered as ReactNode}
+          {createText === undefined ? null : createRow}
+        </SdkComboboxList>
+      </SdkComboboxContent>
+    </ControlScopeProvider>
   )
 }
 
-export type ComboboxItemProps = Omit<BaseCombobox.Item.Props, 'className'> &
-  Layout &
-  VariantProps<typeof comboboxItemVariants>
+export type ComboboxItemProps = Omit<
+  ComponentProps<typeof SdkComboboxItem>,
+  'className' | 'value' | 'children'
+> & { children?: ReactNode } & Layout &
+  VariantProps<typeof comboboxItemVariants> & {
+    /** What the value becomes when the item is chosen. */
+    value: unknown
+  }
 
 /**
  * One option of the parts form, in the option row's box. The selected one carries a check.
@@ -819,21 +988,28 @@ export function ComboboxItem({
   size,
   className,
   children,
+  value,
   ...props
 }: ComboboxItemProps): ReactElement {
   return (
-    <BaseCombobox.Item
+    <SdkComboboxItem
       {...props}
+      value={value as never}
       data-slot="combobox-item"
       className={cn(comboboxItemVariants({ size }), className)}
     >
       <span className="min-w-0 flex-1 truncate">{children}</span>
-      <BaseCombobox.ItemIndicator render={<CheckMark />} />
-    </BaseCombobox.Item>
+      <SdkComboboxItemIndicator>
+        <CheckMark />
+      </SdkComboboxItemIndicator>
+    </SdkComboboxItem>
   )
 }
 
-export type ComboboxChipsProps = Omit<BaseCombobox.Chips.Props, 'className' | 'children'> &
+export type ComboboxChipsProps = Omit<
+  ComponentProps<typeof SdkComboboxChips>,
+  'className' | 'children'
+> &
   Layout &
   VariantProps<typeof comboboxChipsVariants> & {
     /** Names the input. */
@@ -862,33 +1038,36 @@ export function ComboboxChips({
   ...props
 }: ComboboxChipsProps): ReactElement {
   const scope = useControlScope()
+  const combo = useContext(ComboContext)
   const text = (value: unknown): string =>
-    (itemToLabel as ((v: unknown) => string) | undefined)?.(value) ?? String(value)
+    (itemToLabel as ((v: unknown) => string) | undefined)?.(value) ??
+    combo?.label(value) ??
+    String(value)
   return (
-    <BaseCombobox.Chips
+    <SdkComboboxChips
       {...props}
       data-slot="combobox-chips"
       className={cn(comboboxChipsVariants({ size: size ?? scope?.size }), className)}
     >
-      <BaseCombobox.Value>
-        {(values: readonly unknown[]) => (
-          <>
-            {values.map((value) => (
-              <ComboboxChip key={text(value)} label={text(value)} />
-            ))}
-            <BaseCombobox.Input
-              aria-label={label}
-              {...(placeholder !== undefined && { placeholder })}
-            />
-          </>
-        )}
-      </BaseCombobox.Value>
-    </BaseCombobox.Chips>
+      <SdkComboboxValue>
+        {(state: { value: unknown }) =>
+          (Array.isArray(state.value) ? state.value : []).map((value: unknown) => (
+            <ComboboxChip key={text(value)} value={value} label={text(value)} />
+          ))
+        }
+      </SdkComboboxValue>
+      <SdkComboboxInput aria-label={label} {...(placeholder !== undefined && { placeholder })} />
+    </SdkComboboxChips>
   )
 }
 
-export type ComboboxChipProps = Omit<BaseCombobox.Chip.Props, 'className' | 'children'> &
+export type ComboboxChipProps = Omit<
+  ComponentProps<typeof SdkComboboxChip>,
+  'className' | 'children' | 'value'
+> &
   Layout & {
+    /** The selected value this chip shows. */
+    value?: unknown
     /** The chip's text, also the name of its remove button. */
     label?: string
   }
@@ -898,18 +1077,24 @@ export type ComboboxChipProps = Omit<BaseCombobox.Chip.Props, 'className' | 'chi
  * these; use it directly only for a custom chips row.
  *
  * @example
- * <ComboboxChip label="Design" />
+ * <ComboboxChip value="design" label="Design" />
  */
-export function ComboboxChip({ className, label = '', ...props }: ComboboxChipProps): ReactElement {
+export function ComboboxChip({
+  className,
+  label = '',
+  value,
+  ...props
+}: ComboboxChipProps): ReactElement {
   const t = useMessages(select, common)
   return (
-    <BaseCombobox.Chip
+    <SdkComboboxChip
       {...props}
+      value={(value ?? label) as never}
       data-slot="combobox-chip"
       className={cn(comboboxChipVariants(), className)}
     >
       <span className="truncate">{label}</span>
-      <BaseCombobox.ChipRemove
+      <SdkComboboxChipRemove
         aria-label={t('common.remove', label)}
         className="relative inline-flex size-4 items-center justify-center rounded-chip text-muted-foreground hover:bg-selected after:absolute after:top-1/2 after:left-1/2 after:size-6 after:-translate-1/2 pointer-coarse:after:size-11"
       >
@@ -921,19 +1106,36 @@ export function ComboboxChip({ className, label = '', ...props }: ComboboxChipPr
             strokeLinecap="round"
           />
         </svg>
-      </BaseCombobox.ChipRemove>
-    </BaseCombobox.Chip>
+      </SdkComboboxChipRemove>
+    </SdkComboboxChip>
   )
 }
 
+type SdkAutocompleteProps = ComponentProps<typeof SdkAutocomplete>
+
 export type AutocompleteProps<Item = string> = Omit<
-  BaseAutocomplete.Root.Props<Item>,
-  'children' | 'items'
+  SdkAutocompleteProps,
+  'children' | 'items' | 'value' | 'defaultValue' | 'onValueChange' | 'filter'
 > &
-  Layout & { items?: readonly Item[]; children?: ReactNode }
+  Layout & {
+    items?: readonly Item[]
+    children?: ReactNode
+    /** The text. */
+    value?: string
+    defaultValue?: string
+    onValueChange?: (text: string, details: never) => void
+    /** Base UI's inline list; UI SDK always draws a popup, so it is ignored. */
+    inline?: boolean
+  }
+
+/** The suggestions that match the text, for `AutocompleteContent`. */
+const SuggestContext = createContext<{
+  items: readonly unknown[]
+  anchor: RefObject<HTMLDivElement | null>
+} | null>(null)
 
 /**
- * Free text with suggestions on Base UI: the input keeps what is typed, the popup suggests. It is
+ * Free text with suggestions on UI SDK: the input keeps what is typed, the popup suggests. It is
  * also the command-palette base. For a value that must come from the list use `Combobox`.
  *
  * @useWhen free text with suggestions, or a command palette
@@ -951,23 +1153,43 @@ export function Autocomplete<Item = string>({
   className,
   children,
   items,
+  value,
+  defaultValue,
+  onValueChange,
+  inline: _inline,
   ...props
 }: AutocompleteProps<Item>): ReactElement {
   const locale = useLocale()
+  const anchor = useRef<HTMLDivElement | null>(null)
+  const [own, setOwn] = useState(defaultValue ?? '')
+  const text = value ?? own
+  const needle = text.trim().toLocaleLowerCase(locale)
+  const shown = (items ?? []).filter((item) =>
+    String(item).toLocaleLowerCase(locale).includes(needle),
+  )
   return (
-    <Field slot="autocomplete" table={autocompleteVariants()} className={className}>
-      <BaseAutocomplete.Root<Item>
-        locale={locale}
+    <Field slot="autocomplete" table={autocompleteVariants()} className={className} anchor={anchor}>
+      <SdkAutocomplete
         {...props}
-        {...(items !== undefined && { items })}
+        value={text}
+        onValueChange={
+          ((next: string, details: never) => {
+            setOwn(next)
+            onValueChange?.(next, details)
+          }) as never
+        }
+        filter={false}
       >
-        {children}
-      </BaseAutocomplete.Root>
+        <SuggestContext value={{ items: shown, anchor }}>{children}</SuggestContext>
+      </SdkAutocomplete>
     </Field>
   )
 }
 
-export type AutocompleteInputProps = Omit<BaseCombobox.Input.Props, 'className' | 'size'> &
+export type AutocompleteInputProps = Omit<
+  ComponentProps<typeof SdkAutocompleteInput>,
+  'className' | 'size'
+> &
   Layout &
   VariantProps<typeof autocompleteInputVariants> & { 'aria-label': string }
 
@@ -984,27 +1206,26 @@ export function AutocompleteInput({
 }: AutocompleteInputProps): ReactElement {
   const scope = useControlScope()
   return (
-    <BaseAutocomplete.InputGroup
-      data-slot="autocomplete-input"
+    <div
+      data-name="autocomplete-box"
       className={cn(autocompleteInputVariants({ size: size ?? scope?.size }), className)}
     >
-      <BaseAutocomplete.Input {...props} />
-    </BaseAutocomplete.InputGroup>
+      <SdkAutocompleteInput {...props} />
+    </div>
   )
 }
 
 export type AutocompleteContentProps = Omit<
-  BaseAutocomplete.Popup.Props,
+  ComponentProps<typeof SdkAutocompleteContent>,
   'className' | 'children'
 > &
   Layout & {
     empty?: ReactNode
-    container?: BaseAutocomplete.Portal.Props['container']
     children?: ReactNode | ((item: never, index: number) => ReactNode)
   }
 
 /**
- * The suggestion popup, portalled and anchored to the field.
+ * The suggestion popup, in the top layer and anchored to the field.
  *
  * @example
  * <AutocompleteContent empty="No suggestions">{(item) => <AutocompleteItem key={item} value={item}>{item}</AutocompleteItem>}</AutocompleteContent>
@@ -1012,29 +1233,37 @@ export type AutocompleteContentProps = Omit<
 export function AutocompleteContent({
   className,
   empty,
-  container,
   children,
   ...props
 }: AutocompleteContentProps): ReactElement {
+  const suggest = useContext(SuggestContext)
+  const rendered =
+    typeof children === 'function'
+      ? (suggest?.items ?? []).map((item, index) => children(item as never, index))
+      : children
   return (
-    <PopupFrame
-      kind="autocomplete"
-      slot="autocomplete-content"
-      className={cn(autocompleteContentVariants(), className)}
-      container={container}
-      popupProps={{ role: 'presentation', ...props }}
-    >
-      {empty !== undefined && (
-        <BaseAutocomplete.Empty className="px-2 py-1.5 text-sm text-muted-foreground empty:hidden">
-          {empty}
-        </BaseAutocomplete.Empty>
-      )}
-      <BaseAutocomplete.List>{children as ReactNode}</BaseAutocomplete.List>
-    </PopupFrame>
+    <ControlScopeProvider value={null}>
+      <SdkAutocompleteContent
+        {...(suggest !== null && { anchor: anchorOf(suggest.anchor) })}
+        sideOffset={4}
+        role="presentation"
+        {...props}
+        data-slot="autocomplete-content"
+        className={cn(TOP_LAYER, autocompleteContentVariants(), className)}
+      >
+        {empty !== undefined && (
+          <SdkAutocompleteEmpty className="px-2 py-1.5 text-sm text-muted-foreground empty:hidden">
+            {empty}
+          </SdkAutocompleteEmpty>
+        )}
+        <SdkAutocompleteList>{rendered as ReactNode}</SdkAutocompleteList>
+      </SdkAutocompleteContent>
+    </ControlScopeProvider>
   )
 }
 
-export type AutocompleteItemProps = Omit<BaseAutocomplete.Item.Props, 'className'> & Layout
+export type AutocompleteItemProps = Omit<ComponentProps<typeof SdkAutocompleteItem>, 'className'> &
+  Layout
 
 /**
  * One suggestion.
@@ -1044,7 +1273,7 @@ export type AutocompleteItemProps = Omit<BaseAutocomplete.Item.Props, 'className
  */
 export function AutocompleteItem({ className, ...props }: AutocompleteItemProps): ReactElement {
   return (
-    <BaseAutocomplete.Item
+    <SdkAutocompleteItem
       {...props}
       data-slot="autocomplete-item"
       className={cn(autocompleteItemVariants(), className)}
