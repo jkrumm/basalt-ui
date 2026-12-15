@@ -43,7 +43,7 @@ type Probe = (typeof PROBES)[number]
 
 const retry = (): undefined => undefined
 
-/** The series color the Upstream figure belongs to; the layout test reads it back per scheme. */
+/** The series color the Upstream figure belongs to; the browser test reads it back per scheme. */
 const UPSTREAM = { light: '#0b6bcb', dark: '#5aa9f0' }
 
 const phaseOf = (probe: Probe): Pick<StatCellProps, 'phase' | 'empty'> => {
