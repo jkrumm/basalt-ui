@@ -2,7 +2,7 @@
  * The `charts-expr6-contract` fixture (v3-expr-6-contract (b)): each text slot that carries a time or
  * an id twice, once in the mono face (`*-mono`) and once without the flag (`*-sans`), so the test
  * compares the face and the height of the same card. No shell. Entry of
- * `charts-expr6-contract.layout.test.ts`.
+ * `charts-expr6-contract.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import { ChartCard } from '../../../src/charts/parts/chart-card'
@@ -94,7 +94,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

@@ -4,83 +4,21 @@
  * 14 days after it draw none; the caret's label is the stack total in the value ink; and a series with
  * `valuesAt: 'segment'` writes its count inside its own segment, never at the stack's top.
  *
- * The page is self-contained like `charts-bar-values.layout.test.ts`.
+ * The page is the gallery story `charts-expr19-stack-values` (`gallery.tsx`).
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import type { FixtureSpec } from './fixture/spec'
-import {
-  CLOSE_BUDGET_MS,
-  PHONE,
-  closeLayoutSuite,
-  initLayoutSuite,
-  openFixture,
-  serveDocument,
-} from './harness'
-import type { LayoutPage, Viewport } from './harness'
+import { describe, expect, test } from 'vitest'
+import { openStory } from './page'
+import type { LayoutPage } from './page'
+import { PHONE } from './shared'
+import type { Viewport } from './shared'
 
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const NAME = 'charts-expr19-stack-values'
-const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 const VIEWPORTS: Viewport[] = [WIDE, PHONE]
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
 /** How far a label standing in a bar may reach past each side of it, px (`OVERHANG` in `core/bar-values.ts`). */
 const OVERHANG = 6
 
-let documentPath = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), `${NAME}-`))
-  const cssOut = join(scratch, `${NAME}.generated.css`)
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, `${NAME}.css`), '--output', cssOut],
-    {
-      cwd: REPO_ROOT,
-      stdout: 'pipe',
-      stderr: 'pipe',
-    },
-  )
-  if (css.exitCode !== 0) throw new Error(`${NAME}: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, `${NAME}-fixture.tsx`)],
-    target: 'browser',
-    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
-  })
-  if (!build.success)
-    throw new Error(`${NAME}: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs.find((o) => o.kind === 'entry-point')!.text()
-  const moduleCss = (
-    await Promise.all(build.outputs.filter((o) => o.path.endsWith('.css')).map((o) => o.text()))
-  ).join('\n')
-
-  documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>${NAME}</title><style>${readFileSync(cssOut, 'utf8')}</style>` +
-      `<style>${moduleCss}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
-  )
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
-
 async function open(viewport: Viewport): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
+  const page = await openStory('charts-expr19-stack-values', viewport, 'reduce', 'fine')
   await page.raw.waitForSelector('[data-testid="n97"] [data-ts-key^="bar-segment-values-"]')
   await page.settle()
   return page
@@ -121,7 +59,7 @@ const drawn = (page: LayoutPage, id: string): Promise<Drawn> =>
 /** The x key a text mark's key ends on (`string:3:Jun`). */
 const xKey = (key: string): string => /(string:\d+:[^:]+)$/.exec(key)?.[1] ?? key
 
-layout('stacked-bar values', () => {
+describe('stacked-bar values', () => {
   for (const viewport of VIEWPORTS) {
     describe(viewport.name, () => {
       test('90 days: one caret, on the 269-minute day, its label the total in the value ink', async () => {

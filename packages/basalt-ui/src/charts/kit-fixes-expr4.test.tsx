@@ -1,7 +1,7 @@
 /**
  * The chart kit fixes of expression cycle 4 (`v3-expr-4-kit-fixes`) a happy-dom page can show:
  * arrow order, group announcements, tooltips at a gap and the money delta. The geometry ones live
- * in `tests/layout/charts-expr4.layout.test.ts`.
+ * in `tests/browser/charts-expr4.browser.test.ts`.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
 import { act } from 'react'

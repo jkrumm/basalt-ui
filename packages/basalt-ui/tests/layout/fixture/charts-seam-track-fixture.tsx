@@ -2,8 +2,7 @@
  * The `charts-seam-track` fixture (`v3-expr-2-seam-tracks`): a waterfall drawn on an HTML track
  * through the geometry seam, inside the v3 `ChartCard` with a legend row for its marks. The axis is
  * `chartLabels.axis`, each row's duration label and gridlines are `chartLabels.row`, and focus is
- * `useChartFocus`. Entry of `charts-seam-track.layout.test.ts`, which bundles it in memory; the
- * harness is told to "mount" it by a no-op `window.basaltMountFixture`.
+ * `useChartFocus`. Entry of `charts-seam-track.browser.test.ts`.
  *
  * Probes: `st-card` (the card), `[data-track]` (each row's track), `[data-axis]` (the tick row).
  */
@@ -107,7 +106,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

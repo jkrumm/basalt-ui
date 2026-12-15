@@ -6,80 +6,22 @@
  * - a stack of zeros draws no mark and reads 0 under the pointer;
  * - a y title keeps clear of the keyboard focus ring.
  *
- * The page is self-contained: `fixture/charts-owner2-rerun.css` is compiled with the Tailwind CLI into a
- * temp directory and `fixture/charts-owner2-rerun-fixture.tsx` is bundled in memory.
+ * The page is the gallery story `charts-owner2-rerun` (`gallery.tsx`).
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { describe, expect, test } from 'vitest'
+import type { Page } from 'playwright-core'
 import { chipFindingsNow } from '../quality/matrix/hover-shift'
-import type { FixtureSpec } from './fixture/spec'
-import {
-  CLOSE_BUDGET_MS,
-  closeLayoutSuite,
-  initLayoutSuite,
-  openFixture,
-  serveDocument,
-} from './harness'
-import type { LayoutPage, Viewport } from './harness'
+import { openStory } from './page'
+import type { LayoutPage } from './page'
+import type { Viewport } from './shared'
 
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
 const DESKTOP: Viewport = { name: 'desktop', width: 1800, height: 1200 }
 /** The days of the `or-zero` fixture. */
 const DAYS_IN_ZERO = 6
 const SHARES = Array.from({ length: 25 }, (_, i) => 0.04 + i * 0.038)
 
-let documentPath = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'charts-owner2-rerun-'))
-  const cssOut = join(scratch, 'charts-owner2-rerun.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'charts-owner2-rerun.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`charts-owner2-rerun: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'charts-owner2-rerun-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
-  })
-  if (!build.success)
-    throw new Error(`charts-owner2-rerun: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs.find((o) => o.kind === 'entry-point')!.text()
-  const moduleCss = (
-    await Promise.all(build.outputs.filter((o) => o.path.endsWith('.css')).map((o) => o.text()))
-  ).join('\n')
-
-  documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>charts-owner2-rerun</title><style>${readFileSync(cssOut, 'utf8')}</style>` +
-      `<style>${moduleCss}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
-  )
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
-
 async function open(): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, DESKTOP, documentPath, 'reduce')
+  const page = await openStory('charts-owner2-rerun', DESKTOP, 'reduce')
   await page.raw.waitForSelector('[data-testid="or-title"] svg')
   await page.settle()
   return page
@@ -116,7 +58,7 @@ const chipsOf = (page: LayoutPage, id: string, axis: 'x' | 'y'): Promise<string[
     [id, axis] as const,
   )
 
-layout('owner review 2 rerun: chart hover chips and focus ring', () => {
+describe('owner review 2 rerun: chart hover chips and focus ring', () => {
   test('charts stacked on one x draw the x chip once, and no chip covers a tick label', async () => {
     const page = await open()
     let drawn = 0
@@ -128,7 +70,9 @@ layout('owner review 2 rerun: chart hover chips and focus ring', () => {
         `x chips at ${share.toFixed(2)}: ${xChips.join(' | ')}`,
       ).toBeLessThanOrEqual(1)
       drawn += xChips.length
-      expect(await chipFindingsNow(page.raw), `at ${share.toFixed(2)}`).toEqual([])
+      expect(await chipFindingsNow(page.raw as unknown as Page), `at ${share.toFixed(2)}`).toEqual(
+        [],
+      )
     }
     expect(drawn, 'the labelled panel draws the x chip').toBeGreaterThan(0)
   })

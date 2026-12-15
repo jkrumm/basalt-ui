@@ -3,7 +3,7 @@
  * once on the SVG path and once on the canvas path, each beside a DataTable of the same rows and joined to
  * the chart through its own `useChartFocus`. Each section prints the focused row id in `readout`.
  * `window.basaltFixture` exposes the shipped scheme and appearance setters for the test.
- * Entry of `charts-canvas.layout.test.ts`, which bundles it in memory.
+ * Entry of `charts-canvas.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -70,8 +70,6 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 ;(window as unknown as { basaltFixture: unknown }).basaltFixture = {
   scheme: (value: 'light' | 'dark') => setScheme(value),
   accent: (accent: string) => setAppearance({ accent: accent as 'violet' }),

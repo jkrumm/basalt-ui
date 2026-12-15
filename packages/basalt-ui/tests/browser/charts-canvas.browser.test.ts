@@ -5,86 +5,18 @@
  * the tooltip, the linked row focus and the keyboard agree across both; and a scheme or accent switch repaints
  * the canvas dots.
  *
- * The page is self-contained: `fixture/charts-canvas.css` is compiled with the Tailwind CLI into a temp
- * directory, the table tier sheet and the accent sheet are emitted in memory, and
- * `fixture/charts-canvas-fixture.tsx` is bundled in memory (its CSS modules included), all inlined into a
- * document served beside the shared fixture.
+ * The page is the gallery story `charts-canvas` (`gallery.tsx`).
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { emitAccentsCss } from '../../src/tokens/emit'
-import type { FixtureSpec } from './fixture/spec'
-import {
-  CLOSE_BUDGET_MS,
-  DESKTOP_1440,
-  closeLayoutSuite,
-  initLayoutSuite,
-  openFixture,
-  serveDocument,
-} from './harness'
-import type { LayoutPage } from './harness'
+import { describe, expect, test } from 'vitest'
+import { openStory } from './page'
+import type { LayoutPage } from './page'
+import { DESKTOP_1440 } from './shared'
 
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
 const ROW = 40
 const ROW_ID = 'p040'
 
-let documentPath = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'charts-canvas-'))
-  const cssOut = join(scratch, 'charts-canvas.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'charts-canvas.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`charts-canvas: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'charts-canvas-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
-  })
-  if (!build.success)
-    throw new Error(`charts-canvas: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs.find((o) => o.kind === 'entry-point')!.text()
-  const moduleCss = (
-    await Promise.all(build.outputs.filter((o) => o.path.endsWith('.css')).map((o) => o.text()))
-  ).join('\n')
-  const tiers = readFileSync(
-    join(REPO_ROOT, 'packages', 'basalt-ui', 'src', 'table', 'table.css'),
-    'utf8',
-  )
-  const accents = emitAccentsCss({ version: 'layout', accents: ['violet'] })
-
-  documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>charts-canvas</title><style>${readFileSync(cssOut, 'utf8')}</style>` +
-      `<style>${tiers}</style><style>${accents}</style><style>${moduleCss}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
-  )
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
-
 async function open(): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, DESKTOP_1440, documentPath, 'reduce', 'fine')
+  const page = await openStory('charts-canvas', DESKTOP_1440, 'reduce', 'fine')
   await page.raw.waitForSelector('[data-testid="path-svg"] svg.ts-chart')
   await page.raw.waitForSelector(
     '[data-testid="path-canvas"] canvas[class*="ts-chart-canvas__scene"]',
@@ -160,7 +92,7 @@ const dotPixel = (page: LayoutPage): Promise<number[]> =>
     return best
   })
 
-layout('chart on the SVG and canvas paths', () => {
+describe('chart on the SVG and canvas paths', () => {
   test('the canvas section paints its dots on a canvas and its axes stay in SVG', async () => {
     const page = await open()
     const info = await page.raw.evaluate(() =>

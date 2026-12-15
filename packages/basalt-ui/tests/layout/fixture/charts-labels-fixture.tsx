@@ -2,7 +2,7 @@
  * The `charts-labels` fixture (v3-expr-9-kit-fixes 2, 3 and 4): a `CartesianChart` with a custom
  * `text` mark placed by `chartLabels.place` (the top item of a queue, with and without a value past
  * a bounded `y.domain`) and a chart whose reference-line captions meet two line series. No shell.
- * Entry of `charts-labels.layout.test.ts`.
+ * Entry of `charts-labels.browser.test.ts`.
  *
  * Probes, each in a `data-testid` box: `kl-top` (the worst item, 9 behind), `kl-top-extreme` (the
  * same item holding 41, past the cap of 14) and `kl-refs` (two refLines over a tide and a swell).
@@ -154,7 +154,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

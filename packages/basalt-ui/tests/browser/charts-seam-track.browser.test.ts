@@ -6,78 +6,19 @@
  * label stays inside its track, the legend row draws its four swatch shapes, the wider page shows
  * more ticks, and nothing pushes the page sideways.
  *
- * The page is self-contained: `fixture/charts-seam-track.css` is compiled with the Tailwind CLI into
- * a temp directory and `fixture/charts-seam-track-fixture.tsx` is bundled in memory.
+ * The page is the gallery story `charts-seam-track` (`gallery.tsx`).
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import type { FixtureSpec } from './fixture/spec'
-import {
-  CLOSE_BUDGET_MS,
-  PHONE,
-  closeLayoutSuite,
-  initLayoutSuite,
-  openFixture,
-  serveDocument,
-} from './harness'
-import type { LayoutPage, Viewport } from './harness'
+import { describe, expect, test } from 'vitest'
+import { openStory } from './page'
+import type { LayoutPage } from './page'
+import { PHONE } from './shared'
+import type { Viewport } from './shared'
 
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const WIDE_1800: Viewport = { name: 'wide desktop', width: 1800, height: 1200 }
 const VIEWPORTS: Viewport[] = [PHONE, WIDE_1800]
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
-
-let documentPath = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'charts-seam-track-'))
-  const cssOut = join(scratch, 'charts-seam-track.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'charts-seam-track.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`charts-seam-track: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'charts-seam-track-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
-  })
-  if (!build.success)
-    throw new Error(`charts-seam-track: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs.find((o) => o.kind === 'entry-point')!.text()
-  const moduleCss = (
-    await Promise.all(build.outputs.filter((o) => o.path.endsWith('.css')).map((o) => o.text()))
-  ).join('\n')
-
-  documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>charts-seam-track</title><style>${readFileSync(cssOut, 'utf8')}</style>` +
-      `<style>${moduleCss}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
-  )
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
 
 async function open(viewport: Viewport, scheme?: 'dark'): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
+  const page = await openStory('charts-seam-track', viewport, 'reduce', 'fine')
   await page.raw.waitForSelector('[data-testid="st-card"] [data-track]')
   if (scheme === 'dark') {
     await page.raw.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'))
@@ -131,7 +72,7 @@ const probe = (page: LayoutPage): Promise<Probe> =>
     }
   })
 
-layout('seam track', () => {
+describe('seam track', () => {
   const counts: Record<string, number> = {}
 
   for (const viewport of VIEWPORTS) {

@@ -1,8 +1,7 @@
 /**
  * The `charts-expr11-readout` fixture: `CartesianChart` plots whose axis hover readout (the value tag the
  * crosshair draws on the axis at the pointer) used to land on a tick label (`expression-11.12`, `.42`,
- * `.55`). Entry of `charts-expr11-readout.layout.test.ts`, which bundles it in memory; the harness is
- * told to "mount" it by a no-op `window.basaltMountFixture`.
+ * `.55`). Entry of `charts-expr11-readout.browser.test.ts`.
  *
  * Probes, each in a `data-testid` box: `ro-days` (dots on an integer x with ticks 0, 180, 365, 540: the
  * n49 shape), `ro-int` (integer dots on integer y ticks: n50), `ro-pct` (a percent y axis), `ro-cur` (a
@@ -101,7 +100,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

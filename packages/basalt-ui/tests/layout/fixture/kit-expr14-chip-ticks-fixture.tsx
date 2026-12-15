@@ -1,6 +1,6 @@
 /**
  * The keyboard readout chips over a time chart's ticks: one `ChartCard` of hourly readings across a day
- * with clock ticks on x and percent ticks on y, and one of daily readings with day-and-month ticks. Entry of `charts-chip-ticks.layout.test.ts`.
+ * with clock ticks on x and percent ticks on y, and one of daily readings with day-and-month ticks. Entry of `charts-chip-ticks.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -78,7 +78,5 @@ function Fixture(): ReactElement {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

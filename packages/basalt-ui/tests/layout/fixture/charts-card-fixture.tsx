@@ -2,8 +2,7 @@
  * The `charts-card` fixture (docs/v3/concepts/charts-cards-kanban.md section 9, charts-4): the v3
  * `ChartCard` around `Lines`, one card per phase, a slot at twice the box height, a `fill` card in a
  * fixed parent, a card with two series one of which failed, and a card with a hoverable plot. No
- * shell. Entry of `charts-card.layout.test.ts`, which bundles it in memory; the harness is told to
- * "mount" it by a no-op `window.basaltMountFixture`.
+ * shell. Entry of `charts-card.browser.test.ts`.
  *
  * Probes, each in a `data-testid` box: `cc-ready`, `cc-loading`, `cc-stale`, `cc-error`, `cc-empty`
  * (same props, one phase each), `cc-slot-small` and `cc-slot-tall` (a plain div at 40 and 2x the
@@ -165,7 +164,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

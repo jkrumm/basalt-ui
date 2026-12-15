@@ -1,31 +1,20 @@
 /**
  * The keyboard readout chips take only the ticks they land on: a tick that goes dark sits within a chip's
- * halo, and a tick the chip's box meets goes dark. Measured in the chart faces. Fixture: `fixture/kit-expr14-chip-ticks-fixture.tsx`.
+ * halo, and a tick the chip's box meets goes dark. Measured in the chart faces. Fixture: `../layout/fixture/kit-expr14-chip-ticks-fixture.tsx`.
+ *
+ * The page is the gallery story `charts-chip-ticks` (`gallery.tsx`).
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import type { FixtureSpec } from './fixture/spec'
-import { buildExpr12Document } from './expr12-support'
-import type { Expr12Document } from './expr12-support'
-import { CLOSE_BUDGET_MS, PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
-import type { LayoutPage, Viewport } from './harness'
+import { describe, expect, test } from 'vitest'
+import { openStory } from './page'
+import type { LayoutPage } from './page'
+import { PHONE } from './shared'
+import type { Viewport } from './shared'
 
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
 const WIDE: Viewport = { name: 'wide', width: 1800, height: 1200 }
 /** The chip's halo (3 px) and the one clear pixel beside it. */
 const REACH = 4
 /** The width table keeps room for Linux Chrome, so a Mac draws each centred label about 1 px a side narrower. */
 const TABLE_ROOM = 2
-
-let doc: Expr12Document | undefined
-beforeAll(async () => {
-  doc = await buildExpr12Document('chip-ticks', 'expr14')
-})
-afterAll(() => doc?.cleanup())
 
 type Box = {
   text: string
@@ -71,10 +60,10 @@ const CASES = [
   { chart: 'chip-ticks-daily', viewport: PHONE, presses: 12 },
 ]
 
-layout('the keyboard readout chips take only the ticks under them', () => {
+describe('the keyboard readout chips take only the ticks under them', () => {
   for (const { chart, viewport, presses } of CASES) {
     test(`${chart} at ${viewport.width}`, async () => {
-      const page = await openFixture(EMPTY_SPEC, viewport, doc!.path, 'reduce', 'fine')
+      const page = await openStory('charts-chip-ticks', viewport, 'reduce', 'fine')
       await page.raw.waitForSelector(`[data-testid="${chart}"] svg.ts-chart`)
       await page.settle()
       await page.raw.evaluate((id) => {

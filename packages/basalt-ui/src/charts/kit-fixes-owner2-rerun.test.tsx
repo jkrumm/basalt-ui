@@ -1,7 +1,7 @@
 /**
  * Owner review 2 rerun (`v3-owner-2-rerun-kit-fixes`): the hover chip pins an x value only to the panel
  * that labels the axis, and a y title keeps clear of the focus ring. The zero stack's reading and the
- * rendered geometry are in `tests/layout/charts-owner2-rerun.layout.test.ts`.
+ * rendered geometry are in `tests/browser/charts-owner2-rerun.browser.test.ts`.
  */
 import { describe, expect, test } from 'bun:test'
 import { crosshairGuide } from './core/compile'

@@ -2,7 +2,7 @@
  * `ChartCard`: the phase matrix (the slot runs in ready and stale only), the Suspense arm, the
  * figure, footer, controls and menu anatomy, the height classes, a throwing slot, and the closure
  * that keeps Base UI out of `./charts`. Real geometry (equal heights, the 2x slot) is
- * `tests/layout/charts-card.layout.test.ts`.
+ * `tests/browser/charts-card.browser.test.ts`.
  */
 import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { readFileSync } from 'node:fs'

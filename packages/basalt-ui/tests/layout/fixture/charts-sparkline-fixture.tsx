@@ -1,8 +1,7 @@
 /**
  * The `charts-sparkline` fixture (docs/v3/concepts/charts-cards-kanban.md section 9, charts-3): the
  * hand-SVG `Sparkline` and `MiniBars` in a real `StatCard` chart box (plot 56, label row 16) and bare.
- * No shell. The entry the `charts-sparkline` layout test bundles; the harness is told to "mount" it
- * by a no-op `window.basaltMountFixture`.
+ * No shell. Entry of `charts-sparkline.browser.test.ts`.
  *
  * Probes, each in a `data-testid` box:
  * - `cs-line`, `cs-area`, `cs-bars`: a `StatCard` whose chart slot draws the kind at `box.height`
@@ -153,7 +152,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

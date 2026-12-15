@@ -1,7 +1,6 @@
 /**
  * The `charts-gallery` fixture: the chart patterns of the `/charts` gallery, one probe each. Entry of
- * `charts-gallery.layout.test.ts`, which bundles it in memory; the harness is told to "mount" it by a
- * no-op `window.basaltMountFixture`.
+ * `charts-gallery.browser.test.ts`.
  *
  * Probes: `g-linked-a` and `g-linked-b`, two charts on one cursor that both paint their readout
  * (`tooltip.follow`), the second with a change, a reference and a status per row; `g-cycle`, a price
@@ -224,7 +223,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

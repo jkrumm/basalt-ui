@@ -2,7 +2,7 @@
  * The `charts-expr7-contract` fixture (v3-expr-7-contract (b) and (c)): an entity column's main text
  * and a footer fact value, each twice, once with the mono flag (`*-mono`) and once without
  * (`*-sans`); and a stacked `BarList` of twelve long workflow names. No shell. Entry of
- * `charts-expr7-contract.layout.test.ts`.
+ * `charts-expr7-contract.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import { BarList } from '../../../src/cards/bar-list'
@@ -139,7 +139,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

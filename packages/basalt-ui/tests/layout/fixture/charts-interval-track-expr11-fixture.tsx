@@ -1,8 +1,7 @@
 /**
  * The `charts-interval-track-expr11` fixture (expression cycle 11, IntervalTrack rows .19 .20 .23
  * .30 .32 .35 .40): a long span whose label does not fit, one-day spans, three coincident points in one
- * row, and a focused one-day mark on the first day. Entry of `charts-interval-track-expr11.layout.test.ts`,
- * which bundles it in memory; the harness is told to "mount" it by a no-op `window.basaltMountFixture`.
+ * row, and a focused one-day mark on the first day. Entry of `charts-interval-track-expr11.browser.test.ts`.
  *
  * Probes: `expr11-card` (the card), the engine's `svg` inside it.
  */
@@ -77,7 +76,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

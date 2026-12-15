@@ -1,6 +1,6 @@
 /**
  * The data behind the rich tooltip, the ramp line, events, the waterfall and the window: pure functions, read without a browser. The painted result is in
- * `tests/layout/charts-gallery.layout.test.ts`.
+ * `tests/browser/charts-gallery.browser.test.ts`.
  */
 import { describe, expect, test } from 'bun:test'
 import { withLogY2 } from './axis-gaps'

@@ -18,7 +18,11 @@ const call = <T = void>(op: string, ...args: unknown[]): Promise<T> =>
   commands.story(op, ...args) as Promise<T>
 
 type State = 'attached' | 'detached' | 'visible' | 'hidden'
-type Step = [method: 'locator' | 'filter' | 'nth', arg: unknown]
+type Step = [method: 'locator' | 'filter' | 'nth' | 'getByText', arg: unknown]
+
+/** A page function as source; a string is an expression, as `page.evaluate` reads one. */
+const source = (fn: string | { toString(): string }): string =>
+  typeof fn === 'string' ? `() => (${fn})` : fn.toString()
 
 function locator(steps: Step[]) {
   return {
@@ -26,19 +30,22 @@ function locator(steps: Step[]) {
     filter: (options: { hasText: string }) => locator([...steps, ['filter', options]]),
     nth: (index: number) => locator([...steps, ['nth', index]]),
     first: () => locator([...steps, ['nth', 0]]),
+    getByText: (text: string, options?: { exact: boolean }) =>
+      locator([...steps, ['getByText', [text, options]]]),
+    focus: () => call('locator', steps, 'focus'),
     scrollIntoViewIfNeeded: () => call('locator', steps, 'scrollIntoViewIfNeeded'),
     innerText: () => call<string>('locator', steps, 'innerText'),
     click: () => call('locator', steps, 'click'),
     evaluate: <R, A = undefined>(fn: (el: HTMLElement, arg: A) => R | Promise<R>, arg?: A) =>
-      call<R>('locator', steps, 'evaluate', fn.toString(), arg),
+      call<R>('locator', steps, 'evaluate', source(fn), arg),
   }
 }
 
 const raw = {
-  evaluate: <R, A = undefined>(fn: (arg: A) => R | Promise<R>, arg?: A): Promise<R> =>
-    call<R>('evaluate', fn.toString(), arg),
-  waitForFunction: <A = undefined>(fn: (arg: A) => unknown, arg?: A): Promise<void> =>
-    call('waitForFunction', fn.toString(), arg),
+  evaluate: <R, A = undefined>(fn: string | ((arg: A) => R | Promise<R>), arg?: A): Promise<R> =>
+    call<R>('evaluate', source(fn), arg),
+  waitForFunction: <A = undefined>(fn: string | ((arg: A) => unknown), arg?: A): Promise<void> =>
+    call('waitForFunction', source(fn), arg),
   $eval: <R, E extends Element = HTMLElement, A = undefined>(
     selector: string,
     fn: (el: E, arg: A) => R | Promise<R>,
@@ -49,9 +56,10 @@ const raw = {
       click: () => call('handleClick', id),
     })),
   locator: (selector: string) => locator([['locator', selector]]),
-  waitForSelector: (selector: string, options?: { state?: State }) =>
+  waitForSelector: (selector: string, options?: { state?: State; timeout?: number }) =>
     call('waitForSelector', selector, options),
   click: (selector: string, options?: object) => call('click', selector, options),
+  dblclick: (selector: string) => call('dblclick', selector),
   tap: (selector: string) => call('tap', selector),
   focus: (selector: string) => call('focus', selector),
   hover: (selector: string, options?: object) => call('hover', selector, options),
@@ -71,6 +79,7 @@ const raw = {
   },
   mouse: {
     move: (x: number, y: number, options?: { steps?: number }) => call('mouseMove', x, y, options),
+    click: (x: number, y: number) => call('mouseClick', x, y),
     down: () => call('mouseDown'),
     up: () => call('mouseUp'),
   },
@@ -110,6 +119,20 @@ export type LayoutPage = {
   count(selector: string): Promise<number>
   computed(selector: string, property: string): Promise<string>
   horizontalOverflow(): Promise<HorizontalOverflow>
+  box(name: string, selector: string): Promise<{ readonly name: string; readonly box: Box }>
+  /** Resolves once the DOM has had no mutation for 50 ms, or after `timeoutMs`. */
+  quiesce(timeoutMs?: number): Promise<void>
+}
+
+export type Box = {
+  readonly x: number
+  readonly y: number
+  readonly width: number
+  readonly height: number
+  readonly top: number
+  readonly right: number
+  readonly bottom: number
+  readonly left: number
 }
 
 afterEach(closeFrames)
@@ -137,6 +160,40 @@ export async function openStory(
     viewport,
     raw,
     settle,
+    async box(name, selector) {
+      const box = await raw.evaluate((sel) => {
+        const element = document.querySelector(sel)
+        if (!element) return null
+        const r = element.getBoundingClientRect()
+        const { x, y, width, height, top, right, bottom, left } = r
+        return { x, y, width, height, top, right, bottom, left }
+      }, selector)
+      if (!box) throw new Error(`LAYOUT: no element matched \`${selector}\``)
+      return { name, box }
+    },
+    quiesce: (timeoutMs = 1000) =>
+      raw.evaluate(
+        (timeout) =>
+          new Promise<void>((resolve) => {
+            const deadline = Date.now() + timeout
+            let lastMutation = Date.now()
+            const observer = new MutationObserver(() => {
+              lastMutation = Date.now()
+            })
+            observer.observe(document.body, { childList: true, subtree: true, attributes: true })
+            const poll = () => {
+              const now = Date.now()
+              if (now - lastMutation >= 50 || now >= deadline) {
+                observer.disconnect()
+                resolve()
+                return
+              }
+              setTimeout(poll, 20)
+            }
+            setTimeout(poll, 20)
+          }),
+        timeoutMs,
+      ),
     count: (selector) => raw.evaluate((s) => document.querySelectorAll(s).length, selector),
     computed: (selector, property) =>
       raw.evaluate(

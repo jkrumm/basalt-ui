@@ -5,7 +5,7 @@
 import type { ElementHandle, Frame, Locator, Page } from 'playwright'
 import type { BrowserCommand, BrowserCommandContext } from 'vitest/node'
 
-export type Step = readonly [method: 'locator' | 'filter' | 'nth', arg: unknown]
+export type Step = readonly [method: 'locator' | 'filter' | 'nth' | 'getByText', arg: unknown]
 
 const handles = new Map<number, ElementHandle>()
 let handleId = 0
@@ -35,6 +35,7 @@ function chain(frame: Frame, steps: readonly Step[]): Locator {
     if (method === 'locator')
       at = i === 0 ? frame.locator(arg as string) : at.locator(arg as string)
     else if (method === 'filter') at = at.filter(arg as { hasText: string })
+    else if (method === 'getByText') at = at.getByText(...(arg as [string, { exact: boolean }]))
     else at = at.nth(arg as number)
   }
   return at
@@ -64,6 +65,7 @@ const ops: Ops = {
     await frame.waitForSelector(selector, options)
   },
   click: (frame, _page, selector: string, options?: object) => frame.click(selector, options),
+  dblclick: (frame, _page, selector: string) => frame.dblclick(selector),
   tap: (frame, page, selector: string) => tap(page, frame, selector),
   focus: (frame, _page, selector: string) => frame.focus(selector),
   hover: (frame, _page, selector: string, options?: object) => frame.hover(selector, options),
@@ -93,6 +95,10 @@ const ops: Ops = {
   mouseMove: async (frame, page, x: number, y: number, options?: { steps?: number }) => {
     const at = await onPage(frame, x, y)
     await page.mouse.move(at.x, at.y, options)
+  },
+  mouseClick: async (frame, page, x: number, y: number) => {
+    const at = await onPage(frame, x, y)
+    await page.mouse.click(at.x, at.y)
   },
   mouseDown: (_frame, page) => page.mouse.down(),
   mouseUp: (_frame, page) => page.mouse.up(),

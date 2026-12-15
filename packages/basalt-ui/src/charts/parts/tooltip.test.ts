@@ -1,7 +1,7 @@
 /**
  * The v3 tooltip as data: four swatch shapes folded into the engine row, one short date form, the
  * delays and the pin rule. Placement inside the card is `core/portal.ts`'s (`tooltip-settle`,
- * rows 204, 207 and 217) and is held in real Chrome by `charts-card.layout.test.ts`.
+ * rows 204, 207 and 217) and is held in real Chrome by `charts-card.browser.test.ts`.
  */
 import { describe, expect, test } from 'bun:test'
 import { TOOLTIP_DELAY, engineRows, shortDate, swatchBackground, tooltipBehaviour } from './tooltip'

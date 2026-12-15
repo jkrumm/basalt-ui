@@ -1,6 +1,6 @@
 /**
  * The `charts-bar-values` fixture: a `Bars` chart of ten long category names with `values` on and one
- * bar highlighted, full width of the page. Entry of `charts-bar-values.layout.test.ts`.
+ * bar highlighted, full width of the page. Entry of `charts-bar-values.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import { Bars } from '../../../src/charts/parts/bars'
@@ -48,7 +48,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)

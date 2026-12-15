@@ -4,80 +4,21 @@
  * the x and y value tags the crosshair draws on the axes do not intersect any tick label still painted,
  * and every tick label is back once the pointer leaves.
  *
- * The page is self-contained: `fixture/charts-expr11-readout.css` is compiled with the Tailwind CLI into
- * a temp directory and `fixture/charts-expr11-readout-fixture.tsx` is bundled in memory.
+ * The page is the gallery story `charts-expr11-readout` (`gallery.tsx`).
  */
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import type { FixtureSpec } from './fixture/spec'
-import {
-  CLOSE_BUDGET_MS,
-  PHONE,
-  closeLayoutSuite,
-  initLayoutSuite,
-  openFixture,
-  serveDocument,
-} from './harness'
-import type { LayoutPage, Viewport } from './harness'
+import { describe, expect, test } from 'vitest'
+import { openStory } from './page'
+import type { LayoutPage } from './page'
+import { PHONE } from './shared'
+import type { Viewport } from './shared'
 
-const ready = await initLayoutSuite()
-const layout = ready ? describe : describe.skip
-
-afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-
-const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
-const EMPTY_SPEC = { sections: [] } as FixtureSpec
 const DESKTOP: Viewport = { name: 'desktop', width: 1800, height: 1200 }
 const CHARTS = ['ro-days', 'ro-int', 'ro-pct', 'ro-cur', 'ro-date', 'ro-band'] as const
 const X_SHARES = Array.from({ length: 21 }, (_, i) => 0.03 + i * 0.047)
 const Y_SHARES = [0.2, 0.5, 0.8]
 
-let documentPath = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'charts-expr11-readout-'))
-  const cssOut = join(scratch, 'charts-expr11-readout.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'charts-expr11-readout.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`charts-expr11-readout: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'charts-expr11-readout-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
-  })
-  if (!build.success)
-    throw new Error(`charts-expr11-readout: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs.find((o) => o.kind === 'entry-point')!.text()
-  const moduleCss = (
-    await Promise.all(build.outputs.filter((o) => o.path.endsWith('.css')).map((o) => o.text()))
-  ).join('\n')
-
-  documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>charts-expr11-readout</title><style>${readFileSync(cssOut, 'utf8')}</style>` +
-      `<style>${moduleCss}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
-  )
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
-
 async function open(viewport: Viewport): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce')
+  const page = await openStory('charts-expr11-readout', viewport, 'reduce')
   await page.raw.waitForSelector('[data-testid="ro-band"] svg')
   await page.settle()
   return page
@@ -115,7 +56,7 @@ const intersects = (a: Box, b: Box): boolean =>
   a.t + INK_LEADING < b.b - INK_LEADING &&
   b.t + INK_LEADING < a.b - INK_LEADING
 
-layout('the axis hover readout against the tick labels', () => {
+describe('the axis hover readout against the tick labels', () => {
   for (const viewport of [DESKTOP, PHONE]) {
     describe(`${viewport.width}`, () => {
       for (const id of CHARTS) {

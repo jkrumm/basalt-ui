@@ -1,6 +1,6 @@
 /**
  * The `charts-owner2-rerun` fixture (`v3-owner-2-rerun-kit-fixes`): the chart shapes the owner review 2
- * rerun found wrong. Entry of `charts-owner2-rerun.layout.test.ts`, which bundles it in memory.
+ * rerun found wrong. Entry of `charts-owner2-rerun.browser.test.ts`.
  *
  * Probes, each in a `data-testid` box: `or-stack` (three panels on one hour axis, the upper two with no
  * x tick labels: n04), `or-zero` (stacked bars with a day of zeros: the fleet overview) and `or-title`
@@ -110,7 +110,5 @@ function Fixture() {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
-;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
-  async () => {}
 document.body.classList.add('bg-background')
 createRoot(container).render(<Fixture />)
