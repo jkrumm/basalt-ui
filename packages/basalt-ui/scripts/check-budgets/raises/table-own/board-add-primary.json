@@ -1,0 +1,5 @@
+{
+  "by": 6600,
+  "consumer": "Board add and KanbanCard primary: the lazily loaded RichTooltip popup chunk joins the table's board layout closure (this row sums every emitted chunk): 276317 B gz measured (Issue 7290)",
+  "repo": "basalt-ui"
+}
