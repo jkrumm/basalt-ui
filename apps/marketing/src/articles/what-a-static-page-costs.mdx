@@ -24,7 +24,7 @@ jq '[.parts[] | select(.interaction == "none")] | length' docs/v3/verdicts/astro
 # 32
 ```
 
-Button, badge, alert, card, stat card, meter, progress, kbd and separator are among them. A page built only from these has no module script. The only script left is the inline head script, which switches the color scheme and runs the page's listeners; `measure` prints its size per page. This site holds its guides to that: `bun run --cwd apps/marketing measure` prints 0 module JavaScript for `/guides/what-needs-no-script/`.
+Button, badge, alert, card, stat card, meter, progress, kbd and separator are among them. A page built only from these has no module script. The only script left is the inline head script, which switches the color scheme and runs the page's listeners; `measure` prints its size per page. This site holds its landing page to that: `bun run --cwd apps/marketing measure` prints 0 module JavaScript for `/`.
 
 **The first island.** React, react-dom and Astro's island runtime load once per page, whichever part asks first:
 

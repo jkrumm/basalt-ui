@@ -146,6 +146,17 @@ export const LABELS = {
   next: "Next",
   yes: "Yes",
   no: "No",
+  search: {
+    label: "Search",
+    placeholder: "Search docs, guides and articles",
+    closeLabel: "Close search",
+    allLabel: "All",
+    typeLabels: { docs: "Docs", guide: "Guides", article: "Articles" },
+    emptyLabel: "No page matches.",
+    resultsLabel: "Results",
+    loadingLabel: "Searching",
+    errorLabel: "Search could not load.",
+  },
 } as const;
 
 /** Whole minutes to read `body` at 200 words a minute, at least one. */
