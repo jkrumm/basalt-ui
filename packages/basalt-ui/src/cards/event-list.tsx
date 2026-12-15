@@ -158,6 +158,37 @@ const faceOf = (actor: EventListItem['actor']): EventActor | undefined =>
 
 const idOf = (item: { readonly id: string }): string => item.id
 
+const NO_ARRIVALS: ReadonlySet<string> = new Set()
+
+type Arrivals = { ids: readonly string[]; arrived: ReadonlySet<string> }
+
+/**
+ * The ids that were not in the previous render's items, so a live feed shows what arrived. The first
+ * render with rows, a feed that went empty and a feed whose rows were all replaced (a filter, a new
+ * query) arrive nothing: those are a load, not an arrival. Held in state, derived while rendering, so
+ * the row that arrived is drawn with its enter in the same commit.
+ */
+function useArrivals(items: readonly { readonly id: string }[]): ReadonlySet<string> {
+  const ids = items.map(idOf)
+  const [state, setState] = useState<Arrivals | null>(null)
+  if (ids.length === 0) {
+    if (state !== null) setState(null)
+    return NO_ARRIVALS
+  }
+  if (state === null) {
+    setState({ ids, arrived: NO_ARRIVALS })
+    return NO_ARRIVALS
+  }
+  if (state.ids.length === ids.length && state.ids.every((id, i) => id === ids[i])) {
+    return state.arrived
+  }
+  const before = new Set(state.ids)
+  const arrived = new Set(ids.filter((id) => !before.has(id)))
+  const next = arrived.size === ids.length ? NO_ARRIVALS : arrived
+  setState({ ids, arrived: next })
+  return next
+}
+
 /** The index of the focus's pinned record, read from its store: the list renders when the pin moves. */
 function usePinned(focus: ListFocus<{ readonly id: string }> | undefined): number | null {
   const store = focus === undefined ? NO_STORE : storeOf(focus)
@@ -262,7 +293,10 @@ function EventSkeleton({ rows }: { rows: number }): ReactElement {
  * body in full instead); an entry with no `title` is its body, printed whole with its line breaks. A `status` is the entry's verdict beside its time. It reads in
  * order; a table compares rows. By default it holds one body height at every phase and scrolls past `bodyRows`. It
  * never windows: it shows `pageSize` rows and a "Show more" control, and warns once in development
- * above 200 rows. `bodyRows: 'fit'` drops the fixed body for a feed as tall as its entries.
+ * above 200 rows. `bodyRows: 'fit'` drops the fixed body for a feed as tall as its entries. A row whose
+ * `id` was not in the previous render enters with the shipped enter motion (none under reduced
+ * motion), so a live feed shows what arrived; the first render with rows and a list replaced whole
+ * enter nothing.
  * Context menu: a right click, a long press or Shift+F10 on an event lists its `actions`, then Open
  * for one with `href` or `onClick`, Open in new tab and Copy link for one with `href`; an event with
  * none of them keeps the browser's menu.
@@ -294,6 +328,7 @@ export function EventList(props: EventListProps): ReactElement {
   const clock = useClientClock()
   const [pages, setPages] = useState(1)
   useEffect(() => warnLargeFeed(items.length), [items.length])
+  const arrivals = useArrivals(items)
 
   const today = now !== undefined ? toInstant(now) : clock === null ? null : new Date(clock)
   const dayOf = (at: Date): string => f.date(at, 'short')
@@ -393,6 +428,7 @@ export function EventList(props: EventListProps): ReactElement {
                                     full={props.text === 'whole'}
                                     lead={lead}
                                     first={i === 0}
+                                    arrived={arrivals.has(item.id)}
                                     dated={byPeriod}
                                     last={i === g.items.length - 1}
                                   />
@@ -436,7 +472,10 @@ function Row({
   menu,
   actionable,
   full,
+  arrived,
 }: {
+  /** The row was not in the previous render: it enters with the part's enter, which reduced motion drops. */
+  arrived: boolean
   /** Print the title and the body whole: nothing truncates or folds. */
   full: boolean
   menu: ObjectMenuTrigger
@@ -534,6 +573,7 @@ function Row({
         })}
       className={cn(
         'relative flex min-h-14 items-start gap-3 py-1.5 data-popup-open:rounded-ctrl data-popup-open:bg-accent',
+        arrived && 'animate-enter-item',
         actionable && 'focus-ring focus-visible:-outline-offset-2',
         link !== undefined && 'rounded-ctrl data-focused:bg-accent',
         opens && 'rounded-ctrl hover:bg-accent',

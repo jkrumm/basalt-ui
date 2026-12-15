@@ -434,3 +434,53 @@ test('text="whole" prints a long title and body in full, with no expander', () =
     'truncate',
   )
 })
+
+const entered = (root: ParentNode): string[] =>
+  [...root.querySelectorAll('[data-slot="event-list-row"]')]
+    .filter((el) => el.className.includes('animate-enter-item'))
+    .map((el) => el.getAttribute('data-event-id') ?? '')
+
+const feed = (items: EventListProps['items']): ReturnType<typeof EventList> => (
+  <EventList title="Activity" items={items} now={NOW} />
+)
+
+describe('EventList arrivals', () => {
+  test('a row whose id was not in the previous render enters, and no other row does', () => {
+    const { container, rerender } = render(feed(EVENTS))
+    expect(entered(container)).toEqual([])
+    rerender(feed([{ id: 'e0', at: NOW, title: 'pushed main' }, ...EVENTS]))
+    expect(entered(container)).toEqual(['e0'])
+    expect(rowIds(container)).toContain('e0')
+  })
+
+  test('a render that changes nothing keeps the arrival and adds none', () => {
+    const { container, rerender } = render(feed(EVENTS))
+    const next = [{ id: 'e0', at: NOW, title: 'pushed main' }, ...EVENTS]
+    rerender(feed(next))
+    rerender(feed([...next]))
+    expect(entered(container)).toEqual(['e0'])
+  })
+
+  test('the first render with rows, a feed from empty and a replaced list enter nothing', () => {
+    const { container, rerender } = render(feed([]))
+    rerender(feed(EVENTS))
+    expect(entered(container)).toEqual([])
+    rerender(feed([{ id: 'x1', at: NOW, title: 'other' }]))
+    expect(entered(container)).toEqual([])
+  })
+
+  test('a row revealed by Show more is not an arrival', () => {
+    const items = many(30)
+    const { container, getByText } = render(
+      <EventList title="Activity" items={items} now={NOW} pageSize={10} />,
+    )
+    fireEvent.click(container.querySelector('[data-slot="event-list-more"]')!)
+    expect(rowIds(container)).toHaveLength(20)
+    expect(getByText('event 15')).toBeTruthy()
+    expect(entered(container)).toEqual([])
+  })
+
+  test('the server markup carries no enter', () => {
+    expect(renderToString(feed(EVENTS))).not.toContain('animate-enter-item')
+  })
+})

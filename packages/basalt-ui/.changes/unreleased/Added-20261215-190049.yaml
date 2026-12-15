@@ -1,0 +1,5 @@
+kind: Added
+body: 'EventList: a row whose id was not in the previous render now enters with the shipped enter motion (none under reduced motion, none on the first render or when the whole list is replaced), so a live feed shows what arrived.'
+time: 2026-12-15T19:00:49.266935+01:00
+custom:
+    Issues: "7311"
