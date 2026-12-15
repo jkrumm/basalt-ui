@@ -148,6 +148,16 @@ describe('action', () => {
   })
 })
 
+describe('action dedup', () => {
+  test('an actionable payload and an identical plain one within the window show two toasts', () => {
+    const h = host()
+    notify('error', { message: 'Set', action: { label: 'Always', run: () => {} } })
+    notify('error', { message: 'Set' })
+    expect(h.entries).toHaveLength(2)
+    expect(h.entries[1]).not.toHaveProperty('action')
+  })
+})
+
 describe('undo', () => {
   test('revert runs exactly once across the toast action and notify.undo', () => {
     const h = host()
