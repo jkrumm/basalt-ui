@@ -118,7 +118,7 @@ export type BasaltAstroOptions = {
   speculation?: 'prefetch' | { prefetch: { exclude?: readonly string[] } } | false
   /**
    * Write what crawlers and coding agents read into the built site: `robots.txt` (every known crawler
-   * allowed), `llms.txt` and a Markdown twin per content page. Needs `site` in `astro.config`. Default off.
+   * allowed), `llms.txt` and a Markdown twin per content page. Needs `site` in `astro.config`. Default off. The `sitemap.xml` index is not under this option: it follows `@astrojs/sitemap`.
    */
   crawl?: BasaltCrawlOptions
   /**
