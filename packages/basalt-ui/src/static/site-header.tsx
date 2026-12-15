@@ -33,10 +33,25 @@ export type SiteHeaderProps = {
   primary?: SiteLink
   /** A short notice in a strip above the bar (in Astro, a `slot="announcement"` child). It scrolls away; the bar stays. */
   announcement?: Slot
+  /**
+   * The header's own width from which the items and the actions sit inline; below it they are in the
+   * menu sheet. Raise it where a long nav and its actions overflow the bar. Default `'50rem'`.
+   */
+  inlineFrom?: '50rem' | '64rem'
   /** The id prefix of the sheet and the panels; unique per page. Default `basalt-site-menu`. */
   menuId?: string
   className?: string
 }
+
+/** Written out per width: Tailwind reads whole class names. */
+const INLINE = {
+  '50rem': { nav: '@wide:block', actions: '@wide:flex', button: '@wide:hidden' },
+  '64rem': {
+    nav: '@min-[64rem]:block',
+    actions: '@min-[64rem]:flex',
+    button: '@min-[64rem]:hidden',
+  },
+} as const
 
 const isMenu = (item: SiteNavItem): item is SiteNavMenu => 'menu' in item
 
@@ -331,7 +346,7 @@ function Primary({ link, className }: { link: SiteLink; className?: string }): R
  * short delay), click and Enter; Escape, a click outside, leaving, or a link followed inside it closes it, and the arrow keys move
  * between the items. A menu's `featured` entry is a panel beside its rows. The panels are native popovers
  * placed by CSS anchor positioning, so a static page needs no component script; the head script only
- * fills in hover, the arrow keys and the close on a followed link. The bar is its own container: from the `wide` size the items sit
+ * fills in hover, the arrow keys and the close on a followed link. The bar is its own container: from `inlineFrom` the items sit
  * inline, below it one button opens them in a full-height sheet where each menu is a disclosure. The
  * `primary` action stays in the bar at every width and closes the sheet; `announcement` is a strip above
  * the bar that scrolls away. Every string is a prop.
@@ -372,10 +387,12 @@ export function SiteHeader({
   actions,
   primary,
   announcement,
+  inlineFrom = '50rem',
   menuId = 'basalt-site-menu',
   className,
 }: SiteHeaderProps): ReactElement {
   const hasMenu = links.some(isMenu)
+  const inline = INLINE[inlineFrom]
   // The sheet hangs from the bar wherever the bar is: under the announcement, or stuck to the top.
   const bar = `--${menuId}-bar`
   const header = (
@@ -390,7 +407,7 @@ export function SiteHeader({
         <div className="flex shrink-0 items-center gap-2 font-head text-md font-semibold text-foreground [&_a]:no-underline [&_a]:text-inherit">
           {brand}
         </div>
-        <nav aria-label={navLabel} data-basalt-nav="" className="hidden flex-1 @wide:block">
+        <nav aria-label={navLabel} data-basalt-nav="" className={cn('hidden flex-1', inline.nav)}>
           <ul className="flex items-center gap-1">
             {links.map((item, index) => (
               <DesktopItem key={item.label} item={item} id={`${menuId}-p${index}`} />
@@ -398,13 +415,16 @@ export function SiteHeader({
           </ul>
         </nav>
         <div className="ms-auto flex min-w-0 items-center gap-2">
-          <div className="hidden items-center gap-2 @wide:flex">{actions}</div>
+          <div className={cn('hidden items-center gap-2', inline.actions)}>{actions}</div>
           {primary !== undefined && <Primary link={primary} />}
           <button
             type="button"
             popoverTarget={menuId}
             aria-label={menuLabel}
-            className="focus-ring inline-flex size-9 shrink-0 items-center justify-center rounded-ctrl text-muted-foreground hover:bg-accent hover:text-foreground pointer-coarse:size-11 @wide:hidden"
+            className={cn(
+              'focus-ring inline-flex size-9 shrink-0 items-center justify-center rounded-ctrl text-muted-foreground hover:bg-accent hover:text-foreground pointer-coarse:size-11',
+              inline.button,
+            )}
           >
             <Glyph name="menu" className="size-5" />
           </button>

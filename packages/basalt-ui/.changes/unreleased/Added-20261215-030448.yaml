@@ -1,0 +1,5 @@
+kind: Added
+body: SiteHeader takes inlineFrom (50rem by default, 64rem) for the width from which its items and actions sit inline, so a long nav with a search button does not overflow the bar.
+time: 2026-12-15T03:04:48.69744+01:00
+custom:
+    Issues: "7246"

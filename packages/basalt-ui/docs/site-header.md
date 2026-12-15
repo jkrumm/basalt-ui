@@ -15,7 +15,7 @@ opens a panel of link rows and tiles (picture, title, one line) under it, on hov
 short delay), click and Enter; Escape, a click outside, leaving, or a link followed inside it closes it, and the arrow keys move
 between the items. A menu's `featured` entry is a panel beside its rows. The panels are native popovers
 placed by CSS anchor positioning, so a static page needs no component script; the head script only
-fills in hover, the arrow keys and the close on a followed link. The bar is its own container: from the `wide` size the items sit
+fills in hover, the arrow keys and the close on a followed link. The bar is its own container: from `inlineFrom` the items sit
 inline, below it one button opens them in a full-height sheet where each menu is a disclosure. The
 `primary` action stays in the bar at every width and closes the sheet; `announcement` is a strip above
 the bar that scrolls away. Every string is a prop.
@@ -23,7 +23,7 @@ the bar that scrolls away. Every string is a prop.
 ## Signature
 
 ```ts
-SiteHeader({ brand, links, navLabel, menuLabel, actions, primary, announcement, menuId, className, }: SiteHeaderProps): ReactElement
+SiteHeader({ brand, links, navLabel, menuLabel, actions, primary, announcement, inlineFrom, menuId, className, }: SiteHeaderProps): ReactElement
   brand?: ReactNode  // The brand mark, usually a link home with a logo and a name (in Astro, a `slot="brand"` child)
   links: readonly SiteNavItem[]  // The primary items in order: a link, or a menu (`{ label, menu }`) that opens a panel of link rows and tiles under it
   navLabel: string  // The navigation landmark's accessible name ("Main")
@@ -31,6 +31,7 @@ SiteHeader({ brand, links, navLabel, menuLabel, actions, primary, announcement, 
   actions?: ReactNode  // Trailing controls: a theme switch, a repository link
   primary?: SiteLink  // The page's one action, drawn as the filled button: in the bar at every width and again at the end of the phone menu, where it stays in place while the items scroll
   announcement?: ReactNode  // A short notice in a strip above the bar (in Astro, a `slot="announcement"` child)
+  inlineFrom?: "50rem" | "64rem"  // The header's own width from which the items and the actions sit inline; below it they are in the menu sheet
   menuId?: string  // The id prefix of the sheet and the panels; unique per page
   className?: string
 ```

@@ -1357,6 +1357,35 @@ describe('siteScript', () => {
   }
 })
 
+describe('SiteHeader: where the items come inline', () => {
+  const classes = (inlineFrom?: '64rem'): string => {
+    const host = document.createElement('div')
+    host.innerHTML = markup(
+      <SiteHeader
+        links={[{ href: '/a', label: S('a') }]}
+        navLabel="n"
+        menuLabel="m"
+        actions={<span>{S('action')}</span>}
+        {...(inlineFrom && { inlineFrom })}
+      />,
+    )
+    const bar = host.querySelector('[data-slot="site-header"] > div')
+    return Array.from(bar?.querySelectorAll('nav, button, div') ?? [], (el) => el.className).join(
+      ' ',
+    )
+  }
+
+  test('the bar, its actions and its menu button switch at one width', () => {
+    expect(classes()).toContain('@wide:block')
+    expect(classes()).toContain('@wide:flex')
+    expect(classes()).toContain('@wide:hidden')
+    expect(classes('64rem')).not.toContain('@wide:')
+    expect(classes('64rem')).toContain('@min-[64rem]:block')
+    expect(classes('64rem')).toContain('@min-[64rem]:flex')
+    expect(classes('64rem')).toContain('@min-[64rem]:hidden')
+  })
+})
+
 describe('SiteBand: a container for its blocks', () => {
   test('the band is a container, so a @narrow: or @wide: child switches at the band width', () => {
     const host = document.createElement('div')
