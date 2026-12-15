@@ -438,6 +438,16 @@ describe('check 12: site address, sitemap and crawl', () => {
     expect((await runCheck(makeTree('site'), 12)).status).toBe('pass')
   })
 
+  it('reads an aliased import, a shorthand site and a nested options object', async () => {
+    const source = SITE.replace('import sitemap from', 'import map from')
+      .replace(', sitemap()', ', map()')
+      .replace("site: 'https://example.com', ", 'site, ')
+      .replace('crawl: {}', "crawl: { disallow: ['/a'] }")
+    expect((await runCheck(makeTree('site', { 'astro.config.mjs': source }), 12)).status).toBe(
+      'pass',
+    )
+  })
+
   it.each([
     ['sets no site', SITE.replace("site: 'https://example.com', ", ''), 'sets no site:'],
     [
@@ -457,6 +467,35 @@ describe('check 12: site address, sitemap and crawl', () => {
       'adds no @astrojs/sitemap',
     ],
     ['comments out crawl', SITE.replace('crawl: {} ', '/* crawl: {} */ '), 'sets no crawl'],
+    ['sets crawl to false', SITE.replace('crawl: {}', 'crawl: false'), 'sets no crawl'],
+    [
+      'names sitemap() only in a string',
+      SITE.replace(', sitemap()', '').replace('export', "const note = 'sitemap()'\nexport"),
+      'adds no @astrojs/sitemap',
+    ],
+    [
+      'calls a sitemap() that is not @astrojs/sitemap',
+      SITE.replace("import sitemap from '@astrojs/sitemap'", 'const sitemap = () => ({})'),
+      'adds no @astrojs/sitemap',
+    ],
+    [
+      'puts crawl on another integration',
+      SITE.replace('basaltAstro({ crawl: {} })', 'basaltAstro(), other({ crawl: {} })'),
+      'sets no crawl',
+    ],
+    [
+      'nests site in another option',
+      SITE.replace("site: 'https://example.com', ", "vite: { site: 'x' }, "),
+      'sets no site:',
+    ],
+    [
+      'lists no integrations array',
+      SITE.replace(/integrations: (\[.*\])/, 'integrations: list').replace(
+        'export',
+        'const list = $1\nexport'.replace('$1', '[react(), basaltAstro({ crawl: {} }), sitemap()]'),
+      ),
+      'lists no integrations array',
+    ],
     [
       'sets crawl to undefined',
       SITE.replace('({ crawl: {} })', '({ crawl: undefined })'),

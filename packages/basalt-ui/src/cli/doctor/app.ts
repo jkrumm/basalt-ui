@@ -9,7 +9,7 @@ import { dirname, resolve } from 'node:path'
 import { SOURCES_PATH } from '../../vite/sources'
 import { tokenize } from '../source-text'
 import { resolveAppDir } from '../index'
-import { hasSiteUrl } from '../init/site'
+import { readAstroConfig, setsOption } from './astro-config'
 import { isCodeRoutedApp } from '../router-wiring'
 import { routePatterns, typechecksBeforeTree } from '../route-tree'
 import {
@@ -90,20 +90,28 @@ function siteFindings(ctx: Ctx, roots: readonly string[]): string[] {
  * `crawl` (`basaltAstro()` writes both): each one missing is a finding. Comments do not count.
  */
 function seoFindings(c: Source): string[] {
-  const code = codeOf(c.text)
-  const args = /\bbasaltAstro\s*\(((?:[^()]|\([^()]*\))*)\)/.exec(code)?.[1] ?? ''
+  const config = readAstroConfig(c.text)
+  if (config === null)
+    return [
+      `site: ${c.file} lists no integrations array doctor can read: write integrations: [react(), basaltAstro({ crawl: {} }), sitemap()]`,
+    ]
+  const named = (specifier: string, exportName: string) => {
+    const local = config.imports(specifier, exportName)
+    return config.integrations.filter((call) => call.callee === local)
+  }
   const out: string[] = []
-  if (!hasSiteUrl(code)) out.push(`site: ${c.file} sets no site: set the deployed URL`)
-  if (!/\b(?:sitemap|starlight)\s*\(/.test(code))
+  if (!config.site) out.push(`site: ${c.file} sets no site: set the deployed URL`)
+  const sitemap = [
+    ...named('@astrojs/sitemap', 'default'),
+    ...named('@astrojs/starlight', 'default'),
+  ]
+  if (sitemap.length === 0)
     out.push(`site: ${c.file} adds no @astrojs/sitemap: install it, add sitemap()`)
-  if (!/\bcrawl\s*:(?!\s*undefined\b)/.test(args))
+  const basalt = named('basalt-ui/astro', 'basaltAstro')
+  if (!basalt.some((call) => setsOption(call.args, 'crawl')))
     out.push(`site: ${c.file} sets no crawl: add crawl: {} to basaltAstro() for robots.txt`)
   return out
 }
-
-/** The config with its comments blanked. */
-const codeOf = (text: string): string =>
-  text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/[^\n]*/g, '$1')
 
 const SHEET = 'node_modules/basalt-ui/dist/css/static.css'
 const ROOT_PAINT = /:where\(:root\)\s*\{\s*background-color:\s*var\(--basalt-canvas\)/
