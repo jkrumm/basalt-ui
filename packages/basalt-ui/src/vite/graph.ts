@@ -20,7 +20,8 @@ const SIBLING =
 const PRIMITIVE_SPEC = /(['"])(?:basalt-ui\/ui\/|(?:\.\.\/)+ui\/)([a-z0-9-]+)(?:\.js)?\1/g
 
 const SOURCE_FILE = /\.(?:[cm]?[jt]sx?)$/
-const SKIP_DIRS = new Set([
+/** Directories holding installed or built output, never source an app or its libraries import from. */
+export const SKIP_DIRS = new Set([
   'node_modules',
   '.git',
   '.basalt',
