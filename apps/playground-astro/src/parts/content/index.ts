@@ -67,6 +67,14 @@ export const PARTS: readonly PartEntry[] = [
     why: 'anchored release notes; the version column is CSS-sticky',
   },
   {
+    id: 'site-search',
+    family: 'content',
+    module: 'content/site-search',
+    covers: ['SiteSearch'],
+    interaction: 'required',
+    why: 'the button opens the palette with JS; at rest only the trigger is drawn',
+  },
+  {
     id: 'callout',
     family: 'content',
     module: 'content/callout',
