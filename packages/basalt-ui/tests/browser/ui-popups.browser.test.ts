@@ -103,16 +103,15 @@ describe('Popover, Tooltip and Menu', () => {
             const page = await open(viewport)
             await show(page, popup)
             const rect = await rectOf(page, popup.popup)
-            const { innerWidth, innerHeight, scrollWidth } = await page.raw.evaluate(() => ({
-              innerWidth: window.innerWidth,
+            const { innerHeight, scrollWidth } = await page.raw.evaluate(() => ({
               innerHeight: window.innerHeight,
               scrollWidth: document.documentElement.scrollWidth,
             }))
             expect(rect.left).toBeGreaterThanOrEqual(-0.5)
-            expect(rect.right).toBeLessThanOrEqual(innerWidth + 0.5)
+            expect(rect.right).toBeLessThanOrEqual(page.viewport.width + 0.5)
             expect(rect.top).toBeGreaterThanOrEqual(-0.5)
             expect(rect.bottom).toBeLessThanOrEqual(innerHeight + 0.5)
-            expect(scrollWidth).toBeLessThanOrEqual(innerWidth)
+            expect(scrollWidth).toBeLessThanOrEqual(page.viewport.width)
           })
 
           test('axe finds nothing serious or critical while it is open', async () => {
@@ -176,9 +175,6 @@ describe('Popover, Tooltip and Menu', () => {
           () => document.querySelectorAll('[data-slot="menu-content"]').length === 2,
         )
         await page.settle()
-        const { innerWidth } = await page.raw.evaluate(() => ({
-          innerWidth: window.innerWidth,
-        }))
         const [parent, sub] = await page.raw.evaluate(() =>
           [...document.querySelectorAll('[data-slot="menu-content"]')].map((el) => {
             const r = el.getBoundingClientRect()
@@ -191,7 +187,7 @@ describe('Popover, Tooltip and Menu', () => {
           }),
         )
         expect(sub!.left).toBeGreaterThanOrEqual(-0.5)
-        expect(sub!.right).toBeLessThanOrEqual(innerWidth + 0.5)
+        expect(sub!.right).toBeLessThanOrEqual(page.viewport.width + 0.5)
         expect(parent!.left).toBeGreaterThanOrEqual(-0.5)
         await page.raw.keyboard.press('Escape')
         await page.settle()
@@ -226,11 +222,8 @@ describe('Popover, Tooltip and Menu', () => {
         await page.raw.waitForSelector('[data-slot="menu-content"]')
         await page.settle()
         const rect = await rectOf(page, '[data-slot="menu-content"]')
-        const { innerWidth } = await page.raw.evaluate(() => ({
-          innerWidth: window.innerWidth,
-        }))
         expect(rect.left).toBeGreaterThanOrEqual(-0.5)
-        expect(rect.right).toBeLessThanOrEqual(innerWidth + 0.5)
+        expect(rect.right).toBeLessThanOrEqual(page.viewport.width + 0.5)
         // The popup hangs off the point (120, 260), 4 px below it at most, whatever the width.
         expect(Math.abs(rect.top - 264)).toBeLessThanOrEqual(8)
         expect(await activeTestId(page)).toBe('up-virtual-first')

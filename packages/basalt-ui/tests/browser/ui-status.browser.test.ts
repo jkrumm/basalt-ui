@@ -180,11 +180,10 @@ describe('Status, Alert, Progress and Meter', () => {
 
       test('the page does not scroll sideways', async () => {
         const page = await open(viewport)
-        const { scrollWidth, innerWidth } = await page.raw.evaluate(() => ({
+        const { scrollWidth } = await page.raw.evaluate(() => ({
           scrollWidth: document.documentElement.scrollWidth,
-          innerWidth: window.innerWidth,
         }))
-        expect(scrollWidth).toBeLessThanOrEqual(innerWidth)
+        expect(scrollWidth).toBeLessThanOrEqual(page.viewport.width)
       })
 
       for (const scheme of [undefined, 'dark'] as const) {

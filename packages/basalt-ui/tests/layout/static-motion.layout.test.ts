@@ -308,12 +308,12 @@ layout('static motion', () => {
     await page.raw.focus('#after')
     await page.raw.keyboard.press('Shift+Tab')
     expect(
-      await page.raw.evaluate(() => {
+      await page.raw.evaluate((width) => {
         const links = document.querySelectorAll('#marquee > ul:not([aria-hidden]) a')
         const last = links[links.length - 1]!
         const box = last.getBoundingClientRect()
-        return last === document.activeElement && box.left >= 0 && box.right <= innerWidth
-      }),
+        return last === document.activeElement && box.left >= 0 && box.right <= width
+      }, PHONE.width),
     ).toBe(true)
   })
 

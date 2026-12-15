@@ -119,7 +119,7 @@ type Measured = {
   added: number
   removed: number
   text: string
-  overflow: number
+  pageWidth: number
   /** The `pre`'s own edge: the frame draws the only one. */
   inner: string
 }
@@ -202,7 +202,7 @@ async function measure(
             added: lowest([...figure.querySelectorAll('.line.diff.add')]),
             removed: lowest([...figure.querySelectorAll('.line.diff.remove')]),
             text: scroller.innerText,
-            overflow: document.documentElement.scrollWidth - window.innerWidth,
+            pageWidth: document.documentElement.scrollWidth,
             inner: getComputedStyle(scroller).boxShadow,
           },
         ]
@@ -240,7 +240,7 @@ layout('the code block variants', () => {
           expect(m.added).toBeGreaterThanOrEqual(4.5)
           expect(m.removed).toBeGreaterThanOrEqual(4.5)
           expect(trimLines(m.text).trimEnd()).toBe(SOURCE)
-          expect(m.overflow).toBe(0)
+          expect(m.pageWidth).toBe(width.width)
           expect(m.inner).toBe('none')
         }
         expect(measured['file']?.opacity).toBe('1')

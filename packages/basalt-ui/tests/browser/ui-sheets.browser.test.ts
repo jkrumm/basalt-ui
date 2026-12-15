@@ -109,7 +109,6 @@ describe('list overlays on a phone', () => {
             sheetLeft: sheet.left,
             sheetRight: sheet.right,
             vh: innerHeight,
-            vw: innerWidth,
             listH: list.height,
             options: document.querySelectorAll('[role="option"]').length,
             rowH: document.querySelector<HTMLElement>('[role="option"]')!.getBoundingClientRect()
@@ -121,7 +120,7 @@ describe('list overlays on a phone', () => {
       )
       expect(geo.sheetBottom).toBeCloseTo(geo.vh, 0)
       expect(geo.sheetLeft).toBe(0)
-      expect(geo.sheetRight).toBe(geo.vw)
+      expect(geo.sheetRight).toBe(page.viewport.width)
       expect(geo.options).toBe(4)
       expect(geo.rowH).toBeGreaterThanOrEqual(44)
       expect(geo.listH).toBeGreaterThan(100)
@@ -306,10 +305,10 @@ describe('list overlays on a phone', () => {
         const grid = document
           .querySelector<HTMLElement>('[data-slot="sheet-content"] [role="grid"]')!
           .getBoundingClientRect()
-        return { cell: cell.getBoundingClientRect().height, gridRight: grid.right, vw: innerWidth }
+        return { cell: cell.getBoundingClientRect().height, gridRight: grid.right }
       })
       expect(geo.cell).toBeGreaterThanOrEqual(44)
-      expect(geo.gridRight).toBeLessThanOrEqual(geo.vw)
+      expect(geo.gridRight).toBeLessThanOrEqual(page.viewport.width)
       expect(await axeViolations(page)).toEqual([])
       await page.raw.tap(`${SHEET} button:has-text("Done")`)
       await page.raw.waitForSelector(SHEET, { state: 'detached' })
@@ -344,14 +343,13 @@ describe('list overlays on a phone', () => {
           right: r.right,
           top: r.top,
           bottom: r.bottom,
-          vw: innerWidth,
           vh: innerHeight,
           present: el.getAttribute('data-present'),
         }
       })
       expect(form.present).toBe('sheet')
       expect(form.left).toBe(0)
-      expect(form.right).toBe(form.vw)
+      expect(form.right).toBe(page.viewport.width)
       expect(form.bottom).toBeCloseTo(form.vh, 0)
       expect(form.top).toBeLessThan(form.vh * 0.1)
       expect(await axeViolations(page)).toEqual([])

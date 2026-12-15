@@ -40,7 +40,7 @@ const specOf = (nav: 'column' | 'top'): ShellFrameSpec => ({
 
 /** The boxes the two forms are measured by: `null` for a part not drawn (or display none). */
 async function boxesOf(p: LayoutPage) {
-  return p.raw.evaluate(() => {
+  return p.raw.evaluate((width) => {
     const box = (selector: string) => {
       const el = document.querySelector<HTMLElement>(selector)
       if (el === null) return null
@@ -56,11 +56,11 @@ async function boxesOf(p: LayoutPage) {
       header: box('[data-slot="shell-header"]'),
       topNav: box('[data-slot="shell-top-nav"]'),
       phoneBar: box('[data-slot="shell-phone-bar"]'),
-      docX: document.documentElement.scrollWidth - window.innerWidth,
-      viewport: window.innerWidth,
+      docX: document.documentElement.scrollWidth - width,
+      viewport: width,
       height: window.innerHeight,
     }
-  })
+  }, p.viewport.width)
 }
 
 const COLUMN: readonly { viewport: Viewport; rail: number; column: number }[] = [

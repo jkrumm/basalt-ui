@@ -118,11 +118,10 @@ describe('Select, NativeSelect, Combobox and Autocomplete', () => {
 
         test('the page does not scroll sideways', async () => {
           const page = await open(viewport, pointer)
-          const { scrollWidth, innerWidth } = await page.raw.evaluate(() => ({
+          const { scrollWidth } = await page.raw.evaluate(() => ({
             scrollWidth: document.documentElement.scrollWidth,
-            innerWidth: window.innerWidth,
           }))
-          expect(scrollWidth).toBeLessThanOrEqual(innerWidth)
+          expect(scrollWidth).toBeLessThanOrEqual(page.viewport.width)
         })
 
         test('the Select popup is never taller than the viewport and scrolls inside itself', async () => {

@@ -221,7 +221,8 @@ layout('ChartCard', () => {
       test('nothing pushes the page sideways', async () => {
         const page = await open(viewport)
         const over = await page.raw.evaluate(
-          () => document.documentElement.scrollWidth - window.innerWidth,
+          (width) => document.documentElement.scrollWidth - width,
+          page.viewport.width,
         )
         expect(over).toBeLessThanOrEqual(0.5)
       })

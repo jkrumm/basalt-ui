@@ -203,11 +203,10 @@ layout('ConnectionIndicator and RefreshButton', () => {
 
       test('the page does not scroll sideways', async () => {
         const page = await open(viewport)
-        const { scrollWidth, innerWidth } = await page.raw.evaluate(() => ({
+        const { scrollWidth } = await page.raw.evaluate(() => ({
           scrollWidth: document.documentElement.scrollWidth,
-          innerWidth: window.innerWidth,
         }))
-        expect(scrollWidth).toBeLessThanOrEqual(innerWidth)
+        expect(scrollWidth).toBeLessThanOrEqual(page.viewport.width)
       })
 
       test('on paper the indicator and the button are gone and the data time is printed', async () => {
@@ -236,16 +235,16 @@ layout('ConnectionIndicator and RefreshButton', () => {
         const page = await open(viewport)
         await page.raw.click('[data-testid="lc-open"] [data-trigger]')
         await page.raw.waitForSelector('[data-slot="connection-indicator-detail"]')
-        const rows = await page.raw.evaluate(() => {
+        const rows = await page.raw.evaluate((width) => {
           const detail = document.querySelector('[data-slot="connection-indicator-detail"]')!
           const popup = detail
             .closest<HTMLElement>('[data-slot="popover-content"]')!
             .getBoundingClientRect()
           return {
             text: detail.textContent,
-            inside: popup.left >= 0 && popup.right <= window.innerWidth,
+            inside: popup.left >= 0 && popup.right <= width,
           }
-        })
+        }, page.viewport.width)
         expect(rows.text).toContain('StreamConnected')
         expect(rows.text).toContain('Last event2 minutes ago')
         expect(rows.text).toContain('Data5 minutes ago')

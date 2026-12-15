@@ -109,16 +109,15 @@ describe('Dialog, AlertDialog, Sheet and Toast', () => {
             const page = await open(viewport)
             await show(page, overlay)
             const rect = await rectOf(page, overlay.popup)
-            const { innerWidth, innerHeight, scrollWidth } = await page.raw.evaluate(() => ({
-              innerWidth: window.innerWidth,
+            const { innerHeight, scrollWidth } = await page.raw.evaluate(() => ({
               innerHeight: window.innerHeight,
               scrollWidth: document.documentElement.scrollWidth,
             }))
             expect(rect.left).toBeGreaterThanOrEqual(-0.5)
-            expect(rect.right).toBeLessThanOrEqual(innerWidth + 0.5)
+            expect(rect.right).toBeLessThanOrEqual(page.viewport.width + 0.5)
             expect(rect.top).toBeGreaterThanOrEqual(-0.5)
             expect(rect.bottom).toBeLessThanOrEqual(innerHeight + 0.5)
-            expect(scrollWidth).toBeLessThanOrEqual(innerWidth)
+            expect(scrollWidth).toBeLessThanOrEqual(page.viewport.width)
           })
 
           test('axe finds nothing serious or critical while it is open', async () => {
@@ -179,17 +178,16 @@ describe('Dialog, AlertDialog, Sheet and Toast', () => {
           OVERLAYS.find((o) => o.name === 'sheet')!,
         )
         const rect = await rectOf(page, '[data-slot="sheet-content"]')
-        const { innerWidth, innerHeight } = await page.raw.evaluate(() => ({
-          innerWidth: window.innerWidth,
+        const { innerHeight } = await page.raw.evaluate(() => ({
           innerHeight: window.innerHeight,
         }))
         if (viewport.width >= MD) {
-          expect(Math.abs(rect.right - innerWidth)).toBeLessThanOrEqual(0.5)
+          expect(Math.abs(rect.right - page.viewport.width)).toBeLessThanOrEqual(0.5)
           expect(rect.width).toBeCloseTo(360, 0)
           expect(rect.height).toBeCloseTo(innerHeight, 0)
         } else {
           expect(Math.abs(rect.bottom - innerHeight)).toBeLessThanOrEqual(0.5)
-          expect(rect.width).toBeCloseTo(innerWidth, 0)
+          expect(rect.width).toBeCloseTo(page.viewport.width, 0)
           expect(rect.height).toBeLessThanOrEqual(Math.min(0.72 * innerHeight, 560) + 0.5)
         }
       })

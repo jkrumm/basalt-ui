@@ -147,9 +147,8 @@ async function openPopup(page: LayoutPage, kind: Kind, pos: string): Promise<voi
 /** What is wrong with every open popup: outside the window, a sideways scroll, a scroll past the window. */
 async function offenders(page: LayoutPage, gutter = 8, popup?: string): Promise<string[]> {
   return page.raw.evaluate(
-    ({ gutter, popup }) => {
+    ({ gutter, popup, vw }) => {
       const problems: string[] = []
-      const vw = window.innerWidth
       const vh = window.innerHeight
       // The positioner and the popup inside it both carry `data-side`: the popup is the inner one.
       const popups = [...document.querySelectorAll<HTMLElement>(popup ?? '[data-side]')].filter(
@@ -185,7 +184,7 @@ async function offenders(page: LayoutPage, gutter = 8, popup?: string): Promise<
       }
       return problems
     },
-    { gutter, popup: popup ?? null },
+    { gutter, popup: popup ?? null, vw: page.viewport.width },
   )
 }
 

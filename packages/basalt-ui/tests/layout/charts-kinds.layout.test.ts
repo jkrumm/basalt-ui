@@ -100,11 +100,10 @@ layout('Lines, Bars and CartesianChart', () => {
     describe(`${viewport.name} ${viewport.width}`, () => {
       test('nothing pushes the page sideways', async () => {
         const page = await open(viewport)
-        const { scrollWidth, innerWidth } = await page.raw.evaluate(() => ({
+        const { scrollWidth } = await page.raw.evaluate(() => ({
           scrollWidth: document.documentElement.scrollWidth,
-          innerWidth: window.innerWidth,
         }))
-        expect(scrollWidth).toBeLessThanOrEqual(innerWidth)
+        expect(scrollWidth).toBeLessThanOrEqual(page.viewport.width)
       })
 
       test('every plot has a real box inside its section', async () => {

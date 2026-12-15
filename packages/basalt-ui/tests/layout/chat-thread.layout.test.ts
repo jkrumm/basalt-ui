@@ -316,7 +316,7 @@ layout('chat-thread: composer, live region and axe', () => {
         expect((await status(page)).length).toBeGreaterThan(20)
         expect(await axeSerious(page), 'settled').toEqual([])
         const overflow = await page.horizontalOverflow()
-        expect(overflow.documentScrollWidth).toBeLessThanOrEqual(overflow.innerWidth)
+        expect(overflow.documentScrollWidth).toBeLessThanOrEqual(overflow.viewportWidth)
       })
     }
   }

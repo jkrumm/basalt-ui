@@ -237,7 +237,6 @@ layout('expression cycle 2 table and StatGroup fixes', () => {
           boxLeft: box.left,
           boxRight: box.right,
           cells,
-          viewport: window.innerWidth,
           lines: new Set(cells.map((c) => Math.round(c.top))).size,
         }
       })
@@ -248,7 +247,7 @@ layout('expression cycle 2 table and StatGroup fixes', () => {
         expect(cell.width).toBeGreaterThan(0)
         expect(cell.height).toBeGreaterThan(0)
         expect(cell.left).toBeGreaterThanOrEqual(0)
-        expect(cell.right).toBeLessThanOrEqual(probe.viewport + 0.5)
+        expect(cell.right).toBeLessThanOrEqual(p.viewport.width + 0.5)
       }
       // 1800: one row. 390: two to a line, so three lines.
       expect(probe.lines).toBe(viewport === PHONE ? 3 : 1)

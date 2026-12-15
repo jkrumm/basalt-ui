@@ -77,7 +77,7 @@ async function violations(page: LayoutPage): Promise<string[]> {
 
 /** What the article's type renders at, and which blocks are wider than a paragraph. */
 const type = (page: LayoutPage) =>
-  page.raw.evaluate(() => {
+  page.raw.evaluate((screen) => {
     const one = (selector: string): HTMLElement => {
       const node = document.querySelector<HTMLElement>(selector)
       if (node === null) throw new Error(`no ${selector}`)
@@ -98,13 +98,13 @@ const type = (page: LayoutPage) =>
       captionAtMeasure: Math.abs(width('.basalt-prose figcaption') - measure) < 2,
       pullWide: width('.basalt-prose [data-pull]') > measure + 1,
       figureWide: width('.basalt-prose figure[data-wide]') > measure + 1,
-      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      overflow: document.documentElement.scrollWidth - screen,
     }
-  })
+  }, page.viewport.width)
 
 /** The featured tile's cover and words, and how far the page scrolls sideways. */
 const boxes = (page: LayoutPage) =>
-  page.raw.evaluate(() => {
+  page.raw.evaluate((screen) => {
     const tile = document.querySelector('[data-featured]')
     const image = [...(tile?.querySelectorAll('img') ?? [])].find((img) => img.offsetWidth > 0)
     const title = tile?.querySelector('h2')
@@ -113,9 +113,9 @@ const boxes = (page: LayoutPage) =>
     return {
       beside: a !== undefined && b !== undefined && b.left >= a.right,
       below: a !== undefined && b !== undefined && b.top >= a.bottom,
-      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      overflow: document.documentElement.scrollWidth - screen,
     }
-  })
+  }, page.viewport.width)
 
 layout('an article that leads somewhere', () => {
   for (const scheme of ['light', 'dark'] as const) {
