@@ -323,7 +323,9 @@ basaltAstro({ markdown: { copyLabel: 'Copy code', copiedLabel: 'Copied' } })
 ```
 
 It adds one plugin to Astro's Markdown processor, `satteri` (the default) or `unified`: a copy button on every code
-block (the markup of `SiteCodeBlock`, so the head script that copies needs no change), an anchored `h2`-`h4` and an
+block (the markup of `SiteCodeBlock`, so the head script that copies needs no change; with `basaltShiki` as
+`shikiConfig`, a fence with a title draws the file tab, a shell fence the terminal bar and a diff its marked
+lines, as in an `.mdx` article), an anchored `h2`-`h4` and an
 id on every heading (repeated headings are numbered `-1`, `-2`, as GitHub does), and a sideways scroller around
 every table. The words are yours, as for the MDX map. An `.mdx` file is left to its map, so a site with both gets each
 part once. The option is off by default: a site keeps the Markdown it renders. Another processor throws at

@@ -1,13 +1,24 @@
 /**
- * The parts of an `.mdx` page, for the `.md` notes of an Astro site: a copy button on every code block,
- * an anchor on every `h2`-`h4` and a scroller around every table, in the markup `siteMdxComponents` draws,
+ * The parts of an `.mdx` page, for the `.md` notes of an Astro site: `SiteCodeBlock`'s frame on every code
+ * block (its file tab or terminal bar, and the copy button), an anchor on every `h2`-`h4` and a scroller around every table, in the markup `siteMdxComponents` draws,
  * so a note and an article read alike. Plain Markdown has no component map to carry them, so
  * `basaltAstro({ markdown })` adds one hast plugin to the Markdown processor: Astro 7's default
  * (`satteri`) and `unified`. Neither plugin touches an `.mdx` file: its map does that job.
  */
+import { cn } from '../core/cn'
 import { SlugTracker } from '../core/slug'
 import { GLYPH_PATHS } from '../static/glyphs'
-import { CODE_FRAME, COPY_BUTTON, HEADING_LINK, TABLE_SCROLLER } from '../static/markup'
+import {
+  CODE_BAR,
+  CODE_FRAME,
+  CODE_FRAME_BARRED,
+  CODE_MARK,
+  CODE_TAB,
+  COPY_BAR_BUTTON,
+  COPY_BUTTON,
+  HEADING_LINK,
+  TABLE_SCROLLER,
+} from '../static/markup'
 import type { SiteMdxLabels } from '../static/mdx'
 
 type Properties = Record<string, unknown>
@@ -40,26 +51,53 @@ const glyph = (name: 'copy' | 'check'): Hast =>
     el('path', { d: GLYPH_PATHS[name] }),
   )
 
-/** The copy button and its status line: what `SiteCodeBlock` draws after the `pre`. */
-function copyControls(labels: SiteMdxLabels): Hast[] {
-  return [
-    el(
-      'button',
-      {
-        type: 'button',
-        dataBasaltCopy: '',
-        ariaLabel: labels.copyLabel,
-        dataCopiedLabel: labels.copiedLabel,
-        className: COPY_BUTTON,
-      },
-      el('span', { dataGlyph: 'copy', className: 'contents' }, glyph('copy')),
-      el('span', { dataGlyph: 'check', className: 'contents text-good' }, glyph('check')),
-    ),
-    el('output', { className: 'sr-only', dataBasaltCopyStatus: '' }),
-  ]
+const text = (value: string): Hast => ({ type: 'text', value })
+
+const copyButton = (labels: SiteMdxLabels, className: string): Hast =>
+  el(
+    'button',
+    {
+      type: 'button',
+      dataBasaltCopy: '',
+      ariaLabel: labels.copyLabel,
+      dataCopiedLabel: labels.copiedLabel,
+      className,
+    },
+    el('span', { dataGlyph: 'copy', className: 'contents' }, glyph('copy')),
+    el('span', { dataGlyph: 'check', className: 'contents text-good' }, glyph('check')),
+  )
+
+/**
+ * What `SiteCodeBlock` draws around one `pre`: the figure's properties, and its children before and after
+ * the `pre`. `basaltShiki` writes the fence's title and kind on the `pre`; a bar holds the copy button.
+ */
+function codeFrame(
+  pre: Properties | undefined,
+  labels: SiteMdxLabels,
+): { properties: Properties; before: Hast[]; after: Hast[] } {
+  const title = pre?.['dataTitle']
+  const variant = pre?.['dataVariant']
+  const barred = variant === 'file' || variant === 'terminal'
+  const properties: Properties = {
+    dataSlot: 'code-block',
+    dataBasaltCode: '',
+    ...(typeof variant === 'string' ? { dataVariant: variant } : {}),
+    className: cn(CODE_FRAME, barred && CODE_FRAME_BARRED),
+  }
+  const status = el('output', { className: 'sr-only', dataBasaltCopyStatus: '' })
+  if (!barred) return { properties, before: [], after: [copyButton(labels, COPY_BUTTON), status] }
+  const bar = el(
+    'figcaption',
+    { className: CODE_BAR },
+    ...(variant === 'terminal'
+      ? [el('span', { ariaHidden: 'true', className: CODE_MARK }, text('>_'))]
+      : []),
+    ...(typeof title === 'string' ? [el('span', { className: CODE_TAB }, text(title))] : []),
+    copyButton(labels, COPY_BAR_BUTTON),
+  )
+  return { properties, before: [bar], after: [status] }
 }
 
-const FIGURE: Properties = { dataSlot: 'code-block', dataBasaltCode: '', className: CODE_FRAME }
 const SCROLLER: Properties = { className: TABLE_SCROLLER }
 /** The table's own margin goes: its scroller carries the rhythm, as in the MDX map. */
 const TABLE_CLASS = 'm-0'
@@ -79,6 +117,7 @@ type SatteriContext = {
   setProperty(node: SatteriNode, key: string, value: unknown): void
   setField(node: SatteriNode, key: 'children', value: readonly unknown[]): void
   wrapNode(node: SatteriNode, parent: Hast): void
+  replaceNode(node: SatteriNode, next: unknown): void
 }
 type SatteriVisitor = { filter: string[]; visit(node: SatteriNode, ctx: SatteriContext): void }
 
@@ -111,7 +150,16 @@ export function satteriNotes(
     }
     const pre: SatteriVisitor = {
       filter: ['pre'],
-      visit: (node, ctx) => ctx.wrapNode(node, el('figure', FIGURE, ...copyControls(labels))),
+      visit(node, ctx) {
+        const { properties, before, after } = codeFrame(node.properties, labels)
+        // `wrapNode` keeps the node first, so a block with a bar is rebuilt around it instead.
+        if (before.length === 0) ctx.wrapNode(node, el('figure', properties, ...after))
+        else
+          ctx.replaceNode(
+            node,
+            el('figure', properties, ...before, node as unknown as Hast, ...after),
+          )
+      },
     }
     const table: SatteriVisitor = {
       filter: ['table'],
@@ -141,11 +189,13 @@ function visitUnified(parent: Parent, labels: SiteMdxLabels, slugs: SlugTracker)
   parent.children.forEach((child, index) => {
     if (!isElement(child)) return
     if (child.tagName === 'pre') {
+      const { properties, before, after } = codeFrame(child.properties, labels)
       parent.children[index] = el(
         'figure',
-        FIGURE,
+        properties,
+        ...before,
         child as unknown as Hast,
-        ...copyControls(labels),
+        ...after,
       )
       return
     }

@@ -1,0 +1,5 @@
+kind: Changed
+body: 'Code blocks in plain .md notes draw the same frame as in .mdx: a fence with a title gets the file tab, a shell fence the terminal bar, and every code figure carries data-variant unless it is plain.'
+time: 2026-12-15T01:31:41.882307+01:00
+custom:
+    Issues: "7241"

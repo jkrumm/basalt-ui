@@ -55,7 +55,9 @@ describe('SiteCodeBlock variants', () => {
 
   test('plain is the default, and diff draws the same frame: no bar, the button in the corner', () => {
     expect(block('plain', 'a.ts').outerHTML).toBe(block(undefined, 'a.ts').outerHTML)
-    expect(block('diff', 'a.ts').outerHTML).toBe(block(undefined, 'a.ts').outerHTML)
+    expect(block('diff', 'a.ts').outerHTML.replace(' data-variant="diff"', '')).toBe(
+      block(undefined, 'a.ts').outerHTML,
+    )
     const figure = block('diff')
     expect(figure.querySelector('figcaption')).toBeNull()
     expect(buttons(figure)[0]?.parentElement).toBe(figure)

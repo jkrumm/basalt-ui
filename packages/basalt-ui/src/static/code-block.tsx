@@ -8,6 +8,8 @@ import {
   CODE_BAR,
   CODE_CAPTION,
   CODE_FRAME,
+  CODE_FRAME_BARRED,
+  CODE_MARK,
   CODE_TAB,
   COPY_BAR_BUTTON,
   COPY_BUTTON,
@@ -88,12 +90,13 @@ export function SiteCodeBlock({
     <figure
       data-slot="code-block"
       data-basalt-code=""
-      className={cn(CODE_FRAME, (action !== undefined || bar) && '[&_pre]:me-0', className)}
+      data-variant={variant === 'plain' ? undefined : variant}
+      className={cn(CODE_FRAME, (action !== undefined || bar) && CODE_FRAME_BARRED, className)}
     >
       {bar ? (
         <figcaption className={CODE_BAR}>
           {variant === 'terminal' && (
-            <span aria-hidden="true" className="py-3">
+            <span aria-hidden="true" className={CODE_MARK}>
               {'>_'}
             </span>
           )}
