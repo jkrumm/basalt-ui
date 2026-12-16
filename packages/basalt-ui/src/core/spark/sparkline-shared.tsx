@@ -2,7 +2,7 @@
  * What `Sparkline` and `MiniBars` share (docs/v3/concepts/charts-cards-kanban.md sections 3, 4): the
  * point rows, the pooling, the text alternative and the one frame that is a plain image with a name
  * until `axisLabels` makes it able to answer. Hand SVG and HTML on `./compile-spark.ts`; no
- * engine, no tooltip (S2, `docs/v3/spikes/charts-s2.md`).
+ * engine (S2, `docs/v3/spikes/charts-s2.md`); the tooltip is `./spark-tip.tsx`'s.
  */
 import { useEffect, useId, useState } from 'react'
 import type { KeyboardEvent, PointerEvent, ReactElement, ReactNode } from 'react'
