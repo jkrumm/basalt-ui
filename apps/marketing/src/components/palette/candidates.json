@@ -66,14 +66,9 @@
   ],
   "inputs": [
     {
-      "id": "today",
-      "name": "Today",
-      "note": "Ink at 52 % in light, 44 % in dark"
-    },
-    {
       "id": "softer",
       "name": "Softer, picked",
-      "note": "Ink at 20 % in both schemes: the owner's pick on 2026-12-15, now a token change in the factory"
+      "note": "Ink at 20 % in both schemes: the owner's pick on 2026-12-15, now the shipped border"
     }
   ],
   "canvas": {
