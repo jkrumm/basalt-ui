@@ -1,5 +1,5 @@
 kind: Fixed
-body: 'shot: a state crop equal to the rest crop is no longer craft-7/states-ignored when the rest frame already draws that state (live data that is empty); the shot carries a note and the finding is a P2.'
+body: '`shot` no longer reports `craft-7/states-ignored` when a state frame equals a rest frame that already draws that state (live data that is empty); the shot carries a note and the finding is a P2.'
 time: 2026-12-16T09:39:21.452236+01:00
 custom:
   Issues: '7503'

@@ -1,5 +1,5 @@
 kind: Added
-body: 'SiteBento light="follow": a calm edge of ink light that follows the pointer, with the new border-light utility and a follow duty of the site script.'
+body: '`SiteBento` takes `light="follow"`: a calm edge of ink light that follows the pointer, drawn by the new `border-light` utility and the site script.'
 time: 2026-12-16T11:12:40.407927+01:00
 custom:
     Issues: "7604"
