@@ -4,6 +4,8 @@ repo: basalt-ui
 prio: 55
 after: [rock-roof-docs, rock-cont-skill, rock-lay-eyebrow-c]
 needs: [rock-roof-docs]
+issue: 7674
+outcome: done
 facts:
   why: |-
     An agent that builds a docs site reads the basalt-site skill first. It says "Docs with a sidebar and search: Starlight through basalt-ui/starlight.css" and the rule repeats it, so the owner's decision of 2026-12-14 to drop Starlight (docs as a basalt-native section) would be undone by the next agent. The skill and the rule are held to byte and line budgets, so the recipe goes in a reference file.
