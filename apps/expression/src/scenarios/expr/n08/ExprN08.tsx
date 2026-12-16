@@ -121,8 +121,11 @@ export function ExprN08Scenario({ shotState, fixture }: ScenarioProps): ReactEle
 
   const figure = ready
     ? {
-        value: focus.readout(figureOf(today, true).value, (p) => figureOf(p, p === today).value),
-        period: focus.readout(figureOf(today, true).period, (p) => figureOf(p, p === today).period),
+        value: figureOf(today, true).value,
+        period: focus.readout(figureOf(today, true).period, (p) => {
+          const { value, period } = figureOf(p, p === today)
+          return `${value}: ${period}`
+        }),
         status: focus.readout(figureOf(today, true).status, (p) => figureOf(p, p === today).status),
       }
     : shotState === 'loading'

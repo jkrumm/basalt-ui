@@ -152,13 +152,12 @@ export function ExprC11Scenario({ shotState, fixture }: ScenarioProps) {
               ? {}
               : {
                   figure: {
-                    value: settled
-                      ? focus.readout(format.number(kept), (b) => format.number(b.count))
-                      : null,
-                    unit: focus.readout('kept', (b) => `chunks at ${band(format, b)}`),
+                    value: settled ? format.number(kept) : null,
+                    unit: 'kept',
                     period: focus.readout(
                       `${share}% of ${format.number(CHUNK_COUNT)} chunks`,
-                      (b) => `${Math.round((b.count / CHUNK_COUNT) * 100)}% of all chunks`,
+                      (b) =>
+                        `${format.number(b.count)} chunks at ${band(format, b)}, ${Math.round((b.count / CHUNK_COUNT) * 100)}% of all`,
                     ),
                   },
                 })}
@@ -241,17 +240,14 @@ export function ExprC11Scenario({ shotState, fixture }: ScenarioProps) {
               ? {}
               : {
                   figure: {
-                    value: settled
-                      ? recencyFocus.readout(
-                          medianRecency === null
-                            ? null
-                            : format.number(medianRecency, { digits: 2 }),
-                          (b) => format.number(b.count),
-                        )
-                      : null,
-                    unit: recencyFocus.readout(
-                      'median recency, kept',
-                      (b) => `kept at ${band(format, b)}`,
+                    value:
+                      settled && medianRecency !== null
+                        ? format.number(medianRecency, { digits: 2 })
+                        : null,
+                    unit: 'median recency, kept',
+                    period: recencyFocus.readout(
+                      '',
+                      (b) => `${format.number(b.count)} kept at ${band(format, b)}`,
                     ),
                   },
                 })}

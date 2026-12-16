@@ -78,11 +78,11 @@ export function ExprN38Scenario({ shotState, fixture }: ScenarioProps) {
 
   const figure = ready
     ? {
-        value: focus.readout<number | string | null>(total, (d) => d.behind),
+        value: total,
         unit: 'Issues held up',
         period: focus.readout<string | undefined>(
           undefined,
-          (d) => `${itemName(d)}, ${hours(d.age)}`,
+          (d) => `${itemName(d)}, ${hours(d.age)}, ${d.behind} behind`,
         ),
       }
     : { value: null, unit: 'Issues held up', period: undefined }

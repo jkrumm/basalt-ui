@@ -109,14 +109,11 @@ export function ExprN44Scenario({ shotState, fixture }: ScenarioProps) {
   const figure: ChartFigure =
     phase === 'ready'
       ? {
-          value: focus.readout<string | null>(heroRest, (d) =>
-            d.mmh === null ? null : rate(d.mmh),
-          ),
-          unit: focus.readout<string | undefined>(undefined, (d) =>
-            d.mmh === null ? undefined : 'mm/h',
-          ),
+          value: heroRest,
           period: focus.readout(`now ${clock(now.at)}`, (d) =>
-            d.missing ? `${clock(d.at)}, no forecast` : clock(d.at),
+            d.missing || d.mmh === null
+              ? `${clock(d.at)}, no forecast`
+              : `${clock(d.at)}, ${rate(d.mmh)} mm/h`,
           ),
           periodMono: true,
           status: focus.readout<ChartFigure['status']>(restStatus, (d) =>
@@ -167,20 +164,22 @@ export function ExprN44Scenario({ shotState, fixture }: ScenarioProps) {
 
   const restFrame = outlook.kind === 'rain' ? outlook.first : now
   const frame = focus.readout<Step>(restFrame, (d) => d)
-  const near = nearestRain(frame)
   const stats = gridStats(frame)
   const restWord = outlook.kind === 'rain' && outlook.first.index > 0 ? 'at arrival' : 'now'
+  const reach = (step: Step): string | null => {
+    if (step.missing) return null
+    const found = nearestRain(step)
+    if (found === null) return `No rain within ${GRID_KM / 2} km`
+    return found.km === 0 ? 'Rain over you' : `Rain ${found.km} km ${found.toward}`
+  }
   const mapFigure: ChartFigure =
     phase === 'ready'
       ? {
-          value: frame.missing
-            ? null
-            : near === null
-              ? `No rain within ${GRID_KM / 2} km`
-              : near.km === 0
-                ? 'Rain over you'
-                : `Rain ${near.km} km ${near.toward}`,
-          period: frame === restFrame ? restWord : `at ${clock(frame.at)}`,
+          value: reach(restFrame),
+          period:
+            frame === restFrame
+              ? restWord
+              : `${reach(frame) ?? 'No forecast'} at ${clock(frame.at)}`,
           periodMono: true,
         }
       : { value: null }

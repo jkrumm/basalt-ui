@@ -93,24 +93,14 @@ waiver basalt/inert-control src/scenarios/expr/n33/ExprN33.tsx -- the scenario h
 waiver basalt/inert-control src/scenarios/expr/n58/ExprN58.tsx -- the scenario has no billing API to retry
 waiver basalt/inert-control src/scenarios/expr/n65/ExprN65.tsx -- the scenario has no ledger to refetch
 waiver basalt/inert-control src/scenarios/expr/n65/ExprN65.tsx -- the scenario has no ledger to refetch
-waiver basalt/primitive-bypass src/scenarios/expr/c10/ExprC10.tsx -- trial evidence of expression cycle c10, kept as its builder left it: its figure follows focus, built before figure-readout
 waiver basalt/primitive-bypass src/scenarios/expr/c10/ExprC10.tsx -- trial evidence of expression cycle c10, kept as its builder left it: its rows predate RowList
-waiver basalt/primitive-bypass src/scenarios/expr/c16/ExprC16.tsx -- trial evidence of expression cycle c16, kept as its builder left it: its figure follows focus, built before figure-readout
 waiver basalt/primitive-bypass src/scenarios/expr/n03/ExprN03.tsx -- trial evidence of expression cycle n03, kept as its builder left it: its figure follows focus, built before figure-readout
 waiver basalt/primitive-bypass src/scenarios/expr/n03/ExprN03.tsx -- trial evidence of expression cycle n03, kept as its builder left it: its figure follows focus, built before figure-readout
 waiver basalt/primitive-bypass src/scenarios/expr/n03/ExprN03.tsx -- trial evidence of expression cycle n03, kept as its builder left it: its figure follows focus, built before figure-readout
-waiver basalt/primitive-bypass src/scenarios/expr/n09/ExprN09.tsx -- trial evidence of expression cycle n09, kept as its builder left it: its figure follows focus, built before figure-readout
-waiver basalt/primitive-bypass src/scenarios/expr/n10/ExprN10.tsx -- trial evidence of expression cycle n10, kept as its builder left it: its figure follows focus, built before figure-readout
 waiver basalt/primitive-bypass src/scenarios/expr/n20/ExprN20.tsx -- trial evidence of expression cycle n20, kept as its builder left it: its figure follows focus, built before figure-readout
 waiver basalt/primitive-bypass src/scenarios/expr/n20/ExprN20.tsx -- trial evidence of expression cycle n20, kept as its builder left it: its figure follows focus, built before figure-readout
 waiver basalt/primitive-bypass src/scenarios/expr/n24/ExprN24.tsx -- trial evidence of expression cycle n24, kept as its builder left it: its figure follows focus, built before figure-readout
 waiver basalt/primitive-bypass src/scenarios/expr/n25/ExprN25.tsx -- trial evidence of expression cycle n25, kept as its builder left it: its figure follows focus, built before figure-readout
 waiver basalt/primitive-bypass src/scenarios/expr/n25/ExprN25.tsx -- trial evidence of expression cycle n25, kept as its builder left it: its figure follows focus, built before figure-readout
-waiver basalt/primitive-bypass src/scenarios/expr/n28/ExprN28.tsx -- trial evidence of expression cycle n28, kept as its builder left it: its figure follows focus, built before figure-readout
-waiver basalt/primitive-bypass src/scenarios/expr/n28/ExprN28.tsx -- trial evidence of expression cycle n28, kept as its builder left it: its figure follows focus, built before figure-readout
 waiver basalt/primitive-bypass src/scenarios/expr/n29/ExprN29.tsx -- trial evidence of expression cycle n29, kept as its builder left it: its figure follows focus, built before figure-readout
-waiver basalt/primitive-bypass src/scenarios/expr/n34/ExprN34.tsx -- trial evidence of expression cycle n34, kept as its builder left it: its figure follows focus, built before figure-readout
-waiver basalt/primitive-bypass src/scenarios/expr/n35/ExprN35.tsx -- trial evidence of expression cycle n35, kept as its builder left it: its figure follows focus, built before figure-readout
-waiver basalt/primitive-bypass src/scenarios/expr/n45/ExprN45.tsx -- trial evidence of expression cycle n45, kept as its builder left it: its figure follows focus, built before figure-readout
-waiver basalt/primitive-bypass src/scenarios/expr/n49/ExprN49.tsx -- trial evidence of expression cycle n49, kept as its builder left it: its figure follows focus, built before figure-readout
 waiver basalt/tw-off-law src/scenarios/expr/c13/ExprC13.tsx -- no kit part takes a day label in the accent tone; it marks the spike days the bars mark

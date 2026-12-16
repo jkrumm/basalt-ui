@@ -76,6 +76,11 @@ export function ExprN28Scenario({ shotState, fixture }: ScenarioProps) {
   const deltaOf = (c: Category) =>
     pct(c) === undefined ? undefined : ({ value: pct(c) ?? '', polarity: 'up-bad' } as const)
 
+  const monthText = (c: Category) =>
+    `${eur(c.months[LAST_COMPLETE] ?? 0)}, ${eur(c.prior)} in September${
+      c.firstMonth > 0 ? `, none before ${MONTHS[c.firstMonth]?.full.split(' ')[0] ?? ''}` : ''
+    }`
+
   const monthRows: MonthRow[] = (shown?.months ?? []).map((value, i) => ({
     key: MONTHS[i]?.key ?? '',
     full: MONTHS[i]?.full ?? '',
@@ -101,15 +106,11 @@ export function ExprN28Scenario({ shotState, fixture }: ScenarioProps) {
                 ]
           }
           figure={{
-            // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n28, kept as its builder left it: its figure follows focus, built before figure-readout
-            value: focus.readout(mover === undefined ? null : signed(mover.delta), (c) =>
-              signed(c.delta),
-            ),
-            // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n28, kept as its builder left it: its figure follows focus, built before figure-readout
-            delta: focus.readout(mover === undefined ? undefined : deltaOf(mover), deltaOf),
+            value: mover === undefined ? null : signed(mover.delta),
+            delta: mover === undefined ? undefined : deltaOf(mover),
             period: focus.readout(
               mover === undefined ? undefined : `${mover.name} moved most`,
-              (c) => c.name,
+              (c) => `${c.name} ${signed(c.delta)}${pct(c) === undefined ? '' : `, ${pct(c)}`}`,
             ),
           }}
           chart={() => (
@@ -230,15 +231,14 @@ export function ExprN28Scenario({ shotState, fixture }: ScenarioProps) {
               ? `${shown.name} per month`
               : 'Spending per month'
           }
-          subtitle={
-            phase === 'ready' && shown !== undefined && shown.firstMonth > 0
-              ? `No spending before ${MONTHS[shown.firstMonth]?.full.split(' ')[0] ?? ''}`
-              : undefined
-          }
           figure={{
-            value: shown === undefined ? null : eur(shown.months[LAST_COMPLETE] ?? 0),
-            delta: shown === undefined ? undefined : deltaOf(shown),
-            period: shown === undefined ? undefined : `October, ${eur(shown.prior)} in September`,
+            value: mover === undefined ? null : eur(mover.months[LAST_COMPLETE] ?? 0),
+            unit: mover === undefined ? undefined : `${mover.name} in October`,
+            delta: mover === undefined ? undefined : deltaOf(mover),
+            period: focus.readout(
+              mover === undefined ? undefined : `${eur(mover.prior)} in September`,
+              (c) => `${c.name}: ${monthText(c)}`,
+            ),
           }}
           height="short"
           phase={phase}

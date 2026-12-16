@@ -125,9 +125,8 @@ export function ExprC10Scenario({ shotState, fixture }: ScenarioProps) {
           : null
       }
       figure={{
-        // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle c10, kept as its builder left it: its figure follows focus, built before figure-readout
-        value: focus.readout(String(reached.length), (r) => (r.hop === null ? '–' : String(r.hop))),
-        unit: focus.readout('resources in reach', (r) => (r.hop === 1 ? 'hop' : 'hops')),
+        value: String(reached.length),
+        unit: 'resources in reach',
         period: focus.readout(`${affected} affected`, (r) => `${r.id}, ${reachLine(r)}`),
       }}
       legend={LEGEND}
