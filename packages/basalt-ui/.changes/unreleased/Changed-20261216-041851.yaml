@@ -1,0 +1,5 @@
+kind: Changed
+body: The testing guide covers vitest with jsdom, and the setup guide says how to install on npm over create-vite's oxlint
+time: 2026-12-16T04:18:51.924096+01:00
+custom:
+    Issues: "7462"
