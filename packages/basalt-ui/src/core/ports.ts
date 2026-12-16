@@ -197,7 +197,11 @@ export type ControlsSlot<Scope extends string = never> = {
    * row of controls that has no narrow form.
    */
   readonly compact?: boolean
-  render(): ReactNode
+  /**
+   * The slot's node. The shell header passes the route it draws on, so a spec with `when` can hide
+   * there; a slot drawn elsewhere takes none and draws every spec.
+   */
+  render(route?: { pathname: string }): ReactNode
 } & ([Scope] extends [never] ? unknown : { readonly scope?: Scope })
 
 export type FieldLike<T> = {

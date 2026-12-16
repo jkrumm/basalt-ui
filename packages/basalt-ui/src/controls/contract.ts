@@ -53,8 +53,14 @@ export type ControlForm<T> = BuiltInForm<T> | ControlKind<T>
 
 // ---- Specs (controls-url-state 5) ---------------------------------------------------------
 
-/** Runtime option catalogue; same shape as `ControlHandle.options`. */
-export type FilterOption<T> = { value: T; label: string }
+/**
+ * Runtime option catalogue; same shape as `ControlHandle.options`. An option is disabled with a
+ * `reason` that names why (an info hint beside the control says it); `disabled: false` is not a
+ * form, leave the key out. A value that is a disabled option stays drawn as selected.
+ */
+export type FilterOption<T> =
+  | { value: T; label: string; disabled?: never; reason?: never }
+  | { value: T; label: string; disabled: true; reason: string }
 
 // minimal; concept elides it
 export type FilterScope = 'global' | 'page' | 'widget'
@@ -77,6 +83,12 @@ export type FilterSpec<T, Scope extends FilterScope = FilterScope> = {
   now?: number
   /** The IANA zone that decides a `date-stepper`'s today. Default: the app's `timeZone`. */
   timeZone?: string
+  /**
+   * False hides the control on that route: the pill, its row in the compact sheet and its place in
+   * the `Filters (n)` count. Read where the slot is drawn with a route (the shell header); a slot in
+   * a page bar or a card draws every spec.
+   */
+  when?: (route: { pathname: string }) => boolean
 }
 
 /**
@@ -85,7 +97,7 @@ export type FilterSpec<T, Scope extends FilterScope = FilterScope> = {
  */
 export type SpecOptions<T, V = T> = Pick<
   FilterSpec<T>,
-  'options' | 'clearable' | 'placeholder' | 'facets' | 'unit' | 'now' | 'timeZone'
+  'options' | 'clearable' | 'placeholder' | 'facets' | 'unit' | 'now' | 'timeZone' | 'when'
 > & { as?: ControlForm<V> }
 
 // ---- Homes and presentation ---------------------------------------------------------------
