@@ -163,6 +163,13 @@ export const ASTRO_PARTS: readonly AstroPart[] = [
     interaction: 'enhance',
     best: 'visible',
   },
+  {
+    id: 'avatar',
+    family: 'ui',
+    covers: ['Avatar', 'AvatarStack'],
+    interaction: 'none',
+    best: 'static',
+  },
   { id: 'stat-card', family: 'cards', covers: ['StatCard'], interaction: 'none', best: 'static' },
   {
     id: 'stat-group',
@@ -531,4 +538,11 @@ export const ASTRO_PARTS: readonly AstroPart[] = [
     best: 'visible',
   },
   { id: 'stepper', family: 'forms', covers: ['Stepper'], interaction: 'none', best: 'static' },
+  {
+    id: 'calendar',
+    family: 'forms',
+    covers: ['Calendar'],
+    interaction: 'enhance',
+    best: 'visible',
+  },
 ]
