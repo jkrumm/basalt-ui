@@ -4,6 +4,8 @@ seat:
   role: lead
   moveUp: true
 repo: basalt-ui
+issue: 7608
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-16 (answers to round 1, question 4): "/lab/hand becomes /: yes", with the rock mark on every page and in the favicon. Today only /lab/hand draws the mark: `Layout.astro` takes an optional `mark` prop (apps/marketing/src/layouts/Layout.astro:13-15) and draws the blue chip when a page passes none (:51-53); `hand.astro` is the one page that passes it (apps/marketing/src/pages/lab/hand.astro:17 `const MARK = '/hand/mark-128.webp'` and :20 `mark={MARK}`). The tab icon is a flat #4374a6 square (apps/marketing/public/favicon.svg:1). rock-id-apply, which carried this, is cancelled.
