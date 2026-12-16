@@ -178,6 +178,19 @@ layout('table Display and layout switch', () => {
     })
   }
 
+  test('a column menu flips above its header only when almost no room is left below it', async () => {
+    const page = await open(0.82)
+    const trigger = page.raw.locator(`${TABLE} [data-column-menu]`).filter({ hasText: 'Amount' })
+    const box = (await trigger.boundingBox())!
+    expect(900 - (box.y + box.height)).toBeLessThan(192)
+    await trigger.click()
+    const menu = '[data-slot="menu-content"]'
+    await page.raw.waitForSelector(menu)
+    await page.settle()
+    expect(await page.raw.getAttribute(menu, 'data-side')).toBe('top')
+    expect((await rectOf(page, menu))!.bottom).toBeLessThanOrEqual(box.y)
+  })
+
   test('each layout switch item names its layout in a tooltip on hover', async () => {
     const page = await open(0.5)
     const group = `${TOOLBAR} [data-slot="table-layout-toggle"]`
