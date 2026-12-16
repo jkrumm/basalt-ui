@@ -18,6 +18,7 @@
  *   enter sources.css, and an app module importing it gets the sheets they need.
  * - It regenerates `<root>/.basalt/sources.css` each run.
  * - It owns the head: the theme script, the theme-color pair and, with an app config, the manifest.
+ * - With the codeLanguages option it leaves every other code block grammar out (code-languages.ts).
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
@@ -25,6 +26,7 @@ import type { Plugin, PluginOption, UserConfig } from 'vite'
 
 import { peerAddLine } from '../cli/peers'
 import { ALLOTMENT } from './allotment'
+import { codeLanguagesPlugin } from './code-languages'
 import { appEjects, staleEjects } from './ejects'
 import type { AppEjects } from './ejects'
 import {
@@ -49,6 +51,11 @@ import { withTableSheet } from './table-sheet'
 type BasaltOptions = HeadOptions & {
   /** Write `.basalt/sources.css`. Default `true`; `false` for an app that lists its own sources. */
   sources?: boolean
+  /**
+   * The grammars `CodeBlock` ships, such as `['sql', 'bash']` (aliases such as `ts` count). The others
+   * are left out of the build and their fences render plain. Default: all of them.
+   */
+  codeLanguages?: readonly string[]
 }
 
 /** The `basalt-ui` specifier of each composite subpath: what the dep optimizer must not pre-bundle. */
@@ -180,7 +187,8 @@ function staleSeedsMessage(stale: AppEjects['ejected'], where: string): string {
  * The v3 Vite plugin: fails the build on a missing peer (an `add …` line) or a stale ejected seed
  * (`basalt-ui sync`), aliases ejected primitives, writes `.basalt/sources.css` and owns the head
  * (theme script, theme-color, manifest). A module that imports `basalt-ui/table` also gets
- * `basalt-ui/table.css`, the table tiers, so the app never imports it. Full contract: `docs/vite.md`.
+ * `basalt-ui/table.css`, the table tiers, so the app never imports it. `codeLanguages` narrows the
+ * grammars `CodeBlock` ships. Full contract: `docs/vite.md`.
  *
  * @useWhen a Vite app imports basalt-ui v3 subpaths, at profile `parts` or `app`
  * @neverWhen the app is not built with Vite; it then lists its own Tailwind sources
@@ -244,6 +252,13 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
   }
 
   const plugins: PluginOption[] = [main, headPlugin(options)]
+  if (options.codeLanguages !== undefined) {
+    plugins.push(
+      codeLanguagesPlugin(options.codeLanguages, (viteRoot) =>
+        installedPackage(resolve(viteRoot ?? process.cwd())),
+      ),
+    )
+  }
   const serviceWorker = options.app?.serviceWorker
   if (serviceWorker === 'shell') {
     plugins.push(shellWorkerPlugin())

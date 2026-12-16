@@ -82,6 +82,15 @@ dependencies of its own) is read for what it imports from basalt-ui. Those subpa
 and an app module importing the package gets the table and prose sheets they need. The peer gate
 stays on the app's own imports.
 
+Code grammars: CodeBlock loads each grammar with its own dynamic import, so an app's build emits
+every one of them, about 1 MB of minified JavaScript, whatever it shows. basalt({ codeLanguages:
+['sql', 'bash'] }) ships only the named ones; a fence in another language renders plain. Names are
+typescript, tsx, javascript, jsx, json, jsonc, bash (with sh and zsh), css, html, yaml, markdown,
+sql, python, go, rust, diff, toml and dockerfile, or a fence alias such as ts or yml; another name
+fails the config. html brings css and javascript with it. The narrowing applies to the dev server as
+to the build, and with it basalt() adds ssr.noExternal ['basalt-ui'], so a server render colors the
+same fences the browser does. A Vite app only: basaltAstro() has no such option.
+
 The head (transformIndexHtml), replacing 2.x basaltAppPlugin:
   <meta charset> hoisted first, a viewport meta when the shell has none, the theme script from
   basalt-ui/theme-script (once; options: themeScript, false to omit), and the theme-color pair

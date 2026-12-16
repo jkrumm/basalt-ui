@@ -13,54 +13,11 @@
  * `basalt-ui/content` never eagerly loads it.
  */
 import type { HighlighterCore, LanguageInput } from 'shiki'
+import { normalizeLang } from './grammar-names'
+import { LANG_LOADERS } from './grammars'
 
 const THEME_LIGHT = 'github-light-high-contrast'
 const THEME_DARK = 'github-dark-default'
-
-/**
- * Curated lazy language loaders — every subpath is a real `@shikijs/langs/*` export (verified
- * against the installed package). `@shikijs/langs` and `@shikijs/themes` are dependencies of
- * basalt-ui in their own right, not only transitives of `shiki`: an isolated install layout resolves
- * what a package declares, for its types too.
- */
-const LANG_LOADERS: Record<string, () => Promise<unknown>> = {
-  typescript: () => import('@shikijs/langs/typescript'),
-  tsx: () => import('@shikijs/langs/tsx'),
-  javascript: () => import('@shikijs/langs/javascript'),
-  jsx: () => import('@shikijs/langs/jsx'),
-  json: () => import('@shikijs/langs/json'),
-  jsonc: () => import('@shikijs/langs/jsonc'),
-  bash: () => import('@shikijs/langs/bash'),
-  sh: () => import('@shikijs/langs/sh'),
-  zsh: () => import('@shikijs/langs/zsh'),
-  css: () => import('@shikijs/langs/css'),
-  html: () => import('@shikijs/langs/html'),
-  yaml: () => import('@shikijs/langs/yaml'),
-  markdown: () => import('@shikijs/langs/markdown'),
-  sql: () => import('@shikijs/langs/sql'),
-  python: () => import('@shikijs/langs/python'),
-  go: () => import('@shikijs/langs/go'),
-  rust: () => import('@shikijs/langs/rust'),
-  diff: () => import('@shikijs/langs/diff'),
-  toml: () => import('@shikijs/langs/toml'),
-  dockerfile: () => import('@shikijs/langs/dockerfile'),
-}
-
-/* The fence-info shorthands people actually type, resolved to their canonical grammar. */
-const LANG_ALIASES: Record<string, string> = {
-  ts: 'typescript',
-  mts: 'typescript',
-  cts: 'typescript',
-  js: 'javascript',
-  mjs: 'javascript',
-  cjs: 'javascript',
-  py: 'python',
-  yml: 'yaml',
-  md: 'markdown',
-  shell: 'bash',
-  shellscript: 'bash',
-  docker: 'dockerfile',
-}
 
 /**
  * shiki stops tokenising a line after 500 ms by default and leaves the rest mis-scoped (`:` and `=`
@@ -69,11 +26,6 @@ const LANG_ALIASES: Record<string, string> = {
  * highlighted twice differed. 0 is "no limit": the colors never depend on how busy the host is.
  */
 const NO_TIME_LIMIT = 0
-
-function normalizeLang(lang: string): string {
-  const lowered = lang.toLowerCase()
-  return Object.hasOwn(LANG_ALIASES, lowered) ? (LANG_ALIASES[lowered] as string) : lowered
-}
 
 let highlighterPromise: Promise<HighlighterCore | null> | null = null
 let warnedMissingPeer = false
