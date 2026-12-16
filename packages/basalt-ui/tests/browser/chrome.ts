@@ -19,6 +19,6 @@ export const executablePath = join(
   `chromium_headless_shell-${revision}`,
   process.platform === 'darwin'
     ? `chrome-headless-shell-mac-${process.arch === 'arm64' ? 'arm64' : 'x64'}`
-    : 'chrome-headless-shell-linux64',
+    : `chrome-headless-shell-${process.arch === 'arm64' ? 'linux-arm64' : 'linux64'}`,
   'chrome-headless-shell',
 )
