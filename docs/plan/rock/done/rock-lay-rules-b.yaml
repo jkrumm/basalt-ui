@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 prio: 45
 after: [rock-lay-rules, rock-lay-eyebrow-c]
+issue: 7623
+outcome: done
 facts:
   why: |-
     Every page built with basalt-landing inherits its clauses, FPP and basalt-ui.com included (cause memo): "Headings are claims" with the example "Your agent's next page fails lint before it ships" (copy.md:10-20) seeds the sentence headline the owner calls slop, "A claim with nothing beside it is cut" (copy.md:28) puts a number or text block under every heading, the proof strip mandates "four checkable facts" (patterns.md:12; the owner: "Unnecessary KPIs"), the hero patterns still offer "code and result" (patterns.md:10, SKILL.md:29; the owner: "nobody writes or looks at code anymore"), and Motion is a single paragraph (patterns.md:34-36). The owner, 2026-12-14: "Agents always build so much text everywhere and these sloppy titles -> fix in our frontend skills too."
