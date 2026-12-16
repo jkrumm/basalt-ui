@@ -49,6 +49,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      # Some hosted runner images (ubuntu-26.04 20261129) ship a revoked Docker Hub login in
+      # ~/.docker/config.json; every anonymous pull then fails with 401 "incorrect username or
+      # password". The build only pulls public images, so drop the stale login.
+      - name: Drop a stale Docker Hub login
+        run: docker logout
       - uses: jkrumm/rollhook-action@v1
         with:
           url: https://rollhook.jkrumm.com
