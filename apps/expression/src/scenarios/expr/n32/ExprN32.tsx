@@ -102,15 +102,6 @@ export function ExprN32Scenario({ shotState, fixture }: ScenarioProps) {
         }
       : undefined
 
-  const focusedDelta = (i: Issue): Delta | undefined => {
-    if (i.id === top?.id) return restDelta
-    return {
-      value: '\u2212' + ((top?.unblocks ?? 0) - i.unblocks),
-      label: 'vs the top blocker',
-      polarity: 'neutral',
-    }
-  }
-
   return (
     <Page area="plan-waits">
       <PageBar title="Plan: what waits on what" />
@@ -121,13 +112,10 @@ export function ExprN32Scenario({ shotState, fixture }: ScenarioProps) {
             subtitle="open Issues waiting on it"
             info="Issues that wait on it, directly or through others. More means a bigger blocker."
             phase={phase}
-            value={ready && top !== undefined ? focus.readout(top.unblocks, (i) => i.unblocks) : 0}
-            unit={focus.readout(plural(top?.unblocks ?? 0), (i) => plural(i.unblocks))}
-            delta={focus.readout(restDelta, focusedDelta)}
-            sub={focus.readout(
-              top !== undefined && top.unblocks > 0 ? top.title : 'Nothing blocks another Issue',
-              (i) => i.title,
-            )}
+            value={ready && top !== undefined ? top.unblocks : 0}
+            unit={plural(top?.unblocks ?? 0)}
+            delta={restDelta}
+            sub={top !== undefined && top.unblocks > 0 ? top.title : 'Nothing blocks another Issue'}
             footer={[{ label: 'Waiting', value: `${waiting} of ${issues.length}` }]}
           />
         </div>

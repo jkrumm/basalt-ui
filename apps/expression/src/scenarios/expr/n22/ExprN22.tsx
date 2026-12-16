@@ -122,20 +122,8 @@ export function ExprN22Scenario({ shotState, fixture }: ScenarioProps): ReactEle
   const rest = latest === undefined ? null : direction(latest)
   const figure: ChartFigure | undefined = ready
     ? {
-        value: focus.readout<string | null>(
-          rest === null ? null : VERDICT_WORD[rest.verdict],
-          (r) => {
-            const d = direction(r)
-            return d === null ? null : VERDICT_WORD[d.verdict]
-          },
-        ),
-        delta: focus.readout<Delta | undefined>(
-          rest === null ? undefined : headlineDelta(f, rest),
-          (r) => {
-            const d = direction(r)
-            return d === null ? undefined : headlineDelta(f, d)
-          },
-        ),
+        value: rest === null ? null : VERDICT_WORD[rest.verdict],
+        delta: rest === null ? undefined : headlineDelta(f, rest),
         period: focus.readout<string | undefined>(
           rest === null ? undefined : leadText(rest),
           (r) => {
@@ -152,10 +140,6 @@ export function ExprN22Scenario({ shotState, fixture }: ScenarioProps): ReactEle
     `${empty === null ? (ready ? mornings.filter((m) => m[key] !== null).length : '—') : 0} of ${MORNINGS}`
   const restChange = (key: Signal): Change | null =>
     (key === 'rhr' ? latest?.rhrChange : latest?.hrvChange) ?? null
-  const followed = (key: Signal): Change | null =>
-    focus.readout<Change | null>(restChange(key), (r) =>
-      key === 'rhr' ? r.rhrChange : r.hrvChange,
-    )
 
   // The label sits on the rule farther from where the two lines end, so it clears them.
   const ends = (['rhr', 'hrv'] as const).flatMap((k) => {
@@ -275,7 +259,7 @@ export function ExprN22Scenario({ shotState, fixture }: ScenarioProps): ReactEle
         <SignalCard
           f={f}
           signal="rhr"
-          change={followed('rhr')}
+          change={restChange('rhr')}
           logged={logged('rhr')}
           phase={phase}
           empty={cardEmpty}
@@ -283,7 +267,7 @@ export function ExprN22Scenario({ shotState, fixture }: ScenarioProps): ReactEle
         <SignalCard
           f={f}
           signal="hrv"
-          change={followed('hrv')}
+          change={restChange('hrv')}
           logged={logged('hrv')}
           phase={phase}
           empty={cardEmpty}

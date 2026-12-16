@@ -105,26 +105,19 @@ export function ExprN11Scenario({ shotState, fixture }: ScenarioProps): ReactEle
       <div className="flex min-w-0 flex-col gap-4">
         <StatCard
           title="Courses started"
-          subtitle={focus.readout('whole catalogue', (r) => r.title)}
-          value={
-            rows.length === 0
-              ? null
-              : focus.readout(
-                  `${started.length} of ${rows.length}`,
-                  (r) => `${r.lessonsDone} of ${r.lessonsTotal}`,
-                )
-          }
-          unit={focus.readout('courses', () => 'lessons')}
+          sub={focus.readout(
+            'whole catalogue',
+            (r) => `${r.title}: ${r.lessonsDone} of ${r.lessonsTotal} lessons, ${r.progress}% done`,
+          )}
+          value={rows.length === 0 ? null : `${started.length} of ${rows.length}`}
+          unit="courses"
           delta={
             rows.length === 0
               ? undefined
-              : focus.readout(
-                  {
-                    value: `${Math.round((started.length / rows.length) * 100)}% of the catalogue`,
-                    polarity: 'neutral' as const,
-                  },
-                  (r) => ({ value: `${r.progress}% done`, polarity: 'neutral' as const }),
-                )
+              : {
+                  value: `${Math.round((started.length / rows.length) * 100)}% of the catalogue`,
+                  polarity: 'neutral' as const,
+                }
           }
           phase={phase}
           footer={[

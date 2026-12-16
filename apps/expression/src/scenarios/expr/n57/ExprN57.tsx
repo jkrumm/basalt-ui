@@ -173,6 +173,7 @@ export function ExprN57Scenario({ shotState, fixture }: ScenarioProps) {
         </div>
         <NightCard
           cell={ready && shown?.forecast ? shown : null}
+          top={ready ? top : null}
           phase={beside}
           empty={nightEmpty}
           best={shown === top}

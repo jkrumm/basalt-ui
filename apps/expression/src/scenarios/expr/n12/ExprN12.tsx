@@ -49,9 +49,17 @@ function figureOf(n: Night): ChartFigure {
   }
 }
 
+function readingOf(n: Night): string {
+  const f = figureOf(n)
+  const tail = f.status?.label ?? f.delta?.value
+  const when = n.last ? 'last night' : DAY(n.date)
+  return `${when}: ${f.value}${tail === undefined ? '' : ` ${tail}`}, in bed ${CLOCK(n.bed)} to ${CLOCK(n.wake)}`
+}
+
 export function ExprN12Scenario({ shotState, fixture }: ScenarioProps) {
   const nights = buildNights(fixture)
   const last = nights[nights.length - 1]!
+  const lastFigure = figureOf(last)
   const usualAsleep = usualOf(nights, (n) => n.asleep)
 
   const focus = useChartFocus(nights, {
@@ -63,8 +71,7 @@ export function ExprN12Scenario({ shotState, fixture }: ScenarioProps) {
       return `${DAY(n.date)}: ${total}${gap}`
     },
   })
-  // The strip follows the focused night and returns to last night when focus leaves.
-  const shown = focus.datum ?? last
+  const shown = last
   const shorts = shortStages(shown, nights)
 
   const loading = shotState === 'loading'
@@ -88,7 +95,10 @@ export function ExprN12Scenario({ shotState, fixture }: ScenarioProps) {
             title="Time asleep, last 30 nights"
             subtitle={`30 nights to ${DAY(last.date)}`}
             phase={frame}
-            figure={focus.readout(figureOf(last), figureOf)}
+            figure={{
+              ...lastFigure,
+              period: focus.readout<string | undefined>(lastFigure.period, readingOf),
+            }}
             footer={
               loading
                 ? [
@@ -99,10 +109,7 @@ export function ExprN12Scenario({ shotState, fixture }: ScenarioProps) {
                     usualAsleep === null ? null : { label: 'Usual night', value: HM(usualAsleep) },
                     {
                       label: 'In bed',
-                      value: focus.readout(
-                        `${CLOCK(last.bed)} to ${CLOCK(last.wake)}`,
-                        (n) => `${CLOCK(n.bed)} to ${CLOCK(n.wake)}`,
-                      ),
+                      value: `${CLOCK(last.bed)} to ${CLOCK(last.wake)}`,
                     },
                   ]
             }

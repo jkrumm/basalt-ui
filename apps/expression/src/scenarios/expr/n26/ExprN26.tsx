@@ -1,7 +1,6 @@
 import type { ReactElement } from 'react'
 
 import { DataPanel } from 'basalt-ui/cards'
-import type { Verdict } from 'basalt-ui/cards'
 import { CartesianChart, ChartCard, useChartFocus } from 'basalt-ui/charts'
 import { useFormat } from 'basalt-ui'
 import { Page, PageBar } from 'basalt-ui/page'
@@ -15,7 +14,6 @@ import {
   HOPS,
   HOP_LABEL,
   HOP_SHORT,
-  PINGS_PER_MINUTE,
   analyse,
   buildDay,
   eveningRises,
@@ -122,17 +120,6 @@ export function ExprN26Scenario({ shotState, fixture }: ScenarioProps): ReactEle
     group: HOUR_GROUP,
   })
 
-  const lostIn = (m: Minute): number => HOPS.reduce((s, h) => s + m[h].sent - m[h].received, 0)
-  const firstLost = (m: Minute) => HOPS.find((h) => m[h].received === 0)
-  const readValue = (m: Minute): string => {
-    const hop = firstLost(m)
-    if (hop !== undefined) return `${HOP_SHORT[hop]} lost all ${PINGS_PER_MINUTE}`
-    const lost = lostIn(m)
-    return lost === 0
-      ? 'No packet lost'
-      : `${lost} of ${HOPS.length * PINGS_PER_MINUTE} packets lost`
-  }
-
   const restDay = `${format.date(rows[0]?.at ?? 0, 'short')} UTC`
   const restPeriod = ready
     ? analysis.culprit === null
@@ -151,15 +138,9 @@ export function ExprN26Scenario({ shotState, fixture }: ScenarioProps): ReactEle
 
   const figure = ready
     ? {
-        value: focus.readout(ANSWER[analysis.segment ?? 'none'], readValue),
-        delta: focus.readout(restDelta, () => undefined),
-        status: focus.readout<Verdict | undefined>(undefined, (m) => {
-          const tone =
-            firstLost(m) !== undefined ? 'bad' : lostIn(m) === 0 ? 'good' : ('neutral' as const)
-          return { tone, label: hopText(m) }
-        }),
-        period: focus.readout(restPeriod, (m) => clock(m.at)),
-        periodMono: true,
+        value: ANSWER[analysis.segment ?? 'none'],
+        delta: restDelta,
+        period: focus.readout(restPeriod, (m) => `${clock(m.at)}: ${hopText(m)}`),
       }
     : shotState === 'loading'
       ? { value: null }

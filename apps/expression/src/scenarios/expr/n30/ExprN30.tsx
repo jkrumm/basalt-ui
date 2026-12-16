@@ -95,19 +95,14 @@ function DirectionCard(props: {
       phase={phase}
       empty={empty}
       figure={{
-        // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n30, kept as its builder left it: its figure follows focus, built before figure-readout
-        value: focus.readout(share(peakPct), (d) => share(pctOf(d, dir))),
-        // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n30, kept as its builder left it: its figure follows focus, built before figure-readout
-        delta: focus.readout(deltaOf(f, peakPct), (d) => deltaOf(f, pctOf(d, dir))),
+        value: share(peakPct),
+        delta: deltaOf(f, peakPct),
         period: focus.readout(restWhen, (d) => whenOf(d, dir)),
-        periodMono: true,
       }}
       footer={[
         {
           label: 'Rate',
-          value: focus.readout(rate(peak === undefined ? null : mbitOf(peak, dir)), (d) =>
-            rate(mbitOf(d, dir)),
-          ),
+          value: rate(peak === undefined ? null : mbitOf(peak, dir)),
           mono: true,
         },
         { label: 'Contract', value: rate(CONTRACT_MBIT[dir]), mono: true },

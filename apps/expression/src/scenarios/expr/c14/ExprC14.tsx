@@ -48,8 +48,6 @@ const phaseFor = (shotState: ScenarioProps['shotState']): Phase => {
   return 'ready'
 }
 
-const tenths = (n: number): number => Math.round(n * 1000) / 10
-
 // cycle-expression-4: no kit part draws a two-segment bar on a 0..400 track; fills and shares ride CSS custom properties (the `as CSSProperties` casts below).
 export function ExprC14Scenario({ shotState, fixture }: ScenarioProps) {
   const fmt = useFormat()
@@ -83,17 +81,12 @@ export function ExprC14Scenario({ shotState, fixture }: ScenarioProps) {
     lead === null
       ? undefined
       : { value: points(lead), polarity: lead === 0 ? 'neutral' : 'up-good' }
-  const focusDelta = (r: Run): Delta | undefined => {
-    if (leaderRate === null || r.rate === null || r === leader) return restDelta
-    return { value: points(tenths(r.rate - leaderRate)), polarity: 'neutral' }
-  }
   const fewest = ranked.reduce<Run | undefined>(
     (min, r) => (min === undefined || r.done < min.done ? r : min),
     undefined,
   )
   const allLevel = fewest !== undefined && ranked.every((r) => r.done === fewest.done)
 
-  const shownDelta = focus.readout<Delta | undefined>(restDelta, focusDelta)
   // A failed or loading card claims no leader and no totals.
   const ready = shotState === undefined
 
@@ -113,9 +106,12 @@ export function ExprC14Scenario({ shotState, fixture }: ScenarioProps) {
           {...(ready
             ? {
                 figure: {
-                  value: focus.readout<string | null>(headline(), (r) => rate(r)),
-                  ...(shownDelta === undefined ? {} : { delta: shownDelta }),
-                  period: focus.readout(restPeriod, (r) => `${r.name}, ${r.done}/${SUITE}`),
+                  value: headline(),
+                  delta: restDelta,
+                  period: focus.readout(
+                    restPeriod,
+                    (r) => `${r.name}, ${rate(r)}, ${r.done}/${SUITE}`,
+                  ),
                 },
                 footer: [
                   {

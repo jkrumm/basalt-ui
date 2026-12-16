@@ -1,6 +1,6 @@
 import { useFormat } from 'basalt-ui'
 import { DataPanel } from 'basalt-ui/cards'
-import type { Delta, Phase } from 'basalt-ui/cards'
+import type { Phase } from 'basalt-ui/cards'
 import { CartesianChart, ChartCard, useChartFocus } from 'basalt-ui/charts'
 import { Page, PageBar } from 'basalt-ui/page'
 import { DataTable, col, useDataTable } from 'basalt-ui/table'
@@ -98,28 +98,16 @@ export function ExprN02Scenario({ shotState, fixture }: ScenarioProps) {
           phase={phase}
           empty={all.length === 0 ? { cause: 'No Issues are open, so none can be stuck.' } : null}
           figure={{
-            // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n02, kept as its builder left it: its figure follows focus, built before figure-readout
-            value: ready
-              ? focus.readout(String(stuck.length), (d) =>
-                  f.number(d.hours, { maximumFractionDigits: 1 }),
-                )
-              : null,
-            unit: ready ? focus.readout('stuck', () => 'h in stage') : undefined,
-            // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n02, kept as its builder left it: its figure follows focus, built before figure-readout
+            value: ready ? String(stuck.length) : null,
+            unit: ready ? 'stuck' : undefined,
             delta: ready
-              ? focus.readout<Delta>(
-                  { value: `of ${all.length} open`, polarity: 'neutral' as const },
-                  (d) => ({
-                    value: signed(d.hours - d.typical),
-                    polarity: d.stuck ? ('up-bad' as const) : ('neutral' as const),
-                    label: 'vs typical',
-                  }),
-                )
+              ? { value: `of ${all.length} open`, polarity: 'neutral' as const }
               : undefined,
             period: ready
               ? focus.readout(
                   stuck.length === 0 ? 'none past typical' : `most in ${topStage?.label ?? ''}`,
-                  (d) => `${d.stageLabel}, typical ${hours(d.typical)}`,
+                  (d) =>
+                    `${d.stageLabel}: ${hours(d.hours)}, ${signed(d.hours - d.typical)} vs typical ${hours(d.typical)}`,
                 )
               : undefined,
           }}

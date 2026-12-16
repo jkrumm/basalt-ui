@@ -13,7 +13,6 @@ import type { Charge } from './fixture'
 
 /** The chart's top: a charge past it is drawn on the edge with the kit's caret and its true value. */
 const Y_MAX = 4
-const MINUS = '\u2212'
 
 const c = col<Charge>()
 const CHECK_TONE = { 'Over 2×': 'accent', Repeat: 'accent', 'In range': 'neutral' } as const
@@ -21,8 +20,6 @@ const CHECK_TONE = { 'Over 2×': 'accent', Repeat: 'accent', 'In range': 'neutra
 // cycle-expression-12: a repeat charge sits at 1x inside the grey cloud, where no label stays readable, so its label hangs in the unusual band at its date
 const labelAt = (d: Charge | undefined): number =>
   d === undefined ? 0 : d.flag === 'repeat' ? UNUSUAL_FROM + 0.35 : Math.min(d.ratio, Y_MAX)
-
-const signed = (pct: number): string => `${pct < 0 ? MINUS : '+'}${Math.abs(Math.round(pct))}%`
 
 export function ExprN51Scenario({ shotState, fixture }: ScenarioProps) {
   const fmt = useFormat()
@@ -89,17 +86,10 @@ export function ExprN51Scenario({ shotState, fixture }: ScenarioProps) {
     label: 'over usual',
   }
   const figure = {
-    value: focus.readout(ready ? String(sum.unusual) : '', (d) => money(d.amount)),
-    unit: focus.readout('unusual', (d) => d.merchant),
-    delta: ready
-      ? focus.readout(restDelta, (d) => ({
-          value: signed((d.ratio - 1) * 100),
-          polarity: 'neutral' as const,
-          label: 'vs usual',
-        }))
-      : undefined,
+    value: ready ? String(sum.unusual) : '',
+    unit: 'unusual',
+    delta: ready ? restDelta : undefined,
     period: focus.readout(ready ? `of ${charges.length} charges` : '', (d) => when(d.at)),
-    periodMono: focus.datum !== null,
   }
   const footer = [
     {

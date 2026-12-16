@@ -25,7 +25,6 @@ export function ExprN31Scenario({ shotState, fixture }: ScenarioProps) {
   const { days } = week
   const shipped = days.reduce((sum, d) => sum + d.done, 0)
   const dropped = days.reduce((sum, d) => sum + d.dropped, 0)
-  const perDay = shipped / days.length
   const dayName = (d: Day) => fmt.date(d.at, 'weekday')
   const lastKey = days[days.length - 1]?.key
   const dayLong = (d: Day) =>
@@ -52,25 +51,15 @@ export function ExprN31Scenario({ shotState, fixture }: ScenarioProps) {
 
   const figure = ready
     ? {
-        value: focus.readout<number | string>(shipped, (d) => d.done),
+        value: shipped,
         unit: 'shipped',
-        delta: focus.readout(
-          {
-            value: signed(shipped - week.priorShipped),
-            polarity: 'up-good' as const,
-            label: 'vs prior 7 days',
-          },
-          (d) => ({
-            value: signed(d.done - perDay),
-            polarity: 'up-good' as const,
-            label: `vs ${Math.round(perDay * 10) / 10} a day`,
-          }),
-        ),
+        delta: {
+          value: signed(shipped - week.priorShipped),
+          polarity: 'up-good' as const,
+          label: 'vs prior 7 days',
+        },
         period: focus.readout('7 days', dayLong),
-        status: focus.readout({ tone: 'neutral' as const, label: `${dropped} dropped` }, (d) => ({
-          tone: 'neutral' as const,
-          label: `${d.dropped} dropped`,
-        })),
+        status: { tone: 'neutral' as const, label: `${dropped} dropped` },
       }
     : { value: null }
 

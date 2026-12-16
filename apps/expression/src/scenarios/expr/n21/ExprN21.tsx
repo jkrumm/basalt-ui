@@ -68,12 +68,13 @@ export function ExprN21Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                 }),
           }
   const figure: ChartFigure = {
-    value: focus.readout(rest.value, (o) => `${o.minutes} min`),
-    ...(focus.datum === null && rest.unit !== undefined ? { unit: rest.unit } : {}),
-    ...(focus.datum === null && rest.delta !== undefined ? { delta: rest.delta } : {}),
-    ...(rest.period === undefined
-      ? {}
-      : { period: focus.readout(rest.period, (o) => `${day(o.start)}: ${o.what}`) }),
+    value: rest.value,
+    unit: rest.unit,
+    delta: rest.delta,
+    period:
+      rest.period === undefined
+        ? undefined
+        : focus.readout(rest.period, (o) => `${day(o.start)}: ${o.what}`),
   }
   const first = outages[0]?.start.getTime() ?? 0
   const last = outages[outages.length - 1]?.start.getTime() ?? 0

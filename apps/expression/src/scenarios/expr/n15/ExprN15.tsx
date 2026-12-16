@@ -107,11 +107,6 @@ export function ExprN15Scenario({ shotState, fixture }: ScenarioProps) {
           polarity: recentPace === beforePace ? 'neutral' : 'up-bad',
           label: `vs ${weeks[0]?.key}\u2013${weeks[RECENT_FROM - 1]?.key}`,
         }
-  const sessionDelta = (w: Walk): Delta => ({
-    value: `${signed(w.paceSec - w.weekPace)} s`,
-    polarity: w.paceSec === w.weekPace ? 'neutral' : 'up-bad',
-    label: 'vs its week',
-  })
 
   const completeWeeks = weeks.filter((w) => !w.partial)
   const onTarget = completeWeeks.filter((w) => w.minutes >= pad.target).length
@@ -122,21 +117,8 @@ export function ExprN15Scenario({ shotState, fixture }: ScenarioProps) {
   const km = recent.reduce((sum, w) => sum + w.km, 0)
   const kcal = recent.reduce((sum, w) => sum + w.kcal, 0)
   const paceFooter: FootFacts = [
-    {
-      label: 'Distance',
-      value: ready
-        ? paceFocus.readout(
-            `${f.number(km, { maximumFractionDigits: 1 })} km`,
-            (w) => `${f.number(w.km)} km`,
-          )
-        : '',
-    },
-    {
-      label: 'Energy',
-      value: ready
-        ? paceFocus.readout(`${f.number(kcal)} kcal`, (w) => `${f.number(w.kcal)} kcal`)
-        : '',
-    },
+    { label: 'Distance', value: ready ? `${f.number(km, { maximumFractionDigits: 1 })} km` : '' },
+    { label: 'Energy', value: ready ? `${f.number(kcal)} kcal` : '' },
   ]
 
   return (
@@ -152,11 +134,9 @@ export function ExprN15Scenario({ shotState, fixture }: ScenarioProps) {
           figure={
             ready && current
               ? {
-                  // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n15, kept as its builder left it: its figure follows focus, built before figure-readout
-                  value: weekFocus.readout(current.minutes, (w) => w.minutes),
+                  value: current.minutes,
                   unit: 'min',
-                  // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n15, kept as its builder left it: its figure follows focus, built before figure-readout
-                  delta: weekFocus.readout(minutesDelta(current), minutesDelta),
+                  delta: minutesDelta(current),
                   period: weekFocus.readout(`${current.key} so far`, (w) =>
                     w.partial ? `${w.key} so far` : w.key,
                   ),
@@ -212,11 +192,9 @@ export function ExprN15Scenario({ shotState, fixture }: ScenarioProps) {
           figure={
             ready && recentPace !== null
               ? {
-                  // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n15, kept as its builder left it: its figure follows focus, built before figure-readout
-                  value: paceFocus.readout(pace(recentPace), (w) => pace(w.paceSec)),
+                  value: pace(recentPace),
                   unit: '/km',
-                  // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n15, kept as its builder left it: its figure follows focus, built before figure-readout
-                  delta: paceFocus.readout(paceDelta, sessionDelta),
+                  delta: paceDelta,
                   period: paceFocus.readout(
                     'last 4 weeks',
                     (w) => `${f.date(w.at, 'weekday')} ${f.date(w.at, 'short')}, ${slotName(w)}`,

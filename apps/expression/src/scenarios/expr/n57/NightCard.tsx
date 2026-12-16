@@ -136,19 +136,22 @@ function NightChart({ cell, height }: { cell: Cell; height: number | 'fill' }) {
 
 export function NightCard({
   cell,
+  top,
   phase,
   empty,
   best,
 }: {
   cell: Cell | null
+  top: Cell | null
   phase: Phase
   empty: string | null
   best: boolean
 }) {
+  const atRest = phase === 'ready' ? top : null
   const ready = phase === 'ready' && cell !== null
-  const first = cell?.slots[0]
-  const last = cell?.slots.at(-1)
-  const over = cell !== null && cell.usable >= WORTH
+  const first = atRest?.slots[0]
+  const last = atRest?.slots.at(-1)
+  const over = atRest !== null && atRest.usable >= WORTH
   return (
     <ChartCard
       title="Cloud through the night"
@@ -157,21 +160,21 @@ export function NightCard({
       empty={empty === null ? null : { cause: empty }}
       height="tall"
       figure={{
-        value: ready ? hoursText(cell.usable) : null,
+        value: atRest ? hoursText(atRest.usable) : null,
         unit: 'h usable',
         delta: {
-          value: ready ? `${over ? '+' : '-'}${hoursText(Math.abs(cell.usable - WORTH))} h` : '',
+          value: atRest ? `${over ? '+' : '-'}${hoursText(Math.abs(atRest.usable - WORTH))} h` : '',
           polarity: over ? 'up-good' : 'neutral',
-          label: ready ? `vs ${WORTH} h bar` : '',
+          label: atRest ? `vs ${WORTH} h bar` : '',
         },
         period: ready ? (best ? 'The best night' : cellName(cell.site.name, cell.night.id)) : '',
       }}
       footer={[
-        { label: 'Moon', value: ready ? `${percentText(cell.night.illum)} lit` : '' },
+        { label: 'Moon', value: atRest ? `${percentText(atRest.night.illum)} lit` : '' },
         {
           label: 'Dark',
           value:
-            ready && first !== undefined && last !== undefined
+            atRest && first !== undefined && last !== undefined
               ? `${clock(first.at)}-${clock(last.at)}`
               : '',
           mono: true,

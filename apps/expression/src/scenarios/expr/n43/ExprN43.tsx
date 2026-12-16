@@ -1,7 +1,7 @@
 /**
  * Expression n43. The factory owner reviews Specs and Reports: which came in this week per project,
  * and which still wait for a verdict (a document nobody answers gets "looks good" after 24 hours).
- * One focus joins the project list, the table of documents and both figures.
+ * One focus joins the project list, the table of documents and the new-documents sparkline.
  */
 import { useFormat } from 'basalt-ui'
 import { BarList, DataPanel, StatCard } from 'basalt-ui/cards'
@@ -73,7 +73,7 @@ export function ExprN43Scenario({ shotState, fixture }: ScenarioProps) {
       `${p.name}: ${p.total} came in, ${p.counts.waiting} waiting, ${p.counts.changes} changes, ${p.counts.good} looks good, ${p.counts.byDefault} by default`,
   })
 
-  const waiting = (s: Summary, sub: string, subMono: boolean) => {
+  const waiting = (s: Summary, sub: string) => {
     const delta: Delta = {
       value: signed(s.counts.waiting - s.waitingAgo),
       polarity: 'up-bad',
@@ -90,9 +90,9 @@ export function ExprN43Scenario({ shotState, fixture }: ScenarioProps) {
       },
       { label: 'Decided by default', value: s.counts.byDefault },
     ]
-    return { value: s.counts.waiting, delta, status, sub, subMono, footer }
+    return { value: s.counts.waiting, delta, status, sub, footer }
   }
-  const came = (s: Summary, sub: string, subMono: boolean) => {
+  const came = (s: Summary, sub: string) => {
     const delta: Delta = {
       value: signed(s.total - s.previous),
       polarity: 'neutral',
@@ -102,15 +102,11 @@ export function ExprN43Scenario({ shotState, fixture }: ScenarioProps) {
       { label: 'Specs', value: s.specs },
       { label: 'Reports', value: s.reports },
     ]
-    return { value: s.total, delta, sub, subMono, footer }
+    return { value: s.total, delta, sub, footer }
   }
   const everyone = `All ${PROJECTS.length} projects`
-  const waitingShown = focus.readout(waiting(model.all, everyone, false), (p) =>
-    waiting(p, p.name, true),
-  )
-  const cameShown = focus.readout(came(model.all, 'Specs and Reports', false), (p) =>
-    came(p, p.name, true),
-  )
+  const waitingFigure = waiting(model.all, everyone)
+  const cameFigure = came(model.all, 'Specs and Reports')
   const perDay = focus.readout(model.all.perDay, (p) => p.perDay)
 
   const table = useDataTable({
@@ -134,7 +130,7 @@ export function ExprN43Scenario({ shotState, fixture }: ScenarioProps) {
                 title="Waiting for a verdict"
                 info="Specs and Reports with no verdict yet. One still waiting 24 hours after it came in is marked looks good by default."
                 phase={phase}
-                {...waitingShown}
+                {...waitingFigure}
               />
               <StatCard
                 title="New documents"
@@ -147,7 +143,7 @@ export function ExprN43Scenario({ shotState, fixture }: ScenarioProps) {
                   />
                 )}
                 axisLabels={['14 days ago', '7 days ago', 'Today']}
-                {...cameShown}
+                {...cameFigure}
               />
             </div>
             <BarList
