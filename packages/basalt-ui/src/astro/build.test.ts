@@ -32,7 +32,7 @@ describe('partsOf', () => {
     const html = page(
       '<astro-island uid="x" client="only" component-url="/_astro/c.js"></astro-island>',
     )
-    expect(partsOf(html)).toEqual(['scheme', 'accent', 'copy', 'tabs', 'nav', 'picture'])
+    expect(partsOf(html)).toEqual(['scheme', 'accent', 'copy', 'tabs', 'nav', 'picture', 'follow'])
   })
 })
 

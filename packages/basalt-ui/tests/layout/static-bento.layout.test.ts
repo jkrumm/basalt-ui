@@ -12,6 +12,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { compile } from 'tailwindcss'
 import { SiteBento, SiteFeature } from '../../src/static/bento'
 import type { SiteBentoProps } from '../../src/static/bento'
+import { siteScript } from '../../src/static/site-script'
 import { CLOSE_BUDGET_MS, PHONE, closeLayoutSuite, initLayoutSuite, openDocument } from './harness'
 import type { LayoutPage, Viewport } from './harness'
 
@@ -51,6 +52,7 @@ const bento = (props: Partial<SiteBentoProps>): string =>
   )
 
 const BODIES = { open: bento({}), joined: bento({ joined: true }) }
+const FOLLOW = bento({ light: 'follow' })
 
 let css = ''
 
@@ -63,11 +65,9 @@ beforeAll(async () => {
     },
   })
   css = build(
-    [
-      ...Object.values(BODIES)
-        .join('')
-        .matchAll(/class="([^"]+)"/g),
-    ].flatMap((m) => m[1]!.replaceAll('&amp;', '&').replaceAll('&gt;', '>').split(' ')),
+    [...[...Object.values(BODIES), FOLLOW].join('').matchAll(/class="([^"]+)"/g)].flatMap((m) =>
+      m[1]!.replaceAll('&amp;', '&').replaceAll('&gt;', '>').split(' '),
+    ),
   )
 })
 
@@ -155,5 +155,33 @@ layout('static bento', () => {
     expect(await rings()).toEqual(['0', '0'])
     await page.raw.hover('[data-slot="site-feature"]')
     expect(await rings()).toEqual(['1', '0'])
+  })
+
+  test('light="follow" centers the light on the pointer, with no hover shadow', async () => {
+    const page = await open(`${FOLLOW}<script>${siteScript({}, ['follow'])}</script>`, DESKTOP)
+    const tile = () =>
+      page.raw.evaluate(() => {
+        const el = document.querySelector<HTMLElement>('[data-slot="site-feature"]')!
+        const style = getComputedStyle(el)
+        return {
+          x: style.getPropertyValue('--basalt-light-x'),
+          y: style.getPropertyValue('--basalt-light-y'),
+          edge: getComputedStyle(el, '::after').opacity,
+          shadow: style.boxShadow,
+        }
+      })
+    const rest = await tile()
+    expect(rest.edge).toBe('0')
+    const box = await page.raw.evaluate(() => {
+      const { left, top } = document
+        .querySelector('[data-slot="site-feature"]')!
+        .getBoundingClientRect()
+      return { left, top }
+    })
+    await page.raw.mouse.move(box.left + 60, box.top + 40)
+    const hovered = await tile()
+    expect(hovered).toEqual({ x: '60px', y: '40px', edge: '1', shadow: rest.shadow })
+    await page.raw.mouse.move(0, 0)
+    expect((await tile()).edge).toBe('0')
   })
 })

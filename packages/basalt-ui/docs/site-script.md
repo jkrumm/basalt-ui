@@ -11,11 +11,11 @@ slots: []
 # siteScript
 
 The inline script the static parts share: `ThemeSwitch` applies and stores the scheme, `AccentSwitch` the accent, `SiteCodeBlock`
-copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, a followed link closes its menu, and an eager `SitePicture` loads the file it shows. `basaltAstro()`
+copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, a followed link closes its menu, an eager `SitePicture` loads the file it shows, and the light of a `SiteBento` with `light="follow"` follows the pointer. `basaltAstro()`
 inlines it, after `themeScript()` with the same scheme options, into each built page that renders one of
-those parts, with only the duties that page renders (`parts`, all six by default); a page with none ships
-`themeScript()` alone. The dev server and a site with an adapter inline all six on every page.
-A unit test holds it and `themeScript()` to about 2.4 kB gzip together.
+those parts, with only the duties that page renders (`parts`, all seven by default); a page with none ships
+`themeScript()` alone. The dev server and a site with an adapter inline all seven on every page.
+A unit test holds it and `themeScript()` to about 2.5 kB gzip together.
 A TanStack Start or Vite content site inlines `themeScript()` then `siteScript()` in its head with the same scheme options.
 
 ## Signature

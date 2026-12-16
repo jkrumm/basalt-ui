@@ -14,7 +14,8 @@ A grid of feature tiles of mixed size. The grid keys on its own container: one c
 40rem, three from 64rem; a `wide` tile spans two columns and a `tall` one two rows, and the grid
 packs the gaps densely. With `recipe="asymmetric"` it has twelve columns from 64rem: a tile takes
 4, a `wide` one 8, `tall` 4 over two rows and `large` 8 over two rows. Each tile lights up on
-hover and focus and rises in on scroll (`light`, `stagger`). With `joined` the tiles share one
+hover and focus and rises in on scroll (`light`, `stagger`); with `light="follow"` the light
+follows the pointer, which needs the site script. With `joined` the tiles share one
 frame with hairlines between them: use it for claims that belong together.
 
 ## Signature
@@ -26,7 +27,7 @@ SiteBento({ title, description, children, joined, recipe, light, stagger, classN
   children: ReactNode  // The tiles: `SiteFeature` elements
   joined?: boolean  // One frame around all tiles, a hairline between them in place of the gap
   recipe?: "even" | "asymmetric"  // `even` (default): three columns from 64rem
-  light?: boolean  // A tile shows a ring of light while it is hovered or holds focus
+  light?: boolean | "follow"  // A tile shows a ring of light while it is hovered or holds focus
   stagger?: boolean  // The tiles rise in one after the other as they scroll into view
   className?: string
 ```

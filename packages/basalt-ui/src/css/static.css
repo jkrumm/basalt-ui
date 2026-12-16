@@ -1222,6 +1222,59 @@
     }
   }
 }
+@utility border-light {
+  :where(&) {
+    position: relative;
+    isolation: isolate;
+  }
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      18rem circle at var(--basalt-light-x, 50%) var(--basalt-light-y, 0%),
+      color-mix(in srgb, var(--basalt-ink) 4%, transparent),
+      transparent 70%
+    );
+    opacity: 0;
+  }
+  @supports (mask-composite: exclude) {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      padding: 1px;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(
+        14rem circle at var(--basalt-light-x, 50%) var(--basalt-light-y, 0%),
+        color-mix(in srgb, var(--basalt-ink) 28%, transparent),
+        transparent 70%
+      );
+      opacity: 0;
+      mask:
+        linear-gradient(black 0 0) content-box exclude,
+        linear-gradient(black 0 0);
+    }
+  }
+  &:hover::before,
+  &:hover::after,
+  &:focus-within::before,
+  &:focus-within::after {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (mask-composite: exclude) {
+      &::before,
+      &::after {
+        transition: opacity var(--basalt-dur-base) var(--basalt-ease);
+      }
+    }
+  }
+}
 @utility mesh-field {
   background-image:
     linear-gradient(transparent 55%, var(--basalt-surface)),

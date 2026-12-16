@@ -113,6 +113,8 @@ export const BASALT_NAMES: readonly string[] = [
   '--basalt-input',
   '--basalt-inset',
   '--basalt-legend-text',
+  '--basalt-light-x',
+  '--basalt-light-y',
   '--basalt-line',
   '--basalt-line2',
   '--basalt-measure',

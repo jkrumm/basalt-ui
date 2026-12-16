@@ -25,6 +25,7 @@ const CLASSES = [
   'animate-enter-card',
   'border-beam',
   'border-beam-hover',
+  'border-light',
   'mesh-field',
   'scroll-stagger',
   'mark-fade',
@@ -111,7 +112,7 @@ const hides = ({ prop, value }: Declaration): boolean =>
 const noPreference = (path: readonly string[]): boolean =>
   path.some((p) => p.startsWith('@media') && p.includes('prefers-reduced-motion: no-preference'))
 const supported = (path: readonly string[]): boolean => path.some((p) => p.startsWith('@supports'))
-const UTILITY = /\.(reveal|count-up|marquee|border-beam|mesh-field|scroll-stagger)\b/
+const UTILITY = /\.(reveal|count-up|marquee|border-beam|border-light|mesh-field|scroll-stagger)\b/
 const MOTION_FRAMES = /^basalt-(enter-|count|marquee|beam|mesh)/
 
 /** What would show a hidden or half-built page to a browser that runs no motion. */
@@ -132,8 +133,8 @@ function violations(css: string): string[] {
     if (path.some((p) => UTILITY.test(p))) {
       // The copy of a marquee group is no content: without motion it is gone.
       const copy = path.some((p) => p.endsWith("[aria-hidden='true']")) && value === 'none'
-      // The hover ring is ornament, not content: without motion it still shows only on hover and focus.
-      const ring = prop === 'opacity' && path.some((p) => p.includes('.border-beam-hover'))
+      // A hover ring or light is ornament, not content: without motion it still shows only on hover and focus.
+      const ring = prop === 'opacity' && path.some((p) => /\.border-(beam-hover|light)\b/.test(p))
       if (!guarded && !copy && !ring && (hides(declaration) || /^animation(-name)?$/.test(prop))) {
         report(path, line)
       }

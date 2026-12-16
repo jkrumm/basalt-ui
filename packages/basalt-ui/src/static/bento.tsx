@@ -17,8 +17,11 @@ export type SiteBentoProps = {
    * `wide` or `large` one 8.
    */
   recipe?: 'even' | 'asymmetric'
-  /** A tile shows a ring of light while it is hovered or holds focus. Default `true`. */
-  light?: boolean
+  /**
+   * A tile shows a ring of light while it is hovered or holds focus. `true` (default) turns a beam
+   * round it; `'follow'` is a calm edge of light that follows the pointer and needs the site script.
+   */
+  light?: boolean | 'follow'
   /** The tiles rise in one after the other as they scroll into view. Default `true`. */
   stagger?: boolean
   className?: string
@@ -37,7 +40,8 @@ const ASYMMETRIC =
  * 40rem, three from 64rem; a `wide` tile spans two columns and a `tall` one two rows, and the grid
  * packs the gaps densely. With `recipe="asymmetric"` it has twelve columns from 64rem: a tile takes
  * 4, a `wide` one 8, `tall` 4 over two rows and `large` 8 over two rows. Each tile lights up on
- * hover and focus and rises in on scroll (`light`, `stagger`). With `joined` the tiles share one
+ * hover and focus and rises in on scroll (`light`, `stagger`); with `light="follow"` the light
+ * follows the pointer, which needs the site script. With `joined` the tiles share one
  * frame with hairlines between them: use it for claims that belong together.
  *
  * @useWhen a landing page shows what a product does, each claim with a real part as its picture
@@ -70,16 +74,18 @@ export function SiteBento({
   stagger = true,
   className,
 }: SiteBentoProps): ReactElement {
+  const follow = light === 'follow'
   return (
     <section data-slot="site-bento" className={cn('@container', className)}>
       <div className={cn(BLOCK_FRAME, 'flex flex-col gap-8 py-12 @[64rem]:py-16')}>
         <BlockHead title={title} description={description} />
         <div
+          data-basalt-follow={follow ? '' : undefined}
           className={cn(
             'grid grid-flow-row-dense grid-cols-[minmax(0,1fr)] gap-4 @[40rem]:grid-cols-2',
             recipe === 'asymmetric' ? ASYMMETRIC : '@[64rem]:grid-cols-3',
             joined && JOINED,
-            light && '*:border-beam-hover',
+            follow ? '*:border-light' : light && '*:border-beam-hover',
             stagger && 'scroll-stagger',
           )}
         >
