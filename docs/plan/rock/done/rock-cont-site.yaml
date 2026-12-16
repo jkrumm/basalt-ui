@@ -1,12 +1,14 @@
-title: "basalt-ui.com articles show each piece with a real picture and one line, and two new articles on agent-built UI replace the JS-cost piece as the lead"
+title: 'basalt-ui.com articles show each piece with a real picture and one line, and two new articles on agent-built UI replace the JS-cost piece as the lead'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 5
 needs:
   - rock-cont-skill
+issue: 7672
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-14: "Articles: better overview needed. 'What a static page costs of JavaScript' is a weird article." Today: one article, `featured: true` at `apps/marketing/src/articles/what-a-static-page-costs.mdx:5`; the cards on `apps/marketing/src/pages/articles/index.astro:18` take their picture from `articleCover` (`apps/marketing/src/lib/articles.ts:37`), which is the share card `/og/articles/<slug>.png`, a text card; the schema at `apps/marketing/src/content.config.ts:26` has no cover field.
