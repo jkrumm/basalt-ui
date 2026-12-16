@@ -61,7 +61,7 @@ export type HeaderBox = { x: number; y: number; width: number; height: number; v
 
 /** The height a group header takes off its group, px. */
 export const HEADER_HEIGHT = 18
-/** The smallest area a tile is laid out with, px²: a long tail stays visible and reachable. */
+/** The area a tiny leaf is weighted as, px²: a long tail stays visible and reachable. */
 export const MIN_TILE_AREA = 100
 /** The thinnest a tile is painted, px: an area floor alone can still be a hairline strip. */
 export const MIN_TILE_SIDE = 4
@@ -87,8 +87,8 @@ const thin = (box: Box): boolean =>
 
 /**
  * Squarify, with two additions: a group tall enough gives its top to a header (recorded in
- * `headers` by group key), and no tile is laid out under `MIN_TILE_AREA` or `MIN_TILE_SIDE`, in a
- * group or out of one. Both floors move only the geometry: the node values are restored, so every
+ * `headers` by group key), and no leaf is weighted under `MIN_TILE_AREA` or laid out thinner than
+ * `MIN_TILE_SIDE`, in a group or out of one. Both floors move only the geometry: the node values are restored, so every
  * reading stays the true one.
  */
 export function treemapTiler<D>(headers: Map<string, HeaderBox>): TreemapTile<TreemapRow<D>> {

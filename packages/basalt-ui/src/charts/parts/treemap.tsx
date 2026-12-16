@@ -319,8 +319,8 @@ function tileFocus<D>(
  * Parts of one whole as tiles whose area is their size: a long tail of categories, a disk's folders,
  * a budget's lines. One level, or two through `parent` with a header per group (areas compare within
  * a group; headers take their height off it). A tile too small for its text shows the name alone,
- * then nothing; no tile is laid out under 100 px² or thinner than 4 px, so the tail stays visible (a
- * plot too small for that shares what it has). Hover rows are data.
+ * then nothing; a tiny value is weighted as a 100 px² tile and none is painted thinner than 4 px, so
+ * the tail stays visible (a plot too small for that shares what it has). Hover rows are data.
  * Every fact in a hover row must also be reachable in a table or a list beside the chart: a phone has
  * no hover. The tiles are one tab stop with arrow keys (largest first), Home, End and Escape.
  * `value`, `name`, `id`, `parent`, `color`, `getState` and `shade` need a stable identity (module scope
@@ -353,9 +353,8 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
   } = props
   // The part reads the focus itself, so the page that holds the scope never renders for a hover.
   const focus = useFocusHandle(props.focus)
-  // Without `focus` the chart keeps the focused datum itself: it still dims and rings.
-  const [own, setOwn] = useState<D | null>(null)
-  const focused = focus === undefined ? own : focus.datum
+  // Without `focus` the chart keeps the focused tile's key itself: it still dims and rings.
+  const [own, setOwn] = useState<string | null>(null)
   const held = focus?.span
   const numbers = useFormat()
   const exact = useCallback((v: number) => numbers.number(v, EXACT_DIGITS), [numbers])
@@ -373,6 +372,8 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
     () => treemapRows(data, { id, parent, name, value }),
     [data, id, parent, name, value],
   )
+  const focused =
+    focus === undefined ? (rows.find((r) => r.key === own)?.datum ?? null) : focus.datum
 
   // The engine reads the system setting only: a subtree the app stilled is said here.
   const [box, setBox] = useState<HTMLDivElement | null>(null)
@@ -531,13 +532,16 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
 
   // The engine reports its tile again after every rebuild; only a move may take the focus, or an
   // arrowed tile would take it back from a list row the pointer is on.
-  const reported = useRef<D | null>(null)
+  const reported = useRef<string | null>(null)
   const onFocusDatum = useCallback(
     (node: unknown): void => {
-      const datum = (node as Node<D> | null)?.data?.datum ?? null
-      if (datum === reported.current) return
-      reported.current = datum
-      if (focus === undefined) setOwn(() => datum)
+      const row = (node as Node<D> | null)?.data
+      const datum = row?.datum ?? null
+      // By key: a rebuilt `data` hands the same tile a new object.
+      const key = row?.key ?? null
+      if (key === reported.current) return
+      reported.current = key
+      if (focus === undefined) setOwn(key)
       else engineFocusHandler(focus)?.(datum)
     },
     [focus],
