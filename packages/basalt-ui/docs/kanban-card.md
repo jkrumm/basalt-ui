@@ -5,12 +5,13 @@ never when: 'the items are rows to compare (use a table) or a headline figure (u
 instead: [Card, Board]
 subpath: basalt-ui/cards
 peers: []
-slots: [kanban-age, kanban-card, kanban-chips, kanban-menu, kanban-meta, kanban-primary, kanban-target, kanban-title]
+slots: [kanban-actions, kanban-age, kanban-card, kanban-chips, kanban-menu, kanban-meta, kanban-primary, kanban-target, kanban-title]
 ---
 
 # KanbanCard
 
-A work item on a board: a title that is the card's link (two lines, then clipped), an age that
+A work item on a board: a title that is the card's link (the card's width less the age, three lines, then clipped; a clipped title
+reads in full in a tooltip on hover and keyboard focus), an age that
 gives way to the menu on hover and focus (and sits beside it on a coarse pointer), up to two
 meta lines, up to four chips, a reason line and a verdict. Two tab stops, the link and the menu, and a third with `primary`.
 Context menu: a right click, a long press or Shift+F10 lists the moves and the `menu`, then Open,
@@ -28,10 +29,10 @@ KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement
   chips?: readonly [CardChip?, CardChip?, CardChip?, CardChip?]
   reason?: { icon?: IconComponent; text: string; }
   status?: Verdict
-  primary?: Action  // The card's one primary action (Complete, Start): an icon button at the card's leading edge, drawn on hover and focus and always under a coarse pointer, named by a tooltip of its `label`
+  primary?: Action  // The card's one primary action (Complete, Start): an icon button at the card's end, drawn over the end of the title's first line on hover and focus (in the row, beside the title, under a coarse pointer, where it is always drawn), named by a tooltip of its `label`
   menu?: readonly Action[]  // Entries after the move rows the card always offers, so one entry is enough
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens its menu where the pointer is: the entries of its "..." button, then Open, Open in new tab and Copy link of its `href`; default true
-  move: "static" | { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; sorted?: boolean; onMove: (m: Move<C>) => void; dragging?: boolean; }  // Required: no card exists without the non-drag path
+  move: "static" | { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; sorted?: boolean; row?: { id: string; rows: readonly { id: string; label: string; }[]; onMove: (to: string) => void; }; onMove: (m: Move<C>) => void; dragging?: boolean; }  // Required: no card exists without the non-drag path
 ```
 
 `Action`, `CardChip`, `ColumnRef`, `KanbanCardProps`, `Move`, `Verdict` import from `basalt-ui/cards`: `import type { Action, CardChip, ColumnRef, KanbanCardProps, Move, Verdict } from 'basalt-ui/cards'`.

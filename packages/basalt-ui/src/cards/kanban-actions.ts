@@ -9,7 +9,8 @@ type MoveSpec<C extends string> = Exclude<KanbanCardProps<C>['move'], 'static'>
 /**
  * The ordered actions of one card: Move up and Move down where the index allows (none in a
  * `sorted` column), one move per
- * other (enabled) column appending at its `count`, then the consumer's own `menu` entries, less the
+ * other (enabled) column appending at its `count`, one per other swimlane row (keeping the column) when
+ * `move.row` is set, then the consumer's own `menu` entries, less the
  * one that is the card's `primary` (it has its own button). Every
  * move goes through `onMove` with the same `Move` a drop would produce.
  */
@@ -22,7 +23,7 @@ export function kanbanActions<C extends string>(
 ): { moves: Action[]; extras: Action[] } {
   const moves: Action[] = []
   if (move !== 'static') {
-    const { column, index, columns, onMove, sorted } = move
+    const { column, index, columns, onMove, sorted, row } = move
     const send = (to: C, at: number): (() => void) => {
       return () => onMove({ id, from: column.id, to, index: at } satisfies Move<C>)
     }
@@ -36,6 +37,14 @@ export function kanbanActions<C extends string>(
         id: `to:${other.id}`,
         label: t('kanban.moveTo', other.label),
         run: send(other.id, other.count),
+      })
+    }
+    for (const other of row?.rows ?? []) {
+      if (other.id === row?.id) continue
+      moves.push({
+        id: `row:${other.id}`,
+        label: t('kanban.moveTo', other.label),
+        run: () => row?.onMove(other.id),
       })
     }
   }

@@ -33,10 +33,10 @@ import { boardAxis, boardLanes, addressOf, cardFace, laneTotal, totalColumn } fr
 import type { FaceValue, Pending } from './model'
 
 /**
- * The px of one board card in a windowed column, its row on a coarse pointer: a title of up to two
- * lines (the 44 px menu is taller), two meta lines and one row of chips. Measured by cards-kanban.browser.test.ts.
+ * The px of one board card in a windowed column: a title of up to three lines (a coarse pointer's
+ * 44 px menu is shorter), two meta lines and one row of chips. Measured by cards-kanban.browser.test.ts.
  */
-export const BOARD_CARD_PX = 134
+export const BOARD_CARD_PX = 150
 
 type Item<T> = { id: string; title: string; row: ModelRow<T> }
 

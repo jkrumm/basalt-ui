@@ -73,11 +73,11 @@ describe('KanbanCard anatomy', () => {
     expect(container.querySelector('[data-card-id="c1"]')).not.toBeNull()
   })
 
-  test('a long title clamps at two lines and its full name is the accessible name', () => {
+  test('a long title clamps at three lines and its full name is the accessible name', () => {
     const title = 'A very long issue title that would wrap onto a second line on a phone card'
     const { container } = draw({ ...movable(0), title, href: 'https://example.com/issues/c1' })
     const name = container.querySelector<HTMLElement>('[data-slot="kanban-title"]')!
-    expect(name.className).toContain('line-clamp-2')
+    expect(name.className).toContain('line-clamp-3')
     expect(name.className).toContain('break-words')
     expect(name.className).not.toContain('truncate')
     expect(name.textContent).toBe(title)
@@ -294,21 +294,33 @@ describe('KanbanCard primary action', () => {
     expect(document.querySelector('[role="menu"]')).toBeNull()
   })
 
-  test('it is a native button in the tab order, shown on hover, focus and a coarse pointer', () => {
+  test('it is a native button in the tab order, in a cluster shown on hover, focus and a coarse pointer', () => {
     const { container } = draw({ ...movable(0), primary: complete })
     const button = container.querySelector<HTMLButtonElement>('[data-slot="kanban-primary"]')!
     expect(button.tagName).toBe('BUTTON')
     expect(button.tabIndex).toBe(0)
     act(() => button.focus())
     expect(document.activeElement).toBe(button)
+    expect(button.className).toContain('pointer-coarse:size-11')
+    const cluster = button.closest('[data-slot="kanban-actions"]')!
     for (const cls of [
       'opacity-0',
       'group-hover/kanban:opacity-100',
       'group-focus-within/kanban:opacity-100',
       'pointer-coarse:opacity-100',
-      'pointer-coarse:size-11',
     ])
-      expect(button.className).toContain(cls)
+      expect(cluster.className).toContain(cls)
+  })
+
+  test('the cluster overlays the title on a fine pointer, so the title starts at the left edge', () => {
+    const { container } = draw({ ...movable(0), primary: complete, age: '2 h' })
+    const title = container.querySelector('[data-slot="kanban-title"]')!
+    const cluster = container.querySelector('[data-slot="kanban-actions"]')!
+    // Nothing precedes the title in its row, and the cluster is out of the flow until a coarse pointer.
+    expect(title.previousElementSibling).toBeNull()
+    expect(cluster.className).toContain('absolute')
+    expect(cluster.className).toContain('pointer-coarse:static')
+    expect(cluster.querySelectorAll('button')).toHaveLength(2)
   })
 
   test('it is not repeated in the menu, which keeps the other entries', async () => {
@@ -334,5 +346,51 @@ describe('KanbanCard primary action', () => {
   test('a card without one draws none', () => {
     const { container } = draw(movable(0))
     expect(container.querySelector('[data-slot="kanban-primary"]')).toBeNull()
+  })
+})
+
+describe('KanbanCard title tooltip', () => {
+  const title = 'Support for all kind of export formats in the reporting module'
+  const tip = (): Element | null => document.querySelector('[data-slot="tooltip"]')
+  const wait = (ms: number): Promise<void> =>
+    act(() => new Promise<void>((done) => setTimeout(done, ms)))
+
+  /** The title as a browser lays it out: `clamped` is a clamp that cuts it. */
+  function hoverTitle(clamped: boolean): void {
+    const el = document.querySelector<HTMLElement>('[data-slot="kanban-title"]')!
+    Object.defineProperty(el, 'scrollHeight', { configurable: true, value: clamped ? 60 : 20 })
+    Object.defineProperty(el, 'clientHeight', { configurable: true, value: 20 })
+    fireEvent.pointerEnter(document.querySelector('[data-slot="kanban-card"]')!)
+    fireEvent.pointerOver(el, { pointerType: 'mouse' })
+  }
+
+  test('a clipped title reads in full on hover', async () => {
+    draw({ ...movable(0), title })
+    hoverTitle(true)
+    await until(() => tip() !== null)
+    expect(tip()?.textContent).toContain(title)
+  })
+
+  test('a title that fits has no tooltip', async () => {
+    draw({ ...movable(0), title })
+    hoverTitle(false)
+    await wait(750)
+    expect(tip()).toBeNull()
+  })
+
+  test('a clipped title reads in full when the keyboard brings focus to the card', async () => {
+    const { container } = draw({ ...movable(0), title, href: 'https://example.com/issues/c1' })
+    const el = container.querySelector<HTMLElement>('[data-slot="kanban-title"]')!
+    Object.defineProperty(el, 'scrollHeight', { configurable: true, value: 60 })
+    Object.defineProperty(el, 'clientHeight', { configurable: true, value: 20 })
+    const link = container.querySelector<HTMLElement>('[data-slot="kanban-target"]')!
+    Object.defineProperty(link, 'matches', {
+      configurable: true,
+      value: (selector: string) => selector === ':focus-visible',
+    })
+    fireEvent.keyDown(document.body, { key: 'Tab' })
+    act(() => link.focus())
+    await until(() => tip() !== null)
+    expect(tip()?.textContent).toContain(title)
   })
 })

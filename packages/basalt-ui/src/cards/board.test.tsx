@@ -427,7 +427,14 @@ describe('Board rows', () => {
     done: lane('c', 'r1', 1),
   })
 
-  function Rows({ drag }: { drag?: DragLike }): ReactElement {
+  type RowProps = {
+    folded?: readonly string[] | undefined
+    defaultFolded?: readonly string[] | undefined
+    onFoldedChange?: ((folded: readonly string[]) => void) | undefined
+    onRowMove?: ((move: { id: string; fromRow: string; toRow: string }) => void) | undefined
+  }
+
+  function Rows({ drag, ...rowProps }: { drag?: DragLike } & RowProps): ReactElement {
     return (
       <Board
         label="Issues"
@@ -435,6 +442,7 @@ describe('Board rows', () => {
         items={initial()}
         rows={ROWS}
         rowOf={(c) => c.lane}
+        {...rowProps}
         drag={drag}
         onMove={(m) => moves.push(m)}
         card={(item, move) => <KanbanCard id={item.id} title={item.title} move={move} />}
@@ -502,6 +510,147 @@ describe('Board rows', () => {
     expect(cell('r2', 'done')).not.toBeNull()
     fireEvent.click(rowHead(0))
     expect(cell('r1', 'done')).not.toBeNull()
+  })
+
+  test('defaultFolded starts a row folded, and its header opens it', () => {
+    render(<Rows defaultFolded={['r2']} />)
+    expect(rowHead(1).getAttribute('aria-expanded')).toBe('false')
+    expect(cell('r2', 'todo')).toBeNull()
+    expect(cell('r1', 'todo')).not.toBeNull()
+    fireEvent.click(rowHead(1))
+    expect(rowHead(1).getAttribute('aria-expanded')).toBe('true')
+    expect(cell('r2', 'todo')).not.toBeNull()
+  })
+
+  test('onFoldedChange reports the folded ids in row order after a header click', () => {
+    const seen: (readonly string[])[] = []
+    render(<Rows onFoldedChange={(f) => seen.push(f)} />)
+    fireEvent.click(rowHead(1))
+    fireEvent.click(rowHead(0))
+    fireEvent.click(rowHead(1))
+    expect(seen).toEqual([['r2'], ['r1', 'r2'], ['r1']])
+  })
+
+  test('a controlled folded holds the rows until the app changes it', () => {
+    const seen: (readonly string[])[] = []
+    const { rerender } = render(<Rows folded={['r1']} onFoldedChange={(f) => seen.push(f)} />)
+    expect(rowHead(0).getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(rowHead(0))
+    expect(seen).toEqual([[]])
+    expect(rowHead(0).getAttribute('aria-expanded')).toBe('false')
+    rerender(<Rows folded={[]} onFoldedChange={(f) => seen.push(f)} />)
+    expect(rowHead(0).getAttribute('aria-expanded')).toBe('true')
+  })
+
+  test('without onRowMove a row header takes no drop and the menu lists no row', () => {
+    const d = fakeDrag()
+    render(<Rows drag={d.engine} />)
+    expect([...d.targets.values()].some((t) => t.data['rowHead'] !== undefined)).toBe(false)
+  })
+
+  test('a row header, open or folded, takes a card from another row', () => {
+    const d = fakeDrag()
+    const rowMoves: { id: string; fromRow: string; toRow: string }[] = []
+    render(<Rows drag={d.engine} defaultFolded={['r2']} onRowMove={(m) => rowMoves.push(m)} />)
+    d.start('a0')
+    const folded = d.targets.get(rowHead(1))!
+    expect(folded.data).toMatchObject({ rowHead: 'r2' })
+    act(() => folded.onHover?.('before'))
+    expect(rowHead(1).hasAttribute('data-over')).toBe(true)
+    d.dropData(folded.data)
+    expect(rowMoves).toEqual([{ id: 'a0', fromRow: 'r1', toRow: 'r2' }])
+    expect(moves).toEqual([])
+    // Its own row's header is no move.
+    d.start('a1')
+    d.dropData(d.targets.get(rowHead(0))!.data)
+    expect(rowMoves).toHaveLength(1)
+  })
+
+  test('an open row header takes a card from the row under it', () => {
+    const d = fakeDrag()
+    const rowMoves: { id: string; fromRow: string; toRow: string }[] = []
+    render(<Rows drag={d.engine} onRowMove={(m) => rowMoves.push(m)} />)
+    d.start('x0')
+    d.dropData(d.targets.get(rowHead(0))!.data)
+    expect(rowMoves).toEqual([{ id: 'x0', fromRow: 'r2', toRow: 'r1' }])
+  })
+
+  test("a card's menu lists the other rows when onRowMove is set, and Move to a row calls it", async () => {
+    const rowMoves: { id: string; fromRow: string; toRow: string }[] = []
+    render(<Rows onRowMove={(m) => rowMoves.push(m)} />)
+    const trigger = document.querySelector<HTMLButtonElement>(
+      '[data-card-id="a0"] [data-slot="kanban-menu"]',
+    )!
+    fireEvent.pointerEnter(trigger)
+    fireEvent.click(trigger)
+    await waitFor(() => expect(document.querySelector('[role="menu"]')).not.toBeNull())
+    const entries = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    expect(entries.map((el) => el.textContent)).toEqual([
+      'Move down',
+      'Move to Doing',
+      'Move to Done',
+      'Move to Argo',
+    ])
+    fireEvent.click(entries.find((el) => el.textContent === 'Move to Argo')!)
+    expect(rowMoves).toEqual([{ id: 'a0', fromRow: 'r1', toRow: 'r2' }])
+    expect(moves).toEqual([])
+  })
+
+  test('after a row move by the menu, focus goes to the card in its new row', async () => {
+    function Moving(): ReactElement {
+      const [items, setItems] = useState(initial())
+      return (
+        <Board
+          label="Issues"
+          columns={COLUMNS}
+          items={items}
+          rows={ROWS}
+          rowOf={(c) => c.lane}
+          onRowMove={(m) =>
+            setItems((now) => ({
+              ...now,
+              todo: now.todo.map((c) => (c.id === m.id ? { ...c, lane: m.toRow } : c)),
+            }))
+          }
+          onMove={() => undefined}
+          card={(item, move) => <KanbanCard id={item.id} title={item.title} move={move} />}
+        />
+      )
+    }
+    render(<Moving />)
+    const trigger = document.querySelector<HTMLButtonElement>(
+      '[data-card-id="a0"] [data-slot="kanban-menu"]',
+    )!
+    fireEvent.pointerEnter(trigger)
+    fireEvent.click(trigger)
+    await waitFor(() => expect(document.querySelector('[role="menu"]')).not.toBeNull())
+    const entry = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+      (el) => el.textContent === 'Move to Argo',
+    )!
+    fireEvent.click(entry)
+    await waitFor(() =>
+      expect(
+        document.activeElement?.closest('[data-slot="board-column"]')?.getAttribute('data-row'),
+      ).toBe('r2'),
+    )
+    expect(document.activeElement?.closest('[data-card-id]')?.getAttribute('data-card-id')).toBe(
+      'a0',
+    )
+  })
+
+  test('a row move into a folded row leaves focus on that row header', async () => {
+    render(<Rows onRowMove={() => undefined} defaultFolded={['r2']} />)
+    const trigger = document.querySelector<HTMLButtonElement>(
+      '[data-card-id="a0"] [data-slot="kanban-menu"]',
+    )!
+    fireEvent.pointerEnter(trigger)
+    fireEvent.click(trigger)
+    await waitFor(() => expect(document.querySelector('[role="menu"]')).not.toBeNull())
+    const entry = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+      (el) => el.textContent === 'Move to Argo',
+    )!
+    fireEvent.click(entry)
+    await waitFor(() => expect(document.activeElement).toBe(rowHead(1)))
   })
 
   test("a card's menu lists the other columns and no row", async () => {
@@ -732,6 +881,26 @@ describe('Board add', () => {
     expect(plus('Add to Basalt · Done')).toBeNull()
     fireEvent.click(cell)
     expect(adds).toEqual([{ column: 'doing', row: 'r1' }])
+  })
+
+  test('a cell hides its plus until hover or focus, a column head keeps it, and Tab still reaches it', () => {
+    render(<Add rows onAdd={() => undefined} />)
+    const cellPlus = plus('Add to Basalt · Doing')!
+    for (const cls of [
+      'opacity-0',
+      'group-hover/cell:opacity-100',
+      'group-focus-within/cell:opacity-100',
+      'focus-visible:opacity-100',
+      'pointer-coarse:opacity-100',
+    ])
+      expect(cellPlus.className).toContain(cls)
+    expect(cellPlus.closest('[data-slot="board-column"]')?.className).toContain('group/cell')
+    expect(cellPlus.tabIndex).toBe(0)
+    act(() => cellPlus.focus())
+    expect(document.activeElement).toBe(cellPlus)
+    cleanup()
+    render(<Add onAdd={() => undefined} />)
+    expect(plus('Add to Doing')!.className).not.toContain('opacity-0')
   })
 
   test('a matrix cell offers add', () => {
