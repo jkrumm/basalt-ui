@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "consumer": "a consumer app's query with its own retry rule keeps basalt's for other failures through shouldRetryQuery on basalt-ui/data (Issue 7462)",
+  "repo": "a consumer app"
+}
