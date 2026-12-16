@@ -655,7 +655,8 @@ export function TagsCell({
   const row = useRef<HTMLSpanElement>(null)
   const [fit, setFit] = useState(tags.length)
   const [at, setAt] = useState(0)
-  const key = tags.join('\u0000')
+  const texts = tags.map((tag) => labels?.[tag] ?? tag)
+  const key = texts.join('\u0000')
   useLayoutEffect(() => {
     const box = outer.current
     const chips = row.current?.children
@@ -676,10 +677,10 @@ export function TagsCell({
     const observer = new ResizeObserver(measure)
     observer.observe(box)
     return () => observer.disconnect()
-    // the chip list is its identity: a new array of the same tags measures the same
+    // the chip texts are its identity: a new array of the same texts measures the same
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for `tags`
   }, [key])
-  const hidden = tags.slice(fit)
+  const hidden = texts.slice(fit)
   return (
     <span
       ref={outer}
@@ -692,7 +693,7 @@ export function TagsCell({
             key={tag}
             tone={tone?.(tag) ?? 'neutral'}
             hidden={i >= fit}
-            text={labels?.[tag] ?? tag}
+            text={texts[i] ?? tag}
             icon={icon?.(tag)}
           />
         ))}
@@ -700,7 +701,7 @@ export function TagsCell({
       {hidden.length > 0 && (
         <span
           data-slot="table-tags-more"
-          title={hidden.map((tag) => labels?.[tag] ?? tag).join(', ')}
+          title={hidden.join(', ')}
           className="absolute inset-y-0 inline-flex items-center"
           style={{ left: at }}
         >
