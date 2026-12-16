@@ -201,10 +201,12 @@ export function layoutDrift(before: Reading, after: Reading): string | null {
     const is = after[i]
     if (was === undefined) return `${is?.name} appeared at ${fmt((is as Reading[number]).box)}`
     if (is === undefined) return `${was.name} disappeared from ${fmt(was.box)}`
-    if (was.name !== is.name)
+    if (was.name !== is.name) {
+      if (after.length === before.length) return `${was.name} ${fmt(was.box)} became ${is.name}`
       return after.length > before.length
         ? `${is.name} appeared at ${fmt(is.box)}`
         : `${was.name} disappeared from ${fmt(was.box)}`
+    }
     const d = (key: keyof Box): number => Math.abs(was.box[key] - is.box[key])
     if ((['top', 'left', 'width', 'height'] as const).some((key) => d(key) > TOLERANCE_PX))
       return `${was.name} ${fmt(was.box)} became ${fmt(is.box)}`
