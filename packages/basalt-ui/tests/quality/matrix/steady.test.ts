@@ -24,6 +24,9 @@ describe('layoutDrift', () => {
     const more: Reading = [...reading(50), { name: 'div[note]', box }]
     expect(layoutDrift(reading(50), more)).toBe('div[note] appeared at 20,10 100x30')
     expect(layoutDrift(more, reading(50))).toBe('div[note] disappeared from 20,10 100x30')
+    expect(layoutDrift(more, [...reading(50), { name: 'div[tip]', box }])).toBe(
+      'div[note] 20,10 100x30 became div[tip]',
+    )
   })
 })
 
