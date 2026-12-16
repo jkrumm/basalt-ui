@@ -1,7 +1,7 @@
-title: "basalt-ui 3.30.0 is on npm with the new parts, the agent-layer changes and the docs and search changes of this plan"
+title: 'basalt-ui 3.30.0 is on npm with the new parts, the agent-layer changes and the docs and search changes of this plan'
 kind: chore
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 50
@@ -14,6 +14,8 @@ after:
   - rock-roof-search-b
   - rock-cont-skill
 template: library-release@b33d89c
+issue: 7673
+outcome: done
 facts:
   why: |-
     The first loop of this plan changes what basalt-ui ships: new parts, the agent layer, a docs and search package. Free Planning Poker and the other consumers only get them through a release. The owner, 2026-12-14: two basalt-ui releases (3.x minors via `make release`) are part of the loop; each files the consumer bump Issues itself, and rock-fpp-bump names the one for Free Planning Poker. Current version 3.29.0 (`apps/marketing/.basalt/manifest.json` "version").
