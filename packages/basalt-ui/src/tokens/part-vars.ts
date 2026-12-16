@@ -34,6 +34,8 @@ export const PART_VARS: readonly string[] = [
   '--basalt-hit-gap',
   '--basalt-hit-gap-block',
   '--basalt-hit-reach',
+  '--basalt-light-x',
+  '--basalt-light-y',
   '--basalt-page-bar-h',
   '--basalt-page-gutter',
   '--basalt-page-sticky-top',

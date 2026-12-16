@@ -92,6 +92,7 @@ export function renderBasaltNames(names: readonly string[]): string {
 const PART_ONLY_FAMILIES: ReadonlySet<string> = new Set([
   'beam',
   'chrome',
+  'light',
   'page',
   'phone',
   'shell',

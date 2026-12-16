@@ -5,6 +5,7 @@ export const siteClasses = [
   'animate-enter-overlay',
   'border-beam',
   'border-beam-hover',
+  'border-light',
   'count-up',
   'duration-base',
   'duration-fast',

@@ -1113,9 +1113,10 @@ const ACCENT_OPTIONS = [
 describe('siteScript', () => {
   // 2300 -> 2460 (Issue 7190): the eager-picture duty, ~160 B; a built page ships it only with an eager
   // picture or a `client:only` island
-  test('stays inside the 2460 B gzip budget together with themeScript', () => {
+  // -> 2533 (fold-part-bento): the follow duty, about 90 B; a built page ships it only with a follow grid
+  test('stays inside the 2533 B gzip budget together with themeScript', () => {
     const bytes = gzipSync(`${themeScript()};${siteScript()}`).byteLength
-    expect(bytes).toBeLessThanOrEqual(2460)
+    expect(bytes).toBeLessThanOrEqual(2533)
   })
 
   test('the theme boot a page with no part ships stays inside 600 B gzip', () => {
@@ -1130,6 +1131,7 @@ describe('siteScript', () => {
       tabs: 'data-basalt-tabs',
       nav: 'data-basalt-top',
       picture: 'data-basalt-eager',
+      follow: 'data-basalt-follow',
     } as const
     for (const [part, mark] of Object.entries(marks) as [keyof typeof marks, string][]) {
       const script = siteScript({}, [part])

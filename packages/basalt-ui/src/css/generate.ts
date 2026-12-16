@@ -830,7 +830,7 @@ const siteMotion =
 // ── the landing page effect kit (static.css only) ───────────────────────────────────────────────
 
 /*
- * Six effects for a page that sells, in CSS alone and in the tokens' colors. What moves sits inside
+ * Seven effects for a page that sells, in CSS alone and in the tokens' colors. What moves sits inside
  * `motionGuard` and only drifts or enters, so a still page is the finished one; the two `mark-*`
  * masks are no motion. A utility's class rule reaches a page's sheet when the class is used; the
  * keyframes and the registered properties are in every one.
@@ -865,6 +865,37 @@ const borderBeamHoverUtility =
     BEAM_FEATURE,
     `&::before {\n  animation: ${BEAM_TURN} paused;\n  transition: opacity var(--basalt-dur-fast) var(--basalt-ease);\n}\n` +
       '&:hover::before,\n&:focus-within::before {\n  animation-play-state: running;\n}\n',
+  ) +
+  '}\n'
+
+/** Ink that fades out around the pointer; with no script it rests at the top center of the element. */
+const lightAt = (radius: string, strength: string): string =>
+  `radial-gradient(\n      ${radius} circle at var(--basalt-light-x, 50%) var(--basalt-light-y, 0%),\n` +
+  `      color-mix(in srgb, var(--basalt-ink) ${strength}, transparent),\n      transparent 70%\n    )`
+
+const lightLayer = (extra: string, image: string): string =>
+  "    content: '';\n    position: absolute;\n    inset: 0;\n" +
+  extra +
+  '    border-radius: inherit;\n    pointer-events: none;\n' +
+  `    background: ${image};\n    opacity: 0;\n`
+
+/* A faint glow behind the content on `::before`, a 1 px edge on `::after`; nothing moves, only the light. */
+const borderLightUtility =
+  '@utility border-light {\n' +
+  '  :where(&) {\n    position: relative;\n    isolation: isolate;\n  }\n' +
+  '  &::before {\n' +
+  lightLayer('    z-index: -1;\n', lightAt('18rem', '4%')) +
+  '  }\n' +
+  `  @supports ${BEAM_FEATURE} {\n    &::after {\n` +
+  indent(
+    lightLayer('    padding: 1px;\n', lightAt('14rem', '28%')) +
+      '    mask:\n      linear-gradient(black 0 0) content-box exclude,\n      linear-gradient(black 0 0);\n',
+  ) +
+  '    }\n  }\n' +
+  '  &:hover::before,\n  &:hover::after,\n  &:focus-within::before,\n  &:focus-within::after {\n    opacity: 1;\n  }\n' +
+  motionGuard(
+    BEAM_FEATURE,
+    '&::before,\n&::after {\n  transition: opacity var(--basalt-dur-base) var(--basalt-ease);\n}\n',
   ) +
   '}\n'
 
@@ -911,6 +942,7 @@ const siteEffects =
   effectProperty('mesh-y', '<percentage>', '10%') +
   borderBeamUtility +
   borderBeamHoverUtility +
+  borderLightUtility +
   meshFieldUtility +
   scrollStaggerUtility +
   markUtility('mark-fade', 'linear-gradient(to bottom, black, transparent)') +

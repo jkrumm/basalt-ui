@@ -55,6 +55,20 @@ describe('SiteBento: hover light and enter stagger', () => {
     expect(written).toContain('scroll-stagger')
   })
 
+  test('light="follow" marks the grid and swaps the beam for the following light', () => {
+    const html = grid({ light: 'follow' })
+    expect(html).toContain('data-basalt-follow=""')
+    expect(classes(html)).toContain('*:border-light')
+    expect(html).not.toContain('border-beam-hover')
+  })
+
+  test('the script mark and the follow class are written for nothing else', () => {
+    for (const html of [grid(), grid({ light: false })]) {
+      expect(html).not.toContain('data-basalt-follow')
+      expect(html).not.toContain('border-light')
+    }
+  })
+
   test('neither is written when its prop is false', () => {
     expect(grid({ light: false })).not.toContain('border-beam-hover')
     expect(grid({ light: false })).toContain('scroll-stagger')
