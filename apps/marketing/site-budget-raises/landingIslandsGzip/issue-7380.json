@@ -1,0 +1,4 @@
+{
+  "by": 60,
+  "reason": "The Display list names the width a priority 3 column needs (Issue 7380); CI measured 426280 against 426230"
+}
