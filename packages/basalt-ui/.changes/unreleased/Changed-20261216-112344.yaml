@@ -1,5 +1,0 @@
-kind: Changed
-body: Chart series 2 to 5 now follow Tableau 10 (orange, red, teal, green), muted, with a calmer dark; chart 1 stays the accent. An accent whose own hue is one of them takes the next family. Apps that mint series from these tokens see new colors; apps with their own series file are unchanged.
-time: 2026-12-16T11:23:44.368595+01:00
-custom:
-    Issues: "7610"

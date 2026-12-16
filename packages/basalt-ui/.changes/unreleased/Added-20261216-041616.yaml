@@ -1,5 +1,0 @@
-kind: Added
-body: '`shouldRetryQuery` is exported from `basalt-ui/data`.'
-time: 2026-12-16T04:16:16.304909+01:00
-custom:
-    Issues: "7462"

@@ -1,5 +1,0 @@
-kind: Added
-body: 'In an Astro site with `basaltAstro({ markdown })`, a bold-only first paragraph of a plain Markdown file is the lead paragraph and a `> [!pull]` blockquote the pull quote, as `Lead` and `Pull` draw them in MDX.'
-time: 2026-12-16T09:20:00.000000+02:00
-custom:
-    Issues: "7561"

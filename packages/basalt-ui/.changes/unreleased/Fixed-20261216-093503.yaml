@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A rail or top-nav parent that links where its child does no longer carries aria-current beside the child: only the item the resolver picks is the current page.'
-time: 2026-12-16T09:35:03.704391+01:00
-custom:
-    Issues: "7563"

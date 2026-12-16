@@ -2,6 +2,48 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.32.0](https://github.com/jkrumm/basalt-ui/compare/v3.31.0...v3.32.0) (2026-12-16)
+
+### Added
+
+* The design skill and the page rule now say where a control goes. One that changes a single card's content sits in that card's head `controls` (right of the title, under it on a phone), and one that changes the page sits in the page bar. <!-- upstream: 7366 -->
+* `Sparkline` and `MiniBars` show a tooltip with the point name over its value, on hover and, with `axisLabels`, on the arrow keys; `tooltip={false}` leaves it out.
+* A column the plan hides at the table's width stays reachable: the Display list says from which width a priority 3 column draws, or that no width shows it. <!-- upstream: 7380 -->
+* `RichTooltip` takes an optional `body`: read-only rows of facts under the title and line, shown on hover and on keyboard focus. <!-- upstream: 7463 -->
+* A control option can be disabled with a reason, a spec can name the routes it shows on with `when`, and `globalControls` is exported from `basalt-ui/controls`. <!-- upstream: 7461 -->
+* Recipe `stacked-scales`: series on three or more magnitudes as one pane per scale on one shared cursor. <!-- upstream: 7464 -->
+* `f.relative` takes `style: 'short'` to print short unit names. <!-- upstream: 7462 -->
+* `shouldRetryQuery` is exported from `basalt-ui/data`. <!-- upstream: 7462 -->
+* `Meter` parts take an optional `detail`: with a `focus`, the focused part's sentence prints under the readout.
+* `c.status` takes `definitions`: one sentence per value, listed in the column's header hint under its `info`.
+* `groupTokens` and `seriesTokens` take ramp entries `{ hue, light?, dark? }` beside `{ light, dark }` pairs; `buildPaletteCss` refuses a ramp entry instead of writing its step numbers.
+* `AppShell` takes `hidden` (nav item ids left out for a reader role) and a nav item takes `description` (a hover line in the rail and the top layout).
+* In an Astro site with `basaltAstro({ markdown })`, a bold-only first paragraph of a plain Markdown file is the lead paragraph and a `> [!pull]` blockquote the pull quote, as `Lead` and `Pull` draw them in MDX. <!-- upstream: 7561 -->
+* A nav item with children can fold in the expanded rail: set `collapsible` (and `defaultCollapsed`) on the item. The fold is stored per item id, and the list opens when one of its children becomes active. <!-- upstream: 7562 -->
+* `SiteBento` takes `light="follow"`: a calm edge of ink light that follows the pointer, drawn by the new `border-light` utility and the site script. <!-- upstream: 7604 -->
+* `DataTable` takes `pageSize`, the page size of a table nobody has touched. <!-- upstream: 7606 -->
+* A site install can list the pages that sell under `marketing` in its manifest, and `basalt-ui doctor` says when a site declares none. <!-- upstream: 7603 -->
+* The basalt-site skill gains an article reference: topic from search demand, a sharp title with a real argument, a visual per section and a closing action. <!-- upstream: 7615 -->
+
+### Changed
+
+* The landing rubric caps a page at 60 for over 150 prose words a screen or 450 a page, no recorded motion, a number figure row or trailing the human reference pages; a passing score still needs your own verdict. The site rubric adds a one-frame code block and more banned filler. <!-- upstream: 7237 -->
+* A chart series may leave out color: a lone series draws in neutral ink (the muted ink), several take the categorical steps in order, and an explicit pair still wins. The basalt-charts skill and the chart-color reference now say: color separates, a lone series is neutral, the accent marks the answer.
+* `liveQuery` types a ticker's cadence function from the query's data. <!-- upstream: 7462 -->
+* The testing guide covers vitest with jsdom, and the setup guide says how to install on npm over create-vite's oxlint. <!-- upstream: 7462 -->
+* Input borders take 20% ink in both schemes, down from 52% light and 44% dark, so they no longer reach 3:1 contrast against the surface. The focus ring is unchanged. <!-- upstream: 7364 -->
+* A stat card's context line now sits beside the figure on one baseline, or in the delta's line in a narrower card; a multi-line sub stays under the figure. <!-- upstream: 7605 -->
+* Chart series 2 to 5 now follow Tableau 10 (orange, red, teal, green), muted, with a calmer dark; chart 1 stays the accent. An accent whose own hue is one of them takes the next family. Apps that mint series from these tokens see new colors; apps with their own series file are unchanged. <!-- upstream: 7610 -->
+* The basalt-landing skill now asks for headings of at most 6 words that name the thing, no proof strip or code hero, three recorded motions and a live product picture. A reviewer's score is a floor; your own verdict is the pass. <!-- upstream: 7623 -->
+
+### Fixed
+
+* A StatCard wraps its delta chip onto its own line under the figure when the label does not fit, so the label prints whole. <!-- upstream: 7452 -->
+* A rail or top-nav parent that links where its child does no longer carries aria-current beside the child: only the item the resolver picks is the current page. <!-- upstream: 7563 -->
+* `shot` reports `craft-7/states-ignored` as P2, not P1, when a state frame equals a rest frame that already draws that state (live data that is empty), and the shot carries a note. <!-- upstream: 7503 -->
+* A stat card's stretched link now rises above its chart while it has keyboard focus, so the focused link is no longer covered when the delta chip wraps under the figure. <!-- upstream: 7567 -->
+* installDomShims() now shims the Popover API (showPopover, hidePopover, togglePopover) under jsdom and happy-dom, so a hover that opens InfoHint no longer throws a TypeError in a consumer test. <!-- upstream: 7576 -->
+* Custom header actions keep their focus ring inside a clipped row and no longer overflow the header trail <!-- upstream: 7643 -->
 ## [3.31.0](https://github.com/jkrumm/basalt-ui/compare/v3.30.0...v3.31.0) (2026-12-15)
 
 ### Added

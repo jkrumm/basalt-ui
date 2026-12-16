@@ -1,5 +1,0 @@
-kind: Changed
-body: '`liveQuery` types a ticker''s cadence function from the query''s data.'
-time: 2026-12-16T04:17:26.799424+01:00
-custom:
-    Issues: "7462"

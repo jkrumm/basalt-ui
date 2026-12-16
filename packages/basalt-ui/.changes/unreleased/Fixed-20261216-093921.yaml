@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`shot` reports `craft-7/states-ignored` as P2, not P1, when a state frame equals a rest frame that already draws that state (live data that is empty), and the shot carries a note.'
-time: 2026-12-16T09:39:21.452236+01:00
-custom:
-  Issues: '7503'

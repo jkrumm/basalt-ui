@@ -1,5 +1,0 @@
-kind: Fixed
-body: A StatCard wraps its delta chip onto its own line under the figure when the label does not fit, so the label prints whole.
-time: 2026-12-16T02:14:44.795096+01:00
-custom:
-    Issues: "7452"

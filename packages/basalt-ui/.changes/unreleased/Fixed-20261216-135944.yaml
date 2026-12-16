@@ -1,5 +1,0 @@
-kind: Fixed
-body: Custom header actions keep their focus ring inside a clipped row and no longer overflow the header trail
-time: 2026-12-16T13:59:44.45558+01:00
-custom:
-    Issues: "7643"

@@ -1,5 +1,0 @@
-custom:
-  Issues: "7462"
-kind: Added
-body: '`f.relative` takes `style: ''short''` to print short unit names.'
-time: 2026-12-16T04:15:50.848553+01:00

@@ -1,3 +1,0 @@
-kind: Added
-body: '`Sparkline` and `MiniBars` show a tooltip with the point name over its value, on hover and, with `axisLabels`, on the arrow keys; `tooltip={false}` leaves it out.'
-time: 2026-12-16T00:47:22.597358+01:00
