@@ -9,7 +9,7 @@
  * | rule                            | layer   | severity                                    |
  * |-|-|-|
  * | scan/shot-error, scan/no-anchors| content | P0                                          |
- * | craft-7/states-ignored          | content | P1                                          |
+ * | craft-7/states-ignored          | content | P1; P2 when rest already draws the state    |
  * | craft-1/scale-error             | layout  | P1                                          |
  * | craft-1/off-scale-inset, -gap   | layout  | P1; P3 when every off value is within 1 px  |
  * | craft-3/empty-region            | layout  | P1 (not on a site)                          |
@@ -35,7 +35,7 @@ import { parseArgs } from 'node:util'
 
 import { rootRelative } from '../file-name'
 
-import { LAST_SHOT, PAGE_ANCHOR, SHOT_METRICS, parseViewport } from './types'
+import { AT_REST_NOTE, LAST_SHOT, PAGE_ANCHOR, SHOT_METRICS, parseViewport } from './types'
 import type { AnchorMetrics, Scale, ShotMetrics, Sides } from './types'
 import { countFacts } from './facts'
 import type { FactCount, FactFile } from './facts'
@@ -323,6 +323,18 @@ export function detectFindings(m: ShotMetrics, lint?: LintReport): Finding[] {
         where: `${s.scheme}/${s.viewport}`,
         cite: `metrics.json shots[${at}].ignored`,
         defect: `The ${s.state} crop is identical to the ready crop: the page ignored ?shot-state=${s.state}, so the state was never scored. Route the query result through shotState() from basalt-ui/data.`,
+      })
+    // Every state, `empty` too: `empty-at-rest` reads only the anchor's own subtree, not a wrapper's phase.
+    if (s.note?.includes(AT_REST_NOTE))
+      drafts.push({
+        ...scan,
+        rule: 'craft-7/states-ignored',
+        severity: 'P2',
+        anchor: s.name,
+        route: s.route,
+        where: `${s.scheme}/${s.viewport}`,
+        cite: `metrics.json shots[${at}].note`,
+        defect: `The rest frame already draws ${s.state}, so ?shot-state=${s.state} scored nothing. Check why the live data sits there.`,
       })
   }
   for (const p of m.pages ?? []) {

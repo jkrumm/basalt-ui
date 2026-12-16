@@ -277,6 +277,8 @@ const SLOTS_FIXTURE = `<!doctype html><body style="margin:0">
 const IGNORED_FIXTURE = `<!doctype html><body style="margin:0">
 <div data-shot=ignores data-phase=ready style="height:80px;background:#00f"></div>
 <div data-shot=obeys data-phase=ready style="height:80px;background:#00f"></div>
+<div data-shot=rests style="height:80px;background:#00f"><div data-phase=empty></div></div>
+<div data-shot=half style="height:80px;background:#00f"><div data-phase=empty></div><div data-phase=ready></div></div>
 <script>
   if (/shot-state=empty/.test(location.search)) document.querySelector('[data-shot=obeys]').style.background = '#f00'
 </script>`
@@ -561,6 +563,10 @@ describe('real Chrome', () => {
         expect(empty('obeys')).toHaveLength(4)
         expect(empty('obeys').every((s) => s.status === 'ok' && s.ignored === undefined)).toBe(true)
         expect(shots.some((s) => s.state === 'rest' && s.ignored)).toBe(false)
+        // Rest already draws `empty`: the same crop proves nothing, unless a frame beside it sits in `ready`.
+        expect(empty('rests').every((s) => s.ignored === undefined)).toBe(true)
+        expect(empty('rests')[0]?.note).toBe('the rest frame already draws this state')
+        expect(empty('half').every((s) => s.ignored === true)).toBe(true)
       },
       '/ignored',
     )

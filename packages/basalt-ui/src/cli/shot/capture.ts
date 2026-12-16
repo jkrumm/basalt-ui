@@ -22,6 +22,7 @@ import { stitch } from './stitch'
 import { readWordsInPage } from './words'
 import {
   ANCHOR_SLOTS,
+  AT_REST_NOTE,
   FILM_ANCHOR,
   FOLD_ANCHOR,
   SITE_ANCHORS,
@@ -122,6 +123,8 @@ type PageFacts = {
   absent: Record<string, string[]>
   /** Anchors whose URL states come only from a `data-phase` above them: that wrapper may draw a state in their place. */
   inherited?: string[]
+  /** Anchor → the `data-phase` values it draws (on or in it, else of the wrapper above), when it draws any. */
+  phases?: Record<string, string[]>
   /** Plain `card` slots past the sibling cap: no anchor, in the full-page shot only. */
   capped?: number
   content: string
@@ -334,6 +337,7 @@ export function readFactsInPage(slots: string[]): PageFacts {
   const counts: Record<string, number> = {}
   const siblings = new Map<Element, number>()
   const inherited: string[] = []
+  const phases: Record<string, string[]> = {}
   const facts: PageFacts = { anchors: [], states: {}, absent: {}, content: '', overflowX: 0 }
   for (const el of Array.from(document.querySelectorAll(all))) {
     let name = el.getAttribute('data-shot')
@@ -370,10 +374,17 @@ export function readFactsInPage(slots: string[]): PageFacts {
         ? ['empty', 'loading', 'error']
         : []
     facts.absent[name] = words(el, 'data-shot-absent')
+    // A wrapper's phase counts only where the anchor prints none: `ready` around an empty card is not the card's.
+    const drawn = [el, ...Array.from(el.querySelectorAll('[data-phase]'))].flatMap((node) =>
+      words(node, 'data-phase'),
+    )
+    const tags = drawn.length > 0 ? drawn : words(above, 'data-phase')
+    if (tags.length > 0) phases[name] = tags
     // A frame that prints its phase below its root (a stat card) owns it, wrapped or not.
     if (!own && above && above !== el && !el.querySelector('[data-phase]')) inherited.push(name)
   }
   facts.inherited = inherited
+  facts.phases = phases
   // A figure is the answer: unlike a title or a cell, it is never cut by design.
   const isCut = (el: Element): boolean => {
     if (el.clientWidth <= 1 || el.scrollWidth <= el.clientWidth) return false
@@ -891,7 +902,7 @@ const digest = (dir: string, file: string): string | null => {
 
 const REPLACED_NOTE = 'replaced by the wrapper that holds its data-phase'
 
-/** `empty`/`loading`/`error`: reload with `shot-state=<state>` once an anchor declares it and crop each that does; a crop identical to its ready crop is `ignored`. */
+/** `empty`/`loading`/`error`: reload with `shot-state=<state>` once an anchor declares it and crop each that does; a crop identical to its ready crop is `ignored`, unless the ready crop already draws that state. */
 async function captureUrlState(c: Ctx, state: ShotState): Promise<void> {
   const rest = c.facts
   const declaring = rest.anchors.filter((n) => rest.states[n]?.includes(state))
@@ -949,7 +960,13 @@ async function captureUrlState(c: Ctx, state: ShotState): Promise<void> {
       const ready = c.shots.find((s) => s.name === name && s.state === 'rest' && s.status === 'ok')
       if (shot?.file && ready?.file) {
         const [a, b] = [digest(c.input.pngDir, ready.file), digest(c.input.pngDir, shot.file)]
-        if (a !== null && a === b) shot.ignored = true
+        // Live data already in the state draws the same crop however the page reads `shot-state`.
+        const tags = rest.phases?.[name]
+        if (a !== null && a === b) {
+          if (tags?.every((tag) => tag === state))
+            shot.note = [shot.note, AT_REST_NOTE].filter(Boolean).join('; ')
+          else shot.ignored = true
+        }
       }
     }
   }
