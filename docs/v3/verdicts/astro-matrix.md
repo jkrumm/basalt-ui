@@ -88,7 +88,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | connection-indicator | ConnectionIndicator | fails | none works | 136.2 kB | 65.1 kB | 47.8 kB | fails on the server (No QueryClient set, use QueryClientProvider to set one) and in the browser (No QueryClient set, use QueryClientProvider to set one) |
 | overlay-host | OverlayHost | clean | client:visible | 140.1 kB | 68.9 kB | 47.8 kB | Needs the island to work: overlays open by key from JS; nothing is open at rest, so the host draws nothing. client:idle above the fold, client:visible below, up to 68.9 kB further. |
 | toast-host | ToastHost | clean | client:visible | 115.1 kB | 42.9 kB | 47.8 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 42.9 kB further (client:idle above the fold). |
-| app-shell | AppShell | fails | none works | 265.0 kB | 193.9 kB | 47.8 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
+| app-shell | AppShell | fails | none works | 266.4 kB | 195.2 kB | 47.8 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
 | command-palette | CommandPalette | clean | client:visible | 193.4 kB | 122.2 kB | 47.3 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 122.2 kB further. |
 | controls | FilterSet, ViewTabs | fails | none works | 272.3 kB | 201.1 kB | 47.3 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | control-home | ControlHome, ControlView | fails | none works | 234.5 kB | 163.3 kB | 47.3 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
@@ -123,7 +123,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | cards | 9 | 0 | 147.0 kB | 169.8 kB | 169.7 kB | 169.7 kB |
 | table | 4 | 0 | 373.4 kB | 391.9 kB | 391.9 kB | 391.9 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
-| page | 19 | 0 | 223.5 kB | 315.0 kB | 314.9 kB | 413.3 kB |
+| page | 19 | 0 | 223.5 kB | 315.0 kB | 314.9 kB | 415.8 kB |
 | forms | 19 | 0 | 188.5 kB | 260.6 kB | 260.5 kB | 260.5 kB |
 | charts | 8 | 0 | 236.9 kB | 257.6 kB | 257.6 kB | 257.6 kB |
 
@@ -214,7 +214,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - connection-indicator: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - overlay-host: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - toast-host: notify's action button adds 27 B gzip to the ToastHost island (Issue 7312)
-- app-shell: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
+- app-shell: A nav item description draws RichTooltip in the rail and the top layout (Issue 7508); CI measured 271731 B and 198864 B further, the budget is that plus the matrix 1 KiB headroom
 - command-palette: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - controls: InfoHint joins the controls closure for the disabled-option reason (Issue 7461)
 - control-home: InfoHint joins the controls closure for the disabled-option reason (Issue 7461)
@@ -242,7 +242,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: KanbanCard primary: the leading icon button, its lazily loaded tooltip wrapper and the check glyph (Issue 7290)
 - family table: Issue 6749: the lazy tooltip chunk of RowList valueTooltip regroups the shared Base UI chunks; CI measured 400316 B idle and 400249 B load/only, the budget is that plus the matrix 1 KiB headroom
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
-- family page: InfoHint joins the controls closure for the disabled-option reason (Issue 7461); CI measured 423203 B on the page family only-JS
+- family page: A nav item description draws RichTooltip in the rail and the top layout (Issue 7508); CI measured 425742 B on the page family only-JS
 - family forms: Issue 6980: swatch-picker joins the Astro part table (forms, interaction required) so a site island may import it
 - family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom; Issue 6980: the swatch-picker playground page regroups shared chunks that the charts family loads (about 57 B); Issue 7322: the card portal forwards a wheel turn from a pinned tooltip to the chart's scroller (about 1.1 kB over the previous budget)
 
