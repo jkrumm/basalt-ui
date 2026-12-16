@@ -19,6 +19,9 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
+import { createHighlighterCore } from 'shiki/core'
+import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
+import type { LanguageInput } from 'shiki'
 import { build, resolveConfig } from 'vite'
 import type { InlineConfig, ResolvedConfig } from 'vite'
 
@@ -36,6 +39,7 @@ import {
 } from '../../test/fixtures/vite/harness'
 import type { App } from '../../test/fixtures/vite/harness'
 import { workspaceLibraries } from './graph'
+import { grammarKeys } from './code-languages'
 import { basalt } from './index'
 
 type BasaltOptions = Parameters<typeof basalt>[0]
@@ -609,5 +613,90 @@ describe('head', () => {
     const html = read(app.dir, 'dist/index.html')
     expect(html).not.toContain(themeScript())
     expect(html).not.toContain('theme-color')
+  })
+})
+
+describe('codeLanguages', () => {
+  /** An app over the real grammar module, placed in the fixture package. */
+  function grammarApp(): App {
+    const app = makeApp('parts', [...PARTS_PEERS, '@shikijs/langs'])
+    mkdirSync(join(app.pkg, 'src/content'), { recursive: true })
+    cpSync(
+      join(import.meta.dirname, '../content/grammars.ts'),
+      join(app.pkg, 'src/content/grammars.ts'),
+    )
+    writeFileSync(
+      join(app.dir, 'src/main.tsx'),
+      "import { LANG_LOADERS } from '../node_modules/basalt-ui/src/content/grammars'\nconsole.log(LANG_LOADERS)\n",
+    )
+    return app
+  }
+
+  const grammarChunks = async (app: App, options?: BasaltOptions): Promise<string[]> => {
+    const out = (await build(config(app, { build: { write: false } }, options))) as {
+      output: { moduleIds?: string[] }[]
+    }
+    return out.output
+      .flatMap((chunk) => chunk.moduleIds ?? [])
+      .flatMap((id) => /@shikijs\/langs\/dist\/([\w-]+)\.mjs$/.exec(id)?.[1] ?? [])
+      .toSorted()
+  }
+
+  it('ships only the declared grammars, and all of them without the option', async () => {
+    const app = grammarApp()
+    expect(await grammarChunks(app, { codeLanguages: ['sql', 'sh'] })).toEqual([
+      'shellscript',
+      'sql',
+    ])
+    expect(await grammarChunks(app)).toContain('typescript')
+  })
+
+  it('takes a fence alias and fails on a name with no grammar', () => {
+    expect(grammarKeys(['ts', 'shell'])).toEqual(['bash', 'sh', 'typescript', 'zsh'])
+    expect(() => basalt({ codeLanguages: ['cobol'] })).toThrow('no grammar for "cobol"')
+  })
+
+  /** What the dev optimizer's copy of the plugin serves in place of the grammar module. */
+  const swapped = async (app: App, codeLanguages: string[]): Promise<string> => {
+    const resolved = await resolveConfig(config(app, {}, { codeLanguages }), 'serve')
+    const plugins = [resolved.optimizeDeps.rolldownOptions?.plugins].flat(3) as {
+      name?: string
+      load?: (id: string) => string | null
+    }[]
+    const swap = plugins.find((plugin) => plugin?.name?.startsWith('basalt:code-languages('))
+    const module = swap?.load?.(join(app.pkg, 'dist/content/grammars.js'))
+    if (typeof module !== 'string') throw new Error('the dep optimizer does not swap the grammars')
+    return module
+  }
+
+  it('narrows the dep optimizer too, which pre-bundles basalt-ui for the dev server', async () => {
+    const module = await swapped(grammarApp(), ['sql'])
+    expect(module).toContain("import('@shikijs/langs/sql')")
+    expect(module).not.toContain('typescript')
+  })
+
+  it('highlights bash, sh and zsh with the loaders it writes for them', async () => {
+    const app = grammarApp()
+    const file = join(app.dir, 'generated-grammars.mjs')
+    writeFileSync(file, await swapped(app, ['bash']))
+    const { LANG_LOADERS } = (await import(pathToFileURL(file).href)) as {
+      LANG_LOADERS: Record<string, () => Promise<unknown>>
+    }
+    for (const lang of ['bash', 'sh', 'zsh']) {
+      const highlighter = await createHighlighterCore({
+        themes: [import('@shikijs/themes/github-dark-default')],
+        langs: [LANG_LOADERS[lang]?.() as LanguageInput],
+        engine: createJavaScriptRegexEngine(),
+      })
+      const html = highlighter.codeToHtml('echo "hi"', { lang, theme: 'github-dark-default' })
+      expect(new Set(html.match(/color:#[0-9A-Fa-f]{6}/g)).size).toBeGreaterThan(1)
+    }
+  })
+
+  it('bundles basalt-ui for SSR only with the option', async () => {
+    const app = grammarApp()
+    const resolved = (options?: BasaltOptions) => resolveConfig(config(app, {}, options), 'build')
+    expect((await resolved({ codeLanguages: ['sql'] })).ssr.noExternal).toEqual(['basalt-ui'])
+    expect((await resolved()).ssr.noExternal).not.toEqual(['basalt-ui'])
   })
 })

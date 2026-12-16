@@ -17,6 +17,7 @@ server render that waits for boundaries (a streaming render, Astro) ships the co
 the client hydrates it as it is; `renderToString` cannot wait, so it ships the plain block and the
 browser colors it. A block over 50 000 characters stays plain (the cost of coloring it is paid
 on the server's thread). The copy button is hidden while the block is still streaming. The dark palette follows `[data-theme='dark']`.
+A Vite app that shows a few languages ships only those grammars with `basalt({ codeLanguages })`.
 
 ## Signature
 

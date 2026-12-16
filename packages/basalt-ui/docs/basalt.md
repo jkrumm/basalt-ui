@@ -13,7 +13,8 @@ slots: []
 The v3 Vite plugin: fails the build on a missing peer (an `add …` line) or a stale ejected seed
 (`basalt-ui sync`), aliases ejected primitives, writes `.basalt/sources.css` and owns the head
 (theme script, theme-color, manifest). A module that imports `basalt-ui/table` also gets
-`basalt-ui/table.css`, the table tiers, so the app never imports it. Full contract: `docs/vite.md`.
+`basalt-ui/table.css`, the table tiers, so the app never imports it. `codeLanguages` narrows the
+grammars `CodeBlock` ships. Full contract: `docs/vite.md`.
 
 ## Signature
 
@@ -23,6 +24,7 @@ basalt(options?: BasaltOptions): PluginOption[]
   themeColor?: false | "auto" | ColorPair  // `'auto'` (default): the `--basalt-canvas` pair of the default palette; or a flat pair; `false`: none
   app?: BasaltAppOptions
   sources?: boolean  // Write `.basalt/sources.css`
+  codeLanguages?: readonly string[]  // The grammars `CodeBlock` ships, such as `['sql', 'bash']` (aliases such as `ts` count)
 ```
 
 `ThemeScriptOptions` import from `basalt-ui/theme-script`: `import type { ThemeScriptOptions } from 'basalt-ui/theme-script'`.
