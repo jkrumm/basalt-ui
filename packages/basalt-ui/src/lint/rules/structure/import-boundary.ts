@@ -789,6 +789,7 @@ const STACK_PACKAGES: ReadonlySet<string> = new Set([
   'oxlint',
   'motion',
   'pagefind',
+  'd3-hierarchy',
   'd3-scale',
   'class-variance-authority',
   'rehype-sanitize',
