@@ -569,7 +569,7 @@ describe('the ready frame declares the slots a loading, empty or failed frame ho
       <ChartCard title="R" chart={() => null} phase="loading" figure={{ value: null }} />,
     )
     const line = el.querySelector('[data-slot="chart-readout"][aria-hidden="true"]')
-    expect(line?.className).toContain('@max-regular:h-4')
+    expect(line?.className.split(' ')).toContain('h-4')
     expect(line?.firstElementChild?.className).toContain('@max-regular:block')
     expect(el.querySelector('[data-slot="chart-period-hold"]')).toBeNull()
   })
@@ -626,7 +626,7 @@ describe('ChartCard figure row holds its height while focus moves', () => {
     expect(row.className).toContain('@regular:flex-nowrap')
     const box = periodBox(el)!
     expect(box.textContent).toBe('')
-    expect(box.className).toContain('@max-regular:h-4')
+    expect(box.className.split(' ')).toContain('h-4')
     expect(box.lastElementChild?.className).toContain('truncate')
   })
 
@@ -657,11 +657,11 @@ describe('ChartCard figure row holds its height while focus moves', () => {
       })
     await at(undefined)
     expect(periodBox(el)?.textContent).toBe('')
-    expect(periodBox(el)?.className).toContain('@max-regular:h-4')
+    expect(periodBox(el)?.className.split(' ')).toContain('h-4')
     await at('Wed 17:00')
     expect(periodBox(el)?.textContent).toBe('Wed 17:00')
     await at(undefined)
     expect(periodBox(el)?.textContent).toBe('')
-    expect(periodBox(el)?.className).toContain('@max-regular:h-4')
+    expect(periodBox(el)?.className.split(' ')).toContain('h-4')
   })
 })

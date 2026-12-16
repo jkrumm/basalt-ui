@@ -1,0 +1,5 @@
+kind: Fixed
+body: A chart card's readout line holds its height at rest, so a hover that fills it no longer moves anything.
+time: 2026-12-16T22:53:54.727381+01:00
+custom:
+  Issues: '7682'

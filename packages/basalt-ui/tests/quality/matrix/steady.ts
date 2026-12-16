@@ -21,8 +21,8 @@ import type { ElementHandle, Page } from 'playwright-core'
 export type SteadyFinding = { kind: 'hover' | 'open' | 'flicker'; text: string }
 
 /** The follow-up signals' titles, one per cause. */
-const READOUT =
-  '/scenarios/linked-windows: the chart readout line changes size on hover and shifts the card'
+const DETAIL =
+  '/scenarios/expr-n28: a detail list that follows the linked focus redraws its bars on hover'
 const SCROLL = '/scenarios/expr-n33: resting on a chart or row scrolls the linked table'
 const UPWARD =
   '/scenarios/expr-n67: the Intensity and Recovery filter menus open upward with room below'
@@ -45,34 +45,13 @@ const UNSTEADY: readonly (readonly [readonly string[], string])[] = [
     ],
     SCROLL,
   ],
-  [
-    [
-      '/scenarios/expr-c10 1800',
-      '/scenarios/expr-c11 1800',
-      '/scenarios/expr-c16 1800',
-      '/scenarios/expr-n08 1800',
-      '/scenarios/expr-n09 1800',
-      '/scenarios/expr-n10 1800',
-      '/scenarios/expr-n13 1800',
-      '/scenarios/expr-n18 1800',
-      '/scenarios/expr-n28 1800',
-      '/scenarios/expr-n34 1800',
-      '/scenarios/expr-n35 1800',
-      '/scenarios/expr-n38 1800',
-      '/scenarios/expr-n44 1800',
-      '/scenarios/expr-n81 1800',
-      '/scenarios/linked-windows 1800',
-    ],
-    READOUT,
-  ],
-  [
-    ['/scenarios/expr-n40 1800', '/scenarios/expr-n45 1800', '/scenarios/expr-n49 1800'],
-    [READOUT, SCROLL].join('; '),
-  ],
-  [['/scenarios/expr-n67 1800'], [READOUT, UPWARD].join('; ')],
+  [['/scenarios/expr-n67 1800'], UPWARD],
   [
     [
       '/ref/schedule 1800',
+      '/scenarios/expr-n40 1800',
+      '/scenarios/expr-n45 1800',
+      '/scenarios/expr-n49 1800',
       '/scenarios/expr-c16 390',
       '/scenarios/expr-n33 1800',
       '/scenarios/expr-n33 390',
@@ -86,6 +65,7 @@ const UNSTEADY: readonly (readonly [readonly string[], string])[] = [
     ],
     SCROLL,
   ],
+  [['/scenarios/expr-n28 1800'], DETAIL],
 ]
 
 /**
