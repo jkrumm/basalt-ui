@@ -183,3 +183,26 @@ layout('phone: fields keeps the label-and-value grid at 390', () => {
     expect(labels.map((l) => l.before)).toEqual(['"Alpha: "', '"Beta: "', '"Gamma: "', '"Load: "'])
   })
 })
+
+layout('phone: cards keeps a money change whole at 390', () => {
+  test('the change span clips neither its words nor its pill', async () => {
+    const page = await open()
+    const spans = await page.raw.evaluate(() =>
+      [
+        ...document.querySelectorAll<HTMLElement>(
+          '[data-testid="pl-money"] [data-slot="table-cell-stack-change"]',
+        ),
+      ].map((span) => ({
+        scroll: span.scrollWidth,
+        client: span.clientWidth,
+        right: span.getBoundingClientRect().right,
+        badge: span.querySelector('[data-slot="delta-badge"]')!.getBoundingClientRect().right,
+      })),
+    )
+    expect(spans.length).toBe(3)
+    for (const span of spans) {
+      expect(span.scroll).toBeLessThanOrEqual(span.client + 0.5)
+      expect(span.badge).toBeLessThanOrEqual(span.right + 0.5)
+    }
+  })
+})

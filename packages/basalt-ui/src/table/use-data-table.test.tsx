@@ -281,6 +281,19 @@ describe('client filter and paging', () => {
     expect(names()).toHaveLength(2)
   })
 
+  test('pageSize is the page size of a table nobody has touched', () => {
+    // `Subject` passes a memory handle of its own, which would win
+    render(
+      <Subject options={{ pager: 'pages', pageSize: 2, state: undefined } as unknown as Options} />,
+    )
+    expect(names()).toHaveLength(2)
+  })
+
+  test('a state handle wins over pageSize', () => {
+    render(<Subject options={{ pager: 'pages', pageSize: 2, state: state({ pageSize: 3 }) }} />)
+    expect(names()).toHaveLength(3)
+  })
+
   test('a filter on an unknown column id throws in development, naming it', () => {
     const quiet = mock(() => undefined)
     const original = console.error
