@@ -154,6 +154,14 @@ const MEDIA_FEATURE_VARIANT =
 /** A viewport variant anywhere in the token's chain: `viewport-keyed` already reports it. */
 const VIEWPORT_CHAIN = `(?:[^:]+:)*(?:(?:(?:max|min)-)?(?:sm|md|lg|xl|2xl)|portrait|landscape|(?:min|max)-\\[[^\\]]*\\]|${MEDIA_FEATURE_VARIANT}):`
 
+/**
+ * The two widths `SheetContent` documents beyond its own `w-90` (`w-120` is 480 px, `w-160` 640 px):
+ * the part is the parent that owns the column, so `fixed-width` lets exactly these through on it.
+ */
+const SHEET_WIDTH = /^(?:.*:)?!?w-(?:120|160)!?$/
+const sheetWidth = (token: string, element: string | undefined): boolean =>
+  element === 'SheetContent' && SHEET_WIDTH.test(token)
+
 export const CLASS_RULES = defineRules({
   'viewport-keyed': {
     family: 'class',
@@ -395,20 +403,24 @@ export const CLASS_RULES = defineRules({
         next: 'Status or Num tone from parts for a color',
         fixture: 'class/tw-off-law/template-interpolation.tsx',
       },
-      partsOnly({
-        id: 'fixed-width',
-        // A step of 97 up or a bracket of 385px/25rem up on `w-`, `min-w-`, `basis-` and `size-`;
-        // the v4 container-scale names `md` (28rem) up on `w-`, `basis-` and `size-`. Known limit:
-        // `min-w-6xl` passes, as a scroll content's floor inside a horizontal ScrollArea writes it.
-        pattern: new RegExp(
-          `^(?!${VIEWPORT_CHAIN})` +
-            /(?:.*:)?!?(?:(?:(?:min-)?w|basis|size)-(?:(?:9[7-9]|[1-9]\d{2,})(?:\.\d+)?|\[(?:(?:38[5-9]|39\d|[4-9]\d{2}|\d{4,})(?:\.\d+)?px|(?:2[5-9]|[3-9]\d|\d{3,})(?:\.\d+)?rem)\])|(?:w|basis|size)-(?:md|lg|xl|[2-7]xl))!?$/
-              .source,
-        ),
-        fix: 'Parent-owned width: size the container, not the child',
-        next: 'A reasoned waiver',
-        fixture: 'class/tw-off-law/fixed-width.tsx',
-      }),
+      partsOnly(
+        {
+          id: 'fixed-width',
+          // A step of 97 up or a bracket of 385px/25rem up on `w-`, `min-w-`, `basis-` and `size-`;
+          // the v4 container-scale names `md` (28rem) up on `w-`, `basis-` and `size-`. Known limit:
+          // `min-w-6xl` passes, as a scroll content's floor inside a horizontal ScrollArea writes it.
+          pattern: new RegExp(
+            `^(?!${VIEWPORT_CHAIN})` +
+              /(?:.*:)?!?(?:(?:(?:min-)?w|basis|size)-(?:(?:9[7-9]|[1-9]\d{2,})(?:\.\d+)?|\[(?:(?:38[5-9]|39\d|[4-9]\d{2}|\d{4,})(?:\.\d+)?px|(?:2[5-9]|[3-9]\d|\d{3,})(?:\.\d+)?rem)\])|(?:w|basis|size)-(?:md|lg|xl|[2-7]xl))!?$/
+                .source,
+          ),
+          fix: 'Parent-owned width: size the container, not the child',
+          next: 'A reasoned waiver',
+          fixture: 'class/tw-off-law/fixed-width.tsx',
+        },
+        undefined,
+        sheetWidth,
+      ),
       // Every profile and zone but vendored: a primitive owns its color roles, never a stripe.
       wholeString(
         {
