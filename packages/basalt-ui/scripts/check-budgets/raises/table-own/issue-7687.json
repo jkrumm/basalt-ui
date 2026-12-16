@@ -1,0 +1,5 @@
+{
+  "by": 97,
+  "consumer": "basalt-ui.com's table pages and /scenarios/expr-n67: A column header's menu opens below its header and scrolls inside the room there instead of flipping above it (Issue 7687); the column menu holds below its trigger by the shared rule",
+  "repo": "basalt-ui"
+}

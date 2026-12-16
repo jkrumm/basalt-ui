@@ -63,10 +63,14 @@ type Layout<P> = Omit<P, 'className'> & {
   className?: string
 }
 
-/** Where the popup sits against its anchor. Collisions flip it; the popup never leaves the screen. */
+/**
+ * Where the popup sits against its anchor. Collisions flip it; the popup never leaves the screen.
+ * `collisionAvoidance` replaces the shared rule for a popup that holds its side and scrolls inside
+ * the room it has.
+ */
 export type MenuPlacement = Pick<
   BaseMenu.Positioner.Props,
-  'anchor' | 'side' | 'align' | 'sideOffset' | 'alignOffset'
+  'anchor' | 'side' | 'align' | 'sideOffset' | 'alignOffset' | 'collisionAvoidance'
 >
 
 export type MenuProps = BaseMenu.Root.Props & {
@@ -203,6 +207,7 @@ export function MenuContent({
   align,
   sideOffset = 4,
   alignOffset,
+  collisionAvoidance,
   container,
   className,
   children,
@@ -246,6 +251,7 @@ export function MenuContent({
           {...(align !== undefined && { align })}
           {...(alignOffset !== undefined && { alignOffset })}
           {...POPUP_POSITIONER}
+          {...(collisionAvoidance !== undefined && { collisionAvoidance })}
           sideOffset={sideOffset}
           className={POPUP_POSITIONER_CLASS}
         >

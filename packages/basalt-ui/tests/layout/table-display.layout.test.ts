@@ -2,7 +2,8 @@
  * The table toolbar's Display popover and layout switch in real Chrome at 1440x900, with the table in
  * the middle of a page that scrolls (Issue 7286): opening Display anchors its popup below the trigger
  * and moves nothing (the page's scroll, the table's box); each switch item has a tooltip naming its
- * layout when hovered.
+ * layout when hovered. A column header's menu opens below its trigger by the same rule, from a click
+ * and from a right click (Issue 7687).
  *
  * Self-contained like `table-toolbar`: the fixture CSS is compiled with the Tailwind CLI into a temp
  * directory, the tier sheet `src/table/table.css` is inlined beside it, and the fixture bundles in
@@ -150,6 +151,32 @@ layout('table Display and layout switch', () => {
     expect(opened.tableMoved).toBe(false)
     expect(opened.scrolled).toBe(false)
   })
+
+  // The table's middle leaves the column menu less than its own height below the header.
+  for (const [opens, button] of [
+    ['a click', 'left'],
+    ['a right click', 'right'],
+  ] as const) {
+    test(`a column menu from ${opens} opens below its header in the room left there`, async () => {
+      const page = await open(0.62)
+      const trigger = page.raw.locator(`${TABLE} [data-column-menu]`).filter({ hasText: 'Amount' })
+      const box = (await trigger.boundingBox())!
+      await trigger.click({ button })
+      const menu = '[data-slot="menu-content"]'
+      await page.raw.waitForSelector(menu)
+      await page.settle()
+      const popup = (await rectOf(page, menu))!
+      const content = await page.raw.evaluate(
+        (sel) => document.querySelector(sel)!.scrollHeight,
+        menu,
+      )
+      // The case under test: the whole menu is taller than the room below the header.
+      expect(content).toBeGreaterThan(900 - (box.y + box.height))
+      expect(await page.raw.getAttribute(menu, 'data-side')).toBe('bottom')
+      expect(popup.top).toBeGreaterThanOrEqual(box.y + box.height)
+      expect(popup.bottom).toBeLessThanOrEqual(900)
+    })
+  }
 
   test('each layout switch item names its layout in a tooltip on hover', async () => {
     const page = await open(0.5)

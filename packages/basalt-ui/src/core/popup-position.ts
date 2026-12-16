@@ -24,6 +24,24 @@ export const POPUP_POSITIONER = {
   collisionAvoidance: { side: 'flip', align: 'shift', fallbackAxisSide: 'end' },
 } as const satisfies Pick<Popover.Positioner.Props, 'collisionPadding' | 'collisionAvoidance'>
 
+/** The room in px under a trigger that keeps a `HOLD_BELOW` popup below it. */
+const HOLD_BELOW_ROOM = 192
+
+/**
+ * The collision rule of a popup that opens below its trigger and scrolls inside the room there,
+ * where `POPUP_POSITIONER` would flip it above for being a little taller than that room. Pass it
+ * only while `holdsBelow` says so.
+ */
+export const HOLD_BELOW = {
+  side: 'none',
+  align: 'shift',
+  fallbackAxisSide: 'none',
+} as const satisfies Popover.Positioner.Props['collisionAvoidance']
+
+/** Whether the trigger leaves enough room under it to keep its popup there; measured as it opens. */
+export const holdsBelow = (trigger: Element | null): boolean =>
+  trigger === null || window.innerHeight - trigger.getBoundingClientRect().bottom >= HOLD_BELOW_ROOM
+
 /**
  * The positioner's classes: stacked above the page, never wider than the room the window leaves
  * (a tooltip or a small popup narrows inside it instead of running off).

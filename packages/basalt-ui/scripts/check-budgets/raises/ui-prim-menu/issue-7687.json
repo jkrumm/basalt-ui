@@ -1,0 +1,5 @@
+{
+  "by": 4,
+  "consumer": "basalt-ui.com's table pages and /scenarios/expr-n67: A column header's menu opens below its header and scrolls inside the room there instead of flipping above it (Issue 7687); MenuContent takes `collisionAvoidance`",
+  "repo": "basalt-ui"
+}
