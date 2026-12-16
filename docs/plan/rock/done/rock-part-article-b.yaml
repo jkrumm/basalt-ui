@@ -1,4 +1,4 @@
-title: "Plain Markdown posts get the lead paragraph and the pull quote: a bold-only first paragraph is the lead, a `> [!pull]` blockquote is the pull quote"
+title: 'Plain Markdown posts get the lead paragraph and the pull quote: a bold-only first paragraph is the lead, a `> [!pull]` blockquote is the pull quote'
 kind: feature
 seat:
   role: lead
@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 prio: 25
 after: [rock-part-article, rock-part-code-c]
+issue: 7561
+outcome: done
 facts:
   why: |-
     FPP's posts are plain `.md` (free-planning-poker apps/site/src/content/blog/*.md) and take their parts from the notes plugin, not from the MDX map (packages/basalt-ui/src/astro/notes.ts:1-8), so the `Lead` and `Pull` components of row rock-part-article cannot reach them. The plugin's visitors today do anchors (:96-110), the code figure (:112-115) and the table scroller (:116-122 in the satteri path; :152-155 in `visitUnified`).
