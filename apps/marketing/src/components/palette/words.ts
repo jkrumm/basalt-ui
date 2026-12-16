@@ -13,6 +13,6 @@ export const PALETTE = {
   },
   inputs: {
     heading: "Input border",
-    lead: "Today's border beside the owner's pick, ink at 20 %. The token change ships from the factory; this card only previews it.",
+    lead: "The border as it was, ink at 52 % light and 44 % dark, beside the shipped 20 %: the owner's pick.",
   },
 } as const;
