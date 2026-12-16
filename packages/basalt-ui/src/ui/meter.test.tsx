@@ -223,3 +223,93 @@ describe('meter module', () => {
     expect(getByText('1,5')).toBeTruthy()
   })
 })
+
+describe('Meter part detail', () => {
+  const PARTS = [
+    { label: 'Done', value: 4, tone: 'good', detail: 'Closed and checked.' },
+    { label: 'Open', value: 2, tone: 'warn', detail: 'Waiting on review.' },
+    { label: 'Idle', value: 1, tone: 'neutral' },
+  ] as const
+  function Focused() {
+    const focus = useChartFocus(PARTS, { announce: (part) => part.label })
+    return (
+      <>
+        <Meter sentence="Work by state" parts={PARTS} focus={focus} />
+        {focus.live}
+      </>
+    )
+  }
+  const detail = (container: HTMLElement) => container.querySelector('[data-meter-detail]')
+  const readout = (container: HTMLElement) => container.querySelector('[data-readout]')?.textContent
+  const strip = (r: ReturnType<typeof render>) => r.getByRole('group', { name: 'Work by state' })
+
+  test('no detail is printed before a focus', () => {
+    const r = render(<Focused />)
+    expect(detail(r.container)?.textContent).toBe('\u00a0')
+    expect(r.queryByText('Closed and checked.')).toBeNull()
+    expect(readout(r.container)).toBe('7')
+  })
+
+  test('Home focuses the first part and prints its detail under the readout', () => {
+    const r = render(<Focused />)
+    fireEvent.keyDown(strip(r), { key: 'Home' })
+    expect(readout(r.container)).toBe('4 Done')
+    expect(detail(r.container)?.textContent).toBe('Closed and checked.')
+  })
+
+  test('ArrowRight moves the detail with the focus', () => {
+    const r = render(<Focused />)
+    fireEvent.keyDown(strip(r), { key: 'Home' })
+    fireEvent.keyDown(strip(r), { key: 'ArrowRight' })
+    expect(readout(r.container)).toBe('2 Open')
+    expect(detail(r.container)?.textContent).toBe('Waiting on review.')
+  })
+
+  test('a focused part without a detail leaves the line empty', () => {
+    const r = render(<Focused />)
+    fireEvent.keyDown(strip(r), { key: 'End' })
+    expect(readout(r.container)).toBe('1 Idle')
+    expect(detail(r.container)?.textContent).toBe('\u00a0')
+  })
+
+  test('Escape lets go and the line empties', () => {
+    const r = render(<Focused />)
+    fireEvent.keyDown(strip(r), { key: 'Home' })
+    fireEvent.keyDown(strip(r), { key: 'Escape' })
+    expect(readout(r.container)).toBe('7')
+    expect(detail(r.container)?.textContent).toBe('\u00a0')
+  })
+
+  test('the detail line is hidden from assistive tech and adds no data-slot', () => {
+    const r = render(<Focused />)
+    expect(detail(r.container)?.getAttribute('aria-hidden')).toBe('true')
+    const slots = [...r.container.querySelectorAll('[data-slot]')].map((el) =>
+      el.getAttribute('data-slot'),
+    )
+    expect(slots).toEqual([...meterParts])
+  })
+
+  test('without a focus no detail line is drawn', () => {
+    const { container } = render(<Meter parts={PARTS} sentence="Work by state" />)
+    expect(detail(container)).toBeNull()
+  })
+
+  test('with a focus and no detail on any part no line is drawn', () => {
+    const plain = PARTS.map(({ label, value, tone }) => ({ label, value, tone }))
+    function Bare() {
+      const focus = useChartFocus(plain, { announce: (part) => part.label })
+      return <Meter sentence="Work by state" parts={plain} focus={focus} />
+    }
+    const { container } = render(<Bare />)
+    expect(detail(container)).toBeNull()
+  })
+
+  test('inline layout puts the line on its own row', () => {
+    function Inline() {
+      const focus = useChartFocus(PARTS, { announce: (part) => part.label })
+      return <Meter sentence="Work by state" layout="inline" parts={PARTS} focus={focus} />
+    }
+    const { container } = render(<Inline />)
+    expect(detail(container)?.className).toContain('basis-full')
+  })
+})

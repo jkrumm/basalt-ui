@@ -179,6 +179,12 @@ export type MeterPart = {
   /** An outline in the tone's full ink instead of a fill; `quiet` is not read. */
   outline?: boolean | undefined
   href?: LinkHref | undefined
+  /**
+   * One sentence about this part, printed under the readout while the part is focused. It is read
+   * only with `focus`. The line is hidden from assistive tech like the readout, so put the same
+   * words in the focus's `announce`.
+   */
+  detail?: string | undefined
 }
 
 /** Parts of a total on one track, each as wide as its share. */
@@ -255,7 +261,10 @@ const pct = (fraction: number): string => `${fraction * 100}%`
  * and no zones, for a table cell or a status strip whose words sit elsewhere; a value above the
  * minimum always keeps a 4 px stub of fill. A part's `quiet` overrides the strength its tone gets
  * from the rule above, so two parts of one hue read apart, and its `outline` draws it unfilled, a
- * state not started yet. A stacked scale is an 8 px track and a 16 px readout under a
+ * state not started yet. A part's `detail` is one sentence printed in a muted line under the readout
+ * while that part is focused (it needs `focus`, and a screen reader hears it only through the focus's
+ * `announce`); a meter with a detail reserves that line (16 px and the 4 px gap, two lines at most), so
+ * a `StatCard` `height` for it is 48 px at least without a legend. A stacked scale is an 8 px track and a 16 px readout under a
  * 4 px gap, so 28 px (`bands` adds 4, a tick row 20, a `cause` its lines); a `StatCard` `height` below that
  * clips the readout, so a meter in its chart slot sets `height={28}` at least. A list of meters
  * joins one `useChartFocus` through the seam: the list spreads `focus.target`, each meter
@@ -404,6 +413,7 @@ function PartMeter({
   const said = at === null ? (caption ?? print(total)) : `${print(drawn[at]!)} ${parts[at]!.label}`
   const inline = layout === 'inline'
   const linked = parts.some((part) => part.href !== undefined)
+  const detailed = focus !== undefined && parts.some((part) => part.detail !== undefined)
   const target = stripProps(sentence, focus, chartRole)
   const root = {
     ...props,
@@ -494,6 +504,18 @@ function PartMeter({
               </AppLink>
             )
           })}
+        </span>
+      )}
+      {detailed && (
+        <span
+          aria-hidden="true"
+          data-meter-detail=""
+          className={cn(
+            'line-clamp-2 min-h-4 text-xs text-muted-foreground',
+            inline && 'basis-full',
+          )}
+        >
+          {(at === null ? undefined : parts[at]!.detail) ?? '\u00a0'}
         </span>
       )}
       {cause !== undefined && (
