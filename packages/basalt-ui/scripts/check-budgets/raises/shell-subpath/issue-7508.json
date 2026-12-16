@@ -1,0 +1,5 @@
+{
+  "by": 5413,
+  "consumer": "basalt-ui (Issue 7508): a nav item's description draws RichTooltip in the rail and the top layout; CI measured 215424 against 210011",
+  "repo": "basalt-ui"
+}
