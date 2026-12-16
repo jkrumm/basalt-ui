@@ -1,6 +1,6 @@
 import type { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
 import { useEffect, useRef, useState } from 'react'
-import type { FocusEvent, MouseEvent, PointerEvent, ReactElement } from 'react'
+import type { FocusEvent, MouseEvent, PointerEvent, ReactElement, ReactNode } from 'react'
 import { chunk, useChunk } from './use-chunk'
 
 /*
@@ -20,6 +20,11 @@ export type RichTooltipProps = Pick<
   title: string
   /** One line on what it does. */
   description?: string
+  /**
+   * Rows of facts under the title and line. Read-only: the popup takes no pointer events, so
+   * nothing in it can be pressed or selected.
+   */
+  body?: ReactNode
   /** The shortcut as a chord, drawn in the platform's order and glyphs: `I`, `Mod+Shift+P`, `g i`. */
   shortcut?: string
   /** The control, or anything that renders it: another overlay's root with its trigger is fine. */
@@ -33,7 +38,7 @@ export type RichTooltipProps = Pick<
 }
 
 /**
- * A title, one line and a shortcut on hover or keyboard focus, around a control that may own an
+ * A title, one line, a shortcut and an optional body of facts on hover or keyboard focus, around a control that may own an
  * overlay of its own (a `Popover`, `Menu` or `Dialog` trigger). It takes no trigger role and adds no
  * control: it listens around its child and anchors to the element under the pointer or focus.
  * It opens after `delay` on hover and at once when Tab or an arrow brings focus; press, Escape, blur and leave
@@ -41,9 +46,15 @@ export type RichTooltipProps = Pick<
  * `Tooltip` it is a visual aid: never the control's accessible name (an icon-only button keeps its
  * own `aria-label`), never interactive, and nothing on touch, so no fact may live only there. The
  * popup is a chunk of its own, asked for on the first hover or focus, so a control drawn on first
- * paint does not load Base UI's Tooltip with it.
+ * paint does not load Base UI's Tooltip with it. The `body` shows on hover and on keyboard focus and never on touch, and a screen reader does not
+ * get it (the popup does not name or describe the control), so every fact in it also sits somewhere
+ * a phone and a screen reader reach (a table, a card, a sheet). The child must be an HTML element a
+ * pointer can rest on: one drawn inside an SVG is out of reach because the wrapper is a span, so
+ * use a readout panel there. A child that is not a control takes `tabIndex={0}` and its own
+ * `aria-label` for focus to reach it. The popup is 20 rem wide at most; `className="max-w-sm"`
+ * (layout only) widens it for a table of rows.
  *
- * @useWhen a control, often one with its own panel or menu, needs more than a name on hover and focus: a line and its key
+ * @useWhen a control or mark needs more than a name on hover and focus: a line and its key, or a few rows of facts
  * @neverWhen a one-line name is enough (use `Tooltip`), or the content is interactive or must be reachable on a phone (use `Popover`)
  * @instead Tooltip, Popover, InfoHint
  *
@@ -58,6 +69,7 @@ export type RichTooltipProps = Pick<
 export function RichTooltip({
   title,
   description,
+  body,
   shortcut,
   children,
   delay = 600,
@@ -82,6 +94,7 @@ export function RichTooltip({
           onClose={tip.close}
           title={title}
           description={description}
+          body={body}
           shortcut={shortcut}
           {...(side !== undefined && { side })}
           {...(align !== undefined && { align })}

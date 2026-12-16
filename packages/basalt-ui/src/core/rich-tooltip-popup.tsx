@@ -1,11 +1,11 @@
 /**
- * The popup of a `RichTooltip`: Base UI's tooltip root and positioner around the title, line and key.
+ * The popup of a `RichTooltip`: Base UI's tooltip root and positioner around the title, line, key and body.
  * A chunk of its own, asked for on the first hover or keyboard focus, so a control drawn on first
  * paint costs its handlers only.
  */
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
 import { useState } from 'react'
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { tooltipVariants } from '../ui/tooltip'
 import { ChordKeys } from './chord-keys'
@@ -22,6 +22,7 @@ export type RichTooltipPopupProps = Pick<
   onClose: () => void
   title: string
   description: string | undefined
+  body: ReactNode | undefined
   shortcut: string | undefined
   /** The part's layout classes; the look is the `tooltipVariants` of `ui/tooltip`, ejected or not. */
   className?: string
@@ -34,6 +35,7 @@ export function RichTooltipPopup({
   onClose,
   title,
   description,
+  body,
   shortcut,
   side,
   align,
@@ -71,6 +73,9 @@ export function RichTooltipPopup({
             </span>
             {description !== undefined && (
               <span className="text-muted-foreground">{description}</span>
+            )}
+            {body !== undefined && (
+              <div className="mt-1 flex flex-col gap-0.5 border-t border-border pt-1.5">{body}</div>
             )}
           </BaseTooltip.Popup>
         </BaseTooltip.Positioner>
