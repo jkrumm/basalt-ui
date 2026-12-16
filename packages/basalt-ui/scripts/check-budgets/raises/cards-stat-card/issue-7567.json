@@ -1,0 +1,5 @@
+{
+  "by": 21,
+  "consumer": "basalt-ui's own StatCard (Issue 7567): the stat chart drops to z-0 under a focused stretched link so the link is not covered; the in-[...] variant class grows the row; measured 17 B over the rebased ceiling",
+  "repo": "basalt-ui"
+}
