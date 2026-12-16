@@ -89,7 +89,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | connection-indicator | ConnectionIndicator | fails | none works | 136.2 kB | 65.1 kB | 47.8 kB | fails on the server (No QueryClient set, use QueryClientProvider to set one) and in the browser (No QueryClient set, use QueryClientProvider to set one) |
 | overlay-host | OverlayHost | clean | client:visible | 140.1 kB | 68.9 kB | 47.8 kB | Needs the island to work: overlays open by key from JS; nothing is open at rest, so the host draws nothing. client:idle above the fold, client:visible below, up to 68.9 kB further. |
 | toast-host | ToastHost | clean | client:visible | 115.1 kB | 44.0 kB | 47.8 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 44.0 kB further (client:idle above the fold). |
-| app-shell | AppShell | fails | none works | 266.4 kB | 195.2 kB | 47.8 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
+| app-shell | AppShell | fails | none works | 267.4 kB | 196.2 kB | 47.8 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
 | command-palette | CommandPalette | clean | client:visible | 193.4 kB | 122.2 kB | 47.3 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 122.2 kB further. |
 | controls | FilterSet, ViewTabs | fails | none works | 272.3 kB | 201.1 kB | 47.3 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | control-home | ControlHome, ControlView | fails | none works | 234.5 kB | 163.3 kB | 47.3 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
@@ -218,7 +218,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - connection-indicator: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - overlay-host: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - toast-host: the Sparkline tooltip in the frame (Issue 7365)
-- app-shell: A nav item description draws RichTooltip in the rail and the top layout (Issue 7508); CI measured 271731 B and 198864 B further, the budget is that plus the matrix 1 KiB headroom
+- app-shell: the rail's fold and on-path state (Issue 7592) grow the shared shell bundle by about 20 B; app-shell and its further-island are measured on the rebased head
 - command-palette: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - controls: InfoHint joins the controls closure for the disabled-option reason (Issue 7461)
 - control-home: InfoHint joins the controls closure for the disabled-option reason (Issue 7461)
