@@ -242,7 +242,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: the Sparkline tooltip in the frame (Issue 7365)
 - family table: the Sparkline tooltip in the frame (Issue 7365)
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
-- family page: A nav item description draws RichTooltip in the rail and the top layout (Issue 7508); CI measured 425742 B on the page family only-JS
+- family page: A nav item description draws RichTooltip in the rail and the top layout (Issue 7508); the short relative style joins the shared format core (Issue 7462): measured 425786 B on the page family only-JS
 - family forms: Issue 6980: swatch-picker joins the Astro part table (forms, interaction required) so a site island may import it
 - family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom; Issue 6980: the swatch-picker playground page regroups shared chunks that the charts family loads (about 57 B); Issue 7322: the card portal forwards a wheel turn from a pinned tooltip to the chart's scroller (about 1.1 kB over the previous budget)
 
