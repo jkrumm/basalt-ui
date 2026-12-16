@@ -25,6 +25,7 @@ import { SIZE_CLASSES, sizeClassMaxEm } from './size-classes'
 import { PROSE_MEASURE } from './measure'
 import { HIT_COARSE, HIT_FINE } from '../common/hit-floor'
 import { BASALT_FAMILIES } from '../common/basalt-families'
+import type { RampHue, RampStep } from './ramps'
 import { basaltFamilyOf } from '../common/basalt-family'
 
 // The raw hue families + pair-picker — the building blocks a consumer's series module composes
@@ -70,6 +71,15 @@ export type ColorPair = { light: string; dark: string }
 
 /** A map of token name → per-theme color pair (the input shape for series/group builders). */
 export type SeriesMap = Record<string, ColorPair>
+
+/** A ramp entry of the series file: a hue and the steps (0 to 4) its light and dark sides read; the defaults are light 2 and dark 3. */
+export type RampEntry = { hue: RampHue; light?: RampStep; dark?: RampStep }
+
+/** One entry of a series group: a `{ light, dark }` pair or a {@link RampEntry}. */
+export type SeriesEntry = ColorPair | RampEntry
+
+/** A map of token name → series entry, the input shape of `seriesTokens` and `groupTokens`. */
+export type SeriesInput = Record<string, SeriesEntry>
 
 /**
  * Apply opacity to any palette token, theme-aware. Use instead of raw `rgba()` so the
@@ -282,9 +292,15 @@ export function pxRem(px: number): string {
 export const REF_LINE_ALPHA = 60
 
 /** Emit one prefixed group of pairs for a given scheme side. */
-const groupSide = (prefix: string, map: SeriesMap, side: Side): string =>
+const groupSide = (prefix: string, map: SeriesInput, side: Side): string =>
   Object.entries(map)
-    .map(([key, pair]) => decl(`${prefix}${key}`, pair[side]))
+    .map(([key, entry]) => {
+      if ('hue' in entry)
+        throw new Error(
+          `[basalt] ${prefix}${key} is a ramp entry: buildPaletteCss writes { light, dark } pairs, and basalt-ui tokens:css --extra resolves { hue, light?, dark? } into the sheet.`,
+        )
+      return decl(`${prefix}${key}`, entry[side])
+    })
     .join('\n')
 
 /**
@@ -661,13 +677,17 @@ function assertConsumerBasaltName(name: string): void {
 }
 
 /**
- * Wrap a map of `{ name: ColorPair }` into `var(--basalt-<prefix><name>)` token refs — the runtime
+ * Wrap a map of `{ name: SeriesEntry }` into `var(--basalt-<prefix><name>)` token refs — the runtime
  * companion to `buildPaletteCss`. Lets a consumer define its own series and read stable refs.
+ *
+ * An entry is a `{ light, dark }` pair or a ramp entry `{ hue, light?, dark? }`, the two shapes the series
+ * file takes; the refs are the same for both. `tokens:css --extra` resolves a ramp entry into the sheet;
+ * `buildPaletteCss` writes pairs only.
  *
  * Returns an exact-keyed object: the return type mirrors the keys of the input map, so a renamed
  * or removed key becomes a tsc error rather than silently widening to `Record<string, string>`.
  */
-export function seriesTokens<const T extends SeriesMap>(
+export function seriesTokens<const T extends SeriesInput>(
   map: T,
   prefix = '',
 ): { [K in keyof T]: string } {
@@ -685,7 +705,7 @@ export function seriesTokens<const T extends SeriesMap>(
 const SERIES_GROUP: unique symbol = Symbol('basalt.series-group')
 
 type GroupPayload = {
-  readonly [SERIES_GROUP]: { readonly prefix: string; readonly map: SeriesMap }
+  readonly [SERIES_GROUP]: { readonly prefix: string; readonly map: SeriesInput }
 }
 
 declare const GROUP_REF: unique symbol
@@ -706,8 +726,12 @@ export type SeriesGroup = { readonly [key: string]: GroupRef }
  *
  * Returns an exact-keyed object matching the keys of `map` — a stale or renamed key is a tsc
  * error at the call site rather than a silent `Record<string, string>` widening.
+ *
+ * An entry is a `{ light, dark }` pair or a ramp entry `{ hue, light?, dark? }`, the two shapes the series
+ * file takes; the refs are the same for both. `tokens:css --extra` resolves a ramp entry into the sheet;
+ * `buildPaletteCss` writes pairs only.
  */
-export function groupTokens<const T extends SeriesMap>(
+export function groupTokens<const T extends SeriesInput>(
   name: string,
   map: T,
 ): { readonly [K in keyof T]: GroupRef } {

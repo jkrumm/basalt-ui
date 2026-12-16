@@ -1,0 +1,3 @@
+kind: Added
+body: '`groupTokens` and `seriesTokens` take ramp entries `{ hue, light?, dark? }` beside `{ light, dark }` pairs; `buildPaletteCss` refuses a ramp entry instead of writing its step numbers.'
+time: 2026-12-16T04:21:37.157176+01:00
