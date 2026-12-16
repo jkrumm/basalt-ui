@@ -178,18 +178,24 @@ layout('table Display and layout switch', () => {
     })
   }
 
-  test('a column menu flips above its header only when almost no room is left below it', async () => {
-    const page = await open(0.82)
-    const trigger = page.raw.locator(`${TABLE} [data-column-menu]`).filter({ hasText: 'Amount' })
-    const box = (await trigger.boundingBox())!
-    expect(900 - (box.y + box.height)).toBeLessThan(192)
-    await trigger.click()
-    const menu = '[data-slot="menu-content"]'
-    await page.raw.waitForSelector(menu)
-    await page.settle()
-    expect(await page.raw.getAttribute(menu, 'data-side')).toBe('top')
-    expect((await rectOf(page, menu))!.bottom).toBeLessThanOrEqual(box.y)
-  })
+  // A right click opens the menu without its trigger's event, so it measures the room on its own.
+  for (const [opens, button] of [
+    ['a click', 'left'],
+    ['a right click', 'right'],
+  ] as const) {
+    test(`a column menu from ${opens} flips above its header when almost no room is left below`, async () => {
+      const page = await open(0.82)
+      const trigger = page.raw.locator(`${TABLE} [data-column-menu]`).filter({ hasText: 'Amount' })
+      const box = (await trigger.boundingBox())!
+      expect(900 - (box.y + box.height)).toBeLessThan(192)
+      await trigger.click({ button })
+      const menu = '[data-slot="menu-content"]'
+      await page.raw.waitForSelector(menu)
+      await page.settle()
+      expect(await page.raw.getAttribute(menu, 'data-side')).toBe('top')
+      expect((await rectOf(page, menu))!.bottom).toBeLessThanOrEqual(box.y)
+    })
+  }
 
   test('each layout switch item names its layout in a tooltip on hover', async () => {
     const page = await open(0.5)
