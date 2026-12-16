@@ -194,6 +194,21 @@ describe('RichTooltip', () => {
     expect(tip()?.textContent).toContain('Owner: Ada')
   })
 
+  test('a body of false or null draws no divider', async () => {
+    for (const empty of [false, null]) {
+      render(
+        <RichTooltip title="Code 4711" body={empty} delay={0}>
+          <button type="button">4711</button>
+        </RichTooltip>,
+      )
+      const trigger = document.querySelector('button') as HTMLElement
+      await hover(trigger)
+      expect(tip()?.textContent).toBe('Code 4711')
+      expect(tip()?.querySelector('.border-t')).toBeNull()
+      cleanup()
+    }
+  })
+
   test('body alone, no description, still draws', async () => {
     const trigger = facts()
     await hover(trigger)
