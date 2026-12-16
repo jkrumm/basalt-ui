@@ -122,7 +122,7 @@ export function ExprN07Scenario({ shotState, fixture }: ScenarioProps): ReactEle
           polarity: 'neutral' as const,
           label: `vs ${other.short}`,
         }
-      : null
+      : undefined
 
   return (
     <Page area="expr-n07">
@@ -134,20 +134,17 @@ export function ExprN07Scenario({ shotState, fixture }: ScenarioProps): ReactEle
           phase={phase}
           empty={shotState === 'empty' ? EMPTY : null}
           figure={{
-            // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n07, kept as its builder left it: its figure follows focus, built before figure-readout
-            value: focus.readout(
-              shotState === 'empty' ? null : (best?.label ?? 'None'),
-              (n) => n.label,
-            ),
+            value: shotState === 'empty' ? null : (best?.label ?? 'None'),
+            delta: restDelta,
             period: focus.readout(
               best === null
                 ? nights.length === 0
                   ? ''
                   : 'no night is go'
                 : `${hoursText(best.hours)} dark, target ${best.altitude}°`,
-              (n) => `${hoursText(n.hours)} dark, target ${n.altitude}°, ${n.factor ?? n.verdict}`,
+              (n) =>
+                `${n.label}: ${hoursText(n.hours)} dark, target ${n.altitude}°, ${n.factor ?? n.verdict}`,
             ),
-            ...(focus.datum === null && restDelta !== null ? { delta: restDelta } : {}),
           }}
           footer={[
             {

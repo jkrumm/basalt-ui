@@ -212,12 +212,6 @@ function Board({ model, phase }: { model: Model; phase: Phase }) {
     ]
   }
 
-  const gainAt = (w: WeekPoint): Delta | undefined => {
-    const before = weeks[weeks.indexOf(w) - 4]
-    if (before === undefined) return undefined
-    const gain = w.counts[leader.list] - before.counts[leader.list]
-    return { value: signed(gain), label: 'in 4 weeks', polarity: gain > 0 ? 'up-bad' : 'neutral' }
-  }
   const growing = leader.gain > 0
   const growthNow: Delta = {
     value: signed(leader.gain),
@@ -284,9 +278,8 @@ function Board({ model, phase }: { model: Model; phase: Phase }) {
           // cycle-expression-10: a DataPanel body is a fixed box and cannot follow the card beside it, so this card fills the row the panel's rows set.
           height="fill"
           figure={{
-            // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n40, kept as its builder left it: its figure follows focus, built before figure-readout
-            value: focus.readout(String(summary.nextWeek), dueWord),
-            unit: focus.readout<string | undefined>('due in 7 days', (t) => t.list),
+            value: String(summary.nextWeek),
+            unit: 'due in 7 days',
             // cycle-expression-10: the loading skeleton always draws a period row (18 px at 390), so every card fills its period slot at rest.
             period: focus.readout<string | undefined>(
               `of ${dated.length} with a date`,
@@ -374,11 +367,9 @@ function Board({ model, phase }: { model: Model; phase: Phase }) {
           subtitle="Open tasks by the day each was added"
           height="short"
           figure={{
-            // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n40, kept as its builder left it: its figure follows focus, built before figure-readout
-            value: weekFocus.readout(String(leader.now), (w) => String(w.counts[leader.list])),
+            value: String(leader.now),
             unit: `in ${leader.list}`,
-            // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n40, kept as its builder left it: its figure follows focus, built before figure-readout
-            delta: weekFocus.readout<Delta | undefined>(growthNow, gainAt),
+            delta: growthNow,
             period: weekFocus.readout<string | undefined>(
               `by ${day(TODAY)}`,
               (w) => `by ${day(w.at)}`,
@@ -411,22 +402,13 @@ function Board({ model, phase }: { model: Model; phase: Phase }) {
           subtitle="Tasks completed, to yesterday"
           height="short"
           figure={{
-            // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n40, kept as its builder left it: its figure follows focus, built before figure-readout
-            value: doneFocus.readout(one(PACE.perDay), (d) => String(d.done)),
-            unit: doneFocus.readout('a day', () => 'done'),
-            // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n40, kept as its builder left it: its figure follows focus, built before figure-readout
-            delta: doneFocus.readout<Delta>(
-              {
-                value: signed(PACE.change),
-                label: 'vs the 15 days before',
-                polarity: 'neutral',
-              },
-              (d) => ({
-                value: signed(d.done - PACE.perDay),
-                label: 'vs average',
-                polarity: 'neutral',
-              }),
-            ),
+            value: one(PACE.perDay),
+            unit: 'a day',
+            delta: {
+              value: signed(PACE.change),
+              label: 'vs the 15 days before',
+              polarity: 'neutral',
+            },
             period: doneFocus.readout<string | undefined>('30-day average', (d) => d.label),
           }}
           footer={[

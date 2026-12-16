@@ -161,8 +161,14 @@ export function ExprN39Scenario({ shotState, fixture }: ScenarioProps) {
         subtitle="Hourly, nights shaded"
         phase={chartPhase}
         empty={shotState === 'empty' ? EMPTY_CHART : null}
-        figure={shown.figure}
-        footer={shown.footer}
+        figure={{
+          value: rest.figure.value,
+          unit: rest.figure.unit,
+          delta: rest.figure.delta,
+          status: rest.figure.status,
+          period: shown.figure.period,
+        }}
+        footer={rest.footer}
         chart={() => (
           <CartesianChart
             label="Hourly air temperature from three forecast models over the next five nights, with the dew point"

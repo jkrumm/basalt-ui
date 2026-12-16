@@ -1,4 +1,4 @@
-import type { Delta, Verdict } from 'basalt-ui/cards'
+import type { Delta } from 'basalt-ui/cards'
 import { text } from '@tanstack/charts/text'
 import {
   CartesianChart,
@@ -108,8 +108,6 @@ export function DirectionCard({ direction, month, focus, loading }: Props) {
     },
   ]
   const rest = month.median[direction]
-  const belowNow = (d: Day): Verdict | undefined =>
-    isBelow(d) ? { tone: 'accent', label: 'Below minimum' } : undefined
 
   return (
     <ChartCard
@@ -122,15 +120,13 @@ export function DirectionCard({ direction, month, focus, loading }: Props) {
         loading
           ? { value: null, unit: 'Mbit/s' }
           : {
-              // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n46, kept as its builder left it: its figure follows focus, built before figure-readout
-              value: focus.readout<number | null>(rest, speed),
+              value: rest,
               unit: 'Mbit/s',
-              // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n46, kept as its builder left it: its figure follows focus, built before figure-readout
-              delta: focus.readout<Delta | undefined>(vsNormal(rest), (d) => vsNormal(speed(d))),
-              period: focus.readout('April, median of all tests', (d) =>
-                d.tests === 0 ? `${d.label}, no tests` : d.label,
-              ),
-              status: focus.readout<Verdict | undefined>(undefined, belowNow),
+              delta: vsNormal(rest),
+              period: focus.readout('April, median of all tests', (d) => {
+                if (d.tests === 0) return `${d.label}, no tests`
+                return isBelow(d) ? `${d.label}, below minimum` : d.label
+              }),
             }
       }
       footer={[

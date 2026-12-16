@@ -99,21 +99,10 @@ export function ExprN19Scenario({ shotState, fixture }: ScenarioProps): ReactEle
       phase={cardPhase}
       empty={empty}
       figure={{
-        // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n19, kept as its builder left it: its figure follows focus, built before figure-readout
-        value: ready
-          ? focus.readout(sum?.latest.signal == null ? null : dbm(sum.latest.signal), (h) =>
-              h.signal === null ? null : dbm(h.signal),
-            )
-          : null,
+        value: ready ? (sum?.latest.signal == null ? null : dbm(sum.latest.signal)) : null,
         unit: 'dBm',
-        ...(margin === null
-          ? {}
-          : {
-              delta: focus.readout(marginDelta(margin), (h) =>
-                h.signal === null ? marginDelta(null) : marginDelta(h.signal - WEAK_BELOW),
-              ),
-            }),
-        ...(ready ? { period: focus.readout('now', (h) => when(h.at)) } : {}),
+        delta: margin === null ? undefined : marginDelta(margin),
+        period: ready ? focus.readout('now', (h) => when(h.at)) : undefined,
       }}
       footer={[
         {
@@ -193,21 +182,10 @@ export function ExprN19Scenario({ shotState, fixture }: ScenarioProps): ReactEle
         },
       ]}
       figure={{
-        // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n19, kept as its builder left it: its figure follows focus, built before figure-readout
-        value: ready
-          ? focus.readout(sum?.wifiMedianRtt ?? null, (h) =>
-              h.wifiRtt === null ? null : Math.round(h.wifiRtt * 10) / 10,
-            )
-          : null,
+        value: ready ? (sum?.wifiMedianRtt ?? null) : null,
         unit: 'ms',
-        ...(sum === null
-          ? {}
-          : {
-              delta: focus.readout(rttDelta(sum.wifiMedianRtt - sum.wiredMedianRtt), (h) =>
-                rttDelta(h.wifiRtt === null ? null : h.wifiRtt - h.wiredRtt),
-              ),
-            }),
-        ...(ready ? { period: focus.readout('week median', (h) => when(h.at)) } : {}),
+        delta: sum === null ? undefined : rttDelta(sum.wifiMedianRtt - sum.wiredMedianRtt),
+        period: ready ? focus.readout('week median', (h) => when(h.at)) : undefined,
       }}
       chart={(box) => (
         <CartesianChart

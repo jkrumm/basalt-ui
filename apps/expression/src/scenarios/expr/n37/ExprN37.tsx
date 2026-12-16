@@ -1,5 +1,4 @@
 import type { Empty, Phase } from 'basalt-ui/cards'
-import type { ChartFigure } from 'basalt-ui/charts'
 import { CartesianChart, ChartCard, useChartFocus } from 'basalt-ui/charts'
 import { Page, PageBar, Section } from 'basalt-ui/page'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
@@ -16,8 +15,6 @@ import {
   ticketsFor,
   type Item,
 } from './fixture'
-
-type Delta = NonNullable<ChartFigure['delta']>
 
 const MINUS = '−'
 const signed = (n: number) => (n < 0 ? `${MINUS}${-n}` : n > 0 ? `+${n}` : '0')
@@ -96,21 +93,10 @@ export function ExprN37Scenario({ shotState, fixture }: ScenarioProps) {
               phase={phase}
               empty={shotState === 'empty' ? NO_TICKETS : null}
               figure={{
-                // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n37, kept as its builder left it: its figure follows focus, built before figure-readout
-                value: ready
-                  ? focus.readout<string | number>(`${done} of ${total}`, (t) => t.points ?? '–')
-                  : null,
+                value: ready ? `${done} of ${total}` : null,
                 unit: 'pts',
-                // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n37, kept as its builder left it: its figure follows focus, built before figure-readout
                 delta: ready
-                  ? focus.readout<Delta>(
-                      { value: signed(done - pace), polarity: 'up-good', label: 'vs pace' },
-                      (t) => ({
-                        value: STATUS_LABEL[t.status],
-                        polarity: 'neutral',
-                        label: `${t.daysInStatus} days`,
-                      }),
-                    )
+                  ? { value: signed(done - pace), polarity: 'up-good', label: 'vs pace' }
                   : undefined,
                 period: ready
                   ? focus.readout(`${DAYS_LEFT} days left`, (t) => `${t.id}, ${t.title}`)

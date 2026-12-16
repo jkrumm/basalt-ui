@@ -119,11 +119,6 @@ export function ExprN41Scenario({ shotState, fixture }: ScenarioProps) {
           polarity: s.rate > s.rateElsewhere ? 'up-bad' : 'neutral',
           label: 'vs outside the outage',
         }
-  const hourDelta = (h: Hour): Delta => ({
-    value: signed((hourRate(h) - s.rate) * 100, 'pts'),
-    polarity: h.fallbacks > 0 ? 'up-bad' : 'neutral',
-    label: 'vs the week',
-  })
   const peakRate = Math.max(0, ...s.hours.map((h) => hourRate(h) * 100))
   const oneRequest = s.typicalHour === 0 ? 0 : 100 / s.typicalHour
   const dayStarts = s.hours.filter((h) => h.at.getUTCHours() === 0).map((h) => h.at)
@@ -185,18 +180,13 @@ export function ExprN41Scenario({ shotState, fixture }: ScenarioProps) {
         figure={
           ready
             ? {
-                // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n41, kept as its builder left it: its figure follows focus, built before figure-readout
-                value: hourFocus.readout(s.fallbacks === 0 ? '0%' : pct(s.rate), (h) =>
-                  pct(hourRate(h), 0),
-                ),
+                value: s.fallbacks === 0 ? '0%' : pct(s.rate),
                 unit: 'fell back',
-                // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n41, kept as its builder left it: its figure follows focus, built before figure-readout
-                delta: hourFocus.readout(restDelta, hourDelta),
+                delta: restDelta,
                 period: hourFocus.readout(
                   `of ${f.number(s.requests)} requests`,
                   (h) => `${hourText(h)}, ${h.fallbacks} of ${h.requests}`,
                 ),
-                periodMono: hourFocus.readout(false, () => true),
               }
             : { value: null }
         }

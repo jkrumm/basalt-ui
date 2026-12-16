@@ -424,10 +424,7 @@ export function ExprN91Scenario({ shotState, fixture }: ScenarioProps) {
 
       <DataPanel
         title="Work left"
-        subtitle={entryFocus.readout(
-          'Everything not enriched or out of date',
-          (e) => `${e.id}: ${KIND_LABEL[e.kind]}${e.bill === null ? '' : `, bills ${usd(e.bill)}`}`,
-        )}
+        subtitle="Everything not enriched or out of date"
         phase={modelPhase}
         empty={none ? noEntries : null}
         bodySize={{ rows: 10 }}

@@ -4,7 +4,7 @@ import { useFormat } from 'basalt-ui'
 import { CartesianChart, ChartCard, useChartFocus } from 'basalt-ui/charts'
 import type { ChartFocus, ChartFigure } from 'basalt-ui/charts'
 import { DataPanel } from 'basalt-ui/cards'
-import type { Delta, Phase, Empty, FootFacts } from 'basalt-ui/cards'
+import type { Phase, Empty, FootFacts } from 'basalt-ui/cards'
 import { Page, PageBar } from 'basalt-ui/page'
 import { alpha, BASALT } from 'basalt-ui/tokens'
 import { Num } from 'basalt-ui/ui/num'
@@ -109,17 +109,17 @@ export function ExprC15Scenario({ shotState, fixture }: ScenarioProps) {
   const headline = hasData
     ? {
         figure: {
-          value: focus.readout<number | string>(saved, (s) => s.perWeek),
-          unit: focus.readout('a week saved', () => 'a week'),
-          delta: focus.readout<Delta>(
-            {
-              value: `${saved === 0 ? '' : '-'}${fmt.percent(share, { maximumFractionDigits: 0 })}`,
-              polarity: saved === 0 ? 'neutral' : 'up-bad',
-              label: 'of all mail',
-            },
-            (s) => ({ value: `${s.openPct}%`, polarity: 'neutral', label: 'opened' }),
+          value: saved,
+          unit: 'a week saved',
+          delta: {
+            value: `${saved === 0 ? '' : '-'}${fmt.percent(share, { maximumFractionDigits: 0 })}`,
+            polarity: saved === 0 ? 'neutral' : 'up-bad',
+            label: 'of all mail',
+          },
+          period: focus.readout(
+            rest,
+            (s) => `${s.name}: ${n(s.perWeek)} a week, ${s.openPct}% opened`,
           ),
-          period: focus.readout(rest, (s) => s.name),
         } satisfies ChartFigure,
         footer: [{ label: 'All mail', value: `${n(total)} a week` }] satisfies FootFacts,
       }

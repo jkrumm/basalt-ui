@@ -39,12 +39,10 @@ export function WaveCard({
       empty={rows.length === 0 ? { cause: EMPTY_CAUSE } : null}
       height="tall"
       figure={{
-        // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n56, kept as its builder left it: its figure follows focus, built before figure-readout
-        value: focus.readout(peak?.hs ?? null, (d) => d.hs),
+        value: peak?.hs ?? null,
         unit: 'm',
-        // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n56, kept as its builder left it: its figure follows focus, built before figure-readout
         delta: {
-          value: focus.readout(peak === null ? '' : distance(f, peak.hs), (d) => distance(f, d.hs)),
+          value: peak === null ? '' : distance(f, peak.hs),
           polarity: 'up-bad',
           label: 'vs limit',
         },
@@ -52,7 +50,6 @@ export function WaveCard({
           peak === null ? '' : `${peak.tp} s period at peak`,
           (d) => `${d.tp} s period, ${d.stamp}`,
         ),
-        periodMono: focus.datum !== null,
       }}
       footer={[
         {

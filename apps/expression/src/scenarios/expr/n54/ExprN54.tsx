@@ -23,27 +23,15 @@ const TICK_DAYS = [WINDOW_START, WEEK_START, SURGE_DAY, WINDOW_END - DAY_MS].map
 
 const signed = (n: number): string => (n > 0 ? `+${n}` : n < 0 ? `\u2212${Math.abs(n)}` : '0')
 
-type View = {
-  value: number | null
-  period: string
+type Rest = {
+  value: number
   delta: Delta
   status: Verdict
   footer: readonly [Fact, Fact]
-  mono: boolean
 }
 
-/** The figure and footer for the focused span: the week (nothing focused), one source or one cell. */
-function viewOf({
-  span,
-  s,
-  day,
-  number,
-}: {
-  span: readonly Cell[]
-  s: Summary
-  day: (at: number) => string
-  number: (n: number) => string
-}): View {
+/** The headline and footer at rest: the week across every source, whatever is focused. */
+function restOf({ s, number }: { s: Summary; number: (n: number) => string }): Rest {
   const oldest = (at: number | null): Fact => ({
     label: 'Oldest',
     value: at === null ? 'None' : `${ageDays(at)} days`,
@@ -56,55 +44,37 @@ function viewOf({
     n > 0
       ? { tone: 'warn', label: `${number(n)} untagged 7+ days` }
       : { tone: 'neutral', label: untagged > 0 ? recentLabel : 'All mail tagged' }
-  const change = (week: number, previous: number): Delta => ({
-    value:
-      previous === 0 ? `+${number(week)}` : `${signed(Math.round((week / previous - 1) * 100))}%`,
-    polarity: 'neutral',
-    label: 'vs prior 7 days',
-  })
+  return {
+    value: s.week,
+    delta: {
+      value:
+        s.previous === 0
+          ? `+${number(s.week)}`
+          : `${signed(Math.round((s.week / s.previous - 1) * 100))}%`,
+      polarity: 'neutral',
+      label: 'vs prior 7 days',
+    },
+    status: older(s.older, s.untagged, `${number(s.untagged)} untagged`),
+    footer: [untaggedOf(s.untagged, s.week), oldest(s.oldestUntagged)],
+  }
+}
+
+/** The readout line: the focused source or cell, or the week when nothing is focused. */
+function periodOf({
+  span,
+  s,
+  day,
+}: {
+  span: readonly Cell[]
+  s: Summary
+  day: (at: number) => string
+}): string {
   const first = span[0]
-  if (first === undefined) {
-    return {
-      value: s.week,
-      period: 'messages, last 7 days',
-      delta: change(s.week, s.previous),
-      status: older(s.older, s.untagged, `${number(s.untagged)} untagged`),
-      footer: [untaggedOf(s.untagged, s.week), oldest(s.oldestUntagged)],
-      mono: false,
-    }
-  }
-  if (span.length === 1) {
-    return {
-      value: first.count,
-      period: `messages from ${first.name}, ${day(first.at)}`,
-      delta: {
-        value: signed(first.count - Math.round(first.usual)),
-        polarity: 'neutral',
-        label: 'vs usual day',
-      },
-      status:
-        first.untagged > 0
-          ? first.older
-            ? { tone: 'warn', label: `${number(first.untagged)} untagged 7+ days` }
-            : {
-                tone: 'neutral',
-                label: `${number(first.untagged)} untagged, ${number(first.unread)} unread`,
-              }
-          : { tone: 'neutral', label: 'All tagged' },
-      footer: [untaggedOf(first.untagged, first.count), oldest(first.oldestUntagged)],
-      mono: true,
-    }
-  }
+  if (first === undefined) return 'messages, last 7 days'
+  if (span.length === 1) return `messages from ${first.name}, ${day(first.at)}`
   const row = s.rows.find((r) => r.id === first.source)
   if (row === undefined) throw new Error(`no row for source ${first.source}`)
-  return {
-    value: row.week,
-    period: `messages from ${row.name}, last 7 days`,
-    delta: change(row.week, row.previous),
-    status: older(row.older, row.untagged, `${number(row.untagged)} untagged`),
-    footer: [untaggedOf(row.untagged, row.week), oldest(row.oldestUntagged)],
-    mono: false,
-  }
+  return `messages from ${row.name}, last 7 days`
 }
 
 export function ExprN54Scenario({ shotState, fixture }: ScenarioProps) {
@@ -132,7 +102,8 @@ export function ExprN54Scenario({ shotState, fixture }: ScenarioProps) {
         : `${row.name}: ${f.number(row.week)} messages in 7 days, ${f.number(row.untagged)} untagged, ${f.number(row.older)} older than 7 days`
     },
   })
-  const v = ready ? viewOf({ span: focus.span, s, day: dayName, number: f.number }) : undefined
+  const rest = ready ? restOf({ s, number: f.number }) : undefined
+  const period = ready ? periodOf({ span: focus.span, s, day: dayName }) : undefined
   const held: Fact = { label: '', value: '' }
   return (
     <Page area="expr-n54">
@@ -145,14 +116,13 @@ export function ExprN54Scenario({ shotState, fixture }: ScenarioProps) {
           empty={s.messages === 0 ? EMPTY_CAUSE : null}
           height="tall"
           figure={{
-            value: v?.value ?? null,
-            period: v?.period,
-            periodMono: v?.mono,
-            delta: v?.delta,
-            status: v?.status,
+            value: rest?.value ?? null,
+            period,
+            delta: rest?.delta,
+            status: rest?.status,
           }}
           footer={
-            v?.footer ?? [
+            rest?.footer ?? [
               { ...held, label: 'Untagged' },
               { ...held, label: 'Oldest' },
             ]

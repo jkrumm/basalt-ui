@@ -128,10 +128,7 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
   const weightFacts = shown
     ? {
         figure: {
-          value: dayFocus.readout(plain(f, lastMean), (d) => {
-            const v = d.weight ?? d.mean
-            return v === null ? '-' : plain(f, v)
-          }),
+          value: plain(f, lastMean),
           unit: 'kg',
           delta: {
             value: `${signed(f, -lost)} kg`,
@@ -150,9 +147,7 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
     shown && lastReading !== undefined
       ? {
           figure: {
-            value: readingFocus.readout(signed(f, lastReading.fatDelta), (r) =>
-              signed(f, r.fatDelta),
-            ),
+            value: signed(f, lastReading.fatDelta),
             unit: 'kg fat',
             ...(previousReading === undefined
               ? {}
@@ -169,9 +164,7 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
             { label: 'Readings', value: live ? `${cut.readings.length}` : '-' },
             {
               label: 'Body fat',
-              value: live
-                ? readingFocus.readout(`${plain(f, lastReading.bf)}%`, (r) => `${plain(f, r.bf)}%`)
-                : '-',
+              value: live ? `${plain(f, lastReading.bf)}%` : '-',
             },
           ] as const,
         }

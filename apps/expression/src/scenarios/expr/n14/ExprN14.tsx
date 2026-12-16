@@ -95,6 +95,16 @@ export function ExprN14Scenario({ shotState, fixture }: ScenarioProps): ReactEle
     undefined,
   )
 
+  const netReading = (m: Month): string => {
+    const delta = netDelta(m)
+    return `${monthOf(m)}: ${money(total(m))}${delta === undefined ? '' : `, ${delta.value} ${delta.label}`}`
+  }
+  const depotReading = (m: Month): string => {
+    if (!m.hasDepot) return `${monthOf(m)}: no depot yet`
+    const delta = depotDelta(m)
+    return `${monthOf(m)}: ${money(m.depot)}${delta === undefined ? '' : `, ${delta.value} ${delta.label}`}`
+  }
+
   const netFocus = useChartFocus(months, {
     announce: (m) =>
       `${monthOf(m)}: net worth ${money(total(m))}; cash ${money(m.cash)}, depot ${money(m.depot)}, other ${money(m.rest)}`,
@@ -106,7 +116,7 @@ export function ExprN14Scenario({ shotState, fixture }: ScenarioProps): ReactEle
         : `${monthOf(m)}: no depot yet`,
   })
 
-  const shown = netFocus.datum ?? latest
+  const shown = latest
   const accounts = shown
     ? [
         { label: 'Cash', value: shown.cash },
@@ -133,9 +143,9 @@ export function ExprN14Scenario({ shotState, fixture }: ScenarioProps): ReactEle
         phase={phase}
         empty={months.length === 0 ? EMPTY : null}
         figure={figureOf(
-          netFocus.readout(latest ? money(total(latest)) : null, (m) => money(total(m))),
-          netFocus.readout(netDelta(latest), (m) => netDelta(m)),
-          netFocus.readout(latest ? monthOf(latest) : undefined, monthOf),
+          latest ? money(total(latest)) : null,
+          netDelta(latest),
+          netFocus.readout(latest ? monthOf(latest) : undefined, netReading),
         )}
         footer={[
           {
@@ -203,11 +213,9 @@ export function ExprN14Scenario({ shotState, fixture }: ScenarioProps): ReactEle
               phase={phase}
               empty={months.length === 0 ? EMPTY : null}
               figure={figureOf(
-                depotFocus.readout(latest?.hasDepot ? money(latest.depot) : null, (m) =>
-                  m.hasDepot ? money(m.depot) : null,
-                ),
-                depotFocus.readout(latest ? depotDelta(latest) : undefined, (m) => depotDelta(m)),
-                depotFocus.readout(latest ? monthOf(latest) : undefined, monthOf),
+                latest?.hasDepot ? money(latest.depot) : null,
+                latest ? depotDelta(latest) : undefined,
+                depotFocus.readout(latest ? monthOf(latest) : undefined, depotReading),
               )}
               footer={[
                 {

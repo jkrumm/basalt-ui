@@ -117,20 +117,19 @@ export function ExprC13Scenario({ shotState, fixture }: ScenarioProps) {
   const ready = shotState === undefined
   const figure = !ready
     ? { value: null }
-    : focus.datum === null
-      ? {
-          value: fmt.percent(share),
-          delta: {
-            value: points === 0 ? '0 pts' : `${points > 0 ? '+' : ''}${points} pts`,
-            polarity: points === 0 ? ('neutral' as const) : ('up-good' as const),
-            label: 'vs prior 30 days',
-          },
-        }
-      : {
-          value: fmt.number(focus.datum.escalated),
-          unit: 'escalated',
-          period: `${dayText(focus.datum)}, ${fmt.number(focus.datum.closed)} closed`,
-        }
+    : {
+        value: fmt.percent(share),
+        delta: {
+          value: points === 0 ? '0 pts' : `${points > 0 ? '+' : ''}${points} pts`,
+          polarity: points === 0 ? ('neutral' as const) : ('up-good' as const),
+          label: 'vs prior 30 days',
+        },
+        period: focus.readout<string>(
+          'Last 30 days',
+          (d) =>
+            `${dayText(d)}: ${fmt.number(d.escalated)} escalated, ${fmt.number(d.closed)} closed`,
+        ),
+      }
 
   return (
     <Page area="expr-c13">

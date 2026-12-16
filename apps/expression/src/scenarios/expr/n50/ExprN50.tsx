@@ -150,31 +150,19 @@ export function ExprN50Scenario({ shotState, fixture }: ScenarioProps) {
           figure={
             ready && top
               ? {
-                  // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n50, kept as its builder left it: its figure follows focus, built before figure-readout
-                  value: focus.readout(top.shipped, (p) => p.shipped),
+                  value: top.shipped,
                   unit: 'Issues shipped',
                   period: shipping ? focus.readout(top.name, (p) => p.name) : undefined,
                   periodMono: shipping,
-                  // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n50, kept as its builder left it: its figure follows focus, built before figure-readout
                   delta: shipping
-                    ? focus.readout(
-                        {
-                          value: signed(
-                            top.shipped - medianShipped,
-                            f.number(Math.abs(top.shipped - medianShipped)),
-                          ),
-                          polarity: 'neutral' as const,
-                          label: 'vs median project',
-                        },
-                        (p) => ({
-                          value: signed(
-                            p.shipped - medianShipped,
-                            f.number(Math.abs(p.shipped - medianShipped)),
-                          ),
-                          polarity: 'neutral' as const,
-                          label: 'vs median project',
-                        }),
-                      )
+                    ? {
+                        value: signed(
+                          top.shipped - medianShipped,
+                          f.number(Math.abs(top.shipped - medianShipped)),
+                        ),
+                        polarity: 'neutral' as const,
+                        label: 'vs median project',
+                      }
                     : undefined,
                 }
               : { value: null }
@@ -213,32 +201,15 @@ export function ExprN50Scenario({ shotState, fixture }: ScenarioProps) {
           figure={
             ready && priciest
               ? {
-                  // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n50, kept as its builder left it: its figure follows focus, built before figure-readout
-                  value: focus.readout<string | null>(usd(priciest.perIssue ?? 0), (p) =>
-                    p.perIssue === undefined ? null : usd(p.perIssue),
-                  ),
+                  value: usd(priciest.perIssue ?? 0),
                   unit: 'per Issue',
                   period: focus.readout(priciest.name, (p) => p.name),
                   periodMono: true,
-                  // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n50, kept as its builder left it: its figure follows focus, built before figure-readout
-                  delta: focus.readout(
-                    {
-                      value: signed(1, usd((priciest.perIssue ?? 0) - medianPerIssue)),
-                      polarity: 'neutral' as const,
-                      label: 'vs median project',
-                    },
-                    (p) =>
-                      p.perIssue === undefined
-                        ? undefined
-                        : {
-                            value: signed(
-                              p.perIssue - medianPerIssue,
-                              usd(Math.abs(p.perIssue - medianPerIssue)),
-                            ),
-                            polarity: 'neutral' as const,
-                            label: 'vs median project',
-                          },
-                  ),
+                  delta: {
+                    value: signed(1, usd((priciest.perIssue ?? 0) - medianPerIssue)),
+                    polarity: 'neutral' as const,
+                    label: 'vs median project',
+                  },
                 }
               : { value: null }
           }
