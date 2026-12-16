@@ -72,6 +72,14 @@ describe('check 1: manifest', () => {
     expect((await runCheck(dir, 1)).status).toBe('pass')
   })
 
+  it('passes a site island that imports avatar and calendar, measured in the Astro matrix', async () => {
+    const dir = makeTree('site', {
+      'src/islands/People.tsx':
+        "import { Avatar } from 'basalt-ui/ui/avatar'\nimport { Calendar } from 'basalt-ui/ui/calendar'\n",
+    })
+    expect((await runCheck(dir, 1)).status).toBe('pass')
+  })
+
   it('fails a site root that imports a ui primitive the part table does not measure', async () => {
     const dir = makeTree('site', {
       'src/pages/index.astro': "---\nimport { Toast } from 'basalt-ui/ui/toast'\n---\n",
