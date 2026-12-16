@@ -1025,6 +1025,7 @@ const isBridge = (options: readonly unknown[]): boolean =>
 export function partsOnly(
   { pattern, ...base }: ClassForm,
   whole?: (tokens: readonly string[], element: string | undefined) => string | undefined,
+  allowed?: (token: string, element: string | undefined) => boolean,
 ): AstForm {
   return {
     ...base,
@@ -1043,11 +1044,15 @@ export function partsOnly(
       const classes = classStringVisitor((node, text) => {
         if (isBridge(context.options)) return
         const tokens = classTokens(text)
-        for (const token of tokens) if (pattern.test(token)) report(node, token)
+        for (const token of tokens) {
+          if (pattern.test(token) && !allowed?.(token, elements.at(-1))) report(node, token)
+        }
         const subject = whole?.(tokens, elements.at(-1))
         if (subject !== undefined) report(node, subject)
       })
-      return whole === undefined ? classes : mergeVisitors([tracker, classes])
+      return whole === undefined && allowed === undefined
+        ? classes
+        : mergeVisitors([tracker, classes])
     },
   }
 }
