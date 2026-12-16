@@ -11,4 +11,12 @@ interface KnownFinding {
   owner: string
 }
 
-export const known: readonly KnownFinding[] = []
+export const known: readonly KnownFinding[] = [
+  {
+    route: '/cards',
+    assertion: 'focusNotObscured',
+    item: /a\[stat-target\] "Shipped": covered at/,
+    owner:
+      'decision_01a27e16: a StatCard grows when its delta chip wraps (f2c02757b), and its chart box then sits over the stretched target centre; the owner kept the growth and waived this centre check',
+  },
+]
