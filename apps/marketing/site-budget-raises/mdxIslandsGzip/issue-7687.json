@@ -1,0 +1,4 @@
+{
+  "by": 127,
+  "reason": "The column header menu holds below its header and MenuContent takes collisionAvoidance (Issue 7687): measured 410052, 127 B gz over, against the ceiling on CI"
+}
