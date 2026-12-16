@@ -119,4 +119,28 @@ describe('basaltSearch', () => {
     await run(root)
     expect(entry(root).languages['en']?.page_count).toBe(1)
   })
+
+  it('leaves a related list the page marks out of the index', async () => {
+    const root = site({
+      ...FIXTURE,
+      'docs/a/index.html': page(
+        '<main><article data-pagefind-body><h1>Alpha</h1><p>Words.</p><div data-slot="article-related" data-pagefind-ignore><h3>quokka</h3></div></article></main>',
+      ),
+      'docs/b/index.html': content('quokka'),
+      'query.mjs': `
+        const root = import.meta.dir
+        const server = Bun.serve({
+          port: 0,
+          fetch: (request) => new Response(Bun.file(root + new URL(request.url).pathname)),
+        })
+        const pagefind = await import(root + '/pagefind/pagefind.js')
+        await pagefind.options({ basePath: server.url.href + 'pagefind/' })
+        console.log(JSON.stringify({ found: (await pagefind.search('quokka')).results.length }))
+        process.exit(0)
+      `,
+    })
+    await run(root)
+    const query = Bun.spawn([process.execPath, 'query.mjs'], { cwd: root })
+    expect(await new Response(query.stdout).json()).toEqual({ found: 1 })
+  })
 })
