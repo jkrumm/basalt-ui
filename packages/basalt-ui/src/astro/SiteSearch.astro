@@ -1,0 +1,22 @@
+---
+// The search of a content site with no island: the button is static HTML, and its script imports React
+// and the palette when the reader clicks it or presses Cmd or Ctrl K or `/`. The props are those of
+// `SiteSearch` from `basalt-ui/search`, less `load`. Needs react() in the site's integrations.
+import { SiteSearchTrigger } from '../search/site-search-frame.js'
+import type { SiteSearchProps } from '../search/site-search.js'
+
+interface Props extends Omit<SiteSearchProps, 'load'> {
+  /** The named slot of the parent this sits in. */
+  slot?: string
+}
+
+const { className, slot: _slot, ...words } = Astro.props
+---
+
+<SiteSearchTrigger label={words.label} className={className} data-basalt-search={JSON.stringify(words)} />
+
+<script>
+  import { listenForSearch } from './search-trigger.client.js'
+
+  listenForSearch()
+</script>

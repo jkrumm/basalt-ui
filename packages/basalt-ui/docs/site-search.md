@@ -14,7 +14,8 @@ The search of a content site: a button and a palette over the Pagefind index tha
 writes. The button, Cmd or Ctrl K, or `/` outside a text field opens a native modal dialog with a
 field, one filter button per page type and up to eight results; the arrows move, Enter follows,
 Escape closes. Pagefind's script is imported when the reader reaches for the button (pointer or
-focus) or presses a shortcut, never on page load. Needs a `client:*` directive in Astro. Every word
+focus) or presses a shortcut, never on page load. An Astro page uses `basalt-ui/astro/SiteSearch.astro`,
+which ships no island; this component there needs a `client:*` directive. Every word
 is a prop. Two copies on a page (a header draws its actions in the bar and in the phone menu) share
 the shortcut: one dialog opens.
 

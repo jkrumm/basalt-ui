@@ -484,6 +484,7 @@
     },
     "./astro/BasaltFonts.astro": "./dist/astro/BasaltFonts.astro",
     "./astro/SiteHead.astro": "./dist/astro/SiteHead.astro",
+    "./astro/SiteSearch.astro": "./dist/astro/SiteSearch.astro",
     "./astro/mdx/Chart.astro": "./dist/astro/mdx/Chart.astro",
     "./astro/mdx/DataTable.astro": "./dist/astro/mdx/DataTable.astro",
     "./configs/*": "./configs/*"
