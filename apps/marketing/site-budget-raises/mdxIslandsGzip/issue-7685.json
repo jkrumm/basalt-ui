@@ -1,0 +1,4 @@
+{
+  "by": 16,
+  "reason": "TagsCell measures the +N offset so the chip adds no width to its column (Issue 7685); measured 409932 against 409925"
+}
