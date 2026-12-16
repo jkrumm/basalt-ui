@@ -7,7 +7,7 @@ import { Textarea } from "basalt-ui/ui/textarea";
 import { Search } from "lucide-react";
 import type { ReactElement } from "react";
 
-/** One small settings form, the same for every input border on /lab/palette: the wrapper sets the border token. */
+/** One small settings form, the same for every input border on /lab/palette: the card's wrapper draws the shipped input border. */
 export function BorderForm(): ReactElement {
   return (
     <div className="flex flex-col gap-3">

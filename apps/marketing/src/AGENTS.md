@@ -59,7 +59,7 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   each name the design session.
 - `/lab/palette` (rounds two and three of the design session) puts series palette candidates side by side for the owner to pick:
   the candidates are data (`src/components/palette/candidates.json`: each source's hues fitted to 3:1 in light, muted to one
-  lightness band in dark), the charts get them as `{ light, dark }` series pairs, beside the neutral single-series default; the
+  lightness band in dark), the charts get them as `{ light, dark }` series pairs, beside the neutral single-series default.
   The input border is the shipped token, so its card shows it as it is. `/lab/components` is the
   showcase that may replace `/components`: an overview map, then one band per area with its picture at full width, the live
   parts wall for the primitives and each part's `useWhen` folded under a disclosure.
