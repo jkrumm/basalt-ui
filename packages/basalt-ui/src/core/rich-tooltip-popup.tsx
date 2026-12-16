@@ -74,7 +74,7 @@ export function RichTooltipPopup({
             {description !== undefined && (
               <span className="text-muted-foreground">{description}</span>
             )}
-            {body !== undefined && (
+            {body !== undefined && body !== null && typeof body !== 'boolean' && (
               <div className="mt-1 flex flex-col gap-0.5 border-t border-border pt-1.5">{body}</div>
             )}
           </BaseTooltip.Popup>
