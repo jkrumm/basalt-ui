@@ -2314,9 +2314,8 @@ describe('real-data run', () => {
         if (url.pathname === '/api/moved') return new Response(null, { status: 302, headers: { location: '/login' } })
         return status ? new Response('no', { status }) : Response.json({ ok: true })
       } })
-      const closed = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: () => new Response('') })
-      const closedPort = closed.port
-      closed.stop(true)
+      // Port 1 has no listener. A port freed by stop() can be bound by a parallel test process before the fetch.
+      const closedPort = 1
       const hang = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: () => new Promise(() => {}) })
       const up = (routes, headers, opts = {}) => {
         const proxy = apiProxy(routes, headers, { log: (l) => logs.push(l), ...opts })
