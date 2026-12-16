@@ -1,0 +1,5 @@
+kind: Fixed
+body: SiteArticle leaves its breadcrumb, table of contents, action and related list out of the Pagefind search index, so a search finds only the page a title belongs to.
+time: 2026-12-16T21:30:37.609281+01:00
+custom:
+    Issues: "7710"

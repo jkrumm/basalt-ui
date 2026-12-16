@@ -1651,6 +1651,37 @@ describe('SiteArticle: a way here, a byline, an action and further reading', () 
     expect(related?.nextElementSibling?.textContent).toBe('foot')
   })
 
+  test('a search index leaves the navigation, the action and the related list out', () => {
+    const host = dom(
+      <SiteArticle
+        title="t"
+        breadcrumbLabel="Breadcrumb"
+        breadcrumb={[
+          { href: '/blog', label: 'Blog' },
+          { href: '/blog/a', label: 'A', current: true },
+        ]}
+        toc={[{ id: 'a', label: 'Entry', level: 2 }]}
+        tocLabel="On this page"
+        action={cta}
+        related={[{ href: '/b', title: 'Other' }]}
+        relatedLabel="Read next"
+      >
+        <h2>one</h2>
+        <h2>two</h2>
+      </SiteArticle>,
+    )
+    for (const selector of [
+      'nav[aria-label="Breadcrumb"]',
+      'nav[aria-label="On this page"]',
+      '[data-slot="article-action"]',
+      '[data-slot="article-related"]',
+    ]) {
+      const nodes = host.querySelectorAll(selector)
+      expect(nodes.length).toBeGreaterThan(0)
+      for (const node of nodes) expect(node.hasAttribute('data-pagefind-ignore')).toBe(true)
+    }
+  })
+
   test('an article without them draws none of them', () => {
     const host = dom(
       <SiteArticle title="t" meta="m">

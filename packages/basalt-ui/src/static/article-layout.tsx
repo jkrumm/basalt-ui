@@ -73,7 +73,7 @@ function Aside({
   children: Slot
 }): ReactElement {
   return (
-    <nav aria-label={label} className={className}>
+    <nav aria-label={label} className={className} data-pagefind-ignore>
       <details>
         <summary>{label}</summary>
         <div>{children}</div>
@@ -84,7 +84,7 @@ function Aside({
 
 function Breadcrumb({ label, links }: { label: string; links: readonly SiteLink[] }): ReactElement {
   return (
-    <nav aria-label={label} data-slot="article-breadcrumb">
+    <nav aria-label={label} data-slot="article-breadcrumb" data-pagefind-ignore>
       <ol className="m-0 flex list-none flex-wrap items-center gap-x-2 gap-y-1 p-0 text-sm text-muted-foreground">
         {links.map((link, index) => (
           <li key={link.href} className="flex items-center gap-2">
@@ -109,7 +109,11 @@ function Breadcrumb({ label, links }: { label: string; links: readonly SiteLink[
 
 function Action({ children }: { children: Slot }): ReactElement {
   return (
-    <div data-slot="article-action" className="my-8 max-w-(--basalt-measure) empty:hidden">
+    <div
+      data-slot="article-action"
+      data-pagefind-ignore
+      className="my-8 max-w-(--basalt-measure) empty:hidden"
+    >
       {children}
     </div>
   )
@@ -242,7 +246,11 @@ export function SiteArticle({
           )}
           {action !== undefined && <Action>{action}</Action>}
           {relatedLabel !== undefined && related !== undefined && related.length > 0 && (
-            <div data-slot="article-related" className="mt-12 border-t border-border pt-6">
+            <div
+              data-slot="article-related"
+              data-pagefind-ignore
+              className="mt-12 border-t border-border pt-6"
+            >
               <h2 className="mb-5 font-head text-lg font-semibold text-foreground">
                 {relatedLabel}
               </h2>
