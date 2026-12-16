@@ -654,24 +654,22 @@ export function TagsCell({
   const outer = useRef<HTMLSpanElement>(null)
   const row = useRef<HTMLSpanElement>(null)
   const [fit, setFit] = useState(tags.length)
-  const [at, setAt] = useState(0)
+  const [at, setAt] = useState<number>()
   const texts = tags.map((tag) => labels?.[tag] ?? tag)
   const key = texts.join('\u0000')
   useLayoutEffect(() => {
     const box = outer.current
-    const chips = row.current?.children
+    const chips = row.current?.children as HTMLCollectionOf<HTMLElement> | undefined
     if (box === null || chips === undefined || row.current === null) return
     const measure = (): void => {
       const width = box.clientWidth
-      const ends = Array.from(chips as HTMLCollectionOf<HTMLElement>, (el) => {
-        return el.offsetLeft + el.offsetWidth
-      })
+      const ends = Array.from(chips, (el) => el.offsetLeft + el.offsetWidth)
       // No layout (hidden, detached): show everything rather than a bare `+N`.
       // Offsets are whole pixels of fractional boxes, so a row that fits may read 1 px over.
       const all = width === 0 || (ends.at(-1) ?? 0) <= width + 1
       const next = all ? tags.length : ends.filter((end) => end <= width - MORE_CHIP_PX).length
       setFit(next)
-      setAt((chips[next] as HTMLElement | undefined)?.offsetLeft ?? 0)
+      setAt(chips[next]?.offsetLeft)
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -693,7 +691,7 @@ export function TagsCell({
             key={tag}
             tone={tone?.(tag) ?? 'neutral'}
             hidden={i >= fit}
-            text={texts[i] ?? tag}
+            text={texts[i]!}
             icon={icon?.(tag)}
           />
         ))}
