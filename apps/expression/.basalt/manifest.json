@@ -1,7 +1,7 @@
 {
   "format": 1,
   "profile": "app",
-  "version": "3.31.0",
+  "version": "3.32.0",
   "roots": {
     ".": "app"
   },
