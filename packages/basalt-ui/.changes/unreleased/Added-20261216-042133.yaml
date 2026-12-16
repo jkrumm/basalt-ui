@@ -1,0 +1,3 @@
+kind: Added
+body: '`Meter` parts take an optional `detail`: with a `focus`, the focused part''s sentence prints under the readout.'
+time: 2026-12-16T04:21:33.90053+01:00
