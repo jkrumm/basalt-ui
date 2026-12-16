@@ -94,7 +94,4 @@ waiver basalt/inert-control src/scenarios/expr/n58/ExprN58.tsx -- the scenario h
 waiver basalt/inert-control src/scenarios/expr/n65/ExprN65.tsx -- the scenario has no ledger to refetch
 waiver basalt/inert-control src/scenarios/expr/n65/ExprN65.tsx -- the scenario has no ledger to refetch
 waiver basalt/primitive-bypass src/scenarios/expr/c10/ExprC10.tsx -- trial evidence of expression cycle c10, kept as its builder left it: its rows predate RowList
-waiver basalt/primitive-bypass src/scenarios/expr/n03/ExprN03.tsx -- trial evidence of expression cycle n03, kept as its builder left it: its figure follows focus, built before figure-readout
-waiver basalt/primitive-bypass src/scenarios/expr/n03/ExprN03.tsx -- trial evidence of expression cycle n03, kept as its builder left it: its figure follows focus, built before figure-readout
-waiver basalt/primitive-bypass src/scenarios/expr/n03/ExprN03.tsx -- trial evidence of expression cycle n03, kept as its builder left it: its figure follows focus, built before figure-readout
 waiver basalt/tw-off-law src/scenarios/expr/c13/ExprC13.tsx -- no kit part takes a day label in the accent tone; it marks the spike days the bars mark

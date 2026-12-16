@@ -128,9 +128,10 @@ export function ExprN29Scenario({ shotState, fixture }: ScenarioProps) {
 
   const year = splitOf(rows)
   const shown = focus.readout(year, (m) => m.split)
-  const tagged = totalOf(shown) - shown.none
-  const share = totalOf(shown) === 0 ? 0 : tagged / totalOf(shown)
   const whole = totalOf(shown)
+  const restWhole = totalOf(year)
+  const restTagged = restWhole - year.none
+  const restShare = restWhole === 0 ? 0 : restTagged / restWhole
   const tagFocus = useChartFocus(TAG_ORDER, {
     announce: (key) =>
       `${TAG_LABEL[key]}: ${shown[key] === 0 ? 'none booked' : money(shown[key])}, ${whole === 0 ? '0%' : percent(shown[key] / whole)}`,
@@ -161,11 +162,11 @@ export function ExprN29Scenario({ shotState, fixture }: ScenarioProps) {
             figure={
               ready
                 ? {
-                    value: percent(share),
+                    value: percent(restShare),
                     period: tagFocus.readout(
-                      `tagged, ${money(tagged)} of ${money(whole)} ${subject}`,
+                      `tagged, ${money(restTagged)} of ${money(restWhole)} ${subject}`,
                       (key) =>
-                        `${percent(shown[key] / whole)}, ${TAG_LABEL[key].toLowerCase()}, ${money(shown[key])} of ${money(whole)} ${subject}`,
+                        `${whole === 0 ? '0%' : percent(shown[key] / whole)}, ${TAG_LABEL[key].toLowerCase()}, ${money(shown[key])} of ${money(whole)} ${subject}`,
                     ),
                   }
                 : { value: null }
