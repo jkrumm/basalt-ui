@@ -127,20 +127,38 @@ jobs:
         if: contains(fromJSON('["site","layout","astro-matrix"]'), matrix.kind)
         run: make browser-shell
 
-      # A `*-webkit.layout.test.ts` file drives Playwright's WebKit, which needs system libraries a runner lacks: 176 MB of apt
-      # packages, about 30 s. The runner image ranks a cloud-regional Ubuntu mirror first, and when that one stalls apt waits
-      # 30 s per file before it falls back, which once ran the job into its 30 min limit. Without that line apt uses the
-      # canonical mirrors.
+      # A `*-webkit.layout.test.ts` file drives Playwright's WebKit, which needs system libraries a runner lacks: 190 MB of apt
+      # packages. Both Ubuntu mirrors have served them too slowly for this step's limit: the runner's cloud-regional one stalls
+      # 30 s per file (so its line is dropped and apt uses the canonical mirrors), and the canonical ones have taken over 10 min.
+      # The packages are therefore cached, and a run with the cache asks the mirror for the index and what changed since.
+      - name: Cache WebKit's apt packages
+        if: matrix.kind == 'layout' && contains(matrix.lanes, '-webkit.layout.test.ts')
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/webkit-debs
+          key: webkit-debs-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: webkit-debs-${{ runner.os }}-
+
+      # The limit covers a run without the cache: 10 min did not, at the mirror's slowest.
       - name: Install WebKit
         if: matrix.kind == 'layout' && contains(matrix.lanes, '-webkit.layout.test.ts')
-        timeout-minutes: 10
+        timeout-minutes: 15
         run: |
           mirrors=/etc/apt/apt-mirrors.txt
           if [ -f "$mirrors" ]; then
             sudo sed -i -E '/\/\/[a-z0-9.-]*(ec2|azure)\.archive\.ubuntu\.com/d' "$mirrors"
             cat "$mirrors"
           fi
+          debs="$HOME/.cache/webkit-debs"
+          mkdir -p "$debs"
+          echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99keep-debs
+          sudo cp "$debs"/*.deb /var/cache/apt/archives/ 2>/dev/null || true
           bunx playwright-core install --with-deps webkit
+          # Keep for the next run what the mirror still offers.
+          sudo apt-get autoclean
+          rm -f "$debs"/*.deb
+          cp /var/cache/apt/archives/*.deb "$debs"/
+          du -sh "$debs"
 
       # ---- checks ----
       # Static gates, build, typecheck and the theme/coverage/budget gates. Whole on every run.
