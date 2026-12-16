@@ -380,6 +380,27 @@ for (const viewport of [PHONE, PHONE_430] as const) {
       expect(inert).toBe(true)
     })
 
+    test("a custom global action marked 'more' keeps a focused control its ring room, with More open", async () => {
+      const p = await openFixture(spec({ moreCustomAction: true }), viewport)
+      await p.waitFor(MORE)
+      await p.tap(MORE)
+      await p.settle()
+      const control = p.raw.locator(`${slot('shell-phone-actions')} button:has-text("Sync")`)
+      await control.focus()
+      const room = await control.evaluate((el) => {
+        const frame = el.parentElement?.getBoundingClientRect()
+        if (frame === undefined) return { left: 0, right: 0, top: 0, bottom: 0 }
+        const box = el.getBoundingClientRect()
+        return {
+          left: box.left - frame.left,
+          right: frame.right - box.right,
+          top: box.top - frame.top,
+          bottom: frame.bottom - box.bottom,
+        }
+      })
+      for (const side of Object.values(room)) expect(side).toBeGreaterThanOrEqual(2)
+    })
+
     test('a tap on a link in More navigates and closes it, the current route included', async () => {
       const p = await openFixture(spec(), viewport)
       const moreRail = slot('shell-phone-rail')
