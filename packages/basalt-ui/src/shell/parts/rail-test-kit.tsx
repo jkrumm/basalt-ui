@@ -37,13 +37,17 @@ export const section = (
 export const navOf = (...sections: CoreNavSection[]): CoreNavConfig => ({ sections })
 
 /** Renders `ui` as the root route's component under a memory router, and waits for it to mount. */
-export async function renderInRouter(ui: ReactElement, collapsed = false): Promise<RenderResult> {
+export async function renderInRouter(
+  ui: ReactElement,
+  collapsed = false,
+  entry = '/',
+): Promise<RenderResult> {
   const root = createRootRoute({
     component: () => <RailControlProvider value={control(collapsed)}>{ui}</RailControlProvider>,
   })
   const router = createRouter({
     routeTree: root,
-    history: createMemoryHistory({ initialEntries: ['/'] }),
+    history: createMemoryHistory({ initialEntries: [entry] }),
   })
   await router.load()
   return render(<RouterProvider router={router} />)
