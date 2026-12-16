@@ -32,8 +32,9 @@ function ActionRow({ action, close }: { action: GlobalAction; close: () => void 
   const format = useFormat()
   if (action.kind === 'custom') {
     return (
-      // Clipped to one row, with the focus ring's room around it, as in the header.
-      <div className="-my-1 box-content flex h-8 min-w-0 items-center overflow-hidden px-2.5 py-1">
+      // Clipped to one row, with the focus ring's room around it, as in the header: the 4 px vertical padding
+      // is the room, and the 40 px box is a 32 px row by its vertical margins.
+      <div className="-my-1 flex h-10 min-w-0 items-center overflow-hidden px-2.5 py-1">
         {action.render(BOX)}
       </div>
     )

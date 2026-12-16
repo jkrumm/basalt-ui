@@ -80,6 +80,21 @@ const MORE_ACTIONS: readonly GlobalAction[] = [
   },
 ]
 
+/** A `custom` action behind More: its render holds a focusable control, as an app's own widget does. */
+const MORE_CUSTOM: readonly GlobalAction[] = [
+  {
+    id: 'sync',
+    kind: 'custom',
+    label: 'Sync',
+    mobile: 'more',
+    render: () => (
+      <button type="button" className="h-8 rounded-ctrl bg-inset px-2.5 text-xs whitespace-nowrap">
+        Sync
+      </button>
+    ),
+  },
+]
+
 const slug = (label: string): string => label.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
 function toItem(spec: ItemSpec, icons: boolean): Record<string, unknown> {
@@ -171,6 +186,7 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
         badges={badges}
         {...(spec.search === true && { search: { onOpen: () => {} } })}
         {...(spec.moreActions === true && { globalActions: MORE_ACTIONS })}
+        {...(spec.moreCustomAction === true && { globalActions: MORE_CUSTOM })}
       >
         <ScrollportHandle />
         <Outlet />

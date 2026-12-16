@@ -541,6 +541,8 @@ export type FixtureSpec = {
   customAction?: true
   /** The shell-mobile scenario's two `mobile: 'more'` global actions: a button and a popover. */
   moreActions?: true
+  /** The shell-mobile scenario's one `custom` `mobile: 'more'` global action: a row behind More that holds a focusable control. */
+  moreCustomAction?: true
 }
 
 declare global {
