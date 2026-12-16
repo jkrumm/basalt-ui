@@ -537,6 +537,8 @@ export type FixtureSpec = {
    * any real page: production spends ~100px there before the page's own actions get a pixel.
    */
   globals?: number
+  /** One `custom` global action whose render holds a focusable control: the header clips it to its row. */
+  customAction?: true
   /** The shell-mobile scenario's two `mobile: 'more'` global actions: a button and a popover. */
   moreActions?: true
 }

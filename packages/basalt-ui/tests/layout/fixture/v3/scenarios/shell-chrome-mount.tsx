@@ -126,6 +126,20 @@ function globalActions(count: number): GlobalAction[] {
   }))
 }
 
+/** One `custom` action whose render holds a focusable control: the header clips it to its own row. */
+function customAction(): GlobalAction {
+  return {
+    kind: 'custom',
+    id: 'custom',
+    label: 'Sync',
+    render: () => (
+      <button type="button" className="h-8 rounded-ctrl bg-inset px-2.5 text-xs whitespace-nowrap">
+        Sync
+      </button>
+    ),
+  }
+}
+
 /**
  * Spike S6's cluster, in declaration order: one status `custom` (3 badges, long text at the expanded
  * size class and short below), job progress at priority 2 and two quick actions at priority 3.
@@ -322,6 +336,7 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
     badges,
     ...(spec.globals !== undefined && { globalActions: globalActions(spec.globals) }),
     ...(options.cluster === true && { globalActions: clusterActions() }),
+    ...(spec.customAction === true && { globalActions: [customAction()] }),
     ...(options.globalControls === true && { globalControls: HEADER_GLOBALS }),
     ...(settings !== undefined && { settings }),
     ...(spec.sidebar?.account === true && { account: ACCOUNT }),

@@ -231,12 +231,10 @@ function ActionBody({ action, box }: { action: GlobalAction; box: ShellBox }): R
   const format = useFormat()
   if (action.kind === 'custom') {
     return (
-      // Clipped to one control row, with the focus ring's room around it: the padding widens the clip
-      // and the matching negative margin keeps the footprint at the row's 32 px.
-      <div
-        data-slot="shell-action"
-        className="-m-1 box-content flex h-8 items-center overflow-hidden p-1"
-      >
+      // Clipped to one control row, with the focus ring's room around it: the 4 px padding is the
+      // room, and the 40 px box is a 32 px row by its vertical margins. No horizontal margin, so the
+      // footprint stays inside the item and the trail never scrolls sideways.
+      <div data-slot="shell-action" className="-my-1 flex h-10 items-center overflow-hidden p-1">
         {action.render(box)}
       </div>
     )
