@@ -27,34 +27,37 @@ describe('stacked-scales recipe', () => {
     expect(keys).toEqual(['backlog', 'ready'])
   })
 
-  test('every pane takes the one cursor group and the one gutter', () => {
-    render(<StackedScales rows={seedPoints()} />)
+  test('every pane takes the one cursor group and the one gutter', async () => {
+    const { container } = render(<StackedScales rows={seedPoints()} />)
+    const svgs = () => [...container.querySelectorAll('svg[role="img"]')]
+    const rest = svgs().map((s) => s.innerHTML)
+    await act(async () => {
+      chartCursor(GROUP).setState({
+        anchor: 'value' as const,
+        value: { x: new Date(Date.UTC(2026, 9, 10)) },
+        source: 'programmatic' as const,
+        pinned: false,
+      })
+      await new Promise((r) => setTimeout(r, 30))
+    })
+    svgs().forEach((s, i) => expect(s.innerHTML).not.toBe(rest[i]))
+    chartCursor(GROUP).setState(null)
     expect(GROUP).toBe('scales')
     expect(GUTTER).toBe(64)
-    const release = chartCursor(GROUP).subscribe(() => {})
-    const state = {
-      anchor: 'value' as const,
-      value: { x: new Date(Date.UTC(2026, 9, 10)) },
-      source: 'programmatic' as const,
-      pinned: false,
-    }
-    chartCursor(GROUP).setState(state)
-    expect(chartCursor(GROUP).getState()).toEqual(state)
-    chartCursor(GROUP).setState(null)
-    release()
   })
 
   test('the focus handle reaches every pane', async () => {
-    const { container } = render(<StackedScales rows={seedPoints()} />)
+    const rows = seedPoints()
+    const { container } = render(<StackedScales rows={rows} />)
     const stops = container.querySelectorAll('[tabindex="0"]')
     expect(stops).toHaveLength(3)
+    const rowOf = (text: string) => rows.findIndex((r) => text.includes(`backlog ${r.backlog},`))
     await press(stops[2]!, 'ArrowRight')
     const first = live(container)
-    expect(first).toContain('backlog')
     await press(stops[0]!, 'ArrowRight')
     const second = live(container)
-    expect(second).toContain('backlog')
-    expect(second).not.toBe(first)
+    expect(rowOf(first)).toBeGreaterThanOrEqual(0)
+    expect(rowOf(second)).toBe(rowOf(first) + 1)
   })
 
   test('the seed holds three magnitudes', () => {
