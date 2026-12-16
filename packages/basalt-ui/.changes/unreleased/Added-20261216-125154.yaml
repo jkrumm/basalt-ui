@@ -1,0 +1,5 @@
+kind: Added
+body: '`Treemap` chart kind: sized tiles, a colour per tile, two-level groups, focus, tooltip rows and arrow-key reach.'
+time: 2026-12-16T12:51:54.101922+01:00
+custom:
+    Issues: "7466"

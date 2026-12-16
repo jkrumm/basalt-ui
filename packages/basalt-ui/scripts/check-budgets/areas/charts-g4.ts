@@ -20,6 +20,7 @@ const THREE_KIND = [
 const HEATMAP = reExportNamed('charts/parts/heatmap', ['Heatmap'])
 const BAND_STRIP = reExportNamed('charts/parts/band-strip', ['BandStrip'])
 const INTERVAL_TRACK = reExportNamed('charts/parts/interval-track', ['IntervalTrack'])
+const TREEMAP = reExportNamed('charts/parts/treemap', ['Treemap'])
 
 /** Gzip bytes the kind adds to the three-kind fixture. */
 export async function marginal(kind: string): Promise<number> {
@@ -67,5 +68,13 @@ export const rows: readonly RowDef[] = [
     // drawing `chartLabels` pays once; the kind alone is about 4 KB. Above the 4.0 KB kind cap by amendment.
     ceiling: 9000,
     measure: () => marginal(INTERVAL_TRACK),
+  },
+  {
+    id: 'charts-treemap-marginal',
+    order: 27,
+    label: 'charts Treemap marginal (gzip B over Sparkline + Lines + Bars)',
+    // Seeded by plan row v3-bu-treemap: TODO measured.
+    ceiling: 20000,
+    measure: () => marginal(TREEMAP),
   },
 ]

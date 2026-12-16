@@ -27,7 +27,7 @@ import type { CartesianDefinition } from '../core/compile'
 import { GLYPH_MIN_PX, glyphOf, resolveNamedState } from './band-fold'
 import type { NamedChartState } from './band-fold'
 import { ABSENT_OPACITY, RAMP_LEVELS, RAMP_OPACITIES } from './heatmap-fill'
-import { flatInk, stateInk } from './heatmap-ink'
+import { flatInk, stateFill, stateInk } from './heatmap-ink'
 import { engineTooltip } from '../core/cursor'
 import { cardPortal } from '../core/portal'
 import { ChartEngine, idPrefixOf } from '../host'
@@ -36,7 +36,7 @@ import type { GlyphKey } from '../legend'
 import { useCoarsePointer } from '../../common/use-media-query'
 import { HEIGHT_MAX, HEIGHT_MIN } from '../box'
 import { ChartPlaceholder, resolveChartState } from '../state'
-import { AXIS_LINE, CHART_THEME, CV, CV_STATUS, DIMMED } from '../core/theme'
+import { AXIS_LINE, CHART_THEME, CV, DIMMED } from '../core/theme'
 import type { ChartName, SeriesColor } from '../contract'
 import type { FocusSource } from '../../core/focus-store'
 import { engineFocusHandler, hostFocusProps, useFocusHandle } from '../focus'
@@ -70,12 +70,6 @@ export type HeatmapState<K extends string = string> = Omit<
   key: K
   /** The flat fill, a `{ light, dark }` pair. Needed unless `tone` is set; `color` wins over `tone`. */
   color?: SeriesColor | undefined
-}
-
-/** The fill a state resolves to: its `color`, else its tone's status color, else neutral. */
-const fillOf = (s: HeatmapState | undefined): string => {
-  if (s?.color !== undefined) return cssColor(s.color)
-  return s?.tone === undefined ? CV.neutral : CV_STATUS[s.tone]
 }
 
 type HeatmapBase<T, K extends string> = {
@@ -208,7 +202,7 @@ function valueRows<K extends string>(
   pointColor: string | undefined,
   noData: string,
 ): ChartTooltipRow[] {
-  if (named) return [{ label, value: named.label, color: fillOf(named) }]
+  if (named) return [{ label, value: named.label, color: stateFill(named) }]
   if (c.value === null) return [{ label, value: noData }]
   return [{ label, value: formatValue(c.value), ...(pointColor && { color: pointColor }) }]
 }
@@ -483,7 +477,7 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
       const dimmed = focused !== null && !isHeld(c)
       if (c.state !== undefined) {
         const named = stateByKey.get(c.state)
-        return stateInk(fillOf(named), named?.fillOpacity ?? 1, dimmed)
+        return stateInk(stateFill(named), named?.fillOpacity ?? 1, dimmed)
       }
       if (c.value === null) return flatInk(CV.neutral, ABSENT_OPACITY, dimmed)
       return flatInk(color, levelOf(c.value), dimmed)
@@ -562,7 +556,7 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
         }
         const glyphs = [...stated].flatMap(([key, group]) => {
           const named = stateByKey.get(key)
-          const glyph = named && glyphOf({ ...named, color: fillOf(named) })
+          const glyph = named && glyphOf({ ...named, color: stateFill(named) })
           return glyph ? group.map((c) => ({ ...c, text: glyph, fill: labelFill(c) })) : []
         })
         // The focused cell's ring, drawn last of the fills so no neighbour paints over it. A pointer
@@ -579,7 +573,7 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
           ...[...stated].flatMap(([key, group]) => {
             const named = stateByKey.get(key)
             return cellMark(`state:${key}`, group, {
-              fill: fillOf(named),
+              fill: stateFill(named),
               ...(named?.fillOpacity !== undefined && { fillOpacity: named.fillOpacity }),
             })
           }),
@@ -678,10 +672,10 @@ export function Heatmap<T, K extends string = string>(props: HeatmapProps<T, K>)
         ? []
         : states.map((s) => ({
             ...s,
-            color: fillOf(s),
+            color: stateFill(s),
             mark: 'bar' as const,
-            glyph: glyphOf({ ...s, color: fillOf(s) }),
-            glyphInk: stateInk(fillOf(s), s.fillOpacity ?? 1, false),
+            glyph: glyphOf({ ...s, color: stateFill(s) }),
+            glyphInk: stateInk(stateFill(s), s.fillOpacity ?? 1, false),
             getValue: () => null,
           })),
     [states, getState],

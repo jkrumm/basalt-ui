@@ -456,7 +456,7 @@ export const Sessions = () => {
 
 Shipped kinds are that same composition, pre-wired: `Lines` (n series, `area`, `thresholds`, zones,
 reference lines, `y2`) and `Bars` (stacked, grouped or normalised, ± bars, overlay lines), plus `BandStrip`,
-`Heatmap`, `IntervalTrack` (rows of spans over time), `Waterfall` (signed steps on a running total),
+`Heatmap`, `Treemap` (tiles sized by a value), `IntervalTrack` (rows of spans over time), `Waterfall` (signed steps on a running total),
 `RangeNavigator` (a window over a long history) and `Sparkline`. The
 [`MIGRATING.md`](./MIGRATING.md) § 3.0.0 lists every removed or renamed chart export.
 
