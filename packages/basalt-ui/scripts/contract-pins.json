@@ -1,6 +1,6 @@
 {
   "packages/basalt-ui/scripts/export-surface/cards.json": "406126452b5711f927cf4fed250cd697c8ec8abe6de3842038bec2192f39eabc",
-  "packages/basalt-ui/scripts/export-surface/charts.json": "1f8c80558c6d1335d7726245d9e05451431398b0a18df6d0212ffc1d53ca9a32",
+  "packages/basalt-ui/scripts/export-surface/charts.json": "491451f3eb5138d26474ea87e19af106066c5e9e99260207e7c725c0e3fb4de8",
   "packages/basalt-ui/scripts/export-surface/content.json": "af9e5fc5145de0a53ea743b7d0e5e2a79a12e6935b5b0efedca9fa027fdcdc77",
   "packages/basalt-ui/scripts/export-surface/controls.json": "02163db94ddc498ca1ce24ac8b97be35c868fdddfdfa6a799c684221a0a9bcfe",
   "packages/basalt-ui/scripts/export-surface/data.json": "0c86dd2eee93c2dd4260f8c619011fa7f9085c1f3425fe5e8dec1e8e3829e75b",
