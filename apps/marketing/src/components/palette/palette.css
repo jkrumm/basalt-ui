@@ -145,12 +145,6 @@
   }
 }
 
-/* The owner's pick previews inside its card only, beside today's border, until the token change ships. */
-.pal-input[data-id="softer"] {
-  /* stylelint-disable-next-line property-disallowed-list -- design session 2026-12-15, lab route: the owner's input border pick, previewed in its card until the token change ships */
-  --basalt-input: color-mix(in srgb, var(--basalt-ink) 20%, transparent);
-}
-
 @container (width >= 48rem) {
   .pal-inputs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
