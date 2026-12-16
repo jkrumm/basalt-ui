@@ -1,0 +1,41 @@
+title: 'Imprint and privacy exist in German at /de/imprint and /de/privacy, with the same facts and sections as the English pages; the other languages keep linking the English legal pages'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+after:
+  - fold-seo-pages
+facts:
+  why: |-
+    The owner, 2026-12-16 (answers-round-1.md): he expects "the static pages, guides, glossary, comparisons and blog" of Free Planning Poker to be "fully SEO-optimised and well translated into the six languages". Today only the landing page has language routes (apps/site/src/pages/de/[...index].astro:7, lib/landing.ts:40-48) and the content collections are English (apps/site/src/content/{blog,docs,glossary,guides,pillar,vs}, 44 entries: blog 3, docs 16, glossary 12, guides 5, pillar 1, vs 7).
+
+    The brief for this track says to keep English and German at least for the legal pages. A German-language offer needs a German Impressum and Datenschutzerklaerung: § 5 DDG and § 18 Abs. 1 MStV address German readers, and Art. 12 GDPR asks for information in a form the reader understands. The other four languages link the English pages (this plan's call: law text in a language nobody on the project reads cannot be checked, and an unread translation of a privacy page is the larger risk). Today the English pages carry the German fragments inline (pages/imprint.astro:16 `<p lang="de">Angaben gemäß § 5 DDG und § 18 Abs. 1 MStV</p>`, :22 the `responsible` line from lib/owner.ts:19), the address fallback is English (owner.ts:16 `'Munich, Germany'`), and every figure the privacy page prints comes from lib/privacy-facts.ts (:11-24 `PrivacyFact`, e.g. `numberHold.words: 'three months'`), which privacy-facts.test.ts holds to constants of apps/api/src/core/holds.ts, so a German page needs German words per fact and the same test.
+
+    The v9 rules stay (docs/v9/UX.md:241, ARCHITECTURE.md:361, STRATEGY.md:30, owner 2026-11-21): a page exists in a language only when translated whole, a missing translation is a 404 and never English at a translated address, and a language goes live in production only after someone who speaks it has read it, so translations are drafts that only the beta host builds. Whether translated content publishes at launch is the owner's open point and is one flag per language (content.draft in apps/site/src/data/landing-languages.ts), not a row here.
+  what: |-
+    - apps/site/src/pages/de/imprint.astro and apps/site/src/pages/de/privacy.astro (new; models: pages/imprint.astro, 43 lines, and pages/privacy.astro, 297 lines).
+    - apps/site/src/lib/privacy-facts.ts: :11-24 `PrivacyFact` and each fact (:29 on); apps/site/src/lib/privacy-facts.test.ts (:26 on).
+    - apps/site/src/lib/owner.ts: :12-23 `imprintBlock`; apps/site/src/lib/owner.test.ts.
+    - apps/site/test/legal.site.test.ts: :100-153 (the /privacy tests; the footer test at :155 was made prefix-aware by fold-seo-pages).
+    That is 7 files.
+  change: |-
+    1. privacy-facts.ts: `PrivacyFact` gets a required `de: string`, the German words for the figure (`three months` becomes `drei Monate`, `13 months` becomes `13 Monate`, and so on for every fact in the file); the English `words` stay. privacy-facts.test.ts: every fact has a non-empty `de` that differs from `words` unless it is a number or a proper name.
+    2. owner.ts: `imprintBlock(address, email, locale = 'en')`; for 'de' the fallback line is `'München, Deutschland'` and `responsible` is the same German sentence as today. owner.test.ts covers both.
+    3. `pages/de/imprint.astro`: the same sections as the English page (operated by, contact, privacy, licence with `id="license"`, donations) in German, headed `Impressum`, opened by `Angaben gemäß § 5 DDG und § 18 Abs. 1 MStV`, the owner block from `imprintBlock(…, 'de')` with the same `FPP_SITE_OWNER` stand-in as the English page, links `/de/contact` and `/de/privacy` through `localizedHref`, the licence and donation paragraphs translated faithfully (the donation paragraph names BGB and the Consumer Rights Directive (2011/83/EU) as the English one does). `<Base locale="de" …>` with a German title and description.
+    4. `pages/de/privacy.astro`: every section, list and table of the English page in the same order and with the same `id` attributes, in German; every figure is `privacyFacts.<name>.de`; technical names stay exact (`/api/u`, `/room/:slug`, `fpp:v9:`, `basalt:scheme`, `umami.disabled`); the legal basis reads `Art. 6 Abs. 1 lit. f DSGVO`; it says `wir setzen kein Cookie` and never `anonym`, `keine personenbezogenen Daten`, `DSGVO-konform` or `keine Cookies` (docs/v9/research/r30-imprint-privacy-2026.md section 6, the English page's ban at legal.site.test.ts:128); 'Last updated' is the English page's day written as a German date.
+    5. legal.site.test.ts: for `de/privacy.html` and `de/imprint.html` (`fixture-production` and `beta`): the ids of the page equal the ids of the English page (`idsOf` from test/output.ts); every `privacyFacts.<name>.de` appears in the visible text; the technical names and `Art. 6 Abs. 1 lit. f DSGVO` appear; none of the banned German words appears; the imprint prints the owner block of the stand-in owner (test/fixtures/owner.json) and `§ 5 DDG`; both pages link `/de/contact` and the privacy page `/de/imprint`; no `lang="en"` island except code and names. In `production` neither page exists while German content is a draft.
+    6. Commit with the trailer "Changelog: none" (scripts/check-fragment.sh:35 reads it): nothing is user-visible while every language's content is a draft.
+  acceptance: |-
+    - `bun test apps/site/src/lib/privacy-facts.test.ts apps/site/src/lib/owner.test.ts` passes.
+    - `make site` passes (legal.site.test.ts with the German cases; all other site tests unedited).
+    - `test -f apps/site/dist/fixture-production/de/privacy.html && test -f apps/site/dist/beta/de/imprint.html && test ! -e apps/site/dist/production/de/privacy.html` exits 0.
+    - `rg -c 'wir setzen kein Cookie' apps/site/dist/beta/de/privacy.html` prints 1 or more.
+    - The English pages are unchanged: `diff -rq` of `apps/site/dist/production` against a copy taken on master prints nothing.
+    - `make check-fast` passes.
+  decided: |-
+    Imprint and privacy are translated into German only; es, fr, pt-br and zh keep linking the English pages (`localizedHref` does it by itself): this plan's, from the brief's rule "keep English and German at least" and because German law text is the one the owner can read and answer for.
+    The German pages stay a draft with the language and go live when the owner flips `content.draft` for German, the point where he has read them: owner 2026-11-21 (a language goes live when a speaker read it).
+    The German pages carry no new claim: every fact is the English fact's, with `de` words checked by the same constants test: this plan's.
+  not: |-
+    Spanish, French, Portuguese and Chinese legal pages: not planned (the owner may add them as rows). The About, Contact and Self-hosting words: fold-seo-pages. Content rows: fold-seo-de and the others.

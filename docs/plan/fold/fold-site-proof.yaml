@@ -1,0 +1,42 @@
+title: 'CI warns when a component picture on basalt-ui.com is older than its source route, and a release refuses until the stale pictures are retaken with one command'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+facts:
+  why: |-
+    The owner, 2026-12-16: asked whether the component pictures update automatically, for example with the end-to-end tests; "depends on whether something changes, or we do it now and then". They do not. apps/marketing/scripts/proof.ts retakes pictures by hand (`--only <id>`, :8; the whole set otherwise), and `--check` (:10, :149-154) compares counts, the licence, the release, the file list and the two lint snippets only: `problems()` (:89-123) never asks whether a picture's page changed. A route can change and its picture on /components and the home page stays old for months. The picture list is `SHOTS` in scripts/proof/pictures.ts:36-125: eleven playground routes (:38-96) and three other repos' harnesses (`fpp-room` :98-112, `console` :113-118, `obsidian` :119-124). proof.json records the other repos' commit as `source` per picture (b8775842, 46cf32059, 225e823) and nothing for the eleven playground pictures.
+  what: |-
+    apps/marketing/scripts/proof.ts (:8-11 the usage comment, :89 `problems()`, :133 `mergePictures`, :148-180 `main()`)
+    apps/marketing/scripts/proof/pictures.ts (:25-34 `type Shot`, :36-125 `SHOTS`, :138-146 `type Picture`, :242-243 where `capturePictures` builds a `Picture`)
+    apps/marketing/scripts/proof/stale.ts (new: the hash and the other-repo check)
+    apps/marketing/scripts/proof.test.ts (three new tests after :99)
+    apps/marketing/src/data/proof.json (the eleven playground pictures gain `"watch": "<12 hex>"` once, by `--rehash`)
+    .github/workflows/ci.yml (:306-312 the "Site head and events" step; one step after it)
+    scripts/release.sh (:144 `notes_ready` and :216 its call; one function and one call after them)
+    apps/marketing/AGENTS.md (:31-36 the proof commands)
+  change: |-
+    1. pictures.ts: add `watch: readonly string[]` to `Shot`: repo-relative files or folders of the repo the source lives in. Playground shots: the route file (`dashboard` apps/playground/src/routes/kit/dashboard.tsx; `overview`, `overview-violet`, `overview-orange` apps/playground/src/routes/index.tsx and for the two accent ones also apps/playground/src/accents.css; `table` and `board` apps/playground/src/routes/ref/parts.tsx; `charts` apps/playground/src/routes/charts.tsx; `chat` apps/playground/src/routes/ref/assistant.tsx; `phone-list` apps/playground/src/routes/ref/mail.tsx; `form` apps/playground/src/routes/kit/forms/whole.tsx; `forms` apps/playground/src/routes/ref/settings.tsx), each with the two token files packages/basalt-ui/src/css/tokens.css and apps/playground/src/basalt.tokens.css. `fpp-room`: apps/room/src and apps/room/test/ui. `console`: apps/console/src. `obsidian`: apps/demo/src and packages. Add `watch?: string` to `Picture`: for a playground picture the SHA-256 of its watched files (path, a NUL byte and contents, in watch order), first 12 hex characters; `capturePictures` writes it at :243.
+    2. stale.ts: `watchHash(root, paths)` (the hash above) and `stale(proof, repos)` returning `{ id: string; why: string }[]`: a playground picture is stale when its recorded `watch` differs from `watchHash` of this checkout (a picture with no `watch` is stale); a picture with a `source` is stale when `git -C <repo> diff --quiet <source> origin/master -- <watch paths>` exits 1 in the checkout under `PROOF_SOURCE_ROOT` (`sourceRoot()` in sources.ts); a repo that is not there is skipped and named once ("skipped: free-planning-poker is not under <root>"). It never fetches.
+    3. proof.ts: `--check` keeps its exit code from `problems()`, then prints one line per stale picture, `warning: <id>: <why>`, and, when `process.env.GITHUB_ACTIONS === "true"`, also `::warning title=Stale proof picture::<id>: <why>`. `--check --strict` exits 1 when any picture is stale. New `--stale`: build once (`buildFor`), retake exactly the stale pictures as `--only` does, merge them with `mergePictures` and save; exit 0 when nothing is stale. New `--rehash`: write `watch` for every playground picture from today's files without retaking anything, and say so. Update the usage comment (:7-11) and the error usage line (:162).
+    4. Run `bun apps/marketing/scripts/proof.ts --rehash` once and commit proof.json with only the `watch` fields added (today's pictures are taken as current on 2026-12-16).
+    5. proof.test.ts: add (a) "a picture whose watched file changed is stale": a temp copy of the proof with one `watch` changed makes `stale()` return that id and no other; (b) "an unchanged proof is fresh": `stale()` on the committed proof with the playground checkout returns no playground picture; (c) "every watched path exists": each `watch` path of a playground shot exists in this repo, and each path of another repo's shot exists there when the checkout is present (`test.skipIf` when it is not).
+    6. ci.yml: after "Site head and events" add a step "Stale proof pictures (warning only)", `if: matrix.kind == 'site'`, run `bun apps/marketing/scripts/proof.ts --check` (it never fails on staleness).
+    7. release.sh: next to `notes_ready` add `pictures_fresh()` that runs `bun apps/marketing/scripts/proof.ts --check --strict` and, on failure, prints "the proof pictures are stale (lines above): run bun apps/marketing/scripts/proof.ts --stale, commit the result and release again."; call it after the `notes_ready` line as `pictures_fresh || die "proof pictures are stale (reason above)."` in the style of the lines above it.
+    8. AGENTS.md (apps/marketing): add `bun scripts/proof.ts --stale   # retake only the pictures whose source changed` and `--check --strict` to the command list, and two sentences: a picture is stale when its route's files (or the other repo's app folder since the recorded commit) changed; CI warns on every pull request and the release refuses until it is retaken.
+  acceptance: |-
+    - `bun test apps/marketing/scripts/proof.test.ts` exits 0 with the three new tests.
+    - Intent check, on a clean tree: `bun apps/marketing/scripts/proof.ts --check; echo rc=$?` prints no line starting with "warning:" and rc=0. Then `echo "// x" >> apps/playground/src/routes/charts.tsx`: `bun apps/marketing/scripts/proof.ts --check` prints a line starting "warning: charts" and exits 0, `bun apps/marketing/scripts/proof.ts --check --strict` exits 1. Then `git checkout apps/playground/src/routes/charts.tsx` (the lead must leave no trace of this probe).
+    - `rg -n "pictures_fresh" scripts/release.sh` prints two lines (the function and its call), and `bun test scripts/release.test.ts` exits 0.
+    - `rg -n "proof.ts --check" .github/workflows/ci.yml` prints one line.
+    - `git diff origin/master -- apps/marketing/src/data/proof.json` shows only added `"watch"` lines (eleven).
+    - `make check-fast` passes.
+  decided: |-
+    Pictures are not retaken in CI: the hosted runner has neither the Playwright shell nor the checkouts of free-planning-poker, software-factory and basalt-ui-obsidian, and a retake pushed by CI would put unreviewed images on master: this plan's.
+    "Depends on whether something changes, or we do it now and then" is settled as: a change flags the picture (warning on every pull request), and the release is the "now and then" point, because it refuses until the flagged pictures are retaken: the owner's words of 2026-12-16, mechanism this plan's.
+    A route's staleness is the content of its route file and the two token files, not the fixtures it imports; a fixture change is retaken with `--only <id>`: this plan's (a wider watch list flags every picture on any component change).
+    The eleven playground pictures are taken as current on 2026-12-16 when the hashes are first written: this plan's.
+    Another repo's picture is stale when its app folder changed on origin/master since the recorded commit, read from the local clone without fetching: this plan's.
+  not: |-
+    Retaking every picture now: not planned; `--stale` does it when something changed. New pictures or new shots: fold-site-sharpen uses only the existing ids. A scheduled retake job: not planned; the release refusal is the gate.

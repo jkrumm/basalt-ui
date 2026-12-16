@@ -1,0 +1,42 @@
+title: 'A page in German carries German words in its header, footer, breadcrumbs and title, and its links go to the German page where one exists and to the English page where not'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+after:
+  - fold-seo-routes
+facts:
+  why: |-
+    The owner, 2026-12-16 (answers-round-1.md): he expects "the static pages, guides, glossary, comparisons and blog" of Free Planning Poker to be "fully SEO-optimised and well translated into the six languages". Today only the landing page has language routes (apps/site/src/pages/de/[...index].astro:7, lib/landing.ts:40-48) and the content collections are English (apps/site/src/content/{blog,docs,glossary,guides,pillar,vs}, 44 entries: blog 3, docs 16, glossary 12, guides 5, pillar 1, vs 7).
+
+    Every page is wrapped by apps/site/src/layouts/base.astro, which today takes English words for everything except the landing page: `:39` `locale?: LandingLocale` is passed by the landing page only, `:46` `const pageTitle = title ? strings.titlePrefix + title : chrome.homeTitle`, `:56` the breadcrumbs read English names (lib/breadcrumbs.ts:16 `strings.breadcrumbHome`, :18 `strings.sectionNames`), `:62` `shownSections()`, `:65-66` `headerLinks` and `footerGroups` keep the English hrefs of chrome.ts (`/guide`, `/about`). The landing translations already carry the chrome words (strings.landing.de.ts:9-91, type ChromeStrings at strings.en.ts:128-148); what a translated article page lacks is the rest: titlePrefix, questionsHeading, updatedLabel, byline, onThisPage, breadcrumbHome, sectionNames, relatedTerms, inTheGuide, moreGuides, pillarGuide, article, docs, vs (strings.en.ts:5-11, 20-30, 31-55, 88-123).
+
+    German is written here, as the reference the other four languages copy and the one the tests of the next rows render. Es, fr, pt-br and zh add their own file in their language row; `strings.frame.ts` finds a file by name, so no registry is edited by five rows at once.
+  what: |-
+    - apps/site/src/strings.frame.ts (new), apps/site/src/strings.frame.de.ts (new), apps/site/src/strings.frame.test.ts (new).
+    - apps/site/src/lib/chrome.ts: :16-29 headerLinks, :32-64 footerGroups; apps/site/src/lib/chrome.test.ts.
+    - apps/site/src/lib/breadcrumbs.ts: :12-29; apps/site/src/lib/breadcrumbs.test.ts.
+    - apps/site/src/layouts/base.astro: :39, :44-46, :56, :62, :64-66.
+    That is 9 files.
+  change: |-
+    1. strings.en.ts is not edited (fold-fpp-docs edits its `docs` block); the three English additions live in strings.frame.ts (step 2).
+    2. strings.frame.ts: `export type ArticleWords` is `Words<Pick<typeof strings, 'titlePrefix' | 'questionsHeading' | 'updatedLabel' | 'byline' | 'onThisPage' | 'breadcrumbHome' | 'sectionNames' | 'relatedTerms' | 'inTheGuide' | 'moreGuides' | 'pillarGuide' | 'article' | 'vs'> & { docs: Omit<(typeof strings)['docs'], 'indexTitle' | 'indexDescription'> }> & Words<Extras>` where `Extras` is `{ languages: string; glossaryIndex: { title: string; description: string }; feed: { title: string; description: string } }` (Words is strings.words.ts; `docs` omits the two index keys because fold-fpp-docs deletes them from strings.en.ts); `export type FrameWords = ChromeStrings & ArticleWords`; `export const extras: Extras` holds the English text: `languages: 'Languages'`, `glossaryIndex` (title and description as now in pages/[section]/[...slug].astro:25-29) and `feed` (pages/blog/[feed].xml.ts:15-16); `export function frameWords(locale)` returns `{ ...strings, ...extras }` for 'en' (the same words, so English output cannot change) and for any other locale `{ ...landingStrings[locale].chrome, ...article }` where `article` is the named export of `./strings.frame.<locale>.ts` loaded by `import.meta.glob('./strings.frame.*.ts', { eager: true })`; it throws `no frame words for <locale>` when the file is absent. `import.meta.glob` does not exist under bun, so only .astro files and lib files without a bun test import this file: `chrome.ts` and `breadcrumbs.ts` take the words as a parameter.
+    3. strings.frame.de.ts: `export const article: ArticleWords` with every key in German: du-form, the terms of docs/v9/glossary-i18n.md, the style of strings.landing.de.ts. `titlePrefix` stays `'Free Planning Poker - '` (the brand), `vs.ourName` stays 'Free Planning Poker', `breadcrumbHome` is 'Startseite', `article.draft` is 'Entwurf', `languages` is 'Sprachen'.
+    4. strings.frame.test.ts: for every `src/strings.frame.<locale>.ts` found with `readdirSync` and loaded with `await import`: its key set equals English's (deep), no string is empty, `titlePrefix` equals English's, and no string of more than three words equals the English one (the check of i18n.site.test.ts:160-176 for the landing).
+    5. chrome.ts: `headerLinks(visible, path, words, locale = 'en', target = 'production')` and `footerGroups(visible, donation, words, locale = 'en', target = 'production')` send every internal page href (the entries of `pages`, `blog` and `vs`) through `localizedHref(locale, href, target)`; `start`, the repository, releases and the donation link stay as they are; `isCurrent` compares the localized href with `path`. English calls without the new arguments return exactly what they return now.
+    6. breadcrumbs.ts: `breadcrumbs(pathname, pageName, words = strings, locale = 'en')` removes the locale prefix before it looks for the section, uses `words.breadcrumbHome` and `words.sectionNames`, and gives each crumb `localePath(locale, …)` (Home links to `/de`).
+    7. base.astro: `locale` defaults to `localeOfPath(Astro.url.pathname)`; `chrome` defaults to `frameWords(locale)`; the title prefix is `frameWords(locale).titlePrefix` (only evaluated when `title` is set, so the five landing translations without a frame file still build); `breadcrumbs(...)`, `shownSections(locale)`, `headerLinks(...)` and `footerGroups(...)` get `frameWords(locale)` (landing pages keep passing their own `chrome`), `locale` and `target`; the RSS link is `localePath(locale, '/blog/rss.xml')` and appears when `visible.blog` for that locale; `alternates` stays `alternatesOf(canonicalPath(Astro.url.pathname))` (fold-seo-routes made it work for every page); the brand link `href` stays `language.path`.
+    8. Tests: chrome.test.ts adds a German case with an index where `/de/about` exists and `/de/privacy` does not (footer 'about' href `/de/about`, 'privacy' href `/privacy`, start `/room/new`); breadcrumbs.test.ts adds `'/de/guides/decks'` with the German words: trail 'Startseite' (`/de`), 'Leitfäden' (`/de/guides`), the page (`/de/guides/decks`).
+    9. Commit with the trailer "Changelog: none" (scripts/check-fragment.sh:35 reads it): nothing is user-visible while every language's content is a draft.
+  acceptance: |-
+    - `bun test apps/site/src/strings.frame.test.ts apps/site/src/lib/chrome.test.ts apps/site/src/lib/breadcrumbs.test.ts` passes.
+    - `make check-fast` passes.
+    - English and landing output are unchanged: `make site` on master, `cp -R apps/site/dist /tmp/fpp-words-before`, change, `make site` (all existing site tests pass unedited), `diff -rq /tmp/fpp-words-before apps/site/dist` prints nothing.
+  decided: |-
+    The words that differ per language live in `strings.frame.<locale>.ts`, found by file name: this plan's, so the language rows add a file and edit no shared registry.
+    German is the reference translation of the frame because the owner reads it and the tests of the next rows render it: this plan's.
+    A link to a page that has no translation goes to the English page (`localizedHref`), on the header, the footer and the related lists alike: this plan's.
+    Chinese keeps basalt-ui's code-copy labels in English (`markdown.copyLabel` is set once in astro.config.ts:56 for the whole site): this plan's, not worth a per-language build.
+  not: |-
+    The article components, the language list on an article and Article's inLanguage: fold-seo-frame. Routes of translated pages: fold-seo-guides and fold-seo-posts. Words of es, fr, pt-br and zh: their language rows. The static pages' words: fold-seo-pages.

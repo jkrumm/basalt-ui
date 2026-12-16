@@ -1,0 +1,44 @@
+title: 'Every indexable page in every language is checked at build time: title and description length, canonical, JSON-LD per page kind, reciprocal hreflang with x-default, sitemap alternates and lastmod'
+kind: chore
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+after:
+  - fold-seo-docs
+  - fold-seo-legal
+facts:
+  why: |-
+    The owner, 2026-12-16 (answers-round-1.md): he expects "the static pages, guides, glossary, comparisons and blog" of Free Planning Poker to be "fully SEO-optimised and well translated into the six languages". Today only the landing page has language routes (apps/site/src/pages/de/[...index].astro:7, lib/landing.ts:40-48) and the content collections are English (apps/site/src/content/{blog,docs,glossary,guides,pillar,vs}, 44 entries: blog 3, docs 16, glossary 12, guides 5, pillar 1, vs 7).
+
+    The v9 rules stay (docs/v9/UX.md:241, ARCHITECTURE.md:361, STRATEGY.md:30, owner 2026-11-21): a page exists in a language only when translated whole, a missing translation is a 404 and never English at a translated address, and a language goes live in production only after someone who speaks it has read it, so translations are drafts that only the beta host builds. Whether translated content publishes at launch is the owner's open point and is one flag per language (content.draft in apps/site/src/data/landing-languages.ts), not a row here.
+
+    docs/v9/research/r29-site-seo-2026.md section 15 is the checklist; today its items are spread over single-language tests (head.site.test.ts:9-49, schema.site.test.ts:19-137, sitemap.site.test.ts:15-39, i18n.site.test.ts:62-131 for the landing only) and two of them name English pages by pattern: schema.site.test.ts:17 and links.site.test.ts:21 `const entryPage = /^(?:guides|glossary|vs|blog|docs)\/[^/]+\.html$/` would skip every `de/guides/x.html`, so a translated article would pass without being checked. Facts measured on the English site on 2026-12-16: the longest `<title>` is 90 characters (an entry title of 68 plus the 22-character prefix `Free Planning Poker - `), descriptions run from 57 to 167 characters. Google shows about 60 title and 155 description characters; the English pages are not changed by this plan, so the limits below pin today's maxima and a tighter English title is a later content call.
+  what: |-
+    - apps/site/test/seo.ts (new: pure functions) and apps/site/test/seo.test.ts (new: each rule against planted bad HTML).
+    - apps/site/test/seo-audit.site.test.ts (new: reads every build).
+    - apps/site/scripts/translation-status.ts and apps/site/scripts/translation-status.test.ts (new).
+    - apps/site/test/schema.site.test.ts: :17 `entryPage`, :29-53 the expected types per page kind. apps/site/test/links.site.test.ts: :21 `entryPage`, :23-45 the orphan test.
+    - apps/site/AGENTS.md: the Languages bullet (:22), the draft rule (:12), Strings (:26), Articles (:31), Blog (:33). docs/v9/UX.md:241 and docs/v9/ARCHITECTURE.md:361 (the sentences "Guides, documentation and the blog launch in English" and "At launch that is the landing page").
+    That is 11 files.
+  change: |-
+    1. seo.ts: `titleProblems`, `descriptionProblems`, `canonicalProblems`, `hreflangProblems`, `jsonLdProblems`, `sitemapProblems` each take parsed page facts and return a list of strings (empty is a pass). Limits, counted in units where a CJK character counts 2: `<title>` at most 90 and at least 10; `meta description` from 50 to 170; `og:title` and `og:description` equal to them; `<html lang>` equal to the language tag of the page's prefix (en, de, es, fr, zh-Hans, pt-BR); canonical equals `https://free-planning-poker.com` plus the page's own path (file `index.html` is `/`, `de.html` is `/de`, `de/guides/x.html` is `/de/guides/x`), never another language's; `og:locale` equals `ogLocale` of the language, and `og:locale:alternate` lists exactly the other hreflang locales; hreflang: either none, or a set that contains the page itself, an `x-default` equal to the English page, only tags of `LANDING_LANGUAGES`, and every listed address is a page of the same build whose own set is identical (reciprocity); JSON-LD per page kind after removing the language prefix: every page `Organization` and `WebSite` once; `/` also `SoftwareApplication`; `/guide`, `/guides/*`, `/blog/*`, `/docs/*`, `/vs/*`, `/glossary/*` and `/analytics` `Article` once, with `inLanguage` equal to the tag on every translated one and `dateModified` not before `datePublished`; `/glossary/*` also `DefinedTerm`; `/glossary` `DefinedTermSet`; `/about` `ProfilePage`; every indexable page except the landing pages `BreadcrumbList` whose names equal the visible breadcrumb; no `FAQPage` whose questions are not printed on the page; `noindex` pages carry no `hreflang` and no `BreadcrumbList`.
+    2. seo-audit.site.test.ts: for each of the four builds (`allOutputs` of test/output.ts) and every `.html` file, apply those rules; and for `sitemap-0.xml`: every `<loc>` is an indexable page of that build and every indexable page's canonical is a `<loc>` (the 404 page, `docs/search`, `lab/*` and pages with `noindex` excepted); the `xhtml:link` set of each url equals the page's hreflang set; `<lastmod>` of an entry page equals the day of its frontmatter `updated` (else `published`) and never the day of the build; no url has a language prefix in a build where that language's content is a draft.
+    3. schema.site.test.ts and links.site.test.ts: `entryPage` becomes `/^(?:(?:de|es|fr|zh|pt-br)\/)?(?:guides|glossary|vs|blog|docs)\/[^/]+\.html$/` and the 'index', 'guide' and 'about' names accept a language prefix; the orphan test runs per language (a page must be linked from another page of its own language and link its own language's guide when that exists).
+    4. translation-status.ts: `bun apps/site/scripts/translation-status.ts` prints one line per language, `<locale>: <n> of <total>`, counting the English entries (the five content folders plus the pillar) that have a file under `<collection>/<locale>/`; `--complete <locale>` exits 1 and lists the missing entries when `n` is below `total`, and also runs `driftProblems` (fold-seo-routes) over every pair and exits 1 on any. Its test uses a temp directory.
+    5. AGENTS.md and the two v9 documents describe what exists: the layout `content/<collection>/<locale>/<slug>.md`, the two switches per language, the words files, the routes, the audit, and that guides, glossary, comparisons, blog and docs are translated into the five languages as drafts (UX.md:241 and ARCHITECTURE.md:361 name the owner's 2026-12-16 expectation and the open point: whether translated content is published at launch). Keep apps/site/AGENTS.md's other text.
+    6. Commit with the trailer "Changelog: none" (scripts/check-fragment.sh:35 reads it): nothing is user-visible while every language's content is a draft.
+  acceptance: |-
+    - `bun test apps/site/test/seo.test.ts apps/site/scripts/translation-status.test.ts` passes; each rule has a planted-fault case that fails without the rule.
+    - `make site` passes with the audit over all four builds and the German fixture pages, with no existing English page failing the limits (if one does, the limit above was copied wrong: the limits are the English maxima).
+    - `bun apps/site/scripts/translation-status.ts` exits 0 and prints five lines starting `de: `, `es: `, `fr: `, `zh: ` and `pt-br: `, each `0 of 44` while no language row has landed (44 English entries on 2026-12-16).
+    - `rg -n 'launch in English|At launch that is the landing page' docs/v9/UX.md docs/v9/ARCHITECTURE.md` prints nothing.
+    - `make check-fast` passes.
+  decided: |-
+    Limits: `<title>` 10 to 90 and description 50 to 170, CJK counting 2: this plan's, the maxima of the English site on 2026-12-16; Google may rewrite a title over 60.
+    Reciprocal hreflang, self canonical, x-default on the English page, no `es-419`, `zh-Hans` and `pt-BR` as tags: r29 sections 3 and 15 (checks 3 to 5, 13).
+    `lastmod` is the content day, not the build day: r29 sections 1 and 2.
+    The audit runs in `make site`, not `make check-fast`, because it reads the builds: this plan's.
+    The language rows come after this row so each runs the audit on its own translation: this plan's.
+  not: |-
+    Content: the language rows. English title shortening: a later content call. Core Web Vitals and Lighthouse (`make lab-site`): unchanged, not language specific. IndexNow and robots: unchanged (indexnow.ts reads the sitemap and so sends the new addresses when a language is published).

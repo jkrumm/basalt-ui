@@ -1,0 +1,48 @@
+title: 'One guard fails any page whose layout jumps, flickers or opens a menu upward on hover or open, run on every tour and reference page, not only /kit/dashboard and /charts'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+prio: 40
+after: [fold-part-figure, fold-part-table]
+facts:
+  why: |-
+    The owner took the Beyond item 3 on 2026-12-16 (answers-round-1.md: "Beyond: take every"): a generic motion-stability guard, because every jump he found came from a person: round 2 saw the Display menu open upward and the page jump and the votes view flicker on hover (design-round2.md:12-14), round 3 a jumpy button-group border (Issues 7286, 7308), and owner calibration 2 saw still frames miss a loop.
+    The hover guard that exists sweeps chart plots only: packages/basalt-ui/tests/quality/matrix/hover-shift.ts (head comment :1-18: a plot that moved, a tooltip that flipped sides, a chip over a tick label, a card whose text changed outside the readout). It runs in matrix.test.ts:199-257 on every route at two widths in the nightly whole run, but a pull request runs only the eight hover cells of core.ts:111-120, and none of them opens a menu. The cards and tables that open things are guarded one part at a time (tests/layout/popup-fit.layout.test.ts, table-display.layout.test.ts:122-146 for the Display menu).
+    docs/validation.md:155-160 says the core has 51 cells; core.ts has 45 (CORE_CAP 60).
+  what: |-
+    packages/basalt-ui/tests/quality/matrix/steady.ts (new)
+    packages/basalt-ui/tests/quality/matrix/steady.test.ts (new: unit tests of its pure comparators, no browser)
+    packages/basalt-ui/tests/quality/matrix/matrix.test.ts (the hover describe :199-257 calls hoverFindings at :225 and checks KNOWN_SHIFTS at :241; the stale-entry describe "known findings" :259-276)
+    packages/basalt-ui/tests/quality/matrix/core.ts (the hover cells :111-120; CORE has 45 cells of CORE_CAP 60)
+    packages/basalt-ui/tests/quality/matrix/core.test.ts (:6-10 holds the core to the cap, :12-24 each cell names a page)
+    docs/validation.md (:155-160, the two matrices; its own `docs:` commit)
+    No changie fragment: a `test:` commit under tests/ ships nothing an app can notice.
+  change: |-
+    1. steady.ts exports `steadyFindings(page): Promise<SteadyFinding[]>` with `SteadyFinding = { kind: 'hover' | 'open' | 'flicker'; text: string }`, and `KNOWN_STEADY: Readonly<Record<string, string>>` keyed `<route> <width>` like KNOWN_SHIFTS in hover-shift.ts:20-25, each value naming its follow-up signal's title. Its checks, all run in the page after load and one settle of two animation frames:
+       a. Layout reading: for every in-flow element of the page's main region that has a `data-slot` and is not inside a popup (`[data-side]`, `[role="menu"]`, `[role="dialog"]`, `.ts-chart-tooltip`) read its rounded top, left, width and height (0.5 px grid). Compare two readings with `layoutDrift(before, after)`: the first element whose box differs by more than 0.5 px, named by tag, data-slot and the two boxes.
+       b. Hover: take up to 12 interactive targets in document order (`a[href]`, `button`, `[role="row"]`, `[data-slot$="card"]`, `[role="tab"]`) that are at least 24 x 24 and in the viewport; for each, move the pointer onto its center, wait two frames, read the layout and compare with the resting reading (finding kind hover: "<target> moved <element>"); then sample the target's box over five consecutive animation frames and report a flicker if its width or height changes by more than 0.5 px between any two frames (kind flicker); then move the pointer to the page's corner and require the layout to return to the resting reading.
+       c. Open: take up to 6 triggers (`[aria-haspopup]`, `[aria-expanded="false"]` that are buttons, not inside a popup); for each: click, wait 250 ms and two frames, read the layout and compare (kind open: the page jumped); read the popup's `data-side` and report "opens upward with room below" when it is "top" while the viewport has at least popup height + 8 px below the trigger; press Escape, wait two frames and require the layout to return to the resting reading (kind flicker). A trigger that navigates (the URL changed) is skipped.
+       The scroll position must not change in b or c: report it as a jump.
+    2. steady.test.ts: unit tests for layoutDrift (equal, moved by 0.4 px, moved by 0.6 px, an element added, removed) and for the `opensUpward(triggerBox, popupBox, side, viewportHeight)` predicate, both exported from steady.ts as pure functions.
+    3. matrix.test.ts: in the hover describe, after `hoverFindings(page)`, call `steadyFindings(page)`; expect none for the cell unless `KNOWN_STEADY["<route> <width>"]` exists, and when it exists expect at least one (the guard fails when a known entry passes, as KNOWN_SHIFTS does at :241-251). In the full-run "known findings" describe add the same stale check for KNOWN_STEADY next to the chip-waiver test at :267. Trial pages (TRIAL_PAGES) are checked like any page.
+    4. First run: run the guard over every route, `BASALT_MATRIX=whole BASALT_MATRIX_ROUTES=<each> bun test packages/basalt-ui/tests/quality/matrix/matrix.test.ts` as `make quality-matrix` does (read its Makefile target), list the failing pages, and for each distinct finding raise one signal with `factory signal file --from agent:basalt-ui --title "<route>: <finding>" --text @<facts file>` (repro: route, width, the finding text; a lead cannot file an Issue), then add its KNOWN_STEADY entry naming the signal's title. Do not fix the pages in this row. Cap: if more than 12 distinct findings appear, keep only the first 12 by route order as entries and raise a signal with `factory signal file` for the rest instead of widening the row.
+    5. core.ts: two more hover cells, `hover('desktop', '/table', 'the Display and view menus open below the trigger and move nothing')` and `hover('desktop', '/kit/overlays', 'dialog, sheet, popover and menu open without a jump')`, so a pull request exercises the open check where menus are (47 of 60 cells). Keep the hover guard's existing eight cells.
+    6. docs/validation.md :155-160: say the hover cell also runs the steady guard (hover, open, flicker), name KNOWN_STEADY, and correct the core count to the real number after step 5 (47).
+  acceptance: |-
+    `bun test packages/basalt-ui/tests/quality/matrix/steady.test.ts packages/basalt-ui/tests/quality/matrix/core.test.ts` passes.
+    `make quality-matrix` passes (the core, the browser lane) with the guard on its ten hover cells: no unknown finding, every KNOWN_STEADY entry that applies still fails.
+    A deliberately broken page proves it: in a scratch run, add `onMouseEnter={() => setOpen(true)}` rendering a 40 px row above the table in apps/playground/src/routes/table.tsx and the /table hover cell fails with kind hover naming the moved element; revert it before committing.
+    The cost is stated in the commit body: seconds added per hover cell (measured on three cells) and the nightly total; `make check-fast` passes.
+  decided: |-
+    Scope: hover, open and the close back: the owner's "layouts that jump or flicker on hover, open or a new row" (2026-12-16). The new-row arrival check waits until a tour page has live rows, which the owner said not now ("we have to go over the demo in detail", answers-round-1.md Q9): this plan's.
+    It rides the existing hover cells, so no new page loads: this plan's, so the cost stays a few seconds per cell. The whole run covers every route at both widths (the owner's "every tour and reference page"); a pull request covers the ten hover cells.
+    Limits (12 targets, 6 triggers, 0.5 px, 250 ms): this plan's, copied from hover-shift.ts (TOLERANCE_PX 0.5, SHOW_WAIT_MS 250, MAX_PLOTS 8).
+    Known findings go in KNOWN_STEADY with a signal each, not fixed here: this plan's, so the guard lands green and each defect is its own small row.
+    Seat: moves up because the first run's findings need judgment.
+  not: |-
+    Fixing the pages the guard flags: the Issues the factory files from this row's signals.
+    Live rows and the demo: the owner sets the demo challenge; no demo rows in this plan.
+    The chart hover guard itself (hover-shift.ts): untouched.
+    Browser-lane cost beyond the two new cells: the nightly absorbs it; a pull request adds the guard to ten cells and no new cell kind.

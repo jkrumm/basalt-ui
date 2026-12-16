@@ -6,11 +6,11 @@ seat:
 repo: basalt-ui
 prio: 10
 after:
-  - rock-site-landing
-  - rock-fpp-landing-b
+  - fold-site-home
+  - fold-fpp-bento
 facts:
   why: |-
-    rock-lay-lint and rock-lay-eyebrow-c ship basalt/site-copy and basalt/no-eyebrow in grace (warn), and the edit hook (.basalt/hook.mjs) ignores warnings, so an agent can still write a slogan heading or an eyebrow label. Both landing rounds of this plan have now been built under the rules.
+    rock-lay-lint and rock-lay-eyebrow-c ship basalt/site-copy and basalt/no-eyebrow in grace (warn), and the edit hook (.basalt/hook.mjs) ignores warnings, so an agent can still write a slogan heading or an eyebrow label. Both landing pages are now the promoted lab pages: basalt-ui.com's `/` (fold-site-home) and the Free Planning Poker beta's `/` with the owner's notes of 2026-12-16 (fold-fpp-home, fold-fpp-stage, fold-fpp-bento), which replaced rock-site-landing and rock-fpp-landing-b on 2026-12-16.
   what: |-
     The lint rule registry and its grace list under packages/basalt-ui/src/lint (find where basalt/site-copy and basalt/no-eyebrow are registered as warn), the preset test that lists rule ids, and a changie fragment.
   change: |-
@@ -18,6 +18,6 @@ facts:
   acceptance: |-
     `make check-fast` passes; a fixture heading of seven words and a fixture uppercase tracked label each make the rule report an error in the lint test; running the preset over apps/marketing reports no error.
   decided: |-
-    Error, not warn, once both landing rounds pass: this plan's (owner, 2026-12-14: "fix our frontend skills" against slop titles).
+    Error, not warn, once both promoted landing pages pass: this plan's (owner, 2026-12-14: "fix our frontend skills" against slop titles).
   not: |-
     New rule content: rock-lay-lint and rock-lay-eyebrow-c. A consumer's own fixes: its bump row.

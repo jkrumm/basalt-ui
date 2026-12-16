@@ -1,0 +1,41 @@
+title: 'Blog posts and the blog feed get pages per language that has them: /<lang>/blog, /<lang>/blog/<post> and /<lang>/blog/rss.xml, drafts on beta only'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+after:
+  - fold-seo-guides
+facts:
+  why: |-
+    The owner, 2026-12-16 (answers-round-1.md): he expects "the static pages, guides, glossary, comparisons and blog" of Free Planning Poker to be "fully SEO-optimised and well translated into the six languages". Today only the landing page has language routes (apps/site/src/pages/de/[...index].astro:7, lib/landing.ts:40-48) and the content collections are English (apps/site/src/content/{blog,docs,glossary,guides,pillar,vs}, 44 entries: blog 3, docs 16, glossary 12, guides 5, pillar 1, vs 7).
+
+    The v9 rules stay (docs/v9/UX.md:241, ARCHITECTURE.md:361, STRATEGY.md:30, owner 2026-11-21): a page exists in a language only when translated whole, a missing translation is a 404 and never English at a translated address, and a language goes live in production only after someone who speaks it has read it, so translations are drafts that only the beta host builds. Whether translated content publishes at launch is the owner's open point and is one flag per language (content.draft in apps/site/src/data/landing-languages.ts), not a row here.
+
+    The blog has its own route file because it uses the Post layout: pages/blog/[...slug].astro:15-22 `getStaticPaths` returns `[]` when the build shows no post, :27-35 builds `/blog/${item.id}` hrefs and the reading time, :44-48 the index; pages/blog/[feed].xml.ts:6-9 and :15-26 build one English feed with the English title and description at :15-16 and the link `/blog/${entry.id}` at :22. r29 section 15 item 17 asks for one feed per locale. A new English post is an MDX file with visuals (fold-fpp-tracker); a translated post is plain Markdown with the same text, so nothing here depends on it.
+  what: |-
+    - apps/site/src/pages/blog/[...slug].astro: :8-11 imports, :15-22, :24-35, :40-48.
+    - apps/site/src/pages/[lang]/blog/[...slug].astro (new).
+    - apps/site/src/pages/blog/[feed].xml.ts: :6-9, :11-26; apps/site/src/pages/[lang]/blog/[feed].xml.ts (new).
+    - apps/site/src/lib/section-paths.ts (from fold-seo-guides: gains `blogPaths`).
+    - apps/site/test/fixtures/content/blog/de/published-post.md (new; the English `blog/published-post.md` is the model).
+    - apps/site/test/translated.site.test.ts (from fold-seo-guides).
+    That is 7 files.
+  change: |-
+    1. The English blog route takes its locale from the path (`localeOfPath(Astro.url.pathname)`), calls `sectionEntries('blog', locale)`, builds hrefs with `localePath(locale, …)` and `entry.slug`, uses `frameWords(locale)` for every word (`article.blogTitle`, `article.blogHeading`, `article.blogDescription`, `byline.readingTime`, `article.draft`) and passes `locale` to `Base`. Its `getStaticPaths` becomes `blogPaths('en')` from lib/section-paths.ts, which takes a locale and returns the index and one path per post shown in that locale (nothing when none: the English rule at :17).
+    2. `[lang]/blog/[...slug].astro` does what `[lang]/[section]/[...slug].astro` does (fold-seo-guides): imports the English page as `Page`, returns `blogPaths(locale)` for each locale in `translatedLocales` with `params: { lang, … }`, renders `<Page {...Astro.props} />`.
+    3. The feed: `getStaticPaths` lists a feed for a locale only while that locale shows a post; `GET` reads the locale from `context.url.pathname`, takes title and description from `frameWords(locale).feed`, links items as `localePath(locale, '/blog/<slug>')` and adds `customData: '<language>' + tag + '</language>'` with the language's tag. `[lang]/blog/[feed].xml.ts` has its own `getStaticPaths` (each translated locale with a post, `params: { lang, feed: 'rss' }`) and `export { GET } from '../../blog/[feed].xml.ts'`.
+    4. The fixture `blog/de/published-post.md`: German, `published: 2026-11-01`, one H2, a description of 60 to 150 characters, no `draft` line.
+    5. translated.site.test.ts adds: in `fixture-production` `de/blog.html`, `de/blog/published-post.html` and `de/blog/rss.xml` exist; the German index has `<html lang="de"` and lists the German post only; `de/blog/rss.xml` has one `<item>`, a `<language>de</language>` line, and every `<link>` in it starts with `https://free-planning-poker.com/de/blog/`; the English `blog/rss.xml` lists no German post; every page under `de/` links `/de/blog/rss.xml` in its head (`rel="alternate" type="application/rss+xml"`) and every English page `/blog/rss.xml`.
+    6. Commit with the trailer "Changelog: none" (scripts/check-fragment.sh:35 reads it): nothing is user-visible while every language's content is a draft.
+  acceptance: |-
+    - `bun test apps/site/test/translated.site.test.ts` passes after `make site` built the four outputs, and `make site` passes with every existing site test unedited.
+    - `rg -c '<item>' apps/site/dist/fixture-production/de/blog/rss.xml` prints 1.
+    - `test ! -e apps/site/dist/production/de` exits 0 (nothing translated in production while the languages are drafts).
+    - English output unchanged: `diff -rq` of `apps/site/dist/production` against a copy taken on master prints nothing.
+    - `make check-fast` passes.
+  decided: |-
+    One feed per language that has posts, at `/<lang>/blog/rss.xml`: r29 section 15 item 17, owner 2026-12-16 (fully SEO-optimised).
+    A language's blog index and feed exist only while it has a post shown in the build (the English rule, pages/blog/[...slug].astro:17): this plan's.
+  not: |-
+    The documentation: fold-seo-docs. Guides, glossary, comparisons, the guide: fold-seo-guides. The audit of every feed and page across languages: fold-seo-audit. The tracker post (an MDX post with visuals) and its translation: fold-fpp-tracker writes it, a later translation row would carry it; until then it has no page in other languages.

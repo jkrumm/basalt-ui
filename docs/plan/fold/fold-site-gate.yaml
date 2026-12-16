@@ -1,0 +1,33 @@
+title: "The new home page is measured against the owner's word gates (150 prose words per 900 px window, 450 per page) and the result is written in docs/landing/round-3.md"
+kind: docs
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+after:
+  - fold-site-home
+facts:
+  why: |-
+    The owner's gates, 2026-12-16 (answers to round 1, question 1): "150/window + 450/page, 80 builder target, positives >=70, negatives <65". issue_7237 stalled because nobody measured the lab page against its own gate (Linear reads 119 words per window, so an 80 gate capped it at 60). The home page is now the design session's page, and no measure of it exists: `docs/landing/round-3.md` is named by apps/marketing/src/AGENTS.md and by rock-rel-second ("Read 'Upstreamed' in docs/landing/round-3.md") but is not in the tree (`ls docs/landing` at 65ad52768 lists round-1.md and round-2.md only). The words are counted in the page by packages/basalt-ui/src/cli/shot/words.ts (prose outside headings, chrome, controls and tagged pictures; `maxWindow` slides a 900 px window in 100 px steps).
+  what: |-
+    docs/landing/round-3.md (new)
+    apps/marketing/src/components/hand/words.ts (only if a gate fails: :18 `HERO.description`, :25 `HERO.note`, :31 `GUIDED.text`, :43-47 `GUIDED.pillars`, :54 `TABLE.text`, :59 `CHARTS.text`, :64 `PARTS.text`)
+    The measure reads the built site (apps/marketing/dist) and writes a scratch folder `apps/marketing/.basalt/shots-1`, which is deleted before the commit.
+  change: |-
+    1. Build: `bun run --cwd apps/marketing build`. In apps/marketing run `./node_modules/.bin/basalt-ui shot / --dist dist --out .basalt/shots-1 --landing / --film` (the folder must not exist yet).
+    2. Read the numbers: `jq '.. | objects | select(has("maxWindow")) | {page, headingWords, maxWindow}' .basalt/shots-1/metrics.json`.
+    3. If `page` is above 450 or `maxWindow.words` above 150, cut words in this order, one sentence at a time, and measure again (new folder `.basalt/shots-2`, then `-3`) until both pass: the second sentence of `PARTS.text` ("Each tile is live."), `HERO.note`'s second sentence ("Made for Claude Code and OpenCode."), `GUIDED.text`'s second sentence, `TABLE.text`, `CHARTS.text`, `PARTS.text`, the three `GUIDED.pillars` texts. Heading words, labels and the pictures are never cut.
+    4. Write docs/landing/round-3.md with three sections. "What this round decided": / is the design session's page since 2026-12-16, the page before it is /lab/r2, the gates are the owner's of 2026-12-16 (at most 150 prose words per 900 px window, 450 per page, 80 per window as the builder's target; a positive page scores at least 70, a negative one under 65), the words module and data of the page. "Measured": a table with the `page` words, the `maxWindow` words and its `top`, the `headingWords`, the number of `screens` and the picture/text `ratio` of `/`, as read in step 2 or 3, the date and the command of step 1. "Upstreamed": one line each for the package changes the round asked for, with the Issue number: 7286 (DataTable view switch: tooltips, Display opens downwards), 7308 (ButtonGroup shares borders), 7311 (EventList: an arriving row enters with motion), 7380 (DataTable: a column the plan hides stays reachable), 7364 (input border at ink 20 % in both schemes); add every Issue named in `git log --oneline origin/master -- packages/basalt-ui` whose subject names a part this round used, and nothing else.
+    5. Delete `apps/marketing/.basalt/shots-*` and commit only docs/landing/round-3.md (and words.ts if it changed).
+  acceptance: |-
+    - `test -f docs/landing/round-3.md` exits 0, and `rg -c "^## " docs/landing/round-3.md` prints 3.
+    - Before step 5 deletes the folders, `jq '.. | objects | select(has("maxWindow")) | .maxWindow.words' apps/marketing/.basalt/shots-N/metrics.json` (the last folder) prints a number at most 150, and `jq '.. | objects | select(has("maxWindow")) | .page' ...` prints a number at most 450.
+    - The table in docs/landing/round-3.md prints the same two numbers: `rg -n "maxWindow|per window" docs/landing/round-3.md` prints at least one line.
+    - `git status --short apps/marketing/.basalt` prints no path under `shots-` (the scratch folders are deleted).
+    - `make check-fast` passes.
+  decided: |-
+    The cut order and the sentences that may go are this plan's; the numbers (150, 450, 80, 70, 65) are the owner's of 2026-12-16 (question 1).
+    The "Upstreamed" list is the five Issues named in the design session's round-3 report (P1-P4 and T1); other Issues enter only by the git log rule of step 4: this plan's.
+    The word gate is a measured number written down, not a CI check: a CI gate needs a browser lane on every pull request, which the shot suite already has on the pull request that touches the page: this plan's.
+  not: |-
+    The move of the page to /: fold-site-home. The rubric and its calibration, the skill's word lengths: rock-lay-rules and rock-lay-rules-b. A jury score of the page: rock-read-verdict.

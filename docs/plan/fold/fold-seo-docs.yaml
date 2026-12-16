@@ -1,0 +1,44 @@
+title: 'The documentation exists per language that has it: /<lang>/docs and /<lang>/docs/<page>, with the grouped index in that language and no search, drafts on beta only'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+after:
+  - fold-seo-posts
+  - fold-fpp-docs
+facts:
+  why: |-
+    The owner, 2026-12-16 (answers-round-1.md): he expects "the static pages, guides, glossary, comparisons and blog" of Free Planning Poker to be "fully SEO-optimised and well translated into the six languages". Today only the landing page has language routes (apps/site/src/pages/de/[...index].astro:7, lib/landing.ts:40-48) and the content collections are English (apps/site/src/content/{blog,docs,glossary,guides,pillar,vs}, 44 entries: blog 3, docs 16, glossary 12, guides 5, pillar 1, vs 7).
+
+    The v9 rules stay (docs/v9/UX.md:241, ARCHITECTURE.md:361, STRATEGY.md:30, owner 2026-11-21): a page exists in a language only when translated whole, a missing translation is a 404 and never English at a translated address, and a language goes live in production only after someone who speaks it has read it, so translations are drafts that only the beta host builds. Whether translated content publishes at launch is the owner's open point and is one flag per language (content.draft in apps/site/src/data/landing-languages.ts), not a row here.
+
+    fold-fpp-docs turns /docs into a grouped index: pages/docs/[...slug].astro:53-73 becomes `<DocsIndex entries={entries} />` (components/docs/index-page.astro, from components/lab-docs/page.astro; its words in src/strings.docs-index.ts as `docsIndex`: a start card and four groups by slug). That index and the page routes (pages/docs/[...slug].astro:12-19 `getStaticPaths`, :24 `strings.docs`, :34-51 previous and next) speak English only. The documentation search is English (integrations/search-index.ts:33 `forceLanguage: 'en'`, :37 `glob: 'docs/*.html'` reads no `de/docs/…` file), so a translated documentation page must not offer it. Row fold-fpp-docs states documentation launches in English (docs/site-content.md:19, UX.md:241); the owner's 2026-12-16 expectation replaces that for the draft translations.
+  what: |-
+    - apps/site/src/pages/docs/[...slug].astro: :8-9 imports, :12-19, :21-25, :27-52 the page branch, and the index branch fold-fpp-docs left as `<DocsIndex entries={entries} />`.
+    - apps/site/src/pages/[lang]/docs/[...slug].astro (new).
+    - apps/site/src/components/docs/index-page.astro (from fold-fpp-docs): props `{ entries }` gain `words` and `locale`; its hrefs take the locale prefix.
+    - apps/site/src/strings.docs-index.ts (from fold-fpp-docs: gains the exported `DocsIndexWords` type and `docsIndexWords(locale)`) and apps/site/src/strings.docs-index.de.ts (new).
+    - apps/site/src/lib/section-paths.ts (gains `docsPaths`).
+    - apps/site/test/fixtures/content/docs/de/published-doc.md (new; model: the English `docs/mdx-doc.mdx`).
+    - apps/site/test/translated.site.test.ts.
+    That is 8 files.
+  change: |-
+    1. `docsPaths(locale)` in lib/section-paths.ts returns the index and one path per page shown in that locale, in the locale's reading order (`inReadingOrder` sorting titles with the language tag), nothing when none; the English route calls `docsPaths('en')`.
+    2. The English route takes its locale from the path, uses `frameWords(locale).docs` for previous, next, all pages and the neighbours label, builds hrefs with `localePath(locale, …)` and `entry.slug`, passes `locale` to `Base` through `Post`, and for a locale other than 'en' renders no `<SearchForm />` and no link to `/docs/search` (the page branch's `slot="before"` block is skipped).
+    3. strings.docs-index.ts: `export type DocsIndexWords = Words<typeof docsIndex>` and `docsIndexWords(locale)` ('en' returns `docsIndex`; another locale loads `./strings.docs-index.<locale>.ts` by `import.meta.glob` like strings.frame.ts, and throws when absent). strings.docs-index.de.ts: `export const words: DocsIndexWords` in German, the same groups and slugs, titles in German (du-form, glossary-i18n.md terms). index-page.astro renders `words` and has no search form for a locale other than 'en'.
+    4. `[lang]/docs/[...slug].astro` is the thin route of fold-seo-guides' pattern for `docsPaths(locale)`.
+    5. Fixture `docs/de/published-doc.md`: German, `order: 1`, `published: 2026-11-01`, a description of 60 to 150 characters.
+    6. translated.site.test.ts adds: in `fixture-production` `de/docs.html` and `de/docs/published-doc.html` exist, have `<html lang="de"`, no `docs/search` link, no `data-pagefind-body`, and the index lists the German page; `de/docs/search.html` does not exist; the English `docs.html` lists no German page.
+    7. Commit with the trailer "Changelog: none" (scripts/check-fragment.sh:35 reads it): nothing is user-visible while every language's content is a draft.
+  acceptance: |-
+    - `bun test apps/site/test/translated.site.test.ts` passes after `make site`, and `make site` passes with every existing site test unedited (docs.site.test.ts included).
+    - `test -f apps/site/dist/fixture-production/de/docs/published-doc.html && test ! -e apps/site/dist/fixture-production/de/docs/search.html && test ! -d apps/site/dist/production/de` exits 0.
+    - English output unchanged: `diff -rq` of `apps/site/dist/production` against a copy taken on master prints nothing.
+    - `make check-fast` passes.
+  decided: |-
+    No search on translated documentation: the index is English and a Pagefind index per language is not worth a second build; the grouped index lists every page: this plan's.
+    The grouped index is translated by words per language, with the same groups and slugs as English: this plan's.
+    A language's docs index exists only while it has a page shown in the build: this plan's (the English rule).
+  not: |-
+    Blog and feed: fold-seo-posts. Words of es, fr, pt-br, zh for the index: their language rows. The documentation's screenshots (English UI shots in public/docs/img): unchanged, shared by every language.

@@ -1,29 +1,34 @@
-title: "basalt-ui's second release of this plan is on npm with what the landing round upstreamed"
+title: "basalt-ui's second release of this plan is on npm with the lab-fold package changes: Tableau 10 series, figure context, pointer light, chart draw-in, page size, landing skill and hook"
 kind: chore
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 0
 after:
-  - rock-site-landing
   - rock-rel-first
   - rock-roof-move-c
+  - fold-tok-series
+  - fold-part-figure
+  - fold-part-table
+  - fold-part-island-b
+  - fold-lay-route
 template: library-release@b33d89c
 facts:
   why: |-
-    rock-site-landing builds basalt-ui.com's landing page on the parts and files every gap it meets as a signal with a reproduction ("Upstreamed" in docs/landing/round-3.md); the fixes land in packages/basalt-ui after rock-rel-first. The owner, 2026-12-14: two basalt-ui releases are part of the loop. rock-id-apply changes apps/marketing only, so the package part of this release is what the landing round upstreamed plus the removal of the Starlight bridge sheet (rock-roof-move-c, with its migration row).
+    The owner, 2026-12-15: "I hope all of these things are also really always deeply improved in the basalt-ui stuff as well, so everybody in the future benefits." The lab-fold plan (docs/plan/fold/) moves what the three lab rounds proved into packages/basalt-ui: fold-tok-series (Tableau 10 series, calmer dark), fold-part-figure, fold-part-bento, fold-part-draw, fold-part-table, fold-part-island-a and -b, fold-lay-surface, fold-lay-skill and fold-lay-route; the removal of the Starlight bridge sheet (rock-roof-move-c) rides along. The consumers (Free Planning Poker, argo and the rest) get them only through a release: the owner, 2026-12-14 and 2026-12-16 (round 1 of the lab-fold sitting: package changes reach the apps through this row).
   what: |-
-    Same as rock-rel-first: nothing hand-edited but the wording of packages/basalt-ui/.changes/unreleased/*.yaml; `make release` writes packages/basalt-ui/.changes/<version>.md, CHANGELOG.md, MIGRATING.md and package.json. Read: docs/landing/round-3.md ("Upstreamed").
+    Same as rock-rel-first: nothing hand-edited but the wording of packages/basalt-ui/.changes/unreleased/*.yaml; `make release` writes packages/basalt-ui/.changes/<version>.md, CHANGELOG.md, MIGRATING.md and package.json.
   change: |-
-    1. Read "Upstreamed" in docs/landing/round-3.md and `git log origin/master --oneline v3.30.0..` for what landed under packages/basalt-ui. A fix that has not merged by now is not waited for; it goes into the next release.
+    1. Read `git log origin/master --oneline v$(npm view basalt-ui version)..` for what landed under packages/basalt-ui since the last published version, and `factory plan show basalt-ui` for the fold-* rows above (all closed when this row starts).
     2. Steps 1 to 6 of rock-rel-first: main-checkout install, the `release-notes` skill, `make release-dry`, CI on the head, `YES=1 make release` inside `factory merge-lock --project basalt-ui --`, tarball curl, bump Issues filed by the release.
-    3. `make release-dry` decides the version. With at least one `feat:` since 3.30.0 it is 3.31.0; with only `fix:` commits it is 3.30.1 and that ships. With no releasing commit under packages/basalt-ui since 3.30.0, close this Issue dropped.
+    3. `make release-dry` decides the version (a minor with any `feat:`, a patch with only fixes). With no releasing commit under packages/basalt-ui since the last published version, close this Issue dropped.
   acceptance: |-
-    - `npm view basalt-ui version` prints the version `make release-dry` computed at the start (3.31.0 with a `feat:`, 3.30.1 with only fixes), and `git tag --list 'v3.3*'` lists it.
-    - `test -f packages/basalt-ui/.changes/<that version>.md` exits 0.
+    - `npm view basalt-ui version` prints the version `make release-dry` computed at the start, and `git tag --list 'v3.*'` lists it.
+    - `test -f packages/basalt-ui/.changes/<that version>.md` exits 0, and it names the series palette change (fold-tok-series) under Changed.
     - The release's own output lists the bump Issues filed, one per consumer.
   decided: |-
-    A 3.x release via `make release`, never a major: the owner, 2026-12-14 and memory never-trigger-releases. The version follows the commits since 3.30.0: this plan's. The release does not wait for fixes still open.
+    A 3.x release via `make release`, never a major: the owner, 2026-12-14 and memory never-trigger-releases. The version follows the commits since the last published version: this plan's. The release does not wait for fixes outside the rows it names.
+    This row carries the lab-fold package rows: the owner, 2026-12-16 (round 1, no objection to the Decided block).
   not: |-
-    The first release: rock-rel-first. The landing page and the identity: rock-site-landing and rock-id-apply. The consumers' bumps: filed by the release itself.
+    The first release: rock-rel-first. The consumers' bumps: filed by the release itself. The site pages: the fold-site-* and fold-fpp-* rows.
