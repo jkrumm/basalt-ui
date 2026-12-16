@@ -43,7 +43,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | scroll-area | ScrollArea | clean | client:visible | 77.6 kB | 6.3 kB | 47.3 kB | Static picture first, the island adds behaviour: native overflow scrolls; JS adds the keyboard tab stop when content overflows. client:visible, up to 6.3 kB further (client:idle above the fold). |
 | resizable | ResizablePanelGroup, ResizablePanel, ResizableHandle | clean | client:visible | 91.7 kB | 20.5 kB | 47.3 kB | Static picture first, the island adds behaviour: sizes render as static flex ratios; JS drags the divider. client:visible, up to 20.5 kB further (client:idle above the fold). |
 | virtual-list | VirtualList | clean | client:visible | 84.9 kB | 13.7 kB | 47.3 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 13.7 kB further (client:idle above the fold). |
-| stat-card | StatCard | clean | no directive | 112.0 kB | 40.8 kB | 49.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
+| stat-card | StatCard | clean | no directive | 113.2 kB | 42.0 kB | 49.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
 | stat-group | StatGroup, StatCell | clean | no directive | 117.3 kB | 46.1 kB | 49.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
 | bar-list | BarList | clean | no directive | 113.3 kB | 42.0 kB | 47.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
 | chain-view | ChainView | clean | client:visible | 100.2 kB | 29.0 kB | 47.3 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 29.0 kB further (client:idle above the fold). |
@@ -60,7 +60,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | interval-track | IntervalTrack | differs | client:visible | 205.3 kB | 134.0 kB | 49.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 134.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 49.8 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
 | band-strip | BandStrip | differs | client:visible | 199.4 kB | 128.2 kB | 49.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 373.1 kB | 301.9 kB | 47.3 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 301.9 kB further (client:idle above the fold). |
+| data-table | DataTable | clean | client:visible | 374.5 kB | 303.2 kB | 47.3 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 303.2 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption | clean | no directive | 84.7 kB | 13.5 kB | 47.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 47.3 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
 | data-table-body | DataTableBody | clean | client:visible | 361.5 kB | 290.2 kB | 47.3 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 290.2 kB further (client:idle above the fold). |
@@ -87,7 +87,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | refresh-button | RefreshButton | differs | client:visible | 87.1 kB | 15.9 kB | 47.8 kB | Static picture first, the island adds behaviour: the press runs the refresh and needs JS; the age text is absent until hydration. client:visible, up to 15.9 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 1440-dark). |
 | connection-indicator | ConnectionIndicator | fails | none works | 136.2 kB | 65.1 kB | 47.8 kB | fails on the server (No QueryClient set, use QueryClientProvider to set one) and in the browser (No QueryClient set, use QueryClientProvider to set one) |
 | overlay-host | OverlayHost | clean | client:visible | 140.1 kB | 68.9 kB | 47.8 kB | Needs the island to work: overlays open by key from JS; nothing is open at rest, so the host draws nothing. client:idle above the fold, client:visible below, up to 68.9 kB further. |
-| toast-host | ToastHost | clean | client:visible | 115.1 kB | 42.9 kB | 47.8 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 42.9 kB further (client:idle above the fold). |
+| toast-host | ToastHost | clean | client:visible | 115.1 kB | 44.0 kB | 47.8 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 44.0 kB further (client:idle above the fold). |
 | app-shell | AppShell | fails | none works | 266.4 kB | 195.2 kB | 47.8 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
 | command-palette | CommandPalette | clean | client:visible | 193.4 kB | 122.2 kB | 47.3 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 122.2 kB further. |
 | controls | FilterSet, ViewTabs | fails | none works | 272.3 kB | 201.1 kB | 47.3 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
@@ -120,8 +120,8 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
 | ui | 26 | 0 | 144.0 kB | 265.5 kB | 265.5 kB | 265.5 kB |
-| cards | 9 | 0 | 147.0 kB | 169.8 kB | 169.7 kB | 169.7 kB |
-| table | 4 | 0 | 373.4 kB | 391.9 kB | 391.9 kB | 391.9 kB |
+| cards | 9 | 0 | 148.3 kB | 171.2 kB | 171.1 kB | 171.1 kB |
+| table | 4 | 0 | 374.8 kB | 391.9 kB | 391.9 kB | 391.9 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
 | page | 19 | 0 | 223.5 kB | 315.0 kB | 314.9 kB | 415.8 kB |
 | forms | 19 | 0 | 188.5 kB | 260.6 kB | 260.5 kB | 260.5 kB |
@@ -170,7 +170,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - scroll-area: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - resizable: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - virtual-list: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
-- stat-card: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
+- stat-card: the Sparkline tooltip in the frame (Issue 7365)
 - stat-group: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - bar-list: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - chain-view: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
@@ -187,7 +187,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - interval-track: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - sparkline: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - band-strip: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
-- data-table: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
+- data-table: the Sparkline tooltip in the frame (Issue 7365)
 - static-table: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - table-toolbar: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - data-table-body: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
@@ -213,7 +213,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - refresh-button: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - connection-indicator: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - overlay-host: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
-- toast-host: notify's action button adds 27 B gzip to the ToastHost island (Issue 7312)
+- toast-host: the Sparkline tooltip in the frame (Issue 7365)
 - app-shell: A nav item description draws RichTooltip in the rail and the top layout (Issue 7508); CI measured 271731 B and 198864 B further, the budget is that plus the matrix 1 KiB headroom
 - command-palette: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - controls: InfoHint joins the controls closure for the disabled-option reason (Issue 7461)
@@ -239,8 +239,8 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - form-layout: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - stepper: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - family ui: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
-- family cards: KanbanCard primary: the leading icon button, its lazily loaded tooltip wrapper and the check glyph (Issue 7290)
-- family table: Issue 6749: the lazy tooltip chunk of RowList valueTooltip regroups the shared Base UI chunks; CI measured 400316 B idle and 400249 B load/only, the budget is that plus the matrix 1 KiB headroom
+- family cards: the Sparkline tooltip in the frame (Issue 7365)
+- family table: the Sparkline tooltip in the frame (Issue 7365)
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
 - family page: A nav item description draws RichTooltip in the rail and the top layout (Issue 7508); CI measured 425742 B on the page family only-JS
 - family forms: Issue 6980: swatch-picker joins the Astro part table (forms, interaction required) so a site island may import it
