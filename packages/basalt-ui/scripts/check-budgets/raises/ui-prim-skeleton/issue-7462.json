@@ -1,0 +1,5 @@
+{
+  "by": 12,
+  "consumer": "a consumer app's short relative time in a column (Issue 7462): f.relative takes style 'short' on the shared format core, which every barrel that formats bundles; measured 6 B over locally, plus 6 B for the CI measure",
+  "repo": "a consumer app"
+}
