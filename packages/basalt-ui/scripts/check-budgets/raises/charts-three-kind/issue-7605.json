@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "consumer": "basalt-ui's own check-fast (Issue 7605): the row measures 1 B over its ceiling on the mini with no change under src/charts, src/core or src/ui in the branch (188993 / 188992)",
+  "repo": "basalt-ui"
+}
