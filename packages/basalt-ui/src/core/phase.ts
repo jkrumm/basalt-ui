@@ -28,8 +28,9 @@ export type CardMenu = readonly [Action, Action, ...Action[]]
  * `when: () => rows.length === 0`); else an `empty` with `filtered` holds as given, since the page
  * measured what its filters left; else array data is empty at length 0, so for array data the empty
  * can be passed unconditionally; else the data is an object and cannot measure itself, so the empty
- * does not hold and a development warning names the frame. A frame given a `Phase` applies `empty`
- * whenever it is set.
+ * does not hold and a development warning names the frame. A frame given a `Phase` or no phase has
+ * no data to read: `empty` applies whenever it is set, or, with a `when`, when `when(undefined)` holds
+ * (`when: () => rows.length === 0`).
  *
  * @useWhen a frame's query settled with no rows and the card must say why and what to do next
  * @neverWhen the query is pending or failed (pass the phase) or the card is merely short of data
@@ -449,7 +450,9 @@ const dataOf = (phase: QueryStateLike): unknown => (phase as { data?: unknown })
  * `filtered` holds (the page measured what its filters left); else array data is empty at length 0,
  * so for array data a page passes `empty` unconditionally; else the data is an object with no measure
  * of its own, so the empty does not hold, the frame draws its body, and a development warning names
- * the frame. A `Phase` or no phase passes `empty` through unchanged.
+ * the frame. A `Phase` or no phase has no data: `empty` passes through unchanged, or, with a `when`, holds
+ * only while `when(undefined)` is true, and only for `'ready'`, `'stale'` or no phase, since the other
+ * phases draw no body for it to cover.
  */
 export function settledEmpty(
   phase: Phase | QueryStateLike | undefined,
@@ -457,7 +460,10 @@ export function settledEmpty(
   frame?: string,
 ): Empty | null | undefined {
   if (empty === undefined || empty === null) return empty
-  if (phase === undefined || !isQueryState(phase)) return empty
+  if (phase === undefined || !isQueryState(phase)) {
+    const body = phase === undefined || phase === 'ready' || phase === 'stale'
+    return empty.when === undefined || !body || empty.when(undefined) ? empty : null
+  }
   const data = dataOf(phase)
   if (phase.isPending || data === undefined || data === null) return null
   if (empty.when !== undefined) return empty.when(data) ? empty : null
