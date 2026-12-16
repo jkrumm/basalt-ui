@@ -145,6 +145,8 @@ export type KindSpec<T> = {
   headerIcon?: IconComponent
   /** What the column answers: one mark after the header label opens it as a hint. */
   info?: string
+  /** `status`: a definition per option value, drawn in the header hint under `info`. */
+  definitions?: Readonly<Record<string, string>>
   /** `show: false`: the column is declared hidden, so a table nobody has touched draws without it. */
   hidden?: true
   /**
@@ -563,6 +565,11 @@ export function copiedText<T>(
   zone?: string,
 ): string {
   return (spec.copy ?? ((r, f, n, z) => shownText(spec, r, f, n, z)))(row, format, now, zone)
+}
+
+/** Whether the header draws an info mark: the column's `info` or a status column's `definitions`. */
+export function hasInfo(spec: Pick<KindSpec<never>, 'info' | 'definitions'>): boolean {
+  return spec.info !== undefined || spec.definitions !== undefined
 }
 
 /** The spec behind a built column; read through `specOf`, never off the object by a caller. */

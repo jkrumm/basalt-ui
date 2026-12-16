@@ -1,0 +1,3 @@
+kind: Added
+body: '`c.status` takes `definitions`: one sentence per value, listed in the column''s header hint under its `info`.'
+time: 2026-12-16T04:21:35.540535+01:00
