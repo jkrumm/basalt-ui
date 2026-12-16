@@ -1,7 +1,7 @@
 ---
 name: Treemap
 use when: 'parts of one whole are many (a few dozen) and their sizes, not their order, are the answer'
-never when: 'there are fewer than about eight parts (use a one-row stacked BarList) or the exact values matter more than the pattern (use a table)'
+never when: 'there are fewer than about eight parts (use a one-row stacked BarList), the exact values matter more than the pattern (use a table), or a tile must fill in parts (one fill per tile) or the chart must zoom or keep a breadcrumb itself (the app swaps `data` on `selection`)'
 instead: [BarList, Bars, DataTable]
 subpath: basalt-ui/charts
 peers: []
@@ -16,7 +16,8 @@ a group; headers take their height off it). A tile too small for its text shows 
 then nothing; a tiny value is weighted as a 100 px² tile and none is painted thinner than 4 px, so
 the tail stays visible (a plot too small for that shares what it has). Hover rows are data.
 Every fact in a hover row must also be reachable in a table or a list beside the chart: a phone has
-no hover. The tiles are one tab stop with arrow keys (largest first), Home, End and Escape.
+no hover. The tiles are one tab stop with arrow keys (largest first), Home, End and Escape. A click
+or Enter on a tile is `selection`: the app swaps `data` for a drill-down and keeps its breadcrumb.
 `value`, `name`, `id`, `parent`, `color`, `getState` and `shade` need a stable identity (module scope
 or memoized) to spare the work: a new function every render rebuilds the chart on each pass.
 
@@ -37,6 +38,7 @@ Treemap<D, K extends string = string>(props: TreemapProps<D, K>): ReactElement
   format?: ((v: number) => string)  // Writes the size in the tile, its header and the tooltip
   tooltip?: false | { rows?: ((d: D) => readonly Omit<ChartTooltipRow, "status">[]) | undefined; valueLabel?: string | undefined; }  // Rows after the value row, per tile
   focus?: FocusSource<D>  // `useChartFocus(data, …)`: the hovered or arrowed tile focuses its datum, the others dim, and `focus.readout` drives a card fact
+  selection?: ChartSelection<D>  // A click or Enter on a tile proposes its datum to `onSelect`; a click on the blank surface proposes `null`
   annotate?: ((d: D) => string | null)  // A short third line in a tile that has room for it, `null` for none
   height?: number | "fill"  // A pixel height, or `'fill'` for the parent's height
   phase?: Phase | QueryStateLike  // The load state, as on every data part: a `Phase` or a query result
@@ -46,4 +48,4 @@ Treemap<D, K extends string = string>(props: TreemapProps<D, K>): ReactElement
 
 `Empty`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Empty, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`FocusSource`, `SeriesColor`, `TreemapProps`, `TreemapShade`, `TreemapState` import from `basalt-ui/charts`: `import type { FocusSource, SeriesColor, TreemapProps, TreemapShade, TreemapState } from 'basalt-ui/charts'`.
+`ChartSelection`, `FocusSource`, `SeriesColor`, `TreemapProps`, `TreemapShade`, `TreemapState` import from `basalt-ui/charts`: `import type { ChartSelection, FocusSource, SeriesColor, TreemapProps, TreemapShade, TreemapState } from 'basalt-ui/charts'`.

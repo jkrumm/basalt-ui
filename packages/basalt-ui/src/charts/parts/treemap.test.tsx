@@ -4,7 +4,7 @@ import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { useChartFocus } from '../focus'
 import type { ChartFocus } from '../contract'
-import { Treemap } from './treemap'
+import { Treemap, treemapSelection } from './treemap'
 import type { TreemapProps } from './treemap'
 import { fitLines, treemapRows } from './treemap-layout'
 
@@ -69,6 +69,39 @@ const press = async (target: Element, key: string) => {
   await settle()
 }
 const tooltip = () => document.querySelector('.ts-chart-tooltip')?.textContent ?? ''
+
+describe('Treemap selection', () => {
+  const rows = treemapRows(ITEMS, { id, parent: team, name: id, value: count })
+  const rowOf = (key: string) => rows.find((r) => r.key === key)!
+  const pointOf = (key: string) => ({ datum: { data: rowOf(key), value: 1 } }) as never
+
+  test('a click or Enter on a tile proposes its datum, a blank click proposes null', () => {
+    const calls: (Item | null)[] = []
+    const held = ITEMS[1]!
+    const controller = treemapSelection(rows, { selected: held, onSelect: (d) => calls.push(d) })
+    controller.change(pointOf('tile:charlie'), 'pointer')
+    controller.change(pointOf('tile:alpha'), 'keyboard')
+    controller.change(null, 'pointer')
+    expect(calls).toEqual([ITEMS[2]!, ITEMS[0]!, null])
+  })
+
+  test('a group and the root are not selectable, the held datum is the selected key', () => {
+    const controller = treemapSelection(rows, { selected: ITEMS[1]!, onSelect: () => {} })
+    expect(
+      controller.key(rowOf('root') as never, { point: pointOf('root') } as never),
+    ).toBeUndefined()
+    expect(controller.matches(pointOf('tile:bravo'))).toBe(true)
+    expect(controller.matches(pointOf('tile:alpha'))).toBe(false)
+  })
+
+  test('a chart with a selection still draws every tile and never proposes on mount', async () => {
+    const calls: (Item | null)[] = []
+    const selection = { selected: null, onSelect: (d: Item | null) => calls.push(d) }
+    const el = await mount(chart({ selection }))
+    expect(tiles(el)).toHaveLength(3)
+    expect(calls).toEqual([])
+  })
+})
 
 describe('Treemap', () => {
   test('one tile per positive value', async () => {

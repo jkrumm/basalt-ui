@@ -5,6 +5,9 @@
  * a ring around the focused one. A tile's hover rows are data.
  */
 import { treemap } from '@tanstack/charts/hierarchy/treemap'
+import { controlledSignal } from '@tanstack/charts/interaction/signal'
+import { keyedSelection } from '@tanstack/charts/selection'
+import type { KeyedSelection } from '@tanstack/charts/selection'
 import type { TreemapNode } from '@tanstack/charts/hierarchy/treemap'
 import { colorGradientLegend } from '@tanstack/charts/legend'
 import type {
@@ -28,7 +31,7 @@ import { useCoarsePointer } from '../../common/use-media-query'
 import { EXACT_DIGITS } from '../../format/shared'
 import { alpha, BASALT } from '../../tokens'
 import { HEIGHT_MIN } from '../box'
-import type { ChartName, SeriesColor } from '../contract'
+import type { ChartName, ChartSelection, SeriesColor } from '../contract'
 import type { CartesianDefinition } from '../core/compile'
 import { engineRow } from '../core/compile'
 import { engineTooltip } from '../core/cursor'
@@ -115,6 +118,14 @@ type TreemapBase<D, K extends string> = {
    * `focus.readout` drives a card fact. A list row beside the chart rings its tile the same way.
    */
   focus?: FocusSource<D> | undefined
+  /**
+   * A click or Enter on a tile proposes its datum to `onSelect`; a click on the blank surface
+   * proposes `null`. The chart paints no selection and keeps no drill-down or zoom of its own: the
+   * app swaps `data` (a group's own parts, a breadcrumb) and holds `selected`. A group header has
+   * no datum of its own, so a press on a group is a press on one of its tiles: read the group off
+   * that datum. Memoize the object: a new one every render rebuilds the chart on each pass.
+   */
+  selection?: ChartSelection<D> | undefined
   /** A short third line in a tile that has room for it, `null` for none. */
   annotate?: ((d: D) => string | null) | undefined
   /** A pixel height, or `'fill'` for the parent's height. Default: the chart height of the width. */
@@ -212,6 +223,25 @@ function tileNodes<D>(rect: RectNode, options: PaintOptions<D>): SceneNode[] {
     nodes.push(textNode(`${rect.key}:glyph`, glyph, at, point))
   }
   return nodes
+}
+
+/**
+ * The engine's keyed selection over the tiles: the key is a tile's row key, so the app keeps
+ * holding datums. A group or the root has no datum and is not selectable.
+ */
+export function treemapSelection<D>(
+  rows: readonly TreemapRow<D>[],
+  selection: ChartSelection<D>,
+): KeyedSelection<Node<D>, string, string, number> {
+  const { selected, onSelect } = selection
+  const byKey = new Map(rows.map((r) => [r.key, r.datum]))
+  const held = selected === null ? undefined : rows.find((r) => r.datum === selected)
+  return keyedSelection<Node<D>, string, string, number>({
+    selected: controlledSignal<string | null>(held?.key ?? null, (next) =>
+      onSelect(next === null ? null : (byKey.get(next) ?? null)),
+    ),
+    key: (node) => (node.data?.datum === undefined ? undefined : node.data.key),
+  })
 }
 
 const nameWidth = (lines: readonly LabelLine[]): number => textWidth(lines[0] as LabelLine)
@@ -322,12 +352,13 @@ function tileFocus<D>(
  * then nothing; a tiny value is weighted as a 100 px² tile and none is painted thinner than 4 px, so
  * the tail stays visible (a plot too small for that shares what it has). Hover rows are data.
  * Every fact in a hover row must also be reachable in a table or a list beside the chart: a phone has
- * no hover. The tiles are one tab stop with arrow keys (largest first), Home, End and Escape.
+ * no hover. The tiles are one tab stop with arrow keys (largest first), Home, End and Escape. A click
+ * or Enter on a tile is `selection`: the app swaps `data` for a drill-down and keeps its breadcrumb.
  * `value`, `name`, `id`, `parent`, `color`, `getState` and `shade` need a stable identity (module scope
  * or memoized) to spare the work: a new function every render rebuilds the chart on each pass.
  *
  * @useWhen parts of one whole are many (a few dozen) and their sizes, not their order, are the answer
- * @neverWhen there are fewer than about eight parts (use a one-row stacked BarList) or the exact values matter more than the pattern (use a table)
+ * @neverWhen there are fewer than about eight parts (use a one-row stacked BarList), the exact values matter more than the pattern (use a table), or a tile must fill in parts (one fill per tile) or the chart must zoom or keep a breadcrumb itself (the app swaps `data` on `selection`)
  * @instead BarList, Bars, DataTable
  */
 export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>): ReactElement {
@@ -347,6 +378,7 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
     format: ownFormat,
     tooltip,
     annotate,
+    selection,
     height,
     phase,
     empty,
@@ -480,6 +512,7 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
         }
       : (false as const)
 
+    const controller = selection === undefined ? undefined : treemapSelection(rows, selection)
     return {
       chart: (): StoredChartSpec => ({
         marks: mark ? [painted(mark, headers, groupNames, rects, options)] : [],
@@ -509,6 +542,9 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
       focus: tileFocus<D>(rects) as ChartFocusStrategy,
       // The ring is the tile's own outline; the engine's dot would sit on the label.
       focusRing: false as const,
+      ...(controller === undefined
+        ? {}
+        : { selection: controller as unknown as NonNullable<CartesianDefinition['selection']> }),
     }
   }, [
     data,
@@ -522,6 +558,7 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
     legend,
     format,
     annotate,
+    selection,
     showTooltip,
     tooltipRows,
     valueLabel,
