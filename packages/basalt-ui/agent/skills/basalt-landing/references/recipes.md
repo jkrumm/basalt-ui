@@ -4,7 +4,7 @@ Recipes for the picture and the layer a page of this skill needs; the parts come
 
 1. The fixture is a typed array in the site's own module: 8 to 20 rows, values that differ per row, a date and an amount that stay believable when the list starts over.
 2. A hook `useBeat(root)` counts beats, one every 3 to 5 seconds, only while the island's root is on screen (IntersectionObserver) and `prefers-reduced-motion: reduce` does not match. Under reduced motion it stays on beat 0.
-3. Each beat derives the picture from the fixture by `beat % rows.length`: a payment lands, a row arrives (`EventList` animates an arrival), a figure counts (`StatCard`), a point rises (`Sparkline`, a cartesian chart).
+3. Each beat derives the picture from the fixture by `beat % rows.length`: a payment lands, a row arrives (`EventList` animates an arrival), a figure counts (`StatCard`), a point rises (`Sparkline` or a cartesian chart).
 4. It is a React island, `client:idle` above the fold and `client:visible` below.
 5. Every chart and sparkline has a tooltip.
 6. The first frame, before any beat, is the finished picture.
