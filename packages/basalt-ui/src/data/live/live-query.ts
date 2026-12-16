@@ -218,6 +218,12 @@ function withDevAsserts(options: QueryOptionsLike): unknown {
 export function liveQuery<T extends QueryOptionsLike>(
   options: T,
   freshness: Freshness<DataOf<T>>,
+): T
+// Second, so an inline cadence is typed by the first: a class annotated `Freshness` and shared by queries.
+export function liveQuery<T extends QueryOptionsLike>(options: T, freshness: Freshness): T
+export function liveQuery<T extends QueryOptionsLike>(
+  options: T,
+  freshness: Freshness<DataOf<T>> | Freshness,
 ): T {
   const plan = planOf(freshness as Freshness)
   if (
