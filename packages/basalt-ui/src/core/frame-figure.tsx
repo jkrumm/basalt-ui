@@ -42,13 +42,13 @@ export const isLongFigure = (text: string | null, unit: string | undefined): boo
   (text?.length ?? 0) + (unit?.length ?? 0) * UNIT_WEIGHT > LONG_FIGURE
 /**
  * The readout line: the status and the period, the one place in the figure row a hover may change.
- * Its box takes the rest of the row from `regular` up and a line of its own, one line tall even while
- * empty, below it, so the text inside changes and never the box: owner review 2 saw a headline that
+ * Its box takes the rest of the row from `regular` up and a line of its own below it, one line tall
+ * even while empty, so the text inside changes and never the box: owner review 2 saw a headline that
  * followed the focus resize the whole card on every datum. The headline (value, unit, delta) is the
  * answer and stays; a readout that follows focus goes here or in the tooltip.
  */
 const READOUT_BOX =
-  'flex min-w-0 flex-1 items-center gap-2 text-xs leading-4 tabular-nums @max-regular:h-4 @max-regular:basis-full'
+  'flex h-4 min-w-0 flex-1 items-center gap-2 text-xs leading-4 tabular-nums @max-regular:basis-full'
 /** The period inside the readout line: one line that truncates. */
 const PERIOD_TEXT = 'min-w-0 truncate'
 
