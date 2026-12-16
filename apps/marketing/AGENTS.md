@@ -37,7 +37,7 @@ bun scripts/proof.ts --check --strict  # a stale picture fails the run (the rele
 bun scripts/proof.ts --stale    # retake only the pictures whose source changed
 ```
 
-A picture is stale when its route's files (or the other repo's app folder since the recorded commit, read from the checkout without fetching: the room against `origin/master`, the console and the reader against `HEAD`) changed; CI warns
+A picture is stale when its route's files (or the other repo's app folder since the recorded commit, read from the checkout without fetching: the room against `origin/master`, the console and the reader against `HEAD`, so commit an edit there before the retake; a repo that is not checked out is skipped and named) changed; CI warns
 on every pull request and the release refuses until it is retaken. A fixture a route imports is not watched: retake
 that picture with `--only <id>`. `--rehash` records today's files as current without a retake.
 
