@@ -51,7 +51,7 @@ import type { HeaderBox, LabelLine, TreemapRow } from './treemap-layout'
 /** A named tile state, the shape of a `Heatmap` state: a flat fill and its legend entry. */
 export type TreemapState<K extends string = string> = HeatmapState<K>
 
-/** A second number colouring the tiles on a ramp of `color`, apart from the size. */
+/** A second number coloring the tiles on a ramp of `color`, apart from the size. */
 export type TreemapShade<D> = {
   /** The number a tile's intensity reads; `null` draws the flat absent fill. */
   value: (d: D) => number | null
@@ -85,7 +85,7 @@ type TreemapBase<D, K extends string> = {
   getState?: ((d: D) => K | undefined) | undefined
   /** The named states `getState` may return, legended under the tiles with a glyph for warn and bad. */
   states?: readonly TreemapState<K>[] | undefined
-  /** Colour by a number, with a gradient legend. A named state wins over it. */
+  /** Color by a number, with a gradient legend. A named state wins over it. */
   shade?: TreemapShade<D> | undefined
   /** `false` hides the state chips and the gradient legend. */
   legend?: boolean | undefined

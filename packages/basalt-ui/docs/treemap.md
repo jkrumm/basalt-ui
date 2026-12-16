@@ -31,7 +31,7 @@ Treemap<D, K extends string = string>(props: TreemapProps<D, K>): ReactElement
   color?: SeriesColor | ((d: D) => SeriesColor)  // The tile fill, a `{ light, dark }` pair: one for all, or per tile (a status token)
   getState?: ((d: D) => K | undefined)  // The state a datum is in, a `states` key, or `undefined` for `color`
   states?: readonly TreemapState<K>[]  // The named states `getState` may return, legended under the tiles with a glyph for warn and bad
-  shade?: TreemapShade<D>  // Colour by a number, with a gradient legend
+  shade?: TreemapShade<D>  // Color by a number, with a gradient legend
   legend?: boolean  // `false` hides the state chips and the gradient legend
   format?: ((v: number) => string)  // Writes the size in the tile, its header and the tooltip
   tooltip?: false | { rows?: ((d: D) => readonly Omit<ChartTooltipRow, "status">[]) | undefined; valueLabel?: string | undefined; }  // Rows after the value row, per tile
