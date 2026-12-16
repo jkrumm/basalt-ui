@@ -5,11 +5,14 @@
  * {@link chartPairs} with every other pair, so the emitter refuses a failing config with the gate,
  * the scheme and the ratio.
  *
- * - `chart-1` is the brand fill. `chart-2..5` keep the 2.x fills (orange, teal, grape, green) as their
- *   first choice; each is re-lit off the fill band, per scheme, until it clears 3:1 on canvas and
- *   inset AND sits {@link CHART_CVD_MIN} apart from every earlier series under protanopia and
- *   deuteranopia. A family within {@link CHART_HUE_GAP} degrees of the seed or of an earlier series
- *   is skipped, so an orange accent never gets an orange `chart-2` told apart by lightness alone.
+ * - `chart-1` is the brand fill. `chart-2..5` take orange, red, teal and green as their first choice,
+ *   each from a literal muted pair (Tableau 10, calmer in dark) while that pair clears 3:1 on this
+ *   config's canvas and inset and sits {@link CHART_CVD_ADJACENT_MIN} from the series before it.
+ *   Otherwise the family is re-lit off the fill band, per scheme, until it clears 3:1 and sits
+ *   {@link CHART_CVD_MIN} apart from every earlier series under protanopia and deuteranopia. A family
+ *   within {@link CHART_HUE_GAP} degrees of the seed or of an earlier series is skipped, so an orange
+ *   accent never gets an orange `chart-2` told apart by lightness alone. The gate tests neighbours
+ *   only ({@link CHART_CVD_ADJACENT_MIN}).
  * - `seq-1..5` share the seed hue and run pale-to-strong: falling lightness in light, rising in dark.
  * - `dim-bar` sits under the "now" mark: quieter than the line, >= 2.0 on inset (tokens-visual 3.2;
  *   the highlighted bar is the 3:1 mark).
@@ -54,27 +57,40 @@ export const DIM_BAR_MIN = 2
 export const SEQ_PALE_MIN = 1.3
 /** Lightness step between adjacent seq steps, OKLab L (static-framework-free row 10). */
 export const SEQ_STEP_MIN = 0.05
-/** Worst-of-protan/deutan OKLab ΔE×100 between any two chart series: 2.x `series-palette`'s
- * `CVD_ADJACENT_MIN`, applied to every pair (the token layer imports nothing from `guard`, so the
- * value is restated and `chart-vars.test.ts` pins it against guard's). */
+/** Worst-of-protan/deutan OKLab ΔE×100 the tone search of a derived family aims for against every
+ * earlier series: 2.x `series-palette`'s `CVD_ADJACENT_MIN` (the token layer imports nothing from
+ * `guard`, so the value is restated). */
 export const CHART_CVD_MIN = 8
+/** Worst-of-protan/deutan OKLab ΔE×100 the gate holds between neighbouring series (chart-N and
+ * chart-N+1): the picked muted pairs sit 5.5 and up apart, so charts keep direct labels and the
+ * legend. */
+export const CHART_CVD_ADJACENT_MIN = 5
 /** Minimum HCT hue distance between two chart series, and between a series and the seed. */
 export const CHART_HUE_GAP = 30
 
-/** Preference order for `chart-2..5`: the 2.x four first, then the other chromatic fills. Gray is
- * not a series color and violet repeats grape's hue. */
+/** Preference order for `chart-2..5`: the four picked families first, then the other chromatic
+ * fills. Gray is not a series color and violet repeats grape's hue. */
 const CHART_FAMILY_ORDER = [
   'orange',
-  'teal',
-  'grape',
-  'green',
   'red',
+  'teal',
+  'green',
+  'grape',
   'yellow',
   'cyan',
   'indigo',
   'pink',
   'lime',
 ] as const satisfies readonly FillFamily[]
+/** The owner's series colors (Tableau 10, muted, dark calmer than light): a family listed here
+ * takes its pair verbatim where it passes, whatever the vibrancy. Light orange and teal sit one tone
+ * under Tableau's so they clear 3:1 on the inset. */
+const SERIES_PICK: Partial<Record<FillFamily, ColorPair>> = {
+  orange: { light: '#ca6e00', dark: '#ca864d' },
+  red: { light: '#e15759', dark: '#cb6c69' },
+  teal: { light: '#50918c', dark: '#729d9a' },
+  green: { light: '#509846', dark: '#6b9c64' },
+}
 // Tone offsets off the fill band, nearest first: a series moves only as far as separation needs.
 const CHART_TONE_OFFSETS: readonly number[] = [
   0, 2, -2, 4, -4, 6, -6, 8, -8, 10, -10, 12, -12, 14, -14, 16, -16, 18, -18, 20, -20, 22, -22, 24,
@@ -121,17 +137,32 @@ export function cvdSeparation(a: string, b: string): number {
 
 type Candidate = { family: FillFamily; hue: number; pair: ColorPair; score: number }
 
-/** One family re-lit for each scheme: the nearest legal tone that separates from `placed`. */
+const clearsMark = (hex: string, { canvas, inset }: { canvas: string; inset: string }): boolean =>
+  Math.min(contrastRatio(hex, canvas), contrastRatio(hex, inset)) >= CHART_MARK_MIN
+
+/** Whether a literal pair holds on this config: the mark floor, and apart from the last series. */
+function pickHolds(seed: ChartSeed, pair: ColorPair, last: ColorPair): boolean {
+  return SIDES.every(
+    (side) =>
+      clearsMark(pair[side], seed.surfaces[side]) &&
+      cvdSeparation(pair[side], last[side]) >= CHART_CVD_ADJACENT_MIN,
+  )
+}
+
+/** One family for both schemes: its picked pair where it holds, else re-lit to the nearest legal
+ * tone that separates from `placed`. */
 function relight(
   seed: ChartSeed,
   family: FillFamily,
   placed: readonly ColorPair[],
 ): Candidate | null {
   const { hue, chroma } = seed.fill(family)
+  const picked = SERIES_PICK[family]
+  if (picked && pickHolds(seed, picked, placed[placed.length - 1]!))
+    return { family, hue, pair: picked, score: CHART_CVD_MIN }
   const pair = {} as ColorPair
   let score = Infinity
   for (const side of SIDES) {
-    const { canvas, inset } = seed.surfaces[side]
     let best: { hex: string; sep: number } | null = null
     for (const offset of CHART_TONE_OFFSETS) {
       const hex = hctToHex({
@@ -139,7 +170,7 @@ function relight(
         chroma: chroma * seed.mult,
         tone: seed.bandTone + offset,
       })
-      if (Math.min(contrastRatio(hex, canvas), contrastRatio(hex, inset)) < CHART_MARK_MIN) continue
+      if (!clearsMark(hex, seed.surfaces[side])) continue
       const sep = Math.min(...placed.map((p) => cvdSeparation(hex, p[side])))
       if (best === null || sep > best.sep) best = { hex, sep }
       if (sep >= CHART_CVD_MIN) break
@@ -176,12 +207,10 @@ function deriveCategorical(seed: ChartSeed): ColorPair[] {
   return placed
 }
 
-/** Whether every pair of `chart-1..5` stays {@link CHART_CVD_MIN} apart in one scheme. */
+/** Whether neighbours of `chart-1..5` stay {@link CHART_CVD_ADJACENT_MIN} apart in one scheme. */
 export function separates(vars: Record<VizColorName, ColorPair>, side: Side): boolean {
   const series = ([1, 2, 3, 4, 5] as const).map((n) => vars[`chart-${n}`][side])
-  return series.every((a, i) =>
-    series.slice(i + 1).every((b) => cvdSeparation(a, b) >= CHART_CVD_MIN),
-  )
+  return series.slice(1).every((b, i) => cvdSeparation(series[i]!, b) >= CHART_CVD_ADJACENT_MIN)
 }
 
 /**
@@ -266,18 +295,17 @@ export function chartPairs(): PairRow[] {
     })
   }
 
-  for (let i = 0; i < charts.length; i++)
-    for (let j = i + 1; j < charts.length; j++) {
-      const a = charts[i]!
-      const b = charts[j]!
-      rows.push({
-        gate: `${a}-cvd-${b}`,
-        surface: b,
-        min: CHART_CVD_MIN,
-        digits: 2,
-        fix: FIX_HUE,
-        measure: (d, s) => cvdSeparation(hex(d, a, s), hex(d, b, s)),
-      })
-    }
+  for (let i = 1; i < charts.length; i++) {
+    const a = charts[i - 1]!
+    const b = charts[i]!
+    rows.push({
+      gate: `${a}-cvd-${b}`,
+      surface: b,
+      min: CHART_CVD_ADJACENT_MIN,
+      digits: 2,
+      fix: FIX_HUE,
+      measure: (d, s) => cvdSeparation(hex(d, a, s), hex(d, b, s)),
+    })
+  }
   return rows
 }

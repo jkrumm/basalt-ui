@@ -5,8 +5,9 @@
  * wrong pair would still be caught.
  */
 import { describe, expect, test } from 'bun:test'
+import { ACCENTS, ACCENT_NAMES } from './accents'
 import {
-  CHART_CVD_MIN,
+  CHART_CVD_ADJACENT_MIN,
   CHART_HUE_GAP,
   CHART_MARK_MIN,
   chartPairs,
@@ -87,13 +88,12 @@ describe('the Viz roles, both seeds, light and dark', () => {
           for (const n of SEQ) expect(hueGap(hexToHct(c[n][side]).hue, seedHue)).toBeLessThan(8)
       })
 
-      test('chart-1..5 are pairwise distinct under protanopia and deuteranopia', () => {
+      test('neighbouring chart-1..5 stay apart under protanopia and deuteranopia', () => {
         for (const side of SIDES)
-          for (let i = 0; i < CHARTS.length; i++)
-            for (let j = i + 1; j < CHARTS.length; j++)
-              expect(
-                cvdSeparation(c[CHARTS[i]!][side], c[CHARTS[j]!][side]),
-              ).toBeGreaterThanOrEqual(CHART_CVD_MIN)
+          for (let i = 1; i < CHARTS.length; i++)
+            expect(
+              cvdSeparation(c[CHARTS[i - 1]!][side], c[CHARTS[i]!][side]),
+            ).toBeGreaterThanOrEqual(CHART_CVD_ADJACENT_MIN)
       })
 
       test('chart-1 is the brand fill', () => {
@@ -108,6 +108,26 @@ describe('the Viz roles, both seeds, light and dark', () => {
 })
 
 describe('the categorical solver', () => {
+  test("the default seed draws the owner's picked pairs verbatim", () => {
+    const c = deriveV3().colors
+    expect([c['chart-2'], c['chart-3'], c['chart-4'], c['chart-5']]).toEqual([
+      { light: '#ca6e00', dark: '#ca864d' },
+      { light: '#e15759', dark: '#cb6c69' },
+      { light: '#50918c', dark: '#729d9a' },
+      { light: '#509846', dark: '#6b9c64' },
+    ])
+  })
+
+  test('an orange accent gets no orange series', () => {
+    const c = deriveV3({ ...DEFAULT_DERIVE_V3_CONFIG, accent: ACCENTS.orange }).colors
+    for (const n of CHARTS.slice(1)) {
+      expect(c[n].light).not.toBe('#ca6e00')
+      expect(hueGap(hexToHct(c[n].light).hue, hexToHct(ACCENTS.orange).hue)).toBeGreaterThan(
+        CHART_HUE_GAP - 5,
+      )
+    }
+  })
+
   test('an accent on a 2.x chart hue never gets a series of its own hue', () => {
     for (const hue of [66.54, 139.74, 185.37, 327.38]) {
       const accent = hctToHex({ hue, chroma: 48, tone: 50 })
@@ -117,6 +137,13 @@ describe('the categorical solver', () => {
         expect(hueGap(hexToHct(derived.colors[n].light).hue, hue)).toBeGreaterThan(
           CHART_HUE_GAP - 5,
         )
+      expect(checkGates(derived)).toEqual([])
+    }
+  })
+
+  test('every shipped accent passes every Viz gate', () => {
+    for (const name of ACCENT_NAMES) {
+      const derived = deriveV3({ ...DEFAULT_DERIVE_V3_CONFIG, accent: ACCENTS[name] })
       expect(checkGates(derived)).toEqual([])
     }
   })

@@ -698,8 +698,10 @@
     --basalt-tint-pct: 16%;
     --basalt-line: #969699;
     --basalt-dim-bar: #59595c;
-    --basalt-chart-4: #c57bc2;
-    --basalt-chart-5: #619e5c;
+    --basalt-chart-2: #ca864d;
+    --basalt-chart-3: #cb6c69;
+    --basalt-chart-4: #729d9a;
+    --basalt-chart-5: #6b9c64;
     --basalt-seq-1: #394351;
     --basalt-seq-2: #485b73;
     --basalt-seq-3: #5d799d;
@@ -734,8 +736,10 @@
     --basalt-tint-pct: 12%;
     --basalt-line: #77777a;
     --basalt-dim-bar: #a5a5a9;
-    --basalt-chart-4: #7e397d;
-    --basalt-chart-5: #1c5b1f;
+    --basalt-chart-2: #ca6e00;
+    --basalt-chart-3: #e15759;
+    --basalt-chart-4: #50918c;
+    --basalt-chart-5: #509846;
     --basalt-seq-1: #d8e3f4;
     --basalt-seq-2: #b0c2de;
     --basalt-seq-3: #87a3c8;
@@ -771,8 +775,10 @@
     --basalt-tint-pct: 12%;
     --basalt-line: #77777a;
     --basalt-dim-bar: #a5a5a9;
-    --basalt-chart-4: #7e397d;
-    --basalt-chart-5: #1c5b1f;
+    --basalt-chart-2: #ca6e00;
+    --basalt-chart-3: #e15759;
+    --basalt-chart-4: #50918c;
+    --basalt-chart-5: #509846;
     --basalt-seq-1: #d8e3f4;
     --basalt-seq-2: #b0c2de;
     --basalt-seq-3: #87a3c8;

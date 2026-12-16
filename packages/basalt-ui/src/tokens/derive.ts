@@ -289,7 +289,7 @@ const SURFACE_TONE: Record<Side, Record<Exclude<SurfaceKey, RowSurfaceKey>, numb
   // Light steps off white into the zinc ramp (the +2 baseline lands the page at tone 94.5, the card
   // 97, the raised surface 97.8, and the inset well at the page tone): no light surface is #ffffff,
   // so a card reads off the page by lightness alone. The page cannot go darker: below tone ~94.4 the
-  // light chart marks lose the 3:1 floor on it and `chart-4` / `chart-5` fall under the 8.0 CVD gate.
+  // light chart marks lose the 3:1 floor on it.
   // The form field has its own role (FIELD_TONE_V3), off-white too (owner pick B, Issue 3296).
   // Candidate A, one edit away (well 95, raised 98.5, a white field): field: 93, elevated: 96.5,
   // panelHover: 96.5, and FIELD_TONE_V3.light = 100.
@@ -563,8 +563,7 @@ export const INK_FROM_2X = {
   'ink-faint': 'faint',
 } as const satisfies Record<string, InkKey>
 
-/** The 2.x range less its bottom step: at -5 (x0.29) the categorical series no longer separate
- * under protanopia and deuteranopia (`chart-N-cvd-*`), so the emitter would refuse the default seed. */
+/** The 2.x range less its bottom step: -5 (x0.29) greys the re-lit chart series out. */
 export const VIBRANCY_RANGE_V3 = { min: -4, max: 5 } as const
 
 /**
