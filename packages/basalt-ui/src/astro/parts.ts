@@ -545,4 +545,18 @@ export const ASTRO_PARTS: readonly AstroPart[] = [
     interaction: 'enhance',
     best: 'visible',
   },
+  {
+    id: 'one-time-code',
+    family: 'forms',
+    covers: ['OneTimeCode'],
+    interaction: 'required',
+    best: 'visible',
+  },
+  {
+    id: 'tag-input',
+    family: 'forms',
+    covers: ['TagInput'],
+    interaction: 'enhance',
+    best: 'visible',
+  },
 ]

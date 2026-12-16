@@ -1,0 +1,5 @@
+kind: Added
+body: 'A site root may import OneTimeCode and TagInput in an island: the Astro matrix now measures them.'
+time: 2026-12-16T19:01:11.239141+01:00
+custom:
+    Issues: "7755"

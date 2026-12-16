@@ -72,6 +72,14 @@ describe('check 1: manifest', () => {
     expect((await runCheck(dir, 1)).status).toBe('pass')
   })
 
+  it('passes a site island that imports one-time-code and tag-input, measured in the Astro matrix', async () => {
+    const dir = makeTree('site', {
+      'src/islands/Codes.tsx':
+        "import { OneTimeCode } from 'basalt-ui/ui/one-time-code'\nimport { TagInput } from 'basalt-ui/ui/tag-input'\n",
+    })
+    expect((await runCheck(dir, 1)).status).toBe('pass')
+  })
+
   it('passes a site island that imports avatar and calendar, measured in the Astro matrix', async () => {
     const dir = makeTree('site', {
       'src/islands/People.tsx':
