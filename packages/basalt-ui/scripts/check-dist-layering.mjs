@@ -81,6 +81,7 @@ function walkGraph(entry, { staticOnly = false } = {}) {
 // on the legend row above. The guard reads specifiers, so it cannot hold the named import.
 const CHART_BARE = [
   /^@tanstack\/charts\//,
+  /^d3-hierarchy$/,
   /^d3-scale$/,
   /^react(\/jsx-runtime)?$/,
   /^react-dom$/,

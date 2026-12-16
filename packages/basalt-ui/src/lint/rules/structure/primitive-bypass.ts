@@ -89,6 +89,7 @@ export const CHART_KINDS: ReadonlySet<string> = new Set([
   'Donut',
   'Heatmap',
   'IntervalTrack',
+  'Treemap',
   'Waterfall',
   'RangeNavigator',
   'DualPanel',

@@ -6,8 +6,10 @@
  * holds every ramp step, dimmed or not, to its floor in both schemes.
  */
 import { alpha } from '../../tokens'
-import { CV, DIMMED, DIMMED_TEXT } from '../core/theme'
+import type { SeriesColor } from '../contract'
+import { CV, CV_STATUS, DIMMED, DIMMED_TEXT } from '../core/theme'
 import { barOnCard, inkOn } from '../marks'
+import { cssColor } from './cartesian-adapt'
 
 /** `alpha(token, a)` as the kit writes it: a token at a share, over transparent. */
 const ALPHA_MIX = /^color-mix\(in srgb, (var\(--basalt-[a-z0-9-]+\)) (\d+)%, transparent\)$/
@@ -15,6 +17,14 @@ const ALPHA_MIX = /^color-mix\(in srgb, (var\(--basalt-[a-z0-9-]+\)) (\d+)%, tra
 /** The label itself: the ink, at the dimmed-text opacity when its cell dims. */
 const labelOn = (surface: string, dimmed: boolean): string =>
   dimmed ? alpha(inkOn(surface), DIMMED_TEXT) : inkOn(surface)
+
+/** The flat fill a named state resolves to: its `color`, else its tone's status color, else neutral. */
+export function stateFill(
+  state: { color?: SeriesColor | undefined; tone?: keyof typeof CV_STATUS | undefined } | undefined,
+): string {
+  if (state?.color !== undefined) return cssColor(state.color)
+  return state?.tone === undefined ? CV.neutral : CV_STATUS[state.tone]
+}
 
 /** The ink of a value or absent cell: its flat `color` at `opacity` over the card, dimmed or not. */
 export function flatInk(color: string, opacity: number, dimmed: boolean): string {

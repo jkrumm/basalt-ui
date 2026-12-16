@@ -1,0 +1,198 @@
+import { afterEach, describe, expect, test } from 'bun:test'
+import { act } from 'react'
+import type { ReactElement } from 'react'
+import { createRoot } from 'react-dom/client'
+import { useChartFocus } from '../focus'
+import { Treemap } from './treemap'
+import type { TreemapProps } from './treemap'
+import { fitLines, treemapRows } from './treemap-layout'
+
+type Item = { id: string; team: string; count: number | null }
+const ITEMS: readonly Item[] = [
+  { id: 'alpha', team: 'one', count: 10 },
+  { id: 'bravo', team: 'two', count: 40 },
+  { id: 'charlie', team: 'one', count: 20 },
+  { id: 'none', team: 'two', count: null },
+  { id: 'zero', team: 'two', count: 0 },
+  { id: 'negative', team: 'one', count: -5 },
+]
+const id = (d: Item): string => d.id
+const count = (d: Item): number | null => d.count
+const team = (d: Item): string => d.team
+
+let root: ReturnType<typeof createRoot> | undefined
+afterEach(() => {
+  act(() => root?.unmount())
+  root = undefined
+  document.body.innerHTML = ''
+})
+
+const settle = () => act(async () => new Promise((r) => setTimeout(r, 30)))
+
+async function mount(node: ReactElement): Promise<HTMLElement> {
+  const el = document.createElement('div')
+  // A stilled subtree does not tween, so the scene is final at once.
+  el.dataset.motion = 'reduced'
+  document.body.append(el)
+  root = createRoot(el)
+  await act(async () => root?.render(node))
+  await settle()
+  return el
+}
+
+function chart(props: Partial<TreemapProps<Item>> = {}): ReactElement {
+  return (
+    <Treemap
+      label="Items by count"
+      data={ITEMS}
+      id={id}
+      name={id}
+      value={count}
+      height={400}
+      {...(props as object)}
+    />
+  )
+}
+
+const tiles = (el: HTMLElement) => [
+  ...el.querySelectorAll<SVGRectElement>(
+    'rect[data-ts-key^="basalt-treemap:node"]:not([data-ts-key$=":ring"])',
+  ),
+]
+const texts = (el: HTMLElement) => [...el.querySelectorAll('svg text')].map((t) => t.textContent)
+const svg = (el: HTMLElement) => el.querySelector('svg') as SVGSVGElement
+const press = async (target: Element, key: string) => {
+  await act(async () => {
+    target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+  })
+  await settle()
+}
+const tooltip = () => document.querySelector('.ts-chart-tooltip')?.textContent ?? ''
+
+describe('Treemap', () => {
+  test('one tile per positive value', async () => {
+    const el = await mount(chart())
+    expect(tiles(el)).toHaveLength(3)
+    expect(texts(el)).toContain('bravo')
+  })
+
+  test('zero, negative and null values draw no tile', async () => {
+    const el = await mount(chart())
+    for (const name of ['none', 'zero', 'negative']) expect(texts(el)).not.toContain(name)
+    const rows = treemapRows(ITEMS, { id, parent: undefined, name: id, value: count })
+    expect(rows.map((r) => r.key)).toEqual(['root', 'tile:alpha', 'tile:bravo', 'tile:charlie'])
+  })
+
+  test('a per-tile colour is used and no hex is written', async () => {
+    const color = (d: Item) =>
+      d.team === 'one'
+        ? { light: 'var(--basalt-good)', dark: 'var(--basalt-good)' }
+        : { light: 'var(--basalt-bad)', dark: 'var(--basalt-bad)' }
+    const el = await mount(chart({ color }))
+    const fills = tiles(el).map((t) => t.getAttribute('fill'))
+    expect(fills.filter((f) => f?.includes('--basalt-good'))).toHaveLength(2)
+    expect(fills.filter((f) => f?.includes('--basalt-bad'))).toHaveLength(1)
+    expect(svg(el).outerHTML).not.toMatch(/(fill|stroke)="#[0-9a-f]{3,8}"/i)
+  })
+
+  test('loading phase shows the placeholder, empty shows its cause', async () => {
+    const loading = await mount(chart({ phase: 'loading' }))
+    expect(tiles(loading)).toHaveLength(0)
+    expect(loading.innerHTML).toContain('Loading chart')
+    act(() => root?.unmount())
+    const none = await mount(chart({ data: [], empty: { cause: 'No items this week.' } }))
+    expect(tiles(none)).toHaveLength(0)
+    expect(none.textContent).toContain('No items this week')
+  })
+
+  test('tooltip rows come from rows(d) after the value row', async () => {
+    const el = await mount(
+      chart({
+        tooltip: { valueLabel: 'Open', rows: (d) => [{ label: 'Team', value: d.team }] },
+      }),
+    )
+    await act(async () => {
+      svg(el).focus()
+      svg(el).dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    })
+    await settle()
+    expect(tooltip()).toMatch(/bravo.*Open.*40.*Team.*two/s)
+  })
+
+  test('ArrowRight moves the focus to the next tile in value order and Home goes to the first', async () => {
+    let seen: string | null = null
+    function Probe() {
+      const focus = useChartFocus(ITEMS, { announce: (d) => `${d.id}, ${d.count}` })
+      seen = focus.datum?.id ?? null
+      return chart({ focus })
+    }
+    const el = await mount(<Probe />)
+    await act(async () => {
+      svg(el).focus()
+      svg(el).dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    })
+    await settle()
+    expect(seen).toBe('bravo')
+    await press(svg(el), 'ArrowRight')
+    expect(seen).toBe('charlie')
+    expect(el.querySelector('[data-chart-focus-live]')?.textContent).toBe('charlie, 20')
+    await press(svg(el), 'ArrowDown')
+    expect(seen).toBe('alpha')
+    await press(svg(el), 'Home')
+    expect(seen).toBe('bravo')
+    await press(svg(el), 'End')
+    expect(seen).toBe('alpha')
+    await press(svg(el), 'ArrowUp')
+    expect(seen).toBe('charlie')
+    expect(el.querySelectorAll('[data-ts-key$=":ring"]')).toHaveLength(1)
+    const dimmed = tiles(el).filter((t) => t.getAttribute('fill-opacity') === '0.5')
+    expect(dimmed).toHaveLength(2)
+    await press(svg(el), 'Escape')
+    expect(seen).toBeNull()
+  })
+
+  test('label becomes the accessible name', async () => {
+    const el = await mount(chart())
+    expect(svg(el).getAttribute('aria-label')).toBe('Items by count')
+    expect(el.querySelectorAll('[tabindex="0"]')).toHaveLength(1)
+  })
+
+  test('two levels through parent draw leaves only, grouped by parent', async () => {
+    const el = await mount(chart({ parent: team }))
+    expect(tiles(el)).toHaveLength(3)
+    const headers = [...el.querySelectorAll('[data-ts-key*=":header"]')].map((n) => n.textContent)
+    expect(headers).toEqual(['two', '40', 'one', '30'])
+    const linked = treemapRows(
+      [
+        { id: 'group', team: '', count: 99 },
+        { id: 'child', team: 'group', count: 1 },
+      ],
+      { id, parent: (d) => d.team || null, name: (d) => d.id.toUpperCase(), value: count },
+    )
+    expect(linked.map((r) => [r.key, r.parent, r.name])).toEqual([
+      ['root', null, ''],
+      ['group:group', 'root', 'GROUP'],
+      ['tile:child', 'group:group', 'CHILD'],
+    ])
+  })
+
+  test('a shade colours the ramp, legends it and adds its tooltip row', async () => {
+    const shade = { value: (d: Item) => d.count, label: 'Days open' }
+    const el = await mount(chart({ shade }))
+    expect(tiles(el)).toHaveLength(3)
+    const levels = tiles(el).map((t) => Number(t.getAttribute('fill-opacity')))
+    expect(Math.max(...levels)).toBe(1)
+    expect(Math.min(...levels)).toBeLessThan(1)
+    expect(texts(el)).toContain('Days open')
+  })
+
+  test('a label drops its last lines as the tile shrinks, never cutting text', () => {
+    const lines = [
+      { text: 'Payments', size: 12, weight: 600 },
+      { text: '40', size: 11, weight: 400 },
+    ]
+    expect(fitLines(lines, 100, 40)).toHaveLength(2)
+    expect(fitLines(lines, 100, 20)).toHaveLength(1)
+    expect(fitLines(lines, 20, 40)).toHaveLength(0)
+  })
+})

@@ -7,7 +7,8 @@
  * reach-focus, the owner's go on the reach rows of 2026-11-29: the focus on a store the page holds without
  * subscribing, docs/v3/issues/reach), and to 22 by Issue 3753 (plan row rc-escapes, whose brief orders the
  * mark constructors an app needs for a custom series on this barrel: `areaY`, `dot`, `lineY`, `link`,
- * `rect`, `text`, each the engine's own function); a twenty-third is red. `ALLOWED` is the frozen set (the
+ * `rect`, `text`, each the engine's own function), and to 23 by plan row v3-bu-treemap for `Treemap` (the
+ * owner's answer on gate 46, 2026-12-16); a twenty-fourth is red. `ALLOWED` is the frozen set (the
  * geometry seam's `useChartFocus` and `chartLabels` included). `LEGACY` is the 2.x kinds still in
  * `src/charts` until v3-teardown-views deletes them: tolerated, never added to, never new. A name in
  * neither list is a violation, so a new value export fails the row on the day it lands.
@@ -25,6 +26,7 @@ export const ALLOWED: readonly string[] = [
   'Heatmap',
   'BandStrip',
   'IntervalTrack',
+  'Treemap',
   'Waterfall',
   'RangeNavigator',
   'ChartCard',
@@ -55,7 +57,7 @@ export const rows: readonly RowDef[] = [
   {
     id: 'charts-api',
     order: 23,
-    label: 'charts value exports outside the frozen 22 (and the 2.x legacy list)',
+    label: 'charts value exports outside the frozen 23 (and the 2.x legacy list)',
     ceiling: 0,
     measure: () => gate(chartsApiViolations(readSurface()[CHART_SUBPATH] ?? [])),
   },

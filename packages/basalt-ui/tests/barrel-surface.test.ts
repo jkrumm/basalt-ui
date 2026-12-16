@@ -39,6 +39,7 @@ const CHART_VALUES = [
   'ChartCard',
   'Heatmap',
   'IntervalTrack',
+  'Treemap',
   'Lines',
   'MiniBars',
   'RangeNavigator',
