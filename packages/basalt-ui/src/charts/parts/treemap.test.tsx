@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { act } from 'react'
+import { act, useState } from 'react'
 import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { useChartFocus } from '../focus'
+import type { ChartFocus } from '../contract'
 import { Treemap } from './treemap'
 import type { TreemapProps } from './treemap'
 import { fitLines, treemapRows } from './treemap-layout'
@@ -208,6 +209,43 @@ describe('Treemap', () => {
       { id: 'alpha', team: 'one', count: 10000 },
       { id: 'bravo', team: 'one', count: 1 },
     ])
+  })
+
+  test('rebuilt data keeps the arrowed tile ringed and leaves a row focus alone', async () => {
+    let hold: ((index: number) => void) | undefined
+    let rebuild: (() => void) | undefined
+    let seen: ChartFocus<Item> | undefined
+    function Probe() {
+      const [round, setRound] = useState(0)
+      const data = ITEMS.map((d) => ({ ...d }))
+      const focus = useChartFocus(data, { announce: (d) => d.id })
+      seen = focus
+      hold = focus.set
+      rebuild = () => setRound(round + 1)
+      return chart({ data, focus })
+    }
+    const el = await mount(<Probe />)
+    await act(async () => {
+      svg(el).focus()
+      svg(el).dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    })
+    await settle()
+    await act(async () => hold?.(0))
+    await settle()
+    await act(async () => rebuild?.())
+    await settle()
+    expect(seen?.datum?.id).toBe('alpha')
+
+    act(() => root?.unmount())
+    const own = await mount(chart())
+    await act(async () => {
+      svg(own).focus()
+      svg(own).dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    })
+    await settle()
+    await act(async () => root?.render(chart({ data: ITEMS.map((d) => ({ ...d })) })))
+    await settle()
+    expect(own.querySelectorAll('[data-ts-key$=":ring"]')).toHaveLength(1)
   })
 
   test('a label drops its last lines as the tile shrinks, never cutting text', () => {
