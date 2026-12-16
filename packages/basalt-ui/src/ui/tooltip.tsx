@@ -57,8 +57,8 @@ export type TooltipProps = Pick<
  * second), for a few seconds, and that press does not click the control. Explanatory text is not
  * a tooltip: on a phone it has no way in, so it belongs to `InfoHint`.
  *
- * Which job, which part: name an icon, `Tooltip`; a title, line and key on hover or focus,
- * `RichTooltip`; rich or interactive content on hover or press, `Popover` (`PopoverTrigger
+ * Which job, which part: name an icon, `Tooltip`; a title, line, key and rows of facts on hover
+ * or focus, `RichTooltip`; rich or interactive content on hover or press, `Popover` (`PopoverTrigger
  * openOnHover`); a list of actions, `Menu`; explain a frame, its `info` prop.
  *
  * @useWhen an icon or a clipped value needs a one-line name on hover, focus or a long press

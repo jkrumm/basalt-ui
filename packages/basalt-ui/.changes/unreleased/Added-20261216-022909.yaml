@@ -1,0 +1,5 @@
+kind: Added
+body: '`RichTooltip` takes an optional `body`: read-only rows of facts under the title and line, shown on hover and on keyboard focus.'
+custom:
+  Issues: "7463"
+time: 2026-12-16T02:29:09.372058+01:00

@@ -39,6 +39,23 @@ async function hover(el: Element): Promise<void> {
   await wait()
 }
 
+function facts(description?: string, withBody = true) {
+  const { container } = render(
+    <RichTooltip
+      title="Code 4711"
+      {...(description !== undefined && { description })}
+      {...(withBody && { body: <span>Owner: Ada</span> })}
+      delay={0}
+    >
+      <button type="button">4711</button>
+    </RichTooltip>,
+  )
+  return container.querySelector('button') as HTMLElement
+}
+
+const slots = (): string[] =>
+  [...document.querySelectorAll('[data-slot]')].map((el) => el.getAttribute('data-slot') ?? '')
+
 describe('RichTooltip', () => {
   test('closed, the child keeps its one button and no popup renders', () => {
     const { container } = room()
@@ -150,5 +167,57 @@ describe('RichTooltip', () => {
     fireEvent.pointerOver(trigger, { pointerType: 'touch' })
     await wait()
     expect(tip()).toBeNull()
+  })
+
+  test('no body in the DOM before a hover', () => {
+    facts('120 records affected')
+    expect(document.body.textContent).not.toContain('Owner: Ada')
+    expect(tip()).toBeNull()
+  })
+
+  test('body shows under the title on hover', async () => {
+    const trigger = facts('120 records affected')
+    await hover(trigger)
+    const text = tip()?.textContent ?? ''
+    const [title, description, body] = ['Code 4711', '120 records affected', 'Owner: Ada'].map(
+      (s) => text.indexOf(s),
+    )
+    expect(title).toBeGreaterThanOrEqual(0)
+    expect(description).toBeGreaterThan(title as number)
+    expect(body).toBeGreaterThan(description as number)
+  })
+
+  test('body shows on keyboard focus', async () => {
+    const trigger = facts('120 records affected')
+    tabTo(trigger)
+    await wait()
+    expect(tip()?.textContent).toContain('Owner: Ada')
+  })
+
+  test('body alone, no description, still draws', async () => {
+    const trigger = facts()
+    await hover(trigger)
+    expect(tip()?.textContent).toBe('Code 4711Owner: Ada')
+  })
+
+  test('leaving closes it and the body goes', async () => {
+    const trigger = facts('120 records affected')
+    await hover(trigger)
+    expect(tip()?.textContent).toContain('Owner: Ada')
+    fireEvent.pointerOut(trigger, { pointerType: 'mouse' })
+    await wait()
+    expect(tip()).toBeNull()
+    expect(document.body.textContent).not.toContain('Owner: Ada')
+  })
+
+  test('a body does not add a data-slot', async () => {
+    const plain = facts('120 records affected', false)
+    await hover(plain)
+    expect(tip()?.textContent).not.toContain('Owner')
+    const without = [...new Set(slots())].toSorted()
+    cleanup()
+    const trigger = facts('120 records affected')
+    await hover(trigger)
+    expect([...new Set(slots())].toSorted()).toEqual(without)
   })
 })
