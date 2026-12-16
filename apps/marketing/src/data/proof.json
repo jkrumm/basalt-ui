@@ -195,6 +195,7 @@
     "Toolbar",
     "Tooltip",
     "Tree",
+    "Treemap",
     "Verdict",
     "ViewTabs",
     "VirtualList",
@@ -210,6 +211,7 @@
     "MiniBars",
     "RangeNavigator",
     "Sparkline",
+    "Treemap",
     "Waterfall"
   ],
   "tableLayouts": ["table", "list", "board", "gallery"],
