@@ -136,8 +136,9 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
             label: 'since start',
           },
           period: dayFocus.readout(planGapText, (d) => {
-            const v = d.weight ?? d.mean
-            return `${f.date(d.at, 'short')}: ${v === null ? '-' : `${plain(f, v)} kg`}`
+            if (d.weight !== null) return `${f.date(d.at, 'short')}: ${plain(f, d.weight)} kg`
+            if (d.mean === null) return `${f.date(d.at, 'short')}: no weigh-in`
+            return `${f.date(d.at, 'short')}: no weigh-in, 7-day mean ${plain(f, d.mean)} kg`
           }),
         },
         footer: [
