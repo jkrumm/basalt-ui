@@ -1,0 +1,5 @@
+kind: Added
+body: 'Recipe `stacked-scales`: series on three or more magnitudes as one pane per scale on one shared cursor.'
+time: 2026-12-16T04:07:39.852893+01:00
+custom:
+    Issues: "7464"
