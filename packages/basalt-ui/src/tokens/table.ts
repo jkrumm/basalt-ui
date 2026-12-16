@@ -229,7 +229,7 @@ export const TOKENS: readonly TokenDef[] = [
   {
     name: 'input',
     family: 'line',
-    role: 'Input boundary: a deliberate heavier line, >= 3:1 on every surface (S3 spike)',
+    role: 'Input boundary: ink at 20% in both schemes; the 3:1 gate is waived for inputs (owner, 2026-12-16)',
     value: inkMix('input'),
     tw: ['--color-input'],
   },

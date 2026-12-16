@@ -17,7 +17,6 @@ export type GateScheme = 'light' | 'dark'
 const SCHEMES: readonly GateScheme[] = ['light', 'dark']
 
 type Surface = 'canvas' | 'inset' | 'field' | 'card' | 'card-face' | 'raised'
-const SURFACES: readonly Surface[] = ['canvas', 'inset', 'field', 'card', 'card-face', 'raised']
 
 export type PairRow = {
   /** `<role>-on-<surface>`, the word a failure leads with. */
@@ -140,19 +139,10 @@ function buildPairs(): PairRow[] {
         },
       })
 
-  // The input boundary (S3): ink alpha over the surface vs the surface, >= 3:1.
-  for (const bg of SURFACES)
-    rows.push({
-      gate: `input-on-${bg}`,
-      surface: bg,
-      min: 3,
-      digits: 2,
-      fix: 'Raise INK_MIX_PCT.input in derive.ts.',
-      measure: (d, s) => {
-        const base = surfaces(d, s)[bg]
-        return contrastRatio(mixHex(base, hex(d, 'ink', s), INK_MIX_PCT.input[s] / 100), base)
-      },
-    })
+  // The input boundary is waived from the 3:1 gate by the owner (2026-12-16, Issue 7364): ink at 20%
+  // in both schemes, the softer line he picked on /lab/palette. It measures 1.46 to 1.48:1 light and
+  // 1.72 to 1.77:1 dark on the six surfaces (the S3 spike's 3:1 bar, docs/v3/spikes/token-surfaces.md).
+  // No field fill carries it. The focus ring is not waived.
 
   // The surface ladder in OKLCH L, signed so the order holds too: the shell surface (card), then the
   // card face on it, then the inset in the card (Issue 5016). Light has 2.5 tones from the surface to
