@@ -152,7 +152,8 @@ const UNSTEADY: readonly (readonly [readonly string[], string])[] = [
     SCROLL,
   ],
   [['/ref/assistant 390'], PICKER],
-  [['/ref/parts 1800'], TAGS],
+  // Font metrics decide whether the tags fit loops: it does on macOS, not on the Linux runners.
+  [process.platform === 'darwin' ? ['/ref/parts 1800'] : [], TAGS],
   [['/scenarios/expr-n10 390'], COLUMN],
 ]
 
