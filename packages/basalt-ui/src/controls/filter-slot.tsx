@@ -24,17 +24,17 @@ import { buttonVariants } from '../ui/button'
 import { bindingOf } from '../core/binding'
 import type {
   ControlBinding,
-  ControlPresentation,
+  ControlSize,
   FilterScope,
   FilterSetProps,
   FilterSpec,
 } from './contract'
-import { ControlPresentationContext, ControlView } from './control-view'
+import { ControlPresentationContext, ResetAll, SIZE } from './control-frame'
+import { ControlView } from './control-view'
 import { useCensus } from './filter-set-census'
 import { PhoneSheet, SpecFilterSet } from './filter-set-spec'
-import { describeValue } from './renderers'
+import { describeValue } from './option-text'
 import { visibleOn } from './spec'
-import type { ControlSize } from './renderers'
 
 /** The name an escape slot carries; `countEscapes` counts slots by it. */
 export const FILTER_SLOT_CUSTOM = 'filterSlot.custom'
@@ -54,33 +54,8 @@ export type CustomControlHome = {
   size: ControlSize
 }
 
-const SIZE: Record<ControlPresentation, ControlSize> = { pill: 'md', row: 'md', inline: 'sm' }
-
 // oxlint-disable-next-line typescript/no-explicit-any -- the concept's `FilterSpec<any>[]`: handles of different `T` share one list
 type AnySpec = FilterSpec<any>
-
-function ResetAll({ specs }: { specs: readonly AnySpec[] }): ReactElement | null {
-  const t = useMessages(homeMessages, common)
-  // Subscribe to every handle so the button appears and goes with the values.
-  for (const s of specs) {
-    // oxlint-disable-next-line react/rules-of-hooks -- a slot's specs are fixed for its lifetime
-    s.handle.useValue()
-  }
-  const changed = specs.filter((s) => !s.handle.isDefault)
-  if (changed.length === 0) return null
-  return (
-    <button
-      type="button"
-      data-slot="filter-reset"
-      className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'self-start')}
-      onClick={() => {
-        for (const s of changed) s.handle.clear()
-      }}
-    >
-      {t('common.resetAll')}
-    </button>
-  )
-}
 
 /**
  * A lone enum in the page bar: its input, and below the `@regular` container the `Filters (n)` button
@@ -219,8 +194,8 @@ export type FilterSlotOptions = {
  * `DataPanel`) takes widget specs only, so a global or page spec in a card slot is a type error.
  *
  * @useWhen you give a composite (`PageBar`, `Section`, a card) its controls
- * @neverWhen the control needs an input the kinds do not draw and is alone in its slot: use `filterSlot.custom` (beside other specs, `defineControlKind`)
- * @instead FilterSet, spec
+ * @neverWhen the control needs an input the kinds do not draw and is alone in its slot: use `filterSlot.custom` (beside other specs, `defineControlKind`); a static site's card holds only segmented views and switches: `toggleSlot` carries no other input
+ * @instead FilterSet, spec, toggleSlot
  *
  * @example
  * <PageBar controls={filterSlot([spec(overview.field.q, 'Search')])} />

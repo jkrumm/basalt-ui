@@ -12,7 +12,8 @@
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
 import type { ControlPresentation } from '../../../src/controls/contract'
-import { ControlPresentationContext, ControlView } from '../../../src/controls/control-view'
+import { ControlPresentationContext } from '../../../src/controls/control-frame'
+import { ControlView } from '../../../src/controls/control-view'
 import { memoryHandle, widgetHandle } from '../../../src/controls/control-view.handles'
 import { spec } from '../../../src/controls/spec'
 

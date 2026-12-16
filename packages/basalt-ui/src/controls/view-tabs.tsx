@@ -24,7 +24,7 @@ import { Segmented } from '../ui/segmented'
 import { Select } from '../ui/select'
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs'
 import type { ViewTabsBinding } from './contract'
-import { ControlPresentationContext } from './control-view'
+import { ControlPresentationContext } from './control-frame'
 
 export type ViewTabsOption<T extends string = string> = {
   readonly value: T

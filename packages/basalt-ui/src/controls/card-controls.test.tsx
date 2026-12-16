@@ -4,14 +4,16 @@
  * holds the placement and the wrap below `@regular` (a 390 phone) in the head's own markup. `DataPanel`
  * draws the same `FrameHeadBand` as the two cards below, so its head is covered through it.
  */
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import type { ReactElement } from 'react'
 import { ChartCard } from '../charts/parts/chart-card'
+import { useControl } from '../core/use-control'
 import { Card, CardBand } from '../ui/card'
 import { filterSlot } from './filter-slot'
 import { useLocalControl } from './local-control'
 import { spec } from './spec'
+import { toggleSlot } from './toggle-slot'
 
 afterEach(cleanup)
 
@@ -83,5 +85,69 @@ describe.each([
     expect(controls.className).toContain('flex-wrap')
     expect(controls.className).toContain('@regular:order-none')
     expect(controls.className).toContain('@regular:shrink-0')
+  })
+})
+
+describe('toggleSlot', () => {
+  /** The head's markup with the ids React and Base UI mint taken out. */
+  const markup = (slot: typeof filterSlot | typeof toggleSlot): string => {
+    function Head(): ReactElement {
+      const window = useLocalControl<'24h' | '7d'>('24h', {
+        key: 'window',
+        kind: 'enum',
+        options: WINDOWS,
+      })
+      const quiet = useLocalControl(false, { key: 'quiet', kind: 'boolean' })
+      const specs = [spec(window, 'Window', { as: 'segmented' }), spec(quiet, 'Reduce')] as const
+      return <ChartCard title="History" chart={() => null} controls={slot(specs)} />
+    }
+    const html = render(<Head />).container.querySelector('[data-slot="chart-controls"]')!.innerHTML
+    cleanup()
+    return html.replace(/ id="[^"]*"/g, '')
+  }
+
+  test('draws a segmented view and a switch exactly as filterSlot does', () => {
+    const drawn = markup(toggleSlot)
+    expect(drawn).toContain('data-slot="segmented"')
+    expect(drawn).toContain('data-slot="switch"')
+    expect(drawn).toBe(markup(filterSlot))
+  })
+
+  test('writes the picked segment and the switch to their handles', () => {
+    function Head(): ReactElement {
+      const window = useLocalControl<'24h' | '7d'>('24h', {
+        key: 'window',
+        kind: 'enum',
+        options: WINDOWS,
+      })
+      const quiet = useLocalControl(false, { key: 'quiet', kind: 'boolean' })
+      const [picked] = useControl(window)
+      const [on] = useControl(quiet)
+      return (
+        <ChartCard
+          title="History"
+          subtitle={`${picked} ${on}`}
+          chart={() => null}
+          controls={toggleSlot([
+            spec(window, 'Window', { as: 'segmented' }),
+            spec(quiet, 'Reduce'),
+          ])}
+        />
+      )
+    }
+    const { getByRole, getByText } = render(<Head />)
+    fireEvent.click(getByRole('button', { name: '7 d' }))
+    fireEvent.click(getByRole('switch', { name: 'Reduce' }))
+    expect(getByText('7d true')).toBeDefined()
+  })
+
+  test('refuses a spec filterSlot would draw as another input', () => {
+    const handle = {
+      key: 'window',
+      kind: 'enum',
+      options: WINDOWS,
+      useValue: () => ['24h' as const, () => {}] as const,
+    } as unknown as Parameters<typeof spec<'24h' | '7d'>>[0]
+    expect(() => toggleSlot([spec(handle, 'Window')])).toThrow(/"Window" is neither/)
   })
 })

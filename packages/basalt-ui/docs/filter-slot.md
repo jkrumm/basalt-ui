@@ -1,11 +1,11 @@
 ---
 name: filterSlot
 use when: 'you give a composite (`PageBar`, `Section`, a card) its controls'
-never when: 'the control needs an input the kinds do not draw and is alone in its slot: use `filterSlot.custom` (beside other specs, `defineControlKind`)'
-instead: [FilterSet, spec]
+never when: 'the control needs an input the kinds do not draw and is alone in its slot: use `filterSlot.custom` (beside other specs, `defineControlKind`); a static site''s card holds only segmented views and switches: `toggleSlot` carries no other input'
+instead: [FilterSet, spec, toggleSlot]
 subpath: basalt-ui/controls
 peers: []
-slots: [filter-reset]
+slots: []
 ---
 
 # filterSlot

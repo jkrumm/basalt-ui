@@ -5,7 +5,7 @@ never when: 'you are laying out a page: put a `spec` in a `filterSlot` and let t
 instead: [filterSlot]
 subpath: basalt-ui/controls
 peers: []
-slots: [control-view, override-badge, override-note, override-reset]
+slots: []
 ---
 
 # ControlView

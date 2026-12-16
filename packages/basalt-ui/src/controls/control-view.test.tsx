@@ -4,7 +4,8 @@
  */
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
-import { ControlPresentationContext, ControlView } from './control-view'
+import { ControlPresentationContext } from './control-frame'
+import { ControlView } from './control-view'
 import type { ControlPresentation } from './contract'
 import { defineControlKind } from './control-kind'
 import { memoryHandle, widgetHandle } from './control-view.handles'
