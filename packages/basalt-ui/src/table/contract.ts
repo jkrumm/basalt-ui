@@ -513,6 +513,13 @@ export type UseDataTable<
    */
   pageSizes?: readonly number[]
   /**
+   * The page size of a table nobody has touched, read once at mount: a whole number from 1 to the largest
+   * page size. A state handle (`state`) or a URL codec carries its own and wins.
+   *
+   * @default 25
+   */
+  pageSize?: number
+  /**
    * The body's row height until a reader picks one in a view: the density row of `dense` (2rem),
    * `normal` (2.5rem) or `comfortable` (3rem); the head keeps its height. Absent, the app's density.
    */
