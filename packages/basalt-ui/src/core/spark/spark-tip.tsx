@@ -2,7 +2,9 @@
  * The tooltip of a `Sparkline` and `MiniBars`: the point's name over its value, on the raised
  * surface the chart kinds' tooltip wears, in the top layer so a card that clips its overflow (a
  * StatCard's chart box) does not cut it. Hand-placed over the plot, above the point or below it where
- * the window leaves no room; a visual aid only, never the way a value is read (the label row and the
+ * the window leaves no room; the surface wears the chart tooltip's tokens (`.basalt-tip` in
+ * `charts/chart-box.module.css`), restated in utilities because `core` does not import the charts
+ * sheet; change the two together. A visual aid only, never the way a value is read (the label row and the
  * live region are).
  */
 import { useEffect, useRef, useState } from 'react'
