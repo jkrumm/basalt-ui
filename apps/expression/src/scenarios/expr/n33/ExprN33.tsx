@@ -90,7 +90,8 @@ export function ExprN33Scenario({ shotState, fixture }: ScenarioProps) {
     if (finding !== prev.finding) {
       const name = finding === null ? null : (rows.findings[finding]?.probe ?? null)
       const target = name === null ? null : rows.probes.findIndex((p) => p.name === name)
-      if (target !== probe) probeFocus.set(target === -1 ? null : target)
+      // `hold`, not `set`: a focus mirrored from a hover scrolls nothing.
+      if (target !== probe) probeFocus.hold(target === null || target === -1 ? [] : [target])
       return
     }
     if (probe === prev.probe) return
@@ -98,7 +99,7 @@ export function ExprN33Scenario({ shotState, fixture }: ScenarioProps) {
     const current = finding === null ? null : (rows.findings[finding]?.probe ?? null)
     if (name === current) return
     const target = name === null ? -1 : rows.findings.findIndex((f) => f.probe === name)
-    findingFocus.set(target === -1 ? null : target)
+    findingFocus.hold(target === -1 ? [] : [target])
   }, [probeFocus, findingFocus, rows.probes, rows.findings])
 
   const probeTable = useDataTable({
