@@ -107,6 +107,29 @@ export const SETUP = {
   initLines,
 };
 
+/** The lint transcript as `SiteTranscript` runs: the first draft with its four shown findings, then the rewrite. */
+export function lintRuns(words: {
+  labels: readonly [string, string];
+  exits: readonly [string, string];
+  note: string;
+}) {
+  const command = LINT.command.replace("./node_modules/.bin/", "");
+  return [
+    {
+      label: words.labels[0],
+      command,
+      lines: LINT.shown.map(({ line, ...found }) => ({ location: `:${line}`, ...found })),
+      exit: { code: LINT.badExit, label: words.exits[0], note: words.note },
+    },
+    {
+      label: words.labels[1],
+      command,
+      lines: LINT.fixedOutput,
+      exit: { code: LINT.fixedExit, label: words.exits[1] },
+    },
+  ];
+}
+
 /** A bullet of a shipped rule file and the guards it names. */
 export type Rule = { text: string; guards: string[] };
 

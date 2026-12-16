@@ -9,25 +9,15 @@ import { BLOCK_FRAME, SiteTranscript, SiteWindow } from 'basalt-ui/static'
 import ProofShot from '../ProofShot.astro'
 import InstallRow from './InstallRow.astro'
 import PromptBlock from './PromptBlock.astro'
-import { LINT } from './data'
+import { lintRuns } from './data'
 import { ACTION, HERO } from './words'
 
 // The shown command drops the ./node_modules/.bin/ prefix of the captured one (the prompt does too): the full path breaks mid-word in the narrow column.
-const command = LINT.command.replace('./node_modules/.bin/', '')
-const runs = [
-  {
-    label: HERO.steps.lint,
-    command,
-    lines: LINT.shown.map(({ line, ...finding }) => ({ location: `:${line}`, ...finding })),
-    exit: { code: LINT.badExit, label: HERO.firstRun, note: HERO.findingsLeft },
-  },
-  {
-    label: HERO.steps.page,
-    command,
-    lines: LINT.fixedOutput,
-    exit: { code: LINT.fixedExit, label: HERO.secondRun },
-  },
-]
+const runs = lintRuns({
+  labels: [HERO.steps.lint, HERO.steps.page],
+  exits: [HERO.firstRun, HERO.secondRun],
+  note: HERO.findingsLeft,
+})
 ---
 
 <section class="@container" aria-labelledby="lab-b-title">

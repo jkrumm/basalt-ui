@@ -4,7 +4,7 @@
  * switch and the system scheme, and fetches only the file it shows.
  */
 import { SitePicture, type SiteShot } from 'basalt-ui/static'
-import proof from '../data/proof.json'
+import { proofFile, proofPicture } from '../lib/proof-shot'
 
 interface Props {
   id: string
@@ -14,30 +14,12 @@ interface Props {
   imageClassName?: string
 }
 
-const files = import.meta.glob<string>('../assets/proof/*.{avif,webp}', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-})
-
 const { viewport, imageClassName } = Astro.props
-const picture = proof.pictures.find((candidate) => candidate.id === Astro.props.id)
-if (picture === undefined) throw new Error(`ProofShot: proof.json has no picture "${Astro.props.id}"`)
-
-const find = (scheme: string, viewport: string, format: string) => {
-  const file = picture.files.find(
-    (candidate) => candidate.scheme === scheme && candidate.viewport === viewport && candidate.format === format,
-  )
-  const url = file === undefined ? undefined : files[`../assets/proof/${file.file}`]
-  if (file === undefined || url === undefined) {
-    throw new Error(`ProofShot: ${picture.id} lacks a ${scheme} ${viewport} ${format}`)
-  }
-  return { url, width: file.width, height: file.height }
-}
+const picture = proofPicture(Astro.props.id)
 
 const shot = (scheme: string, viewport: string): SiteShot => {
-  const { url, width, height } = find(scheme, viewport, 'webp')
-  return { src: url, width, height, formats: [{ type: 'image/avif', src: find(scheme, viewport, 'avif').url }] }
+  const { url, width, height } = proofFile(picture, scheme, viewport, 'webp')
+  return { src: url, width, height, formats: [{ type: 'image/avif', src: proofFile(picture, scheme, viewport, 'avif').url }] }
 }
 
 const pair = (viewport: string) => ({ light: shot('light', viewport), dark: shot('dark', viewport) })
