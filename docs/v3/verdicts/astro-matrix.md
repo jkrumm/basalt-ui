@@ -123,7 +123,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | cards | 9 | 0 | 148.3 kB | 171.2 kB | 171.1 kB | 171.1 kB |
 | table | 4 | 0 | 374.8 kB | 391.9 kB | 391.9 kB | 391.9 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
-| page | 19 | 0 | 223.5 kB | 315.0 kB | 314.9 kB | 415.8 kB |
+| page | 19 | 0 | 223.5 kB | 315.0 kB | 314.9 kB | 416.8 kB |
 | forms | 19 | 0 | 188.5 kB | 260.6 kB | 260.5 kB | 260.5 kB |
 | charts | 8 | 0 | 236.9 kB | 257.6 kB | 257.6 kB | 257.6 kB |
 
@@ -242,7 +242,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: the Sparkline tooltip in the frame (Issue 7365)
 - family table: the Sparkline tooltip in the frame (Issue 7365)
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
-- family page: A nav item description draws RichTooltip in the rail and the top layout (Issue 7508); the short relative style joins the shared format core (Issue 7462): measured 425786 B on the page family only-JS
+- family page: StatCard chart box takes an in-[...]:z-0 variant so a focused stretched link is not covered (Issue 7567); the family page JS grows 31 B gzip
 - family forms: Issue 6980: swatch-picker joins the Astro part table (forms, interaction required) so a site island may import it
 - family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom; Issue 6980: the swatch-picker playground page regroups shared chunks that the charts family loads (about 57 B); Issue 7322: the card portal forwards a wheel turn from a pinned tooltip to the chart's scroller (about 1.1 kB over the previous budget)
 
