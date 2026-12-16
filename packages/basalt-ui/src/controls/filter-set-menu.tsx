@@ -20,7 +20,7 @@ import { FoldedControls } from './control-home'
 import { ControlView } from './control-view'
 import { catalogueOf, withCurrentValue } from './filter-set-census'
 import type { AnySpec } from './filter-set-census'
-import { DisabledOptionsHint } from './renderers'
+import { DisabledOptionsHint } from './option-text'
 
 /** From this many filters the page bar folds them into one trigger; fewer stay pills. */
 export const MENU_FROM = 3

@@ -30,7 +30,7 @@ import type {
   ControlPresentation,
   HomePresentation,
 } from './contract'
-import { ControlPresentationContext } from './control-view'
+import { ControlPresentationContext } from './control-frame'
 
 /** The presentation of every home. The contract's `HomePresentation` pins each entry. */
 export const HOME_PRESENTATION = {

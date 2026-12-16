@@ -14,10 +14,9 @@
  * | range | `select` | `segmented` |
  */
 import { useState } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactElement } from 'react'
 import { useFormat } from '../core/format'
-import type { CalendarDate, Format } from '../core/format'
-import { handleOptions } from '../core/label'
+import type { Format } from '../core/format'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { controls } from '../core/messages/controls'
@@ -28,15 +27,14 @@ import { Combobox, ComboboxChips, ComboboxContent, ComboboxItem } from '../ui/co
 import { Input } from '../ui/input'
 import { NumberField } from '../ui/number-field'
 import { Segmented } from '../ui/segmented'
-import { InfoHint } from '../ui/info-hint'
 import { Select } from '../ui/select'
 import { Slider } from '../ui/slider'
-import { Switch } from '../ui/switch'
 import { bindingOf } from '../core/binding'
-import { isCalendarDate } from '../core/zoned'
 import type { ControlKind, ControlSize, FilterSpec } from './contract'
 import { DateStepper } from '../core/date-stepper'
-import { EXACT_DIGITS } from '../format/shared'
+import { optionsOf, withHint } from './option-text'
+import type { RangeValue } from './option-text'
+import { SegmentedPick, SwitchInput } from './toggle-inputs'
 import { useCommittedField } from './use-committed-field'
 import type { CommittedField } from './use-committed-field'
 
@@ -53,62 +51,10 @@ export type RendererProps<T> = {
   className: string
 }
 
-type Option = { value: string; label: string; disabled?: true; reason?: string }
 type Bounds = { min?: number; max?: number; step?: number; int?: boolean }
-
-/**
- * The catalogue of a spec: its own `options`, else the handle's. A multi's are its members. A facet
- * count joins its label as the locale writes it.
- */
-function optionsOf<T>(spec: FilterSpec<T>, format: Format): readonly Option[] {
-  // A field handle's labels are read at the provider's locale (`format.locale`): lazy ones follow a switch.
-  const own = (spec.options ?? handleOptions(spec.handle, format.locale)) as readonly Option[]
-  const counts = new Map<unknown, number>((spec.facets ?? []).map((f) => [f.value, f.count]))
-  if (counts.size === 0) return own
-  return own.map((o) => {
-    const count = counts.get(o.value)
-    return count === undefined ? o : { ...o, label: `${o.label} (${format.number(count)})` }
-  })
-}
 
 const boundsOf = <T,>(handle: ControlHandle<T>): Bounds =>
   ((handle as { bounds?: Bounds }).bounds ?? {}) as Bounds
-
-/**
- * The reason each disabled option names, one line per option, behind one info glyph beside the
- * control: a disabled segment takes no pointer events, so a tooltip on it would never open, and the
- * hint reaches touch and keyboard. Null when no option is disabled.
- */
-export function DisabledOptionsHint({
-  label,
-  options,
-}: {
-  label: string
-  options: readonly { label: string; disabled?: boolean; reason?: string }[]
-}): ReactElement | null {
-  const disabled = options.filter((o) => o.disabled === true)
-  if (disabled.length === 0) return null
-  return (
-    <InfoHint label={label}>
-      {disabled.map((o) => (
-        <span key={o.label} className="block">
-          {o.label}: {o.reason}
-        </span>
-      ))}
-    </InfoHint>
-  )
-}
-
-/** The control, with the hint of its disabled options after it; the control alone when none is. */
-function withHint(control: ReactNode, label: string, options: readonly Option[]): ReactElement {
-  if (!options.some((o) => o.disabled === true)) return <>{control}</>
-  return (
-    <span className="inline-flex items-center gap-1">
-      {control}
-      <DisabledOptionsHint label={label} options={options} />
-    </span>
-  )
-}
 
 function ClearButton({
   label,
@@ -177,17 +123,15 @@ function EnumRenderer({
 }: RendererProps<string>): ReactElement {
   const options = optionsOf(spec, useFormat())
   if (spec.as === 'segmented') {
-    return withHint(
-      <Segmented
-        aria-label={spec.label}
-        size={size}
-        className={className}
+    return (
+      <SegmentedPick
+        label={spec.label}
         options={options}
         value={value}
-        onValueChange={onChange}
-      />,
-      spec.label,
-      options,
+        onChange={onChange}
+        size={size}
+        className={className}
+      />
     )
   }
   return withHint(
@@ -449,16 +393,10 @@ function BooleanRenderer({ spec, value, onChange }: RendererProps<boolean>): Rea
   if (spec.as === 'checkbox') {
     return <Checkbox aria-label={spec.label} checked={value} onCheckedChange={onChange} />
   }
-  return <Switch aria-label={spec.label} checked={value} onCheckedChange={onChange} />
+  return <SwitchInput label={spec.label} value={value} onChange={onChange} />
 }
 
 // ---- range -------------------------------------------------------------------------------
-
-type RangeValue = {
-  readonly preset: string
-  readonly from?: string | undefined
-  readonly to?: string | undefined
-}
 
 const validDays = (from: string, to: string): boolean => from !== '' && to !== '' && from <= to
 
@@ -613,30 +551,4 @@ function DeclaredRenderer<T>({
       })}
     </div>
   )
-}
-
-/**
- * A short text for a value, for a pill and the cue's title: the option's label, a range as its
- * preset, a custom range and a date stepper's day as the locale writes a date.
- */
-export function describeValue<T>(
-  spec: FilterSpec<T>,
-  value: T | undefined,
-  format: Format,
-): string {
-  if (value === undefined || value === null) return ''
-  const options = optionsOf(spec, format)
-  // Display only: the value and the URL keep the ISO day, and text that is no day prints as it is.
-  const day = (v: string): string => (isCalendarDate(v) ? format.date(v as CalendarDate) : v)
-  const written = (v: unknown): string =>
-    typeof v === 'number' ? format.number(v, EXACT_DIGITS) : String(v)
-  const label = (v: unknown): string => options.find((o) => o.value === v)?.label ?? written(v)
-  if (Array.isArray(value)) return value.length === 0 ? '' : value.map(label).join(', ')
-  if (typeof value === 'object') {
-    const range = value as unknown as RangeValue
-    return range.preset === 'custom' && range.from !== undefined
-      ? `${day(range.from)} – ${day(range.to ?? '')}`
-      : label(range.preset)
-  }
-  return spec.as === 'date-stepper' && typeof value === 'string' ? day(value) : label(value)
 }

@@ -102,7 +102,7 @@ export function spec(
 ): FilterSpec<unknown> {
   const scope = (handle as { scope?: unknown }).scope === 'widget' ? 'widget' : 'page'
   // A member handle's `options` hold members where `ControlHandle` types whole values; a renderer
-  // reads them as `{ value, label }` either way (`controls/renderers.tsx` `optionsOf`).
+  // reads them as `{ value, label }` either way (`controls/option-text.tsx` `optionsOf`).
   return {
     handle: handle as ControlHandle<unknown>,
     label,

@@ -26,13 +26,15 @@ import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet'
 import type { ControlPresentation } from './contract'
 import { FoldedControls } from './control-home'
-import { ControlPresentationContext, ControlView } from './control-view'
+import { ControlPresentationContext } from './control-frame'
+import { ControlView } from './control-view'
 import { isActive, isUnrestricted, useCensus, withCurrentValue } from './filter-set-census'
 import type { AnySpec } from './filter-set-census'
 import { useFold } from './filter-set-fold'
 import { FilterMenu, MENU_FROM } from './filter-set-menu'
 import type { Match } from './filter-set-menu'
-import { describeValue, isPick } from './renderers'
+import { describeValue } from './option-text'
+import { isPick } from './renderers'
 
 type T = Translate<typeof filters & typeof common>
 
