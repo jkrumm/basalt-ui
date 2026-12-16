@@ -107,7 +107,7 @@ commit after the publish. **Publish to npm** fires on `release: published` and i
 the OIDC identity that pushes to the registry **with provenance**.
 
 The wrapper adds what a bare dispatch can't: a preflight (on `master`, clean tree, in sync, the
-release notes, and `release-migrating.ts --check`), a dry run **always** first with the computed version and notes read back
+release notes, fresh proof pictures on basalt-ui.com (`proof.ts --check --strict`), and `release-migrating.ts --check`), a dry run **always** first with the computed version and notes read back
 before the real one is offered, one confirmation on the number itself, a follow-through to the
 _publish_ run, and then a POLL of the registry until it actually serves that version — so a green
 exit means "on npm", not "the release job finished". That last step is load-bearing and was added

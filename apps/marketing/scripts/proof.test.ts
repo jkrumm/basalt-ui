@@ -7,7 +7,7 @@ import { ASSETS, type Facts, mergePictures, problems, readFacts, readProof } fro
 import { MAX_BYTES, SHOTS, expectedFiles } from "./proof/pictures";
 import { ANSWERS, consoleFixtures } from "./proof/console-fixtures";
 import { resolveSource, sourceRoot } from "./proof/sources";
-import { REPOS, stale } from "./proof/stale";
+import { REPOS, stale, watchHash } from "./proof/stale";
 
 const ROOT = join(import.meta.dir, "../../..");
 const playground = (shot: (typeof SHOTS)[number]): boolean =>
@@ -112,9 +112,18 @@ test("a picture whose watched file changed is stale", () => {
   expect(found.map((picture) => picture.id)).toEqual(["charts"]);
 });
 
-test("an unchanged proof is fresh", () => {
-  const found = stale(proof.pictures, SHOTS, { root: ROOT, sourceRoot: join(dir, "none") });
-  expect(found).toEqual([]);
+// staleness is a warning on every pull request and a refusal at the release: it never fails the unit suite
+test("a proof taken from today's files is fresh, and every playground picture records them", () => {
+  const taken = proof.pictures.map((picture) => {
+    const shot = SHOTS.find(({ id }) => id === picture.id)!;
+    return playground(shot) ? { ...picture, watch: watchHash(ROOT, shot.watch) } : picture;
+  });
+  expect(stale(taken, SHOTS, { root: ROOT, sourceRoot: join(dir, "none") })).toEqual([]);
+  for (const picture of proof.pictures) {
+    if (playground(SHOTS.find(({ id }) => id === picture.id)!)) {
+      expect(picture.watch).toMatch(/^[0-9a-f]{12}$/);
+    }
+  }
 });
 
 test("every watched path exists", () => {

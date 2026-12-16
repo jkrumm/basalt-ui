@@ -16,6 +16,16 @@ export const REPOS: Partial<Record<SourceName, string>> = {
   obsidian: "basalt-ui-obsidian",
 };
 
+/**
+ * What a source is built from, so a retake clears the warning: the room from a worktree of origin/master, the console and
+ * the obsidian reader from their checkout as it stands.
+ */
+const BUILT_FROM: Partial<Record<SourceName, string>> = {
+  "fpp-room": "origin/master",
+  console: "HEAD",
+  obsidian: "HEAD",
+};
+
 export type Stale = { id: string; why: string };
 
 /** The files under a watched path, a folder expanded and sorted, so the hash never depends on the disk's order. */
@@ -74,13 +84,14 @@ export function stale(
       continue;
     }
     const dir = join(sourceRoot, repo);
+    const ref = BUILT_FROM[shot.source!] ?? "origin/master";
     if (!existsSync(dir)) continue;
     if (picture.source === undefined) {
       out.push({ id: picture.id, why: `no recorded commit of ${repo}` });
       continue;
     }
     const diff = Bun.spawnSync(
-      ["git", "-C", dir, "diff", "--quiet", picture.source, "origin/master", "--", ...shot.watch],
+      ["git", "-C", dir, "diff", "--quiet", picture.source, ref, "--", ...shot.watch],
       { stdout: "ignore", stderr: "ignore" },
     );
     if (diff.exitCode === 0) continue;
@@ -88,7 +99,7 @@ export function stale(
       id: picture.id,
       why:
         diff.exitCode === 1
-          ? `${repo} changed on origin/master since ${picture.source} (${shot.watch.join(", ")})`
+          ? `${repo} changed on ${ref} since ${picture.source} (${shot.watch.join(", ")})`
           : `cannot compare ${repo} with ${picture.source}: git diff exited ${diff.exitCode}`,
     });
   }

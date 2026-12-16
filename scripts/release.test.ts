@@ -384,6 +384,21 @@ describe('notes_ready', () => {
   )
 })
 
+describe('pictures_fresh', () => {
+  const fresh = (bun: string): Run => run(`bun() { ${bun}; }; pictures_fresh`)
+
+  it('passes when the strict check passes', () => {
+    expect(fresh('return 0').exitCode).toBe(0)
+  })
+
+  it('refuses with the command that retakes the pictures', () => {
+    const result = fresh('echo "warning: charts: stale"; return 1')
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr).toContain('warning: charts: stale')
+    expect(result.stderr).toContain('proof.ts --stale')
+  })
+})
+
 /** The GitHub release name .releaserc.json's template gives these notes, rendered as @semantic-release/github does. */
 async function releaseName(notes: string): Promise<string> {
   const config = JSON.parse(
