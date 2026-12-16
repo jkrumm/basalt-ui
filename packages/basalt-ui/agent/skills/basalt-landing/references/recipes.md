@@ -24,4 +24,4 @@ For a product with a game (a deck of cards, dice, a board):
 
 - At least three of its objects drift calmly behind the stage (the product picture), never behind the headline and never a single one, which reads as a mistake.
 - They never cross text, carry `aria-hidden` and stand still under reduced motion.
-- They are drawn in ink and the surface colours, not brand blue.
+- They are drawn in ink and the surface colors, not brand blue.
