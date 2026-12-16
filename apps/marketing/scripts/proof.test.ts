@@ -4,9 +4,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { ASSETS, type Facts, mergePictures, problems, readFacts, readProof } from "./proof";
-import { MAX_BYTES, expectedFiles } from "./proof/pictures";
+import { MAX_BYTES, SHOTS, expectedFiles } from "./proof/pictures";
 import { ANSWERS, consoleFixtures } from "./proof/console-fixtures";
 import { resolveSource, sourceRoot } from "./proof/sources";
+import { REPOS, stale } from "./proof/stale";
+
+const ROOT = join(import.meta.dir, "../../..");
+const playground = (shot: (typeof SHOTS)[number]): boolean =>
+  shot.source === undefined || shot.source === "playground";
 
 const proof = readProof();
 let facts: Facts;
@@ -96,4 +101,30 @@ test("a picture that is gone, too big or unlisted is reported", () => {
     `${big} is over ${MAX_BYTES} bytes`,
     "stray.webp is in src/assets/proof but not in proof.json",
   ]);
+});
+
+test("a picture whose watched file changed is stale", () => {
+  const pictures = proof.pictures.map((picture) =>
+    picture.id === "charts" ? { ...picture, watch: "000000000000" } : picture,
+  );
+  // another repo's pictures are out of this test: no source root holds them
+  const found = stale(pictures, SHOTS, { root: ROOT, sourceRoot: join(dir, "none") });
+  expect(found.map((picture) => picture.id)).toEqual(["charts"]);
+});
+
+test("an unchanged proof is fresh", () => {
+  const found = stale(proof.pictures, SHOTS, { root: ROOT, sourceRoot: join(dir, "none") });
+  expect(found).toEqual([]);
+});
+
+test("every watched path exists", () => {
+  for (const shot of SHOTS.filter(playground)) {
+    for (const path of shot.watch) expect(existsSync(join(ROOT, path))).toBe(true);
+  }
+  for (const shot of SHOTS.filter((one) => !playground(one))) {
+    const repo = join(sourceRoot(), REPOS[shot.source!]!);
+    // another repo's checkout may be absent: then there is nothing to look in
+    if (!existsSync(repo)) continue;
+    for (const path of shot.watch) expect(existsSync(join(repo, path))).toBe(true);
+  }
 });

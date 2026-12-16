@@ -1,0 +1,96 @@
+/**
+ * Which pictures show a page that has changed since they were taken. A playground picture records the hash of its route
+ * files and the two token files (`watch`); another repo's picture records the commit it was built from (`source`), and
+ * its app folder is compared with that commit in the local clone. Nothing here fetches or builds.
+ */
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+import type { Picture, Shot } from "./pictures";
+import type { SourceName } from "./sources";
+
+/** The checkout's folder name of each source that is another repo. */
+export const REPOS: Partial<Record<SourceName, string>> = {
+  "fpp-room": "free-planning-poker",
+  console: "software-factory",
+  obsidian: "basalt-ui-obsidian",
+};
+
+export type Stale = { id: string; why: string };
+
+/** The files under a watched path, a folder expanded and sorted, so the hash never depends on the disk's order. */
+function filesOf(root: string, path: string): string[] {
+  const full = join(root, path);
+  if (!statSync(full).isDirectory()) return [path];
+  return readdirSync(full)
+    .toSorted()
+    .flatMap((name) => filesOf(root, join(path, name)));
+}
+
+/** SHA-256 of each watched file as its path, a NUL byte and its contents, in watch order; the first 12 hex characters. */
+export function watchHash(root: string, paths: readonly string[]): string {
+  const hash = new Bun.CryptoHasher("sha256");
+  for (const file of paths.flatMap((path) => filesOf(root, path))) {
+    hash.update(file);
+    hash.update("\0");
+    hash.update(readFileSync(join(root, file)));
+  }
+  return hash.digest("hex").slice(0, 12);
+}
+
+/** Folder names of the other repos the proof needs and `sourceRoot` does not hold. */
+export const missingRepos = (shots: readonly Shot[], sourceRoot: string): string[] =>
+  [...new Set(shots.flatMap(({ source }) => (source && REPOS[source]) || []))].filter(
+    (repo) => !existsSync(join(sourceRoot, repo)),
+  );
+
+export type StaleScope = {
+  /** This checkout, where the playground pictures' files are. */
+  root: string;
+  /** The folder that holds the other repos' checkouts (PROOF_SOURCE_ROOT). */
+  sourceRoot: string;
+};
+
+/** The pictures whose page changed since they were taken. A repo that is not under `sourceRoot` is skipped. */
+export function stale(
+  pictures: readonly Picture[],
+  shots: readonly Shot[],
+  { root, sourceRoot }: StaleScope,
+): Stale[] {
+  const out: Stale[] = [];
+  for (const picture of pictures) {
+    const shot = shots.find(({ id }) => id === picture.id);
+    if (shot === undefined) continue;
+    const repo = shot.source === undefined ? undefined : REPOS[shot.source];
+    if (repo === undefined) {
+      if (picture.watch === watchHash(root, shot.watch)) continue;
+      out.push({
+        id: picture.id,
+        why:
+          picture.watch === undefined
+            ? "no recorded hash of its route files: run proof.ts --rehash or retake it"
+            : `its route files changed since it was taken (${shot.watch.join(", ")})`,
+      });
+      continue;
+    }
+    const dir = join(sourceRoot, repo);
+    if (!existsSync(dir)) continue;
+    if (picture.source === undefined) {
+      out.push({ id: picture.id, why: `no recorded commit of ${repo}` });
+      continue;
+    }
+    const diff = Bun.spawnSync(
+      ["git", "-C", dir, "diff", "--quiet", picture.source, "origin/master", "--", ...shot.watch],
+      { stdout: "ignore", stderr: "ignore" },
+    );
+    if (diff.exitCode === 0) continue;
+    out.push({
+      id: picture.id,
+      why:
+        diff.exitCode === 1
+          ? `${repo} changed on origin/master since ${picture.source} (${shot.watch.join(", ")})`
+          : `cannot compare ${repo} with ${picture.source}: git diff exited ${diff.exitCode}`,
+    });
+  }
+  return out;
+}
