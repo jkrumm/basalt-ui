@@ -85,7 +85,7 @@ The table is itself an island, and the most expensive one of the page: it hydrat
 
 ## What to do with it
 
-- **Render static first.** Beyond the 32 parts that need nothing, 34 more render complete HTML that an island only improves:
+- **Render static first.** Beyond the 33 parts that need nothing, 34 more render complete HTML that an island only improves:
 
   ```bash
   jq '[.parts[] | select(.interaction == "enhance" and .staticClean)] | length' docs/v3/verdicts/astro-matrix.json
