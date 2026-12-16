@@ -9,6 +9,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, ReactElement, RefObject } from 'react'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
 import { cn } from '../../core/cn'
+import { InfoText } from '../../core/info-hint'
 import { bindContextTrigger, contextHandlers } from '../../core/context-trigger'
 import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
@@ -17,6 +18,7 @@ import { Popover, PopoverContent } from '../../ui/popover'
 import { TableHead, TableHeader, TableRow } from '../../ui/table'
 import type { DataTableInstance } from '../contract'
 import { cellAttributes, tintTone } from '../core/kinds-cells'
+import { hasInfo } from '../core/kinds-spec'
 import type { KindSpec } from '../core/kinds-spec'
 import type { PlannedColumn } from '../core/plan'
 import { isUsable } from '../core/filters'
@@ -31,6 +33,15 @@ import { openViewPanel } from './view-door'
 import { rankableSpecs } from './toolbar-filters'
 import type { FilterableSpec } from './toolbar-filters'
 import { TriStateHeader } from './tri-state-header'
+
+/** The header hint of a status column with definitions: its info, then one 'Label: definition' line per option. */
+function infoEntries<T>(spec: KindSpec<T>): string[] {
+  const lines = (spec.options ?? []).flatMap((option) => {
+    const definition = spec.definitions?.[option]
+    return definition === undefined ? [] : [`${spec.labels?.[option] ?? option}: ${definition}`]
+  })
+  return spec.info === undefined ? lines : [spec.info, ...lines]
+}
 
 /** The accessible name of the row-actions column and of each row's trigger. */
 export function useActionsLabel(): string {
@@ -445,7 +456,7 @@ function HeaderContent<T>({
         numeric && 'justify-end',
         numeric &&
           spec.trail !== undefined &&
-          (spec.info === undefined ? TRAIL_INSET : TRAIL_INSET_INFO)[spec.trail],
+          (hasInfo(spec) ? TRAIL_INSET_INFO : TRAIL_INSET)[spec.trail],
         spec.align === 'center' && 'justify-center',
       )}
     >
@@ -475,7 +486,7 @@ function HeaderContent<T>({
         {direction !== 'none' && <SortArrow direction={direction} />}
         {active !== undefined && <FilterMark />}
       </ColumnActionsMenu>
-      {spec.info !== undefined && (
+      {hasInfo(spec) && (
         // The mark follows the label counted from the aligned edge: after it on the left, on the outer (left) side of a
         // right-aligned label, whose edge stays on the figures' edge. Over a figure's slots it sits in the inset.
         // Its ring is inset: the head's row has no room for an offset ring at the scroller's top edge.
@@ -486,7 +497,7 @@ function HeaderContent<T>({
             numeric && spec.trail === undefined && '-order-1',
           )}
         >
-          {spec.info}
+          {spec.definitions === undefined ? spec.info : <InfoText info={infoEntries(spec)} />}
         </InfoHint>
       )}
       <Popover

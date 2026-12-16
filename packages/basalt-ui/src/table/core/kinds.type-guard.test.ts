@@ -87,6 +87,20 @@ export const toneIsTheUnion = () =>
     tone: (value) => ({ open: 'neutral', done: 'good' })[value as unknown as number] ?? 'neutral',
   })
 
+// Definitions are a closed record over the options: one per value, none for a value that is no option.
+export const definitionsMissing = () =>
+  c.status('name', {
+    options: ['a', 'b'],
+    // @ts-expect-error a definition is missing for "b"
+    definitions: { a: 'x' },
+  })
+export const definitionsExtra = () =>
+  c.status('name', {
+    options: ['a'],
+    // @ts-expect-error a definition for a value that is not an option
+    definitions: { a: 'x', z: 'y' },
+  })
+
 // state-1.17: `data` may be left out while `phase` is a pending query.
 export const noDataWhilePending: UseDataTable<Row> = {
   id: 'rows',

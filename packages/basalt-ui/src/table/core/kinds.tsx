@@ -66,7 +66,7 @@ import type { DateColumnStyle, EntityTag } from './kinds-cells'
 import type { DetailLines } from '../../cards/detail-lines'
 import { TRUE_MINUS } from '../../format/shared'
 import { SubLine } from './cell-parts'
-import { KIND_DEFAULTS, KIND_SPEC, specOf } from './kinds-spec'
+import { KIND_DEFAULTS, KIND_SPEC, hasInfo, specOf } from './kinds-spec'
 import { KIND_ICONS } from './kind-icons'
 import type {
   Aggregate,
@@ -330,6 +330,13 @@ export type StatusOptions<O extends string = string, T = unknown> = CommonOption
     options: readonly O[]
     /** The text of each option in the cell, the phone card and the column filter; the stored value without it. */
     labels?: Readonly<Record<O, string>>
+    /**
+     * What each value means, one or two plain sentences. They sit in the header's info hint, one line
+     * 'Label: definition' per option in `options` order, under the column's `info` when it has one; the
+     * cell and the phone card are unchanged. The hint opens on hover, keyboard focus and a press, so a
+     * phone reaches it.
+     */
+    definitions?: Readonly<Record<O, string>>
     /** Receives the closed option union `options` declares, so a `Record<Option, Tone>` indexes without a cast. */
     tone?: (value: O) => Tone
     /** `'multi'` filters by a checklist of the options; the user can also rank them from the header. */
@@ -879,6 +886,7 @@ const OPTION_KEYS: Readonly<
       ...COMMON,
       'options',
       'labels',
+      'definitions',
       'tone',
       'filter',
       'icon',
@@ -1356,7 +1364,7 @@ function build<T>(b: Base<T>): KindColumn<T> {
   const chrome =
     HEADER_CHROME_CH +
     (spec.headerIcon === undefined ? 0 : HEADER_ICON_CH) +
-    (spec.info === undefined ? 0 : HEADER_INFO_CH)
+    (hasInfo(spec) ? HEADER_INFO_CH : 0)
   if (chrome !== HEADER_CHROME_CH) spec.width = floorOf(spec.width, floorText, chrome)
   // A lazy header word is read again at the provider's locale by `useDataTable`; the floor above is
   // sized from the id's words and an empty sub or info (a longer label truncates, its title whole).
@@ -1994,6 +2002,7 @@ export function col<T>(): Col<T> {
             options: o?.options ?? [],
             ...(o?.board === true && { board: true }),
             ...(o?.labels !== undefined && { labels: o.labels }),
+            ...(o?.definitions !== undefined && { definitions: o.definitions }),
             ...(plain && { plain }),
             // A tone draws as the filter list's dot, so a column of words hands it none.
             ...(!plain && o?.tone !== undefined && { tone: o.tone as (value: string) => Tone }),
@@ -2485,7 +2494,7 @@ export function col<T>(): Col<T> {
             floorText,
             (spec.sort === null && spec.filter === null ? 0 : HEADER_CHROME_CH) +
               (spec.headerIcon === undefined ? 0 : HEADER_ICON_CH) +
-              (spec.info === undefined ? 0 : HEADER_INFO_CH),
+              (hasInfo(spec) ? HEADER_INFO_CH : 0),
           ),
         }
         const built: BuiltColumn<T> = { __brand: 'KindColumn', id: column.id, [KIND_SPEC]: run }

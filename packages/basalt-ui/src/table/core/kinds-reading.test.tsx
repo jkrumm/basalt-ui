@@ -579,6 +579,87 @@ describe('header info', () => {
   })
 })
 
+describe('status definitions', () => {
+  type Run = { id: string; verdict: 'pass' | 'warn' | 'fail' }
+  const v = col<Run>()
+  const LABELS = { pass: 'Passed', warn: 'Warned', fail: 'Failed' } as const
+  const DEFINITIONS = {
+    pass: 'Every check ran and held.',
+    warn: 'A check held with a caveat.',
+    fail: 'At least one check did not hold.',
+  } as const
+  const verdict = (extra: { info?: string; labels?: boolean; definitions?: boolean } = {}) =>
+    v.status('verdict', {
+      header: 'Verdict',
+      options: ['pass', 'warn', 'fail'],
+      ...(extra.labels !== false && { labels: LABELS }),
+      ...(extra.definitions !== false && { definitions: DEFINITIONS }),
+      ...(extra.info !== undefined && { info: extra.info }),
+    })
+
+  function Runs({ column }: { column: ReturnType<typeof verdict> }): ReactElement {
+    const t = useDataTable<Run>({
+      id: 'runs',
+      label: 'Runs',
+      columns: [column],
+      data: [{ id: 'a', verdict: 'pass' }],
+      getRowId: (r) => r.id,
+      mode: { kind: 'client' },
+    })
+    return <DataTable table={t} />
+  }
+  const head = (): HTMLElement => screen.getByRole('columnheader', { name: 'Verdict' })
+  const paragraphs = (): string[] =>
+    [...head().querySelectorAll('[data-slot="info-paragraph"]')].map((p) => p.textContent ?? '')
+
+  test('definitions alone give the header its info mark', () => {
+    const column = verdict()
+    expect(specOf(column).info).toBeUndefined()
+    expect(specOf(column).definitions).toEqual(DEFINITIONS)
+    render(<Runs column={column} />)
+    expect(head().querySelectorAll('[data-slot="info-hint"]')).toHaveLength(1)
+  })
+
+  test('the hint lists the column info, then one line per option in option order', () => {
+    render(<Runs column={verdict({ info: 'How a run ended.' })} />)
+    expect(paragraphs()).toEqual([
+      'How a run ended.',
+      'Passed: Every check ran and held.',
+      'Warned: A check held with a caveat.',
+      'Failed: At least one check did not hold.',
+    ])
+  })
+
+  test('without info the hint holds only the value lines', () => {
+    render(<Runs column={verdict()} />)
+    expect(paragraphs()).toHaveLength(3)
+    expect(paragraphs()[0]).toBe('Passed: Every check ran and held.')
+  })
+
+  test('an option without a label shows its stored value', () => {
+    render(<Runs column={verdict({ labels: false })} />)
+    expect(paragraphs()[0]).toBe('pass: Every check ran and held.')
+  })
+
+  test('a column with info and no definitions draws the string as before', () => {
+    render(<Runs column={verdict({ info: 'How a run ended.', definitions: false })} />)
+    expect(head().querySelector('[data-info-panel]')?.textContent).toContain('How a run ended.')
+    expect(head().querySelector('[data-slot="info-paragraph"]')).toBeNull()
+  })
+
+  test('the mark takes the same header room with definitions as with info', () => {
+    const withDefinitions = specOf(verdict()).width
+    const withInfo = specOf(verdict({ info: 'x', definitions: false })).width
+    expect(withDefinitions).toEqual(withInfo)
+  })
+
+  test('definitions is a status option only', () => {
+    expect(() => c.number('open', { definitions: {} } as never)).toThrow(
+      /unknown option "definitions"/,
+    )
+  })
+})
+
 type Spaced = { id: string; name: string; space: string }
 const SPACED: Spaced[] = [
   { id: 'a', name: 'argo', space: 'Apps' },
