@@ -109,6 +109,18 @@ describe('placement', () => {
     expect(existsSync(join(app, '.claude/skills/basalt-landing'))).toBe(false)
   })
 
+  it('a site install gets the article reference under both harnesses', async () => {
+    const claude = siteInstall()
+    expect((await cli(['sync'], claude)).code).toBe(0)
+    expect(existsSync(join(claude, '.claude/skills/basalt-site/references/article.md'))).toBe(true)
+
+    const opencode = siteInstall(['opencode'])
+    expect((await cli(['sync'], opencode)).code).toBe(0)
+    expect(existsSync(join(opencode, '.agents/skills/basalt-site/references/article.md'))).toBe(
+      true,
+    )
+  })
+
   it('inv 14: skills and rules land at the install (git) root, not the app dir', async () => {
     const dir = installed(
       { 'apps/web/package.json': JSON.stringify({ name: 'web' }) },
