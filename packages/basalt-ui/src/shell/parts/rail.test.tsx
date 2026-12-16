@@ -78,6 +78,19 @@ describe('the rail DOM contract', () => {
     expect(screen.getByRole('link', { name: 'Home' }).hasAttribute('aria-current')).toBe(false)
   })
 
+  test('a parent that links where its child does is not current beside it', async () => {
+    const link = { to: '/finance' }
+    const month = item('month', 'Month', { link: { ...link } })
+    const nav = navOf(
+      section('main', [item('finance', 'Finance', { link: { ...link }, children: [month] })]),
+    )
+    const runtime = createNavRuntimeDouble(nav, 'month', ['finance'])
+    await renderInRouter(<Rail {...props(nav, { runtime })} />, false, '/finance')
+    const current = document.querySelectorAll('[aria-current="page"]')
+    expect([...current].map((row) => row.textContent)).toEqual(['Month'])
+    expect(screen.getByRole('link', { name: 'Finance' }).hasAttribute('data-ancestor')).toBe(true)
+  })
+
   test('a section label is a heading band; an unlabelled section renders none', async () => {
     await renderRail(
       props(

@@ -1,0 +1,5 @@
+{
+  "by": 10,
+  "consumer": "basalt-ui (Issue 7563): the nav anchor renders useLinkProps and writes the resolver's aria-current over the router's, so a parent linking where its child does is not current too; measured 215457 against 215455 after the rebase",
+  "repo": "basalt-ui"
+}

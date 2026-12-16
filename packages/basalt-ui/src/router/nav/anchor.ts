@@ -8,11 +8,12 @@
  * No JSX in this folder: the element is built with `createElement`.
  */
 import { createElement } from 'react'
-import type { ComponentPropsWithoutRef, ElementType, ReactElement } from 'react'
-import { Link } from '@tanstack/react-router'
+import type { ComponentPropsWithRef, ForwardedRef, ReactElement } from 'react'
+import { useLinkProps } from '@tanstack/react-router'
+import type { UseLinkPropsOptions } from '@tanstack/react-router'
 import type { AnyNavLink } from './types'
 
-export type NavAnchor = (props: ComponentPropsWithoutRef<'a'>) => ReactElement
+export type NavAnchor = (props: ComponentPropsWithRef<'a'>) => ReactElement
 
 const anchors = new WeakMap<object, NavAnchor>()
 
@@ -23,15 +24,20 @@ export function navAnchor(item: { readonly link?: AnyNavLink }): NavAnchor {
   const key = item.link ?? item
   const cached = anchors.get(key)
   if (cached) return cached
-  // `exact: true` makes the resolver the only authority on active: a `Link` spreads its own
-  // `aria-current` LAST and cannot be overridden from outside, so a prefix-matching parent would
-  // otherwise claim the page beside its child. `Link as ElementType` is the one cast in the chain.
-  const Anchor: NavAnchor = (props) =>
-    createElement(Link as ElementType, {
-      ...item.link,
-      activeOptions: { exact: true, includeSearch: true },
-      ...props,
-    })
+  // The resolver is the only authority on `aria-current`. A `Link` writes its own over every prop
+  // when its target matches the URL, which a parent linking where its child does would do beside
+  // the child, so the anchor takes the router's props and writes the resolver's verdict over them.
+  const Anchor: NavAnchor = ({ ref, 'aria-current': current, ...props }) => {
+    const linkProps = useLinkProps(
+      {
+        ...item.link,
+        activeOptions: { exact: true },
+        ...props,
+      } as UseLinkPropsOptions,
+      ref as ForwardedRef<Element>,
+    )
+    return createElement('a', { ...linkProps, 'aria-current': current })
+  }
   anchors.set(key, Anchor)
   return Anchor
 }
