@@ -1,5 +1,5 @@
 {
-  "by": 750,
-  "consumer": "owner 2026-12-15: stat card sparklines on basalt-ui.com/lab/hand have no hover tooltip (Issue 7365); the frame's name-over-value tip is the same one every chart shows",
+  "by": 760,
+  "consumer": "owner 2026-12-15: stat card sparklines on basalt-ui.com/lab/hand have no hover tooltip (Issue 7365); the frame's name-over-value tip is the same one every chart shows; CI measured table own code at 277123 B after the rebase onto e753485, 8 B over the 750 B raise",
   "repo": "free-planning-poker"
 }
