@@ -254,7 +254,7 @@ Series colours are **domain data**, not framework identity — so they live **ap
 basalt. The framework ships the primitives; the consumer defines its own series and wires them in:
 
 Define the series map in ONE app-side file, `src/basalt.tokens.ts`; `basalt-ui tokens:css --extra` emits it as
-`--basalt-<group>-<key>` and `groupTokens` mints the refs.
+`--basalt-<group>-<key>` and `groupTokens` mints the refs. A group entry is a `{ light, dark }` pair or a ramp entry `{ hue, light?, dark? }`; `groupTokens` mints the same ref for both, and `tokens:css --extra` is what writes a ramp entry into the sheet.
 
 `buildPaletteCss()` with no options already emits **every framework var** (status scale, semantic
 solids, neutral line/axis/grid/tooltip chrome, legend text, surface ramp). There is **no built-in
