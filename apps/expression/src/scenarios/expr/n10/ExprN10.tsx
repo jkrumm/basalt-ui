@@ -265,6 +265,10 @@ export function ExprN10Scenario({ shotState, fixture }: ScenarioProps): ReactEle
   )
 
   const cell = (v: string): string => (ready ? v : '-')
+  // The values follow the linked focus: each column reserves its widest reading, so none resizes.
+  const held = (v: string, min: string): ReactElement => (
+    <span className={`inline-block ${min}`}>{cell(v)}</span>
+  )
   return (
     <Page area="expr-n10">
       <div className="grid gap-3 @wide:grid-cols-3">
@@ -289,16 +293,18 @@ export function ExprN10Scenario({ shotState, fixture }: ScenarioProps): ReactEle
                   onBlur={() => setModel(null)}
                 >
                   <TableCell>{m.label}</TableCell>
-                  <TableCell numeric>{cell(kt(shown.speed[m.key]))}</TableCell>
-                  <TableCell numeric>{cell(kt(shown.gust[m.key]))}</TableCell>
+                  <TableCell numeric>{held(kt(shown.speed[m.key]), 'min-w-[9ch]')}</TableCell>
+                  <TableCell numeric>{held(kt(shown.gust[m.key]), 'min-w-[4ch]')}</TableCell>
                   <TableCell numeric>
-                    {cell(`${compass(shown.dir[m.key])} ${shown.dir[m.key]}°`)}
+                    {held(`${compass(shown.dir[m.key])} ${shown.dir[m.key]}°`, 'min-w-[10ch]')}
                   </TableCell>
                 </TableRow>
               ))}
               <TableRow>
                 <TableCell>Ensemble</TableCell>
-                <TableCell numeric>{cell(`${kt(shown.p10)}-${kt(shown.p90)}`)}</TableCell>
+                <TableCell numeric>
+                  {held(`${kt(shown.p10)}-${kt(shown.p90)}`, 'min-w-[9ch]')}
+                </TableCell>
                 <TableCell numeric>-</TableCell>
                 <TableCell numeric>-</TableCell>
               </TableRow>
