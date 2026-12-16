@@ -31,7 +31,7 @@ and Copy link.
 InnerNav<K extends string = string>(props: InnerNavProps<K>): ReactElement
   // either state or neither
   label: string
-  filter?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(): ReactNode; }
+  filter?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(route?: { pathname: string; }): ReactNode; }
   phase?: Phase | QueryStateLike  // The query the nav's items wait on: while it loads, every item draws a placeholder row with no link
   state?: PushField<K>
   groups: readonly InnerNavRouteGroup[] | readonly InnerNavGroup[]

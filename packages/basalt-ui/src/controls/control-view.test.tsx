@@ -406,3 +406,91 @@ describe('a range changed from outside while mounted', () => {
     expect((getByLabelText('Range: to') as HTMLInputElement).value).toBe('2026-03-31')
   })
 })
+
+describe('a disabled option', () => {
+  const VIEW = [
+    { value: 'live', label: 'Live' },
+    { value: 'candidate', label: 'Candidate', disabled: true, reason: 'No candidate run yet' },
+  ] as const
+  const view = () => memoryHandle<string>('view', 'live', { kind: 'enum', options: VIEW })
+  const panelOf = (name: string): HTMLElement => {
+    const glyph = document.querySelector<HTMLElement>(
+      `[data-slot="info-hint"][aria-label="${name}"]`,
+    )
+    return document.getElementById(glyph?.getAttribute('popovertarget') ?? '')!
+  }
+
+  test('a disabled segmented option is disabled and its reason is in the hint', () => {
+    const handle = view()
+    const { container, getByRole } = show(
+      <ControlView spec={spec(handle, 'View', { as: 'segmented', options: VIEW })} />,
+    )
+    const option = getByRole('button', { name: 'Candidate' })
+    expect(option.hasAttribute('data-disabled')).toBe(true)
+    fireEvent.click(option)
+    expect(handle.writes).toEqual([])
+    const glyph = getByRole('button', { name: 'What View means' })
+    const control = container.querySelector('[data-slot="segmented"]')!
+    expect(control.compareDocumentPosition(glyph) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    fireEvent.click(glyph)
+    expect(panelOf('What View means').textContent).toContain('Candidate: No candidate run yet')
+  })
+
+  test('a counted option keeps disabled', () => {
+    const { getByRole } = show(
+      <ControlView
+        spec={spec(view(), 'View', {
+          as: 'segmented',
+          options: VIEW,
+          facets: [{ value: 'candidate', count: 4 }],
+        })}
+      />,
+    )
+    const option = getByRole('button', { name: 'Candidate (4)' })
+    expect(option.hasAttribute('data-disabled')).toBe(true)
+    expect(panelOf('What View means').textContent).toContain('Candidate (4): No candidate run yet')
+  })
+
+  test('a disabled Select option is not pickable', async () => {
+    const handle = view()
+    const { getByRole } = show(
+      <ControlView spec={spec(handle, 'View', { as: 'select', options: VIEW })} />,
+    )
+    await act(async () => {
+      fireEvent.click(getByRole('combobox', { name: 'View' }))
+    })
+    const item = getByRole('option', { name: 'Candidate' })
+    expect(item.hasAttribute('data-disabled')).toBe(true)
+    await act(async () => {
+      fireEvent.pointerDown(item)
+      fireEvent.pointerUp(item)
+      fireEvent.click(item)
+    })
+    expect(handle.writes).toEqual([])
+  })
+
+  test('a disabled multi Combobox item is not pickable', async () => {
+    const handle = memoryHandle<readonly string[]>('views', [], {
+      kind: 'multi',
+      options: VIEW as never,
+    })
+    const { getByRole } = show(<ControlView spec={spec(handle, 'Views', { options: VIEW })} />)
+    const input = getByRole('combobox')
+    await act(async () => {
+      input.focus()
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+    })
+    const item = getByRole('option', { name: 'Candidate' })
+    expect(item.hasAttribute('data-disabled')).toBe(true)
+    await act(async () => {
+      fireEvent.click(item)
+    })
+    expect(handle.writes).toEqual([])
+  })
+
+  test('no disabled option draws no hint', () => {
+    const handle = memoryHandle('range', '24h', { kind: 'enum', options: RANGES })
+    const { container } = show(<ControlView spec={spec(handle, 'Range', { as: 'segmented' })} />)
+    expect(container.querySelector('[data-slot="info-hint"]')).toBeNull()
+  })
+})

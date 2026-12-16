@@ -1,0 +1,5 @@
+kind: Added
+body: A control option can be disabled with a reason, a spec can name the routes it shows on with `when`, and `globalControls` is exported from `basalt-ui/controls`.
+time: 2026-12-16T03:47:01.088843+01:00
+custom:
+    Issues: "7461"

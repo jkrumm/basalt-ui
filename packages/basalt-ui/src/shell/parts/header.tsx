@@ -51,6 +51,8 @@ export type HeaderProps = {
   /** The breadcrumb trail. */
   breadcrumb: ReactNode
   globalControls: ControlsSlot | undefined
+  /** The route the header draws on: a global control with `when` reads it. */
+  pathname: string
   globalActions: readonly GlobalAction[]
   /** The compact-screen trigger of a claimed aside. */
   asideTrigger: ReactNode
@@ -323,6 +325,7 @@ export function Header({
   brand,
   breadcrumb,
   globalControls,
+  pathname,
   globalActions,
   asideTrigger,
   sizeClass,
@@ -399,7 +402,7 @@ export function Header({
               globalControls.compact === true ? 'flex' : 'hidden md:flex',
             )}
           >
-            {globalControls.render()}
+            {globalControls.render({ pathname })}
           </div>
         )}
         <div data-slot="shell-end" className="flex shrink-0 items-center gap-2 ps-2">

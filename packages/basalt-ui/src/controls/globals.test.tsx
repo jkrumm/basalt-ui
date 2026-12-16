@@ -17,6 +17,7 @@ import { field } from '../router/controls/field'
 import { AppShell } from '../shell/app-shell'
 import type { ControlsSlot } from '../core/ports'
 import { globalControls } from './globals'
+import { globalControls as exported } from './index'
 import { filterSlot } from './filter-slot'
 import { spec } from './spec'
 import { mountApp } from './view-tabs.test-support'
@@ -129,6 +130,111 @@ describe('the header slot', () => {
     const sheet = dialog.querySelector('[data-slot="filter-sheet"]') as HTMLElement
     expect(sheet.querySelectorAll('[data-slot="control-view"]')).toHaveLength(2)
     expect(sheet.querySelector('[data-presentation="row"]')).not.toBeNull()
+  })
+
+  test('when false hides the pill and the compact sheet row on that pathname', async () => {
+    const { globals } = stores()
+    const slot = globalControls([
+      spec(globals.field.range, 'Range', { when: (r) => r.pathname !== '/p' }),
+      spec(globals.field.region, 'Region'),
+    ])
+    const { app } = await mountApp({
+      url: '/p',
+      globals,
+      page: () => <Page>Body</Page>,
+      layout: shell(slot),
+    })
+    const { findByRole } = render(app)
+    await waitFor(() =>
+      expect(
+        document.querySelector('[data-slot="global-pills"] [aria-label="Region"]'),
+      ).not.toBeNull(),
+    )
+    expect(document.querySelector('[data-slot="global-pills"] [aria-label="Range"]')).toBeNull()
+    const trigger = document
+      .querySelector('[data-slot="global-compact"] [data-slot="filter-count"]')!
+      .closest('button')!
+    fireEvent.click(trigger)
+    const dialog = await findByRole('dialog')
+    expect(
+      dialog.querySelectorAll('[data-slot="filter-sheet"] [data-slot="control-view"]'),
+    ).toHaveLength(1)
+  })
+
+  test('when true on another pathname shows it again after a navigation', async () => {
+    const { globals } = stores()
+    const slot = globalControls([
+      spec(globals.field.range, 'Range', { when: (r) => r.pathname === '/q' }),
+    ])
+    const { app, router } = await mountApp({
+      url: '/p',
+      globals,
+      page: () => <Page>Body</Page>,
+      layout: shell(slot),
+    })
+    render(app)
+    await waitFor(() => expect(document.querySelector('[data-slot="shell-header"]')).not.toBeNull())
+    expect(document.querySelector('[aria-label="Range"]')).toBeNull()
+    await act(async () => {
+      await router.navigate({ to: '/q' })
+    })
+    await waitFor(() =>
+      expect(
+        document.querySelector('[data-slot="global-pills"] [aria-label="Range"]'),
+      ).not.toBeNull(),
+    )
+  })
+
+  test('a hidden spec leaves the Filters (n) count', async () => {
+    const { globals } = stores()
+    const specs = (hide: boolean) => [
+      spec(globals.field.range, 'Range', { when: () => !hide }),
+      spec(globals.field.region, 'Region'),
+    ]
+    const render1 = async (hide: boolean) => {
+      resetControlsOwnersForTests()
+      const s = stores().globals
+      const slot = globalControls([
+        spec(s.field.range, 'Range', { when: () => !hide }),
+        spec(s.field.region, 'Region'),
+      ])
+      const { app } = await mountApp({
+        url: '/p?range=30d&region=eu',
+        globals: s,
+        page: () => <Page>Body</Page>,
+        layout: shell(slot),
+      })
+      return renderToString(app)
+    }
+    expect(specs(true)).toHaveLength(2)
+    expect(await render1(false)).toMatch(/data-slot="filter-count">Filters \(2\)</)
+    expect(await render1(true)).toMatch(/data-slot="filter-count">Filters \(1\)</)
+  })
+
+  test('a PageBar slot draws every spec whatever when says', async () => {
+    const { globals, overview } = stores()
+    const { app } = await mountApp({
+      url: '/p',
+      globals,
+      store: overview,
+      page: () => (
+        <Page>
+          <PageBar
+            controls={filterSlot([spec(overview.field.q, 'Search', { when: () => false })])}
+          />
+        </Page>
+      ),
+    })
+    render(app)
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="page-bar-controls"]')).not.toBeNull(),
+    )
+    const bar = document.querySelector('[data-slot="page-bar-controls"]') as HTMLElement
+    expect(bar.querySelector('[aria-label="Search"]')).not.toBeNull()
+  })
+
+  test('globalControls is importable from ./index', () => {
+    expect(exported).toBe(globalControls)
   })
 
   test('no specs, nothing drawn', async () => {

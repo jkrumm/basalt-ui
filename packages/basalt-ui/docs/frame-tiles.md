@@ -32,6 +32,7 @@ frameTiles<V extends string>(spec: FilterSpec<V>, options?: TileOptions<V>): Fra
   unit?: "day" | "week" | "month"  // The step of a `date-stepper`
   now?: number  // A `date-stepper`'s clock in epoch ms, for a page on a fixed time
   timeZone?: string  // The IANA zone that decides a `date-stepper`'s today
+  when?: (route: { pathname: string; }) => boolean  // False hides the control on that route: the pill, its row in the compact sheet and its place in the `Filters (n)` count
 ```
 
 `FrameTiles` import from `basalt-ui/cards`: `import type { FrameTiles } from 'basalt-ui/cards'`.

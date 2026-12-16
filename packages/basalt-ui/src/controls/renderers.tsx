@@ -14,7 +14,7 @@
  * | range | `select` | `segmented` |
  */
 import { useState } from 'react'
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { useFormat } from '../core/format'
 import type { CalendarDate, Format } from '../core/format'
 import { handleOptions } from '../core/label'
@@ -28,6 +28,7 @@ import { Combobox, ComboboxChips, ComboboxContent, ComboboxItem } from '../ui/co
 import { Input } from '../ui/input'
 import { NumberField } from '../ui/number-field'
 import { Segmented } from '../ui/segmented'
+import { InfoHint } from '../ui/info-hint'
 import { Select } from '../ui/select'
 import { Slider } from '../ui/slider'
 import { Switch } from '../ui/switch'
@@ -52,7 +53,7 @@ export type RendererProps<T> = {
   className: string
 }
 
-type Option = { value: string; label: string }
+type Option = { value: string; label: string; disabled?: true; reason?: string }
 type Bounds = { min?: number; max?: number; step?: number; int?: boolean }
 
 /**
@@ -66,14 +67,48 @@ function optionsOf<T>(spec: FilterSpec<T>, format: Format): readonly Option[] {
   if (counts.size === 0) return own
   return own.map((o) => {
     const count = counts.get(o.value)
-    return count === undefined
-      ? o
-      : { value: o.value, label: `${o.label} (${format.number(count)})` }
+    return count === undefined ? o : { ...o, label: `${o.label} (${format.number(count)})` }
   })
 }
 
 const boundsOf = <T,>(handle: ControlHandle<T>): Bounds =>
   ((handle as { bounds?: Bounds }).bounds ?? {}) as Bounds
+
+/**
+ * The reason each disabled option names, one line per option, behind one info glyph beside the
+ * control: a disabled segment takes no pointer events, so a tooltip on it would never open, and the
+ * hint reaches touch and keyboard. Null when no option is disabled.
+ */
+export function DisabledOptionsHint({
+  label,
+  options,
+}: {
+  label: string
+  options: readonly { label: string; disabled?: boolean; reason?: string }[]
+}): ReactElement | null {
+  const disabled = options.filter((o) => o.disabled === true)
+  if (disabled.length === 0) return null
+  return (
+    <InfoHint label={label}>
+      {disabled.map((o) => (
+        <span key={o.label} className="block">
+          {o.label}: {o.reason}
+        </span>
+      ))}
+    </InfoHint>
+  )
+}
+
+/** The control, with the hint of its disabled options after it; the control alone when none is. */
+function withHint(control: ReactNode, label: string, options: readonly Option[]): ReactElement {
+  if (!options.some((o) => o.disabled === true)) return <>{control}</>
+  return (
+    <span className="inline-flex items-center gap-1">
+      {control}
+      <DisabledOptionsHint label={label} options={options} />
+    </span>
+  )
+}
 
 function ClearButton({
   label,
@@ -113,7 +148,7 @@ function PickSelect<V>({
   className,
 }: Pick<RendererProps<V>, 'value' | 'onChange' | 'size'> & {
   spec: Pick<FilterSpec<unknown>, 'label' | 'placeholder'>
-  options: readonly { value: V; label: string }[]
+  options: readonly { value: V; label: string; disabled?: boolean }[]
   className?: string
 }): ReactElement {
   return (
@@ -142,7 +177,7 @@ function EnumRenderer({
 }: RendererProps<string>): ReactElement {
   const options = optionsOf(spec, useFormat())
   if (spec.as === 'segmented') {
-    return (
+    return withHint(
       <Segmented
         aria-label={spec.label}
         size={size}
@@ -150,10 +185,12 @@ function EnumRenderer({
         options={options}
         value={value}
         onValueChange={onChange}
-      />
+      />,
+      spec.label,
+      options,
     )
   }
-  return (
+  return withHint(
     <PickSelect<string>
       spec={spec}
       options={options}
@@ -161,7 +198,9 @@ function EnumRenderer({
       onChange={onChange}
       size={size}
       className={className}
-    />
+    />,
+    spec.label,
+    options,
   )
 }
 
@@ -177,7 +216,7 @@ function MultiRenderer({
   const options = optionsOf(spec, useFormat())
   const t = useMessages(controls, common)
   if (spec.as === 'segmented') {
-    return (
+    return withHint(
       <Segmented
         multiple
         aria-label={spec.label}
@@ -186,11 +225,13 @@ function MultiRenderer({
         options={options}
         value={value}
         onValueChange={onChange}
-      />
+      />,
+      spec.label,
+      options,
     )
   }
   const labelOf = (v: string): string => options.find((o) => o.value === v)?.label ?? v
-  return (
+  return withHint(
     <Combobox<string, true>
       multiple
       className={className}
@@ -212,12 +253,18 @@ function MultiRenderer({
       />
       <ComboboxContent>
         {(item: string) => (
-          <ComboboxItem key={item} value={item}>
+          <ComboboxItem
+            key={item}
+            value={item}
+            disabled={options.find((o) => o.value === item)?.disabled === true}
+          >
             {labelOf(item)}
           </ComboboxItem>
         )}
       </ComboboxContent>
-    </Combobox>
+    </Combobox>,
+    spec.label,
+    options,
   )
 }
 
@@ -454,25 +501,29 @@ function RangeRenderer({
   }
   return (
     <div className={`flex flex-wrap items-center gap-1 ${className}`}>
-      {spec.as === 'segmented' ? (
-        <Segmented
-          aria-label={spec.label}
-          size={size}
-          options={options}
-          value={preset}
-          onValueChange={pick}
-        />
-      ) : (
-        <Select<string>
-          aria-label={spec.label}
-          size={size}
-          options={options}
-          value={preset}
-          onValueChange={(next) => {
-            if (next !== null) pick(next)
-          }}
-          className="min-w-32 flex-1"
-        />
+      {withHint(
+        spec.as === 'segmented' ? (
+          <Segmented
+            aria-label={spec.label}
+            size={size}
+            options={options}
+            value={preset}
+            onValueChange={pick}
+          />
+        ) : (
+          <Select<string>
+            aria-label={spec.label}
+            size={size}
+            options={options}
+            value={preset}
+            onValueChange={(next) => {
+              if (next !== null) pick(next)
+            }}
+            className="min-w-32 flex-1"
+          />
+        ),
+        spec.label,
+        options,
       )}
       {preset === 'custom' && (
         <div className="flex min-w-0 flex-wrap items-center gap-1" data-slot="range-days">

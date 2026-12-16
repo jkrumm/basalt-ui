@@ -126,3 +126,30 @@ test('every field kind makes a spec', () => {
   ])
   expect(everyKind.every((s) => s.scope === 'page')).toBe(true)
 })
+
+test('a disabled option with a reason compiles', () => {
+  const s = spec(globals.field.range, 'Range', {
+    as: 'segmented',
+    options: [
+      { value: '24h', label: 'Last 24 h' },
+      { value: '7d', label: 'Last 7 days', disabled: true, reason: 'No run in the last 7 days' },
+    ],
+  })
+  expect(s.options?.[1]?.disabled).toBe(true)
+})
+
+test('a disabled option with no reason does not', () => {
+  spec(globals.field.range, 'Range', {
+    options: [
+      // @ts-expect-error a disabled option names its reason
+      { value: '7d', label: 'Last 7 days', disabled: true },
+    ],
+  })
+  spec(globals.field.range, 'Range', {
+    options: [
+      // @ts-expect-error disabled: false is not a form: leave the key out
+      { value: '7d', label: 'Last 7 days', disabled: false },
+    ],
+  })
+  expect(true).toBe(true)
+})

@@ -110,3 +110,53 @@ describe('FilterSet in the page bar', () => {
     expect(trigger().getAttribute('aria-label')).toBe('Filters')
   })
 })
+
+describe('a disabled option in the Filter menu', () => {
+  const state = () =>
+    memoryHandle<string>('state', 'all', {
+      kind: 'enum',
+      options: [
+        { value: 'all', label: 'All' },
+        { value: 'archived', label: 'Archived' },
+      ],
+    })
+  const specs = () => [
+    spec(state(), 'State', {
+      options: [
+        { value: 'all', label: 'All' },
+        { value: 'archived', label: 'Archived', disabled: true, reason: 'Nothing is archived yet' },
+      ],
+    }),
+    spec(tags(), 'Tags', {
+      options: [
+        { value: 'b2b', label: 'B2B' },
+        { value: 'b2c', label: 'B2C', disabled: true, reason: 'No B2C data' },
+      ],
+    }),
+    spec(owner(), 'Owner'),
+  ]
+
+  test('a disabled chip is disabled and its reason is named', () => {
+    render(inBar(<FilterSet specs={specs()} />))
+    act(() => {
+      trigger().click()
+    })
+    const chip = screen.getByRole('button', { name: 'Archived' }) as HTMLButtonElement
+    expect(chip.disabled).toBe(true)
+    const glyph = screen.getByRole('button', { name: 'What State means' })
+    const panel = document.getElementById(glyph.getAttribute('popovertarget') ?? '')!
+    expect(panel.textContent).toContain('Archived: Nothing is archived yet')
+  })
+
+  test('a disabled checkbox is disabled', () => {
+    render(inBar(<FilterSet specs={specs()} />))
+    act(() => {
+      trigger().click()
+    })
+    const boxes = document.querySelectorAll('[data-slot="filter-checks"] [role="checkbox"]')
+    expect(boxes).toHaveLength(2)
+    expect(boxes[0]!.hasAttribute('data-disabled')).toBe(false)
+    expect(boxes[1]!.hasAttribute('data-disabled')).toBe(true)
+    expect(screen.getByRole('button', { name: 'What Tags means' })).not.toBeNull()
+  })
+})

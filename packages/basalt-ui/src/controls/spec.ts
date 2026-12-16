@@ -10,6 +10,36 @@
 import type { ControlHandle } from '../core/ports'
 import type { FilterOption, FilterScope, FilterSpec, SpecOptions } from './contract'
 
+/** The route a slot is drawn on: what a spec's `when` reads. */
+export type SpecRoute = { pathname: string }
+
+const visibleCache = new WeakMap<readonly unknown[], Map<string, readonly unknown[]>>()
+
+/**
+ * The specs whose `when` is absent or true on `route`, all of them with no route. Returns `specs`
+ * itself when none is hidden, else one cached array per list and visibility, so a render on the same
+ * route keeps the identity the slot's subscriptions are keyed on.
+ */
+export function visibleOn<S extends { when?: ((route: SpecRoute) => boolean) | undefined }>(
+  specs: readonly S[],
+  route?: SpecRoute,
+): readonly S[] {
+  if (route === undefined) return specs
+  const flags = specs.map((s) => (s.when === undefined || s.when(route) ? '1' : '0')).join('')
+  if (!flags.includes('0')) return specs
+  let byFlags = visibleCache.get(specs)
+  if (byFlags === undefined) {
+    byFlags = new Map()
+    visibleCache.set(specs, byFlags)
+  }
+  let visible = byFlags.get(flags) as readonly S[] | undefined
+  if (visible === undefined) {
+    visible = specs.filter((_, i) => flags[i] === '1')
+    byFlags.set(flags, visible)
+  }
+  return visible
+}
+
 /** The scopes a spec built from a non-widget handle can have. */
 export type StoreScope = Exclude<FilterScope, 'widget'>
 

@@ -37,6 +37,7 @@ function renderHeader(
         brand={{ name: 'Argo' }}
         breadcrumb={<span data-slot="page-breadcrumb-leaf">Runs</span>}
         globalControls={undefined}
+        pathname="/"
         globalActions={[]}
         asideTrigger={null}
         sizeClass="expanded"

@@ -1,5 +1,5 @@
 /**
- * The glue between global controls and the shell header, internal to `./controls` (no export). A
+ * The glue between global controls and the shell header, exported as `globalControls`. A
  * global control is declared once, on the root route, and drawn once, in `AppShell globalControls`;
  * a page that adds its own `PageBar controls` never replaces it.
  *
@@ -20,6 +20,7 @@ import type { ControlsSlot } from '../core/ports'
 import { ControlView } from './control-view'
 import type { AnySpec } from './filter-set-census'
 import { SpecFilterSet } from './filter-set-spec'
+import { visibleOn } from './spec'
 
 /**
  * `FilterSet` picks pills or the `Filters (n)` button by its container's width, so the compact
@@ -44,13 +45,24 @@ function GlobalControls({ specs }: { specs: readonly AnySpec[] }): ReactElement 
 /**
  * The header slot of the global controls: `AppShell globalControls={globalControls(specs)}`. Draws
  * nothing for no specs. Pass the list built once at module scope, not per render: the compact form
- * keeps one subscription per spec for the life of the mount.
+ * keeps one subscription per spec for the life of the mount. A spec with `when` is left out on the
+ * routes where it returns false, from its pill, its row in the sheet and the `Filters (n)` count.
+ *
+ * @useWhen global controls fill the shell header and need the `Filters (n)` sheet below md
+ * @neverWhen a page or card control (use filterSlot in its PageBar or card)
+ * @instead filterSlot
+ *
+ * @example
+ * <AppShell nav={NAV} brand={BRAND} globalControls={globalControls([spec(globals.field.env, 'Environment', { as: 'segmented' })])}>
  */
 export function globalControls(specs: readonly AnySpec[]): ControlsSlot {
   return {
     kind: 'controls-slot',
     count: specs.length,
     compact: true,
-    render: () => (specs.length === 0 ? null : <GlobalControls specs={specs} />),
+    render: (route) => {
+      const visible = visibleOn(specs, route)
+      return visible.length === 0 ? null : <GlobalControls specs={visible} />
+    },
   }
 }
