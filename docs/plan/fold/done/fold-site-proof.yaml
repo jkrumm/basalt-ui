@@ -4,6 +4,8 @@ seat:
   role: lead
   moveUp: true
 repo: basalt-ui
+issue: 7609
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-16: asked whether the component pictures update automatically, for example with the end-to-end tests; "depends on whether something changes, or we do it now and then". They do not. apps/marketing/scripts/proof.ts retakes pictures by hand (`--only <id>`, :8; the whole set otherwise), and `--check` (:10, :149-154) compares counts, the licence, the release, the file list and the two lint snippets only: `problems()` (:89-123) never asks whether a picture's page changed. A route can change and its picture on /components and the home page stays old for months. The picture list is `SHOTS` in scripts/proof/pictures.ts:36-125: eleven playground routes (:38-96) and three other repos' harnesses (`fpp-room` :98-112, `console` :113-118, `obsidian` :119-124). proof.json records the other repos' commit as `source` per picture (b8775842, 46cf32059, 225e823) and nothing for the eleven playground pictures.
