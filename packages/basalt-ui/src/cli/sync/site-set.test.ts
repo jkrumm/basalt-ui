@@ -50,6 +50,7 @@ describe('the agent set per profile', () => {
       '.claude/skills/basalt-landing/SKILL.md',
       '.claude/skills/basalt-site/references/article.md',
       '.claude/skills/basalt-site/references/content.md',
+      '.claude/skills/basalt-site/references/docs.md',
       '.claude/skills/basalt-site/SKILL.md',
     ])
   })
