@@ -74,7 +74,7 @@ function periodOf({
   if (span.length === 1) return `messages from ${first.name}, ${day(first.at)}: ${first.count}`
   const row = s.rows.find((r) => r.id === first.source)
   if (row === undefined) throw new Error(`no row for source ${first.source}`)
-  return `messages from ${row.name}, last 7 days`
+  return `messages from ${row.name}, last 7 days: ${row.week}`
 }
 
 export function ExprN54Scenario({ shotState, fixture }: ScenarioProps) {

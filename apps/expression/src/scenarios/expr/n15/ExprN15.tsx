@@ -137,8 +137,9 @@ export function ExprN15Scenario({ shotState, fixture }: ScenarioProps) {
                   value: current.minutes,
                   unit: 'min',
                   delta: minutesDelta(current),
-                  period: weekFocus.readout(`${current.key} so far`, (w) =>
-                    w.partial ? `${w.key} so far` : w.key,
+                  period: weekFocus.readout(
+                    `${current.key} so far`,
+                    (w) => `${w.partial ? `${w.key} so far` : w.key}: ${f.number(w.minutes)} min`,
                   ),
                 }
               : { value: null }
@@ -197,7 +198,8 @@ export function ExprN15Scenario({ shotState, fixture }: ScenarioProps) {
                   delta: paceDelta,
                   period: paceFocus.readout(
                     'last 4 weeks',
-                    (w) => `${f.date(w.at, 'weekday')} ${f.date(w.at, 'short')}, ${slotName(w)}`,
+                    (w) =>
+                      `${f.date(w.at, 'weekday')} ${f.date(w.at, 'short')}, ${slotName(w)}: ${pace(w.paceSec)} per km`,
                   ),
                 }
               : { value: null }
