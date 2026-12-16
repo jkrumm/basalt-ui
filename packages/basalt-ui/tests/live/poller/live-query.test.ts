@@ -9,6 +9,7 @@ import { queryOptions } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { createQueryClient } from '../../../src/data/query-client'
 import { liveQuery } from '../../../src/data/live/live-query'
+import type { Freshness } from '../../../src/data/live/live-query'
 import { setStreamLive } from '../../../src/data/live/live-query-runtime'
 import { countingFetch, installClock, perInterval } from './support/harness'
 import type { Clock } from './support/harness'
@@ -155,7 +156,7 @@ describe('L10: background pause is the default, visible pulls once when stale', 
 
 describe('class mapping', () => {
   const base = () => queryOptions({ queryKey: ['k'], queryFn: async () => 1 })
-  const view = (f: Parameters<typeof liveQuery>[1]) =>
+  const view = (f: Freshness<number>) =>
     liveQuery(base(), f) as unknown as {
       staleTime: unknown
       refetchInterval: unknown

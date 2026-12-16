@@ -26,7 +26,7 @@ like an idle ticker. Needs a client from `createQueryClient`.
 ## Signature
 
 ```ts
-liveQuery<T extends QueryOptionsLike>(options: T, freshness: Freshness): T
+liveQuery<T extends QueryOptionsLike>(options: T, freshness: Freshness<DataOf<T>>): T
 ```
 
 `Freshness` import from `basalt-ui/data`: `import type { Freshness } from 'basalt-ui/data'`.
@@ -37,4 +37,11 @@ liveQuery<T extends QueryOptionsLike>(options: T, freshness: Freshness): T
 // src/queries/gym.ts
 export const gymQuery = () =>
   liveQuery(queryOptions({ queryKey: ['gym'], queryFn }), { class: 'ticker', every: 5_000 })
+
+// a cadence function reads the query's data, typed from `queryFn`
+export const deployQuery = () =>
+  liveQuery(queryOptions({ queryKey: ['deploy'], queryFn: fetchDeploy }), {
+    class: 'ticker',
+    every: (q) => (q.state.data?.running ? 10_000 : 60_000),
+  })
 ```

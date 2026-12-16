@@ -5,7 +5,7 @@
  * observers on one key at one fetch per interval on Query 5.104.1 and 5.107.1, because every fetch
  * re-arms every observer's timer in the same instant. Optional peer: @tanstack/react-query.
  */
-import type { MutationKey, Query, QueryKey } from '@tanstack/react-query'
+import type { DataTag, MutationKey, Query, QueryKey } from '@tanstack/react-query'
 import { statusOf } from '../query-client'
 import { isLiveClient, isMutationPaused, isStreamLive, liveMetaOf } from './live-query-runtime'
 import type { LiveClass, LiveMeta } from './live-query-runtime'
@@ -17,15 +17,24 @@ const STANDARD_STALE_MS = 30_000
 const RANK: Record<LiveClass, number> = { static: 0, standard: 1, pushed: 2, ticker: 3 }
 
 type AnyQuery = Query<unknown, Error, unknown, QueryKey>
-type Cadence = number | ((query: AnyQuery) => number | false)
+type Cadence<TData = unknown> =
+  | number
+  | ((query: Query<TData, Error, TData, QueryKey>) => number | false)
 
-export type Freshness =
+/** The data type a `queryOptions()` result tags its key with; `unknown` for an untagged options object. */
+type DataOf<T> = T extends { queryKey: DataTag<QueryKey, infer D, unknown> } ? D : unknown
+
+/**
+ * The freshness class of a query. `TData` types a cadence function's `query.state.data`; `liveQuery`
+ * infers it from the options' tagged key, so an untagged options object keeps `unknown`.
+ */
+export type Freshness<TData = unknown> =
   | 'static'
   | 'standard'
   | {
       class: 'ticker'
       /** Milliseconds after the previous result; a function returns `false` when idle. */
-      every: Cadence
+      every: Cadence<TData>
       /** No tick while a mutation with this key is in flight. */
       pauseWhileMutating?: MutationKey
       /** Keep polling in a hidden tab (default: pause, then pull once on becoming visible). */
@@ -36,9 +45,9 @@ export type Freshness =
   | {
       class: 'pushed'
       /** Poll while the stream is down; a function returns `false` when this query is idle. */
-      fallback: Cadence
+      fallback: Cadence<TData>
       /** Poll while the stream is live; `false` never does. A function decides per query. */
-      safety: Cadence | false
+      safety: Cadence<TData> | false
     }
 
 /** The shape `liveQuery` reads and returns: any `queryOptions()` result satisfies it. */
@@ -197,10 +206,20 @@ function withDevAsserts(options: QueryOptionsLike): unknown {
  * // src/queries/gym.ts
  * export const gymQuery = () =>
  *   liveQuery(queryOptions({ queryKey: ['gym'], queryFn }), { class: 'ticker', every: 5_000 })
+ *
+ * // a cadence function reads the query's data, typed from `queryFn`
+ * export const deployQuery = () =>
+ *   liveQuery(queryOptions({ queryKey: ['deploy'], queryFn: fetchDeploy }), {
+ *     class: 'ticker',
+ *     every: (q) => (q.state.data?.running ? 10_000 : 60_000),
+ *   })
  * ```
  */
-export function liveQuery<T extends QueryOptionsLike>(options: T, freshness: Freshness): T {
-  const plan = planOf(freshness)
+export function liveQuery<T extends QueryOptionsLike>(
+  options: T,
+  freshness: Freshness<DataOf<T>>,
+): T {
+  const plan = planOf(freshness as Freshness)
   if (
     process.env.NODE_ENV !== 'production' &&
     ('staleTime' in options || 'refetchInterval' in options)
