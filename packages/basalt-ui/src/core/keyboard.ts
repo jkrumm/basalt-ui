@@ -24,6 +24,15 @@ export function isTextField(el: Element | null): boolean {
 }
 
 /**
+ * Whether `el` sits in an anchored popup (Base UI writes both attributes on its positioner and popup),
+ * not in a dialog or a sheet. Such a field (a picker's search) does not move the section bar: the popup
+ * floats above the page, and hiding the bar under it would grow the page and move the popup's own anchor.
+ */
+export function inAnchoredPopup(el: Element | null): boolean {
+  return el !== null && el.closest('[data-side][data-align]') !== null
+}
+
+/**
  * While a text field has focus under a coarse pointer, `<html>` carries `data-keyboard`; the shell
  * hides its bottom bar on the attribute so the bar steps out of the keyboard's way. Nothing else
  * moves: the browser scrolls the focused field into view, and a Sheet is handled by Base UI's
@@ -31,6 +40,8 @@ export function isTextField(el: Element | null): boolean {
  * removed: iOS does not resize the layout viewport, so the padding showed as an empty block above
  * the keyboard.) The attribute is written to the element, not to React state: a keystroke re-renders
  * nothing.
+ *
+ * A field inside an anchored popup does not count ({@link inAnchoredPopup}).
  *
  * @example
  * useKeyboardInset()
@@ -43,7 +54,8 @@ export function useKeyboardInset(): void {
     const coarse = window.matchMedia('(pointer: coarse)')
     let timer: ReturnType<typeof setTimeout> | undefined
     const sync = (): void => {
-      const open = coarse.matches && isTextField(document.activeElement)
+      const active = document.activeElement
+      const open = coarse.matches && isTextField(active) && !inAnchoredPopup(active)
       if (open) el.setAttribute('data-keyboard', '')
       else el.removeAttribute('data-keyboard')
     }
