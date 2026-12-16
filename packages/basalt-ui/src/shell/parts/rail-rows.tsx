@@ -17,7 +17,7 @@ import { cn } from '../../core/cn'
 import { useFormat } from '../../core/format'
 import { CountBadge } from '../../ui/badge'
 import { Popover, PopoverContent } from '../../ui/popover'
-import { Tooltip } from '../../ui/tooltip'
+import { RichTooltip, Tooltip } from '../../ui/tooltip'
 import { isLit } from '../core/badges'
 import type { RailRow } from '../core/projector'
 import { navAnchor } from '../../router/nav/anchor'
@@ -140,6 +140,27 @@ function RowBody({
   )
 }
 
+/**
+ * A row's link under its hover hint: title and description when the item declares one, else the
+ * label on its own while the rail is collapsed.
+ */
+function RowTip({ row, children }: RowProps & { children: ReactElement }): ReactElement {
+  const { collapsed } = useRailControl()
+  const description = row.item.description
+  if (description === undefined) {
+    return (
+      <Tooltip label={row.label} side="right" disabled={!collapsed}>
+        {children}
+      </Tooltip>
+    )
+  }
+  return (
+    <RichTooltip title={row.label} description={description} side="right">
+      {children}
+    </RichTooltip>
+  )
+}
+
 /** A parent's children as rows, in the popover. Plain geometry: the popover sits outside the container. */
 function ChildRows({ rows }: { rows: readonly RailRow[] }): ReactElement {
   return (
@@ -173,7 +194,13 @@ function ParentRow({ row }: RowProps): ReactElement {
       onFocus={() => setOpen(true)}
     >
       <NavRowMenu row={row}>
-        <RowBody row={row} onClick={() => setOpen(true)} />
+        {row.item.description === undefined ? (
+          <RowBody row={row} onClick={() => setOpen(true)} />
+        ) : (
+          <RichTooltip title={row.label} description={row.item.description} side="right">
+            <RowBody row={row} onClick={() => setOpen(true)} />
+          </RichTooltip>
+        )}
       </NavRowMenu>
       <div
         data-slot="shell-rail-children"
@@ -200,13 +227,12 @@ function ParentRow({ row }: RowProps): ReactElement {
 }
 
 export function RailRowView({ row }: RowProps): ReactElement {
-  const { collapsed } = useRailControl()
   if (row.children.length > 0) return <ParentRow row={row} />
   return (
     <NavRowMenu row={row}>
-      <Tooltip label={row.label} side="right" disabled={!collapsed}>
+      <RowTip row={row}>
         <RowBody row={row} />
-      </Tooltip>
+      </RowTip>
     </NavRowMenu>
   )
 }

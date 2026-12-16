@@ -13,6 +13,7 @@ import { useFormat } from '../../core/format'
 import { CountBadge } from '../../ui/badge'
 import { Button } from '../../ui/button'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../ui/menu'
+import { RichTooltip } from '../../ui/tooltip'
 import { navAnchor } from '../../router/nav/anchor'
 import { isLit } from '../core/badges'
 import type { NavRuntime } from '../core/nav-runtime'
@@ -129,7 +130,13 @@ function Item({ row }: { row: RailRow }): ReactElement {
 function TopRow({ row }: { row: RailRow }): ReactElement {
   return (
     <NavRowMenu row={row} pinnable={false}>
-      <RowLink row={row} />
+      {row.item.description === undefined ? (
+        <RowLink row={row} />
+      ) : (
+        <RichTooltip title={row.label} description={row.item.description} side="bottom">
+          <RowLink row={row} />
+        </RichTooltip>
+      )}
     </NavRowMenu>
   )
 }

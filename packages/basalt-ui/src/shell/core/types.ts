@@ -25,6 +25,8 @@ export type CoreNavItem = {
   label: string
   /** The phone bar's name for an item slot and the collapsed rail's glyph letters; falls back to `label`. */
   short?: string
+  /** One line on what the destination holds: the rail and the top layout draw it on hover and focus. */
+  description?: string
   icon?: IconComponent
   disabled?: boolean
   /** `'slot'` names it as a bar slot; `false` takes it off the bar and its tray, its children stay. */

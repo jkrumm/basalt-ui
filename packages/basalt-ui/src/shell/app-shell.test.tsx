@@ -2,7 +2,7 @@
  * `AppShell` without a browser layout: the server markup, hydration, the route announcer, the
  * document title and the print scheme. Geometry is `tests/layout/shell-frame.layout.test.ts`.
  */
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import {
   Outlet,
   RouterProvider,
@@ -11,12 +11,14 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { PageBar } from '../page/page-bar'
 import { Page } from '../page/page'
 import { navFor } from '../router/nav/registry'
+import { flattenNavEntries } from '../router/nav/resolve-active'
 import { AppShell } from './app-shell'
 import type { AppShellProps } from './contract'
 import { defineNav } from '../../tests/support/router-nav'
@@ -75,6 +77,82 @@ afterEach(() => {
   cleanup()
   document.title = ''
 })
+
+// Two audiences on one declaration: `files` and `admin` are what a reader's role leaves out.
+const ROLE_NAV = defineNav({
+  sections: [
+    {
+      id: 'a',
+      label: 'Work',
+      items: [
+        { id: 'home', label: 'Overview', link: { to: '/' } },
+        {
+          id: 'runs',
+          label: 'Runs',
+          description: 'Every run of the pipeline',
+          link: { to: '/runs' },
+        },
+      ],
+    },
+    { id: 'b', label: 'Data', items: [{ id: 'files', label: 'Files', link: { to: '/files' } }] },
+    { id: 'c', label: 'Logs', items: [{ id: 'logs', label: 'Logs', link: { to: '/logs' } }] },
+    { id: 'd', label: 'Hooks', items: [{ id: 'hooks', label: 'Hooks', link: { to: '/hooks' } }] },
+    {
+      id: 'e',
+      label: 'Team',
+      items: [
+        { id: 'admin', label: 'Admin', link: { to: '/admin' } },
+        { id: 'billing', label: 'Billing', link: { to: '/billing' } },
+      ],
+    },
+  ],
+})
+
+type Happy = { happyDOM: { setViewport: (size: { width: number; height: number }) => void } }
+
+let setHidden: (hidden: string[]) => void = () => {}
+
+function RoleShell({ initial }: { initial: string[] }) {
+  const [hidden, set] = useState(initial)
+  useEffect(() => {
+    setHidden = set
+  }, [set])
+  return (
+    <AppShell nav={ROLE_NAV} brand={{ name: 'Basalt' }} hidden={hidden}>
+      <Outlet />
+    </AppShell>
+  )
+}
+
+function makeRoleRouter(entry: string, hidden: string[]) {
+  const root = createRootRoute({ component: () => <RoleShell initial={hidden} /> })
+  // `/admin` claims no page title, so the nav label is the only name its page has.
+  const page = (path: string, title: string | undefined) =>
+    createRoute({
+      getParentRoute: () => root,
+      path,
+      component: () => <Page>{title !== undefined && <PageBar title={title} />}</Page>,
+    })
+  return createRouter({
+    routeTree: root.addChildren(
+      [
+        ['/', 'Overview'],
+        ['/runs', 'Runs'],
+        ['/files', 'Files'],
+        ['/logs', 'Logs'],
+        ['/hooks', 'Hooks'],
+        ['/admin', undefined],
+        ['/billing', 'Billing'],
+      ].map(([path, title]) => page(path!, title)),
+    ),
+    history: createMemoryHistory({ initialEntries: [entry] }),
+  })
+}
+
+const rail = (): HTMLElement =>
+  document.querySelector<HTMLElement>('[data-slot="shell-rail"]') as HTMLElement
+const railLink = (name: string): HTMLElement | null =>
+  [...rail().querySelectorAll<HTMLElement>('a')].find((el) => el.textContent === name) ?? null
 
 describe('AppShell on the server', () => {
   test('renders the rail and the section bar, the skip link and one main', async () => {
@@ -216,5 +294,86 @@ describe('AppShell in the client', () => {
       expect(document.querySelector(`[data-slot="${name}"]`), name).not.toBeNull()
     }
     expect(document.querySelector('main')?.getAttribute('tabindex')).toBe('-1')
+  })
+
+  test('a hidden id is absent from the rail, the phone More tray and the palette commands', async () => {
+    const router = makeRoleRouter('/', ['admin'])
+    render(<RouterProvider router={router} />)
+    await waitFor(() => expect(railLink('Billing')).not.toBeNull())
+    expect(railLink('Admin')).toBeNull()
+    const ids = flattenNavEntries(navFor(router)!).map((entry) => entry.item.id)
+    expect(ids).toContain('billing')
+    expect(ids).not.toContain('admin')
+    cleanup()
+
+    ;(window as unknown as Happy).happyDOM.setViewport({ width: 390, height: 844 })
+    render(<RouterProvider router={makeRoleRouter('/', ['admin'])} />)
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="shell-phone-more"]')).not.toBeNull(),
+    )
+    fireEvent.click(document.querySelector('[data-slot="shell-phone-more"]') as HTMLElement)
+    const tray = (): string =>
+      document.querySelector('[data-slot="shell-phone-rail"]')?.textContent ?? ''
+    await waitFor(() => expect(tray()).toContain('Billing'))
+    expect(tray()).not.toContain('Admin')
+    ;(window as unknown as Happy).happyDOM.setViewport({ width: 1024, height: 768 })
+  })
+
+  test('a hidden id that is the current path still gives the page title and the breadcrumb', async () => {
+    const router = makeRoleRouter('/admin', ['admin'])
+    render(<RouterProvider router={router} />)
+    await waitFor(() => expect(document.title).toBe('Admin · Basalt'))
+    expect(document.querySelector('[data-slot="page-breadcrumb-leaf"]')?.textContent).toBe('Admin')
+    expect(railLink('Admin')).toBeNull()
+    expect(rail().querySelector('[aria-current="page"]')).toBeNull()
+  })
+
+  test("changing hidden at runtime adds the row back without a remount of the other rows' links", async () => {
+    const router = makeRoleRouter('/', ['admin'])
+    render(<RouterProvider router={router} />)
+    await waitFor(() => expect(railLink('Billing')).not.toBeNull())
+    const billing = railLink('Billing')
+    const overview = railLink('Overview')
+    expect(railLink('Admin')).toBeNull()
+    act(() => setHidden([]))
+    await waitFor(() => expect(railLink('Admin')).not.toBeNull())
+    expect(railLink('Billing')).toBe(billing)
+    expect(railLink('Overview')).toBe(overview)
+    act(() => setHidden(['files']))
+    await waitFor(() => expect(railLink('Files')).toBeNull())
+    expect(railLink('Admin')).not.toBeNull()
+    expect(railLink('Billing')).toBe(billing)
+  })
+
+  test('a row with a description shows title and description on hover', async () => {
+    const router = makeRoleRouter('/', [])
+    render(<RouterProvider router={router} />)
+    await waitFor(() => expect(railLink('Runs')).not.toBeNull())
+    const runs = railLink('Runs') as HTMLElement
+    Object.defineProperty(runs, 'matches', {
+      configurable: true,
+      value: (selector: string) => selector === ':focus-visible',
+    })
+    fireEvent.keyDown(document.body, { key: 'Tab' })
+    act(() => runs.focus())
+    await act(() => new Promise((done) => setTimeout(done, 40)))
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="tooltip"]')?.textContent).toBe(
+        'RunsEvery run of the pipeline',
+      ),
+    )
+  })
+
+  test('a row without one shows no tooltip while the rail is expanded', async () => {
+    ;(window as unknown as Happy).happyDOM.setViewport({ width: 1440, height: 900 })
+    const router = makeRoleRouter('/', [])
+    render(<RouterProvider router={router} />)
+    await waitFor(() => expect(railLink('Overview')).not.toBeNull())
+    const home = railLink('Overview') as HTMLElement
+    fireEvent.pointerOver(home, { pointerType: 'mouse' })
+    fireEvent.focus(home)
+    await act(() => new Promise((done) => setTimeout(done, 40)))
+    expect(document.querySelector('[data-slot="tooltip"]')).toBeNull()
+    ;(window as unknown as Happy).happyDOM.setViewport({ width: 1024, height: 768 })
   })
 })
