@@ -7,7 +7,7 @@
 import type { ReactNode } from 'react'
 import type { ControlsSlot, IconComponent, LinkHref } from '../core/ports'
 import type { FavoritesStore } from '../page/contract'
-import type { DefinedNav, NavBadges, NavColumnId } from '../router/nav/types'
+import type { DefinedNav, NavBadges, NavColumnId, NavItemId } from '../router/nav/types'
 import type { SizeClass } from '../page/use-size-class'
 
 // ---- Opaque targets and size ---------------------------------------------------------------
@@ -146,6 +146,13 @@ export type AppShellProps<N extends DefinedNav = DefinedNav> = ShellLayoutProps 
   nav: N
   brand: ShellBrand
   badges?: NoInfer<NavBadges<N>>
+  /**
+   * This is not access control (guard the route): the ids here are left out of every projection
+   * (rail, top layout, section column, phone bar and More tray, command palette) while the reader's
+   * role lacks them. They still count for the active item, the breadcrumb and the document title,
+   * so a link a reader opens directly shows the right page title.
+   */
+  hidden?: NoInfer<readonly NavItemId<N>[]>
   /** The foot of each section column, keyed by the id of the item that opens it. */
   columnFooter?: NoInfer<Partial<Record<NavColumnId<N>, ColumnFooter>>>
   /**
