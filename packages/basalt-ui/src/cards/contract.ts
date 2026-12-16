@@ -62,11 +62,12 @@ export type StatCardProps = CardTarget &
     /** The verdict home: dot plus word. A card never takes a hue. */
     status?: Verdict | undefined
     /**
-     * The line under the figure: what it counts or means, or a short part list (`Core 12 · Edge 4`). One line
-     * by default, cut with an ellipsis; a sentence the page writes sets `subLines`. Hidden below `@narrow`.
+     * The context line of the figure: what it counts or means, or a short part list (`Core 12 · Edge 4`). One
+     * line by default, cut with an ellipsis: beside the figure on one baseline from `@regular`, after the delta
+     * pill below it, hidden below `@narrow`; a sentence the page writes sets `subLines` and sits under the figure.
      */
     sub?: string | undefined
-    /** Lines the sub may wrap to, 1 to 3 (default 1). The inset grows by 20 px a line, the same at every phase; a longer text is cut at the last line. */
+    /** Lines the sub may wrap to, 1 to 3 (default 1). Above 1 the sub is a block under the figure and the inset grows by 20 px a line, the same at every phase; a longer text is cut at the last line. */
     subLines?: 1 | 2 | 3 | undefined
     /** The sub line is a time or an id: drawn in the mono face with tabular numerals. */
     subMono?: boolean | undefined
