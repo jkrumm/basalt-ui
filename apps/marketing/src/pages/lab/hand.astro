@@ -13,11 +13,9 @@ import { GuidedSession } from '../../islands/hand/GuidedSession'
 import { HeroApp } from '../../islands/hand/HeroApp'
 import { PartsWall } from '../../islands/hand/PartsWall'
 import Layout from '../../layouts/Layout.astro'
-
-const MARK = '/hand/mark-128.webp'
 ---
 
-<Layout title={HEAD.title} description={HEAD.description} primary={null} mark={MARK} noindex>
+<Layout title={HEAD.title} description={HEAD.description} primary={null} noindex>
   <style is:inline set:html={css}></style>
   <div class="hand-page">
     <section class="hand-hero" aria-labelledby="hand-title">

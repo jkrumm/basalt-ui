@@ -4,7 +4,7 @@
   "start_url": "/",
   "display": "browser",
   "icons": [
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/hand/mark-512.webp", "sizes": "512x512", "type": "image/webp" },
     { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
   ]
 }

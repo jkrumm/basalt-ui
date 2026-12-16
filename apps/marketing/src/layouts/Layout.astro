@@ -12,15 +12,12 @@ interface Props extends Partial<SiteHeadProps> {
   primary?: SiteLink | null
   /** Whether the header carries the search island; by default the sections its index covers. An article with no island of its own turns it off, to ship no module script. */
   search?: boolean
-  /** The brand's picture: a square image drawn in place of the blue chip (the design session's mark on /lab/hand). */
-  mark?: string
 }
 
 const {
   title = 'Basalt UI: one look for dashboards, docs and content sites',
   description = 'A React framework on Base UI and Tailwind 4. Apps get the shell, charts and tables; content sites get static parts that ship no client JavaScript.',
   primary = PRIMARY,
-  mark,
   search,
   ...head
 } = Astro.props
@@ -51,11 +48,7 @@ const searchable = search ?? /^\/(docs|guides|articles)\//.test(Astro.url.pathna
   <body class="flex min-h-dvh flex-col bg-background text-foreground antialiased">
     <SiteHeader links={links} navLabel={LABELS.nav} menuLabel={LABELS.menu} primary={primary ?? undefined} inlineFrom="64rem">
       <a slot="brand" href="/" class="flex items-center gap-2">
-        {mark === undefined ? (
-          <span class="inline-block size-5 rounded-chip bg-brand-fill" aria-hidden="true"></span>
-        ) : (
-          <img src={mark} alt="" width="24" height="24" class="size-6 rounded-[22%]" />
-        )}
+        <img src="/hand/mark-128.webp" alt="" width="24" height="24" class="size-6 rounded-[22%]" />
         Basalt UI
       </a>
       <Fragment slot="actions">
