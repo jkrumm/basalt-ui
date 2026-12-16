@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 prio: 40
 after: [fold-part-figure, fold-part-table]
+issue: 7659
+outcome: done
 facts:
   why: |-
     The owner took the Beyond item 3 on 2026-12-16 (answers-round-1.md: "Beyond: take every"): a generic motion-stability guard, because every jump he found came from a person: round 2 saw the Display menu open upward and the page jump and the votes view flicker on hover (design-round2.md:12-14), round 3 a jumpy button-group border (Issues 7286, 7308), and owner calibration 2 saw still frames miss a loop.
