@@ -17,7 +17,7 @@ import { CountBadge } from '../../ui/badge'
 import { Collapsible, CollapsibleTrigger } from '../../ui/collapsible'
 import { isLit } from '../core/badges'
 import type { RailSection } from '../core/projector'
-import { FoldChevron } from './fold-chevron'
+import { ActiveCueDot, FoldChevron } from './fold-chevron'
 import { RailRowView } from './rail-rows'
 import { setSectionFold } from './rail-folds'
 import { useMessages } from '../../core/messages/use-messages'
@@ -81,11 +81,7 @@ function Header({
       <FoldChevron open={!section.folded} />
       {cue && (
         <>
-          <span
-            aria-hidden="true"
-            className="size-1.5 shrink-0 rounded-full bg-brand"
-            data-slot="shell-rail-section-cue"
-          />
+          <ActiveCueDot slot="shell-rail-section-cue" />
           <span className="sr-only">{t('shell.containsActive')}</span>
         </>
       )}

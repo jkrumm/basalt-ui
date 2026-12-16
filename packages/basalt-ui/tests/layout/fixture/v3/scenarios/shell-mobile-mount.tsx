@@ -91,6 +91,8 @@ function toItem(spec: ItemSpec, icons: boolean): Record<string, unknown> {
     link: { to: `/${spec.key}` },
     ...(spec.mobile !== undefined && { mobile: spec.mobile }),
     ...(spec.disabled === true && { disabled: true }),
+    ...(spec.collapsible === true && { collapsible: true }),
+    ...(spec.defaultCollapsed === true && { defaultCollapsed: true }),
     ...(spec.children !== undefined && {
       children: spec.children.map((child) => toItem(child, icons)),
     }),

@@ -9,7 +9,7 @@ import { createNavRuntimeDouble } from '../core/nav-runtime'
 import { projectRail } from '../core/projector'
 import type { RailRow } from '../core/projector'
 import type { BadgeMap, CoreNavItem } from '../core/types'
-import { RailRowView } from './rail-rows'
+import { RailFolding, RailRowView } from './rail-rows'
 import { monogramOf } from './rail-text'
 import { item, navOf, renderInRouter, section } from './rail-test-kit'
 
@@ -32,11 +32,11 @@ function rowOf(
 
 async function renderRows(rows: RailRow[], collapsed = false) {
   return renderInRouter(
-    <div>
+    <RailFolding.Provider value>
       {rows.map((row) => (
         <RailRowView key={row.id} row={row} />
       ))}
-    </div>,
+    </RailFolding.Provider>,
     collapsed,
   )
 }
@@ -195,6 +195,93 @@ describe('badges', () => {
     await renderRows(rows, true)
     const parent = screen.getAllByRole('link', { name: 'Parent' })[0]!
     expect(parent.querySelector('[data-slot="shell-rail-dot"]')).not.toBeNull()
+  })
+})
+
+describe('a collapsible parent folds its inline list', () => {
+  const parent = (active?: string, extra: Partial<CoreNavItem> = {}) =>
+    rowOf(
+      [item('parent', 'Parent', { collapsible: true, children: [item('kid', 'Kid')], ...extra })],
+      active === undefined ? {} : { active, ancestors: ['parent'] },
+    )
+  const toggle = () => screen.getByRole('button', { name: 'Parent' })
+  const folded = () =>
+    document.querySelector('[data-slot="shell-rail-children"]')?.getAttribute('data-folded')
+
+  afterEach(() => window.localStorage.clear())
+
+  test('the chevron folds and unfolds, and the fold is stored', async () => {
+    await renderRows(parent())
+    expect(folded()).toBe('false')
+    fireEvent.click(toggle())
+    expect(folded()).toBe('true')
+    expect(toggle().getAttribute('aria-expanded')).toBe('false')
+    expect(window.localStorage.getItem('basalt:sidebar-item:parent')).toContain('true')
+    fireEvent.click(toggle())
+    expect(folded()).toBe('false')
+  })
+
+  test('with a child active it is open over a folded default, and can still be folded', async () => {
+    await renderRows(
+      rowOf(
+        [
+          item('p2', 'Parent', {
+            collapsible: true,
+            defaultCollapsed: true,
+            children: [item('k2', 'Kid')],
+          }),
+        ],
+        { active: 'k2', ancestors: ['p2'] },
+      ),
+    )
+    expect(folded()).toBe('false')
+    fireEvent.click(toggle())
+    expect(folded()).toBe('true')
+    expect(document.querySelector('[data-slot="shell-rail-row-cue"]')).not.toBeNull()
+  })
+
+  test('defaultCollapsed starts folded, and the row wears its hidden badges', async () => {
+    const rows = rowOf(
+      [
+        item('badged', 'Badged', {
+          collapsible: true,
+          defaultCollapsed: true,
+          children: [item('k', 'Kid')],
+        }),
+      ],
+      { badges: { k: { count: 3 } } },
+    )
+    await renderRows(rows)
+    expect(folded()).toBe('true')
+    expect(screen.getByRole('link', { name: 'Badged, 3' })).toBeTruthy()
+  })
+
+  test('the collapsed rail popover lists the children of a folded parent', async () => {
+    const rows = rowOf([
+      item('p3', 'Parent', {
+        collapsible: true,
+        defaultCollapsed: true,
+        children: [item('k3', 'Kid')],
+      }),
+    ])
+    await renderRows(rows, true)
+    fireEvent.click(screen.getByRole('link', { name: 'Parent' }))
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="popover-content"]')).not.toBeNull(),
+    )
+    const popover = document.querySelector<HTMLElement>('[data-slot="popover-content"]')!
+    expect(within(popover).getByRole('link', { name: 'Kid' })).toBeTruthy()
+  })
+
+  test('outside the rail a collapsible parent draws every child and no chevron', async () => {
+    await renderInRouter(<RailRowView row={parent(undefined, { defaultCollapsed: true })[0]!} />)
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(folded()).toBe('false')
+  })
+
+  test('a parent without collapsible has no chevron', async () => {
+    await renderRows(rowOf([item('parent', 'Parent', { children: [item('kid', 'Kid')] })]))
+    expect(screen.queryByRole('button')).toBeNull()
   })
 })
 

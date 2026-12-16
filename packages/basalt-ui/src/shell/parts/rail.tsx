@@ -26,7 +26,7 @@ import { Tooltip } from '../../ui/tooltip'
 import { useRailControl } from './grid'
 import { RailFavorites } from './rail-favorites'
 import { RailResizeHandle } from './rail-resize'
-import { RailRowView } from './rail-rows'
+import { RailFolding, RailRowView } from './rail-rows'
 import { useSectionFolds } from './rail-folds'
 import { RailSearch } from './rail-search'
 import { RailSectionView } from './rail-section'
@@ -127,38 +127,41 @@ export function Rail({
     workspace !== undefined
 
   return (
-    <nav
-      data-slot="shell-rail"
-      aria-label={t('common.primary')}
-      className="@container relative flex h-full min-h-0 flex-col"
-    >
-      <div
-        data-slot="shell-rail-viewport"
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pb-3 [mask-image:linear-gradient(to_bottom,black_calc(100%-12px),transparent)]"
+    // Items fold in the desktop rail alone: a phone's More rail draws every child.
+    <RailFolding.Provider value={columnInline !== true}>
+      <nav
+        data-slot="shell-rail"
+        aria-label={t('common.primary')}
+        className="@container relative flex h-full min-h-0 flex-col"
       >
-        {search !== undefined && <RailSearch onOpen={search.onOpen} />}
-        <RailFavorites />
-        {model.sections.map((section, index) => (
-          <RailSectionView key={section.id} section={section} first={index === 0} />
-        ))}
-        {model.blocks.nav.map((row) => (
-          <RailBlockView key={row.id} row={row} />
-        ))}
-      </div>
-      {hasFooter && (
-        <div data-slot="shell-rail-footer" className="flex flex-col gap-px px-1.5 pt-3 pb-2.5">
-          {model.blocks.bottom.map((row) => (
+        <div
+          data-slot="shell-rail-viewport"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pb-3 [mask-image:linear-gradient(to_bottom,black_calc(100%-12px),transparent)]"
+        >
+          {search !== undefined && <RailSearch onOpen={search.onOpen} />}
+          <RailFavorites />
+          {model.sections.map((section, index) => (
+            <RailSectionView key={section.id} section={section} first={index === 0} />
+          ))}
+          {model.blocks.nav.map((row) => (
             <RailBlockView key={row.id} row={row} />
           ))}
-          {model.pinned.map((row) => (
-            <RailRowView key={row.id} row={row} />
-          ))}
-          <RailSettings settings={settings} ring={ring} />
-          <RailAccount account={account} />
-          {workspace !== undefined && <RailExpand />}
         </div>
-      )}
-      <RailResizeHandle />
-    </nav>
+        {hasFooter && (
+          <div data-slot="shell-rail-footer" className="flex flex-col gap-px px-1.5 pt-3 pb-2.5">
+            {model.blocks.bottom.map((row) => (
+              <RailBlockView key={row.id} row={row} />
+            ))}
+            {model.pinned.map((row) => (
+              <RailRowView key={row.id} row={row} />
+            ))}
+            <RailSettings settings={settings} ring={ring} />
+            <RailAccount account={account} />
+            {workspace !== undefined && <RailExpand />}
+          </div>
+        )}
+        <RailResizeHandle />
+      </nav>
+    </RailFolding.Provider>
   )
 }

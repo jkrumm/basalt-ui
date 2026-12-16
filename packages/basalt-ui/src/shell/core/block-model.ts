@@ -121,7 +121,7 @@ export function slugifyLabel(label: string): string {
 
 /**
  * Unnamespaced fold keys; the persisted-state layer prefixes `basalt:`, so the stored keys are
- * `basalt:sidebar-block:<id>` and `basalt:sidebar-section:<section id>`.
+ * `basalt:sidebar-block:<id>` and `basalt:sidebar-section:<section id>`, plus `basalt:sidebar-item:<item id>`.
  */
 export function blockFoldKey(blockId: string): string {
   return `sidebar-block:${blockId}`
@@ -129,4 +129,8 @@ export function blockFoldKey(blockId: string): string {
 
 export function sectionFoldKey(sectionId: string): string {
   return `sidebar-section:${sectionId}`
+}
+
+export function itemFoldKey(itemId: string): string {
+  return `sidebar-item:${itemId}`
 }

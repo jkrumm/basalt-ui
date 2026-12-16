@@ -17,3 +17,10 @@ export function FoldChevron({ open }: { open: boolean }): ReactElement {
     </svg>
   )
 }
+
+/** The mark of a folded list that holds the current page; the caller says so in words beside it. */
+export function ActiveCueDot({ slot }: { slot: string }): ReactElement {
+  return (
+    <span data-slot={slot} aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-brand" />
+  )
+}

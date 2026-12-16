@@ -18,6 +18,9 @@ export type ItemSpec = {
   disabled?: boolean
   count?: number
   children?: ItemSpec[]
+  /** A foldable parent; `defaultCollapsed` seeds it folded. */
+  collapsible?: true
+  defaultCollapsed?: true
 }
 
 export type SectionSpec = {

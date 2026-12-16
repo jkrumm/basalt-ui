@@ -29,6 +29,8 @@ export type CoreNavItem = {
   description?: string
   icon?: IconComponent
   disabled?: boolean
+  collapsible?: boolean
+  defaultCollapsed?: boolean
   /** `'slot'` names it as a bar slot; `false` takes it off the bar and its tray, its children stay. */
   mobile?: false | 'slot'
   /** The `linkOptions` a `defineNav` item carries; the core never reads it, the anchor parts do. */
