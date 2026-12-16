@@ -1,0 +1,5 @@
+kind: Added
+body: 'A column the plan hides at the table''s width stays reachable: the Display list says from which width a priority 3 column draws, or that no width shows it.'
+time: 2026-12-16T02:21:03.534976+01:00
+custom:
+    Issues: "7380"

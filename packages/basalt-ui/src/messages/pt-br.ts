@@ -420,6 +420,8 @@ export const ptBR: BasaltMessages = {
   'table.optionsOf': (_f, header) => `Valores de ${header}`,
   'table.searchIn': (_f, label) => `Buscar ${label}`,
   'table.displayHidden': (f, hidden) => `Exibição (colunas ocultas: ${f.number(hidden)})`,
+  'table.displayFrom': (f, px) => `Visível a partir de ${f.number(px)} px`,
+  'table.displayNever': 'Não visível em nenhuma largura',
   'table.panelHidden': (f, count) => `Ocultas: ${f.number(count)}`,
   'table.panelActive': (f, count) => `Ativos: ${f.number(count)}`,
   'table.orderMoved': (f, label, at, of) =>

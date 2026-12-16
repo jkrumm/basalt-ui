@@ -172,7 +172,8 @@ export type TableMessages = Record<
   > &
   Record<'table.pageNumber', (f: Format, page: number) => string> &
   Record<'table.countdownLate' | 'table.countdownIn', (f: Format, days: number) => string> &
-  Record<'table.displayHidden', (f: Format, hidden: number) => string> &
+  Record<'table.displayHidden' | 'table.displayFrom', (f: Format, count: number) => string> &
+  Record<'table.displayNever', string> &
   Record<'table.panelHidden' | 'table.panelActive', (f: Format, count: number) => string> &
   Record<'table.orderMoved', (f: Format, label: string, at: number, of: number) => string> &
   Record<'table.orderHandle', (f: Format, label: string, at: number, of: number) => string> &
@@ -342,6 +343,8 @@ export const table = {
   'table.optionsOf': (_f, header) => `${header} values`,
   'table.searchIn': (_f, label) => `Search ${label}`,
   'table.displayHidden': (f, hidden) => `Display, ${f.number(hidden)} hidden`,
+  'table.displayFrom': (f, px) => `From ${f.number(px)} px`,
+  'table.displayNever': 'Never shown',
   'table.panelHidden': (f, count) => `${f.number(count)} hidden`,
   'table.panelActive': (f, count) => `${f.number(count)} active`,
   'table.orderMoved': (f, label, at, of) =>

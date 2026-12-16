@@ -5,7 +5,7 @@ never when: 'the table is small and fixed (omit the toolbar), or the page owns t
 instead: [FilterSet, DataTable]
 subpath: basalt-ui/table
 peers: []
-slots: [table-filter-add, table-filters-sheet, table-toolbar]
+slots: [table-display-reach, table-filter-add, table-filters-sheet, table-toolbar]
 ---
 
 # TableToolbar
