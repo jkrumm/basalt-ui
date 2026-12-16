@@ -112,8 +112,8 @@ happy-dom: `bun --config=<your bunfig> test <files>` (`bun test -c` does not tak
 
 ## Vitest
 
-The parts lane runs under vitest with the `jsdom` environment. `installDomShims()` in `setupFiles` is
-all the kit needs: a Dialog opens from its trigger, `findByRole` and `settled()` resolve, and
+The parts lane runs under vitest with the `jsdom` environment (`npm install -D vitest jsdom`).
+`installDomShims()` in `setupFiles` is all the kit needs: a Dialog opens from its trigger, `findByRole` and `settled()` resolve, and
 `SLOTS` selects the content.
 
 ```ts
@@ -139,7 +139,7 @@ installDomShims()
 
 - No happy-dom registrator is needed: jsdom comes from the environment, and `installDomShims` recognises it.
 - With `globals: true` Testing Library unmounts after each test; without it add `afterEach(cleanup)`.
-- `server.deps.inline` lets vite, not node, load basalt-ui, so a part that imports a CSS module (`Facts` from `basalt-ui/page`) does not fail with `Unknown file extension ".css"`; `css: false` stops vite from processing the stylesheet.
+- `server.deps.inline` lets vite, not node, load basalt-ui, so an import whose graph reaches a CSS module (`Facts` from `basalt-ui/page`: the barrel loads `retry-button.module.css`) does not fail with `Unknown file extension ".css"`; `css: false` stops vite from processing the stylesheet.
 
 ## Server rendering
 
