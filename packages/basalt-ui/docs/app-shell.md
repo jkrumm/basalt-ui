@@ -39,7 +39,7 @@ A `badges` dot that is not about new items says what it means with `label`
 ## Signature
 
 ```ts
-AppShell<N extends DefinedNav>({ nav, brand, badges, blocks, globalControls, globalActions, settings, account, search, workspace, favorites, storageKey, compactHeader, titleCount, documentTitle, chrome, frame, layout, columnFooter, children, }: AppShellProps<N>): ReactElement
+AppShell<N extends DefinedNav>({ nav, brand, badges, hidden, blocks, globalControls, globalActions, settings, account, search, workspace, favorites, storageKey, compactHeader, titleCount, documentTitle, chrome, frame, layout, columnFooter, children, }: AppShellProps<N>): ReactElement
   // either blocks + favorites or layout
   layout?: "rail" | "top"
   blocks?: readonly RailBlock[]  [with layout="rail"]
@@ -47,6 +47,7 @@ AppShell<N extends DefinedNav>({ nav, brand, badges, blocks, globalControls, glo
   nav: N
   brand: ShellBrand
   badges?: NoInfer<Partial<Record<Extract<keyof NavIndex<N>, string>, NavBadge>>>
+  hidden?: NoInfer<readonly Extract<keyof NavIndex<N>, string>[]>  // This is not access control (guard the route): the ids here are left out of every projection (rail, top layout, section column, phone bar and More tray, command palette) while the reader's role lacks them
   columnFooter?: NoInfer<Partial<Record<NavColumnId<N>, ColumnFooter>>>  // The foot of each section column, keyed by the id of the item that opens it
   globalControls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(route?: { pathname: string; }): ReactNode; }  // `globalControls(specs)` from `basalt-ui/controls` keeps its `Filters (n)` sheet below md; `filterSlot(specs)` also fits but is hidden below md
   globalActions?: readonly GlobalAction[]

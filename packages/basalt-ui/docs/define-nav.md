@@ -22,6 +22,9 @@ marked item is behind More too, and an item in a `mobile: false` section is neve
 A bar slot is narrow (about 70 px with five). An item slot writes the item's `short` when it has one,
 else its `label`, which truncates; a section slot writes `mobile.label`, else the section's `label`.
 The collapsed rail takes its glyph letters from `short` too, so write a word there, not a code.
+An item's `description` is one line on what the destination holds: the rail and the top layout
+show it on hover and focus, the phone shows none, so it is never the only place a fact lives.
+Items a reader's role lacks are not declared away: `AppShell` takes their ids as `hidden`.
 
 ## Signature
 

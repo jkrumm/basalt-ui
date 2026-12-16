@@ -40,12 +40,14 @@ function itemAt(item: AnyNavItem, locale: string): ReadNavItem {
   return cached(item, locale, () => {
     const label = readLabel(item.label, locale)
     const short = readOptionalLabel(item.short, locale)
+    const description = readOptionalLabel(item.description, locale)
     const children = item.children && readAll(item.children, (child) => itemAt(child, locale))
     const sections =
       item.sections && readAll(item.sections, (group) => columnSectionAt(group, locale))
     if (
       label === item.label &&
       short === item.short &&
+      description === item.description &&
       children === item.children &&
       sections === item.sections
     ) {
@@ -55,6 +57,7 @@ function itemAt(item: AnyNavItem, locale: string): ReadNavItem {
       ...item,
       label,
       ...(short !== undefined && { short }),
+      ...(description !== undefined && { description }),
       ...(children !== undefined && { children }),
       ...(sections !== undefined && { sections }),
     } as ReadNavItem

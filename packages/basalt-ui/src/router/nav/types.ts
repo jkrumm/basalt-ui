@@ -53,6 +53,11 @@ export type NavItemMeta = {
   label: LazyLabel
   /** The short name: the phone bar writes it under an item's slot, and the collapsed rail takes its glyph letters from it. Falls back to `label`. */
   short?: LazyLabel
+  /**
+   * One line on what the destination holds; shown on hover and focus in the rail and the top layout.
+   * A hint, never the only place a fact lives: a phone has no hover.
+   */
+  description?: LazyLabel
   icon?: IconComponent
   disabled?: boolean
   /**
@@ -103,9 +108,13 @@ export type AnyNavConfig = {
  * A nav with every label read at one locale (`navAt`): what the shell, the resolver and the palette
  * read. Plain-string items are the declared objects themselves.
  */
-export type ReadNavItem = Omit<AnyNavItem, 'label' | 'short' | 'children' | 'sections'> & {
+export type ReadNavItem = Omit<
+  AnyNavItem,
+  'label' | 'short' | 'description' | 'children' | 'sections'
+> & {
   label: string
   short?: string
+  description?: string
   children?: ReadonlyArray<ReadNavItem>
   sections?: ReadonlyArray<ReadNavColumnSection>
 }

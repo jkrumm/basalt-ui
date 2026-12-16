@@ -13,6 +13,7 @@ import { readLabel } from '../core/label'
 import { useLocale } from '../core/use-locale'
 import { navAt } from '../router/nav/read-labels'
 import { registerNav } from '../router/nav/registry'
+import { withoutHidden } from '../router/nav/without-hidden'
 import {
   decodePath,
   flattenNavEntries,
@@ -201,6 +202,7 @@ export function AppShell<N extends DefinedNav>({
   nav,
   brand,
   badges,
+  hidden,
   blocks = NO_BLOCKS,
   globalControls,
   globalActions = NO_ACTIONS,
@@ -226,8 +228,13 @@ export function AppShell<N extends DefinedNav>({
   // locale is an input here, so the React Compiler re-reads it. Cached per nav and locale.
   const locale = useLocale()
   const readNav = navAt(nav, locale)
+  // What every projection draws: the nav less the hidden ids. The crumbs, the active label and the
+  // title keep reading `readNav`, so a link opened directly still names its page.
+  const hiddenKey = (hidden ?? []).join('\u0000')
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
+  const shownNav = useMemo(() => withoutHidden(readNav, new Set(hidden)), [readNav, hiddenKey])
   // Registration is idempotent and runs in render so the server render has it too.
-  registerNav(router, readNav)
+  registerNav(router, shownNav)
 
   // The page on screen: the resolved location, so a slow loader keeps the rail, the breadcrumb and
   // the title on the page the reader still sees until the next one arrives. `location` leads
@@ -254,13 +261,13 @@ export function AppShell<N extends DefinedNav>({
   const runtime = useMemo(
     () =>
       createNavRuntime({
-        nav: readNav,
+        nav: shownNav,
         resolve: (path) => resolveActive(readNav, path),
         pathname,
       }),
     // The runtime is built once per declaration; later pathnames reach it through `setPathname`.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [readNav],
+    [shownNav],
   )
   useIsomorphicLayoutEffect(() => runtime.setPathname(pathname), [runtime, pathname])
   const active = useSyncExternalStore(runtime.subscribe, runtime.getState, runtime.getState)
@@ -299,7 +306,7 @@ export function AppShell<N extends DefinedNav>({
   // closed one is no region.
   const regionClaim = claim?.sheet?.open === false ? undefined : claim
   // An item on the active path with `sections` opens the column; it takes its width off the room too.
-  const columnOpen = columnItem(readNav, active) !== undefined
+  const columnOpen = columnItem(shownNav, active) !== undefined
   const navPx =
     (top ? 0 : railPx(sizeClass, rail.state, railWidth.width)) +
     (columnOpen && sizeClass !== 'compact' ? COLUMN_PX : 0)

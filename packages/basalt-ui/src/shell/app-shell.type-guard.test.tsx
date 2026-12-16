@@ -147,6 +147,26 @@ export const topFavorites = () => (
   />
 )
 
+// ── 8. hidden is keyed by the nav's own item ids, like badges ─────────────────────────────────────────
+
+export const knownHidden = () => (
+  <AppShell nav={NAV} brand={brand} hidden={['gal', 'table-detail']} />
+)
+export const typoHidden = () => (
+  <AppShell
+    nav={NAV}
+    brand={brand}
+    // @ts-expect-error 'galery' names no item of NAV
+    hidden={['galery']}
+  />
+)
+
+test('an unknown hidden id does not compile', () => {
+  // @ts-expect-error 'nope' names no item of NAV
+  const props: AppShellProps<typeof NAV> = { nav: NAV, brand, hidden: ['nope'] }
+  expect(props.hidden?.length).toBe(1)
+})
+
 test('the fixtures are plain values (the checks are tsc)', () => {
   expect(PHONE.sections[0].items[1].mobile).toBe(false)
   expect(goodTarget).toBeDefined()

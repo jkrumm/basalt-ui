@@ -1,0 +1,3 @@
+kind: Added
+body: '`AppShell` takes `hidden` (nav item ids left out for a reader role) and a nav item takes `description` (a hover line in the rail and the top layout).'
+time: 2026-12-16T05:34:44.404864+01:00
