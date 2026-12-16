@@ -77,4 +77,6 @@ jobs:
       - name: Pack test (every peer at its declared range)
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         continue-on-error: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASALT_NEWEST_PEERS: '1'
         run: bun --filter basalt-ui pack-test
