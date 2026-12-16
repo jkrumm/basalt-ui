@@ -135,6 +135,58 @@ describe('treemap', () => {
     })
   }
 
+  test('both schemes paint every tile with label ink that reads on it', async () => {
+    const page = await open(DESKTOP_1440)
+    const seen: string[] = []
+    for (const scheme of ['light', 'dark']) {
+      const worst = await page.raw.evaluate(
+        async ({ scheme, tile }) => {
+          document.documentElement.setAttribute('data-theme', scheme)
+          document.documentElement.style.colorScheme = scheme
+          await new Promise((done) => setTimeout(done, 600))
+          const canvas = document.createElement('canvas').getContext('2d', {
+            willReadFrequently: true,
+          })!
+          const rgb = () => [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3)
+          const paint = (color: string, alpha = 1) => {
+            canvas.globalAlpha = alpha
+            canvas.fillStyle = color
+            canvas.fillRect(0, 0, 1, 1)
+          }
+          const light = (channels: number[]) => {
+            const [r, g, b] = channels.map((c) =>
+              c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4,
+            )
+            return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+          }
+          const face = getComputedStyle(document.body).backgroundColor
+          let ratio = Infinity
+          let tiles = ''
+          for (const card of ['tm-status', 'tm-teams', 'tm-age']) {
+            const svg = document.querySelector(`[data-testid="${card}"] svg.ts-chart`)!
+            for (const rect of svg.querySelectorAll<SVGRectElement>(tile)) {
+              const style = getComputedStyle(rect)
+              const label = svg.querySelector(`[data-ts-key="${rect.dataset['tsKey']}:line0"]`)
+              paint(face)
+              paint(style.fill, Number(style.fillOpacity))
+              const under = light(rgb())
+              tiles += `${rgb()};`
+              if (!label) continue
+              paint(getComputedStyle(label).fill)
+              const ink = light(rgb())
+              ratio = Math.min(ratio, (Math.max(ink, under) + 0.05) / (Math.min(ink, under) + 0.05))
+            }
+          }
+          return { ratio, tiles }
+        },
+        { scheme, tile: TILE },
+      )
+      expect(worst.ratio, scheme).toBeGreaterThanOrEqual(4.5)
+      seen.push(worst.tiles)
+    }
+    expect(seen[0]).not.toBe(seen[1])
+  })
+
   test('tiles move between two data states, and snap under reduced motion', async () => {
     for (const motion of ['no-preference', 'reduce'] as const) {
       const page = await openStory('charts-treemap', DESKTOP_1440, motion, 'fine')

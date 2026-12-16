@@ -63,28 +63,51 @@ export type HeaderBox = { x: number; y: number; width: number; height: number; v
 export const HEADER_HEIGHT = 18
 /** The smallest area a tile is laid out with, px²: a long tail stays visible and reachable. */
 export const MIN_TILE_AREA = 100
+/** The thinnest a tile is painted, px: an area floor alone can still be a hairline strip. */
+export const MIN_TILE_SIDE = 4
+/** The gap the mark takes out between two tiles, px. */
+export const TILE_GAP = 2
 /** Air between two groups beyond the gap between two tiles, px: a group reads as one block. */
 const GROUP_GAP = 4
+/** How often a tile still too thin is given twice the weight before the box is left as it is. */
+const WIDENINGS = 10
 const GOLDEN = (1 + Math.sqrt(5)) / 2
 const squarify = treemapSquarify.ratio(GOLDEN)
 
-type Sized = { value: number }
+type Box = { value: number; x0: number; y0: number; x1: number; y1: number; children?: Box[] }
+
+/** A node's layout weight: a leaf at least `floor`, a group the sum of its leaves' weights. */
+const weightOf = (node: Box, floor: number): number =>
+  node.children
+    ? node.children.reduce((sum, child) => sum + weightOf(child, floor), 0)
+    : Math.max(node.value, floor)
+
+const thin = (box: Box): boolean =>
+  Math.min(box.x1 - box.x0, box.y1 - box.y0) < MIN_TILE_SIDE + TILE_GAP
 
 /**
  * Squarify, with two additions: a group tall enough gives its top to a header (recorded in
- * `headers` by group key), and a child below `MIN_TILE_AREA` is tiled as if it had it. The floor
- * moves only the geometry: the node values are restored, so every reading stays the true one.
+ * `headers` by group key), and no tile is laid out under `MIN_TILE_AREA` or `MIN_TILE_SIDE`, in a
+ * group or out of one. Both floors move only the geometry: the node values are restored, so every
+ * reading stays the true one.
  */
 export function treemapTiler<D>(headers: Map<string, HeaderBox>): TreemapTile<TreemapRow<D>> {
-  const plot = { right: 0, bottom: 0 }
+  const plot = { right: 0, bottom: 0, floor: 0 }
   return (node, x0, y0, right, bottom) => {
-    if (node.depth === 0) [plot.right, plot.bottom] = [right, bottom]
+    const own = node as unknown as Box
+    if (node.depth === 0) {
+      plot.right = right
+      plot.bottom = bottom
+      const area = (right - x0) * (bottom - y0)
+      // A plot too small for a floor per tile gives the floors half of itself at most.
+      const least = Math.min(MIN_TILE_AREA, area / (2 * node.leaves().length))
+      plot.floor = area > 0 ? (own.value * least) / area : 0
+    }
     const grouped = node.depth === 1
     // A group gives up air on the sides another group follows.
     const x1 = grouped && right < plot.right - 1 ? right - GROUP_GAP : right
     const y1 = grouped && bottom < plot.bottom - 1 ? bottom - GROUP_GAP : bottom
-    const own = node as unknown as Sized
-    const children = (node.children ?? []) as unknown as Sized[]
+    const children = own.children ?? []
     const total = own.value
     const headed = grouped && y1 - y0 >= HEADER_HEIGHT * 2.5
     const top = headed ? y0 + HEADER_HEIGHT : y0
@@ -97,18 +120,20 @@ export function treemapTiler<D>(headers: Map<string, HeaderBox>): TreemapTile<Tr
         value: total,
       })
     else headers.delete(node.data.id)
-    const area = (x1 - x0) * (y1 - top)
-    // A box too small for a floor per child shares it evenly instead.
-    const floor = area > 0 ? (total * Math.min(MIN_TILE_AREA, area / children.length)) / area : 0
     const saved = children.map((c) => c.value)
-    let sum = 0
-    for (const child of children) sum += child.value = Math.max(child.value, floor)
-    own.value = sum
-    squarify(node, x0, top, x1, y1)
+    const weights = children.map((c) => weightOf(c, plot.floor))
+    for (let attempt = 0; attempt <= WIDENINGS; attempt++) {
+      own.value = 0
+      for (const [i, child] of children.entries()) own.value += child.value = weights[i] as number
+      squarify(node, x0, top, x1, y1)
+      const hairlines = children.flatMap((child, i) => (thin(child) ? [i] : []))
+      if (hairlines.length === 0) break
+      for (const i of hairlines) weights[i] = (weights[i] as number) * 2
+    }
     for (const [i, child] of children.entries()) child.value = saved[i] as number
     own.value = total
     // Squarify's running sums drift a few 1e-12 past the box, more than the mark tolerates.
-    for (const box of node.children ?? []) {
+    for (const box of children) {
       box.x1 = Math.min(box.x1, x1)
       box.y1 = Math.min(box.y1, y1)
     }
