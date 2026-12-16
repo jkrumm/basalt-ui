@@ -3,6 +3,8 @@ kind: feature
 repo: basalt-ui
 prio: 8
 after: [fold-part-bento, fold-part-draw]
+issue: 7717
+outcome: done
 facts:
   why: |-
     `basalt-ui doctor` refuses an import of `basalt-ui/ui/avatar` and `basalt-ui/ui/calendar` in a `site` root ("declares site but imports ..., which needs parts"), because a site may import only the primitives the Astro matrix measures (`SITE_PRIMITIVES` from `ASTRO_PARTS` in packages/basalt-ui/src/cli/doctor/install.ts:41-43), and neither part is in the record (`docs/v3/verdicts/astro-matrix.json` holds 95 parts). This sitting decided (memo-surface, Cuts: surface-parts) that doctor allows Avatar, Calendar, OneTimeCode and TagInput in site islands, measured in the Astro matrix. Until then a landing built in a site root cannot show a face, a month, a code entry or tags in an island without failing doctor. The record also carries the budgets that stop a part from growing unseen. Precedent for adding one part: commit cd7c8a12a (swatch-picker: a demo, an index entry, the record row and the article's counts).
