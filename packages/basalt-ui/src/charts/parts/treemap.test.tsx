@@ -94,12 +94,19 @@ describe('Treemap selection', () => {
     expect(controller.matches(pointOf('tile:alpha'))).toBe(false)
   })
 
-  test('a chart with a selection still draws every tile and never proposes on mount', async () => {
+  test('Enter on an arrowed tile reaches onSelect through the chart, and mounting proposes nothing', async () => {
     const calls: (Item | null)[] = []
     const selection = { selected: null, onSelect: (d: Item | null) => calls.push(d) }
     const el = await mount(chart({ selection }))
     expect(tiles(el)).toHaveLength(3)
     expect(calls).toEqual([])
+    await act(async () => {
+      svg(el).dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    })
+    await settle()
+    await press(svg(el), 'ArrowRight')
+    await press(svg(el), 'Enter')
+    expect(calls.map((d) => d?.id)).toEqual(['charlie'])
   })
 })
 
