@@ -143,7 +143,7 @@ jobs:
 
       # The limit covers a run without the cache: 10 min did not, at the mirror's slowest.
       - name: Install WebKit
-        id: webkit-debs
+        id: webkit-install
         if: matrix.kind == 'layout' && contains(matrix.lanes, '-webkit.layout.test.ts')
         timeout-minutes: 15
         run: |
@@ -152,21 +152,27 @@ jobs:
             sudo sed -i -E '/\/\/[a-z0-9.-]*(ec2|azure)\.archive\.ubuntu\.com/d' "$mirrors"
             cat "$mirrors"
           fi
+          echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99keep-debs
+          sudo cp "$HOME"/.cache/webkit-debs/*.deb /var/cache/apt/archives/ 2>/dev/null || true
+          bunx playwright-core install --with-deps webkit
+          # Drop what the mirror no longer offers, so the set does not grow with every update.
+          sudo apt-get autoclean
+
+      # Also after a timed-out install: what did arrive is kept, and the next run fetches the rest.
+      - name: Collect WebKit's apt packages
+        id: webkit-debs
+        if: ${{ !cancelled() && matrix.kind == 'layout' && steps.webkit-install.outcome != 'skipped' }}
+        run: |
           debs="$HOME/.cache/webkit-debs"
           mkdir -p "$debs"
-          echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99keep-debs
-          sudo cp "$debs"/*.deb /var/cache/apt/archives/ 2>/dev/null || true
-          bunx playwright-core install --with-deps webkit
-          # Keep for the next run what the mirror still offers.
-          sudo apt-get autoclean
           rm -f "$debs"/*.deb
-          cp /var/cache/apt/archives/*.deb "$debs"/
+          cp /var/cache/apt/archives/*.deb "$debs"/ || exit 0
           du -sh "$debs"
-          echo "key=webkit-debs-${{ runner.os }}-$(ls "$debs" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "key=webkit-debs-${{ runner.os }}-$(printf '%s\n' "$debs"/*.deb | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
 
       # Saved before the tests, so a red suite keeps it; only a set that changed is a new entry.
       - name: Save WebKit's apt packages
-        if: matrix.kind == 'layout' && contains(matrix.lanes, '-webkit.layout.test.ts') && steps.webkit-debs.outputs.key != steps.webkit-restore.outputs.cache-matched-key
+        if: ${{ !cancelled() && matrix.kind == 'layout' && steps.webkit-debs.outputs.key && steps.webkit-debs.outputs.key != steps.webkit-restore.outputs.cache-matched-key }}
         uses: actions/cache/save@v6
         with:
           path: ~/.cache/webkit-debs
