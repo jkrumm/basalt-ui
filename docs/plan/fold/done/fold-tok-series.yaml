@@ -5,6 +5,8 @@ seat:
   moveUp: true
 repo: basalt-ui
 prio: 55
+issue: 7610
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-16 (answers-round-1.md, Q7): "I think I like Tableau 10 more"; Basalt quiet is "still too washed out or aggressive", Carbon "weird". Keep the muted dark variant, dark calmer than light. "Nice that the series stays neutral" (shipped by Issue 7365, closed done 2026-12-16 07:43). The palette is decided: no gate card.
