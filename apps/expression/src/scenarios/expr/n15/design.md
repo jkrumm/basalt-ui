@@ -15,10 +15,10 @@ Who opens it: someone who walks at a desk pad, once a week. Question: did I walk
 
 ## One view
 
-| part             | question                     | x,y w x h at 1800 | joins                                        |
-| ---------------- | ---------------------------- | ----------------- | -------------------------------------------- |
-| Minutes per week | did I walk enough this week  | 264,72 748x538    | weekly focus (figure, dim)                   |
-| Pace per walk    | is my pace getting better    | 1028,72 748x538   | pace focus (figure, dim, footer, table rows) |
-| Walks            | which walks make those weeks | 264,626 1512x404  | pace focus, both ways                        |
+| part             | question                     | x,y w x h at 1800 | joins                                     |
+| ---------------- | ---------------------------- | ----------------- | ----------------------------------------- |
+| Minutes per week | did I walk enough this week  | 264,72 748x538    | weekly focus (period line, dim)           |
+| Pace per walk    | is my pace getting better    | 1028,72 748x538   | pace focus (period line, dim, table rows) |
+| Walks            | which walks make those weeks | 264,626 1512x404  | pace focus, both ways                     |
 
 Accent: this week (the bar, the dots). Everything else is an ink step.

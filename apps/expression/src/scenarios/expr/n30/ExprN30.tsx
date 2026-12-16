@@ -97,7 +97,10 @@ function DirectionCard(props: {
       figure={{
         value: share(peakPct),
         delta: deltaOf(f, peakPct),
-        period: focus.readout(restWhen, (d) => whenOf(d, dir)),
+        period: focus.readout(restWhen, (d) => {
+          const v = share(pctOf(d, dir))
+          return v === null ? whenOf(d, dir) : `${whenOf(d, dir)}: ${v}`
+        }),
       }}
       footer={[
         {

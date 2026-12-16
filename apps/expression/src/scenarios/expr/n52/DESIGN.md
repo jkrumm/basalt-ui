@@ -10,11 +10,11 @@
 
 Two columns at `@wide`, one stack at a narrower container. The left chart card fills the row height, so both columns end flush; a floor on its cell keeps the stacked plot tall at 390.
 
-| part                                   | question it answers                              | x,y w×h at 1800    | what it joins                                                                                                  |
-| -------------------------------------- | ------------------------------------------------ | ------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Spending pace (ChartCard)              | faster than usual? how much is left after bills? | 264,72 750×616     | one focus by day; figure follows it; income rule, payday rule, one-off dot and the end labels sit on the marks |
-| Upcoming bills (DataPanel + DataTable) | what is still due, and when?                     | 1026,72 750×~320   | `focusItems` by day: a row holds its due day on both charts                                                    |
-| Spending per day (ChartCard of Bars)   | which days made the pace?                        | 1026,~404 750×~324 | same focus by day; scale cut with the kit's `y.domain` caret, true value kept                                  |
+| part                                   | question it answers                              | x,y w×h at 1800    | what it joins                                                                                                               |
+| -------------------------------------- | ------------------------------------------------ | ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Spending pace (ChartCard)              | faster than usual? how much is left after bills? | 264,72 750×616     | one focus by day; the figure's period follows it; income rule, payday rule, one-off dot and the end labels sit on the marks |
+| Upcoming bills (DataPanel + DataTable) | what is still due, and when?                     | 1026,72 750×~320   | `focusItems` by day: a row holds its due day on both charts                                                                 |
+| Spending per day (ChartCard of Bars)   | which days made the pace?                        | 1026,~404 750×~324 | same focus by day; scale cut with the kit's `y.domain` caret, true value kept                                               |
 
 Fail checks: no two parts answer one question; the table has four rows and shares half a row; no gap wider than a card in the first 1200 px; every part joins the one focus. The table's priority 1 columns are two (name with its due date as a sub line, amount), well under 480 px.
 

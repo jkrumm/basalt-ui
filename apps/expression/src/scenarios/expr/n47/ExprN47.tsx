@@ -148,7 +148,8 @@ export function ExprN47Scenario({ shotState, fixture }: ScenarioProps) {
                     delta: restDelta,
                     period: focus.readout(
                       issue.shippedAt === null ? 'filed, not shipped' : 'filed to shipped',
-                      (r) => `${r.lane}: ${r.name}`,
+                      (r) =>
+                        `${r.lane}: ${r.name}, ${r.minutes === null ? clock(r.start) : span(r.minutes * MINUTE_MS)}`,
                     ),
                   }
                 : { value: null }

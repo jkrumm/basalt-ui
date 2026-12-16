@@ -10,10 +10,10 @@
 
 Two parts side by side at a wide container (`CardGrid min="regular"`), stacked at a narrow one. One `useChartFocus` over the 48 hourly rows joins the chart, the figure and the table; the table lists the first 12 rows by id.
 
-| part                            | question it answers                         | x,y w×h at 1800 | what it joins                                  |
-| ------------------------------- | ------------------------------------------- | --------------- | ---------------------------------------------- |
-| Chart card, wave height by hour | how high, when over the limit, when calmest | 264,72 750×538  | focus: figure value, delta, period; table rows |
-| Table, next 12 hours            | height, period, wind for each hour          | 1026,72 750×538 | the chart's focus, by hour id                  |
+| part                            | question it answers                         | x,y w×h at 1800 | what it joins                    |
+| ------------------------------- | ------------------------------------------- | --------------- | -------------------------------- |
+| Chart card, wave height by hour | how high, when over the limit, when calmest | 264,72 750×538  | focus: figure period; table rows |
+| Table, next 12 hours            | height, period, wind for each hour          | 1026,72 750×538 | the chart's focus, by hour id    |
 
 Table width: priority 1 and 2 columns are Hour (about 64 px), Height and period (about 136), Limit (88), Wind (96): about 384 px, under 480. `phone: 'scroll'` keeps it a table; without it the five-column version folded to cards at 750 px.
 
@@ -41,4 +41,4 @@ Table width: priority 1 and 2 columns are Hour (about 64 px), Height and period 
 1. The summary figure is the peak height with its distance to the limit.
 2. The limit is a drawn rule; the calmest window and the next 12 hours are zones.
 3. Period and wind for each of the next 12 hours are in the table at 1800 and the period for the peak is in the figure at 390.
-4. Pointing at an hour, or stepping with the arrow keys, updates the figure and lights the table row.
+4. Pointing at an hour, or stepping with the arrow keys, updates the figure's period line and lights the table row.
