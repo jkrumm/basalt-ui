@@ -80,6 +80,8 @@ const TARGET =
   'absolute inset-0 z-1 rounded-card border-0 bg-transparent p-0 focus-ring focus-visible:-outline-offset-2'
 /** A node waiting on an open blocker is outlined in the warn tone, its whole border, never one edge. */
 const BLOCKED = 'border border-warn'
+/** The focus button keeps one width as its label follows the pointer from node to node. */
+const FOCUS_BUTTON = 'w-56 justify-center'
 const CHIP = 'truncate rounded-ctrl bg-secondary px-1.5 text-muted-foreground'
 
 function Face({ face }: { face: ChainFace }): ReactElement {
@@ -665,18 +667,21 @@ export function ChainView<T>({
             <Button
               size="sm"
               variant="ghost"
+              className={FOCUS_BUTTON}
               disabled={candidate === undefined}
               onClick={() => {
                 if (candidate !== undefined) hold(candidate)
               }}
             >
-              {candidate === undefined
-                ? t('chain.focusNone')
-                : t('chain.focus', titleOf(candidate))}
+              <span className="truncate">
+                {candidate === undefined
+                  ? t('chain.focusNone')
+                  : t('chain.focus', titleOf(candidate))}
+              </span>
             </Button>
           ) : (
-            <Button size="sm" variant="ghost" onClick={release}>
-              {t('common.showAll')}
+            <Button size="sm" variant="ghost" className={FOCUS_BUTTON} onClick={release}>
+              <span className="truncate">{t('common.showAll')}</span>
             </Button>
           )}
           <Button
