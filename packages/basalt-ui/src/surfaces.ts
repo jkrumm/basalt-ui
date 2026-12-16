@@ -486,6 +486,13 @@ export const SURFACES = {
       "The document head of a content page on Astro: title, description, canonical, Open Graph, Twitter card and an article's JSON-LD, from typed props",
     forbiddenImports: [],
   },
+  './astro/SiteSearch.astro': {
+    kind: 'tooling',
+    layer: 'non-js-asset',
+    description:
+      "A content site's search with no island: a static button whose script imports React and the palette of basalt-ui/search at the first click or shortcut; the site profile",
+    forbiddenImports: [],
+  },
   './astro/mdx/Chart.astro': {
     kind: 'tooling',
     layer: 'non-js-asset',

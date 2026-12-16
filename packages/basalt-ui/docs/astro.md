@@ -604,16 +604,17 @@ const components = siteMdxComponents({ copyLabel: 'Copy code', copiedLabel: 'Cop
 integrations: [react(), basaltAstro(), basaltSearch()]
 ```
 
-Put the palette in the header's `actions` slot with a `client:*` directive; without one the button would do nothing,
-so `basaltAstro()` fails the build.
-The words are the page's own, and the keys of `typeLabels` are the type names `basaltSearch()` indexes (its
-`sections`):
+Put `SiteSearch.astro` in the header's `actions` slot, with no `client:*` directive. The words are the page's own,
+and the keys of `typeLabels` are the type names `basaltSearch()` indexes (its `sections`):
 
 ```astro
+---
+import SiteSearch from 'basalt-ui/astro/SiteSearch.astro'
+---
+
 <SiteHeader links={links} navLabel="Main" menuLabel="Menu">
   <SiteSearch
     slot="actions"
-    client:idle
     label="Search"
     placeholder="Search docs, guides and articles"
     closeLabel="Close search"
@@ -627,9 +628,14 @@ The words are the page's own, and the keys of `typeLabels` are the type names `b
 </SiteHeader>
 ```
 
-A page that carries it is no longer script-free: the island ships React, once for all islands of the page.
-Pagefind's own files are fetched only when the reader reaches for the button or presses Cmd or Ctrl K or `/`. The
-index is written by the build, so `astro dev` has none and the palette shows `errorLabel`.
+The button is static HTML with no island. Its script, under 2 kB gzip, imports React and the palette when the reader
+clicks the button or presses Cmd or Ctrl K or `/`; Pagefind's own files follow then. It needs `react()` in the
+integrations, and `react` and `react-dom`. The index is written by the build, so `astro dev` has none and the
+palette shows `errorLabel`.
+
+A page that hydrates other islands anyway, or a site outside Astro, can render `SiteSearch` from
+`basalt-ui/search` instead (`client:idle`; without a directive the button does nothing and the build fails). The
+island ships React with the page and loads Pagefind already when the reader reaches for the button.
 
 ## Direction
 

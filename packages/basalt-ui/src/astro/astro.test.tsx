@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import { renderToString } from 'react-dom/server'
 
 import { SiteSearch } from '../search'
+import { SiteSearchTrigger } from '../search/site-search-frame'
 import { Dialog, DialogContent, DialogTrigger } from '../ui/dialog'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../ui/menu'
 import { MATRIX, partsSource } from '../../scripts/gen-astro-parts'
@@ -81,6 +82,11 @@ describe('the island check', () => {
     const dead = deadSlots(`<header>${search}</header>`).map((d) => ({ page: '/index.html', ...d }))
     expect(dead.map((d) => d.part.id)).toEqual(['site-search'])
     expect(deadIslandMessage(dead)).toContain('SiteSearch (data-slot="site-search")')
+  })
+
+  it('passes the static button of SiteSearch.astro, which its own script wakes', () => {
+    const button = renderToString(<SiteSearchTrigger label="Search" data-basalt-search="{}" />)
+    expect(deadSlots(`<header>${button}</header>`)).toEqual([])
   })
 
   it('passes the same markup inside an astro-island, and static parts anywhere', () => {
@@ -217,6 +223,16 @@ describe('.basalt/sources.css', () => {
       keys: ['charts', 'table', 'ui/button'],
       tags: true,
     })
+  })
+
+  it('sources the search palette for a site that imports SiteSearch.astro', () => {
+    const root = tmp()
+    mkdirSync(join(root, 'src'), { recursive: true })
+    writeFileSync(
+      join(root, 'src/header.astro'),
+      "---\nimport SiteSearch from 'basalt-ui/astro/SiteSearch.astro'\n---\n",
+    )
+    expect(siteImports(join(root, 'src'))).toEqual({ keys: ['search'], tags: false })
   })
 
   it('follows the workspace libraries the site depends on, and skips their installed and built output', () => {

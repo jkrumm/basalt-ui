@@ -37,7 +37,8 @@ export function deadSlots(html: string): { part: AstroPart; slot: string }[] {
       else if (!attrs.trimEnd().endsWith('/')) depth++
       continue
     }
-    if (close === '/' || depth > 0) continue
+    // `SiteSearch.astro` draws the search button as static HTML and wakes it with its own script.
+    if (close === '/' || depth > 0 || attrs.includes('data-basalt-search=')) continue
     const match = SLOT.exec(attrs)
     const slot = match?.[1] ?? match?.[2] ?? match?.[3]
     const part = slot === undefined ? undefined : requiredPartOf(slot)

@@ -28,6 +28,11 @@ const TAG_REACHES: Readonly<Record<string, string>> = {
 /** The directory of the MDX tags and their islands. */
 const TAG_DIR = 'astro/mdx'
 
+/** What an import of an astro component that draws another subpath's classes reaches. */
+const COMPONENT_REACHES: Readonly<Record<string, string>> = {
+  'astro/SiteSearch.astro': 'search',
+}
+
 /** Subpaths whose classes `static.css` already carries, or that draw nothing. */
 const COVERED = new Set(['static', 'astro', 'theme-script', 'tokens', 'lint', 'stylelint', 'vite'])
 /** Primitives `static.css` sources itself: never excluded, whatever the closure says. */
@@ -73,7 +78,7 @@ export function siteImports(srcDir: string): { keys: string[]; tags: boolean } {
         keys.add(tag)
         continue
       }
-      const key = subpathOf(spec)
+      const key = COMPONENT_REACHES[rest] ?? subpathOf(spec)
       if (key !== null && !COVERED.has(key)) keys.add(key)
     }
   }

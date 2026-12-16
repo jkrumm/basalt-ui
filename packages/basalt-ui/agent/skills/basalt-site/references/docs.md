@@ -7,4 +7,4 @@ A docs page is a guide with sidebar groups: `SiteArticle` on the site layout, so
 3. In the same file: `siteDocsNav(pages, href)` gives `groups` for `SiteNav` and `prev`, `next` for `SitePager`; `render(entry)` gives the body and `headings`, mapped to `toc` as `{ id: slug, label: text, level: depth }`; `siteMdxComponents({ copyLabel, copiedLabel })` gives `components`.
 4. Markup: `<SiteArticle title description toc tocLabel navLabel="Docs">` holding `<SiteNav slot="nav" groups>`, `<Content components>` and `<SitePager slot="footer" label="Pages" prevLabel="Previous" nextLabel="Next" prev next>`.
 5. `src/pages/docs/index.astro`: `Astro.redirect()` to the first page, the lowest `order`.
-6. Search is an addition: `basaltSearch()` and `SiteSearch`, section Search of the same docs.
+6. Search is extra: `basaltSearch()` and `SiteSearch.astro`, section Search of the same docs.
