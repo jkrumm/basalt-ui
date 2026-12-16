@@ -26,7 +26,7 @@ Read `references/copy.md`. Write and cut every word before layout: a headline of
 
 ## 4. Data and build
 
-Read `references/patterns.md`. Seed the data: a typed fixture in the site's own module, varied and believable (no two rows share a figure), counts generated from the package or the repository. Give each section a pattern whose entry condition the product meets, then build it from the shipped part the table names (`basalt-ui docs <Part>` before the first prop). The first screen holds a live product picture (a live part in an island, running only while on screen and still under reduced motion) or, when the product cannot run, a capture in both schemes. No code with its result. A part that is missing or refuses a legitimate shape is a defect of basalt-ui: report it, never rebuild it in the page.
+Read `references/patterns.md`. Seed the data: a typed fixture in the site's own module, varied and believable (no two rows share a figure), counts generated from the package or the repository. Give each section a pattern whose entry condition the product meets, then build it from the shipped part the table names (`basalt-ui docs <Part>` before the first prop). The first screen holds a live product picture (a live part in an island, running only while on screen and still under reduced motion) or, when the product cannot run, a capture in both schemes. Live pictures, the agent session and a game's objects: `references/recipes.md`. No code with its result. A part that is missing or refuses a legitimate shape is a defect of basalt-ui: report it, never rebuild it in the page.
 
 ## 5. Judge: `## Critique`
 
