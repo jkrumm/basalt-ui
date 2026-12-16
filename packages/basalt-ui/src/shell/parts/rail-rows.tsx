@@ -5,7 +5,9 @@
  *
  * - The anchor is `navAnchor(row.item)`: keyed on the declared item object, never a copy, so a
  *   re-projection never remounts the link (anchor identity law).
- * - Only the active row carries `aria-current="page"`; an ancestor carries `data-ancestor`.
+ * - Only the active row carries `aria-current="page"`; an ancestor carries `data-ancestor` and is drawn
+ *   on the path (foreground ink, medium weight, no fill). A folded parent that holds the active child
+ *   carries `data-folded-active` and takes the active fill itself, since the active row is hidden.
  * - The accessible name is the label plus the count (or a dot's own words), so the collapsed rail
  *   (label visually gone) still says `Calendar, 3`.
  * - Collapsed: the label is `sr-only`, a lit badge becomes a dot on the icon, a tooltip names the
@@ -25,7 +27,7 @@ import { activeRowId } from '../core/projector'
 import type { RailRow } from '../core/projector'
 import { navAnchor } from '../../router/nav/anchor'
 import { NavRowMenu } from './nav-row-menu'
-import { ActiveCueDot, FoldChevron } from './fold-chevron'
+import { FoldChevron } from './fold-chevron'
 import { useRailControl } from './grid'
 import { useItemFold } from './rail-folds'
 import { useMessages } from '../../core/messages/use-messages'
@@ -33,7 +35,7 @@ import { shell } from '../../core/messages/shell'
 import { monogramOf, rowName } from './rail-text'
 
 export const RAIL_ROW =
-  'group/row flex h-8 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 text-sm text-muted-foreground outline-none select-none hover:bg-accent hover:text-foreground focus-ring aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-foreground data-ancestor:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50'
+  'group/row flex h-8 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 text-sm text-muted-foreground outline-none select-none hover:bg-accent hover:text-foreground focus-ring aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-foreground data-ancestor:font-medium data-ancestor:text-foreground @min-[120px]:data-folded-active:bg-selected data-folded-active:font-medium data-folded-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50'
 
 /** Whether parent rows here may fold: the desktop rail provides it; elsewhere every child is drawn. */
 export const RailFolding = createContext(false)
@@ -112,8 +114,14 @@ function RowBody({
   row,
   className,
   labelId,
+  foldedActive,
   ...rest
-}: RowProps & { className?: string; labelId?: string; onClick?: () => void }): ReactElement {
+}: RowProps & {
+  className?: string
+  labelId?: string
+  foldedActive?: boolean
+  onClick?: () => void
+}): ReactElement {
   const name = rowName(row.label, row.badge, useFormat())
   const body = (
     <>
@@ -129,6 +137,7 @@ function RowBody({
     ...rest,
     'data-slot': 'shell-rail-row',
     'data-depth': row.depth,
+    ...(foldedActive === true && { 'data-folded-active': '' }),
     // Only a count or a dot's words change the name; otherwise the visible label is the name. A row never repeats
     // a destination's label as `aria-label`: the phone section bar is a second `Primary` landmark and
     // a name-keyed query (`nav[aria-label=Primary] [aria-label=Library]`) must find its tab alone.
@@ -186,7 +195,7 @@ function ChildRows({ rows }: { rows: readonly RailRow[] }): ReactElement {
 }
 
 /**
- * Whether a parent's inline list shows, and its toggle. The stored fold is overruled while a child is
+ * Whether a parent's inline list shows, its toggle and its reveal. The stored fold is overruled while a child is
  * active: the list opens when a child becomes active, and folding it on that page holds only until
  * the active child changes.
  */
@@ -200,7 +209,13 @@ function useItemOpen(row: RailRow, foldable: boolean) {
     setFolded(open)
     setClosedOn(open ? active : undefined)
   }
-  return { open, toggle, containsActive: active !== undefined }
+  // Following the parent's own link opens its list; it never folds one that is open.
+  const reveal = () => {
+    if (open) return
+    setFolded(false)
+    setClosedOn(undefined)
+  }
+  return { open, toggle, reveal, containsActive: active !== undefined }
 }
 
 /**
@@ -227,7 +242,11 @@ function ParentRow({ row }: RowProps): ReactElement {
     <RowBody
       row={shown}
       {...(foldable && { labelId, className: 'pe-8 @max-[120px]:pe-2.5' })}
-      onClick={() => setPopover(true)}
+      foldedActive={cue}
+      onClick={() => {
+        setPopover(true)
+        if (foldable) fold.reveal()
+      }}
     />
   )
   return (
@@ -259,10 +278,9 @@ function ParentRow({ row }: RowProps): ReactElement {
             // Named by the row's own label, never an `aria-label` that repeats a destination's.
             aria-labelledby={labelId}
             {...(cue && { 'aria-describedby': cueId })}
-            className="absolute end-0 top-0 flex size-8 items-center justify-center gap-0.5 rounded-ctrl text-faint outline-none hover:bg-accent hover:text-foreground focus-ring @max-[120px]:hidden"
+            className="absolute end-0 top-0 flex size-8 items-center justify-center rounded-ctrl text-faint outline-none hover:bg-accent hover:text-foreground focus-ring @max-[120px]:hidden"
             onClick={fold.toggle}
           >
-            {cue && <ActiveCueDot slot="shell-rail-row-cue" />}
             <FoldChevron open={fold.open} />
           </button>
         )}

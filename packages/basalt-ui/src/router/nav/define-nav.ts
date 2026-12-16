@@ -20,6 +20,10 @@ import type { AnyNavItem, AnyNavSection, NavConfig, NavConfigInput, RegisteredOr
  * The collapsed rail takes its glyph letters from `short` too, so write a word there, not a code.
  * An item's `description` is one line on what the destination holds: the rail and the top layout
  * show it on hover and focus, the phone shows none, so it is never the only place a fact lives.
+ * An item with `children` and `collapsible: true` folds in the expanded rail (a chevron, stored per
+ * `id`, `defaultCollapsed` to start folded). A parent of the active item is drawn on the path:
+ * foreground ink and medium weight with no fill, so one row keeps the active fill and
+ * `aria-current`. A folded item that holds the active child takes the fill itself.
  * Items a reader's role lacks are not declared away: `AppShell` takes their ids as `hidden`.
  *
  * @useWhen an app declares its rail, phone section bar, breadcrumb and palette destinations once, at module scope
