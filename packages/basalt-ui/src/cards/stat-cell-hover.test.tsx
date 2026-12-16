@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { cleanup, render } from '@testing-library/react'
 import { contrastRatio } from '../tokens/hct'
-import { DEFAULT_DERIVE_CONFIG, INK_MIX_PCT, deriveTokens, mixHex } from '../tokens/derive'
+import {
+  DEFAULT_DERIVE_CONFIG,
+  INK_MIX_PCT,
+  SURFACE_FROM_2X,
+  deriveTokens,
+  mixHex,
+} from '../tokens/derive'
 import { StatCell } from './stat-cell'
 
 afterEach(cleanup)
@@ -37,13 +43,14 @@ describe('card hover is quieter than the table row hover', () => {
 
   for (const side of ['light', 'dark'] as const) {
     test(`${side}: resting-to-hover contrast is at most the DataTable row's`, () => {
-      const panel = data.surface.panel[side]
+      // The card's own resting surface (the panel in light, the subtle band in dark): both washes
+      // lay over it, the table row's on a card included.
+      const base = data.surface[SURFACE_FROM_2X.card[side]][side]
       const ink = data.ink.ink[side]
-      const rowHover = mixHex(panel, ink, INK_MIX_PCT.hover[side] / 100)
-      const cardHover = mixHex(panel, ink, (INK_MIX_PCT.hover[side] * share) / 100)
-      const row = contrastRatio(rowHover, panel)
-      const card = contrastRatio(cardHover, panel)
-      expect(card).toBeLessThanOrEqual(row)
+      const rowHover = mixHex(base, ink, INK_MIX_PCT.hover[side] / 100)
+      const cardHover = mixHex(base, ink, (INK_MIX_PCT.hover[side] * share) / 100)
+      const row = contrastRatio(rowHover, base)
+      const card = contrastRatio(cardHover, base)
       expect(card).toBeLessThan(row)
       expect(card).toBeGreaterThan(1)
     })
