@@ -178,4 +178,20 @@ export const PARTS: readonly PartEntry[] = [
     interaction: 'enhance',
     why: 'the month is static; moving the month and picking a day need JS',
   },
+  {
+    id: 'one-time-code',
+    family: 'forms',
+    module: 'forms/one-time-code',
+    covers: ['OneTimeCode'],
+    interaction: 'required',
+    why: 'typing, paste and the arrow keys move between the boxes; the static boxes only show the code',
+  },
+  {
+    id: 'tag-input',
+    family: 'forms',
+    module: 'forms/tag-input',
+    covers: ['TagInput'],
+    interaction: 'enhance',
+    why: 'the tags are static; adding and removing one needs JS',
+  },
 ]
