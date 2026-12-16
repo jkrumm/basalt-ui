@@ -199,7 +199,9 @@ export function StatCell(props: StatCellProps): ReactElement {
     'relative isolate grid min-w-0 grid-cols-1',
     variant === null && 'grid-rows-[repeat(10,auto)]',
     // A linked or pressable cell lifts its surface on hover: its stretched target is the whole cell.
-    targeted && 'hover:bg-accent',
+    // The wash is 60% of the row hover (3% ink in light): the cell is many rows' area, so the full
+    // step reads aggressive here (`stat-cell-hover.test.tsx` holds it under the table row's step).
+    targeted && 'hover:bg-accent/60',
     variant === 'strip' && STRIP_CELL,
     variant === 'cards' && 'row-span-10 mb-3 grid-rows-subgrid',
     variant === 'tiles' && 'row-span-10 mb-3 grid-rows-subgrid rounded-card bg-inset px-4 py-3',

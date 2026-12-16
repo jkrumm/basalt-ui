@@ -171,7 +171,7 @@ describe('RowList', () => {
   test('the row draws the hover surface when it does something: a link, a button or actions', () => {
     const hovers = (root: ParentNode): boolean[] =>
       [...root.querySelectorAll('[data-slot="row-list-row"]')].map((row) =>
-        row.className.split(' ').includes('hover:bg-accent'),
+        row.className.split(' ').includes('hover:bg-accent/60'),
       )
     const items: RowListItem[] = [
       { label: 'Link', href: 'https://example.com/a' },
