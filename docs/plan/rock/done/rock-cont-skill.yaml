@@ -1,13 +1,15 @@
-title: "The shipped agent layer teaches article writing: search-led topics, sharp titles with a real argument, a visual per section, an action at the end"
+title: 'The shipped agent layer teaches article writing: search-led topics, sharp titles with a real argument, a visual per section, an action at the end'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 10
 after:
   - rock-part-article-b
   - rock-lay-lint
+issue: 7615
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-14: articles must be "sharper and more search-worthy/click-baity: 'Is Agile dead', 'why you should still vote / estimate tickets'", and "needs a better content machinery skill"; tone with "no bait without payoff" (decision 5).
