@@ -5,7 +5,7 @@ never when: 'the content is a table, a list or a board (use a data panel) or a l
 instead: [DataPanel, StatCard]
 subpath: basalt-ui/charts
 peers: []
-slots: [card, chart-card, chart-expand, chart-expand-dialog, chart-legend, chart-side, chart-side-figure, chart-target, inset]
+slots: [card, chart-box, chart-card, chart-expand, chart-expand-dialog, chart-legend, chart-offline, chart-side, chart-side-figure, chart-target, inset]
 ---
 
 # ChartCard
