@@ -17,6 +17,7 @@
   "defineControlKind",
   "facetCounts",
   "filterSlot",
+  "globalControls",
   "spec",
   "toSubmitErrors",
   "useAppearance",

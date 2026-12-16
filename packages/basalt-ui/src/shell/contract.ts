@@ -148,6 +148,10 @@ export type AppShellProps<N extends DefinedNav = DefinedNav> = ShellLayoutProps 
   badges?: NoInfer<NavBadges<N>>
   /** The foot of each section column, keyed by the id of the item that opens it. */
   columnFooter?: NoInfer<Partial<Record<NavColumnId<N>, ColumnFooter>>>
+  /**
+   * `globalControls(specs)` from `basalt-ui/controls` keeps its `Filters (n)` sheet below md;
+   * `filterSlot(specs)` also fits but is hidden below md.
+   */
   globalControls?: ControlsSlot
   globalActions?: readonly GlobalAction[]
   settings?: SettingsConfig
