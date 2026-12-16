@@ -852,7 +852,8 @@ node parts-proof.mjs
 echo "==> consumers: the tarball through init, build and render, app and site (scripts/pack-consumers.sh)"
 bash "$PWD_PKG/scripts/pack-consumers.sh" "$ABS_TGZ"
 
-bun "$PWD_PKG/scripts/pack-upgrade.ts" "$ABS_TGZ"
+# Its own scratch install resolves under the same cooldown.
+XDG_CONFIG_HOME="$RUN_TMP" bun "$PWD_PKG/scripts/pack-upgrade.ts" "$ABS_TGZ"
 
 echo "==> agents: the layer for four harnesses, the frozen shim, remove (scripts/pack-agents.sh)"
 bash "$PWD_PKG/scripts/pack-agents.sh" "$ABS_TGZ"
