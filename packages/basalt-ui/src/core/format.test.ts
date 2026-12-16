@@ -151,6 +151,37 @@ describe('relative compact', () => {
   })
 })
 
+const intl = (locale: string, n: number, unit: Intl.RelativeTimeFormatUnit) =>
+  new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' }).format(n, unit)
+
+describe('relative short', () => {
+  const now = AT.getTime()
+  const minute = 60_000
+  const hour = 3_600_000
+  const day = 86_400_000
+  const de = createFormat({ locale: 'de' })
+  const cases: [string, number, number, Intl.RelativeTimeFormatUnit][] = [
+    ['5 minutes', 5 * minute, 5, 'minute'],
+    ['3 hours', 3 * hour, 3, 'hour'],
+    ['1 day', day, 1, 'day'],
+    ['2 days', 2 * day, 2, 'day'],
+    ['14 days', 14 * day, 2, 'week'],
+  ]
+
+  test.each(cases)('%s matches Intl short, in the past and the future', (_, age, n, unit) => {
+    expect(f.relative(now - age, now, { style: 'short' })).toBe(intl('en', -n, unit))
+    expect(f.relative(now + age, now, { style: 'short' })).toBe(intl('en', n, unit))
+  })
+
+  test('de prints the locale short names', () => {
+    expect(de.relative(now - 5 * minute, now, { style: 'short' })).toBe(intl('de', -5, 'minute'))
+  })
+
+  test('under a minute reads as the long form now', () => {
+    expect(f.relative(now, now, { style: 'short' })).toBe(f.relative(now, now))
+  })
+})
+
 describe('duration, plural', () => {
   test('clock form of milliseconds', () => {
     expect(f.duration(3_723_000)).toBe('1:02:03')

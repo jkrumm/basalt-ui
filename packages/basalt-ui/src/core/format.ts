@@ -44,8 +44,11 @@ export type DateStyle = 'short' | 'long' | 'month' | 'weekday' | 'day'
  */
 export type DurationStyle = 'clock' | 'words' | 'compact'
 
-/** `long` `3 weeks ago`; `compact` the locale's narrow form, the count always in digits: `3w ago`. */
-export type RelativeStyle = 'long' | 'compact'
+/**
+ * `long` `3 weeks ago`; `compact` the locale's narrow form, the count always in digits: `3w ago`;
+ * `short` the locale's short unit names with words for the nearest day: `5 min. ago`, `yesterday` in English.
+ */
+export type RelativeStyle = 'long' | 'compact' | 'short'
 
 export interface Format {
   /** The BCP 47 tag this formatter prints in. */
@@ -70,8 +73,8 @@ export interface Format {
    */
   bytes(n: number): string
   /**
-   * `"3 hours ago"`; `style: 'compact'` prints `"3h ago"`, for a column or a reading. Under a minute
-   * both read as now. Pass `now` wherever the output must match between server and client.
+   * `"3 hours ago"`; `style: 'compact'` prints `"3h ago"`, for a column or a reading; `style: 'short'`
+   * prints the locale's short unit names, `"3 hr. ago"`, `"yesterday"`. Under a minute all read as now. Pass `now` wherever the output must match between server and client.
    */
   relative(v: Date | number, now?: Date | number, o?: { style?: RelativeStyle | undefined }): string
   /**
@@ -213,6 +216,7 @@ export function createFormat(o: FormatOptions = {}): Format {
   const dates = new Map<string, Intl.DateTimeFormat>()
   let relatives: Intl.RelativeTimeFormat | undefined
   let compactRelatives: Intl.RelativeTimeFormat | undefined
+  let shortRelatives: Intl.RelativeTimeFormat | undefined
   let plurals: Intl.PluralRules | undefined
   let collator: Intl.Collator | undefined
 
@@ -327,7 +331,12 @@ export function createFormat(o: FormatOptions = {}): Format {
               numeric: 'always',
               style: 'narrow',
             }))
-          : relatives
+          : options?.style === 'short'
+            ? (shortRelatives ??= new Intl.RelativeTimeFormat(locale, {
+                numeric: 'auto',
+                style: 'short',
+              }))
+            : relatives
       const diff = instant.getTime() - reference.getTime()
       const magnitude = Math.abs(diff)
       const index = RELATIVE_UNITS.findIndex(({ ms }) => magnitude >= ms)
@@ -393,6 +402,7 @@ function sharedFormat(locale: string | undefined, timeZone: string | undefined):
  * f.date(day) // 'Nov 12, 2026'
  * f.bytes(1536) // '1.5 KB'
  * f.relative(at, now, { style: 'compact' }) // '2w ago', not '2 weeks ago'
+ * f.relative(at, now, { style: 'short' }) // '5 min. ago', and 'yesterday' for the nearest day
  */
 export function useFormat(): Format {
   const { locale, timeZone } = useIntl()
