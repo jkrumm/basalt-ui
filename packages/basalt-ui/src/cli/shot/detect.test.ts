@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { detect, detectFindings, scoreOf } from './detect'
 import type { Finding } from './detect'
 import { planOut, shot } from './index'
+import { AT_REST_NOTE } from './types'
 import type { AnchorMetrics, ShotMetrics, ShotRecord } from './types'
 
 const DESKTOP = '1800x1200'
@@ -99,6 +100,15 @@ describe('detectFindings', () => {
     expect(f[0]).toMatchObject({ rule: 'craft-7/states-ignored', severity: 'P1', anchor: 'card' })
     expect(f[0]?.defect).toContain('?shot-state=empty')
     expect(f[0]?.cite).toContain('.ignored')
+  })
+
+  test('craft-7/states-ignored is P2, never P1, where the rest frame already draws the state', () => {
+    for (const state of ['empty', 'loading', 'error'] as const) {
+      const m = metrics({ shots: [okShot({ state, note: AT_REST_NOTE })] })
+      expect(detectFindings(m).map((f) => [f.rule, f.severity])).toEqual([
+        ['craft-7/states-ignored', 'P2'],
+      ])
+    }
   })
 
   test('craft-6/cut-figure: one P1 per cut figure, grouped across scheme × viewport on any route', () => {

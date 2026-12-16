@@ -1,0 +1,5 @@
+{
+  "by": 32,
+  "consumer": "`shot` reads the `data-phase` each anchor draws at rest, so live data already empty is no `craft-7/states-ignored` (Issue 7503, cli/shot/capture.ts). Consumer: every app whose shot round runs on live data that can be empty.",
+  "repo": "basalt-ui"
+}

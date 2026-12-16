@@ -63,6 +63,9 @@ export const SHOT_METRICS = 'metrics.json'
 /** The note of a URL-state shot skipped because no anchor on the route declares a phase. */
 export const NO_STATES_NOTE = 'page declares no data-phase or data-shot-states'
 
+/** The note of a URL-state shot equal to a rest crop that already draws the state: live data sits there. */
+export const AT_REST_NOTE = 'the rest frame already draws this state'
+
 /** The `name` of a route's full-page shot: not a valid anchor name. */
 export const PAGE_ANCHOR = '_page'
 
@@ -148,7 +151,7 @@ export type ShotRecord = {
   /** `absent`: not a defect (declared with `data-shot-absent`, replaced by the wrapper holding its `data-phase`, or unreachable here). */
   status: 'ok' | 'not-declared' | 'absent' | 'skipped' | 'error'
   note?: string
-  /** A declared state whose crop is byte-identical to the ready crop: the page ignored `?shot-state`. */
+  /** A declared state whose crop is byte-identical to the ready crop: the page ignored `?shot-state`. Unset where rest already draws the state: `note` says so. */
   ignored?: true
   /** The `keys` state's presses: kept on a failed frame too, so the defect shows what was read before it. */
   keys?: KeyLog
