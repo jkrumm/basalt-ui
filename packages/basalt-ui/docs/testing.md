@@ -110,6 +110,37 @@ The kit's own tests run under happy-dom (the plain `bun test`) and under jsdom. 
 DOM, so the jsdom run is a second `bun test` started with a config that preloads jsdom instead of
 happy-dom: `bun --config=<your bunfig> test <files>` (`bun test -c` does not take a config).
 
+## Vitest
+
+The parts lane runs under vitest with the `jsdom` environment. `installDomShims()` in `setupFiles` is
+all the kit needs: a Dialog opens from its trigger, `findByRole` and `settled()` resolve, and
+`SLOTS` selects the content.
+
+```ts
+// vitest.config.ts
+export default defineConfig({
+  test: {
+    include: ['src/**/*.test.{ts,tsx}'], // keeps the pages lane's Playwright specs out
+    environment: 'jsdom',
+    setupFiles: ['./test/setup.ts'],
+    globals: true,
+    css: false,
+    server: { deps: { inline: [/basalt-ui/] } },
+  },
+})
+```
+
+```ts
+// test/setup.ts
+import { installDomShims } from 'basalt-ui/testing'
+
+installDomShims()
+```
+
+- No happy-dom registrator is needed: jsdom comes from the environment, and `installDomShims` recognises it.
+- With `globals: true` Testing Library unmounts after each test; without it add `afterEach(cleanup)`.
+- `server.deps.inline` lets vite, not node, load basalt-ui, so a part that imports a CSS module (`Facts` from `basalt-ui/page`) does not fail with `Unknown file extension ".css"`; `css: false` stops vite from processing the stylesheet.
+
 ## Server rendering
 
 The repo runs an internal hydration harness over `tokens` and the root subpath: `vite build --ssr`,
