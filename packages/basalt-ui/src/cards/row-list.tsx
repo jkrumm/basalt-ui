@@ -486,7 +486,8 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                                 // The surface follows `aria-current`, whoever wrote it: `active` or the
                                 // router's link.
                                 'has-[>[aria-current]]:bg-accent',
-                                interactive && 'hover:bg-accent data-popup-open:bg-accent',
+                                // The hover wash is 60% of the table row's step: a row here sits on a card, not on a grid.
+                                interactive && 'hover:bg-accent/60 data-popup-open:bg-accent',
                                 // A ghost button's hover is the accent surface, invisible on the row's.
                                 inline.length > 0 &&
                                   'flex items-center pe-2 [&_[data-slot=button]]:hover:bg-card',
