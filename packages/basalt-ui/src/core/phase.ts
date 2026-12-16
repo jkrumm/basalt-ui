@@ -460,10 +460,10 @@ export function settledEmpty(
   frame?: string,
 ): Empty | null | undefined {
   if (empty === undefined || empty === null) return empty
-  if (phase === undefined || !isQueryState(phase)) {
-    const body = phase === undefined || phase === 'ready' || phase === 'stale'
-    return empty.when === undefined || !body || empty.when(undefined) ? empty : null
-  }
+  if (phase === undefined || !isQueryState(phase))
+    return phase !== 'loading' && typeof phase !== 'object' && empty.when?.(undefined) === false
+      ? null
+      : empty
   const data = dataOf(phase)
   if (phase.isPending || data === undefined || data === null) return null
   if (empty.when !== undefined) return empty.when(data) ? empty : null

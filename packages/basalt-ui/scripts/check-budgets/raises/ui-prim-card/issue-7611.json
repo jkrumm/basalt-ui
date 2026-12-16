@@ -1,0 +1,5 @@
+{
+  "by": 40,
+  "consumer": "Argo's Usage page (Issue 7597, filed as Issue 7611): a frame given a Phase value now reads `empty.when`, called with undefined, instead of drawing the empty arm over a loaded card; settledEmpty grows one branch that every frame shares",
+  "repo": "basalt-ui"
+}
