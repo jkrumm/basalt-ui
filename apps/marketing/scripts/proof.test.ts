@@ -113,7 +113,7 @@ test("a picture whose watched file changed is stale", () => {
 });
 
 // staleness is a warning on every pull request and a refusal at the release: it never fails the unit suite
-test("a proof taken from today's files is fresh, and every playground picture records them", () => {
+test("stale() accepts hashes of today's files, and every playground picture records one", () => {
   const taken = proof.pictures.map((picture) => {
     const shot = SHOTS.find(({ id }) => id === picture.id)!;
     return playground(shot) ? { ...picture, watch: watchHash(ROOT, shot.watch) } : picture;
