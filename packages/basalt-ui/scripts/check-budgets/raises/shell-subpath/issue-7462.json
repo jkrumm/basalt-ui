@@ -1,5 +1,5 @@
 {
-  "by": 17,
-  "consumer": "a consumer app's short relative time in a column (Issue 7462): f.relative takes style 'short' on the shared format core, which every barrel that formats bundles; measured 7 B over locally, plus 10 B for the CI measure",
+  "by": 31,
+  "consumer": "a consumer app's short relative time in a column (Issue 7462): f.relative takes style 'short' on the shared format core, which every barrel that formats bundles; measured 7 B over locally, plus 10 B for the CI measure; after the rebase onto b13dd99 measured 4 B more (215445 against 215441), so the raise grows by 14",
   "repo": "a consumer app"
 }
