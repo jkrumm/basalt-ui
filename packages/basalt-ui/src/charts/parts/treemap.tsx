@@ -121,9 +121,8 @@ type TreemapBase<D, K extends string> = {
   /**
    * A click or Enter on a tile proposes its datum to `onSelect`; a click on the blank surface
    * proposes `null`. The chart paints no selection and keeps no drill-down or zoom of its own: the
-   * app swaps `data` (a group's own parts, a breadcrumb) and holds `selected`. A group header has
-   * no datum of its own, so a press on a group is a press on one of its tiles: read the group off
-   * that datum. Memoize the object: a new one every render rebuilds the chart on each pass.
+   * app swaps `data` (a group's own parts, a breadcrumb) and holds `selected`. A group header is not
+   * pressable: the app reads the group off the datum of a pressed tile. Memoize the object: a new one every render rebuilds the chart on each pass.
    */
   selection?: ChartSelection<D> | undefined
   /** A short third line in a tile that has room for it, `null` for none. */
