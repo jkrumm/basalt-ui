@@ -48,7 +48,7 @@ export function WaveCard({
         },
         period: focus.readout(
           peak === null ? '' : `${peak.tp} s period at peak`,
-          (d) => `${d.tp} s period, ${d.stamp}`,
+          (d) => `${f.number(d.hs)} m, ${d.tp} s period, ${d.stamp}`,
         ),
       }}
       footer={[

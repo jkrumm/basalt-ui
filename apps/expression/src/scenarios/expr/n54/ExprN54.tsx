@@ -71,7 +71,7 @@ function periodOf({
 }): string {
   const first = span[0]
   if (first === undefined) return 'messages, last 7 days'
-  if (span.length === 1) return `messages from ${first.name}, ${day(first.at)}`
+  if (span.length === 1) return `messages from ${first.name}, ${day(first.at)}: ${first.count}`
   const row = s.rows.find((r) => r.id === first.source)
   if (row === undefined) throw new Error(`no row for source ${first.source}`)
   return `messages from ${row.name}, last 7 days`

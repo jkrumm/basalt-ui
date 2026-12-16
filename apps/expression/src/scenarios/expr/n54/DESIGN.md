@@ -8,12 +8,12 @@
 
 ## Surface
 
-One focus over source-by-day cells (8 sources x 14 days). The grid shows when, the stacked list shows how much and how much is untagged, the figure follows either (a cell, or a source row held as its 14 cells).
+One focus over source-by-day cells (8 sources x 14 days). The grid shows when, the stacked list shows how much and how much is untagged, the figure's period line follows either (a cell, or a source row held as its 14 cells).
 
-| part                                        | question it answers                              | x,y w x h (1800) | what it joins                                                                           |
-| ------------------------------------------- | ------------------------------------------------ | ---------------- | --------------------------------------------------------------------------------------- |
-| Mail by source and day (ChartCard, Heatmap) | when did each source send, which day spiked      | 264,72 750x538   | the one focus (cells); figure, delta, status and footer read the focused cell or source |
-| Most mail, tagged or not (BarList, stacked) | which sources lead, how much of each is untagged | 1026,72 750x430  | the same focus through focusItems (a row holds the source's 14 cells)                   |
+| part                                        | question it answers                              | x,y w x h (1800) | what it joins                                                               |
+| ------------------------------------------- | ------------------------------------------------ | ---------------- | --------------------------------------------------------------------------- |
+| Mail by source and day (ChartCard, Heatmap) | when did each source send, which day spiked      | 264,72 750x538   | the one focus (cells); the figure's period reads the focused cell or source |
+| Most mail, tagged or not (BarList, stacked) | which sources lead, how much of each is untagged | 1026,72 750x430  | the same focus through focusItems (a row holds the source's 14 cells)       |
 
 Checks: no two parts answer one question twice (grid = time, list = amount and tag state); no full-width part; no card-wide gap; both parts join the focus. The BarList card ends 108 px above the chart card: BarList has no fill-height, named as a kit gap.
 
@@ -32,6 +32,6 @@ Checks: no two parts answer one question twice (grid = time, list = amount and t
 
 1. The figure at rest names the week total, its base and the untagged-over-7-days count.
 2. The tripled cell carries its multiple on the mark.
-3. Pointing at a list row lights its source across the grid; stepping with arrows over the grid updates the figure and lights the list row.
+3. Pointing at a list row lights its source across the grid; stepping with arrows over the grid updates the figure's period line and lights the list row.
 4. Loading holds both frames at their ready height.
 5. At 390 the figure row keeps its value, delta and status above the grid.

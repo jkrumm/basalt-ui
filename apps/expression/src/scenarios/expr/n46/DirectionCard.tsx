@@ -125,7 +125,8 @@ export function DirectionCard({ direction, month, focus, loading }: Props) {
               delta: vsNormal(rest),
               period: focus.readout('April, median of all tests', (d) => {
                 if (d.tests === 0) return `${d.label}, no tests`
-                return isBelow(d) ? `${d.label}, below minimum` : d.label
+                const reading = `${d.label}: ${num(speed(d) ?? 0)} Mbit/s`
+                return isBelow(d) ? `${reading}, below minimum` : reading
               }),
             }
       }
