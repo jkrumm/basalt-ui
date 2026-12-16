@@ -6,6 +6,7 @@ export const siteClasses = [
   'border-beam',
   'border-beam-hover',
   'border-light',
+  'chart-draw',
   'count-up',
   'duration-base',
   'duration-fast',

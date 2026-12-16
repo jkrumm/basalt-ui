@@ -44,6 +44,7 @@ const BODY =
   '<div style="height: 1200px"></div>' +
   '<section id="reveal" class="reveal" style="height: 200px">Below the fold</section>' +
   '<div id="beam" class="border-beam rounded-card" style="height: 80px">Beam</div>' +
+  '<div id="draw" class="chart-draw" style="height: 120px; width: 300px"><span>Chart</span></div>' +
   '<ul id="stagger-grid" class="scroll-stagger"><li>one</li><li>two</li><li>three</li></ul>' +
   '<svg width="60" height="40"><rect id="hatch" class="mark-hatch" width="60" height="40" fill="black" /></svg>' +
   '<div id="mesh" class="mesh-field" style="height: 400px"></div>' +
@@ -69,6 +70,9 @@ const html = (still: boolean): string =>
 
 const open = (reducedMotion: 'reduce' | 'no-preference', still = false): Promise<LayoutPage> =>
   openDocument(html(still), PHONE, { reducedMotion, pointer: 'fine' })
+
+const clipPath = (page: LayoutPage): Promise<string> =>
+  page.raw.evaluate(() => getComputedStyle(document.querySelector('#draw')!).clipPath)
 
 const state = (page: LayoutPage) =>
   page.raw.evaluate(() => {
@@ -195,6 +199,17 @@ layout('static motion', () => {
       ),
     )
     expect(await opacities()).toEqual(['1', '1', '1'])
+  })
+
+  test('a chart-draw plot is clipped while it draws and whole at rest', async () => {
+    const page = await open('no-preference')
+    expect(await clipPath(page)).not.toBe('none')
+    await page.raw.waitForFunction(
+      () => getComputedStyle(document.querySelector('#draw')!).clipPath === 'none',
+    )
+    for (const still of [await open('reduce'), await open('no-preference', true)]) {
+      expect(await clipPath(still)).toBe('none')
+    }
   })
 
   test('a hatched SVG mark is cut into stripes', async () => {
