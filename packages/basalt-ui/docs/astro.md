@@ -327,7 +327,22 @@ block (the markup of `SiteCodeBlock`, so the head script that copies needs no ch
 `shikiConfig`, a fence with a title draws the file tab, a shell fence the terminal bar and a diff its marked
 lines, as in an `.mdx` article), an anchored `h2`-`h4` and an
 id on every heading (repeated headings are numbered `-1`, `-2`, as GitHub does), and a sideways scroller around
-every table. The words are yours, as for the MDX map. An `.mdx` file is left to its map, so a site with both gets each
+every table.
+
+Two plain Markdown forms draw the article type of the MDX `Lead` and `Pull`, and both stay readable unrendered. A
+first paragraph that is bold and nothing else is the lead. A blockquote that starts with `[!pull]` is the pull quote;
+a last paragraph in it that starts with an em dash says who said it (it needs the `>` line before it):
+
+```md
+**The answer, before the article.**
+
+> [!pull]
+> Nothing is shown until everyone has voted.
+>
+> — Ada
+```
+
+The words are yours, as for the MDX map. An `.mdx` file is left to its map, so a site with both gets each
 part once. The option is off by default: a site keeps the Markdown it renders. Another processor throws at
 startup, naming it. Render the notes in `Prose` and the Shiki colors follow `basaltShiki` as in an article.
 
