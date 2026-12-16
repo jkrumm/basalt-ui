@@ -123,15 +123,20 @@ node scripts/check-dist-layering.mjs
 # artifact, which is the one thing this script exists to detect. Silence on failure is the worst
 # possible output for a gate.
 #
-# A registry 404 on a tarball that the metadata already lists is a fresh publish still propagating
-# through the CDN (rollup 4.69.3 failed the gate on master five minutes after it was published), so
-# the install retries any failure up to three times before it gives up (bun's error text is no
-# stable thing to match on); a real failure fails all three attempts and costs about 40s more.
+# A fresh install resolves under a three-day release cooldown (as in pack-consumers.sh): a registry
+# lists a version before the CDN serves its tarball, and a release of minutes ago failed this gate on
+# master with a 404 (`@ai-sdk/provider` 4.0.42). The newest-peers job wants the newest, so it opts out.
+# Any other failed install is retried up to three times before the gate gives up (bun's error text is
+# no stable thing to match on); a real failure fails all three attempts and costs about 40s more.
+if [ -z "${BASALT_NEWEST_PEERS:-}" ]; then
+  printf '[install]\nminimumReleaseAge = 259200\nminimumReleaseAgeExcludes = ["basalt-ui", "basalt-config", "basalt-server"]\n' >"$RUN_TMP/.bunfig.toml"
+fi
+
 scratch_install() {
   local log attempt
   log=$(mktemp)
   for attempt in 1 2 3; do
-    if bun add "$@" >"$log" 2>&1; then
+    if XDG_CONFIG_HOME="$RUN_TMP" bun add "$@" >"$log" 2>&1; then
       rm -f "$log"
       return 0
     fi
