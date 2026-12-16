@@ -127,6 +127,14 @@ layout('table kinds at 1800', () => {
         const shown = chips.filter((chip) => getComputedStyle(chip).visibility !== 'hidden')
         return {
           more: box.querySelector('[data-slot="table-tags-more"]')?.textContent ?? null,
+          // `+N` sits past the last shown chip and inside the cell, though it is out of the flow
+          misplaced: [...box.querySelectorAll('[data-slot="table-tags-more"]')].filter((chip) => {
+            const rect = chip.getBoundingClientRect()
+            const after = shown
+              .filter((s) => !chip.contains(s))
+              .every((s) => s.getBoundingClientRect().right <= rect.left + 0.5)
+            return !after || rect.right > edge + 0.5
+          }).length,
           spill: shown.filter((chip) => chip.getBoundingClientRect().right > edge + 0.5).length,
           lines: new Set(chips.map((chip) => Math.round(chip.getBoundingClientRect().top))).size,
         }
@@ -134,7 +142,23 @@ layout('table kinds at 1800', () => {
     }, ROOT)
     expect(tags[0]?.more).toMatch(/^\+\d+$/)
     expect(tags[1]?.more).toBeNull()
-    expect(tags.filter((t) => t.spill !== 0 || t.lines !== 1)).toEqual([])
+    expect(tags.filter((t) => t.spill !== 0 || t.misplaced !== 0 || t.lines !== 1)).toEqual([])
+  })
+
+  test('+N adds no width, so an auto-sized column does not fold and unfold on a loop', async () => {
+    const page = await open(DESKTOP_1800)
+    const widths = await page.raw.evaluate((sel) => {
+      const box = document.querySelector<HTMLElement>(`${sel} [data-slot="table-tags"]`)!
+      const chips = [...box.querySelectorAll<HTMLElement>('[data-slot="table-tag"]')].filter(
+        (chip) => chip.closest('[data-slot="table-tags-more"]') === null,
+      )
+      box.style.width = 'max-content'
+      box.style.maxWidth = 'none'
+      const row =
+        chips.at(-1)!.getBoundingClientRect().right - chips[0]!.getBoundingClientRect().left
+      return { box: box.getBoundingClientRect().width, row }
+    }, ROOT)
+    expect(Math.abs(widths.box - widths.row)).toBeLessThan(1)
   })
 
   test('the countdown follows the clock and sorts by its date', async () => {

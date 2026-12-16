@@ -627,13 +627,17 @@ function TagChip({
   )
 }
 
-/** Width of the `+N` chip and its gap, kept free once the chips overflow. */
+/** Room kept free for the `+N` chip once the chips overflow. */
 const MORE_CHIP_PX = 32
 
 /**
  * Tag chips on one line. The chips that do not fit are dropped, never wrapped, and a `+N` chip
  * (its title lists the hidden ones) takes their place. Fit is measured after layout against the
  * cell's own width, so it follows a resize; the first paint shows every chip, clipped.
+ *
+ * The cell's intrinsic width never depends on the fit: hidden chips keep their room and `+N` is laid
+ * over the first of them. A chip in the flow would widen an auto-sized column until every tag fits,
+ * then leave and narrow it again, on a loop.
  */
 export function TagsCell({
   tags,
@@ -650,6 +654,7 @@ export function TagsCell({
   const outer = useRef<HTMLSpanElement>(null)
   const row = useRef<HTMLSpanElement>(null)
   const [fit, setFit] = useState(tags.length)
+  const [at, setAt] = useState(0)
   const key = tags.join('\u0000')
   useLayoutEffect(() => {
     const box = outer.current
@@ -657,15 +662,15 @@ export function TagsCell({
     if (box === null || chips === undefined || row.current === null) return
     const measure = (): void => {
       const width = box.clientWidth
-      const start = row.current?.offsetLeft ?? 0
-      const ends = Array.from(chips, (chip) => {
-        const el = chip as HTMLElement
-        return el.offsetLeft - start + el.offsetWidth
+      const ends = Array.from(chips as HTMLCollectionOf<HTMLElement>, (el) => {
+        return el.offsetLeft + el.offsetWidth
       })
       // No layout (hidden, detached): show everything rather than a bare `+N`.
-      if (width === 0 || ends.every((end) => end === 0)) return setFit(tags.length)
-      if ((ends.at(-1) ?? 0) <= width) return setFit(tags.length)
-      setFit(ends.filter((end) => end <= width - MORE_CHIP_PX).length)
+      // Offsets are whole pixels of fractional boxes, so a row that fits may read 1 px over.
+      const all = width === 0 || (ends.at(-1) ?? 0) <= width + 1
+      const next = all ? tags.length : ends.filter((end) => end <= width - MORE_CHIP_PX).length
+      setFit(next)
+      setAt((chips[next] as HTMLElement | undefined)?.offsetLeft ?? 0)
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -679,7 +684,7 @@ export function TagsCell({
     <span
       ref={outer}
       data-slot="table-tags"
-      className="inline-flex max-w-full min-w-0 items-center gap-1 overflow-hidden align-middle"
+      className="relative inline-flex max-w-full min-w-0 overflow-hidden align-middle"
     >
       <span ref={row} className="flex min-w-0 items-center gap-1 overflow-hidden">
         {tags.map((tag, i) => (
@@ -696,7 +701,8 @@ export function TagsCell({
         <span
           data-slot="table-tags-more"
           title={hidden.map((tag) => labels?.[tag] ?? tag).join(', ')}
-          className="inline-flex shrink-0"
+          className="absolute inset-y-0 inline-flex items-center"
+          style={{ left: at }}
         >
           <TagChip tone="neutral" hidden={false} text={`+${format.number(hidden.length)}`} />
         </span>
