@@ -1,0 +1,5 @@
+kind: Changed
+body: 'A pointer resting on a chart, a row or a Schedule event only highlights the linked rows: it no longer scrolls their table or list. A key step, a key on a row or a pinning click still brings the row into view.'
+time: 2026-12-16T22:42:29.335271+01:00
+custom:
+    Issues: "7683"

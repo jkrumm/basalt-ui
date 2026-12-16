@@ -252,7 +252,8 @@ const idOf = (item: { readonly id: string }): string => item.id
 
 /**
  * Each event's mark by id: the store writes the wrapper's `data-focused` and `data-dimmed` (a record the
- * focus holds none of dims with the rest), and a step scrolls the event inside it into view.
+ * focus holds none of dims with the rest), and a step scrolls the event inside it into view. A pointer
+ * only highlights; the event's key focus brings the record into view in the lists beside.
  */
 function eventMarks(focus: ListFocus<{ readonly id: string }>): (id: string) => EventMark {
   const store = storeOf(focus)
@@ -260,14 +261,14 @@ function eventMarks(focus: ListFocus<{ readonly id: string }>): (id: string) => 
   const release = (): void => store.release(() => store.set(null))
   return (id) => {
     const index = indexes.get(id)
+    const point = (): void => (index === undefined ? store.set(null) : store.point(index))
     return {
       'data-schedule-record': id,
       'data-chart-mark': '',
       ref: store.mark(index === undefined ? [] : [index], (element) => element.firstElementChild),
-      // `set`, not the item's own enter: the lists beside scroll the record into view.
-      onPointerEnter: () => store.set(index ?? null),
+      onPointerEnter: point,
       // `pointerover` too: a node leaving the DOM under the pointer makes React drop the enter.
-      onPointerOver: () => store.set(index ?? null),
+      onPointerOver: point,
       onPointerLeave: (event) => {
         if (event.pointerType !== 'touch') release()
       },

@@ -106,7 +106,7 @@ export function FocusWrap(props: {
  * after the row's enter whenever the pointer crosses the chart on its way, and that clear must not
  * undo the row. A chart's focus of an item, the row's own leave and a key all still replace it.
  */
-function chartSet<D>(focus: ChartFocus<D>): (next: number | null) => void {
+function chartSet<D>(focus: ChartFocus<D>): (next: number | null, byKey?: boolean) => void {
   return storeOf(focus).fromChart
 }
 
@@ -132,7 +132,8 @@ export function useCursorFocus<D>(
     if (state.anchor !== 'value' || state.value.x === undefined) return
     const at = timeOf(state.value.x)
     const index = focus.items.findIndex((d) => timeOf(x(d)) === at)
-    set(index >= 0 ? index : null)
+    // Another chart of the group stepped by key: this focus's lists scroll to it, a pointer's does not.
+    set(index >= 0 ? index : null, state.source === 'keyboard')
   })
   const active = focus !== undefined
   useEffect(() => (active ? chartCursor(group).subscribe(follow) : undefined), [active, group])
@@ -186,10 +187,12 @@ function stepInX<D>(
  */
 export function engineFocusHandler<D>(
   focus: ChartFocus<D> | undefined,
+  byKey?: () => boolean,
 ): ((datum: unknown) => void) | undefined {
   if (focus === undefined) return undefined
   return (datum) => {
-    const set = chartSet(focus)
+    const report = chartSet(focus)
+    const set = (next: number | null): void => report(next, byKey?.() === true)
     if (datum === null || datum === undefined) return set(null)
     const direct = focus.items.indexOf(datum as D)
     if (direct >= 0) return set(direct)

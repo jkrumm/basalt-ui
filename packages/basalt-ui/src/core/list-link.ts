@@ -83,7 +83,9 @@ export function markedRow(store: FocusStore, indexes: readonly number[], pins = 
       onPointerDown: clear,
     }
   const enter =
-    indexes.length === 1 ? (): void => store.point(first) : (): void => store.hold(indexes)
+    indexes.length === 1
+      ? (): void => store.point(first)
+      : (): void => store.hold(indexes, 'pointer')
   return {
     'data-chart-mark': '',
     ref: store.mark(indexes),

@@ -32,8 +32,8 @@ frame has no cards to measure: until a list has been measured it gives each data
 then the height it had; the panel never runs the body in loading, so it cannot see that a table is `phone: 'columns'`: such a
 table keeps its rows at 390 px, and its caller passes `bodySize.cardHeight` as that row (33 at the default density), or the
 loading frame runs one 74 px row per row. A table body with `height="fill"`
-takes the box's height and scrolls inside it, so a chart focus brings its joined row into view. The
-box clips with `overflow: clip`, never `hidden`, so a table head that sticks to the page keeps sticking.
+takes the box's height and scrolls inside it, so a key step or a pin brings its joined row into view; a
+hover only highlights it. The box clips with `overflow: clip`, never `hidden`, so a table head that sticks to the page keeps sticking.
 Context menu: with a `menu`, a right click, a long press or Shift+F10 on the card lists it.
 Type scale: three text sizes, 12 px (`text-xs`: a strip label, a tile note, the legend, a footer label), 13 px
 (`text-sm`: the body, the table, a tab, a pane title) and 15 px (`text-md`: the title and a footer value), and one

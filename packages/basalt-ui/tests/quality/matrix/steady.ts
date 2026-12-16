@@ -20,47 +20,8 @@ import type { ElementHandle, Page } from 'playwright-core'
 
 export type SteadyFinding = { kind: 'hover' | 'open' | 'flicker'; text: string }
 
-/** The follow-up signals' titles, one per cause. */
-const SCROLL = '/scenarios/expr-n33: resting on a chart or row scrolls the linked table'
-
 /** `<route> <width>` of each page that shows a cause, or several. */
-const UNSTEADY: readonly (readonly [readonly string[], string])[] = [
-  [
-    [
-      '/scenarios/expr-n02 1800',
-      '/scenarios/expr-n02 390',
-      '/scenarios/expr-n15 1800',
-      '/scenarios/expr-n15 390',
-      '/scenarios/expr-n46 1800',
-      '/scenarios/expr-n46 390',
-      '/scenarios/expr-n50 390',
-      '/scenarios/expr-c15 1800',
-      '/scenarios/expr-c15 390',
-      '/scenarios/expr-n31 1800',
-      '/scenarios/expr-n31 390',
-    ],
-    SCROLL,
-  ],
-  [
-    [
-      '/ref/schedule 1800',
-      '/scenarios/expr-n40 1800',
-      '/scenarios/expr-n45 1800',
-      '/scenarios/expr-n49 1800',
-      '/scenarios/expr-c16 390',
-      '/scenarios/expr-n33 1800',
-      '/scenarios/expr-n33 390',
-      '/scenarios/expr-n45 390',
-      '/scenarios/expr-n49 390',
-      '/scenarios/expr-n61 1800',
-      '/scenarios/expr-n61 390',
-      '/scenarios/expr-n73 1800',
-      '/scenarios/expr-n73 390',
-      '/scenarios/expr-n93 1800',
-    ],
-    SCROLL,
-  ],
-]
+const UNSTEADY: readonly (readonly [readonly string[], string])[] = []
 
 /**
  * Pages that are not steady yet, by `<route> <width>`, each naming the title of its follow-up signal.

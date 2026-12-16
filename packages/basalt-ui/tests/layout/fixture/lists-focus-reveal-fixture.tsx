@@ -1,13 +1,13 @@
 /**
  * The `lists-focus-reveal` fixture: two charts' worth of focus, each a set of buttons that call `focus.set(i)`
- * (the path a chart's pointer takes), over a `DataTable` in a bounded `fill` region. A: one row per item
+ * (the path a key takes; `fr-point-11` reports as a chart's pointer does), over a `DataTable` in a bounded `fill` region. A: one row per item
  * (`focus`), with chart marks spread on the same indexes after the table (`fr-marks`). B: each row holds a
  * run of items (`{ focus, holds }`). `data-testid` names each part. Entry of `lists-focus-reveal.layout.test.ts`,
  * which bundles it in memory.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
-import { useChartFocus } from '../../../src/charts/focus'
+import { engineFocusHandler, useChartFocus } from '../../../src/charts/focus'
 import type { ChartFocus } from '../../../src/charts/focus'
 import { col } from '../../../src/table/core/kinds'
 import { DataTable } from '../../../src/table/parts/data-table'
@@ -62,6 +62,11 @@ function Fixture(): ReactElement {
   return (
     <main data-testid="fr-root" className="flex flex-col gap-4 p-4">
       <Hours id="fr-a" focus={focusA} />
+      <span
+        data-testid="fr-point-11"
+        onPointerEnter={() => engineFocusHandler(focusA)?.(ROWS[11])}
+        className="inline-block size-4"
+      />
       <div data-testid="fr-single" className="flex h-48 flex-col">
         <DataTable table={single} focus={focusA} height="fill" />
       </div>
@@ -73,6 +78,14 @@ function Fixture(): ReactElement {
             data-testid={`fr-mark-${i}`}
             className="inline-block size-2"
           />
+        ))}
+      </div>
+
+      <div data-testid="fr-marked" className="flex h-10 flex-col overflow-auto">
+        {HOURS.map((h, i) => (
+          <span key={h.id} {...focusB.item(i)} className="block h-4 shrink-0">
+            {h.at}
+          </span>
         ))}
       </div>
 

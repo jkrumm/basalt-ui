@@ -251,6 +251,55 @@ describe('Treemap', () => {
     ])
   })
 
+  test('an arrow key on a tile scrolls its row into view', async () => {
+    const box = (top: number): DOMRect => ({ top, bottom: top + 10, left: 0, right: 10 }) as DOMRect
+    function Probe() {
+      const focus = useChartFocus(ITEMS, { announce: (d) => d.id })
+      return (
+        <>
+          {chart({ focus })}
+          <div
+            data-testid="rows"
+            style={{ overflowY: 'auto' }}
+            ref={(el) => {
+              if (el === null) return
+              Object.defineProperty(el, 'scrollHeight', { value: 100, configurable: true })
+              Object.defineProperty(el, 'clientHeight', { value: 10, configurable: true })
+              el.getBoundingClientRect = () => box(0)
+            }}
+          >
+            {ITEMS.map((d, i) => (
+              <span
+                key={d.id}
+                {...focus.item(i)}
+                ref={(el) => {
+                  focus.item(i).ref(el)
+                  if (el === null) return
+                  el.getBoundingClientRect = () => box(50)
+                  // happy-dom draws no box, and a mark with none is never scrolled to.
+                  el.getClientRects = () => [box(50)] as unknown as DOMRectList
+                }}
+              />
+            ))}
+          </div>
+        </>
+      )
+    }
+    const el = await mount(<Probe />)
+    const rows = el.querySelector('[data-testid="rows"]') as HTMLElement
+    await act(async () => {
+      svg(el).focus()
+      svg(el).dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    })
+    await settle()
+    // A pointer over the chart drops the key flag focus set: the arrow key alone must set it.
+    await act(async () => {
+      svg(el).dispatchEvent(new PointerEvent('pointermove', { bubbles: true }))
+    })
+    await press(svg(el), 'ArrowRight')
+    expect(rows.scrollTop).toBeGreaterThan(0)
+  })
+
   test('rebuilt data keeps the arrowed tile ringed and leaves a row focus alone', async () => {
     let hold: ((index: number) => void) | undefined
     let rebuild: (() => void) | undefined

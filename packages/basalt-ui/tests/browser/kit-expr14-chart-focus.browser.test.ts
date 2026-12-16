@@ -1,6 +1,6 @@
 /**
  * Expression cycle 14, a chart focus over a list at 390 (`v3-expr-14-kit-fixes` 6, n64): a pointer on a chart mark
- * brings its joined row into view without scrolling the page away from the chart. Fixture:
+ * marks its joined row and scrolls neither the row nor the page away from the chart. Fixture:
  * `../layout/fixture/kit-expr14-focus-phone-fixture.tsx` (the chart above a phone list).
  */
 import { describe, expect, test } from 'vitest'
@@ -53,7 +53,7 @@ describe('a chart focus at 390 keeps the chart in view', () => {
     expect(await plotVisible(page)).toBe(true)
   })
 
-  test('a pointer on a chart mark reveals its row without scrolling the page away from the chart', async () => {
+  test('a pointer on a chart mark scrolls neither its row nor the page away from the chart', async () => {
     const page = await open()
     const at = await setUp(page)
     await page.raw.mouse.move(at.x, at.y, { steps: 4 })
