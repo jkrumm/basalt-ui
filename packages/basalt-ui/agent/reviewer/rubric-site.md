@@ -20,7 +20,7 @@ A shot with status `not-declared`, `absent` or `skipped` is not a defect: a cont
 
 ## Fail closed
 
-- `metrics.json` missing or unreadable → the whole run is `fail`: "metrics.json unreadable". Zero anchors → "no anchors". Do not score by eye instead.
+- `metrics.json` missing or unreadable → the whole run is `fail`: "metrics.json unreadable". Zero anchors → "no anchors", unless every route is in `landing` and has its `_fold` and `_page` shots. Do not score by eye instead.
 - A shot with status `error` → its anchor is `fail`, naming the file.
 - Read every anchor's `sheets` and every `_page` shot; open single crops only for detail. An unread sheet makes its anchor `unverified`.
 - `scaleError` set, or `scale` absent or empty: Craft 1 is `unverified` for every anchor. A `[measured]` item with a missing field is `unverified`; `unverified` counts as a failure.
@@ -40,6 +40,7 @@ Score per anchor, then one line per page for the page items. One failed item fai
 6. Nothing overflows or hides a value at 1800 or at 390. **[measured]** `overlaps`, `small`, `overflowX` and `cutFigures` fail. A code block or table wider than the column scrolls inside its own box at 390, not the page: not a clip. Text in a closed `details` is not overlap. **[mobile]** a control on a code block (copy) never covers its first line.
 7. Links, nav entries and controls show a focus ring (the 2 px outline) in the focus crop; a link is told from body text by more than color.
 8. A rule between sections is at most the hairline token, faint in both schemes.
+9. A code block is one frame: its title or terminal bar inside it, the copy control at the top end inside the box (never under the code, never over its first line), one background, never a second window around a frame.
 
 ### Expression
 
@@ -61,7 +62,7 @@ Score per anchor, then one line per page for the page items. One failed item fai
 
 ### Banned filler
 
-Fail on sight: "Welcome to…", "at a glance", "powerful", "seamless", "unlock", "in today's world", "Here you can see…", "This article will…", a subtitle that restates the title, generic titles on their own ("Overview", "Details"), "Click here", exclamation marks, emoji in chrome.
+Fail on sight: "Welcome to…", "at a glance", "powerful", "seamless", "unlock", "in today's world", "Here you can see…", "This article will…", a subtitle that restates the title, generic titles on their own ("Overview", "Details"), "Click here", exclamation marks, emoji in chrome. The shapes: a "Not X. Y." turn, a heading of more than 6 words on a page that sells, and a second-person metaphor ("at your fingertips", "under your thumb", "in your pocket", "in the palm of your hand", "has your back", "speaks your language", "meets you where you are").
 
 ## Severity
 
@@ -80,7 +81,7 @@ A finding's key is its anchor plus its item. Label each `new` (this round only),
 
 ## Output
 
-Strict. Nothing before the table (but the `DEGRADED` line when it applies), no praise, no summary, no code rewrites. Name the defect, not the fix. Order every list **content** (Communication, Expression 1, 2 and 5, Craft 5) → **layout** (Craft 1, 3, 6 and 7, Expression 4, Communication 5) → **style** (Craft 2, 4 and 8, Expression 3).
+Strict. Nothing before the table (but the `DEGRADED` line when it applies), no praise, no summary, no code rewrites. Name the defect, not the fix. Order every list **content** (Communication, Expression 1, 2 and 5, Craft 5) → **layout** (Craft 1, 3, 6 and 7, Expression 4, Communication 5) → **style** (Craft 2, 4, 8 and 9, Expression 3).
 
 1. A table, one row per anchor: `| component | verdict | failed items |`; add one `page` line per route; under it one `Read: <sheet files>, <page shot files>` line per anchor.
 2. One line per failure: `[<new|carried|fixed>] <P0-P3> <axis> <n> — <png file> (<scheme>, <viewport>, <state>) — <defect in one sentence>`. A `[measured]` item cites `metrics.json <anchor>`.
