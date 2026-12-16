@@ -1,0 +1,4 @@
+{
+  "by": 174,
+  "reason": "Meter part detail, status definitions and ramp-entry series types grow the shared parts (Issue 7465); measured 426464 against 426290"
+}
