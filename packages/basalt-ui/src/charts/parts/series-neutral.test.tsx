@@ -31,6 +31,19 @@ describe('series with no color', () => {
     expect(CV.seriesNeutral).toBe('var(--basalt-ink-muted)')
   })
 
+  test('two series with no color reach the spec in the categorical steps', () => {
+    const spec = toEngineSpec<Row>({
+      label: 'Both',
+      data: DATA,
+      x: { value: (d) => d.at },
+      series: [line('a'), line('b')],
+    })
+    expect(spec.series.map((s) => s.color)).toEqual([
+      'var(--basalt-chart-1)',
+      'var(--basalt-chart-2)',
+    ])
+  })
+
   test('an explicit pair wins on a lone series', () => {
     expect(toEngineSeries(line('a', PAIR)).color).toBe('light-dark(#0077bd, #5fb4f0)')
   })
