@@ -1,0 +1,4 @@
+{
+  "by": 10,
+  "reason": "the short relative style and shouldRetryQuery reach the sparkline and mini-bars island chunks after the rebase onto the sparkline tooltip work (Issue 7462); measured 168500 against 168495 locally"
+}
