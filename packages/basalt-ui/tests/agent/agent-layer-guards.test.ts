@@ -65,6 +65,32 @@ describe('agent layer guard: history in prose', () => {
   })
 })
 
+describe('agent layer guard: the landing skill names its owner', () => {
+  const text = [
+    "The owner's verdict passes it.",
+    '## What the owner has said',
+    '- 2026-01-02: the owner said so.',
+    '## Fields',
+    '- 2026-01-02: the owner said so.',
+  ].join('\n')
+  const found = (path: string) => historyFindings([{ path, text }]).map((f) => `${f.line}:${f.id}`)
+
+  it('allows the role in the skill and a date only inside the quote block (seeded)', () => {
+    expect(found('agent/skills/basalt-landing/references/brief.md')).toEqual(['5:date'])
+  })
+
+  it('flags both anywhere else (seeded)', () => {
+    expect(found('agent/skills/basalt-site/SKILL.md')).toEqual([
+      '1:owner',
+      '2:owner',
+      '3:date',
+      '3:owner',
+      '5:date',
+      '5:owner',
+    ])
+  })
+})
+
 describe('agent layer guard: claims resolve against the package source', () => {
   it('every specifier, import name, export name and CLI flag resolves (real tree)', () => {
     expect(claimFindings([...agentFiles(), ...docFiles()])).toEqual([])
