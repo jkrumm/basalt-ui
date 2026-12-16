@@ -2,6 +2,8 @@ title: 'A site install can declare which of its paths sell, and doctor says when
 kind: feature
 repo: basalt-ui
 prio: 46
+issue: 7603
+outcome: done
 facts:
   why: |-
     The guidance for a page that sells reaches an agent only by luck: the edit hook routes by root profile alone (packages/basalt-ui/agent/templates/hook.mjs.tpl:83-84 names basalt-site, never basalt-landing, on a site install) and the manifest knows roots (src/cli/manifest.ts:86) and directory-only `bespoke` (:113-118), but no path that sells. FPP's apps/site/src is one root holding docs, articles and the landing. The owner, 2026-12-16 ("guidance by surface, slimmed", no objection): one list of marketing paths in the manifest, no new rule file. The pre-mortem of this sitting (premortem item 3): a consumer with no such list must behave exactly as today and say so, or it silently never gets the landing guidance. This row adds the list and the doctor line; fold-lay-route makes the hook, the block and the site skill read it.
