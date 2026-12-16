@@ -259,6 +259,11 @@ const EXEMPT: Exemption[] = [
     text: 'Heatmap',
     reason: 'the owner name of a thrown key error',
   },
+  {
+    file: 'charts/parts/treemap.tsx',
+    text: 'Treemap',
+    reason: 'the owner name of a thrown key error',
+  },
   { file: 'search/site-search.tsx', text: 'Ctrl K', reason: 'a key cap: the chord itself' },
   { file: 'shell/app-shell.tsx', text: 'show', reason: 'a mode value of `compactHeader`' },
   { file: 'astro/parts.ts', why: 'capitalised word', reason: 'part names: export identifiers' },
