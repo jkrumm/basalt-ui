@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it } from 'bun:test'
+import { execFileSync } from 'node:child_process'
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
-import type { Profile } from '../manifest'
+import { readManifest, writeManifest } from '../manifest'
+import type { Manifest, Profile } from '../manifest'
 import { cleanupTrees, commitTree, HEALTHY, makeTree } from './fixture.test'
 import { buildContext, doctor, runChecks } from './index'
 
@@ -62,6 +67,52 @@ describe('doctor on a healthy tree', () => {
     expect(code).toBe(0)
     expect(log).toContain('docs/ resolves at')
     expect(log).toContain('All 15 checks passed.')
+  })
+})
+
+describe('doctor names a site that declares no marketing paths', () => {
+  const NOTICE = 'no marketing paths declared'
+
+  /** A site tree whose manifest takes `change`, committed as the others are. */
+  function siteTree(change: Partial<Manifest> = {}): string {
+    const dir = makeTree('site')
+    const read = readManifest(dir)
+    if (read === null || 'error' in read)
+      throw new Error('the site fixture has no readable manifest')
+    writeManifest(dir, { ...read.manifest, ...change })
+    commitTree(dir)
+    return dir
+  }
+
+  it('prints the line for a site that declares none, and still exits 0', async () => {
+    const { code, log } = await capture(siteTree())
+    expect(code).toBe(0)
+    expect(log).toContain(NOTICE)
+  })
+
+  it('prints nothing once a path is listed', async () => {
+    const { log } = await capture(siteTree({ marketing: ['apps/site/src/pages/landing'] }))
+    expect(log).not.toContain(NOTICE)
+  })
+
+  it('prints nothing with the edit hook off', async () => {
+    const { log } = await capture(siteTree({ hook: false }))
+    expect(log).not.toContain(NOTICE)
+  })
+
+  it('prints nothing for a sibling install', async () => {
+    const repo = mkdtempSync(join(tmpdir(), 'marketing-sibling-'))
+    try {
+      execFileSync('git', ['init', '-q'], { cwd: repo })
+      const app = join(repo, 'apps', 'site-v3')
+      cpSync(siteTree(), app, { recursive: true })
+      rmSync(join(app, '.git'), { recursive: true, force: true })
+      writeFileSync(join(app, 'package.json'), JSON.stringify({ basalt: { sibling: true } }))
+      const { log } = await capture(app)
+      expect(log).not.toContain(NOTICE)
+    } finally {
+      rmSync(repo, { recursive: true, force: true })
+    }
   })
 })
 

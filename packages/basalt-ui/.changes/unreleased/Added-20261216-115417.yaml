@@ -1,0 +1,5 @@
+kind: Added
+body: A site install can list the pages that sell under marketing in its manifest, and basalt-ui doctor says when a site declares none.
+time: 2026-12-16T11:54:17.012792+01:00
+custom:
+    Issues: "7603"
