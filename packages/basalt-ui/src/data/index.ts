@@ -1,6 +1,6 @@
 /** `basalt-ui/data` — v3 data layer. Peers: `@tanstack/react-query` (optional). */
 
-export { createQueryClient } from './query-client'
+export { createQueryClient, shouldRetryQuery } from './query-client'
 export { optimistic } from './optimistic'
 export { unwrap } from './unwrap'
 export { shotState } from './shot-state'

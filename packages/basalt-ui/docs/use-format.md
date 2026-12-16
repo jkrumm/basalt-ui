@@ -30,4 +30,5 @@ f.date(day, 'day') // 'Nov 12': a day and month, no year
 f.date(day) // 'Nov 12, 2026'
 f.bytes(1536) // '1.5 KB'
 f.relative(at, now, { style: 'compact' }) // '2w ago', not '2 weeks ago'
+f.relative(at, now, { style: 'short' }) // '5 min. ago', and 'yesterday' for the nearest day
 ```
