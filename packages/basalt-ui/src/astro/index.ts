@@ -70,6 +70,9 @@ export type AstroSetupHook = (options: {
   addClientDirective: (directive: { name: string; entrypoint: string }) => void
 }) => void | Promise<void>
 
+/** The slice of Astro's `astro:config:done` hook this integration reads: the `trailingSlash` setting. */
+export type AstroConfigDoneHook = (options: { config: { trailingSlash?: string } }) => void
+
 /** The slice of Astro's `astro:build:done` hook this integration reads: the output directory. */
 export type AstroBuildDoneHook = (options: {
   dir: URL

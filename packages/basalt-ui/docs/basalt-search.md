@@ -12,7 +12,9 @@ slots: []
 
 The search index of a built Astro site: Pagefind over the `<main>` of each docs, guides and articles
 page, with a `type` filter (`docs`, `guide`, `article`), written to `<outDir>/pagefind` for the
-Pagefind JS API. Needs the optional peer `pagefind`. The built pages stay as they are.
+Pagefind JS API. A result links where the site serves the page: no `.html` on a `build.format: 'file'`
+site, and the slash `trailingSlash` asks for. Needs the optional peer `pagefind`. The built pages
+stay as they are.
 
 ## Signature
 

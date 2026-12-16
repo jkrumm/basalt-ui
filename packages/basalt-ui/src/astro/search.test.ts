@@ -120,6 +120,56 @@ describe('basaltSearch', () => {
     expect(entry(root).languages['en']?.page_count).toBe(1)
   })
 
+  it.each([
+    ['file', 'ignore', ['/docs/table', '/docs/nested/deep']],
+    ['file', 'never', ['/docs/table', '/docs/nested/deep']],
+    ['file', 'always', ['/docs/table/', '/docs/nested/deep/']],
+    ['directory', 'ignore', ['/docs/table/', '/docs/nested/deep/']],
+    ['directory', 'never', ['/docs/table', '/docs/nested/deep']],
+    ['preserve', 'ignore', ['/docs/table', '/docs/nested/deep/']],
+  ] as const)(
+    'links %s pages at the URL the site serves with trailingSlash %s',
+    async (format, slash, urls) => {
+      const files =
+        format === 'file'
+          ? { 'docs/table.html': content('Table'), 'docs/nested/deep.html': content('Deep') }
+          : format === 'preserve'
+            ? {
+                'docs/table.html': content('Table'),
+                'docs/nested/deep/index.html': content('Deep'),
+              }
+            : {
+                'docs/table/index.html': content('Table'),
+                'docs/nested/deep/index.html': content('Deep'),
+              }
+      const root = site({
+        ...files,
+        'query.mjs': `
+        const root = import.meta.dir
+        const server = Bun.serve({
+          port: 0,
+          fetch: (request) => new Response(Bun.file(root + new URL(request.url).pathname)),
+        })
+        const pagefind = await import(root + '/pagefind/pagefind.js')
+        await pagefind.options({ basePath: server.url.href + 'pagefind/' })
+        const hits = await Promise.all((await pagefind.search('words')).results.map((r) => r.data()))
+        console.log(JSON.stringify(hits.map((hit) => new URL(hit.url).pathname).toSorted()))
+        process.exit(0)
+      `,
+      })
+      const integration = basaltSearch()
+      integration.hooks['astro:config:done']({
+        config: { trailingSlash: slash },
+      })
+      await integration.hooks['astro:build:done']({
+        dir: pathToFileURL(`${root}/`),
+        logger: { info: () => {} },
+      })
+      const query = Bun.spawn([process.execPath, 'query.mjs'], { cwd: root })
+      expect(await new Response(query.stdout).json()).toEqual(urls.toSorted())
+    },
+  )
+
   it('leaves a related list the page marks out of the index', async () => {
     const root = site({
       ...FIXTURE,

@@ -8,7 +8,7 @@ import { rm } from 'node:fs/promises'
 import { join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isRedirect } from './crawl'
-import type { AstroBuildDoneHook } from './index'
+import type { AstroBuildDoneHook, AstroConfigDoneHook } from './index'
 
 export type BasaltSearchOptions = {
   /** The language Pagefind splits and stems words by, for every page. Default `'en'`. */
@@ -25,8 +25,11 @@ export type BasaltSearchOptions = {
 /** The integration object Astro reads from `integrations`. */
 export type BasaltSearchIntegration = {
   name: 'basalt-search'
-  hooks: { 'astro:build:done': AstroBuildDoneHook }
+  hooks: { 'astro:config:done': AstroConfigDoneHook; 'astro:build:done': AstroBuildDoneHook }
 }
+
+/** `trailingSlash` of `astro.config`: whether the site serves a page with a slash after its path. */
+type Slash = 'always' | 'never' | 'ignore'
 
 const SECTIONS: Readonly<Record<string, string>> = {
   docs: 'docs/**/*.html',
@@ -88,11 +91,25 @@ function ownIndex(glob: string): string | undefined {
   return wild === -1 ? undefined : [...segments.slice(0, wild), 'index.html'].join('/')
 }
 
+/**
+ * The URL the site serves a built file at, so a result links where the reader lands: `docs/a.html` (a
+ * `file` build) is `/docs/a` and `docs/a/index.html` (a `directory` one) is `/docs/a/`. `trailingSlash`
+ * `always` or `never` overrides that; `ignore` keeps the slash only for a file that is an `index.html`.
+ */
+function pageUrl(file: string, slash: Slash): string {
+  const folder = /(^|\/)index\.html$/.test(file)
+  const path = file.replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '')
+  const trailing = slash === 'always' || (slash === 'ignore' && folder)
+  const bare = path === '' ? '' : `/${path}`
+  return trailing ? `${bare}/` : bare === '' ? '/' : bare
+}
+
 /** Every page of every section under `outDir`, with the content Pagefind indexes. */
 function sectionPages(
   outDir: string,
   sections: Readonly<Record<string, string>>,
-): { sourcePath: string; content: string }[] {
+  slash: Slash,
+): { sourcePath: string; url: string; content: string }[] {
   return Object.entries(sections).flatMap(([type, glob]) => {
     const skip = ownIndex(glob)
     return globSync(glob, { cwd: outDir })
@@ -101,7 +118,7 @@ function sectionPages(
       .toSorted()
       .flatMap((file) => {
         const content = indexable(readFileSync(join(outDir, file), 'utf8'), file, type)
-        return content === null ? [] : [{ sourcePath: file, content }]
+        return content === null ? [] : [{ sourcePath: file, url: pageUrl(file, slash), content }]
       })
   })
 }
@@ -126,7 +143,9 @@ function failOn(errors: readonly string[]): void {
 /**
  * The search index of a built Astro site: Pagefind over the `<main>` of each docs, guides and articles
  * page, with a `type` filter (`docs`, `guide`, `article`), written to `<outDir>/pagefind` for the
- * Pagefind JS API. Needs the optional peer `pagefind`. The built pages stay as they are.
+ * Pagefind JS API. A result links where the site serves the page: no `.html` on a `build.format: 'file'`
+ * site, and the slash `trailingSlash` asks for. Needs the optional peer `pagefind`. The built pages
+ * stay as they are.
  *
  * @useWhen an Astro site searches its own docs, guides and articles with no search server
  * @neverWhen the site runs Starlight, which writes its own index to the same folder
@@ -137,12 +156,17 @@ function failOn(errors: readonly string[]): void {
  * export default defineConfig({ integrations: [react(), basaltAstro(), basaltSearch()] })
  */
 export function basaltSearch(options: BasaltSearchOptions = {}): BasaltSearchIntegration {
+  let slash: Slash = 'ignore'
   return {
     name: 'basalt-search',
     hooks: {
+      'astro:config:done': ({ config }) => {
+        const { trailingSlash } = config
+        slash = trailingSlash === 'always' || trailingSlash === 'never' ? trailingSlash : 'ignore'
+      },
       'astro:build:done': async ({ dir, logger }) => {
         const out = fileURLToPath(dir)
-        const pages = sectionPages(out, options.sections ?? SECTIONS)
+        const pages = sectionPages(out, options.sections ?? SECTIONS, slash)
         const output = join(out, 'pagefind')
         const pagefind = await loadPagefind()
         try {
