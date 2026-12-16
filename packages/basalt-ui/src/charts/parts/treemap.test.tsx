@@ -32,7 +32,7 @@ const settle = () => act(async () => new Promise((r) => setTimeout(r, 30)))
 async function mount(node: ReactElement): Promise<HTMLElement> {
   const el = document.createElement('div')
   // A stilled subtree does not tween, so the scene is final at once.
-  el.dataset.motion = 'reduced'
+  el.dataset['motion'] = 'reduced'
   document.body.append(el)
   root = createRoot(el)
   await act(async () => root?.render(node))
@@ -83,7 +83,7 @@ describe('Treemap', () => {
     expect(rows.map((r) => r.key)).toEqual(['root', 'tile:alpha', 'tile:bravo', 'tile:charlie'])
   })
 
-  test('a per-tile colour is used and no hex is written', async () => {
+  test('a per-tile color is used and no hex is written', async () => {
     const color = (d: Item) =>
       d.team === 'one'
         ? { light: 'var(--basalt-good)', dark: 'var(--basalt-good)' }
@@ -120,10 +120,10 @@ describe('Treemap', () => {
   })
 
   test('ArrowRight moves the focus to the next tile in value order and Home goes to the first', async () => {
-    let seen: string | null = null
+    const seen: { id: string | null } = { id: null }
     function Probe() {
       const focus = useChartFocus(ITEMS, { announce: (d) => `${d.id}, ${d.count}` })
-      seen = focus.datum?.id ?? null
+      seen.id = focus.datum?.id ?? null
       return chart({ focus })
     }
     const el = await mount(<Probe />)
@@ -132,23 +132,23 @@ describe('Treemap', () => {
       svg(el).dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
     })
     await settle()
-    expect(seen).toBe('bravo')
+    expect(seen.id).toBe('bravo')
     await press(svg(el), 'ArrowRight')
-    expect(seen).toBe('charlie')
+    expect(seen.id).toBe('charlie')
     expect(el.querySelector('[data-chart-focus-live]')?.textContent).toBe('charlie, 20')
     await press(svg(el), 'ArrowDown')
-    expect(seen).toBe('alpha')
+    expect(seen.id).toBe('alpha')
     await press(svg(el), 'Home')
-    expect(seen).toBe('bravo')
+    expect(seen.id).toBe('bravo')
     await press(svg(el), 'End')
-    expect(seen).toBe('alpha')
+    expect(seen.id).toBe('alpha')
     await press(svg(el), 'ArrowUp')
-    expect(seen).toBe('charlie')
+    expect(seen.id).toBe('charlie')
     expect(el.querySelectorAll('[data-ts-key$=":ring"]')).toHaveLength(1)
     const dimmed = tiles(el).filter((t) => t.getAttribute('fill-opacity') === '0.5')
     expect(dimmed).toHaveLength(2)
     await press(svg(el), 'Escape')
-    expect(seen).toBeNull()
+    expect(seen.id).toBeNull()
   })
 
   test('label becomes the accessible name', async () => {
@@ -176,7 +176,7 @@ describe('Treemap', () => {
     ])
   })
 
-  test('a shade colours the ramp, legends it and adds its tooltip row', async () => {
+  test('a shade colors the ramp, legends it and adds its tooltip row', async () => {
     const shade = { value: (d: Item) => d.count, label: 'Days open' }
     const el = await mount(chart({ shade }))
     expect(tiles(el)).toHaveLength(3)
