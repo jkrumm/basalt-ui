@@ -3,7 +3,7 @@
   "packages/basalt-ui/scripts/export-surface/charts.json": "1f8c80558c6d1335d7726245d9e05451431398b0a18df6d0212ffc1d53ca9a32",
   "packages/basalt-ui/scripts/export-surface/content.json": "af9e5fc5145de0a53ea743b7d0e5e2a79a12e6935b5b0efedca9fa027fdcdc77",
   "packages/basalt-ui/scripts/export-surface/controls.json": "02163db94ddc498ca1ce24ac8b97be35c868fdddfdfa6a799c684221a0a9bcfe",
-  "packages/basalt-ui/scripts/export-surface/data.json": "e0ba1675f28cfefb1ad0e65ac051d49d01f2dbd5cc1d15a592de6d9f0381d2c1",
+  "packages/basalt-ui/scripts/export-surface/data.json": "0c86dd2eee93c2dd4260f8c619011fa7f9085c1f3425fe5e8dec1e8e3829e75b",
   "packages/basalt-ui/scripts/export-surface/page.json": "830a69829ee427ae5bb5946e6707531c39f008dac34f772b19c1f4657f51d266",
   "packages/basalt-ui/scripts/export-surface/router.json": "516644a53b8da499ffb5a1127a2a44591c5160175bdb7ee7a7feda25867ad12f",
   "packages/basalt-ui/scripts/export-surface/table.json": "eabd3cd654954a7dd9e6f4567224923c3fcad4ef78db4bfb7eed80e37c91f035",
