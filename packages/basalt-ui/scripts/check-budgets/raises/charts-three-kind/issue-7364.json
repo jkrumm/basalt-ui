@@ -1,5 +1,5 @@
 {
   "by": 8,
   "consumer": "a consumer app that ships the shipped tokens: the input border's 20% ink (Issue 7364, owner waiver of the 3:1 input bar) moves the charts closure by 1 B gz locally; 8 B covers the CI measure",
-  "repo": "a consumer app"
+  "repo": "basalt-ui"
 }
