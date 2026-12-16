@@ -7,7 +7,11 @@
  *   bun apps/marketing/scripts/proof.ts            build the package and the playground, then write everything
  *   bun apps/marketing/scripts/proof.ts --only <id>  retake one picture and leave the rest of the data alone
  *   bun apps/marketing/scripts/proof.ts --counts   counts, licence and release only (no build, no browser)
- *   bun apps/marketing/scripts/proof.ts --check    compare the committed data with the package; writes nothing
+ *   bun apps/marketing/scripts/proof.ts --check    compare the committed data with the package; writes nothing; a
+ *                                                  picture whose page changed since it was taken is a warning
+ *   bun apps/marketing/scripts/proof.ts --check --strict  the same, and a stale picture fails the run
+ *   bun apps/marketing/scripts/proof.ts --stale    retake only the stale pictures (the route's files, or the other repo's app folder)
+ *   bun apps/marketing/scripts/proof.ts --rehash   record today's route files as the playground pictures' state; takes nothing
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -16,7 +20,9 @@ import { isComponent } from "../src/lib/areas";
 import { sourceParts } from "./package-parts";
 import { MAX_BYTES, SHOTS, capturePictures, expectedFiles } from "./proof/pictures";
 import type { Picture } from "./proof/pictures";
-import { run } from "./proof/sources";
+import { run, sourceRoot } from "./proof/sources";
+import { missingRepos, stale, watchHash } from "./proof/stale";
+import type { Stale } from "./proof/stale";
 import type { Transcripts } from "./proof/transcripts";
 
 const ROOT = join(import.meta.dir, "../../..");
@@ -145,12 +151,55 @@ async function buildFor(shots: typeof SHOTS): Promise<void> {
   await run(["bun", "--filter", "@basalt-ui/playground", "build"], ROOT);
 }
 
+/** The pictures whose page changed since they were taken; a repo that is not checked out is named once and skipped. */
+function stalePictures(proof: Proof): Stale[] {
+  const root = sourceRoot();
+  for (const repo of missingRepos(SHOTS, root)) {
+    console.log(`skipped: ${repo} is not under ${root}`);
+  }
+  return stale(proof.pictures, SHOTS, { root: ROOT, sourceRoot: root });
+}
+
 async function main(args: string[]): Promise<number> {
   if (args.includes("--check")) {
-    const broken = problems(readProof(), await readFacts());
+    const proof = readProof();
+    const broken = problems(proof, await readFacts());
     for (const line of broken) console.error(line);
     if (broken.length === 0) console.log("proof: the committed objects match the package");
-    return broken.length === 0 ? 0 : 1;
+    const old = stalePictures(proof);
+    for (const { id, why } of old) {
+      console.log(`warning: ${id}: ${why}`);
+      if (process.env["GITHUB_ACTIONS"] === "true") {
+        console.log(`::warning title=Stale proof picture::${id}: ${why}`);
+      }
+    }
+    return broken.length > 0 || (args.includes("--strict") && old.length > 0) ? 1 : 0;
+  }
+  if (args.includes("--rehash")) {
+    const proof = readProof();
+    const pictures = proof.pictures.map((picture) => {
+      const shot = SHOTS.find(({ id }) => id === picture.id);
+      return shot?.source === undefined || shot.source === "playground"
+        ? { ...picture, watch: watchHash(ROOT, shot?.watch ?? []) }
+        : picture;
+    });
+    save({ ...proof, pictures });
+    console.log("proof: recorded today's route files as the state of the playground pictures");
+    return 0;
+  }
+  if (args.includes("--stale")) {
+    const proof = readProof();
+    const ids = new Set(stalePictures(proof).map(({ id }) => id));
+    const shots = SHOTS.filter(({ id }) => ids.has(id));
+    if (shots.length === 0) {
+      console.log("proof: no picture is stale");
+      return 0;
+    }
+    console.log(`proof: retaking ${shots.map(({ id }) => id).join(", ")}`);
+    await buildFor(shots);
+    const taken = await capturePictures(ASSETS, shots);
+    save({ ...proof, pictures: mergePictures(proof.pictures, taken) });
+    return 0;
   }
   if (args.includes("--counts")) {
     save({ ...readProof(), ...(await readFacts()) });
@@ -159,7 +208,9 @@ async function main(args: string[]): Promise<number> {
   const only = args.length === 2 && args[0] === "--only" ? args[1] : undefined;
   const shots = only === undefined ? SHOTS : SHOTS.filter((shot) => shot.id === only);
   if ((args.length > 0 && only === undefined) || shots.length === 0) {
-    console.error("usage: bun apps/marketing/scripts/proof.ts [--check | --counts | --only <id>]");
+    console.error(
+      "usage: bun apps/marketing/scripts/proof.ts [--check [--strict] | --counts | --stale | --rehash | --only <id>]",
+    );
     console.error(`ids: ${SHOTS.map((shot) => shot.id).join(", ")}`);
     return 2;
   }

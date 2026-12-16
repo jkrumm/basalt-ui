@@ -159,6 +159,16 @@ notes_ready() {
   fi
 }
 
+# The pictures on basalt-ui.com show built pages; one whose page changed since it was taken is retaken before a
+# release (apps/marketing/scripts/proof.ts --stale). Returns 1 with the reason on stderr, after the lines that name
+# the pictures.
+pictures_fresh() {
+  if ! bun apps/marketing/scripts/proof.ts --check --strict >&2; then
+    echo "the proof pictures are stale (lines above): run bun apps/marketing/scripts/proof.ts --stale, commit the result and release again." >&2
+    return 1
+  fi
+}
+
 # Sourced (not run): stop here, before the release flow and before `set -euo pipefail`.
 if [ "${BASH_SOURCE[0]}" != "$0" ]; then
   return 0
@@ -214,6 +224,8 @@ git fetch origin --quiet
 ci_green "$BRANCH" || die "CI is not green on the head being released (reason above) — fix master, then release."
 
 notes_ready "$BRANCH" "$PACKAGE_PATH" || die "the release notes are not ready (reason above)."
+
+pictures_fresh || die "proof pictures are stale (reason above)."
 
 # The release step is `prepareCmd`: it writes the version over every `"since": "next"` in
 # `migrations/areas/*.json` and renders MIGRATING.md from them, and semantic-release SKIPS `prepare` in

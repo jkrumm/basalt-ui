@@ -8,6 +8,14 @@ import type { Browser, Page } from "playwright-core";
 
 import { type DistServer, serveDist } from "../../../../scripts/evidence/serve";
 import { type Source, type SourceName, resolveSource } from "./sources";
+import { watchHash } from "./stale";
+
+const ROOT = join(import.meta.dir, "../../../..");
+/** The tokens every playground picture is drawn from. */
+const TOKENS = [
+  "packages/basalt-ui/src/css/tokens.css",
+  "apps/playground/src/basalt.tokens.css",
+] as const;
 
 export const MAX_BYTES = 250_000;
 
@@ -29,6 +37,11 @@ export type Shot = {
   route: string;
   alt: string;
   accent?: "violet" | "orange";
+  /**
+   * What the picture shows changes with these files or folders, relative to the repo the source lives in. A playground
+   * picture records their hash (`watch`); another repo's is compared with its recorded commit (proof/stale.ts).
+   */
+  watch: readonly string[];
   /** Brings the page to the state worth showing. */
   prepare?: (page: Page, viewport: Viewport) => Promise<unknown>;
 };
@@ -37,42 +50,59 @@ export const SHOTS: readonly Shot[] = [
   {
     id: "dashboard",
     route: "/kit/dashboard",
+    watch: ["apps/playground/src/routes/kit/dashboard.tsx", ...TOKENS],
     alt: "Dashboard with a price chart colored by a score and a table of cycle returns",
   },
   // the accent seeds are shown on the overview: the Dashboard's chart colors barely follow the accent
-  { id: "overview", route: "/", alt: "Company overview with key figures, a bar chart and lists" },
+  {
+    id: "overview",
+    route: "/",
+    watch: ["apps/playground/src/routes/index.tsx", ...TOKENS],
+    alt: "Company overview with key figures, a bar chart and lists",
+  },
   {
     id: "overview-violet",
     route: "/",
     accent: "violet",
+    watch: ["apps/playground/src/routes/index.tsx", "apps/playground/src/accents.css", ...TOKENS],
     alt: "The same overview with a violet accent",
   },
   {
     id: "overview-orange",
     route: "/",
     accent: "orange",
+    watch: ["apps/playground/src/routes/index.tsx", "apps/playground/src/accents.css", ...TOKENS],
     alt: "The same overview with an orange accent",
   },
   {
     id: "table",
     route: "/ref/parts",
+    watch: ["apps/playground/src/routes/ref/parts.tsx", ...TOKENS],
     alt: "Parts table with saved views, filters and summary figures",
   },
   {
     id: "board",
     route: "/ref/parts",
+    watch: ["apps/playground/src/routes/ref/parts.tsx", ...TOKENS],
     alt: "The same parts as a board, one column per replenishment state",
     prepare: (page) => page.getByRole("tab", { name: /^Replenishment/ }).click(),
   },
-  { id: "charts", route: "/charts", alt: "Charts page with a price history and training load" },
+  {
+    id: "charts",
+    route: "/charts",
+    watch: ["apps/playground/src/routes/charts.tsx", ...TOKENS],
+    alt: "Charts page with a price history and training load",
+  },
   {
     id: "chat",
     route: "/ref/assistant",
+    watch: ["apps/playground/src/routes/ref/assistant.tsx", ...TOKENS],
     alt: "AI chat that answers with a table and asks for approval",
   },
   {
     id: "phone-list",
     route: "/ref/mail",
+    watch: ["apps/playground/src/routes/ref/mail.tsx", ...TOKENS],
     alt: "Mail list, with the open conversation beside it on a wide screen",
     prepare: async (page, viewport) => {
       if (viewport === "desktop") await page.locator('[data-mail-open="mail-1"]').click();
@@ -81,6 +111,7 @@ export const SHOTS: readonly Shot[] = [
   {
     id: "form",
     route: "/kit/forms/whole",
+    watch: ["apps/playground/src/routes/kit/forms/whole.tsx", ...TOKENS],
     alt: "A dialog form that creates a record, over the list it adds to",
     prepare: async (page) => {
       await page.getByRole("button", { name: "New service" }).click();
@@ -89,6 +120,7 @@ export const SHOTS: readonly Shot[] = [
   {
     id: "forms",
     route: "/ref/settings",
+    watch: ["apps/playground/src/routes/ref/settings.tsx", ...TOKENS],
     alt: "Settings form with choice cards, a stepper and a select",
     prepare: async (page, viewport) => {
       if (viewport === "phone") await page.getByRole("link", { name: "Reordering" }).click();
@@ -99,6 +131,7 @@ export const SHOTS: readonly Shot[] = [
     id: "fpp-room",
     source: "fpp-room",
     route: "/test/ui/index.html?state=round--revealed",
+    watch: ["apps/room/src", "apps/room/test/ui"],
     alt: "The Free Planning Poker room after the reveal: every vote, the result and the spread",
     // the ready marker and the layout the harness's own mount waits for
     prepare: async (page, viewport) => {
@@ -114,12 +147,14 @@ export const SHOTS: readonly Shot[] = [
     id: "console",
     source: "console",
     route: "/",
+    watch: ["apps/console/src"],
     alt: "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
   },
   {
     id: "obsidian",
     source: "obsidian",
     route: "/Garden/Planting%20plan",
+    watch: ["apps/demo/src", "packages"],
     alt: "The basalt-ui-obsidian reader with its file tree beside an open note",
   },
 ];
@@ -139,6 +174,8 @@ export type Picture = {
   id: string;
   /** The short commit of the other repo the page was built from. */
   source?: string;
+  /** A playground picture: the hash of its watched files when it was taken (proof/stale.ts). */
+  watch?: string;
   route: string;
   alt: string;
   accent: "blue" | "violet" | "orange";
@@ -186,7 +223,7 @@ export async function capturePictures(
     browser = await chromium.launch();
     if (shots === SHOTS) rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
-    for (const { id, source: name = "playground", route, alt, accent, prepare } of shots) {
+    for (const { id, source: name = "playground", route, watch, alt, accent, prepare } of shots) {
       const { source, server } = served.get(name)!;
       const files: PictureFile[] = [];
       for (const viewport of Object.keys(VIEWPORTS) as Viewport[]) {
@@ -239,7 +276,8 @@ export async function capturePictures(
           await context.close();
         }
       }
-      const commit = source.commit === undefined ? {} : { source: source.commit };
+      const commit =
+        source.commit === undefined ? { watch: watchHash(ROOT, watch) } : { source: source.commit };
       pictures.push({ id, ...commit, route, alt, accent: accent ?? "blue", files });
       console.log(`proof: ${id}`);
     }

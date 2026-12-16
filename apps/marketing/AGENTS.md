@@ -32,8 +32,14 @@ the image has no browser). Never type a count or a transcript into a page.
 bun scripts/proof.ts            # build, then retake everything (needs the Playwright shell: make browser-shell)
 bun scripts/proof.ts --only <id>  # retake one picture; the other pictures and the rest of proof.json stay
 bun scripts/proof.ts --counts   # a package change moved a count: no build, no browser (the release runs it too)
-bun scripts/proof.ts --check    # the committed data against the package
+bun scripts/proof.ts --check    # the committed data against the package, and a warning per stale picture
+bun scripts/proof.ts --check --strict  # a stale picture fails the run (the release runs this)
+bun scripts/proof.ts --stale    # retake only the pictures whose source changed
 ```
+
+A picture is stale when its route's files (or the other repo's app folder since the recorded commit) changed; CI warns
+on every pull request and the release refuses until it is retaken. A fixture a route imports is not watched: retake
+that picture with `--only <id>`. `--rehash` records today's files as current without a retake.
 
 A picture's page has one of four sources (`scripts/proof/sources.ts`). Another repo is found under
 `PROOF_SOURCE_ROOT` (default `~/SourceRoot`), and the commit it was built from is the picture's `source` in
