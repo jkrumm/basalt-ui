@@ -97,6 +97,16 @@ export const HISTORY_PATTERNS: ReadonlyArray<HistoryPattern> = [
   },
 ]
 
+/**
+ * The landing skill names a site's owner, whose verdict passes a page, and quotes their dated lines
+ * above its rules. The role is allowed in that skill, a date only inside that block.
+ */
+const OWNER_SKILL = 'agent/skills/basalt-landing/'
+const OWNER_QUOTES = {
+  file: `${OWNER_SKILL}references/brief.md`,
+  heading: '## What the owner has said',
+}
+
 const NOT_SHIPPED = '## Not shipped'
 const FENCE = /^\s*```/
 /** Accepted on every verb (the dispatcher's own), without their dashes. */
@@ -255,18 +265,25 @@ export function appsPaths(files: readonly SourceFile[]): string[] {
 
 /** A line of prose with a history pattern in it, once per pattern. Code and code spans are not prose. */
 export function historyFindings(files: readonly SourceFile[]): HistoryFinding[] {
-  return files.flatMap((file) =>
-    scanLines(file.text).flatMap((line) => {
+  return files.flatMap((file) => {
+    let heading = ''
+    return scanLines(file.text).flatMap((line) => {
       if (!isProse(line)) return []
+      if (line.text.startsWith('## ')) heading = line.text.trim()
+      const quoted = file.path === OWNER_QUOTES.file && heading === OWNER_QUOTES.heading
+      const allowed = (id: string): boolean =>
+        (id === 'owner' && file.path.startsWith(OWNER_SKILL)) || (id === 'date' && quoted)
       const prose = maskInline(line.text)
-      return HISTORY_PATTERNS.filter((pattern) => pattern.re.test(prose)).map((pattern) => ({
+      return HISTORY_PATTERNS.filter(
+        (pattern) => !allowed(pattern.id) && pattern.re.test(prose),
+      ).map((pattern) => ({
         file: file.path,
         line: line.no,
         id: pattern.id,
         text: line.text.trim(),
       }))
-    }),
-  )
+    })
+  })
 }
 
 // ─── Guard 4: every claim resolves against the package source ────────────────
