@@ -20,7 +20,7 @@ import { installChecks } from './install'
 import { legacyChecks } from './legacy'
 import { translationChecks } from './translations'
 import { versionNotices } from './versions'
-import { Skip } from './types'
+import { rootsOf, Skip } from './types'
 import { upstreamChecks } from './upstream'
 import type { Check, Ctx, DoctorOptions, Result } from './types'
 import { wiringChecks } from './wiring'
@@ -108,6 +108,19 @@ export async function doctor(
   }
   // Warnings only: prose drifts legitimately, so a version mention never changes the verdict.
   for (const notice of versionNotices(ctx)) console.log(`  ⚠ ${notice}`)
+  const landing =
+    ctx.manifest !== null && rootsOf(ctx.manifest).some(([, profile]) => profile === 'site')
+  if (
+    ctx.manifest !== null &&
+    landing &&
+    !ctx.manifest.marketing?.length &&
+    ctx.manifest.hook !== false &&
+    sibling === null
+  ) {
+    console.log(
+      '  no marketing paths declared: the edit hook names basalt-site alone and the landing guidance is off (list the paths that sell under `marketing` in .basalt/manifest.json)',
+    )
+  }
 
   if (failed + skipped === 0) {
     console.log(`All ${results.length} checks passed.`)

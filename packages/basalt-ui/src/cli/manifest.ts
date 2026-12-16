@@ -117,6 +117,11 @@ export type Manifest = {
    */
   bespoke?: string[]
   /**
+   * Paths (relative to the install root: a directory or one file, no glob) inside a `site` root whose
+   * pages sell. Absent: none declared.
+   */
+  marketing?: string[]
+  /**
    * A `site` root's words modules (globs relative to the install root, each naming `.ts` files): a
    * site keeps a language's words in a module instead of a message catalogue, so the literal-text
    * guards are off in them. Pages and parts stay checked.
@@ -165,12 +170,19 @@ export type ManifestRead = { manifest: Manifest; format: number } | { error: str
 /**
  * The keys the CLI writes: `init`, `sync` and `eject` own them, and the pre-edit guard refuses a
  * hand edit that changes one. Every other key is the consumer's to edit: `profile`, `roots`,
- * `locales`, `partialLocales`, `catalogs`, `wordModules`, `bespoke`, `deepRender`, `authoredContent`, `viewports`, `classPrefixes`, `harnesses`, `hook`,
+ * `locales`, `partialLocales`, `catalogs`, `wordModules`, `bespoke`, `marketing`, `deepRender`, `authoredContent`, `viewports`, `classPrefixes`, `harnesses`, `hook`,
  * `agents`, `design`, `report`, `tokens`, `extra`.
  */
 export const CLI_OWNED_KEYS = ['format', 'version', 'managed', 'ejected', 'sibling'] as const
 
-const LISTS = ['deepRender', 'authoredContent', 'viewports', 'classPrefixes', 'bespoke'] as const
+const LISTS = [
+  'deepRender',
+  'authoredContent',
+  'viewports',
+  'classPrefixes',
+  'bespoke',
+  'marketing',
+] as const
 const KNOWN = [
   'format',
   'profile',
@@ -421,6 +433,18 @@ export function parseManifest(text: string): ManifestRead {
   if (!(lists[4] as string[]).every(isBespokeDir)) {
     return bad('`bespoke` must list relative directories below the root, without globs')
   }
+  const marketing = lists[5] as string[]
+  if (!marketing.every(isBespokeDir)) {
+    return bad('`marketing` must list relative paths below the root, without globs')
+  }
+  const declared: [string, unknown][] = Object.entries(roots as Manifest['roots'])
+  if (declared.length === 0) declared.push(['.', profile])
+  const owners = declared.map(([root, of]) => [cleanRoot(root).replace(/^\.$/, ''), of] as const)
+  const owner = (entry: string) =>
+    owners.filter(([root]) => within(entry, root)).toSorted(([a], [b]) => b.length - a.length)[0]
+  if (!marketing.every((entry) => owner(entry)?.[1] === 'site')) {
+    return bad('`marketing` must lie inside a `site` root')
+  }
 
   return {
     format: format as number,
@@ -435,6 +459,7 @@ export function parseManifest(text: string): ManifestRead {
       viewports: lists[2] as string[],
       ...((lists[3] as string[]).length > 0 ? { classPrefixes: lists[3] as string[] } : {}),
       ...((lists[4] as string[]).length > 0 ? { bespoke: lists[4] as string[] } : {}),
+      ...(marketing.length > 0 ? { marketing } : {}),
       ...(harnesses === undefined ? {} : { harnesses: [...new Set(harnesses as Harness[])] }),
       ...(hook === undefined ? {} : { hook }),
       ...(locales === undefined ? {} : { locales: locales as string[] }),
@@ -471,6 +496,7 @@ export function serializeManifest(m: Manifest): string {
     viewports,
     ...(m.classPrefixes?.length ? { classPrefixes: m.classPrefixes } : {}),
     ...(m.bespoke?.length ? { bespoke: m.bespoke } : {}),
+    ...(m.marketing?.length ? { marketing: m.marketing } : {}),
     ...(m.harnesses === undefined ? {} : { harnesses: m.harnesses }),
     ...(m.hook === undefined ? {} : { hook: m.hook }),
     ...(m.locales === undefined ? {} : { locales: m.locales }),
