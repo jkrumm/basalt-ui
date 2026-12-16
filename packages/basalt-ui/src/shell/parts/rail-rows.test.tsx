@@ -199,12 +199,13 @@ describe('badges', () => {
 })
 
 describe('a collapsible parent folds its inline list', () => {
-  const parent = (active?: string, extra: Partial<CoreNavItem> = {}) =>
+  const parent = (active?: string, extra: Partial<CoreNavItem> = {}, id = 'parent') =>
     rowOf(
-      [item('parent', 'Parent', { collapsible: true, children: [item('kid', 'Kid')], ...extra })],
-      active === undefined ? {} : { active, ancestors: ['parent'] },
+      [item(id, 'Parent', { collapsible: true, children: [item('kid', 'Kid')], ...extra })],
+      active === undefined ? {} : { active, ancestors: [id] },
     )
   const toggle = () => screen.getByRole('button', { name: 'Parent' })
+  const parentLink = () => screen.getByRole('link', { name: 'Parent' })
   const folded = () =>
     document.querySelector('[data-slot="shell-rail-children"]')?.getAttribute('data-folded')
 
@@ -235,9 +236,40 @@ describe('a collapsible parent folds its inline list', () => {
       ),
     )
     expect(folded()).toBe('false')
+    expect(parentLink().hasAttribute('data-folded-active')).toBe(false)
     fireEvent.click(toggle())
     expect(folded()).toBe('true')
-    expect(document.querySelector('[data-slot="shell-rail-row-cue"]')).not.toBeNull()
+    expect(parentLink().hasAttribute('data-folded-active')).toBe(true)
+    expect(toggle().getAttribute('aria-describedby')).not.toBeNull()
+  })
+
+  test('an open parent over its active child is on the path: marked, never active', async () => {
+    await renderRows(parent('kid', {}, 'onpath'))
+    expect(folded()).toBe('false')
+    expect(parentLink().hasAttribute('data-ancestor')).toBe(true)
+    expect(parentLink().hasAttribute('aria-current')).toBe(false)
+    expect(parentLink().hasAttribute('data-folded-active')).toBe(false)
+    expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(1)
+    expect(toggle().getAttribute('aria-expanded')).toBe('true')
+  })
+
+  test('a toggle survives a remount', async () => {
+    const first = await renderRows(parent(undefined, {}, 'remount'))
+    fireEvent.click(toggle())
+    expect(folded()).toBe('true')
+    first.unmount()
+    await renderRows(parent(undefined, {}, 'remount'))
+    expect(folded()).toBe('true')
+    expect(toggle().getAttribute('aria-expanded')).toBe('false')
+  })
+
+  test('following the parent link opens a folded list, and never folds an open one', async () => {
+    await renderRows(parent(undefined, { defaultCollapsed: true }, 'reveal'))
+    expect(folded()).toBe('true')
+    fireEvent.click(parentLink())
+    expect(folded()).toBe('false')
+    fireEvent.click(parentLink())
+    expect(folded()).toBe('false')
   })
 
   test('defaultCollapsed starts folded, and the row wears its hidden badges', async () => {

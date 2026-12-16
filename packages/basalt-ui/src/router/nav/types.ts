@@ -62,8 +62,11 @@ export type NavItemMeta = {
   disabled?: boolean
   /**
    * An item with `children` folds in the expanded rail, like a section: a chevron beside its link,
-   * the fold persisted per `id`. It opens by itself when one of its children becomes active. The
-   * collapsed rail's popover, the phone and the top layout list the children as before.
+   * the fold persisted per `id`. It opens by itself when one of its children becomes active, and
+   * following its own link opens it too. While the page is inside it, the item is drawn on the path
+   * (foreground ink, medium weight, no fill); folded, it takes the active fill itself, since the
+   * active row is hidden. The collapsed rail's popover, the phone and the top layout list the
+   * children as before.
    */
   collapsible?: boolean
   /** A `collapsible` item starts folded until the reader unfolds it. */
