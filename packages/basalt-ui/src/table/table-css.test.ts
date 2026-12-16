@@ -125,7 +125,8 @@ describe('table.css', () => {
   // 11,155 with a row tone's bar, a full-height edge placed from the row (Issue 5133).
   // 11,302 with an entity sub that may wrap on a list row, one rule in each of the four card tiers and a
   // pair for the virtual window (Issue 6592).
-  test('stays small: under 11,350 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(11_350)
+  // 11,759 with a second meta value that keeps its change whole, seven rules in each of the four card tiers (Issue 7635).
+  test('stays small: under 11,770 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(11_770)
   })
 })

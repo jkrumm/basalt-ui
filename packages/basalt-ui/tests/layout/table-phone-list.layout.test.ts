@@ -206,3 +206,69 @@ layout('phone: cards keeps a money change whole at 390', () => {
     }
   })
 })
+
+const read = (page: LayoutPage, id: string) =>
+  page.raw.evaluate((testid) => {
+    const rows = [...document.querySelectorAll<HTMLElement>(`[data-testid="${testid}"] tbody tr`)]
+    return rows.map((tr) => {
+      const row = tr.getBoundingClientRect()
+      const value = tr.querySelector('[data-phone-value]')!.getBoundingClientRect()
+      const metas = [...tr.querySelectorAll<HTMLElement>('[data-phone-meta]')].map((cell) => {
+        const b = cell.getBoundingClientRect()
+        return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }
+      })
+      const changes = [
+        ...tr.querySelectorAll<HTMLElement>('[data-slot="table-cell-stack-change"]'),
+      ].map((span) => ({
+        scroll: span.scrollWidth,
+        client: span.clientWidth,
+        right: span.getBoundingClientRect().right,
+        badge: span.querySelector('[data-slot="delta-badge"]')!.getBoundingClientRect().right,
+      }))
+      return {
+        row: { right: row.right, bottom: row.bottom },
+        value: { left: value.left, right: value.right },
+        metas,
+        changes,
+      }
+    })
+  }, id)
+
+layout('phone: cards keeps every change whole beside another meta value at 390', () => {
+  test('two long changes both read whole, the second on a line of its own', async () => {
+    const rows = await read(await open(), 'pl-two-changes')
+    expect(rows.length).toBe(3)
+    for (const r of rows) {
+      expect(r.changes.length).toBe(2)
+      for (const ch of r.changes) {
+        expect(ch.scroll).toBeLessThanOrEqual(ch.client + 0.5)
+        expect(ch.badge).toBeLessThanOrEqual(ch.right + 0.5)
+      }
+      const [first, second] = [r.metas[0]!, r.metas[1]!]
+      expect(second.top).toBeGreaterThanOrEqual(first.bottom - 1)
+      expect(second.bottom).toBeLessThanOrEqual(r.row.bottom)
+      for (const meta of r.metas) expect(meta.right).toBeLessThanOrEqual(r.value.left + 0.5)
+    }
+  })
+
+  test('a long first value gives way to a change beside it', async () => {
+    const rows = await read(await open(), 'pl-long-first')
+    expect(rows.length).toBe(3)
+    for (const r of rows) {
+      expect(r.changes.length).toBe(1)
+      const ch = r.changes[0]!
+      expect(ch.scroll).toBeLessThanOrEqual(ch.client + 0.5)
+      expect(ch.badge).toBeLessThanOrEqual(ch.right + 0.5)
+      expect(r.metas[1]!.right).toBeLessThanOrEqual(r.value.left + 0.5)
+    }
+  })
+
+  test('a change wider than the row leaves the answer inside the row', async () => {
+    const rows = await read(await open(), 'pl-huge-change')
+    expect(rows.length).toBe(3)
+    for (const r of rows) {
+      expect(r.metas[1]!.right).toBeLessThanOrEqual(r.value.left + 0.5)
+      expect(r.value.right).toBeLessThanOrEqual(r.row.right + 0.5)
+    }
+  })
+})
