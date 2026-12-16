@@ -1,7 +1,8 @@
 /**
  * A control that changes one card's content sits in that card's head, to the right of the title
  * (`controls` of `CardBand`, `ChartCard`, `DataPanel`). Real geometry is the browser suites; this
- * holds the placement and the wrap below `@regular` (a 390 phone) in the head's own markup.
+ * holds the placement and the wrap below `@regular` (a 390 phone) in the head's own markup. `DataPanel`
+ * draws the same `FrameHeadBand` as the two cards below, so its head is covered through it.
  */
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'

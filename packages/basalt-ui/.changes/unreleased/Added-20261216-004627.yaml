@@ -1,3 +1,5 @@
 kind: Added
 body: The design skill and the page rule now say where a control goes. One that changes a single card's content sits in that card's head `controls` (right of the title, under it on a phone), and one that changes the page sits in the page bar.
+custom:
+  Issues: "7366"
 time: 2026-12-16T00:46:27.259961+01:00
