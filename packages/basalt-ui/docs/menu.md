@@ -41,7 +41,7 @@ goes when it closes (a ref, an element, or `false` to leave it); the default is 
 the element that held focus before.
 
 ```ts
-MenuContent({ anchor, side, align, sideOffset, alignOffset, container, className, children, ...props }: MenuContentProps): ReactElement
+MenuContent({ anchor, side, align, sideOffset, alignOffset, collisionAvoidance, container, className, children, ...props }: MenuContentProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`)
   container?: HTMLElement | ShadowRoot | React.RefObject<HTMLElement | ShadowRoot | null> | null  // Where the popup renders
 ```

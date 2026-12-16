@@ -24,8 +24,6 @@ export type SteadyFinding = { kind: 'hover' | 'open' | 'flicker'; text: string }
 const DETAIL =
   '/scenarios/expr-n28: a detail list that follows the linked focus redraws its bars on hover'
 const SCROLL = '/scenarios/expr-n33: resting on a chart or row scrolls the linked table'
-const UPWARD =
-  '/scenarios/expr-n67: the Intensity and Recovery filter menus open upward with room below'
 
 /** `<route> <width>` of each page that shows a cause, or several. */
 const UNSTEADY: readonly (readonly [readonly string[], string])[] = [
@@ -45,7 +43,6 @@ const UNSTEADY: readonly (readonly [readonly string[], string])[] = [
     ],
     SCROLL,
   ],
-  [['/scenarios/expr-n67 1800'], UPWARD],
   [
     [
       '/ref/schedule 1800',

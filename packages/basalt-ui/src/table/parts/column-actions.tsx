@@ -6,10 +6,12 @@
  * `Filter column...` and a ranked status column `Order categories...`; each opens its panel where the
  * caller anchors it (`DataTableHead` anchors both to the header cell).
  */
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode, Ref } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
+import { HOLD_BELOW, holdsBelow } from '../../core/popup-position'
 import { Button, Pressable } from '../../ui/button'
 import {
   Menu,
@@ -64,6 +66,8 @@ const SORTS = ['asc', 'desc', 'none'] as const
  * The column menu of one header: sort ascending, descending or none, filter, move, pin (grid), group
  * and summarise, reset the width, hide, reset. With `children` the trigger is that content as one
  * button (`DataTableHead` passes the header's icon, label and state marks); without, a caret button.
+ * The menu opens below its trigger and scrolls inside the room there; it flips above only when almost
+ * none is left.
  *
  * @useWhen a bespoke head offers column actions from the column they act on
  * @neverWhen `DataTableHead` already offers them (it renders this menu), or for the actions column (it renders nothing)
@@ -107,6 +111,12 @@ export function ColumnActionsMenu<T>({
   const aggregateLabel = useAggregateLabel()
   const offered = columnActionsOf(model, column)
   const spec = model.specs.find((s) => s.id === column)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const [holdBelow, setHoldBelow] = useState(true)
+  // A head also opens the menu itself (a right click on its cell), and no `onOpenChange` says so.
+  useLayoutEffect(() => {
+    if (open === true) setHoldBelow(holdsBelow(trigger.current))
+  }, [open])
   if (offered === null || spec === undefined) return null
   const direction = model.sortOf(column)
   const { sortable, hideable } = offered
@@ -138,10 +148,14 @@ export function ColumnActionsMenu<T>({
   return (
     <Menu
       {...(open !== undefined && { open })}
-      {...(onOpenChange !== undefined && { onOpenChange: (next: boolean) => onOpenChange(next) })}
+      onOpenChange={(next: boolean) => {
+        if (next) setHoldBelow(holdsBelow(trigger.current))
+        onOpenChange?.(next)
+      }}
     >
       {children === undefined ? (
         <MenuTrigger
+          ref={trigger}
           render={
             <Button
               {...(triggerRef !== undefined && { ref: triggerRef })}
@@ -159,6 +173,7 @@ export function ColumnActionsMenu<T>({
         </MenuTrigger>
       ) : (
         <MenuTrigger
+          ref={trigger}
           data-column-menu=""
           render={
             <Pressable
@@ -171,7 +186,7 @@ export function ColumnActionsMenu<T>({
           {children}
         </MenuTrigger>
       )}
-      <MenuContent align="end">
+      <MenuContent align="end" {...(holdBelow && { collisionAvoidance: HOLD_BELOW })}>
         {sortable && (
           <>
             <MenuRadioGroup

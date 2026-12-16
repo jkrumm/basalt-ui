@@ -15,12 +15,12 @@ import type { ReactElement } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
 import { commitsDraft } from '../../core/commit-key'
+import { HOLD_BELOW, holdsBelow } from '../../core/popup-position'
 import { table } from '../../core/messages/table'
 import { Button } from '../../ui/button'
 import { Checkbox } from '../../ui/checkbox'
 import { Input } from '../../ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover'
-import type { PopoverContentProps } from '../../ui/popover'
 import { Sheet, SheetContent, SheetTrigger } from '../../ui/sheet'
 import type { DataTableInstance } from '../contract'
 import { useSearchDraft } from '../core/state'
@@ -67,21 +67,11 @@ function Search<T>({ model }: { model: TableModel<T> }): ReactElement {
   )
 }
 
-/** The room in px under Display's trigger that keeps its popup below: the popup scrolls inside it. */
-const DISPLAY_ROOM_BELOW = 192
-
-/** The popup holds its side and shrinks into the room under the trigger instead of flipping. */
-const HOLD_BELOW: NonNullable<PopoverContentProps['collisionAvoidance']> = {
-  side: 'none',
-  align: 'shift',
-  fallbackAxisSide: 'none',
-}
-
 /**
  * `Display`: which columns the table shows and in what order, written to the device lane
  * (`display.visibility`, `display.order`). The identity column is listed first, always shown and
  * never moved; the trigger names how many columns are hidden. The popup opens below the trigger
- * and scrolls inside the room there; it flips above only when less than `DISPLAY_ROOM_BELOW` is left.
+ * and scrolls inside the room there; it flips above only when almost none is left (`holdsBelow`).
  */
 function Display<T>({ model }: { model: TableModel<T> }): ReactElement {
   const t = useMessages(table, common)
@@ -102,9 +92,7 @@ function Display<T>({ model }: { model: TableModel<T> }): ReactElement {
   return (
     <Popover
       onOpenChange={(open) => {
-        const box = trigger.current?.getBoundingClientRect()
-        if (open && box !== undefined)
-          setHoldBelow(window.innerHeight - box.bottom >= DISPLAY_ROOM_BELOW)
+        if (open) setHoldBelow(holdsBelow(trigger.current))
       }}
     >
       <PopoverTrigger render={<Button ref={trigger} />}>
