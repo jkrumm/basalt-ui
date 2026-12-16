@@ -135,7 +135,10 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
             polarity: 'up-bad' as const,
             label: 'since start',
           },
-          period: dayFocus.readout(planGapText, (d) => f.date(d.at, 'short')),
+          period: dayFocus.readout(planGapText, (d) => {
+            const v = d.weight ?? d.mean
+            return `${f.date(d.at, 'short')}: ${v === null ? '-' : `${plain(f, v)} kg`}`
+          }),
         },
         footer: [
           { label: 'Weigh-ins', value: live ? `${cut.weighIns} of ${cut.days.length} days` : '-' },
@@ -158,7 +161,10 @@ export function ExprN16Scenario({ shotState, fixture }: ScenarioProps) {
                     label: 'vs prior',
                   },
                 }),
-            period: readingFocus.readout('latest', (r) => f.date(r.at, 'short')),
+            period: readingFocus.readout(
+              'latest',
+              (r) => `${f.date(r.at, 'short')}: ${signed(f, r.fatDelta)} kg fat`,
+            ),
           },
           footer: [
             { label: 'Readings', value: live ? `${cut.readings.length}` : '-' },

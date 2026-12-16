@@ -74,7 +74,7 @@ export function ExprN21Scenario({ shotState, fixture }: ScenarioProps): ReactEle
     period:
       rest.period === undefined
         ? undefined
-        : focus.readout(rest.period, (o) => `${day(o.start)}: ${o.what}`),
+        : focus.readout(rest.period, (o) => `${day(o.start)}: ${o.what}, ${o.minutes} min`),
   }
   const first = outages[0]?.start.getTime() ?? 0
   const last = outages[outages.length - 1]?.start.getTime() ?? 0
