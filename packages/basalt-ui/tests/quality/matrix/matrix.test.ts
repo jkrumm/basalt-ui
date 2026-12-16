@@ -28,6 +28,7 @@ import { classify, KNOWN, KNOWN_CHIPS } from './known'
 import type { KnownFinding } from './known'
 import { bootMatrix } from './harness'
 import { hoverFindings, KNOWN_SHIFTS, REBUILT_PAGES, TRIAL_PAGES } from './hover-shift'
+import { KNOWN_STEADY, steadyFindings } from './steady'
 import { EXPRESSION_INDEX, appOf, parseRoutes, routePaths, scenarioPaths } from './routes'
 import { inShard, parseShard, shardLine } from './shard'
 import { retryOnStall, stalled } from './stall'
@@ -88,6 +89,8 @@ function cells(): Cell[] {
 const used = new Set<KnownFinding>()
 /** The cycle-waived routes (`KNOWN_CHIPS`) whose sweep still drew a chip over a tick. */
 const usedChips = new Set<string>()
+/** The `KNOWN_STEADY` entries whose page is still unsteady. */
+const usedSteady = new Set<string>()
 
 afterAll(async () => {
   await harness?.close()
@@ -246,6 +249,15 @@ describe.skipIf(harness === null)('hover changes the readout, never the chart or
             moved,
             `fixed? remove KNOWN_SHIFTS "${cell.route} ${cell.width}": ${known}`,
           ).not.toBe('')
+        const key = `${cell.route} ${cell.width}`
+        const steady = (await steadyFindings(page)).map((f) => `${f.kind}: ${f.text}`).join('\n')
+        const knownSteady = KNOWN_STEADY[key]
+        if (knownSteady === undefined) expect(steady).toBe('')
+        // A known finding that is gone is fixed: its entry goes.
+        else {
+          expect(steady, `fixed? remove KNOWN_STEADY "${key}": ${knownSteady}`).not.toBe('')
+          usedSteady.add(key)
+        }
       } finally {
         await page.context().close()
       }
@@ -266,5 +278,9 @@ describe.skipIf(harness === null || mode !== 'full' || shard !== null)('known fi
 
   test('every chip waiver still matches a chip over a tick', () => {
     expect(KNOWN_CHIPS.filter((route) => !usedChips.has(route))).toEqual([])
+  })
+
+  test('every steady entry still matches an unsteady page', () => {
+    expect(Object.keys(KNOWN_STEADY).filter((key) => !usedSteady.has(key))).toEqual([])
   })
 })
