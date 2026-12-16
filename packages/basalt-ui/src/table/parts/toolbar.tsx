@@ -90,6 +90,13 @@ function Display<T>({ model }: { model: TableModel<T> }): ReactElement {
   const headerOf = (id: string): string => model.specs.find((spec) => spec.id === id)?.header ?? id
   const identity = model.specs.find((_, index) => model.plan.columns[index]?.identity === true)
   const hidden = model.movable.filter((id) => visibility[id] === false).length
+  // A priority 3 column is drawn only from `fullAt` up (the grid never hides one): say so beside it.
+  const { fullAt } = model.plan
+  const reach = (id: string): string | undefined => {
+    const planned = model.plan.columns[model.specs.findIndex((spec) => spec.id === id)]
+    if (model.variant === 'grid' || planned?.priority !== 3) return undefined
+    return fullAt === null ? t('table.displayNever') : t('table.displayFrom', fullAt)
+  }
   const trigger = useRef<HTMLButtonElement>(null)
   const [holdBelow, setHoldBelow] = useState(true)
   return (
@@ -137,6 +144,12 @@ function Display<T>({ model }: { model: TableModel<T> }): ReactElement {
                   }
                 />
                 <span className="min-w-0 flex-1 truncate">{headerOf(id)}</span>
+                <span
+                  data-slot="table-display-reach"
+                  className="shrink-0 text-xs text-muted-foreground"
+                >
+                  {reach(id)}
+                </span>
               </>
             )}
           />

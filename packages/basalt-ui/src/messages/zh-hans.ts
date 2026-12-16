@@ -411,6 +411,8 @@ export const zhHans: BasaltMessages = {
   'table.optionsOf': (_f, header) => `“${header}”的值`,
   'table.searchIn': (_f, label) => `搜索“${label}”`,
   'table.displayHidden': (f, hidden) => `显示设置，已隐藏 ${f.number(hidden)} 项`,
+  'table.displayFrom': (f, px) => `宽度达到 ${f.number(px)} px 时显示`,
+  'table.displayNever': '任何宽度都不显示',
   'table.panelHidden': (f, count) => `已隐藏 ${f.number(count)} 项`,
   'table.panelActive': (f, count) => `已应用 ${f.number(count)} 个`,
   'table.orderMoved': (f, label, at, of) =>

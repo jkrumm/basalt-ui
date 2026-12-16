@@ -422,6 +422,8 @@ export const es: BasaltMessages = {
   'table.optionsOf': (_f, header) => `Valores de ${header}`,
   'table.searchIn': (_f, label) => `Buscar ${label}`,
   'table.displayHidden': (f, hidden) => `Visualización (columnas ocultas: ${f.number(hidden)})`,
+  'table.displayFrom': (f, px) => `Visible desde ${f.number(px)} px`,
+  'table.displayNever': 'No visible en ningún ancho',
   'table.panelHidden': (f, count) => `Ocultas: ${f.number(count)}`,
   'table.panelActive': (f, count) => `Activos: ${f.number(count)}`,
   'table.orderMoved': (f, label, at, of) =>

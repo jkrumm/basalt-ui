@@ -438,6 +438,8 @@ export const fr: BasaltMessages = {
   'table.optionsOf': (_f, header) => `${header}\u00a0: valeurs`,
   'table.searchIn': (_f, label) => `Rechercher\u00a0: ${label}`,
   'table.displayHidden': (f, hidden) => `Affichage, ${counted(f, hidden, 'masquée', 'masquées')}`,
+  'table.displayFrom': (f, px) => `Visible à partir de ${f.number(px)} px`,
+  'table.displayNever': 'Jamais visible',
   'table.panelHidden': (f, count) => counted(f, count, 'masquée', 'masquées'),
   'table.panelActive': (f, count) => counted(f, count, 'actif', 'actifs'),
   'table.orderMoved': (f, label, at, of) =>
