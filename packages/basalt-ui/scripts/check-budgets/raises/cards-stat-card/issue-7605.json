@@ -1,5 +1,5 @@
 {
-  "by": 243,
-  "consumer": "owner 2026-12-16: a hero stat card stacked small text under the big figure (Issue 7605); a one-line sub now joins the figure row or the delta's line, with its wrap classes and per-width height reservation (23931 B gz measured)",
+  "by": 269,
+  "consumer": "owner 2026-12-16: a hero stat card stacked small text under the big figure (Issue 7605); a one-line sub now joins the figure row or the delta's line, with its wrap classes and per-width height reservation (23957 B gz measured)",
   "repo": "basalt-ui"
 }
