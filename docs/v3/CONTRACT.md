@@ -82,6 +82,7 @@ One import path per symbol; `basalt-ui/core/rich-tooltip` is the one ejected `to
 | `basalt-ui/static.css` | non-js-asset | `tailwindcss` |
 | `basalt-ui/astro/BasaltFonts.astro` | non-js-asset | none |
 | `basalt-ui/astro/SiteHead.astro` | non-js-asset | none |
+| `basalt-ui/astro/SiteSearch.astro` | non-js-asset | none |
 | `basalt-ui/astro/mdx/Chart.astro` | non-js-asset | none |
 | `basalt-ui/astro/mdx/DataTable.astro` | non-js-asset | none |
 | `basalt-ui/fonts.css` | non-js-asset | none |
