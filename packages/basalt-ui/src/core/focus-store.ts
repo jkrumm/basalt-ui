@@ -88,12 +88,13 @@ export type FocusStore = {
   readonly dispose: () => void
   readonly set: (next: number | null) => void
   readonly point: (next: number) => void
-  readonly hold: (indexes: readonly number[]) => void
+  /** Several items at once; `by` names a row's pointer or key, none a page's own call. */
+  readonly hold: (indexes: readonly number[], by?: 'pointer' | 'key') => void
   readonly pin: (next: number | null) => void
   readonly click: (index: number, event: FocusClick | undefined) => void
   readonly setSeries: (key: string | null) => void
-  /** What a chart host reports: a clear does not undo a row the pointer entered. */
-  readonly fromChart: (next: number | null) => void
+  /** What a chart host reports: a clear does not undo a row the pointer entered. Only `byKey` scrolls. */
+  readonly fromChart: (next: number | null, byKey?: boolean) => void
   readonly step: (key: string) => number | null | undefined
   /** Clears after the grace, unless something sets the focus first (`core/focus-release`). */
   readonly release: (clear: () => void) => void
@@ -390,6 +391,8 @@ export function createFocusStore(
     for (const row of groups) if (row.name === name) return row.element
     return undefined
   }
+  // Only a deliberate move scrolls: a key step, a key on a row, a pin's click. A pointer resting on a
+  // chart or a row highlights and moves nothing (the steady guard).
   // Every mark is drawn already, and focus changes no layout, so the step scrolls before it sets.
   // The focused marks come into view first, wherever they scroll. The joined row follows only inside the
   // scroll region it has to itself: when the chart and the row share a region (the page), scrolling it to
@@ -419,26 +422,31 @@ export function createFocusStore(
   }
 
   // ---- Actions ----
-  // `reveal`: the focus came from outside the rows (the chart's pointer, a host's keys), so the
-  // row it names comes into view in the scroll region it sits in. A row the pointer entered is
-  // already under it, and a repeat of the held index never scrolls a list the viewer moved.
+  // `scroll`: the focus came from a key or a host's own call, so the row it names comes into view in
+  // the scroll region it sits in. A pointer's focus never scrolls, and a pointer's repeat of the
+  // held index moves nothing; a key onto the held index still brings its row into view.
   const apply = (next: number | null, scroll: boolean): void => {
     if (next === null || next < 0 || next >= items.length) return setHeld(null)
     const was = state.held
     const from = was === null || was.index >= items.length ? null : was.index
     // The same index keeps the same state: an engine host reports its focus on every render.
-    if (from === next && was?.span === undefined) return
+    if (from === next && was?.span === undefined) {
+      // A key onto the item a pointer already holds still brings its row into view.
+      if (scroll) revealInRegion(next)
+      return
+    }
     if (scroll && next !== read().index) revealInRegion(next)
     setHeld({ index: next, entered: from === null || groupAt(from) !== groupAt(next) })
   }
   const isPinned = (): boolean => read().pinned !== null
   // While a record is pinned, pointers, keys, blurs and leaves move nothing.
-  const set = (next: number | null): void => {
+  const move = (next: number | null, scroll: boolean): void => {
     cancel()
     if (isPinned()) return
     pointed = null
-    apply(next, true)
+    apply(next, scroll)
   }
+  const set = (next: number | null): void => move(next, true)
   const point = (next: number): void => {
     cancel()
     if (isPinned()) return
@@ -446,7 +454,9 @@ export function createFocusStore(
     apply(next, false)
   }
   // Several items at once, as a pointer holds them: the first leads, and a chart's clear keeps them.
-  const hold = (indexes: readonly number[]): void => {
+  // `by`: a row's pointer never scrolls, a row's key reveals whatever it holds, and a page's own call
+  // (the handle's `hold`) reveals a run.
+  const hold = (indexes: readonly number[], by?: 'pointer' | 'key'): void => {
     cancel()
     if (isPinned()) return
     const valid = [...new Set(indexes)]
@@ -454,12 +464,16 @@ export function createFocusStore(
       .toSorted((a, b) => a - b)
     const first = valid[0]
     if (first === undefined) return set(null)
-    if (valid.length === 1) return point(first)
+    if (valid.length === 1) {
+      // `point` either way: a key's row holds against a chart's clear as a pointer's does.
+      if (by === 'key' && first !== read().index) revealInRegion(first)
+      return point(first)
+    }
     const was = state.held
     pointed = first
     // A run reveals its rows together where they fit (its first row alone where they do not), before the hold; a run already held does not move.
     if (sameRun(was?.span, valid)) return
-    revealInRegion(...valid)
+    if (by !== 'pointer') revealInRegion(...valid)
     const from = was === null || was.index >= items.length ? null : was.index
     setHeld({
       index: first,
@@ -493,12 +507,12 @@ export function createFocusStore(
     cancel()
     if (key !== state.series) update({ ...state, series: key })
   }
-  const fromChart = (next: number | null): void => {
+  const fromChart = (next: number | null, byKey = false): void => {
     if (next === null && pointed !== null) return
     // An engine echoes its focused datum back on every definition it rebuilds: an echo of the focus
     // shown sets nothing. The span's own first item keeps the span.
     if (next !== null && next === read().index && state.held?.span !== undefined) return
-    set(next)
+    move(next, byKey)
   }
   const step = (key: string): number | null | undefined => {
     const { index, pinned } = read()

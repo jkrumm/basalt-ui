@@ -72,7 +72,7 @@ export function itemsRows<T, I>(link: ItemsLink<T, I>, rows: readonly T[]): Rows
     // `hold` of no index clears, so stepping onto a row that holds nothing clears the focus too.
     enter: (i) => {
       const row = rows[i]
-      store.hold(row === undefined ? [] : heldBy(link, row))
+      store.hold(row === undefined ? [] : heldBy(link, row), 'key')
     },
     clear: () => store.set(null),
     release: store.release,

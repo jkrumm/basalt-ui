@@ -105,7 +105,7 @@ export function useRowLink<T, I>(
   return {
     item: (_, row) => heldItem(focus, row as T),
     // `hold` of no index clears, so stepping onto a row that holds nothing clears the focus too.
-    enter: (_, row) => store.hold(heldBy(focus, row as T)),
+    enter: (_, row) => store.hold(heldBy(focus, row as T), 'key'),
     clear: () => store.set(null),
     release: store.release,
   }

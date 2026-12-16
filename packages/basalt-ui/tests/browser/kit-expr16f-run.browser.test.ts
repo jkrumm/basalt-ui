@@ -1,8 +1,8 @@
 /**
- * Expression cycle 16, a held run in a fill table (`v3-expr-16-kit-fixes` 10d, n61): a pointer on a list row
- * that holds a run of Issues brings the run into the table's own scroll region where it fits. The
- * list row the pointer stands on is registered under every index of the run, and it sits in no scroll
- * region: that used to end the reveal before the table was reached. Fixture:
+ * A held run in a fill table (n61): a pointer on a list row that holds a run of Issues marks the run in
+ * the table and scrolls nothing (Issue 7683); the row's key focus brings the run into the table's own
+ * scroll region where it fits. The list row is registered under every index of the run, and it sits in no
+ * scroll region: that used to end the reveal before the table was reached. Fixture:
  * `../layout/fixture/kit-expr16f-run-fixture.tsx`.
  */
 import { describe, expect, test } from 'vitest'
@@ -37,8 +37,8 @@ const runInside = (page: LayoutPage): Promise<{ inside: boolean; scrolled: numbe
     }
   })
 
-describe('a pointer on a list row that holds a run reveals the run in the table', () => {
-  test('the Checking run comes into the table whole', async () => {
+describe('a list row that holds a run, and the table beside it', () => {
+  test('a pointer marks the run and leaves the table where it is', async () => {
     const page = await open()
     const before = await runInside(page)
     expect(before.inside).toBe(false)
@@ -54,7 +54,11 @@ describe('a pointer on a list row that holds a run reveals the run in the table'
     await page.raw.waitForTimeout(400)
     await page.settle()
     const after = await runInside(page)
-    expect(after.scrolled).toBeGreaterThan(0)
-    expect(after.inside).toBe(true)
+    expect(after.scrolled).toBe(before.scrolled)
+    expect(
+      await page.raw.evaluate(
+        () => document.querySelectorAll('[data-testid="k16f-table"] tbody tr[data-focused]').length,
+      ),
+    ).toBeGreaterThan(0)
   })
 })

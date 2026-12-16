@@ -569,6 +569,8 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
   // The engine reports its tile again after every rebuild; only a move may take the focus, or an
   // arrowed tile would take it back from a list row the pointer is on.
   const reported = useRef<string | null>(null)
+  // The engine's own keys report as its pointer does: a key brings the joined row into view.
+  const keyed = useRef(false)
   const onFocusDatum = useCallback(
     (node: unknown): void => {
       const row = (node as Node<D> | null)?.data
@@ -578,7 +580,7 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
       if (key === reported.current) return
       reported.current = key
       if (focus === undefined) setOwn(key)
-      else engineFocusHandler(focus)?.(datum)
+      else engineFocusHandler(focus, () => keyed.current)?.(datum)
     },
     [focus],
   )
@@ -616,6 +618,10 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
           role="presentation"
           ref={setBox}
           onKeyDown={onKeyDown}
+          onKeyDownCapture={() => (keyed.current = true)}
+          // Tab enters the chart with no key press inside it.
+          onFocusCapture={() => (keyed.current = true)}
+          onPointerMoveCapture={() => (keyed.current = false)}
           style={height === 'fill' ? fillStyle : undefined}
         >
           <ChartEngine

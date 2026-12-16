@@ -1,7 +1,7 @@
 /**
  * Expression cycle 17, a DataPanel's rows body (`v3-expr-17-kit-fixes` 1 and 7, n82 and n86): the panel
- * measures the whole rows it holds, and a focus that scrolls its table to a late row (a pointer on the
- * last bar of the chart beside it) does not change that measure, so the panel keeps its height and
+ * measures the whole rows it holds, and a focus that scrolls its table to a late row (the End key on
+ * the chart beside it) does not change that measure, so the panel keeps its height and
  * everything under or beside it stays put; the last row it shows is whole. Fixture:
  * `../layout/fixture/kit-expr17-panel-fixture.tsx`.
  */
@@ -47,15 +47,9 @@ const read = (page: LayoutPage): Promise<Read> =>
     }
   })
 
-async function pointOnLastBar(page: LayoutPage): Promise<void> {
-  const box = await page.raw.evaluate(() => {
-    const r = document
-      .querySelector('[data-testid="k17-chart"] [data-basalt-chart]')!
-      .getBoundingClientRect()
-    return { x: r.x, y: r.y, width: r.width, height: r.height }
-  })
-  await page.raw.mouse.move(box.x + box.width * 0.97, box.y + box.height / 2)
-  await page.raw.waitForTimeout(500)
+async function keyToLastBar(page: LayoutPage): Promise<void> {
+  await page.raw.locator('[data-testid="k17-chart"] [data-chart-focus]').focus()
+  await page.raw.keyboard.press('End')
   await page.settle()
 }
 
@@ -64,7 +58,7 @@ describe('a DataPanel keeps its height when a focus scrolls its table', () => {
     test(`${viewport.name}: the panel is the same height with the last row focused`, async () => {
       const page = await open(viewport)
       const rest = await read(page)
-      await pointOnLastBar(page)
+      await keyToLastBar(page)
       const after = await read(page)
       expect(after.scroll, 'the focus scrolled the table').toBeGreaterThan(0)
       expect(after.card).toBeCloseTo(rest.card, 1)

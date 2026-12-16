@@ -2,7 +2,8 @@
  * Expression cycle 11 (`v3-expr-11-kit-fixes` 2): a chart's focus brings the joined table row into view
  * inside the table's own scroll region, and nothing else scrolls. Two lists: one row per item (`focus`),
  * and rows that each hold a run of items (`{ focus, holds }`), where the row must show for every item it holds.
- * Reuses the `lists-focus-reveal` fixture; the buttons call `focus.set`, the path a chart's pointer takes.
+ * Reuses the `lists-focus-reveal` fixture; the buttons call `focus.set`, the path a key takes. A chart's
+ * pointer (Issue 7683) highlights the row and scrolls nothing.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
@@ -133,6 +134,37 @@ layout('a chart focus scrolls the joined row into its own region', () => {
     await page.raw.click('[data-testid="fr-a-11"]')
     await page.settle()
     expect(visible(await reading(page, 'fr-single', 11))).toBe(true)
+  })
+
+  test("a chart's pointer marks the row and scrolls nothing", async () => {
+    const page = await open()
+    const before = await reading(page, 'fr-single', 11)
+    await page.raw.hover('[data-testid="fr-point-11"]')
+    await page.raw.waitForSelector('[data-testid="fr-single"] tbody tr:nth-child(12)[data-focused]')
+    await page.settle()
+    expect(await reading(page, 'fr-single', 11)).toEqual(before)
+  })
+
+  test('a key onto the item a pointer already holds brings its row into view', async () => {
+    const page = await open()
+    await page.raw.hover('[data-testid="fr-point-11"]')
+    await page.raw.waitForSelector('[data-testid="fr-single"] tbody tr:nth-child(12)[data-focused]')
+    expect(visible(await reading(page, 'fr-single', 11))).toBe(false)
+    await page.raw.click('[data-testid="fr-a-11"]')
+    await page.settle()
+    expect(visible(await reading(page, 'fr-single', 11))).toBe(true)
+  })
+
+  test("a row's key focus brings the run it holds into view beside it", async () => {
+    const page = await open()
+    const top = () =>
+      page.raw.evaluate(
+        () => (document.querySelector('[data-testid="fr-marked"]') as HTMLElement).scrollTop,
+      )
+    expect(await top()).toBe(0)
+    await page.raw.locator('[data-testid="fr-runs"] tbody tr').nth(5).focus()
+    await page.settle()
+    expect(await top()).toBeGreaterThan(0)
   })
 
   test('the page does not scroll for a row inside its region', async () => {
