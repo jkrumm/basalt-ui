@@ -30,6 +30,9 @@ export {
   seriesTokens,
   BASALT,
   type ColorPair,
+  type RampEntry,
+  type SeriesEntry,
   type SeriesGroup,
+  type SeriesInput,
   type SeriesMap,
 } from './core'
