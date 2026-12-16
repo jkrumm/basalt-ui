@@ -5,6 +5,8 @@ seat:
   moveUp: true
 repo: basalt-ui
 prio: 60
+issue: 7604
+outcome: done
 facts:
   why: |-
     Round 3 report R4 (2026-12-15): a light that follows the pointer, not a looping beam; a site needs a script for it. memo-parts row 1: today `border-beam-hover` (packages/basalt-ui/src/css/static.css:1176) turns on hover but does not follow, and the FPP landing carries its own copy in page CSS (free-planning-poker apps/site/src/components/landing-hand/hand.module.css:256-303, .tile, .tile::before and ::after, written by a spotlight island).
