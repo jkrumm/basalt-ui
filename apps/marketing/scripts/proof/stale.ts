@@ -17,8 +17,9 @@ export const REPOS: Partial<Record<SourceName, string>> = {
 };
 
 /**
- * What a source is built from, so a retake clears the warning: the room from a worktree of origin/master, the console and
- * the obsidian reader from their checkout's HEAD: an uncommitted edit under a watched path is not seen.
+ * What a picture's recorded commit is compared with, so a retake clears the warning: the room is built from a worktree of
+ * origin/master; the console and the obsidian reader are built from their working tree and recorded at HEAD, so an
+ * uncommitted edit under a watched path is seen by neither the comparison nor the warning.
  */
 const BUILT_FROM: Partial<Record<SourceName, string>> = {
   "fpp-room": "origin/master",
