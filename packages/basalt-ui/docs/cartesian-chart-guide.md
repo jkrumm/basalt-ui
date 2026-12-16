@@ -16,7 +16,7 @@ the example are in `cartesian-chart.md`.
 
 ## Series
 
-Every series carries `key`, `label`, `color: { light, dark }` and `y: (d) => number | null` (`null` is
+Every series carries `key`, `label` and `y: (d) => number | null`, and a `color: { light, dark }` where a reader must tell it from another (left out, a lone series is neutral ink and several take the categorical steps) (`null` is
 an absence: a gap, no tooltip row); a `band` carries `low` and `high` in its place. Shared: `format`, `axis`, `note`,
 `role`, `legend: false`, `tooltip: false`, `failed`, `getMarker`. `getMarker` puts a dot on each datum it returns a
 marker for (`() => ({})` marks every point of a line): `tone` paints it in a status, `r` sizes it, `ring: false` drops
