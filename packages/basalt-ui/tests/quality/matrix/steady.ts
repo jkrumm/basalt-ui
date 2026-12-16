@@ -24,7 +24,6 @@ export type SteadyFinding = { kind: 'hover' | 'open' | 'flicker'; text: string }
 const READOUT =
   '/scenarios/linked-windows: the chart readout line changes size on hover and shifts the card'
 const SCROLL = '/scenarios/expr-n33: resting on a chart or row scrolls the linked table'
-const TAGS = '/ref/parts: the table tags column collapses and expands on a loop'
 const UPWARD =
   '/scenarios/expr-n67: the Intensity and Recovery filter menus open upward with room below'
 
@@ -87,8 +86,6 @@ const UNSTEADY: readonly (readonly [readonly string[], string])[] = [
     ],
     SCROLL,
   ],
-  // Font metrics decide whether the tags fit loops: it does on macOS, not on the Linux runners.
-  [process.platform === 'darwin' ? ['/ref/parts 1800'] : [], TAGS],
 ]
 
 /**
