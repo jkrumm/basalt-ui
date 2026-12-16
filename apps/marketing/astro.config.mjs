@@ -47,7 +47,7 @@ export default defineConfig({
     // guide page.
     basaltAstro({
       speculation: "prefetch",
-      shareImages: true,
+      shareImages: { mark: "public/apple-touch-icon.png" },
       crawl: {
         disallow: [],
         llms: { title: "Basalt UI" },
