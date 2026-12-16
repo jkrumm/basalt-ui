@@ -1,0 +1,5 @@
+kind: Fixed
+body: installDomShims() now shims the Popover API (showPopover, hidePopover, togglePopover) under jsdom and happy-dom, so a hover that opens InfoHint no longer throws a TypeError in a consumer test.
+time: 2026-12-16T12:50:25.1416+01:00
+custom:
+    Issues: "7576"
