@@ -134,15 +134,13 @@ export function ExprN34Scenario({ shotState, fixture }: ScenarioProps) {
         figure={
           ready
             ? {
-                // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n34, kept as its builder left it: its figure follows focus, built before figure-readout
-                value: focus.readout(rest, (d) =>
-                  d.go ? `Go ${stamp(d.at)}` : `Hold ${stamp(d.at)}`,
-                ),
+                value: rest,
                 period: focus.readout(
                   first === undefined
                     ? undefined
                     : `${windows.length} ${windows.length === 1 ? 'window' : 'windows'}, ${windows.reduce((n, w) => n + w.hours, 0)} h`,
-                  (d) => `tide ${metres(d.tide)}, swell ${metres(d.swell)}, ${d.period} s`,
+                  (d) =>
+                    `${stamp(d.at)}: tide ${metres(d.tide)}, swell ${metres(d.swell)}, ${d.period} s`,
                 ),
                 periodMono: true,
                 status: focus.readout(undefined, (d) =>

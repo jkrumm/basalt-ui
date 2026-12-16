@@ -45,10 +45,10 @@ export function ExprN18Scenario({ shotState, fixture }: ScenarioProps): ReactEle
   const figure = lead
     ? {
         figure: {
-          value: focus.readout(lead.label, (r) => r.label),
+          value: lead.label,
           period: focus.readout(
             `${hours(lead.totalHours)} h of ${hours(total)} h`,
-            (r) => `${hours(r.totalHours)} h, ${share(r)} of wait hours`,
+            (r) => `${r.label}: ${hours(r.totalHours)} h, ${share(r)} of wait hours`,
           ),
         },
       }

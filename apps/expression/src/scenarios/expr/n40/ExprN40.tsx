@@ -212,6 +212,12 @@ function Board({ model, phase }: { model: Model; phase: Phase }) {
     ]
   }
 
+  const gainAt = (w: WeekPoint): Delta | undefined => {
+    const before = weeks[weeks.indexOf(w) - 4]
+    if (before === undefined) return undefined
+    const gain = w.counts[leader.list] - before.counts[leader.list]
+    return { value: signed(gain), label: 'in 4 weeks', polarity: gain > 0 ? 'up-bad' : 'neutral' }
+  }
   const growing = leader.gain > 0
   const growthNow: Delta = {
     value: signed(leader.gain),
@@ -283,7 +289,7 @@ function Board({ model, phase }: { model: Model; phase: Phase }) {
             // cycle-expression-10: the loading skeleton always draws a period row (18 px at 390), so every card fills its period slot at rest.
             period: focus.readout<string | undefined>(
               `of ${dated.length} with a date`,
-              (t) => t.title,
+              (t) => `${dueWord(t)}, ${t.list}: ${t.title}`,
             ),
           }}
           footer={[
@@ -370,10 +376,10 @@ function Board({ model, phase }: { model: Model; phase: Phase }) {
             value: String(leader.now),
             unit: `in ${leader.list}`,
             delta: growthNow,
-            period: weekFocus.readout<string | undefined>(
-              `by ${day(TODAY)}`,
-              (w) => `by ${day(w.at)}`,
-            ),
+            period: weekFocus.readout<string | undefined>(`by ${day(TODAY)}`, (w) => {
+              const gain = gainAt(w)
+              return `${w.counts[leader.list]} by ${day(w.at)}${gain === undefined ? '' : `, ${gain.value} in 4 weeks`}`
+            }),
           }}
           footer={[fact('Added in 4 weeks', addedLately), fact('Open now', summary.open)]}
           phase={phase}
@@ -409,7 +415,10 @@ function Board({ model, phase }: { model: Model; phase: Phase }) {
               label: 'vs the 15 days before',
               polarity: 'neutral',
             },
-            period: doneFocus.readout<string | undefined>('30-day average', (d) => d.label),
+            period: doneFocus.readout<string | undefined>(
+              '30-day average',
+              (d) => `${d.done} done ${d.label}, ${signed(d.done - PACE.perDay)} vs average`,
+            ),
           }}
           footer={[
             { label: 'Idle days', value: PACE.idleDays },

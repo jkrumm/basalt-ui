@@ -156,11 +156,11 @@ export function ExprN13Scenario({ shotState, fixture }: ScenarioProps) {
                 ? {}
                 : {
                     figure: {
-                      value:
-                        rows.length === 0
-                          ? null
-                          : focus.readout(signed(added), (r) => signed(r.change)),
-                      period: focus.readout('net, all charges', (r) => r.payee),
+                      value: rows.length === 0 ? null : signed(added),
+                      period: focus.readout(
+                        'net, all charges',
+                        (r) => `${signed(r.change)}, ${r.payee}`,
+                      ),
                     },
                   })}
               {...(showFacts ? { footer: chartFooter } : {})}

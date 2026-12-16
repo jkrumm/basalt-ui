@@ -88,9 +88,11 @@ export function ExprN10Scenario({ shotState, fixture }: ScenarioProps): ReactEle
       figure={
         shotState === undefined
           ? {
-              // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n10, kept as its builder left it: its figure follows focus, built before figure-readout
-              value: focus.readout(rest.value, (d) => `${kt(d.spread)} kt apart`),
-              period: focus.readout(rest.period, (d) => dayTime(d.t)),
+              value: rest.value,
+              period: focus.readout(
+                rest.period,
+                (d) => `${kt(d.spread)} kt apart, ${dayTime(d.t)}`,
+              ),
             }
           : { value: null }
       }
@@ -274,7 +276,7 @@ export function ExprN10Scenario({ shotState, fixture }: ScenarioProps): ReactEle
       <div className="grid gap-3 @wide:grid-cols-3">
         <div className="min-w-0 @wide:col-span-2">{chartCard}</div>
         <Card className="min-w-0 self-start" onPointerLeave={() => setModel(null)}>
-          <Table size="sm">
+          <Table size="sm" className="table-fixed">
             <TableHeader>
               <TableRow>
                 <TableHead>Model</TableHead>

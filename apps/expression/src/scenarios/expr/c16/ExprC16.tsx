@@ -157,13 +157,12 @@ export function ExprC16Scenario({ shotState, fixture }: ScenarioProps): ReactEle
         subtitle={`Needs vision and ${k(chatTokens(chat))} of context for ${chat.images} images`}
         phase={phase}
         figure={{
-          // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle c16, kept as its builder left it: its figure follows focus, built before figure-readout
-          value: focus.readout(picked?.name ?? '—', (m) => m.name),
+          value: picked?.name ?? '—',
           period: focus.readout(
             picked && saved !== null
               ? `${REASONS[picked.id] ?? ''}, saves ${usd(saved)} on this chat`
               : '—',
-            (m) => `${usd(chatCost(m, chat))} on this chat, ${m.speed} tok/s`,
+            (m) => `${m.name}: ${usd(chatCost(m, chat))} on this chat, ${m.speed} tok/s`,
           ),
         }}
         footer={[

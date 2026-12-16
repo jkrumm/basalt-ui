@@ -82,12 +82,11 @@ export function ExprN35Scenario({ shotState, fixture }: ScenarioProps) {
             phase={typeof phase === 'object' ? { ...phase, retry } : phase}
             empty={empty}
             figure={{
-              // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n35, kept as its builder left it: its figure follows focus, built before figure-readout
-              value: ready ? focus.readout(a.longest?.length ?? '0 min', (s) => s.length) : null,
+              value: ready ? (a.longest?.length ?? '0 min') : null,
               period: ready
                 ? focus.readout(
                     a.longest === null ? 'no free block' : `free ${a.longest.when}`,
-                    (s) => `${s.name}, ${s.when}`,
+                    (s) => `${s.length}: ${s.name}, ${s.when}`,
                   )
                 : undefined,
               periodMono: true,

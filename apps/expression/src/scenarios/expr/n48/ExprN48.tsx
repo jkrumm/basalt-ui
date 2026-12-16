@@ -120,6 +120,15 @@ function announce(f: Format, s: Span): string {
   return `${dayText(f, s.activity.day)}, ${detail(s.activity)}`
 }
 
+/** The hero while an item or a month is held: the session, or the month's hours. */
+function readout(f: Format, held: readonly Span[], s: Span): string {
+  if (held.length > 1) {
+    const acts = held.flatMap((h) => (h.activity === null ? [] : [h.activity]))
+    return `${f.number(Math.round(acts.reduce((sum, a) => sum + a.minutes, 0) / 6) / 10, { maximumFractionDigits: 1 })} h in ${monthName(f, s.month)}`
+  }
+  return s.activity === null ? `${s.breakDays} days off` : detail(s.activity)
+}
+
 function when(f: Format, held: readonly Span[], s: Span): string {
   if (held.length > 1) return `${held.filter((h) => h.activity !== null).length} sessions`
   return s.activity === null ? 'longest break' : dayText(f, s.activity.day)
@@ -190,7 +199,10 @@ export function ExprN48Scenario({ shotState, fixture }: ScenarioProps) {
     ? {
         value: `${winter.days} of ${WINTER_DAYS} days`,
         delta: restDelta,
-        period: focus.readout('trained Dec to Feb', (s) => when(f, held, s)),
+        period: focus.readout(
+          'trained Dec to Feb',
+          (s) => `${readout(f, held, s)}, ${when(f, held, s)}`,
+        ),
       }
     : { value: null }
   const all = new Set(acts.map((a) => a.day)).size

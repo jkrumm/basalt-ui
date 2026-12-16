@@ -119,15 +119,13 @@ export function ExprN45Scenario({ shotState, fixture }: ScenarioProps) {
           figure={
             ready
               ? {
-                  // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle n45, kept as its builder left it: its figure follows focus, built before figure-readout
-                  value: focus.readout(f.number(s.loops), (d) => f.number(d.restarts)),
-                  unit: focus.readout(
+                  value: f.number(s.loops),
+                  unit:
                     s.loops === 1 ? 'container in a restart loop' : 'containers in a restart loop',
-                    (d) => (d.restarts === 1 ? 'restart' : 'restarts'),
-                  ),
                   period: focus.readout(
                     `of ${f.number(s.rows.length)} containers on ${f.number(s.hosts)} hosts`,
-                    (d) => `in 7 days, on ${d.host}`,
+                    (d) =>
+                      `${f.number(d.restarts)} ${d.restarts === 1 ? 'restart' : 'restarts'} in 7 days, on ${d.host}`,
                   ),
                   status: focus.readout(restFlag, flagOf),
                 }
