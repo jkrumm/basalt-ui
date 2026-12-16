@@ -26,7 +26,7 @@ PageBar<K extends string = string, L extends string = string>({ title, identity,
   title?: string  // Breadcrumb leaf and `h1` in a shell; the visible `h1` without one
   identity?: PageIdentity  // A record page's identity: the band draws the title as a heading with its face, subtitle and tags (the title is then the visible `h1` in a shell too, and the breadcrumb leaf is kept)
   parent?: { label: string; href: LinkHref; }
-  controls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(): ReactNode; }
+  controls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(route?: { pathname: string; }): ReactNode; }
   tabs?: PageTabs<K>
   search?: PageSearch  // Before `controls`; below `@wide` it takes a line of its own
   layout?: PageLayout<L>  // After `refresh`, before `settings`; `undefined` draws none (`useTableViews().layout` with one layout)

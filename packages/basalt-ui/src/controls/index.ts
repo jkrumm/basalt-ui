@@ -68,6 +68,7 @@ export type { FilterSpec } from './contract'
 // v3 control-home: the home decides the presentation; `filterSlot` is the typed channel into it.
 export { ControlHome } from './control-home'
 export { filterSlot } from './filter-slot'
+export { globalControls } from './globals'
 export type { CustomControlHome } from './filter-slot'
 
 // A control kind an app declares once, drawn by every home from its binding (`spec(..., { as: kind })`).

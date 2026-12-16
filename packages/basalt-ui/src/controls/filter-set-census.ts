@@ -10,18 +10,17 @@ import type { FilterSpec } from './contract'
 // oxlint-disable-next-line typescript/no-explicit-any -- the concept's `FilterSpec<any>[]`: handles of different `T` share one list
 export type AnySpec = FilterSpec<any>
 
+/** One option of a catalogue: a disabled one carries the reason it names. */
+export type CatalogueOption = { value: unknown; label: string; disabled?: true; reason?: string }
+
 /**
  * The catalogue a spec offers: its own `options`, else the handle's, labelled at `locale` (default
  * `DEFAULT_LOCALE`; a menu that draws the labels passes the provider's).
  */
-export function catalogueOf(
-  spec: AnySpec,
-  locale?: string,
-): readonly { value: unknown; label: string }[] {
-  if (spec.options !== undefined)
-    return spec.options as readonly { value: unknown; label: string }[]
+export function catalogueOf(spec: AnySpec, locale?: string): readonly CatalogueOption[] {
+  if (spec.options !== undefined) return spec.options as readonly CatalogueOption[]
   return locale === undefined
-    ? ((spec.handle.options ?? []) as readonly { value: unknown; label: string }[])
+    ? ((spec.handle.options ?? []) as readonly CatalogueOption[])
     : handleOptions(spec.handle as AnySpec['handle'] & { label?: unknown }, locale)
 }
 

@@ -23,7 +23,7 @@ heading just below the page band instead of under it. Outside a `Page` the offse
 Section<K extends string = string>(props: SectionProps<K>): ReactElement
   title: string
   summary?: string  // One line beside the title, shown while collapsed too
-  controls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(): ReactNode; }
+  controls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(route?: { pathname: string; }): ReactNode; }
   tabs?: PageTabs<K>  // The section's view switch, beside the title
   headingLevel?: 2 | 3 | 4  // The heading element; default 2
   quiet?: boolean  // The quiet sub-heading, asked for apart from the level: small, muted, closer to its body, with a `summary` count in tabular figures; default headingLevel > 2

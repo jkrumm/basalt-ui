@@ -45,6 +45,7 @@ describe('counts under locale de', () => {
             brand={{ name: 'Argo' }}
             breadcrumb={null}
             globalControls={undefined}
+            pathname="/"
             globalActions={[
               {
                 kind: 'popover',

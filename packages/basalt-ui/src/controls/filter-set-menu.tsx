@@ -20,6 +20,7 @@ import { FoldedControls } from './control-home'
 import { ControlView } from './control-view'
 import { catalogueOf, withCurrentValue } from './filter-set-census'
 import type { AnySpec } from './filter-set-census'
+import { DisabledOptionsHint } from './renderers'
 
 /** From this many filters the page bar folds them into one trigger; fewer stay pills. */
 export const MENU_FROM = 3
@@ -50,20 +51,26 @@ function EnumChips({ spec }: { spec: AnySpec }): ReactElement {
   const id = useId()
   const locale = useLocale()
   const [value, set] = spec.handle.useValue()
+  const catalogue = catalogueOf(spec, locale)
   return (
     // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a group of toggle buttons, not a form fieldset
     <div role="group" aria-labelledby={id} data-slot="filter-chips" className="flex flex-col gap-2">
-      <SectionLabel id={id}>{spec.label}</SectionLabel>
+      <span className="flex items-center gap-1">
+        <SectionLabel id={id}>{spec.label}</SectionLabel>
+        <DisabledOptionsHint label={spec.label} options={catalogue} />
+      </span>
       <div className="flex flex-wrap gap-1.5">
-        {catalogueOf(spec, locale).map((option) => {
+        {catalogue.map((option) => {
           const on = option.value === value
           return (
             <button
               key={String(option.value)}
               type="button"
               aria-pressed={on}
+              disabled={option.disabled === true}
               className={cn(
                 CHIP,
+                'disabled:pointer-events-none disabled:opacity-50',
                 on
                   ? 'border-transparent bg-primary text-primary-foreground'
                   : 'border-border text-foreground hover:bg-accent',
@@ -86,9 +93,13 @@ function MultiChecks({ spec }: { spec: AnySpec }): ReactElement {
   const locale = useLocale()
   const [value, set] = spec.handle.useValue()
   const held = Array.isArray(value) ? (value as readonly unknown[]).map(String) : []
+  const catalogue = catalogueOf(spec, locale)
   return (
     <div data-slot="filter-checks" className="flex flex-col gap-1">
-      <SectionLabel id={id}>{spec.label}</SectionLabel>
+      <span className="flex items-center gap-1">
+        <SectionLabel id={id}>{spec.label}</SectionLabel>
+        <DisabledOptionsHint label={spec.label} options={catalogue} />
+      </span>
       <CheckboxGroup
         aria-labelledby={id}
         className="gap-0 pointer-coarse:gap-0"
@@ -99,12 +110,12 @@ function MultiChecks({ spec }: { spec: AnySpec }): ReactElement {
           else set(next)
         }}
       >
-        {catalogueOf(spec, locale).map((option) => (
+        {catalogue.map((option) => (
           <label
             key={String(option.value)}
             className="flex min-h-7 items-center gap-2 text-sm text-foreground pointer-coarse:min-h-11"
           >
-            <Checkbox value={String(option.value)} />
+            <Checkbox value={String(option.value)} disabled={option.disabled === true} />
             {option.label}
           </label>
         ))}

@@ -33,6 +33,7 @@ import { ControlPresentationContext, ControlView } from './control-view'
 import { useCensus } from './filter-set-census'
 import { PhoneSheet, SpecFilterSet } from './filter-set-spec'
 import { describeValue } from './renderers'
+import { visibleOn } from './spec'
 import type { ControlSize } from './renderers'
 
 /** The name an escape slot carries; `countEscapes` counts slots by it. */
@@ -241,7 +242,10 @@ export function filterSlot<
     kind: 'controls-slot',
     count: specs.length,
     handles: specs.map((s) => s.handle),
-    render: () => (specs.length === 0 ? null : <SlotView specs={specs} match={options.match} />),
+    render: (route) => {
+      const visible = visibleOn(specs, route)
+      return visible.length === 0 ? null : <SlotView specs={visible} match={options.match} />
+    },
   }
 }
 

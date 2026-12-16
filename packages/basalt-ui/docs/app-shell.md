@@ -48,7 +48,7 @@ AppShell<N extends DefinedNav>({ nav, brand, badges, blocks, globalControls, glo
   brand: ShellBrand
   badges?: NoInfer<Partial<Record<Extract<keyof NavIndex<N>, string>, NavBadge>>>
   columnFooter?: NoInfer<Partial<Record<NavColumnId<N>, ColumnFooter>>>  // The foot of each section column, keyed by the id of the item that opens it
-  globalControls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(): ReactNode; }
+  globalControls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(route?: { pathname: string; }): ReactNode; }  // `globalControls(specs)` from `basalt-ui/controls` keeps its `Filters (n)` sheet below md; `filterSlot(specs)` also fits but is hidden below md
   globalActions?: readonly GlobalAction[]
   settings?: SettingsConfig
   account?: Account

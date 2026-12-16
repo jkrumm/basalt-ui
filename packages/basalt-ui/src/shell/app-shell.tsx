@@ -355,6 +355,7 @@ export function AppShell<N extends DefinedNav>({
       brand={brand}
       breadcrumb={<Crumbs trail={crumbs} compact={sizeClass === 'compact'} />}
       globalControls={globalControls}
+      pathname={pathname}
       globalActions={globalActions}
       asideTrigger={aside}
       sizeClass={sizeClass}

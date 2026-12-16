@@ -29,7 +29,7 @@ export type MountOptions = {
   globals?: Mountable
   /** The page route's store. */
   store?: Mountable
-  /** The page, drawn at `/p`. */
+  /** The page, drawn at `/p` and at `/q`. */
   page: () => ReactElement
   /** The root layout around `<Outlet />`; the default is the outlet alone. */
   layout?: (outlet: ReactElement) => ReactElement
@@ -61,9 +61,18 @@ export async function mountApp(o: MountOptions): Promise<Mounted> {
     }),
     component: o.page,
   })
+  const other = createRoute({
+    getParentRoute: () => root as never,
+    path: '/q',
+    ...(o.store !== undefined && {
+      validateSearch: o.store.validateSearch as never,
+      search: { middlewares: o.store.middlewares as never },
+    }),
+    component: o.page,
+  })
   const history = createMemoryHistory({ initialEntries: [o.url] })
   const create = createRouter as unknown as (o: object) => TestRouter
-  const router = create({ routeTree: root.addChildren([page] as never), history })
+  const router = create({ routeTree: root.addChildren([page, other] as never), history })
   await router.load()
   const app = createElement(RouterProvider as unknown as (p: { router: TestRouter }) => null, {
     router,
