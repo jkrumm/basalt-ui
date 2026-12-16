@@ -73,8 +73,10 @@ export const rows: readonly RowDef[] = [
     id: 'charts-treemap-marginal',
     order: 27,
     label: 'charts Treemap marginal (gzip B over Sparkline + Lines + Bars)',
-    // Seeded by plan row v3-bu-treemap: TODO measured.
-    ceiling: 20000,
+    // Seeded by plan row v3-bu-treemap: 11296 B measured (+5%, rounded up to 0.5 KB): the engine's treemap
+    // mark with d3-hierarchy's stratify and squarify, the label width table (about 4.1 KB, shared with
+    // `chartLabels`) and the kind. Above the 4.0 KB kind cap, as IntervalTrack is.
+    ceiling: 12000,
     measure: () => marginal(TREEMAP),
   },
 ]
