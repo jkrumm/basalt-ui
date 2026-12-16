@@ -53,6 +53,7 @@ export async function bundleApp(entry: string): Promise<AppBundle> {
       write: false,
       minify: true,
       lib: { entry, formats: ['es'] },
+      rolldownOptions: { cwd: PKG_ROOT },
     },
   })
   const bundle = Array.isArray(result) ? result[0] : result
@@ -65,9 +66,10 @@ export async function bundleApp(entry: string): Promise<AppBundle> {
 }
 
 /**
- * Rolldown keeps `//#region <path>` comments through minification, and the path is relative to the
- * caller's cwd: the same build gzipped 16 B apart from two directories. They ship nowhere a consumer's
- * minifier keeps them, so they are not counted.
+ * Rolldown keeps `//#region <path>` comments through minification. They ship nowhere a consumer's
+ * minifier keeps them, so they are not counted. Their paths also feed the chunk hashes the imports
+ * name, which is why each build pins rolldown's `cwd`: from the caller's, one tree gzipped a few
+ * bytes apart between the repo root (CI) and the package (`make check-fast`).
  */
 const REGION_COMMENT = /^[ \t]*\/\/#(?:end)?region.*\n?/gm
 

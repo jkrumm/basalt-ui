@@ -60,7 +60,12 @@ export async function bundleSource(source: string): Promise<AppBundle> {
     root: PKG_ROOT,
     plugins: [entry],
     define: { 'process.env.NODE_ENV': '"production"' },
-    build: { write: false, minify: true, lib: { entry: VIRTUAL, formats: ['es'] } },
+    build: {
+      write: false,
+      minify: true,
+      lib: { entry: VIRTUAL, formats: ['es'] },
+      rolldownOptions: { cwd: PKG_ROOT },
+    },
   })
   const bundle = Array.isArray(result) ? result[0] : result
   if (bundle === undefined || !('output' in bundle)) {
