@@ -442,7 +442,7 @@ export function parseManifest(text: string): ManifestRead {
   const owners = declared.map(([root, of]) => [cleanRoot(root).replace(/^\.$/, ''), of] as const)
   const owner = (entry: string) =>
     owners.filter(([root]) => within(entry, root)).toSorted(([a], [b]) => b.length - a.length)[0]
-  if (!marketing.every((entry) => owner(entry)?.[1] === 'site')) {
+  if (!marketing.every((entry) => owner(cleanRoot(entry))?.[1] === 'site')) {
     return bad('`marketing` must lie inside a `site` root')
   }
 

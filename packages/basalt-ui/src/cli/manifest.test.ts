@@ -27,6 +27,11 @@ describe('marketing paths', () => {
     expect(parsed(text(paths)).marketing).toEqual(paths)
   })
 
+  it('owns a path written with a leading `./` as the one without it', () => {
+    const paths = ['./apps/site/src/landing']
+    expect(parsed(text(paths)).marketing).toEqual(paths)
+  })
+
   it.each([
     ['a glob', 'apps/site/src/**'],
     ['a path outside the install', '../x'],
