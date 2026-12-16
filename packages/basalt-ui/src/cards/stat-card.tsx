@@ -53,16 +53,16 @@ function AxisLabels({
 }
 
 /**
- * The inset is exactly as tall as its anatomy, so a loading, empty or error card is as tall as a
+ * The inset is at least as tall as its anatomy, so a loading, empty or error card is as tall as a
  * ready one and nothing leaves an empty band under the figure: figure row 36, sub rows of 20 (`subLines`,
  * one by default; hidden below `@narrow`, and their height with them), an 8 px gap and the chart box (`height`, 72 by default), plus the
  * inset's 24 px of padding. With no chart the phase arms are one row, so they fit a box one figure row tall.
  */
 const BODY_HEIGHT = {
-  plain: 'h-15',
-  sub: 'h-[calc(60px+var(--sub-h))] @max-narrow:h-15',
-  chart: 'h-[calc(var(--chart-h)+68px)]',
-  both: 'h-[calc(var(--chart-h)+68px+var(--sub-h))] @max-narrow:h-[calc(var(--chart-h)+68px)]',
+  plain: 'min-h-15',
+  sub: 'min-h-[calc(60px+var(--sub-h))] @max-narrow:min-h-15',
+  chart: 'min-h-[calc(var(--chart-h)+68px)]',
+  both: 'min-h-[calc(var(--chart-h)+68px+var(--sub-h))] @max-narrow:min-h-[calc(var(--chart-h)+68px)]',
 } as const
 
 const bodyHeight = (hasSub: boolean, hasChart: boolean): string =>
@@ -71,8 +71,8 @@ const bodyHeight = (hasSub: boolean, hasChart: boolean): string =>
 /**
  * The signature stat card: one shell holding a header and a footer of at most two facts, and an
  * inset one surface step down inside a 4 px gutter with the figure, its delta pill and verdict, a
- * sub line and a chart box, all on one left edge (`--basalt-card-edge`). The inset is as tall as the rows
- * the card declares, the same at every phase, and its loading skeleton draws those rows; `chart`
+ * sub line and a chart box, all on one left edge (`--basalt-card-edge`). The inset is at least as tall as the rows
+ * the card declares, the same at every phase unless the figure row wraps, and its loading skeleton draws those rows; `chart`
  * is called only in `ready` and `stale`, in a fixed box. A stale card says so at the end of the
  * figure row.
  * Context menu: a right click or a long press on a card with a `menu` or a target lists the `menu`,
@@ -211,7 +211,7 @@ export function StatCard(props: StatCardProps): ReactElement {
                 <>
                   <div
                     data-slot="stat-figure"
-                    className="flex h-9 min-w-0 shrink-0 items-center gap-2"
+                    className="flex min-h-9 min-w-0 shrink-0 flex-wrap items-center gap-2"
                   >
                     <span
                       data-basalt-figure=""

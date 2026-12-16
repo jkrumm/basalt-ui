@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
 import { StatCell } from '../../../src/cards/stat-cell'
 import { StatGroup } from '../../../src/cards/stat-group'
+import { StatCard } from '../../../src/cards/stat-card'
 
 const retry = (): void => undefined
 
@@ -63,6 +64,14 @@ function Fixture(): ReactElement {
             phase={{ tag: 'error', message: 'The log did not answer.', retry }}
           />
         </StatGroup>
+      </div>
+      <div data-testid="k16-statcard" className="w-[275px]">
+        <StatCard
+          title="Users"
+          value="1,049"
+          delta={{ value: '−13%', polarity: 'up-good', label: 'against last week' }}
+          phase="ready"
+        />
       </div>
       <div data-testid="k16-delta">
         <StatGroup variant="cards" label="Volume">

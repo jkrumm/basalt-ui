@@ -113,6 +113,35 @@ describe('a delta pill in a table cell', () => {
   })
 })
 
+describe('a StatCard delta chip at 275 px', () => {
+  test('prints its whole label beside a five-character figure', async () => {
+    const page = await open('text', PHONE, '[data-testid="k16-statcard"] [data-slot="delta-badge"]')
+    const label = await clips(
+      page,
+      '[data-testid="k16-statcard"] [data-slot="delta-badge"] span.truncate',
+    )
+    expect(label.map((c) => c.text)).toEqual(['against last week'])
+    expectWhole(label, 1)
+  })
+
+  test('a StatCard delta chip at 275 px stays inside its card', async () => {
+    const page = await open('text', PHONE, '[data-testid="k16-statcard"] [data-slot="delta-badge"]')
+    const m = await page.raw.evaluate(() => {
+      const scope = document.querySelector('[data-testid="k16-statcard"]')!
+      const chip = scope.querySelector('[data-slot="delta-badge"]')!.getBoundingClientRect()
+      const card = scope.querySelector('[data-slot="card"]')!.getBoundingClientRect()
+      return {
+        chipRight: chip.right,
+        chipBottom: chip.bottom,
+        cardRight: card.right,
+        cardBottom: card.bottom,
+      }
+    })
+    expect(m.chipRight).toBeLessThanOrEqual(m.cardRight)
+    expect(m.chipBottom).toBeLessThanOrEqual(m.cardBottom)
+  })
+})
+
 describe('a phone card', () => {
   test('draws its id on the title line in the mono face', async () => {
     const page = await open('phone', PHONE, '[data-testid="k16-phone"] tbody tr')
