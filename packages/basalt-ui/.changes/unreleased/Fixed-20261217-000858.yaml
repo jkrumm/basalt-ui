@@ -1,0 +1,5 @@
+kind: Fixed
+body: A liveQuery class annotated Freshness and shared between queries type-checks against typed queryOptions again.
+time: 2026-12-17T00:08:58.830685+01:00
+custom:
+    Issues: "7714"
