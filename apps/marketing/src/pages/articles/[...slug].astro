@@ -38,6 +38,8 @@ const components = {
 }
 const toc = headings.map((h) => ({ id: h.slug, label: h.text, level: h.depth }))
 const edited = entry.data.updated !== undefined
+// The cost piece measures islands, so it carries them and the search; every other article ships no module script.
+const search = entry.id === 'what-a-static-page-costs'
 ---
 
 <Layout
@@ -45,6 +47,7 @@ const edited = entry.data.updated !== undefined
   headline={entry.data.title}
   description={entry.data.description}
   type="article"
+  search={search}
   published={entry.data.date}
   modified={changed(entry)}
   authors={[AUTHOR]}

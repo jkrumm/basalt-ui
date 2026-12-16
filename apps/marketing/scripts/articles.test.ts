@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import proof from "../src/data/proof.json";
 import { CHART_ROWS, PART_ROWS, RUNTIME_BYTES, kb, parts } from "../src/lib/matrix";
 
 const root = join(import.meta.dir, "..", "..", "..");
@@ -77,4 +78,19 @@ test("the table words each part as the record does", () => {
   expect(row("app-shell")?.html).toBe("does not render on the server");
   expect(row("lines")?.html).toBe("differs from the client render");
   expect(PART_ROWS).toHaveLength(parts.length);
+});
+
+const ARTICLES = join(import.meta.dir, "..", "src/articles");
+
+test("every article has a proof picture as its cover and a one-line description", () => {
+  const names = readdirSync(ARTICLES).filter((name) => name.endsWith(".mdx"));
+  expect(names.length).toBeGreaterThan(0);
+  const ids = proof.pictures.map((picture) => picture.id);
+  for (const name of names) {
+    const front = /^---\n([\s\S]*?)\n---\n/.exec(readFileSync(join(ARTICLES, name), "utf8"))?.[1];
+    const data = Bun.YAML.parse(front ?? "") as { cover?: string; description?: string };
+    expect(ids, `${name}: cover`).toContain(data.cover ?? "");
+    expect(data.description?.length, `${name}: description`).toBeLessThanOrEqual(140);
+    expect(data.description, `${name}: description`).toBeTruthy();
+  }
 });

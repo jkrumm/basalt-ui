@@ -27,6 +27,8 @@ RUN cd apps/playground && NODE_ENV=production PLAYGROUND_BASE=/demo/ bun run bui
 
 # The articles read the Astro matrix's committed record (apps/marketing/src/lib/matrix.ts).
 COPY docs/v3/verdicts/astro-matrix.json ./docs/v3/verdicts/astro-matrix.json
+# One article quotes the scored landing round (apps/marketing/src/lib/landing-score.ts).
+COPY docs/landing/round-2.md ./docs/landing/round-2.md
 COPY apps/marketing ./apps/marketing
 RUN cd apps/marketing && bun run build
 

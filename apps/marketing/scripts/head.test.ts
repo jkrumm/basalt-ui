@@ -156,11 +156,14 @@ test.skipIf(unbuilt)("the search index holds every docs, guide and article page"
   ]);
 });
 
-// The guides whose bodies carry islands on purpose; every other content page has the search alone.
+// The guides whose bodies carry islands on purpose; every other content page has the search alone, except an
+// article with no island of its own, which ships no module script at all.
 const MDX_ISLANDS = [
   "guides/islands-in-mdx/index.html",
   "articles/what-a-static-page-costs/index.html",
 ];
+
+const SCRIPT_FREE_ARTICLE = /^articles\/(?!what-a-static-page-costs\/)[^/]+\/index\.html$/;
 
 test.skipIf(unbuilt)(
   "search is the one island of a docs, guide or article page, and only indexed sections carry it",
@@ -174,9 +177,11 @@ test.skipIf(unbuilt)(
       );
       // /docs/ is a redirect, no page of its own
       const content = /^(docs|guides|articles)\//.test(name) && name !== "docs/index.html";
-      const ok = !content
-        ? !islands.has("SiteSearch")
-        : islands.has("SiteSearch") && (MDX_ISLANDS.includes(name) || islands.size === 1);
+      const ok = SCRIPT_FREE_ARTICLE.test(name)
+        ? islands.size === 0
+        : !content
+          ? !islands.has("SiteSearch")
+          : islands.has("SiteSearch") && (MDX_ISLANDS.includes(name) || islands.size === 1);
       if (!ok) wrong.push(`${name}: ${[...islands].join(", ") || "no island"}`);
     }
     expect(wrong).toEqual([]);

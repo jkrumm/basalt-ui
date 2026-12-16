@@ -1,0 +1,98 @@
+---
+title: Why every AI-built dashboard looks the same
+description: An agent ships the common card grid until something refuses its draft. A prompt advises. A linter or a reviewer refuses.
+date: 2026-12-14
+featured: true
+cover: dashboard
+tags: [agents, design]
+---
+
+import { SiteTranscript, SiteWindow } from 'basalt-ui/static'
+import ProofShot from '../components/ProofShot.astro'
+import { LINT } from '../components/landing-b/data'
+import proof from '../data/proof.json'
+
+export const runs = [
+  {
+    label: 'First draft',
+    command: LINT.command.replace('./node_modules/.bin/', ''),
+    lines: LINT.shown.map(({ line, ...finding }) => ({ location: `:${line}`, ...finding })),
+    exit: { code: LINT.badExit, label: `Exit ${LINT.badExit}`, note: `${LINT.findings.length} findings` },
+  },
+  {
+    label: 'After the rewrite',
+    command: LINT.command.replace('./node_modules/.bin/', ''),
+    lines: LINT.fixedOutput,
+    exit: { code: LINT.fixedExit, label: `Exit ${LINT.fixedExit}` },
+  },
+]
+
+<Lead>An agent with nothing that refuses its first draft ships the most common card grid. Telling it to do better moves that less than you hope. Past a page or two, only a refusal moves it: a linter, a compiler or a reviewer that sends the work back.</Lead>
+
+## The common answer wins
+
+A model predicts the likely next thing. In a dashboard, the likely thing is a row of equal cards with one big number each. A [study of vibe coding](https://arxiv.org/abs/2603.13036) calls the drift homogenization: generators reproduce the dominant style of their training data.
+
+Libraries add to it. A component kit on its default settings gives every app the same radius, spacing and card. Nothing in that chain asks whether this data wants four equal tiles.
+
+The cost is real. Equal tiles give the number that decides something the same weight as the one nobody uses. The reader has to find the answer, which was the page's job.
+
+A page that answers a question looks different. Each figure has something to compare against, and one list names who is late.
+
+<Figure width="wide" caption="A company overview built from shipped parts: figures with a base, one chart, and lists that name who is late.">
+  <ProofShot id="overview" />
+</Figure>
+
+## A check is a loop
+
+You can write "avoid card grids" into a prompt. The agent reads it, agrees, and weighs it against everything else it knows. Nothing happens when it ignores you.
+
+A failing check is different. The agent cannot finish while it fails, so it has to change the code. Below is a revenue card with the habits of a first draft. It is a test fixture in the repository, not a captured agent run.
+
+<Figure width="wide" caption={`The real lint output on that card. ${LINT.shown.length} of its ${LINT.findings.length} findings are shown, and the rewrite passes.`}>
+  <SiteWindow title="~/app">
+    <SiteTranscript runs={runs} />
+  </SiteWindow>
+</Figure>
+
+Each finding names the value it caught and the fix. basalt-ui ships {proof.lintIds.length} lint rules of its own, on top of class rules for Tailwind. Spacing, colour and page structure stop being matters of opinion.
+
+The message matters as much as the refusal. "Bad spacing" leaves the agent guessing. A finding that names the token gets fixed without you.
+
+## A prompt has no memory
+
+Be fair to instruction. On a page or two, a design-system prompt does help. Nielsen Norman Group [found that a detailed prompt](https://www.nngroup.com/articles/vague-prototyping/) gave results close to a designer's, where a vague one was unpredictable. Name your tokens, type scale and parts, and one screen often comes out well.
+
+It stops helping as the app grows. The twentieth screen is written in a fresh session, and the prompt has no memory of the first nineteen. A rule file that nothing enforces grows longer while the drafts drift back.
+
+A check runs on every screen, the twentieth as hard as the first. It needs no memory and it does not get tired of repeating itself. That is the difference between advice and refusal.
+
+<Figure width="wide" caption="A dashboard from the same parts: one chart coloured by a score, then the returns table under it.">
+  <ProofShot id="dashboard" />
+</Figure>
+
+## Refuse the first draft
+
+A linter cannot say the dashboard answers the wrong question. Equal tiles can pass every rule. That judgement needs a reviewer that looks at the rendered page and did not build it. [Where a linter stops](/articles/can-a-linter-keep-agents-from-ugly-ui/) is its own article.
+
+So put something in the way of the first draft, then let the agent loop against it. Three things can refuse, and each catches what the one before cannot:
+
+- A compiler rejects a wrong shape. A sixth action in the page bar does not type-check.
+- A linter reads the source and names the fix.
+- A reviewer reads the rendered page.
+
+A compiler comes with TypeScript and a linter costs one command.
+
+<Figure width="wide" caption="A table built from typed columns: a column with a free cell renderer does not compile.">
+  <ProofShot id="table" />
+</Figure>
+
+Start in an existing React app:
+
+```bash
+bun add basalt-ui
+./node_modules/.bin/basalt-ui init --profile app
+./node_modules/.bin/basalt-ui lint
+```
+
+The lint run prints every finding with its fix. Hand that output to your agent.

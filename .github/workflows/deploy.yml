@@ -24,7 +24,12 @@ on:
   push:
     branches: [master]
     paths:
-      ['apps/marketing/**', 'docs/v3/verdicts/astro-matrix.json', '.github/workflows/deploy.yml']
+      [
+        'apps/marketing/**',
+        'docs/v3/verdicts/astro-matrix.json',
+        'docs/landing/round-2.md',
+        '.github/workflows/deploy.yml',
+      ]
   workflow_dispatch:
 
 permissions:
