@@ -118,7 +118,7 @@ type KanbanCardProps<C extends string> = {
 }
 
 // src/charts/contract.ts
-type SeriesBase<D> = { key: string; label: string; color: SeriesColor; failed?: boolean /* partial data: legend reads unavailable, nothing is drawn, phase stays ready */; axis?: 'left' | 'right'; note?: string; role?: 'series' | 'overlay' | 'reference'
+type SeriesBase<D> = { key: string; label: string; color?: SeriesColor /* a lone series without one is neutral ink */; failed?: boolean /* partial data: legend reads unavailable, nothing is drawn, phase stays ready */; axis?: 'left' | 'right'; note?: string; role?: 'series' | 'overlay' | 'reference'
   legend?: false; tooltip?: false; format?: (v: number, d: D) => string; getMarker?: (d: D) => Marker | null }
 type Y<D> = { y: (d: D) => number | null }
 type Series<D> = SeriesBase<D> & Y<D> & ({ mark: 'line'; curve?: CurveName; dash?: boolean; area?: 'fade'; weight?: 'quiet' | 'strong'; gaps?: 'connect'; parent?: string }
