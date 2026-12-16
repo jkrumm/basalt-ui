@@ -221,4 +221,12 @@ export const PARTS: readonly PartEntry[] = [
     interaction: 'enhance',
     why: 'the first window renders statically; JS windows the scroll',
   },
+  {
+    id: 'avatar',
+    family: 'ui',
+    module: 'ui/avatar',
+    covers: ['Avatar', 'AvatarStack'],
+    interaction: 'none',
+    why: 'initials or an image in a fixed box; the page passes the people',
+  },
 ]

@@ -6,7 +6,7 @@ Every basalt-ui part rendered by `apps/playground-astro` (Astro 7, @astrojs/reac
 
 ## Summary
 
-- **95 parts**, **80** static-clean: the HTML Astro writes with no directive matches the client:only render word for word and to within 4 pixels (a measured flake) at 1440 and 390 px, light and dark.
+- **97 parts**, **82** static-clean: the HTML Astro writes with no directive matches the client:only render word for word and to within 4 pixels (a measured flake) at 1440 and 390 px, light and dark.
 - **Zero JavaScript without an island:** a page without an island loads no script, checked on every run.
 - **The first React island** (React, react-dom and the Astro island runtime, before any basalt code) is budgeted at 72.3 kB of gzip JavaScript.
 - **Budgets** are gzip ceilings, set at the size measured then plus 1.0 kB. A run fails past one and never below one; a budget is raised on purpose, with its reason, and an improvement leaves the record as it is.
@@ -43,6 +43,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | scroll-area | ScrollArea | clean | client:visible | 77.6 kB | 6.3 kB | 47.3 kB | Static picture first, the island adds behaviour: native overflow scrolls; JS adds the keyboard tab stop when content overflows. client:visible, up to 6.3 kB further (client:idle above the fold). |
 | resizable | ResizablePanelGroup, ResizablePanel, ResizableHandle | clean | client:visible | 91.7 kB | 20.5 kB | 47.3 kB | Static picture first, the island adds behaviour: sizes render as static flex ratios; JS drags the divider. client:visible, up to 20.5 kB further (client:idle above the fold). |
 | virtual-list | VirtualList | clean | client:visible | 84.9 kB | 13.7 kB | 47.3 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 13.7 kB further (client:idle above the fold). |
+| avatar | Avatar, AvatarStack | clean | no directive | 82.3 kB | 11.0 kB | 47.9 kB | The static HTML is the whole part, 0 bytes of JavaScript: initials or an image in a fixed box; the page passes the people. |
 | stat-card | StatCard | clean | no directive | 113.2 kB | 42.0 kB | 49.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
 | stat-group | StatGroup, StatCell | clean | no directive | 117.3 kB | 46.1 kB | 49.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
 | bar-list | BarList | clean | no directive | 113.3 kB | 42.0 kB | 47.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
@@ -112,6 +113,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | field | Form, Field, FieldLabel, FieldDescription, FieldError, Fieldset, FieldsetLegend | clean | client:visible | 92.7 kB | 21.5 kB | 47.3 kB | Static picture first, the island adds behaviour: Base UI validates on blur and submit with JS; labels are static (FieldLabel, FieldDescription and FieldError render through Field). client:visible, up to 21.5 kB further (client:idle above the fold). |
 | form-layout | FormSection, FormRow, FormField, FormFooter | clean | client:visible | 116.4 kB | 45.2 kB | 47.3 kB | Static picture first, the island adds behaviour: the footer tracks dirty and submitting state with JS; the fields are static. client:visible, up to 45.2 kB further (client:idle above the fold). |
 | stepper | Stepper | clean | no directive | 80.7 kB | 9.5 kB | 47.3 kB | The static HTML is the whole part, 0 bytes of JavaScript: the static step list is the whole part; steps are buttons only with onStepChange. |
+| calendar | Calendar | clean | client:visible | 102.2 kB | 30.9 kB | 47.9 kB | Static picture first, the island adds behaviour: the month is static; moving the month and picking a day need JS. client:visible, up to 30.9 kB further (client:idle above the fold). |
 
 ## Several islands on one page
 
@@ -119,12 +121,12 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
-| ui | 26 | 0 | 144.0 kB | 265.5 kB | 265.5 kB | 265.5 kB |
+| ui | 27 | 0 | 144.0 kB | 265.5 kB | 265.5 kB | 265.5 kB |
 | cards | 9 | 0 | 148.3 kB | 171.2 kB | 171.1 kB | 171.1 kB |
 | table | 4 | 0 | 374.8 kB | 391.9 kB | 391.9 kB | 391.9 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
 | page | 19 | 0 | 223.5 kB | 315.0 kB | 314.9 kB | 416.8 kB |
-| forms | 19 | 0 | 188.5 kB | 260.6 kB | 260.5 kB | 260.5 kB |
+| forms | 20 | 0 | 188.5 kB | 262.0 kB | 261.9 kB | 261.9 kB |
 | charts | 8 | 0 | 236.9 kB | 257.6 kB | 257.6 kB | 257.6 kB |
 
 ## Charts: is the static picture correct?
@@ -243,7 +245,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family table: the Sparkline tooltip in the frame (Issue 7365)
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
 - family page: StatCard chart box takes an in-[...]:z-0 variant so a focused stretched link is not covered (Issue 7567); the family page JS grows 31 B gzip
-- family forms: Issue 6980: swatch-picker joins the Astro part table (forms, interaction required) so a site island may import it
+- family forms: record avatar and calendar so a site may import them
 - family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom; Issue 6980: the swatch-picker playground page regroups shared chunks that the charts family loads (about 57 B); Issue 7322: the card portal forwards a wheel turn from a pinned tooltip to the chart's scroller (about 1.1 kB over the previous budget)
 
 ## Findings
