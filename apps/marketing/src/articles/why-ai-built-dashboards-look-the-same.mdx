@@ -9,23 +9,14 @@ tags: [agents, design]
 
 import { SiteTranscript, SiteWindow } from 'basalt-ui/static'
 import ProofShot from '../components/ProofShot.astro'
-import { LINT } from '../components/landing-b/data'
+import { LINT, lintRuns } from '../components/landing-b/data'
 import proof from '../data/proof.json'
 
-export const runs = [
-  {
-    label: 'First draft',
-    command: LINT.command.replace('./node_modules/.bin/', ''),
-    lines: LINT.shown.map(({ line, ...finding }) => ({ location: `:${line}`, ...finding })),
-    exit: { code: LINT.badExit, label: `Exit ${LINT.badExit}`, note: `${LINT.findings.length} findings` },
-  },
-  {
-    label: 'After the rewrite',
-    command: LINT.command.replace('./node_modules/.bin/', ''),
-    lines: LINT.fixedOutput,
-    exit: { code: LINT.fixedExit, label: `Exit ${LINT.fixedExit}` },
-  },
-]
+export const runs = lintRuns({
+  labels: ['First draft', 'After the rewrite'],
+  exits: [`Exit ${LINT.badExit}`, `Exit ${LINT.fixedExit}`],
+  note: `${LINT.findings.length} findings`,
+})
 
 <Lead>An agent with nothing that refuses its first draft ships the most common card grid. Telling it to do better moves that less than you hope. Past a page or two, only a refusal moves it: a linter, a compiler or a reviewer that sends the work back.</Lead>
 

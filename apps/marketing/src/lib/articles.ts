@@ -2,7 +2,7 @@ import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import type { SitePost } from "basalt-ui/static";
 
-import proof from "../data/proof.json";
+import { proofFile, proofPicture } from "./proof-shot";
 import { readingMinutes } from "./site";
 
 export type Article = CollectionEntry<"articles">;
@@ -34,36 +34,15 @@ export async function loadArticles(): Promise<Article[]> {
 
 export const articleHref = (article: Article): string => `/articles/${article.id}/`;
 
-const files = import.meta.glob<string>("../assets/proof/*.{avif,webp}", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
-
 /**
  * The picture on an article's card: the desktop WebP, light and dark, of the proof capture its front matter names.
  * An id proof.json does not hold fails the build. The share image stays the generated /og card.
  */
 export function articleCover(article: Article): NonNullable<SitePost["image"]> {
-  const { cover } = article.data;
-  const picture = proof.pictures.find((candidate) => candidate.id === cover);
-  const shot = (scheme: "light" | "dark") => {
-    const file = picture?.files.find(
-      (candidate) =>
-        candidate.scheme === scheme &&
-        candidate.viewport === "desktop" &&
-        candidate.format === "webp",
-    );
-    const url = file === undefined ? undefined : files[`../assets/proof/${file.file}`];
-    if (file === undefined || url === undefined) {
-      throw new Error(
-        `articleCover: ${article.id}: proof.json has no ${scheme} desktop WebP "${cover}"`,
-      );
-    }
-    return { url, width: file.width, height: file.height };
-  };
-  const light = shot("light");
-  return { light: light.url, dark: shot("dark").url, width: light.width, height: light.height };
+  const picture = proofPicture(article.data.cover);
+  const light = proofFile(picture, "light", "desktop", "webp");
+  const dark = proofFile(picture, "dark", "desktop", "webp");
+  return { light: light.url, dark: dark.url, width: light.width, height: light.height };
 }
 
 export function articlePost(article: Article): SitePost {

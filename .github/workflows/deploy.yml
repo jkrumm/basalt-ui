@@ -9,7 +9,7 @@ name: Deploy
 # Deliberately decoupled from Make Release: gating this on a release would mean
 # the site never updates.
 #
-# Only a push that touches apps/marketing/** (or this workflow) deploys. The image also bakes
+# Only a push that touches apps/marketing/**, this workflow or a docs/ file the image reads (`paths` below) deploys. The image also bakes
 # apps/playground, packages/basalt-ui, the root package.json, bun.lock, tsconfig*.json and every
 # workspace package.json; .dockerignore bounds its build context. A push that touches only those
 # does not deploy: dispatch this workflow by hand (`gh workflow run deploy.yml`). AGENTS.md § Deploy
