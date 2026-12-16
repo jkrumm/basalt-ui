@@ -79,9 +79,9 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | page | Page, PageBar, PageSummary, Section, CardGrid | clean | client:visible | 220.7 kB | 149.5 kB | 47.8 kB | Static picture first, the island adds behaviour: action buttons need JS; the frame, title, summary and figures are the static picture. client:visible, up to 149.5 kB further (client:idle above the fold). |
 | empty-state | EmptyState | clean | no directive | 87.7 kB | 16.4 kB | 47.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: the cause line and the link action are drawn at rest; the filtered reset needs JS and is not shown. |
 | facts | Facts | clean | no directive | 77.2 kB | 6.0 kB | 47.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: a definition list is drawn at rest. |
-| inner-nav | InnerNav | fails | none works | 177.4 kB | 106.3 kB | 47.8 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| inner-nav | InnerNav | fails | none works | 178.5 kB | 107.4 kB | 47.8 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | page-aside | PageAside | clean | client:visible | 195.5 kB | 124.2 kB | 47.8 kB | Static picture first, the island adds behaviour: the docked panel is the picture; its open, close and sheet states need JS. client:visible, up to 124.2 kB further (client:idle above the fold). |
-| split-page | SplitPage | fails | none works | 193.3 kB | 122.2 kB | 47.8 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| split-page | SplitPage | fails | none works | 194.8 kB | 123.7 kB | 47.8 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | dock | Dock | clean | client:visible | 195.2 kB | 124.0 kB | 47.8 kB | Static picture first, the island adds behaviour: the open record panel is the picture; close and focus hand-off need JS. client:visible, up to 124.0 kB further (client:idle above the fold). |
 | peek | Peek | clean | client:visible | 198.2 kB | 127.0 kB | 47.8 kB | Static picture first, the island adds behaviour: the open panel is the picture; Escape, close and the width drag need JS. client:visible, up to 127.0 kB further (client:idle above the fold). |
 | query-state | QueryState | clean | no directive | 92.1 kB | 20.9 kB | 47.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ready branch is drawn at rest; loading and error arms are not shown. |
@@ -123,11 +123,11 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
-| ui | 27 | 0 | 144.0 kB | 265.5 kB | 265.5 kB | 265.5 kB |
+| ui | 27 | 0 | 145.2 kB | 265.5 kB | 265.5 kB | 265.5 kB |
 | cards | 9 | 0 | 148.3 kB | 171.2 kB | 171.1 kB | 171.1 kB |
-| table | 4 | 0 | 374.8 kB | 391.9 kB | 391.9 kB | 391.9 kB |
+| table | 4 | 0 | 374.8 kB | 393.3 kB | 393.2 kB | 393.2 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
-| page | 19 | 0 | 223.5 kB | 315.0 kB | 314.9 kB | 416.8 kB |
+| page | 19 | 0 | 223.5 kB | 315.0 kB | 314.9 kB | 418.3 kB |
 | forms | 22 | 0 | 193.5 kB | 268.6 kB | 268.5 kB | 268.5 kB |
 | charts | 8 | 0 | 236.9 kB | 257.6 kB | 257.6 kB | 257.6 kB |
 
@@ -208,9 +208,9 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - page: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - empty-state: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - facts: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
-- inner-nav: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
+- inner-nav: record one-time-code and tag-input: the shared chunks of split-page, ui, table and page regroup and grow by a few hundred bytes
 - page-aside: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
-- split-page: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
+- split-page: record one-time-code and tag-input: the shared chunks of split-page, ui, table and page regroup and grow by a few hundred bytes
 - dock: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - peek: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - query-state: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
@@ -242,11 +242,11 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - field: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - form-layout: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - stepper: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
-- family ui: RowList valueTooltip (Issue 6749) loads ui/tooltip as a lazy chunk, which regroups the shared Base UI chunks; a static import cost every RowList page 39 kB
+- family ui: record one-time-code and tag-input: the shared chunks of split-page, ui, table and page regroup and grow by a few hundred bytes
 - family cards: the Sparkline tooltip in the frame (Issue 7365)
-- family table: the Sparkline tooltip in the frame (Issue 7365)
+- family table: record one-time-code and tag-input: the shared chunks of split-page, ui, table and page regroup and grow by a few hundred bytes
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
-- family page: StatCard chart box takes an in-[...]:z-0 variant so a focused stretched link is not covered (Issue 7567); the family page JS grows 31 B gzip
+- family page: record one-time-code and tag-input: the shared chunks of split-page, ui, table and page regroup and grow by a few hundred bytes
 - family forms: record one-time-code and tag-input so a site may import them
 - family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom; Issue 6980: the swatch-picker playground page regroups shared chunks that the charts family loads (about 57 B); Issue 7322: the card portal forwards a wheel turn from a pinned tooltip to the chart's scroller (about 1.1 kB over the previous budget)
 
