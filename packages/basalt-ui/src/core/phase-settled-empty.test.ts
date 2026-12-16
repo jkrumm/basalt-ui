@@ -1,7 +1,8 @@
 /**
  * `settledEmpty` / `resolveFrame` (trial 2 kit defects, entries 22 and 26; trial 3 entry 28): a frame given
  * a query measures emptiness itself, so `empty` can be passed unconditionally for array data; object data
- * says when it is empty with `when` and draws the body otherwise; a `Phase` passes `empty` through.
+ * says when it is empty with `when` and draws the body otherwise; a `Phase` passes `empty` through, or
+ * lets a `when` over the page's own rows decide (issue 7611).
  */
 import { describe, expect, spyOn, test } from 'bun:test'
 import { resolveFrame, settledEmpty } from './phase'
@@ -95,9 +96,32 @@ describe('a query phase', () => {
 })
 
 describe('a Phase', () => {
-  test('empty applies whenever it is set, and `when` is ignored', () => {
-    const none: Empty = { cause: 'No runs', when: () => false }
-    expect(resolveFrame({ phase: 'ready', empty: none }).tag).toBe('empty')
+  test('empty applies whenever it is set without a `when`', () => {
+    expect(resolveFrame({ phase: 'ready', empty }).tag).toBe('empty')
     expect(resolveFrame({ empty }).tag).toBe('empty')
+  })
+
+  test('`when` decides for a ready or stale Phase and for no phase: false draws the body', () => {
+    const rows = [1, 2]
+    const none: Empty = { cause: 'No runs', when: () => rows.length === 0 }
+    for (const phase of ['ready', 'stale'] as const) {
+      expect(resolveFrame({ phase, empty: none }).tag).toBe(phase)
+    }
+    expect(resolveFrame({ empty: none }).tag).toBe('ready')
+    rows.length = 0
+    expect(resolveFrame({ phase: 'ready', empty: none }).tag).toBe('empty')
+    expect(resolveFrame({ phase: 'stale', empty: none }).tag).toBe('empty')
+    expect(resolveFrame({ empty: none }).tag).toBe('empty')
+  })
+
+  test('`when` is not read where the phase draws no body', () => {
+    const none: Empty = {
+      cause: 'No runs',
+      when: () => {
+        throw new Error('read')
+      },
+    }
+    expect(resolveFrame({ phase: 'loading', empty: none }).tag).toBe('loading')
+    expect(resolveFrame({ phase: { tag: 'error' }, empty: none }).tag).toBe('error')
   })
 })

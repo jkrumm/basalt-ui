@@ -665,7 +665,8 @@ export type ChartCardProps = Omit<FrameState, 'phase'> & {
    * `empty.when(data)` decides; else a `filtered` empty holds; else array data is empty at length 0, so
    * for array data it can be passed unconditionally; else the data is an object with no measure of its
    * own, so the empty does not hold, the card draws its body, and a development warning names the card.
-   * With a `Phase`, `empty` applies whenever it is set.
+   * With a `Phase`, `empty` applies whenever it is set; a `when` on it reads no data and is called with
+   * `undefined`, so write it over the page's own rows (`when: () => rows.length === 0`).
    */
   phase?: Phase | QueryStateLike | undefined
 
