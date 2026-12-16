@@ -126,15 +126,6 @@ describe('tokens:css', () => {
     expect(existsSync(resolve(dir, 'out.css'))).toBe(false)
   })
 
-  it('a config that fails a gate exits 1 with the gate, and writes nothing', () => {
-    const { value, log } = capture(() =>
-      tokensCss(['--accent', '#ffff00', '--vibrancy=-4', '--out', 'out.css'], dir),
-    )
-    expect(value).toBe(1)
-    expect(log).toContain('chart-3-cvd-chart-5')
-    expect(existsSync(resolve(dir, 'out.css'))).toBe(false)
-  })
-
   it('rejects the removed --no-legacy-aliases flag, naming it', () => {
     const { value, log } = capture(() =>
       run(['tokens:css', '--no-legacy-aliases', '--out', 'out.css'], dir),

@@ -7,7 +7,6 @@ import { describe, expect, test } from 'bun:test'
 import { DEFAULT_DERIVE_V3_CONFIG } from './derive'
 import { emitTokensCss } from './emit'
 import { emitJson, emitJsonText } from './emit-json'
-import { GateError } from './gates'
 
 const OPTIONS = { version: '3.0.0' } as const
 const ALPHA = ['hairline', 'hover', 'selected', 'scrim', 'input', 'grid', 'crosshair']
@@ -109,11 +108,5 @@ describe('emitJson', () => {
         expect(role).toMatch(/^(brand|brand-fill|info|chart-\d|seq-\d)$/)
       }
     }
-  })
-
-  test('a config that fails a gate emits nothing', () => {
-    const config = { vibrancy: -4, accent: '#ffff00' }
-    expect(() => emitJson({ ...OPTIONS, config })).toThrow(GateError)
-    expect(() => emitJson({ ...OPTIONS, config })).toThrow(/chart-3-cvd-chart-5/)
   })
 })

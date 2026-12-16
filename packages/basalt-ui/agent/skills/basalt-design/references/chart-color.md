@@ -6,6 +6,7 @@ Neutral by default, one accent, one status hue. Series colors come from the app'
 
 - A lone series draws in neutral ink: leave `color` out of a one-series chart and it takes the muted ink. The accent marks the answer (a bar series' `highlight`) and the rest stays in ink.
 - A pair from the series file goes on each of several series a reader must tell apart; an explicit `color` always wins over the neutral default.
+- The shipped series colors are muted hues, calmer in dark than in light, and the first stays the accent.
 
 ## The accent
 
