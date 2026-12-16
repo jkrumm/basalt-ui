@@ -6,7 +6,7 @@
  * `src/query-client.test.ts`, which stays with its module until the root barrel retires.
  */
 import { describe, expect, test } from 'bun:test'
-import { createQueryClient } from './query-client'
+import { createQueryClient, shouldRetryQuery } from './query-client'
 import { unwrap } from './unwrap'
 
 describe('unwrap — Promise-of-envelope overload', () => {
@@ -140,5 +140,38 @@ describe('createQueryClient — retry default', () => {
     expect(retry(0, { status: '404' })).toBe(true)
     expect(retry(0, null)).toBe(true)
     expect(retry(0, 'weird')).toBe(true)
+  })
+})
+
+describe('shouldRetryQuery', () => {
+  test('createQueryClient installs shouldRetryQuery as the default retry', () => {
+    const client = createQueryClient()
+    expect(client.getDefaultOptions().queries?.retry).toBe(shouldRetryQuery)
+  })
+
+  test('two failures retry, the third stops', () => {
+    const error = new Error('boom')
+    expect([0, 1, 2, 3].map((count) => shouldRetryQuery(count, error))).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ])
+  })
+
+  test('a 404 never retries', () => {
+    expect(shouldRetryQuery(0, { status: 404 })).toBe(false)
+  })
+
+  test('408, 425 and 429 retry', () => {
+    expect([408, 425, 429].map((status) => shouldRetryQuery(0, { status }))).toEqual([
+      true,
+      true,
+      true,
+    ])
+  })
+
+  test('an error with no status retries', () => {
+    expect(shouldRetryQuery(0, new Error('network'))).toBe(true)
   })
 })

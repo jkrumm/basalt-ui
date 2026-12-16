@@ -20,6 +20,15 @@ export const statusOf = (error: unknown): number | undefined => {
  * The retry predicate: twice, and not on a 4xx (the same request cannot start succeeding; a 401 is
  * the app's to handle). An error without a numeric `status` (a network failure, a shape error)
  * retries. The live channel reuses it for its own reconnects.
+ *
+ * @useWhen a query needs its own retry rule and should keep basalt's for every other failure
+ * @neverWhen the default is enough (leave `retry` unset)
+ * @instead createQueryClient
+ *
+ * @example
+ * ```ts
+ * retry: (count, error) => (isStillLoading(error) ? count < 20 : shouldRetryQuery(count, error))
+ * ```
  */
 export const shouldRetryQuery = (failureCount: number, error: unknown): boolean => {
   const status = statusOf(error)
@@ -37,7 +46,8 @@ const BASALT_QUERY_DEFAULTS = {
 
 /**
  * Builds the QueryClient with the basalt defaults (30 s stale, 5 min gc, no retry on a 4xx except
- * 408/425/429, no refetch on focus); consumer `config` wins per key.
+ * 408/425/429, no refetch on focus); consumer `config` wins per key. A query that sets `retry`
+ * replaces the default; call `shouldRetryQuery` inside it to keep it for other failures.
  *
  * @useWhen an app or an SSR request needs its QueryClient, built once per router or per request
  * @neverWhen a module-level `new QueryClient()` would be shared across requests or tests
