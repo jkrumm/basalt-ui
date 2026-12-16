@@ -5,6 +5,8 @@ seat:
   moveUp: true
 repo: basalt-ui
 prio: 55
+issue: 7605
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-16 (answers-round-1.md Q8, "Small text under a big figure: take"): the context line under a big figure ("all plans, this month so far") is a pattern he dislikes; round 3 report P9 and R1: a title and its sentence share one row and one baseline, or the sentence goes away.
