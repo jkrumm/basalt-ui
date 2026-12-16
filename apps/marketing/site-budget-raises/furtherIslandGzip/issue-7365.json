@@ -1,0 +1,4 @@
+{
+  "by": 65,
+  "reason": "Sparkline and MiniBars carry their tooltip in the frame (Issue 7365); measured 168492 against 168430"
+}
