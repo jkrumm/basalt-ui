@@ -1,0 +1,5 @@
+kind: Added
+body: 'Treemap takes selection: a click or Enter on a tile proposes its datum, so an app can swap data for a drill-down. A tile stays one fill; zoom and breadcrumb stay with the app.'
+time: 2026-12-16T21:10:49.024687+01:00
+custom:
+    Issues: "7661"
