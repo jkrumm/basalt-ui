@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'basaltSearch links each result at the URL the site serves the page at: no .html on a build.format ''file'' site, and the slash trailingSlash asks for.'
+time: 2026-12-17T00:52:03.519215+01:00
+custom:
+    Issues: "7724"
