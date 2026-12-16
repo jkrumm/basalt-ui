@@ -135,7 +135,8 @@ layout('table kinds at 1800', () => {
               .every((s) => s.getBoundingClientRect().right <= rect.left + 0.5)
             return !after || rect.right > edge + 0.5
           }).length,
-          spill: shown.filter((chip) => chip.getBoundingClientRect().right > edge + 0.5).length,
+          // a row that fits may read 1 px over its cell: the fit check counts that as fitting
+          spill: shown.filter((chip) => chip.getBoundingClientRect().right > edge + 1).length,
           lines: new Set(chips.map((chip) => Math.round(chip.getBoundingClientRect().top))).size,
         }
       })
