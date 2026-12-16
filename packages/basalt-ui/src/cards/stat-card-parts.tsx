@@ -25,17 +25,23 @@ const DOT: Record<Verdict['tone'], string> = {
 }
 
 /** The verdict home: a dot and a word. The dot is never the only carrier. */
-export function StatusMark({ status }: { status: Verdict }): ReactElement {
+export function StatusMark({
+  status,
+  className,
+}: {
+  status: Verdict
+  className?: string
+}): ReactElement {
   return (
     <span
       data-slot="stat-status"
       data-tone={status.tone}
-      className="inline-flex shrink-0 items-baseline gap-1.5 text-xs text-muted-foreground"
+      className={cn(
+        'inline-flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground',
+        className,
+      )}
     >
-      <span
-        aria-hidden="true"
-        className={cn('size-1.5 self-center rounded-full', DOT[status.tone])}
-      />
+      <span aria-hidden="true" className={cn('size-1.5 rounded-full', DOT[status.tone])} />
       {status.label}
     </span>
   )
@@ -53,7 +59,7 @@ export function StatSkeleton({
   sub: number
   chart: boolean
   /** Set for a one-line sub: the card's classes for its figure row and second line. Its bar joins that row. */
-  wrapped: { row: string; second: string } | null
+  wrapped: { row: string; second: string; lineBreak: string } | null
 }): ReactElement {
   return (
     <div data-slot="stat-skeleton" aria-hidden="true" className="flex h-full flex-col">
@@ -62,7 +68,7 @@ export function StatSkeleton({
         <div className={cn(BAR, 'h-6 w-14 rounded-full', wrapped?.second)} />
         {wrapped !== null && (
           <>
-            <div className="order-1 hidden basis-full @narrow:@max-regular:block" />
+            <div className={wrapped.lineBreak} />
             <div
               className={cn(BAR, 'h-3 max-w-40 flex-1 basis-0 @max-narrow:hidden', wrapped.second)}
             />

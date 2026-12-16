@@ -85,6 +85,7 @@ type SubShape = keyof typeof BODY_HEIGHT
 const WRAPPED_ROW =
   '@narrow:@max-regular:min-h-14 @narrow:@max-regular:content-between @narrow:@max-regular:gap-y-0'
 const SECOND_LINE = '@narrow:@max-regular:order-2'
+const LINE_BREAK = 'order-1 hidden basis-full @narrow:@max-regular:block'
 
 /**
  * The signature stat card: one shell holding a header and a footer of at most two facts, and an
@@ -243,7 +244,11 @@ export function StatCard(props: StatCardProps): ReactElement {
                 <StatSkeleton
                   sub={sub !== undefined ? subLines : 0}
                   chart={chart !== undefined}
-                  wrapped={subShape === 'line' ? { row: WRAPPED_ROW, second: SECOND_LINE } : null}
+                  wrapped={
+                    subShape === 'line'
+                      ? { row: WRAPPED_ROW, second: SECOND_LINE, lineBreak: LINE_BREAK }
+                      : null
+                  }
                 />
               }
               arms={chart === undefined ? 'line' : 'stack'}
@@ -289,13 +294,13 @@ export function StatCard(props: StatCardProps): ReactElement {
                         {...labelOf(delta)}
                       />
                     )}
-                    {status !== undefined && <StatusMark status={status} />}
+                    {status !== undefined && (
+                      // The word shares the row's baseline, not the dot's bottom edge.
+                      <StatusMark status={status} className="items-baseline [&>span]:self-center" />
+                    )}
                     {subShape === 'line' && (
                       <>
-                        <span
-                          aria-hidden="true"
-                          className="order-1 hidden basis-full @narrow:@max-regular:block"
-                        />
+                        <span aria-hidden="true" className={LINE_BREAK} />
                         {subText}
                       </>
                     )}
