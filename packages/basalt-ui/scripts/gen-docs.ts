@@ -165,10 +165,21 @@ function isChunkMember(tag: ts.JsxTagNameExpression, decl: ts.Declaration): bool
   return decl.getSourceFile().fileName.startsWith(own)
 }
 
+/** A component of a frame module beside the part (`./<name>-frame.tsx`), the shell several parts share. */
+function isSharedFrame(node: ts.Node, decl: ts.Declaration): boolean {
+  const file = decl.getSourceFile().fileName
+  return (
+    ts.isFunctionDeclaration(decl) &&
+    file.endsWith('-frame.tsx') &&
+    file !== node.getSourceFile().fileName &&
+    dirname(file) === dirname(node.getSourceFile().fileName)
+  )
+}
+
 /**
  * The declaration a rendered tag draws as part of `part`: `<XView>` a part `X` delegates its drawing
- * to (a `lazy` one included), a member of the part's own chunk, or a helper component its own file
- * declares and does not export.
+ * to (a `lazy` one included), a member of the part's own chunk, a shared frame's component, or a
+ * helper component its own file declares and does not export.
  */
 function drawnBy(checker: ts.TypeChecker, n: ts.Node, part: string): ts.Declaration | undefined {
   if (!ts.isJsxOpeningLikeElement(n)) return undefined
@@ -178,6 +189,7 @@ function drawnBy(checker: ts.TypeChecker, n: ts.Node, part: string): ts.Declarat
   const decl = symbol.valueDeclaration
   if (n.tagName.getText() === `${part}View`) return decl && loadedBy(checker, decl)
   if (decl !== undefined && isChunkMember(n.tagName, decl)) return decl
+  if (decl !== undefined && isSharedFrame(n, decl)) return decl
   const isHelper =
     decl !== undefined &&
     ts.isFunctionDeclaration(decl) &&

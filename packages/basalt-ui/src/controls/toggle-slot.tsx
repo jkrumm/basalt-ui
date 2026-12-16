@@ -73,8 +73,8 @@ function ToggleView({ specs }: { specs: readonly AnySpec[] }): ReactElement {
 
 /**
  * The controls of segmented views and switches: an enum spec `as: 'segmented'` or a boolean spec,
- * drawn as `filterSlot` draws them, label, override cue and reset included, and nothing else in the
- * bundle. It does not fold: in a page bar with more than a line holds, use `filterSlot`. Any other
+ * drawn as `filterSlot` draws them, label, override cue and reset included. No other input, popup or
+ * sheet enters the bundle. It does not fold: in a page bar with more than a line holds, use `filterSlot`. Any other
  * spec does not compile (a multi, number or range) or throws (another `as`, a typed string).
  *
  * @useWhen a card on a static site holds only segmented views and switches, where the island's JavaScript counts

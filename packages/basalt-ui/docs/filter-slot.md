@@ -5,7 +5,7 @@ never when: 'the control needs an input the kinds do not draw and is alone in it
 instead: [FilterSet, spec, toggleSlot]
 subpath: basalt-ui/controls
 peers: []
-slots: []
+slots: [filter-reset]
 ---
 
 # filterSlot
