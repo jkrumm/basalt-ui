@@ -5,6 +5,8 @@ seat:
   moveUp: true
 repo: basalt-ui
 prio: 50
+issue: 7606
+outcome: done
 facts:
   why: |-
     memo-parts rows 3 and 4 (2026-12-16 lab-fold sitting). Initial page size: useTableState already takes `defaults` (packages/basalt-ui/src/table/core/state.ts:165, createState :30-38 with DEFAULT_PAGE_SIZE 25 at :24) and the URL codec has `schema.defaults.pageSize` (core/codec.ts:248), but useDataTable calls useTableState with no defaults (packages/basalt-ui/src/table/use-data-table.ts:584-592), so a client table can pick its page size only by building a whole state handle (use-data-table.test.tsx:279-281 does it with a test helper). The only page option is `pageSizes` (contract.ts:514, docs/use-data-table.md:47).
