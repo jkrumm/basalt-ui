@@ -1,8 +1,8 @@
 /*
  * /lab/palette (design session round 2, 2026-12-15): series palettes and input borders as candidates for the owner
  * to pick. Inlined by that page only (?raw). A series candidate reaches the charts as their { light, dark } colour
- * pairs from candidates.json; an input border candidate rebinds the border token inside its own card. Nothing here
- * changes the shipped tokens.
+ * pairs from candidates.json; the Today border rebinds the border token to its old ink inside its own card, so the
+ * shipped 20 % beside it is the comparison. Nothing here changes the shipped tokens.
  */
 
 .pal-page {
@@ -143,6 +143,17 @@
     font-size: var(--basalt-text-sm);
     color: var(--basalt-ink-muted);
   }
+}
+
+/* The Today border keeps its old ink (52 % light, 44 % dark) so the shipped 20 % has something to be compared against. */
+.pal-input[data-id="today"] {
+  /* stylelint-disable-next-line property-disallowed-list -- design session 2026-12-16, lab route: the old input ink, kept in its card for comparison */
+  --basalt-input: color-mix(in srgb, var(--basalt-ink) 52%, transparent);
+}
+
+:root[data-theme="dark"] .pal-input[data-id="today"] {
+  /* stylelint-disable-next-line property-disallowed-list -- design session 2026-12-16, lab route: the old dark input ink, kept in its card for comparison */
+  --basalt-input: color-mix(in srgb, var(--basalt-ink) 44%, transparent);
 }
 
 @container (width >= 48rem) {
