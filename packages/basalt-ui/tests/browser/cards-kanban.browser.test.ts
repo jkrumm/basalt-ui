@@ -247,17 +247,17 @@ describe('KanbanCard and Board', () => {
           expect(shown).toEqual(['doing'])
         })
 
-        test('a long title wraps to a second line and clips after two', async () => {
+        test('a long title wraps and clips after three lines', async () => {
           const page = await open(viewport, scheme)
           const lines = await page.raw.evaluate((sel) => {
             const el = document.querySelector<HTMLElement>(sel)!
             const lineHeight = Number.parseFloat(getComputedStyle(el).lineHeight)
             return Math.round(el.getBoundingClientRect().height / lineHeight)
           }, `${SOLO} [data-slot="kanban-title"]`)
-          expect(lines, 'the title takes two lines, not one and not three').toBe(2)
+          expect(lines, 'the title takes three lines, not two and not four').toBe(3)
         })
 
-        test("a two-line card fits the row of a table's windowed board", async () => {
+        test("a three-line card fits the row of a table's windowed board", async () => {
           const page = await open(viewport, scheme)
           const fit = await page.raw.$eval('[data-testid="kb-tall"]', (el) => ({
             card: el.firstElementChild!.getBoundingClientRect().height,

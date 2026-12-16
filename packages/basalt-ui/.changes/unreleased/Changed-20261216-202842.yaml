@@ -1,0 +1,5 @@
+kind: Changed
+body: "A swimlane or matrix cell's add plus on `Board` shows on hover and on focus inside the cell, stays a tab stop while hidden and is always shown under a coarse pointer; a column head's plus stays."
+time: 2026-12-16T20:28:42.283762+01:00
+custom:
+    Issues: "7558"

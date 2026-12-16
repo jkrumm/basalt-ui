@@ -165,9 +165,9 @@ function CardMenu({
 }
 
 /**
- * The card's primary action: one icon button at the leading edge, drawn on hover and focus (always
- * under a coarse pointer) with its label as a tooltip, whose popup loads on the first hover or focus. It sits in the title row's first column, so
- * the title never moves when it appears.
+ * The card's primary action: one icon button in the card's action cluster, drawn on hover and focus
+ * (always under a coarse pointer) with its label as a tooltip, whose popup loads on the first hover
+ * or focus. The cluster takes no width from the title on a fine pointer.
  */
 function PrimaryAction({ action, title }: { action: Action; title: string }): ReactElement {
   const t = useMessages(kanban)
@@ -176,10 +176,7 @@ function PrimaryAction({ action, title }: { action: Action; title: string }): Re
   const Icon = action.icon
   const glyph =
     Icon === undefined ? <Glyph kind="check" /> : <Icon className="size-icon" aria-hidden />
-  const className = cn(
-    BUTTON,
-    'z-1 opacity-0 group-focus-within/kanban:opacity-100 group-hover/kanban:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100',
-  )
+  const className = cn(BUTTON, 'z-1')
   const name = t('kanban.actionFor', label, title)
   const control =
     'href' in action ? (
@@ -243,7 +240,8 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
 }
 
 /**
- * A work item on a board: a title that is the card's link (two lines, then clipped), an age that
+ * A work item on a board: a title that is the card's link (the card's width less the age, three lines, then clipped; a clipped title
+ * reads in full in a tooltip on hover and keyboard focus), an age that
  * gives way to the menu on hover and focus (and sits beside it on a coarse pointer), up to two
  * meta lines, up to four chips, a reason line and a verdict. Two tab stops, the link and the menu, and a third with `primary`.
  * Context menu: a right click, a long press or Shift+F10 lists the moves and the `menu`, then Open,
@@ -253,9 +251,10 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
  * Move up and Move down where `index` allows and one move per other column, and calls `onMove`
  * with the `Move` a drop produces. `move.sorted` leaves Move up and Move down out. `'static'` is a read-only board. `Board` draws the columns and
  * owns the drag (through the `DragLike` port); `dragging` dims the source card. The menu loads on
- * first intent. `primary` is one action (Complete, Start) as an icon button at the leading edge,
- * drawn on hover and focus and always under a coarse pointer, named by a tooltip; it runs in one
- * click and is not repeated in the menu.
+ * first intent. `primary` is one action (Complete, Start) as an icon button beside the menu, at the card's end,
+ * drawn over the end of the title's first line on hover and focus (so the title keeps the whole width) and
+ * always, in the row beside the title, under a coarse pointer, named by a tooltip; it runs in one
+ * click and is not repeated in the menu. The title clamps at three lines, so a `virtual` board's `cardHeight` counts a three-line title.
  *
  * @useWhen a board column lists work items that move between states
  * @neverWhen the items are rows to compare (use a table) or a headline figure (use a stat card)
@@ -306,6 +305,16 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
   const Popup = cardMenu.Popup
   const shownChips = (chips ?? []).filter((chip) => chip !== undefined)
   const Reason = reason?.icon
+  const hasActions = hasMenu || primary !== undefined
+  const titleRef = useRef<HTMLParagraphElement>(null)
+  // Whether the clamp cuts the title, read when the pointer or focus arrives: only then the tooltip has news.
+  const [clipped, setClipped] = useState(false)
+  // The action buttons carry their own tooltips; the title's stays out of theirs.
+  const [overActions, setOverActions] = useState(false)
+  const measure = (): void => {
+    const el = titleRef.current
+    setClipped(el !== null && el.scrollHeight > el.clientHeight + 1)
+  }
 
   return (
     <div
@@ -315,45 +324,57 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
       data-card-id={id}
       data-popup-open={cardMenu.open && cardMenu.context !== null ? '' : undefined}
       data-dragging={move !== 'static' && move.dragging === true ? '' : undefined}
+      onPointerEnter={measure}
+      onFocus={measure}
       className="group/kanban @container h-full min-w-0 data-dragging:opacity-40"
     >
-      <Card
-        flush
-        className="relative h-full group-data-popup-open/kanban:bg-accent in-data-[slot=board-column]:rounded-inset"
-      >
-        {href !== undefined && (
-          <AppLink
-            data-slot="kanban-target"
-            href={href}
-            aria-label={title}
-            className="absolute inset-0 z-0 rounded-card focus-ring focus-visible:-outline-offset-2"
-          />
-        )}
-        <div className="flex flex-col gap-1.5 px-3 py-2.5">
-          <div className="flex items-start gap-2">
-            {primary !== undefined && <PrimaryAction action={primary} title={title} />}
-            <p
-              data-slot="kanban-title"
-              className="m-0 min-w-0 flex-1 break-words line-clamp-2 text-sm font-medium text-foreground"
-            >
-              {title}
-            </p>
-            {(age !== undefined || hasMenu) && (
-              <div className="grid shrink-0 items-center justify-items-end pointer-coarse:flex pointer-coarse:gap-1">
-                {age !== undefined && (
-                  <span
-                    data-slot="kanban-age"
-                    className={cn(
-                      'col-start-1 row-start-1 text-xs text-muted-foreground tabular-nums',
-                      hasMenu &&
-                        'group-focus-within/kanban:opacity-0 group-hover/kanban:opacity-0 group-has-[[aria-expanded=true]]/kanban:opacity-0 pointer-coarse:opacity-100!',
-                    )}
-                  >
-                    {age}
-                  </span>
-                )}
-                {hasMenu && (
-                  <div className="col-start-1 row-start-1 opacity-0 group-focus-within/kanban:opacity-100 group-hover/kanban:opacity-100 group-has-[[aria-expanded=true]]/kanban:opacity-100 pointer-coarse:opacity-100">
+      <RichTooltip title={title} side="bottom" disabled={!clipped || overActions}>
+        <Card
+          flush
+          className="relative h-full group-data-popup-open/kanban:bg-accent in-data-[slot=board-column]:rounded-inset"
+        >
+          {href !== undefined && (
+            <AppLink
+              data-slot="kanban-target"
+              href={href}
+              aria-label={title}
+              className="absolute inset-0 z-0 rounded-card focus-ring focus-visible:-outline-offset-2"
+            />
+          )}
+          <div className="relative flex flex-col gap-1.5 px-3 py-2.5">
+            <div className="flex items-start gap-2">
+              <p
+                ref={titleRef}
+                data-slot="kanban-title"
+                className="m-0 min-w-0 flex-1 break-words line-clamp-3 text-sm font-medium text-foreground"
+              >
+                {title}
+              </p>
+              {age !== undefined && (
+                <span
+                  data-slot="kanban-age"
+                  className={cn(
+                    'shrink-0 text-xs text-muted-foreground tabular-nums',
+                    hasActions &&
+                      'group-focus-within/kanban:opacity-0 group-hover/kanban:opacity-0 group-has-[[aria-expanded=true]]/kanban:opacity-0 pointer-coarse:opacity-100!',
+                  )}
+                >
+                  {age}
+                </span>
+              )}
+              {hasActions && (
+                // Over the end of the title's first line on a fine pointer, so the title keeps the whole width; in the
+                // row, beside it, where a coarse pointer has no hover.
+                <div
+                  data-slot="kanban-actions"
+                  onPointerEnter={() => setOverActions(true)}
+                  onPointerLeave={() => setOverActions(false)}
+                  onFocus={() => setOverActions(true)}
+                  onBlur={() => setOverActions(false)}
+                  className="absolute end-1.5 top-1.5 z-1 flex items-center gap-1 opacity-0 group-focus-within/kanban:opacity-100 group-hover/kanban:opacity-100 group-has-[[aria-expanded=true]]/kanban:opacity-100 pointer-coarse:static pointer-coarse:shrink-0 pointer-coarse:opacity-100"
+                >
+                  {primary !== undefined && <PrimaryAction action={primary} title={title} />}
+                  {hasMenu && (
                     <CardMenu
                       title={title}
                       moves={moves}
@@ -361,42 +382,44 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
                       button={button}
                       menu={cardMenu}
                     />
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
+              )}
+            </div>
+            {meta?.map((line) => (
+              <p
+                key={line}
+                data-slot="kanban-meta"
+                className="m-0 truncate text-xs text-muted-foreground"
+              >
+                {line}
+              </p>
+            ))}
+            {shownChips.length > 0 && (
+              <ul data-slot="kanban-chips" className="m-0 flex list-none flex-wrap gap-1 p-0">
+                {shownChips.map((chip) => (
+                  <li
+                    key={chip.label}
+                    className="inline-flex h-5 max-w-full items-center gap-1 rounded-chip bg-secondary px-1.5 text-xs text-muted-foreground"
+                  >
+                    {chip.icon !== undefined && (
+                      <chip.icon className="size-3 shrink-0" aria-hidden />
+                    )}
+                    <span className="truncate">{chip.label}</span>
+                  </li>
+                ))}
+              </ul>
             )}
+            {reason !== undefined && (
+              <p className="m-0 flex items-start gap-1.5 text-xs text-muted-foreground">
+                {Reason !== undefined && <Reason className="mt-0.5 size-3 shrink-0" aria-hidden />}
+                <span className="line-clamp-2">{reason.text}</span>
+              </p>
+            )}
+            {status !== undefined && <StatusMark status={status} />}
           </div>
-          {meta?.map((line) => (
-            <p
-              key={line}
-              data-slot="kanban-meta"
-              className="m-0 truncate text-xs text-muted-foreground"
-            >
-              {line}
-            </p>
-          ))}
-          {shownChips.length > 0 && (
-            <ul data-slot="kanban-chips" className="m-0 flex list-none flex-wrap gap-1 p-0">
-              {shownChips.map((chip) => (
-                <li
-                  key={chip.label}
-                  className="inline-flex h-5 max-w-full items-center gap-1 rounded-chip bg-secondary px-1.5 text-xs text-muted-foreground"
-                >
-                  {chip.icon !== undefined && <chip.icon className="size-3 shrink-0" aria-hidden />}
-                  <span className="truncate">{chip.label}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-          {reason !== undefined && (
-            <p className="m-0 flex items-start gap-1.5 text-xs text-muted-foreground">
-              {Reason !== undefined && <Reason className="mt-0.5 size-3 shrink-0" aria-hidden />}
-              <span className="line-clamp-2">{reason.text}</span>
-            </p>
-          )}
-          {status !== undefined && <StatusMark status={status} />}
-        </div>
-      </Card>
+        </Card>
+      </RichTooltip>
       {Popup !== null && (several || cardMenu.context !== null) && (
         <Popup
           anchor={pointer ?? button}

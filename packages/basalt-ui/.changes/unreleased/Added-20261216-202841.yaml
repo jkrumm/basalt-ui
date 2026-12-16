@@ -1,0 +1,5 @@
+kind: Added
+body: "Board swimlane rows are controllable: `folded` (or `defaultFolded`) with `onFoldedChange` fold rows from outside, and `onRowMove` lets a row header, folded or open, take a card dropped from another row, with Move to <row> in each card's menu."
+time: 2026-12-16T20:28:41.283762+01:00
+custom:
+    Issues: "7558"

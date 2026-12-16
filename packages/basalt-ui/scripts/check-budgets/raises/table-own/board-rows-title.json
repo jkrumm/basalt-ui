@@ -1,0 +1,5 @@
+{
+  "by": 700,
+  "consumer": "Board swimlane fold, row drop, row-move focus and cell add reveal, and KanbanCard's clipped-title tooltip and action cluster: the table's board layout closure grows by 652 B gz measured (Issue 7558)",
+  "repo": "basalt-ui"
+}

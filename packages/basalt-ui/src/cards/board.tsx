@@ -32,7 +32,9 @@ type BoardBase<C extends string, T extends { id: string; title: string }> = {
   /**
    * Adds a card where the reader points: with it every enabled column head, every cell of a swimlane
    * row and every matrix cell draws a plus button that calls it with the place (`row` is set in a
-   * swimlane cell). A `disabled` column draws none, and what an add prefills is the app's.
+   * swimlane cell). A column head's plus is always drawn; a swimlane or matrix cell's shows on hover
+   * and on focus inside the cell, and always under a coarse pointer, and stays a tab stop while hidden.
+   * A `disabled` column draws none, and what an add prefills is the app's.
    */
   onAdd?: ((at: { column: C; row?: string }) => void) | undefined
   /** The accessible name of a plus button, default "Add to <column>" (`<row> · <column>` in a swimlane cell). */
@@ -71,20 +73,46 @@ type BoardLayout<T> =
       axes: { across: readonly [string, string]; down: readonly [string, string] }
       rows?: undefined
       rowOf?: undefined
+      folded?: undefined
+      defaultFolded?: undefined
+      onFoldedChange?: undefined
+      onRowMove?: undefined
     }
 
-/** Swimlanes: both props or neither. */
+/** Swimlanes: `rows` and `rowOf` together, or neither. */
 type BoardRows<T> =
-  | { rows?: undefined; rowOf?: undefined }
+  | {
+      rows?: undefined
+      rowOf?: undefined
+      folded?: undefined
+      defaultFolded?: undefined
+      onFoldedChange?: undefined
+      onRowMove?: undefined
+    }
   | {
       /**
        * Swimlanes, in order, under one strip of column headers: each row has a header that folds
-       * it and one cell per column. A card moves between columns inside its own row only.
+       * it and one cell per column. A card moves between columns inside its own row, and to another row only with `onRowMove`.
        */
       rows: readonly { id: string; label: string }[]
       /** The id of the row a card sits in; a card whose row is not listed is not drawn. */
       rowOf: (item: T) => string
       virtual?: undefined
+      /**
+       * The ids of the folded rows, controlled: pass it with `onFoldedChange` to hold the choice in a
+       * URL field or a store. Without `onFoldedChange` it holds the rows still.
+       */
+      folded?: readonly string[] | undefined
+      /** The rows folded at first (an app folds its empty rows) when `folded` is not passed; a row header then folds and opens it. */
+      defaultFolded?: readonly string[] | undefined
+      /** Called with every folded row's id, in the order of `rows`, after a row header folds or opens one. */
+      onFoldedChange?: ((folded: readonly string[]) => void) | undefined
+      /**
+       * A card moves to another row, keeping its column: by a drop on a row header (folded or open) and
+       * by Move to <row> in its menu, the non-drag path. Without it a card stays in its row, no header
+       * takes a drop and the menu lists no row. The app moves the card (it sets what `rowOf` reads).
+       */
+      onRowMove?: ((move: { id: string; fromRow: string; toRow: string }) => void) | undefined
     }
 
 export type BoardProps<C extends string, T extends { id: string; title: string }> = BoardBase<
@@ -102,7 +130,7 @@ export type BoardProps<C extends string, T extends { id: string; title: string }
         drag?: DragLike | undefined
         /**
          * The app keeps every cell in its own order (a date, a priority): a card moves between
-         * columns only. No Move up or Move down, no drop inside a card's own column, and a dropped
+         * columns, and between rows given `onRowMove`. No Move up or Move down, no drop inside a card's own column, and a dropped
          * card takes the place the app's order gives it.
          */
         sorted?: boolean | undefined
@@ -132,7 +160,13 @@ const BODY = '[scrollbar-gutter:stable_both-edges]'
 type ListHost = ComponentType<Parameters<VirtualLike>[0] & { className?: string }>
 
 /** The last move: its card stays mounted in a virtual column, and takes focus once it remounts. */
-type Moved<C extends string> = { id: string; to: C; index: number }
+type Moved<C extends string> = {
+  id: string
+  to: C
+  index: number
+  /** A row move: the card has arrived once it sits in a cell of this row, wherever in it. */
+  row?: string
+}
 
 /**
  * `Move` applied to a board's cards: the card leaves `from` and lands at `index` in `to`. Pure,
@@ -169,17 +203,20 @@ export function applyMove<C extends string, T extends { id: string }>(
  * something else moves the items (a server, a pipeline), `move="static"` draws a read-only board:
  * no drag, no move in a menu and no `onMove`. A card held near the edge of the board, of a column or of the window scrolls it. While a card is dragged it stays in place at 40 %, a tilted copy follows the pointer, the
  * column under it takes a brand border and a line marks the slot. Each move is said in a polite
- * live region and focus goes back to the moved card's menu. From the regular container tier the
+ * live region and focus goes back to the moved card's menu (to its row's header when it moved into a folded row). From the regular container tier the
  * columns share the board's width, each 12 to 18 rem (11 from five columns on); where they still
  * do not fit they scroll sideways in one region whose clipped edge fades. Below the regular tier only `active` shows.
  * With `rows` and `rowOf` it draws swimlanes: the column headers once, then per row a header that
- * folds it and a cell per column. A card's menu, its drag and `index` stay inside its own row and
- * cell. `virtual` is not combined with `rows`. With `layout="matrix"` and `axes` the four columns
+ * folds it and a cell per column; `folded` or `defaultFolded` with `onFoldedChange` fold rows from outside.
+ * A card's menu, its drag and `index` stay inside its own row and cell, unless `onRowMove` is passed:
+ * a drop on another row's header (folded or open) and Move to <row> in the menu then change its row and
+ * keep its column. `virtual` is not combined with `rows`. With `layout="matrix"` and `axes` the four columns
  * are a two by two grid: each cell scrolls inside its own height, the axis labels sit above and
  * left of the grid, and nothing scrolls sideways. `sorted` says the app orders every cell: a card's
- * menu lists column moves only, a drop inside its own column does nothing and no slot line is drawn.
+ * menu lists no Move up or Move down (it still lists a row move given `onRowMove`), a drop inside its own column does nothing and no slot line is drawn.
  * `onAdd` draws a plus button on every enabled column head (a swimlane cell, a matrix cell) that calls it
- * with the `column` (and `row`); `addLabel` names it, a disabled column has none.
+ * with the `column` (and `row`); a cell's plus shows on hover and focus inside the cell, always under a coarse pointer;
+ * `addLabel` names it, a disabled column has none.
  *
  * @useWhen work items sit in states read as columns: a pipeline or an issue flow, moved by the user or (move="static") by the system
  * @neverWhen the items are rows to compare (use DataTable) or the states are few and read as one list (a grouped list)
@@ -192,8 +229,19 @@ export function applyMove<C extends string, T extends { id: string }>(
 export function Board<C extends string, T extends { id: string; title: string }>(
   props: BoardProps<C, T>,
 ): ReactElement {
-  const { label, columns, items, active, onActiveChange, virtual, rows, rowOf, onAdd, addLabel } =
-    props
+  const {
+    label,
+    columns,
+    items,
+    active,
+    onActiveChange,
+    virtual,
+    rows,
+    rowOf,
+    onAdd,
+    addLabel,
+    onRowMove,
+  } = props
   const drag = props.move === 'static' ? undefined : props.drag
   const sorted = props.move !== 'static' && props.sorted === true
   const axes = props.layout === 'matrix' ? props.axes : undefined
@@ -203,7 +251,8 @@ export function Board<C extends string, T extends { id: string; title: string }>
   const root = useRef<HTMLDivElement>(null)
   const [dragged, setDragged] = useState<{ id: string; row: string | undefined } | null>(null)
   const dragId = dragged?.id ?? null
-  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set())
+  const [ownFolded, setOwnFolded] = useState<readonly string[]>(props.defaultFolded ?? [])
+  const foldedIds = props.folded ?? ownFolded
   const [moved, setMoved] = useState<Moved<C> | null>(null)
   // The move whose card already took focus back; read and written in the effect alone.
   const focusedFor = useRef<Moved<C> | null>(null)
@@ -227,12 +276,15 @@ export function Board<C extends string, T extends { id: string; title: string }>
       ...(col.disabled === true ? { disabled: true } : {}),
     }))
   const lanes = lanesOf(undefined)
-  const fold = (row: string): void =>
-    setFolded((now) => {
-      const next = new Set(now)
-      if (!next.delete(row)) next.add(row)
-      return next
-    })
+  const fold = (row: string): void => {
+    const open = !foldedIds.includes(row)
+    // In the order of the rows, whatever order the app passed.
+    const next = (rows ?? [])
+      .map((r) => r.id)
+      .filter((id) => (id === row ? open : foldedIds.includes(id)))
+    setOwnFolded(next)
+    props.onFoldedChange?.(next)
+  }
 
   const send = (move: Move<C>): void => {
     const card = items[move.from].find((item) => item.id === move.id)
@@ -255,6 +307,22 @@ export function Board<C extends string, T extends { id: string; title: string }>
     setMoved({ id: move.id, to: move.to, index: move.index })
   }
 
+  // A card changes row and keeps its column; the app moves it.
+  const sendRow = (id: string, fromRow: string, toRow: string): void => {
+    if (props.move === 'static' || onRowMove === undefined || fromRow === toRow) return
+    const home = (Object.entries(items) as [C, readonly T[]][]).find(([, list]) =>
+      list.some((item) => item.id === id),
+    )
+    const card = home?.[1].find((item) => item.id === id)
+    const target = rows?.find((r) => r.id === toRow)
+    if (home === undefined || card === undefined || target === undefined) return
+    if (rowOf?.(card) !== fromRow) return
+    onRowMove({ id, fromRow, toRow })
+    setSaid(t('kanban.movedTo', card.title, target.label))
+    // The app places the card in its new row, so its menu takes focus back wherever it lands.
+    setMoved({ id, to: home[0], index: 0, row: toRow })
+  }
+
   // A read-only board hands every card the word itself, so it draws no move.
   const draw = (item: T, move: CardMove<C>): ReactElement =>
     props.move === 'static' ? props.card(item, 'static') : props.card(item, move)
@@ -265,6 +333,11 @@ export function Board<C extends string, T extends { id: string; title: string }>
       const from = source['column'] as C
       const to = target?.['column'] as C | undefined
       const row = source['row'] as string | undefined
+      const toRow = target?.['rowHead'] as string | undefined
+      if (toRow !== undefined) {
+        if (row !== undefined) sendRow(id, row, toRow)
+        return
+      }
       if (to === undefined || target?.['row'] !== row || (sorted && from === to)) return
       const own = from === to ? Number(source['index']) : -1
       const index =
@@ -295,34 +368,48 @@ export function Board<C extends string, T extends { id: string; title: string }>
   // shows and the menu that sent the move has gone (its focus manager holds focus while it closes).
   useEffect(() => {
     if (moved === null || focusedFor.current === moved) return
-    const at = `[data-column="${CSS.escape(moved.to)}"] [data-card-id="${CSS.escape(moved.id)}"] [data-slot="kanban-menu"]`
+    const move = moved
+    const at = `[data-column="${CSS.escape(move.to)}"] [data-card-id="${CSS.escape(move.id)}"] [data-slot="kanban-menu"]`
     let frame = 0
     let frames = 0
-    const focus = (): void => {
+    const retry = (): void => {
+      if (frames++ < 30) frame = requestAnimationFrame(focus)
+    }
+    function focus(): void {
+      // A folded target row draws no card: its header takes the focus the menu had.
+      if (move.row !== undefined && foldedIds.includes(move.row)) {
+        const head = root.current?.querySelector<HTMLElement>(
+          `[data-slot="board-row-head"][data-row="${CSS.escape(move.row)}"]`,
+        )
+        if (head === null || head === undefined || document.querySelector('[role="menu"]') !== null)
+          return retry()
+        head.focus()
+        focusedFor.current = move
+        return
+      }
       const menu = root.current?.querySelector<HTMLElement>(at) ?? null
       const column = menu?.closest<HTMLElement>('[data-slot="board-column"]') ?? null
       // The move has landed once the card sits at its index: a parent may apply it after a round trip.
       // A sorted column has no promised index: being in the column is landing.
       const landed =
-        sorted ||
-        menu?.closest<HTMLElement>('[data-slot="board-item"]')?.dataset['index'] ===
-          String(moved.index)
+        move.row !== undefined
+          ? column?.dataset['row'] === move.row
+          : sorted ||
+            menu?.closest<HTMLElement>('[data-slot="board-item"]')?.dataset['index'] ===
+              String(move.index)
       const ready =
         menu !== null &&
         landed &&
         column !== null &&
         getComputedStyle(column).display !== 'none' &&
         document.querySelector('[role="menu"]') === null
-      if (!ready) {
-        if (frames++ < 30) frame = requestAnimationFrame(focus)
-        return
-      }
+      if (!ready) return retry()
       menu.focus()
-      focusedFor.current = moved
+      focusedFor.current = move
     }
     focus()
     return () => cancelAnimationFrame(frame)
-  }, [moved, items, sorted])
+  }, [moved, items, sorted, foldedIds])
 
   const keepOf = (col: C): number | undefined => {
     const held = dragId === null ? -1 : items[col].findIndex((item) => item.id === dragId)
@@ -363,6 +450,11 @@ export function Board<C extends string, T extends { id: string; title: string }>
             onMove: send,
             dragging: item.id === dragId,
             ...(sorted && { sorted }),
+            ...(onRowMove !== undefined &&
+              rows !== undefined &&
+              row !== undefined && {
+                row: { id: row, rows, onMove: (to: string) => sendRow(item.id, row, to) },
+              }),
           })}
         </BoardItem>
       )
@@ -423,7 +515,12 @@ export function Board<C extends string, T extends { id: string; title: string }>
     const at = row === undefined ? { column: col.id } : { column: col.id, row: row.id }
     const place = row === undefined ? col.label : `${row.label} · ${col.label}`
     const button = (
-      <AddButton label={addLabel?.(at) ?? t('kanban.addTo', place)} onAdd={() => onAdd(at)} />
+      <AddButton
+        label={addLabel?.(at) ?? t('kanban.addTo', place)}
+        onAdd={() => onAdd(at)}
+        // A cell shows it on hover and focus; a column head always has it.
+        onDemand={row !== undefined || matrix}
+      />
     )
     // A swimlane cell has no head: its plus ends the cell.
     return row === undefined ? button : <div className="flex justify-end">{button}</div>
@@ -528,7 +625,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
                 ))}
                 {rows.map((row) => {
                   const refs = lanesOf(row.id)
-                  const open = !folded.has(row.id)
+                  const open = !foldedIds.includes(row.id)
                   return (
                     <Fragment key={row.id}>
                       <RowHead
@@ -536,6 +633,10 @@ export function Board<C extends string, T extends { id: string; title: string }>
                         count={refs.reduce((sum, ref) => sum + ref.count, 0)}
                         open={open}
                         onToggle={() => fold(row.id)}
+                        scope={scope}
+                        drag={onRowMove === undefined ? undefined : drag}
+                        row={row.id}
+                        held={dragged?.row}
                       />
                       {open &&
                         columns.map((col) => (
@@ -681,7 +782,16 @@ function ColumnHead<C extends string>({
 }
 
 /** The plus of a column head or a swimlane cell: an icon button named for its place. */
-function AddButton({ label, onAdd }: { label: string; onAdd(): void }): ReactElement {
+function AddButton({
+  label,
+  onAdd,
+  onDemand,
+}: {
+  label: string
+  onAdd(): void
+  /** Hidden until the cell is hovered or holds focus (opacity, so Tab still reaches it); always shown under a coarse pointer. */
+  onDemand?: boolean
+}): ReactElement {
   return (
     <RichTooltip title={label}>
       <Button
@@ -691,6 +801,10 @@ function AddButton({ label, onAdd }: { label: string; onAdd(): void }): ReactEle
         data-board-add=""
         aria-label={label}
         onClick={onAdd}
+        className={cn(
+          onDemand === true &&
+            'opacity-0 group-focus-within/cell:opacity-100 group-hover/cell:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100',
+        )}
       >
         <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
           <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -706,26 +820,54 @@ function RowHead({
   count,
   open,
   onToggle,
+  scope,
+  drag,
+  row,
+  held,
 }: {
   label: string
   count: number
   open: boolean
   onToggle(): void
+  scope: string
+  /** Set where `onRowMove` is: the header then takes a card dropped from another row, folded or not. */
+  drag: DragLike | undefined
+  row: string
+  /** The row of the card being dragged, `undefined` while none is or it has no row. */
+  held: string | undefined
 }): ReactElement {
   const numbers = useFormat()
   const nameId = useId()
   const countId = useId()
+  const head = useRef<HTMLButtonElement>(null)
+  const [over, setOver] = useState(false)
+  useEffect(() => {
+    const element = head.current
+    if (drag === undefined || element === null) return
+    const off = drag.target({
+      element,
+      data: { scope, rowHead: row },
+      onHover: (edge) => setOver(edge !== null),
+    })
+    return () => {
+      off()
+      setOver(false)
+    }
+  }, [drag, scope, row])
   return (
     // No width of its own: a long name must not widen the lanes.
     <div className="col-span-full w-0 min-w-full">
       <button
+        ref={head}
         type="button"
         data-slot="board-row-head"
+        data-row={row}
+        data-over={over && held !== undefined && held !== row ? '' : undefined}
         aria-expanded={open}
         aria-labelledby={nameId}
         aria-describedby={countId}
         onClick={onToggle}
-        className="flex min-h-ctl max-w-full cursor-pointer items-center gap-2 rounded-ctrl border-0 bg-transparent px-2.5 py-0 text-start text-sm font-medium text-foreground focus-ring hover:bg-accent focus-visible:-outline-offset-2 pointer-coarse:min-h-11"
+        className="flex min-h-ctl max-w-full cursor-pointer items-center gap-2 rounded-ctrl border border-transparent bg-transparent px-2.5 py-0 text-start text-sm font-medium text-foreground transition-colors duration-fast focus-ring hover:bg-accent focus-visible:-outline-offset-2 data-over:border-brand data-over:bg-accent pointer-coarse:min-h-11"
       >
         <span
           className={cn(
@@ -805,6 +947,8 @@ function BoardColumn<C extends string>({
         cell !== true && BOARD_LANE_WIDTH,
         // A cell stays a drop strip while empty.
         row !== undefined && 'min-h-10',
+        // A cell's plus shows on its hover and focus.
+        (row !== undefined || cell === true) && 'group/cell',
       )}
     >
       {children}

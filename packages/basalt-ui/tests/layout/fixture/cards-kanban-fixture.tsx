@@ -26,7 +26,7 @@ const COLUMNS = [
 ] as const
 
 const SOLO_TITLE =
-  'Rebuild the retry policy so a failed export is retried with backoff and never twice'
+  'Rebuild the retry policy so a failed export is retried with backoff and never twice, and say in the audit log which attempt finally went through'
 
 const quadrant = (id: Quadrant, count: number): Item[] =>
   Array.from({ length: count }, (_, i) => ({
