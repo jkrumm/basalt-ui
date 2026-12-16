@@ -284,3 +284,34 @@ describe('folded collapsible sections on the rail', () => {
     expect(rows?.getAttribute('data-folded')).toBe('false')
   })
 })
+
+describe('item folds', () => {
+  const NAV = navOf(
+    section('main', [
+      item('folds-dash', 'Dashboard', {
+        collapsible: true,
+        defaultCollapsed: true,
+        children: [item('sessions', 'Sessions')],
+      }),
+    ]),
+  )
+  const list = () => document.querySelector('[data-slot="shell-rail-children"]')
+
+  test('the desktop rail folds a collapsible item', async () => {
+    await renderRail(props(NAV))
+    expect(list()?.getAttribute('data-folded')).toBe('true')
+  })
+
+  test('the phone More rail draws its children and no chevron', async () => {
+    await renderRail(props(NAV, { columnInline: true }))
+    expect(list()?.getAttribute('data-folded')).toBe('false')
+    expect(document.querySelector('[data-slot="shell-rail-row-fold"]')).toBeNull()
+  })
+
+  test('the fold opens when a child becomes active', async () => {
+    const runtime = createNavRuntimeDouble(NAV, 'home')
+    await renderRail(props(NAV, { runtime }))
+    runtime.setActive('sessions', ['folds-dash'])
+    await waitFor(() => expect(list()?.getAttribute('data-folded')).toBe('false'))
+  })
+})

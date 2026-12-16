@@ -1,0 +1,6 @@
+{
+  "by": 514,
+  "consumer": "argo's main rail (Issue 7562): a nav item with children folds in the expanded rail; measured 215961 against 215455, plus 8 B for the CI measure",
+  "repo": "argo",
+  "row": "argo:walk-nav-children"
+}

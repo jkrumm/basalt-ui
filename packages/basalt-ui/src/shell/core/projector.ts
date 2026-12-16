@@ -119,8 +119,14 @@ export function toRailRow(item: CoreNavItem, depth: number, ctx: RowContext): Ra
   }
 }
 
-const containsActive = (rows: readonly RailRow[]): boolean =>
-  rows.some((row) => row.active || containsActive(row.children))
+/** The id of the active row among `rows` and their descendants. */
+export function activeRowId(rows: readonly RailRow[]): string | undefined {
+  for (const row of rows) {
+    const id = row.active ? row.id : activeRowId(row.children)
+    if (id !== undefined) return id
+  }
+  return undefined
+}
 
 function toRailSection(
   section: CoreNavSection,
@@ -139,7 +145,7 @@ function toRailSection(
     foldKey: sectionFoldKey(section.id),
     rollup,
     tone: badgeTone(rollup),
-    containsActive: containsActive(rows),
+    containsActive: activeRowId(rows) !== undefined,
     rows,
   }
 }

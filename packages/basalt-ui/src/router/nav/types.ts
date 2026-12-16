@@ -61,6 +61,14 @@ export type NavItemMeta = {
   icon?: IconComponent
   disabled?: boolean
   /**
+   * An item with `children` folds in the expanded rail, like a section: a chevron beside its link,
+   * the fold persisted per `id`. It opens by itself when one of its children becomes active. The
+   * collapsed rail's popover, the phone and the top layout list the children as before.
+   */
+  collapsible?: boolean
+  /** A `collapsible` item starts folded until the reader unfolds it. */
+  defaultCollapsed?: boolean
+  /**
    * The item on a phone. `'slot'` makes it a bar slot: once any item is marked, the marked items are
    * the slots (declared order, at most four) and sections are not. `false` takes the item off the bar
    * and its tray (its children stay). The rail, behind More on a phone, draws it either way.

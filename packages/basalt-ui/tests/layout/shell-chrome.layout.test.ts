@@ -23,7 +23,7 @@
  * `tokens/palette.ts`'s. This file only asks whether the boxes landed where those say they should.
  */
 import { describeShell, acquireShellTarget } from './shell-target'
-import { afterAll } from 'bun:test'
+import { afterAll, expect } from 'bun:test'
 import { LAYOUT_TARGET, S, SHELL_GEOMETRY } from './shell-slots'
 import type { ShellSlot } from './shell-slots'
 import { SPACE, SPACE_STEP } from '../../src/tokens/palette'
@@ -231,6 +231,31 @@ const BAND: ShellSlot = LAYOUT_TARGET === 'v3' ? 'page-bar' : 'shell-band'
  * not a skip, keeps the printed skip count honest.
  */
 const V2_ONLY = LAYOUT_TARGET === 'v2'
+
+/** A foldable parent with a count, and one with a child active. */
+const FOLDING_RAIL: FixtureSpec = {
+  sections: [
+    {
+      label: 'Main',
+      items: [
+        {
+          key: 'dash',
+          label: 'Dashboard with a long destination name',
+          collapsible: true,
+          count: 12,
+          children: [{ key: 'sessions', label: 'Sessions', active: true }],
+        },
+        {
+          key: 'lib',
+          label: 'Library',
+          collapsible: true,
+          defaultCollapsed: true,
+          children: [{ key: 'books', label: 'Books', count: 2 }],
+        },
+      ],
+    },
+  ],
+}
 
 describeShell(
   ready,
@@ -933,5 +958,30 @@ describeShell(
         })
       }
     }
+
+    test('the chevron sits inside its row, clear of the badge, and leaves with the rail', async () => {
+      const p = await openFixture(FOLDING_RAIL, DESKTOP_1440, '/', 'reduce', 'fine')
+      await p.settle()
+      const rows = await p.boxes('[data-slot="shell-rail-row"]')
+      const folds = await p.boxes('[data-slot="shell-rail-row-fold"]')
+      const badges = await p.boxes('[data-slot="shell-rail-row-badge"]')
+      expect(folds).toHaveLength(2)
+      const parent = rows[0]!
+      const fold = folds[0]!
+      expect(fold.x + fold.width).toBeLessThanOrEqual(parent.x + parent.width + 0.5)
+      expect(Math.abs(fold.y - parent.y)).toBeLessThan(1)
+      expect(badges[0]!.x + badges[0]!.width).toBeLessThanOrEqual(fold.x + 0.5)
+
+      await p.raw.locator('[data-slot="shell-rail-row-fold"]').first().click()
+      await p.settle()
+      expect(await p.raw.locator('[data-slot="shell-rail-children"]').first().isVisible()).toBe(
+        false,
+      )
+
+      await collapseSidebar(p)
+      expect(await p.raw.locator('[data-slot="shell-rail-row-fold"]').first().isVisible()).toBe(
+        false,
+      )
+    })
   },
 )

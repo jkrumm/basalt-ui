@@ -10,8 +10,10 @@
  *   (label visually gone) still says `Calendar, 3`.
  * - Collapsed: the label is `sr-only`, a lit badge becomes a dot on the icon, a tooltip names the
  *   row. A parent opens a popover with its children there; expanded they sit inline.
+ * - A `collapsible` parent folds its inline list with a chevron beside the link, never around it: the
+ *   parent stays a link. The popover and the phone's More rail never fold.
  */
-import { createElement, useRef, useState } from 'react'
+import { createContext, createElement, useContext, useId, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../../core/cn'
 import { useFormat } from '../../core/format'
@@ -19,14 +21,22 @@ import { CountBadge } from '../../ui/badge'
 import { Popover, PopoverContent } from '../../ui/popover'
 import { RichTooltip, Tooltip } from '../../ui/tooltip'
 import { isLit } from '../core/badges'
+import { activeRowId } from '../core/projector'
 import type { RailRow } from '../core/projector'
 import { navAnchor } from '../../router/nav/anchor'
 import { NavRowMenu } from './nav-row-menu'
+import { ActiveCueDot, FoldChevron } from './fold-chevron'
 import { useRailControl } from './grid'
+import { useItemFold } from './rail-folds'
+import { useMessages } from '../../core/messages/use-messages'
+import { shell } from '../../core/messages/shell'
 import { monogramOf, rowName } from './rail-text'
 
 export const RAIL_ROW =
   'group/row flex h-8 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 text-sm text-muted-foreground outline-none select-none hover:bg-accent hover:text-foreground focus-ring aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-foreground data-ancestor:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50'
+
+/** Whether parent rows here may fold: the desktop rail provides it; elsewhere every child is drawn. */
+export const RailFolding = createContext(false)
 
 /** The dot: the collapsed rail's form of a lit badge, on the icon's corner. */
 function Dot({ row }: { row: RailRow }): ReactElement | null {
@@ -101,13 +111,16 @@ type RowProps = { row: RailRow }
 function RowBody({
   row,
   className,
+  labelId,
   ...rest
-}: RowProps & { className?: string; onClick?: () => void }): ReactElement {
+}: RowProps & { className?: string; labelId?: string; onClick?: () => void }): ReactElement {
   const name = rowName(row.label, row.badge, useFormat())
   const body = (
     <>
       <Icon row={row} />
-      <span className="min-w-0 flex-1 truncate text-start @max-[120px]:sr-only">{row.label}</span>
+      <span id={labelId} className="min-w-0 flex-1 truncate text-start @max-[120px]:sr-only">
+        {row.label}
+      </span>
       <EndBadge row={row} />
     </>
   )
@@ -173,6 +186,24 @@ function ChildRows({ rows }: { rows: readonly RailRow[] }): ReactElement {
 }
 
 /**
+ * Whether a parent's inline list shows, and its toggle. The stored fold is overruled while a child is
+ * active: the list opens when a child becomes active, and folding it on that page holds only until
+ * the active child changes.
+ */
+function useItemOpen(row: RailRow, foldable: boolean) {
+  const [folded, setFolded] = useItemFold(row.id, row.item.defaultCollapsed === true)
+  const active = activeRowId(row.children)
+  const [closedOn, setClosedOn] = useState<string>()
+  if (closedOn !== undefined && closedOn !== active) setClosedOn(undefined)
+  const open = !foldable || !folded || (active !== undefined && closedOn !== active)
+  const toggle = () => {
+    setFolded(open)
+    setClosedOn(open ? active : undefined)
+  }
+  return { open, toggle, containsActive: active !== undefined }
+}
+
+/**
  * A row and, expanded, its children inline beneath it. In the collapsed rail the inline list is
  * display-none and a popover beside the group lists them instead. The popover is controlled and
  * anchored to the group, not a trigger: a trigger would turn the link into a button, and the parent
@@ -180,37 +211,78 @@ function ChildRows({ rows }: { rows: readonly RailRow[] }): ReactElement {
  * out of the portal, so the pointer resting on the popover keeps it open.
  */
 function ParentRow({ row }: RowProps): ReactElement {
+  const t = useMessages(shell)
   const { collapsed } = useRailControl()
-  const [open, setOpen] = useState(false)
+  const [popover, setPopover] = useState(false)
   const group = useRef<HTMLDivElement>(null)
+  const foldable = useContext(RailFolding) && row.item.collapsible === true
+  const fold = useItemOpen(row, foldable)
+  const labelId = useId()
+  const listId = useId()
+  const cueId = useId()
+  const cue = !fold.open && fold.containsActive
+  // Folded, the row stands for its children: it wears their badges too.
+  const shown = fold.open ? row : { ...row, badge: row.rollup }
+  const link = (
+    <RowBody
+      row={shown}
+      {...(foldable && { labelId, className: 'pe-8 @max-[120px]:pe-2.5' })}
+      onClick={() => setPopover(true)}
+    />
+  )
   return (
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- hover and focus only reveal a popover; the row inside is the interactive element
     <div
       ref={group}
       data-slot="shell-rail-group"
       className="flex flex-col gap-px"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-      onFocus={() => setOpen(true)}
+      onMouseEnter={() => setPopover(true)}
+      onMouseLeave={() => setPopover(false)}
+      onFocus={() => setPopover(true)}
     >
-      <NavRowMenu row={row}>
-        {row.item.description === undefined ? (
-          <RowBody row={row} onClick={() => setOpen(true)} />
-        ) : (
-          <RichTooltip title={row.label} description={row.item.description} side="right">
-            <RowBody row={row} onClick={() => setOpen(true)} />
-          </RichTooltip>
+      <div className="relative">
+        <NavRowMenu row={row}>
+          {row.item.description === undefined ? (
+            link
+          ) : (
+            <RichTooltip title={row.label} description={row.item.description} side="right">
+              {link}
+            </RichTooltip>
+          )}
+        </NavRowMenu>
+        {foldable && (
+          <button
+            type="button"
+            data-slot="shell-rail-row-fold"
+            aria-expanded={fold.open}
+            aria-controls={listId}
+            // Named by the row's own label, never an `aria-label` that repeats a destination's.
+            aria-labelledby={labelId}
+            {...(cue && { 'aria-describedby': cueId })}
+            className="absolute end-0 top-0 flex size-8 items-center justify-center gap-0.5 rounded-ctrl text-faint outline-none hover:bg-accent hover:text-foreground focus-ring @max-[120px]:hidden"
+            onClick={fold.toggle}
+          >
+            {cue && <ActiveCueDot slot="shell-rail-row-cue" />}
+            <FoldChevron open={fold.open} />
+          </button>
         )}
-      </NavRowMenu>
+        {cue && (
+          <span id={cueId} className="sr-only">
+            {t('shell.containsActive')}
+          </span>
+        )}
+      </div>
       <div
+        id={listId}
         data-slot="shell-rail-children"
-        className="flex flex-col gap-px ps-3 @max-[120px]:hidden"
+        data-folded={!fold.open}
+        className="flex flex-col gap-px ps-3 data-[folded=true]:hidden @max-[120px]:hidden"
       >
         {row.children.map((child) => (
           <RailRowView key={child.id} row={child} />
         ))}
       </div>
-      <Popover open={collapsed && open} onOpenChange={setOpen}>
+      <Popover open={collapsed && popover} onOpenChange={setPopover}>
         <PopoverContent
           anchor={group}
           side="right"
@@ -219,7 +291,9 @@ function ParentRow({ row }: RowProps): ReactElement {
           initialFocus={false}
           className="w-56 p-1.5"
         >
-          <ChildRows rows={row.children} />
+          <RailFolding.Provider value={false}>
+            <ChildRows rows={row.children} />
+          </RailFolding.Provider>
         </PopoverContent>
       </Popover>
     </div>
