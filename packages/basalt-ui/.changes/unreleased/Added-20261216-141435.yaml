@@ -1,0 +1,5 @@
+kind: Added
+body: A chart-draw utility in the static sheet draws a chart in from the left on load, behind reduced motion.
+time: 2026-12-16T14:14:35.351825+01:00
+custom:
+    Issues: "7668"

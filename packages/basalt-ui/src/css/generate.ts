@@ -830,7 +830,7 @@ const siteMotion =
 // ── the landing page effect kit (static.css only) ───────────────────────────────────────────────
 
 /*
- * Seven effects for a page that sells, in CSS alone and in the tokens' colors. What moves sits inside
+ * Eight effects for a page that sells, in CSS alone and in the tokens' colors. What moves sits inside
  * `motionGuard` and only drifts or enters, so a still page is the finished one; the two `mark-*`
  * masks are no motion. A utility's class rule reaches a page's sheet when the class is used; the
  * keyframes and the registered properties are in every one.
@@ -918,6 +918,16 @@ const scrollStaggerUtility =
   ) +
   '}\n'
 
+/* A chart's plot draws in from the left once, after a short pause, and holds; a still page has it whole. */
+const chartDrawUtility =
+  '@utility chart-draw {\n' +
+  motionGuard(
+    '(clip-path: inset(0 100% 0 0))',
+    'animation: basalt-chart-draw calc(var(--basalt-dur-slow) * 3) var(--basalt-ease)\n' +
+      '  calc(var(--basalt-dur-slow) * 2) both;\n',
+  ) +
+  '}\n'
+
 /*
  * For a mark already filled with its series color. A mask and no paint server: an SVG `fill` takes no
  * CSS gradient.
@@ -932,6 +942,7 @@ const effectKeyframes =
   '@media (prefers-reduced-motion: no-preference) {\n' +
   indent(
     '@keyframes basalt-beam {\n  from {\n    --basalt-beam-angle: 0deg;\n  }\n  to {\n    --basalt-beam-angle: 360deg;\n  }\n}\n' +
+      '@keyframes basalt-chart-draw {\n  from {\n    clip-path: inset(0 100% 0 0);\n  }\n}\n' +
       '@keyframes basalt-mesh {\n  to {\n    --basalt-mesh-x: 40%;\n    --basalt-mesh-y: 30%;\n  }\n}\n',
   ) +
   '}\n'
@@ -945,6 +956,7 @@ const siteEffects =
   borderLightUtility +
   meshFieldUtility +
   scrollStaggerUtility +
+  chartDrawUtility +
   markUtility('mark-fade', 'linear-gradient(to bottom, black, transparent)') +
   markUtility('mark-hatch', 'repeating-linear-gradient(135deg, black 0 2px, transparent 2px 5px)') +
   effectKeyframes

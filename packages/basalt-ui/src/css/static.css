@@ -674,6 +674,7 @@
     color-scheme: dark;
     --basalt-scrim-wash: color-mix(in srgb, var(--basalt-canvas) 50%, transparent);
     --basalt-hairline: color-mix(in srgb, var(--basalt-ink) 9%, transparent);
+    --basalt-input: color-mix(in srgb, var(--basalt-ink) 20%, transparent);
     --basalt-grid: color-mix(in srgb, var(--basalt-ink) 10%, transparent);
     --basalt-crosshair: color-mix(in srgb, var(--basalt-ink) 40%, transparent);
     --basalt-canvas: #27272a;
@@ -686,7 +687,6 @@
     --basalt-hover: color-mix(in srgb, var(--basalt-ink) 7%, transparent);
     --basalt-selected: color-mix(in srgb, var(--basalt-ink) 9%, transparent);
     --basalt-scrim: color-mix(in srgb, #000000 60%, transparent);
-    --basalt-input: color-mix(in srgb, var(--basalt-ink) 20%, transparent);
     --basalt-ink: #e5e5e9;
     --basalt-ink-muted: #d4d4d8;
     --basalt-ink-faint: #a7a7aa;
@@ -724,7 +724,6 @@
     --basalt-hover: color-mix(in srgb, var(--basalt-ink) 5%, transparent);
     --basalt-selected: color-mix(in srgb, var(--basalt-ink) 7.5%, transparent);
     --basalt-scrim: color-mix(in srgb, var(--basalt-ink) 45%, transparent);
-    --basalt-input: color-mix(in srgb, var(--basalt-ink) 20%, transparent);
     --basalt-ink: #262629;
     --basalt-ink-muted: #525255;
     --basalt-ink-faint: #656569;
@@ -763,7 +762,6 @@
     --basalt-hover: color-mix(in srgb, var(--basalt-ink) 5%, transparent);
     --basalt-selected: color-mix(in srgb, var(--basalt-ink) 7.5%, transparent);
     --basalt-scrim: color-mix(in srgb, var(--basalt-ink) 45%, transparent);
-    --basalt-input: color-mix(in srgb, var(--basalt-ink) 20%, transparent);
     --basalt-ink: #262629;
     --basalt-ink-muted: #525255;
     --basalt-ink-faint: #656569;
@@ -1312,6 +1310,14 @@
     }
   }
 }
+@utility chart-draw {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (clip-path: inset(0 100% 0 0)) {
+      animation: basalt-chart-draw calc(var(--basalt-dur-slow) * 3) var(--basalt-ease)
+        calc(var(--basalt-dur-slow) * 2) both;
+    }
+  }
+}
 @utility mark-fade {
   @supports (mask-image: linear-gradient(black, transparent)) {
     mask-image: linear-gradient(to bottom, black, transparent);
@@ -1329,6 +1335,11 @@
     }
     to {
       --basalt-beam-angle: 360deg;
+    }
+  }
+  @keyframes basalt-chart-draw {
+    from {
+      clip-path: inset(0 100% 0 0);
     }
   }
   @keyframes basalt-mesh {
