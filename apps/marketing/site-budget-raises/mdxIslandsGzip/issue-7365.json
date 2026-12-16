@@ -1,4 +1,4 @@
 {
-  "by": 784,
-  "reason": "Sparkline and MiniBars carry their tooltip in the frame (Issue 7365); CI measured 409666 after the rebase onto e753485, 16 B over the 760 B raise"
+  "by": 826,
+  "reason": "Sparkline and MiniBars carry their tooltip in the frame (Issue 7365); CI measured 409845 after the rebase onto d1bc25c, 34 B over the 784 B raise"
 }
