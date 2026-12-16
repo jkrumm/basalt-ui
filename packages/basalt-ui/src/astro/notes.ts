@@ -1,7 +1,8 @@
 /**
  * The parts of an `.mdx` page, for the `.md` notes of an Astro site: `SiteCodeBlock`'s frame on every code
  * block (its file tab or terminal bar, and the copy button), an anchor on every `h2`-`h4` and a scroller around every table, in the markup `siteMdxComponents` draws,
- * so a note and an article read alike. Plain Markdown has no component map to carry them, so
+ * so a note and an article read alike. Two plain Markdown forms draw the article type the map's `Lead` and
+ * `Pull` do: a bold-only first paragraph and a `> [!pull]` blockquote. Plain Markdown has no component map to carry them, so
  * `basaltAstro({ markdown })` adds one hast plugin to the Markdown processor: Astro 7's default
  * (`satteri`) and `unified`. Neither plugin touches an `.mdx` file: its map does that job.
  */
@@ -111,6 +112,70 @@ function idOf(existing: unknown, text: string, slugs: SlugTracker): string {
   return typeof existing === 'string' && existing !== '' ? existing : slugs.slug(text)
 }
 
+type Element = { type: 'element'; tagName: string; properties?: Properties; children?: unknown[] }
+type Text = { type: 'text'; value: string }
+const isElement = (node: unknown): node is Element =>
+  typeof node === 'object' && node !== null && (node as { type?: unknown }).type === 'element'
+const isParagraph = (node: unknown): node is Element => isElement(node) && node.tagName === 'p'
+const isText = (node: unknown): node is Text =>
+  typeof node === 'object' && node !== null && (node as { type?: unknown }).type === 'text'
+const isBlank = (node: unknown): boolean => isText(node) && node.value.trim() === ''
+
+const COMMENTS = /^(?:\s*<!--(?:(?!-->)[\s\S])*-->)+\s*$/
+/** A node that draws nothing: whitespace or an HTML comment, which the processors hand on as `raw`. */
+function isSilent(node: unknown): boolean {
+  const { type, value } = node as { type?: string; value?: unknown }
+  if (type === 'comment') return true
+  return isBlank(node) || (type === 'raw' && COMMENTS.test(String(value)))
+}
+
+/** The words of a lead: what a paragraph's only child, a `strong`, holds. */
+function leadOf(children: readonly unknown[]): unknown[] | undefined {
+  const [only, ...more] = children
+  if (more.length > 0 || !isElement(only) || only.tagName !== 'strong') return undefined
+  return only.children ?? []
+}
+
+const PULL_MARK = /^\[!pull\](?:\s+|$)/i
+const CITE_DASH = /^—\s*/
+
+/** A paragraph's inline nodes without the mark it starts with, or `undefined` when it does not. */
+function unmark(paragraph: Element, mark: RegExp): unknown[] | undefined {
+  const [first, ...rest] = paragraph.children ?? []
+  if (!isText(first)) return undefined
+  const found = mark.exec(first.value)
+  if (found === null) return undefined
+  const value = first.value.slice(found[0].length)
+  if (value !== '') return [text(value), ...rest]
+  // The mark's own line may end in a hard break: the break and its newline go with the mark.
+  if (isElement(rest[0]) && rest[0].tagName === 'br') rest.shift()
+  while (isBlank(rest[0])) rest.shift()
+  if (isText(rest[0])) rest[0] = text(rest[0].value.trimStart())
+  return rest
+}
+
+/**
+ * The children of a pull quote, or `undefined` for a blockquote whose first paragraph has no `[!pull]`.
+ * A last paragraph that starts with an em dash names who said it, in the `footer` `Pull`'s `cite` writes,
+ * and one paragraph of words loses its `p`, as inline words in `<Pull>` have none.
+ */
+function pullOf(children: readonly unknown[]): unknown[] | undefined {
+  const [head, ...others] = children.filter((node) => !isSilent(node))
+  if (!isParagraph(head)) return undefined
+  const words = unmark(head, PULL_MARK)
+  if (words === undefined) return undefined
+  const body = words.length === 0 ? others : [el('p', {}, ...(words as Hast[])), ...others]
+  const last = body.at(-1)
+  const cite = body.length > 1 && isParagraph(last) ? unmark(last, CITE_DASH) : undefined
+  const cited = cite !== undefined && cite.length > 0
+  const quote = cited ? body.slice(0, -1) : body
+  const [only] = quote
+  const inner = quote.length === 1 && isParagraph(only) ? (only.children ?? []) : quote
+  return cited ? [...inner, el('footer', {}, ...(cite as Hast[]))] : inner
+}
+
+const PULL: Properties = { dataPull: '', dataWide: '' }
+
 /** The Sätteri slice this plugin calls: a visitor, its context and the node it reads. */
 type SatteriNode = { properties?: Properties; children?: readonly unknown[] }
 type SatteriContext = {
@@ -121,6 +186,37 @@ type SatteriContext = {
   replaceNode(node: SatteriNode, next: unknown): void
 }
 type SatteriVisitor = { filter: string[]; visit(node: SatteriNode, ctx: SatteriContext): void }
+
+/** Every `[!pull]` blockquote under `parent`; a quote inside a pull quote stays as written. */
+function rewritePulls(parent: SatteriNode, ctx: SatteriContext): void {
+  for (const node of parent.children ?? []) {
+    if (!isElement(node)) continue
+    const children = node.tagName === 'blockquote' ? pullOf(node.children ?? []) : undefined
+    if (children === undefined) {
+      rewritePulls(node, ctx)
+      continue
+    }
+    for (const [key, value] of Object.entries(PULL)) ctx.setProperty(node, key, value)
+    ctx.setField(node, 'children', children)
+  }
+}
+
+/**
+ * The article forms, as the plugin's `before` hook. They rewrite whole blocks, so they run in a pass of
+ * their own, ahead of the visitors: in one pass Sätteri drops a patch to a table or a code block inside a
+ * rewritten quote.
+ */
+function rewriteArticle(root: SatteriNode, ctx: SatteriContext): void {
+  const first = (root.children ?? []).find((node) => !isSilent(node))
+  if (isParagraph(first)) {
+    const words = leadOf(first.children ?? [])
+    if (words !== undefined) {
+      ctx.setProperty(first, 'dataLead', '')
+      ctx.setField(first, 'children', words)
+    }
+  }
+  rewritePulls(root, ctx)
+}
 
 /**
  * The plugin entry for `markdown.processor` `satteri()`'s `hastPlugins`: a factory, so each document gets
@@ -169,14 +265,11 @@ export function satteriNotes(
         ctx.wrapNode(node, el('div', SCROLLER))
       },
     }
-    return { name: 'basalt-notes', element: [anchors, pre, table] }
+    return { name: 'basalt-notes', before: rewriteArticle, element: [anchors, pre, table] }
   }
 }
 
 type Parent = { children: unknown[] }
-type Element = { type: 'element'; tagName: string; properties?: Properties; children?: unknown[] }
-const isElement = (node: unknown): node is Element =>
-  typeof node === 'object' && node !== null && (node as { type?: unknown }).type === 'element'
 
 /** The text of a hast node, as the heading id reads it. */
 function textOf(node: unknown): string {
@@ -223,12 +316,38 @@ function visitUnified(parent: Parent, labels: SiteMdxLabels, slugs: SlugTracker)
   })
 }
 
+/** Every `[!pull]` blockquote under `parent`, as `rewritePulls` does for Sätteri. */
+function markPulls(parent: Parent): void {
+  for (const node of parent.children) {
+    if (!isElement(node) || node.children === undefined) continue
+    const children = node.tagName === 'blockquote' ? pullOf(node.children) : undefined
+    if (children === undefined) {
+      markPulls(node as Parent)
+      continue
+    }
+    node.properties = { ...node.properties, ...PULL }
+    node.children = children
+  }
+}
+
+/** Marks the document's first block as its lead, where it is a bold-only paragraph. */
+function markLead(root: Parent): void {
+  const first = root.children.find((node) => !isSilent(node))
+  if (!isParagraph(first)) return
+  const words = leadOf(first.children ?? [])
+  if (words === undefined) return
+  first.properties = { ...first.properties, dataLead: '' }
+  first.children = words
+}
+
 /** The `rehypePlugins` entry for `markdown.processor` `unified()`: skips a file whose path ends in `.mdx`. */
 export function rehypeNotes(
   labels: SiteMdxLabels,
 ): () => (tree: Parent, file: { path?: string }) => void {
   return () => (tree, file) => {
     if (file.path?.endsWith('.mdx') === true) return
+    markLead(tree)
+    markPulls(tree)
     visitUnified(tree, labels, new SlugTracker())
   }
 }
