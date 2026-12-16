@@ -26,7 +26,6 @@ const READOUT =
 const SCROLL = '/scenarios/expr-n33: resting on a chart or row scrolls the linked table'
 const PICKER = '/ref/assistant: opening the model picker at 390 grows the page by 60 px'
 const TAGS = '/ref/parts: the table tags column collapses and expands on a loop'
-const COLUMN = '/scenarios/expr-n10: a linked hover widens a table column by 3 px at 390'
 const UPWARD =
   '/scenarios/expr-n67: the Intensity and Recovery filter menus open upward with room below'
 
@@ -92,7 +91,6 @@ const UNSTEADY: readonly (readonly [readonly string[], string])[] = [
   [['/ref/assistant 390'], PICKER],
   // Font metrics decide whether the tags fit loops: it does on macOS, not on the Linux runners.
   [process.platform === 'darwin' ? ['/ref/parts 1800'] : [], TAGS],
-  [['/scenarios/expr-n10 390'], COLUMN],
 ]
 
 /**
