@@ -12,7 +12,7 @@ slots: []
 
 The retry predicate: twice, and not on a 4xx (the same request cannot start succeeding; a 401 is
 the app's to handle). An error without a numeric `status` (a network failure, a shape error)
-retries. The live channel reuses it for its own reconnects.
+retries.
 
 ## Signature
 
