@@ -231,6 +231,11 @@ export function ExprN28Scenario({ shotState, fixture }: ScenarioProps) {
               ? `${shown.name} per month`
               : 'Spending per month'
           }
+          subtitle={
+            phase === 'ready' && mover !== undefined && mover.firstMonth > 0
+              ? `No spending before ${MONTHS[mover.firstMonth]?.full.split(' ')[0] ?? ''}`
+              : undefined
+          }
           figure={{
             value: mover === undefined ? null : eur(mover.months[LAST_COMPLETE] ?? 0),
             unit: mover === undefined ? undefined : `${mover.name} in October`,

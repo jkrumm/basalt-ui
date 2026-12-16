@@ -51,10 +51,10 @@ export function ExprN17Scenario({ shotState, fixture }: ScenarioProps): ReactEle
 
   const figure = now
     ? {
-        value: focus.readout(pct(now.pressure), (s) => pct(s.pressure)),
+        value: pct(now.pressure),
         unit: '%',
         status: focus.readout(statusFor(now.pressure), (s) => statusFor(s.pressure)),
-        period: focus.readout('', stamp),
+        period: focus.readout('', (s) => `${stamp(s)}, pressure ${pct(s.pressure)}%`),
       }
     : { value: null }
 
