@@ -1,5 +1,5 @@
 kind: Changed
-body: Input borders take 20% ink in both schemes, down from 52% light and 44% dark. The 3:1 input gate is waived by owner decision (2026-12-16); the focus ring is unchanged.
+body: 'Input borders take 20% ink in both schemes, down from 52% light and 44% dark, so they no longer reach 3:1 contrast against the surface. The focus ring is unchanged.'
 time: 2026-12-16T10:08:21.960199+01:00
 custom:
     Issues: "7364"

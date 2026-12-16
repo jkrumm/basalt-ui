@@ -1,5 +1,5 @@
 kind: Added
-body: 'A nav item with children can fold in the expanded rail: set collapsible (and defaultCollapsed) on the item; the fold is stored per item id and the list opens when one of its children becomes active.'
+body: 'A nav item with children can fold in the expanded rail: set `collapsible` (and `defaultCollapsed`) on the item. The fold is stored per item id, and the list opens when one of its children becomes active.'
 time: 2026-12-16T09:33:30.948325+01:00
 custom:
     Issues: "7562"
