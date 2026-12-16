@@ -115,7 +115,6 @@ export const FOOTER: readonly SiteLinkGroup[] = [
 
 /** The icon files in `public/`, which `SiteHead` links through `Layout.astro`'s `icons` prop. */
 export const ICONS = {
-  svg: "/favicon.svg",
   ico: "/favicon.ico",
   appleTouch: "/apple-touch-icon.png",
   manifest: "/manifest.json",

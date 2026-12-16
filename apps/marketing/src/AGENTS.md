@@ -55,7 +55,7 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   `color-mix` of palette tokens and basalt-black is the ink multiplied over the canvas: the site's stylesheet law admits no authored colour and no scheme fork.
 - `/lab/hand` is the design session's page of 2026-12-15 (`src/components/hand/`, islands in `src/islands/hand/`): noindex, outside the
   sitemap and the navigation, in `SCRIPTED`. The hero, the table, the chart wall and the parts wall are live islands over the made-up company in
-  `hand/data.ts`; the page inlines `hand.css` (`?raw`) and passes the generated mark (`public/hand/`) to the layout's `mark` prop. Its waivers
+  `hand/data.ts`; the page inlines `hand.css` (`?raw`). The generated mark (`public/hand/`) is the brand picture of every page (`Layout.astro`) and the source of `public/favicon.ico` and `public/apple-touch-icon.png`: `bun apps/marketing/scripts/brand-icons.ts` rewrites both. Its waivers
   each name the design session.
 - `/lab/palette` (rounds two and three of the design session) puts series palette candidates side by side for the owner to pick:
   the candidates are data (`src/components/palette/candidates.json`: each source's hues fitted to 3:1 in light, muted to one
