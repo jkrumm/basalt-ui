@@ -22,7 +22,15 @@ export type ShellChromeSpec = FixtureSpec & {
   entry?: string
 }
 
-const OWN_FIELDS = ['sidebar', 'bar', 'globals', 'aside', 'cluster', 'globalControls'] as const
+const OWN_FIELDS = [
+  'sidebar',
+  'bar',
+  'globals',
+  'aside',
+  'cluster',
+  'customAction',
+  'globalControls',
+] as const
 
 export const shellChromeScenario: Scenario = {
   slots: [

@@ -90,4 +90,24 @@ layout('expectShellInvariants — real shell', () => {
     }
     expect(message).toContain('bottom inset')
   })
+
+  test('holds with a custom global action, and a focused control keeps room for its ring', async () => {
+    const p = await openFixture({ ...SPEC, customAction: true }, DESKTOP_1800)
+    await expectShellInvariants(p.raw as ShellInvariantsPage, { states: ['expanded'] })
+    const control = p.raw.locator('[data-slot="shell-action"] button')
+    await control.focus()
+    const room = await control.evaluate((el) => {
+      const action = el.closest('[data-slot="shell-action"]')
+      if (action === null) return { left: 0, right: 0, top: 0, bottom: 0 }
+      const box = el.getBoundingClientRect()
+      const frame = action.getBoundingClientRect()
+      return {
+        left: box.left - frame.left,
+        right: frame.right - box.right,
+        top: box.top - frame.top,
+        bottom: frame.bottom - box.bottom,
+      }
+    })
+    for (const side of Object.values(room)) expect(side).toBeGreaterThanOrEqual(2)
+  })
 })
