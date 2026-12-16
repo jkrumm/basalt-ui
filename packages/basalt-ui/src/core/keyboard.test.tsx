@@ -23,6 +23,9 @@ function Host() {
       <input aria-label="Name" />
       <input type="checkbox" aria-label="Agree" />
       <input readOnly aria-label="Fixed" />
+      <div data-side="bottom" data-align="start">
+        <input aria-label="Search" />
+      </div>
     </div>
   )
 }
@@ -71,6 +74,13 @@ describe('useKeyboardInset', () => {
       ;(document.activeElement as HTMLElement).blur()
       await tick()
     })
+    expect(host().hasAttribute('data-keyboard')).toBe(false)
+  })
+
+  test('a search field inside an anchored popup leaves the page as it is', async () => {
+    pointer(true)
+    render(<Host />)
+    await focus('Search')
     expect(host().hasAttribute('data-keyboard')).toBe(false)
   })
 

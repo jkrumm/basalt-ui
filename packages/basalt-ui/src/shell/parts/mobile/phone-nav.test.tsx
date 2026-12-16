@@ -463,6 +463,21 @@ describe('the section bar', () => {
     field.remove()
   })
 
+  test('a search field inside an anchored popup leaves the bar where it is', async () => {
+    await mount()
+    const host = await found('shell-phone-bar-host')
+    const popup = document.createElement('div')
+    popup.setAttribute('data-side', 'top')
+    popup.setAttribute('data-align', 'start')
+    const field = document.createElement('input')
+    popup.append(field)
+    document.body.append(popup)
+    act(() => field.focus())
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    expect(host.hasAttribute('data-hidden')).toBe(false)
+    popup.remove()
+  })
+
   test("another section cross-fades the drawer's rows in place", async () => {
     await mount()
     await found('shell-phone-bar')

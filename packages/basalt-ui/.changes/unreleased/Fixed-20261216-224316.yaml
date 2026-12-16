@@ -1,0 +1,5 @@
+kind: Fixed
+body: The phone section bar stays while a popup's search field has focus, so opening the model picker no longer grows the page.
+time: 2026-12-16T22:43:16.022045+01:00
+custom:
+    Issues: "7684"
