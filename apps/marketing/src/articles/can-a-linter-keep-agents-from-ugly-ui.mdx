@@ -1,0 +1,80 @@
+---
+title: Can a linter keep an AI agent from building ugly UI?
+description: A linter settles spacing, colour and states. It cannot judge taste. For that, a second agent has to look at the page.
+date: 2026-12-14
+cover: chat
+tags: [agents, linting]
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import ProofShot from '../components/ProofShot.astro'
+import { AFTER, AXIS_ROWS, BEFORE } from '../lib/landing-score'
+import { FAMILY_ROWS, RULE_COUNT } from '../lib/lint-families'
+
+<Lead>Yes, for the mechanical half: spacing, colour, accessibility and states. No, for taste. Taste needs a rendered review by an agent that did not build the page. Run both, and know which is which.</Lead>
+
+## What a rule can refuse
+
+A rule works when a machine can answer yes or no from the source. Is this space off the ladder? Is that a hex value? Is this a raw button? Does a fallback hide a failed query?
+
+Each message names the fix, such as the token or part to use. That turns a complaint into an instruction. Some limits go further and sit in the types: a page bar takes at most five actions, so a sixth does not compile.
+
+basalt-ui ships {RULE_COUNT} lint rules of its own. The table groups them by what they guard. Its preset also loads Tailwind class rules and the `jsx-a11y` checks for accessibility.
+
+<SiteDataTable
+  label="The basalt-ui lint rules by what they guard"
+  columns={[
+    { key: 'family', label: 'Guards, with an example', rowHeader: true, wrap: true },
+    { key: 'rules', label: 'Rules', kind: 'number' },
+  ]}
+  rows={FAMILY_ROWS}
+/>
+
+An agent reads each finding, fixes it and runs the check again. You never see the argument about padding, because there is none.
+
+## What a rule cannot see
+
+Clean source can still make a weak screen. A settings form can pass every rule and ask its questions in the wrong order. A chart can use only tokens and bury the answer.
+
+A rule sees the code. It does not see what a reader sees first, what is missing or whether the page answers its question. Those are choices, and a choice has no yes or no.
+
+Ask of your own screen: is the number that matters the largest one? Is there something to compare it with? Does the empty view say what to do next? A rule can require that an empty view exists. It cannot tell you the words help.
+
+<Figure width="wide" caption="A settings form that passes the rules. Whether its order suits a buyer is a question no rule asks.">
+  <ProofShot id="forms" />
+</Figure>
+
+## A second agent looks
+
+Give a fresh agent screenshots and a written rubric. It must not be the agent that built the page, or it grades its own intent. It should cite each defect by where it sits.
+
+The rubric matters as much as the reviewer. Without one, "looks good" passes everything. With points per axis and a few gates that fail a page outright, a score means something across rounds.
+
+This site's landing page went through that. Fresh reviewers scored pictures only, three at a time. The median moved from {BEFORE.median} to {AFTER.median} out of 100 across the rounds. Each score is in the [round record](https://github.com/jkrumm/basalt-ui/blob/master/docs/landing/round-2.md).
+
+<SiteDataTable
+  label="Median points per axis, the page before the rounds and the page that shipped"
+  columns={[
+    { key: 'axis', label: 'Axis', rowHeader: true },
+    { key: 'of', label: 'Out of', kind: 'number' },
+    { key: 'before', label: 'Before', kind: 'number' },
+    { key: 'after', label: 'Shipped', kind: 'number' },
+  ]}
+  rows={AXIS_ROWS}
+/>
+
+The axes are medians of their own, so they need not add up to the median total. The reviewers named the weakest items, and the next round fixed those.
+
+## Keep the reviewer honest
+
+A reviewer is a model judging a model. Here the scorers and judges were all Claude, like the agents that built the page, so they share blind spots. A person still has to decide what the page should say.
+
+It can be fooled by order, too. In one round, every judge picked the page shown second. Running each pair in both orders catches that. Ask several reviewers and take the median, since one score swings by a few points.
+
+So run both. Let the linter settle what has one right answer. Let a fresh reviewer argue about the rest, and keep the last call yourself.
+
+<Figure width="wide" caption="A charts page from the parts: every colour is a token, and the answer sits above the plot.">
+  <ProofShot id="charts" />
+</Figure>
+
+To try the loop on your own app, [open the home page and copy the agent prompt](/). It has your agent add basalt-ui and fix until every check passes.

@@ -27,7 +27,8 @@ export const collections = {
     }),
   }),
   // One MDX file per article (src/articles/<slug>.mdx). `featured` puts it first on /articles; `updated` is the
-  // lastmod of its sitemap entry and the feed's newest date.
+  // lastmod of its sitemap entry and the feed's newest date; `cover` is the id of a picture in src/data/proof.json,
+  // shown on the card (the share image stays the generated og card).
   articles: defineCollection({
     loader: glob({ pattern: "*.mdx", base: "./src/articles" }),
     schema: z.object({
@@ -36,6 +37,7 @@ export const collections = {
       date: z.coerce.date(),
       updated: z.coerce.date().optional(),
       featured: z.boolean().default(false),
+      cover: z.string(),
       tags: z.array(z.string()).default([]),
     }),
   }),
