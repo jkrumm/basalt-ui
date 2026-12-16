@@ -12,7 +12,9 @@ slots: [stat-card, stat-chart, stat-figure, stat-stale, stat-sub, stat-target, s
 
 The signature stat card: one shell holding a header and a footer of at most two facts, and an
 inset one surface step down inside a 4 px gutter with the figure, its delta pill and verdict, a
-sub line and a chart box, all on one left edge (`--basalt-card-edge`). The inset is at least as tall as the rows
+sub line and a chart box, all on one left edge (`--basalt-card-edge`). A one-line sub sits beside the
+figure on one baseline from `@regular`, follows the delta pill on a second line below it and is hidden
+under `@narrow`; `subLines` above 1 draws it as a block under the figure. The inset is at least as tall as the rows
 the card declares, the same at every phase unless the figure row wraps, and its loading skeleton draws those rows; `chart`
 is called only in `ready` and `stale`, in a fixed box. A stale card says so at the end of the
 figure row.
@@ -43,7 +45,7 @@ StatCard(props: StatCardProps): ReactElement
   unit?: string
   delta?: Delta  // A change against a period; `value` prints as given, so pass `'+12%'`, never the fraction 0.12
   status?: Verdict  // The verdict home: dot plus word
-  sub?: string  // The line under the figure: what it counts or means, or a short part list (`Core 12 · Edge 4`)
+  sub?: string  // The context line of the figure: what it counts or means, or a short part list (`Core 12 · Edge 4`)
   subLines?: 2 | 3 | 1  // Lines the sub may wrap to, 1 to 3 (default 1)
   subMono?: boolean  // The sub line is a time or an id: drawn in the mono face with tabular numerals
   chart?: BoxSlot  // Called only in `ready` and `stale`, in a fixed clipping box of `height` (72 px by default: a 72 px plot, or plot 56 + label row 16 with `axisLabels`)

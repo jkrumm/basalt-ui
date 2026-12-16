@@ -30,9 +30,12 @@ export function StatusMark({ status }: { status: Verdict }): ReactElement {
     <span
       data-slot="stat-status"
       data-tone={status.tone}
-      className="inline-flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground"
+      className="inline-flex shrink-0 items-baseline gap-1.5 text-xs text-muted-foreground"
     >
-      <span aria-hidden="true" className={cn('size-1.5 rounded-full', DOT[status.tone])} />
+      <span
+        aria-hidden="true"
+        className={cn('size-1.5 self-center rounded-full', DOT[status.tone])}
+      />
       {status.label}
     </span>
   )
@@ -42,14 +45,31 @@ export function StatusMark({ status }: { status: Verdict }): ReactElement {
  * The loading anatomy, in the rows the ready card draws: a figure and its pill, `sub` sub lines, and a
  * plot over its label row. Every row has the ready row's height, so the card never moves.
  */
-export function StatSkeleton({ sub, chart }: { sub: number; chart: boolean }): ReactElement {
+export function StatSkeleton({
+  sub,
+  chart,
+  wrapped,
+}: {
+  sub: number
+  chart: boolean
+  /** Set for a one-line sub: the card's classes for its figure row and second line. Its bar joins that row. */
+  wrapped: { row: string; second: string } | null
+}): ReactElement {
   return (
     <div data-slot="stat-skeleton" aria-hidden="true" className="flex h-full flex-col">
-      <div className="flex h-9 shrink-0 items-center gap-2">
+      <div className={cn('flex min-h-9 shrink-0 flex-wrap items-center gap-2', wrapped?.row)}>
         <div className={cn(BAR, 'h-7 w-24')} />
-        <div className={cn(BAR, 'h-6 w-14 rounded-full')} />
+        <div className={cn(BAR, 'h-6 w-14 rounded-full', wrapped?.second)} />
+        {wrapped !== null && (
+          <>
+            <div className="order-1 hidden basis-full @narrow:@max-regular:block" />
+            <div
+              className={cn(BAR, 'h-3 max-w-40 flex-1 basis-0 @max-narrow:hidden', wrapped.second)}
+            />
+          </>
+        )}
       </div>
-      {Array.from({ length: sub }, (_, line) => (
+      {Array.from({ length: wrapped === null ? sub : 0 }, (_, line) => (
         <div key={line} className="flex h-5 shrink-0 items-center @max-narrow:hidden">
           <div
             className={cn(BAR, 'h-3 max-w-full', line === sub - 1 && sub > 1 ? 'w-24' : 'w-40')}

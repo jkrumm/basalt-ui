@@ -21,7 +21,8 @@ const ANATOMIES = ['plain', 'sub', 'chart', 'both'] as const
 /** The row the ready inset ends on, per anatomy. */
 const LAST_ROW: Record<(typeof ANATOMIES)[number], string> = {
   plain: '[data-slot="stat-figure"]',
-  sub: '[data-slot="stat-sub"]',
+  // A one-line sub is part of the figure row.
+  sub: '[data-slot="stat-figure"]',
   chart: '[data-slot="stat-chart"]',
   both: '[data-slot="stat-chart"]',
 }
@@ -166,11 +167,10 @@ describe('StatCard exemplar', () => {
             'footer label',
             within('cx-ready', '[data-slot="stat-footer"] dt'),
           )
-          const sub = await page.box('sub', within('cx-ready', '[data-slot="stat-sub"]'))
           const chart = await page.box('chart', within('cx-ready', '[data-slot="stat-chart"]'))
           const card = await page.box('card', within('cx-ready', '[data-slot="card"]'))
           const edge = tile.box.left
-          for (const part of [figure, label, sub, chart]) {
+          for (const part of [figure, label, chart]) {
             expect(
               Math.abs(part.box.left - edge),
               `${part.name} at ${part.box.left}, tile at ${edge}`,
@@ -178,6 +178,46 @@ describe('StatCard exemplar', () => {
           }
           // The left edge is a real gutter, not the card's own border.
           expect(edge - card.box.left).toBeGreaterThanOrEqual(12 - EDGE_TOLERANCE)
+        })
+
+        test('a one-line sub sits beside the figure, or in the delta line of a narrower card', async () => {
+          const page = await open(viewport, scheme)
+          // `cx-ready` is narrower than `@regular` at both viewports; `cx-wide` is wider on the desktop.
+          for (const id of ['cx-ready', 'cx-wide']) {
+            const read = await page.raw.evaluate((root) => {
+              const box = (selector: string): DOMRect =>
+                document.querySelector(`${root} ${selector}`)!.getBoundingClientRect()
+              /** The text baseline: an empty inline box sits on it. */
+              const baseline = (selector: string): number => {
+                const probe = document.createElement('span')
+                probe.style.cssText = 'display:inline-block;width:0;height:0'
+                const el = document.querySelector(`${root} ${selector}`)!
+                el.prepend(probe)
+                const y = probe.getBoundingClientRect().bottom
+                probe.remove()
+                return y
+              }
+              return {
+                width: box('[data-slot="stat-card"]').width,
+                figure: box('[data-basalt-figure]').toJSON() as DOMRect,
+                pill: box('[data-slot="delta-badge"]').toJSON() as DOMRect,
+                sub: box('[data-slot="stat-sub"]').toJSON() as DOMRect,
+                figureBaseline: baseline('[data-basalt-figure]'),
+                subBaseline: baseline('[data-slot="stat-sub"]'),
+                pillBaseline: baseline('[data-slot="delta-badge"] > :last-child'),
+              }
+            }, `[data-testid="${id}"]`)
+            const { width, figure, pill, sub } = read
+            if (width >= 480) {
+              expect(Math.abs(read.subBaseline - read.figureBaseline)).toBeLessThanOrEqual(1)
+              expect(Math.abs(read.pillBaseline - read.figureBaseline)).toBeLessThanOrEqual(1)
+              expect(sub.left).toBeGreaterThan(figure.right)
+            } else if (width >= 240) {
+              expect(sub.top).toBeGreaterThanOrEqual(figure.bottom - 0.5)
+              expect(Math.abs(read.subBaseline - read.pillBaseline)).toBeLessThanOrEqual(1)
+              expect(Math.abs(sub.left - pill.right - 8)).toBeLessThanOrEqual(1)
+            }
+          }
         })
 
         test('the chart slot gets the 72 px box and cannot grow the card', async () => {

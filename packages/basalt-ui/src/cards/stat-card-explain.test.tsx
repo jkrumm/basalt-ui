@@ -14,9 +14,10 @@ function card(props: Partial<StatCardProps>): void {
 const q = (slot: string): HTMLElement | null => document.querySelector(`[data-slot="${slot}"]`)
 
 describe('StatCard sub lines', () => {
-  test('one line is cut with an ellipsis by default and reserves one row', () => {
+  test('one line is cut with an ellipsis by default, sits on the figure row and reserves one row', () => {
     card({ sub: 'Merged pull requests' })
     expect(q('stat-sub')?.className).toContain('truncate')
+    expect(q('stat-sub')?.closest('[data-slot="stat-figure"]')).toBe(q('stat-figure'))
     expect(
       q('stat-card')?.querySelector<HTMLElement>('[style]')?.style.getPropertyValue('--sub-h'),
     ).toBe('20px')
@@ -25,6 +26,7 @@ describe('StatCard sub lines', () => {
   test('subLines clamps at that many lines and reserves their rows', () => {
     card({ sub: 'A server-written sentence that keeps its figures.', subLines: 3 })
     expect(q('stat-sub')?.className).toContain('line-clamp-3')
+    expect(q('stat-sub')?.closest('[data-slot="stat-figure"]')).toBeNull()
     expect(q('stat-sub')?.className).not.toContain('truncate')
     expect(
       q('stat-card')?.querySelector<HTMLElement>('[style]')?.style.getPropertyValue('--sub-h'),

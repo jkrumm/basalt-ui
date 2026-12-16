@@ -1,0 +1,5 @@
+kind: Changed
+body: A stat card's context line now sits beside the figure on one baseline, or in the delta's line in a narrower card; a multi-line sub stays under the figure.
+time: 2026-12-16T11:16:03.71091+01:00
+custom:
+    Issues: "7605"

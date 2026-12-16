@@ -55,23 +55,43 @@ function AxisLabels({
 /**
  * The inset is at least as tall as its anatomy, so a loading, empty or error card is as tall as a
  * ready one and nothing leaves an empty band under the figure: figure row 36, sub rows of 20 (`subLines`,
- * one by default; hidden below `@narrow`, and their height with them), an 8 px gap and the chart box (`height`, 72 by default), plus the
+ * one by default; hidden below `@narrow`, and their height with them; a one-line sub takes none from
+ * `@regular`, where it sits on the figure row), an 8 px gap and the chart box (`height`, 72 by default), plus the
  * inset's 24 px of padding. With no chart the phase arms are one row, so they fit a box one figure row tall.
  */
 const BODY_HEIGHT = {
-  plain: 'min-h-15',
-  sub: 'min-h-[calc(60px+var(--sub-h))] @max-narrow:min-h-15',
-  chart: 'min-h-[calc(var(--chart-h)+68px)]',
-  both: 'min-h-[calc(var(--chart-h)+68px+var(--sub-h))] @max-narrow:min-h-[calc(var(--chart-h)+68px)]',
+  none: { inset: 'min-h-15', chart: 'min-h-[calc(var(--chart-h)+68px)]' },
+  // A one-line sub sits on the figure row from `@regular`, so it takes a row only below it.
+  line: {
+    inset: 'min-h-[calc(60px+var(--sub-h))] @max-narrow:min-h-15 @regular:min-h-15',
+    chart:
+      'min-h-[calc(var(--chart-h)+68px+var(--sub-h))] @max-narrow:min-h-[calc(var(--chart-h)+68px)] @regular:min-h-[calc(var(--chart-h)+68px)]',
+  },
+  block: {
+    inset: 'min-h-[calc(60px+var(--sub-h))] @max-narrow:min-h-15',
+    chart:
+      'min-h-[calc(var(--chart-h)+68px+var(--sub-h))] @max-narrow:min-h-[calc(var(--chart-h)+68px)]',
+  },
 } as const
 
-const bodyHeight = (hasSub: boolean, hasChart: boolean): string =>
-  BODY_HEIGHT[hasChart ? (hasSub ? 'both' : 'chart') : hasSub ? 'sub' : 'plain']
+/** A one-line sub is part of the figure row; a wrapping one is a block under it. */
+type SubShape = keyof typeof BODY_HEIGHT
+
+/**
+ * Between `@narrow` and `@regular` a one-line sub leaves the figure no room beside it, so the row
+ * breaks into two lines: the figure with its status and stale note, then the delta pill and the sub.
+ * The two lines keep the height of a figure row and a sub row (56 px).
+ */
+const WRAPPED_ROW =
+  '@narrow:@max-regular:min-h-14 @narrow:@max-regular:content-between @narrow:@max-regular:gap-y-0'
+const SECOND_LINE = '@narrow:@max-regular:order-2'
 
 /**
  * The signature stat card: one shell holding a header and a footer of at most two facts, and an
  * inset one surface step down inside a 4 px gutter with the figure, its delta pill and verdict, a
- * sub line and a chart box, all on one left edge (`--basalt-card-edge`). The inset is at least as tall as the rows
+ * sub line and a chart box, all on one left edge (`--basalt-card-edge`). A one-line sub sits beside the
+ * figure on one baseline from `@regular`, follows the delta pill on a second line below it and is hidden
+ * under `@narrow`; `subLines` above 1 draws it as a block under the figure. The inset is at least as tall as the rows
  * the card declares, the same at every phase unless the figure row wraps, and its loading skeleton draws those rows; `chart`
  * is called only in `ready` and `stale`, in a fixed box. A stale card says so at the end of the
  * figure row.
@@ -150,6 +170,22 @@ export function StatCard(props: StatCardProps): ReactElement {
           : [figure, unit].filter((part) => part !== undefined).join(' '),
     })
   const resolved = resolveFrame({ phase, empty }, 'StatCard')
+  const subShape: SubShape = sub === undefined ? 'none' : subLines === 1 ? 'line' : 'block'
+  const subText =
+    sub === undefined ? null : (
+      <p
+        data-slot="stat-sub"
+        data-monospace={subMono === true ? '' : undefined}
+        className={cn(
+          'm-0 text-sm leading-5 text-muted-foreground @max-narrow:hidden',
+          subShape === 'line' ? cn('min-w-0 flex-1 basis-0', SECOND_LINE) : 'h-(--sub-h) shrink-0',
+          SUB_CLAMP[subLines],
+          subMono === true && 'font-mono tabular-nums',
+        )}
+      >
+        {sub}
+      </p>
+    )
   const regionPhase =
     resolved.tag === 'loading' || resolved.tag === 'error' || resolved.tag === 'empty'
       ? resolved.tag
@@ -188,7 +224,10 @@ export function StatCard(props: StatCardProps): ReactElement {
           standard={standard}
         />
         <Inset
-          className={cn('flex flex-col', bodyHeight(sub !== undefined, chart !== undefined))}
+          className={cn(
+            'flex flex-col',
+            BODY_HEIGHT[subShape][chart === undefined ? 'inset' : 'chart'],
+          )}
           style={
             {
               ...(chart !== undefined && { '--chart-h': `${chartHeight}px` }),
@@ -201,7 +240,11 @@ export function StatCard(props: StatCardProps): ReactElement {
               phase={phase}
               empty={empty}
               skeleton={
-                <StatSkeleton sub={sub !== undefined ? subLines : 0} chart={chart !== undefined} />
+                <StatSkeleton
+                  sub={sub !== undefined ? subLines : 0}
+                  chart={chart !== undefined}
+                  wrapped={subShape === 'line' ? { row: WRAPPED_ROW, second: SECOND_LINE } : null}
+                />
               }
               arms={chart === undefined ? 'line' : 'stack'}
               staleLine="body"
@@ -211,7 +254,10 @@ export function StatCard(props: StatCardProps): ReactElement {
                 <>
                   <div
                     data-slot="stat-figure"
-                    className="flex min-h-9 min-w-0 shrink-0 flex-wrap items-center gap-2"
+                    className={cn(
+                      'flex min-h-9 min-w-0 shrink-0 flex-wrap items-baseline gap-2',
+                      subShape === 'line' && WRAPPED_ROW,
+                    )}
                   >
                     <span
                       data-basalt-figure=""
@@ -233,13 +279,26 @@ export function StatCard(props: StatCardProps): ReactElement {
                     </span>
                     {delta !== undefined && (
                       <DeltaBadge
-                        className="min-w-0 shrink"
+                        // The pill's text shares the row's baseline, not its arrow's bottom edge.
+                        className={cn(
+                          'min-w-0 shrink items-baseline leading-6 [&>svg]:self-center',
+                          subShape === 'line' && SECOND_LINE,
+                        )}
                         value={delta.value}
                         polarity={delta.polarity}
                         {...labelOf(delta)}
                       />
                     )}
                     {status !== undefined && <StatusMark status={status} />}
+                    {subShape === 'line' && (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className="order-1 hidden basis-full @narrow:@max-regular:block"
+                        />
+                        {subText}
+                      </>
+                    )}
                     {stale !== null && (
                       <output
                         data-slot="stat-stale"
@@ -250,19 +309,7 @@ export function StatCard(props: StatCardProps): ReactElement {
                       </output>
                     )}
                   </div>
-                  {sub !== undefined && (
-                    <p
-                      data-slot="stat-sub"
-                      data-monospace={subMono === true ? '' : undefined}
-                      className={cn(
-                        'm-0 h-(--sub-h) shrink-0 text-sm leading-5 text-muted-foreground @max-narrow:hidden',
-                        SUB_CLAMP[subLines],
-                        subMono === true && 'font-mono tabular-nums',
-                      )}
-                    >
-                      {sub}
-                    </p>
-                  )}
+                  {subShape === 'block' && subText}
                   {chart !== undefined && (
                     <div
                       data-slot="stat-chart"
