@@ -186,6 +186,30 @@ describe('Treemap', () => {
     expect(texts(el)).toContain('Days open')
   })
 
+  test('a long tail in a group and an extreme ratio still paint every tile', async () => {
+    const tail = Array.from({ length: 30 }, (_, i) => ({ id: `t${i}`, team: 'tail', count: 1 }))
+    const big = [
+      { id: 'alpha', team: 'one', count: 5000 },
+      { id: 'bravo', team: 'two', count: 4000 },
+    ]
+    const painted = async (data: readonly Item[], parent?: (d: Item) => string) => {
+      const el = await mount(chart({ data, ...(parent && { parent }) }))
+      const rects = tiles(el).map((t) => [
+        Number(t.getAttribute('width')),
+        Number(t.getAttribute('height')),
+      ])
+      act(() => root?.unmount())
+      expect(rects).toHaveLength(data.length)
+      for (const [width, height] of rects)
+        expect(Math.min(width!, height!)).toBeGreaterThanOrEqual(4)
+    }
+    await painted([...big, ...tail], team)
+    await painted([
+      { id: 'alpha', team: 'one', count: 10000 },
+      { id: 'bravo', team: 'one', count: 1 },
+    ])
+  })
+
   test('a label drops its last lines as the tile shrinks, never cutting text', () => {
     const lines = [
       { text: 'Payments', size: 12, weight: 600 },

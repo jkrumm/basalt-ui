@@ -13,7 +13,8 @@ slots: []
 Parts of one whole as tiles whose area is their size: a long tail of categories, a disk's folders,
 a budget's lines. One level, or two through `parent` with a header per group (areas compare within
 a group; headers take their height off it). A tile too small for its text shows the name alone,
-then nothing; no tile is laid out under 100 px², so the tail stays visible. Hover rows are data.
+then nothing; no tile is laid out under 100 px² or thinner than 4 px, so the tail stays visible (a
+plot too small for that shares what it has). Hover rows are data.
 Every fact in a hover row must also be reachable in a table or a list beside the chart: a phone has
 no hover. The tiles are one tab stop with arrow keys (largest first), Home, End and Escape.
 `value`, `name`, `id`, `parent`, `color`, `getState` and `shade` need a stable identity (module scope

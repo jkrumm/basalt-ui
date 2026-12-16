@@ -15,7 +15,7 @@ import type {
   StoredChartSpec,
 } from '@tanstack/charts/types/core'
 import { scaleQuantize } from 'd3-scale'
-import { useCallback, useId, useMemo, useState } from 'react'
+import { useCallback, useId, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactElement } from 'react'
 import { useFormat } from '../../core/format'
 import type { FocusSource } from '../../core/focus-store'
@@ -45,7 +45,14 @@ import { cssColor, toChartState } from './cartesian-adapt'
 import type { HeatmapState } from './heatmap'
 import { ABSENT_OPACITY, RAMP_LEVELS, RAMP_OPACITIES } from './heatmap-fill'
 import { flatInk, stateFill, stateInk } from './heatmap-ink'
-import { fitLines, lineHeight, textWidth, treemapRows, treemapTiler } from './treemap-layout'
+import {
+  fitLines,
+  lineHeight,
+  TILE_GAP,
+  textWidth,
+  treemapRows,
+  treemapTiler,
+} from './treemap-layout'
 import type { HeaderBox, LabelLine, TreemapRow } from './treemap-layout'
 
 /** A named tile state, the shape of a `Heatmap` state: a flat fill and its legend entry. */
@@ -124,12 +131,11 @@ type Node<D> = TreemapNode<TreemapRow<D>>
 type Point<D> = ChartPoint<Node<D>, string, number>
 
 const MARK_ID = 'basalt-treemap'
-const GAP = 2
 const RADIUS = 3
 const PAD = 6
 const RING = 2
 /** How far outside a tile a pointer still reads it: the gap between two tiles. */
-const REACH = GAP * 2
+const REACH = TILE_GAP * 2
 const noStates: readonly never[] = []
 const noneHidden: ReadonlySet<string> = new Set()
 const noop = (): void => {}
@@ -313,7 +319,8 @@ function tileFocus<D>(
  * Parts of one whole as tiles whose area is their size: a long tail of categories, a disk's folders,
  * a budget's lines. One level, or two through `parent` with a header per group (areas compare within
  * a group; headers take their height off it). A tile too small for its text shows the name alone,
- * then nothing; no tile is laid out under 100 px², so the tail stays visible. Hover rows are data.
+ * then nothing; no tile is laid out under 100 px² or thinner than 4 px, so the tail stays visible (a
+ * plot too small for that shares what it has). Hover rows are data.
  * Every fact in a hover row must also be reachable in a table or a list beside the chart: a phone has
  * no hover. The tiles are one tab stop with arrow keys (largest first), Home, End and Escape.
  * `value`, `name`, `id`, `parent`, `color`, `getState` and `shade` need a stable identity (module scope
@@ -443,7 +450,7 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
             parentId: (r: TreemapRow<D>) => r.parent,
             value: (r: TreemapRow<D>) => r.size,
             method: treemapTiler<D>(headers),
-            paddingInner: GAP,
+            paddingInner: TILE_GAP,
             inset: 0,
             radius: RADIUS,
             sort: (a, b) => b.value - a.value,
@@ -522,9 +529,14 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
     still,
   ])
 
+  // The engine reports its tile again after every rebuild; only a move may take the focus, or an
+  // arrowed tile would take it back from a list row the pointer is on.
+  const reported = useRef<D | null>(null)
   const onFocusDatum = useCallback(
     (node: unknown): void => {
       const datum = (node as Node<D> | null)?.data?.datum ?? null
+      if (datum === reported.current) return
+      reported.current = datum
       if (focus === undefined) setOwn(() => datum)
       else engineFocusHandler(focus)?.(datum)
     },

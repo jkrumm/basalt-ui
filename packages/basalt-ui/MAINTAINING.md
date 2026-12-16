@@ -61,8 +61,8 @@ type or helper an app needs is published by the entry that uses it.
 ## Layering: UI vs headless
 
 - `src/charts/**` and `src/tokens/**` import no UI framework. The chart engine is
-  `@tanstack/charts` `~1.5.0` (+ `d3-scale` `^4.0.2`, both dependencies); `@visx/*` is banned everywhere. `src/charts/**` imports only `@tanstack/charts/*`,
-  `d3-scale`, `react`, `../tokens`, `../format/{shared,number}` and `../common`. `@visx/*` is banned
+  `@tanstack/charts` `~1.5.0` (+ `d3-scale` `^4.0.2` and `d3-hierarchy` `3.1.2`, all dependencies); `@visx/*` is banned everywhere. `src/charts/**` imports only `@tanstack/charts/*`,
+  `d3-hierarchy`, `d3-scale`, `react`, `../tokens`, `../format/{shared,number}` and `../common`. `@visx/*` is banned
   in basalt's own source and `@tanstack/charts/react` stays inside `src/charts/host.tsx`, the single
   importer of the engine's DOM host: both are `no-restricted-imports` overrides `scripts/gen-oxlint.ts`
   projects from `SURFACES` into `/.oxlintrc.json` (the host file's own block comes last). Consumers get

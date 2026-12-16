@@ -414,7 +414,7 @@ your app writes against one.
 ### `./charts` — TanStack Charts
 
 `./charts` is framework-free (see [Framework-free boundary](#framework-free-boundary) above) but not
-dependency-free: it runs on `@tanstack/charts` and `d3-scale`, which ship with the package. visx is
+dependency-free: it runs on `@tanstack/charts`, `d3-scale` and `d3-hierarchy`, which ship with the package. visx is
 gone: no dependency, peer or re-export.
 
 `CartesianChart` is the entry point: it compiles one engine definition and owns the measured
