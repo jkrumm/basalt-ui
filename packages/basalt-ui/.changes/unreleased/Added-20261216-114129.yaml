@@ -1,0 +1,5 @@
+kind: Added
+body: DataTable takes pageSize, the page size of a table nobody has touched.
+time: 2026-12-16T11:41:29.859995+01:00
+custom:
+    Issues: "7606"

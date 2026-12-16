@@ -585,6 +585,7 @@ export function useDataTable<
     id: options.id,
     // The handle is typed by the columns' ids; the state machine reads ids as plain strings.
     handle: options.state as StateHandle<TableState> | undefined,
+    defaults: options.pageSize === undefined ? undefined : { pageSize: options.pageSize },
     count: server ? countOf(mode) : clientCount,
     paged,
     resetOn: options.resetOn,

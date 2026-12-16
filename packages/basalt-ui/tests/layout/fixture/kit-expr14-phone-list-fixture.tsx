@@ -1,7 +1,8 @@
 /**
  * The phone list row (`phone: 'cards'`) and the label-and-value grid (`phone: 'fields'`) at 390 px: a
  * room, three figures and a load meter that answers. `data-testid="pl-list"` and `"pl-fields"` are the
- * three tables (`"pl-activate"` is the list row with `onRowActivate`, whose tap navigates). Entry of `table-phone-list.layout.test.ts`.
+ * three tables (`"pl-activate"` is the list row with `onRowActivate`, whose tap navigates) and `"pl-money"`, a money
+ * meta value with a long change. Entry of `table-phone-list.layout.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -9,11 +10,27 @@ import { col } from '../../../src/table/core/kinds'
 import { DataTable } from '../../../src/table/parts/data-table'
 import { useDataTable } from '../../../src/table/use-data-table'
 
-type Room = { id: string; name: string; a: number; b: number; c: number; load: number }
+type Room = {
+  id: string
+  name: string
+  a: number
+  b: number
+  c: number
+  load: number
+  amount: number
+}
 const ROOMS: readonly Room[] = [
-  { id: 'r1', name: 'Kitchen on the second floor of the annex', a: 1204, b: 36, c: 7, load: 40 },
-  { id: 'r2', name: 'Hall', a: 980, b: 12, c: 3, load: 85 },
-  { id: 'r3', name: 'Cellar', a: 410, b: 9, c: 1, load: 10 },
+  {
+    id: 'r1',
+    name: 'Kitchen on the second floor of the annex',
+    a: 1204,
+    b: 36,
+    c: 7,
+    load: 40,
+    amount: 1250000.5,
+  },
+  { id: 'r2', name: 'Hall', a: 980, b: 12, c: 3, load: 85, amount: 980.5 },
+  { id: 'r3', name: 'Cellar', a: 410, b: 9, c: 1, load: 10, amount: 40.5 },
 ]
 const c = col<Room>()
 
@@ -91,6 +108,28 @@ function Table({
   return <DataTable table={table} />
 }
 
+/** A money value on the meta line whose change is a long figure. */
+function MoneyTable(): ReactElement {
+  const table = useDataTable<Room>({
+    id: 'pl-money',
+    label: 'Amounts',
+    columns: [
+      c.entity('name', { header: 'Room' }),
+      c.money('amount', {
+        header: 'Amount',
+        currency: 'EUR',
+        card: 'meta',
+        delta: () => ({ value: '+€12,480.00', polarity: 'up-good' }),
+      }),
+    ],
+    data: ROOMS,
+    getRowId: (r) => r.id,
+    mode: { kind: 'client' },
+    phone: 'cards',
+  })
+  return <DataTable table={table} />
+}
+
 function Fixture(): ReactElement {
   return (
     <main className="flex flex-col gap-8 p-4 text-foreground">
@@ -105,6 +144,9 @@ function Fixture(): ReactElement {
       </div>
       <div data-testid="pl-fields" className="min-w-0">
         <Table id="pl-fields" phone="fields" />
+      </div>
+      <div data-testid="pl-money" className="min-w-0">
+        <MoneyTable />
       </div>
     </main>
   )
