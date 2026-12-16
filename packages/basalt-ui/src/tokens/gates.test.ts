@@ -41,7 +41,6 @@ describe('PAIRS', () => {
     expect(names).toContain('brand-on-card')
     expect(names).toContain('brand-on-selected-card')
     expect(names).toContain('good-on-tint-card')
-    expect(names).toContain('input-on-raised')
   })
 
   test('the measured numbers on the 2.x anchor: fill 3.04 on the dark page, brand ink 5.41 on the light page', () => {
@@ -87,14 +86,8 @@ describe('PAIRS', () => {
     ])
   })
 
-  test('the input boundary reaches 3:1 on every surface, which the hairline (1.19 / 1.24) did not', () => {
-    const derived = deriveV3()
-    for (const bg of ['canvas', 'inset', 'card', 'card-face', 'raised']) {
-      const row = PAIRS.find((r) => r.gate === `input-on-${bg}`)!
-      for (const side of ['light', 'dark'] as const) {
-        expect(row.measure(derived, side)).toBeGreaterThanOrEqual(3)
-      }
-    }
+  test('the input boundary is waived from the 3:1 gate (owner, 2026-12-16): no input-on row', () => {
+    expect(PAIRS.some((r) => r.gate.startsWith('input-on-'))).toBe(false)
   })
 
   test('the seed contributes its hue only: the fill hue is the seed hue at any seed chroma', () => {

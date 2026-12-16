@@ -225,9 +225,8 @@ describe('token invariants (docs/v3/evidence/self-tokens-theme.md §d)', () => {
     )
     // No shadow role embeds the hairline: a card draws no ring (Issue 5070).
     expect(css).not.toMatch(/--basalt-shadow-[a-z]+:[^;]*var\(--basalt-hairline\)/)
-    // The input boundary is a deliberate heavier line, never a scaled hairline (S3).
-    expect(INK_MIX_PCT.input.light).toBeGreaterThan(INK_MIX_PCT.hairline.light * 3)
-    expect(INK_MIX_PCT.input.dark).toBeGreaterThan(INK_MIX_PCT.hairline.dark * 3)
+    // The input ink is the owner's waived 20% in both schemes (2026-12-16, gates.ts).
+    expect(INK_MIX_PCT.input).toEqual({ light: 20, dark: 20 })
   })
 
   test('the card edge stays very subtle: a drop of at most 3 px and no ring, a lit edge that is at most 6% white in dark and gone within the upper third', () => {

@@ -636,14 +636,12 @@ export type DerivedV3 = {
 
 /** Ink share of every pre-mixed alpha role, per scheme (`color-mix(in srgb, ink N%, transparent)`).
  * `hairline` is the 2.x divider (ink 9% light; 8% white dark, which 9% of the 2.x dark ink matches
- * on the 2.x page); `hover` and `selected` are the 2.x `ROW_INK_MIX`. `input` is a deliberate
- * heavier line, not a scaled hairline: the S3 spike measured the hairline at 1.19:1 light and
- * 1.24:1 dark against a 3.00:1 bar (docs/v3/spikes/token-surfaces.md). */
+ * on the 2.x page); `hover` and `selected` are the 2.x `ROW_INK_MIX`. `input` is the owner's waived 20% (2026-12-16); the 3:1 gate that would have set it is waived in gates.ts. */
 export const INK_MIX_PCT = {
   hairline: { light: 9, dark: 9 },
   hover: { light: 5, dark: 7 },
   selected: { light: 7.5, dark: 9 },
-  input: { light: 52, dark: 44 },
+  input: { light: 20, dark: 20 },
   grid: { light: 10, dark: 10 },
   crosshair: { light: 40, dark: 40 },
   scrim: { light: 45, dark: 60 },
