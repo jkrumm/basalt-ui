@@ -170,4 +170,12 @@ export const PARTS: readonly PartEntry[] = [
     interaction: 'none',
     why: 'the static step list is the whole part; steps are buttons only with onStepChange',
   },
+  {
+    id: 'calendar',
+    family: 'forms',
+    module: 'forms/calendar',
+    covers: ['Calendar'],
+    interaction: 'enhance',
+    why: 'the month is static; moving the month and picking a day need JS',
+  },
 ]
