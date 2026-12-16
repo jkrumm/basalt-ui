@@ -80,6 +80,8 @@ describe('doctor names a site that declares no marketing paths', () => {
     if (read === null || 'error' in read)
       throw new Error('the site fixture has no readable manifest')
     writeManifest(dir, { ...read.manifest, ...change })
+    // A refused manifest prints no notice either: the listed case must be one that parses.
+    expect(readManifest(dir)).toHaveProperty('manifest')
     commitTree(dir)
     return dir
   }
@@ -91,7 +93,7 @@ describe('doctor names a site that declares no marketing paths', () => {
   })
 
   it('prints nothing once a path is listed', async () => {
-    const { log } = await capture(siteTree({ marketing: ['apps/site/src/pages/landing'] }))
+    const { log } = await capture(siteTree({ marketing: ['src/pages/landing'] }))
     expect(log).not.toContain(NOTICE)
   })
 

@@ -240,6 +240,18 @@ export const cleanRoot = (raw: string): string =>
 const within = (path: string, root: string): boolean =>
   root === '' || path === root || path.startsWith(`${root}/`)
 
+/** `roots` as the paths the preset lints (`cleanRoot`), the install root as `''`. */
+const declaredRoots = (roots: Manifest['roots']) =>
+  Object.entries(roots).map(([root, of]) => [cleanRoot(root).replace(/^\.$/, ''), of] as const)
+
+/** The profile of the innermost declared root that holds `path`; with no roots, the manifest's. */
+const ownerOf = (path: string, declared: ReturnType<typeof declaredRoots>, profile: Profile) =>
+  declared.length === 0
+    ? profile
+    : declared
+        .filter(([root]) => within(path, root))
+        .toSorted(([a], [b]) => b.length - a.length)[0]?.[1]
+
 /**
  * A words module glob: `.ts` files only, so no markup is ever waived, below a root declared `site`
  * with no other profile nested under the directory the glob starts in. An `app` root keeps its
@@ -251,15 +263,11 @@ function isWordModule(glob: string, profile: Profile, roots: Manifest['roots']):
   if (segments.some((segment) => segment === '' || segment === '.')) return false
   const wild = segments.findIndex((segment) => /[*?[\]{}]/.test(segment))
   const dir = segments.slice(0, wild === -1 ? -1 : wild).join('/')
-  // The paths the preset lints (`cleanRoot`), so the bound judges what is linted.
-  const declared = Object.entries(roots).map(
-    ([root, of]) => [cleanRoot(root).replace(/^\.$/, ''), of] as const,
+  const declared = declaredRoots(roots)
+  return (
+    ownerOf(dir, declared, profile) === 'site' &&
+    declared.every(([root, of]) => of === 'site' || !within(root, dir))
   )
-  const owner = declared
-    .filter(([root]) => within(dir, root))
-    .toSorted(([a], [b]) => b.length - a.length)[0]
-  const own = declared.length === 0 ? profile : owner?.[1]
-  return own === 'site' && declared.every(([root, of]) => of === 'site' || !within(root, dir))
 }
 const isTokenOutput = (v: unknown): v is TokenOutput =>
   isRecord(v) &&
@@ -434,15 +442,13 @@ export function parseManifest(text: string): ManifestRead {
     return bad('`bespoke` must list relative directories below the root, without globs')
   }
   const marketing = lists[5] as string[]
-  if (!marketing.every(isBespokeDir)) {
+  // One spelling for both checks: an inner `.` or empty segment would hide a nested root from `within`.
+  const paths = marketing.map(cleanRoot)
+  if (!marketing.every(isBespokeDir) || paths.some((path) => /(^|\/)\.?(\/|$)/.test(path))) {
     return bad('`marketing` must list relative paths below the root, without globs')
   }
-  const declared: [string, unknown][] = Object.entries(roots as Manifest['roots'])
-  if (declared.length === 0) declared.push(['.', profile])
-  const owners = declared.map(([root, of]) => [cleanRoot(root).replace(/^\.$/, ''), of] as const)
-  const owner = (entry: string) =>
-    owners.filter(([root]) => within(entry, root)).toSorted(([a], [b]) => b.length - a.length)[0]
-  if (!marketing.every((entry) => owner(cleanRoot(entry))?.[1] === 'site')) {
+  const declared = declaredRoots(roots as Manifest['roots'])
+  if (!paths.every((path) => ownerOf(path, declared, profile) === 'site')) {
     return bad('`marketing` must lie inside a `site` root')
   }
 

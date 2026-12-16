@@ -36,6 +36,8 @@ describe('marketing paths', () => {
     ['a glob', 'apps/site/src/**'],
     ['a path outside the install', '../x'],
     ['the root itself', '.'],
+    ['an inner dot segment', 'apps/site/./app/landing'],
+    ['an empty segment', 'apps/site//app/landing'],
   ])('refuses %s as not a relative path', (_, entry) => {
     expect(refusal(text([entry]))).toContain('relative paths below the root, without globs')
   })
