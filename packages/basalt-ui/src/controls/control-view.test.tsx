@@ -470,10 +470,8 @@ describe('a disabled option', () => {
   })
 
   test('a disabled multi Combobox item is not pickable', async () => {
-    const handle = memoryHandle<readonly string[]>('views', [], {
-      kind: 'multi',
-      options: VIEW as never,
-    })
+    const base = memoryHandle<readonly string[]>('views', [], { kind: 'multi' })
+    const handle = { ...base, options: VIEW }
     const { getByRole } = show(<ControlView spec={spec(handle, 'Views', { options: VIEW })} />)
     const input = getByRole('combobox')
     await act(async () => {

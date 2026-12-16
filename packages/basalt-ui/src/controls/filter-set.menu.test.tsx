@@ -111,6 +111,11 @@ describe('FilterSet in the page bar', () => {
   })
 })
 
+const TAG_OPTIONS = [
+  { value: 'b2b', label: 'B2B' },
+  { value: 'b2c', label: 'B2C', disabled: true, reason: 'No B2C data' },
+] as const
+
 describe('a disabled option in the Filter menu', () => {
   const state = () =>
     memoryHandle<string>('state', 'all', {
@@ -127,12 +132,7 @@ describe('a disabled option in the Filter menu', () => {
         { value: 'archived', label: 'Archived', disabled: true, reason: 'Nothing is archived yet' },
       ],
     }),
-    spec(tags(), 'Tags', {
-      options: [
-        { value: 'b2b', label: 'B2B' },
-        { value: 'b2c', label: 'B2C', disabled: true, reason: 'No B2C data' },
-      ],
-    }),
+    spec({ ...tags(), options: TAG_OPTIONS }, 'Tags', { options: TAG_OPTIONS }),
     spec(owner(), 'Owner'),
   ]
 
