@@ -98,6 +98,12 @@ function makePointerEvent(win: Win): typeof PointerEvent {
   return PointerEventShim as unknown as typeof PointerEvent
 }
 
+/**
+ * The Popover API as no-ops: a popup's open state is a layout-and-focus fact jsdom and happy-dom do not
+ * model, so a hover that opens one (InfoHint's 150 ms timer) must not throw at its call site.
+ */
+const popoverNoop = (): void => {}
+
 /** Defines `key` on `target` only when it is absent; reports whether it wrote. */
 function define(target: object, key: PropertyKey, value: unknown): void {
   if ((target as Record<PropertyKey, unknown>)[key] !== undefined) return
@@ -147,9 +153,9 @@ function inspectOneLine(win: Win): void {
 }
 
 /**
- * Installs `ResizeObserver`, `IntersectionObserver`, `matchMedia`, `scrollTo` (window and element)
- * and `PointerEvent` on the current `window` and `globalThis`, and prints a DOM node, a collection, an event,
- * the window or a style declaration as one line.
+ * Installs `ResizeObserver`, `IntersectionObserver`, `matchMedia`, `scrollTo` (window and element),
+ * `PointerEvent` and the Popover API (`showPopover`, `hidePopover`, `togglePopover`) on the current `window`
+ * and `globalThis`, and prints a DOM node, a collection, an event, the window or a style declaration as one line.
  * Call it before the first render.
  *
  * @useWhen a jsdom or happy-dom test mounts a Base UI popup and the runner lacks a browser API it touches
@@ -179,6 +185,9 @@ export function installDomShims(): void {
   both('IntersectionObserver', IntersectionObserverShim)
   both('matchMedia', matchMediaShim)
   both('PointerEvent', makePointerEvent(win))
+  define(win.HTMLElement.prototype, 'showPopover', mark(popoverNoop))
+  define(win.HTMLElement.prototype, 'hidePopover', mark(popoverNoop))
+  define(win.HTMLElement.prototype, 'togglePopover', mark(popoverNoop))
 
   // jsdom ships `window.scrollTo` as a "not implemented" stub that logs through the virtual console
   // (a `console.error` the isomorphic harness counts as a failure), so it is replaced once; happy-dom

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
 import { defineGlossary, InfoHint, infoHintParts } from './info-hint'
@@ -81,6 +81,14 @@ describe('defineGlossary', () => {
     expect(() => defineGlossary({ errand: 'a', Errand: 'b' })).toThrow(
       '"errand" and "Errand" are one term',
     )
+  })
+
+  test('a hover that outlasts the 150 ms timer does not throw', async () => {
+    const { container } = render(<Hint term="errand" />)
+    const button = container.querySelector('button')
+    expect(button).not.toBeNull()
+    fireEvent.pointerEnter(button as HTMLElement, { pointerType: 'mouse' })
+    await new Promise((done) => setTimeout(done, 300))
   })
 
   test('a term the glossary does not define is a type error', () => {

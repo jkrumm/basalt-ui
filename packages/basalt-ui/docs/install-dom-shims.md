@@ -10,9 +10,9 @@ slots: []
 
 # installDomShims
 
-Installs `ResizeObserver`, `IntersectionObserver`, `matchMedia`, `scrollTo` (window and element)
-and `PointerEvent` on the current `window` and `globalThis`, and prints a DOM node, a collection, an event,
-the window or a style declaration as one line.
+Installs `ResizeObserver`, `IntersectionObserver`, `matchMedia`, `scrollTo` (window and element),
+`PointerEvent` and the Popover API (`showPopover`, `hidePopover`, `togglePopover`) on the current `window`
+and `globalThis`, and prints a DOM node, a collection, an event, the window or a style declaration as one line.
 Call it before the first render.
 
 ## Signature

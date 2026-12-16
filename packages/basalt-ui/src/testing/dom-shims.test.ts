@@ -78,6 +78,18 @@ describe('installDomShims', () => {
     expect(inspect(document.body.style)).toMatch(/^\[CSSStyle\w+\]$/)
   })
 
+  test('the Popover API exists and its calls do not throw', () => {
+    installDomShims()
+    const panel = document.createElement('div')
+    document.body.append(panel)
+    expect(() => {
+      panel.showPopover()
+      panel.hidePopover()
+      panel.togglePopover()
+    }).not.toThrow()
+    panel.remove()
+  })
+
   test('scrollTo does not log "not implemented"', () => {
     installDomShims()
     const spy = spyOn(console, 'error').mockImplementation(() => {})
