@@ -266,7 +266,7 @@ export function StatCard(props: StatCardProps): ReactElement {
                   {chart !== undefined && (
                     <div
                       data-slot="stat-chart"
-                      className="relative z-2 mt-2 h-(--chart-h) shrink-0 overflow-clip"
+                      className="relative z-2 in-[[data-slot=stat-card]:has([data-slot=stat-target]:focus-visible)]:z-0 mt-2 h-(--chart-h) shrink-0 overflow-clip"
                       role="presentation"
                       onClick={linked ? pressTarget : undefined}
                     >
@@ -328,7 +328,7 @@ const CONTROL = 'a, button, input, select, textarea, [role="button"]'
 /**
  * The stretched target: one transparent link or button over the whole card, the header band and the
  * inset included, so a click on the figure, the sub line or the blank inset takes it. The info
- * glyph, the controls, the menu and the chart box (it owns focus and a tooltip) sit above it (`z-2`) and keep their own hit areas, except that a click on the chart presses this target. Its focus
+ * glyph, the controls, the menu and the chart box (it owns focus and a tooltip) sit above it (`z-2`) and keep their own hit areas, except that a click on the chart presses this target. Under keyboard focus the chart drops below it (`z-0`), so the focused link is never covered. Its focus
  * ring is drawn inside the card, because the card clips its own overflow.
  */
 function Target(props: TargetProps): ReactElement {
