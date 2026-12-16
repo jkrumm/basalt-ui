@@ -131,16 +131,19 @@ jobs:
       # packages. Both Ubuntu mirrors have served them too slowly for this step's limit: the runner's cloud-regional one stalls
       # 30 s per file (so its line is dropped and apt uses the canonical mirrors), and the canonical ones have taken over 10 min.
       # The packages are therefore cached, and a run with the cache asks the mirror for the index and what changed since.
-      - name: Cache WebKit's apt packages
+      # The newest set: its key names the files in it, so no run finds the exact key asked for here.
+      - name: Restore WebKit's apt packages
+        id: webkit-restore
         if: matrix.kind == 'layout' && contains(matrix.lanes, '-webkit.layout.test.ts')
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: ~/.cache/webkit-debs
-          key: webkit-debs-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          key: webkit-debs-${{ runner.os }}-
           restore-keys: webkit-debs-${{ runner.os }}-
 
       # The limit covers a run without the cache: 10 min did not, at the mirror's slowest.
       - name: Install WebKit
+        id: webkit-debs
         if: matrix.kind == 'layout' && contains(matrix.lanes, '-webkit.layout.test.ts')
         timeout-minutes: 15
         run: |
@@ -159,6 +162,15 @@ jobs:
           rm -f "$debs"/*.deb
           cp /var/cache/apt/archives/*.deb "$debs"/
           du -sh "$debs"
+          echo "key=webkit-debs-${{ runner.os }}-$(ls "$debs" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      # Saved before the tests, so a red suite keeps it; only a set that changed is a new entry.
+      - name: Save WebKit's apt packages
+        if: matrix.kind == 'layout' && contains(matrix.lanes, '-webkit.layout.test.ts') && steps.webkit-debs.outputs.key != steps.webkit-restore.outputs.cache-matched-key
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.cache/webkit-debs
+          key: ${{ steps.webkit-debs.outputs.key }}
 
       # ---- checks ----
       # Static gates, build, typecheck and the theme/coverage/budget gates. Whole on every run.
