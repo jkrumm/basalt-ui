@@ -38,7 +38,8 @@ export const MAX_PROSE_LINES = 15
 // 46: reach-canvas's candlestick, a custom series instead of a kind (no public name for a form one page draws).
 // 48: media-card and media-rail, the image card and its sideways rail as compositions instead of two parts.
 // 49: dated-axis, the shipped `chartLabels.axis` for what waits for a date (a Chain schedule hand-placed its ticks).
-export const MAX_RECIPES = 49
+// 50: stacked-scales, series on three or more magnitudes as one pane per scale (a third y axis is not drawn).
+export const MAX_RECIPES = 50
 const REGION_START = /^\s*\/\/ #region recipe:([\w-]+)\s*$/
 const ANY_REGION_START = /^\s*\/\/ #region\b/
 const REGION_END = /^\s*\/\/ #endregion\b/
