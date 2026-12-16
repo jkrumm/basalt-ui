@@ -3,6 +3,8 @@ kind: feature
 repo: basalt-ui
 prio: 55
 after: [fold-part-bento]
+issue: 7668
+outcome: done
 facts:
   why: |-
     Round 3 report P8 (2026-12-15): "a shipped motion for a chart's first draw", found and not filed; a waiver since round 1. The lab hero wraps its Lines chart in a page class: apps/marketing/src/islands/hand/HeroApp.tsx:223-224 ("oxlint-disable-next-line shadcn/no-unknown-classes -- design session 2026-12-15, lab route: a chart draw-in has no shipped motion utility" then className="hand-draw h-full"), recorded in apps/marketing/.basalt/record.txt line 4. The keyframe lives in page CSS: apps/marketing/src/components/hand/hand.css:258-260 (clip-path from inset(0 100% 0 0)) and :273-276 (duration slow x 3, delay slow x 2, both).
