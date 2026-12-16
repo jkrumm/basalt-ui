@@ -6,6 +6,7 @@
   "liveQuery",
   "optimistic",
   "shotState",
+  "shouldRetryQuery",
   "unwrap",
   "useConnection",
   "useFreshness"
