@@ -1,0 +1,40 @@
+title: 'free-planning-poker beta: /docs is the grouped documentation index (a start card and four groups by what a reader came to do) and /lab/docs is gone'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+prio: 33
+after: [fold-fpp-home]
+facts:
+  why: |-
+    The owner, 2026-12-16 (Q5, "yes"): /lab/docs becomes /docs. His round-3 verdict of 2026-12-15 called today's index "random links" (design-round3.md, in the ledger). Today /docs is one flat list: apps/site/src/pages/docs/[...slug].astro:53-73 renders `<Base title={words.indexTitle} ...><h1>...<SearchForm /><dl>` with one `<dt>` per page in `order` and no grouping (16 pages: connection, feedback, getting-started, insights, invite-and-lock, join-and-leave, languages, light-and-dark, new-room, room-names, rounds, settings, summary, table, topics, your-rooms). The challenger groups the same pages: components/lab-docs/page.astro:16-28 (first page as a card, then four groups by `words.groups`, a page in no group lands in the last group), strings in src/strings.lab-docs.ts:15-44 (start, play, room, help), and is `noindex` (:37 `<Base title={words.title} description={words.description} noindex>`) and beta-only (src/lib/lab.ts:7 `['a', 'b', 'hand', 'docs']`, pages/lab/[variant].astro:6, :21). Documentation is English only at launch (docs/site-content.md:19, UX.md:241), so the strings stay English.
+    Traps: docs.site.test.ts:33-41 asserts `docs.html` contains `href="/docs/<slug>"` for every page of the collection and each page carries `aria-label="More pages"` and `action="/docs/search"`; a page that is a draft in the build shows a draft line on the flat list (`item.data.draft && ` (${strings.draftLine})`, [...slug].astro:63) and the grouped list has none; the index is indexable (the challenger is noindex) and schema.site.test.ts:43 then requires a BreadcrumbList on it, which Base writes.
+  what: |-
+    apps/site/src/pages/docs/[...slug].astro (:4 imports, :53-73 the index branch)
+    apps/site/src/components/docs/index-page.astro (git mv of components/lab-docs/page.astro, 82 lines) and apps/site/src/components/docs/index-page.module.css (git mv of components/lab-docs/docs.module.css, 187 lines)
+    apps/site/src/strings.docs-index.ts (git mv of strings.lab-docs.ts, 45 lines; `export const labDocs` becomes `docsIndex`)
+    apps/site/src/strings.en.ts (:89-91 `indexTitle` and `indexDescription` of `docs`, no longer read)
+    apps/site/src/lib/lab.ts (:4 comment, :7 `labVariants`), apps/site/src/pages/lab/[variant].astro (:6 import, :21 line)
+    apps/site/test/docs.site.test.ts (a new test after :41)
+    docs/site-content.md (:17-24, the Documentation section)
+    .changes/unreleased/ (one fragment, kind Changed)
+  change: |-
+    1. `git mv` the three files as named in what (the folder components/lab-docs/ ends up empty and is removed). In index-page.astro: the props are `{ entries }` (the entries already in reading order, passed from getStaticPaths) instead of reading `sectionEntries('docs')` and `inReadingOrder` itself; the SearchForm import is `./search-form.astro`; the stylesheet import is `./index-page.module.css`; the words import is `../../strings.docs-index.ts` as `docsIndex`; drop `noindex` from `<Base>`; after `<b>{entry.data.title}</b>` add `{entry.data.draft && ` (${strings.draftLine})`}` with `strings` from `../../strings.en.ts`; rewrite the header comment to say it is the documentation index at /docs (a start card and four groups; a page in no group lands in the last; titles and descriptions come from the collection, the strings file only groups them).
+    2. [...slug].astro: import `DocsIndex from '../../components/docs/index-page.astro'`; the `:` branch of the ternary (:53-73) is `<DocsIndex entries={entries} />`; keep SearchForm (the post branch uses it, :31) and `words` (the post branch uses it).
+    3. strings.en.ts: delete `indexTitle` and `indexDescription` from `docs`; strings.docs-index.ts keeps its own title and description.
+    4. lab.ts: `labVariants = ['a', 'b'] as const` and the comment drops "and /lab/docs"; [variant].astro: delete the LabDocs import and its `{variant === 'docs' && <LabDocs />}` line. (fold-fpp-home has already removed 'hand'.)
+    5. docs.site.test.ts, new test "the index is grouped": in `docs.html` there is exactly one `<h1`, four `<h2` inside `<section` elements whose ids start with `group-`, every slug of the collection appears as one `href="/docs/<slug>"` inside the page's main (once in a group or as the start card), the first page by `order` is the start card, the page has no `noindex`, and `lab/docs.html` does not exist in either build.
+    6. docs/site-content.md: in the Documentation section add one bullet: "**The index** (`/docs`) groups the pages by what a reader came to do (`src/strings.docs-index.ts`): the first page by `order` is the start card, a page in no group lands in the last group, so a new page is never lost; add it to a group in the same change."
+    7. `bunx changie new --kind Changed --body "The documentation index groups the pages by what you came to do." --interactive=false`.
+  acceptance: |-
+    - `make site` exits 0 (docs.site.test.ts incl. the new test, schema.site.test.ts, head.site.test.ts, drafts.site.test.ts, budget.site.test.ts) and `make check-fast` exits 0.
+    - `test "$(rg -o 'href="/docs/[a-z-]+"' apps/site/dist/beta/docs.html | sort -u | wc -l)" = "$(ls apps/site/src/content/docs | wc -l)"` exits 0 (every page linked, none dropped).
+    - `test ! -e apps/site/dist/beta/lab/docs.html` exits 0 and `rg -c 'noindex' apps/site/dist/production/docs.html` finds nothing (rg exits 1).
+    - `rg -c 'Start here' apps/site/dist/beta/docs.html` prints 1 and `rg -c 'random links' apps/site` finds nothing.
+  decided: |-
+    The four groups, their titles and which page is in which: the challenger's, as the owner saw them on 2026-12-15 and confirmed 2026-12-16 ("yes"). The draft line on a draft page and the dropped noindex: this plan's.
+    English only: docs/site-content.md:19 and UX.md:241 (documentation launches in English).
+    Beta host only, next.free-planning-poker.com: the owner, 2026-12-11 (issue_5734 holds production). Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record. The build target `production` still builds what the code says (make site tests both outputs); it is not deployed.
+  not: |-
+    Translating the documentation: the fold-seo-* rows (UX.md:241 says it launches in English; they decide the six-language pages). The documentation pages' own text and screenshots. The search page. The landing page's tiles: fold-fpp-bento.

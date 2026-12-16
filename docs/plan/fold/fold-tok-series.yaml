@@ -1,0 +1,54 @@
+title: 'Chart series 2 to 5 are Tableau 10 (orange, red, teal, green) with a calmer dark, in the shipped tokens, so every app and both sites draw the palette the owner picked'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+prio: 55
+facts:
+  why: |-
+    The owner, 2026-12-16 (answers-round-1.md, Q7): "I think I like Tableau 10 more"; Basalt quiet is "still too washed out or aggressive", Carbon "weird". Keep the muted dark variant, dark calmer than light. "Nice that the series stays neutral" (shipped by Issue 7365, closed done 2026-12-16 07:43). The palette is decided: no gate card.
+    Today chart-2..5 are derived, not authored: deriveCategorical (packages/basalt-ui/src/tokens/chart-vars.ts:155) places orange, teal, grape, green in that order and re-lights each until it clears 3:1 and 8 apart from every earlier series under protanopia and deuteranopia (:60, :125-146). The floor drags the warm hue to brown and the result is the golden's #9a6632, #3a7c74, #7e397d, #1c5b1f in light and #9a6632, #3a7c74, #c57bc2, #619e5c in dark (packages/basalt-ui/src/tokens/golden/default.css:35-38 and :81-84).
+    The pick is the "tableau" entry of apps/marketing/src/components/palette/candidates.json (light ["#4e79a7","#cd7100","#e15759","#549590","#509846"], dark ["#5e7c9c","#ca864d","#cb6c69","#729d9a","#6b9c64"]); /lab/palette draws slot n of a candidate as series n (apps/marketing/src/pages/lab/palette.astro:42-52), so the order he saw is blue, orange, red, teal, green. chart-1 stays the brand fill (memo-palette: decoupling it breaks the six accents, src/tokens/accents.ts:22-29).
+  what: |-
+    packages/basalt-ui/src/tokens/chart-vars.ts (CHART_FAMILY_ORDER at :66-77 reads orange, teal, grape, green, red, ...; relight at :125-146 re-lights every family; `separates` at :180-184 and the cvd gate rows at :272-281 test every pair at CHART_CVD_MIN = 8, :60)
+    packages/basalt-ui/src/tokens/chart-vars.test.ts (:90 "chart-1..5 are pairwise distinct under protanopia and deuteranopia", every pair)
+    packages/basalt-ui/src/tokens/emit-json.test.ts (:114-118 "a config that fails a gate emits nothing" uses accent #ffff00 at vibrancy -4 and expects chart-3-cvd-chart-5; no config fails a Viz gate once the table is in, no config of a sweep over 36 hues, vibrancy -10 to 10 and the four neutral presets fails one)
+    packages/basalt-ui/src/tokens/golden/default.css and golden/hue-268-vibrancy-1.css (pinned sheets), packages/basalt-ui/src/tokens/__snapshots__/emit.test.ts.snap (:38, :84, :132 carry #9a6632): rewritten by commands, not by hand
+    packages/basalt-ui/migrations/areas/tokens.json (the valueShifts list, last entry at :3345-3350, since 3.30.0)
+    packages/basalt-ui/agent/skills/basalt-design/references/chart-color.md (3,741 bytes; its budget line is packages/basalt-ui/scripts/check-coverage.ts:135, 3_741)
+    docs/v3/concepts/tokens-visual.md (:39 the Viz row; the 2026-11-25 note in :69 says the light marks lose their 3:1 floor and chart-4 and chart-5 fall under the CVD gate)
+    one changie fragment in packages/basalt-ui/.changes/unreleased/
+    Regenerated, not hand-edited: packages/basalt-ui/src/css/tokens.css, apps/playground/src/tokens.css and accents.css, apps/expression/src/tokens.css and accents.css, apps/marketing/src/lib/tokens.json, apps/marketing/src/components/landing-c/accents.css, packages/basalt-ui/src/css/static.css (:701 carries a dark chart-4). That is about 19 files in all and only 8 of them are written by a person.
+  change: |-
+    Own package-only commit, `feat:`, scope empty, with the fragment; the docs/v3 file goes in a second `docs:` commit (lefthook isolated-basalt-ui).
+    1. In chart-vars.ts add, above CHART_TONE_OFFSETS, the owner's pick as a literal table and a new floor, and move red up in the order:
+       const CHART_FAMILY_ORDER = ['orange', 'red', 'teal', 'green', 'grape', 'yellow', 'cyan', 'indigo', 'pink', 'lime']
+       const SERIES_PICK: Partial<Record<FillFamily, ColorPair>> = { orange: { light: '#ca6e00', dark: '#ca864d' }, red: { light: '#e15759', dark: '#cb6c69' }, teal: { light: '#50918c', dark: '#729d9a' }, green: { light: '#509846', dark: '#6b9c64' } }
+       export const CHART_CVD_ADJACENT_MIN = 5
+       Two values differ from candidates.json on purpose, because the 3:1 floor on the inset fails in light: orange #cd7100 measures 2.99 on the light inset #ececf0 and teal #549590 measures 2.93; the nearest tone that clears 3.05 on both light surfaces, same hue and chroma, is #ca6e00 (3.10) and #50918c (3.09). Red, green and every dark value pass as the owner saw them.
+    2. At the top of relight, before the tone search: if SERIES_PICK[family] exists, accept it as the candidate ({ family, hue, pair: picked, score: CHART_CVD_MIN }) when both its sides clear CHART_MARK_MIN on this config's own canvas and inset (min of contrastRatio on both surfaces, both schemes) and its worst-case cvdSeparation to the LAST placed series is at least CHART_CVD_ADJACENT_MIN; otherwise fall through to today's tone search unchanged. So a seed whose own hue is orange, a neutral preset or a surface level that fails the floor still derives as today; the default seed and every blue-family seed get the table.
+    3. `separates` and the cvd rows of chartPairs test only neighbours (chart-N and chart-N+1) at CHART_CVD_ADJACENT_MIN (5); the rows keep their names `chart-N-cvd-chart-M` for the neighbouring pairs only. Update the module comment (:1-15) and the jsdoc of CHART_CVD_MIN: it still governs the tone search of a derived family.
+    4. chart-vars.test.ts :90: test neighbours at CHART_CVD_ADJACENT_MIN; add a test that the default seed's chart-2..5 equal the SERIES_PICK pairs verbatim in both schemes, and one that an orange accent (ACCENTS.orange) gets no orange-hued series. emit-json.test.ts :114-118: delete the test (emit.test.ts:97 and gates.test.ts:167 still cover the refusal; the emitter still calls assertGates).
+    5. Regenerate: `bun packages/basalt-ui/src/css/generate.ts` (writes src/css/tokens.css and static.css), `UPDATE_GOLDEN=1 bun test packages/basalt-ui/src/tokens/emit-fallback.test.ts`, `bun test -u packages/basalt-ui/src/tokens/emit.test.ts`, then `make regen`, then in apps/marketing `./node_modules/.bin/basalt-ui sync` and `./node_modules/.bin/basalt-ui tokens:css --accents violet,orange --out src/components/landing-c/accents.css`, and `./node_modules/.bin/basalt-ui tokens:css --format json --out src/lib/tokens.json`. Run `bun scripts/unit-test.ts packages/basalt-ui`; every pinned file a failing test names is regenerated with the command in its header.
+    6. valueShifts: four rows in migrations/areas/tokens.json, `"since": "next"`, tokens --basalt-chart-2, -3, -4, -5, shaped like the entry at :3345: from "light #9a6632, dark #9a6632" to "light #ca6e00, dark #ca864d"; -3 from "light #3a7c74, dark #3a7c74" to "light #e15759, dark #cb6c69"; -4 from "light #7e397d, dark #c57bc2" to "light #50918c, dark #729d9a"; -5 from "light #1c5b1f, dark #619e5c" to "light #509846, dark #6b9c64".
+    7. Docs: chart-color.md gets one sentence under "Color separates": the shipped series colors are muted hues, calmer in dark than in light, and the first stays the accent; no hex in it (MAINTAINING.md: no hex in a rule). Raise the check-coverage.ts:135 budget for that file to the landed byte count and add "(fold-tok-series)" to its comment. tokens-visual.md: add to the :69 note a dated sentence "2026-12-16 owner: chart-2..5 are Tableau 10 muted, neighbours 5 apart under CVD, dark calmer than light", and change the :39 Viz row's gate cell to say neighbours.
+    8. Changie fragment, kind Changed, body without backticks (memory changie-body-backticks-stripped: pass the body through an env var and read the fragment back): "Chart series 2 to 5 now follow Tableau 10 (orange, red, teal, green), muted, with a calmer dark; chart 1 stays the accent. An accent whose own hue is one of them takes the next family. Apps that mint series from these tokens see new colors; apps with their own series file are unchanged."
+  acceptance: |-
+    `rg -n "chart-[2-5]" packages/basalt-ui/src/tokens/golden/default.css` prints, in order, light #ca6e00, #e15759, #50918c, #509846 and dark #ca864d, #cb6c69, #729d9a, #6b9c64 (the owner's pick, 3:1-corrected only where it failed) and no #9a6632.
+    `bun test packages/basalt-ui/src/tokens` passes: the Viz gates pass on the 6 accents and the hue sweep, neighbours are at least 5 apart, every chart-N clears 3:1 on canvas and inset in light and dark.
+    `cd apps/playground && ./node_modules/.bin/basalt-ui sync --check` and the same in apps/expression and apps/marketing exit 0; `bun packages/basalt-ui/src/css/generate.ts --check` exits 0.
+    `make check-fast` passes. The fragment exists: `ls packages/basalt-ui/.changes/unreleased | rg -c .` grows by one.
+  decided: |-
+    Tableau 10, muted dark, neutral single-series default stays: the owner, 2026-12-16.
+    The CVD gate is scoped to neighbouring series at 5: this plan's, because the pick fails the old every-pair floor of 8 (measured: orange and red 5.5 light and 5.9 dark apart, red and green 3.6 light and 0.3 dark) and the owner picked it after seeing the candidates with no objection to a scoped gate (2026-12-16).
+    The two light values moved to #ca6e00 and #50918c: this plan's, the nearest tone that clears 3.05 on canvas and inset (the floor is 3.0, the margin keeps a rounded 2.99 out).
+    A literal pair applies only where it clears the floor on the config's own surfaces and sits 5 or more from the previous series; otherwise today's derivation runs: this plan's, so a seed hue or neutral preset the table does not fit cannot fail an emit.
+    No derive knob and no dark-chroma parameter: the table carries the calmer dark (this plan's; the owner wants the look, not a knob).
+    Seat: moves up because it changes every consumer's chart colors and the gate shape.
+  not: |-
+    The single-series neutral default: Issue 7365, done.
+    The lab: apps/marketing/src/components/palette/candidates.json and /lab/palette stay until the owner says replace.
+    Apps that keep their own series file (basalt-charts SKILL.md step 2): unchanged.
+    Shipping the new tokens to apps: rock-rel-second, which carries the package rows of this plan.
+    A red and green that stay apart under deuteranopia in dark (0.3): a known property of the pick, which the owner saw; charts keep direct labels and the legend.

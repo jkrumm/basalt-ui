@@ -1,0 +1,44 @@
+title: 'An article page in any language reads in that language, lists the translations that exist, and says its language in its JSON-LD'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+after:
+  - fold-seo-words
+facts:
+  why: |-
+    The owner, 2026-12-16 (answers-round-1.md): he expects "the static pages, guides, glossary, comparisons and blog" of Free Planning Poker to be "fully SEO-optimised and well translated into the six languages". Today only the landing page has language routes (apps/site/src/pages/de/[...index].astro:7, lib/landing.ts:40-48) and the content collections are English (apps/site/src/content/{blog,docs,glossary,guides,pillar,vs}, 44 entries: blog 3, docs 16, glossary 12, guides 5, pillar 1, vs 7).
+
+    Each part of an article frame imports the English words directly: article-frame.astro:6, byline.astro:3, section-nav.astro:7, article-action.astro:3, article-shot.astro:4, comparison-table.astro:4, schema/questions.astro:3, lib/related-posts.ts:2. The section list and the related list build their hrefs as `/${section}/${entry.id}` (section-nav.astro:30, related-posts.ts:25), the article JSON-LD has no `inLanguage` (schema/article.ts:23-37; Google reads the page language from the markup, the audit of fold-seo-audit checks it), and a translated page has no way to point a reader at its siblings in other languages (the landing has one: components/landing/page.astro:226-239, `data-languages`).
+  what: |-
+    - apps/site/src/components/article-frame.astro: :6 `import { strings }`, :51 `tocLabel`, :53 `navLabel`, :55 `relatedLabel`, :57 `<Byline slot="meta" …/>`, :58 `<SectionNav …/>`.
+    - apps/site/src/components/byline.astro: :3, :17 `const words = strings.byline`, :23 the About link, :30 `strings.updatedLabel`.
+    - apps/site/src/components/section-nav.astro: :7, :17-28 entries, :30 the line that builds `href` as `/${section}/${entry.id}`, :35 pillar, :37 title.
+    - apps/site/src/components/article-action.astro: :3, :10 `strings.article.action`, :11 `strings.start`.
+    - apps/site/src/components/article-shot.astro: :4, :18 `alt={strings.article.figures[id]}`.
+    - apps/site/src/components/comparison-table.astro: :4, :13 `ahead`, :18 caption, :29-43 headings and `readOn`.
+    - apps/site/src/components/schema/questions.astro: :3, :20 default title, :52 heading; apps/site/src/components/schema/article.ts: :23-37 and article.astro: :11-20 (JSON-LD).
+    - apps/site/src/components/language-links.astro (new).
+    - apps/site/src/lib/related-posts.ts: :2, :21-22, :24-28, :30-35, :40.
+    - apps/site/src/layouts/post.astro: :19-21 `relatedPosts({ section, id })`, :40 `searchable`.
+    That is 12 files; every one is the same step (take the page's words and locale from its path), except language-links.astro and article.ts.
+  change: |-
+    1. In each component and in `related-posts.ts`: `const locale = localeOfPath(Astro.url.pathname)` and `const strings = frameWords(locale)` replace the import of `strings` (`related-posts.ts` takes `locale` and `words` as parameters, default 'en'). Every href the component builds goes through `localePath(locale, …)` or `localizedHref(locale, …, target)` (the About link in byline.astro, the pillar link and the entries of the section list and the related list). `sectionEntries`, `visibleEntry` and `pillarEntry` are called with `locale` and the entry's `slug` builds the href. Sorting by title in section-nav uses `localeCompare(b, tag)` with the language tag of `locale`.
+    2. post.astro: `searchable` is passed on only for 'en' (the documentation search index is English: src/integrations/search-index.ts:33 forces 'en' and :37 reads `docs/*.html` only); `relatedPosts` gets the locale; `Article` gets `locale`.
+    3. article.ts: `ArticleInput` gets `language?: string`; when set and not 'en', the JSON-LD has `inLanguage: <tag>` (English pages stay byte-identical). article.astro passes the language tag of `localeOfPath(Astro.url.pathname)`.
+    4. language-links.astro: lists the versions of the current page that exist in this build, from `alternatesOf`'s index but with the build's own rule (beta lists drafts so a reviewer can switch; production lists published ones only): `<nav aria-label={words.languages} data-languages>` with one link per version, `href`, `hreflang`, `lang` and the language's own name (LANDING_LANGUAGES `name`), `aria-current="page"` on the current one; it renders nothing when fewer than two versions exist. article-frame.astro puts it in the `meta` slot after the byline.
+    5. article-frame.astro: `pageType` (:43) and the `article-cta` script (:78) stay as they are.
+    6. Commit with the trailer "Changelog: none" (scripts/check-fragment.sh:35 reads it): nothing is user-visible while every language's content is a draft.
+  acceptance: |-
+    - `make check-fast` passes.
+    - English output is unchanged: `make site` on master, `cp -R apps/site/dist /tmp/fpp-frame-before`, change, `make site` (all existing site tests pass unedited), `diff -rq /tmp/fpp-frame-before apps/site/dist` prints nothing.
+    - `rg -c 'data-languages' apps/site/dist/production/guides/decks.html` prints no match (rg exits 1): no published translation exists, so no language list.
+    - Translated rendering is proven by the next rows (fold-seo-guides, fold-seo-posts build German fixture pages through these components); this row does not add a page.
+  decided: |-
+    A page without a translation links the English page (`localizedHref`): this plan's.
+    The language list of an article names only versions that exist in the build, never a language where the page is absent: owner 2026-11-21 (a missing translation is a missing page).
+    `inLanguage` is added to Article for translated pages only, so English JSON-LD stays as it is: this plan's.
+    Translated documentation pages carry no search form and no `data-pagefind-body`: the index is English (search-index.ts:33): this plan's.
+  not: |-
+    The routes that call these components for German: fold-seo-guides and fold-seo-posts. The words themselves: fold-seo-words. The check that every translated page has `inLanguage` equal to its `html lang`: fold-seo-audit.

@@ -1,0 +1,25 @@
+title: 'free-planning-poker beta: the comparison names its competitor at scrumpokerplay.com as "Scrum Poker Online (scrumpokerplay.com)", so a reader can find it, on the home table and on its own page'
+kind: feature
+repo: free-planning-poker
+prio: 34
+after: [fold-fpp-home]
+facts:
+  why: |-
+    The owner, 2026-12-14: the comparison competitor "Scrum Poker plays? can't find it"; 2026-12-16 (Q5): the comparison section stays on the home page. The page's own name for itself is "Scrum Poker Online - Free Planning Poker for Agile Teams" at https://scrumpokerplay.com/ (fetched 2026-12-14 with `agw web fetch`, recorded in the closed row rock-fpp-landing), so "ScrumPokerPlay" is a name nobody looks for. The home table and the comparison page read one field: apps/site/src/content/vs/scrumpokerplay.md:10 `name: "ScrumPokerPlay"` (the landing page's `compared` row uses `entry.data.tool.name`; src/lib/vs.ts:15 uses it in the twin). Other mentions in the file: :2 title, :3 description, :8 verdict, :65 and :67 questions, :71 `## Where ScrumPokerPlay is better`, :77 and :81. Trap: apps/site/test/vs.site.test.ts:98 requires the body to contain `## Where ${data.tool.name} is better`, so the heading must change with the name. `planning-poker-online.md` is a different product ("Planning Poker Online") and keeps its name.
+  what: |-
+    apps/site/src/content/vs/scrumpokerplay.md (:2, :3, :8, :10, :65, :67, :71, :77, :81; the file name and the URL /vs/scrumpokerplay stay)
+    .changes/unreleased/ (one fragment, kind Changed)
+  change: |-
+    1. In scrumpokerplay.md replace every "ScrumPokerPlay" of the front matter and body by "Scrum Poker Online (scrumpokerplay.com)" at :2, :3, :8, :10, :65, :67, :71, :77 and :81; in the title the result is "Free Planning Poker vs Scrum Poker Online (scrumpokerplay.com)", and the heading at :71 is "## Where Scrum Poker Online (scrumpokerplay.com) is better". Do not touch the `origins` URLs (:12-14), the fact sources or the read dates.
+    2. `bunx changie new --kind Changed --body "The comparison names Scrum Poker Online by its address, scrumpokerplay.com." --interactive=false`.
+  acceptance: |-
+    - `make site` exits 0 (vs.site.test.ts incl. the heading rule at :98, landing.site.test.ts's comparison tests) and `make check-fast` exits 0.
+    - `rg -c "Scrum Poker Online \(scrumpokerplay.com\)" apps/site/dist/beta/index.html apps/site/dist/beta/vs/scrumpokerplay.html` prints a count of 1 or more for each file.
+    - `rg -c "ScrumPokerPlay" apps/site/src/content/vs/scrumpokerplay.md` finds nothing (rg exits 1).
+    - The home table row for the tool reads "Scrum Poker Online (scrumpokerplay.com)" in a shot of /#compare with `playwright-cli` on dist/beta.
+  decided: |-
+    The name "Scrum Poker Online (scrumpokerplay.com)": the owner's 2026-12-14 instruction as rock-fpp-landing change 5 settled it (the product at that address calls itself Scrum Poker Online; the domain makes it findable).
+    The file name, the URL and the draft flag stay: this plan's (the comparison stays a draft until the owner reads it, apps/site/AGENTS.md "The draft rule").
+    Beta host only, next.free-planning-poker.com: the owner, 2026-12-11 (issue_5734 holds production). Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record. The build target `production` still builds what the code says (make site tests both outputs); it is not deployed.
+  not: |-
+    The comparison table's heading and strings: fold-fpp-home ("Free plans compared"). New comparisons and the cells' facts: not changed. The other six pages' names.

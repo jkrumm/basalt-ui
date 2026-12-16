@@ -1,0 +1,43 @@
+title: 'basalt-ui.com/components is the area showcase (a picture per area, parts linked to their reference pages); the lab copy and the old chip list are gone'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+after:
+  - fold-site-parts
+facts:
+  why: |-
+    The owner, 2026-12-16 (answers to round 1, question 6): "/lab/components replaces /components: yes". Today /components is a chip list: a part chip per entry, no line of text (apps/marketing/src/pages/components.astro, 83 lines; PartList.astro is its only caller, components.astro:4), while /lab/components is an overview map, one band per area with its capture and the live primitives wall (pages/lab/components.astro, 110 lines, `noindex` at :19). The tests tie to the old markup: components.test.ts:38-55 asserts `data-chip` links and no `<dd`, head.test.ts:98-115 reads `data-area`, `data-count` and `data-count-others` from /components, measure.ts:39 lists `/lab/components/` as scripted. Part links point at the reference pages fold-site-parts builds (`docHref` is internal then).
+  what: |-
+    apps/marketing/src/pages/components.astro (overwritten by `git mv` of pages/lab/components.astro; today :26-37 the area nav, :41-82 the sections with `data-area={area.id}` at :46, `data-count` at :50, `data-count-others` at :51)
+    apps/marketing/src/pages/lab/components.astro (becomes pages/components.astro; no longer exists under lab/)
+    apps/marketing/src/components/PartList.astro (deleted)
+    apps/marketing/src/components/components-lab/words.ts (:1 comment, :4 `SHOWCASE.title` "Components | Basalt UI lab", :5 description, :11-13 count helpers)
+    apps/marketing/src/components/components-lab/showcase.css (:1-5 comment only)
+    apps/marketing/scripts/components.test.ts (:38-55 the chip test)
+    apps/marketing/scripts/measure.ts (:39 `/^\/lab\/components\//`)
+    apps/marketing/src/pages/lab/index.astro (:16 the `/lab/components/` entry)
+    apps/marketing/src/lib/areas.ts (:2-4 the file comment: "The areas of /components")
+    apps/marketing/src/AGENTS.md (the `/components` bullet :44-50, the `/lab/` list :51, the `/lab/palette` bullet's `/lab/components` sentence :62-65)
+  change: |-
+    1. `git rm apps/marketing/src/pages/components.astro apps/marketing/src/components/PartList.astro`, then `git mv apps/marketing/src/pages/lab/components.astro apps/marketing/src/pages/components.astro`. In the moved file drop one `../` from every import, delete `noindex` from `<Layout>`, and replace the doc comment with: "/components: every area of the package, each shown working, each part linked to its reference page (/docs/parts). The parts come from the package (lib/parts.ts), never typed here."
+    2. Keep the markup the tests read: put `data-area={area.id}` on each `<div class="cl-frame cl-area-grid">`; under the area's sentence print `<p class="cl-count"><span data-count>{area.components.length}</span> {components.length === 1 ? 'component' : 'components'} · <span data-count-others>{area.others.length}</span> {others.length === 1 ? 'helper' : 'helpers'}</p>` (words from `SHOWCASE` in words.ts: replace the unused `count` at :12 by `components(n)` and `helpers(n)` helpers).
+    3. words.ts: `SHOWCASE.title` becomes "Components | Basalt UI"; `description` becomes a function of the total: "The N components of basalt-ui by area: app shell, tables, charts, cards, forms, AI chat and static site parts, each area shown working and each part linked to its reference."; the comments at :1 and :17-35 drop "lab" and "design session".
+    4. components.test.ts: replace the test at :38-55 by one named "every part link of an area points at that part's reference page": split the built /components page on `data-area=`, collect the `href` of every `<a class="cl-part ...">` of each section and expect, per area, the list of `docHref(part.doc)` of `area.components` then `area.others` (the package's order); keep the other tests of the file as they are.
+    5. measure.ts: `/^\/lab\/components\//` becomes `/^\/components\//` (the page keeps its `PartsWall client:visible` island). lab/index.astro: delete the `/lab/components/` entry. areas.ts:2-4: say the list is the areas of /components.
+    6. Build and run `bun run --cwd apps/marketing measure -- --check`. The page inlines the same stylesheet as the lab page did, so `cssGzipPerPage` should not move; if it does, add `site-budget-raises/cssGzipPerPage/issue-<this row's Issue number>.json` (`{"by": n, "reason": "..."}`, n rounded up to 100).
+    7. src/AGENTS.md: the `/components` bullet describes the showcase (an overview map, a band per area with its capture, the live primitives wall under Base, every part a link to /docs/parts/<stem>, the counts in `data-count` attributes the head test reads); the `/lab/` list loses `/lab/components`; the `/lab/palette` bullet loses its `/lab/components` sentence.
+  acceptance: |-
+    - `bun run --cwd apps/marketing build` exits 0; `test ! -e apps/marketing/dist/lab/components/index.html` and `test -f apps/marketing/dist/components/index.html` exit 0; `rg -c noindex apps/marketing/dist/components/index.html` prints nothing (exit 1).
+    - `rg -o 'data-area="[a-z]+"' apps/marketing/dist/components/index.html | wc -l` prints 10 (the ten areas), and `rg -o 'class="cl-part' apps/marketing/dist/components/index.html | wc -l` prints at least 300.
+    - `SITE_BUILT=1 bun test ./apps/marketing/scripts/head.test.ts ./apps/marketing/scripts/components.test.ts ./apps/marketing/scripts/header.test.ts` exits 0.
+    - `rg -n "lab/components|PartList" apps/marketing/src apps/marketing/scripts` prints nothing (rg exits 1).
+    - `bun run --cwd apps/marketing measure -- --check` exits 0; `cd apps/marketing && ./node_modules/.bin/basalt-ui lint --changed` exits 0; `make check-fast` passes.
+  decided: |-
+    /lab/components replaces /components at the same URL, no redirect needed: the owner, 2026-12-16 (question 6).
+    The page keeps `data-area`, `data-count` and `data-count-others` so head.test.ts stays as it is: this plan's.
+    The directory `components/components-lab/` keeps its name; renaming two files changes no page: this plan's.
+    Sharpening the page (density, examples) is the next row, not this one: this row moves the page as it stands, so a revert is one commit.
+  not: |-
+    Density, more pictures per area, shorter gaps: fold-site-sharpen. The part pages: fold-site-parts. The home page link to /components: fold-site-home. The palette page and the input-border preview: untouched.

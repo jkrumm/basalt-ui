@@ -1,0 +1,41 @@
+title: 'A site install can declare which of its paths sell, and doctor says when none is declared'
+kind: feature
+repo: basalt-ui
+prio: 46
+facts:
+  why: |-
+    The guidance for a page that sells reaches an agent only by luck: the edit hook routes by root profile alone (packages/basalt-ui/agent/templates/hook.mjs.tpl:83-84 names basalt-site, never basalt-landing, on a site install) and the manifest knows roots (src/cli/manifest.ts:86) and directory-only `bespoke` (:113-118), but no path that sells. FPP's apps/site/src is one root holding docs, articles and the landing. The owner, 2026-12-16 ("guidance by surface, slimmed", no objection): one list of marketing paths in the manifest, no new rule file. The pre-mortem of this sitting (premortem item 3): a consumer with no such list must behave exactly as today and say so, or it silently never gets the landing guidance. This row adds the list and the doctor line; fold-lay-route makes the hook, the block and the site skill read it.
+  what: |-
+    packages/basalt-ui/src/cli/manifest.ts (:113-118 the `bespoke?: string[]` field and its comment, :167-168 the consumer-keys comment, :173 `const LISTS = ['deepRender', 'authoredContent', 'viewports', 'classPrefixes', 'bespoke'] as const`, :174-194 KNOWN, :418-423 the `lists` read and the `bespoke` check, :437 the `bespoke` spread in `parseManifest`'s result, :473 the `bespoke` line of `serializeManifest`)
+    packages/basalt-ui/src/cli/manifest.test.ts (new)
+    packages/basalt-ui/src/cli/lint/hook.ts:260 (the message that lists the consumer keys: "...wordModules, bespoke, deepRender, authoredContent, viewports, classPrefixes, harnesses, hook, tokens, extra...")
+    packages/basalt-ui/src/cli/doctor/index.ts (:104-110 the notices printed after the checks: `designLoopLines` and `versionNotices`)
+    packages/basalt-ui/src/cli/doctor/index.test.ts (:49 "doctor on a healthy tree", :68 "doctor reports what it could not check")
+    packages/basalt-ui/scripts/check-budgets/raises/cli-lines/fold-lay-surface.json (new; the shape of rock-lay-words.json beside it: `by`, `consumer`, `repo`)
+    A changie fragment in packages/basalt-ui/.changes/unreleased/.
+  change: |-
+    packages/basalt-ui/src/cli/manifest.ts:
+    1. Add to `Manifest` after `bespoke?`: `marketing?: string[]` with the comment "Paths (relative to the install root: a directory or one file, no glob) inside a `site` root whose pages sell. The edit hook names the `basalt-landing` skill there. Absent: none declared."
+    2. Append `'marketing'` to `LISTS` as its sixth entry (after `'bespoke'`, so the existing indexes 0 to 4 keep their meaning; `KNOWN` spreads `LISTS`). Add `marketing` to the consumer-keys comment at :167-168.
+    3. After the `bespoke` check (:421-423) refuse a `marketing` entry that is not a clean relative path (reuse `isBespokeDir`: relative, no `..`, not the root, no glob) or that lies outside every root declared `site` (`within(entry, root === '.' ? '' : root)` over the roots whose profile is `site`; when `roots` is empty the manifest's own `profile` must be `site`). Messages: "`marketing` must list relative paths below the root, without globs" and "`marketing` must lie inside a `site` root".
+    4. `parseManifest` returns `marketing` only when the list is not empty (like `bespoke`); `serializeManifest` writes it right after `bespoke`.
+
+    packages/basalt-ui/src/cli/lint/hook.ts:260: add `marketing` after `bespoke` in the list of consumer keys (the pre-edit guard tells an agent which keys it may edit; a key missing there reads as CLI-owned).
+
+    packages/basalt-ui/src/cli/doctor/index.ts: after the `versionNotices` loop print one line when the manifest has a root with profile `site` (`rootsOf(ctx.manifest).some(([, profile]) => profile === 'site')`), `manifest.marketing` is empty or absent, `manifest.hook !== false` and `siblingOf(ctx.root, ctx.manifest) === null`: "  no marketing paths declared: the edit hook names basalt-site alone and the landing guidance is off (list the paths that sell under `marketing` in .basalt/manifest.json)". It is a notice: the exit code does not change.
+
+    Tests (`bun:test`, in the style of the neighbours):
+    - packages/basalt-ui/src/cli/manifest.test.ts: `parseManifest` keeps a directory and a file path under a `site` root; refuses `src/**`, `../x`, `.` and a path under an `app` root; a manifest with no `marketing` round-trips through `serializeManifest` with no `marketing` key; one with the list round-trips with it, right after `bespoke`.
+    - packages/basalt-ui/src/cli/doctor/index.test.ts: a site install with no `marketing` prints the line and still exits 0; with `marketing` listed, with `hook: false` and as a sibling install it prints no such line.
+
+    Raise file: `by` is the number of non-test lines this row adds under src/cli, `repo` is `basalt-ui`, `consumer` names this row and its consumers: "fold-lay-surface: the `marketing` manifest list and doctor's notice. Consumer: basalt-ui.com and the free-planning-poker site, whose landing pages the edit hook routes once fold-lay-route lands."
+    Fragment: `BODY="A site install can list the paths of its pages that sell under marketing in .basalt/manifest.json, and basalt-ui doctor says when a site declares none."; bunx changie new --kind Added --body "$BODY" --interactive=false --custom Issues="<this Issue's id>"`, then read the file back and check every word is there.
+  acceptance: |-
+    `bun test ./packages/basalt-ui/src/cli/manifest.test.ts` and `bun test ./packages/basalt-ui/src/cli/doctor/index.test.ts` exit 0. `rg -c "marketing" packages/basalt-ui/src/cli/lint/hook.ts` prints 1. `bun run check-budgets` exits 0 (the cli lines row with its raise file). The doctor cases of the new tests cover the line: present with no list, absent with a list, with `hook: false` and for a sibling. `make check-fast` passes.
+  decided: |-
+    One list named `marketing` beside `bespoke`, no three-surface map, no `basalt-marketing.md` rule file and no brand-colour exemption in stylelint: the owner, 2026-12-16 ("guidance by surface, slimmed").
+    An entry is a directory or one file, no glob, and lies inside a `site` root; an app root has no landing skill to name: this plan's.
+    Absent list means none declared and today's behaviour, with doctor naming it in one non-failing line; the line is silent for a sibling install and for `hook: false` because neither runs the hook: this plan's (pre-mortem item 3).
+    The list goes sixth in `LISTS` so the five indexes the parser uses stay put: this plan's.
+  not: |-
+    The hook, the block's precedence line, the site skill's doors and the budgets of the agent layer: fold-lay-route. Declaring the list for basalt-ui.com and the free-planning-poker site: fold-site-home and fold-fpp-home. A stylelint exemption for brand ink: not built (the owner, 2026-12-16). A routing probe with a fresh agent: not built; fold-lay-route's hook tests are its deterministic half.

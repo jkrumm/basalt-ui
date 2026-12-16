@@ -1,0 +1,37 @@
+title: 'Every basalt-ui.com page and the browser tab show the rock mark instead of the blue square'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+facts:
+  why: |-
+    The owner, 2026-12-16 (answers to round 1, question 4): "/lab/hand becomes /: yes", with the rock mark on every page and in the favicon. Today only /lab/hand draws the mark: `Layout.astro` takes an optional `mark` prop (apps/marketing/src/layouts/Layout.astro:13-15) and draws the blue chip when a page passes none (:51-53); `hand.astro` is the one page that passes it (apps/marketing/src/pages/lab/hand.astro:17 `const MARK = '/hand/mark-128.webp'` and :20 `mark={MARK}`). The tab icon is a flat #4374a6 square (apps/marketing/public/favicon.svg:1). rock-id-apply, which carried this, is cancelled.
+  what: |-
+    apps/marketing/src/layouts/Layout.astro (:13-15 the `mark?: string` prop and its comment, :21 `mark,` in the destructuring, :51-55 the `mark === undefined` branch between the `bg-brand-fill` chip and the `<img src={mark} ... class="size-6 rounded-[22%]" />`)
+    apps/marketing/src/pages/lab/hand.astro (:17 `const MARK` and :20 `mark={MARK}`; this file is moved to pages/index.astro by fold-site-home afterwards)
+    apps/marketing/src/lib/site.ts (:117-122 `ICONS` with `svg: "/favicon.svg"`, `ico`, `appleTouch`, `manifest`)
+    apps/marketing/public/manifest.json (:6 the `/favicon.svg` icon entry)
+    apps/marketing/public/favicon.svg (deleted), apps/marketing/public/favicon.ico (today "MS Windows icon resource - 3 icons, 16x16 ... 32x32") and apps/marketing/public/apple-touch-icon.png (today 180 x 180 PNG): both rewritten by the new script
+    apps/marketing/scripts/brand-icons.ts (new)
+    The source image is apps/marketing/public/hand/mark-512.webp (512 x 512 WebP, with mark-128.webp and mark-64.webp beside it); none of the three is edited.
+  change: |-
+    1. Create apps/marketing/scripts/brand-icons.ts, run as `bun apps/marketing/scripts/brand-icons.ts`. It reads public/hand/mark-512.webp with `Bun.Image` (the same API scripts/proof/pictures.ts uses: `new Bun.Image(bytes).resize(n, n).png().bytes()`), writes public/apple-touch-icon.png at 180 x 180, and writes public/favicon.ico as an ICO container of two PNG images (16 x 16 and 32 x 32): a 6-byte header (reserved 0, type 1, count 2, all little-endian u16), then one 16-byte directory entry per image (width u8, height u8, colour count 0, reserved 0, planes 1 u16, bits per pixel 32 u16, data size u32, data offset u32), then the two PNG byte strings. It prints the two paths it wrote.
+    2. Run it and commit the two rewritten files.
+    3. Delete public/favicon.svg. In src/lib/site.ts delete the `svg` line of `ICONS`. In public/manifest.json replace the `/favicon.svg` entry with `{ "src": "/hand/mark-512.webp", "sizes": "512x512", "type": "image/webp" }` and keep the apple-touch entry.
+    4. In Layout.astro delete the `mark` prop (interface member, doc comment, destructuring) and draw the brand as the picture always: `<img src="/hand/mark-128.webp" alt="" width="24" height="24" class="size-6 rounded-[22%]" />` in place of the whole `mark === undefined ? ... : ...` expression.
+    5. In pages/lab/hand.astro delete `const MARK` and the `mark={MARK}` attribute.
+  acceptance: |-
+    - `bun apps/marketing/scripts/brand-icons.ts` exits 0; then `file apps/marketing/public/favicon.ico apps/marketing/public/apple-touch-icon.png` prints "MS Windows icon resource - 2 icons, 16x16, 32 bits/pixel, 32x32, 32 bits/pixel" and "PNG image data, 180 x 180".
+    - `test ! -e apps/marketing/public/favicon.svg` exits 0 and `rg -n "favicon.svg" apps/marketing/src apps/marketing/public apps/marketing/scripts` prints nothing (rg exits 1).
+    - `rg -n "bg-brand-fill|mark\?:" apps/marketing/src/layouts/Layout.astro` prints nothing.
+    - `bun run --cwd apps/marketing build` exits 0, and `rg -c "mark-128.webp" apps/marketing/dist/components/index.html apps/marketing/dist/docs/introduction/index.html apps/marketing/dist/articles/index.html` prints a count of 1 for each of the three files.
+    - `SITE_BUILT=1 bun test ./apps/marketing/scripts/head.test.ts` exits 0 (every icon a page links exists in dist).
+    - `cd apps/marketing && ./node_modules/.bin/basalt-ui lint --changed` exits 0, and `make check-fast` passes.
+  decided: |-
+    The mark is the one already in public/hand/ (the owner, 2026-12-16, "the rock mark on every page and in the favicon"); the files keep their path so the home page row has nothing to move.
+    The favicon has no SVG: the mark is a raster, and an SVG that embeds one gains nothing: this plan's.
+    No dark-tab variant and no flattening onto a background for the apple-touch icon; its transparent corners stay as the mark has them: this plan's.
+    Icons come from one script, so the next mark change is one command: this plan's (the same call rock-id-apply made).
+  not: |-
+    The share card's mark (`shareImages` in astro.config.mjs): not planned, the owner named the page and the favicon. The footer brand text. Moving /lab/hand to /: fold-site-home. DESIGN.md's identity section: not planned.

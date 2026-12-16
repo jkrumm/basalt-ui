@@ -1,0 +1,49 @@
+title: 'Every part has a reference page on basalt-ui.com at /docs/parts/<name>, with an index grouped by the ten areas, and /components and the docs link to them instead of GitHub'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+after:
+  - fold-site-home
+facts:
+  why: |-
+    The owner's decided block 2026-12-16, no objection: part docs are served at /docs/parts/<name> with an index by the ten areas. Today every part link leaves the site for GitHub (`docHref` at apps/marketing/src/lib/areas.ts:20-23, introduction.mdx:32-34, first-page.mdx:146-147), and the package already ships one doc per part (318 top-level docs/*.md; `basalt-ui parts --json` lists 309 parts, 3 without an import path). No generator changes: the files hold name, "use when", "never when", subpath and examples (packages/basalt-ui/docs/stat-card.md:1-9). Three docs link a sibling as `[x](x.md)` (cartesian-chart-guide.md to chart-labels.md, panel-core.md to panel-rail.md, testing.md to quality.md); all three targets are top-level docs, so they become pages too.
+  what: |-
+    apps/marketing/src/content.config.ts (:5-42 `collections`: add `parts` beside `docs`, `guides`, `articles`)
+    apps/marketing/src/pages/docs/parts/[name].astro (new)
+    apps/marketing/src/pages/docs/parts/index.astro (new)
+    apps/marketing/src/lib/areas.ts (:20 `REPO`, :23 `docHref`, and the seven `docHref("docs/...")` calls at :31, :38, :45, :52, :66, :73, :80)
+    apps/marketing/src/lib/site.ts (:5-27 `NAV` Components menu gets one entry; a `PART_LABELS` const for the new pages' words next to `LABELS` at :133)
+    apps/marketing/astro.config.mjs (:35-76: a remark plugin in `markdown.remarkPlugins`)
+    apps/marketing/src/content/docs/docs/introduction.mdx (:32-34 "listed under [docs/](https://github.com/jkrumm/basalt-ui/blob/master/packages/basalt-ui/docs)")
+    apps/marketing/src/content/docs/docs/first-page.mdx (:146-147 three GitHub links: stat-card.md, lines.md, use-data-table.md)
+    apps/marketing/scripts/components.test.ts (:35 `for (const part of parts) expect(repoFile(docHref(part.doc))).toBe(true)` and :57-72 the header-reaches-every-page test)
+    apps/marketing/src/AGENTS.md (the `/components` bullet :44-50 and the docs bullet :34)
+    apps/marketing/site-budget-raises/<row>/issue-<this row's Issue number>.json (new, only for a row the measure step reports over)
+  change: |-
+    1. content.config.ts: add `parts: defineCollection({ loader: glob({ pattern: "*.md", base: "../../packages/basalt-ui/docs" }), schema: z.looseObject({ name: z.string().optional(), subpath: z.string().optional(), "use when": z.string().optional(), "never when": z.string().optional() }) })` (the glob loader takes a base outside the project; the pattern is not recursive, so the recipes are not entries). The entry id is the file stem (`stat-card`).
+    2. astro.config.mjs: add one remark plugin to `markdown.remarkPlugins` that acts only on files whose path contains `/packages/basalt-ui/docs/`: it deletes the first depth-1 heading (the page prints the title itself) and rewrites a link whose url matches `^([a-z0-9-]+)\.md(#.*)?$` to `/docs/parts/$1$2`.
+    3. pages/docs/parts/[name].astro: `getStaticPaths` returns one path per `parts` entry (`params: { name: entry.id }`). The page renders like the docs recipe in pages/docs/[...slug].astro: `Layout` with title `<Name> | Basalt UI` (the frontmatter `name`, else the stem) and description the "use when" line, breadcrumbs Home, Docs (`/docs/`), Part reference (`/docs/parts`), the name; `SiteArticle` with `toc` from the headings; `SiteNav slot="nav"` whose one group is the part's area (same `group()` as /components) listing its components, current one marked; a leading block with "Import" (`import { Name } from 'basalt-ui/...'` built from `readParts()`'s `import`), "Use when", "Never when" and "Instead" (each name linked to its page when it is one); then `<Content />`. No pager. Every visible word comes from `PART_LABELS` in site.ts.
+    4. pages/docs/parts/index.astro: `SiteArticle` titled "Part reference" with one section per area of `AREAS` in order (heading, then a link list: a component's name and its "use when" line; hooks, helpers and constants folded in a `<details>` named "Hooks, helpers and constants (n)"), and a last section "Guides" listing the entries of the `parts` collection that no area holds (12 today: the 3 parts without an import path and 9 guides), found by diffing the collection against `group(readParts())`. Every entry links to `/docs/parts/<stem>`.
+    5. areas.ts: `docHref` returns `"/docs/parts/" + stem` where the stem is `basename(doc, ".md")`; delete `REPO`; the area-level calls stay and now resolve to the new pages. Keep the exported name `docHref`.
+    6. site.ts: add to the Components menu entries `{ href: "/docs/parts", label: "Part reference", description: "One page for every part" }` (the header test at components.test.ts:57-72 fails on a page no menu names).
+    7. introduction.mdx: the link text "[docs/](https://github.com/...)" becomes "[the part reference](/docs/parts)"; first-page.mdx: the three links become `/docs/parts/stat-card`, `/docs/parts/lines`, `/docs/parts/use-data-table`.
+    8. components.test.ts: replace :35 by a check that every `part.doc` of `parts` has a built page: `existsSync(join(APP, "dist/docs/parts", stem, "index.html"))` under the same `unbuilt` skip as the other built-page tests; keep :33 (`repoFile` is true for a site path).
+    9. Build, run `bun run --cwd apps/marketing measure -- --check`; a row over its ceiling gets a raise file (`{"by": n, "reason": "..."}`, n the excess rounded up to the next 100). AGENTS.md: say the part reference is the `parts` collection over packages/basalt-ui/docs, 318 pages built from it, linked from /components and the docs.
+  acceptance: |-
+    - `bun run --cwd apps/marketing build` exits 0 and `ls apps/marketing/dist/docs/parts | wc -l` prints 319 or more (318 pages and the index; the number only grows with the package).
+    - `rg -c "Use when" apps/marketing/dist/docs/parts/stat-card/index.html` prints 1 or more, `rg -n "github.com/jkrumm/basalt-ui/blob/master/packages/basalt-ui/docs" apps/marketing/dist/components apps/marketing/dist/docs` prints nothing (rg exits 1), and `rg -c 'href="/docs/parts/chart-labels' apps/marketing/dist/docs/parts/cartesian-chart-guide/index.html` prints 1 or more.
+    - `rg -o "<h1" apps/marketing/dist/docs/parts/stat-card/index.html | wc -l` prints 1.
+    - `SITE_BUILT=1 bun test ./apps/marketing/scripts/head.test.ts ./apps/marketing/scripts/components.test.ts` exits 0 (no dead link, anchor or picture on the 318 new pages; the search index holds them).
+    - `bun run --cwd apps/marketing measure -- --check` exits 0 and `rg -o "/docs/parts/" apps/marketing/dist/sitemap-0.xml | wc -l` prints 319 or more.
+    - `cd apps/marketing && ./node_modules/.bin/basalt-ui lint --changed` exits 0; `make check-fast` passes.
+  decided: |-
+    The part reference is served at /docs/parts/<name> with an index by the ten areas: the owner's decided block, 2026-12-16 (no objection).
+    Pages exist for every top-level docs file, not only for parts with an import path, so the three sibling links resolve and the guides are readable: this plan's.
+    The package docs are not edited: links are rewritten when the page is built, so this row touches no file under packages/basalt-ui (no changie fragment, no separate commit): this plan's.
+    The part pages join the search index and the sitemap; the docs search gains about 318 hits with no separate type: this plan's, accepted in the memo (a separate type needs a basaltSearch change).
+    A live example on a part page is not built: a docs page allows one island (head.test.ts:165-184 holds it at the search island): this plan's.
+    The sidebar of a part page lists its area, not the 318: this plan's.
+  not: |-
+    Live examples on part pages and the "Demo" links per part: not planned. The /components page's links and look: fold-site-components and fold-site-sharpen. Search types: not planned.

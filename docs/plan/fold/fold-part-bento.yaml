@@ -1,0 +1,56 @@
+title: 'SiteBento light="follow": a calm edge of light that follows the pointer, an opt-in site-script duty, so the Free Planning Poker bento can drop its page-CSS copy and its aggressive hover'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: basalt-ui
+prio: 60
+facts:
+  why: |-
+    Round 3 report R4 (2026-12-15): a light that follows the pointer, not a looping beam; a site needs a script for it. memo-parts row 1: today `border-beam-hover` (packages/basalt-ui/src/css/static.css:1176) turns on hover but does not follow, and the FPP landing carries its own copy in page CSS (free-planning-poker apps/site/src/components/landing-hand/hand.module.css:256-303, .tile, .tile::before and ::after, written by a spotlight island).
+    The owner, 2026-12-16 (answers-round-1.md): "the bento hover border is a bit aggressive and the card shadow on hover a bit extreme (that is the basalt-ui part: fix in the part)". The FPP copy draws the edge from `--basalt-ink-muted` at full strength (hand.module.css:289-300) with a 5 % ink glow (:280-287); the part must ship the calmer version so the FPP row can adopt it.
+    SiteBento's `light` is a boolean today (packages/basalt-ui/src/static/bento.tsx:20-21 and :82, `light && '*:border-beam-hover'`); a tile carries `shadow-card` and nothing else on hover (bento.tsx:174).
+  what: |-
+    packages/basalt-ui/src/static/bento.tsx (212 lines: `light?: boolean` :21, the grid classes :78-84, the tile class :174)
+    packages/basalt-ui/src/static/site-script.ts (156 lines: SiteScriptPart :23, ALL_PARTS :25; the head comment lists six duties)
+    packages/basalt-ui/src/astro/build.ts (MARKERS :14-21: the markup each duty serves, picture last at :20)
+    packages/basalt-ui/src/css/generate.ts (the effect kit: beamRing :842, borderBeamHoverUtility :860, siteEffects :908)
+    packages/basalt-ui/src/css/static.css (generated: `bun packages/basalt-ui/src/css/generate.ts`; border-beam-hover at :1176)
+    packages/basalt-ui/src/lint/generated/site-classes.ts (regenerated: `bun packages/basalt-ui/src/lint/generated/gen-site-classes.ts --write`)
+    packages/basalt-ui/src/static/static.test.tsx (:1116-1119 the 2460 B gzip budget of themeScript plus siteScript; :1126-1143 the per-duty marks table)
+    packages/basalt-ui/src/static/bento-v2.test.tsx (:51-60 the hover light and stagger tests)
+    packages/basalt-ui/src/static/motion.test.ts (:18-31 CLASSES, :114 UTILITY, :115 MOTION_FRAMES)
+    packages/basalt-ui/tests/layout/static-bento.layout.test.ts (the hover light case, real Chrome)
+    packages/basalt-ui/docs/astro.md (:131 the SiteBento row, :234-236 the Effects table, the siteScript section)
+    one changie fragment in packages/basalt-ui/.changes/unreleased/
+    apps/marketing/site-budget-raises/cssGzipPerPage/issue-<this Issue's number>.json and apps/marketing/site-budget-raises/inlineJsGzip/issue-<this Issue's number>.json (an own commit apart from packages/basalt-ui; the measured deltas only)
+    That is 13 files; it stays one row because the duty, the utility and its tests only work together.
+  change: |-
+    Own package-only commit for packages/basalt-ui (`feat:`, scope empty, with the fragment); the budget raise files are a second `chore:` commit. Two PR commits, one PR.
+    1. generate.ts: a new utility `border-light` beside border-beam-hover, in the static sheet only. Two pseudo-elements on a positioned, isolated element with a rounded border: ::before is the faint glow, `radial-gradient(18rem circle at var(--basalt-light-x, 50%) var(--basalt-light-y, 0%), color-mix(in srgb, var(--basalt-ink) 4%, transparent), transparent 70%)` behind the content (z-index -1); ::after is the edge, a 1px padded ring with the beamRing mask (`mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0)`, inside `@supports (mask-composite: exclude)`) filled by `radial-gradient(14rem circle at var(--basalt-light-x, 50%) var(--basalt-light-y, 0%), color-mix(in srgb, var(--basalt-ink) 28%, transparent), transparent 70%)`. Both are `opacity: 0` at rest and `opacity: 1` on `:hover` and `:focus-within`. The fade, `transition: opacity var(--basalt-dur-base) var(--basalt-ease)`, sits inside the motionGuard (prefers-reduced-motion: no-preference) so reduced motion switches without a fade. Nothing sets a box-shadow on hover, a transform or a color: the tile keeps `shadow-card`. The decoration is ink, never brand blue (report R2).
+    2. bento.tsx: `light?: boolean | 'follow'` (default stays `true`, the beam). With `'follow'` the grid div gets the attribute `data-basalt-follow` and the class `*:border-light` instead of `*:border-beam-hover`. Update the jsdoc of `light` and the component doc ("Each tile lights up on hover and focus ... or, with `light="follow"`, the light follows the pointer; it needs the site script").
+    3. site-script.ts: a seventh duty `follow` (SiteScriptPart and ALL_PARTS gain 'follow', last). Shipped only when asked, like the others. Its code is one delegated listener appended before the closing: `d.addEventListener("pointermove",function(e){var t=e.target instanceof Element?e.target.closest("[data-basalt-follow]>*"):null;if(!t)return;var b=t.getBoundingClientRect();t.style.setProperty("--basalt-light-x",e.clientX-b.left+"px");t.style.setProperty("--basalt-light-y",e.clientY-b.top+"px")});` It adds about 300 B raw and 90 B gzip. Update the head comment (seven duties).
+    4. build.ts MARKERS gains `['follow', ['data-basalt-follow']]` so a page that renders the grid gets the duty and no other page does.
+    5. static.test.tsx: raise the 2460 B budget (:1116-1119; themeScript plus siteScript measure 2440 B on master, and the duty adds about 90 B, so about 2531) to the landed gzip size and nothing more, with a comment line "-> <new> (fold-part-bento): the follow duty, about 90 B; a built page ships it only with a follow grid"; add follow: 'data-basalt-follow' to the marks table (:1126-1133); the duty-alone test then covers it.
+    6. motion.test.ts: add 'border-light' to CLASSES and the UTILITY regex (:114); the MOTION_FRAMES pattern needs no change (no keyframe is added). bento-v2.test.tsx: `light="follow"` renders data-basalt-follow and *:border-light and no border-beam-hover; `light={false}` renders neither.
+    7. static-bento.layout.test.ts: add a case at 1440 x 900: mount a `light="follow"` grid with the page's script, move the pointer to 60 px, 40 px inside a tile and assert the tile's computed `--basalt-light-x` is "60px" and `--basalt-light-y` "40px", the ::after opacity is "1" while hovered and "0" after the pointer leaves, and the tile's `box-shadow` equals its rest value while hovered (no hover shadow).
+    8. Regenerate static.css and site-classes.ts (commands above), run `make regen`. docs/astro.md: the SiteBento row says what `light` takes; a `border-light` row in the Effects table ("a 1 px edge and a faint glow of ink follow the pointer over the element; needs the site script's follow duty; nothing moves; ink, not the brand color"); the siteScript section lists seven duties.
+    9. Measure and raise: `bun run --cwd apps/marketing build` then `bun run --cwd apps/marketing measure -- --check`; where it names cssGzipPerPage or inlineJsGzip over its ceiling, add the raise file with the measured delta and one sentence of reason (apps/marketing/AGENTS.md:57 shape).
+    10. Fragment kind Added: "SiteBento light=follow: a calm edge of ink light that follows the pointer, with the new border-light utility and a follow duty of the site script."
+  acceptance: |-
+    `bun test packages/basalt-ui/src/static packages/basalt-ui/src/astro packages/basalt-ui/src/lint/generated` passes, including: the gzip budget test with the new budget, a duty-alone test for follow, motion.test.ts with border-light inside the reduced-motion guard.
+    `bun packages/basalt-ui/src/css/generate.ts --check` exits 0 and `bun test packages/basalt-ui/src/lint/generated/site-classes.test.ts` passes; `rg -c "border-light" packages/basalt-ui/src/css/tailwind.css` finds no match (the app sheet carries none).
+    `make layout-fast` runs static-bento.layout.test.ts green with the new case (the browser lane).
+    `bun run --cwd apps/marketing build` exits 0 and `bun run --cwd apps/marketing measure -- --check` exits 0 with the raise files in place.
+    `make check-fast` passes; where it names a pinned surface, docs or consumers file for the widened `SiteScriptPart` or `light` type, regenerate it with the command it names (memory new-barrel-export-ripple).
+  decided: |-
+    Calmer by values, in the part: edge ink at 28 % at the pointer fading to nothing at 70 % of a 14rem circle, glow ink at 4 % over 18rem, no hover shadow and no lift (today FPP's edge is the full muted ink and its glow 5 % ink): this plan's, from the owner's "a bit aggressive ... a bit extreme" of 2026-12-16.
+    `light="follow"` is opt-in and `light` stays `true` by default: this plan's, so no consumer's tiles change under them.
+    Ink, not brand blue, for the light: report R2 (2026-12-15) and the owner's "icons not blue" round 3 note.
+    The script duty is the delegated pointermove, not JSX or an island: report R4 ("the island should avoid JSX so it adds no shared chunk"); with no script the light rests at the top centre of the tile on hover, a finished page.
+    Seat: moves up because it changes what the public sees and touches the shared site script.
+  not: |-
+    The chart draw-in utility: fold-part-draw (same generate.ts and static.css, so it waits for this row).
+    FPP adopting it and deleting hand.module.css's copy: fold-fpp-bento.
+    basalt-ui.com adopting it: fold-site-home and fold-site-parts.
+    Changing the default beam of `light={true}`: left alone; a calmer default is the owner's call after he sees `follow` live.

@@ -1,0 +1,47 @@
+title: 'Guides, glossary terms, comparisons and the guide get pages at /<lang>/guides, /<lang>/glossary, /<lang>/vs and /<lang>/guide for every language that has them, built on beta for a draft language'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+after:
+  - fold-seo-frame
+  - fold-fpp-home
+facts:
+  why: |-
+    The owner, 2026-12-16 (answers-round-1.md): he expects "the static pages, guides, glossary, comparisons and blog" of Free Planning Poker to be "fully SEO-optimised and well translated into the six languages". Today only the landing page has language routes (apps/site/src/pages/de/[...index].astro:7, lib/landing.ts:40-48) and the content collections are English (apps/site/src/content/{blog,docs,glossary,guides,pillar,vs}, 44 entries: blog 3, docs 16, glossary 12, guides 5, pillar 1, vs 7).
+
+    The v9 rules stay (docs/v9/UX.md:241, ARCHITECTURE.md:361, STRATEGY.md:30, owner 2026-11-21): a page exists in a language only when translated whole, a missing translation is a 404 and never English at a translated address, and a language goes live in production only after someone who speaks it has read it, so translations are drafts that only the beta host builds. Whether translated content publishes at launch is the owner's open point and is one flag per language (content.draft in apps/site/src/data/landing-languages.ts), not a row here.
+
+    fold-fpp-home also edits test/i18n.site.test.ts (:146-157), so this row follows it. Today one route file builds all three collections for English only: apps/site/src/pages/[section]/[...slug].astro:36-72 `getStaticPaths` loops `sections`, :25-29 holds the glossary index's title and description as English constants, :56, :60, :65, :68, :88-93, :107, :119 write `/glossary/…`, `/guides/…` and `/vs/…` hrefs, :134 and :188-215 call `Base` without a locale. The guide is pages/guide.astro (:19 `pillarEntry()`, :28-38 the lists, :55 its anchor id). Astro builds a path only for the route that returns it from getStaticPaths, so `pages/[lang]/[section]/[...slug].astro` cannot collide with `[section]/[...slug].astro` as long as `lang` is limited to the five codes.
+  what: |-
+    - apps/site/src/lib/section-paths.ts (new): the logic of pages/[section]/[...slug].astro:36-72 moved here and given a locale.
+    - apps/site/src/pages/[section]/[...slug].astro: :23 strings import, :25-29, :36-72, :77-79, :88-125, :134-215.
+    - apps/site/src/pages/[lang]/[section]/[...slug].astro (new).
+    - apps/site/src/pages/guide.astro: :11, :14, :19, :28-38, :46, :55.
+    - apps/site/src/pages/[lang]/guide.astro (new).
+    - apps/site/test/fixtures/content/guides/de/published-guide.md and apps/site/test/fixtures/content/glossary/de/published-term.md (new; German fixtures, the English published-guide.md is the model).
+    - apps/site/test/translated.site.test.ts (new).
+    - apps/site/test/i18n.site.test.ts: :36 `translatedFile`, :111-119 (the sitemap lists exactly `[origin, /de]` with alternates), :121-130.
+    That is 9 files.
+  change: |-
+    1. section-paths.ts: `sectionPaths(locale)` returns what `getStaticPaths` returns today for 'en' (same params and props, plus `locale` in the props), and for another locale the same over `sectionEntries(section, locale)` with `slug` in the params; a section with no entry shown in that locale has no index page and no entries (the English rule at :46); the glossary sorts with the locale's tag.
+    2. The English route calls `sectionPaths('en')`; its template takes `locale = Astro.props.locale`, `const strings = frameWords(locale)`, uses `strings.glossaryIndex` (fold-seo-words added it) instead of the constant, builds every href with `localePath(locale, …)` and `entry.slug`, calls `visibleEntry(…, locale)` and `translatedPillar` or `pillarEntry` by locale, passes `locale` to `Base` and `language` to `Article`, and passes `draft={entry.data.draft}` as today (a draft language's entries are drafts, so beta shows the draft line and noindex).
+    3. `[lang]/[section]/[...slug].astro`: `import Page from '../../[section]/[...slug].astro'`; `getStaticPaths` returns, for each locale in `translatedLocales`, `(await sectionPaths(locale)).map(p => ({ ...p, params: { lang: locale, ...p.params } }))`; the body is `<Page {...Astro.props} />`.
+    4. guide.astro: the pillar, the 'deeper' list, the glossary terms and the anchor come from the locale of the path; the English anchor id `master-the-art-of-planning-poker` stays English-only (v1's link target); `[lang]/guide.astro` imports it, builds a path for each locale where `translatedPillar(locale)` is shown, and renders it.
+    5. Fixtures: `de/published-guide.md` has a German title, a description of 60 to 150 characters, `published: 2026-11-01` (the English fixture's), four H2 and one question; `de/published-term.md` is a German glossary term with `published: 2026-11-01`. No `draft` line.
+    6. translated.site.test.ts (reads dist): in `fixture-production` (built with FPP_SITE_PUBLISH=de) the files `de/guides/published-guide.html`, `de/guides.html`, `de/glossary/published-term.html` and `de/glossary.html` exist with `<html lang="de"`, a self canonical (`https://free-planning-poker.com/de/guides/published-guide`), robots `index, follow` and hreflang links `en`, `de` and `x-default` on the guide (the term has no English page: none); in `fixture-beta` and `beta` no page of a language whose content is draft has hreflang and each has `noindex, nofollow` and the German draft line; no file under `de/` names an English-only text of the English fixture; the English `guides.html` never lists `published-guide` twice.
+    7. i18n.site.test.ts: `translatedFile` is derived from `LANDING_LANGUAGES` (not a literal list); the production block asserts per language by its flags (a language with `content.draft: true` has no file under its prefix, one with `false` may); the fixture block now expects the sitemap to list `/de` and `/de/guides/published-guide` with the same alternates as their pages, and the language nav of both landing pages unchanged.
+    8. Commit with the trailer "Changelog: none" (scripts/check-fragment.sh:35 reads it): nothing is user-visible while every language's content is a draft.
+  acceptance: |-
+    - `make site` passes: all existing site tests unedited except i18n.site.test.ts, and the new translated.site.test.ts.
+    - `test -f apps/site/dist/fixture-production/de/guides/published-guide.html && test ! -e apps/site/dist/production/de.html && test ! -d apps/site/dist/production/de` exits 0: the German fixture page exists where German is published, and production, where German is a draft, has neither the landing translation nor a `de` folder.
+    - `rg -o 'hreflang="[^"]+" href="[^"]+"' apps/site/dist/fixture-production/de/guides/published-guide.html` prints the lines `hreflang="en" href="https://free-planning-poker.com/guides/published-guide"`, `hreflang="de" href="https://free-planning-poker.com/de/guides/published-guide"` and `hreflang="x-default" href="https://free-planning-poker.com/guides/published-guide"`.
+    - English output is unchanged: `diff -rq` of `apps/site/dist/production` and `apps/site/dist/beta` against a copy taken on master prints nothing.
+    - `make check-fast` passes.
+  decided: |-
+    Glossary, guide and comparison indexes exist in a language only when it has an entry shown in the build: the English rule (route file :46), this plan's for translations.
+    The English route files become the components of the translated routes (a page file imported by a thin `[lang]` file), so there is one template per page kind: this plan's.
+    The real pillar and the real vs, glossary entries are not fixtured: the pillar root is fixed (lib/content-root.ts:9), so `/de/guide` is first built by fold-seo-de; the fixtures prove the route and frame, the language rows prove the content.
+  not: |-
+    Blog, documentation and RSS: fold-seo-posts. The check of every page's head, JSON-LD, hreflang and sitemap: fold-seo-audit. Content: the language rows. The `.md` twins of translations: never built (sectionEntries defaults to English).

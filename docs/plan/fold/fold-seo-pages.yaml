@@ -1,0 +1,46 @@
+title: 'About, Contact and Self-hosting exist in every language that has their words, written in German first: /<lang>/about, /<lang>/contact and /<lang>/self-hosting, drafts on beta only'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+after:
+  - fold-seo-frame
+facts:
+  why: |-
+    The owner, 2026-12-16 (answers-round-1.md): he expects "the static pages, guides, glossary, comparisons and blog" of Free Planning Poker to be "fully SEO-optimised and well translated into the six languages". Today only the landing page has language routes (apps/site/src/pages/de/[...index].astro:7, lib/landing.ts:40-48) and the content collections are English (apps/site/src/content/{blog,docs,glossary,guides,pillar,vs}, 44 entries: blog 3, docs 16, glossary 12, guides 5, pillar 1, vs 7).
+
+    The v9 rules stay (docs/v9/UX.md:241, ARCHITECTURE.md:361, STRATEGY.md:30, owner 2026-11-21): a page exists in a language only when translated whole, a missing translation is a 404 and never English at a translated address, and a language goes live in production only after someone who speaks it has read it, so translations are drafts that only the beta host builds. Whether translated content publishes at launch is the owner's open point and is one flag per language (content.draft in apps/site/src/data/landing-languages.ts), not a row here.
+
+    The three static pages that hold prose and no per-visitor data keep it in the page file: pages/about.astro:7-8 (description), :10-15 (the table of contents), :27-61 (English paragraphs with links), pages/contact.astro:6-8, :11-15 and the form at :21-78 (labels, placeholders, and the five answer messages as `data-sending`, `data-sent`, `data-invalid`, `data-busy`, `data-unavailable` at :70-74), pages/self-hosting.astro:12-58 (English text around `<pre data-commands>` blocks). Traps: (1) .github/workflows/selfhost.yml:14 and scripts/page-commands.ts:9 read the command blocks from pages/self-hosting.astro, so those blocks must stay literally in that file and untranslated; (2) the contact form's script is allowlisted by page (test/script-allowlist.ts:186 `contact.html: <script type="module">`) and test/legal.site.test.ts:169-199 lists the pages allowed to carry a script as `['analytics.html', 'contact.html', 'docs/search.html', 'index.html']`, so `de/contact.html` fails both until they are taught the prefixed page; (3) legal.site.test.ts:155 requires `href="/contact"` in the footer of every page, which a German footer (`/de/contact`) breaks.
+  what: |-
+    - apps/site/src/strings.pages.ts (new) and apps/site/src/strings.pages.de.ts (new): the words of the three pages.
+    - apps/site/src/lib/inline-markup.ts and apps/site/src/lib/inline-markup.test.ts (new).
+    - apps/site/src/pages/about.astro (63 lines), apps/site/src/pages/contact.astro (80 lines), apps/site/src/pages/self-hosting.astro (99 lines; the `<pre data-commands="…">` blocks at :32-37 and below stay in place).
+    - apps/site/src/pages/[lang]/[page].astro (new): one thin route for the three pages.
+    - apps/site/test/legal.site.test.ts: :155-167 (footer links) and :169-199 (pages with a script).
+    - apps/site/test/static-pages.site.test.ts (new).
+    That is 10 files.
+  change: |-
+    1. inline-markup.ts: `inlineMarkup(text, locale, target)` returns HTML from a string with three marks: a word between backticks becomes `<code>`, `[text](href)` becomes `<a href>`, `**text**` becomes `<strong>`; everything else is HTML-escaped; an href that starts with '/' goes through `localizedHref`, one starting with '#' or 'https://' stays, any other href throws. The test: `inlineMarkup('Run `docker compose up` and read [the page](/privacy)', 'de', 'production')` returns `Run <code>docker compose up</code> and read <a href="/privacy">the page</a>` while German has no privacy page; a `<script>` in the text comes back escaped; `[x](javascript:alert(1))` throws.
+    2. strings.pages.ts: `PageWords` (type, `Words<…>` of the English object), `pageWords(locale)` ('en' returns the English object defined in this file; other locales load `./strings.pages.<locale>.ts` by `import.meta.glob('./strings.pages.*.ts', { eager: true })` and throw `no page words for <locale>` when absent). The English object holds, per page, one field per heading, paragraph, list item, label, placeholder, button and answer message in document order (paragraphs and list items as inline-markup strings, lists as arrays), copied from the three pages so the English HTML text is the same words.
+    3. The three pages read `pageWords(localeOfPath(Astro.url.pathname))` and render the words (`set:html={inlineMarkup(…)}` for markup strings); markup, classes, ids, the ProfilePage JSON-LD, the form fields with their limits, the `<script src="../scripts/contact-form.ts">` and the command blocks are untouched. Each passes `locale` to `Base`.
+    4. strings.pages.de.ts: `export const page: PageWords` in German (du-form, glossary-i18n.md terms, style of strings.landing.de.ts); the German title of `/de/self-hosting` keeps 'Self-Hosting'; commands and file names stay as in English.
+    5. `[lang]/[page].astro`: `getStaticPaths` returns a path for each translated locale and each of `about`, `contact`, `self-hosting` when `pageExists(locale, '/<page>')` (the rule of translations.ts: the file `src/strings.pages.<locale>.ts` exists) and the language's content is shown in the build; the body imports the three English pages and renders the one named by `page`.
+    6. legal.site.test.ts: the footer test accepts, for a page under a language prefix, each of `/privacy`, `/imprint`, `/contact` either unprefixed or as `/<lang>/…` when that file exists in the build; the script test lists `de/contact.html` style pages by the rule 'a page named `contact.html` under a language prefix' instead of one literal list. If `scripts.site.test.ts` or `script-allowlist.ts` names the page, add the prefixed page with the same reason.
+    7. static-pages.site.test.ts: in `fixture-production` (German published) `de/about.html`, `de/contact.html` and `de/self-hosting.html` exist with `<html lang="de"`, a self canonical, the `data-sending` message in German, German headings, the same `<pre data-commands="start">` block as `self-hosting.html` byte for byte, the same form field limits as `contact.html`, and hreflang `en`, `de`, `x-default`; in `production` none of them exists.
+    8. Commit with the trailer "Changelog: none" (scripts/check-fragment.sh:35 reads it): nothing is user-visible while every language's content is a draft.
+  acceptance: |-
+    - `bun test apps/site/src/lib/inline-markup.test.ts` passes.
+    - `make site` passes with legal.site.test.ts, pages.site.test.ts, self-hosting.site.test.ts, scripts.site.test.ts and the new static-pages.site.test.ts.
+    - The self-hosting workflow's source is unchanged: `bun apps/site/scripts/page-commands.ts start` prints the same text before and after (save it first with `> /tmp/start-before.txt`, then `diff` prints nothing); same for `update`, `backup` and `restore`.
+    - The English words are unchanged: before the change save `rg -o '>[^<]+<' apps/site/dist/production/about.html apps/site/dist/production/contact.html apps/site/dist/production/self-hosting.html > /tmp/pages-before.txt`; after it, the same command's output equals the file (`diff` prints nothing).
+    - `test ! -e apps/site/dist/production/de/about.html` exits 0.
+    - `make check-fast` passes.
+  decided: |-
+    Static pages with prose and no per-visitor data (about, contact, self-hosting) are translated in every language; analytics, roadmap, the documentation search and the yearly figures stay English (they print English figures, a changelog, or a search index): this plan's.
+    Imprint and privacy are the legal pages: fold-seo-legal (German only).
+    The page words are one object per language in `strings.pages.<locale>.ts`, found by file name, with a three-mark inline syntax: this plan's (the pages hold links and code inside sentences, which plain strings cannot).
+    The command blocks stay English and in pages/self-hosting.astro, where the nightly workflow reads them: this plan's.
+  not: |-
+    Imprint and privacy: fold-seo-legal. Words of es, fr, pt-br, zh: their language rows. Article pages: fold-seo-guides and fold-seo-posts. The header and footer words: fold-seo-words.
