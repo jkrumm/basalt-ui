@@ -207,8 +207,9 @@ export type KanbanCardProps<C extends string> = {
   reason?: { icon?: IconComponent; text: string }
   status?: Verdict
   /**
-   * The card's one primary action (Complete, Start): an icon button at the card's leading edge, drawn
-   * on hover and focus and always under a coarse pointer, named by a tooltip of its `label`. It is
+   * The card's one primary action (Complete, Start): an icon button at the card's end, drawn over the
+   * end of the title's first line on hover and focus (in the row, beside the title, under a coarse pointer, where it
+   * is always drawn), named by a tooltip of its `label`. It is
    * one click where `menu` is two, and the menu leaves an entry with its `id` out. A link action
    * (`href`) draws an anchor. Without an `icon` it draws a check.
    */
@@ -232,6 +233,15 @@ export type KanbanCardProps<C extends string> = {
         columns: readonly ColumnRef<C>[]
         /** The app keeps the column's cards sorted: the menu offers no Move up or Move down. */
         sorted?: boolean
+        /**
+         * Swimlanes: the card's own row, every row and the move to another. The menu then offers one Move
+         * to each other row, keeping the column. `Board` fills it when it is given `onRowMove`.
+         */
+        row?: {
+          id: string
+          rows: readonly { id: string; label: string }[]
+          onMove: (to: string) => void
+        }
         onMove: (m: Move<C>) => void
         dragging?: boolean
       }
