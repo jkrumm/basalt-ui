@@ -21,8 +21,6 @@ import type { ElementHandle, Page } from 'playwright-core'
 export type SteadyFinding = { kind: 'hover' | 'open' | 'flicker'; text: string }
 
 /** The follow-up signals' titles, one per cause. */
-const DETAIL =
-  '/scenarios/expr-n28: a detail list that follows the linked focus redraws its bars on hover'
 const SCROLL = '/scenarios/expr-n33: resting on a chart or row scrolls the linked table'
 
 /** `<route> <width>` of each page that shows a cause, or several. */
@@ -62,7 +60,6 @@ const UNSTEADY: readonly (readonly [readonly string[], string])[] = [
     ],
     SCROLL,
   ],
-  [['/scenarios/expr-n28 1800'], DETAIL],
 ]
 
 /**
