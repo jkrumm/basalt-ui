@@ -1,0 +1,5 @@
+kind: Added
+body: MenuContent takes collisionAvoidance, as PopoverContent does, so a menu can avoid the viewport edge.
+time: 2026-12-17T02:28:58.619479+01:00
+custom:
+    Issues: "7687"
