@@ -1,0 +1,5 @@
+kind: Changed
+body: The collapsed rail is 48 px wide, with each icon centred in a square row; its tips open after 100 ms, or at once when the pointer moves from one item to the next.
+time: 2026-12-17T02:10:00.176888+01:00
+custom:
+    Issues: "7735"

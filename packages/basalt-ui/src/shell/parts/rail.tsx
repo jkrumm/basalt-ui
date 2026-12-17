@@ -2,7 +2,7 @@
  * The rail: the primary nav at the left edge, one DOM for every width.
  *
  * The `<nav>` is a size container and the collapsed form is a container query on its own width
- * (`@max-[120px]`: the rail is 64 px collapsed, 240 expanded, 0 compact), so the server renders the
+ * (`@max-[120px]`: the rail is 48 px collapsed, 240 expanded, 0 compact), so the server renders the
  * right thing and nothing flashes. `data-rail` on the root is an override the grid already turns
  * into a width; the rail never reads it. JS reads the collapse only where CSS cannot (tooltips,
  * the popover of a parent row), through `useRailControl()`.
@@ -35,6 +35,7 @@ import { useMessages } from '../../core/messages/use-messages'
 import { sidebarToggleName } from './rail-text'
 import { common } from '../../core/messages/common'
 import { shell } from '../../core/messages/shell'
+import { TooltipGroup } from '../../core/rich-tooltip'
 
 export type RailProps = {
   runtime: NavRuntime
@@ -128,40 +129,42 @@ export function Rail({
 
   return (
     // Items fold in the desktop rail alone: a phone's More rail draws every child.
-    <RailFolding.Provider value={columnInline !== true}>
-      <nav
-        data-slot="shell-rail"
-        aria-label={t('common.primary')}
-        className="@container relative flex h-full min-h-0 flex-col"
-      >
-        <div
-          data-slot="shell-rail-viewport"
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pb-3 [mask-image:linear-gradient(to_bottom,black_calc(100%-12px),transparent)]"
+    <TooltipGroup>
+      <RailFolding.Provider value={columnInline !== true}>
+        <nav
+          data-slot="shell-rail"
+          aria-label={t('common.primary')}
+          className="@container relative flex h-full min-h-0 flex-col"
         >
-          {search !== undefined && <RailSearch onOpen={search.onOpen} />}
-          <RailFavorites />
-          {model.sections.map((section, index) => (
-            <RailSectionView key={section.id} section={section} first={index === 0} />
-          ))}
-          {model.blocks.nav.map((row) => (
-            <RailBlockView key={row.id} row={row} />
-          ))}
-        </div>
-        {hasFooter && (
-          <div data-slot="shell-rail-footer" className="flex flex-col gap-px px-1.5 pt-3 pb-2.5">
-            {model.blocks.bottom.map((row) => (
+          <div
+            data-slot="shell-rail-viewport"
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pb-3 [mask-image:linear-gradient(to_bottom,black_calc(100%-12px),transparent)]"
+          >
+            {search !== undefined && <RailSearch onOpen={search.onOpen} />}
+            <RailFavorites />
+            {model.sections.map((section, index) => (
+              <RailSectionView key={section.id} section={section} first={index === 0} />
+            ))}
+            {model.blocks.nav.map((row) => (
               <RailBlockView key={row.id} row={row} />
             ))}
-            {model.pinned.map((row) => (
-              <RailRowView key={row.id} row={row} />
-            ))}
-            <RailSettings settings={settings} ring={ring} />
-            <RailAccount account={account} />
-            {workspace !== undefined && <RailExpand />}
           </div>
-        )}
-        <RailResizeHandle />
-      </nav>
-    </RailFolding.Provider>
+          {hasFooter && (
+            <div data-slot="shell-rail-footer" className="flex flex-col gap-px px-1.5 pt-3 pb-2.5">
+              {model.blocks.bottom.map((row) => (
+                <RailBlockView key={row.id} row={row} />
+              ))}
+              {model.pinned.map((row) => (
+                <RailRowView key={row.id} row={row} />
+              ))}
+              <RailSettings settings={settings} ring={ring} />
+              <RailAccount account={account} />
+              {workspace !== undefined && <RailExpand />}
+            </div>
+          )}
+          <RailResizeHandle />
+        </nav>
+      </RailFolding.Provider>
+    </TooltipGroup>
   )
 }

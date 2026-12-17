@@ -40,7 +40,7 @@ describe('the workspace switcher', () => {
     expect(screen.queryByRole('button', { name: /Switch workspace/ })).toBeNull()
   })
 
-  test('the name yields to the avatar while the rail is 64 px', async () => {
+  test('the name yields to the avatar while the rail is 48 px', async () => {
     await renderInRouter(<BrandZone brand={{ name: 'Argo' }} workspace={workspace()} />)
     const name = await screen.findByText('Acme')
     expect(name.className).toContain('group-data-[rail=collapsed]/shell:md:hidden')

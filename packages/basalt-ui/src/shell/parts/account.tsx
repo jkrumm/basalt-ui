@@ -15,7 +15,7 @@ import { useMessages } from '../../core/messages/use-messages'
 import { shell } from '../../core/messages/shell'
 
 const ROW =
-  'flex h-8 w-full min-w-0 items-center gap-2 rounded-ctrl px-2.5 text-start text-sm text-muted-foreground hover:bg-accent hover:text-foreground'
+  'flex h-8 w-full min-w-0 items-center gap-2 rounded-ctrl px-2.5 text-start text-sm text-muted-foreground hover:bg-accent hover:text-foreground @max-[120px]:mx-auto @max-[120px]:w-8 @max-[120px]:px-0'
 
 /** First letter of the first and last name parts, uppercased. */
 function initialsOf(name: string): string {

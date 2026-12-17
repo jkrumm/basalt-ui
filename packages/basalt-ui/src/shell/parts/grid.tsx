@@ -21,7 +21,7 @@
  * - `--basalt-shell-header-h`: one height at every width (48), shorter on a landscape phone.
  * - `--basalt-shell-inset`: the surface's margin from the window on its end and bottom; 6 for a panel from
  *   `md` up, else 0.
- * - `--basalt-shell-rail-w`: 0 compact, 64 medium, 240 expanded; `data-rail` overrides it once the user
+ * - `--basalt-shell-rail-w`: 0 compact, 48 medium, 240 expanded; `data-rail` overrides it once the user
  *   toggled the rail (`auto` is the CSS default, so server HTML is right for anyone who never did).
  *   The top layout (`data-layout="top"`) has no rail: 0 at every width, and the header row spans it.
  * - `--basalt-shell-column-w`: 0 unless an item on the active path has `sections`; then 224 from `md` up
@@ -80,7 +80,9 @@ export type RailControl = {
 }
 
 export const RAIL_EXPANDED_PX = 240
-export const RAIL_COLLAPSED_PX = 64
+export const RAIL_COLLAPSED_PX = 48
+/** The open delay of a tip beside the collapsed rail, in ms: its name comes quickly. */
+export const RAIL_TIP_DELAY = 100
 /** The bounds of the width the reader drags the open rail to: Tailwind spacing 50 and 90. */
 export const RAIL_MIN_PX = 200
 export const RAIL_MAX_PX = 360
@@ -98,6 +100,13 @@ export function railWidth(
   if (state === 'expanded') return openPx
   if (state === 'collapsed') return RAIL_COLLAPSED_PX
   return sizeClass === 'expanded' ? openPx : RAIL_COLLAPSED_PX
+}
+
+/** The open delay of a RichTooltip on a rail part: quick beside the collapsed rail, the default where it sits below (the top layout). */
+export function railTipDelay(rail: Pick<RailControl, 'collapsed' | 'popupSide'>): {
+  delay?: number
+} {
+  return rail.collapsed && (rail.popupSide ?? 'right') === 'right' ? { delay: RAIL_TIP_DELAY } : {}
 }
 
 const RailControlContext = createContext<RailControl | null>(null)
@@ -329,8 +338,8 @@ export function ShellGrid({
         'md:[--basalt-shell-gutter:--spacing(3)] xl:[--basalt-shell-gutter:--spacing(4)]',
         // The top layout has no rail: its column stays 0 at every width.
         !top && [
-          'md:[--basalt-shell-rail-w:--spacing(16)] xl:[--basalt-shell-rail-w:var(--basalt-shell-rail-open-w)]',
-          'data-[rail=expanded]:md:[--basalt-shell-rail-w:var(--basalt-shell-rail-open-w)] data-[rail=collapsed]:md:[--basalt-shell-rail-w:--spacing(16)] data-[rail=collapsed]:xl:[--basalt-shell-rail-w:--spacing(16)]',
+          'md:[--basalt-shell-rail-w:--spacing(12)] xl:[--basalt-shell-rail-w:var(--basalt-shell-rail-open-w)]',
+          'data-[rail=expanded]:md:[--basalt-shell-rail-w:var(--basalt-shell-rail-open-w)] data-[rail=collapsed]:md:[--basalt-shell-rail-w:--spacing(12)] data-[rail=collapsed]:xl:[--basalt-shell-rail-w:--spacing(12)]',
         ],
         '[@media(max-height:30rem)_and_(orientation:landscape)]:max-md:[--basalt-shell-header-h:clamp(2.25rem,9dvh,3rem)]',
         'data-[compact-header=hidden]:max-md:[--basalt-shell-header-h:0px]',

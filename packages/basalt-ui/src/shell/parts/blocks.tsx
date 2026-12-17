@@ -1,7 +1,7 @@
 /**
  * The rail's blocks: declared data (law C13) painted as rows. One DOM for every width; the rail is
  * a size container, so the collapsed form is a container variant on the rail's own width
- * (`@max-[120px]`, between the 64 px collapsed and 240 px expanded rail). A block never reads the
+ * (`@max-[120px]`, between the 48 px collapsed and 240 px expanded rail). A block never reads the
  * rail state in JS: hiding is CSS only, so a custom block keeps its state when the rail collapses.
  *
  * - `list`: micro-label, optional count, rows; `max` plus an ephemeral "Show more"; the fold is
@@ -37,7 +37,7 @@ import { useMessages } from '../../core/messages/use-messages'
 import { shell } from '../../core/messages/shell'
 
 /*
- * The rail is 64 px collapsed and 240 px expanded; the collapsed form keys off `@max-[120px]`.
+ * The rail is 48 px collapsed and 240 px expanded; the collapsed form keys off `@max-[120px]`.
  * Write that variant as a literal in every class string: Tailwind's scanner reads source text, so a
  * class built by interpolating the variant never reaches the stylesheet.
  */
@@ -61,7 +61,7 @@ const ROW_BUTTON = 'hover:bg-accent hover:text-foreground focus-ring'
 const RAIL_ICON_BUTTON =
   'relative size-8 place-items-center rounded-ctrl text-muted-foreground hover:bg-accent hover:text-foreground'
 /** The collapsed-rail trigger: absent expanded, a centred 32 px icon button collapsed. */
-const RAIL_TRIGGER = cn('hidden @max-[120px]:grid', RAIL_ICON_BUTTON)
+const RAIL_TRIGGER = cn('hidden @max-[120px]:grid @max-[120px]:mx-auto', RAIL_ICON_BUTTON)
 
 function ItemLead({ item }: { item: CoreBlockItem }): ReactElement | null {
   const Icon = item.icon
