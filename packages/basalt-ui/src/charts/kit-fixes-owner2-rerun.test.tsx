@@ -113,6 +113,18 @@ describe('the x chip is the hovered chart’s, not one per stacked panel', () =>
       for (const stop of release) stop()
     })
 
+    test('the panes of a stack the leader is not in print one chip, on the lowest', () => {
+      page({ lead: box(500, 0), upper: box(0, 0), lower: box(0, 304) })
+      const lead = view('lead')
+      const upper = view('upper')
+      const lower = view('lower')
+      const release = [lead, upper, lower].map((v) => v.subscribe(() => {}))
+      lead.setState({ anchor: 'value', value: { x: 1 } } as never)
+      expect(xLabel('upper', 1)).toBe('')
+      expect(xLabel('lower', 1)).toBe('1')
+      for (const stop of release) stop()
+    })
+
     test('a follower in the same stack still prints no chip', () => {
       page({ lead: box(0, 0), follower: box(0, 320) })
       const lead = view('lead')
