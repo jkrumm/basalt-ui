@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 after:
   - fold-site-components
+issue: 7853
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-16 (answers to round 1, question 6), on the showcase: "it lacks great aesthetic examples; everything is not as compact, efficient and strong as it could be; pack more in". Read from apps/marketing/src/components/components-lab/showcase.css as it stands (after fold-site-components the page is /components): each area band is 16 steps of padding above and below (:109-113 `.cl-area`), 8 steps between its text row and its picture (:115-119 `.cl-area-grid`), 6 between picture and parts (:176-181 `.cl-main`); the head has 16 steps above and 10 below (:18-23 `.cl-head`, an h1 at `text-hero @wide:text-masthead` over a `text-lg` lead); the area map has 16 steps below it (:40-47) and 16/10 thumbs (:69-73); every area shows ONE capture (words.ts `AREA_SHOT`: 8 of 10 areas, one id each), and the part list is closed behind a button (:147-167), so a visitor reads names only after a click. `AREA_SHOT` uses 8 of the 14 pictures in proof.json (`overview, phone-list, board, table, charts, forms, form, chat`); `dashboard`, `overview-violet`, `overview-orange`, `fpp-room`, `console` and `obsidian` appear nowhere on the page.
