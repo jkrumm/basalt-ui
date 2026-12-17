@@ -188,6 +188,30 @@ describe('post-edit holds an unfinished multi-edit change to stop', () => {
     expect(hook(root, 'stop', 'src/quiet.tsx', 'grace')).toEqual({ code: 0, err: '' })
   })
 
+  it('refuses a seven-word heading and an uppercase tracked label at the level the site preset ships', () => {
+    const shipped = JSON.parse(
+      readFileSync(resolve(PACKAGE, 'configs/oxlint-site.json'), 'utf8'),
+    ) as { rules: Record<string, string> }
+    const files = {
+      'src/words.ts': "export const HERO = { heading: 'One two three four five six seven' }\n",
+      'src/label.tsx': 'export const a = <p className="uppercase tracking-wider">x</p>\n',
+    }
+    for (const [path, id] of [
+      ['src/words.ts', 'basalt/site-copy'],
+      ['src/label.tsx', 'basalt/no-eyebrow'],
+    ] as const) {
+      const root = app(files)
+      const preset = join(root, '.oxlintrc.basalt.json')
+      const config = JSON.parse(readFileSync(preset, 'utf8')) as { rules: Record<string, string> }
+      config.rules[id] = shipped.rules[id] ?? 'off'
+      writeFileSync(preset, JSON.stringify(config))
+      expect(ids(root, path)).toEqual([id])
+      const out = hook(root, 'post-edit', path, `promoted-${id.slice(7)}`)
+      expect(out.code).toBe(2)
+      expect(out.err).toContain(id)
+    }
+  })
+
   it('a seeded real offender still blocks at post-edit', () => {
     const root = app({ 'src/fill.ts': "export const fill = '#ff8800'\n" })
     expect(ids(root, 'src/fill.ts')).toEqual(['basalt/color-literal'])

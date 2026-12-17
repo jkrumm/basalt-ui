@@ -38,8 +38,8 @@ describe('ESLint RuleTester', () => {
 })
 
 describe('contract', () => {
-  it('ships both forms at warn in the site profile alone', () => {
-    expect(ENTRY.grace).toBe(true)
+  it('ships both forms at error in the site profile alone', () => {
+    expect('grace' in ENTRY).toBe(false)
     expect(ENTRY.forms.map((form) => form.id)).toEqual(['heading', 'copy'])
     expect(ENTRY.profiles).toEqual(['site'])
   })

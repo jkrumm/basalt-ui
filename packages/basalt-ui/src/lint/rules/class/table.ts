@@ -514,7 +514,6 @@ export const CLASS_RULES = defineRules({
     family: 'class',
     profiles: ALL,
     zonesOff: VENDORED,
-    grace: true,
     defect:
       'owner verdict 2026-12-14: no eyebrow labels. The shipped parts lost theirs, and a page still writes `font-mono text-xs uppercase tracking-wider` by hand, which prose alone refused',
     forms: [NO_EYEBROW_FORM],

@@ -187,7 +187,6 @@ export const siteCopyRules = defineRules({
     family: 'structure',
     profiles: ['site'],
     zonesOff: ['vendored'],
-    grace: true,
     defect:
       'owner 2026-12-14: agents build long, sloppy titles ("Your card sits under your thumb" for "Mobile ready"); five of eight basalt-ui.com h2s broke the 8-word cap and no rule read a words module',
     forms: [heading, copy],
