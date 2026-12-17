@@ -1,0 +1,4 @@
+{
+  "by": 110,
+  "reason": "the x chip of a stack the leader is not in prints once, on its lowest pane (Issue 7980): about 65 B in every chart island; local measure 499517 against 499426, plus slack for the CI measure"
+}
