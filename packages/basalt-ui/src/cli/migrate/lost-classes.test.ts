@@ -27,6 +27,10 @@ const APP = `export const A = () => (
 )
 const copy = 'a rounded corner casts a shadow'
 const kind = 'shadow'
+const inject = \`(() => {
+  const name = (el) => el.tagName + '#' + el.id
+  return name(active) === focused && ok ? [] : [name(active) + ' shadow']
+})()\`
 const t = \`p-2 \${open ? 'sm:grid' : ''}\`
 `
 
@@ -49,6 +53,13 @@ describe('lostClasses', () => {
     })
     expect(counts(moved)).toEqual({ 'md:': 1, 'xl:': 1 })
     expect(lost.filter((c) => !c.bridge).map((c) => c.name)).toEqual(['bg-blue-500'])
+  })
+
+  test('a conditional class template keeps its bare words', () => {
+    const { lost } = scan({
+      'a.tsx': 'const base = `flex p-2 ${open && "shadow"} ${open ? "rounded" : ""}`\n',
+    })
+    expect(lost.map((c) => c.name).toSorted()).toEqual(['rounded', 'shadow'])
   })
 
   test('an app that imports the bridge keeps only what it does not restore', () => {

@@ -1,0 +1,5 @@
+{
+  "by": 4,
+  "consumer": "Issue 7866: the lost-class scan treats a template literal that holds an operator token as code (cli/migrate/lost-classes.ts). Consumer: home, whose e2e spec injects a script that spells ' shadow'.",
+  "repo": "home"
+}

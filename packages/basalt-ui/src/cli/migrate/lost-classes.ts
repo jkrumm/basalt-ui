@@ -100,6 +100,9 @@ const CLASS_CONTEXT = /class|\bcn\(|clsx|cva\(|\btv\(|@apply/
 /** `rounded` and `shadow` are also English words: alone they count only where a class list is written. */
 const BARE_WORD = /^(?:rounded|shadow)$/
 
+/** A token only code holds (`?`, `&&` and `||` are conditional-class idioms): a template literal with one is an injected script. */
+const CODE_TOKEN = /^(?:\+|[=!]==?|=>)$|;$/
+
 interface List {
   tokens: string[]
   index: number
@@ -169,7 +172,8 @@ export function lostClasses(census: Census): ClassReport {
       for (; seen < index; seen++) if (text[seen] === '\n') line++
       const place = `${file}:${line}`
       const listLike =
-        tokens.some((t) => /[-:]/.test(t)) || CLASS_CONTEXT.test(lines[line - 1] ?? '')
+        (tokens.some((t) => /[-:]/.test(t)) && !tokens.some((t) => CODE_TOKEN.test(t))) ||
+        CLASS_CONTEXT.test(lines[line - 1] ?? '')
       const report = (name: string, theme: Theme, step: string, bridge: boolean): void => {
         if (own.has(`${theme}-${step}`) || (bridge && bridged)) return
         add(lost, name, place)
