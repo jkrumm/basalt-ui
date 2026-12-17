@@ -465,30 +465,19 @@ function renderContracts(modules: readonly UiModule[]): string {
 
 const code = (s: string): string => `\`${s}\``
 
-const requote = (quoted: string): string => {
-  const text = JSON.parse(quoted) as string
-  return /['\n]/.test(text) ? quoted : `'${text}'`
-}
-
-/**
- * oxfmt (`singleQuote`) rewrites a double-quoted YAML scalar in the frontmatter as single-quoted,
- * so the docs-format text is requoted the same way to stay a fixed point of `bun run fmt`.
- */
-function singleQuoteFrontmatter(markdown: string): string {
-  const end = markdown.indexOf('\n---\n', 4)
-  return markdown.slice(0, end).replace(/"(?:[^"\\]|\\.)*"/g, requote) + markdown.slice(end)
-}
-
 function renderDoc(
   m: UiModule,
   components: readonly Component[],
   subpath: string,
   peers: readonly string[],
 ): string {
-  const head = singleQuoteFrontmatter(
-    formatExportDoc({ name: pascal(m.name), subpath, peers, slots: m.parts, jsdoc: m.jsdoc })
-      .markdown,
-  )
+  const head = formatExportDoc({
+    name: pascal(m.name),
+    subpath,
+    peers,
+    slots: m.parts,
+    jsdoc: m.jsdoc,
+  }).markdown
   // The primary export's summary is the module intro the head already prints.
   const summaryOf = (c: Component): string =>
     c.summary === '' || c.summary === m.jsdoc?.summary ? '' : `${c.summary}\n\n`
