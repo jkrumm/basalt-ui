@@ -717,6 +717,8 @@ export function Sankey<N extends object, L extends object>(props: SankeyProps<N,
     const next = sankeyStep(model, event.key, active)
     if (next === undefined) return
     if (next === null) {
+      // With nothing focused Escape is not ours: it reaches the dialog or popover around the chart.
+      if (active === null) return
       event.preventDefault()
       event.stopPropagation()
       // The engine lets go of its own point only when focus leaves the chart: say it did.

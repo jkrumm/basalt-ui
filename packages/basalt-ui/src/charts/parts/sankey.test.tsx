@@ -227,6 +227,15 @@ describe('Sankey', () => {
     expect(el.querySelectorAll('rect[data-ts-key$=":ring"]')).toHaveLength(1)
   })
 
+  test('Escape with nothing focused is left to the dialog around the chart', async () => {
+    const el = await mount(chart())
+    const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    await act(async () => {
+      svg(el).dispatchEvent(key)
+    })
+    expect(key.defaultPrevented).toBe(false)
+  })
+
   test('label becomes the accessible name', async () => {
     const el = await mount(chart())
     expect(svg(el).getAttribute('aria-label')).toBe('Items by stage')
