@@ -480,6 +480,8 @@ export const de: BasaltMessages = {
   'charts.windowEnd': 'Ende des Bereichs',
   'charts.windowOf': (_f, name) => `${name}: Bereich`,
   'charts.value': 'Wert',
+  'charts.flowOf': (_f, from, to) => `${from} nach ${to}`,
+  'charts.shareOfSource': 'Anteil an der Quelle',
   'charts.seriesSummary': (_f, name, lo, hi, last) =>
     `${name}: Min. ${lo}, Max. ${hi}, zuletzt ${last}`,
   'charts.seriesCategories': (_f, name, list) => `${name}: ${list}`,

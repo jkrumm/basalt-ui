@@ -477,6 +477,8 @@ export const ptBR: BasaltMessages = {
   'charts.windowEnd': 'Fim do intervalo',
   'charts.windowOf': (_f, name) => `${name}: intervalo`,
   'charts.value': 'Valor',
+  'charts.flowOf': (_f, from, to) => `${from} para ${to}`,
+  'charts.shareOfSource': 'Parcela da origem',
   'charts.seriesSummary': (_f, name, lo, hi, last) =>
     `${name}: mín. ${lo}, máx. ${hi}, último ${last}`,
   'charts.seriesCategories': (_f, name, list) => `${name}: ${list}`,

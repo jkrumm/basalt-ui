@@ -42,6 +42,7 @@ const CHART_VALUES = [
   'Lines',
   'MiniBars',
   'RangeNavigator',
+  'Sankey',
   'Sparkline',
   'Treemap',
   'Waterfall',

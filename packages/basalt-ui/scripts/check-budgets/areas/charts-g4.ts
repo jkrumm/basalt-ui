@@ -21,6 +21,7 @@ const HEATMAP = reExportNamed('charts/parts/heatmap', ['Heatmap'])
 const BAND_STRIP = reExportNamed('charts/parts/band-strip', ['BandStrip'])
 const INTERVAL_TRACK = reExportNamed('charts/parts/interval-track', ['IntervalTrack'])
 const TREEMAP = reExportNamed('charts/parts/treemap', ['Treemap'])
+const SANKEY = reExportNamed('charts/parts/sankey', ['Sankey'])
 
 /** Gzip bytes the kind adds to the three-kind fixture. */
 export async function marginal(kind: string): Promise<number> {
@@ -78,5 +79,15 @@ export const rows: readonly RowDef[] = [
     // `chartLabels`) and the kind. Above the 4.0 KB kind cap, as IntervalTrack is.
     ceiling: 12000,
     measure: () => marginal(TREEMAP),
+  },
+  {
+    id: 'charts-sankey-marginal',
+    order: 28,
+    label: 'charts Sankey marginal (gzip B over Sparkline + Lines + Bars)',
+    // Seeded by plan row cl-bu-sankey: 12667 B measured (+5%, rounded up to 0.5 KB): the engine's sankey
+    // mark with d3-sankey's layout, the label width table (about 4.1 KB, shared with `chartLabels`) and
+    // the kind. Above the 4.0 KB kind cap, as IntervalTrack and Treemap are.
+    ceiling: 13500,
+    measure: () => marginal(SANKEY),
   },
 ]

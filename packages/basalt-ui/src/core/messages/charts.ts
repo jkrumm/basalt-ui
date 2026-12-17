@@ -18,6 +18,7 @@ export type ChartsMessages = Record<
   | 'charts.windowStart'
   | 'charts.windowEnd'
   | 'charts.value'
+  | 'charts.shareOfSource'
   | 'charts.xHeader',
   string
 > &
@@ -27,6 +28,7 @@ export type ChartsMessages = Record<
     (f: Format, name: string) => string
   > &
   Record<'charts.seriesCategories', (f: Format, name: string, list: string) => string> &
+  Record<'charts.flowOf', (f: Format, from: string, to: string) => string> &
   Record<
     'charts.seriesSummary',
     (f: Format, name: string, lo: string, hi: string, last: string) => string
@@ -46,6 +48,9 @@ export const charts = {
   'charts.windowEnd': 'Window end',
   'charts.windowOf': (_f, name) => `${name}: window`,
   'charts.value': 'Value',
+  // The tooltip of a Sankey flow: its header, then the row that reads its share of the node it leaves.
+  'charts.flowOf': (_f, from, to) => `${from} to ${to}`,
+  'charts.shareOfSource': 'Share of source',
   'charts.seriesSummary': (_f, name, lo, hi, last) => `${name}: min ${lo}, max ${hi}, last ${last}`,
   'charts.seriesCategories': (_f, name, list) => `${name}: ${list}`,
   'charts.seriesNoData': (_f, name) => `${name}: no data`,
