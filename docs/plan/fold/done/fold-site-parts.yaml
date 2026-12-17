@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 after:
   - fold-site-home
+issue: 7833
+outcome: done
 facts:
   why: |-
     The owner's decided block 2026-12-16, no objection: part docs are served at /docs/parts/<name> with an index by the ten areas. Today every part link leaves the site for GitHub (`docHref` at apps/marketing/src/lib/areas.ts:20-23, introduction.mdx:32-34, first-page.mdx:146-147), and the package already ships one doc per part (318 top-level docs/*.md; `basalt-ui parts --json` lists 309 parts, 3 without an import path). No generator changes: the files hold name, "use when", "never when", subpath and examples (packages/basalt-ui/docs/stat-card.md:1-9). Three docs link a sibling as `[x](x.md)` (cartesian-chart-guide.md to chart-labels.md, panel-core.md to panel-rail.md, testing.md to quality.md); all three targets are top-level docs, so they become pages too.
