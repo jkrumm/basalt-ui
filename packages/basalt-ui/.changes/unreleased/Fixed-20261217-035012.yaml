@@ -1,0 +1,3 @@
+kind: Fixed
+body: 'A kanban card''s title no longer covers its link: a click on the title opens the card again.'
+time: 2026-12-17T03:50:12.954319+01:00

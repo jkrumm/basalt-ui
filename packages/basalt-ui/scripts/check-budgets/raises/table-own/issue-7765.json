@@ -1,0 +1,5 @@
+{
+  "by": 100,
+  "consumer": "Board's KanbanCard: the title no longer covers its card link (pointer-events-none on the content, pointer-events-auto on the action cluster); the table's own closure grows by 4 B gz measured (Issue 7765)",
+  "repo": "basalt-ui"
+}

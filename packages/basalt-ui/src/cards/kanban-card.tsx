@@ -341,7 +341,7 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
               className="absolute inset-0 z-0 rounded-card focus-ring focus-visible:-outline-offset-2"
             />
           )}
-          <div className="relative flex flex-col gap-1.5 px-3 py-2.5">
+          <div className="pointer-events-none relative flex flex-col gap-1.5 px-3 py-2.5">
             <div className="flex items-start gap-2">
               <p
                 ref={titleRef}
@@ -371,7 +371,7 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
                   onPointerLeave={() => setOverActions(false)}
                   onFocus={() => setOverActions(true)}
                   onBlur={() => setOverActions(false)}
-                  className="absolute end-1.5 top-1.5 z-1 flex items-center gap-1 opacity-0 group-focus-within/kanban:opacity-100 group-hover/kanban:opacity-100 group-has-[[aria-expanded=true]]/kanban:opacity-100 pointer-coarse:static pointer-coarse:shrink-0 pointer-coarse:opacity-100"
+                  className="pointer-events-auto absolute end-1.5 top-1.5 z-1 flex items-center gap-1 opacity-0 group-focus-within/kanban:opacity-100 group-hover/kanban:opacity-100 group-has-[[aria-expanded=true]]/kanban:opacity-100 pointer-coarse:static pointer-coarse:shrink-0 pointer-coarse:opacity-100"
                 >
                   {primary !== undefined && <PrimaryAction action={primary} title={title} />}
                   {hasMenu && (
