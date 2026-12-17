@@ -301,7 +301,9 @@ export type MatrixRecord = {
 const HYDRATING: readonly Mode[] = MODES.filter((m) => m !== 'static')
 
 /** The sizes a part's budget bounds, from one run. */
-export function sizes(v: Verdict): Budget {
+export function sizes(v: {
+  modes: Record<Mode, Pick<ModeVerdict, 'js' | 'css' | 'further'>>
+}): Budget {
   return {
     js: Math.max(...HYDRATING.map((m) => v.modes[m].js)),
     further: Math.max(...HYDRATING.map((m) => v.modes[m].further)),
@@ -324,6 +326,23 @@ const BUDGET_NAME: Record<keyof Budget, string> = {
   js: 'JavaScript',
   further: 'further-island JavaScript',
   css: 'CSS',
+}
+
+const RAISE = 'raise it on purpose: make astro-matrix-run ASTRO_PARTS=<id> UPDATE=1 REASON="<why>"'
+
+/**
+ * The budgets a part's loads exceed: the one judgement of a size against its record, shared by `compare` and by
+ * `measure.ts --bail`, which stops a run at the first part past a budget, before the part's pictures are taken.
+ */
+export function budgetBreach(
+  was: Pick<PartRecord, 'id' | 'budget'>,
+  modes: Record<Mode, Pick<ModeVerdict, 'js' | 'css' | 'further'>>,
+): string[] {
+  const size = sizes({ modes })
+  return BUDGET_KEYS.filter((key) => size[key] > was.budget[key]).map(
+    (key) =>
+      `${was.id}: ${BUDGET_NAME[key]} ${size[key]} B gzip, budget ${was.budget[key]} B; ${RAISE}`,
+  )
 }
 
 /**
@@ -417,8 +436,6 @@ export function toRecord(
   return { record: { browser: run.browser, slack: BYTE_SLACK, runtime, parts, families }, raised }
 }
 
-const RAISE = 'raise it on purpose: make astro-matrix-run ASTRO_PARTS=<id> UPDATE=1 REASON="<why>"'
-
 /**
  * What the fresh run does worse than the record allows: `failures` fail the check, `notes` only report. `partial`
  * (a `--parts` run, `ASTRO_PARTS`) checks the parts and families it measured and leaves the rest to CI.
@@ -450,12 +467,7 @@ export function compare(
       notes.push(
         `${was.id}: best is now ${is.best}, the record says ${was.best}; record it with UPDATE=1`,
       )
-    const size = sizes(is)
-    for (const key of BUDGET_KEYS)
-      if (size[key] > was.budget[key])
-        failures.push(
-          `${was.id}: ${BUDGET_NAME[key]} ${size[key]} B gzip, budget ${was.budget[key]} B; ${RAISE}`,
-        )
+    failures.push(...budgetBreach(was, is.modes))
   }
   for (const p of fresh.parts)
     if (!recorded.parts.some((r) => r.id === p.id))
