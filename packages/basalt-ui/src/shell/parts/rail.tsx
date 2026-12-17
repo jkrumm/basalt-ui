@@ -105,6 +105,7 @@ export function Rail({
   columnInline,
 }: RailProps): ReactElement {
   const t = useMessages(shell, common)
+  const { collapsed } = useRailControl()
   const state = useSyncExternalStore(runtime.subscribe, runtime.getState, runtime.getState)
   const nav: CoreNavConfig = runtime.nav
   const folds = useSectionFolds(
@@ -129,7 +130,7 @@ export function Rail({
 
   return (
     // Items fold in the desktop rail alone: a phone's More rail draws every child.
-    <TooltipGroup>
+    <TooltipGroup on={collapsed}>
       <RailFolding.Provider value={columnInline !== true}>
         <nav
           data-slot="shell-rail"

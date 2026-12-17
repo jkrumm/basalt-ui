@@ -41,10 +41,11 @@ const GROUP_CLOCK = createTipClock()
 
 /**
  * The tips of one group open at once after a neighbour closed. A `Tooltip` inside it opens at once and
- * records its close; a `RichTooltip` waits on the shared clock.
+ * records its close; a `RichTooltip` waits on the shared clock. `on` switches the group on: the rail is
+ * one only while it is collapsed, so its expanded rows keep their own delay.
  */
-export function TooltipGroup({ children }: { children: ReactNode }): ReactElement {
-  return <TipClockContext value={GROUP_CLOCK}>{children}</TipClockContext>
+export function TooltipGroup({ children, on }: { children: ReactNode; on: boolean }): ReactElement {
+  return <TipClockContext value={on ? GROUP_CLOCK : null}>{children}</TipClockContext>
 }
 
 export type RichTooltipProps = Pick<
