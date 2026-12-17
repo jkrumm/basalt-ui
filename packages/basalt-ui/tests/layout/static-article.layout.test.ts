@@ -137,7 +137,7 @@ layout('an article that leads somewhere', () => {
       pull: '28px',
       pullStretch: '88%',
       pullSide: '0px',
-      caption: '13px',
+      caption: '14px',
       captionAtMeasure: true,
       pullWide: true,
       figureWide: true,
