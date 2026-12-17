@@ -1,4 +1,4 @@
 {
-  "by": 62,
-  "reason": "The column header menu holds below its header and MenuContent takes collisionAvoidance (Issue 7687): measured 427426, 62 B gz over, against the ceiling on CI"
+  "by": 84,
+  "reason": "The column header menu holds below its header and MenuContent takes collisionAvoidance (Issue 7687): measured 427458, 84 B gz over the ceiling before this Issue, as CI measures it on the rebased head"
 }
