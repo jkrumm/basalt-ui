@@ -62,6 +62,17 @@ describe('judgeShell', () => {
     expect(judgeShell(g).join('\n')).toContain('bottom inset 2')
   })
 
+  test('a custom foot block of its own height is held to neither the nav height nor pitch', () => {
+    const g = healthy()
+    g.footerRows = [
+      { name: 'theme', box: box(1090, 1118), custom: true },
+      { name: 'data-age', box: box(1122, 1190), custom: true },
+    ]
+    expect(judgeShell(g)).toEqual([])
+    g.footerRows = [{ name: 'Settings', box: box(1166, 1190) }]
+    expect(judgeShell(g).join('\n')).toContain('Settings" height 24 is not the nav row height 32')
+  })
+
   test('a header off its token, a scrolling document and a clipped label each break', () => {
     const g = healthy()
     g.header = { top: 0, bottom: 52, left: 0, right: 1800 }

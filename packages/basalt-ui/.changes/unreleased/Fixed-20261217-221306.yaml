@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'expectShellInvariants no longer asks a custom rail foot block for the nav row height or pitch: it is one row of its own height, and button rows keep both rules.'
+time: 2026-12-17T22:13:06.95339+01:00
+custom:
+    Issues: "8022"
