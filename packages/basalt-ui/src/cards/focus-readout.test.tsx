@@ -77,6 +77,7 @@ describe('FocusReadout', () => {
     const view = render(<Harness />)
     expect(region(view).textContent).toContain('Nothing focused.')
     expect(region(view).className).toContain('h-44')
+    expect(region(view).className).toContain('[--basalt-card-edge:1rem]')
     expect(view.getByText('Nothing focused.').className).toContain('text-muted-foreground')
 
     await act(async () => {
@@ -102,7 +103,7 @@ describe('FocusReadout', () => {
   test('tall is 256 px, 224 px inside the default card edge, and its rest is muted', () => {
     const view = render(<Harness size="tall" />)
     expect(region(view).className).toContain('h-64')
-    expect(region(view).className).not.toContain('p-2')
+    expect(region(view).className).toContain('[--basalt-card-edge:1rem]')
     expect(view.getByText('Nothing focused.').className).toContain('text-muted-foreground')
   })
 
