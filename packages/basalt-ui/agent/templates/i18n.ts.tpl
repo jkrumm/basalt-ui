@@ -11,12 +11,17 @@ import { i18n } from '@lingui/core'
 import type { MessageDescriptor, Messages } from '@lingui/core'
 import { useSyncExternalStore } from 'react'
 import type { BasaltMessages, LazyLabel } from 'basalt-ui'
+import { messages as sourceMessages } from '../locales/{{SOURCE}}.po'
 
 export const LOCALES = {{LOCALES}} as const
 export type Locale = (typeof LOCALES)[number]
 
-/** One lazy chunk per language (Vite splits the template path): an English visit fetches no German. */
+/**
+ * One lazy chunk per language (Vite splits the template path): an English visit fetches no German.
+ * The source language is imported statically above, so it ships with the entry and cannot fail to load.
+ */
 async function loadCatalogue(locale: Locale): Promise<Messages> {
+  if (locale === LOCALES[0]) return sourceMessages
   const catalogue: { messages: Messages } = await import(`../locales/${locale}.po`)
   return catalogue.messages
 }
@@ -58,17 +63,36 @@ const subscribe = (listener: () => void): (() => void) => {
 /** The language the reader reads in. */
 export const useLocale = (): Locale => useSyncExternalStore(subscribe, () => current)
 
-// A typed declaration may read a label while it is built, before any catalogue has loaded: the
-// source language is active from the first import, so that read gives the source text.
-i18n.loadAndActivate({ locale: LOCALES[0], messages: {} })
+// A typed declaration may read a label while it is built, and the app mounts without waiting on a
+// chunk: the source language is active from the first import, with its whole catalogue.
+i18n.loadAndActivate({ locale: LOCALES[0], messages: sourceMessages })
 
-/** Loads the catalogue and activates it; resolves basalt's pack for the language, or nothing. A later switch wins over a slower earlier one. */
-export async function activateLocale(locale: Locale): Promise<BasaltMessages | undefined> {
+/** The language that was activated and basalt's pack for it, when the package ships one. */
+export type Activated = { locale: Locale; pack: BasaltMessages | undefined }
+
+/**
+ * Loads the catalogue and activates it. A language whose chunk fails to load (offline, a stale
+ * deploy) falls back to the source one, which is already in the entry, so this never rejects and the
+ * app always mounts. A language whose pack fails keeps basalt's English words. A later switch wins
+ * over a slower earlier one.
+ */
+export async function activateLocale(locale: Locale): Promise<Activated> {
   wanted = locale
-  const [messages, pack] = await Promise.all([loadCatalogue(locale), PACKS[locale]?.()])
-  i18n.load(locale, messages)
-  if (wanted === locale) i18n.activate(locale)
-  return pack
+  try {
+    const [messages, pack] = await Promise.all([
+      loadCatalogue(locale),
+      PACKS[locale]?.().catch(() => undefined),
+    ])
+    i18n.load(locale, messages)
+    if (wanted === locale) i18n.activate(locale)
+    return { locale, pack }
+  } catch {
+    if (wanted === locale) {
+      i18n.activate(LOCALES[0])
+      setLocale(LOCALES[0])
+    }
+    return { locale: LOCALES[0], pack: undefined }
+  }
 }
 
 /** A lazy label over a message: basalt reads it where it draws, after the switch activated the catalogue. */
