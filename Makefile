@@ -343,7 +343,7 @@ astro-matrix-run:
 		none) measure="" ;; *) parts="--parts $$ASTRO_PARTS" ;; esac; \
 	if [ -n "$$measure" ]; then \
 		bun --filter @basalt-ui/playground-astro build || exit $$?; \
-		steps="$${first:+bun apps/playground-astro/scripts/interaction-check.ts && }bun apps/playground-astro/scripts/measure.ts $$parts && bun apps/playground-astro/scripts/matrix.ts $(if $(filter 1,$(UPDATE)),--update $(if $(REASON),--reason \"\$$MATRIX_REASON\"))"; \
+		steps="$${first:+bun apps/playground-astro/scripts/interaction-check.ts && }bun apps/playground-astro/scripts/measure.ts $$parts $(if $(filter 1,$(UPDATE)),,$(bail)) && bun apps/playground-astro/scripts/matrix.ts $(if $(filter 1,$(UPDATE)),--update $(if $(REASON),--reason \"\$$MATRIX_REASON\"))"; \
 	fi; \
 	if [ "$$site" = 1 ]; then \
 		bun --filter @basalt-ui/playground-astro build:site || exit $$?; \

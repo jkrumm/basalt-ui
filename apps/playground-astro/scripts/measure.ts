@@ -1,7 +1,12 @@
 /**
  * Measures the built playground (dist/) in a real browser and writes the raw results as JSON.
  *
- *   bun scripts/measure.ts [--out <file>] [--shots <dir>] [--parts a,b] [--shard n/of]
+ *   bun scripts/measure.ts [--out <file>] [--shots <dir>] [--parts a,b] [--shard n/of] [--bail]
+ *
+ * `--bail` ends the run at the first part whose pages load more than its recorded budget (matrix.ts's `budgetBreach`, the same
+ * judgement the check makes), before the part's pictures, which are most of the minutes: a run that will fail the check
+ * fails in the first minutes, not after the whole measure. The check reads results the bailed run never writes, so a
+ * bailed run is red by its exit code alone. It names one part; a run that must raise every budget (`UPDATE=1`) runs whole.
  *
  * `--shard` measures every `of`-th part from the `n`-th (CI splits the whole matrix over jobs); a family's page is measured
  * by every shard that holds one of its parts.
@@ -28,6 +33,8 @@ import {
 } from '../../../packages/basalt-ui/tests/support/test-browser'
 import { FAMILIES, MODES, PARTS } from '../src/parts/registry'
 import type { Mode } from '../src/parts/registry'
+import { budgetBreach } from './matrix'
+import type { MatrixRecord } from './matrix'
 import type { FamilyResult, ModeResult, PartResult, Picture, Results } from './results'
 import { VIEWS } from './results'
 
@@ -39,6 +46,7 @@ const { values } = parseArgs({
     shots: { type: 'string', default: join(ROOT, '.astro-matrix/shots') },
     parts: { type: 'string' },
     shard: { type: 'string' },
+    bail: { type: 'boolean', default: false },
   },
 })
 
@@ -343,6 +351,12 @@ async function pool<T, R>(
   return out
 }
 
+const recorded = values.bail
+  ? (JSON.parse(
+      await readFile(join(ROOT, '../../docs/v3/verdicts/astro-matrix.json'), 'utf8'),
+    ) as MatrixRecord)
+  : null
+
 const server = serve()
 const base = `http://localhost:${server.port}`
 const browser = await chromium.launch(testBrowserOptions(readTestBrowser()))
@@ -366,6 +380,15 @@ const partResults = await pool(parts, 4, async (part): Promise<PartResult> => {
     const { files, ...rest } = await load(browser, base, `/m/${part.id}/${mode}/`)
     const extra = await Promise.all(files.filter((f) => !runtime.has(f)).map(distGz))
     modes[mode] = { ...rest, further: extra.reduce((a, b) => a + b, 0) }
+  }
+  const was = recorded?.parts.find((p) => p.id === part.id)
+  const breach = was ? budgetBreach(was, modes) : []
+  if (breach.length) {
+    for (const b of breach) console.error(`astro-matrix: FAIL ${b}`)
+    console.error(
+      'measure: --bail stopped at the first part past its budget; the rest is not measured (UPDATE=1 runs whole)',
+    )
+    process.exit(1)
   }
   const html = await readFile(join(DIST, `m/${part.id}/static/index.html`), 'utf8')
   const ssr = (html.match(/data-ssr="(ok|partial|fail)"/)?.[1] ?? 'fail') as PartResult['ssr']

@@ -238,6 +238,7 @@ async function run(index: number, group: string[]): Promise<boolean> {
       'test',
       '--timeout',
       String(TEST_TIMEOUT_MS),
+      ...(keepGoing || process.env.CI ? [] : ['--bail']),
       ...(mergeBase && viaChanged.has(group) ? [`--changed=${mergeBase}`] : []),
       ...group.map((file) => `./${file}`),
     ],

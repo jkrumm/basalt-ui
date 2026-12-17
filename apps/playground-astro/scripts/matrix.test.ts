@@ -5,6 +5,7 @@ import { FINDINGS } from '../src/parts/findings'
 import {
   BYTE_SLACK,
   PIXEL_TOLERANCE,
+  budgetBreach,
   compare,
   decide,
   judge,
@@ -102,6 +103,19 @@ const grown = (by: number, key: 'js' | 'further' = 'js'): Run => {
   const load = mode(80_000, { [key]: (key === 'js' ? 80_000 : 10_000) + by })
   return run([{ ...p, modes: { ...p.modes, load } }])
 }
+
+describe('budgetBreach', () => {
+  test("names each budget a part's loads exceed, and nothing at the budget (the check of measure.ts --bail)", () => {
+    const rec = recordOf(run([part('button')]))
+    const was = rec.parts[0]!
+    const { modes } = grown(BYTE_SLACK).parts[0]!
+    expect(budgetBreach(was, modes)).toEqual([])
+    const over = grown(BYTE_SLACK + 1).parts[0]!
+    expect(budgetBreach(was, over.modes)).toEqual([
+      expect.stringContaining('button: JavaScript 81025 B gzip, budget 81024 B'),
+    ])
+  })
+})
 
 describe('compare', () => {
   test('passes an unchanged run', () => {
