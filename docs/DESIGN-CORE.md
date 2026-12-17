@@ -206,7 +206,7 @@ and density is the `data-density` attribute (§ Runtime attributes).
 | Page gutter   | 16 expanded, 12 medium, 8 compact, on all four sides                                                                                        |
 | Radius        | card 10, control 6, floating card 11, inset panel = control; tighter than the reference's 12                                                |
 | Row text      | `sm` 13 / 20 line for dense rows (table, nav, list, event, menu); `md` 15 stays prose and form labels; inputs keep 16 under coarse pointers |
-| Meta, caption | `xs` 12 / 16 line (article figure captions take `sm`); `micro` 11 mono uppercase +0.06em faint; `nano` 10 only inside drawn objects         |
+| Meta, caption | `xs` 12 / 16 line (article figure captions are 14); `micro` 11 mono uppercase +0.06em faint; `nano` 10 only inside drawn objects            |
 | Hero figure   | `kpi` 22, proportional sans 500, lining, -0.02em; page headline is the `h1` 26 recipe, not a token                                          |
 | Controls      | `ctl` 32, 44 under coarse pointers; dense 28 tier for toolbars at fine pointers only; nav row 32                                            |
 | Aside         | 360 by default; 320, 480 and 640 are the other sanctioned widths                                                                            |
