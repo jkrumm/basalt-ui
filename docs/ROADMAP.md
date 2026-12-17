@@ -12,7 +12,7 @@ defect or a second name is what moves an ask into the plan.
 | Part                              | Builds on                                                                                                                                                   | Asked by |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | Pie, donut and radial gauge kinds | A second chart host beside the cartesian one; the engine's `polar` entry joins the import allowlist. The card body and the focus seam already take any host | —        |
-| Sankey, ridgeline, slope          | The same second host, one engine entry each                                                                                                                 | —        |
+| Ridgeline, slope                  | The same second host, one engine entry each                                                                                                                 | —        |
 | PNG export                        | The engine's export entry. CSV export ships with the chart card                                                                                             | —        |
 | Zoom and brush inside a plot      | `RangeNavigator` owns the window today                                                                                                                      | —        |
 | A chart box that tells its width  | A January tick reads the year (the axis' only year); `x.tickFormat` writes the month instead. A format that adapts needs `Box.width` (`core/ports`)         | —        |
