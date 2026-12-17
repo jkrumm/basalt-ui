@@ -194,7 +194,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - data-table: the Sparkline tooltip in the frame (Issue 7365)
 - static-table: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - table-toolbar: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
-- data-table-body: The column header menu holds below its header and MenuContent takes collisionAvoidance (Issue 7687): 165 B more page JS, 131 B more further-island JS
+- data-table-body: The column header menu holds below its header and MenuContent takes collisionAvoidance (Issue 7687): 171 B more page JS, 137 B more further-island JS
 - markdown: Issue 7235: github-dark-default replaces github-dark so CodeBlock comments clear 4.5:1, and its theme file is larger
 - code-block: Issue 7235: github-dark-default replaces github-dark so CodeBlock comments clear 4.5:1, and its theme file is larger
 - article-layout: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
