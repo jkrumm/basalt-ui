@@ -223,7 +223,11 @@ async function guideShift(routes: readonly string[]): Promise<Record<string, num
           await new Promise((resolve) => setTimeout(resolve, 1500));
           await request.continue();
         });
-        await page.goto(`http://localhost:${server.port}${path}`, { waitUntil: "load" });
+        // Every .js waits 1.5 s, so the load event costs that per level of the module chain: on a loaded runner the default 30 s is too tight.
+        await page.goto(`http://localhost:${server.port}${path}`, {
+          waitUntil: "load",
+          timeout: 120_000,
+        });
         // A late font swap moves text on a slow host whatever a page does: a shift counts from the moment the faces are in.
         await page.evaluate(async () => {
           await document.fonts.ready;
