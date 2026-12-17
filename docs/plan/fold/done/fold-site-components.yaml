@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 after:
   - fold-site-parts
+issue: 7842
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-16 (answers to round 1, question 6): "/lab/components replaces /components: yes". Today /components is a chip list: a part chip per entry, no line of text (apps/marketing/src/pages/components.astro, 83 lines; PartList.astro is its only caller, components.astro:4), while /lab/components is an overview map, one band per area with its capture and the live primitives wall (pages/lab/components.astro, 110 lines, `noindex` at :19). The tests tie to the old markup: components.test.ts:38-55 asserts `data-chip` links and no `<dd`, head.test.ts:98-115 reads `data-area`, `data-count` and `data-count-others` from /components, measure.ts:39 lists `/lab/components/` as scripted. Part links point at the reference pages fold-site-parts builds (`docHref` is internal then).
