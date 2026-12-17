@@ -1,83 +1,112 @@
 ---
-import { BLOCK_FRAME } from 'basalt-ui/static'
-import Layout from '../layouts/Layout.astro'
-import PartList from '../components/PartList.astro'
+// /components: every area of the package, each shown working, each part linked to its reference page (/docs/parts).
+// The parts come from the package (lib/parts.ts), never typed here.
+import { SiteWindow } from 'basalt-ui/static'
 import ProofShot from '../components/ProofShot.astro'
-import { group } from '../lib/areas'
+import css from '../components/components-lab/showcase.css?raw'
+import { AREA_SHOT, AREA_TEXT, SHOWCASE } from '../components/components-lab/words'
+import { PartsWall } from '../islands/hand/PartsWall'
+import Layout from '../layouts/Layout.astro'
+import { docHref, group } from '../lib/areas'
 import { readParts } from '../lib/parts'
 
 const areas = group(readParts())
 const total = areas.reduce((sum, area) => sum + area.components.length, 0)
-const shots: Record<string, string> = {
-  shell: 'overview',
-  page: 'phone-list',
-  table: 'table',
-  charts: 'charts',
-  controls: 'forms',
-  form: 'form',
-  ai: 'chat',
-}
 ---
 
-<Layout title="Components | Basalt UI" description={`The ${total} components of basalt-ui by area: app shell, tables, charts, cards, forms, AI chat and static site parts, each area linked to its demo or guide.`}>
-  <div class="@container">
-    <div class={`${BLOCK_FRAME} flex flex-col gap-4 py-8 @wide:py-12`}>
-      <h1 class="font-head text-display font-semibold text-balance text-foreground">Components</h1>
-      <nav aria-label="Areas">
-        <ul class="flex flex-wrap gap-2">
-          {areas.map((area) => (
+<Layout title={SHOWCASE.title} description={SHOWCASE.description(total)}>
+  <style is:inline set:html={css}></style>
+  <div class="cl-page">
+    <header class="cl-frame cl-head">
+      <h1 class="text-hero @wide:text-masthead">{SHOWCASE.heading}</h1>
+      <p>{SHOWCASE.lead(total, areas.length)}</p>
+    </header>
+
+    <nav class="cl-frame" aria-label="Areas">
+      <ul class="cl-map scroll-stagger">
+        {areas.map((area) => {
+          const shot = AREA_SHOT[area.id]
+          return (
             <li>
-              <a href={`#${area.id}`} class="focus-ring flex items-baseline gap-2 rounded-ctrl bg-inset px-3 py-1.5 text-sm text-foreground hover:bg-accent">
-                {area.title}
-                <span class="text-muted-foreground tabular-nums">{area.components.length + area.others.length}</span>
+              <a href={`#${area.id}`} class="cl-tile focus-ring">
+                {shot === undefined ? (
+                  <div class="cl-thumb cl-thumb-word" aria-hidden="true">{area.components.length}</div>
+                ) : (
+                  <div class="cl-thumb"><ProofShot id={shot} viewport="desktop" imageClassName="" /></div>
+                )}
+                <span class="cl-tile-name">{area.title}<span>{area.components.length || area.others.length}</span></span>
               </a>
             </li>
-          ))}
-        </ul>
-      </nav>
-    </div>
-  </div>
+          )
+        })}
+      </ul>
+    </nav>
 
-  {areas.map((area) => {
-    const shot = shots[area.id]
-    const href = area.demo === undefined ? area.docs.href : `/demo${area.demo.route}`
-    return (
-      <section class="@container border-t border-border" aria-labelledby={area.id}>
-        <div class={`${BLOCK_FRAME} flex flex-col gap-4 py-6`} data-area={area.id}>
-          <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
-            <h2 id={area.id} class="scroll-mt-20 font-head text-title font-semibold text-foreground">{area.title}</h2>
-            <p class="text-muted-foreground tabular-nums">
-              <span data-count>{area.components.length}</span> {area.components.length === 1 ? 'component' : 'components'} ·{' '}
-              <span data-count-others>{area.others.length}</span> {area.others.length === 1 ? 'helper' : 'helpers'}
-            </p>
-            {area.demo !== undefined && (
-              <a href={href} aria-label={`${area.title} demo`} class="focus-ring rounded-chip text-foreground underline underline-offset-4">Demo</a>
-            )}
-            <a href={area.docs.href} aria-label={`${area.title} reference`} class="focus-ring rounded-chip text-foreground underline underline-offset-4">Reference</a>
-          </div>
-
-          <div class="flex flex-col gap-4 @regular:flex-row @regular:items-start">
-            {shot !== undefined && (
-              <div class="w-full max-w-56 shrink-0 overflow-hidden rounded-ctrl border border-border">
-                <ProofShot id={shot} viewport="desktop" imageClassName="" />
+    {areas.map((area) => {
+      const shot = AREA_SHOT[area.id]
+      const demo = area.demo === undefined ? undefined : `/demo${area.demo.route}`
+      return (
+        <section class="cl-area" id={area.id} aria-labelledby={`${area.id}-title`}>
+          <div class="cl-frame cl-area-grid" data-area={area.id}>
+            <div class="cl-side">
+              <h2 id={`${area.id}-title`} class="text-title @wide:text-headline">{area.title}</h2>
+              <div class="cl-about">
+              <p>{AREA_TEXT[area.id]}</p>
+              <p class="cl-count">
+                <span data-count>{area.components.length}</span> {SHOWCASE.components(area.components.length)} ·{' '}
+                <span data-count-others>{area.others.length}</span> {SHOWCASE.helpers(area.others.length)}
+              </p>
+              <div class="cl-links">
+                {demo !== undefined && (
+                  <a href={demo} class="focus-ring rounded-sm text-foreground underline underline-offset-4 hover:text-brand">{SHOWCASE.demo}</a>
+                )}
+                <a href={area.docs.href} class="focus-ring rounded-sm text-foreground underline underline-offset-4 hover:text-brand">{SHOWCASE.reference}</a>
               </div>
-            )}
-            <div class="flex min-w-0 flex-1 flex-col gap-3">
-              {area.components.length > 0 && <PartList parts={area.components} href={href} />}
+              </div>
+            </div>
+            <div class="cl-main">
+              {shot !== undefined && (
+                <SiteWindow className="reveal">
+                  <div class="cl-shot"><ProofShot id={shot} viewport="desktop" imageClassName="" /></div>
+                </SiteWindow>
+              )}
+              {area.id === 'base' && <PartsWall client:visible />}
+              {area.components.length > 0 && (
+                <details class="cl-list" open={area.id === 'shell' ? true : undefined}>
+                  <summary class="cl-summary focus-ring">{SHOWCASE.list(area.components.length)}</summary>
+                <ul class="cl-parts">
+                  {area.components.map((part) => (
+                    <li>
+                      <a href={docHref(part.doc)} class="cl-part focus-ring">
+                        <b>{part.name}</b>
+                        <span>{part.useWhen}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                </details>
+              )}
               {area.others.length > 0 && (
-                <details open={area.components.length === 0}>
+                <details>
                   <summary class="focus-ring cursor-pointer rounded-chip text-sm text-muted-foreground hover:text-foreground">
-                    Hooks, helpers and constants ({area.others.length})
+                    {SHOWCASE.helperList(area.others.length)}
                   </summary>
-                  <div class="pt-3">
-                    <PartList parts={area.others} href={href} />
-                  </div>
+                  <ul class="cl-parts pt-3">
+                    {area.others.map((part) => (
+                      <li>
+                        <a href={docHref(part.doc)} class="cl-part focus-ring">
+                          <b>{part.name}</b>
+                          <span>{part.useWhen}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 </details>
               )}
             </div>
           </div>
-        </div>
-      </section>
-    )
-  })}
+        </section>
+      )
+    })}
+  </div>
 </Layout>
