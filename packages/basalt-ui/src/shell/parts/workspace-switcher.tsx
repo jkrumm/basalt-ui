@@ -22,7 +22,7 @@ import type { Workspace, WorkspaceSwitcher as WorkspaceSwitcherProps } from '../
 import { useMessages } from '../../core/messages/use-messages'
 import { shell } from '../../core/messages/shell'
 
-/** The classes that hide the name and the chevron while the rail is 64 px. */
+/** The classes that hide the name and the chevron while the rail is 48 px. */
 export const WORKSPACE_COLLAPSED_HIDE =
   'group-data-[rail=collapsed]/shell:md:hidden group-data-[rail=auto]/shell:md:max-xl:hidden'
 

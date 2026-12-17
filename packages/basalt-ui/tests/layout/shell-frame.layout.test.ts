@@ -4,7 +4,7 @@
  *
  * - the document never scrolls and never overflows sideways at 1440, 1024 and 390;
  * - one header height at every width, the frame's top row beside the brand zone, gutters 8, 12, 16,
- *   rail 240, 64, 0;
+ *   rail 240, 48, 0;
  * - the docked aside's header meets the page-bar band's bottom edge, and an unclaimed aside is 0 wide;
  * - axe finds no serious or critical landmark, region or heading-one violation;
  * - the skip link is the first tab stop and moves focus into `Main`;
