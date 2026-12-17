@@ -124,6 +124,23 @@ describe('treemap', () => {
         )
       })
 
+      test('a long name wraps at its underscores inside the tile, with its count', async () => {
+        const page = await open(viewport)
+        const { tiles, labels } = await probe(page, 'tm-wrap')
+        expect(tiles).toHaveLength(1)
+        const tile = tiles[0]!
+        const name = 'SF_APPLICATION_ID_MISSING'
+        const texts = labels.map((l) => l.text)
+        const count = texts.indexOf('12')
+        expect(count, 'the count follows the name').toBeGreaterThan(1)
+        expect(texts.slice(0, count).join(''), 'every piece of the name, none cut').toBe(name)
+        for (const label of labels) {
+          expect(label.l).toBeGreaterThanOrEqual(tile.l - 0.5)
+          expect(label.r).toBeLessThanOrEqual(tile.r + 0.5)
+          expect(label.b).toBeLessThanOrEqual(tile.b + 0.5)
+        }
+      })
+
       test('nothing pushes the page sideways', async () => {
         const page = await open(viewport)
         const over = await page.raw.evaluate(
@@ -134,6 +151,18 @@ describe('treemap', () => {
       })
     })
   }
+
+  test('two cards of one row plot at one height, with or without a state legend', async () => {
+    const page = await open(DESKTOP_1440)
+    const plot = (card: string) =>
+      page.raw.evaluate((card) => {
+        const svg = document.querySelector(`[data-testid="${card}"] svg.ts-chart`)!
+        return svg.getBoundingClientRect().height
+      }, card)
+    const [plain, chips] = [await plot('tm-plain'), await plot('tm-chips')]
+    expect(chips).toBeGreaterThan(100)
+    expect(Math.abs(plain - chips)).toBeLessThanOrEqual(0.5)
+  })
 
   test('both schemes paint every tile with label ink that reads on it', async () => {
     const page = await open(DESKTOP_1440)

@@ -6,7 +6,7 @@ import { useChartFocus } from '../focus'
 import type { ChartFocus } from '../contract'
 import { Treemap, treemapSelection } from './treemap'
 import type { TreemapProps } from './treemap'
-import { fitLines, treemapRows } from './treemap-layout'
+import { fitLabel, fitLines, textWidth, treemapRows, wrapName } from './treemap-layout'
 
 type Item = { id: string; team: string; count: number | null }
 const ITEMS: readonly Item[] = [
@@ -345,5 +345,53 @@ describe('Treemap', () => {
     expect(fitLines(lines, 100, 40)).toHaveLength(2)
     expect(fitLines(lines, 100, 20)).toHaveLength(1)
     expect(fitLines(lines, 20, 40)).toHaveLength(0)
+  })
+
+  describe('a long name', () => {
+    const name = { text: 'SF_APPLICATION_ID_MISSING', size: 12, weight: 600 }
+    const count = { text: '12', size: 11, weight: 400 }
+    const note = { text: 'two weeks old', size: 11, weight: 400 }
+    const at = (text: string) => textWidth({ ...name, text })
+    const texts = (lines: readonly { text: string }[]) => lines.map((l) => l.text)
+
+    test('wraps after an underscore, a dot and a space, never inside a word', () => {
+      const room = at('SF_APPLICATION_ID_') + 1
+      expect(texts(wrapName(name, room)!)).toEqual(['SF_APPLICATION_ID_', 'MISSING'])
+      const three = Math.max(at('SF_'), at('APPLICATION_'), at('ID_MISSING')) + 1
+      expect(texts(wrapName(name, three)!)).toEqual(['SF_', 'APPLICATION_', 'ID_MISSING'])
+      expect(texts(wrapName({ ...name, text: 'orders.total count' }, at('orders.') + 1)!)).toEqual([
+        'orders.',
+        'total',
+        'count',
+      ])
+      expect(texts(wrapName(name, at(name.text) + 1)!)).toEqual([name.text])
+    })
+
+    test('a piece wider than the box leaves the name blank', () => {
+      expect(wrapName(name, at('APPLICATION_') - 1)).toBeUndefined()
+    })
+
+    test('the label shrinks to the name alone, then the count alone, then nothing', () => {
+      const width = at('SF_APPLICATION_ID_') + 1
+      const tall = (lines: number) => lines * 16 + 1
+      expect(texts(fitLabel(name, [count, note], width, tall(4)))).toEqual([
+        'SF_APPLICATION_ID_',
+        'MISSING',
+        '12',
+        'two weeks old',
+      ])
+      expect(texts(fitLabel(name, [count, note], width, tall(3)))).toEqual([
+        'SF_APPLICATION_ID_',
+        'MISSING',
+        '12',
+      ])
+      expect(texts(fitLabel(name, [count, note], width, tall(2)))).toEqual([
+        'SF_APPLICATION_ID_',
+        'MISSING',
+      ])
+      expect(texts(fitLabel(name, [count, note], width, tall(1)))).toEqual(['12'])
+      expect(fitLabel(name, [count, note], width, 10)).toEqual([])
+      expect(texts(fitLabel(name, [count, note], at('APPLICATION_') - 1, tall(4)))).toEqual(['12'])
+    })
   })
 })
