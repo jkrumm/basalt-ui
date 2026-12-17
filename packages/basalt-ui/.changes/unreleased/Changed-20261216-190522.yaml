@@ -1,5 +1,0 @@
-kind: Changed
-body: A linked stat cell and an interactive list row hover with 60% of the table row's step (3% ink in light, 4.2% in dark), so a large card no longer flashes bright.
-time: 2026-12-16T19:05:22.817064+01:00
-custom:
-    Issues: "7591"

@@ -1,5 +1,0 @@
-kind: Changed
-body: Article figure captions are 14 px instead of 13 px, and a wide figure's caption keeps the reading measure.
-time: 2026-12-17T02:53:35.389175+01:00
-custom:
-    Issues: "7560"

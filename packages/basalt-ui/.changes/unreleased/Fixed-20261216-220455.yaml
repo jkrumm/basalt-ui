@@ -1,5 +1,0 @@
-kind: Fixed
-body: The chain view keeps its focus button at one width while its label follows the hovered node, so the toolbar no longer shifts on hover.
-time: 2026-12-16T22:04:55.702538+01:00
-custom:
-    Issues: "7681"

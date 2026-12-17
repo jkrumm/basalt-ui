@@ -1,5 +1,0 @@
-kind: Fixed
-body: The `init --locales` scaffold imports the source language's catalogue statically and loads the others lazily; a language whose chunk fails to load now falls back to the source language instead of leaving `LocalizedProvider` unmounted.
-time: 2026-12-17T01:16:40.644521+01:00
-custom:
-    Issues: "7728"

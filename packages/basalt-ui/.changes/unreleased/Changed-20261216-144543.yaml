@@ -1,5 +1,0 @@
-kind: Changed
-body: The basalt-site skill and rule build docs pages from SiteArticle, SiteNav and SitePager instead of Starlight.
-time: 2026-12-16T14:45:43.649932+01:00
-custom:
-    Issues: "7674"

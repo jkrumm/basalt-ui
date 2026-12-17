@@ -1,5 +1,0 @@
-kind: Fixed
-body: A phone card's second meta value keeps its change whole beside a long first value, and takes a line of its own when both values carry a change.
-time: 2026-12-16T20:28:26.188128+01:00
-custom:
-    Issues: "7635"

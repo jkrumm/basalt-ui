@@ -1,5 +1,0 @@
-kind: Added
-body: 'basalt-ui/astro/SiteSearch.astro draws a site''s search with no island: React and the palette are imported at the first click or shortcut.'
-time: 2026-12-17T00:21:28.227119+01:00
-custom:
-    Issues: "7723"

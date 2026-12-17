@@ -1,5 +1,0 @@
-kind: Fixed
-body: A column header's menu now opens below its header and scrolls inside the room there, instead of opening upward when it was a few pixels taller than that room.
-time: 2026-12-16T23:19:48.509622+01:00
-custom:
-    Issues: "7687"

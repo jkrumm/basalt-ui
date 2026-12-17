@@ -1,5 +1,0 @@
-kind: Changed
-body: "`KanbanCard`'s title starts at the card's left edge and clamps at three lines (a windowed board's `cardHeight` counts three), its primary action and menu draw over the title's end on hover and focus, and a clipped title reads in full in a tooltip."
-time: 2026-12-16T20:28:43.283762+01:00
-custom:
-    Issues: "7558"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: A frame given a Phase value (or no phase) now honours empty.when, called with undefined and so written over the page's own rows, instead of ignoring it and drawing the empty arm over a loaded card.
-time: 2026-12-16T20:00:00.000000+01:00
-custom:
-  Issues: "7611"

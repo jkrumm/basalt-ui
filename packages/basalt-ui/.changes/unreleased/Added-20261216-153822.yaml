@@ -1,5 +1,0 @@
-kind: Added
-body: toggleSlot from basalt-ui/controls draws the segmented views and switches of a card without loading any other input. On a static Astro site two such card controls add about 21 kB of gzip JavaScript where filterSlot adds 133 kB; they look and behave the same.
-time: 2026-12-16T15:38:22.835467+01:00
-custom:
-    Issues: "7571"

@@ -1,5 +1,0 @@
-kind: Changed
-body: The collapsed rail is 48 px wide, with each icon centred in a square row; a rich tip opens after 100 ms, and a rail tip opens at once once a neighbour has closed.
-time: 2026-12-17T02:10:00.176888+01:00
-custom:
-    Issues: "7735"

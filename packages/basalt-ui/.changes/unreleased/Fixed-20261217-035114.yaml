@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A board card''s link takes a click anywhere on the card body, not only on its title.'
-time: 2026-12-17T03:51:14.420966+01:00
-custom:
-    Issues: "7815"

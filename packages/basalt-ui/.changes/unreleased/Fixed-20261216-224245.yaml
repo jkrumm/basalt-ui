@@ -1,5 +1,0 @@
-kind: Fixed
-body: A table tags column no longer collapses and expands on a loop when its chips barely fit.
-time: 2026-12-16T22:42:45.612373+01:00
-custom:
-    Issues: "7685"

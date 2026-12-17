@@ -1,8 +1,8 @@
 {
   "licence": "Apache-2.0",
   "release": {
-    "version": "3.32.0",
-    "date": "2026-12-16"
+    "version": "3.33.0",
+    "date": "2026-12-17"
   },
   "parts": [
     "AccentSwitch",

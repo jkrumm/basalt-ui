@@ -1,5 +1,0 @@
-kind: Fixed
-body: The tw-off-law fixed-width form lets w-120 and w-160 through on SheetContent, the widths its className documents.
-time: 2026-12-16T20:50:19.036711+01:00
-custom:
-    Issues: "7658"

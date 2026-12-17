@@ -1,5 +1,0 @@
-kind: Added
-body: 'basalt({ codeLanguages: [''sql'', ''bash''] }) ships only those CodeBlock grammars: the others leave the app''s build and their fences render plain.'
-time: 2026-12-16T23:36:56.720554+01:00
-custom:
-    Issues: "7709"

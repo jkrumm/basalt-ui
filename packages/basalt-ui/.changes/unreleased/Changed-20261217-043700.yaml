@@ -1,5 +1,0 @@
-kind: Changed
-body: The edit hook now refuses a heading of more than six words (basalt/site-copy) and an uppercase tracked label (basalt/no-eyebrow); both moved from warn to error in the shipped presets.
-time: 2026-12-17T04:37:00.0+01:00
-custom:
-    Issues: "7834"

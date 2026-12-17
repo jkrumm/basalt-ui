@@ -1,5 +1,0 @@
-kind: Added
-body: 'A site root may import Avatar and Calendar in an island: the Astro matrix now measures them.'
-time: 2026-12-16T17:05:40.719431+01:00
-custom:
-    Issues: "7717"
