@@ -63,7 +63,8 @@ export type ShellGeometry = {
   rail: Box | null
   railState: 'expanded' | 'collapsed' | null
   navRows: { box: Box }[]
-  footerRows: { name: string; box: Box }[]
+  /** A `custom` row is a rail block: one row of its own height, outside the nav's height and pitch. */
+  footerRows: { name: string; box: Box; custom?: boolean }[]
   phoneBar: Box | null
   /** Elements whose content is clipped inside the header or the rail, or that leave the viewport. */
   clipped: { slot: string; text: string; reason: string }[]
@@ -118,8 +119,8 @@ export function measureShell(): ShellGeometry {
         .filter((el) => shown(el) && Number(el.getAttribute('data-depth') ?? 0) === 0)
         .map((el) => ({ box: box(el) }))
     : []
-  // A custom block is one row whatever it holds: its `render` gets a 32 px box, so a group of
-  // controls (three icon buttons in one track) is measured as the block, never as each button.
+  // A custom block is one row whatever it holds, never each control in it, and its height is its
+  // content's: only the rail bounds and the bottom inset apply to it, not the nav row height or pitch.
   const blockSelector = '[data-slot="shell-rail-block"][data-kind="custom"]'
   const footerRows =
     railVisible && footer !== null
@@ -130,6 +131,7 @@ export function measureShell(): ShellGeometry {
             return el.parentElement?.closest(`a[href], button, ${blockSelector}`) === null
           })
           .map((el, index) => ({
+            custom: el.matches(blockSelector),
             name:
               el.getAttribute('aria-label') ??
               el.getAttribute('data-block') ??
@@ -312,7 +314,7 @@ export function judgeShell(g: ShellGeometry, tolerance = 1): string[] {
       broken.push(`${tag} bottom inset ${round(inset)} is under the rail padding ${round(padding)}`)
     }
     const rowHeight = row.box.bottom - row.box.top
-    if (!near(rowHeight, height)) {
+    if (row.custom !== true && !near(rowHeight, height)) {
       broken.push(`${tag} height ${round(rowHeight)} is not the nav row height ${round(height)}`)
     }
   }
@@ -320,6 +322,8 @@ export function judgeShell(g: ShellGeometry, tolerance = 1): string[] {
   if (
     a !== undefined &&
     b !== undefined &&
+    a.custom !== true &&
+    b.custom !== true &&
     !Number.isNaN(pitch) &&
     !near(b.box.top - a.box.top, pitch)
   ) {
@@ -415,7 +419,7 @@ async function stableReading(page: ShellInvariantsPage): Promise<ShellGeometry> 
 /**
  * Asserts the frame's geometry rules in each requested rail state at the page's current viewport:
  * footer rows inside the rail with a bottom inset of at least its horizontal padding, on the nav's
- * row height and pitch (a custom rail block is one row, however many controls it holds); nav rows evenly spaced within a section; one header height equal to `--basalt-shell-header-h`; nothing clipped or past the window;
+ * row height and pitch (a custom rail block is one row of its own height, however many controls it holds, and is held to neither); nav rows evenly spaced within a section; one header height equal to `--basalt-shell-header-h`; nothing clipped or past the window;
  * the document never scrolling. On a phone the rail is absent and the section bar stands in. The `native`
  * state also holds the window chrome: a 52 px header whose first 80 px stay free, one deep drag
  * region on the header alone and every control in it `no-drag`. Throws one error listing every

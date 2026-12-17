@@ -12,7 +12,7 @@ slots: []
 
 Asserts the frame's geometry rules in each requested rail state at the page's current viewport:
 footer rows inside the rail with a bottom inset of at least its horizontal padding, on the nav's
-row height and pitch (a custom rail block is one row, however many controls it holds); nav rows evenly spaced within a section; one header height equal to `--basalt-shell-header-h`; nothing clipped or past the window;
+row height and pitch (a custom rail block is one row of its own height, however many controls it holds, and is held to neither); nav rows evenly spaced within a section; one header height equal to `--basalt-shell-header-h`; nothing clipped or past the window;
 the document never scrolling. On a phone the rail is absent and the section bar stands in. The `native`
 state also holds the window chrome: a 52 px header whose first 80 px stay free, one deep drag
 region on the header alone and every control in it `no-drag`. Throws one error listing every
