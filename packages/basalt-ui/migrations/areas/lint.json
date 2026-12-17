@@ -3,6 +3,28 @@
   "area": "lint",
   "rows": [
     {
+      "id": "lint-no-eyebrow-error",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "basalt/no-eyebrow at error",
+      "profiles": ["site", "bridge", "parts", "app"],
+      "manual": true,
+      "note": "run basalt-ui sync to take the level. An element whose classes hold uppercase and a widening tracking step now fails basalt-ui lint and is refused by the edit hook: set the label in sentence case, text-sm font-medium text-muted-foreground. A line that has to stay is waived with // oxlint-disable-next-line basalt/no-eyebrow -- <why>",
+      "verify": "basalt-ui lint prints no no-eyebrow finding"
+    },
+    {
+      "id": "lint-site-copy-error",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "basalt/site-copy at error",
+      "profiles": ["site"],
+      "manual": true,
+      "note": "run basalt-ui sync to take the level. A heading, headline or title over 6 words, with a trailing period or a second clause, and a string with a \"Not X. Y.\" turn, a second-person metaphor or a filler word now fails basalt-ui lint and is refused by the edit hook in a words module: name the thing instead (\"Mobile ready\"). A line that has to stay is waived with // oxlint-disable-next-line basalt/site-copy -- <why>",
+      "verify": "basalt-ui lint prints no site-copy finding"
+    },
+    {
       "id": "lint-no-eyebrow",
       "since": "3.30.0",
       "kind": "manual",

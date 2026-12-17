@@ -112,17 +112,17 @@ describe('profiles', () => {
   it('writes a rule in its first release at warn, in every shipped profile', () => {
     for (const profile of ['bridge', 'parts', 'app', 'site']) {
       const { rules } = read(`oxlint-${profile}.json`)
-      for (const id of [
-        'gradient-text',
-        'emoji-chrome',
-        'inert-control',
-        'native-title',
-        'no-eyebrow',
-      ]) {
+      for (const id of ['gradient-text', 'emoji-chrome', 'inert-control', 'native-title']) {
         expect(rules[`basalt/${id}`]).toBe('warn')
       }
     }
-    expect(read('oxlint-site.json').rules['basalt/site-copy']).toBe('warn')
+  })
+
+  it('promoted site-copy and no-eyebrow to error, so the edit hook refuses them', () => {
+    for (const profile of ['bridge', 'parts', 'app', 'site']) {
+      expect(read(`oxlint-${profile}.json`).rules['basalt/no-eyebrow']).toBe('error')
+    }
+    expect(read('oxlint-site.json').rules['basalt/site-copy']).toBe('error')
   })
 
   it('app runs ids 1-24 and 26 (page-root is app-only)', () => {

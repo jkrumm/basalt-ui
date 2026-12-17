@@ -179,7 +179,7 @@
     "basalt/app-spacing": "off",
     "basalt/motion-off-scale": "error",
     "basalt/gradient-text": "warn",
-    "basalt/no-eyebrow": "warn",
+    "basalt/no-eyebrow": "error",
     "basalt/logical-properties": "off",
     "basalt/import-boundary": "off",
     "basalt/primitive-bypass": "off",
