@@ -5,6 +5,7 @@ import type { Tone } from "basalt-ui/table";
 import { Badge } from "basalt-ui/ui/badge";
 import { Check } from "lucide-react";
 import { useFormat } from "basalt-ui";
+import { cn } from "basalt-ui/core/cn";
 import { useEffect, useRef, useState } from "react";
 import type { ReactElement, RefObject } from "react";
 import { ACCOUNTS, MRR, RATES, TODAY } from "../../components/hand/data";
@@ -116,10 +117,16 @@ export function GuidedSession(): ReactElement {
           )}
         </div>
         <ol className="flex flex-col gap-2.5">
-          {GUIDED.steps.slice(0, Math.max(shown, 1)).map((step, i) => {
+          {GUIDED.steps.map((step, i) => {
             const fixed = step.kind === "Lint" && shown > i + 1;
             return (
-              <li key={step.text} className="flex animate-enter-item items-start gap-3 text-sm">
+              <li
+                key={step.text}
+                className={cn(
+                  "flex items-start gap-3 text-sm",
+                  i < Math.max(shown, 1) ? "animate-enter-item" : "invisible",
+                )}
+              >
                 <span className="w-16 shrink-0">
                   <Badge tone={fixed ? "good" : (KIND_TONE[step.kind] ?? "neutral")}>
                     {step.kind}
@@ -143,8 +150,21 @@ export function GuidedSession(): ReactElement {
           <span className="size-2 rounded-full bg-border" />
           <span className="ms-2">{GUIDED.window}</span>
         </div>
-        {shown >= 3 ? (
-          <div className="grid animate-enter-card grid-cols-1 gap-3 @regular:grid-cols-3">
+        <div className="grid grid-cols-1">
+          <div
+            className={cn(
+              "col-start-1 row-start-1 grid min-h-28 place-items-center rounded-card border border-dashed border-border text-sm text-faint",
+              shown >= 3 && "invisible",
+            )}
+          >
+            {GUIDED.steps[0]?.text}
+          </div>
+          <div
+            className={cn(
+              "col-start-1 row-start-1 grid grid-cols-1 gap-3 @regular:grid-cols-3",
+              shown >= 3 ? "animate-enter-card" : "invisible",
+            )}
+          >
             <StatCard
               title="Monthly revenue"
               value={f.money(last * 1000, "EUR", { notation: "compact", digits: 1 })}
@@ -175,16 +195,10 @@ export function GuidedSession(): ReactElement {
               sub="of revenue, this month"
             />
           </div>
-        ) : (
-          <div className="grid min-h-28 place-items-center rounded-card border border-dashed border-border text-sm text-faint">
-            {GUIDED.steps[0]?.text}
-          </div>
-        )}
-        {shown >= 4 ? (
-          <div className="animate-enter-card">
-            <DataTable table={table} />
-          </div>
-        ) : null}
+        </div>
+        <div className={shown >= 4 ? "animate-enter-card" : "invisible"}>
+          <DataTable table={table} />
+        </div>
       </div>
     </div>
   );

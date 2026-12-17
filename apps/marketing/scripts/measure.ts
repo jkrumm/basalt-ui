@@ -26,7 +26,7 @@ if (args.has("--write")) {
 
 /** The pages LCP and CLS are taken on: a landing page, an article and a docs page. */
 const BROWSER_PAGES = ["/", "/guides/content-sites/", "/docs/introduction/"] as const;
-/** Pages that ship JavaScript on purpose: /lab/before's two islands (the landing page before the jury) and /lab/a's copies of them, /lab/c's seed switch and chart (the live landing page ships none and is held at zero), the chart island and the MDX islands page. On the docs, guides, the article list and the cost article the header's search island is the one script; the other articles, the landing page and the other static pages stay out of this list. */
+/** Pages that ship JavaScript on purpose: the live landing page, the design session's page whose islands are the landing closure; /lab/before's two islands (a lab page now) and /lab/a's copies of them, /lab/c's seed switch and chart, the chart island and the MDX islands page. On the docs, guides, the article list and the cost article the header's search island is the one script; the other articles, and the other static pages stay out of this list. */
 const SCRIPTED = [
   /^\/docs\//,
   /^\/guides\//,
@@ -35,7 +35,7 @@ const SCRIPTED = [
   /^\/lab\/before\//,
   /^\/lab\/a\//,
   /^\/lab\/c\//,
-  /^\/lab\/hand\//,
+  /^\/$/,
   /^\/lab\/palette\//,
   /^\/lab\/components\//,
   /^\/404\//,
@@ -205,7 +205,7 @@ async function guideShift(routes: readonly string[]): Promise<Record<string, num
     for (const path of routes) {
       let worst = 0;
       for (const width of [1440, 390]) {
-        const page = await browser.newPage({ viewport: { width, height: 6000 } });
+        const page = await browser.newPage({ viewport: { width, height: 20_000 } });
         await page.addInitScript(() => {
           const w = window as unknown as { __cls: number; __from: number };
           w.__cls = 0;
@@ -275,10 +275,10 @@ const islandPage = measured.find((p) => p.route === "/charts/");
 const mdxPage = measured.find((p) => p.route === "/guides/islands-in-mdx/");
 /** The article that carries the same two MDX islands: held to the same ceiling. */
 const articlePage = measured.find((p) => p.route === "/articles/what-a-static-page-costs/");
-const landingPage = measured.find((p) => p.route === "/lab/before/");
+const landingPage = measured.find((p) => p.route === "/");
 if (islandPage === undefined || mdxPage === undefined || landingPage === undefined) {
   console.error(
-    "the island pages /lab/before/, /charts/ and /guides/islands-in-mdx/ must be built: the island budgets read them",
+    "the island pages /, /charts/ and /guides/islands-in-mdx/ must be built: the island budgets read them",
   );
   process.exit(1);
 }

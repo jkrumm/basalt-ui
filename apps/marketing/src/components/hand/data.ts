@@ -1,5 +1,5 @@
 /**
- * The made-up company of /lab/hand: a B2B software firm's accounts and revenue. Every figure is derived
+ * The made-up company of /: a B2B software firm's accounts and revenue. Every figure is derived
  * from a fixed seed, so a build always draws the same page. No row is a real customer.
  */
 

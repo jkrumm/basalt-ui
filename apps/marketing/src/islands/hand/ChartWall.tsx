@@ -29,21 +29,49 @@ const SLO = 250;
 
 const TITLES = [
   { title: "API latency", period: "p95, last 72 hours", tile: "@wide:col-span-8" },
-  { title: "Uptime", period: "last 60 days", tile: "@wide:col-span-4" },
   { title: "When people work", period: "busiest hour", tile: "@wide:col-span-4" },
   { title: "Sign-ups by channel", period: "per week", tile: "@wide:col-span-4" },
   { title: "Net new revenue", period: "this month", tile: "@wide:col-span-4" },
 ] as const;
 
-/** What the island waits behind: the same five cards loading, each as tall as the ready one. */
+/** What the island waits behind: the same cards, each as tall as the ready one (the stat cards keep their chart box, which a loading card does not draw). */
 export function ChartWallFallback(): ReactElement {
+  const [latency, ...rest] = TITLES;
+  const card = ({ title, period, tile }: (typeof TITLES)[number]) => (
+    <div key={title} className={tile}>
+      <ChartCard title={title} figure={{ value: null, period }} height="tall" phase="loading" />
+    </div>
+  );
   return (
     <div className="grid grid-cols-1 gap-4 @wide:grid-cols-12">
-      {TITLES.map(({ title, period, tile }) => (
-        <div key={title} className={tile}>
-          <ChartCard title={title} figure={{ value: null, period }} height="tall" phase="loading" />
-        </div>
-      ))}
+      {card(latency)}
+      <div className="flex flex-col justify-between gap-4 @wide:col-span-4">
+        <StatCard
+          title="Uptime"
+          value={null}
+          status={{ tone: "good", label: "Met" }}
+          sub="objective 99.9%"
+          height={32}
+          chart={() => null}
+        />
+        <StatCard
+          title="New sign-ups"
+          value={null}
+          delta={{ value: "+12%", polarity: "up-good" }}
+          sub="this week"
+          height={40}
+          chart={() => null}
+        />
+        <StatCard
+          title="Error rate"
+          value={null}
+          status={{ tone: "good", label: "Under 0.5%" }}
+          sub="of requests, last 24 hours"
+          height={40}
+          chart={() => null}
+        />
+      </div>
+      {rest.map(card)}
     </div>
   );
 }

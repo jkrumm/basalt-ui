@@ -2,7 +2,7 @@ import type { SiteLink } from "basalt-ui/static";
 import proof from "../../data/proof.json";
 
 /**
- * The words of /lab/hand, the design session's landing page (2026-12-15). A heading names the thing; a
+ * The words of /, the design session's landing page (built 2026-12-15 as /lab/hand). A heading names the thing; a
  * section says one sentence; the product rendered live carries the rest.
  */
 
@@ -62,7 +62,7 @@ export const CHARTS = {
 export const PARTS = {
   title: "One look across every part",
   text: "Every control is drawn from the same tokens, so a form, a picker and a menu line up without a single override. Each tile is live.",
-  all: { href: "/lab/components/", label: "See every component" } satisfies SiteLink,
+  all: { href: "/components/", label: "See every component" } satisfies SiteLink,
 } as const;
 
 export const APPS = {

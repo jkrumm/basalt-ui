@@ -1,4 +1,3 @@
 # Every waived rule and every seam use in this app, one line each.
 # Written by `basalt-ui lint --stats`: commit it, never edit it by hand.
 seam frame-body src/islands/hand/HeroApp.tsx
-waiver shadcn/no-unknown-classes src/islands/hand/HeroApp.tsx -- design session 2026-12-15, lab route: a chart draw-in has no shipped motion utility
