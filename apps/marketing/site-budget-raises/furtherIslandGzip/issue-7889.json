@@ -1,0 +1,4 @@
+{
+  "by": 40,
+  "reason": "the charts message pack gains two keys for the Sankey flow tooltip (Issue 7889), which every chart island carries: 7 B gz over on a further island"
+}
