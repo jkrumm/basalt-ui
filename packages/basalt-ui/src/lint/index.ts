@@ -26,6 +26,7 @@ import { queryHomeRules } from './rules/structure/query-home'
 import { routerSearchRules } from './rules/structure/router-search'
 import { siteCopyRules } from './rules/structure/site-copy'
 import { untrustedMarkdownRules } from './rules/structure/untrusted-markdown'
+import { waiverMarkRules } from './rules/structure/waiver-needs-mark'
 import { waiverRules } from './rules/structure/waiver-needs-reason'
 
 /** The rule families, one per line; a family adds its import and its entry and nothing else. */
@@ -36,6 +37,7 @@ const FAMILIES: readonly RuleTable[] = [
   colorLiteralRules,
   motionLiteralRules,
   waiverRules,
+  waiverMarkRules,
   dataPrimitiveRules,
   routerSearchRules,
   controlHomeRules,

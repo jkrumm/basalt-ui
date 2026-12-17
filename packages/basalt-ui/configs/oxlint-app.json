@@ -181,6 +181,7 @@
     "basalt/color-literal": "error",
     "basalt/motion-literal": "error",
     "basalt/waiver-needs-reason": "error",
+    "basalt/waiver-needs-mark": "warn",
     "basalt/data-primitive": "error",
     "basalt/router-search": "error",
     "basalt/control-home": "error",

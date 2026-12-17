@@ -47,6 +47,17 @@
       "verify": "basalt-ui lint prints no site-copy warning"
     },
     {
+      "id": "lint-waiver-needs-mark",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "basalt/waiver-needs-mark at warn",
+      "profiles": ["site", "bridge", "parts", "app"],
+      "manual": true,
+      "note": "run basalt-ui sync to take the rule. A waiver of a basalt/* rule whose reason ends in neither upstream:<id> (the Issue that reports the gap in basalt-ui) nor the words no basalt-ui gap (the case is local to the app) is a finding. End the reason with one of the two; stylelint, jsx-a11y and other waivers are not read. basalt-ui lint prints the finding without failing and the edit hook ignores it; a later release may make it an error. basalt-ui lint --baseline holds the waivers an app already has, per file",
+      "verify": "basalt-ui lint prints no waiver-needs-mark warning"
+    },
+    {
       "id": "lint-native-title",
       "since": "3.21.0",
       "kind": "manual",

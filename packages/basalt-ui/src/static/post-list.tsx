@@ -79,7 +79,7 @@ function Cover({
         width={width}
         height={height}
         loading={eager ? undefined : 'lazy'}
-        // oxlint-disable-next-line basalt/dark-fork -- a picture is a file per scheme: an <img> takes no token
+        // oxlint-disable-next-line basalt/dark-fork -- a picture is a file per scheme: an <img> takes no token; no basalt-ui gap
         className="h-auto w-full dark:hidden"
       />
       {/* Always lazy, so a light page never fetches the file it does not show. */}
@@ -89,7 +89,7 @@ function Cover({
         width={width}
         height={height}
         loading="lazy"
-        // oxlint-disable-next-line basalt/dark-fork -- the dark file of the same picture
+        // oxlint-disable-next-line basalt/dark-fork -- the dark file of the same picture; no basalt-ui gap
         className="hidden h-auto w-full dark:block"
       />
     </>

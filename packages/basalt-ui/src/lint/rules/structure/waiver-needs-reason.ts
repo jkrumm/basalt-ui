@@ -31,7 +31,7 @@ import { lacksUpstreamId, UPSTREAM_FIX, UPSTREAM_SUBJECT } from '../../upstream'
 
 type Comment = Node & { readonly value: string }
 
-type HostContext = FormContext['context'] & {
+export type HostContext = FormContext['context'] & {
   readonly filename?: string
   readonly physicalFilename?: string
   readonly sourceCode?: { getAllComments(): readonly Comment[] }
@@ -59,7 +59,7 @@ type Directive = {
   readonly reason: string
 }
 
-function parseDirective(text: string): Directive | undefined {
+export function parseDirective(text: string): Directive | undefined {
   const match = DIRECTIVE.exec(text)
   if (!match) return undefined
   const rest = (match[2] ?? '').trim()
@@ -92,7 +92,7 @@ function inDeepRender(filename: string, options: readonly unknown[]): boolean {
   return (config?.deepRender ?? []).some((glob) => globPattern(glob).test(path))
 }
 
-function commentsOf(context: HostContext): readonly Comment[] {
+export function commentsOf(context: HostContext): readonly Comment[] {
   return context.sourceCode?.getAllComments() ?? []
 }
 
