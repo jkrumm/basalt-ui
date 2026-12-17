@@ -1,0 +1,5 @@
+kind: Changed
+body: "The design and site reviewer agents run on the reviewer tier (model: sonnet) instead of inheriting the caller's model."
+time: 2026-12-17T12:00:00.000000+01:00
+custom:
+    Issues: "8054"

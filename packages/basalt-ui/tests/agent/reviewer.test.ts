@@ -20,6 +20,7 @@ import type { ShotMetrics } from '../../src/cli/shot/types'
 const REVIEWER = resolve(import.meta.dir, '../../agent/reviewer')
 const rubric = readFileSync(join(REVIEWER, 'rubric.md'), 'utf8')
 const wrapper = readFileSync(join(REVIEWER, 'basalt-design-reviewer.md'), 'utf8')
+const siteWrapper = readFileSync(join(REVIEWER, 'basalt-site-reviewer.md'), 'utf8')
 const detectSource = readFileSync(resolve(import.meta.dir, '../../src/cli/shot/detect.ts'), 'utf8')
 
 /** The numbered items under a `### <axis>` heading, up to the next heading. */
@@ -127,7 +128,9 @@ describe('reviewer wrapper', () => {
     expect(front).toContain('name: basalt-design-reviewer')
     expect(front).toMatch(/tools: Read, Grep, Glob, Write\n/)
     expect(front).not.toContain('Agent')
-    expect(front).toContain('model: inherit')
+    expect(front).toContain('model: sonnet')
+    const siteFront = siteWrapper.split('---')[1] ?? ''
+    expect(siteFront).toContain('model: sonnet')
   })
 
   it('stays within 40 lines and points at the rubric', () => {
