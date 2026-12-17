@@ -1,4 +1,5 @@
 import { text } from '@tanstack/charts/text'
+import { useState } from 'react'
 import { useFormat } from 'basalt-ui'
 import { BarList, type Empty } from 'basalt-ui/cards'
 import { CartesianChart, ChartCard, chartLabels, useChartFocus } from 'basalt-ui/charts'
@@ -49,7 +50,10 @@ export function ExprN28Scenario({ shotState, fixture }: ScenarioProps) {
     (best, c) => (best === undefined || Math.abs(c.delta) > Math.abs(best.delta) ? c : best),
     undefined,
   )
-  const shown = focus.datum ?? mover
+  // The two detail cards follow a clicked row, not the pointer: a hover redraws a chart's marks, never a list's rows
+  const [pinned, setPinned] = useState<string | null>(null)
+  const detail = rows.find((c) => c.name === pinned) ?? mover
+  const shown = focus.datum ?? detail
   const grandTotal = rows.reduce((sum, c) => sum + c.total, 0)
   const octTotal = rows.reduce((sum, c) => sum + (c.months[LAST_COMPLETE] ?? 0), 0)
   const sepTotal = rows.reduce((sum, c) => sum + c.prior, 0)
@@ -81,7 +85,7 @@ export function ExprN28Scenario({ shotState, fixture }: ScenarioProps) {
       c.firstMonth > 0 ? `, none before ${MONTHS[c.firstMonth]?.full.split(' ')[0] ?? ''}` : ''
     }`
 
-  const monthRows: MonthRow[] = (shown?.months ?? []).map((value, i) => ({
+  const monthRows: MonthRow[] = (detail?.months ?? []).map((value, i) => ({
     key: MONTHS[i]?.key ?? '',
     full: MONTHS[i]?.full ?? '',
     value,
@@ -215,20 +219,17 @@ export function ExprN28Scenario({ shotState, fixture }: ScenarioProps) {
           focus={{ focus, id: (c) => c.name }}
           max={grandTotal}
           format={eur}
-          items={rows.map((c) =>
-            c.firstMonth > 0
-              ? {
-                  label: c.name,
-                  value: c.total,
-                  secondary: `new in ${MONTHS[c.firstMonth]?.key ?? ''}`,
-                }
-              : { label: c.name, value: c.total },
-          )}
+          items={rows.map((c) => ({
+            label: c.name,
+            value: c.total,
+            onClick: () => setPinned(pinned === c.name ? null : c.name),
+            ...(c.firstMonth > 0 && { secondary: `new in ${MONTHS[c.firstMonth]?.key ?? ''}` }),
+          }))}
         />
         <ChartCard
           title={
-            phase === 'ready' && shown !== undefined
-              ? `${shown.name} per month`
+            phase === 'ready' && detail !== undefined
+              ? `${detail.name} per month`
               : 'Spending per month'
           }
           subtitle={
@@ -250,7 +251,7 @@ export function ExprN28Scenario({ shotState, fixture }: ScenarioProps) {
           empty={empty}
           chart={() => (
             <CartesianChart
-              label={`${shown?.name ?? 'Category'} spending per month, Dec 2025 to Nov 2026`}
+              label={`${detail?.name ?? 'Category'} spending per month, Dec 2025 to Nov 2026`}
               data={monthRows}
               x={{
                 value: (m) => m.key,
@@ -286,15 +287,15 @@ export function ExprN28Scenario({ shotState, fixture }: ScenarioProps) {
         />
         <BarList
           title={
-            phase === 'ready' && shown !== undefined ? `Merchants, ${shown.name}` : 'Merchants'
+            phase === 'ready' && detail !== undefined ? `Merchants, ${detail.name}` : 'Merchants'
           }
           subtitle="By merchant, 12 months"
           phase={phase}
           empty={empty}
           bodyRows={4}
-          max={shown?.total ?? 1}
+          max={detail?.total ?? 1}
           format={eur}
-          items={(shown?.merchants ?? []).map((m) => ({ label: m.name, value: m.total }))}
+          items={(detail?.merchants ?? []).map((m) => ({ label: m.name, value: m.total }))}
         />
       </div>
       {focus.live}
