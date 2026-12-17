@@ -53,7 +53,7 @@ export function ExprN28Scenario({ shotState, fixture }: ScenarioProps) {
   // The two detail cards follow a clicked row, not the pointer: a hover redraws a chart's marks, never a list's rows
   const [pinned, setPinned] = useState<string | null>(null)
   const detail = rows.find((c) => c.name === pinned) ?? mover
-  const shown = focus.datum ?? detail
+  const shown = focus.datum ?? mover
   const grandTotal = rows.reduce((sum, c) => sum + c.total, 0)
   const octTotal = rows.reduce((sum, c) => sum + (c.months[LAST_COMPLETE] ?? 0), 0)
   const sepTotal = rows.reduce((sum, c) => sum + c.prior, 0)
