@@ -5,8 +5,10 @@ import {
   MAX_PARALLEL,
   longestFirst,
   parallelism,
+  MAC_RESIDENT_FACTOR,
   peakBudgetMib,
   pickNext,
+  residentMib,
 } from './unit-parallelism'
 
 describe('parallelism', () => {
@@ -54,6 +56,28 @@ describe('longestFirst', () => {
 
   test('weighs a file nobody measured as the median', () => {
     expect(longestFirst([['c'], ['new']], weights)).toEqual([['new'], ['c']])
+  })
+})
+
+describe('residentMib', () => {
+  test('counts an estimate higher on macOS, as is on Linux', () => {
+    expect(residentMib(900, 'linux')).toBe(900)
+    expect(residentMib(900, 'darwin')).toBe(Math.ceil(900 * MAC_RESIDENT_FACTOR))
+  })
+
+  test('two 40-file chunks no longer fit one 2048 MiB budget on macOS', () => {
+    const chunk = residentMib(900, 'darwin')
+    expect(
+      pickNext({ pending: [chunk], runningMib: chunk, budgetMib: 2048, running: 1 }),
+    ).toBeNull()
+    expect(
+      pickNext({
+        pending: [chunk],
+        runningMib: residentMib(300, 'darwin'),
+        budgetMib: 2048,
+        running: 1,
+      }),
+    ).toBe(0)
   })
 })
 

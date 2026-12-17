@@ -249,8 +249,8 @@ layout-fast: browser-shell ## Run only the layout files the branch's changes rea
 # in front of the slot (`--pick`), on the lead's working tree, as `layout-fast` does, and the run takes the list: the step
 # may run on the step host (project.yaml `steps.unit-fast`), whose copy is a commit of that tree.
 # On the mini three processes at once, longest first (scripts/unit-parallelism.ts `longestFirst`, scripts/ci-weights.json),
-# while their estimated peaks stay under 2048 MiB, the step's peak budget: two chunks or three small ones,
-# gen-llms.test.ts (1.75 GiB, the largest process) alone. At 2816 MiB the step peaked at 2.2 to 2.6 GiB (2026-12-02: gen-llms-assert beside
+# while their estimated peaks, 1.3 times the Linux figures on macOS (`MAC_RESIDENT_FACTOR`), stay under 2048 MiB, the step's
+# peak budget: one chunk beside a small heavy file, gen-llms.test.ts (1.75 GiB, the largest process) alone. At 2816 MiB the step peaked at 2.2 to 2.6 GiB (2026-12-02: gen-llms-assert beside
 # migrating-imports held 2223 MiB, the step's p90 was 2561). The whole suite took 178 s at 2816 against 606 s one at a time (2026-12-01). On a step host the budget stays 1792 MiB,
 # under the step's 2048 MiB peak, which runs the chunks one at a time: two at once on that host, at its lowest CPU
 # priority, pushed a test past its timeout.
