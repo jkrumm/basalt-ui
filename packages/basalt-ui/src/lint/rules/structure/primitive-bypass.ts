@@ -58,6 +58,8 @@
  *   its own); a role held in a variable or set by a component's own markup is not read.
  * - `table-rows`: `Array.from(rows, (r) => <TableRow />)` reads as `.map` does; `Array.from`
  *   with no mapper does not.
+ * - `chart-body-root`: a chart kind name imported from a path outside `basalt-ui` (the app's own
+ *   `Treemap`) is not a chart kind; one declared in the file itself still reads as one.
  * - `chart-body-root`: `Section` and `Page` read through a namespace import
  *   (`import * as P from 'basalt-ui/page'`, `<P.Section>`) as through a named one.
  * - `svg-data-marks`: a mark is `aria-hidden` by its own attribute or an ancestor's, read in the
@@ -1347,10 +1349,18 @@ const chartBodyRoot = form(
   'A bespoke layout is parts inside DataPanel',
   ({ report }) => {
     const pageParts = new Set<string>()
+    const ownNames = new Set<string>()
     return mergeVisitors([
       {
         ImportDeclaration(node) {
-          if (stringValue(child(node, 'source')) !== 'basalt-ui/page') return
+          const source = stringValue(child(node, 'source'))
+          if (source !== undefined && !isBasaltSource(source)) {
+            for (const spec of children(node, 'specifiers')) {
+              const local = nameOf(child(spec, 'local'))
+              if (local !== undefined) ownNames.add(local)
+            }
+          }
+          if (source !== 'basalt-ui/page') return
           for (const spec of children(node, 'specifiers')) {
             if (spec.type === 'ImportNamespaceSpecifier') {
               const namespace = nameOf(child(spec, 'local'))
@@ -1366,18 +1376,24 @@ const chartBodyRoot = form(
           }
         },
       },
-      opening((node) => chartBodyOpening(node, pageParts, report)),
+      opening((node) => chartBodyOpening(node, pageParts, ownNames, report)),
     ])
   },
 )
 
+/** `basalt-ui` itself or one of its subpaths: a chart kind imported from elsewhere is the app's own. */
+const isBasaltSource = (source: string): boolean =>
+  source === 'basalt-ui' || source.startsWith('basalt-ui/')
+
 function chartBodyOpening(
   node: Node,
   pageParts: ReadonlySet<string>,
+  ownNames: ReadonlySet<string>,
   report: Parameters<AstForm['detect']>[0]['report'],
 ): void {
   const own = tagOf(node)
   if (own !== undefined && CHART_KINDS.has(own)) {
+    if (ownNames.has(own)) return
     if (bareInPage(node, pageParts)) report(node, `<${own}> outside a card`)
     return
   }
@@ -1386,7 +1402,9 @@ function chartBodyOpening(
   if (value?.type !== 'JSXExpressionContainer') return
   for (const root of bodyRoots(child(value, 'expression'))) {
     const tag = tagOf(child(root, 'openingElement') as Node)
-    if (tag !== undefined && CHART_KINDS.has(tag)) report(root, `<${tag}> as DataPanel body`)
+    if (tag !== undefined && CHART_KINDS.has(tag) && !ownNames.has(tag)) {
+      report(root, `<${tag}> as DataPanel body`)
+    }
   }
 }
 

@@ -212,3 +212,22 @@ const a = (
     <Sparkline height={28} label="Sessions per day" points={daily} />
   </Section>
 )
+// @valid
+import { Treemap } from '../bespoke/treemap'
+import { Section } from 'basalt-ui/page'
+const a = (
+  <Section title="Usage">
+    <Treemap data={rows} />
+  </Section>
+)
+// @valid
+import { Treemap } from '../bespoke/treemap'
+const a = <DataPanel title="Usage" body={<Treemap data={rows} />} />
+// @invalid
+import { Section } from 'basalt-ui/page'
+import { Treemap } from 'basalt-ui/charts'
+const a = (
+  <Section title="Usage">
+    <Treemap data={rows} label="Usage" />
+  </Section>
+)

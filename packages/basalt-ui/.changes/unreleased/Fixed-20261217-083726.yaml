@@ -1,0 +1,5 @@
+kind: Fixed
+body: primitive-bypass no longer reports a chart kind name the app imports from its own path (a local Treemap) as a chart outside a card; a name imported from basalt-ui still does.
+time: 2026-12-17T08:37:26.017234+01:00
+custom:
+    Issues: "7868"
