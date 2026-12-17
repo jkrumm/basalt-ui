@@ -1,0 +1,4 @@
+{
+  "by": 40,
+  "reason": "A fill Treemap's state legend is one non-wrapping row (Issue 8024): the legend entries and their title pass join the shared chart chunk the islands ship; CI measured 168756 B against 168730 B and 499560 B against 499536 B"
+}
