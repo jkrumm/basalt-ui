@@ -12,7 +12,6 @@ export const SHOWCASE = {
   helperList: (n: number): string => `Hooks, helpers and constants (${n})`,
   components: (n: number): string => (n === 1 ? "component" : "components"),
   list: (n: number): string => (n === 1 ? "The 1 component" : `All ${n} components`),
-  live: "Live, on this page",
 } as const;
 
 /** One sentence per area: what the area is for. */
