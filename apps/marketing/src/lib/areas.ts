@@ -1,3 +1,5 @@
+import { basename } from "node:path";
+
 /**
  * The areas of /components: the parts of `basalt-ui parts --json` by the path they are imported from. Pure, so the
  * page and its tests read one list. Counts and part names come from the package, never from here.
@@ -17,10 +19,8 @@ export type Area = {
   docs: { href: string };
 };
 
-const REPO = "https://github.com/jkrumm/basalt-ui/blob/master/packages/basalt-ui";
-
-/** A part's reference doc in the repository (`docs/button.md`). */
-export const docHref = (doc: string): string => `${REPO}/${doc}`;
+/** A part's page on this site (`docs/button.md` is /docs/parts/button). */
+export const docHref = (doc: string): string => `/docs/parts/${basename(doc, ".md")}`;
 
 export const AREAS: readonly Area[] = [
   {

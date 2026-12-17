@@ -9,6 +9,11 @@ export const NAV: readonly SiteNavItem[] = [
       {
         entries: [
           { href: "/components", label: "All components", description: "Every part by area" },
+          {
+            href: "/docs/parts",
+            label: "Part reference",
+            description: "One page for every part",
+          },
           { href: "/charts", label: "Charts", description: "The chart kinds on a content page" },
           { href: "/colors", label: "Colors", description: "The derived palette, light and dark" },
           {
@@ -126,6 +131,19 @@ export const SITE = {
   type: "SoftwareApplication",
   applicationCategory: "DeveloperApplication",
   sameAs: ["https://github.com/jkrumm/basalt-ui", "https://www.npmjs.com/package/basalt-ui"],
+} as const;
+
+/** The words of the part reference pages (/docs/parts). */
+export const PART_LABELS = {
+  title: "Part reference",
+  indexDescription:
+    "One page for every part of basalt-ui, grouped by area: what it is for, when not to use it and where to import it.",
+  import: "Import",
+  useWhen: "Use when",
+  neverWhen: "Never when",
+  instead: "Instead",
+  guides: "Guides",
+  others: (count: number): string => `Hooks, helpers and constants (${count})`,
 } as const;
 
 /** The words the static parts show; this site is English. */

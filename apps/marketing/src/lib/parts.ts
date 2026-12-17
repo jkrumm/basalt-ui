@@ -8,6 +8,13 @@ import type { Part } from "./areas";
 
 /** `basalt-ui parts --json`, run inside the package so no site manifest rewrites an import path. */
 export function readParts(): Part[] {
+  cached ??= readOnce();
+  return cached;
+}
+
+let cached: Part[] | undefined;
+
+function readOnce(): Part[] {
   // astro runs from the app's directory, in the image and on a dev host
   const pkg = join(process.cwd(), "node_modules/basalt-ui");
   const out = execFileSync(process.execPath, [join(pkg, "bin/basalt-ui.mjs"), "parts", "--json"], {

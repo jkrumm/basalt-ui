@@ -1,0 +1,97 @@
+---
+// The part reference: every file of the `parts` collection (packages/basalt-ui/docs/*.md) is a page here. The
+// sidebar lists the part's area; the lead block is the file's own front matter.
+import { getCollection, render } from 'astro:content'
+import { SiteArticle, SiteNav, siteMdxComponents } from 'basalt-ui/static'
+import { basename } from 'node:path'
+import Layout from '../../../layouts/Layout.astro'
+import { group, isComponent } from '../../../lib/areas'
+import { readParts } from '../../../lib/parts'
+import { LABELS, PART_LABELS } from '../../../lib/site'
+
+export async function getStaticPaths() {
+  const entries = await getCollection('parts')
+  return entries.map((entry) => ({ params: { name: entry.id }, props: { entry, entries } }))
+}
+
+const { entry, entries } = Astro.props
+const { Content, headings } = await render(entry)
+const parts = readParts()
+const stemOf = (doc: string) => basename(doc, '.md')
+const areas = group(parts)
+const part = parts.find((p) => stemOf(p.doc) === entry.id)
+const area = areas.find((a) => [...a.components, ...a.others].some((p) => stemOf(p.doc) === entry.id))
+const name = entry.data.name ?? entry.id
+const useWhen = entry.data['use when']
+const neverWhen = entry.data['never when']
+const instead = entry.data.instead ?? []
+// a name that is a page: a part by its name, any doc by its front-matter name
+const pageOf = new Map<string, string>([
+  ...entries.flatMap((e) => (e.data.name === undefined ? [] : [[e.data.name, e.id] as const])),
+  ...parts.map((p) => [p.name, stemOf(p.doc)] as const),
+])
+const toc = headings.map((h) => ({ id: h.slug, label: h.text, level: h.depth }))
+const href = (stem: string) => `/docs/parts/${stem}`
+// the area's components, and the current part too when it is a hook, a helper or a constant
+const listed = (area === undefined ? [] : [...area.components, ...area.others]).filter(
+  (p) => isComponent(p.name) || stemOf(p.doc) === entry.id,
+)
+const sidebar = [
+  area === undefined
+    ? { title: PART_LABELS.guides, links: [{ href: '/docs/parts', label: PART_LABELS.title }] }
+    : {
+        title: area.title,
+        links: listed.map((p) => ({ href: href(stemOf(p.doc)), label: p.name, current: stemOf(p.doc) === entry.id })),
+      },
+]
+const components = siteMdxComponents({ copyLabel: LABELS.copy, copiedLabel: LABELS.copied })
+---
+
+<Layout
+  title={`${name} | Basalt UI`}
+  description={useWhen ?? PART_LABELS.indexDescription}
+  breadcrumbs={[
+    { label: LABELS.home, href: '/' },
+    { label: LABELS.docs, href: '/docs/' },
+    { label: PART_LABELS.title, href: '/docs/parts' },
+    { label: name },
+  ]}
+>
+  <SiteArticle title={name} description={useWhen} toc={toc} tocLabel={LABELS.toc} navLabel={PART_LABELS.title}>
+    <SiteNav slot="nav" groups={sidebar} />
+    {(part?.import != null || useWhen !== undefined || neverWhen !== undefined || instead.length > 0) && (
+      <dl class="not-prose flex flex-col gap-3 text-sm">
+        {part?.import != null && (
+          <div class="flex flex-col gap-1">
+            <dt class="font-medium text-muted-foreground">{PART_LABELS.import}</dt>
+            <dd><code class="font-mono">{`import { ${part.name} } from '${part.import}'`}</code></dd>
+          </div>
+        )}
+        {useWhen !== undefined && (
+          <div class="flex flex-col gap-1">
+            <dt class="font-medium text-muted-foreground">{PART_LABELS.useWhen}</dt>
+            <dd>{useWhen}</dd>
+          </div>
+        )}
+        {neverWhen !== undefined && (
+          <div class="flex flex-col gap-1">
+            <dt class="font-medium text-muted-foreground">{PART_LABELS.neverWhen}</dt>
+            <dd>{neverWhen}</dd>
+          </div>
+        )}
+        {instead.length > 0 && (
+          <div class="flex flex-col gap-1">
+            <dt class="font-medium text-muted-foreground">{PART_LABELS.instead}</dt>
+            <dd class="flex flex-wrap gap-x-3 gap-y-1">
+              {instead.map((other) => {
+                const stem = pageOf.get(other)
+                return stem === undefined ? <span>{other}</span> : <a href={href(stem)} class="underline underline-offset-4">{other}</a>
+              })}
+            </dd>
+          </div>
+        )}
+      </dl>
+    )}
+    <Content components={components} />
+  </SiteArticle>
+</Layout>

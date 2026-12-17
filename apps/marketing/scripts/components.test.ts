@@ -32,7 +32,13 @@ test("every area, demo and doc link names something that exists", () => {
       });
     expect(repoFile(area.docs.href)).toBe(true);
   }
-  for (const part of parts) expect(repoFile(docHref(part.doc))).toBe(true);
+});
+
+test.skipIf(unbuilt)("every part's doc has a built page", () => {
+  const missing = parts.filter(
+    (part) => !existsSync(join(APP, "dist", docHref(part.doc), "index.html")),
+  );
+  expect(missing.map((part) => part.name)).toEqual([]);
 });
 
 test.skipIf(unbuilt)("every chip links to its area's demo or guide, with no line of text", () => {

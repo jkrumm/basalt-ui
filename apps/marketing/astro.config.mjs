@@ -4,6 +4,7 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import { basaltAstro, basaltSearch, basaltShiki } from "basalt-ui/astro";
 import { defineConfig } from "astro/config";
+import { unified } from "@astrojs/markdown-remark";
 
 /** The day each article last changed (`updated`, else `date`), by slug: the lastmod of its sitemap entry. */
 function articleDays() {
@@ -32,6 +33,27 @@ function withLastmod(days) {
   };
 }
 
+/**
+ * Serves the package's part docs as pages: drops the first depth-1 heading (the page prints the title itself) and
+ * points a link to a sibling doc (`stat-card.md#slots`) at its page. Acts on those files only.
+ */
+function remarkPartDocs() {
+  const sibling = /^([a-z0-9-]+)\.md(#.*)?$/;
+  return (tree, file) => {
+    if (!file.path?.includes("/packages/basalt-ui/docs/")) return;
+    const first = tree.children.findIndex((node) => node.type === "heading" && node.depth === 1);
+    if (first !== -1) tree.children.splice(first, 1);
+    const walk = (node) => {
+      if (node.type === "link" || node.type === "definition") {
+        const match = sibling.exec(node.url);
+        if (match) node.url = `/docs/parts/${match[1]}${match[2] ?? ""}`;
+      }
+      for (const child of node.children ?? []) walk(child);
+    };
+    walk(tree);
+  };
+}
+
 export default defineConfig({
   site: "https://basalt-ui.com",
   server: { port: 7711, host: false },
@@ -39,7 +61,7 @@ export default defineConfig({
   // client JavaScript (site-budgets.json).
   prefetch: false,
   // Every fence of an MDX page: highlighted at build time, drawn by SiteCodeBlock (siteMdxComponents).
-  markdown: { shikiConfig: basaltShiki },
+  markdown: { shikiConfig: basaltShiki, processor: unified({ remarkPlugins: [remarkPartDocs] }) },
   integrations: [
     react(),
     // Tailwind 4, basalt-ui/static.css, the three faces (Astro Fonts API), the head scripts and a
