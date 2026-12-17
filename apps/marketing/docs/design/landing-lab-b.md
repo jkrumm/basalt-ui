@@ -1,6 +1,6 @@
-# Landing record: `/` (variant B, the guards)
+# Landing record: `/lab/r2` (variant B, the guards)
 
-Variant B was built at `/lab/b`. The jury of 2026-12-11 (`docs/landing/round-1.md`) picked it: it is the live home page now, and `/lab/b` is gone.
+Variant B was built at `/lab/b`. The jury of 2026-12-11 (`docs/landing/round-1.md`) picked it and it was the home page until 2026-12-16, when the design session's page became `/`; it now lives at `/lab/r2`.
 
 The page's record by the `basalt-landing` skill. The brief and the thesis come from `docs/landing/brief-basalt-ui.md` (variant B);
 the plan row is `land-site-b`. Words live in `src/components/landing-b/words.ts`, figures and transcripts in

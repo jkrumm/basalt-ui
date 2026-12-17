@@ -226,7 +226,7 @@ function OneHeight(): ReactElement {
 }
 
 /**
- * The parts wall of /lab/hand: one look across every part. The density switch sets data-density on the wall, so
+ * The parts wall of /: one look across every part. The density switch sets data-density on the wall, so
  * every part on it takes the new control and row height at once; the first tile lines six controls up on one height.
  */
 export function PartsWall(): ReactElement {

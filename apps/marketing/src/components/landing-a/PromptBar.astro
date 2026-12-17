@@ -11,9 +11,10 @@ interface Props {
   copy: string
   copied: string
   event?: string
+  section?: string
 }
 
-const { prompt, label, copy, copied, event } = Astro.props
+const { prompt, label, copy, copied, event, section } = Astro.props
 ---
 
 <figure data-basalt-code="" class="flex w-full flex-col gap-2 rounded-card border border-border bg-card p-2 text-start @narrow:flex-row @narrow:items-center">
@@ -27,6 +28,7 @@ const { prompt, label, copy, copied, event } = Astro.props
     data-basalt-copy=""
     data-copied-label={copied}
     data-umami-event={event}
+    data-umami-event-section={section}
     class="focus-ring inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-ctrl bg-brand-fill px-4 text-sm font-medium text-on-brand hover:bg-brand-fill/90"
   >
     <span class="in-data-copied:hidden">{copy}</span>

@@ -220,8 +220,7 @@ export function HeroApp(): ReactElement {
             figure={{ value: eur(now), period: `last ${SPAN[span]} months, this one so far` }}
             height="fill"
             chart={() => (
-              // oxlint-disable-next-line shadcn/no-unknown-classes -- design session 2026-12-15, lab route: a chart draw-in has no shipped motion utility
-              <div className="hand-draw h-full">
+              <div className="chart-draw h-full">
                 <Lines
                   label="Monthly revenue by plan"
                   data={months}

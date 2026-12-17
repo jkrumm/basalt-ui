@@ -1,5 +1,5 @@
 /*
- * /lab/hand, the design session's landing page (2026-12-15). Inlined by that page only (?raw), so no other page
+ * /, the design session's landing page (built 2026-12-15 as /lab/hand). Inlined by that page only (?raw), so no other page
  * pays for it. Colour is a palette token or a color-mix of two; space is the basalt step; motion is the basalt scale.
  * Every animation sits inside prefers-reduced-motion: no-preference and an @supports, and the finished state is the
  * resting style: a still page is the whole page.
@@ -255,12 +255,6 @@
   }
 }
 
-@keyframes hand-draw {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .hand-hero-text > * {
     animation: hand-rise var(--basalt-dur-slow) var(--basalt-ease-enter) both;
@@ -269,9 +263,5 @@
   .hand-shot {
     animation: hand-window calc(var(--basalt-dur-slow) * 2) var(--basalt-ease-enter)
       var(--basalt-dur-base) both;
-  }
-  .hand-draw {
-    animation: hand-draw calc(var(--basalt-dur-slow) * 3) var(--basalt-ease)
-      calc(var(--basalt-dur-slow) * 2) both;
   }
 }
