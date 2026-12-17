@@ -73,6 +73,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `Fact` (`basalt-ui/cards`): a card footer states a fact beside its figure: a source, a time, an id
 - `FlowCanvas` (`basalt-ui/cards`): a workflow or a pipeline is a few stages of configured steps with connectors between them (a builder), edited in place, with a workflow-level panel
 - `FlowChecklist` (`basalt-ui/cards`): a `FlowCanvas` carries issues and its `PageAside` lists what to fix before the flow runs
+- `FocusReadout` (`basalt-ui/cards`): a chart or hand-drawn marks bind useChartFocus and the page prints the focused datum in a box that must not move
 - `FootFacts` (`basalt-ui/cards`): a card's `footer` prop takes one or two facts
 - `KanbanCard` (`basalt-ui/cards`): a board column lists work items that move between states
 - `MailList` (`basalt-ui/cards`): a list of conversations or notifications read newest first, opened into a reader beside it (a mailbox, an inbox, a support queue)

@@ -1,0 +1,5 @@
+{
+  "by": 2,
+  "consumer": "an app that ships the zh-hans pack prints the action line of `FocusReadout` (`cards.doAction`) in Simplified Chinese (Issue 7888)",
+  "repo": "a consumer app"
+}

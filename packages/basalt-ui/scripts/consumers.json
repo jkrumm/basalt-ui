@@ -160,6 +160,7 @@
   "StatCell": "linewatch:web/src/components/status-bar.tsx",
   "StatGroup": "argo:apps/dashboard/src/features/warden/stat-strip.tsx",
   "StepRail": "software-factory:apps/console/src/components/kit/step-rail.tsx",
+  "FocusReadout": "a consumer app: the focus readouts it hand-builds under seven charts and diagrams (Issue 7888)",
   "tableCodec": "linewatch:web/src/components/outage-table.tsx",
   "TablePager": "linewatch:web/src/components/outage-table.tsx",
   "TableToolbar": "linewatch:web/src/components/outage-table.tsx",

@@ -10,6 +10,7 @@
   "EventList",
   "FlowCanvas",
   "FlowChecklist",
+  "FocusReadout",
   "KanbanCard",
   "MailList",
   "MailThread",

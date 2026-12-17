@@ -118,6 +118,7 @@ export const es: BasaltMessages = {
   // cards
   'cards.status': 'Estado',
   'cards.openNamed': (_f, name) => `Abrir ${name}`,
+  'cards.doAction': (_f, action) => `Acción: ${action}`,
 
   // lists
   'lists.noItems': 'Aún no hay nada que comparar',

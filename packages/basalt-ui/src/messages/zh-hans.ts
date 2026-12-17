@@ -117,6 +117,7 @@ export const zhHans: BasaltMessages = {
   // cards
   'cards.status': '状态',
   'cards.openNamed': (_f, name) => `打开“${name}”`,
+  'cards.doAction': (_f, action) => `行动：${action}`,
 
   // lists
   'lists.noItems': '暂无可比较的项目',

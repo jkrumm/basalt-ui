@@ -118,6 +118,7 @@ export const ptBR: BasaltMessages = {
   // cards
   'cards.status': 'Status',
   'cards.openNamed': (_f, name) => `Abrir ${name}`,
+  'cards.doAction': (_f, action) => `Ação: ${action}`,
 
   // lists
   'lists.noItems': 'Ainda não há nada para comparar',
