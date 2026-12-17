@@ -22,12 +22,12 @@ export function ChatComposer({ status, stop, send, docs }: Props) {
       mentions={{ source: docs }}
       files={{ accept: 'image/*,.pdf', maxSize: 10_000_000 }}
       model={{
-        // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+        // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
         'aria-label': 'Model',
         options: [
-          // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+          // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
           { value: 'fast', label: 'Fast' },
-          // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+          // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
           { value: 'deep', label: 'Deep' },
         ],
         defaultValue: 'fast',

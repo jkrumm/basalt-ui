@@ -11,7 +11,7 @@ const as = field.enum(['chain', 'nested', 'table'], 'chain')
 const plan = defineControls({
   id: 'plan',
   scope: 'page',
-  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
   fields: { as: as.labels({ chain: 'Chain', nested: 'Nested', table: 'Table' }) },
 })
 export function Plan({ tasks }: { tasks: readonly Task[] }) {
@@ -19,9 +19,9 @@ export function Plan({ tasks }: { tasks: readonly Task[] }) {
   const focus = useChartFocus(tasks, { announce: (t) => t.title })
   const table = useDataTable({
     id: 'plan-tasks',
-    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
     label: 'Tasks',
-    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
     columns: [col<Task>().entity('title', { header: 'Task', sub: (t) => t.id, subMono: true })],
     data: tasks,
     getRowId: (t) => t.id,
@@ -30,9 +30,9 @@ export function Plan({ tasks }: { tasks: readonly Task[] }) {
   })
   return (
     <Page area="plan">
-      {/* oxlint-disable-next-line react/jsx-no-literals, basalt/label-literal -- recipe code the package docs print; it binds no catalogue */}
+      {/* oxlint-disable-next-line react/jsx-no-literals, basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap */}
       <PageBar title="Plan" tabs={{ state: plan.field.as, label: 'Plan view' }} />
-      {/* oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue */}
+      {/* oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap */}
       <Section title={view === 'chain' ? 'What blocks what' : 'Tasks'}>
         {view === 'chain' ? (
           <ChainView

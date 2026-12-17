@@ -47,7 +47,7 @@ export const HEAD = {
 } as const;
 
 export const HERO = {
-  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
   title: "Everything around your data is already built.",
   description:
     "Shell, tables, charts and AI chat for React, bound to TanStack, with lint that keeps your coding agent on them.",
@@ -91,7 +91,7 @@ export const FACTS: readonly SiteFact[] = [
 ];
 
 export const TOUR = {
-  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
   title: "Open the page you were about to build",
   description:
     "Each tab is a whole page of the demo company, captured from the build in light and dark. None was drawn for this site.",
@@ -106,7 +106,7 @@ export const TOUR = {
 } as const;
 
 export const TABLE = {
-  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
   title: "Your rows become a table, a board or a gallery",
   text: "One DataTable over TanStack Table: sorting, search, status filters and saved views come with it. This one is live; switch its layout or draw it at phone width.",
   points: [
@@ -117,7 +117,7 @@ export const TABLE = {
 } as const;
 
 export const LINKED = {
-  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
   title: "Point at a bar and its row lights up",
   text: "Charts and lists share one focus, so a pointer, an arrow key or a tap marks the same item everywhere. Try it on either side.",
   points: [
@@ -128,7 +128,7 @@ export const LINKED = {
 } as const;
 
 export const PHONE = {
-  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
   title: "On a phone the same pages become lists",
   text: "No second app to build. The shell trades its rail for a tab bar, a table row becomes a card, and a mail list keeps its threads one tap away.",
   points: [
@@ -141,7 +141,7 @@ export const PHONE = {
 } as const;
 
 export const GUARDS = {
-  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
   title: "The next page your agent writes stays on the system",
   text: "The edit hook lints every file an agent writes and hands each finding back with its fix. Here is one agent's first try, and the same page after it read the findings.",
   points: [
@@ -156,7 +156,7 @@ export const GUARDS = {
 } as const;
 
 export const START = {
-  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
   title: "One paste sets up the app and its agent",
   text: "Your agent installs basalt-ui, runs init, then fixes whatever doctor reports until every check passes. Then it builds the first page with the rules already loaded.",
   points: [
@@ -168,7 +168,7 @@ export const START = {
 } as const;
 
 export const QUESTIONS = {
-  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
   title: "What you will ask before you adopt it",
   description:
     "Where it is the wrong pick: free-form marketing design, a live grid of a million rows, and a team that wants to own every component's source from day one.",

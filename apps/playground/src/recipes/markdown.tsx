@@ -17,7 +17,7 @@ const reply = [
 export function MarkdownRegion() {
   return (
     <ArticleLayout
-      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
       meta={{ title: 'Markdown and code', description: 'One renderer.', readingTime: 3 }}
       readingProgress
     >

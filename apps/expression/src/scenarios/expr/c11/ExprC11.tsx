@@ -119,7 +119,7 @@ export function ExprC11Scenario({ shotState, fixture }: ScenarioProps) {
                   : '–'}
               </span>
             </div>
-            {/* oxlint-disable-next-line basalt/control-home -- the cut-off is one page-local scalar; FormField, FilterSet and ControlHome all need a field handle and a form or filter store this single slider has no use for */}
+            {/* oxlint-disable-next-line basalt/control-home -- the cut-off is one page-local scalar; FormField, FilterSet and ControlHome all need a field handle and a form or filter store this single slider has no use for; no basalt-ui gap */}
             <Slider
               aria-labelledby={labelId}
               min={0}

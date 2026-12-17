@@ -1,31 +1,31 @@
 # Every waived rule and every seam use in this app, one line each.
 # Written by `basalt-ui lint --stats`: commit it, never edit it by hand.
 seam frame-body src/islands/hand/HeroApp.tsx
-waiver basalt/site-copy src/components/landing-a/words.ts -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-a/words.ts -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-a/words.ts -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-a/words.ts -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-a/words.ts -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-a/words.ts -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-a/words.ts -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-a/words.ts -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
-waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
+waiver basalt/site-copy src/components/landing-a/words.ts -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-a/words.ts -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-a/words.ts -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-a/words.ts -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-a/words.ts -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-a/words.ts -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-a/words.ts -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-a/words.ts -- archived lab variant (/lab/a), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-b/words.ts -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them; no basalt-ui gap
+waiver basalt/site-copy src/components/landing-c/words.ts -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them; no basalt-ui gap

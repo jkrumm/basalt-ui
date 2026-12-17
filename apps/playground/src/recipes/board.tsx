@@ -6,23 +6,23 @@ export type Item = { id: string; title: string; age: string }
 export type Cards = Record<Col, Item[]>
 
 export const COLUMNS = [
-  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
   { id: 'todo', label: 'To do', tone: 'neutral' },
-  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
   { id: 'doing', label: 'Doing', tone: 'info' },
-  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
   { id: 'done', label: 'Done', tone: 'good' },
 ] as const satisfies BoardProps<Col, Item>['columns']
 
 export type Quadrant = 'now' | 'plan' | 'hand' | 'drop'
 export const QUADRANTS = [
-  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
   { id: 'now', label: 'Do now' },
-  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
   { id: 'plan', label: 'Plan' },
-  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
   { id: 'hand', label: 'Hand off' },
-  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
   { id: 'drop', label: 'Let go' },
 ] as const satisfies BoardProps<Quadrant, Item>['columns']
 

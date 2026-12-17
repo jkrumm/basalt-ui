@@ -176,15 +176,15 @@ export const ENVIRONMENTS = [
 ] as const
 
 export const TEAMS = [
-  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
   { value: 'platform', label: 'Platform' },
-  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
   { value: 'payments', label: 'Payments' },
-  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
   { value: 'search', label: 'Search' },
-  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
   { value: 'growth', label: 'Growth' },
-  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
   { value: 'data', label: 'Data' },
 ] as const
 
@@ -233,13 +233,13 @@ export const LABELS: readonly string[] = [
 ]
 
 export const SIZES = [
-  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
   { value: 's', label: 'S' },
-  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
   { value: 'm', label: 'M' },
-  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
   { value: 'l', label: 'L' },
-  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
   { value: 'xl', label: 'XL' },
 ] as const
 

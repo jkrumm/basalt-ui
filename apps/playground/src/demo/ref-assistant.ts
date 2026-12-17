@@ -138,7 +138,7 @@ export const MODELS: ListItems<string> = [
     options: [
       {
         value: 'swift-2',
-        // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+        // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
         label: 'Swift 2',
         get description() {
           return t`Quick answers, short context`
@@ -147,7 +147,7 @@ export const MODELS: ListItems<string> = [
       },
       {
         value: 'swift-2-mini',
-        // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+        // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
         label: 'Swift 2 mini',
         get description() {
           return t`Cheapest, for lookups`
@@ -163,7 +163,7 @@ export const MODELS: ListItems<string> = [
     options: [
       {
         value: 'atlas-4',
-        // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+        // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
         label: 'Atlas 4',
         get description() {
           return t`Plans and multi-step work`
@@ -172,7 +172,7 @@ export const MODELS: ListItems<string> = [
       },
       {
         value: 'atlas-4-long',
-        // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+        // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
         label: 'Atlas 4 Long',
         get description() {
           return t`Whole order histories`
@@ -188,7 +188,7 @@ export const MODELS: ListItems<string> = [
     options: [
       {
         value: 'ollie-8b',
-        // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+        // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
         label: 'Ollie 8B',
         get description() {
           return t`Runs on the plant server`

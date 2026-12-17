@@ -244,7 +244,7 @@ export function ExprC13Scenario({ shotState, fixture }: ScenarioProps) {
                     id={rowId(i)}
                     className="flex items-baseline justify-between gap-3 px-3 py-1.5 text-sm data-focused:bg-selected"
                   >
-                    {/* oxlint-disable-next-line basalt/tw-off-law -- no kit part takes a day label in the accent tone; it marks the spike days the bars mark */}
+                    {/* oxlint-disable-next-line basalt/tw-off-law -- no kit part takes a day label in the accent tone; it marks the spike days the bars mark; no basalt-ui gap */}
                     <span className={isSpike(d, base) ? 'font-mono text-brand' : 'font-mono'}>
                       {dayText(d)}
                     </span>

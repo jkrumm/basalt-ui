@@ -30,9 +30,9 @@ export const timerMode$ = externalField(timerMode, {
   kind: 'enum',
   fallback: 'rest',
   options: [
-    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
     { value: 'rest', label: 'Rest timer' },
-    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
     { value: 'interval', label: 'Interval timer' },
   ],
 })

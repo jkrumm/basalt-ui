@@ -69,7 +69,7 @@ export function LeadsTrend(props: { months: readonly LeadMonth[]; colors: Colors
   const slope =
     trend === null
       ? null
-      : // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+      : // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
         { label: 'Linear trend', value: `+${Math.round(trend.perMonth)} a month` }
   return (
     <ChartCard
@@ -79,7 +79,7 @@ export function LeadsTrend(props: { months: readonly LeadMonth[]; colors: Colors
       subtitle="per month, against last year"
       figure={{
         value: total,
-        // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+        // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
         delta: { value: `+${growth}%`, polarity: 'up-good', label: 'vs 2025' },
       }}
       footer={[slope]}

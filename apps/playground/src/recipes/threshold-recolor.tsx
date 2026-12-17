@@ -55,18 +55,18 @@ export function BelowAlert(props: {
     <ChartCard
       // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       title="Floor against the alert"
-      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
       subtitle={`days under ${f.number(alert, { digits: 2 })} ETH in red`}
       figure={{ value: below, unit: 'days below' }}
       chart={(box) => (
         <CartesianChart
-          // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+          // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
           label={`Floor price, drawn in red on the days it is under the ${alert} alert`}
           data={crossings(prices, alert)}
           x={{ value: (p) => p.at }}
           y={{ domain: ([lo, hi]) => [lo - (hi - lo) / 10, hi + (hi - lo) / 10] }}
           refLines={[
-            // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+            // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
             { value: alert, color: colors.rule, dashed: true, label: 'Alert', onAxis: true },
           ]}
           series={splitAt(alert, colors.measure, colors.breach)}

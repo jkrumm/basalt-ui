@@ -11,7 +11,7 @@ import { type Tag, tagsApi, tagsKey, tagsQuery } from '../queries/tags'
 const writes = <V,>(apply: (prev: Tag[], value: V) => Tag[]) =>
   optimistic<V, Tag[]>({ key: tagsKey, targets: [{ queryKey: tagsKey, apply }] })
 
-// oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+// oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 const deleted = (revert: () => void) => notify('success', { message: 'Deleted', undo: { revert } })
 
 export function Tags() {

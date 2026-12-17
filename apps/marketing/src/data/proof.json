@@ -235,6 +235,7 @@
     "color-literal",
     "motion-literal",
     "waiver-needs-reason",
+    "waiver-needs-mark",
     "data-primitive",
     "router-search",
     "control-home",

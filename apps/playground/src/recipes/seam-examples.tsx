@@ -33,10 +33,10 @@ export function PipelinePace() {
           // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
           label="Seconds behind the best run for each of five pipeline stages"
           x={{ value: (s) => s.at, format: (at) => STAGES[Number(at) - 1]?.name ?? '' }}
-          // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+          // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
           y={{ title: 'Seconds behind best' }}
           series={[
-            // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+            // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
             { mark: 'dot', key: 'behind', label: 'Behind best', color: PACE, y: (s) => s.behind },
           ]}
           focus={focus}
