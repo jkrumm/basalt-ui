@@ -468,6 +468,8 @@ export const zhHans: BasaltMessages = {
   'charts.windowEnd': '范围终点',
   'charts.windowOf': (_f, name) => `${name}：范围`,
   'charts.value': '数值',
+  'charts.flowOf': (_f, from, to) => `${from}至${to}`,
+  'charts.shareOfSource': '占来源的比例',
   'charts.seriesSummary': (_f, name, lo, hi, last) =>
     `${name}：最小值 ${lo}，最大值 ${hi}，最新值 ${last}`,
   'charts.seriesCategories': (_f, name, list) => `${name}：${list}`,

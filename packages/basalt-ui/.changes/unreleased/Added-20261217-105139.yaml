@@ -1,0 +1,5 @@
+kind: Added
+body: '`Sankey` chart kind: flows between stages, a colour per node, focus along a path, tooltip rows and arrow-key reach.'
+time: 2026-12-17T10:51:39.069557+01:00
+custom:
+    Issues: "7889"

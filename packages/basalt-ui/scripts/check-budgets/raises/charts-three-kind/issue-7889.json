@@ -1,0 +1,5 @@
+{
+  "by": 30,
+  "consumer": "a consumer app's Sankey (Issue 7889): the charts message pack gains two keys, the flow header and the share of its source, which every chart kind's default messages carry; 23 B over locally, plus slack for the CI measure",
+  "repo": "a consumer app"
+}

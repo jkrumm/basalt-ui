@@ -495,6 +495,8 @@ export const fr: BasaltMessages = {
   'charts.windowEnd': 'Fin de la plage',
   'charts.windowOf': (_f, name) => `${name}\u00a0: plage`,
   'charts.value': 'Valeur',
+  'charts.flowOf': (_f, from, to) => `${from} vers ${to}`,
+  'charts.shareOfSource': 'Part de la source',
   'charts.seriesSummary': (_f, name, lo, hi, last) =>
     `${name}\u00a0: minimum ${lo}, maximum ${hi}, dernière valeur ${last}`,
   'charts.seriesCategories': (_f, name, list) => `${name}\u00a0: ${list}`,
