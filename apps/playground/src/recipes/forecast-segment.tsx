@@ -58,7 +58,7 @@ export function GridPrice(props: {
     value: mean,
     color: colors.rule,
     dashed: true,
-    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
     label: 'avg',
     labelAt: 'start-above',
   } as const
@@ -72,7 +72,7 @@ export function GridPrice(props: {
         value: latest === undefined ? null : f.number(latest, { digits: 2 }),
         unit: '€/kWh',
       }}
-      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
       footer={[{ label: 'Average', value: `${f.number(mean, { digits: 2 })} €/kWh` }]}
       chart={(box) => (
         <CartesianChart

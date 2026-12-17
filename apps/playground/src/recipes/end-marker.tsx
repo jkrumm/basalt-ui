@@ -61,7 +61,7 @@ export function ChargePlan({
       // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       subtitle="tonight, plan over price"
       figure={{ value: steps[0]?.level ?? null, unit: '%' }}
-      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
       footer={[{ label: 'Ready', value: '07:00', mono: true }]}
       chart={(box) => (
         <CartesianChart

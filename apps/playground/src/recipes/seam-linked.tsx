@@ -24,7 +24,7 @@ export function SeamLinked({ samples }: { samples: readonly Sample[] }) {
         // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
         label="Daily samples, one value per day"
         x={{ value: (s) => s.day }}
-        // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+        // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
         series={[{ mark: 'dot', key: 'value', label: 'Value', color, y: (s) => s.value }]}
         focus={focus}
       />

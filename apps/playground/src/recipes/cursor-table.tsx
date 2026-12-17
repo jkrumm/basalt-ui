@@ -24,7 +24,7 @@ export function Issues() {
   const query = useInfiniteQuery(issuesQuery({ q, state }))
   const t = useDataTable({
     id: 'issues',
-    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
     label: 'Issues',
     columns,
     data: query.data?.pages.flatMap((page) => page.items),

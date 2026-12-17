@@ -8,9 +8,9 @@ import { deployFilters, deploysQuery } from '../queries/deploys'
 
 const tabs = frameTabs(spec(deployFilters.field.state, 'State'))
 const strip = [
-  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
   { label: 'Failed', value: 1 },
-  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+  // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
   { label: 'Running', value: 1 },
 ] as const
 
@@ -23,14 +23,14 @@ export function DeployPanel() {
     <DataPanel
       // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       title="Deploys"
-      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
       subtitle={['production', 'last 24 h']}
-      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
       actions={[{ id: 'export', label: 'Export', run: () => undefined }]}
       phase={query}
       tabs={tabs}
       strip={strip}
-      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+      // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
       footer={{ line: ['All lanes'], end: { label: 'Updated', value: '14:20' } }}
       bodySize={{ rows: 4 }}
       body={() => <p>{count}</p>}
@@ -47,7 +47,7 @@ export function QueuePanel() {
       <CardBand title="Queue" subtitle="3 lanes" />
       <CardPhase phase={query} height={200}>
         <Inset>
-          {/* oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue */}
+          {/* oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap */}
           <CardFigure figure={{ label: 'Waiting', value: 12 }} />
           <CardTabs tabs={tabs} />
           <CardStrip stats={strip} />

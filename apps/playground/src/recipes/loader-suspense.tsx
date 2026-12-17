@@ -33,7 +33,7 @@ function RunCard({ id }: { id: string }) {
         <MiniBars
           height={box.height}
           points={data.splits}
-          // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+          // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
           sentence={`${data.title}: ${data.splits.length} split times`}
         />
       )}

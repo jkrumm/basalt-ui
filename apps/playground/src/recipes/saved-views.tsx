@@ -19,7 +19,7 @@ export function Runs({ data }: { data: readonly Run[] }) {
   const [applied, setApplied] = useControl(runs.field.view)
   const t = useDataTable({
     id: 'runs',
-    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
     label: 'Runs',
     columns,
     data,

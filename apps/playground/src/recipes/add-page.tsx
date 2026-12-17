@@ -14,7 +14,7 @@ function RunsPage() {
       <PageBar
         // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
         title="Runs"
-        // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+        // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
         actions={[{ id: 'print', label: 'Print', primary: true, onClick: () => window.print() }]}
       />
       {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}

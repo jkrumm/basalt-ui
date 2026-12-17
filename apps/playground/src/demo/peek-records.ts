@@ -11,7 +11,7 @@ export type PeekRecord = {
 export const PEEK_RECORDS: readonly PeekRecord[] = [
   {
     id: '12',
-    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
     title: 'Deploy checkout',
     state: 'Running',
     owner: 'Ada',
@@ -19,7 +19,7 @@ export const PEEK_RECORDS: readonly PeekRecord[] = [
   },
   {
     id: '13',
-    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
     title: 'Rotate API keys',
     state: 'Queued',
     owner: 'Grace',
@@ -27,7 +27,7 @@ export const PEEK_RECORDS: readonly PeekRecord[] = [
   },
   {
     id: '14',
-    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
     title: 'Migrate billing',
     state: 'Done',
     owner: 'Linus',
@@ -35,7 +35,7 @@ export const PEEK_RECORDS: readonly PeekRecord[] = [
   },
   {
     id: '15',
-    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue
+    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
     title: 'Warm the cache',
     state: 'Failed',
     owner: 'Ada',

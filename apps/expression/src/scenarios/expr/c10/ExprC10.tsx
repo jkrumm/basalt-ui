@@ -67,7 +67,7 @@ export function ExprC10Scenario({ shotState, fixture }: ScenarioProps) {
         <ScrollArea aria-label="Resources by hop" className="max-h-full">
           <ol className="m-0 flex list-none flex-col p-0">
             {rows.map((r, i) => (
-              // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle c10, kept as its builder left it: its rows predate RowList
+              // oxlint-disable-next-line basalt/primitive-bypass -- trial evidence of expression cycle c10, kept as its builder left it: its rows predate RowList; no basalt-ui gap
               <li
                 key={r.id}
                 {...focus.item(i)}
@@ -119,7 +119,7 @@ export function ExprC10Scenario({ shotState, fixture }: ScenarioProps) {
         shotState === 'empty'
           ? {
               cause: 'Nothing to draw yet.',
-              // oxlint-disable-next-line basalt/inert-control -- the scenario has no scan to run
+              // oxlint-disable-next-line basalt/inert-control -- the scenario has no scan to run; no basalt-ui gap
               action: { label: 'Run inventory scan', onClick: retry },
             }
           : null

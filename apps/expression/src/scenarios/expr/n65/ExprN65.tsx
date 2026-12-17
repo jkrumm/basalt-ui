@@ -130,7 +130,7 @@ export function ExprN65Scenario({ shotState, fixture }: ScenarioProps) {
                 ? null
                 : {
                     cause: 'Nothing reported yet.',
-                    // oxlint-disable-next-line basalt/inert-control -- the scenario has no ledger to refetch
+                    // oxlint-disable-next-line basalt/inert-control -- the scenario has no ledger to refetch; no basalt-ui gap
                     action: { label: 'Reload', onClick: reload },
                   }
             }
@@ -151,7 +151,7 @@ export function ExprN65Scenario({ shotState, fixture }: ScenarioProps) {
                 ? null
                 : {
                     cause: 'No share until an outcome exists.',
-                    // oxlint-disable-next-line basalt/inert-control -- the scenario has no ledger to refetch
+                    // oxlint-disable-next-line basalt/inert-control -- the scenario has no ledger to refetch; no basalt-ui gap
                     action: { label: 'Reload', onClick: reload },
                   }
             }

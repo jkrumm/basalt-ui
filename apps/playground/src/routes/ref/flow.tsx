@@ -208,7 +208,7 @@ function FlowRoute(): ReactElement {
             icon: PanelRight,
             onClick: () => setOpen(!open),
           },
-          // oxlint-disable-next-line basalt/inert-control -- reference page with no run to start
+          // oxlint-disable-next-line basalt/inert-control -- reference page with no run to start; no basalt-ui gap
           { id: 'run', label: t`Run now`, icon: Play, primary: true, onClick: () => undefined },
         ]}
       />

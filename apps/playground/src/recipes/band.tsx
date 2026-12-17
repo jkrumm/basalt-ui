@@ -62,7 +62,7 @@ export function FloorSpread(props: {
   const f = useFormat()
   const last = days.at(-1)
   const spread =
-    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
     last === undefined ? null : { label: 'Spread', value: eth(f, last.floor - last.bid) }
   return (
     <ChartCard

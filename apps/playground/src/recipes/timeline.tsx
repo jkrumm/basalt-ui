@@ -3,7 +3,7 @@ export type Bar = { id: string; row: string; label: string; from: number; to: nu
 export const LEGEND = [
   {
     key: 'deploy',
-    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue
+    // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
     label: 'Deploy window',
     color: { light: 'var(--basalt-info)', dark: 'var(--basalt-info)' },
   },
