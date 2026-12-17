@@ -26,6 +26,18 @@ export const collections = {
       order: z.number(),
     }),
   }),
+  // The package's own doc of every part (packages/basalt-ui/docs/<stem>.md): the part reference at /docs/parts/<stem>.
+  // The pattern is not recursive, so the recipes are no entries. The id is the file stem.
+  parts: defineCollection({
+    loader: glob({ pattern: "*.md", base: "../../packages/basalt-ui/docs" }),
+    schema: z.looseObject({
+      name: z.string().optional(),
+      subpath: z.string().optional(),
+      "use when": z.string().optional(),
+      "never when": z.string().optional(),
+      instead: z.array(z.string()).optional(),
+    }),
+  }),
   // One MDX file per article (src/articles/<slug>.mdx). `featured` puts it first on /articles; `updated` is the
   // lastmod of its sitemap entry and the feed's newest date; `cover` is the id of a picture in src/data/proof.json,
   // shown on the card (the share image stays the generated og card).
