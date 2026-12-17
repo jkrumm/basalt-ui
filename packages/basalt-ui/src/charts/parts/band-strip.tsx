@@ -671,7 +671,7 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
   ) : null
 
   return (
-    <div ref={ref} data-basalt-chart="" style={rootStyle}>
+    <div ref={ref} data-basalt-chart="" data-chart-id={chartId} style={rootStyle}>
       {resolved === null ? (
         <ChartEngine
           definition={definition}
