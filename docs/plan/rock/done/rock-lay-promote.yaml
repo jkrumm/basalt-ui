@@ -8,6 +8,8 @@ prio: 10
 after:
   - fold-site-home
   - fold-fpp-bento
+issue: 7834
+outcome: done
 facts:
   why: |-
     rock-lay-lint and rock-lay-eyebrow-c ship basalt/site-copy and basalt/no-eyebrow in grace (warn), and the edit hook (.basalt/hook.mjs) ignores warnings, so an agent can still write a slogan heading or an eyebrow label. Both landing pages are now the promoted lab pages: basalt-ui.com's `/` (fold-site-home) and the Free Planning Poker beta's `/` with the owner's notes of 2026-12-16 (fold-fpp-home, fold-fpp-stage, fold-fpp-bento), which replaced rock-site-landing and rock-fpp-landing-b on 2026-12-16.
