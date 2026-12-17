@@ -533,7 +533,7 @@
     [data-slot='table-root'][data-below='480'][data-phone='cards'] [data-slot='table-row'] {
       display: grid;
       grid-template-columns:
-        auto minmax(0, max-content) 1fr
+        auto minmax(0, max-content) minmax(0, 1fr)
         fit-content(calc(var(--basalt-space) * 44)) auto;
       align-items: center;
       padding: calc(var(--basalt-space) * 3)
@@ -612,6 +612,15 @@
       [data-slot='table-row']:not([data-group]):has([data-phone-meta='3'])
       [data-slot='table-cell']:is([data-phone-value], [data-kind='actions'], [data-kind='tick']) {
       grid-row: 1 / span 3;
+    }
+    /* only a second value with a change claims its width: a mark's minimum does not squeeze a status word (Issue 7815) */
+    [data-slot='table-root'][data-below='480'][data-phone='cards']
+      [data-slot='table-row']:not([data-group]):has(
+        [data-phone-meta='2'] [data-slot='table-cell-stack-change']
+      ) {
+      grid-template-columns:
+        auto minmax(0, max-content) 1fr
+        fit-content(calc(var(--basalt-space) * 44)) auto;
     }
     /* a second value that carries a change keeps it whole beside a first that gives way; when both carry one
        there is no room for the pair on a line, so the second takes a line of its own (Issue 7635) */
@@ -1068,7 +1077,7 @@
     [data-slot='table-root'][data-below='800'][data-phone='cards'] [data-slot='table-row'] {
       display: grid;
       grid-template-columns:
-        auto minmax(0, max-content) 1fr
+        auto minmax(0, max-content) minmax(0, 1fr)
         fit-content(calc(var(--basalt-space) * 44)) auto;
       align-items: center;
       padding: calc(var(--basalt-space) * 3)
@@ -1147,6 +1156,15 @@
       [data-slot='table-row']:not([data-group]):has([data-phone-meta='3'])
       [data-slot='table-cell']:is([data-phone-value], [data-kind='actions'], [data-kind='tick']) {
       grid-row: 1 / span 3;
+    }
+    /* only a second value with a change claims its width: a mark's minimum does not squeeze a status word (Issue 7815) */
+    [data-slot='table-root'][data-below='800'][data-phone='cards']
+      [data-slot='table-row']:not([data-group]):has(
+        [data-phone-meta='2'] [data-slot='table-cell-stack-change']
+      ) {
+      grid-template-columns:
+        auto minmax(0, max-content) 1fr
+        fit-content(calc(var(--basalt-space) * 44)) auto;
     }
     /* a second value that carries a change keeps it whole beside a first that gives way; when both carry one
        there is no room for the pair on a line, so the second takes a line of its own (Issue 7635) */
@@ -1604,7 +1622,7 @@
     [data-slot='table-root'][data-below='700'][data-phone='cards'] [data-slot='table-row'] {
       display: grid;
       grid-template-columns:
-        auto minmax(0, max-content) 1fr
+        auto minmax(0, max-content) minmax(0, 1fr)
         fit-content(calc(var(--basalt-space) * 44)) auto;
       align-items: center;
       padding: calc(var(--basalt-space) * 3)
@@ -1683,6 +1701,15 @@
       [data-slot='table-row']:not([data-group]):has([data-phone-meta='3'])
       [data-slot='table-cell']:is([data-phone-value], [data-kind='actions'], [data-kind='tick']) {
       grid-row: 1 / span 3;
+    }
+    /* only a second value with a change claims its width: a mark's minimum does not squeeze a status word (Issue 7815) */
+    [data-slot='table-root'][data-below='700'][data-phone='cards']
+      [data-slot='table-row']:not([data-group]):has(
+        [data-phone-meta='2'] [data-slot='table-cell-stack-change']
+      ) {
+      grid-template-columns:
+        auto minmax(0, max-content) 1fr
+        fit-content(calc(var(--basalt-space) * 44)) auto;
     }
     /* a second value that carries a change keeps it whole beside a first that gives way; when both carry one
        there is no room for the pair on a line, so the second takes a line of its own (Issue 7635) */
@@ -2135,7 +2162,7 @@
     [data-slot='table-root'][data-below='always'][data-phone='cards'] [data-slot='table-row'] {
       display: grid;
       grid-template-columns:
-        auto minmax(0, max-content) 1fr
+        auto minmax(0, max-content) minmax(0, 1fr)
         fit-content(calc(var(--basalt-space) * 44)) auto;
       align-items: center;
       padding: calc(var(--basalt-space) * 3)
@@ -2214,6 +2241,15 @@
       [data-slot='table-row']:not([data-group]):has([data-phone-meta='3'])
       [data-slot='table-cell']:is([data-phone-value], [data-kind='actions'], [data-kind='tick']) {
       grid-row: 1 / span 3;
+    }
+    /* only a second value with a change claims its width: a mark's minimum does not squeeze a status word (Issue 7815) */
+    [data-slot='table-root'][data-below='always'][data-phone='cards']
+      [data-slot='table-row']:not([data-group]):has(
+        [data-phone-meta='2'] [data-slot='table-cell-stack-change']
+      ) {
+      grid-template-columns:
+        auto minmax(0, max-content) 1fr
+        fit-content(calc(var(--basalt-space) * 44)) auto;
     }
     /* a second value that carries a change keeps it whole beside a first that gives way; when both carry one
        there is no room for the pair on a line, so the second takes a line of its own (Issue 7635) */
