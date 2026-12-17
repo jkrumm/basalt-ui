@@ -207,12 +207,12 @@ export function SitePicture({
   const hidden = picked.map((name) => ACCENT_CLASSES[name].hide)
   return (
     <div data-slot="site-picture" className={className}>
-      {/* oxlint-disable-next-line basalt/dark-fork -- a picture is a file per scheme: an <img> takes no token */}
+      {/* oxlint-disable-next-line basalt/dark-fork -- a picture is a file per scheme: an <img> takes no token; no basalt-ui gap */}
       <picture className={cn('block dark:hidden', hidden)}>
         {sources(light, narrow?.light)}
         {image(light, narrow?.light)}
       </picture>
-      {/* oxlint-disable-next-line basalt/dark-fork -- the dark file of the same picture */}
+      {/* oxlint-disable-next-line basalt/dark-fork -- the dark file of the same picture; no basalt-ui gap */}
       <picture className={cn('hidden dark:block', hidden)}>
         {sources(dark, narrow?.dark)}
         {image(dark, narrow?.dark)}
@@ -222,12 +222,12 @@ export function SitePicture({
         if (!shots) return null
         return (
           <Fragment key={name}>
-            {/* oxlint-disable-next-line basalt/dark-fork -- the light file of this accent */}
+            {/* oxlint-disable-next-line basalt/dark-fork -- the light file of this accent; no basalt-ui gap */}
             <picture className={cn('hidden', ACCENT_CLASSES[name].light)}>
               {sources(shots.light, shots.narrow?.light)}
               {image(shots.light, shots.narrow?.light)}
             </picture>
-            {/* oxlint-disable-next-line basalt/dark-fork -- the dark file of this accent */}
+            {/* oxlint-disable-next-line basalt/dark-fork -- the dark file of this accent; no basalt-ui gap */}
             <picture className={cn('hidden', ACCENT_CLASSES[name].dark)}>
               {sources(shots.dark, shots.narrow?.dark)}
               {image(shots.dark, shots.narrow?.dark)}

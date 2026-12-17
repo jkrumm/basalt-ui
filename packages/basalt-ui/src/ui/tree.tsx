@@ -343,9 +343,9 @@ const COLOR_INK: Record<TreeColor, string> = {
   warn: 'text-warn',
   bad: 'text-bad',
   info: 'text-info',
-  // oxlint-disable-next-line basalt/status-fill-as-text -- the ink of a glyph the reader colored, never text
+  // oxlint-disable-next-line basalt/status-fill-as-text -- the ink of a glyph the reader colored, never text; no basalt-ui gap
   'chart-3': 'text-chart-3',
-  // oxlint-disable-next-line basalt/status-fill-as-text -- the ink of a glyph the reader colored, never text
+  // oxlint-disable-next-line basalt/status-fill-as-text -- the ink of a glyph the reader colored, never text; no basalt-ui gap
   'chart-4': 'text-chart-4',
   neutral: 'text-muted-foreground',
 }

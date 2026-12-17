@@ -69,6 +69,7 @@ const NUMBERED = [
   'native-title',
   'site-copy',
   'no-eyebrow',
+  'waiver-needs-mark',
 ]
 /** Runs only where the manifest declares two or more `locales`, so no shipped preset holds it on. */
 const TRANSLATED_ONLY = 'label-literal'
@@ -97,22 +98,40 @@ describe('profiles', () => {
     expect(existsSync(join(PKG, 'configs/oxlint-tokens.json'))).toBe(false)
   })
 
-  it('bridge runs exactly ids 1-4, 6, 14, 15, 17, 18, 20-24, 26', () => {
+  it('bridge runs exactly ids 1-4, 6, 14, 15, 17, 18, 20-24, 26, 27', () => {
     expect(basaltOn(read('oxlint-bridge.json'))).toEqual(
-      numbers(1, 2, 3, 4, 6, 14, 15, 17, 18, 20, 21, 22, 23, 24, 26),
+      numbers(1, 2, 3, 4, 6, 14, 15, 17, 18, 20, 21, 22, 23, 24, 26, 27),
     )
   })
 
-  it('parts runs ids 1-15, 17-24, 26', () => {
+  it('parts runs ids 1-15, 17-24, 26, 27', () => {
     expect(basaltOn(read('oxlint-parts.json'))).toEqual(
-      numbers(...NUMBERED.slice(0, 15).map((_, i) => i + 1), 17, 18, 19, 20, 21, 22, 23, 24, 26),
+      numbers(
+        ...NUMBERED.slice(0, 15).map((_, i) => i + 1),
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        26,
+        27,
+      ),
     )
   })
 
   it('writes a rule in its first release at warn, in every shipped profile', () => {
     for (const profile of ['bridge', 'parts', 'app', 'site']) {
       const { rules } = read(`oxlint-${profile}.json`)
-      for (const id of ['gradient-text', 'emoji-chrome', 'inert-control', 'native-title']) {
+      for (const id of [
+        'gradient-text',
+        'emoji-chrome',
+        'inert-control',
+        'native-title',
+        'waiver-needs-mark',
+      ]) {
         expect(rules[`basalt/${id}`]).toBe('warn')
       }
     }
@@ -125,16 +144,16 @@ describe('profiles', () => {
     expect(read('oxlint-site.json').rules['basalt/site-copy']).toBe('error')
   })
 
-  it('app runs ids 1-24 and 26 (page-root is app-only)', () => {
+  it('app runs ids 1-24, 26 and 27 (page-root is app-only)', () => {
     expect(basaltOn(read('oxlint-app.json'))).toEqual(
-      numbers(...NUMBERED.slice(0, 24).map((_, i) => i + 1), 26),
+      numbers(...NUMBERED.slice(0, 24).map((_, i) => i + 1), 26, 27),
     )
   })
 
-  it('site runs the bridge ids, logical-properties, site-copy (25) and no-eyebrow (26), and no app-structure id', () => {
+  it('site runs the bridge ids, logical-properties, site-copy (25) and no-eyebrow (26), waiver-needs-mark (27), and no app-structure id', () => {
     expect(basaltOn(read('oxlint-site.json'))).toEqual(
       [
-        ...numbers(1, 2, 3, 4, 6, 14, 15, 17, 18, 20, 21, 22, 23, 24, 25, 26),
+        ...numbers(1, 2, 3, 4, 6, 14, 15, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27),
         'basalt/logical-properties',
       ].toSorted(),
     )
