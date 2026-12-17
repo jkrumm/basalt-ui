@@ -1,5 +1,5 @@
 {
-  "by": 40,
-  "consumer": "a consumer app's Sankey (Issue 7889): two charts keys (the flow header and the share of its source) translated in the zh-hans pack; 29 B over locally, plus slack for the CI measure",
+  "by": 50,
+  "consumer": "a consumer app's Sankey (Issue 7889): two charts keys (the flow header and the share of its source) translated in the zh-hans pack; 36 B over after the rebase onto master (9549 B against 9542), plus slack for the CI measure",
   "repo": "a consumer app"
 }
