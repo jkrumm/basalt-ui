@@ -104,9 +104,15 @@ test("a picture that is gone, too big or unlisted is reported", () => {
 });
 
 test("a picture whose watched file changed is stale", () => {
-  const pictures = proof.pictures.map((picture) =>
-    picture.id === "charts" ? { ...picture, watch: "000000000000" } : picture,
-  );
+  // every playground picture starts fresh, so a route file that moved since the committed hashes was taken is no part of this test
+  const pictures = proof.pictures.map((picture) => {
+    const shot = SHOTS.find(({ id }) => id === picture.id)!;
+    if (!playground(shot)) return picture;
+    return {
+      ...picture,
+      watch: picture.id === "charts" ? "000000000000" : watchHash(ROOT, shot.watch),
+    };
+  });
   // another repo's pictures are out of this test: no source root holds them
   const found = stale(pictures, SHOTS, { root: ROOT, sourceRoot: join(dir, "none") });
   expect(found.map((picture) => picture.id)).toEqual(["charts"]);
