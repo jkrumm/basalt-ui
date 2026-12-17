@@ -1,0 +1,4 @@
+{
+  "by": 1408,
+  "reason": "Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx: TooltipGroup, the clock hooks in RichTooltip and Tooltip) adds gzip JS to the MDX and landing islands, measured by the site build"
+}
