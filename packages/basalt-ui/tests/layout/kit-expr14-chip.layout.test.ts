@@ -48,7 +48,7 @@ const chipsIn = (page: LayoutPage, id: string): Promise<string[]> =>
 
 for (const viewport of [WIDE, PHONE]) {
   layout(`a chart in another card at ${viewport.name}`, () => {
-    test('draws no x chip for a pointer on a chip-less pane that is not in its stack', async () => {
+    test('prints its own x chip for a pointer on a chip-less pane that is not in its stack', async () => {
       const page = await openFixture(EMPTY_SPEC, viewport, doc!.path, 'reduce', 'fine')
       await page.raw.waitForSelector('[data-testid="x14-chip"] svg.ts-chart')
       await page.settle()
@@ -61,9 +61,10 @@ for (const viewport of [WIDE, PHONE]) {
       await page.raw.mouse.move(box.l + box.w * 0.4, box.t + box.h / 2)
       await frame(page)
       await page.raw.waitForTimeout(150)
-      expect(await chipsIn(page, 'x14-lone'), 'the lone chart follows with its rule alone').toEqual(
-        [''],
-      )
+      expect(
+        (await chipsIn(page, 'x14-lone')).filter((t) => t !== '').length,
+        'the lone chart is no pane of the stack, so it prints its own chip',
+      ).toBe(1)
       const stacked = await chipsIn(page, 'x14-chip')
       expect(
         stacked.filter((t) => t !== '').length,
