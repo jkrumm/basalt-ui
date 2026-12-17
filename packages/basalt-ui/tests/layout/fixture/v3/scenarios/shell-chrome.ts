@@ -16,6 +16,8 @@ export type ShellChromeSpec = FixtureSpec & {
   cluster?: true
   /** `AppShell globalControls={globalControls(specs)}`: two global enum filters in the header. */
   globalControls?: true
+  /** A custom rail block in the foot holding a one-line group of three icon options. */
+  footGroup?: true
   /** The persisted rail state to start from. */
   rail?: 'collapsed' | 'expanded'
   /** The memory history's first entry, path and search (default: the active item's path). */
@@ -28,6 +30,7 @@ const OWN_FIELDS = [
   'globals',
   'aside',
   'cluster',
+  'footGroup',
   'customAction',
   'globalControls',
 ] as const
