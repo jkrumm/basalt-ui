@@ -27,12 +27,21 @@ function edge(): HTMLElement {
   return stop
 }
 
+/**
+ * Chrome keeps the documents of removed frames until it chooses to collect: one renderer grew to 5.3 GiB over the
+ * 115 files (2026-12-17). The launch passes `--js-flags=--expose-gc` (vitest.config.ts) and every tenth close collects.
+ */
+const COLLECT_EVERY = 10
+let closes = 0
+
 /** Removes the frames of the last test and what its documents stored. */
 export function closeFrames(): void {
   for (const node of document.querySelectorAll('[data-testid="story"], [data-story-edge]'))
     node.remove()
   localStorage.clear()
   sessionStorage.clear()
+  closes += 1
+  if (closes % COLLECT_EVERY === 0) (window as Window & { gc?: () => void }).gc?.()
 }
 
 export async function openFrame(viewport: Viewport, url: string, coarse: boolean): Promise<Frame> {
