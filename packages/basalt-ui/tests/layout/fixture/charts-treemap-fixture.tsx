@@ -5,7 +5,8 @@
  *
  * Probes: `tm-status`, `tm-teams`, `tm-age` (the cards), `tm-next` (swaps the counts), `tm-wrap` (one
  * 150 px tile with a long code name), `tm-plain` and `tm-chips` (two cards of one grid row, the
- * second with a state legend, the first with none).
+ * second with a state legend, the first with none), `tm-plain-narrow` and `tm-chips-narrow` (the same pair in
+ * 520 px, where four states no longer fit one row).
  */
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -176,6 +177,42 @@ function Fixture() {
           />
         </div>
         <div data-testid="tm-chips" className="grid">
+          <ChartCard
+            title="Open items by status"
+            chart={(box) => (
+              <Treemap
+                height={box.height}
+                label="Open items by status"
+                data={data}
+                id={id}
+                name={id}
+                value={count}
+                getState={status}
+                states={STATES}
+                format={items}
+              />
+            )}
+          />
+        </div>
+      </div>
+      <div className="grid w-full max-w-[520px] grid-cols-2 items-stretch gap-4">
+        <div data-testid="tm-plain-narrow" className="grid">
+          <ChartCard
+            title="Open items"
+            chart={(box) => (
+              <Treemap
+                height={box.height}
+                label="Open items"
+                data={data}
+                id={id}
+                name={id}
+                value={count}
+                format={items}
+              />
+            )}
+          />
+        </div>
+        <div data-testid="tm-chips-narrow" className="grid">
           <ChartCard
             title="Open items by status"
             chart={(box) => (
