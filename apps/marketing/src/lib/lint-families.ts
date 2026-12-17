@@ -53,6 +53,7 @@ const FAMILIES: readonly Family[] = [
       "label-literal",
       "site-copy",
       "waiver-needs-reason",
+      "waiver-needs-mark",
     ],
   },
 ];
