@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { AREAS, docHref, group } from "../src/lib/areas";
 import { NAV, PRIMARY } from "../src/lib/site";
-import { demoRoute, repoFile, sourceParts } from "./package-parts";
+import { PACKAGE, demoRoute, repoFile, sourceParts } from "./package-parts";
 
 const APP = join(import.meta.dir, "..");
 const parts = await sourceParts();
@@ -31,6 +31,12 @@ test("every area, demo and doc link names something that exists", () => {
         ok: true,
       });
     expect(repoFile(area.docs.href)).toBe(true);
+    const stem = /^\/docs\/parts\/([^/]+)$/.exec(area.docs.href)?.[1];
+    if (stem !== undefined)
+      expect({ stem, ok: existsSync(join(PACKAGE, "docs", `${stem}.md`)) }).toEqual({
+        stem,
+        ok: true,
+      });
   }
 });
 

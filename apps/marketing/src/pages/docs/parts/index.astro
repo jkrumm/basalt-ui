@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content'
 import { SiteArticle } from 'basalt-ui/static'
 import { basename } from 'node:path'
 import Layout from '../../../layouts/Layout.astro'
-import { group } from '../../../lib/areas'
+import { group, partHref } from '../../../lib/areas'
 import { readParts } from '../../../lib/parts'
 import { LABELS, PART_LABELS } from '../../../lib/site'
 
@@ -13,7 +13,6 @@ const areas = group(readParts())
 const entries = await getCollection('parts')
 const held = new Set(areas.flatMap((a) => [...a.components, ...a.others]).map((p) => stemOf(p.doc)))
 const guides = entries.filter((e) => !held.has(e.id)).toSorted((a, b) => a.id.localeCompare(b.id))
-const href = (stem: string) => `/docs/parts/${stem}`
 const toc = [
   ...areas.map((a) => ({ id: a.id, label: a.title, level: 2 })),
   { id: 'guides', label: PART_LABELS.guides, level: 2 },
@@ -35,7 +34,7 @@ const toc = [
         <h2 id={area.id}>{area.title}</h2>
         <ul>
           {area.components.map((part) => (
-            <li><a href={href(stemOf(part.doc))}>{part.name}</a>: {part.useWhen}</li>
+            <li><a href={partHref(stemOf(part.doc))}>{part.name}</a>: {part.useWhen}</li>
           ))}
         </ul>
         {area.others.length > 0 && (
@@ -43,7 +42,7 @@ const toc = [
             <summary>{PART_LABELS.others(area.others.length)}</summary>
             <ul>
               {area.others.map((part) => (
-                <li><a href={href(stemOf(part.doc))}>{part.name}</a>: {part.useWhen}</li>
+                <li><a href={partHref(stemOf(part.doc))}>{part.name}</a>: {part.useWhen}</li>
               ))}
             </ul>
           </details>
@@ -54,7 +53,7 @@ const toc = [
       <h2 id="guides">{PART_LABELS.guides}</h2>
       <ul>
         {guides.map((entry) => (
-          <li><a href={href(entry.id)}>{entry.data.name ?? entry.id}</a>{entry.data['use when'] === undefined ? '' : `: ${entry.data['use when']}`}</li>
+          <li><a href={partHref(entry.id)}>{entry.data.name ?? entry.id}</a>{entry.data['use when'] === undefined ? '' : `: ${entry.data['use when']}`}</li>
         ))}
       </ul>
     </section>
