@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-gates check-pack check-pack-fast check-static check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare bench release release-dry retain-output sync-self regen merge-guard quality-matrix browser-shell
+.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-gates check-pack check-static check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare bench release release-dry retain-output sync-self regen merge-guard quality-matrix browser-shell
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -69,14 +69,13 @@ endif
 endif
 
 # The lead's local check (project.yaml `checks.fast`): the static gates, the builds, the unit tests the branch reaches
-# and the pack test. It runs no browser suite: CI runs those on the pull request head.
+# It runs no browser suite and no pack test: CI runs those, the gate job the pack test, on the pull request head.
 # Red-first: a failed run costs what ran before its first red, so the builds and the cheap gates that fail most often (the app
 # doctors, the agent-layer and contract gates) run before the unit step, the longest one. The package is built here, because
 # the unit step and a step host's copy read its dist; `check-static` then carries that dist to wherever the factory places it.
 # The app builds it makes may never come back from a step host, so the old ones are removed first: a layout run would
-# otherwise serve them. The pack test runs only when the diff can change the tarball (scripts/pack-select.ts), the selection
-# here and the test as its own step. CI's `gate` job runs it on every pull request head.
-check-fast: ## Local check for a lead: static gates, builds, the unit tests the branch reaches, pack-test when the diff can change the tarball; the browser suites run in the pull request's CI
+# otherwise serve them.
+check-fast: ## Local check for a lead: static gates, builds, the unit tests the branch reaches; the browser suites and the pack test run in the pull request's CI
 	@$(MAKE) --no-print-directory check-unwrapped
 	@$(MAKE) --no-print-directory check-fragment
 	@$(MAKE) --no-print-directory check-cheap
@@ -84,7 +83,6 @@ check-fast: ## Local check for a lead: static gates, builds, the unit tests the 
 	@rm -rf apps/playground/dist apps/expression/dist
 	@$(call slot,static) $(MAKE) --no-print-directory check-static
 	@$(MAKE) --no-print-directory test-fast
-	@$(MAKE) --no-print-directory check-pack-fast
 
 # `check-fast` takes a slot per step. Inside an outer `factory slot run` those are the outer slot's: the whole check is one
 # run, it queues no step, places none on a step host, and a red anywhere books every minute of it as failed. Refused for a
@@ -170,10 +168,6 @@ check-gates:
 # times 1.5), and under 1.7 GiB that is about 870 MB, where the build's tsc6 dies of it.
 check-pack:
 	@cd packages/basalt-ui && NODE_OPTIONS="$$NODE_OPTIONS --max-old-space-size=1536" bun run pack-test
-
-# `check-fast`'s pack test: only when the diff can change the tarball (scripts/pack-select.ts prints why on stderr; a selector that fails runs it).
-check-pack-fast:
-	@out="$$(bun scripts/pack-select.ts --base $(or $(BASE),origin/master))" || out=yes; if [ "$$out" != no ]; then $(call slot,pack) $(MAKE) --no-print-directory check-pack; fi
 
 # apps/playground and apps/expression are sibling `init --profile app` installs: sync places their gitignored root copies and must
 # leave every committed file in them as it is (a stale preset or AGENTS block fails here), then doctor passes every check.
