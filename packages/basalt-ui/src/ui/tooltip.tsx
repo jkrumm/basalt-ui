@@ -1,9 +1,10 @@
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
 import { cva } from 'class-variance-authority'
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import type { MouseEvent, PointerEvent, ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from '../core/popup-position'
+import { TipClockContext } from '../core/rich-tooltip'
 
 /**
  * The `Tooltip` cva table: a one-line label on the popup surface, never wider than 20 rem. It is
@@ -83,6 +84,8 @@ export function Tooltip({
 }: TooltipProps): ReactElement {
   const [hovered, setHovered] = useState(root.defaultOpen ?? false)
   const [pressed, setPressed] = useState(false)
+  // A tip inside a TooltipGroup opens at once and records its close for the group's rich tips.
+  const clock = useContext(TipClockContext)
   const press = useLongPress(() => setPressed(true))
   useEffect(() => {
     if (!pressed) return undefined
@@ -95,13 +98,14 @@ export function Tooltip({
       open={controlled ?? (hovered || pressed)}
       onOpenChange={(next, details) => {
         setHovered(next)
+        if (!next) clock?.closed()
         if (!next) setPressed(false)
         onOpenChange?.(next, details)
       }}
     >
       <BaseTooltip.Trigger
         render={children}
-        delay={delay}
+        delay={clock ? 0 : delay}
         {...(closeDelay !== undefined && { closeDelay })}
         {...press}
       />

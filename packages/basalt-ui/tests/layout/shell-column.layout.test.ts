@@ -65,7 +65,7 @@ async function boxesOf(p: LayoutPage) {
 
 const COLUMN: readonly { viewport: Viewport; rail: number; column: number }[] = [
   { viewport: DESKTOP_1440, rail: 240, column: 224 },
-  { viewport: LAPTOP_1024, rail: 64, column: 224 },
+  { viewport: LAPTOP_1024, rail: 48, column: 224 },
   { viewport: PHONE, rail: 0, column: 0 },
 ]
 

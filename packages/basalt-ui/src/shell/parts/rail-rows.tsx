@@ -1,6 +1,6 @@
 /**
  * One rail nav row, for every width. The DOM is the same expanded and collapsed; the rail is a size
- * container (`@container` on the `<nav>`) and the collapsed form is `@max-[120px]` (the rail is 64
+ * container (`@container` on the `<nav>`) and the collapsed form is `@max-[120px]` (the rail is 48
  * px collapsed, 240 expanded), so the server markup needs no JS to be right.
  *
  * - The anchor is `navAnchor(row.item)`: keyed on the declared item object, never a copy, so a
@@ -28,14 +28,14 @@ import type { RailRow } from '../core/projector'
 import { navAnchor } from '../../router/nav/anchor'
 import { NavRowMenu } from './nav-row-menu'
 import { FoldChevron } from './fold-chevron'
-import { useRailControl } from './grid'
+import { railTipDelay, useRailControl } from './grid'
 import { useItemFold } from './rail-folds'
 import { useMessages } from '../../core/messages/use-messages'
 import { shell } from '../../core/messages/shell'
 import { monogramOf, rowName } from './rail-text'
 
 export const RAIL_ROW =
-  'group/row flex h-8 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 text-sm text-muted-foreground outline-none select-none hover:bg-accent hover:text-foreground focus-ring aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-foreground data-ancestor:font-medium data-ancestor:text-foreground @min-[120px]:data-folded-active:bg-selected data-folded-active:font-medium data-folded-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50'
+  'group/row flex h-8 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 @max-[120px]:mx-auto @max-[120px]:w-8 @max-[120px]:justify-center @max-[120px]:px-0 text-sm text-muted-foreground outline-none select-none hover:bg-accent hover:text-foreground focus-ring aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-foreground data-ancestor:font-medium data-ancestor:text-foreground @min-[120px]:data-folded-active:bg-selected data-folded-active:font-medium data-folded-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50'
 
 /** Whether parent rows here may fold: the desktop rail provides it; elsewhere every child is drawn. */
 export const RailFolding = createContext(false)
@@ -167,7 +167,8 @@ function RowBody({
  * label on its own while the rail is collapsed.
  */
 function RowTip({ row, children }: RowProps & { children: ReactElement }): ReactElement {
-  const { collapsed } = useRailControl()
+  const rail = useRailControl()
+  const { collapsed } = rail
   const description = row.item.description
   if (description === undefined) {
     return (
@@ -177,7 +178,7 @@ function RowTip({ row, children }: RowProps & { children: ReactElement }): React
     )
   }
   return (
-    <RichTooltip title={row.label} description={description} side="right">
+    <RichTooltip title={row.label} description={description} side="right" {...railTipDelay(rail)}>
       {children}
     </RichTooltip>
   )
@@ -227,7 +228,8 @@ function useItemOpen(row: RailRow, foldable: boolean) {
  */
 function ParentRow({ row }: RowProps): ReactElement {
   const t = useMessages(shell)
-  const { collapsed } = useRailControl()
+  const rail = useRailControl()
+  const { collapsed } = rail
   const [popover, setPopover] = useState(false)
   const group = useRef<HTMLDivElement>(null)
   const foldable = useContext(RailFolding) && row.item.collapsible === true
@@ -241,7 +243,7 @@ function ParentRow({ row }: RowProps): ReactElement {
   const link = (
     <RowBody
       row={shown}
-      {...(foldable && { labelId, className: 'pe-8 @max-[120px]:pe-2.5' })}
+      {...(foldable && { labelId, className: 'pe-8 @max-[120px]:pe-0' })}
       foldedActive={cue}
       onClick={() => {
         setPopover(true)
@@ -264,7 +266,12 @@ function ParentRow({ row }: RowProps): ReactElement {
           {row.item.description === undefined ? (
             link
           ) : (
-            <RichTooltip title={row.label} description={row.item.description} side="right">
+            <RichTooltip
+              title={row.label}
+              description={row.item.description}
+              side="right"
+              {...railTipDelay(rail)}
+            >
               {link}
             </RichTooltip>
           )}

@@ -21,7 +21,7 @@ export function RailSearch({ onOpen }: { onOpen: () => void }): ReactElement {
           type="button"
           data-slot="shell-rail-search"
           onClick={onOpen}
-          className="flex h-8 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 text-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-ring"
+          className="flex h-8 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 @max-[120px]:mx-auto @max-[120px]:w-8 @max-[120px]:justify-center @max-[120px]:px-0 text-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-ring"
         >
           <span
             data-slot="shell-rail-row-icon"

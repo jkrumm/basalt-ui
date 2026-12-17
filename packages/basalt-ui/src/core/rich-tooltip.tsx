@@ -1,5 +1,5 @@
 import type { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { FocusEvent, MouseEvent, PointerEvent, ReactElement, ReactNode } from 'react'
 import { chunk, useChunk } from './use-chunk'
 
@@ -11,6 +11,41 @@ import { chunk, useChunk } from './use-chunk'
 
 /** The popup as one chunk for every instance. A fetch that fails leaves the tip out until the next ask. */
 const POPUP = chunk(() => import('./rich-tooltip-popup'))
+
+/** How long after a grouped tip closes the next one opens at once: Base UI's own group timeout. */
+export const GROUP_TIMEOUT_MS = 400
+
+/** The open clock a group shares: a rich tip that opens within the timeout of a closed one waits no delay. */
+export type TipClock = {
+  /** The wait before a tip opens: none while a grouped tip closed within the timeout. */
+  wait(delay: number): number
+  /** Records that a grouped tip closed now. */
+  closed(): void
+}
+
+export function createTipClock(timeout: number = GROUP_TIMEOUT_MS): TipClock {
+  let closedAt = Number.NEGATIVE_INFINITY
+  return {
+    wait: (delay) => (Date.now() - closedAt < timeout ? 0 : delay),
+    closed: () => {
+      closedAt = Date.now()
+    },
+  }
+}
+
+/** The clock of the nearest `TooltipGroup`; outside one a tip keeps its own delay. */
+export const TipClockContext = createContext<TipClock | null>(null)
+
+/** One clock for every group: the rail is the only group, and a page has one rail. */
+const GROUP_CLOCK = createTipClock()
+
+/**
+ * The tips of one group open at once after a neighbour closed. A `Tooltip` inside it opens at once and
+ * records its close; a `RichTooltip` waits on the shared clock.
+ */
+export function TooltipGroup({ children }: { children: ReactNode }): ReactElement {
+  return <TipClockContext value={GROUP_CLOCK}>{children}</TipClockContext>
+}
 
 export type RichTooltipProps = Pick<
   BaseTooltip.Positioner.Props,
@@ -147,11 +182,13 @@ function useAnchoredTip(
   }
 } {
   const [anchor, setAnchor] = useState<Element | null>(null)
+  const clock = useContext(TipClockContext)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   // Whether the last key moved focus, as opposed to closing or using a panel.
   const navigating = useRef(false)
   const close = (): void => {
     clearTimeout(timer.current)
+    if (anchor !== null) clock?.closed()
     setAnchor(null)
   }
   const open = (wrapper: Element, target: Element): void => {
@@ -205,7 +242,10 @@ function useAnchoredTip(
         if (!within(currentTarget, target) || within(currentTarget, relatedTarget)) return
         preload()
         clearTimeout(timer.current)
-        timer.current = setTimeout(() => open(currentTarget, target), delay)
+        timer.current = setTimeout(
+          () => open(currentTarget, target),
+          clock ? clock.wait(delay) : delay,
+        )
       },
       onPointerOut({ currentTarget, target, relatedTarget }) {
         if (!within(currentTarget, target) || within(currentTarget, relatedTarget)) return

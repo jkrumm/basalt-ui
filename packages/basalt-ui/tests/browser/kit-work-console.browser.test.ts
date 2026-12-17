@@ -1,7 +1,7 @@
 /**
  * Gaps seen on the software-factory Console's Work screen, at the sizes they were seen. A window's
  * content width stands in for the shell: 1280x800 with the 240 px rail leaves 1040 px, 900x1200 with
- * the 64 px rail leaves 836 px. Fixture: `../layout/fixture/kit-work-console-fixture.tsx`.
+ * the 48 px rail leaves 852 px. Fixture: `../layout/fixture/kit-work-console-fixture.tsx`.
  */
 import { describe, expect, test } from 'vitest'
 import { PHONE } from './shared'
@@ -10,7 +10,7 @@ import { openStory } from './page'
 import type { LayoutPage } from './page'
 
 const AT_1280: Viewport = { name: '1280x800 content', width: 1040, height: 800 }
-const AT_900: Viewport = { name: '900x1200 content', width: 836, height: 1200 }
+const AT_900: Viewport = { name: '900x1200 content', width: 852, height: 1200 }
 /** Too narrow for four lanes at their floor, still the regular tier. */
 const CLIPPED: Viewport = { name: 'clipped board', width: 640, height: 800 }
 

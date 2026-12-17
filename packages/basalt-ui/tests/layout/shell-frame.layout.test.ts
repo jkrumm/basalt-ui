@@ -61,7 +61,7 @@ const axeSource = readFileSync(`${REPO_ROOT}node_modules/axe-core/axe.min.js`, '
 
 const VIEWPORTS: readonly { viewport: Viewport; gutter: number; rail: number }[] = [
   { viewport: DESKTOP_1440, gutter: 16, rail: 240 },
-  { viewport: LAPTOP_1024, gutter: 12, rail: 64 },
+  { viewport: LAPTOP_1024, gutter: 12, rail: 48 },
   { viewport: PHONE, gutter: 8, rail: 0 },
 ]
 
@@ -202,7 +202,7 @@ layout('AppShell frame — real layout', () => {
 
   test('the rail state overrides the size class once the user chose it', async () => {
     const collapsed = await openFixture(specOf({ rail: 'collapsed' }), DESKTOP_1440)
-    expect((await collapsed.box('rail', RAIL)).box.width).toBe(64)
+    expect((await collapsed.box('rail', RAIL)).box.width).toBe(48)
     const expanded = await openFixture(specOf({ rail: 'expanded' }), LAPTOP_1024)
     expect((await expanded.box('rail', RAIL)).box.width).toBe(240)
   })
