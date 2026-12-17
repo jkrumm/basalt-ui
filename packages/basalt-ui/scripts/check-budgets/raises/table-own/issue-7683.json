@@ -1,0 +1,5 @@
+{
+  "by": 40,
+  "consumer": "basalt-ui's own linked lists (Issue 7683): the focus store tells a key's focus from a pointer's so a hover scrolls no neighbour; measured 3 B over locally, plus room for the CI measure",
+  "repo": "basalt-ui"
+}
