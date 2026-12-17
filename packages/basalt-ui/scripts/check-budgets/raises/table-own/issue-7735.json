@@ -1,5 +1,5 @@
 {
-  "by": 528,
+  "by": 592,
   "consumer": "the owner's 16 Dec 2026 review of an app with 15 nav items and the rail collapsed (Issue 7735): the collapsed rail centres its icons at 48 px, and its tips open at once through a TooltipGroup (core/rich-tooltip.tsx) that RichTooltip and the rail's Tooltip share",
   "repo": "a consumer app"
 }
