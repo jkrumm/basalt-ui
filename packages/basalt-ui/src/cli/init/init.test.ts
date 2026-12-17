@@ -1842,6 +1842,10 @@ describe('init --locales: a bilingual scaffold passes its own gate', () => {
     expect(read(dir, 'src/main.tsx')).toContain('<LocalizedProvider')
     expect(read(dir, 'src/lib/localized-provider.tsx')).toContain('locale={shown.locale}')
     expect(read(dir, 'src/lib/i18n.ts')).toContain("import('basalt-ui/messages/de')")
+    // The source catalogue is static, so a failed language chunk has a fallback that cannot fail too.
+    expect(read(dir, 'src/lib/i18n.ts')).toContain(
+      "import { messages as sourceMessages } from '../locales/en.po'",
+    )
     expect(read(dir, 'src/locales/en.po')).toContain('msgstr "Home"')
     expect(read(dir, 'src/locales/de.po')).toContain('msgstr "Zur Startseite"')
     expect(read(dir, 'src/locales/de.po')).not.toContain('msgstr ""\n\nmsgid')

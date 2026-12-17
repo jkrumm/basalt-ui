@@ -1,6 +1,7 @@
 /**
  * `BasaltProvider` in the reader's language (`i18n.ts`). The first render waits for that language's
- * catalogue, and a switch keeps the shown language until the next one has loaded, so the tree never
+ * catalogue (the source language's is in the entry; a language that fails to load shows the source
+ * one), and a switch keeps the shown language until the next one has loaded, so the tree never
  * unmounts after its first render. The catalogue is activated before the provider gets the locale,
  * so a lazy label reads the active language.
  *
@@ -8,22 +9,20 @@
  */
 import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
-import type { BasaltMessages, BasaltProviderProps } from 'basalt-ui'
+import type { BasaltProviderProps } from 'basalt-ui'
 import { BasaltProvider } from 'basalt-ui/router'
 import { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import { activateLocale, useLocale } from './i18n'
-import type { Locale } from './i18n'
-
-type Shown = { locale: Locale; messages: BasaltMessages | undefined }
+import type { Activated } from './i18n'
 
 export function LocalizedProvider(props: BasaltProviderProps): ReactElement | null {
   const locale = useLocale()
-  const [shown, setShown] = useState<Shown | null>(null)
+  const [shown, setShown] = useState<Activated | null>(null)
   useEffect(() => {
     let current = true
-    void activateLocale(locale).then((messages) => {
-      if (current) setShown({ locale, messages })
+    void activateLocale(locale).then((activated) => {
+      if (current) setShown(activated)
     })
     return () => {
       current = false
@@ -35,7 +34,7 @@ export function LocalizedProvider(props: BasaltProviderProps): ReactElement | nu
       <BasaltProvider
         {...props}
         locale={shown.locale}
-        {...(shown.messages !== undefined && { messages: shown.messages })}
+        {...(shown.pack !== undefined && { messages: shown.pack })}
       />
     </I18nProvider>
   )
