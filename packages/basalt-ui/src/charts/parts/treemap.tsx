@@ -1,7 +1,7 @@
 /**
  * `Treemap` — parts of one whole as tiles sized by a value, on the engine's own `treemap` mark
  * (layout, padding, hit test and arrow keys are the engine's). Over it: a label ladder per tile
- * (name, value and note; name; nothing), headers for two-level groups, a fill per tile, dimming and
+ * (name, value and note; name; value; nothing), headers for two-level groups, a fill per tile, dimming and
  * a ring around the focused one. A tile's hover rows are data.
  */
 import { treemap } from '@tanstack/charts/hierarchy/treemap'
@@ -49,6 +49,7 @@ import type { HeatmapState } from './heatmap'
 import { ABSENT_OPACITY, RAMP_LEVELS, RAMP_OPACITIES } from './heatmap-fill'
 import { flatInk, stateFill, stateInk } from './heatmap-ink'
 import {
+  fitLabel,
   fitLines,
   lineHeight,
   TILE_GAP,
@@ -149,6 +150,10 @@ const REACH = TILE_GAP * 2
 const noStates: readonly never[] = []
 const noneHidden: ReadonlySet<string> = new Set()
 const noop = (): void => {}
+/** An entry that says nothing, concealed in a `'fill'` chart that has no state legend: it keeps the row's room. */
+const reserved: readonly (ChartSeries<unknown> & GlyphKey)[] = [
+  { key: 'reserved', label: '\u00a0', color: CV.neutral, mark: 'bar', getValue: () => null },
+]
 const fillStyle: CSSProperties = {
   position: 'relative',
   display: 'flex',
@@ -165,7 +170,8 @@ type Paint = { fill: string; opacity: number; ink: string }
 
 type PaintOptions<D> = {
   paint: (d: D, dimmed: boolean) => Paint
-  lines: (d: D, value: number) => readonly LabelLine[]
+  /** A tile's name, then the lines that follow it (the size, a note). */
+  lines: (d: D, value: number) => { name: LabelLine; rest: readonly LabelLine[] }
   glyph: (d: D) => string
   header: (name: string, value: number) => readonly (readonly LabelLine[])[]
   dimmed: (d: D) => boolean
@@ -199,11 +205,8 @@ function tileNodes<D>(rect: RectNode, options: PaintOptions<D>): SceneNode[] {
   const { fill, opacity, ink } = options.paint(datum, options.dimmed(datum))
   const nodes: SceneNode[] = [{ ...rect, style: { ...rect.style, fill, fillOpacity: opacity } }]
   const glyph: LabelLine = { text: options.glyph(datum), size: BASALT.text.sm, weight: 700 }
-  const lines = fitLines(
-    options.lines(datum, point.datum.value),
-    rect.width - PAD * 2,
-    rect.height - PAD,
-  )
+  const label = options.lines(datum, point.datum.value)
+  const lines = fitLabel(label.name, label.rest, rect.width - PAD * 2, rect.height - PAD)
   let y = rect.y + PAD / 2
   for (const [i, line] of lines.entries()) {
     const at = { x: rect.x + PAD, y: y + lineHeight(line) / 2, fill: ink }
@@ -347,8 +350,8 @@ function tileFocus<D>(
 /**
  * Parts of one whole as tiles whose area is their size: a long tail of categories, a disk's folders,
  * a budget's lines. One level, or two through `parent` with a header per group (areas compare within
- * a group; headers take their height off it). A tile too small for its text shows the name alone,
- * then nothing; a tiny value is weighted as a 100 px² tile and none is painted thinner than 4 px, so
+ * a group; headers take their height off it). A tile's name wraps after `_` and `.` and at a space,
+ * never inside a word; a tile too small for its text shows the name alone, then the value, then nothing; a tiny value is weighted as a 100 px² tile and none is painted thinner than 4 px, so
  * the tail stays visible (a plot too small for that shares what it has). Hover rows are data.
  * Every fact in a hover row must also be reachable in a table or a list beside the chart: a phone has
  * no hover. The tiles are one tab stop with arrow keys (largest first), Home, End and Escape. A click
@@ -460,11 +463,10 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
       },
       lines: (d, size) => {
         const note = annotate?.(d)
-        return [
-          { text: name(d), size: BASALT.text.xs, weight: 600 },
-          { text: format(size), ...small },
-          ...(note ? [{ text: note, ...small }] : []),
-        ]
+        return {
+          name: { text: name(d), size: BASALT.text.xs, weight: 600 },
+          rest: [{ text: format(size), ...small }, ...(note ? [{ text: note, ...small }] : [])],
+        }
       },
       header: (title, total) => {
         const head = { text: title, size: BASALT.text.micro, weight: 600 }
@@ -608,6 +610,9 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
   )
   const state = toChartState(phase, empty)
   const resolved = resolveChartState(state)
+  // A `'fill'` plot is what the parent leaves after the legend row, so two maps in one grid row plot
+  // at one height only when each holds the row. The gradient legend is the engine's own room.
+  const holdsRow = legend && height === 'fill' && shade === undefined && legendSeries.length === 0
   const boxHeight = height
   const wrapStyle = height === 'fill' ? fillStyle : undefined
   return (
@@ -637,16 +642,16 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
       ) : (
         <ChartPlaceholder state={state} height={boxHeight} ghost="grid" />
       )}
-      {legend && legendSeries.length > 0 && (
+      {(holdsRow || (legend && legendSeries.length > 0)) && (
         <ChartLegend
-          series={legendSeries}
+          series={holdsRow ? reserved : legendSeries}
           hidden={noneHidden}
           mode="chips"
           groups={false}
           toggle={false}
           onToggle={noop}
           onHighlight={noop}
-          concealed={resolved !== null}
+          concealed={resolved !== null || holdsRow}
         />
       )}
     </div>

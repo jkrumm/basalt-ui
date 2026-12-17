@@ -1,0 +1,5 @@
+kind: Fixed
+body: Treemap wraps a long tile name at its underscores, dots and spaces instead of dropping it, and shows the count alone when only that fits. A Treemap in a fill box now holds its legend row, so two maps in one grid row plot at one height with or without a state legend.
+time: 2026-12-17T08:38:41.426049+01:00
+custom:
+    Issues: "7867"

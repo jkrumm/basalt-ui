@@ -3,7 +3,9 @@
  * `Treemap` inside the v3 `ChartCard`, once flat with a status fill per tile, once grouped by team
  * and once shaded by a second number. Entry of `charts-treemap.browser.test.ts`.
  *
- * Probes: `tm-status`, `tm-teams`, `tm-age` (the cards), `tm-next` (swaps the counts).
+ * Probes: `tm-status`, `tm-teams`, `tm-age` (the cards), `tm-next` (swaps the counts), `tm-wrap` (one
+ * 150 px tile with a long code name), `tm-plain` and `tm-chips` (two cards of one grid row, the
+ * second with a state legend, the first with none).
  */
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -90,6 +92,11 @@ const status = (c: Category): Status => c.status
 const items = (n: number): string => String(n)
 const AGE = { value: (c: Category) => c.age, label: 'Days open', format: items }
 
+/** The code that did not fit a tile on one line (Issue 7867). */
+const LONG: readonly Category[] = [
+  { id: 'SF_APPLICATION_ID_MISSING', team: '', count: 12, status: 'healthy', age: 0 },
+]
+
 function Fixture() {
   const [later, setLater] = useState(false)
   const data = later ? LATER : CATEGORIES
@@ -139,6 +146,53 @@ function Fixture() {
             />
           )}
         />
+      </div>
+      <div data-testid="tm-wrap" className="w-[150px]">
+        <Treemap
+          height={160}
+          label="Codes"
+          data={LONG}
+          id={id}
+          name={id}
+          value={count}
+          format={items}
+        />
+      </div>
+      <div className="grid grid-cols-2 items-stretch gap-4">
+        <div data-testid="tm-plain" className="grid">
+          <ChartCard
+            title="Open items"
+            chart={(box) => (
+              <Treemap
+                height={box.height}
+                label="Open items"
+                data={data}
+                id={id}
+                name={id}
+                value={count}
+                format={items}
+              />
+            )}
+          />
+        </div>
+        <div data-testid="tm-chips" className="grid">
+          <ChartCard
+            title="Open items by status"
+            chart={(box) => (
+              <Treemap
+                height={box.height}
+                label="Open items by status"
+                data={data}
+                id={id}
+                name={id}
+                value={count}
+                getState={status}
+                states={STATES}
+                format={items}
+              />
+            )}
+          />
+        </div>
       </div>
       <div data-testid="tm-age">
         <ChartCard

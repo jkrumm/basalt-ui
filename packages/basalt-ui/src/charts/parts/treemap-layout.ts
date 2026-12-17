@@ -161,6 +161,48 @@ export const textWidth = (line: LabelLine): number =>
 const LEADING = 4
 export const lineHeight = (line: LabelLine): number => line.size + LEADING
 
+/** The pieces a name breaks between: each ends at an underscore, a dot or a space. */
+const BREAKABLE = /[^_.\s]*[_.]|[^_.\s]*\s+|[^_.\s]+$/g
+
+/**
+ * A name on as few lines as fit `width`, broken after `_` and `.` and at a space, never inside a
+ * word. `undefined` when one piece is wider than `width` on its own: text is never cut.
+ */
+export function wrapName(name: LabelLine, width: number): readonly LabelLine[] | undefined {
+  const lines: LabelLine[] = []
+  let row = ''
+  for (const piece of name.text.match(BREAKABLE) ?? [name.text]) {
+    if (row === '' || textWidth({ ...name, text: (row + piece).trimEnd() }) <= width) {
+      row += piece
+      continue
+    }
+    lines.push({ ...name, text: row.trimEnd() })
+    row = piece
+  }
+  lines.push({ ...name, text: row.trimEnd() })
+  return lines.every((line) => textWidth(line) <= width) ? lines : undefined
+}
+
+/**
+ * A tile's label that fits its box: the name (wrapped, see {@link wrapName}) with every line after
+ * it, then with one fewer, down to the name alone; then the first line after the name (the count)
+ * alone; then nothing. Text is never cut: a box too narrow for a piece of the name stays blank.
+ */
+export function fitLabel(
+  name: LabelLine,
+  rest: readonly LabelLine[],
+  width: number,
+  height: number,
+): readonly LabelLine[] {
+  const named = wrapName(name, width)
+  if (named !== undefined)
+    for (let count = rest.length; count >= 0; count--) {
+      const kept = [...named, ...rest.slice(0, count)]
+      if (kept.reduce((sum, line) => sum + lineHeight(line), 0) <= height) return kept
+    }
+  return fitLines(rest.slice(0, 1), width, height)
+}
+
 /**
  * The lines that fit a box, dropping from the end: every line, then one fewer, down to none. Text
  * is never cut: a box narrower than its first line stays blank.
