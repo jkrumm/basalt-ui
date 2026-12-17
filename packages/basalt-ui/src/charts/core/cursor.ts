@@ -139,14 +139,14 @@ export function isForeign(group: string | undefined, chartId: string): boolean {
 /**
  * Whether the stacked leader that published the cursor's state leaves its x chip to this chart: this chart
  * follows it and draws no chip of its own. A leader with no chip (an upper pane with no x tick labels) hands
- * the chip to the follower of its stack that labels the axis. A chart in another card is no pane the leader's
- * chip explains, so it prints its own chip instead.
+ * the chip to the follower of its stack that labels the axis. A stack the leader is not in (another card) has
+ * no leader to explain its panes, so it prints one chip of its own, on its lowest pane that draws one.
  */
 export function followsChart(group: string | undefined, chartId: string): boolean {
   const { owner } = ownerOf(group)
   if (owner === undefined || owner.chartId === chartId) return false
-  if (!stackedWith(owner.chartId, chartId)) return false
-  return owner.xChip
+  if (stackedWith(owner.chartId, chartId)) return owner.xChip
+  return !printsForStack(group, chartId)
 }
 
 /** Charts this close one above the other (or closer), in one column, are one stack, px. */
@@ -154,6 +154,30 @@ export const STACK_GAP = 24
 
 const sameColumn = (a: DOMRect, b: DOMRect): boolean =>
   Math.abs(a.left - b.left) < 1 && Math.abs(a.width - b.width) < 1
+
+const chartBoxes = (): Map<string, DOMRect> => {
+  const boxes = new Map<string, DOMRect>()
+  for (const el of document.querySelectorAll('[data-chart-id]'))
+    boxes.set(el.getAttribute('data-chart-id') ?? '', el.getBoundingClientRect())
+  return boxes
+}
+
+/** The ids of the charts in one stack with `startId`: the same column, each within {@link STACK_GAP} of the next. */
+function stackOf(boxes: Map<string, DOMRect>, startId: string): Set<string> {
+  const reached = new Set<string>([startId])
+  const start = boxes.get(startId)
+  const queue = start === undefined ? [] : [start]
+  for (let from = queue.shift(); from !== undefined; from = queue.shift()) {
+    for (const [id, box] of boxes) {
+      if (reached.has(id) || !sameColumn(from, box)) continue
+      const gap = Math.max(from.top, box.top) - Math.min(from.bottom, box.bottom)
+      if (gap > STACK_GAP) continue
+      reached.add(id)
+      queue.push(box)
+    }
+  }
+  return reached
+}
 
 /**
  * Whether two charts are panels of one stack: the same column, each within {@link STACK_GAP} of the
@@ -164,23 +188,29 @@ const sameColumn = (a: DOMRect, b: DOMRect): boolean =>
  */
 function stackedWith(ownerId: string, chartId: string): boolean {
   if (typeof document === 'undefined') return true
-  const boxes = new Map<string, DOMRect>()
-  for (const el of document.querySelectorAll('[data-chart-id]'))
-    boxes.set(el.getAttribute('data-chart-id') ?? '', el.getBoundingClientRect())
-  const start = boxes.get(ownerId)
-  if (start === undefined || !boxes.has(chartId)) return true
-  const reached = new Set<string>([ownerId])
-  const queue = [start]
-  for (let from = queue.shift(); from !== undefined; from = queue.shift()) {
-    for (const [id, box] of boxes) {
-      if (reached.has(id) || !sameColumn(from, box)) continue
-      const gap = Math.max(from.top, box.top) - Math.min(from.bottom, box.bottom)
-      if (gap > STACK_GAP) continue
-      reached.add(id)
-      queue.push(box)
-    }
+  const boxes = chartBoxes()
+  if (!boxes.has(ownerId) || !boxes.has(chartId)) return true
+  return stackOf(boxes, ownerId).has(chartId)
+}
+
+/**
+ * Whether this chart prints the x chip for its own stack while a chart outside it leads: the stack's lowest
+ * chart that draws an x chip, so its panes show the hovered value once, not once per pane. A page that does
+ * not hold the chart, or a stack with no chip to draw, leaves the chart to print.
+ */
+function printsForStack(group: string | undefined, chartId: string): boolean {
+  if (typeof document === 'undefined') return true
+  const boxes = chartBoxes()
+  if (!boxes.has(chartId)) return true
+  let lowest: string | undefined
+  for (const id of stackOf(boxes, chartId)) {
+    if (!views.get(`${group ?? 'default'}\u0000${id}`)?.config.xChip()) continue
+    const bottom = boxes.get(id)?.bottom ?? 0
+    const best = lowest === undefined ? undefined : boxes.get(lowest)?.bottom
+    if (best === undefined || bottom > best || (bottom === best && id < (lowest as string)))
+      lowest = id
   }
-  return reached.has(chartId)
+  return lowest === undefined || lowest === chartId
 }
 
 const valueX = (state: CursorState): ChartValue | undefined =>
