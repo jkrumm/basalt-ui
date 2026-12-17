@@ -186,7 +186,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - lines: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - bars: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - cartesian-chart: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
-- chart-card: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
+- chart-card: Issue 7889: the Sankey flow keys ride every chart island; CI measured chart-card at 241579 against 241565 on the rebased head
 - heatmap: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - interval-track: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - sparkline: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
