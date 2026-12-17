@@ -393,5 +393,13 @@ describe('Treemap', () => {
       expect(fitLabel(name, [count, note], width, 10)).toEqual([])
       expect(texts(fitLabel(name, [count, note], at('APPLICATION_') - 1, tall(4)))).toEqual(['12'])
     })
+
+    test('a line after the name that is wider than the box is dropped, not drawn past it', () => {
+      const ops = { text: 'Ops', size: 12, weight: 600 }
+      const wide = { text: '1,204 items waiting for review', size: 11, weight: 400 }
+      const room = textWidth(ops) + 1
+      expect(texts(fitLabel(ops, [wide, count], room, 100))).toEqual(['Ops'])
+      expect(texts(fitLabel(ops, [count, wide], room, 100))).toEqual(['Ops', '12'])
+    })
   })
 })
