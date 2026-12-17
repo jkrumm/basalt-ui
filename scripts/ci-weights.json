@@ -1046,7 +1046,6 @@
     "scripts/merge-guard.test.ts": 0.7,
     "scripts/merge-json.test.ts": 0.1,
     "scripts/newest-peers.test.ts": 0.1,
-    "scripts/pack-select.test.ts": 0.1,
     "scripts/release.test.ts": 5.2,
     "scripts/rename-legacy.test.ts": 0.1,
     "scripts/unit-order.test.ts": 0.1,

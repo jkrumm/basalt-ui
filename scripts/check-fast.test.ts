@@ -46,7 +46,6 @@ describe('the check tiers', () => {
   test('check-fast runs the reached unit tests and no browser suite', () => {
     const fast = recipes('check-fast')
     expect(fast).toContain('scripts/unit-test.ts --changed')
-    expect(fast).toContain('check-pack')
     for (const [suite, pattern] of BROWSER_SUITES)
       expect({ suite, runs: pattern.test(fast) }).toEqual({ suite, runs: false })
   })
@@ -98,19 +97,19 @@ describe('the check tiers', () => {
     expect(unwrapped('1', '')).toBe(0)
   })
 
-  test('check-fast runs the pack test only when scripts/pack-select.ts says the diff can change the tarball', () => {
-    expect(recipes('check-fast')).toContain('check-pack-fast')
-    expect(recipes('check-pack-fast')).toContain('scripts/pack-select.ts')
+  test('check-fast runs no pack test', () => {
+    expect(recipes('check-fast')).not.toContain('check-pack')
+    expect(recipes('check-fast')).not.toContain('pack-test')
     expect(recipes('check-pack')).toContain('bun run pack-test')
   })
 
   // The factory places whatever command is slotted under a declared step's name, and the step host returns no file.
   test('the static and pack slots take only their verdict-only targets', () => {
     const makefile = readFileSync(join(ROOT, 'Makefile'), 'utf8')
-    // one caller of static (check-fast), two of pack (check, check-pack-fast): a caller that loses its slot fails here
+    // one caller of static (check-fast), one of pack (check): a caller that loses its slot fails here
     for (const [slot, target, callers] of [
       ['static', 'check-static', 1],
-      ['pack', 'check-pack', 2],
+      ['pack', 'check-pack', 1],
     ] as const) {
       const taken = [...makefile.matchAll(new RegExp(`\\$\\(call slot,${slot}\\)([^;\\n]*)`, 'g'))]
       expect({ slot, callers: taken.length }).toEqual({ slot, callers })
@@ -137,7 +136,6 @@ describe('the check tiers', () => {
   test('check runs the pack test whole', () => {
     const full = recipes('check')
     expect(full).toContain('bun run pack-test')
-    expect(full).not.toContain('pack-select')
   })
 
   test('check runs every browser suite whole when asked, and where no factory slot is installed', () => {
