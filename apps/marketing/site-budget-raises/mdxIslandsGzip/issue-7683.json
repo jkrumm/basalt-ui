@@ -1,0 +1,4 @@
+{
+  "by": 40,
+  "reason": "the focus store tells a key's focus from a pointer's, so a hover scrolls no neighbour (Issue 7683): 25 B gz over on the island rows"
+}
