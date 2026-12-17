@@ -58,15 +58,16 @@
     line-height: var(--basalt-text-sm-lh);
     color: var(--basalt-ink-muted);
   }
-  /* Article captions take the sm rung (13px) over prose.css's xs (12px): docs/DESIGN-CORE.md. */
+  /* Article captions are 14px, over prose.css's xs (12px) and between the sm and md rungs: docs/DESIGN-CORE.md. */
   :where(.basalt-prose figcaption) {
-    font-size: var(--basalt-text-sm);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a caption step between the type rungs */
+    font-size: 0.875rem;
     line-height: var(--basalt-text-sm-lh);
   }
   /* A wide figure's caption sits centered at the reading measure. The measure counts characters of the
-     body size, so the smaller caption scales it back up by body over sm (16 over 13). */
+     body size, so the smaller caption scales it back up by body over caption (16 over 14). */
   :where(.basalt-prose figure[data-wide] > figcaption) {
-    max-inline-size: calc(var(--basalt-measure) * 16 / 13);
+    max-inline-size: calc(var(--basalt-measure) * 16 / 14);
     margin-inline: auto;
     text-align: center;
   }
