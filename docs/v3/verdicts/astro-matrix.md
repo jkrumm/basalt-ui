@@ -243,7 +243,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - form-layout: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - stepper: SiteHero's effects join the static sheet every page loads: the kit's mesh-field and border-beam utilities, the video backdrop and its scrim (Issue 7218)
 - family ui: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
-- family cards: the Sparkline tooltip in the frame (Issue 7365)
+- family cards: FocusReadout joins the cards barrel (Issue 7888)
 - family table: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
 - family page: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
