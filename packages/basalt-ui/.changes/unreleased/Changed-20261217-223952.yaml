@@ -1,0 +1,5 @@
+kind: Changed
+body: 'FocusReadout: a string `rest` reads in the muted ink at card and tall, the card is 176 px and the tall card 256 px (144 and 224 px of content inside the default card edge, 32 px taller than before) and a tall meaning clips after six lines, not three.'
+time: 2026-12-17T22:39:52.226153+01:00
+custom:
+    Issues: "8036"
