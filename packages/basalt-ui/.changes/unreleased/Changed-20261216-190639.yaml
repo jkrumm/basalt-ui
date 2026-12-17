@@ -1,5 +1,5 @@
 kind: Changed
-body: A nav item that holds the current page is drawn on the path (foreground ink, medium weight, no fill) while one row keeps the active fill and aria-current. A folded collapsible item that holds the active child takes the fill itself, and following its link opens it.
+body: 'A nav item with `collapsible: true` and children folds in the expanded rail. The current page''s item is drawn on the path (foreground ink, medium weight, no fill) while one row keeps the active fill and aria-current; a folded item holding the active child takes the fill and opens on its link.'
 time: 2026-12-16T19:06:39.327241+01:00
 custom:
     Issues: "7592"
