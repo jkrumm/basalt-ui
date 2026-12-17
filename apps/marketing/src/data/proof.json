@@ -1311,7 +1311,7 @@
     },
     {
       "id": "fpp-room",
-      "source": "a3f8582c",
+      "source": "92d0aa40",
       "route": "/test/ui/index.html?state=round--revealed",
       "alt": "The Free Planning Poker room after the reveal: every vote, the result and the spread",
       "accent": "blue",
@@ -1392,7 +1392,7 @@
     },
     {
       "id": "console",
-      "source": "53709c216",
+      "source": "9661ce66b",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -1473,7 +1473,7 @@
     },
     {
       "id": "obsidian",
-      "source": "e2f48c2",
+      "source": "1e623db",
       "route": "/Garden/Planting%20plan",
       "alt": "The basalt-ui-obsidian reader with its file tree beside an open note",
       "accent": "blue",
