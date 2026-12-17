@@ -25,6 +25,19 @@ export function peakBudgetMib(env: Readonly<Record<string, string | undefined>>)
 }
 
 /**
+ * What a process holds on macOS (the mini) against its Linux estimate (HEAVY_MIB, CHUNK_MIB; both measured on the step
+ * host). Measured on the mini 2026-12-17 over the whole suite at width 3: heavy files 1.06 to 1.23 times their
+ * estimate, 40-file chunks up to 1.41 (1267 MiB against 900), and the step's tree peaked at 2041 MiB under a 2048 budget
+ * of estimates; the p90 over 290 runs was 2320 MiB. A budget sums estimates, so it counts them in the host's own units.
+ */
+export const MAC_RESIDENT_FACTOR = 1.3
+
+/** An estimate in MiB as the given platform's processes hold it. */
+export function residentMib(estimateMib: number, platform: string): number {
+  return platform === 'darwin' ? Math.ceil(estimateMib * MAC_RESIDENT_FACTOR) : estimateMib
+}
+
+/**
  * The groups in the order a parallel run starts them: the longest first by the measured seconds of their files
  * (scripts/ci-weights.json), so the processes end together instead of one long one starting last. A file nobody measured
  * weighs the median. The groups themselves stay as they are: who shares a process does not change.

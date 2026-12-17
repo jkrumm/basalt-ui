@@ -32,7 +32,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 import { failedFirst, parseFailedFiles, underPaths } from './unit-order'
-import { longestFirst, parallelism, peakBudgetMib, pickNext } from './unit-parallelism'
+import { longestFirst, parallelism, peakBudgetMib, pickNext, residentMib } from './unit-parallelism'
 import {
   changedSince,
   exportsChangedSince,
@@ -185,12 +185,14 @@ console.log(
   `unit-test: ${width === 1 ? 'one process at a time' : `${width} processes at a time, their estimated cost under ${budgetMib} MiB`}`,
 )
 
-/** A group's estimated peak: its heavy file alone, else the largest measured chunk. */
+/** A group's estimated peak on this host: its heavy file alone, else the largest measured chunk (macOS holds more than the Linux figures, scripts/unit-parallelism.ts). */
 function costMib(group: string[]): number {
   const [only] = group
-  return group.length === 1 && only !== undefined && only in HEAVY_MIB
-    ? (HEAVY_MIB[only] as number)
-    : CHUNK_MIB
+  const linux =
+    group.length === 1 && only !== undefined && only in HEAVY_MIB
+      ? (HEAVY_MIB[only] as number)
+      : CHUNK_MIB
+  return residentMib(linux, process.platform)
 }
 
 /**
