@@ -71,6 +71,7 @@
     "FilterSet",
     "FlowCanvas",
     "FlowChecklist",
+    "FocusReadout",
     "FootFacts",
     "FormActionRow",
     "FormConfirmRow",
