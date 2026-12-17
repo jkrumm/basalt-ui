@@ -22,6 +22,7 @@ export const SEEDS = [
 export type Seed = (typeof SEEDS)[number];
 
 export const PAGE = {
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
   title: "Basalt UI: one accent color, the whole product follows",
   description:
     "Pick a seed and basalt-ui derives the brand and chart colors for light and dark, contrast checked. Shell, tables, charts and chat follow.",
@@ -33,6 +34,7 @@ export const ACTIONS = [
 ] satisfies SiteAction[];
 
 export const HERO = {
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
   title: "One accent color. The whole product follows.",
   description:
     "A React UI kit for dashboards and internal tools. Pick one seed: brand and chart colors derive for light and dark, contrast checked.",
@@ -67,6 +69,7 @@ export const FACTS: SiteFact[] = [
 
 export const SCHEMES = {
   id: "schemes",
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
   title: "Light and dark come from the same seed",
   text: "One hex goes in, both schemes come out. The derive runs at build time, so the browser computes nothing, and every seed passes the contrast gates of the default.",
   points: [
@@ -85,6 +88,7 @@ export const SCHEMES = {
 } as const;
 
 export const LIVE = {
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
   title: "Charts take the seed as their first series",
   text: "The bars here are a live chart, not a picture. Switch the seed at the top and they redraw in it, with the ranked list on the same focus.",
   points: [
@@ -94,6 +98,7 @@ export const LIVE = {
 } as const;
 
 export const LADDER = {
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
   title: "Change the rest at the depth you need",
   description:
     "Most changes stop at the first step. Each step further gives you more of the code and keeps the guards.",
@@ -132,6 +137,7 @@ export const LADDER = {
 />`,
     },
     {
+      // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
       title: "One hook drives your own chart and list",
       text: "One hook holds the focus; your chart and your list both draw from it, by pointer, touch or keys.",
       caption: "src/routes/_app/builds.tsx",
@@ -167,6 +173,7 @@ const short = (line: string): string => {
 };
 
 export const GUARD = {
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
   title: "Your agent cannot paint outside the seed",
   text: "A hex, a dark: fork or a raw gray in an edit fails basalt-ui lint with the token to use instead. The edit hook hands the finding back before the page ships.",
   points: [
@@ -211,6 +218,7 @@ export const START = {
 } as const;
 
 export const QUESTIONS = {
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
   title: "What people ask before they pick a seed",
   items: [
     {
@@ -252,6 +260,7 @@ export const QUESTIONS = {
 } as const;
 
 export const CLOSE = {
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/c), noindex and not live; its words stay as the owner judged them
   title: "Your seed, on every page your agent writes",
   description:
     "Paste the prompt, pick the seed in one command, and let the lint keep every later page on it.",
