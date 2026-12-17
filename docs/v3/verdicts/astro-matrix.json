@@ -107,7 +107,7 @@
   ],
   "families": [
     {"family":"ui","parts":27,"js":{"static":0,"visible":148685,"idle":274722,"load":274655,"only":274655},"raised":"Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings."},
-    {"family":"cards","parts":9,"js":{"static":0,"visible":151872,"idle":175266,"load":175199,"only":175199},"raised":"the Sparkline tooltip in the frame (Issue 7365)"},
+    {"family":"cards","parts":9,"js":{"static":0,"visible":151872,"idle":175269,"load":175202,"only":175202},"raised":"the Sparkline tooltip in the frame (Issue 7365); KanbanCard's title pointer-events classes, 3 B gz (Issue 7765)"},
     {"family":"table","parts":4,"js":{"static":0,"visible":386865,"idle":405245,"load":405178,"only":405178},"raised":"Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings."},
     {"family":"content","parts":10,"js":{"static":0,"visible":284051,"idle":296397,"load":296330,"only":296330},"raised":"SiteSearch joins the matrix as a required part (Issue 7243)"},
     {"family":"page","parts":19,"js":{"static":0,"visible":231022,"idle":322513,"load":322446,"only":428312},"raised":"Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings."},
