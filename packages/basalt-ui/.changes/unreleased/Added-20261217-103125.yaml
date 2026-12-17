@@ -1,5 +1,0 @@
-kind: Added
-body: 'FocusReadout (basalt-ui/cards) is a fixed-height panel for the focused datum: a name, status chips, labelled figures, a sentence and an action, in three sizes (line, card, tall) that never move the page under them.'
-time: 2026-12-17T10:31:25.071039+01:00
-custom:
-    Issues: "7888"

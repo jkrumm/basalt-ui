@@ -1,5 +1,0 @@
-kind: Fixed
-body: A chart that follows a chart in another card now prints its own x chip at the shared cursor instead of leaving its axis without the date.
-time: 2026-12-17T10:31:19.334596+01:00
-custom:
-    Issues: "7887"

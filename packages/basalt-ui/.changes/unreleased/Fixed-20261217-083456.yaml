@@ -1,5 +1,0 @@
-kind: Fixed
-body: migrate no longer lists a bare word like shadow, found in a script held in a template literal, as a dead class.
-time: 2026-12-17T08:34:56.848955+01:00
-custom:
-    Issues: "7866"

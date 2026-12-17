@@ -1,5 +1,0 @@
-kind: Fixed
-body: Hovering a chart in one card prints the x chip once on a stack of panes in another card, on its lowest pane, not once per pane.
-time: 2026-12-17T15:13:58.077253+01:00
-custom:
-    Issues: "7980"
