@@ -195,8 +195,11 @@ export function fitLabel(
   height: number,
 ): readonly LabelLine[] {
   const named = wrapName(name, width)
+  // A line after the name that is wider than the box ends the ladder there: it is dropped, not cut.
+  const wide = rest.findIndex((line) => textWidth(line) > width)
+  const reach = wide === -1 ? rest.length : wide
   if (named !== undefined)
-    for (let count = rest.length; count >= 0; count--) {
+    for (let count = reach; count >= 0; count--) {
       const kept = [...named, ...rest.slice(0, count)]
       if (kept.reduce((sum, line) => sum + lineHeight(line), 0) <= height) return kept
     }
