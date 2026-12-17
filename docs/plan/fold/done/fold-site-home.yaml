@@ -7,6 +7,8 @@ repo: basalt-ui
 after:
   - fold-part-draw
   - fold-site-mark
+issue: 7765
+outcome: done
 facts:
   why: |-
     The owner, 2026-12-16 (answers to round 1, question 4): "/lab/hand becomes /: yes", the old page goes to /lab/r2. Round 3 of the design session is on master (65ad52768); the page is apps/marketing/src/pages/lab/hand.astro (142 lines, `noindex` at :20), the live home is pages/index.astro (landing variant B, 17 lines). Moving it takes more than a rename: /lab/hand is `SCRIPTED` in measure.ts, but / is the zero-JavaScript page today (measure.ts:29-30, :37); events.test.ts expects `copy_install` on / (events.test.ts:15) which the new page does not have; the shot word gate counts live island text as prose unless the island sits in a tagged picture (packages/basalt-ui/src/cli/shot/words.ts:12-13 lists `[data-shot-picture]`), and none of the four islands is tagged; the hero's chart still carries a waiver for a draw-in that fold-part-draw ships (.basalt/record.txt:6, HeroApp.tsx:223).
