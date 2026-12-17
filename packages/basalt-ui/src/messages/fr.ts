@@ -122,6 +122,7 @@ export const fr: BasaltMessages = {
   // cards
   'cards.status': 'État',
   'cards.openNamed': (_f, name) => `Ouvrir ${name}`,
+  'cards.doAction': (_f, action) => `Action : ${action}`,
 
   // lists
   'lists.noItems': 'Aucun élément à comparer pour l’instant',

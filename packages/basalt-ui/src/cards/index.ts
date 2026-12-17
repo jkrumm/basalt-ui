@@ -1,4 +1,4 @@
-/** `basalt-ui/cards` — the card composites (`StatCard`, `StatGroup`, `StatCell`, `DataPanel`, `BarList`, `EventList`, `RowList`, `RelationshipCard`, `StepRail`, `KanbanCard`, `Board`, `ChainView`, `FlowCanvas`, `FlowChecklist`, `Schedule`, `MailList`, `MailThread`). Peer: react. */
+/** `basalt-ui/cards` — the card composites (`StatCard`, `StatGroup`, `StatCell`, `DataPanel`, `BarList`, `EventList`, `RowList`, `RelationshipCard`, `StepRail`, `FocusReadout`, `KanbanCard`, `Board`, `ChainView`, `FlowCanvas`, `FlowChecklist`, `Schedule`, `MailList`, `MailThread`). Peer: react. */
 
 export { StatCard } from './stat-card'
 export { StatGroup } from './stat-group'
@@ -10,6 +10,8 @@ export { periodOf } from './event-list-model'
 export { RowList } from './row-list'
 export { RelationshipCard } from './relationship-card'
 export { StepRail } from './step-rail'
+// The name `Reading` is too general for the subpath.
+export { FocusReadout, type Reading as FocusReading } from './focus-readout'
 export { KanbanCard } from './kanban-card'
 export { Board, applyMove } from './board'
 export { ChainView } from './chain-view'
