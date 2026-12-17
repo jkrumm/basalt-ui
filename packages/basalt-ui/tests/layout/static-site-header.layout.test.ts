@@ -8,8 +8,9 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createElement } from 'react'
+import { Fragment, createElement } from 'react'
 import { renderToString } from 'react-dom/server'
+import { SiteHeader } from '../../src/static/site-header'
 import { siteScript } from '../../src/static/site-script'
 import {
   CLOSE_BUDGET_MS,
@@ -386,6 +387,60 @@ layout('site header menus', () => {
       () => document.getElementById('basalt-site-menu')?.getBoundingClientRect().height ?? 0,
     )
     expect(height).toBeLessThan(400)
+  })
+
+  test('at 360 with a coarse pointer every phone action shows its whole label', async () => {
+    const NOWRAP = { whiteSpace: 'nowrap' } as const
+    const html = withScript.replace(
+      /<body>[\s\S]*<\/body>/,
+      () =>
+        `<body>${renderToString(
+          createElement(SiteHeader, {
+            brand: createElement('a', { href: '/' }, 'Basalt'),
+            links: [{ href: '/docs', label: 'Docs' }],
+            navLabel: 'Main',
+            menuLabel: 'Menu',
+            actions: createElement(
+              Fragment,
+              null,
+              createElement('a', { href: '/start', style: NOWRAP }, 'Start planning a chart'),
+              createElement('button', { type: 'button', style: NOWRAP }, 'Search the docs'),
+              createElement('button', { type: 'button', style: NOWRAP }, 'Switch theme'),
+            ),
+          }),
+        )}</body>`,
+    )
+    const page = await openDocument(html, { ...PHONE, width: 360 }, { pointer: 'coarse' })
+    await page.settle()
+    await page.raw.click('button[aria-label="Menu"]')
+    await page.raw.waitForFunction(
+      () => document.getElementById('basalt-site-menu')?.matches(':popover-open') === true,
+    )
+    const actions = await page.raw.evaluate(() => {
+      const sheet = document.getElementById('basalt-site-menu')!.getBoundingClientRect()
+      return [
+        ...document.querySelectorAll(
+          '#basalt-site-menu > div > div > a, #basalt-site-menu > div > div > button',
+        ),
+      ].map((el) => {
+        const box = el.getBoundingClientRect()
+        const text = document.createRange()
+        text.selectNodeContents(el)
+        const label = text.getBoundingClientRect()
+        return {
+          label: el.textContent?.trim(),
+          whole: label.width <= box.width + 1 && label.height <= box.height + 1,
+          inSheet: box.left >= sheet.left - 1 && box.right <= sheet.right + 1,
+        }
+      })
+    })
+    expect(actions.map((a) => a.label)).toEqual([
+      'Start planning a chart',
+      'Search the docs',
+      'Switch theme',
+    ])
+    expect(actions.filter((a) => !a.whole || !a.inSheet)).toEqual([])
+    expect(await axeSerious(page)).toEqual([])
   })
 })
 
