@@ -2,7 +2,7 @@
  * The section column and the top layout in a real browser, on the shell-frame scenario:
  *
  * - a column item's page opens its item's column between the rail and the surface: 224 wide from
- *   `md` up, beside a 240 / 64 rail, and 0 on a phone, where the section bar holds the nav;
+ *   `md` up, beside a 240 / 48 rail, and 0 on a phone, where the section bar holds the nav;
  * - the column's footer sits at its foot, and nothing overflows sideways;
  * - the top layout has no rail column: the surface starts at the window's edge (less the panel
  *   inset), the header carries the nav row from `md` up and the phone keeps its section bar.

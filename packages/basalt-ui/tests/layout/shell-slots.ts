@@ -100,7 +100,7 @@ export const S = shellSelector
  * `SPACE`/`SPACE_STEP` by the test itself.
  *
  * - 2.x: header 44, navbar 256 / rail 48, brand inset 20 (`rowInsetX` twice).
- * - v3 (concept 3.5, `shell/parts/grid.tsx`): header 48, rail 240 / 64, brand inset 16 (the rail's
+ * - v3 (concept 3.5, `shell/parts/grid.tsx`): header 48, rail 240 / 48, brand inset 16 (the rail's
  *   6 px padding plus the row's 10 px inset, so the brand mark sits on the nav icon column).
  */
 export const SHELL_GEOMETRY =
@@ -116,7 +116,7 @@ export const SHELL_GEOMETRY =
     : {
         headerHeight: 48,
         railExpanded: 240,
-        railCollapsed: 64,
+        railCollapsed: 48,
         brandInsetExpanded: 16,
         // The work surface's panel from md up: a 6 px inset on its end and bottom (its top meets the
         // header strip); its edge is an outset ring in that inset, so it takes no pixel from the rows inside.
