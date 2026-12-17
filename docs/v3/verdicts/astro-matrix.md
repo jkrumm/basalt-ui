@@ -248,7 +248,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
 - family page: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
 - family forms: record one-time-code and tag-input so a site may import them
-- family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom; Issue 6980: the swatch-picker playground page regroups shared chunks that the charts family loads (about 57 B); Issue 7322: the card portal forwards a wheel turn from a pinned tooltip to the chart's scroller (about 1.1 kB over the previous budget)
+- family charts: Issue 6699: the y chip of a bar below zero reads its own end; the crosshair wrapper puts the charts family page JS at 261723 B idle and 261656 B load/only, the budget is that plus the matrix 1 KiB headroom; Issue 6980: the swatch-picker playground page regroups shared chunks that the charts family loads (about 57 B); Issue 7322: the card portal forwards a wheel turn from a pinned tooltip to the chart's scroller (about 1.1 kB over the previous budget); Issue 7889: the Sankey flow tooltip adds two keys to the charts message pack that every chart island carries, 5 B over the visible budget
 
 ## Findings
 
