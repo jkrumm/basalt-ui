@@ -6,6 +6,9 @@ seat:
 repo: free-planning-poker
 prio: 33
 after: [fold-fpp-home]
+issue: 7627
+outcome: done
+closed: 2026-12-16T11:15:52.466Z
 facts:
   why: |-
     The owner, 2026-12-16 (Q5, "yes"): /lab/docs becomes /docs. His round-3 verdict of 2026-12-15 called today's index "random links" (design-round3.md, in the ledger). Today /docs is one flat list: apps/site/src/pages/docs/[...slug].astro:53-73 renders `<Base title={words.indexTitle} ...><h1>...<SearchForm /><dl>` with one `<dt>` per page in `order` and no grouping (16 pages: connection, feedback, getting-started, insights, invite-and-lock, join-and-leave, languages, light-and-dark, new-room, room-names, rounds, settings, summary, table, topics, your-rooms). The challenger groups the same pages: components/lab-docs/page.astro:16-28 (first page as a card, then four groups by `words.groups`, a page in no group lands in the last group), strings in src/strings.lab-docs.ts:15-44 (start, play, room, help), and is `noindex` (:37 `<Base title={words.title} description={words.description} noindex>`) and beta-only (src/lib/lab.ts:7 `['a', 'b', 'hand', 'docs']`, pages/lab/[variant].astro:6, :21). Documentation is English only at launch (docs/site-content.md:19, UX.md:241), so the strings stay English.

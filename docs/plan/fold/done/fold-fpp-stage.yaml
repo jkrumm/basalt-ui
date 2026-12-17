@@ -6,6 +6,9 @@ seat:
 repo: free-planning-poker
 prio: 31
 after: [fold-fpp-home]
+issue: 7628
+outcome: done
+closed: 2026-12-16T12:06:23.252Z
 facts:
   why: |-
     The owner, 2026-12-16, on the design session's page (answers-round-1.md): "one flying estimation hangs behind the headline and confuses; on mobile the components' top and bottom edges are not aligned (shifted); the mobile demo's cards are very large and its table very small: give it more vertical space; the showcase frame around the demo table is a bit odd".

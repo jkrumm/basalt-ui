@@ -1,7 +1,7 @@
-title: "basalt-ui.com wears the chosen identity: a real mark in the header, favicon, app icons and share card, and an Identity section in DESIGN.md"
+title: 'basalt-ui.com wears the chosen identity: a real mark in the header, favicon, app icons and share card, and an Identity section in DESIGN.md'
 kind: feature
 seat:
-  role: "lead"
+  role: 'lead'
   moveUp: true
 repo: basalt-ui
 prio: 15
@@ -18,6 +18,9 @@ gates:
         does: nothing is applied and the row closes dropped
     default: the jury's pick
     by: '2026-12-17'
+issue: 7256
+outcome: cancelled
+closed: 2026-12-15T07:31:48.719Z
 facts:
   why: |-
     The owner, 2026-12-14: basalt-ui needs an identity ("basalt = volcanic rock: rock-solid, fire, strong professional data visualisation"). rock-id-directions rendered three and a jury ranked them in docs/landing/identity.md; this row applies the one the owner picks (default: the jury's).

@@ -6,6 +6,9 @@ seat:
 repo: free-planning-poker
 prio: 32
 after: [fold-fpp-stage]
+issue: 7654
+outcome: done
+closed: 2026-12-16T13:10:34.596Z
 facts:
   why: |-
     The owner, 2026-12-16 (answers-round-1.md), on the FPP landing: "the lower feature tiles lack the bento effect; show the interactions in the bento: reactions, password-protected rooms, flexible decks (Fibonacci to T-shirt sizes and others); drop 'Vote again' (not a feature); 'Decide a value', 'Spectators', 'Insights' (the statistical analysis) stay; CSV export and copy to clipboard; the tracker integration (import and write-back of tickets) deserves a bigger place and its own blog post, claim only what v9 ships; sounds are subtle, not a selling point; languages shown bigger, with their scripts (e.g. Chinese)"; and "the bento hover border is a bit aggressive and the card shadow on hover a bit extreme" (the part is basalt-ui's: fold-part-bento; this page's own glow is lowered here to match).

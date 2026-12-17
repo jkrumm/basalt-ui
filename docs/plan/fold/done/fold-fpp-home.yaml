@@ -5,6 +5,9 @@ seat:
   moveUp: true
 repo: free-planning-poker
 prio: 30
+issue: 7602
+outcome: done
+closed: 2026-12-16T10:33:47.445Z
 facts:
   why: |-
     The owner, 2026-12-16 (Q5, "yes"): FPP beta /lab/hand becomes / in six languages, the comparison section stays, the FAQ and the open-source tile go (the round-1 recommendation he took); free-planning-poker.com stays behind issue_5734. Today / is the older page (apps/site/src/components/landing/page.astro:73-245: hero with the join field, two SiteSplits, open-source SiteBento :141-161, comparison :163-210, Questions :212-217) and the page he judged is English-only at /lab/hand (components/landing-hand/page.astro:29 `import { labHand as words } from '../../strings.lab-hand.ts'`, :43 `<Base ... noindex landing>`, :31 `landingLanguage('en')`). The six routes already exist (pages/index.astro:6 `<Page locale="en" />`, pages/de/[...index].astro:10), so the move is: one page component, locale-aware, words in strings.landing.<locale>.ts (apps/site/AGENTS.md "Strings": "a word added there goes into all six", types fail on a missing key; i18n.site.test.ts:160 asserts equal sentence counts and no repeated English sentence over three words).

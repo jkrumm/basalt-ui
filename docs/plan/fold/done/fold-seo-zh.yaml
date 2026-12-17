@@ -7,6 +7,9 @@ repo: free-planning-poker
 after:
   - fold-seo-audit
   - fold-fpp-vs
+issue: 7794
+outcome: done
+closed: 2026-12-17T00:12:31.465Z
 facts:
   why: |-
     The owner, 2026-12-16 (answers-round-1.md): he expects "the static pages, guides, glossary, comparisons and blog" of Free Planning Poker to be "fully SEO-optimised and well translated into the six languages". Today only the landing page has language routes (apps/site/src/pages/de/[...index].astro:7, lib/landing.ts:40-48) and the content collections are English (apps/site/src/content/{blog,docs,glossary,guides,pillar,vs}, 44 entries: blog 3, docs 16, glossary 12, guides 5, pillar 1, vs 7).

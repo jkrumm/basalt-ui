@@ -1,0 +1,42 @@
+title: 'The header has a search palette that finds any docs page, guide, post, term or comparison; the old /docs/search page is gone'
+kind: feature
+seat:
+  role: lead
+  moveUp: true
+repo: free-planning-poker
+prio: 15
+after:
+  - rock-fpp-search
+needs:
+  - rock-roof-search-b
+issue: 7719
+outcome: done
+closed: 2026-12-16T17:10:59.828Z
+facts:
+  why: |-
+    The owner, 2026-12-14: "FPP drops its hand-rolled search". Today the only search is /docs/search (apps/site/src/pages/docs/search.astro:1-23, an h1, a form, a status line and a result list wired by apps/site/src/scripts/docs-search.ts:1-65 that imports /pagefind/pagefind.js on submit) and a plain form on each docs page (components/docs/search-form.astro:1-17); the header has no search (layouts/base.astro:96-103, SiteHeader with links and actions). Row rock-fpp-search indexes six content types; the part basalt-ui ships for the front end is SiteSearch (`import { SiteSearch } from 'basalt-ui/search'`, row rock-roof-search-b: a Cmd-K and button command palette over the Pagefind index that loads the index only when the reader reaches for it, with a filter by type).
+  what: |-
+    apps/site/src/layouts/base.astro (:96-103 the header's actions)
+    apps/site/src/pages/docs/search.astro, apps/site/src/scripts/docs-search.ts, apps/site/src/components/docs/search-form.astro (delete)
+    apps/site/src/strings.en.ts (the docs search words: searchTitle, searchDescription, searchNoScript, searchNone, searchFound, searchFailed and the form's labels; add the palette's labels only if SiteSearch takes labels)
+    apps/site/test/script-allowlist.ts (:175-180), apps/site/test/scripts.site.test.ts (:18, :93-94), apps/site/test/docs.site.test.ts
+    e2e/site/docs.e2e.ts
+  change: |-
+    1. base.astro: `<SiteSearch ... />` (the part's props from `./node_modules/.bin/basalt-ui docs search`) in the header's actions beside the theme switch and "Start planning", on every page except the landing translations whose chrome strings are per locale (the landing keeps the search out until rock-fpp-landing decides; this plan's: all English pages only). The palette is an island that loads Pagefind's JS on intent (focus, hover or the shortcut), not at load.
+    2. Delete /docs/search, docs-search.ts and search-form.astro; the docs index page and docs pages lose the form; links to /docs/search (rg "docs/search" apps/site e2e) go; the sitemap and llms.txt drop it. A request for /docs/search is a plain 404 (no redirect rule is added on a site with no Worker code, apps/site/AGENTS.md, The edge).
+    3. Scripts: test/script-allowlist.ts lists the palette's chunk and Pagefind's runtime files at the paths the part writes, each with its reason; scripts.site.test.ts and the page-JavaScript budget (12 kB outside islands, `make size-site`) stay green, so the palette's code is in an island or loaded on intent.
+    4. e2e/site/docs.e2e.ts: open the palette by its shortcut, type a word only a blog post holds, the result lists it under the blog filter, Enter opens it; no Pagefind request before the palette is used.
+    5. Words: every visible word of the palette is in strings.en.ts (invariant 18); the types of this site (docs, guide, blog, glossary, vs) are named there.
+    6. `bunx changie new --kind Added --body "A search in the header finds docs, guides, posts, terms and comparisons." --interactive=false`.
+  acceptance: |-
+    - `make site` exits 0 (scripts, budget, links and docs tests), `make size-site` exits 0.
+    - `make site-browser` exits 0 with the new palette test.
+    - `rg -n "docs/search|docs-search|search-form" apps/site e2e docs --glob "!node_modules" --glob "!dist"` finds nothing in code or tests (exit 1 or only a prose mention in docs/design).
+    - `make check-fast` exits 0.
+    - `./node_modules/.bin/basalt-ui shot / --dist apps/site/dist/beta --out /tmp/search` at 1440, looked at with Read: the header shows the search control beside the theme switch without crowding "Start planning".
+  decided: |-
+    The palette is in the header of every English page, none on the six landing pages: this plan's (their chrome words are per locale).
+    No redirect for /docs/search: the site has no Worker code and nothing links the page from outside.
+    Beta host only, next.free-planning-poker.com: the owner, 2026-12-11. Nothing of this row reaches free-planning-poker.com; change no production route, target or DNS record.
+  not: |-
+    The index and the six types: row rock-fpp-search. The part itself: basalt-ui's rock-roof-search.

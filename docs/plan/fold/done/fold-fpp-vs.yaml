@@ -3,6 +3,9 @@ kind: feature
 repo: free-planning-poker
 prio: 34
 after: [fold-fpp-home]
+issue: 7629
+outcome: done
+closed: 2026-12-16T11:01:21.301Z
 facts:
   why: |-
     The owner, 2026-12-14: the comparison competitor "Scrum Poker plays? can't find it"; 2026-12-16 (Q5): the comparison section stays on the home page. The page's own name for itself is "Scrum Poker Online - Free Planning Poker for Agile Teams" at https://scrumpokerplay.com/ (fetched 2026-12-14 with `agw web fetch`, recorded in the closed row rock-fpp-landing), so "ScrumPokerPlay" is a name nobody looks for. The home table and the comparison page read one field: apps/site/src/content/vs/scrumpokerplay.md:10 `name: "ScrumPokerPlay"` (the landing page's `compared` row uses `entry.data.tool.name`; src/lib/vs.ts:15 uses it in the twin). Other mentions in the file: :2 title, :3 description, :8 verdict, :65 and :67 questions, :71 `## Where ScrumPokerPlay is better`, :77 and :81. Trap: apps/site/test/vs.site.test.ts:98 requires the body to contain `## Where ${data.tool.name} is better`, so the heading must change with the name. `planning-poker-online.md` is a different product ("Planning Poker Online") and keeps its name.
