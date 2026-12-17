@@ -447,7 +447,7 @@ export function SiteHeader({
         {(actions !== undefined || primary !== undefined) && (
           <div className="flex shrink-0 flex-col gap-3 border-t border-border p-3">
             {actions !== undefined && (
-              <div className="flex items-center gap-3 px-3 [&_:is(a,button)]:min-h-11 [&_a]:inline-flex [&_a]:items-center [&_button]:min-w-11">
+              <div className="flex flex-wrap items-center gap-3 px-3 [&_:is(a,button)]:min-h-11 [&_a]:inline-flex [&_a]:items-center [&_button]:min-w-11">
                 {actions}
               </div>
             )}
