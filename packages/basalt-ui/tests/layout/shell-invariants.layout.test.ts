@@ -77,6 +77,16 @@ layout('expectShellInvariants — real shell', () => {
     await expectShellInvariants(p.raw as ShellInvariantsPage, { states: ['expanded'] })
   })
 
+  for (const viewport of [DESKTOP_1800, PHONE_390]) {
+    test(`holds with a one-line three-icon group in a foot block at ${viewport.width}`, async () => {
+      const withGroup: ShellChromeSpec = { ...SPEC, footGroup: true }
+      const p = await openFixture(withGroup, viewport)
+      await expectShellInvariants(p.raw as ShellInvariantsPage, {
+        states: ['expanded', 'collapsed'],
+      })
+    })
+  }
+
   test('fails on a seeded 2 px footer inset', async () => {
     const p = await openFixture(SPEC, DESKTOP_1800)
     await p.raw.addStyleTag({

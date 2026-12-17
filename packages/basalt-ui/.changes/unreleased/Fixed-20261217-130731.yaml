@@ -1,0 +1,5 @@
+kind: Fixed
+body: A custom rail block in the foot counts as one row in expectShellInvariants, so a one-line group of controls (a three-icon scheme switch in one 32 px track) no longer breaks the footer height and pitch rules.
+time: 2026-12-17T13:07:31.200046+01:00
+custom:
+    Issues: "7923"

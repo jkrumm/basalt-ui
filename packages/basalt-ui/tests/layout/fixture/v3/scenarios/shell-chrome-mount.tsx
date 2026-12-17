@@ -31,10 +31,12 @@ import { PageBar } from '../../../../../src/page/page-bar'
 import { routerDefaults } from '../../../../../src/router/defaults'
 import { Section } from '../../../../../src/page/section'
 import { AppShell } from '../../../../../src/shell/app-shell'
+import { Segmented, SegmentedItem } from '../../../../../src/ui/segmented'
 import type {
   Account,
   AppShellProps,
   GlobalAction,
+  RailBlock,
   SettingsConfig,
 } from '../../../../../src/shell/contract'
 import type { AnyNavItem, AnyNavSection, NavBadges } from '../../../../../src/router/nav/types'
@@ -97,6 +99,29 @@ function toSection(section: SectionSpec, index: number, icons: boolean): AnyNavS
     ...(section.collapsible === true && { collapsible: true }),
     ...(section.defaultCollapsed === true && { defaultCollapsed: true }),
   }
+}
+
+/** A scheme switch as an app writes it: three icon options in one 32 px track, in the rail foot. */
+const FOOT_GROUP: RailBlock = {
+  kind: 'custom',
+  id: 'scheme',
+  placement: 'bottom',
+  collapsed: { label: 'Scheme', icon: Glyph },
+  render: () => (
+    <div className="flex h-8 items-center px-1">
+      <Segmented size="sm" aria-label="Scheme" defaultValue="auto">
+        <SegmentedItem value="light" aria-label="Light">
+          <Glyph className="size-icon" />
+        </SegmentedItem>
+        <SegmentedItem value="auto" aria-label="Auto">
+          <Glyph className="size-icon" />
+        </SegmentedItem>
+        <SegmentedItem value="dark" aria-label="Dark">
+          <Glyph className="size-icon" />
+        </SegmentedItem>
+      </Segmented>
+    </div>
+  ),
 }
 
 function flatItems(sections: readonly SectionSpec[]): ItemSpec[] {
@@ -338,6 +363,7 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
     ...(options.cluster === true && { globalActions: clusterActions() }),
     ...(spec.customAction === true && { globalActions: [customAction()] }),
     ...(options.globalControls === true && { globalControls: HEADER_GLOBALS }),
+    ...(options.footGroup === true && { blocks: [FOOT_GROUP] }),
     ...(settings !== undefined && { settings }),
     ...(spec.sidebar?.account === true && { account: ACCOUNT }),
   }

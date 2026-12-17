@@ -256,6 +256,8 @@ function CustomBlock({ row }: { row: RailBlockRow }): ReactElement | null {
   return (
     <div
       data-slot="shell-rail-block"
+      data-kind="custom"
+      data-block={row.id}
       data-rail={row.rail}
       className={cn('flex flex-col', !named && '@max-[120px]:hidden')}
     >
