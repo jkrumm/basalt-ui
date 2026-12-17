@@ -1,7 +1,7 @@
 /*
  * /components: the component showcase. Inlined by that page only
- * (?raw). An overview map first, then one band per area: its name and sentence on one line, the picture at the full
- * width of the frame, the parts folded.
+ * (?raw). An overview map first, then one band per area: its text and key-part chips in a narrow column, two captures
+ * side by side (the second hidden under 40rem) in the wide one, the full part list folded.
  */
 
 .cl-page {
