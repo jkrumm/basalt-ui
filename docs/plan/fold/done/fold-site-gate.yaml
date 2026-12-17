@@ -6,6 +6,8 @@ seat:
 repo: basalt-ui
 after:
   - fold-site-home
+issue: 7832
+outcome: done
 facts:
   why: |-
     The owner's gates, 2026-12-16 (answers to round 1, question 1): "150/window + 450/page, 80 builder target, positives >=70, negatives <65". issue_7237 stalled because nobody measured the lab page against its own gate (Linear reads 119 words per window, so an 80 gate capped it at 60). The home page is now the design session's page, and no measure of it exists: `docs/landing/round-3.md` is named by apps/marketing/src/AGENTS.md and by rock-rel-second ("Read 'Upstreamed' in docs/landing/round-3.md") but is not in the tree (`ls docs/landing` at 65ad52768 lists round-1.md and round-2.md only). The words are counted in the page by packages/basalt-ui/src/cli/shot/words.ts (prose outside headings, chrome, controls and tagged pictures; `maxWindow` slides a 900 px window in 100 px steps).
