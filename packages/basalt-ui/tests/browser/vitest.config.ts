@@ -82,7 +82,7 @@ export default defineConfig({
       screenshotFailures: false,
       viewport: { width: 1440, height: 900 },
       provider: playwright({
-        launchOptions: { executablePath },
+        launchOptions: { executablePath, args: ['--js-flags=--expose-gc'] },
         contextOptions: { deviceScaleFactor: 2, reducedMotion: 'reduce' },
         actionTimeout: 10_000,
       }),
