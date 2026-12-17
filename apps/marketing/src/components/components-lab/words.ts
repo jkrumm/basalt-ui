@@ -1,15 +1,16 @@
-/** The words of /lab/components (design session rounds 2 and 3, 2026-12-15): the component showcase. */
+/** The words of /components: the component showcase. */
 export const SHOWCASE = {
-  title: "Components | Basalt UI lab",
-  description:
-    "Every basalt-ui component by area, each area shown working, with what each part is for.",
+  title: "Components | Basalt UI",
+  description: (total: number): string =>
+    `The ${total} components of basalt-ui by area: app shell, tables, charts, cards, forms, AI chat and static site parts, each area shown working and each part linked to its reference.`,
   heading: "Components",
   lead: (count: number, areas: number): string =>
     `${count} components in ${areas} areas, from the app shell to the static site parts. Each area shows itself working; each part says when to reach for it.`,
   demo: "Open the demo",
   reference: "Reference",
-  helpers: (n: number): string => `Hooks, helpers and constants (${n})`,
-  count: (n: number): string => (n === 1 ? "1 component" : `${n} components`),
+  helpers: (n: number): string => (n === 1 ? "helper" : "helpers"),
+  helperList: (n: number): string => `Hooks, helpers and constants (${n})`,
+  components: (n: number): string => (n === 1 ? "component" : "components"),
   list: (n: number): string => (n === 1 ? "The 1 component" : `All ${n} components`),
   live: "Live, on this page",
 } as const;

@@ -47,21 +47,18 @@ test.skipIf(unbuilt)("every part's doc has a built page", () => {
   expect(missing.map((part) => part.name)).toEqual([]);
 });
 
-test.skipIf(unbuilt)("every chip links to its area's demo or guide, with no line of text", () => {
+test.skipIf(unbuilt)("every part link of an area points at that part's reference page", () => {
   const html = readFileSync(page, "utf8");
-  expect(html).not.toContain("<dd");
   const shown = html
     .split("data-area=")
     .slice(1)
     .map((section) =>
-      [...section.matchAll(/<a\b[^>]*\bdata-chip\b[^>]*>/g)].map(
+      [...section.matchAll(/<a\b[^>]*\bclass="cl-part\b[^>]*>/g)].map(
         (tag) => /\shref="([^"]*)"/.exec(tag[0])?.[1],
       ),
     );
   const expected = areas.map((area) =>
-    Array.from({ length: area.components.length + area.others.length }, () =>
-      area.demo === undefined ? area.docs.href : `/demo${area.demo.route}`,
-    ),
+    [...area.components, ...area.others].map((part) => docHref(part.doc)),
   );
   expect(shown).toEqual(expected);
 });

@@ -37,7 +37,7 @@ const SCRIPTED = [
   /^\/lab\/c\//,
   /^\/$/,
   /^\/lab\/palette\//,
-  /^\/lab\/components\//,
+  /^\/components\//,
   /^\/404\//,
   /^\/charts\//,
 ];
