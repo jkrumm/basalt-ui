@@ -164,6 +164,21 @@ describe('treemap', () => {
     expect(Math.abs(plain - chips)).toBeLessThanOrEqual(0.5)
   })
 
+  test('a state legend that does not fit one row leaves the plot height alone', async () => {
+    const page = await open(DESKTOP_1440)
+    const read = (card: string) =>
+      page.raw.evaluate((card) => {
+        const root = document.querySelector(`[data-testid="${card}"]`)!
+        const rows = root
+          .querySelector('[data-basalt-chart-legend]')!
+          .getBoundingClientRect().height
+        return { plot: root.querySelector('svg.ts-chart')!.getBoundingClientRect().height, rows }
+      }, card)
+    const [plain, chips] = [await read('tm-plain-narrow'), await read('tm-chips-narrow')]
+    expect(Math.abs(plain.rows - chips.rows), 'one row, wrapped or not').toBeLessThanOrEqual(0.5)
+    expect(Math.abs(plain.plot - chips.plot)).toBeLessThanOrEqual(0.5)
+  })
+
   test('both schemes paint every tile with label ink that reads on it', async () => {
     const page = await open(DESKTOP_1440)
     const seen: string[] = []

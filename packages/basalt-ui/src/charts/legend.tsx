@@ -87,8 +87,9 @@ const autoRowStyle: LegendVars = {
   '--basalt-chart-dots-gap': `${DOTS_GAP}px`,
   '--basalt-hit-gap-block': ROW_GAP,
 }
+const oneRowStyle: CSSProperties = { flexWrap: 'nowrap', overflow: 'hidden' }
 /** The row's layout; a concealed legend keeps it (and so its height) but is not visible. */
-function rowLayout(mode: LegendMode, concealed: boolean): CSSProperties {
+function rowLayout(mode: LegendMode, concealed: boolean, oneRow: boolean): CSSProperties {
   // Hidden, not removed: the data arriving must not shift the chart below it.
   const hide: CSSProperties = concealed ? { visibility: 'hidden' } : {}
   // `display` and the gaps are the stylesheet's in `auto`: the container picks them by width.
@@ -102,6 +103,8 @@ function rowLayout(mode: LegendMode, concealed: boolean): CSSProperties {
       '--basalt-hit-gap': `${gap}px`,
       '--basalt-hit-gap-block': ROW_GAP,
     } as CSSProperties),
+    // One row at every width: the entries shrink and ellipsize, so the row's height never depends on its content.
+    ...(oneRow && oneRowStyle),
     ...hide,
   }
 }
@@ -372,6 +375,8 @@ export type ChartLegendProps<T> = {
   onHighlight: (key: string | null) => void
   /** Keeps the legend's box but shows and offers nothing: a chart with no marks names no series. */
   concealed?: boolean
+  /** A row that never wraps: its entries shrink and ellipsize, so a chart above it plots at one height whatever the entries. Not for `auto`. */
+  oneRow?: boolean
   /** `auto` mode only: gone from the wide class up, where end labels name the lines (CSS). */
   hideAtWide?: boolean
   /** The narrow class names the lines at their ends (`Lines`' `auto`, where they fit), so this legend goes there too. */
@@ -394,16 +399,18 @@ export function ChartLegend<T>(props: ChartLegendProps<T>): ReactElement | null 
   const t = useMessages(charts)
   const rowRef = useRef<HTMLFieldSetElement>(null)
   const auto = props.mode === 'auto'
+  // A row that ellipsizes names what it cut in `title`: `auto` and a one-row legend.
+  const titled = auto || props.oneRow === true
   // Re-title when the entries change; a resize re-titles through the observer.
   const signature = props.series.map((s) => s.key).join('|')
   // `signature` is intentionally an extra dep: the titles must re-run when the entries change.
   useLayoutEffect(() => {
-    if (auto && rowRef.current !== null) titleClipped(rowRef.current)
-  }, [auto, signature])
+    if (titled && rowRef.current !== null) titleClipped(rowRef.current)
+  }, [titled, signature])
   // Same: `signature` re-subscribes the observer to the re-rendered row.
   useEffect(() => {
     const row = rowRef.current
-    if (!auto || row === null || typeof ResizeObserver === 'undefined') return
+    if (!titled || row === null || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(() => titleClipped(row))
     observer.observe(row)
     // A web font landing changes the entry widths without resizing the row.
@@ -413,7 +420,7 @@ export function ChartLegend<T>(props: ChartLegendProps<T>): ReactElement | null 
       live = false
       observer.disconnect()
     }
-  }, [auto, signature])
+  }, [titled, signature])
   const groups = legendEntries(props.series, props.groups)
   if (groups.length === 0) return null
   return (
@@ -427,7 +434,7 @@ export function ChartLegend<T>(props: ChartLegendProps<T>): ReactElement | null 
       {...(auto && { className: classes.auto })}
       {...(auto && props.hideAtWide && { 'data-hide-wide': '' })}
       {...(auto && props.hideAtNarrow && { 'data-hide-narrow': '' })}
-      style={rowLayout(props.mode, props.concealed === true)}
+      style={rowLayout(props.mode, props.concealed === true, props.oneRow === true)}
     >
       {groups.map((group, gi) => [
         gi > 0 && <span key={`divider-${gi}`} aria-hidden style={dividerStyle} />,

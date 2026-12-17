@@ -611,7 +611,7 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
   const state = toChartState(phase, empty)
   const resolved = resolveChartState(state)
   // A `'fill'` plot is what the parent leaves after the legend row, so two maps in one grid row plot
-  // at one height only when each holds the row. The gradient legend is the engine's own room.
+  // at one height only when each holds one row of the same height: the state legend never wraps there. The gradient legend is the engine's own room.
   const holdsRow = legend && height === 'fill' && shade === undefined && legendSeries.length === 0
   const boxHeight = height
   const wrapStyle = height === 'fill' ? fillStyle : undefined
@@ -647,6 +647,7 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
           series={holdsRow ? reserved : legendSeries}
           hidden={noneHidden}
           mode="chips"
+          oneRow={height === 'fill'}
           groups={false}
           toggle={false}
           onToggle={noop}
