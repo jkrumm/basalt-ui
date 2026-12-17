@@ -137,14 +137,16 @@ export function isForeign(group: string | undefined, chartId: string): boolean {
 }
 
 /**
- * Whether another chart that draws an x chip published the cursor's state: this chart follows it, and
- * leaves its own x chip to that chart. A leader with no chip (an upper pane with no x tick labels) hands
- * the chip to the follower that labels the axis.
+ * Whether the stacked leader that published the cursor's state leaves its x chip to this chart: this chart
+ * follows it and draws no chip of its own. A leader with no chip (an upper pane with no x tick labels) hands
+ * the chip to the follower of its stack that labels the axis. A chart in another card is no pane the leader's
+ * chip explains, so it prints its own chip instead.
  */
 export function followsChart(group: string | undefined, chartId: string): boolean {
   const { owner } = ownerOf(group)
   if (owner === undefined || owner.chartId === chartId) return false
-  return owner.xChip || !stackedWith(owner.chartId, chartId)
+  if (!stackedWith(owner.chartId, chartId)) return false
+  return owner.xChip
 }
 
 /** Charts this close one above the other (or closer), in one column, are one stack, px. */

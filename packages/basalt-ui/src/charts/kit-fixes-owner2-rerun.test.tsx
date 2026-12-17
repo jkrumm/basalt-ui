@@ -3,7 +3,7 @@
  * that labels the axis, and a y title keeps clear of the focus ring. The zero stack's reading and the
  * rendered geometry are in `tests/browser/charts-owner2-rerun.browser.test.ts`.
  */
-import { describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'bun:test'
 import { crosshairGuide } from './core/compile'
 import { chartCursorView } from './core/cursor'
 import type { CartesianInput } from './core/compile'
@@ -81,6 +81,47 @@ describe('the x chip is the hovered chart’s, not one per stacked panel', () =>
     lead.setState({ anchor: 'value', value: { x: 1 } } as never)
     expect(xLabel('lower', 1)).toBe('1')
     for (const stop of release) stop()
+  })
+
+  describe('a chart in another card prints its own chip', () => {
+    const realDocument = Object.getOwnPropertyDescriptor(globalThis, 'document')
+    const box = (left: number, top: number): DOMRect =>
+      ({ left, width: 400, top, bottom: top + 300 }) as DOMRect
+    const page = (boxes: Record<string, DOMRect>) => {
+      const els = Object.entries(boxes).map(([id, rect]) => ({
+        getAttribute: (name: string) => (name === 'data-chart-id' ? id : null),
+        getBoundingClientRect: () => rect,
+      }))
+      Object.defineProperty(globalThis, 'document', {
+        value: { querySelectorAll: () => els },
+        configurable: true,
+        writable: true,
+      })
+    }
+    afterEach(() => {
+      if (realDocument) Object.defineProperty(globalThis, 'document', realDocument)
+      else Reflect.deleteProperty(globalThis, 'document')
+    })
+
+    test('a follower in another column prints its own chip', () => {
+      page({ lead: box(0, 0), follower: box(500, 0) })
+      const lead = view('lead')
+      const follower = view('follower')
+      const release = [lead.subscribe(() => {}), follower.subscribe(() => {})]
+      lead.setState({ anchor: 'value', value: { x: 1 } } as never)
+      expect(xLabel('follower', 1)).toBe('1')
+      for (const stop of release) stop()
+    })
+
+    test('a follower in the same stack still prints no chip', () => {
+      page({ lead: box(0, 0), follower: box(0, 320) })
+      const lead = view('lead')
+      const follower = view('follower')
+      const release = [lead.subscribe(() => {}), follower.subscribe(() => {})]
+      lead.setState({ anchor: 'value', value: { x: 1 } } as never)
+      expect(xLabel('follower', 1)).toBe('')
+      for (const stop of release) stop()
+    })
   })
 
   test('a state no chart published (an app timeline) is printed by every chart', () => {

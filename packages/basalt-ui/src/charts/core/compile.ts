@@ -1848,7 +1848,7 @@ function buildScales<T, X extends ChartX>(opts: {
   const yFloor = Math.min(warpLo, warpHi)
   const ySpan = Math.max(warpLo, warpHi) - yFloor
   // The x chip hangs left of the plot only where it is drawn: on a chart that labels its x axis and does not
-  // follow another chart's cursor. The y chip pins only without a right axis.
+  // follow its stack's cursor. The y chip pins only without a right axis.
   const corner: Corner = {
     x: (value) => model.fraction(value as X),
     plot: plotSize,
@@ -2424,7 +2424,8 @@ const labelsX = (input: { xTicks?: unknown }): boolean =>
  * with no tick labels (`x.ticks: []`, the upper panels of charts stacked on one x) pins no x value: the
  * chip would sit on the plot's baseline over the marks, once per panel; the panel that labels the axis
  * carries it. A chart that follows another's shared cursor pins none either (its chip text is empty),
- * so the one the pointer is on carries the value; a leader with no x chip leaves it to the labelled follower.
+ * so the one the pointer is on carries the value; a leader with no x chip leaves it to the labelled follower
+ * of its stack; a chart in another card prints its own.
  */
 export function crosshairGuide<T, X extends ChartX>(opts: {
   input: CartesianInput<T, X>
@@ -2440,7 +2441,7 @@ export function crosshairGuide<T, X extends ChartX>(opts: {
   if (!pinned) return rule ? { x: CROSSHAIR, y: false } : null
   const x = {
     ...(rule ? CROSSHAIR : { strokeOpacity: 0 }),
-    // A chart that follows another's cursor draws the rule alone: the chip is the hovered chart's, not one per panel.
+    // A chart that follows its stack's cursor draws the rule alone: the chip is the hovered chart's, not one per panel.
     label: xLabelled
       ? {
           ...GUIDE_LABEL,
