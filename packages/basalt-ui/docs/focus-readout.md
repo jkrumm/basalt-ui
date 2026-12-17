@@ -11,8 +11,9 @@ slots: []
 # FocusReadout
 
 A fixed-height panel for the focused datum, in three sizes: `line` is a 40 px sentence in a two-line
-clamp with no surface, `card` a 144 px card and `tall` a 224 px card that adds a second column of
-rows. The box shows `rest` while nothing is focused and `read(datum)` while one is, so it never grows,
+clamp with no surface, `card` a 176 px card and `tall` a 256 px card (144 and 224 px of content inside the
+default card edge) that adds a second column of rows; a `tall` meaning clips after six lines. A `rest` that is
+a string reads in the muted ink at `card` and `tall`. The box shows `rest` while nothing is focused and `read(datum)` while one is, so it never grows,
 shrinks or clips what sits under it. A `card` or `tall` reading is a name with a subtitle and status
 chips, labelled figures, a sentence on what it means and a line "Do: action" with a hint. It never
 renders `focus.live`: the owner of the marks renders that polite live region once, so the datum is not announced twice.

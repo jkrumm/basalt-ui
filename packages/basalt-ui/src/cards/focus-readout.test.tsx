@@ -33,9 +33,11 @@ const reading = (i: Item): FocusReading => ({
 function Harness({
   size,
   testId,
+  meaning,
 }: {
   size?: 'line' | 'card' | 'tall'
   testId?: string
+  meaning?: string
 }): ReactElement {
   const focus = useChartFocus(ITEMS, { announce: (i) => i.name })
   const panel =
@@ -53,7 +55,7 @@ function Harness({
         focus={focus}
         rest="Nothing focused."
         label="Readout"
-        read={reading}
+        read={meaning === undefined ? reading : (i) => ({ ...reading(i), meaning })}
         {...(size !== undefined && { size })}
         {...(testId !== undefined && { testId })}
       />
@@ -71,16 +73,17 @@ const region = (view: ReturnType<typeof render>): HTMLElement =>
   view.getByRole('region', { name: 'Readout' })
 
 describe('FocusReadout', () => {
-  test('card shows the rest text, then the reading of the focused mark, in one 144 px box', async () => {
+  test('card shows the rest text, then the reading of the focused mark, in one 176 px box', async () => {
     const view = render(<Harness />)
     expect(region(view).textContent).toContain('Nothing focused.')
-    expect(region(view).className).toContain('h-36')
+    expect(region(view).className).toContain('h-44')
+    expect(view.getByText('Nothing focused.').className).toContain('text-muted-foreground')
 
     await act(async () => {
       fireEvent.pointerEnter(view.getByTestId('m1'))
     })
     const box = region(view)
-    expect(box.className).toContain('h-36')
+    expect(box.className).toContain('h-44')
     const text = box.textContent ?? ''
     for (const part of ['Bravo', 'Service', 'Late', 'Paged', 'Share', '42%', 'Errors']) {
       expect(text).toContain(part)
@@ -96,9 +99,26 @@ describe('FocusReadout', () => {
     expect(region(view).textContent).toContain('Nothing focused.')
   })
 
-  test('tall is 224 px', () => {
+  test('tall is 256 px, 224 px inside the default card edge, and its rest is muted', () => {
     const view = render(<Harness size="tall" />)
-    expect(region(view).className).toContain('h-56')
+    expect(region(view).className).toContain('h-64')
+    expect(region(view).className).not.toContain('p-2')
+    expect(view.getByText('Nothing focused.').className).toContain('text-muted-foreground')
+  })
+
+  test('a tall meaning clamps at six lines, a card meaning at two', async () => {
+    const long = 'x'.repeat(240)
+    const view = render(<Harness size="tall" meaning={long} />)
+    await act(async () => {
+      fireEvent.pointerEnter(view.getByTestId('m0'))
+    })
+    expect(view.getByText(long).className).toContain('line-clamp-6')
+    view.unmount()
+    const card = render(<Harness meaning={long} />)
+    await act(async () => {
+      fireEvent.pointerEnter(card.getByTestId('m0'))
+    })
+    expect(card.getByText(long).className).toContain('line-clamp-2')
   })
 
   test('line is 40 px, takes the testId and shows a sentence', async () => {
