@@ -277,7 +277,7 @@ layout('AppShell frame — real layout', () => {
     expect(await p.raw.getAttribute(ASIDE, 'data-state')).toBe('overlay')
     expect((await p.box('aside', ASIDE)).box.width).toBe(0)
     const main = await p.box('main', MAIN)
-    expect(main.box.width).toBe(1024 - 64 - PANEL_WIDTH_LOSS)
+    expect(main.box.width).toBe(1024 - 48 - PANEL_WIDTH_LOSS)
     expect(await p.count(`${ASIDE} ${slot('page-aside')}`)).toBe(1)
   })
 
@@ -285,7 +285,7 @@ layout('AppShell frame — real layout', () => {
     const p = await openFixture(specOf({ aside: { dock: 'always', width: 320 } }), LAPTOP_1024)
     expect(await p.raw.getAttribute(ASIDE, 'data-state')).toBe('docked')
     expect((await p.box('aside', ASIDE)).box.width).toBe(320)
-    expect((await p.box('main', MAIN)).box.width).toBe(1024 - 64 - PANEL_WIDTH_LOSS - 320)
+    expect((await p.box('main', MAIN)).box.width).toBe(1024 - 48 - PANEL_WIDTH_LOSS - 320)
   })
 
   test('a phone gets the aside as a sheet behind a header trigger, not a column', async () => {

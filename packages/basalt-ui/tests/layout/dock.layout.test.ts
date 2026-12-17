@@ -41,7 +41,7 @@ const HEADER = '[data-slot="shell-header"]'
 const TOLERANCE = 0.5
 const DOCK_PX = 416
 const RAIL_EXPANDED = 240
-const RAIL_MEDIUM = 64
+const RAIL_MEDIUM = 48
 const WIDE: Viewport = { name: 'wide', width: 1800, height: 900 }
 
 const near = (a: number, b: number): void => {

@@ -1,7 +1,7 @@
 /**
  * The workspace switcher, in the brand zone: a `Menu` whose trigger is the current workspace's face
  * and name, and whose list is every option as a radio row, then the app's manage link. The rail
- * collapsed (64 px) leaves the face alone; the zone's container is the shell root, so the name
+ * collapsed (48 px) leaves the face alone; the zone's container is the shell root, so the name
  * hides by the same `data-rail` rules the brand name does. The trigger keeps its accessible name.
  */
 import type { ReactElement } from 'react'
