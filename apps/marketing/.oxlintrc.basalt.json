@@ -241,7 +241,7 @@
         "basalt/app-spacing": "off",
         "basalt/motion-off-scale": "error",
         "basalt/gradient-text": "warn",
-        "basalt/no-eyebrow": "warn",
+        "basalt/no-eyebrow": "error",
         "basalt/logical-properties": "error",
         "basalt/import-boundary": "off",
         "basalt/primitive-bypass": "off",
@@ -259,7 +259,7 @@
         "basalt/emoji-chrome": "warn",
         "basalt/inert-control": "warn",
         "basalt/native-title": "warn",
-        "basalt/site-copy": "warn",
+        "basalt/site-copy": "error",
         "shadcn/no-raw-colors": [
           "error",
           {

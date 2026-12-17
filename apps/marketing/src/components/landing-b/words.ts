@@ -31,6 +31,7 @@ export const ACTION = {
 } as const;
 
 export const HERO = {
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
   title: ["Your agent writes the page.", "Basalt keeps it professional."],
   description:
     "A React toolkit for the dashboards and internal tools your coding agent builds: lint fails a wrong edit and names the fix.",
@@ -71,6 +72,7 @@ export const PROOF_FACTS: readonly SiteFact[] = [
 ];
 
 export const LINT_SECTION = {
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
   title: "The lint error is your agent's next instruction",
   text: `Each finding names the line, the rule and what to write instead, so the second edit passes. Below, a ${LINT.badLines}-line page written the way agents write by default: ${LINT.findings.length} findings and exit ${LINT.badExit}, then exit ${LINT.fixedExit} once the named fixes are in. The same check runs in the editor hook and in bun run check.`,
   before: `${LINT.file}, before`,
@@ -92,6 +94,7 @@ export const TYPES_SECTION = {
 } as const;
 
 export const REVIEW_SECTION = {
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
   title: "A reviewer scores the page it sees, not the code",
   text: `The shot command photographs each route on a desktop and a phone, in both schemes. A fresh reviewer agent scores the pictures out of ${RUBRIC.total}; the agent that built the page never grades it.`,
   points: [
@@ -105,6 +108,7 @@ export const REVIEW_SECTION = {
 } as const;
 
 export const KIT_SECTION = {
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
   title: "One command puts the rules in your repository",
   text: `init places ${SETUP.placed} skills, rules and agents, wires the lint into your check script and writes DESIGN.md; doctor then proves each step. Skills for Claude Code and OpenCode, rules in AGENTS.md for any agent, the reviewer agent beside them, and sync refreshes them with each release.`,
   windows: { init: "An empty Vite app, then init", doctor: "Then doctor" },
@@ -112,18 +116,22 @@ export const KIT_SECTION = {
 } as const;
 
 export const PARTS_SECTION = {
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
   title: "The parts are built; your agent only arranges them",
   description:
     "Every picture is a page of the live demo, captured by scripts/proof.ts in both schemes.",
   table: {
+    // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
     title: `Tables in ${FACTS.tableLayouts} layouts, with a phone mode`,
     description: "Saved views, filters and summary figures over one column definition.",
   },
   charts: {
+    // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
     title: `${FACTS.chartKinds} chart kinds that share one focus`,
     description: "Lines, bars, heat grids and waterfalls on one cursor.",
   },
   chat: {
+    // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
     title: "AI chat that answers with a table",
     description: "Tool calls, approvals and streamed Markdown as parts.",
   },
@@ -135,6 +143,7 @@ export const PARTS_SECTION = {
 
 /** Apps of the maintainer's own whose public source depends on basalt-ui; each source link is the file that declares it. */
 export const APPS_SECTION = {
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
   title: "Three apps of ours run on it, with public source",
   description:
     "All three are the maintainer's own: the proof that it holds in production, not a customer list.",
@@ -167,6 +176,7 @@ export const APPS_SECTION = {
 } as const;
 
 export const QUESTIONS = {
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
   title: "What a team asks before it lets an agent use basalt",
   items: [
     {
@@ -206,6 +216,7 @@ export const QUESTIONS = {
 } as const;
 
 export const CLOSE = {
+  // oxlint-disable-next-line basalt/site-copy -- archived lab variant (/lab/r2), noindex and not live; its words stay as the owner judged them
   title: "Paste one prompt. The guards hold every page after it.",
   description: `Free and ${FACTS.licence}, no account. Not the pick for free-form marketing design or grids of a million rows.`,
 } as const;
