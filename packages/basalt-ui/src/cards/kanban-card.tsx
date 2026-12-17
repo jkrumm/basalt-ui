@@ -341,7 +341,7 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
               className="absolute inset-0 z-0 rounded-card focus-ring focus-visible:-outline-offset-2"
             />
           )}
-          <div className="relative flex flex-col gap-1.5 px-3 py-2.5">
+          <div className="flex flex-col gap-1.5 px-3 py-2.5">
             <div className="flex items-start gap-2">
               <p
                 ref={titleRef}
@@ -364,7 +364,8 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
               )}
               {hasActions && (
                 // Over the end of the title's first line on a fine pointer, so the title keeps the whole width; in the
-                // row, beside it, where a coarse pointer has no hover.
+                // row, beside it, where a coarse pointer has no hover. It is placed against the Card, not this content
+                // block: a positioned block would paint over the card's link and take its clicks.
                 <div
                   data-slot="kanban-actions"
                   onPointerEnter={() => setOverActions(true)}
