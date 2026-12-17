@@ -121,7 +121,7 @@ its file name or its last two folders (`fixtures/hook`, `src/cli`), `SLOW` ones 
 runs the whole suite. The price is stated in the script: a test that covers code the branch did not touch fails in master's full CI run,
 not here. A pull request's CI run runs the same `--changed` selection; only master's CI run and `make check` run the whole suite (`scripts/unit-test.ts`, `make test`). Measured
 2026-11-18 on the mini under load: the always-on set is 97 files, about 104 s of the ~330 s the 200 files outside `src/`
-and `apps/` cost, against a whole suite of 412 s. On the mini `test-fast` runs up to three processes at once (`UNIT_WIDTH`, while their estimated peaks stay under 2048
+and `apps/` cost, against a whole suite of 412 s. On the mini `test-fast` runs at most two processes at once (`UNIT_WIDTH` is 3 and the budget admits two, while their estimated peaks stay under 2048
 MiB, the step's peak budget, each process counted at its macOS size, 1.3 times its Linux estimate (`MAC_RESIDENT_FACTOR`: the mini held 1.06 to 1.41 times the estimates on 2026-12-17, the step's p90 2320 MiB over 290 runs; counted so, the whole suite peaked at 1840 MiB, 415 s against 270 s, and two chunks no longer run side by side): it was 2816 until 2026-12-02, when `check-fast` peaked at 2.2 to 2.6 GiB with `gen-llms-assert` beside `migrating-imports`), the longest first by each file's measured seconds, so they end together; which files share a process does not
 change. A step host sizes the run from its grant under the 1792 MiB budget, which keeps the chunks one at a time there. `test-fast` takes the slot `unit-fast`, never `unit`: the factory learns
 a step's time and peak by name. It picks in front of the slot, on the working tree, and the run takes the merge base sha
