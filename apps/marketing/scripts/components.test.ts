@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { AREA_FEATURED, AREA_SHOTS } from "../src/components/components-lab/words";
 import { AREAS, docHref, group } from "../src/lib/areas";
 import { NAV, PRIMARY } from "../src/lib/site";
 import { PACKAGE, demoRoute, repoFile, sourceParts } from "./package-parts";
@@ -53,14 +54,42 @@ test.skipIf(unbuilt)("every part link of an area points at that part's reference
     .split("data-area=")
     .slice(1)
     .map((section) =>
-      [...section.matchAll(/<a\b[^>]*\bclass="cl-part\b[^>]*>/g)].map(
-        (tag) => /\shref="([^"]*)"/.exec(tag[0])?.[1],
-      ),
+      [...section.matchAll(/<a\b[^>]*\bclass="cl-(?:part|chip)\b[^>]*>/g)]
+        .map((tag) => /\shref="([^"]*)"/.exec(tag[0])?.[1])
+        .toSorted()
+        .filter((href, i, all) => href !== all[i - 1]),
     );
   const expected = areas.map((area) =>
-    [...area.components, ...area.others].map((part) => docHref(part.doc)),
+    [...new Set([...area.components, ...area.others].map((part) => docHref(part.doc)))].toSorted(),
   );
   expect(shown).toEqual(expected);
+});
+
+test("every featured name is a part of its area", () => {
+  for (const area of areas) {
+    const names = new Set([...area.components, ...area.others].map((part) => part.name));
+    const featured = AREA_FEATURED[area.id] ?? [];
+    expect({ area: area.id, count: featured.length > 0 && featured.length <= 10 }).toEqual({
+      area: area.id,
+      count: true,
+    });
+    expect({ area: area.id, missing: featured.filter((name) => !names.has(name)) }).toEqual({
+      area: area.id,
+      missing: [],
+    });
+  }
+});
+
+test("every area capture exists", () => {
+  const proof = JSON.parse(readFileSync(join(APP, "src/data/proof.json"), "utf8")) as {
+    pictures: { id: string }[];
+  };
+  const ids = new Set(proof.pictures.map((picture) => picture.id));
+  const used = Object.values(AREA_SHOTS).flatMap((shots) => [
+    shots.main,
+    shots.side?.id ?? shots.main,
+  ]);
+  expect(used.filter((id) => !ids.has(id))).toEqual([]);
 });
 
 test("the header reaches every page of the site", () => {

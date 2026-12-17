@@ -40,8 +40,10 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   The page before it is `/lab/r2` (landing variant B, `src/components/landing-b/`; zero JavaScript, `docs/landing/round-2.md`), and before that `/lab/before` (`src/lib/landing.ts`, `src/components/HeroConsole.tsx`): two `client:visible` islands, `LiveTable` and `LinkedData`, so it is in `SCRIPTED`.
 - `/components` is the showcase of every part with an import path, by area: the areas are `src/lib/areas.ts`, their words and
   pictures `src/components/components-lab/words.ts`, the parts come from `basalt-ui parts --json` at build time
-  (`src/lib/parts.ts`), so no count or part name is typed. An overview map, then a band per area with its capture, the live
-  parts wall under Base, and each part a link to its reference page (`/docs/parts/<stem>`, `docHref`) with its `useWhen` line;
+  (`src/lib/parts.ts`), so no count or part name is typed. An overview map, then a band per area with two captures
+  (`AREA_SHOTS`: a main and a side one, the side hidden under 40rem; Static and Base have none, the live parts wall is Base's), its
+  key parts as chips (`AREA_FEATURED`, a test fails when a name is not a part of the area) and the full list closed, each part a
+  link to its reference page (`/docs/parts/<stem>`, `docHref`) with its `useWhen` line;
   the counts are `data-count` and `data-count-others` attributes the head test reads. A
   picture there or on a landing page is `<ProofShot id>` over `src/data/proof.json`; it draws `SitePicture`, which follows
   the theme switch (`viewport` pins the phone or desktop capture, for a narrow tile). `scripts/head.test.ts` (CI, on

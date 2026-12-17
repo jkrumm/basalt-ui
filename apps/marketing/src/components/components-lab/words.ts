@@ -5,7 +5,7 @@ export const SHOWCASE = {
     `The ${total} components of basalt-ui by area: app shell, tables, charts, cards, forms, AI chat and static site parts, each area shown working and each part linked to its reference.`,
   heading: "Components",
   lead: (count: number, areas: number): string =>
-    `${count} components in ${areas} areas, from the app shell to the static site parts. Each area shows itself working; each part says when to reach for it.`,
+    `${count} components in ${areas} areas, each shown working.`,
   demo: "Open the demo",
   reference: "Reference",
   helpers: (n: number): string => (n === 1 ? "helper" : "helpers"),
@@ -32,14 +32,78 @@ export const AREA_TEXT: Record<string, string> = {
   base: "The primitives on Base UI: buttons, fields, pickers, overlays and the small parts in between.",
 };
 
-/** The picture of each area: a capture of a built page (proof.json), or the live wall for the primitives. */
-export const AREA_SHOT: Record<string, string> = {
-  shell: "overview",
-  page: "phone-list",
-  cards: "board",
-  table: "table",
-  charts: "charts",
-  controls: "forms",
-  form: "form",
-  ai: "chat",
+/** The two captures of an area: a built page (proof.json) and a second one beside it; the primitives show the live wall. */
+export const AREA_SHOTS: Record<
+  string,
+  { main: string; side?: { id: string; viewport?: "phone" } }
+> = {
+  shell: { main: "overview", side: { id: "console" } },
+  page: { main: "phone-list", side: { id: "obsidian" } },
+  cards: { main: "board", side: { id: "overview-violet" } },
+  table: { main: "table", side: { id: "dashboard" } },
+  charts: { main: "charts", side: { id: "overview-orange" } },
+  controls: { main: "forms", side: { id: "fpp-room" } },
+  form: { main: "form", side: { id: "forms" } },
+  ai: { main: "chat", side: { id: "chat", viewport: "phone" } },
+};
+
+/** The key parts of each area, shown open as chips; every name is a part of its area (components.test.ts). */
+export const AREA_FEATURED: Record<string, string[]> = {
+  shell: ["AppShell", "CommandPalette", "defineCommands", "useHotkey"],
+  page: ["Page", "PageBar", "Section", "SplitPage", "PageAside", "Peek", "PropertyList", "Facts"],
+  cards: [
+    "StatCard",
+    "StatCell",
+    "BarList",
+    "EventList",
+    "Board",
+    "DataPanel",
+    "RowList",
+    "Schedule",
+  ],
+  table: [
+    "DataTable",
+    "TableToolbar",
+    "TablePager",
+    "BulkBar",
+    "useDataTable",
+    "useTableViews",
+    "CellStack",
+    "CellMeta",
+  ],
+  charts: [
+    "ChartCard",
+    "Lines",
+    "Bars",
+    "Sparkline",
+    "Heatmap",
+    "Waterfall",
+    "BandStrip",
+    "RangeNavigator",
+  ],
+  controls: [
+    "FilterSet",
+    "ViewTabs",
+    "ControlHome",
+    "FormRow",
+    "FormSection",
+    "Stepper",
+    "DateStepper",
+    "WizardDialog",
+  ],
+  form: ["createAppForm", "useAppForm", "withForm"],
+  ai: ["Message", "Composer", "ModelPicker", "ReasoningTrace", "MessageActions", "defineBlock"],
+  static: [
+    "SiteHero",
+    "SiteBento",
+    "SiteFeature",
+    "SiteSplit",
+    "SiteSection",
+    "SiteCodeBlock",
+    "SiteDataTable",
+    "SiteTabs",
+    "SiteArticle",
+    "SiteComparison",
+  ],
+  base: ["Button", "Input", "Select", "Dialog", "Tabs", "Menu", "Tooltip", "Switch"],
 };
