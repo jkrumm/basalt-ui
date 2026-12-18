@@ -421,7 +421,7 @@
   "pictures": [
     {
       "id": "dashboard",
-      "watch": "e8ab5cfdb977",
+      "watch": "b713afa5a363",
       "route": "/kit/dashboard",
       "alt": "Dashboard with a price chart colored by a score and a table of cycle returns",
       "accent": "blue",
@@ -433,7 +433,7 @@
           "file": "dashboard-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 128022
+          "bytes": 122654
         },
         {
           "viewport": "desktop",
@@ -442,7 +442,7 @@
           "file": "dashboard-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 127680
+          "bytes": 124500
         },
         {
           "viewport": "desktop",
@@ -451,7 +451,7 @@
           "file": "dashboard-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 121480
+          "bytes": 119600
         },
         {
           "viewport": "desktop",
@@ -460,7 +460,7 @@
           "file": "dashboard-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 124876
+          "bytes": 123262
         },
         {
           "viewport": "phone",
@@ -469,7 +469,7 @@
           "file": "dashboard-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 55431
+          "bytes": 56606
         },
         {
           "viewport": "phone",
@@ -478,7 +478,7 @@
           "file": "dashboard-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 50580
+          "bytes": 51368
         },
         {
           "viewport": "phone",
@@ -487,7 +487,7 @@
           "file": "dashboard-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 53831
+          "bytes": 55748
         },
         {
           "viewport": "phone",
@@ -496,13 +496,13 @@
           "file": "dashboard-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 49878
+          "bytes": 51736
         }
       ]
     },
     {
       "id": "overview",
-      "watch": "b87895eb9ffe",
+      "watch": "de688dfe253b",
       "route": "/",
       "alt": "Company overview with key figures, a bar chart and lists",
       "accent": "blue",
@@ -514,7 +514,7 @@
           "file": "overview-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 97984
+          "bytes": 96341
         },
         {
           "viewport": "desktop",
@@ -523,7 +523,7 @@
           "file": "overview-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 99794
+          "bytes": 99098
         },
         {
           "viewport": "desktop",
@@ -532,7 +532,7 @@
           "file": "overview-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 97166
+          "bytes": 95606
         },
         {
           "viewport": "desktop",
@@ -541,7 +541,7 @@
           "file": "overview-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 102902
+          "bytes": 101956
         },
         {
           "viewport": "phone",
@@ -550,7 +550,7 @@
           "file": "overview-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 34908
+          "bytes": 35488
         },
         {
           "viewport": "phone",
@@ -559,7 +559,7 @@
           "file": "overview-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 35856
+          "bytes": 37466
         },
         {
           "viewport": "phone",
@@ -568,7 +568,7 @@
           "file": "overview-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 33845
+          "bytes": 34318
         },
         {
           "viewport": "phone",
@@ -577,13 +577,13 @@
           "file": "overview-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 36666
+          "bytes": 38478
         }
       ]
     },
     {
       "id": "overview-violet",
-      "watch": "5ae9a335a7f3",
+      "watch": "767f8f879266",
       "route": "/",
       "alt": "The same overview with a violet accent",
       "accent": "violet",
@@ -595,7 +595,7 @@
           "file": "overview-violet-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 97910
+          "bytes": 96315
         },
         {
           "viewport": "desktop",
@@ -604,7 +604,7 @@
           "file": "overview-violet-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 99894
+          "bytes": 99082
         },
         {
           "viewport": "desktop",
@@ -613,7 +613,7 @@
           "file": "overview-violet-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 97141
+          "bytes": 95589
         },
         {
           "viewport": "desktop",
@@ -622,7 +622,7 @@
           "file": "overview-violet-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 102740
+          "bytes": 102474
         },
         {
           "viewport": "phone",
@@ -631,7 +631,7 @@
           "file": "overview-violet-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 34809
+          "bytes": 35399
         },
         {
           "viewport": "phone",
@@ -640,7 +640,7 @@
           "file": "overview-violet-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 35828
+          "bytes": 37440
         },
         {
           "viewport": "phone",
@@ -649,7 +649,7 @@
           "file": "overview-violet-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 33811
+          "bytes": 34320
         },
         {
           "viewport": "phone",
@@ -658,13 +658,13 @@
           "file": "overview-violet-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 36914
+          "bytes": 38314
         }
       ]
     },
     {
       "id": "overview-orange",
-      "watch": "5ae9a335a7f3",
+      "watch": "767f8f879266",
       "route": "/",
       "alt": "The same overview with an orange accent",
       "accent": "orange",
@@ -676,7 +676,7 @@
           "file": "overview-orange-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 97979
+          "bytes": 96364
         },
         {
           "viewport": "desktop",
@@ -685,7 +685,7 @@
           "file": "overview-orange-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 100060
+          "bytes": 99266
         },
         {
           "viewport": "desktop",
@@ -694,7 +694,7 @@
           "file": "overview-orange-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 97230
+          "bytes": 95692
         },
         {
           "viewport": "desktop",
@@ -703,7 +703,7 @@
           "file": "overview-orange-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 102796
+          "bytes": 101988
         },
         {
           "viewport": "phone",
@@ -712,7 +712,7 @@
           "file": "overview-orange-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 34972
+          "bytes": 35554
         },
         {
           "viewport": "phone",
@@ -721,7 +721,7 @@
           "file": "overview-orange-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 36020
+          "bytes": 37598
         },
         {
           "viewport": "phone",
@@ -730,7 +730,7 @@
           "file": "overview-orange-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 33835
+          "bytes": 34326
         },
         {
           "viewport": "phone",
@@ -739,13 +739,13 @@
           "file": "overview-orange-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 36736
+          "bytes": 38594
         }
       ]
     },
     {
       "id": "table",
-      "watch": "d5d8c6031293",
+      "watch": "6bd886b9226e",
       "route": "/ref/parts",
       "alt": "Parts table with saved views, filters and summary figures",
       "accent": "blue",
@@ -757,7 +757,7 @@
           "file": "table-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 106682
+          "bytes": 104821
         },
         {
           "viewport": "desktop",
@@ -766,7 +766,7 @@
           "file": "table-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 138318
+          "bytes": 136592
         },
         {
           "viewport": "desktop",
@@ -775,7 +775,7 @@
           "file": "table-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 101047
+          "bytes": 98103
         },
         {
           "viewport": "desktop",
@@ -784,7 +784,7 @@
           "file": "table-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 138196
+          "bytes": 136656
         },
         {
           "viewport": "phone",
@@ -793,7 +793,7 @@
           "file": "table-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 40111
+          "bytes": 41666
         },
         {
           "viewport": "phone",
@@ -802,7 +802,7 @@
           "file": "table-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 45280
+          "bytes": 46506
         },
         {
           "viewport": "phone",
@@ -811,7 +811,7 @@
           "file": "table-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 38323
+          "bytes": 39752
         },
         {
           "viewport": "phone",
@@ -820,13 +820,13 @@
           "file": "table-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 45270
+          "bytes": 46390
         }
       ]
     },
     {
       "id": "board",
-      "watch": "d5d8c6031293",
+      "watch": "6bd886b9226e",
       "route": "/ref/parts",
       "alt": "The same parts as a board, one column per replenishment state",
       "accent": "blue",
@@ -838,7 +838,7 @@
           "file": "board-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 127563
+          "bytes": 132815
         },
         {
           "viewport": "desktop",
@@ -847,7 +847,7 @@
           "file": "board-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 117040
+          "bytes": 123716
         },
         {
           "viewport": "desktop",
@@ -856,7 +856,7 @@
           "file": "board-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 124106
+          "bytes": 129048
         },
         {
           "viewport": "desktop",
@@ -865,7 +865,7 @@
           "file": "board-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 118542
+          "bytes": 124630
         },
         {
           "viewport": "phone",
@@ -874,7 +874,7 @@
           "file": "board-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 38603
+          "bytes": 40148
         },
         {
           "viewport": "phone",
@@ -883,7 +883,7 @@
           "file": "board-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 35954
+          "bytes": 37642
         },
         {
           "viewport": "phone",
@@ -892,7 +892,7 @@
           "file": "board-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 37782
+          "bytes": 39258
         },
         {
           "viewport": "phone",
@@ -901,13 +901,13 @@
           "file": "board-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 35962
+          "bytes": 37278
         }
       ]
     },
     {
       "id": "charts",
-      "watch": "06ca999b1867",
+      "watch": "3ed49c843dc4",
       "route": "/charts",
       "alt": "Charts page with a price history and training load",
       "accent": "blue",
@@ -919,7 +919,7 @@
           "file": "charts-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 127081
+          "bytes": 119960
         },
         {
           "viewport": "desktop",
@@ -928,7 +928,7 @@
           "file": "charts-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 127596
+          "bytes": 123354
         },
         {
           "viewport": "desktop",
@@ -937,7 +937,7 @@
           "file": "charts-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 118587
+          "bytes": 116252
         },
         {
           "viewport": "desktop",
@@ -946,7 +946,7 @@
           "file": "charts-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 121326
+          "bytes": 119110
         },
         {
           "viewport": "phone",
@@ -955,7 +955,7 @@
           "file": "charts-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 48159
+          "bytes": 47673
         },
         {
           "viewport": "phone",
@@ -964,7 +964,7 @@
           "file": "charts-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 47334
+          "bytes": 48622
         },
         {
           "viewport": "phone",
@@ -973,7 +973,7 @@
           "file": "charts-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 45087
+          "bytes": 45511
         },
         {
           "viewport": "phone",
@@ -982,13 +982,13 @@
           "file": "charts-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 45622
+          "bytes": 47546
         }
       ]
     },
     {
       "id": "chat",
-      "watch": "f9eba9ac97bc",
+      "watch": "59c28760bccf",
       "route": "/ref/assistant",
       "alt": "AI chat that answers with a table and asks for approval",
       "accent": "blue",
@@ -1000,7 +1000,7 @@
           "file": "chat-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 67708
+          "bytes": 67211
         },
         {
           "viewport": "desktop",
@@ -1009,7 +1009,7 @@
           "file": "chat-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 61652
+          "bytes": 62176
         },
         {
           "viewport": "desktop",
@@ -1018,7 +1018,7 @@
           "file": "chat-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 67018
+          "bytes": 65999
         },
         {
           "viewport": "desktop",
@@ -1027,7 +1027,7 @@
           "file": "chat-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 62266
+          "bytes": 62608
         },
         {
           "viewport": "phone",
@@ -1036,7 +1036,7 @@
           "file": "chat-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 37472
+          "bytes": 39471
         },
         {
           "viewport": "phone",
@@ -1045,7 +1045,7 @@
           "file": "chat-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 32520
+          "bytes": 34012
         },
         {
           "viewport": "phone",
@@ -1054,7 +1054,7 @@
           "file": "chat-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 36213
+          "bytes": 38062
         },
         {
           "viewport": "phone",
@@ -1063,13 +1063,13 @@
           "file": "chat-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 31788
+          "bytes": 33280
         }
       ]
     },
     {
       "id": "phone-list",
-      "watch": "ea6087c5924e",
+      "watch": "eac90443c118",
       "route": "/ref/mail",
       "alt": "Mail list, with the open conversation beside it on a wide screen",
       "accent": "blue",
@@ -1081,7 +1081,7 @@
           "file": "phone-list-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 134893
+          "bytes": 133028
         },
         {
           "viewport": "desktop",
@@ -1090,7 +1090,7 @@
           "file": "phone-list-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 127054
+          "bytes": 125340
         },
         {
           "viewport": "desktop",
@@ -1099,7 +1099,7 @@
           "file": "phone-list-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 132714
+          "bytes": 130753
         },
         {
           "viewport": "desktop",
@@ -1108,7 +1108,7 @@
           "file": "phone-list-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 127808
+          "bytes": 126046
         },
         {
           "viewport": "phone",
@@ -1117,7 +1117,7 @@
           "file": "phone-list-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 52941
+          "bytes": 53508
         },
         {
           "viewport": "phone",
@@ -1126,7 +1126,7 @@
           "file": "phone-list-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 55638
+          "bytes": 57264
         },
         {
           "viewport": "phone",
@@ -1135,7 +1135,7 @@
           "file": "phone-list-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 50090
+          "bytes": 50728
         },
         {
           "viewport": "phone",
@@ -1144,13 +1144,13 @@
           "file": "phone-list-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 55338
+          "bytes": 56452
         }
       ]
     },
     {
       "id": "form",
-      "watch": "e5553bef4951",
+      "watch": "d9924bba74e2",
       "route": "/kit/forms/whole",
       "alt": "A dialog form that creates a record, over the list it adds to",
       "accent": "blue",
@@ -1162,7 +1162,7 @@
           "file": "form-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 66224
+          "bytes": 60911
         },
         {
           "viewport": "desktop",
@@ -1171,7 +1171,7 @@
           "file": "form-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 60582
+          "bytes": 56024
         },
         {
           "viewport": "desktop",
@@ -1180,7 +1180,7 @@
           "file": "form-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 63794
+          "bytes": 55092
         },
         {
           "viewport": "desktop",
@@ -1189,7 +1189,7 @@
           "file": "form-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 60210
+          "bytes": 55182
         },
         {
           "viewport": "phone",
@@ -1198,7 +1198,7 @@
           "file": "form-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 28084
+          "bytes": 28605
         },
         {
           "viewport": "phone",
@@ -1207,7 +1207,7 @@
           "file": "form-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 28288
+          "bytes": 28620
         },
         {
           "viewport": "phone",
@@ -1216,7 +1216,7 @@
           "file": "form-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 26011
+          "bytes": 27145
         },
         {
           "viewport": "phone",
@@ -1225,13 +1225,13 @@
           "file": "form-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 27384
+          "bytes": 27894
         }
       ]
     },
     {
       "id": "forms",
-      "watch": "9893812b22ef",
+      "watch": "57caaf09bfe9",
       "route": "/ref/settings",
       "alt": "Settings form with choice cards, a stepper and a select",
       "accent": "blue",
@@ -1243,7 +1243,7 @@
           "file": "forms-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 92267
+          "bytes": 90296
         },
         {
           "viewport": "desktop",
@@ -1252,7 +1252,7 @@
           "file": "forms-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 81680
+          "bytes": 80062
         },
         {
           "viewport": "desktop",
@@ -1261,7 +1261,7 @@
           "file": "forms-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 91010
+          "bytes": 89235
         },
         {
           "viewport": "desktop",
@@ -1270,7 +1270,7 @@
           "file": "forms-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 82516
+          "bytes": 80872
         },
         {
           "viewport": "phone",
@@ -1279,7 +1279,7 @@
           "file": "forms-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 41496
+          "bytes": 43040
         },
         {
           "viewport": "phone",
@@ -1288,7 +1288,7 @@
           "file": "forms-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 41734
+          "bytes": 42532
         },
         {
           "viewport": "phone",
@@ -1297,7 +1297,7 @@
           "file": "forms-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 39771
+          "bytes": 41506
         },
         {
           "viewport": "phone",
@@ -1306,13 +1306,13 @@
           "file": "forms-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 41578
+          "bytes": 42278
         }
       ]
     },
     {
       "id": "fpp-room",
-      "source": "92d0aa40",
+      "source": "b495e191",
       "route": "/test/ui/index.html?state=round--revealed",
       "alt": "The Free Planning Poker room after the reveal: every vote, the result and the spread",
       "accent": "blue",
@@ -1393,7 +1393,7 @@
     },
     {
       "id": "console",
-      "source": "9661ce66b",
+      "source": "0c2d8816c",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -1474,7 +1474,7 @@
     },
     {
       "id": "obsidian",
-      "source": "1e623db",
+      "source": "be479a3",
       "route": "/Garden/Planting%20plan",
       "alt": "The basalt-ui-obsidian reader with its file tree beside an open note",
       "accent": "blue",
@@ -1486,7 +1486,7 @@
           "file": "obsidian-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 89136
+          "bytes": 93544
         },
         {
           "viewport": "desktop",
@@ -1495,7 +1495,7 @@
           "file": "obsidian-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 79682
+          "bytes": 79702
         },
         {
           "viewport": "desktop",
@@ -1504,7 +1504,7 @@
           "file": "obsidian-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 89136
+          "bytes": 93544
         },
         {
           "viewport": "desktop",
@@ -1513,7 +1513,7 @@
           "file": "obsidian-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 79682
+          "bytes": 79702
         },
         {
           "viewport": "phone",
