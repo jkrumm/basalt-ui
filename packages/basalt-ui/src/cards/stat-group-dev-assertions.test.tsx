@@ -47,15 +47,26 @@ describe('dev assertions', () => {
     expect(warn).not.toHaveBeenCalled()
   })
 
-  test('a group of bare numbers warns once, naming the fix', () => {
+  test('a group of three bare numbers warns once, naming the fix', () => {
     render(
       <StatGroup variant="strip" label="Fleet">
         <StatCell title="Services" value={6} sub="1 not healthy" />
         <StatCell title="Deploys" value={164} sub="Last 7 days" />
+        <StatCell title="Runs" value={9} sub="Today" />
       </StatGroup>,
     )
     expect(warn).toHaveBeenCalledTimes(1)
     expect(String(warn.mock.calls[0]?.[0])).toContain('bare numbers')
+  })
+
+  test('a two-cell group of bare numbers is silent', () => {
+    render(
+      <StatGroup variant="strip" label="Fleet">
+        <StatCell title="Swap in use" value={41} unit="%" sub="of 8 GB" />
+        <StatCell title="Fullest disk" value={76} unit="%" sub="of 1 TB" />
+      </StatGroup>,
+    )
+    expect(warn).not.toHaveBeenCalled()
   })
 
   test('one cell with a baseline is not a bare group', () => {

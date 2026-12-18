@@ -156,6 +156,37 @@ describe('StatCell meter', () => {
     expect(readout(container)).toBe('72 %')
   })
 
+  test('readout false drops the readout on a figure other than the meter value', () => {
+    const { container, getByRole } = render(
+      <StatCell
+        title="Fullest disk"
+        value={70}
+        unit="%"
+        meter={{ sentence: 'Fullest disk 75.8 %', value: 75.8, max: 100, readout: false }}
+      />,
+    )
+    expect(readout(container)).toBeUndefined()
+    expect(getByRole('meter').getAttribute('aria-valuetext')).toBe('76 %')
+  })
+
+  test('readout false drops the readout of a meter with its own format', () => {
+    const { container } = render(
+      <StatCell
+        title="Fullest disk"
+        value={70}
+        unit="%"
+        meter={{
+          sentence: 'Fullest disk 75.8 %',
+          value: 75.8,
+          max: 100,
+          format: (v) => `~${Math.round(v)}`,
+          readout: false,
+        }}
+      />,
+    )
+    expect(readout(container)).toBeUndefined()
+  })
+
   test('a figure other than the meter value keeps the readout', () => {
     const { container } = render(
       <StatCell

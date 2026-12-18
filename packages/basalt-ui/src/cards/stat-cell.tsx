@@ -112,6 +112,16 @@ const readoutOf = (value: StatCellProps['value'], meterValue: number | null): fa
   return figure === meterValue ? false : undefined
 }
 
+/** `readout: false` drops the readout; else a figure equal to the meter's value does, unless the meter has its own format. */
+const readoutFor = (
+  meter: NonNullable<StatCellProps['meter']>,
+  value: StatCellProps['value'],
+): false | undefined => {
+  if (meter.readout === false) return false
+  if (meter.format !== undefined) return undefined
+  return readoutOf(value, meter.value)
+}
+
 const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
   const shown: StatRow[] = []
   for (const row of rows ?? []) if (row) shown.push(row)
@@ -147,7 +157,7 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
  * hold, the cell draws its figure, and a development warning names the cell. With a `Phase` it applies
  * whenever it is set. A `meter` without a `format` prints with the cell's unit and
  * as many digits as its figure shows; without its own `format`, a figure equal to the meter's value
- * leaves the meter's readout out.
+ * leaves the meter's readout out, and `readout: false` drops it on any figure.
  *
  * @useWhen a status bar or KPI row shows one figure with its subtitle, meter, trend and a few rows
  * @neverWhen the figure stands alone as a card (use a stat card) or the rows are the content (use a list)
@@ -284,7 +294,7 @@ export function StatCell(props: StatCellProps): ReactElement {
               <Meter
                 {...meter}
                 format={meter.format ?? meterFormatOf(value, unit, numbers)}
-                readout={meter.format === undefined ? readoutOf(value, meter.value) : undefined}
+                readout={readoutFor(meter, value)}
               />
             )
           )}
