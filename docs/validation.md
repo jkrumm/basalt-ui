@@ -108,6 +108,25 @@ Nothing reached starts no job. A layout selection earns one job per 600 s of tes
 - **`make merge-guard`** accepts the pull request's selected run: it is CI green on the exact head. `scripts/release.sh` (`ci_green`) demands the run that ran everything on the head it releases: the nightly on that head, or a dispatch, `gh workflow run ci.yml --ref master -f sha=<sha>`.
 - **Static lanes** for a change that touches only documents or `apps/marketing` are not taken: such changes are a small share of merged pull requests, and the static jobs are about eight runner-minutes.
 
+### Master reds on a green head, 17 November to 17 December 2026
+
+Classes are matched in this order. Infrastructure: a job died before any test failed (a registry 404, a site navigation timeout, runner cleanup). Flake: the test passed on the next master run, and its test file did not change between the two. Selection miss: the test is absent from its pull request run's log and failed on master in every attempt. Real: the rest. A run can fail two kinds of job, so the kind columns sum to more than the runs.
+
+| Class          | Runs | unit | layout | quality matrix | Astro matrix | site | gate |
+| -------------- | ---- | ---- | ------ | -------------- | ------------ | ---- | ---- |
+| selection miss | 33   | 15   | 9      | 9              | 5            | 0    | 0    |
+| flake          | 16   | 4    | 8      | 4              | 2            | 0    | 0    |
+| infrastructure | 5    | 0    | 1      | 0              | 0            | 2    | 2    |
+| real           | 3    | 1    | 1      | 0              | 1            | 0    | 0    |
+
+The real row has two soft edges: one layout run's log has expired and is counted real by the fallback, and the Astro run's cell passed on the next master run, but its measuring script changed in between, so it stays real.
+
+Total: 57
+
+Not on a green head: 4 of the 61 red master runs (3 pushes with no pull request, 1 whose pull request head was red). 22 of the 33 selection misses failed again on the next master run.
+
+Verdict: drop (33 selection misses)
+
 ## Unit tests the branch reaches (`make test-fast`)
 
 `make check-fast` runs the build and `make check-static`, then `make test-fast` instead of the whole unit suite: `scripts/unit-test.ts --changed`
