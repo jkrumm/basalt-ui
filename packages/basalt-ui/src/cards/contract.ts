@@ -131,7 +131,8 @@ export type StatCellProps = CardTarget &
     /** The sub line is a time or an id: drawn in the mono face with tabular numerals. */
     subMono?: boolean | undefined
     srText?: string | undefined
-    meter?: MeterSpec | undefined
+    /** `readout: false` drops the meter's readout line: the figure already says the value, or the cell does not need it. */
+    meter?: (MeterSpec & { readout?: false | undefined }) | undefined
     /** Called in a 28 px box. */
     chart?: BoxSlot | undefined
     rows?: readonly StatRow[] | undefined
