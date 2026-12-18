@@ -258,12 +258,18 @@ export function SparklineView(
       : runsOf(all.map((r) => breaks(threshold, r.v)))
   const runOf = new Map(seriesRuns.flatMap((run, k) => run.map((i) => [all[i]!.n, k] as const)))
   const drawn = groupsOf(rows.map((r) => runOf.get(r.n)))
-  const stretches = drawn.filter((run) => run.length > 1)
-  const breaches = drawn.filter((run) => run.length === 1).flat()
+  // A run of two or more samples stays a stretch even where pooling kept one of its points.
+  const lone = (run: readonly number[]): boolean =>
+    seriesRuns[runOf.get(rows[run[0]!]!.n)!]!.length === 1
+  const stretches = drawn.filter((run) => !lone(run))
+  const breaches = drawn.filter(lone).flat()
   const breachTone = threshold?.tone ?? 'warn'
   const stretchPath = stretches
     .map((run) =>
-      run.map((i, k) => `${k === 0 ? 'M' : 'L'}${n2(g.x(i))},${n2(g.y(values[i]!))}`).join(''),
+      run
+        .map((i, k) => `${k === 0 ? 'M' : 'L'}${n2(g.x(i))},${n2(g.y(values[i]!))}`)
+        .join('')
+        .concat(run.length === 1 ? 'h0' : ''),
     )
     .join('')
   // The rule's name needs room off the line: a table cell's box holds the line and the dots only.
