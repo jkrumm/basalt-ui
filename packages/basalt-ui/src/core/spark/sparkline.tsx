@@ -257,6 +257,8 @@ export function SparklineView(
       ? []
       : runsOf(all.map((r) => breaks(threshold, r.v)))
   const runOf = new Map(seriesRuns.flatMap((run, k) => run.map((i) => [all[i]!.n, k] as const)))
+  // Pooling keeps a bucket's peak and dip, so on a series past 240 points a short run can fall
+  // under a higher breach in its bucket and draw nothing; the summary still reads the series.
   const drawn = groupsOf(rows.map((r) => runOf.get(r.n)))
   // A run of two or more samples stays a stretch even where pooling kept one of its points.
   const lone = (run: readonly number[]): boolean =>
