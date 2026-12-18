@@ -86,7 +86,8 @@ export const SLO = {
   breach: 'below',
 } as const satisfies SparkThreshold
 
-const DIPS = [7, 9, 14, 17, 19, 20, 23]
+/** Seven breaching hours: a run of five (9 to 13) that draws as one stretch of the line, and two lone ones that draw as dots. */
+const DIPS = [3, 9, 10, 11, 12, 13, 20]
 const hourly = (dips: readonly number[], depth: number): readonly number[] =>
   Array.from({ length: 24 }, (_, i) =>
     dips.includes(i) ? 99.5 - depth - (i % 3) / 5 : 100 - (i % 2) / 10,
