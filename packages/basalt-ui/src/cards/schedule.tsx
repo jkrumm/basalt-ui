@@ -34,6 +34,7 @@ import { schedule as scheduleMessages } from '../core/messages/schedule'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { resolvePhase } from '../core/phase'
+import { MARK_OUTLINE } from '../core/mark-tone'
 import type { ControlHandle, ListFocus, Phase, QueryStateLike, Tone, LinkHref } from '../core/ports'
 import { useNow } from '../core/use-now'
 import {
@@ -189,22 +190,12 @@ const TONE_DOT: Record<Tone, string> = {
   info: 'bg-info',
 }
 
-/** An outlined event: the tone's border over the card color, with no tint. */
-const TONE_RING: Record<Tone, string> = {
-  neutral: 'border-faint',
-  accent: 'border-brand',
-  good: 'border-good',
-  warn: 'border-warn',
-  bad: 'border-bad',
-  info: 'border-info',
-}
-
 const isOutline = (e: ScheduleEvent): boolean => e.emphasis === 'outline'
 
 /** The all-day and timed blocks' surface: the tint fill, or the outline with an opaque card color. */
 const blockSurface = (e: ScheduleEvent): string =>
   isOutline(e)
-    ? cn('border bg-surface', TONE_RING[e.tone ?? 'neutral'])
+    ? cn('bg-surface', MARK_OUTLINE[e.tone ?? 'neutral'])
     : cn(FILL_BASE, TONE_FILL[e.tone ?? 'neutral'])
 
 const px = (minutes: number, hourPx: number): number => (minutes * hourPx) / 60
@@ -1120,7 +1111,7 @@ function MonthGrid<E extends ScheduleEvent>({
                     }
                     className={cn(
                       'flex h-6 min-w-0 items-center gap-1.5 rounded-chip px-1 text-xs text-foreground hover:bg-accent focus-ring pointer-coarse:h-11 [[data-focused]>&]:bg-accent',
-                      isOutline(e) && cn('border', TONE_RING[e.tone ?? 'neutral']),
+                      isOutline(e) && MARK_OUTLINE[e.tone ?? 'neutral'],
                       dimmedClass(isPast(e, now)),
                     )}
                   >
@@ -1258,7 +1249,7 @@ function Rail<E extends ScheduleEvent>({
                   label={`${e.title}, ${when}`}
                   className={cn(
                     'flex min-w-0 animate-enter-item flex-col gap-1 rounded-card border border-border p-3 text-left text-foreground hover:bg-accent focus-ring [[data-focused]>&]:bg-accent',
-                    isOutline(e) && TONE_RING[e.tone ?? 'neutral'],
+                    isOutline(e) && MARK_OUTLINE[e.tone ?? 'neutral'],
                     dimmedClass(false),
                   )}
                 >
