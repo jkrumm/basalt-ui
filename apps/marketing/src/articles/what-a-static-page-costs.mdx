@@ -105,7 +105,7 @@ The table is itself an island, and the most expensive one of the page: it hydrat
   jq '.parts[] | select(.id == "data-table") | .budget.js' docs/v3/verdicts/astro-matrix.json
   # 386551
   ```
-- **Draw a chart once per page.** The lines chart adds 140.2 kB and the full chart card 164.8 kB. A sparkline renders the same HTML without an island and adds 18.4 kB only if you hydrate it.
+- **Draw a chart once per page.** The lines chart adds 140.2 kB and the full chart card 165.8 kB. A sparkline renders the same HTML without an island and adds 18.4 kB only if you hydrate it.
 - **Expect 15 parts to differ.** The seven chart kinds, the refresh button and the search button draw a different picture on the server than in the browser. Six shell parts (the app shell, split page, inner nav, controls, control home, connection indicator) cannot render on the server at all. Do not count on a static render for any of the 15.
 
 ## Check it yourself
