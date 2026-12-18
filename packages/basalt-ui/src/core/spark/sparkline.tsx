@@ -273,7 +273,7 @@ export function SparklineView(
       const i = run[0]!
       for (const j of [i - 1, i + 1]) {
         if (values[j] === undefined || values[j] === null) continue
-        const from = points[0]!
+        const from = here(i)
         const to = here(j)
         const half = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }
         if (j < i) points.unshift(half)
