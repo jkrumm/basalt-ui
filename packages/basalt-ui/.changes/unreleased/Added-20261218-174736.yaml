@@ -1,0 +1,5 @@
+kind: Added
+body: '`CardPhase` takes `skeleton={{ bars: [{ width, height }] }}`: a loading frame in the shape of the loaded card''s bars instead of one slab.'
+time: 2026-12-18T17:47:36.059277+01:00
+custom:
+    Issues: "8251"

@@ -379,18 +379,27 @@ function EmptyArm({ empty, arms }: { empty: Empty; arms: Arms }): ReactElement {
 function Skeleton({ shape }: { shape: CardPhaseProps['skeleton'] }): ReactElement {
   if (isValidElement(shape)) return shape
   const bar = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
-  if (shape !== undefined && 'rows' in shape) {
+  const bars =
+    shape && 'rows' in shape
+      ? Array.from({ length: shape.rows }, (): { width?: number; height?: number } => ({}))
+      : shape && 'bars' in shape
+        ? shape.bars
+        : null
+  if (bars) {
     return (
       <div aria-hidden="true" className="flex h-full flex-col gap-2 px-(--basalt-card-edge) py-3">
-        {Array.from({ length: shape.rows }, (_, i) => (
-          <div key={i} className={cn(bar, 'h-4')} />
+        {bars.map(({ width = 100, height = 16 }, i) => (
+          <div key={i} className={bar} style={{ width: `${width}%`, height }} />
         ))}
       </div>
     )
   }
   return (
     <div aria-hidden="true" className="h-full px-(--basalt-card-edge) py-3">
-      <div className={cn(bar, 'h-full min-h-4')} style={{ height: shape?.height }} />
+      <div
+        className={cn(bar, 'h-full min-h-4')}
+        style={{ height: shape && 'height' in shape ? shape.height : undefined }}
+      />
     </div>
   )
 }
@@ -404,10 +413,16 @@ export type CardPhaseProps = FrameState & {
   /** The box height the body gets and every other phase holds; `fill` takes the card's remainder. */
   height?: number | 'fill'
   /**
-   * The loading shape, at the final box. Default: one block filling the box. An element draws a
-   * composite's own anatomy (the stat card's figure, sub line and chart).
+   * The loading shape, at the final box. Default: one block filling the box. `rows` stacks equal
+   * lines, `bars` the loaded card's own bars, each a `width` in percent (default 100) and a `height` in px (default 16) (a tall short figure, then a full line, then a half
+   * one: `[{ width: 30, height: 28 }, {}, { width: 50 }]`). An element draws a composite's own
+   * anatomy (the stat card's figure, sub line and chart).
    */
-  skeleton?: { rows: number } | { height: number } | ReactElement
+  skeleton?:
+    | { rows: number }
+    | { height: number }
+    | { bars: readonly { width?: number; height?: number }[] }
+    | ReactElement
   /** The noun the error arm names: "Could not load <label>.". A 403 or 404 keeps its own words. Default: the enclosing title's noun, else bare. */
   label?: string
   /**

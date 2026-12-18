@@ -37,9 +37,9 @@ describe('toErrorMessage — the unusable floor', () => {
     expect(message).toBe('The request failed.')
   })
 
-  test('an opaque envelope WITH a status folds the status into the fallback', () => {
+  test('an opaque envelope WITH a status keeps the fallback bare: no status code reaches a reader', () => {
     expect(toErrorMessage({ status: 502, value: {} }, 'Could not load images')).toBe(
-      'Could not load images (HTTP 502)',
+      'Could not load images',
     )
   })
 

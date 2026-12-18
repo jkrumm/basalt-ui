@@ -1687,6 +1687,7 @@ describe('radiusReading', () => {
     const root = document.createElement('div')
     root.innerHTML =
       '<div class="inset" style="border-width: 1px"><button class="go" style="border-width: 1px; font-size: 13px">Go</button></div>' +
+      '<div class="track" data-slot="tabs-list" style="border-width: 1px"></div>' +
       '<p style="font-size: 15px">Title</p>' +
       '<span data-basalt-figure="" style="font-size: 30px">42<span style="font-size: 12px">ms</span></span>' +
       '<div data-slot="spark-plot"><span class="bar" style="border-width: 1px; font-size: 11px">Limit</span></div>' +
@@ -1701,11 +1702,11 @@ describe('radiusReading', () => {
       expect(m.figureSizes).toEqual([30])
       const named = m.nested
         .map((n) => [n.path.split(' > ').at(-1), n.control ?? false])
-        .filter(([leaf]) => ['div.inset', 'button.go', 'span.bar'].includes(String(leaf)))
-      expect(named).toEqual([
-        ['div.inset', false],
-        ['button.go', true],
-      ])
+        .filter(
+          ([leaf]) =>
+            ['div.inset', 'button.go', 'span.bar'].includes(String(leaf)) || leaf === 'div.track',
+        )
+      expect(named.map(([, control]) => control)).toEqual([false, true, true])
     } finally {
       Element.prototype.getBoundingClientRect = original
     }

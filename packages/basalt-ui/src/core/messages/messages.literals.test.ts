@@ -44,6 +44,10 @@ const EXEMPT: Exemption[] = [
   },
   { file: 'tokens/emit.ts', reason: 'the CSS header comment that names the generating command' },
   {
+    file: 'data/shot-state.ts',
+    reason: 'the error a design-shot round forces, drawn only under the shot runner in English',
+  },
+  {
     file: 'ai/catalog/validate.ts',
     reason: 'validation errors of a developer-written AI catalogue, read by the developer',
   },

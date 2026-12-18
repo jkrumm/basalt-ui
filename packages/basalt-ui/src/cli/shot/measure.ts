@@ -132,6 +132,8 @@ export function measureAnchor(root: Element): Reading {
   const small: string[] = []
   const words: { el: Element; r: { left: number; top: number; right: number; bottom: number } }[] =
     []
+  // The track of a segmented control (a `Tabs` segment list, `Segmented`) is the control's own surface: it keeps the control radius.
+  const TRACK = '[data-slot="tabs-list"], [data-slot="segmented"]'
   const control =
     'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"]'
   const range = document.createRange()
@@ -186,7 +188,7 @@ export function measureAnchor(root: Element): Reading {
         radius: { value: s.borderTopLeftRadius, width: px(r.width), height: px(r.height) },
         padding: sides(s),
         // A control keeps the control radius wherever it sits: it is held to the scale, never stepped against its parent.
-        ...(el.matches(`${control}, [role="combobox"]`) && { control: true as const }),
+        ...(el.matches(`${control}, [role="combobox"], ${TRACK}`) && { control: true as const }),
       })
     }
     // Only boxes smaller than the anchor count (wrappers are layout); a pseudo fill is paint (Skeleton) only if it covers its host.
