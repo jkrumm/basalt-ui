@@ -1,5 +1,0 @@
-kind: Fixed
-body: A StatGroup warns in development about bare numbers from three cells, not two, so a two-cell group of bare figures is silent.
-time: 2026-12-18T14:01:53.018116+01:00
-custom:
-    Issues: "8212"

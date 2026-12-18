@@ -2,6 +2,26 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.35.0](https://github.com/jkrumm/basalt-ui/compare/v3.34.0...v3.35.0) (2026-12-18)
+
+### Added
+
+* basalt/waiver-needs-mark at warn: a waiver of a basalt/* rule is a finding unless its reason ends in upstream:<id> (the Issue that reports the gap in basalt-ui) or in the words no basalt-ui gap. Run basalt-ui sync to take it. <!-- upstream: 8048 -->
+* Schedule: an event sharing a lane draws its title as one clipped line with the start time under it, and `hourPx` (a number, or `'fit'` to size the `hours` window to the grid's height) sets the hour height <!-- upstream: 8210 -->
+* A StatCell meter takes readout false, which drops its readout line on any figure, so a figure with its value beside the meter needs no second readout. <!-- upstream: 8212 -->
+* Schedule events take an optional emphasis: 'outline' draws the tone's border with no tint in every view and the rail, for an event that is a projection. <!-- upstream: 8218 -->
+
+### Changed
+
+* The design and site reviewer agents run on the reviewer tier (model: sonnet) instead of inheriting the caller's model. <!-- upstream: 8054 -->
+* FocusReadout: a string `rest` reads in the muted ink at card and tall, the card is 176 px and the tall card 256 px (144 and 224 px of content inside the default card edge, 32 px taller than before) and a tall meaning clips after six lines, not three. <!-- upstream: 8036 -->
+* A Sparkline past its threshold draws a run of breaching samples as one stretch of the line in the rule's tone, and a dot marks only a lone breach. Its summary says how long the series was past the rule. Two new messages, mark.pastRuleFor and mark.pastRuleShare, join every locale. <!-- upstream: 8197 -->
+
+### Fixed
+
+* expectShellInvariants no longer asks a custom rail foot block for the nav row height or pitch: it is one row of its own height, and button rows keep both rules. <!-- upstream: 8022 -->
+* A Treemap in a fill box keeps its state legend to one row that never wraps, its entries shrinking and ellipsizing, so two maps in one grid row plot at one height even where the states no longer fit a line. <!-- upstream: 8024 -->
+* A StatGroup warns in development about bare numbers from three cells, not two, so a two-cell group of bare figures is silent. <!-- upstream: 8212 -->
 ## [3.34.0](https://github.com/jkrumm/basalt-ui/compare/v3.33.0...v3.34.0) (2026-12-17)
 
 ### Added

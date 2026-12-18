@@ -1,5 +1,0 @@
-kind: Fixed
-body: A Treemap in a fill box keeps its state legend to one row that never wraps, its entries shrinking and ellipsizing, so two maps in one grid row plot at one height even where the states no longer fit a line.
-time: 2026-12-17T22:16:16.020081+01:00
-custom:
-    Issues: "8024"

@@ -1,5 +1,0 @@
-kind: Added
-body: A StatCell meter takes readout false, which drops its readout line on any figure, so a figure with its value beside the meter needs no second readout.
-time: 2026-12-18T14:01:51.785499+01:00
-custom:
-    Issues: "8212"

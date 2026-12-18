@@ -48,7 +48,7 @@
     },
     {
       "id": "lint-waiver-needs-mark",
-      "since": "next",
+      "since": "3.35.0",
       "kind": "manual",
       "from": "peer:oxlint",
       "to": "basalt/waiver-needs-mark at warn",

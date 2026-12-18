@@ -1,5 +1,0 @@
-kind: Changed
-body: A Sparkline past its threshold draws a run of breaching samples as one stretch of the line in the rule's tone, and a dot marks only a lone breach. Its summary says how long the series was past the rule. Two new messages, mark.pastRuleFor and mark.pastRuleShare, join every locale.
-time: 2026-12-18T13:12:12.217663+01:00
-custom:
-    Issues: "8197"

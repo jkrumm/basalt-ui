@@ -1,5 +1,0 @@
-kind: Added
-body: 'Schedule: an event sharing a lane draws its title as one clipped line with the start time under it, and `hourPx` (a number, or `''fit''` to size the `hours` window to the grid''s height) sets the hour height'
-time: 2026-12-18T13:31:57.455991+01:00
-custom:
-  Issues: "8210"
