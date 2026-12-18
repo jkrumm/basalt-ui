@@ -189,6 +189,24 @@ const TONE_DOT: Record<Tone, string> = {
   info: 'bg-info',
 }
 
+/** An outlined event: the tone's border over the card color, with no tint. */
+const TONE_RING: Record<Tone, string> = {
+  neutral: 'border-faint',
+  accent: 'border-brand',
+  good: 'border-good',
+  warn: 'border-warn',
+  bad: 'border-bad',
+  info: 'border-info',
+}
+
+const isOutline = (e: ScheduleEvent): boolean => e.emphasis === 'outline'
+
+/** The all-day and timed blocks' surface: the tint fill, or the outline with an opaque card color. */
+const blockSurface = (e: ScheduleEvent): string =>
+  isOutline(e)
+    ? cn('border bg-surface', TONE_RING[e.tone ?? 'neutral'])
+    : cn(FILL_BASE, TONE_FILL[e.tone ?? 'neutral'])
+
 const px = (minutes: number, hourPx: number): number => (minutes * hourPx) / 60
 const vars = (v: Record<string, string | number>): CSSProperties => v as CSSProperties
 
@@ -354,6 +372,7 @@ function EventTarget<E extends ScheduleEvent>({
       <button
         type="button"
         data-slot={slot}
+        {...(isOutline(event) && { 'data-emphasis': 'outline' })}
         aria-label={label}
         className={ringed}
         style={style}
@@ -365,6 +384,7 @@ function EventTarget<E extends ScheduleEvent>({
       <AppLink
         href={activate.href(event)}
         data-slot={slot}
+        {...(isOutline(event) && { 'data-emphasis': 'outline' })}
         aria-label={label}
         className={ringed}
         onClick={open}
@@ -752,8 +772,7 @@ function TimeGrid<E extends ScheduleEvent>({
                   label={`${e.title}, ${t('schedule.allDay')}`}
                   className={cn(
                     'relative flex h-6 min-w-0 items-center gap-1.5 rounded-ctrl px-2 text-xs text-foreground focus-ring pointer-coarse:h-11',
-                    FILL_BASE,
-                    TONE_FILL[e.tone ?? 'neutral'],
+                    blockSurface(e),
                     dimmedClass(isPast(e, now)),
                   )}
                 >
@@ -899,8 +918,7 @@ function TimedEvent<E extends ScheduleEvent>({
       className={cn(
         'absolute top-(--y) left-(--x) z-1 flex h-(--h) w-(--w) min-w-0 animate-enter-item overflow-hidden rounded-ctrl px-2 text-left text-foreground focus-ring',
         compact ? 'items-center gap-1.5' : cn('flex-col gap-0.5', shared ? 'py-0.5' : 'py-1'),
-        FILL_BASE,
-        TONE_FILL[tone],
+        blockSurface(event),
         dimmedClass(isPast(event, now)),
       )}
     >
@@ -1102,6 +1120,7 @@ function MonthGrid<E extends ScheduleEvent>({
                     }
                     className={cn(
                       'flex h-6 min-w-0 items-center gap-1.5 rounded-chip px-1 text-xs text-foreground hover:bg-accent focus-ring pointer-coarse:h-11 [[data-focused]>&]:bg-accent',
+                      isOutline(e) && cn('border', TONE_RING[e.tone ?? 'neutral']),
                       dimmedClass(isPast(e, now)),
                     )}
                   >
@@ -1239,6 +1258,7 @@ function Rail<E extends ScheduleEvent>({
                   label={`${e.title}, ${when}`}
                   className={cn(
                     'flex min-w-0 animate-enter-item flex-col gap-1 rounded-card border border-border p-3 text-left text-foreground hover:bg-accent focus-ring [[data-focused]>&]:bg-accent',
+                    isOutline(e) && TONE_RING[e.tone ?? 'neutral'],
                     dimmedClass(false),
                   )}
                 >
