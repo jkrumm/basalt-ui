@@ -238,6 +238,24 @@ describe('CardPhase', () => {
     expect(screen.queryByText('never')).toBeNull()
   })
 
+  test('a bars skeleton draws one bar per entry at its width and height', () => {
+    const { container } = render(
+      <CardPhase
+        phase="loading"
+        height={72}
+        skeleton={{ bars: [{ width: 30, height: 28 }, {}, { width: 50 }] }}
+      >
+        {() => 'never'}
+      </CardPhase>,
+    )
+    const bars = Array.from(container.querySelectorAll<HTMLElement>('[aria-hidden="true"] > div'))
+    expect(bars.map((b) => [b.style.width, b.style.height])).toEqual([
+      ['30%', '28px'],
+      ['100%', '16px'],
+      ['50%', '16px'],
+    ])
+  })
+
   test('a 403 shows no Retry, a 404 says it is gone, a plain error offers Retry', () => {
     const retry = (): void => {}
     const { rerender } = render(

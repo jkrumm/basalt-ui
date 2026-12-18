@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`basalt-ui shot detect` no longer charges `craft-1/nested-radius-step` for a segmented track (a `Tabs` segment list, `Segmented`) or for a surface directly on an open sheet or dialog; `toErrorMessage` and a forced shot error no longer put an HTTP status code in the words a reader sees.'
+time: 2026-12-18T17:47:37.673577+01:00
+custom:
+    Issues: "8251"

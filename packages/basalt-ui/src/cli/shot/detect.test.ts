@@ -289,6 +289,25 @@ describe('detectFindings', () => {
     ])
   })
 
+  test('craft-1/nested-radius-step: a surface on an open overlay has no corner to step from; one inside it still steps', () => {
+    const onSheet = [{ path: 'div.card', radius: 12, padding: SIDES, parent: null }]
+    expect(
+      rules(
+        metrics({ anchors: [anchor({ name: 'sheet-content-1', radius: 12, nested: onSheet })] }),
+      ),
+    ).toEqual([])
+    expect(
+      rules(metrics({ anchors: [anchor({ name: 'card-1', radius: 12, nested: onSheet })] })),
+    ).toEqual(['craft-1/nested-radius-step'])
+    const inner = [
+      ...onSheet,
+      { path: 'div.card > div.tile', radius: 12, padding: SIDES, parent: 0 },
+    ]
+    expect(
+      rules(metrics({ anchors: [anchor({ name: 'sheet-content-1', radius: 12, nested: inner })] })),
+    ).toEqual(['craft-1/nested-radius-step'])
+  })
+
   test('craft-3/empty-region at 0.4 and above, not below', () => {
     expect(rules(metrics({ anchors: [anchor({ emptyRatio: 0.4 })] }))).toEqual([
       'craft-3/empty-region',

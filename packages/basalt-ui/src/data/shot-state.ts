@@ -22,7 +22,7 @@ const CLEAR = { isPending: false, isError: false, isRefetchError: false, error: 
 const FORCED = ['empty', 'loading', 'error'] as const
 
 /** The message of the error a forced `error` phase carries: a server's cause, not the parameter's name. */
-const FORCED_ERROR = 'The server did not answer (HTTP 503). Try again in a minute.'
+const FORCED_ERROR = 'The server did not answer. Try again in a minute.'
 type Forced = (typeof FORCED)[number]
 
 /** What the runner asked for, or null: not a shot, no parameter, or a value that is not a phase. */

@@ -35,7 +35,14 @@ import { parseArgs } from 'node:util'
 
 import { rootRelative } from '../file-name'
 
-import { AT_REST_NOTE, LAST_SHOT, PAGE_ANCHOR, SHOT_METRICS, parseViewport } from './types'
+import {
+  AT_REST_NOTE,
+  LAST_SHOT,
+  OVERLAY_SLOTS,
+  PAGE_ANCHOR,
+  SHOT_METRICS,
+  parseViewport,
+} from './types'
 import type { AnchorMetrics, Scale, ShotMetrics, Sides } from './types'
 import { countFacts } from './facts'
 import type { FactCount, FactFile } from './facts'
@@ -168,10 +175,14 @@ function anchorFindings(
       )
     }
   }
+  // An open overlay's own radius is its screen edge's (the sheet's top corners, the dialog's frame); what it holds sits in its
+  // padded header, body and footer, so a surface directly on it has no corner to step from. Its nested surfaces still step.
+  const overlay = OVERLAY_SLOTS.some((slot) => a.name === slot || a.name.startsWith(`${slot}-`))
   // Each nested surface against its nearest painted ancestor (by DOM index), else the anchor.
   for (const child of a.nested) {
     if (child.control) continue
     const parent = nestedParent(a.nested, child)
+    if (overlay && !parent) continue
     const parentRadius = parent ? parent.radius : a.radius
     if (typeof parentRadius !== 'number' || typeof child.radius !== 'number') continue
     if (parentRadius === 0 || child.radius === 0) continue

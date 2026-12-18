@@ -101,7 +101,7 @@ export function legendSlotContention(component: string): string {
 /**
  * The HTTP status behind a thrown envelope (Eden Treaty's `{ status, value }`, a `Response`-shaped
  * throw), when there is one. Use it to BRANCH — 404 → "not found" copy — rather than to build a
- * message; `toErrorMessage` already folds the status into its text when the body says nothing.
+ * message; `toErrorMessage` never puts the status in its text.
  *
  * @example
  * if (errorStatus(err) === 404) return <EmptyState title="Gone" />
@@ -144,7 +144,8 @@ function decodeError(err: unknown): string {
  *
  * **If that yields nothing a human can read** (`''`, `'{}'`, `'[]'`, `'null'`, `'undefined'`,
  * `'[object Object]'` — the shapes `JSON.stringify` produces for an opaque envelope) the `fallback`
- * is returned instead, with `(HTTP <status>)` appended when the envelope carries one. Without that
+ * is returned instead, with no status code in it (a reader gets no use from a number; branch on
+ * `errorStatus` for 404 copy). Without that
  * guard the caller renders a literal `{}` at the user, or — for `toErrorMessage(undefined)` —
  * the actual value `undefined`, since `JSON.stringify(undefined)` is not a string at all.
  *
@@ -153,12 +154,10 @@ function decodeError(err: unknown): string {
  *   await unwrap(api.resource.post({ body }))
  * } catch (e) {
  *   toast(toErrorMessage(e, 'Could not create share'))   // → "slug already in use"
- *                                                        // → "Could not create share (HTTP 502)"
+ *                                                        // → "Could not create share" (a body that says nothing)
  * }
  */
 export function toErrorMessage(err: unknown, fallback = 'The request failed.'): string {
   const decoded = decodeError(err).trim()
-  if (!UNUSABLE_MESSAGES.has(decoded)) return decoded
-  const status = errorStatus(err)
-  return status === undefined ? fallback : `${fallback} (HTTP ${status})`
+  return UNUSABLE_MESSAGES.has(decoded) ? fallback : decoded
 }
