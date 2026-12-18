@@ -22,6 +22,12 @@ export type ScheduleEvent = {
   allDay?: boolean | undefined
   /** The event's kind as a tone: its tint and its dot. Default `neutral`. */
   tone?: Tone | undefined
+  /**
+   * How the event is drawn: `solid` (default) is the tone's tint fill; `outline` is the tone's border
+   * with no tint, for an event that is a projection (an earliest day, not an appointment). The dot
+   * and every view are the same either way.
+   */
+  emphasis?: 'solid' | 'outline' | undefined
   /** The people on it, shown in its name and the up-next card. */
   attendees?: readonly string[] | undefined
 }

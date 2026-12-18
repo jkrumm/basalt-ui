@@ -1,0 +1,5 @@
+kind: Added
+body: 'Schedule events take an optional emphasis: ''outline'' draws the tone''s border with no tint in every view and the rail, for an event that is a projection.'
+time: 2026-12-18T14:25:03.858546+01:00
+custom:
+    Issues: "8218"

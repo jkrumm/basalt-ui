@@ -268,3 +268,65 @@ describe('Schedule shared lanes and hour height', () => {
     expect(days.parentElement?.getAttribute('style')).toContain('--hour-h: 36px')
   })
 })
+
+const byTitle = (title: string): HTMLElement =>
+  [...document.querySelectorAll<HTMLElement>('[data-slot="schedule-event"]')].find((el) =>
+    el.textContent?.includes(title),
+  )!
+
+describe('Schedule outline emphasis', () => {
+  const projected: ScheduleEvent[] = [
+    {
+      id: 'p1',
+      title: 'Squat, earliest',
+      start: at(23, 12),
+      end: at(23, 13),
+      tone: 'info',
+      emphasis: 'outline',
+    },
+    {
+      id: 'p2',
+      title: 'Run, earliest',
+      start: at(24, 0),
+      end: at(25, 0),
+      allDay: true,
+      tone: 'info',
+      emphasis: 'outline',
+    },
+    { id: 's1', title: 'Run, done', start: at(24, 0), end: at(25, 0), allDay: true, tone: 'info' },
+    { id: 's2', title: 'Squat, done', start: at(23, 14), end: at(23, 15), tone: 'info' },
+  ]
+  test.each(['week', 'day', 'month'] as const)(
+    '%s draws an outline with a border and no tint',
+    (view) => {
+      render(
+        <Harness
+          now={NOW}
+          events={projected}
+          initial={{ view, date: view === 'day' ? '2026-11-24' : '' }}
+        />,
+      )
+      for (const title of view === 'day'
+        ? ['Run, earliest']
+        : ['Squat, earliest', 'Run, earliest']) {
+        const el = byTitle(title)
+        expect(el.getAttribute('data-emphasis')).toBe('outline')
+        expect(el.className).toContain('border-info')
+        expect(el.className).not.toContain('before:bg-')
+      }
+      const solid = byTitle('Run, done')
+      expect(solid.hasAttribute('data-emphasis')).toBe(false)
+      expect(solid.className).not.toContain('border-info')
+      if (view !== 'month') expect(solid.className).toContain('before:bg-info-tint')
+    },
+  )
+
+  test('the rail card takes the tone border', () => {
+    render(<Harness now={NOW} events={projected} rail={{ upNext: 4 }} />)
+    const card = [...document.querySelectorAll<HTMLElement>('[data-slot="schedule-next"]')].find(
+      (el) => el.textContent?.includes('Squat, earliest'),
+    )
+    expect(card?.className).toContain('border-info')
+    expect(card?.className).not.toContain('border-border')
+  })
+})
