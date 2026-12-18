@@ -480,6 +480,10 @@ export const fr: BasaltMessages = {
   'mark.rangeBetween': (_f, from, to) => `${from} à ${to}`,
   'mark.comparedWith': (_f, reading, other) => `${reading}, comparé à ${other}`,
   'mark.summary': (_f, lo, hi, last) => `Minimum ${lo}, maximum ${hi}, dernière valeur ${last}`,
+  'mark.pastRuleFor': (_f, side, rule, spent) =>
+    `${side === 'above' ? 'Au-dessus de' : 'En dessous de'} ${rule} pendant ${spent}`,
+  'mark.pastRuleShare': (_f, side, rule, share) =>
+    `${side === 'above' ? 'Au-dessus de' : 'En dessous de'} ${rule} pour ${share} des valeurs`,
 
   // charts
   'charts.expand': (_f, title) => (title === '' ? 'Agrandir' : `Agrandir ${title}`),

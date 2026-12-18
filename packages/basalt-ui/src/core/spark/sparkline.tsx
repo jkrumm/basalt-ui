@@ -4,7 +4,7 @@ import { cn } from '../cn'
 import { MARK_FULL } from '../mark-tone'
 import { capValues, sparkGeometry } from './compile-spark'
 import type { SparkGeometry } from './compile-spark'
-import type { SparklineProps } from '../mark-types'
+import type { SparkThreshold, SparklineProps } from '../mark-types'
 import {
   LABEL_ROW,
   LINE_CAP,
@@ -20,8 +20,9 @@ import {
   toRows,
   useSparkFormat,
 } from './sparkline-shared'
-import type { Row } from './sparkline-shared'
+import type { Row, SparkText } from './sparkline-shared'
 import type { Tone } from '../ports'
+import type { Format } from '../format'
 import { mark } from '../../core/messages/mark'
 import { useMessages } from '../../core/messages/use-messages'
 
@@ -68,6 +69,63 @@ const SPARK_NOW: Readonly<Record<Tone, string>> = {
 
 const isFinite = (v: number | null): v is number => v !== null && Number.isFinite(v)
 
+const n2 = (v: number): number => Math.round(v * 100) / 100
+
+/** Whether a value breaks the rule: a gap never does, and the rule's own value judges it. */
+const breaks = (rule: SparkThreshold, v: number | null): boolean =>
+  v !== null && (rule.breach === 'above' ? v > rule.value : v < rule.value)
+
+/** The runs of consecutive `true` flags, as their indices. */
+function runsOf(flags: readonly boolean[]): number[][] {
+  const out: number[][] = []
+  let run: number[] = []
+  flags.forEach((hit, i) => {
+    if (hit) {
+      run.push(i)
+      return
+    }
+    if (run.length > 0) out.push(run)
+    run = []
+  })
+  if (run.length > 0) out.push(run)
+  return out
+}
+
+const joined = (summary: string, past: string | null): string =>
+  past === null ? summary : `${summary}. ${past}`
+
+/**
+ * How long the series was past its rule, joined to its summary: the time between the first and the
+ * last sample of each run when every breaching sample carries a date, else the share of its samples.
+ */
+function pastRuleOf(
+  rows: readonly Row[],
+  rule: SparkThreshold,
+  fmt: (v: number) => string,
+  f: Format,
+  t: SparkText,
+): string | null {
+  if (!Number.isFinite(rule.value)) return null
+  const runs = runsOf(rows.map((r) => breaks(rule, r.v)))
+  if (runs.length === 0) return null
+  const ms = runs.reduce(
+    (sum, run) => {
+      const from = rows[run[0]!]!.at
+      const to = rows[run.at(-1)!]!.at
+      // One undated breach leaves the whole figure out: a partial time would understate it.
+      return sum === null || from === null || to === null
+        ? null
+        : sum + Math.max(0, to.getTime() - from.getTime())
+    },
+    0 as number | null,
+  )
+  if (ms !== null && ms > 0)
+    return t('mark.pastRuleFor', rule.breach, fmt(rule.value), f.duration(ms, 'words'))
+  const known = rows.filter((r) => r.v !== null).length
+  const share = runs.reduce((sum, run) => sum + run.length, 0) / known
+  return t('mark.pastRuleShare', rule.breach, fmt(rule.value), f.percent(share, { digits: 0 }))
+}
+
 /**
  * A quiet inline trend: a neutral line, or an area that fades to nothing, with the now dot on the
  * last point. Hand SVG, no engine. A hover (or the keys, with `axisLabels`) shows the point's name over its
@@ -77,7 +135,7 @@ const isFinite = (v: number | null): v is number => v !== null && Number.isFinit
  * row's middle slot, a polite live region reads each step, the line dims round the point and a guide
  * crosses it to both edges. `cap` holds an outlier on the top edge under an
  * off-scale caret. `compare` draws a second series in muted ink on the same scale; `threshold` draws a
- * dashed rule, names it where the plot is 40 px or taller and dots every breach. With a `focus`
+ * dashed rule, names it where the plot is 40 px or taller, draws a run of breaching samples as that stretch of the line in the rule's tone and dots a breach between two that are not, and its summary says how long the series was past it. With a `focus`
  * (`useChartFocus` over the same items) the points walk the page's one focus, and a held run (a table row that stands for several points) is a band over them. `tone` paints the line, its area and the now dot in a status tone (default `neutral`, the muted ink);
  * a host may still set `--basalt-spark-now` to recolor the dot. `sentence` says what the line shows and is its name; the drawing is hidden
  * from it.
@@ -175,14 +233,20 @@ export function SparklineView(
   }
   const g = geometry(values, beforeValues)
   const compared = before.length === 0 ? null : geometry(beforeValues, values)
-  const breaches =
+  // The rule's own value judges a breach; `limit`, held at the cap, only places the line. A run of
+  // breaches is one toned stretch of the line, a breach between two that are not is a dot.
+  const runs =
     threshold === undefined || limit === undefined
       ? []
-      : rows.flatMap((r, i) => {
-          // The rule's own value judges a breach; `limit`, held at the cap, only places the line.
-          const rule = threshold.value
-          return r.v !== null && (threshold.breach === 'above' ? r.v > rule : r.v < rule) ? [i] : []
-        })
+      : runsOf(rows.map((r) => breaks(threshold, r.v)))
+  const stretches = runs.filter((run) => run.length > 1)
+  const breaches = runs.filter((run) => run.length === 1).flat()
+  const breachTone = threshold?.tone ?? 'warn'
+  const stretchPath = stretches
+    .map((run) =>
+      run.map((i, k) => `${k === 0 ? 'M' : 'L'}${n2(g.x(i))},${n2(g.y(values[i]!))}`).join(''),
+    )
+    .join('')
   // The rule's name needs room off the line: a table cell's box holds the line and the dots only.
   const named = fill || plotH >= LABELLED_PLOT
   // The name sits on the side of the rule with more room.
@@ -192,6 +256,8 @@ export function SparklineView(
     const other = before[i]?.v
     return other === null || other === undefined ? own : t('mark.comparedWith', own, fmt(other))
   }
+  const pastRule = threshold === undefined ? null : pastRuleOf(all, threshold, fmt, f, t)
+  const summary = props.summary ?? joined(summaryOf(all, fmt, t), pastRule)
   const place = (i: number): { x: number; y: number } | null => {
     const v = values[i]
     return v === null || v === undefined ? null : { x: g.x(i), y: g.y(v) }
@@ -201,7 +267,7 @@ export function SparklineView(
     <SparkFrame
       slot="sparkline"
       ariaLabel={props.sentence}
-      summary={props.summary ?? summaryOf(all, fmt, t)}
+      summary={summary}
       focus={focus}
       onRead={props.onRead}
       height={height}
@@ -357,6 +423,21 @@ export function SparklineView(
                 strokeLinejoin="round"
                 vectorEffect="non-scaling-stroke"
               />
+              {stretchPath === '' ? null : (
+                <path
+                  data-slot="spark-breach-run"
+                  data-tone={breachTone}
+                  className={SPARK_INK[breachTone]}
+                  d={stretchPath}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeOpacity={dim}
+                  strokeWidth={1.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              )}
             </svg>
             {limit !== undefined && threshold !== undefined && named && (
               <span
@@ -374,10 +455,10 @@ export function SparklineView(
               <span
                 key={i}
                 data-slot="spark-breach"
-                data-tone={threshold?.tone ?? 'warn'}
+                data-tone={breachTone}
                 className={cn(
                   'pointer-events-none absolute size-1.5 -translate-1/2 rounded-full',
-                  MARK_FULL[threshold?.tone ?? 'warn'],
+                  MARK_FULL[breachTone],
                 )}
                 style={{
                   left: xAcross(g.x(i), plotW),

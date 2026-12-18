@@ -35,14 +35,18 @@ export type MiniBarPoint =
 // A point's readout is its value, then its stamp: its `label`, else its day, else its place (`#8`).
 // `label: ''` adds none, for a `text` that carries its own.
 
-/** A line the series must stay on one side of: dashed, named on the plot, a dot on each breach. */
+/**
+ * A line the series must stay on one side of: dashed, named on the plot. A run of samples past it is
+ * that stretch of the line in the rule's tone, a lone breach a dot, and the summary says how long the
+ * series was past it.
+ */
 export type SparkThreshold = {
   value: number
   /** The rule's name beside it ("SLO 99.5%"), drawn where the plot is 40 px or taller. */
   label: string
   /** The side of `value` that breaks the rule. */
   breach: 'above' | 'below'
-  /** The breach dots' tone, default `warn`. */
+  /** The tone of a breach, stretch or dot, default `warn`. */
   tone?: Tone | undefined
 }
 

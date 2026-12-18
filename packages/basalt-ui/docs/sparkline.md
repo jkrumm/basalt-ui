@@ -5,7 +5,7 @@ never when: 'the reader needs axes, a legend or several series (use a line chart
 instead: [Lines, StatCard, MiniBars]
 subpath: basalt-ui/charts
 peers: []
-slots: [spark-band, spark-breach, spark-caret, spark-compare, spark-guide, spark-guide-y, spark-line, spark-now, spark-reference, spark-span, spark-threshold, spark-threshold-label]
+slots: [spark-band, spark-breach, spark-breach-run, spark-caret, spark-compare, spark-guide, spark-guide-y, spark-line, spark-now, spark-reference, spark-span, spark-threshold, spark-threshold-label]
 ---
 
 # Sparkline
@@ -18,7 +18,7 @@ of the point's x and y (`18 · W41`: its `label`, else its day, else its place, 
 row's middle slot, a polite live region reads each step, the line dims round the point and a guide
 crosses it to both edges. `cap` holds an outlier on the top edge under an
 off-scale caret. `compare` draws a second series in muted ink on the same scale; `threshold` draws a
-dashed rule, names it where the plot is 40 px or taller and dots every breach. With a `focus`
+dashed rule, names it where the plot is 40 px or taller, draws a run of breaching samples as that stretch of the line in the rule's tone and dots a breach between two that are not, and its summary says how long the series was past it. With a `focus`
 (`useChartFocus` over the same items) the points walk the page's one focus, and a held run (a table row that stands for several points) is a band over them. `tone` paints the line, its area and the now dot in a status tone (default `neutral`, the muted ink);
 a host may still set `--basalt-spark-now` to recolor the dot. `sentence` says what the line shows and is its name; the drawing is hidden
 from it.

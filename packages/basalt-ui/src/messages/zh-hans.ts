@@ -453,6 +453,10 @@ export const zhHans: BasaltMessages = {
   'mark.rangeBetween': (_f, from, to) => `${from} 至 ${to}`,
   'mark.comparedWith': (_f, reading, other) => `${reading}，对比值 ${other}`,
   'mark.summary': (_f, lo, hi, last) => `最小值 ${lo}，最大值 ${hi}，最新值 ${last}`,
+  'mark.pastRuleFor': (_f, side, rule, spent) =>
+    `${side === 'above' ? '高于' : '低于'} ${rule}，持续 ${spent}`,
+  'mark.pastRuleShare': (_f, side, rule, share) =>
+    `${side === 'above' ? '高于' : '低于'} ${rule}，占数据点的 ${share}`,
 
   // charts
   'charts.expand': (_f, title) => (title === '' ? '展开' : `展开“${title}”`),

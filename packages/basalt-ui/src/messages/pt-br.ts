@@ -462,6 +462,10 @@ export const ptBR: BasaltMessages = {
   'mark.rangeBetween': (_f, from, to) => `${from} a ${to}`,
   'mark.comparedWith': (_f, reading, other) => `${reading}, em comparação com ${other}`,
   'mark.summary': (_f, lo, hi, last) => `Mín. ${lo}, máx. ${hi}, último ${last}`,
+  'mark.pastRuleFor': (_f, side, rule, spent) =>
+    `${side === 'above' ? 'Acima de' : 'Abaixo de'} ${rule} por ${spent}`,
+  'mark.pastRuleShare': (_f, side, rule, share) =>
+    `${side === 'above' ? 'Acima de' : 'Abaixo de'} ${rule} em ${share} dos valores`,
 
   // charts
   'charts.expand': (_f, title) => (title === '' ? 'Ampliar' : `Ampliar ${title}`),
