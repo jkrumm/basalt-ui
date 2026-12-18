@@ -179,6 +179,74 @@ describe('a sparkline with a comparison and a threshold', () => {
   })
 })
 
+describe('a sparkline past its threshold', () => {
+  const rule = { value: 80, label: '80 %', breach: 'above' } as const
+  const draw = (points: readonly (number | { value: number; at: Date })[], tone?: 'bad') =>
+    render(
+      <Sparkline
+        points={points}
+        threshold={tone === undefined ? rule : { ...rule, tone }}
+        height={56}
+        sentence="CPU load"
+        format={(v) => `${v} %`}
+      />,
+    )
+  const marks = (container: HTMLElement) => ({
+    dots: container.querySelectorAll('[data-slot="spark-breach"]').length,
+    stretches: container.querySelectorAll('[data-slot="spark-breach-run"]'),
+  })
+  const summary = (container: HTMLElement): string =>
+    container.querySelector('[data-slot="sparkline"] .sr-only')?.textContent ?? ''
+
+  test('a run of five draws no dot and one toned stretch', () => {
+    const { container } = draw([10, 90, 91, 92, 93, 94, 20, 30])
+    const { dots, stretches } = marks(container)
+    expect(dots).toBe(0)
+    expect(stretches).toHaveLength(1)
+    const path = stretches[0]!
+    expect(path.getAttribute('data-tone')).toBe('warn')
+    expect(path.getAttribute('d')?.match(/[ML]/g)).toHaveLength(5)
+  })
+
+  test('a single breach between two that do not draws one dot and no stretch', () => {
+    const { container } = draw([10, 20, 95, 30, 40])
+    const { dots, stretches } = marks(container)
+    expect(dots).toBe(1)
+    expect(stretches).toHaveLength(0)
+  })
+
+  test('a run, a single breach and a gap each count apart; the rule’s tone paints the stretch', () => {
+    const { container } = draw([90, 91, 10, 92, 10, 93, 94], 'bad')
+    const { dots, stretches } = marks(container)
+    expect(dots).toBe(1)
+    expect(stretches).toHaveLength(1)
+    expect(stretches[0]!.getAttribute('data-tone')).toBe('bad')
+    // Two runs in one path: two moves.
+    expect(stretches[0]!.getAttribute('d')?.match(/M/g)).toHaveLength(2)
+  })
+
+  test('the summary says how long the series was past the rule when the samples have times', () => {
+    const hour = 3_600_000
+    const start = Date.UTC(2026, 11, 18)
+    const points = Array.from({ length: 12 }, (_, i) => ({
+      value: i >= 2 && i <= 8 ? 90 : 10,
+      at: new Date(start + i * hour),
+    }))
+    const { container } = draw(points)
+    expect(summary(container)).toContain('Above 80 % for 6 hr')
+  })
+
+  test('the summary says the share of samples when the rows carry no times', () => {
+    const { container } = draw([10, 90, 91, 20])
+    expect(summary(container)).toContain('Above 80 % in 50% of the samples')
+  })
+
+  test('a series that never breaks the rule adds nothing to its summary', () => {
+    const { container } = draw([10, 20, 30])
+    expect(summary(container)).toBe('Min 10 %, max 30 %, last 30 %')
+  })
+})
+
 describe('the meter’s forms', () => {
   test('a target draws a tick and puts the readout beside the track', () => {
     const { container, getByRole } = render(
@@ -291,7 +359,8 @@ describe('a mark keeps the data it reduces for display', () => {
       return n
     }
     expect(dots('above')).toBe(1)
-    expect(dots('below')).toBe(2)
+    // 5 and 15 are consecutive breaches: one toned stretch and no dot.
+    expect(dots('below')).toBe(0)
   })
 
   test('a pooled series ends on its own last point, and the summary reads every point', () => {
