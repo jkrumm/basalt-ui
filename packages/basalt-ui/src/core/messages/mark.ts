@@ -1,4 +1,5 @@
 import type { Format } from '../format'
+import type { SparkThreshold } from '../mark-types'
 import type { BasaltMessages } from './index'
 
 /**
@@ -22,7 +23,7 @@ export type MarkMessages = Record<'mark.chartRole' | 'mark.noData' | 'mark.noVal
   Record<'mark.pastRuleShare', (f: Format, side: Side, rule: string, share: string) => string>
 
 /** The side of a threshold that breaks it. */
-type Side = 'above' | 'below'
+type Side = SparkThreshold['breach']
 
 export const mark = {
   'mark.chartRole': 'chart',

@@ -94,19 +94,35 @@ function runsOf(flags: readonly boolean[]): number[][] {
 const joined = (summary: string, past: string | null): string =>
   past === null ? summary : `${summary}. ${past}`
 
+/** The runs of consecutive entries that carry the same run id; an entry with none ends one. */
+function groupsOf(ids: readonly (number | undefined)[]): number[][] {
+  const out: number[][] = []
+  let run: number[] = []
+  ids.forEach((id, i) => {
+    if (id !== undefined && run.length > 0 && ids[run[0]!] === id) {
+      run.push(i)
+      return
+    }
+    if (run.length > 0) out.push(run)
+    run = id === undefined ? [] : [i]
+  })
+  if (run.length > 0) out.push(run)
+  return out
+}
+
 /**
  * How long the series was past its rule, joined to its summary: the time between the first and the
  * last sample of each run when every breaching sample carries a date, else the share of its samples.
+ * `runs` are the series' own, never the pooled drawing's.
  */
 function pastRuleOf(
   rows: readonly Row[],
+  runs: readonly (readonly number[])[],
   rule: SparkThreshold,
   fmt: (v: number) => string,
   f: Format,
   t: SparkText,
 ): string | null {
-  if (!Number.isFinite(rule.value)) return null
-  const runs = runsOf(rows.map((r) => breaks(rule, r.v)))
   if (runs.length === 0) return null
   const ms = runs.reduce(
     (sum, run) => {
@@ -233,14 +249,17 @@ export function SparklineView(
   }
   const g = geometry(values, beforeValues)
   const compared = before.length === 0 ? null : geometry(beforeValues, values)
-  // The rule's own value judges a breach; `limit`, held at the cap, only places the line. A run of
-  // breaches is one toned stretch of the line, a breach between two that are not is a dot.
-  const runs =
+  // The rule's own value judges a breach; `limit`, held at the cap, only places the line. The series'
+  // own runs of breaches (pooling never decides one) are one toned stretch of the line where two or
+  // more of the drawn points fall in a run, and a dot where only one does.
+  const seriesRuns =
     threshold === undefined || limit === undefined
       ? []
-      : runsOf(rows.map((r) => breaks(threshold, r.v)))
-  const stretches = runs.filter((run) => run.length > 1)
-  const breaches = runs.filter((run) => run.length === 1).flat()
+      : runsOf(all.map((r) => breaks(threshold, r.v)))
+  const runOf = new Map(seriesRuns.flatMap((run, k) => run.map((i) => [all[i]!.n, k] as const)))
+  const drawn = groupsOf(rows.map((r) => runOf.get(r.n)))
+  const stretches = drawn.filter((run) => run.length > 1)
+  const breaches = drawn.filter((run) => run.length === 1).flat()
   const breachTone = threshold?.tone ?? 'warn'
   const stretchPath = stretches
     .map((run) =>
@@ -256,7 +275,8 @@ export function SparklineView(
     const other = before[i]?.v
     return other === null || other === undefined ? own : t('mark.comparedWith', own, fmt(other))
   }
-  const pastRule = threshold === undefined ? null : pastRuleOf(all, threshold, fmt, f, t)
+  const pastRule =
+    threshold === undefined ? null : pastRuleOf(all, seriesRuns, threshold, fmt, f, t)
   const summary = props.summary ?? joined(summaryOf(all, fmt, t), pastRule)
   const place = (i: number): { x: number; y: number } | null => {
     const v = values[i]
