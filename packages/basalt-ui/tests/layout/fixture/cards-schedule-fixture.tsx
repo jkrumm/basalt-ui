@@ -3,7 +3,8 @@
  * no provider. The view comes from the URL (`?view=week`, the default, `day` or `month`); the shown
  * day is empty, so today is 2026-11-23. `now` is fixed, so the now line and the past events are stable.
  * `?events=afternoon` draws a week of events from 13:00 to 18:00 with no `scrollTo`, arriving after
- * the mount as a query's do (`?now=<hour>` moves the clock).
+ * the mount as a query's do (`?now=<hour>` moves the clock). `?hours=8-18` sets the hours window and
+ * `?hourPx=fit` (or a number) the hour height.
  *
  * Probes:
  * - 2026-11-23: a cluster of four that overlaps (10:00-11:00, 10:15-10:45, 10:30-12:00, 10:40-10:55),
@@ -63,6 +64,8 @@ function Fixture(): ReactElement {
     requested === 'day' || requested === 'month' ? requested : 'week'
   const [view, setView] = useState<ScheduleView>(initialView)
   const [date, setDate] = useState('')
+  const [from, to] = (params.get('hours') ?? '').split('-').map(Number)
+  const hourPx = params.get('hourPx')
   return (
     <main className="p-4">
       <div className="h-[900px] w-full">
@@ -74,6 +77,8 @@ function Fixture(): ReactElement {
           view={{ useValue: () => [view, setView] }}
           date={{ useValue: () => [date, setDate] }}
           {...(!afternoon && { scrollTo: 7 })}
+          {...(from !== undefined && to !== undefined && { hours: [from, to] as const })}
+          {...(hourPx !== null && { hourPx: hourPx === 'fit' ? ('fit' as const) : Number(hourPx) })}
         />
       </div>
     </main>

@@ -50,6 +50,7 @@ export const INSTANCE_INPUTS: ReadonlySet<string> = new Set([
   '--from',
   '--grid-h',
   '--h',
+  '--hour-h',
   '--i',
   '--indent',
   '--marquee-duration',

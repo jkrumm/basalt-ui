@@ -8,7 +8,7 @@
  * (`href`, which `usePeek` opens) or calls `onOpen`. With `focus`, an event shares hover and pin
  * with the lists beside it.
  */
-import { useEffect, useEffectEvent, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type {
   ComponentType,
   CSSProperties,
@@ -116,6 +116,12 @@ export type ScheduleProps<E extends ScheduleEvent = ScheduleEvent> = {
    */
   scrollTo?: number | undefined
   /**
+   * The height of one hour in the time grid, px (default 64); `'fit'` sizes the `hours` window to the
+   * grid's own height so it shows with no scrolling, never below 36 px an hour (below that the grid
+   * scrolls again).
+   */
+  hourPx?: number | 'fit' | undefined
+  /**
    * The focus the events share with a list, a table or a chart beside them: `useChartFocus` from
    * `basalt-ui/charts` over the same records, matched by `id`. Pointing at an event marks the
    * record there and the reverse; with the focus' `pinBy`, a click pins it.
@@ -140,6 +146,8 @@ export type ScheduleProps<E extends ScheduleEvent = ScheduleEvent> = {
 }
 
 const HOUR_PX = 64
+/** The least an hour draws when `hourPx` is `'fit'`, px: a half-hour event keeps its compact line. */
+const FIT_FLOOR_PX = 36
 /** The least an event draws, px: a 15-minute event is one compact line. */
 const MIN_EVENT_PX = 29
 /** The least on a coarse pointer: the 44 px touch target plus the gap under it. */
@@ -148,7 +156,7 @@ const MIN_TOUCH_EVENT_PX = 47
 const EVENT_GAP = 3
 /** Below this height an event is one line: title and time side by side. */
 const COMPACT_PX = 48
-/** Two title lines and a hairline of air: a shared-lane event from this height wraps its title. */
+/** A title line, a time line and a hairline of air: a shared-lane event from this height shows its time under the title. */
 const TWO_LINES_PX = 44
 const MONTH_ROWS = 3
 /** Px above the first shown hour, so its gutter label is not cut by the scroller's top edge. */
@@ -181,7 +189,7 @@ const TONE_DOT: Record<Tone, string> = {
   info: 'bg-info',
 }
 
-const px = (minutes: number): number => (minutes * HOUR_PX) / 60
+const px = (minutes: number, hourPx: number): number => (minutes * hourPx) / 60
 const vars = (v: Record<string, string | number>): CSSProperties => v as CSSProperties
 
 /** The shown day: the field's value when it is a day, else today. */
@@ -538,6 +546,7 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): Reac
                 now={now}
                 hours={[h0, h1]}
                 scrollTo={props.scrollTo}
+                hourPx={props.hourPx}
                 ready={resolved.body && events !== undefined}
                 activate={activate}
                 onSlot={onSlot}
@@ -612,6 +621,7 @@ function TimeGrid<E extends ScheduleEvent>({
   now,
   hours,
   scrollTo,
+  hourPx,
   ready,
   activate,
   onSlot,
@@ -625,6 +635,7 @@ function TimeGrid<E extends ScheduleEvent>({
   now: number
   hours: readonly [number, number]
   scrollTo: number | undefined
+  hourPx: number | 'fit' | undefined
   /** The events are loaded: the first scroll reads them. */
   ready: boolean
   activate: Activate<E>
@@ -635,9 +646,24 @@ function TimeGrid<E extends ScheduleEvent>({
   const t = useMessages(scheduleMessages, common)
   const root = useRef<HTMLDivElement>(null)
   const [h0, h1] = hours
-  const height = (h1 - h0) * HOUR_PX
+  const fit = hourPx === 'fit'
+  // `'fit'`: the scroller's height over the hours, whole px so the grid never overflows by a fraction.
+  const [fitted, setFitted] = useState<number | null>(null)
+  useEffect(() => {
+    if (!fit) return
+    const scroller = root.current?.querySelector<HTMLElement>('[data-slot="scroll-area"]')
+    if (!scroller) return
+    const measure = (): void => setFitted(Math.floor(scroller.clientHeight / Math.max(1, h1 - h0)))
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(scroller)
+    return () => observer.disconnect()
+  }, [fit, h0, h1])
+  const rowPx = fit ? Math.max(FIT_FLOOR_PX, fitted ?? HOUR_PX) : (hourPx ?? HOUR_PX)
+  const settled = !fit || fitted !== null
+  const height = (h1 - h0) * rowPx
   const minPx = useCoarsePointer() ? MIN_TOUCH_EVENT_PX : MIN_EVENT_PX
-  const minMinutes = (minPx * 60) / HOUR_PX
+  const minMinutes = (minPx * 60) / rowPx
   const hourList = Array.from({ length: h1 - h0 }, (_, i) => h0 + i)
   const hourText = new Intl.DateTimeFormat(locale, { hour: 'numeric', timeZone: 'UTC' })
   const allDay = days.map((d) => allDayOn(events, d, timeZone))
@@ -654,7 +680,8 @@ function TimeGrid<E extends ScheduleEvent>({
   const placeFirst = useEffectEvent((loaded: boolean) => {
     const scroller = root.current?.querySelector<HTMLElement>('[data-slot="scroll-area"]')
     if (!scroller || placed.current.done) return
-    const offset = (minute: number): number => Math.max(0, px(minute - h0 * 60) - LABEL_CLEAR)
+    const offset = (minute: number): number =>
+      Math.max(0, px(minute - h0 * 60, rowPx) - LABEL_CLEAR)
     const fallback = offset((scrollTo ?? 8) * 60)
     const { waitingAt } = placed.current
     if (waitingAt !== null && Math.abs(scroller.scrollTop - waitingAt) > 1) {
@@ -679,13 +706,15 @@ function TimeGrid<E extends ScheduleEvent>({
     const shownDays = drawn.length > 0 ? days.filter((d) => drawn.includes(d)) : days
     const minute = firstMinute({
       spans: shownDays.flatMap((d) => placeDay(events, d, timeZone, minMinutes)),
-      viewport: (Math.max(0, scroller.clientHeight - LABEL_CLEAR) * 60) / HOUR_PX,
+      viewport: (Math.max(0, scroller.clientHeight - LABEL_CLEAR) * 60) / rowPx,
       window: [h0 * 60, h1 * 60],
       now: shownDays.includes(nowAt.day) ? nowAt.minutes : null,
     })
     scroller.scrollTop = minute === null ? fallback : offset(minute)
   })
-  useEffect(() => placeFirst(ready), [ready])
+  useEffect(() => {
+    if (settled) placeFirst(ready)
+  }, [ready, settled])
 
   return (
     <div ref={root} data-slot="schedule-time-grid" className="flex min-h-0 flex-1 flex-col">
@@ -737,7 +766,7 @@ function TimeGrid<E extends ScheduleEvent>({
         </div>
       )}
       <ScrollArea aria-label={label} className="min-h-0 flex-1 focus-visible:-outline-offset-2">
-        <div className="flex" style={vars({ '--grid-h': `${height}px` })}>
+        <div className="flex" style={vars({ '--grid-h': `${height}px`, '--hour-h': `${rowPx}px` })}>
           <div
             data-slot="schedule-gutter"
             aria-hidden="true"
@@ -747,7 +776,7 @@ function TimeGrid<E extends ScheduleEvent>({
               <span
                 key={h}
                 className="absolute right-2 top-(--y) -translate-y-1/2 text-xs text-muted-foreground tabular-nums"
-                style={vars({ '--y': `${(h - h0) * HOUR_PX}px` })}
+                style={vars({ '--y': `${(h - h0) * rowPx}px` })}
               >
                 {hourText.format(Date.UTC(2026, 0, 1, h))}
               </span>
@@ -756,7 +785,7 @@ function TimeGrid<E extends ScheduleEvent>({
           {days.map((day) => {
             const placed = placeDay(events, day, timeZone, minMinutes)
             const isToday = day === today
-            const nowY = px(nowAt.minutes - h0 * 60)
+            const nowY = px(nowAt.minutes - h0 * 60, rowPx)
             return (
               <div
                 key={day}
@@ -771,8 +800,8 @@ function TimeGrid<E extends ScheduleEvent>({
                     <div
                       key={h}
                       aria-hidden="true"
-                      className="absolute inset-x-0 top-(--y) h-16 border-t border-border first:border-t-0"
-                      style={vars({ '--y': `${(h - h0) * HOUR_PX}px` })}
+                      className="absolute inset-x-0 top-(--y) h-(--hour-h) border-t border-border first:border-t-0"
+                      style={vars({ '--y': `${(h - h0) * rowPx}px` })}
                     />
                   ) : (
                     <button
@@ -781,8 +810,8 @@ function TimeGrid<E extends ScheduleEvent>({
                       tabIndex={-1}
                       data-slot="schedule-slot"
                       aria-label={t('schedule.slot', zonedInstant(day, timeZone, h * 60))}
-                      className="absolute inset-x-0 top-(--y) h-16 border-t border-border first:border-t-0 hover:bg-accent"
-                      style={vars({ '--y': `${(h - h0) * HOUR_PX}px` })}
+                      className="absolute inset-x-0 top-(--y) h-(--hour-h) border-t border-border first:border-t-0 hover:bg-accent"
+                      style={vars({ '--y': `${(h - h0) * rowPx}px` })}
                       onClick={() => onSlot(zonedInstant(day, timeZone, h * 60))}
                     />
                   ),
@@ -794,6 +823,7 @@ function TimeGrid<E extends ScheduleEvent>({
                     minPx={minPx}
                     h0={h0}
                     h1={h1}
+                    rowPx={rowPx}
                     now={now}
                     activate={activate}
                     format={format}
@@ -824,6 +854,7 @@ function TimedEvent<E extends ScheduleEvent>({
   minPx,
   h0,
   h1,
+  rowPx,
   now,
   activate,
   format,
@@ -833,6 +864,8 @@ function TimedEvent<E extends ScheduleEvent>({
   minPx: number
   h0: number
   h1: number
+  /** The height of one hour, px. */
+  rowPx: number
   now: number
   activate: Activate<E>
   format: ReturnType<typeof useFormat>
@@ -841,11 +874,12 @@ function TimedEvent<E extends ScheduleEvent>({
   const top = Math.max(from, h0 * 60)
   const bottom = Math.min(to, h1 * 60)
   if (bottom <= top && !(from === to && from >= h0 * 60 && from < h1 * 60)) return null
-  const y = px(top - h0 * 60)
-  const h = Math.max(minPx, px(bottom - top)) - EVENT_GAP
+  const y = px(top - h0 * 60, rowPx)
+  const h = Math.max(minPx, px(bottom - top, rowPx)) - EVENT_GAP
   const shared = lanes > 1
-  // A shared lane is narrow, so its title takes every line the height holds (two from 44 px) and
-  // gives up the time; an event alone in its column keeps the time beside or under the title.
+  // A shared lane is narrow: its title is one clipped line, never wrapped mid-word, and the start
+  // time sits under it from 44 px; an event alone in its column keeps the time beside or under the
+  // title, and wraps a long title to two lines.
   const compact = shared ? h < TWO_LINES_PX : h < COMPACT_PX
   const tone = event.tone ?? 'neutral'
   const time = `${format.time(msOf(event.start))} – ${format.time(msOf(event.end))}`
@@ -878,17 +912,15 @@ function TimedEvent<E extends ScheduleEvent>({
         <span
           className={cn(
             'min-w-0 text-sm font-medium',
-            // Wrapped and clamped, never run on in one line: a title in a narrow lane stays inside its own box.
-            compact
-              ? 'line-clamp-1 break-words text-ellipsis'
-              : 'line-clamp-2 break-words text-ellipsis',
+            // Clipped with an ellipsis, never run on: a title in a narrow lane stays inside its own box.
+            shared || compact ? 'truncate' : 'line-clamp-2 break-words text-ellipsis',
           )}
         >
           {event.title}
         </span>
       </span>
-      {/* An event in a shared lane gives its width to the title: the time stays in its name. */}
-      {lanes === 1 && (
+      {/* A shared lane has no room beside the title: the time sits under it, once two lines fit. */}
+      {(!shared || !compact) && (
         <span
           className={cn(
             'truncate text-xs text-muted-foreground tabular-nums',
