@@ -222,3 +222,49 @@ describe('Schedule day and month', () => {
     )
   })
 })
+
+describe('Schedule shared lanes and hour height', () => {
+  const stacked: ScheduleEvent[] = [
+    { id: 's1', title: 'Outcome of the quarterly review', start: at(23, 11), end: at(23, 11, 30) },
+    { id: 's2', title: 'Supplier call', start: at(23, 11), end: at(23, 12) },
+    { id: 's3', title: 'Dock walk', start: at(23, 11), end: at(23, 12) },
+  ]
+  const eventOf = (container: HTMLElement, id: string): HTMLElement => {
+    const title = [...container.querySelectorAll('[data-slot="schedule-event"]')].find((el) =>
+      el.getAttribute('aria-label')?.startsWith(stacked.find((e) => e.id === id)?.title ?? '?'),
+    )
+    return title as HTMLElement
+  }
+
+  test('a shared lane clips its title to one line and shows the start time under it', () => {
+    const { container } = render(<Harness now={NOW} events={stacked} />)
+    const tall = eventOf(container, 's2')
+    const title = tall.querySelector('.truncate.font-medium') as HTMLElement
+    expect(title.textContent).toBe('Supplier call')
+    expect(title.className).not.toContain('break-words')
+    const spans = [...tall.querySelectorAll('span')].map((el) => el.textContent)
+    expect(spans).toContain('11:00 AM')
+  })
+
+  test('a shared lane too short for two lines keeps the title alone', () => {
+    const { container } = render(<Harness now={NOW} events={stacked} />)
+    const short = eventOf(container, 's1')
+    expect(short.querySelector('.truncate.font-medium')?.textContent).toBe(
+      'Outcome of the quarterly review',
+    )
+    expect(short.textContent).toBe('Outcome of the quarterly review')
+  })
+
+  test('hourPx sets the hour height', () => {
+    const { container } = render(<Harness now={NOW} hours={[8, 18]} hourPx={40} />)
+    const days = container.querySelector('[data-slot="schedule-day"]') as HTMLElement
+    expect(days.parentElement?.getAttribute('style')).toContain('--grid-h: 400px')
+    expect(days.parentElement?.getAttribute('style')).toContain('--hour-h: 40px')
+  })
+
+  test("hourPx 'fit' never draws an hour below its floor", () => {
+    const { container } = render(<Harness now={NOW} hours={[8, 18]} hourPx="fit" />)
+    const days = container.querySelector('[data-slot="schedule-day"]') as HTMLElement
+    expect(days.parentElement?.getAttribute('style')).toContain('--hour-h: 36px')
+  })
+})

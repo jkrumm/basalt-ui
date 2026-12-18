@@ -133,6 +133,55 @@ describe('Schedule', () => {
       expect(short.bottom - short.top).toBeGreaterThanOrEqual(26)
     })
 
+    test('a shared-lane event clips its title to one line with the time under it', async () => {
+      const page = await open(DESKTOP)
+      const lanes = await page.raw.evaluate(() =>
+        [
+          ...document.querySelectorAll(
+            '[data-slot="schedule-day"][data-day="2026-11-25"] [data-slot="schedule-event"]',
+          ),
+        ].map((el) => {
+          const title = el.querySelector<HTMLElement>('.font-medium')!.getBoundingClientRect()
+          const time = [...el.querySelectorAll('span')].find((s) =>
+            /^\d{1,2}:\d{2}/.test(s.textContent ?? ''),
+          )
+          return {
+            label: el.getAttribute('aria-label') ?? '',
+            height: el.getBoundingClientRect().height,
+            titleHeight: title.height,
+            timeTop: time?.getBoundingClientRect().top ?? null,
+            titleBottom: title.bottom,
+          }
+        }),
+      )
+      expect(lanes.length).toBeGreaterThanOrEqual(3)
+      for (const lane of lanes) {
+        expect(lane.titleHeight, `${lane.label}: one title line`).toBeLessThanOrEqual(24)
+        if (lane.height >= 44) {
+          expect(lane.timeTop, `${lane.label}: time under the title`).not.toBeNull()
+          expect(lane.timeTop!).toBeGreaterThanOrEqual(lane.titleBottom - TOLERANCE)
+        }
+      }
+    })
+
+    test("hourPx 'fit' draws an 8 to 18 window in the grid's height, with no scroll", async () => {
+      const page = await open(DESKTOP, '?hours=8-18&hourPx=fit')
+      const grid = await page.raw.evaluate(() => {
+        const scroller = document.querySelector<HTMLElement>(
+          '[data-slot="schedule-time-grid"] [data-slot="scroll-area"]',
+        )!
+        const day = scroller.querySelector('[data-slot="schedule-day"]')!
+        return {
+          scroll: scroller.scrollHeight,
+          client: scroller.clientHeight,
+          content: day.getBoundingClientRect().height,
+        }
+      })
+      expect(grid.scroll, 'the grid does not scroll').toBeLessThanOrEqual(grid.client)
+      // The ten hours fill the scroller to within one hour: a grid left at 64 px an hour (640 px) would not.
+      expect(grid.client - grid.content, 'the hours fill the grid').toBeLessThan(grid.client / 10)
+    })
+
     test("the now line sits inside today's column at 09:30", async () => {
       const page = await open(DESKTOP)
       const now = await page.raw.evaluate(() => {
