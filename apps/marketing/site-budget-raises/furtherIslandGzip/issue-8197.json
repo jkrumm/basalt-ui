@@ -1,0 +1,4 @@
+{
+  "by": 100,
+  "reason": "The sparkline's breach stretch, its pooling-aware runs and the summary's time past the rule (Issue 8197) join the shared chart chunk the islands ship; CI measured 168828 B and 500194 B"
+}
