@@ -220,6 +220,15 @@ describe('a sparkline past its threshold', () => {
     expect(summary(container)).toContain('Above 80 % in 33% of the samples')
   })
 
+  test('a short run that pooling cut to one point is still a stretch, not a dot', () => {
+    // Samples 4 and 5 breach in one bucket of 3: the bucket keeps its dip (10) and its peak (96).
+    const points = Array.from({ length: 300 }, (_, i) => (i === 3 ? 95 : i === 4 ? 96 : 10))
+    const { container } = draw(points)
+    const { dots, stretches } = marks(container)
+    expect(dots).toBe(0)
+    expect(stretches).toHaveLength(1)
+  })
+
   test('a single breach between two that do not draws one dot and no stretch', () => {
     const { container } = draw([10, 20, 95, 30, 40])
     const { dots, stretches } = marks(container)
