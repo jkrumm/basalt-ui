@@ -227,6 +227,8 @@ describe('a sparkline past its threshold', () => {
     const { dots, stretches } = marks(container)
     expect(dots).toBe(0)
     expect(stretches).toHaveLength(1)
+    // The one point that pooling kept has a half step of line on each side: M, L, L.
+    expect(stretches[0]!.getAttribute('d')?.match(/[ML]/g)).toHaveLength(3)
   })
 
   test('a single breach between two that do not draws one dot and no stretch', () => {

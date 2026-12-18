@@ -1,5 +1,5 @@
 {
-  "by": 640,
+  "by": 780,
   "consumer": "a consumer app's machine sparklines with warn rules (Issue 8197): a run past the rule draws as one stretch and the summary says how long, so the sparkline and two mark messages grow",
   "repo": "a consumer app"
 }

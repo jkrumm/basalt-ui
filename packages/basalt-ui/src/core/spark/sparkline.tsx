@@ -264,14 +264,26 @@ export function SparklineView(
   const stretches = drawn.filter((run) => !lone(run))
   const breaches = drawn.filter(lone).flat()
   const breachTone = threshold?.tone ?? 'warn'
-  const stretchPath = stretches
-    .map((run) =>
-      run
-        .map((i, k) => `${k === 0 ? 'M' : 'L'}${n2(g.x(i))},${n2(g.y(values[i]!))}`)
-        .join('')
-        .concat(run.length === 1 ? 'h0' : ''),
-    )
-    .join('')
+  // The stretch of a run through the drawn points it kept. Where pooling kept one, the stretch runs
+  // half a step to each neighbour on the line, so a run is never a zero-length stroke.
+  const stretchOf = (run: readonly number[]): string => {
+    const here = (i: number): { x: number; y: number } => ({ x: g.x(i), y: g.y(values[i]!) })
+    const points = run.map(here)
+    if (run.length === 1) {
+      const i = run[0]!
+      for (const j of [i - 1, i + 1]) {
+        if (values[j] === undefined || values[j] === null) continue
+        const from = points[0]!
+        const to = here(j)
+        const half = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }
+        if (j < i) points.unshift(half)
+        else points.push(half)
+      }
+    }
+    const path = points.map((p, k) => `${k === 0 ? 'M' : 'L'}${n2(p.x)},${n2(p.y)}`).join('')
+    return points.length === 1 ? `${path}h0` : path
+  }
+  const stretchPath = stretches.map(stretchOf).join('')
   // The rule's name needs room off the line: a table cell's box holds the line and the dots only.
   const named = fill || plotH >= LABELLED_PLOT
   // The name sits on the side of the rule with more room.
