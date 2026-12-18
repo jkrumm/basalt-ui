@@ -47,7 +47,7 @@ StatCell(props: StatCellProps): ReactElement
   sub?: string
   subMono?: boolean  // The sub line is a time or an id: drawn in the mono face with tabular numerals
   srText?: string
-  meter?: MeterSpec
+  meter?: (MeterSpec & { readout?: false | undefined; })  // `readout: false` drops the meter's readout line: the figure already says the value, or the cell does not need it
   chart?: BoxSlot  // Called in a 28 px box
   rows?: readonly StatRow[]
 ```

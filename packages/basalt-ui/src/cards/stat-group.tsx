@@ -88,7 +88,7 @@ const CARDS = cn(
  * collapse, so a loading cell is already its final height. Cells that all fail alike, or are all empty
  * for one cause, say it once and the others stand blank by design; `states="cell"` has each cell say
  * it. Every cell of a `strip`, `cards` or `flush` group carries a baseline: a delta naming its base, a
- * verdict, a meter or a trend; a group of bare numbers warns in development. `tiles` takes figures
+ * verdict, a meter or a trend; a group of three or more bare numbers warns in development. `tiles` takes figures
  * with no base, each on its own tinted tile.
  *
  * `flush` is the summary strip of a list page: it sits under the `PageBar` of a fill page, with no
@@ -201,7 +201,7 @@ function withContext(children: StatGroupProps['children']): StatCellElement[] {
 }
 
 /**
- * Dev only: a group of two or more cells where none carries a delta, a verdict, a meter or a chart
+ * Dev only: a group of three or more cells where none carries a delta, a verdict, a meter or a chart
  * is a row of bare numbers, which reads as four figures on a band and compares nothing.
  */
 function warnBare(children: ReactNode): void {
@@ -209,7 +209,7 @@ function warnBare(children: ReactNode): void {
   const cells = Children.toArray(children).flatMap((child) =>
     isValidElement<StatCellProps>(child) ? [child.props] : [],
   )
-  if (cells.length < 2) return
+  if (cells.length < 3) return
   const bare = cells.every(
     (cell) =>
       cell.delta === undefined &&
