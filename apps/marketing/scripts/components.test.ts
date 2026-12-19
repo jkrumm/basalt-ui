@@ -110,7 +110,7 @@ test("the header reaches every page of the site", () => {
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => `/guides/${file.replace(/\.mdx$/, "")}`);
   // "/" is the brand link; a guide no menu names is on /guides, which one does; /docs only redirects and
-  // /404 is nginx's error page; /imprint and /privacy are the footer's; /lab holds landing variants kept
+  // /404 is nginx's error page; /imprint and /privacy are the footer's; /lab holds design candidates kept
   // outside the navigation on purpose (noindex)
   const unlinked = new Set(["/", "/docs", "/404", "/imprint", "/privacy"]);
   expect(pages.filter((page) => !unlinked.has(page) && !reached.has(page))).toEqual([]);

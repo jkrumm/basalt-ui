@@ -1,26 +1,19 @@
 ---
-// The versions of the landing page that are not the live one, kept until the owner has seen them (docs/landing/round-1.md).
+// The design candidates that are not the live page, kept until the owner has picked one.
 // Not indexed and outside the sitemap (astro.config.mjs) and the navigation.
 import { BLOCK_FRAME } from 'basalt-ui/static'
 import Layout from '../../layouts/Layout.astro'
 
 const VERSIONS = [
-  { href: '/lab/before/', title: 'Before', description: 'The landing page as it stood before the jury of 2026-12-11.' },
-  { href: '/lab/a/', title: 'Variant A', description: 'Everything around your data is already built.' },
-  { href: '/lab/c/', title: 'Variant C', description: 'One accent color: the whole product follows.' },
-  { href: '/lab/identity-a/', title: 'Identity A', description: 'Rock-solid: the column as mark and structure, no fire.' },
-  { href: '/lab/identity-b/', title: 'Identity B', description: 'Fire: one ember accent in the joints of basalt-black.' },
-  { href: '/lab/identity-c/', title: 'Identity C', description: 'Data: the column field drawn as a bar chart.' },
-  { href: '/lab/r2/', title: 'Round 2', description: 'The home page before 2026-12-16: the guards of docs/landing/round-2.md.' },
   { href: '/lab/palette/', title: 'Palette', description: 'Series palettes and input borders as candidates, on the same charts and form.' },
 ]
 ---
 
-<Layout title="Landing page versions" description="Versions of the Basalt UI landing page that are not the live one." primary={null} noindex>
+<Layout title="Lab" description="Design candidates of the Basalt UI site that are not the live page." primary={null} noindex>
   <section class="@container">
     <div class={`${BLOCK_FRAME} flex flex-col gap-6 py-12 @wide:py-16`}>
-      <h1 class="font-head text-title font-semibold text-balance text-foreground @wide:text-display">Landing page versions</h1>
-      <p class="max-w-[60ch] text-muted-foreground">The live page is <a class="underline underline-offset-4" href="/">the home page</a>. These are the versions the jury did not pick.</p>
+      <h1 class="font-head text-title font-semibold text-balance text-foreground @wide:text-display">Lab</h1>
+      <p class="max-w-[60ch] text-muted-foreground">The live page is <a class="underline underline-offset-4" href="/">the home page</a>. These are the candidates the owner has not picked yet.</p>
       <ul class="flex flex-col gap-3">
         {VERSIONS.map((v) => (
           <li><a class="underline underline-offset-4" href={v.href}>{v.title}</a>: {v.description}</li>

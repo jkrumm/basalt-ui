@@ -82,7 +82,7 @@ export default defineConfig({
     }),
     // The Pagefind index of the docs, guides and articles, which the header's search reads.
     basaltSearch(),
-    // The landing variants (/lab), the demo app (/demo) and the /docs redirect are not for search engines.
+    // The lab pages (/lab), the demo app (/demo) and the /docs redirect are not for search engines.
     sitemap({
       filter: (page) => !/^\/(lab|demo)(\/|$)|^\/docs\/$/.test(new URL(page).pathname),
       serialize: withLastmod(articleDays()),
