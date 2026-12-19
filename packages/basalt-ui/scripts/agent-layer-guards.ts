@@ -267,7 +267,9 @@ function pathsItemLines(text: string): Set<number> {
 /** Every "apps/" path in any line of the files, fenced code included, but not a front-matter \`paths:\` item. */
 export function appsPaths(files: readonly SourceFile[]): string[] {
   return files.flatMap((file) => {
-    const exempt = pathsItemLines(file.text)
+    const exempt = file.path.startsWith('agent/rules/')
+      ? pathsItemLines(file.text)
+      : new Set<number>()
     return file.text.split('\n').flatMap((line, index) => {
       if (exempt.has(index)) return []
       return [...line.matchAll(APPS_PATH)].map((m) => {
