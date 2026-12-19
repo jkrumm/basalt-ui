@@ -280,12 +280,17 @@ layout('tokens install (packed tarball, frozen)', () => {
 
   const initTest = initHasProfiles ? test : test.todo
   initTest(
-    `init --profile tokens adds only the tools it writes config for: stylelint, postcss-html and oxfmt${
+    `init --profile tokens adds only the tools it writes config for: stylelint, postcss-html and oxfmt (not on Bun 1.5)${
       initHasProfiles ? '' : ' (blocked until v3-sk-3-init-doctor ships the --profile flag)'
     }`,
     () => {
       expect(initRun.result.code).toBe(0)
-      expect(initRun.added).toEqual(['oxfmt', 'postcss-html', 'stylelint'])
+      // Bun 1.5 and newer run `bun lint` and `bun fmt`, so init installs no oxfmt there.
+      const [major, minor] = Bun.version.split('.').map(Number)
+      const bun15 = major > 1 || (major === 1 && minor >= 5)
+      expect(initRun.added).toEqual(
+        bun15 ? ['postcss-html', 'stylelint'] : ['oxfmt', 'postcss-html', 'stylelint'],
+      )
     },
   )
 })
