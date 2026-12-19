@@ -39,6 +39,13 @@ describe('agent layer guard: repo-only apps/ paths', () => {
     expect(appsPaths([{ path: 'agent/rules/x.md', text }])).toEqual(['agent/rules/x.md:5: apps/'])
   })
 
+  it('flags an apps/ paths item outside a rule, which sync does not rewrite (seeded)', () => {
+    const text = "---\npaths:\n  - 'apps/web/**'\n---\n"
+    expect(appsPaths([{ path: 'agent/skills/x/SKILL.md', text }])).toEqual([
+      'agent/skills/x/SKILL.md:3: apps/',
+    ])
+  })
+
   it('reports apps/ in prose and in fenced code (seeded)', () => {
     const text = 'See apps/web for the demo.\nFine line.\n```ts\napps/x\n```\n'
     expect(appsPaths([{ path: 'agent/rules/x.md', text }])).toEqual([
