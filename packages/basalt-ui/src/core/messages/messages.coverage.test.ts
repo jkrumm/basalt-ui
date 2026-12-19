@@ -47,7 +47,8 @@ const AREAS = [
  * `shell.containsActive` the cue of a folded rail section and of a folded rail item,
  * `charts.value` the value row of a `Heatmap` and a `Treemap` tooltip,
  * `sortable.moved` the move announcement of a `SortableList` and of `DocumentTabs`,
- * `menu.pin` and `menu.unpin` the Pin and Unpin of a standard menu and of a `DocumentTabs` tab.
+ * `menu.pin` and `menu.unpin` the Pin and Unpin of a standard menu and of a `DocumentTabs` tab,
+ * `page.restore` the Restore of a presented window and of a `RevisionList`.
  */
 const SHARED = [
   'common.',
@@ -59,6 +60,7 @@ const SHARED = [
   'sortable.moved',
   'menu.pin',
   'menu.unpin',
+  'page.restore',
 ]
 
 /**
