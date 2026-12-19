@@ -2,7 +2,7 @@
 name: RevisionList
 use when: 'the reader browses the saved revisions of one document and restores one'
 never when: 'the rows are a feed of events (use EventList) or the reader only jumps to documents (use RecentList)'
-instead: [EventList, RowList]
+instead: [RecentList, EventList]
 subpath: basalt-ui/ui/document-list
 peers: []
 slots: [revision-list]
