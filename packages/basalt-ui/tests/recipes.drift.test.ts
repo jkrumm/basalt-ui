@@ -30,7 +30,7 @@ const fixture = (name: string) => join(FIXTURES, name)
 
 function runCli(args: string[]): { code: number; out: string } {
   const r = Bun.spawnSync(['bun', SCRIPT, ...args], { stdout: 'pipe', stderr: 'pipe' })
-  return { code: r.exitCode, out: r.stdout.toString() + r.stderr.toString() }
+  return { code: r.exitCode ?? -1, out: r.stdout.toString() + r.stderr.toString() }
 }
 
 const temps: string[] = []

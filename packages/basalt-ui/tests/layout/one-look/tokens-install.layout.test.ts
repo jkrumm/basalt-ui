@@ -56,7 +56,7 @@ function run(cmd: string[], cwd: string): Run {
     stdout: 'pipe',
     stderr: 'pipe',
   })
-  return { code: result.exitCode, out: `${result.stdout}${result.stderr}` }
+  return { code: result.exitCode ?? -1, out: `${result.stdout}${result.stderr}` }
 }
 
 function must(cmd: string[], cwd: string): Run {
