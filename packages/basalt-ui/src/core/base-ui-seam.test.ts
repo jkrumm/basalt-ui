@@ -1,6 +1,7 @@
 /**
- * `src/core` reaches Base UI only through `src/ui/base-<primitive>.ts` (docs/v3/ARCHITECTURE.md, the
- * declared L1 exceptions), so a later swap of the primitive library is one directory. Each seam
+ * `src/core` outside `core/list` reaches Base UI only through `src/ui/base-<primitive>.ts`
+ * (docs/v3/ARCHITECTURE.md, the declared L1 exceptions), so a later swap of the primitive library
+ * is one directory. Each seam
  * module re-exports one primitive and nothing else: a bundler splits by module, and a seam that
  * re-exported two would merge their chunks into one first load.
  *
