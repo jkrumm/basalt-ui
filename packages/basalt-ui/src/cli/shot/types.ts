@@ -261,7 +261,7 @@ export type ShotMetrics = {
   scale: Scale[]
   /** `content`: a site's round, read by the content rubric (no type-size cap, no empty-region rule). Absent: the app rubric. */
   rubric?: 'content'
-  /** The routes that sell (`--landing`, default `/` on a content round): the site reviewer scores them by the landing rubric. */
+  /** The routes that sell (`--landing`, default `/` on a content round): the site reviewer reads their `_fold` crops first. */
   landing?: string[]
   /** Why `scale` is empty or partial; absent when it was read. */
   scaleError?: string
