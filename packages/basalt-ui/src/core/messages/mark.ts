@@ -27,7 +27,7 @@ type Side = SparkThreshold['breach']
 
 export const mark = {
   'mark.chartRole': 'chart',
-  'mark.noData': 'No data',
+  'mark.noData': 'Nothing measured',
   'mark.noValue': 'no data',
   'mark.rangeBetween': (_f, from, to) => `${from} to ${to}`,
   'mark.comparedWith': (_f, reading, other) => `${reading}, compared with ${other}`,

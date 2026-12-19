@@ -460,7 +460,7 @@ export const de: BasaltMessages = {
 
   // mark
   'mark.chartRole': 'Diagramm',
-  'mark.noData': 'Keine Daten',
+  'mark.noData': 'Nichts gemessen',
   'mark.noValue': 'keine Daten',
   'mark.rangeBetween': (_f, from, to) => `${from} bis ${to}`,
   'mark.comparedWith': (_f, reading, other) => `${reading}, im Vergleich zu ${other}`,

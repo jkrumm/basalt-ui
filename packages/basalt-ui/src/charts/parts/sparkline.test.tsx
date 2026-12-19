@@ -113,7 +113,7 @@ describe('Sparkline frame', () => {
         .textContent,
     ).toContain('Up on Tuesday')
     expect(dom(<Sparkline points={[null]} sentence="S" height={30} />).textContent).toContain(
-      'No data',
+      'Nothing measured',
     )
   })
 
