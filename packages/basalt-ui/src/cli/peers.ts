@@ -7,7 +7,7 @@
  * basalt-ui, so no profile lists one.
  */
 import type { Profile } from './manifest'
-import { addCommand } from './package-manager'
+import { addCommand, shellLine } from './package-manager'
 
 const FRAME = ['tailwindcss'] as const
 const APP_RUNTIME = ['@tanstack/react-query', '@tanstack/react-router'] as const
@@ -101,9 +101,7 @@ export function aboveRange(installed: string, range: string): boolean {
 
 /** `name@spec`, shell-quoted when the spec holds a space, `|`, `<` or `>`. */
 export function peerSpec(name: string, range: string | undefined): string {
-  if (range === undefined) return name
-  const spec = `${name}@${range}`
-  return /[\s|<>]/.test(spec) ? `'${spec}'` : spec
+  return range === undefined ? name : shellLine([`${name}@${range}`])
 }
 
 const pinned = (range: string | undefined): boolean =>
