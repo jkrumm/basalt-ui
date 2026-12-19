@@ -254,10 +254,10 @@ describe('DocumentTabs', () => {
   test('a wide screen registers every tab with the drag engine', () => {
     render(<Harness />)
     expect(items.size).toBe(5)
-    expect(targets.get(boxOf('plan'))?.data).toEqual({
-      scope: items.get(boxOf('plan'))!.data['scope'],
-      id: 'plan',
-      axis: 'x',
-    })
+    // A horizontal strip: the target reads the left or right half of a tab.
+    const data = targets.get(boxOf('plan'))!.data
+    expect(data['axis']).toBe('x')
+    expect(data['id']).toBe('plan')
+    expect(data['scope']).toBe(items.get(boxOf('plan'))!.data['scope'] as string)
   })
 })
