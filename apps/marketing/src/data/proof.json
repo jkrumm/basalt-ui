@@ -426,7 +426,7 @@
   "pictures": [
     {
       "id": "dashboard",
-      "watch": "a354ca324b67",
+      "watch": "0c3ab7cd364c",
       "route": "/kit/dashboard",
       "alt": "Dashboard with a price chart colored by a score and a table of cycle returns",
       "accent": "blue",
@@ -507,7 +507,7 @@
     },
     {
       "id": "overview",
-      "watch": "02cab02e3bed",
+      "watch": "26feae8ab477",
       "route": "/",
       "alt": "Company overview with key figures, a bar chart and lists",
       "accent": "blue",
@@ -588,7 +588,7 @@
     },
     {
       "id": "overview-violet",
-      "watch": "aae56d3ee89c",
+      "watch": "5bcecee08c7c",
       "route": "/",
       "alt": "The same overview with a violet accent",
       "accent": "violet",
@@ -669,7 +669,7 @@
     },
     {
       "id": "overview-orange",
-      "watch": "aae56d3ee89c",
+      "watch": "5bcecee08c7c",
       "route": "/",
       "alt": "The same overview with an orange accent",
       "accent": "orange",
@@ -750,7 +750,7 @@
     },
     {
       "id": "table",
-      "watch": "3415dcc7153d",
+      "watch": "84441bf26377",
       "route": "/ref/parts",
       "alt": "Parts table with saved views, filters and summary figures",
       "accent": "blue",
@@ -831,7 +831,7 @@
     },
     {
       "id": "board",
-      "watch": "3415dcc7153d",
+      "watch": "84441bf26377",
       "route": "/ref/parts",
       "alt": "The same parts as a board, one column per replenishment state",
       "accent": "blue",
@@ -912,7 +912,7 @@
     },
     {
       "id": "charts",
-      "watch": "9c66e1d2b490",
+      "watch": "d7f67b69d0b1",
       "route": "/charts",
       "alt": "Charts page with a price history and training load",
       "accent": "blue",
@@ -993,7 +993,7 @@
     },
     {
       "id": "chat",
-      "watch": "2c36e66e06f3",
+      "watch": "df8b933319c0",
       "route": "/ref/assistant",
       "alt": "AI chat that answers with a table and asks for approval",
       "accent": "blue",
@@ -1074,7 +1074,7 @@
     },
     {
       "id": "phone-list",
-      "watch": "7a25aca77a8b",
+      "watch": "b51f763a3e9b",
       "route": "/ref/mail",
       "alt": "Mail list, with the open conversation beside it on a wide screen",
       "accent": "blue",
@@ -1155,7 +1155,7 @@
     },
     {
       "id": "form",
-      "watch": "b03b17ee89d3",
+      "watch": "4541b611b904",
       "route": "/kit/forms/whole",
       "alt": "A dialog form that creates a record, over the list it adds to",
       "accent": "blue",
@@ -1236,7 +1236,7 @@
     },
     {
       "id": "forms",
-      "watch": "a26e8260be5f",
+      "watch": "931d92690071",
       "route": "/ref/settings",
       "alt": "Settings form with choice cards, a stepper and a select",
       "accent": "blue",
@@ -1479,7 +1479,7 @@
     },
     {
       "id": "obsidian",
-      "source": "4f81d36",
+      "source": "4e98986",
       "route": "/Garden/Planting%20plan",
       "alt": "The basalt-ui-obsidian reader with its file tree beside an open note",
       "accent": "blue",
@@ -1491,7 +1491,7 @@
           "file": "obsidian-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 97662
+          "bytes": 102597
         },
         {
           "viewport": "desktop",
@@ -1500,7 +1500,7 @@
           "file": "obsidian-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 80266
+          "bytes": 80278
         },
         {
           "viewport": "desktop",
@@ -1509,7 +1509,7 @@
           "file": "obsidian-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 95120
+          "bytes": 100454
         },
         {
           "viewport": "desktop",
@@ -1518,7 +1518,7 @@
           "file": "obsidian-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 79666
+          "bytes": 79824
         },
         {
           "viewport": "phone",
@@ -1527,7 +1527,7 @@
           "file": "obsidian-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 46749
+          "bytes": 45285
         },
         {
           "viewport": "phone",
@@ -1536,7 +1536,7 @@
           "file": "obsidian-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 39470
+          "bytes": 37524
         },
         {
           "viewport": "phone",
@@ -1545,7 +1545,7 @@
           "file": "obsidian-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 44882
+          "bytes": 43329
         },
         {
           "viewport": "phone",
@@ -1554,7 +1554,7 @@
           "file": "obsidian-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 39090
+          "bytes": 36952
         }
       ]
     }
