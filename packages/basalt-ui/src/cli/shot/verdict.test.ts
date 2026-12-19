@@ -39,6 +39,11 @@ describe('verdictLine', () => {
     expect(verdictLine(round({ reviewer: undefined }))).toEndWith('; reviewer not run')
   })
 
+  test('a findings-only reviewer result has no score', () => {
+    const reviewer = { counts: { P1: 1 }, degraded: false }
+    expect(verdictLine(round({ reviewer }))).toEndWith('; reviewer findings (P1 1)')
+  })
+
   test('an inline pass is named', () => {
     const reviewer = { score: 70, counts: { P1: 3 }, degraded: true }
     expect(verdictLine(round({ reviewer }))).toEndWith('; reviewer inline 70 (P1 3)')

@@ -526,9 +526,12 @@ function reviewerOf(outDir: string): RoundVerdict['reviewer'] {
   const path = join(outDir, 'last.json')
   if (!existsSync(path)) return undefined
   const last = readJson(path, 'last.json') as Partial<NonNullable<RoundVerdict['reviewer']>> | null
-  if (typeof last?.score !== 'number' || typeof last.counts?.P1 !== 'number')
-    throw new DetectError(`last.json ${path} is not a reviewer result (score and counts.P1)`)
-  return { score: last.score, counts: last.counts, degraded: last.degraded === true }
+  const score = last?.score ?? undefined
+  if (score !== undefined && typeof score !== 'number')
+    throw new DetectError(`last.json ${path} has a score that is not a number`)
+  if (typeof last?.counts?.P1 !== 'number')
+    throw new DetectError(`last.json ${path} is not a reviewer result (counts.P1)`)
+  return { score, counts: last.counts, degraded: last.degraded === true }
 }
 
 /** Records the round in the page plan, with the reviewer's result when it has written one. */

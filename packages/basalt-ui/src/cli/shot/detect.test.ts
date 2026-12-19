@@ -604,6 +604,39 @@ describe('detect command', () => {
     expect(readFileSync(join(cwd, 'plan.md'), 'utf8')).toBe(
       `# Overview\n\n## Shot rounds\n\n${round}reviewer 80 (P1 2)\n`,
     )
+    writeFileSync(
+      join(out, 'last.json'),
+      JSON.stringify({ version: 1, degraded: false, counts: { P0: 0, P1: 2 } }),
+    )
+    await run(['--out', out, '--verdict', 'plan.md'], cwd)
+    expect(readFileSync(join(cwd, 'plan.md'), 'utf8')).toBe(
+      `# Overview\n\n## Shot rounds\n\n${round}reviewer findings (P1 2)\n`,
+    )
+    writeFileSync(join(cwd, 'plan.md'), '# Overview\n')
+    writeFileSync(
+      join(out, 'last.json'),
+      JSON.stringify({ version: 1, degraded: false, counts: { P0: 0, P1: 2 }, score: null }),
+    )
+    await run(['--out', out, '--verdict', 'plan.md'], cwd)
+    expect(readFileSync(join(cwd, 'plan.md'), 'utf8')).toBe(
+      `# Overview\n\n## Shot rounds\n\n${round}reviewer findings (P1 2)\n`,
+    )
+  })
+
+  test('--verdict: a score that is not a number is refused, not dropped', async () => {
+    const { cwd, out } = setup()
+    writeFileSync(join(cwd, 'plan.md'), '# Overview\n')
+    const err = spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      writeFileSync(
+        join(out, 'last.json'),
+        JSON.stringify({ version: 1, degraded: false, counts: { P0: 0, P1: 0 }, score: '72' }),
+      )
+      expect((await run(['--out', out, '--verdict', 'plan.md'], cwd)).code).toBe(1)
+      expect(String(err.mock.calls[0]?.[0])).toContain('has a score that is not a number')
+    } finally {
+      err.mockRestore()
+    }
   })
 
   test('--verdict: no round, no page plan or a broken last.json exits 1', async () => {

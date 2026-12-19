@@ -1,0 +1,5 @@
+{
+  "by": 3,
+  "consumer": "issue-8339 (loop-cut-verdict): `shot detect --verdict` reads a reviewer result with findings and no score, and refuses a score that is not a number (cli/shot/detect.ts, verdict.ts, help.ts). Consumer: the design loop's reviewers, which stop writing a score (plan row loop-cut-reviewers).",
+  "repo": "basalt-ui"
+}

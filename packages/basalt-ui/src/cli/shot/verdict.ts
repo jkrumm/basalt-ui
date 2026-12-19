@@ -11,14 +11,14 @@ export type RoundVerdict = {
   at: string
   outName: string
   detect: { score: number | null; counts: { P0: number; P1: number } }
-  /** The reviewer's `last.json`; absent when no reviewer ran. */
-  reviewer?: { score: number; counts: { P1: number }; degraded: boolean } | undefined
+  /** The reviewer's `last.json`; absent when no reviewer ran. Its score is absent when it wrote findings only. */
+  reviewer?: { score?: number | undefined; counts: { P1: number }; degraded: boolean } | undefined
 }
 
 export function verdictLine({ at, outName, detect, reviewer }: RoundVerdict): string {
   const measured = `detect ${detect.score ?? 'none'} (P0 ${detect.counts.P0}, P1 ${detect.counts.P1})`
   const reviewed = reviewer
-    ? `reviewer ${reviewer.degraded ? 'inline ' : ''}${reviewer.score} (P1 ${reviewer.counts.P1})`
+    ? `reviewer ${reviewer.degraded ? 'inline ' : ''}${reviewer.score ?? 'findings'} (P1 ${reviewer.counts.P1})`
     : 'reviewer not run'
   return `- ${at.slice(0, 10)} ${outName}: ${measured}; ${reviewed}`
 }
