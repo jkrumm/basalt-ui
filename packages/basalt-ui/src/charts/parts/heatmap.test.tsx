@@ -252,7 +252,7 @@ describe('Heatmap', () => {
         value={grid.value}
       />,
     )
-    expect(await hover(el, 400, 28)).toContain('No data')
+    expect(await hover(el, 400, 28)).toContain('Nothing measured')
   })
 
   test('height fill fills the parent; empty replaces the grid', async () => {
@@ -392,7 +392,7 @@ describe('Heatmap states', () => {
     const tip = await hover(el, 400, 28)
     expect(tip).toContain('Mon · 1')
     expect(tip).toContain('Failed')
-    expect(tip).not.toContain('No data')
+    expect(tip).not.toContain('Nothing measured')
   })
 
   test('without getState the grid is unchanged and draws no state legend', async () => {

@@ -448,7 +448,7 @@ export const zhHans: BasaltMessages = {
 
   // mark
   'mark.chartRole': '图表',
-  'mark.noData': '暂无数据',
+  'mark.noData': '没有测量值',
   'mark.noValue': '无数据',
   'mark.rangeBetween': (_f, from, to) => `${from} 至 ${to}`,
   'mark.comparedWith': (_f, reading, other) => `${reading}，对比值 ${other}`,

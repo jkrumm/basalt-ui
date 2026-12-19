@@ -457,7 +457,7 @@ export const ptBR: BasaltMessages = {
 
   // mark
   'mark.chartRole': 'gráfico',
-  'mark.noData': 'Sem dados',
+  'mark.noData': 'Sem medições',
   'mark.noValue': 'sem dados',
   'mark.rangeBetween': (_f, from, to) => `${from} a ${to}`,
   'mark.comparedWith': (_f, reading, other) => `${reading}, em comparação com ${other}`,
