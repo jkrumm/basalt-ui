@@ -3,4 +3,4 @@
  * `ui/base-*` module (docs/v3/ARCHITECTURE.md, the declared L1 exceptions). One module per
  * primitive, none re-exporting another, since a bundler splits by module. Internal: no export.
  */
-export { Popover } from '@base-ui/react/popover'
+export type { Popover } from '@base-ui/react/popover'
