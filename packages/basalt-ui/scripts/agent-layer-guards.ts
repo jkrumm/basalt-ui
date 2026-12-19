@@ -249,16 +249,33 @@ export function skillLines(blockText: string, skillNames: readonly string[]): st
 
 const APPS_PATH = /(^|[^\w-])apps\//g
 
-/** Every "apps/" path in any line of the files, fenced code included. */
+/** The \`  - …\` lines of a front-matter \`paths:\` list. \`sync\` rewrites that whole list per consumer, so the literal never reaches one. */
+function pathsItemLines(text: string): Set<number> {
+  const lines = text.split('\n')
+  const items = new Set<number>()
+  const end = lines[0] === '---' ? lines.indexOf('---', 1) : -1
+  let inPaths = false
+  for (let i = 1; i < end; i++) {
+    const line = lines[i] ?? ''
+    if (line === 'paths:') inPaths = true
+    else if (inPaths && line.startsWith('  - ')) items.add(i)
+    else inPaths = false
+  }
+  return items
+}
+
+/** Every "apps/" path in any line of the files, fenced code included, but not a front-matter \`paths:\` item. */
 export function appsPaths(files: readonly SourceFile[]): string[] {
-  return files.flatMap((file) =>
-    file.text.split('\n').flatMap((line, index) =>
-      [...line.matchAll(APPS_PATH)].map((m) => {
+  return files.flatMap((file) => {
+    const exempt = pathsItemLines(file.text)
+    return file.text.split('\n').flatMap((line, index) => {
+      if (exempt.has(index)) return []
+      return [...line.matchAll(APPS_PATH)].map((m) => {
         const match = (m[0] ?? '').slice((m[1] ?? '').length)
         return file.path + ':' + (index + 1) + ': ' + match
-      }),
-    ),
-  )
+      })
+    })
+  })
 }
 
 // ─── Guard 3: no history in prose ────────────────────────────────────────────

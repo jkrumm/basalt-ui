@@ -34,6 +34,11 @@ describe('agent layer guard: repo-only apps/ paths', () => {
     expect(appsPaths(agentFiles())).toEqual([])
   })
 
+  it('exempts the front-matter paths: list and still flags apps/ in prose (seeded)', () => {
+    const text = "---\npaths:\n  - 'apps/expression/src/**'\n---\nSee apps/web.\n"
+    expect(appsPaths([{ path: 'agent/rules/x.md', text }])).toEqual(['agent/rules/x.md:5: apps/'])
+  })
+
   it('reports apps/ in prose and in fenced code (seeded)', () => {
     const text = 'See apps/web for the demo.\nFine line.\n```ts\napps/x\n```\n'
     expect(appsPaths([{ path: 'agent/rules/x.md', text }])).toEqual([
