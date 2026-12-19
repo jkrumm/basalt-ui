@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import type { Action } from '../core/action'
 import { cn } from '../core/cn'
 import { landing } from '../core/drag-landing'
+import { actionMenuItems } from '../core/action-menu-items'
 import { AppLink } from '../core/link'
 import { common } from '../core/messages/common'
 import { menu } from '../core/messages/menu'
@@ -11,7 +12,14 @@ import { useMessages } from '../core/messages/use-messages'
 import type { DragEdge, IconComponent, LinkHref } from '../core/ports'
 import { SIZE_CLASSES } from '../tokens'
 import { Button } from './button'
-import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from './menu'
+import {
+  Menu,
+  MenuContent,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+} from './menu'
 import { drag } from './sortable-list'
 import type { SortableMove } from './sortable-list'
 import { Tabs, TabsList, TabsTrigger } from './tabs'
@@ -51,6 +59,13 @@ export type DocumentTab = {
   pinned?: boolean | undefined
   /** The document's page: the tab is a link through the installed `LinkComponent`, so it has Open in new tab and Copy link. */
   href?: LinkHref | undefined
+  /**
+   * The document is gone (trashed, missing): the label is drawn struck and muted and read as
+   * removed. The tab stays in the strip, selectable and closable, until the host drops it.
+   */
+  removed?: boolean | undefined
+  /** The host's items on this tab's context menu (right click, long press, Shift+F10), listed before Pin. */
+  actions?: readonly Action[] | undefined
 }
 
 export type DocumentTabsProps = {
@@ -68,6 +83,11 @@ export type DocumentTabsProps = {
   onPin(id: string, pinned: boolean): void
   /** Offers Close others on a tab's menu; the host closes every unpinned tab but `id`. */
   onCloseOthers?(id: string): void
+  /**
+   * The host's items in the trailing list menu, under the tabs behind a rule ("Reopen closed tab"):
+   * an action whose `enabled` says no is disabled. With `tabs` empty the menu holds only these.
+   */
+  menuActions?: readonly Action[] | undefined
   /** Layout only. */
   className?: string | undefined
 }
@@ -76,7 +96,7 @@ export type DocumentTabsProps = {
 const BOX =
   'relative inline-flex shrink-0 items-center data-dragging:opacity-30 data-edge:before:pointer-events-none data-edge:before:absolute data-edge:before:inset-y-1 data-edge:before:z-1 data-edge:before:w-0.5 data-edge:before:rounded-full data-edge:before:bg-brand data-[edge=before]:before:start-0 data-[edge=after]:before:end-0'
 
-type Labels = { close: string; pin: string; unpin: string }
+type Labels = { close: string; pin: string; unpin: string; removed: string }
 
 /**
  * A strip of open-document tabs on `Tabs`: each tab names a document, closes (a button beside it,
@@ -84,7 +104,9 @@ type Labels = { close: string; pin: string; unpin: string }
  * Shift+F10) and reorders (drag it, or hold Alt and press the left or right arrow on the focused
  * tab; the move is announced and focus stays on the tab). A pinned tab keeps to the leading end,
  * draws a pin in place of the close button and cannot be closed or moved past the unpinned ones.
- * The strip scrolls sideways and a trailing button lists every tab, the shown one checked. Below
+ * The strip scrolls sideways and a trailing button lists every tab, the shown one checked, then the
+ * host's `menuActions`. A tab the host marks `removed` is struck and read as removed, and its own
+ * `actions` (Restore) head its context menu. Below
  * 840 px only the shown tab has a close button, every target is 44 px, and drag is off (it would
  * fight the sideways scroll) while Alt+arrow and the context menu stay. The strip holds no state
  * and no order: it draws `tabs` as given and the host answers each callback.
@@ -107,6 +129,7 @@ export function DocumentTabs({
   onMove,
   onPin,
   onCloseOthers,
+  menuActions,
   className,
 }: DocumentTabsProps): ReactElement {
   const t = useMessages(common, menu, sortable)
@@ -116,7 +139,12 @@ export function DocumentTabs({
   const [said, setSaid] = useState('')
   const focusId = useRef<string | null>(null)
   const pinnedCount = tabs.filter((tab) => tab.pinned === true).length
-  const labels: Labels = { close: t('common.close'), pin: t('menu.pin'), unpin: t('menu.unpin') }
+  const labels: Labels = {
+    close: t('common.close'),
+    pin: t('menu.pin'),
+    unpin: t('menu.unpin'),
+    removed: t('menu.removed'),
+  }
 
   const move = (id: string, to: number): void => {
     const from = tabs.findIndex((tab) => tab.id === id)
@@ -236,6 +264,12 @@ export function DocumentTabs({
               </MenuRadioItem>
             ))}
           </MenuRadioGroup>
+          {menuActions !== undefined && menuActions.length > 0 && (
+            <>
+              {tabs.length > 0 && <MenuSeparator />}
+              {actionMenuItems(menuActions, undefined)}
+            </>
+          )}
         </MenuContent>
       </Menu>
       <output className="sr-only">{said}</output>
@@ -287,7 +321,11 @@ function DocumentTabItem({
     }
   }, [scope, tab.id, compact])
 
-  const actions: Action[] = [{ id: 'pin', label: pinned ? labels.unpin : labels.pin, run: onPin }]
+  const actions: Action[] = [
+    ...(tab.actions ?? []),
+    { id: 'pin', label: pinned ? labels.unpin : labels.pin, run: onPin },
+  ]
+  const removed = tab.removed === true
 
   return (
     <span
@@ -301,6 +339,7 @@ function DocumentTabItem({
         value={tab.id}
         id={domId}
         data-pinned={pinned ? '' : undefined}
+        data-removed={removed ? '' : undefined}
         actions={actions}
         onCloseOthers={onCloseOthers}
         {...(tab.href !== undefined && {
@@ -337,7 +376,10 @@ function DocumentTabItem({
         }}
       >
         {Icon !== undefined && <Icon aria-hidden size={16} className="shrink-0" />}
-        <span className="max-w-48 truncate">{tab.label}</span>
+        <span className={cn('max-w-48 truncate', removed && 'text-muted-foreground line-through')}>
+          {tab.label}
+        </span>
+        {removed && <span className="sr-only">, {labels.removed}</span>}
       </TabsTrigger>
       {pinned && (
         <svg

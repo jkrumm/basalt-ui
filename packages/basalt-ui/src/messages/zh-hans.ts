@@ -445,6 +445,7 @@ export const zhHans: BasaltMessages = {
   'menu.pin': '固定',
   'menu.unpin': '取消固定',
   'menu.closeOthers': '关闭其他',
+  'menu.removed': '已移除',
 
   // mark
   'mark.chartRole': '图表',

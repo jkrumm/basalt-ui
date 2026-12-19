@@ -454,6 +454,7 @@ export const ptBR: BasaltMessages = {
   'menu.pin': 'Fixar',
   'menu.unpin': 'Desafixar',
   'menu.closeOthers': 'Fechar as outras',
+  'menu.removed': 'Removido',
 
   // mark
   'mark.chartRole': 'gráfico',
