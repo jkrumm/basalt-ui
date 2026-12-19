@@ -52,12 +52,12 @@ Also from the list: the figure "126 rules in 6 files, 97 held by a type" now sit
 
 ## The page code the shipped parts replaced
 
-| Hand-written in round 1                                    | Now                                                                                                                         |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `landing-b/Split.tsx` (a React shim for `SiteSplit` media) | deleted; `SiteSplit` takes `<Fragment slot="media">`                                                                        |
+| Hand-written in round 1                                    | Now                                                                                                |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `landing-b/Split.tsx` (a React shim for `SiteSplit` media) | deleted; `SiteSplit` takes `<Fragment slot="media">`                                               |
 | `landing-b/PromptBlock.astro`'s own filled `Button`        | `SiteCodeBlock` `action`, with the Umami event as `data-*` on it (master's `data-*` pass-through landed while this row ran) |
-| the close band's own grid and heading                      | `SiteSection` inside `SiteBand`                                                                                             |
-| the lint section's two stacked blocks beside a text column | `SiteSection` with two columns                                                                                              |
+| the close band's own grid and heading                      | `SiteSection` inside `SiteBand`                                                                    |
+| the lint section's two stacked blocks beside a text column | `SiteSection` with two columns                                                                     |
 
 Kept by hand, each with its reason: the hero grid (the shipped `SiteHero` stacked layout put the prompt above the product and left about a third of the fold's height to the product against about half), `InstallRow.astro` (the install block's copy button has no attribute slot). `SiteTranscript` landed on master while this row ran and replaced `Transcript.astro` and the hero's lint pane; the round-4 numbers are on that version.
 

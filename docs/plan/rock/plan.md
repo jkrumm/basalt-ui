@@ -1,13 +1,28 @@
 ---
 product: basalt-ui
-title: "Rock: basalt-ui with an identity and a soul, one roof from landing page to app, and both sites rebuilt on it"
-concept: docs/landing/CONCEPT.md
+title: 'Rock: basalt-ui with an identity and a soul, one roof from landing page to app, and both sites rebuilt on it'
+concept: docs/archive/landing/CONCEPT.md
 decided:
-  - {date: 2026-12-14, words: "Owner verdict after a week away (voice memo, translated): both sites are text-heavy, flat, without soul, with AI slop titles and unnecessary KPIs; missing the animations and rich renderings of SaaS landing pages; docs on Starlight are a completely different experience; the guide code block is the worst he has seen; fix it at the root of basalt-ui, then basalt-ui.com and Free Planning Poker."}
-  - {date: 2026-12-14, words: "Owner: basalt-ui is mainly for data-dense dashboards on shadcn, plus great Astro content and best-in-class SaaS landing pages, all under one roof with one design language."}
-  - {date: 2026-12-14, words: "Owner, round 1 'yes': UI SDK (Vercel Labs @ui-sdk/react) as an opus spike first, Base UI stays until its numbers decide; drop Starlight, docs become basalt-native; one effect from a shipped CSS kit per landing page and motion in the hero plus two places; basalt-ui.com keeps 'jury winner goes live' under new hard gates (word budget, motion frames, a human reference bench, his rejected pages as negative fixtures under 65); sharp searchable article titles with a real argument."}
-  - {date: 2026-12-14, words: "Owner: search across docs, articles and guides; use what the Astro ecosystem offers today."}
-  - {date: 2026-12-14, words: "Owner: basalt-ui lacks an identity. Basalt is volcanic rock: rock-solid, fire, strong professional data visualisation, one end-to-end aesthetic from marketing pages to apps."}
+  - {
+      date: 2026-12-14,
+      words: 'Owner verdict after a week away (voice memo, translated): both sites are text-heavy, flat, without soul, with AI slop titles and unnecessary KPIs; missing the animations and rich renderings of SaaS landing pages; docs on Starlight are a completely different experience; the guide code block is the worst he has seen; fix it at the root of basalt-ui, then basalt-ui.com and Free Planning Poker.',
+    }
+  - {
+      date: 2026-12-14,
+      words: 'Owner: basalt-ui is mainly for data-dense dashboards on shadcn, plus great Astro content and best-in-class SaaS landing pages, all under one roof with one design language.',
+    }
+  - {
+      date: 2026-12-14,
+      words: "Owner, round 1 'yes': UI SDK (Vercel Labs @ui-sdk/react) as an opus spike first, Base UI stays until its numbers decide; drop Starlight, docs become basalt-native; one effect from a shipped CSS kit per landing page and motion in the hero plus two places; basalt-ui.com keeps 'jury winner goes live' under new hard gates (word budget, motion frames, a human reference bench, his rejected pages as negative fixtures under 65); sharp searchable article titles with a real argument.",
+    }
+  - {
+      date: 2026-12-14,
+      words: 'Owner: search across docs, articles and guides; use what the Astro ecosystem offers today.',
+    }
+  - {
+      date: 2026-12-14,
+      words: 'Owner: basalt-ui lacks an identity. Basalt is volcanic rock: rock-solid, fire, strong professional data visualisation, one end-to-end aesthetic from marketing pages to apps.',
+    }
 chunks:
   Agent layer: [lay]
   Parts: [part]
@@ -37,6 +52,7 @@ to Free Planning Poker; both landing pages are rebuilt on it; the second release
 next.free-planning-poker.com only; nothing reaches free-planning-poker.com, whose switch is the owner's gate issue_5734.
 
 **Decided by this plan (each reverts in one commit):**
+
 - Headings name the thing in at most six words; no proof or KPI strip; questions only for real objections; no eyebrow labels; "shown, not stated".
 - One highlighter for every site (basaltShiki with SiteCodeBlock); Expressive Code leaves with Starlight.
 - The identity keeps the app palette (zinc, #0077bd: the owner, 2026-11-11) and lives in the mark, type, texture, motion and brand surfaces.

@@ -1,13 +1,25 @@
 ---
 product: basalt-ui
-title: "Landing pages that sell: foundations in basalt-ui, then basalt-ui.com and Free Planning Poker in two rounds"
-concept: docs/landing/CONCEPT.md
+title: 'Landing pages that sell: foundations in basalt-ui, then basalt-ui.com and Free Planning Poker in two rounds'
+concept: docs/archive/landing/CONCEPT.md
 decided:
-  - {date: 2026-12-11, words: "Owner (voice memo, translated): 'we are extremely bad at building great landing pages'; first proof-of-concept designs for two products, basalt-ui and Free Planning Poker, different versions, over the weekend, without reading a plan in between"}
-  - {date: 2026-12-11, words: "Owner: build the foundations in basalt-ui, a full concept with its own marketing pages, upstream the improvements, do it again, then the same for Free Planning Poker; retrospective on Sunday 2026-12-13"}
-  - {date: 2026-12-11, words: "Owner: skills for the static marketing part, for Claude Code and OpenCode, without duplication"}
-  - {date: 2026-12-11, words: "Owner: search engines, crawlers and AI bots may access everything"}
-  - {date: 2026-12-11, words: "Owner, after the plan: basalt-ui may go live, the winning variant without waiting for him; Free Planning Poker stays on the next host, production is not switched, and its new page does not reach free-planning-poker.com until he releases it"}
+  - {
+      date: 2026-12-11,
+      words: "Owner (voice memo, translated): 'we are extremely bad at building great landing pages'; first proof-of-concept designs for two products, basalt-ui and Free Planning Poker, different versions, over the weekend, without reading a plan in between",
+    }
+  - {
+      date: 2026-12-11,
+      words: 'Owner: build the foundations in basalt-ui, a full concept with its own marketing pages, upstream the improvements, do it again, then the same for Free Planning Poker; retrospective on Sunday 2026-12-13',
+    }
+  - {
+      date: 2026-12-11,
+      words: 'Owner: skills for the static marketing part, for Claude Code and OpenCode, without duplication',
+    }
+  - { date: 2026-12-11, words: 'Owner: search engines, crawlers and AI bots may access everything' }
+  - {
+      date: 2026-12-11,
+      words: 'Owner, after the plan: basalt-ui may go live, the winning variant without waiting for him; Free Planning Poker stays on the next host, production is not switched, and its new page does not reach free-planning-poker.com until he releases it',
+    }
 chunks:
   Quick fixes: [fix]
   Landing parts: [kit]
@@ -20,7 +32,7 @@ chunks:
 ---
 
 **Destination.** A stranger understands each product in five seconds and sees it working in the first screen; both pages score 80 or more on
-`docs/landing/rubric.md` by a reviewer that did not build them, and an agent in any consumer repository can build such a page from the shipped skill.
+`docs/archive/landing/rubric.md` by a reviewer that did not build them, and an agent in any consumer repository can build such a page from the shipped skill.
 
 It replaces the rough filings issue_6813 and issue_6814.
 
@@ -33,8 +45,9 @@ next.free-planning-poker.com only. A jury win there replaces the page on that ho
 the site's production routes or the switch rows of that repository's plan v9, whose go is a gate of its own (issue_5734) and only his to give.
 
 **Decided by this plan (the owner is away; each reverts in one commit):**
+
 - Every version that did not win stays reachable under /lab until he has seen it.
-- Two postures: restraint for apps, docs and articles, full commitment for a landing page (docs/landing/CONCEPT.md).
+- Two postures: restraint for apps, docs and articles, full commitment for a landing page (docs/archive/landing/CONCEPT.md).
 - The public demo is the playground at basalt-ui.com/demo, same origin and image.
 - Two releases of basalt-ui (3.x minors, through `make release`) are part of the loop he asked for. A release is not reverted in a commit: a wrong one is fixed by the next.
   Each files a bump Issue in the consumer apps it touches; those belong to their own leads.
