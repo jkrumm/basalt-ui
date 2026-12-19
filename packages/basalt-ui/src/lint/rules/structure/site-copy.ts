@@ -52,7 +52,7 @@ const PHRASES: readonly RegExp[] = [
   /\bhas your back\b/i,
   /\bspeaks your language\b/i,
   /\bmeets you where you are\b/i,
-  // Words that describe instead of show (basalt-landing, references/copy.md).
+  // Words that describe instead of show.
   /\bpowerful(?:ly)?\b/i,
   /\bseamless(?:ly)?\b/i,
   /\bmodern\b/i,

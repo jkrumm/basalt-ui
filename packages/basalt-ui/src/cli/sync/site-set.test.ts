@@ -42,11 +42,6 @@ describe('the agent set per profile', () => {
       '.claude/agents/basalt-site-reviewer.md',
       '.claude/rules/basalt-site.md',
       '.claude/rules/basalt-tokens.md',
-      '.claude/skills/basalt-landing/references/brief.md',
-      '.claude/skills/basalt-landing/references/concept.md',
-      '.claude/skills/basalt-landing/references/copy.md',
-      '.claude/skills/basalt-landing/references/critique.md',
-      '.claude/skills/basalt-landing/references/patterns.md',
       '.claude/skills/basalt-landing/SKILL.md',
       '.claude/skills/basalt-site/references/article.md',
       '.claude/skills/basalt-site/references/content.md',
@@ -62,9 +57,6 @@ describe('the agent set per profile', () => {
       /^---\nname: basalt-landing\ndescription: ".*Not for an article/m,
     )
     expect(skill?.content).not.toContain('when_to_use:')
-    expect(units.map((u) => u.path)).toContain(
-      '.agents/skills/basalt-landing/references/critique.md',
-    )
     expect(units.some((u) => u.path.startsWith('.claude/'))).toBe(false)
   })
 

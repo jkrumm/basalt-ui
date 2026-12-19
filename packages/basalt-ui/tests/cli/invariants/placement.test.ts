@@ -91,16 +91,12 @@ describe('placement', () => {
     const claude = siteInstall()
     expect((await cli(['sync'], claude)).code).toBe(0)
     expect(read(claude, '.claude/skills/basalt-landing/SKILL.md')).toContain('name: basalt-landing')
-    expect(existsSync(join(claude, '.claude/skills/basalt-landing/references/brief.md'))).toBe(true)
     expect(read(claude, 'AGENTS.md')).toContain('`/basalt-landing`')
 
     const opencode = siteInstall(['opencode'])
     expect((await cli(['sync'], opencode)).code).toBe(0)
     expect(read(opencode, '.agents/skills/basalt-landing/SKILL.md')).toContain(
       'name: basalt-landing',
-    )
-    expect(existsSync(join(opencode, '.agents/skills/basalt-landing/references/critique.md'))).toBe(
-      true,
     )
     expect(existsSync(join(opencode, '.claude/skills'))).toBe(false)
 
@@ -202,7 +198,6 @@ describe('placement', () => {
       'agent/reviewer/rubric.md',
       'agent/reviewer/basalt-design-reviewer.md',
       'agent/reviewer/rubric-site.md',
-      'agent/reviewer/rubric-landing.md',
       'agent/reviewer/basalt-site-reviewer.md',
     ]
     for (const path of v3) {

@@ -188,7 +188,7 @@ export const USAGE =
   '  written; a redirect, 401/403/404, 5xx or dead API fails every shot of that page unless --expect-status names it. Shots of real data go to the\n' +
   '  reviewer subagent and so to its model provider: point --api at staging or synthetic data when the\n' +
   "  app holds other people's data. [--landing </,/route>] names the pages that sell (default / on a content round):\n" +
-  '  metrics.json records them and the site reviewer scores them by the landing rubric. Each route also gets one first-screen\n' +
+  '  metrics.json records them for the site reviewer. Each route also gets one first-screen\n' +
   '  crop per scheme (_fold): 1440x900, and 390x844 for a phone viewport (always both on a landing route). [--film] also\n' +
   '  films each of those routes with motion on (every other shot has reduced motion): 1440x900, light, the load\n' +
   '  animations at 0 to 1500 ms and a pair 600 ms apart at four scroll positions, in film/ and metrics.json film.\n' +
