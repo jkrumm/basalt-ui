@@ -1,6 +1,8 @@
 /** The card's menu beyond the moves: the quick row, submenus with ticks, moveInMenu and a chip's choices. */
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import type { ReactElement } from 'react'
+import { Board } from './board'
 import type { ColumnRef, KanbanCardProps } from './contract'
 import { KanbanCard, resetKanbanWarnings } from './kanban-card'
 
@@ -169,6 +171,49 @@ describe('KanbanCard moveInMenu', () => {
     render(<KanbanCard {...base} move={move} moveInMenu="list" />)
     await openMenu()
     expect(texts().some((t) => t.startsWith('Move to'))).toBe(true)
+  })
+})
+
+describe('Board moveInMenu', () => {
+  const columns = [
+    { id: 'todo' as const, label: 'To do' },
+    { id: 'doing' as const, label: 'Doing' },
+  ]
+  const items = { todo: [{ id: 't0', title: 'First' }], doing: [{ id: 'd0', title: 'Second' }] }
+  const board = (moveInMenu?: 'app'): ReactElement => (
+    <Board
+      label="Tasks"
+      columns={columns}
+      items={items}
+      onMove={() => undefined}
+      {...(moveInMenu !== undefined && { moveInMenu })}
+      card={(item, move) => (
+        <KanbanCard
+          id={item.id}
+          title={item.title}
+          move={move}
+          menu={[
+            { id: 'date', label: 'Set date', run: run('date') },
+            { id: 'tag', label: 'Add tag', run: run('tag') },
+          ]}
+        />
+      )}
+    />
+  )
+
+  test('the board hands moveInMenu app to every card', async () => {
+    render(board())
+    fireEvent.pointerEnter(document.querySelector('[data-slot="kanban-menu"]')!)
+    fireEvent.click(document.querySelector('[data-slot="kanban-menu"]')!)
+    await until(() => document.querySelector('[role="menu"]') !== null)
+    expect(texts().some((t) => t.startsWith('Move to'))).toBe(true)
+    cleanup()
+
+    render(board('app'))
+    fireEvent.pointerEnter(document.querySelector('[data-slot="kanban-menu"]')!)
+    fireEvent.click(document.querySelector('[data-slot="kanban-menu"]')!)
+    await until(() => document.querySelector('[role="menu"]') !== null)
+    expect(texts()).toEqual(['Set date', 'Add tag'])
   })
 })
 
