@@ -1,0 +1,5 @@
+{
+  "by": 24,
+  "consumer": "basalt-ui (Issue 8422): the default mark.noData reads Nothing measured, +9 B gzip in every pack that draws a Sparkline; CI measured table own code at 280506 B against 280490",
+  "repo": "basalt-ui"
+}
