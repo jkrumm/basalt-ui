@@ -40,7 +40,7 @@ export type RenderOptions = {
    * files outside every root, and each root's own flag. Absent, the ban holds everywhere.
    */
   scroll?: { base: boolean; roots: Record<string, boolean> }
-  /** The manifest's `bespoke` directories: the surface bans of `disallowedValueList` and the shadow shape are off. */
+  /** The manifest's `bespoke` directories: the surface bans of `disallowedValueList` and the shadow shape are off, and a theme-name declaration (`--color-*`, `--radius-*`, `--font-*`) is allowed; `--basalt-*` stays refused. */
   bespoke?: readonly string[]
   /** Generated token sheets (the manifest's `tokens[].out` paths, css only): stylelint cannot read a line-1 marker. */
   ignoreFiles?: readonly string[]

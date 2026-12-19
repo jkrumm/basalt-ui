@@ -26,8 +26,8 @@ every step below for it.
 
 A `bespoke` directory turns off the surface bans and the shadow shape. Every other rule still runs there:
 `color-literal`, `inert-control`, `native-title`, `fixed-color`, `dark-fork` and a raw `<button>`.
-A stylesheet may declare its own `--color-*`, `--radius-*` and `--font-*` names, which stay on the element that
-declares them. A `--basalt-*` declaration is still refused.
+A stylesheet may declare its own `--color-*`, `--radius-*` and `--font-*` names. The linter does not scope them, so declare them on the editor's own selector,
+never `:root` or `@theme`. A `--basalt-*` declaration is still refused.
 
 ## Not a basalt part
 

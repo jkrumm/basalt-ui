@@ -327,7 +327,7 @@ export function valueListMessage(text: string): string {
 
 /**
  * The property rule of a `bespoke` directory: a `--basalt-*` token stays derived, but a `--color-*`, `--radius-*` or
- * `--font-*` name is the editor's own, scoped to the element that declares it (the way its surface bans are off there).
+ * `--font-*` name is the editor's own; the linter does not scope it, so declare it on the editor's selector, never `:root` or `@theme`.
  */
 export const BESPOKE_PROPERTY_RULE = [
   [TOKEN_PROPERTY],
