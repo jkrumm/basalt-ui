@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "consumer": "basalt-ui-draw opens a drawing read-only below 600 px and has no shipped read to tell a phone from a tablet (Issue 8483); `usePhone` from `./page`",
+  "repo": "basalt-ui-draw"
+}

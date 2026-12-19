@@ -1,0 +1,5 @@
+{
+  "by": 50,
+  "consumer": "usePhone from ./page (Issue 8483), the phone read basalt-ui-draw needs to open a drawing read-only below 600 px; the shell barrel measured 217052 B against 217014 with the hook in the page barrel it reaches",
+  "repo": "basalt-ui-draw"
+}
