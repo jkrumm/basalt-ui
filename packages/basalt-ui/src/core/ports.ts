@@ -337,8 +337,9 @@ export type DragEdge = 'before' | 'after'
  * Supplied by `drag` from `ui/sortable-list`, so `./cards` names no drag library and needs no
  * peer. Each call registers one element and returns its cleanup. `item` makes an element
  * draggable (by `handle` when given; `tilt` draws the preview as a tilted copy) and reports its
- * own drag; `target` reports the edge the pointer is over, `null` on leave; `watch` gets every
- * finished drag with its innermost target, `null` when it was dropped on none.
+ * own drag; `target` reports the edge the pointer is over, `null` on leave (the upper half is
+ * `before`, the left half when the target's data names `axis: 'x'`); `watch` gets every finished
+ * drag with its innermost target, `null` when it was dropped on none.
  */
 export type DragLike = {
   item(o: {

@@ -1,0 +1,5 @@
+{
+  "by": 25,
+  "consumer": "DocumentTabs (Issue 8325, plan row draw-bui-tabs): the drag seam reads the left or right half of a target whose data names axis x, so a horizontal strip lands a tab by the same engine",
+  "repo": "basalt-ui"
+}

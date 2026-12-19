@@ -135,6 +135,7 @@ export const ALLOTMENT: Allotment = {
     'tree',
     'remote-pad',
     'lightbox',
+    'document-tabs',
     'avatar',
     'checkbox-matrix',
     'choice-card',

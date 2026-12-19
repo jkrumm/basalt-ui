@@ -1,0 +1,5 @@
+kind: Added
+body: DocumentTabs, a strip of open-document tabs that closes, pins and reorders its tabs, at basalt-ui/ui/document-tabs.
+time: 2026-12-19T13:51:19.588048+01:00
+custom:
+    Issues: "8325"

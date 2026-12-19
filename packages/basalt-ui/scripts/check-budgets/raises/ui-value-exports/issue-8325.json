@@ -1,0 +1,5 @@
+{
+  "by": 2,
+  "consumer": "the open-files strip of the notes reader, the drawing app and a dashboard (Issue 8325, plan row draw-bui-tabs): DocumentTabs and documentTabsParts from ui/document-tabs; the first consumer is the file tree page of the basalt-ui playground",
+  "repo": "basalt-ui"
+}

@@ -1,0 +1,361 @@
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
+import type { ReactElement } from 'react'
+import type { Action } from '../core/action'
+import { cn } from '../core/cn'
+import { landing } from '../core/drag-landing'
+import { AppLink } from '../core/link'
+import { common } from '../core/messages/common'
+import { menu } from '../core/messages/menu'
+import { sortable } from '../core/messages/sortable'
+import { useMessages } from '../core/messages/use-messages'
+import type { DragEdge, IconComponent, LinkHref } from '../core/ports'
+import { useSizeClass } from '../page/use-size-class'
+import { Button } from './button'
+import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from './menu'
+import { drag } from './sortable-list'
+import type { SortableMove } from './sortable-list'
+import { Tabs, TabsList, TabsTrigger } from './tabs'
+
+/** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
+export const documentTabsParts = ['document-tabs'] as const
+
+/** One open document: the host's record of it, drawn as a tab. */
+export type DocumentTab = {
+  id: string
+  /** The tab's name, the close button's description and the move announcement. */
+  label: string
+  icon?: IconComponent | undefined
+  /** A pinned tab keeps to the leading end, draws a pin where the close button would be and cannot be closed. */
+  pinned?: boolean | undefined
+  /** The document's page: the tab is a link through the installed `LinkComponent`, so it has Open in new tab and Copy link. */
+  href?: LinkHref | undefined
+}
+
+export type DocumentTabsProps = {
+  /** The tab list's accessible name. */
+  label: string
+  /** The open documents in order, pinned ones first. */
+  tabs: readonly DocumentTab[]
+  /** The id of the shown document, or one no tab has when none is shown. */
+  activeId: string
+  onSelect(id: string): void
+  /** The reader closes this tab: its button, Delete, a middle click. Never called for a pinned tab. */
+  onClose(id: string): void
+  /** Called once per finished move with the tab's final index, clamped to its own side of the pinned boundary. */
+  onMove(move: SortableMove): void
+  onPin(id: string, pinned: boolean): void
+  /** Offers Close others on a tab's menu; the host closes every unpinned tab but `id`. */
+  onCloseOthers?(id: string): void
+  /** Layout only. */
+  className?: string | undefined
+}
+
+// A tab and its close button share one box; the drop line is the box's `before`.
+const BOX =
+  'relative inline-flex shrink-0 items-center data-dragging:opacity-30 data-edge:before:pointer-events-none data-edge:before:absolute data-edge:before:inset-y-1 data-edge:before:z-1 data-edge:before:w-0.5 data-edge:before:rounded-full data-edge:before:bg-brand data-[edge=before]:before:start-0 data-[edge=after]:before:end-0'
+
+type Labels = { close: string; pin: string; unpin: string }
+
+/**
+ * A strip of open-document tabs on `Tabs`: each tab names a document, closes (a button beside it,
+ * Delete on the focused tab, a middle click), pins (its context menu: right click, long press or
+ * Shift+F10) and reorders (drag it, or hold Alt and press the left or right arrow on the focused
+ * tab; the move is announced and focus stays on the tab). A pinned tab keeps to the leading end,
+ * draws a pin in place of the close button and cannot be closed or moved past the unpinned ones.
+ * The strip scrolls sideways and a trailing button lists every tab, the shown one checked. Below
+ * 840 px only the shown tab has a close button, every target is 44 px, and drag is off (it would
+ * fight the sideways scroll) while Alt+arrow and the context menu stay. The strip holds no state
+ * and no order: it draws `tabs` as given and the host answers each callback.
+ *
+ * @useWhen the reader keeps several documents open at once (a notes reader, a drawing app, a dashboard of saved views) and switches, closes, pins and orders them
+ * @neverWhen the panels belong to one page and nothing closes (use Tabs), the choice changes the route's page (use InnerNav) or the order is a plain list (use SortableList)
+ * @instead Tabs, InnerNav, SortableList
+ *
+ * @example
+ * <DocumentTabs label="Open files" tabs={open} activeId={active} onSelect={setActive}
+ *   onClose={close} onMove={({ from, to }) => setOpen(reorder(open, from, to))}
+ *   onPin={(id, pinned) => setOpen(pin(open, id, pinned))} />
+ */
+export function DocumentTabs({
+  label,
+  tabs,
+  activeId,
+  onSelect,
+  onClose,
+  onMove,
+  onPin,
+  onCloseOthers,
+  className,
+}: DocumentTabsProps): ReactElement {
+  const t = useMessages(common, menu, sortable)
+  const compact = useSizeClass() === 'compact'
+  const scope = useId()
+  const root = useRef<HTMLDivElement>(null)
+  const [said, setSaid] = useState('')
+  const focusId = useRef<string | null>(null)
+  const pinnedCount = tabs.filter((tab) => tab.pinned === true).length
+  const labels: Labels = { close: t('common.close'), pin: t('menu.pin'), unpin: t('menu.unpin') }
+
+  const move = (id: string, to: number): void => {
+    const from = tabs.findIndex((tab) => tab.id === id)
+    const tab = tabs[from]
+    if (tab === undefined) return
+    const first = tab.pinned === true ? 0 : pinnedCount
+    const last = tab.pinned === true ? pinnedCount - 1 : tabs.length - 1
+    const final = Math.min(last, Math.max(first, to))
+    if (final === from) return
+    onMove({ id, from, to: final })
+    setSaid(t('sortable.moved', tab.label, final + 1, tabs.length))
+    focusId.current = id
+  }
+
+  const dropped = useEffectEvent((id: string, overId: string, edge: DragEdge): void => {
+    const from = tabs.findIndex((tab) => tab.id === id)
+    const over = tabs.findIndex((tab) => tab.id === overId)
+    if (from >= 0 && over >= 0) move(id, landing(from, over, edge))
+  })
+
+  useEffect(
+    () =>
+      drag.watch({
+        onDrop({ source, target, edge }) {
+          if (source['scope'] !== scope || target === null || edge === null) return
+          dropped(String(source['id']), String(target['id']), edge)
+        },
+      }),
+    [scope],
+  )
+
+  // A moved or closed tab re-renders in its new place or is gone; its neighbour or it takes focus
+  // back, unless the reader has gone elsewhere since.
+  useEffect(() => {
+    const id = focusId.current
+    if (id === null) return
+    focusId.current = null
+    const active = document.activeElement
+    if (active !== null && active !== document.body && root.current?.contains(active) !== true)
+      return
+    root.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"] [role="tab"]`)?.focus()
+  }, [tabs])
+
+  const select = (id: string): void => {
+    onSelect(id)
+    root.current
+      ?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)
+      ?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' })
+  }
+
+  const close = (id: string): void => {
+    const index = tabs.findIndex((tab) => tab.id === id)
+    focusId.current = (tabs[index + 1] ?? tabs[index - 1])?.id ?? null
+    onClose(id)
+  }
+
+  return (
+    <div
+      ref={root}
+      data-slot="document-tabs"
+      className={cn('flex min-w-0 items-center gap-1', className)}
+    >
+      <Tabs
+        value={activeId}
+        onValueChange={(value) => select(String(value))}
+        className="min-w-0 flex-1"
+      >
+        <TabsList aria-label={label}>
+          {tabs.map((tab, index) => (
+            <DocumentTabItem
+              key={tab.id}
+              tab={tab}
+              scope={scope}
+              active={tab.id === activeId}
+              compact={compact}
+              labels={labels}
+              onClose={() => close(tab.id)}
+              onMove={(to) => move(tab.id, to === 'left' ? index - 1 : index + 1)}
+              onPin={() => onPin(tab.id, tab.pinned !== true)}
+              onCloseOthers={
+                onCloseOthers !== undefined &&
+                tabs.some((other) => other.id !== tab.id && other.pinned !== true)
+                  ? () => onCloseOthers(tab.id)
+                  : undefined
+              }
+            />
+          ))}
+        </TabsList>
+      </Tabs>
+      <Menu>
+        <MenuTrigger
+          render={
+            <Button
+              shape="icon"
+              variant="ghost"
+              size="sm"
+              aria-label={t('common.more')}
+              className={cn(compact && 'size-11')}
+            />
+          }
+        >
+          <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
+            <path
+              d="M4 6l4 4 4-4"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </MenuTrigger>
+        <MenuContent align="end">
+          <MenuRadioGroup value={activeId} onValueChange={(value) => select(String(value))}>
+            {tabs.map((tab) => (
+              <MenuRadioItem key={tab.id} value={tab.id}>
+                {tab.label}
+              </MenuRadioItem>
+            ))}
+          </MenuRadioGroup>
+        </MenuContent>
+      </Menu>
+      <output className="sr-only">{said}</output>
+    </div>
+  )
+}
+
+type ItemProps = {
+  tab: DocumentTab
+  scope: string
+  active: boolean
+  compact: boolean
+  labels: Labels
+  onClose(): void
+  onMove(to: 'left' | 'right'): void
+  onPin(): void
+  onCloseOthers: (() => void) | undefined
+}
+
+function DocumentTabItem({
+  tab,
+  scope,
+  active,
+  compact,
+  labels,
+  onClose,
+  onMove,
+  onPin,
+  onCloseOthers,
+}: ItemProps): ReactElement {
+  const box = useRef<HTMLSpanElement>(null)
+  const domId = `${scope}-${tab.id}`
+  const [dragging, setDragging] = useState(false)
+  const [edge, setEdge] = useState<DragEdge | null>(null)
+  const pinned = tab.pinned === true
+  const closable = !pinned && (!compact || active)
+  const Icon = tab.icon
+
+  useEffect(() => {
+    const element = box.current
+    if (element === null || compact) return
+    const data = { scope, id: tab.id }
+    const off = [
+      drag.item({ element, data, onDrag: setDragging }),
+      drag.target({ element, data: { ...data, axis: 'x' }, onHover: setEdge }),
+    ]
+    return () => {
+      for (const cleanup of off) cleanup()
+    }
+  }, [scope, tab.id, compact])
+
+  const actions: Action[] = [{ id: 'pin', label: pinned ? labels.unpin : labels.pin, run: onPin }]
+
+  return (
+    <span
+      ref={box}
+      data-id={tab.id}
+      data-dragging={dragging ? '' : undefined}
+      data-edge={edge ?? undefined}
+      className={BOX}
+    >
+      <TabsTrigger
+        value={tab.id}
+        id={domId}
+        data-pinned={pinned ? '' : undefined}
+        actions={actions}
+        onCloseOthers={onCloseOthers}
+        {...(tab.href !== undefined && {
+          render: <AppLink href={tab.href} />,
+          nativeButton: false,
+        })}
+        className={cn(
+          compact && 'h-11 min-w-11',
+          (closable || pinned) && (compact ? 'pe-11' : 'pe-8'),
+        )}
+        onMouseDown={(event) => {
+          // A middle press would start the browser's autoscroll before it closes the tab.
+          if (event.button === 1) event.preventDefault()
+        }}
+        onAuxClick={(event) => {
+          if (event.button !== 1 || pinned) return
+          event.preventDefault()
+          onClose()
+        }}
+        onKeyDown={(event) => {
+          if (event.ctrlKey || event.metaKey) return
+          if (event.key === 'Delete' && !event.altKey && !event.shiftKey) {
+            if (pinned) return
+            event.preventDefault()
+            onClose()
+            return
+          }
+          if (!event.altKey || event.shiftKey) return
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+          // Not the roving focus of the list: Alt moves the tab, not the focus.
+          event.preventDefault()
+          event.stopPropagation()
+          onMove(event.key === 'ArrowLeft' ? 'left' : 'right')
+        }}
+      >
+        {Icon !== undefined && <Icon aria-hidden size={16} className="shrink-0" />}
+        <span className="max-w-48 truncate">{tab.label}</span>
+      </TabsTrigger>
+      {pinned && (
+        <svg
+          viewBox="0 0 16 16"
+          data-document-tab="pin"
+          className="pointer-events-none absolute end-2 size-icon text-muted-foreground"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M6 2h4l-.5 4 2 2.5H4.5L6.5 6 6 2zM8 8.5V14"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
+      {closable && (
+        <Button
+          shape="icon"
+          variant="ghost"
+          size="sm"
+          tabIndex={-1}
+          aria-label={labels.close}
+          aria-describedby={domId}
+          data-document-tab="close"
+          onClick={onClose}
+          className={cn('absolute end-1', compact && 'end-0 size-11')}
+        >
+          <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
+            <path
+              d="M4 4l8 8M12 4l-8 8"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+          </svg>
+        </Button>
+      )}
+    </span>
+  )
+}

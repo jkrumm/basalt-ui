@@ -61,6 +61,7 @@
         "DialogDescription": "div",
         "DialogTitle": "div",
         "DialogTrigger": "DialogTrigger",
+        "DocumentTabs": "div",
         "EntityChip": "div",
         "EntityTitle": "div",
         "Field": "div",
