@@ -3,14 +3,14 @@
 Read `CONCEPT.md` first. Paths are in the free-planning-poker repository. The site under `apps/site` is served on the beta host; the public domain still shows
 version 1. The owner, 2026-12-11: the new page stays on the beta host, next.free-planning-poker.com, until he releases production. No landing work changes that.
 
-| Field                 | Content                                                                                              |
-| --------------------- | ---------------------------------------------------------------------------------------------------- |
-| **Audience**          | whoever runs refinement this week: scrum master, tech lead, product owner of a remote or hybrid team |
-| **Job**               | a fair estimate in the next minutes, with nobody on the team creating an account                     |
-| **Alternative today** | a freemium tool that stops at a round, player or meeting limit, or a spreadsheet                     |
-| **Promise**           | free planning poker with no account and no limits: open a room, send the link, vote                  |
-| **One action**        | Start planning. Joining is a quiet link, because an invited person arrives with the link             |
-| **Friction line**     | no sign-up, no round limit, no ads, no cookie banner, open source                                    |
+| Field | Content |
+|-|-|
+| **Audience** | whoever runs refinement this week: scrum master, tech lead, product owner of a remote or hybrid team |
+| **Job** | a fair estimate in the next minutes, with nobody on the team creating an account |
+| **Alternative today** | a freemium tool that stops at a round, player or meeting limit, or a spreadsheet |
+| **Promise** | free planning poker with no account and no limits: open a room, send the link, vote |
+| **One action** | Start planning. Joining is a quiet link, because an invited person arrives with the link |
+| **Friction line** | no sign-up, no round limit, no ads, no cookie banner, open source |
 
 The owner, voice memo 2026-12-11 (translated): "this super fast, simple planning of tickets without any sign-ups or registrations, any usage limits, none of it.
 It is completely open. And that is what we have to build out."
@@ -40,9 +40,9 @@ Never write "the only": write "check it".
 
 ## Two challengers (one row each, beta host only, under /lab/, English only)
 
-|       | Thesis                                     | First screen                                                                                                                   |
-| ----- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| **A** | Nobody sees a vote before the reveal.      | the table and the network response side by side; the reveal is the bold moment on the page                                     |
+| | Thesis | First screen |
+|-|-|-|
+| **A** | Nobody sees a vote before the reveal. | the table and the network response side by side; the reveal is the bold moment on the page |
 | **B** | A fair estimate in one click and one link. | the three steps as one continuous scene (open, send the link, the team votes), large type, the table arriving at the end of it |
 
 The champion they must beat is the current landing page after the row `land-fpp-message`. The winner is translated into the six languages; the challengers are not.

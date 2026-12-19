@@ -1,7 +1,7 @@
 ---
 product: basalt-ui
 title: 'Lab fold: the three lab rounds become basalt-ui parts, rules and the live pages of both sites'
-concept: docs/landing/CONCEPT.md
+concept: docs/archive/landing/CONCEPT.md
 decided:
   - {
       date: 2026-12-15,

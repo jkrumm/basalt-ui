@@ -70,8 +70,8 @@ docs/v3/CONTRACT.md
 # formatting it would spread two thousand readings per series over as many lines.
 apps/playground/src/demo/cbbi.snapshot.json
 
-# Landing fixtures are `basalt-ui shot` output: metrics.json is JSON.stringify, which oxfmt would reflow.
-docs/archive/landing/fixtures/**
+# Retired records stay byte for byte as they were archived; the landing fixtures are `basalt-ui shot` output (metrics.json is JSON.stringify, which oxfmt would reflow).
+docs/archive/**
 
 # The owner's verdicts table is written with unpadded cells (`|v1|2026-…`) so a row is one grep; oxfmt would pad it.
 apps/marketing/docs/design/verdicts.md
