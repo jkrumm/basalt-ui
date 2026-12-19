@@ -6,6 +6,8 @@ import { Facts, Page, PageBar, Section, SplitPage } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { DataPanel } from 'basalt-ui/cards'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
+import { DocumentTabs } from 'basalt-ui/ui/document-tabs'
+import type { DocumentTab } from 'basalt-ui/ui/document-tabs'
 import { Tree, treePrefs } from 'basalt-ui/ui/tree'
 import { Archive, Book, Bookmark, Code, Flag, Image, Star } from 'lucide-react'
 import { useState } from 'react'
@@ -107,6 +109,16 @@ function Changes({ files }: { files: readonly FileNode[] }): ReactElement {
   )
 }
 
+/** An open file of the strip: the host keeps these in order, pinned ones first. */
+type Opened = { id: string; pinned: boolean }
+
+/** `id`'s pin set to `pinned`, moved to the end of the pinned run (or just after it on unpin). */
+function pinOf(opened: readonly Opened[], id: string, pinned: boolean): Opened[] {
+  const rest = opened.filter((o) => o.id !== id)
+  const lead = rest.filter((o) => o.pinned).length
+  return rest.toSpliced(lead, 0, { id, pinned })
+}
+
 function findFile(nodes: readonly FileNode[], id: string): FileNode | undefined {
   for (const node of nodes) {
     if (node.id === id) return node
@@ -125,10 +137,29 @@ function TreeRoute(): ReactElement {
   const { t } = useLingui()
   const [files, setFiles] = useState(generateFiles)
   const [open, setOpen] = useControl(store.field.file)
+  const [opened, setOpened] = useState<readonly Opened[]>([])
   const counts = changeCounts(files)
   const f = useFormat()
   const nodeCount = f.number(countNodes(files))
   const file = open === '' ? undefined : findFile(files, open)
+  // A tab per open file that is still in the tree; a folder shows its detail and opens no tab.
+  const tabs = opened.flatMap((o): DocumentTab[] => {
+    const node = findFile(files, o.id)
+    return node === undefined ? [] : [{ id: o.id, label: node.name, pinned: o.pinned }]
+  })
+  const show = (id: string): void => {
+    setOpen(id)
+    if (findFile(files, id)?.children !== undefined) return
+    setOpened((all) => (all.some((o) => o.id === id) ? all : [...all, { id, pinned: false }]))
+  }
+  const close = (id: string): void => {
+    const index = tabs.findIndex((tab) => tab.id === id)
+    setOpened((all) => all.filter((o) => o.id !== id))
+    if (id !== open) return
+    const next = tabs[index + 1] ?? tabs[index - 1]
+    if (next === undefined) store.field.file.clear()
+    else setOpen(next.id)
+  }
   return (
     <Page area="kit-tree" fill>
       <PageBar title={t`Repository`} />
@@ -148,7 +179,7 @@ function TreeRoute(): ReactElement {
               itemPath={(f) => f.id.replace(/#.*$/, '')}
               badge={(f) => badgeOf(f, counts, t)}
               active={open === '' ? undefined : open}
-              onActiveChange={setOpen}
+              onActiveChange={show}
               prefs={filePrefs}
               icons={ICONS}
               selection="multiple"
@@ -174,32 +205,51 @@ function TreeRoute(): ReactElement {
             />
           </div>
         )}
-        detail={() =>
-          file === undefined ? (
-            <div data-shot="changes" data-shot-absent="rest">
-              <Changes files={files} />
-            </div>
-          ) : (
-            <Section title={file.name}>
-              <Facts
-                rows={[
-                  { label: t`Path`, value: file.id.replace(/#.*$/, '') },
-                  {
-                    label: t`Kind`,
-                    value: file.children === undefined ? t`File` : t`Folder`,
-                  },
-                  {
-                    label: t`Status`,
-                    value: file.status === undefined ? t`Unchanged` : t(STATUS_WORDS[file.status]),
-                  },
-                  ...(file.children === undefined
-                    ? []
-                    : [{ label: t`Changed below`, value: String(counts.get(file.id) ?? 0) }]),
-                ]}
+        detail={() => (
+          <div className="flex min-h-0 flex-col gap-3">
+            {tabs.length > 0 && (
+              <DocumentTabs
+                label={t`Open files`}
+                tabs={tabs}
+                activeId={open}
+                onSelect={setOpen}
+                onClose={close}
+                onMove={({ from, to }) =>
+                  setOpened((all) => all.toSpliced(from, 1).toSpliced(to, 0, all[from]!))
+                }
+                onPin={(id, pinned) => setOpened((all) => pinOf(all, id, pinned))}
+                onCloseOthers={(id) =>
+                  setOpened((all) => all.filter((o) => o.id === id || o.pinned))
+                }
               />
-            </Section>
-          )
-        }
+            )}
+            {file === undefined ? (
+              <div data-shot="changes" data-shot-absent="rest">
+                <Changes files={files} />
+              </div>
+            ) : (
+              <Section title={file.name}>
+                <Facts
+                  rows={[
+                    { label: t`Path`, value: file.id.replace(/#.*$/, '') },
+                    {
+                      label: t`Kind`,
+                      value: file.children === undefined ? t`File` : t`Folder`,
+                    },
+                    {
+                      label: t`Status`,
+                      value:
+                        file.status === undefined ? t`Unchanged` : t(STATUS_WORDS[file.status]),
+                    },
+                    ...(file.children === undefined
+                      ? []
+                      : [{ label: t`Changed below`, value: String(counts.get(file.id) ?? 0) }]),
+                  ]}
+                />
+              </Section>
+            )}
+          </div>
+        )}
       />
     </Page>
   )

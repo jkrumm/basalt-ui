@@ -476,6 +476,10 @@ msgstr "项目"
 msgid "{name}, ETH"
 msgstr "{name}，ETH"
 
+#: src/routes/kit/tree.tsx
+msgid "Open files"
+msgstr "已打开的文件"
+
 #: src/routes/kit/panel-rail.tsx
 msgid "New figures"
 msgstr "有新数据"

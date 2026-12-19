@@ -476,6 +476,10 @@ msgstr "Proyecto"
 msgid "{name}, ETH"
 msgstr "{name}, ETH"
 
+#: src/routes/kit/tree.tsx
+msgid "Open files"
+msgstr "Archivos abiertos"
+
 #: src/routes/kit/panel-rail.tsx
 msgid "New figures"
 msgstr "Nuevas cifras"
