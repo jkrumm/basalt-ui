@@ -286,6 +286,13 @@ function Body({ spec }: { spec: FixtureSpec }): ReactElement {
         <PageBar
           {...(bar.title !== undefined && { title: bar.title })}
           {...(bar.parent !== undefined && { parent: parentTarget(bar.parent) })}
+          {...(bar.favorite === true && {
+            favorite: {
+              id: 'fixture-record',
+              label: bar.title ?? 'Record',
+              target: navTarget(linkOptions({ to: '/fixture-record' })),
+            },
+          })}
           {...(bar.pills !== undefined && bar.pills > 0 && { controls: controls(bar.pills) })}
           {...(actions !== undefined && {
             actions: actions as unknown as NonNullable<

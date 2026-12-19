@@ -148,6 +148,30 @@ for (const viewport of [PHONE, PHONE_430] as const) {
       expect(found.filter((t) => t.bottom > viewport.height - barPad(INSET) + 0.5)).toEqual([])
     })
 
+    test('the favorite star is a 44 px target on a phone and the page bar does not overflow', async () => {
+      const p = await openFixture(
+        spec({ bar: { title: 'Record 12', actions: 1, favorite: true } }),
+        viewport,
+      )
+      await p.waitFor(MORE)
+      // The star is a 24 px glyph button; its target is the `::after` hit area a coarse pointer grows to 44 px.
+      const hit = await p.raw.evaluate(() => {
+        const star = document.querySelector('button[aria-label="Add to favorites"]')
+        if (star === null) return null
+        const own = star.getBoundingClientRect()
+        const after = getComputedStyle(star, '::after')
+        return {
+          width: Math.max(own.width, Number.parseFloat(after.width) || 0),
+          height: Math.max(own.height, Number.parseFloat(after.height) || 0),
+        }
+      })
+      expect(hit).not.toBeNull()
+      expect(hit!.width).toBeGreaterThanOrEqual(FLOOR - 0.5)
+      expect(hit!.height).toBeGreaterThanOrEqual(FLOOR - 0.5)
+      const scrollWidth = await p.raw.evaluate(() => document.documentElement.scrollWidth)
+      expect(scrollWidth).toBe(viewport.width)
+    })
+
     test('under a home indicator the row stands its inset less 12 px above the edge, its labels centred in it', async () => {
       const lit = await openFixture(spec(), viewport)
       await lit.waitFor(MORE)

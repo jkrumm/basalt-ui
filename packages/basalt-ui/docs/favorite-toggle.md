@@ -11,8 +11,8 @@ slots: []
 # FavoriteToggle
 
 The star button that adds a record to the rail's Favorites section and takes it off again. It is
-a toggle (`aria-pressed`) named by the action it would do, and draws nothing outside an `AppShell`
-or on a phone, where the rail that lists favorites is not drawn.
+a toggle (`aria-pressed`) named by the action it would do, and draws nothing outside an `AppShell`;
+on a phone the favorites are the rail's, behind More.
 A `PageBar`, a `Peek` and a `Dock` draw it from their `favorite` prop; use the component itself
 for a star of your own. `PageAside` takes no `favorite` prop.
 
