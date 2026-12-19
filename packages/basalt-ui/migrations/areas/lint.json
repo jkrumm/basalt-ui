@@ -76,7 +76,7 @@
       "to": "bun lint and bun fmt on Bun 1.5",
       "profiles": ["site", "bridge", "parts", "app"],
       "manual": true,
-      "note": "basalt-ui lint, doctor and sync run bun lint and bun fmt on Bun 1.5 or newer, so oxlint and oxfmt can leave package.json; an older Bun still runs them. The shipped lefthook.yml now runs bun lint and bun fmt, which need Bun 1.5: raise packageManager before taking it. bun lint can call a waiver unused that oxlint needed, and react/refs is off in the presets, so delete every react/refs waiver",
+      "note": "basalt-ui lint, doctor and sync run bun lint and bun fmt on Bun 1.5 or newer, so oxlint and oxfmt can leave package.json; an older Bun still runs them. The shipped lefthook.yml now runs bun lint and bun fmt, which need Bun 1.5: raise packageManager before taking it. bun lint can call a waiver unused that oxlint needed, and react/refs is off in the presets, so delete every react/refs waiver. bun lint's React Compiler rules also read helper components in test files, where a probe that writes a module variable is a finding",
       "verify": "basalt-ui lint exits 0"
     },
     {
