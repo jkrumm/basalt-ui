@@ -76,12 +76,12 @@ type or helper an app needs is published by the entry that uses it.
 - **The root barrel does not re-export `./tokens` / `./charts`.** It keeps the arrow pointing one
   way, and it means a charts-only consumer never pulls the app layer in by importing the root.
 - `motion` is framework-agnostic, so `src/motion` is importable from both halves.
-- `src/core/list` is the one part of `src/core` on Base UI: the list engine `Select`, `Combobox` and the
-  palette share imports `@base-ui/react`, cva and `ui/avatar`, because an ejected seed reaches
-  shared code only through `../core/<path>`. `src/core/action-menu-items.tsx` is the second: the
-  menu rows of the one `Action` shape import `ui/menu`, because the table, cards and page menus
-  share them and no composite imports another sideways. Both exceptions are declared in
-  `docs/v3/CONTRACT.md` § 1; no other `src/core` module takes a package of the UI stack.
+- `src/core` reaches Base UI through the internal `ui/base-*` seams only. The list engine `Select`,
+  `Combobox` and the palette share (`src/core/list`) imports `ui/base-combobox`, `ui/base-autocomplete`,
+  cva and `ui/avatar`, and lives in `core` because an ejected seed reaches shared code only through
+  `../core/<path>`. `src/core/action-menu-items.tsx` imports `ui/menu`: the menu rows of the one
+  `Action` shape, which the table, cards and page menus share while no composite imports another
+  sideways. The exceptions are declared in `docs/v3/CONTRACT.md` § 1.
 - **The layer gate scans the built graph of the composites too:** `scripts/surface-gates.ts` (budget row
   `peer-classes`) walks each published subpath's `dist` and fails on a peer that subpath does not declare.
   Which composite may import which is held on the source, by `scripts/gen-contract.test.ts`.
