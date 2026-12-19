@@ -325,6 +325,18 @@ export function valueListMessage(text: string): string {
   return `${head} ${body.charAt(0).toUpperCase()}${body.slice(1)}.`
 }
 
+/**
+ * The property rule of a `bespoke` directory: a `--basalt-*` token stays derived, but a `--color-*`, `--radius-*` or
+ * `--font-*` name is the editor's own, scoped to the element that declares it (the way its surface bans are off there).
+ */
+export const BESPOKE_PROPERTY_RULE = [
+  [TOKEN_PROPERTY],
+  {
+    message:
+      'Never declare `%s`: a `--basalt-*` token is derived from the palette config. Read it with `var()`, or retune `basalt()` options.',
+  },
+] as const
+
 /** The ten rules, keyed by stylelint rule name. Order is the order of the section 4.2 table. */
 export const STYLELINT_RULES = {
   'color-no-hex': [

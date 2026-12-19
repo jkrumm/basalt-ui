@@ -562,3 +562,23 @@ describe('a game surface in a bespoke directory', () => {
     expect(message).not.toContain('--basalt tokens or transparent')
   })
 })
+
+describe('an editor in a bespoke directory', () => {
+  const lint = async (code: string, codeFilename: string): Promise<[number, string][]> => {
+    const { results } = await stylelint.lint({
+      code,
+      codeFilename,
+      config: stylelintConfig({ bespoke: ['./src/features/draw/'] }),
+    })
+    return (results[0]?.warnings ?? []).map((w) => [w.line, w.rule])
+  }
+
+  it("an editor's own selector in a bespoke directory", async () => {
+    const own = join(process.cwd(), 'src/features/draw/theme.css')
+    expect(await lint('.excalidraw { --color-primary: var(--basalt-brand); }', own)).toEqual([])
+    expect(await lint('.excalidraw .bad { background: #060; }', own)).toEqual([[1, 'color-no-hex']])
+    expect(await lint('.excalidraw { --basalt-brand: var(--basalt-ink); }', own)).toEqual([
+      [1, 'property-disallowed-list'],
+    ])
+  })
+})

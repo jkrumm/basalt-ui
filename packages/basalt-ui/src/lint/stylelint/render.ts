@@ -1,5 +1,10 @@
 import { mergeOverrides } from '../merge-overrides'
-import { allowedShapeList, disallowedValueList, STYLELINT_RULES } from './rules'
+import {
+  allowedShapeList,
+  BESPOKE_PROPERTY_RULE,
+  disallowedValueList,
+  STYLELINT_RULES,
+} from './rules'
 
 /** The stylelint preset file `sync` places at the install root. */
 export const STYLELINT_PRESET_FILE = '.stylelintrc.basalt.json'
@@ -85,6 +90,7 @@ function bespokeOverrides(
           true,
         ),
         'declaration-property-value-allowed-list': allowedShapeList(true),
+        'property-disallowed-list': BESPOKE_PROPERTY_RULE,
       },
     }
   })
