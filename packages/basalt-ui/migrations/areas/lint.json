@@ -58,6 +58,17 @@
       "verify": "basalt-ui lint prints no waiver-needs-mark warning"
     },
     {
+      "id": "lint-app-copy",
+      "since": "3.36.0",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "basalt/app-copy at warn",
+      "profiles": ["app"],
+      "manual": true,
+      "note": "run basalt-ui sync to take the rule. An app text over the cap of its slot is a finding: a label over 4 words (the label attribute or key, and title on StatCard, StatCell, ChartCard, DataPanel and BarList), a subtitle or caption over 5, a tooltip over 8, an info text over 25. A string, a template or a t or msg tagged template is read; each template hole counts one word. Cut the text to the cap: a formula or method goes to the page's doc, a definition to the glossary. basalt-ui lint prints the finding without failing and the edit hook ignores it; a later release may make it an error. A line that has to stay is waived with // oxlint-disable-next-line basalt/app-copy -- <why>. An oxlint run with --deny-warnings fails on it at once",
+      "verify": "basalt-ui lint prints no app-copy warning"
+    },
+    {
       "id": "lint-native-title",
       "since": "3.21.0",
       "kind": "manual",

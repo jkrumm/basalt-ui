@@ -10,6 +10,7 @@ The words on a page state facts: a precise noun, its scope, a live number, each 
 
 ## Captions and facts
 
+- A slot keeps to its cap: label 4 words, subtitle and caption 5, hover tooltip 8, info 25. A formula goes to the page's doc. [lint:app-copy]
 - Captions are sentence-case sans. A caption names a period when the figure has one ("First reply, 7 days"); a rate or total carries its period.
 - A delta names what it compares to ("vs last week"); a unit sits beside the figure, spelled short.
 - The footer states two facts at most, each one the marks do not say. [type:FootFacts]
