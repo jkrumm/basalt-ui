@@ -15,17 +15,20 @@ the section patterns are `patterns.md`, the score is `rubric.md`. Facts were rea
 4. **The rubric cannot see it.** `rubric-site.md` scores 100 minus defects, so a page that says nothing and breaks nothing scores 100.
 5. **The skill is a block list.** `basalt-site` names Header, Hero, Bento, Comparison, Questions, CTA. The page follows that list exactly, with no concept, no
    copy phase, no variants and no look at the render.
+6. **They talk.** The two rejected pages carry 581 and 503 prose words (the `metrics.json` of each fixture) against Linear's 321 (the bench record), and
+   the rubric scored both 91, so it rewarded the text (owner verdict 2026-12-14).
 
 ## Two postures
 
-| Posture | Pages | Rule |
-|-|-|-|
-| **Operate, read** | app pages, docs, guides, articles, legal pages | restraint; the existing law |
-| **Persuade** | a landing page, a product or feature page, a campaign page | full commitment: one promise, the real product large, one bold move, motion that shows the product working |
+| Posture           | Pages                                                      | Rule                                                                                                       |
+| ----------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Operate, read** | app pages, docs, guides, articles, legal pages             | restraint; the existing law                                                                                |
+| **Persuade**      | a landing page, a product or feature page, a campaign page | full commitment: one promise, the real product large, one bold move, motion that shows the product working |
 
 Persuade still keeps: tokens only, both color schemes, contrast, logical properties, zero module JavaScript outside islands, the budgets, reduced motion.
 The owner's direction for it (voice memo, 2026-12-11, translated): pages that "deliver the key message", "professional, well animated, good spacing, great
-responsiveness", "ahead of the industry"; components "already there, good and totally flexible".
+responsiveness", "ahead of the industry"; components "already there, good and totally flexible". "text, text, text" is the failure (2026-12-14), and his verdict passes a page, the
+rubric is a floor (2026-12-16).
 
 ## The five phases of a landing page
 
@@ -33,12 +36,14 @@ Each phase leaves an artifact, so a reviewer can see which one failed.
 
 1. **Brief.** Audience, job, the alternative used today, one promise a competitor cannot sign, three proof objects that are real, top objections, one action.
    No markup before every field has evidence.
-2. **Concept.** Three theses that differ in what they claim and in how the first screen is composed, each as an ASCII sketch at 1440 and 390. Two sketches with the
-   same composition count as one. The skeleton "text left, small picture right, three equal cards" is refused.
-3. **Copy.** Written and cut before layout. Headline at most 12 words, subhead at most 25. Headings are claims. Every claim has a number, a name, code or a
-   rendered part beside it.
-4. **Build.** From the shipped parts, with the real product as the picture. One bold element per page; the rest stays plain.
-5. **Critique.** Shots at 1440 and 390, light and dark; a fresh reviewer scores by `rubric.md`; fix the lowest axis first; at most four rounds.
+2. **Concept.** One thesis with its sketches at 1440 and 390; three only for variants. Two sketches with the same composition count as one. The skeleton
+   "text left, small picture right, three equal cards" is refused.
+3. **Copy.** Written and cut before layout. Headline at most 7 words, subhead at most 15, headings name the thing in at most 6 words, a page at most 450
+   words with 80 per window as the target; shown, not stated.
+4. **Data and build.** From the shipped parts, with the real product as the picture. Seeded, varied data and a live picture of the product. One bold element
+   per page; the rest stays plain.
+5. **Judge.** Shots at 1440 and 390 with the film; the measured gates; a fresh reviewer scores by `rubric.md` as a floor of 70; the owner's verdict passes the
+   page; at most four rounds.
 
 ## Choosing between variants without traffic
 
@@ -47,9 +52,9 @@ Agents' taste is a sieve, not a verdict: in a published blind test agent judges 
 1. **Five-second test.** Five fresh agents each see only the first screen (1440 and 390) and answer: what is it, for whom, what is different, what do I click. A
    variant needs four of five right against the brief.
 2. **Blind pairwise.** Each pair goes to five fresh agents as pictures only, in both orders, one-sentence reason. A win needs four of five in both orders.
-3. **Competitor bench.** The variant's first screen against three real competitor first screens, shot the same day. Losing to all three rejects it.
-4. **Champion rule.** A variant replaces the live page only if it beats it in 1 and 2. The losers stay reachable under `/lab/` until the owner has seen them.
-5. **The owner decides last.** The jury's pick goes live as a default he can overturn in one commit.
+3. **Human bench.** The owner's galleries of benchmark first screens and our variants, with the numbers from `make bench`.
+4. **Hard gates.** A variant must clear the word and motion gates, and the two negative fixtures stay under 65 (the `fixtures` folder of `docs/landing/`).
+5. **The owner decides.** His verdict passes a page. The jury's result is shown first and never ships a page alone.
 
 Competitor screenshots are unlicensed pictures: they stay in the gitignored shot folder, never in a commit, a pull request or an artifact.
 
@@ -71,24 +76,23 @@ nothing delays the action. ClientRouter and Astro's JavaScript prefetch stay off
 Measured by computed style at 1440x900 on 12 product pages (Linear, Vercel, Resend, Raycast, Clerk, Supabase, PostHog, Attio, Railway, Stripe, Cal.com, Framer).
 They are ranges to check a page against, not a template.
 
-| | Range | basalt-ui.com today |
-|-|-|-|
-| h1 | 44 to 96 px, most 54 to 64; weight 400 to 600; line height 0.95 to 1.15; tracking -0.01 to -0.06 em; at most two lines | 52 px, weight 600, no tracking, three lines |
-| h1 at 390 px | 0.53 to 0.77 of the desktop size | 40 px |
-| subline | 16 to 20 px, 420 to 790 px wide | fits |
-| h2 | 0.55 to 0.8 of the h1 | 30 px |
-| distinct text sizes | 8 to 13 on the plainest pages, 17 to 29 on the busiest; at most 12 here | 8 |
-| section padding | 96 to 128 px top and bottom | 48 to 80 px |
-| text container, product picture | 1080 to 1232 px, 1184 to 1392 px | 1232 px, about 580 px |
-| product frame | frontal and flat, radius 12 to 20 px, one 1 px border at 6 to 10 % contrast, no drop shadow, cropped by the fold with about half visible, 120 to 330 px under the h1 | none |
-| bento | two to four columns, gap 1 px (joined by hairlines) or 8 to 16 px, tiles 260 to 440 px tall, the picture first, then a 15 px title and one muted line | text first, picture in a well |
-| navigation | 52 to 76 px, five to seven items, one filled action; menus in three to five columns of title and one-line description; a full-screen sheet on the phone with the action pinned | no action |
-| page length | 5,900 to 18,200 px | 3,000 px |
-| ink contrast | 16:1 or more for headings | fits |
-| motion | hover 100 to 200 ms, entrances 300 to 600 ms, always a reduced-motion branch | none |
+|                                 | Range                                                                                                                                                                          | basalt-ui.com today                         |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| h1                              | 44 to 96 px, most 54 to 64; weight 400 to 600; line height 0.95 to 1.15; tracking -0.01 to -0.06 em; at most two lines                                                         | 52 px, weight 600, no tracking, three lines |
+| h1 at 390 px                    | 0.53 to 0.77 of the desktop size                                                                                                                                               | 40 px                                       |
+| subline                         | 16 to 20 px, 420 to 790 px wide                                                                                                                                                | fits                                        |
+| h2                              | 0.55 to 0.8 of the h1                                                                                                                                                          | 30 px                                       |
+| distinct text sizes             | 8 to 13 on the plainest pages, 17 to 29 on the busiest; at most 12 here                                                                                                        | 8                                           |
+| section padding                 | 96 to 128 px top and bottom                                                                                                                                                    | 48 to 80 px                                 |
+| text container, product picture | 1080 to 1232 px, 1184 to 1392 px                                                                                                                                               | 1232 px, about 580 px                       |
+| product frame                   | frontal and flat, radius 12 to 20 px, one 1 px border at 6 to 10 % contrast, no drop shadow, cropped by the fold with about half visible, 120 to 330 px under the h1           | none                                        |
+| bento                           | two to four columns, gap 1 px (joined by hairlines) or 8 to 16 px, tiles 260 to 440 px tall, the picture first, then a 15 px title and one muted line                          | text first, picture in a well               |
+| navigation                      | 52 to 76 px, five to seven items, one filled action; menus in three to five columns of title and one-line description; a full-screen sheet on the phone with the action pinned | no action                                   |
+| page length                     | 5,900 to 18,200 px                                                                                                                                                             | 3,000 px                                    |
+| ink contrast                    | 16:1 or more for headings                                                                                                                                                      | fits                                        |
+| motion                          | hover 100 to 200 ms, entrances 300 to 600 ms, always a reduced-motion branch                                                                                                   | none                                        |
 
 None of the pages tilts its product picture and none draws a glow in CSS: real product UI is the decoration.
-
 
 ## Search and AI answers
 
@@ -103,12 +107,12 @@ None of the pages tilts its product picture and none draws a glow in CSS: real p
 
 Terms, licences and robots rules as read on 2026-12-11; read them again before relying on one.
 
-| Use | Source |
-|-|-|
-| Agent-readable without an account | Landing Gallery and DesignTaste (both MCP), Land-book section pages, Navbar Gallery, CTA Gallery, Bento Grids |
-| Read the structure only, copy no code | Tailwind Plus, Aceternity UI, React Bits (Commons Clause), Once UI (non-commercial) |
-| MIT, may inform a part rewritten on our tokens | shadcn/ui blocks, Magic UI, Motion Primitives, Launch UI, HyperUI, Cult UI |
-| Do not automate | Mobbin and Refero without a paid plan (terms), 21st.dev (terms), Godly and SaaS Landing Page (robots.txt refuses agents) |
+| Use                                            | Source                                                                                                                   |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Agent-readable without an account              | Landing Gallery and DesignTaste (both MCP), Land-book section pages, Navbar Gallery, CTA Gallery, Bento Grids            |
+| Read the structure only, copy no code          | Tailwind Plus, Aceternity UI, React Bits (Commons Clause), Once UI (non-commercial)                                      |
+| MIT, may inform a part rewritten on our tokens | shadcn/ui blocks, Magic UI, Motion Primitives, Launch UI, HyperUI, Cult UI                                               |
+| Do not automate                                | Mobbin and Refero without a paid plan (terms), 21st.dev (terms), Godly and SaaS Landing Page (robots.txt refuses agents) |
 
 ## The loop
 

@@ -47,6 +47,7 @@ describe('the agent set per profile', () => {
       '.claude/skills/basalt-landing/references/copy.md',
       '.claude/skills/basalt-landing/references/critique.md',
       '.claude/skills/basalt-landing/references/patterns.md',
+      '.claude/skills/basalt-landing/references/recipes.md',
       '.claude/skills/basalt-landing/SKILL.md',
       '.claude/skills/basalt-site/references/article.md',
       '.claude/skills/basalt-site/references/content.md',
