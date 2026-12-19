@@ -13,7 +13,7 @@ import {
   reachedPeers,
   surfacePeerDrift,
 } from '../../surface-gates'
-import { PKG_ROOT, Unmeasured, gate, readGatedSurface, readManifest } from '../lib'
+import { PKG_ROOT, Unmeasured, gate, readGatedSurface, readManifest, readSurface } from '../lib'
 import type { RowDef } from '../lib'
 
 export const rows: readonly RowDef[] = [
@@ -33,7 +33,7 @@ export const rows: readonly RowDef[] = [
       const consumers = JSON.parse(
         readFileSync(join(PKG_ROOT, 'scripts/consumers.json'), 'utf8'),
       ) as Record<string, string>
-      return gate(consumerViolations(readGatedSurface(), consumers))
+      return gate(consumerViolations(readGatedSurface(), consumers, readSurface()))
     },
   },
   {
