@@ -2,8 +2,8 @@
  * Where a picture's page comes from: the playground of this checkout or another repo.
  *
  * `fpp-room` is that repo's interface harness, built from a temporary worktree of its origin/master: only the checkout's
- * git data holds the worktree until the run removes it. `console` and `obsidian` are built in the checkout under
- * PROOF_SOURCE_ROOT, which gets nothing but its gitignored build output.
+ * git data holds the worktree until the run removes it. `console`, `obsidian` and `draw` are built in the checkout under
+ * PROOF_SOURCE_ROOT, which gets nothing but its gitignored build output; `draw` serves its web app into a temp outDir.
  */
 import { mkdtempSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
@@ -12,7 +12,7 @@ import type { Page } from "playwright-core";
 
 import { consoleFixtures, mockConsole } from "./console-fixtures";
 
-export type SourceName = "playground" | "fpp-room" | "console" | "obsidian";
+export type SourceName = "playground" | "fpp-room" | "console" | "obsidian" | "draw";
 
 export type Source = {
   /** The built directory to serve. */
@@ -94,6 +94,34 @@ async function obsidian(): Promise<Source> {
   }
 }
 
+/** The drawing workspace over its own made-up sample drawings (it seeds them on a first visit), into a temp outDir. */
+async function drawApp(): Promise<Source> {
+  const repo = join(sourceRoot(), "basalt-ui-draw");
+  await run(["bun", "run", "build"], repo);
+  const dist = mkdtempSync(join(tmpdir(), "proof-draw-"));
+  const remove = async (): Promise<void> => rmSync(dist, { recursive: true, force: true });
+  try {
+    await run(
+      [
+        "bunx",
+        "--no-install",
+        "vite",
+        "build",
+        "--outDir",
+        dist,
+        "--emptyOutDir",
+        "--logLevel",
+        "error",
+      ],
+      join(repo, "apps/web"),
+    );
+    return { dist, commit: headOf(repo), remove };
+  } catch (error) {
+    await remove();
+    throw error;
+  }
+}
+
 async function fppRoom(): Promise<Source> {
   const repo = join(sourceRoot(), "free-planning-poker");
   await run(["git", "fetch", "origin", "master"], repo);
@@ -125,5 +153,6 @@ export async function resolveSource(name: SourceName): Promise<Source> {
   if (name === "fpp-room") return fppRoom();
   if (name === "console") return softwareConsole();
   if (name === "obsidian") return obsidian();
+  if (name === "draw") return drawApp();
   return { dist: PLAYGROUND, remove: async () => {} };
 }
