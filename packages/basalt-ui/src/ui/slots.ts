@@ -94,6 +94,7 @@ export const SLOTS = {
   sheet: ['sheet-trigger', 'sheet-content', 'sheet-title', 'sheet-close'],
   skeleton: ['skeleton', 'spinner'],
   slider: ['slider'],
+  'smart-input': ['smart-input'],
   'sortable-list': ['sortable-list'],
   status: ['status', 'swatch'],
   'swatch-picker': ['swatch-picker'],

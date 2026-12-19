@@ -331,6 +331,12 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
     onSelect: () => undefined,
     onRestore: () => undefined,
   },
+  'smart-input': {
+    value: '#a b',
+    onValueChange: () => undefined,
+    'aria-label': 'x',
+    tokens: [{ start: 0, end: 2, tone: 'brand' }],
+  },
   'document-tabs': {
     label: 'x',
     tabs: [],

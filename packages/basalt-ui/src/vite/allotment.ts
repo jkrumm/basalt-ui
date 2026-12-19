@@ -150,5 +150,6 @@ export const ALLOTMENT: Allotment = {
     'quick-picks',
     'swatch-picker',
     'tag-input',
+    'smart-input',
   ],
 }

@@ -82,6 +82,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   sheet: 52700, // 52562 B with the built-in strings in the message catalogue (Issue 3945); 52600 -> 52700 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
   skeleton: 7200, // 7102 B: the format door's `digits`, `signed` and `list` (Issue 3946); 6522 B
   slider: 21000, // 19636 B
+  'smart-input': 45500, // 43130 B: the Base UI popover of the completion list and the shared option row
   'sortable-list': 18000, // 16970 B with the drag engine it loads on first registration
   status: 5500, // 4999 B
   switch: 11500, // 10848 B

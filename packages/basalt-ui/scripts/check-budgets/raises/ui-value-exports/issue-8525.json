@@ -1,0 +1,5 @@
+{
+  "by": 3,
+  "consumer": "the one-line quick add of the task app, which tints its parsed list, priority and date and completes lists after # (Issue 8525, plan argo/tasks row tk-bui-token-input): SmartInput, smartInputParts and smartInputVariants from ui/smart-input",
+  "repo": "basalt-ui"
+}
