@@ -215,6 +215,7 @@ describe('two workspace Vite packages', () => {
     expect(line).toBeDefined()
     expect(line).toContain('basalt-ui@3.0.0')
     expect(line).toMatch(/oxlint@/)
+    expect(line).toMatch(/oxfmt@/)
     expect(line).toMatch(/@shadcn\/lint@/)
   })
 
@@ -236,6 +237,7 @@ describe('two workspace Vite packages', () => {
         'basalt-ui': '3.0.0',
         oxlint: '1.90.0',
         '@shadcn/lint': '1.0.0',
+        oxfmt: '0.1.0',
         'basalt-config': '2.0.0',
       },
     })

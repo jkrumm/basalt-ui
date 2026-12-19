@@ -23,7 +23,16 @@ const CANDIDATES = [
   { name: 'biome', pkg: '@biomejs/biome', bin: 'biome' },
 ] as const
 
-const OXFMT_CONFIGS = ['.oxfmtrc.json', '.oxfmtrc.jsonc', 'oxfmt.config.ts', 'oxfmt.config.mts']
+/** The config files oxfmt loads besides `.oxfmtrc.json`; it refuses to run when two of them exist. */
+export const OXFMT_OTHER_CONFIGS = [
+  'oxfmt.config.ts',
+  'oxfmt.config.mts',
+  'oxfmt.config.cts',
+  'oxfmt.config.js',
+  'oxfmt.config.mjs',
+  'oxfmt.config.cjs',
+  '.oxfmtrc.jsonc',
+]
 
 function findBin(from: string, bin: string): string | null {
   let dir = from
@@ -49,7 +58,11 @@ export function resolveFormatter(
     const bin = findBin(projectDir, candidate.bin)
     if (bin !== null) return { name: candidate.name, bin, dir: projectDir }
   }
-  return OXFMT_CONFIGS.some((file) => existsSync(join(projectDir, file))) ? bun : null
+  return ['.oxfmtrc.json', ...OXFMT_OTHER_CONFIGS].some((file) =>
+    existsSync(join(projectDir, file)),
+  )
+    ? bun
+    : null
 }
 
 const STDIN_ARGS: Record<Formatter['name'], (file: string) => string[]> = {

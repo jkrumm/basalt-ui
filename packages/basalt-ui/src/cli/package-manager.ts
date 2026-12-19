@@ -52,6 +52,10 @@ export function addCommand(
 }
 
 /** The line that installs what the lockfile already names: `npm install`, `bun install`, ... */
+/** A command as a line a shell runs unchanged: an argument holding a space, `|`, `<` or `>` is quoted. */
+export const shellLine = (argv: readonly string[]): string =>
+  argv.map((arg) => (/[\s|<>]/.test(arg) ? `'${arg}'` : arg)).join(' ')
+
 export const installAllCommand = (dir: string): string => `${packageManager(dir)} install`
 
 /** The runner of a package bin the project installs: `npx`, `bunx`, `pnpm exec`, `yarn`. */

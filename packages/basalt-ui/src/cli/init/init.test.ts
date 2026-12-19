@@ -466,6 +466,12 @@ describe('init: the budget, the install and the seeds', () => {
     ])
   })
 
+  it('prints an install line a shell runs unchanged, its peer range quoted', async () => {
+    const { log } = await runInit(['--profile', 'app', '--root', 'src', '--no-install'], repo())
+    const line = log.split('\n').find((l) => l.includes('install the peers') && l.includes('--dev'))
+    expect(line).toContain("'basalt-config@^1.1.1 || ^2.0.0'")
+  })
+
   it('installs neither oxlint nor oxfmt on Bun 1.5, and writes the format script on bun fmt', async () => {
     const dir = repo()
     const run = await runInit(['--profile', 'app', '--root', 'src'], dir, { bunVersion: '1.5.0' })

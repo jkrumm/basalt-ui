@@ -4,7 +4,8 @@
 # then the command below. Keep concurrency in this file, which a called workflow cannot own.
 # The command runs the LOCAL basalt-ui bin. `bunx basalt-ui` can silently download a different copy
 # from npm and run a version nobody pinned. `doctor` and `sync --check` run first, so drift of the
-# managed files is never skipped by a custom gate. Add gates to your `make check`, not to this file.
+# managed files is never skipped by a custom gate. The gate is your Makefile's `check` target, else
+# the `check` script of package.json: add gates there, not to this file.
 name: check
 on:
   pull_request:
@@ -18,4 +19,4 @@ jobs:
       command: |
         ./node_modules/.bin/basalt-ui doctor
         ./node_modules/.bin/basalt-ui sync --check
-        make check
+        if make -n check >/dev/null 2>&1; then make check; else bun run check; fi
