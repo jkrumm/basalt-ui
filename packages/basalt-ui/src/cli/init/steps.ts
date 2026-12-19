@@ -21,8 +21,9 @@ import {
   STYLELINT_PRESET_FILE,
 } from '../presets'
 import { lintSettingsUnits } from '../lint-settings'
-import { addCommand, packageManager } from '../package-manager'
+import { addCommand, packageManager, shellLine } from '../package-manager'
 import { bunLints } from '../../lint/bin'
+import { OXFMT_OTHER_CONFIGS } from '../merge/formatter'
 import { aboveRange, BUILD_PEERS, peerAddLine, RUNTIME_PEERS, satisfiesRange } from '../peers'
 import { invokerFiles, LINT_INVOCATION } from '../doctor/wiring'
 import { parseJsonc, readIfExists } from '../source-text'
@@ -311,17 +312,6 @@ export const readPackage = (dir: string): PackageJson | null => {
   }
 }
 
-/** The config files oxfmt loads besides `.oxfmtrc.json`; it refuses to run when two of them exist. */
-const OXFMT_OTHER_CONFIGS = [
-  'oxfmt.config.ts',
-  'oxfmt.config.mts',
-  'oxfmt.config.cts',
-  'oxfmt.config.js',
-  'oxfmt.config.mjs',
-  'oxfmt.config.cjs',
-  '.oxfmtrc.jsonc',
-]
-
 /** The repo's own oxfmt config when it is not `.oxfmtrc.json` (a code or commented file `init` cannot rewrite). */
 export function otherOxfmtConfig(root: string): { dir: string; name: string } | null {
   // A sibling app is formatted by the repo root's config when it has none of its own.
@@ -504,7 +494,7 @@ function pinResolved(home: string, root: string, names: readonly string[]): void
 }
 
 /** The lint tools a workspace root must declare, beside basalt-ui, when the app below it lints. */
-const ROOT_LINT_TOOLS = ['oxlint', '@shadcn/lint', 'basalt-config'] as const
+const ROOT_LINT_TOOLS = ['oxlint', '@shadcn/lint', 'oxfmt', 'basalt-config'] as const
 
 /**
  * A workspace app's lint config sits at the workspace root, and the linter resolves its `jsPlugins` and
@@ -630,12 +620,12 @@ export function installPeers(ctx: Ctx): void {
             ? `run it in the app package; ${unplaced}`
             : '--no-install'
       const shown = unplaced === null ? command : command.filter((arg) => arg !== '-w')
-      ctx.todo.push(`install the peers (${why}): ${where}${shown.join(' ')}`)
+      ctx.todo.push(`install the peers (${why}): ${where}${shellLine(shown)}`)
       continue
     }
-    say(`peers: ${where}${command.join(' ')}`)
+    say(`peers: ${where}${shellLine(command)}`)
     if (!ctx.run(command, home)) {
-      ctx.problems.push(`the peer install failed: ${where}${command.join(' ')}`)
+      ctx.problems.push(`the peer install failed: ${where}${shellLine(command)}`)
       continue
     }
     if (savesExact(home, ctx.root)) {

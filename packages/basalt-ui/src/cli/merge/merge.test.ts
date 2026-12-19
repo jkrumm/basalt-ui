@@ -121,6 +121,9 @@ describe('formatter', () => {
     writeFileSync(join(dir, '.oxfmtrc.json'), '{ "semi": false, "singleQuote": true }')
     expect(resolveFormatter(dir, '1.4.5')).toBeNull()
     expect(resolveFormatter(dir, '1.5.0')?.name).toBe('bun')
+    rmSync(join(dir, '.oxfmtrc.json'))
+    writeFileSync(join(dir, 'oxfmt.config.js'), 'export default {}\n')
+    expect(resolveFormatter(dir, '1.5.0')?.name).toBe('bun')
   })
 
   it.skipIf(!bunLints())('formats through `bun fmt` with the project’s config', () => {
