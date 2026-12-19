@@ -90,7 +90,7 @@
     "seroval": "1.6.11",
     "seroval-plugins": "1.6.7",
     "tar": "7.5.23",
-    "vite": "8.3.4",
+    "vite": "8.3.8",
     "zod": "4.6.7"
   },
   "packageManager": "bun@1.4.5"
