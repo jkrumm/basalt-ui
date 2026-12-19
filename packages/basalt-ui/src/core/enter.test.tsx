@@ -2,7 +2,7 @@
  * `enterDelay`: a row, a bar or a mark that arrives on the app's own clock (Issue 5087). A part wears the
  * enter class and the delay only for a datum the app gave one; an absent or bad delay leaves it there at once.
  */
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -165,8 +165,7 @@ describe('Bars with enterDelay', () => {
           ]}
         />,
       )
-      await new Promise((done) => setTimeout(done, 100))
     })
-    expect(el.querySelector('svg')).not.toBeNull()
+    await waitFor(() => expect(el.querySelector('svg')).not.toBeNull(), { timeout: 3000 })
   })
 })
