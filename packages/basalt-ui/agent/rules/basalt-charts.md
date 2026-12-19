@@ -2,7 +2,12 @@
 source: basalt-ui
 description: Charts on the shipped host — a chart kind or CartesianChart, inside a ChartCard.
 paths:
-  - '**/src/**'
+  - 'apps/expression/src/**'
+  - 'apps/playground/src/**'
+  - 'apps/playground-astro/src/**'
+  - 'packages/basalt-ui/src/**'
+  - 'tools/**/src/**'
+  - 'apps/marketing/src/islands/**'
 ---
 
 # Basalt Charts

@@ -2,7 +2,11 @@
 source: basalt-ui
 description: Shell, pages, controls, cards, tables, forms and content — compose the shipped frame.
 paths:
-  - '**/src/**'
+  - 'apps/expression/src/**'
+  - 'apps/playground/src/**'
+  - 'apps/playground-astro/src/**'
+  - 'packages/basalt-ui/src/**'
+  - 'tools/**/src/**'
 ---
 
 # Basalt Page

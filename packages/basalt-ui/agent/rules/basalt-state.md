@@ -2,7 +2,11 @@
 source: basalt-ui
 description: Where state lives — search and local fields, queries, streams, storage and routes.
 paths:
-  - '**/src/**'
+  - 'apps/expression/src/**'
+  - 'apps/playground/src/**'
+  - 'apps/playground-astro/src/**'
+  - 'packages/basalt-ui/src/**'
+  - 'tools/**/src/**'
 ---
 
 # Basalt State
