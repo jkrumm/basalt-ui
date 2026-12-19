@@ -52,6 +52,7 @@ basalt-ui/
 - `apps/expression` — the expression cycles' trial scenarios (`docs/v3/EXPRESSION.md`) with their own shell and a searchable index; an `init --profile app` install like the playground, sharing no module with it.
 - `apps/marketing` — basalt-ui.com. Content-frozen until rebuilt on v3 post-migration; will
   vendor its own legacy CSS and stop depending on the package. Don't iterate on it for now.
+- `docs/archive` — retired records (the landing design session in `docs/archive/landing`) that no agent reads unless a plan row names them; the build and `make bench` still read two files there.
 
 ## Key Principles
 

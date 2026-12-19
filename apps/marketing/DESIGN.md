@@ -15,7 +15,7 @@ marketing inherits the basalt-ui identity, and every value behind it is derived 
 
 ## Direction
 
-_The owner's words, 2026-12-11 (voice memo, translated); the posture is `docs/landing/CONCEPT.md`._
+_The owner's words, 2026-12-11 (voice memo, translated); the posture is `docs/archive/landing/CONCEPT.md`._
 
 basalt-ui.com is a landing page for a product that must sell itself: it takes the persuade posture, not the
 restraint of an app. Its pages "deliver the key message", are "professional, well animated, good spacing,

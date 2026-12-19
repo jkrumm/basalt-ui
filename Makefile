@@ -359,7 +359,7 @@ compare: ## Side-by-side design-parity board: make compare LABEL=<label> [OUT=<d
 	@bun scripts/evidence/compare.ts --label "$(LABEL)" $(if $(OUT),--out "$(OUT)") $(if $(DIST),--dist "$(DIST)") $(if $(PATTERNS),--patterns "$(PATTERNS)")
 
 # Human reference bench (scripts/evidence/bench-capture.ts): ten landing pages shot with `basalt-ui shot --film` into the
-# gitignored .design-parity/bench/<date>/; only docs/landing/bench.json is committed. BENCH_DATE=<yyyy-mm-dd> picks a fresh folder.
+# gitignored .design-parity/bench/<date>/; only docs/archive/landing/bench.json is committed. BENCH_DATE=<yyyy-mm-dd> picks a fresh folder.
 bench: ## Shoot the human reference bench: make bench [BENCH_DATE=<yyyy-mm-dd>]
 	@$(call slot,bench) bun scripts/evidence/bench-capture.ts
 
