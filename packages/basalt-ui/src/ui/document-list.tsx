@@ -105,6 +105,9 @@ export function RecentList({
   )
 }
 
+/** The date style of a revision's stamp: the day and the time, short. */
+const STAMP = 'short' as const
+
 /** One saved revision of a document. */
 export type Revision = {
   id: string
@@ -193,7 +196,7 @@ export function RevisionList({
               onClick={() => onSelect(revision.id)}
               onKeyDown={(event) => move(event, index)}
             >
-              <span className="font-medium tabular-nums">{f.dateTime(revision.at, 'short')}</span>
+              <span className="font-medium tabular-nums">{f.dateTime(revision.at, STAMP)}</span>
               <span className="text-muted-foreground">{f.relative(revision.at)}</span>
               {revision.tag !== undefined && <Badge className="ms-auto">{revision.tag}</Badge>}
               {(revision.author !== undefined || revision.summary !== undefined) && (
