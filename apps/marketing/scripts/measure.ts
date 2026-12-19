@@ -26,15 +26,12 @@ if (args.has("--write")) {
 
 /** The pages LCP and CLS are taken on: a landing page, an article and a docs page. */
 const BROWSER_PAGES = ["/", "/guides/content-sites/", "/docs/introduction/"] as const;
-/** Pages that ship JavaScript on purpose: the live landing page, the design session's page whose islands are the landing closure; /lab/before's two islands (a lab page now) and /lab/a's copies of them, /lab/c's seed switch and chart, the chart island and the MDX islands page. On the docs, guides, the article list and the cost article the header's search has the one script; the other articles, and the other static pages stay out of this list. */
+/** Pages that ship JavaScript on purpose: the live landing page, the design session's page whose islands are the landing closure; the chart island and the MDX islands page. On the docs, guides, the article list and the cost article the header's search has the one script; the other articles, and the other static pages stay out of this list. */
 const SCRIPTED = [
   /^\/docs\//,
   /^\/guides\//,
   /^\/articles\/$/,
   /^\/articles\/what-a-static-page-costs\/$/,
-  /^\/lab\/before\//,
-  /^\/lab\/a\//,
-  /^\/lab\/c\//,
   /^\/$/,
   /^\/lab\/palette\//,
   /^\/components\//,

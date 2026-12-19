@@ -9,7 +9,7 @@ tags: [agents, design]
 
 import { SiteTranscript, SiteWindow } from 'basalt-ui/static'
 import ProofShot from '../components/ProofShot.astro'
-import { LINT, lintRuns } from '../components/landing-b/data'
+import { LINT, lintRuns } from '../lib/lint-runs'
 import proof from '../data/proof.json'
 
 export const runs = lintRuns({
