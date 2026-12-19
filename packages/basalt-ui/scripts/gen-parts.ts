@@ -212,7 +212,13 @@ export function renderParts(
     const group = parts.filter((p) => SUBPATH_QUESTIONS[p.subpath] === heading)
     if (group.length === 0) continue
     lines.push(`## ${heading}`, '')
-    for (const p of group) lines.push(partLine(p, exportsOf))
+    // A module with a doc per component (`COMPONENT_DOCS` in gen-ui) is one line, under its own doc.
+    const listed = new Set<string>()
+    for (const p of group) {
+      if (p.subpath.startsWith('basalt-ui/ui/') && listed.has(p.subpath)) continue
+      listed.add(p.subpath)
+      lines.push(partLine(p, exportsOf))
+    }
     lines.push('')
   }
   return lines.join('\n')

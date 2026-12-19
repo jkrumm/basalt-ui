@@ -143,7 +143,7 @@ export type RevisionListProps = {
  *
  * @useWhen the reader browses the saved revisions of one document and restores one
  * @neverWhen the rows are a feed of events (use EventList) or the reader only jumps to documents (use RecentList)
- * @instead EventList, RowList
+ * @instead RecentList, EventList
  *
  * @example
  * <RevisionList label="Revisions" revisions={saved} selectedId={id} onSelect={setId} onRestore={restore} />
