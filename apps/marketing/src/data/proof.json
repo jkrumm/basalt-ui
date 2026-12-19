@@ -58,6 +58,7 @@
     "DividedItem",
     "DividedList",
     "Dock",
+    "DocumentTabs",
     "DocumentViewer",
     "Empty",
     "EmptyState",
