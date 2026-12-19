@@ -1,9 +1,9 @@
 ---
 name: release-notes
-description: Check the changie fragments of the next basalt-ui release and, for a major, write its lead. Use when preparing a release, when `make release` or `make release-dry` says the fragments are missing, or when a change under packages/basalt-ui needs its release-note sentence (`bunx changie new`).
+description: Check the changie fragments of the next basalt-ui release and write the lead of a minor or major. Use when preparing a release, when `make release` or `make release-dry` says the fragments are missing, or when a change under packages/basalt-ui needs its release-note sentence (`bunx changie new`).
 ---
 
-The notes of a release are the changie fragments in `packages/basalt-ui/.changes/unreleased`, one written with each change (`docs/release.md`). `scripts/release-plugin.ts` batches them into `.changes/<version>.md`, the one text of the GitHub Release, `packages/basalt-ui/CHANGELOG.md` and npm. No model runs in CI: you read the fragments back before the release, commit any fix through a PR and run the dry run. The commit list is not a source: a minor or a patch needs no reading of it.
+The notes of a release are the changie fragments in `packages/basalt-ui/.changes/unreleased`, one written with each change (`docs/release.md`). `scripts/release-plugin.ts` batches them into `.changes/<version>.md`, the one text of the GitHub Release, `packages/basalt-ui/CHANGELOG.md` and npm. No model runs in CI: you read the fragments back before the release, commit any fix through a PR and run the dry run. The commit list is not a source: it needs no reading.
 
 ## A fragment, when a change needs one
 
@@ -35,5 +35,5 @@ bun scripts/release-plugin.ts notes <next version>                       # what 
 2. Read the rendered notes once as the user. Fix a wording, merge two fragments about one change, delete a fragment about something that never shipped (edit the files; they are plain YAML).
 3. A `feat`, `fix`, `perf` or `revert` in that log whose effect an app can notice and that no fragment names gets its fragment now.
 4. Each `Breaking` line's `--from` equals the last tag's version.
-5. A **major** opens with a lead in `packages/basalt-ui/.changes/unreleased/lead.md`: a `# title` line (a few words a user would repeat), then one to three sentences on what the release makes possible. It celebrates what an app can now be built into, not the stack under it, then how to start and what an app on the old major does (`basalt-ui migrate`, MIGRATING.md, the `basalt-app` skill). A minor or patch has no lead and no title; a patch is refused while a lead is pending.
+5. A **minor** and a **major** open with a lead in `packages/basalt-ui/.changes/unreleased/lead.md`, and `make release-dry` refuses a minor without one. A minor's lead is one to three sentences on what the release means for the people who use an app, with no version number and no thanks; a title line is optional. A major adds a `# title` line (a few words a user would repeat) and says what the release makes possible: what an app can now be built into, not the stack under it, then how to start and what an app on the old major does (`basalt-ui migrate`, MIGRATING.md, the `basalt-app` skill). A patch has no lead and is refused while a lead is pending.
 6. Commit the fixes as `docs: release notes for <version>` (a package commit, its own, with `Changelog: none` only if it is a feat or fix), open the PR. After the merge `make release-dry` prints the notes and leaves every fragment in place.
