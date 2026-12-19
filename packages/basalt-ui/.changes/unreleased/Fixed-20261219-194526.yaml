@@ -1,0 +1,5 @@
+kind: Fixed
+body: SiteDataTable shows a shadow on the side a wide table runs past its box, with no script, so a table whose last column is cut at a phone width no longer looks whole.
+time: 2026-12-19T19:45:26.343043+01:00
+custom:
+    Issues: "8398"

@@ -100,6 +100,24 @@ layout('static table', () => {
     expect(look.claimHeight).toBeGreaterThan(60)
   })
 
+  test('the sideways cue is declared on a wide and a fitting table; only the wide one overflows at 390', async () => {
+    const page = await openDocument(document_, PHONE)
+    await page.settle()
+    const look = await page.raw.evaluate(() => {
+      const [fits, wide] = [...document.querySelectorAll<HTMLElement>('[data-slot="data-table"]')]
+      return {
+        fitsOverflows: fits!.scrollWidth > fits!.clientWidth,
+        wideOverflows: wide!.scrollWidth > wide!.clientWidth,
+        fitsAttachment: getComputedStyle(fits!).backgroundAttachment,
+        wideAttachment: getComputedStyle(wide!).backgroundAttachment,
+      }
+    })
+    expect(look.wideOverflows, 'the three sentence columns run past 390').toBe(true)
+    expect(look.fitsOverflows).toBe(false)
+    expect(look.wideAttachment).toBe('local, local, scroll, scroll')
+    expect(look.fitsAttachment).toBe('local, local, scroll, scroll')
+  })
+
   for (const viewport of [DESKTOP_1440, PHONE]) {
     test(`the caption covers no row at ${viewport.width}`, async () => {
       const page = await openDocument(document_, viewport)

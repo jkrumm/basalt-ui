@@ -54,6 +54,16 @@ type SiteDataRow = Readonly<Record<string, string | number | SiteCell>>
 
 const LINK = 'focus-ring rounded-sm underline underline-offset-2'
 
+// A sideways cue with no script. The covers are the canvas and stay at the content's edges (`local`), so a
+// shadow (`scroll`, at the box's edges) shows only while the table runs past that side of the box.
+const SCROLL_CUE = [
+  '[background-image:linear-gradient(var(--basalt-canvas),var(--basalt-canvas)),linear-gradient(var(--basalt-canvas),var(--basalt-canvas)),linear-gradient(to_right,color-mix(in_srgb,var(--basalt-ink)_18%,transparent),transparent),linear-gradient(to_left,color-mix(in_srgb,var(--basalt-ink)_18%,transparent),transparent)]',
+  '[background-position:left_center,right_center,left_center,right_center]',
+  '[background-size:2.5rem_100%,2.5rem_100%,0.75rem_100%,0.75rem_100%]',
+  '[background-repeat:no-repeat]',
+  '[background-attachment:local,local,scroll,scroll]',
+].join(' ')
+
 export type SiteDataTableProps = {
   /** The table's name; drawn as its caption. */
   label: string
@@ -141,7 +151,11 @@ export function SiteDataTable({
   return (
     <div
       data-slot="data-table"
-      className={cn('overflow-x-auto in-[.basalt-prose]:mt-(--basalt-rhythm-2)', className)}
+      className={cn(
+        'overflow-x-auto in-[.basalt-prose]:mt-(--basalt-rhythm-2)',
+        SCROLL_CUE,
+        className,
+      )}
     >
       <Table>
         <TableCaption>{label}</TableCaption>
