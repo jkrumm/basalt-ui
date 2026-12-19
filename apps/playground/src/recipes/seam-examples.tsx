@@ -22,7 +22,7 @@ export function PipelinePace() {
       // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       title="Pipeline pace"
       // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
-      subtitle="Seconds behind the best run, per stage"
+      subtitle="Seconds behind the best run"
       figure={{
         value: `${STAGES_TOTAL} s`,
         period: focus.readout('whole run', (s) => `${s.name}: ${s.behind} s`),

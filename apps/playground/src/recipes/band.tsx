@@ -69,7 +69,7 @@ export function FloorSpread(props: {
       // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       title="Floor price"
       // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
-      subtitle="lowest ask and top bid, 90 days"
+      subtitle="Ask and bid, 90 days"
       figure={{
         value: last === undefined ? null : f.number(last.floor, { digits: 3 }),
         unit: 'ETH',
