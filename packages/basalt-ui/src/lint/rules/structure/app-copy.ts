@@ -50,7 +50,10 @@ function textOf(node: Node | undefined): string | undefined {
   return stringOf(value)
 }
 
-const wordCount = (text: string): number => text.split(/\s+/).filter(Boolean).length
+/** Tokens with a letter, a digit or a template hole: a dash or a middle dot between words is no word. */
+const wordCount = (text: string): number =>
+  text.split(/\s+/).filter((token) => token.includes(TEMPLATE_HOLE) || /[\p{L}\p{N}]/u.test(token))
+    .length
 
 const quoted = (text: string): string => `"${text.length > 60 ? `${text.slice(0, 57)}...` : text}"`
 
