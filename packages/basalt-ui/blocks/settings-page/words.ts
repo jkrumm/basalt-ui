@@ -51,7 +51,7 @@ export const SETTINGS_PAGE_WORDS = {
       required: 'Enter the days of safety stock.',
     },
     packRound: {
-      label: 'Round up to the pack size',
+      label: 'Round to pack size',
       description: 'A suggested quantity becomes whole packs.',
     },
     receiving: {
