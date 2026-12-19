@@ -1,0 +1,5 @@
+{
+  "by": 45,
+  "consumer": "usePhone from ./page (Issue 8483), the phone read basalt-ui-draw needs to open a drawing read-only below 600 px; measured 48919 B against 48886 over the shell it is measured with",
+  "repo": "basalt-ui-draw"
+}
