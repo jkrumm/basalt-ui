@@ -1,0 +1,4 @@
+{
+  "extends": ["./.oxlintrc.json"],
+  "overrides": [{ "files": ["**/*"], "rules": { "basalt/app-copy": "off" } }]
+}
