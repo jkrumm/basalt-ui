@@ -1,0 +1,5 @@
+{
+  "by": 12,
+  "consumer": "bun-lib-ui (Issue 8458): Tree consumes its rename request through a ref, so neither oxlint nor `bun lint` needs a waiver in an ejected copy (ui/tree.tsx). Consumer: an app that ejects tree and lints it with `bun lint`, rollhook first.",
+  "repo": "rollhook"
+}
