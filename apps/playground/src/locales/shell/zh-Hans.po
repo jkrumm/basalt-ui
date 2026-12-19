@@ -2388,7 +2388,7 @@ msgid "Factory"
 msgstr "工厂"
 
 #: src/components/route-missing.tsx
-msgid "Go to the start page"
+msgid "Go to start page"
 msgstr "前往首页"
 
 #: src/routes/peek.$id.tsx

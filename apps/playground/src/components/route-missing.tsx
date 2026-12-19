@@ -20,7 +20,7 @@ const HOME = navTarget(linkOptions({ to: '/' }))
 export function RouteMissing({ data }: { data?: unknown }) {
   const { t } = useLingui()
   const { message, link }: NotFoundData = typeof data === 'object' && data !== null ? data : {}
-  const back = typeof link?.label === 'string' ? link : { to: HOME, label: t`Go to the start page` }
+  const back = typeof link?.label === 'string' ? link : { to: HOME, label: t`Go to start page` }
   return (
     <Page>
       <PageBar title={t`Not found`} />
