@@ -19,7 +19,7 @@ the flags recorded in `.basalt/manifest.json`, so this region names no value. Si
 - **checked:** the date each field above was last checked against its source.
 - **References:** shelf ids, rows of `docs/design/shelf.md`, that a person picked for this look.
 
-A person's verdicts on this product's look and words are in `docs/design/verdicts.md`: one row per point with where it is, his words, what is true now, its status, the change and a crop. No agent writes a rule from one note.
+A person's verdicts on this product's look and words are in `docs/design/verdicts.md` beside this file, which the first sitting creates: one row per point with where it is, his words, what is true now, its status, the change and a crop. No agent writes a rule from one note.
 
 ## Direction
 
