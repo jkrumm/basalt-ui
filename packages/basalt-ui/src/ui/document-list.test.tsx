@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
+import { inAppHref } from '../core/href'
 import { RecentList, RevisionList } from './document-list'
 import type { Revision } from './document-list'
 
@@ -30,7 +31,7 @@ describe('RecentList', () => {
       <RecentList
         label="Recently opened"
         items={[
-          { id: 'a', label: 'Linked', href: '/docs/a', sub: 'notes' },
+          { id: 'a', label: 'Linked', href: inAppHref('/docs/a'), sub: 'notes' },
           { id: 'b', label: 'Plain', at: NOW },
         ]}
         onOpen={(id) => opened.push(id)}

@@ -323,9 +323,9 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
     onMove: () => undefined,
     children: (item: { id: string }) => item.id,
   },
-  'document-list': {
+  'recent-list': { label: 'x', items: [{ id: 'a', label: 'x' }] },
+  'revision-list': {
     label: 'x',
-    items: [{ id: 'a', label: 'x' }],
     revisions: [],
     selectedId: null,
     onSelect: () => undefined,
