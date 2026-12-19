@@ -426,7 +426,7 @@
   "pictures": [
     {
       "id": "dashboard",
-      "watch": "b713afa5a363",
+      "watch": "a354ca324b67",
       "route": "/kit/dashboard",
       "alt": "Dashboard with a price chart colored by a score and a table of cycle returns",
       "accent": "blue",
@@ -507,7 +507,7 @@
     },
     {
       "id": "overview",
-      "watch": "de688dfe253b",
+      "watch": "02cab02e3bed",
       "route": "/",
       "alt": "Company overview with key figures, a bar chart and lists",
       "accent": "blue",
@@ -546,7 +546,7 @@
           "file": "overview-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 101956
+          "bytes": 101954
         },
         {
           "viewport": "phone",
@@ -588,7 +588,7 @@
     },
     {
       "id": "overview-violet",
-      "watch": "767f8f879266",
+      "watch": "aae56d3ee89c",
       "route": "/",
       "alt": "The same overview with a violet accent",
       "accent": "violet",
@@ -669,7 +669,7 @@
     },
     {
       "id": "overview-orange",
-      "watch": "767f8f879266",
+      "watch": "aae56d3ee89c",
       "route": "/",
       "alt": "The same overview with an orange accent",
       "accent": "orange",
@@ -708,7 +708,7 @@
           "file": "overview-orange-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 101988
+          "bytes": 101986
         },
         {
           "viewport": "phone",
@@ -750,7 +750,7 @@
     },
     {
       "id": "table",
-      "watch": "6bd886b9226e",
+      "watch": "3415dcc7153d",
       "route": "/ref/parts",
       "alt": "Parts table with saved views, filters and summary figures",
       "accent": "blue",
@@ -771,7 +771,7 @@
           "file": "table-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 136592
+          "bytes": 136608
         },
         {
           "viewport": "desktop",
@@ -831,7 +831,7 @@
     },
     {
       "id": "board",
-      "watch": "6bd886b9226e",
+      "watch": "3415dcc7153d",
       "route": "/ref/parts",
       "alt": "The same parts as a board, one column per replenishment state",
       "accent": "blue",
@@ -852,7 +852,7 @@
           "file": "board-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 123716
+          "bytes": 123720
         },
         {
           "viewport": "desktop",
@@ -912,7 +912,7 @@
     },
     {
       "id": "charts",
-      "watch": "3ed49c843dc4",
+      "watch": "9c66e1d2b490",
       "route": "/charts",
       "alt": "Charts page with a price history and training load",
       "accent": "blue",
@@ -993,7 +993,7 @@
     },
     {
       "id": "chat",
-      "watch": "59c28760bccf",
+      "watch": "2c36e66e06f3",
       "route": "/ref/assistant",
       "alt": "AI chat that answers with a table and asks for approval",
       "accent": "blue",
@@ -1074,7 +1074,7 @@
     },
     {
       "id": "phone-list",
-      "watch": "eac90443c118",
+      "watch": "7a25aca77a8b",
       "route": "/ref/mail",
       "alt": "Mail list, with the open conversation beside it on a wide screen",
       "accent": "blue",
@@ -1155,7 +1155,7 @@
     },
     {
       "id": "form",
-      "watch": "d9924bba74e2",
+      "watch": "b03b17ee89d3",
       "route": "/kit/forms/whole",
       "alt": "A dialog form that creates a record, over the list it adds to",
       "accent": "blue",
@@ -1176,7 +1176,7 @@
           "file": "form-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 56024
+          "bytes": 56028
         },
         {
           "viewport": "desktop",
@@ -1236,7 +1236,7 @@
     },
     {
       "id": "forms",
-      "watch": "57caaf09bfe9",
+      "watch": "a26e8260be5f",
       "route": "/ref/settings",
       "alt": "Settings form with choice cards, a stepper and a select",
       "accent": "blue",
@@ -1248,7 +1248,7 @@
           "file": "forms-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 90296
+          "bytes": 89610
         },
         {
           "viewport": "desktop",
@@ -1257,7 +1257,7 @@
           "file": "forms-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 80062
+          "bytes": 79500
         },
         {
           "viewport": "desktop",
@@ -1266,7 +1266,7 @@
           "file": "forms-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 89235
+          "bytes": 88621
         },
         {
           "viewport": "desktop",
@@ -1275,7 +1275,7 @@
           "file": "forms-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 80872
+          "bytes": 80470
         },
         {
           "viewport": "phone",
@@ -1284,7 +1284,7 @@
           "file": "forms-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 43040
+          "bytes": 42451
         },
         {
           "viewport": "phone",
@@ -1293,7 +1293,7 @@
           "file": "forms-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 42532
+          "bytes": 42108
         },
         {
           "viewport": "phone",
@@ -1302,7 +1302,7 @@
           "file": "forms-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 41506
+          "bytes": 40975
         },
         {
           "viewport": "phone",
@@ -1311,13 +1311,13 @@
           "file": "forms-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 42278
+          "bytes": 41858
         }
       ]
     },
     {
       "id": "fpp-room",
-      "source": "b495e191",
+      "source": "45825c20",
       "route": "/test/ui/index.html?state=round--revealed",
       "alt": "The Free Planning Poker room after the reveal: every vote, the result and the spread",
       "accent": "blue",
@@ -1356,7 +1356,7 @@
           "file": "fpp-room-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 52754
+          "bytes": 52752
         },
         {
           "viewport": "phone",
@@ -1398,7 +1398,7 @@
     },
     {
       "id": "console",
-      "source": "0c2d8816c",
+      "source": "b94ca4535",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -1479,7 +1479,7 @@
     },
     {
       "id": "obsidian",
-      "source": "be479a3",
+      "source": "4f81d36",
       "route": "/Garden/Planting%20plan",
       "alt": "The basalt-ui-obsidian reader with its file tree beside an open note",
       "accent": "blue",
@@ -1491,7 +1491,7 @@
           "file": "obsidian-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 93544
+          "bytes": 97662
         },
         {
           "viewport": "desktop",
@@ -1500,7 +1500,7 @@
           "file": "obsidian-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 79702
+          "bytes": 80266
         },
         {
           "viewport": "desktop",
@@ -1509,7 +1509,7 @@
           "file": "obsidian-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 93544
+          "bytes": 95120
         },
         {
           "viewport": "desktop",
@@ -1518,7 +1518,7 @@
           "file": "obsidian-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 79702
+          "bytes": 79666
         },
         {
           "viewport": "phone",
@@ -1527,7 +1527,7 @@
           "file": "obsidian-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 51419
+          "bytes": 46749
         },
         {
           "viewport": "phone",
@@ -1536,7 +1536,7 @@
           "file": "obsidian-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 43098
+          "bytes": 39470
         },
         {
           "viewport": "phone",
@@ -1545,7 +1545,7 @@
           "file": "obsidian-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 51419
+          "bytes": 44882
         },
         {
           "viewport": "phone",
@@ -1554,7 +1554,7 @@
           "file": "obsidian-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 43098
+          "bytes": 39090
         }
       ]
     }
