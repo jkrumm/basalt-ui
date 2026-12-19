@@ -1,3 +1,3 @@
 kind: Breaking
-body: 'The generated lint preset extends `basalt-config` by its package path: add `basalt-config` to the folder that holds `.oxlintrc.basalt.json`, then run `basalt-ui sync`; `basalt-ui migrate --from 3.35.0 --profile app` prints the rows.'
+body: 'The generated lint preset extends `basalt-config` by its package path: add `basalt-config` to the folder that holds `.oxlintrc.basalt.json`, then run `basalt-ui sync`; `basalt-ui migrate --from 3.36.0 --profile app` prints the rows.'
 time: 2026-12-19T21:01:14.364212+01:00
