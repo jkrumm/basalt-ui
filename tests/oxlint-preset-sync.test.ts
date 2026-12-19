@@ -10,7 +10,7 @@ import {
   projectBanList,
   projectPlaygroundOverrides,
 } from '../packages/basalt-ui/scripts/gen-oxlint'
-import { REACT_RULES } from '../packages/basalt-ui/src/lint/preset'
+import { OFF_REACT_RULES, REACT_RULES } from '../packages/basalt-ui/src/lint/preset'
 
 const root = join(import.meta.dir, '..')
 const OXLINT_BIN = join(root, 'node_modules', '.bin', 'oxlint')
@@ -177,7 +177,7 @@ describe('React-compiler rules stay on', () => {
           ?.rules ?? {}
       for (const rule of REACT_RULES) {
         expect(generated.rules?.[rule]).toBe('off')
-        expect(preset[rule]).toEqual(['error'])
+        expect(preset[rule]).toEqual([OFF_REACT_RULES.includes(rule) ? 'off' : 'error'])
         expect(own.rules?.[rule]).toBeUndefined()
       }
     },
