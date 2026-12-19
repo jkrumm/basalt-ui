@@ -238,6 +238,89 @@ describe('DocumentTabs', () => {
     expect(menuItem('plan', 'Close others')).toBeUndefined()
   })
 
+  test('a tab marked removed is struck, muted and read as removed, and keeps its actions', async () => {
+    const restored: string[] = []
+    const gone: DocumentTab[] = [
+      { id: 'a', label: 'Alpha' },
+      {
+        id: 'b',
+        label: 'Beta',
+        removed: true,
+        actions: [{ id: 'restore', label: 'Restore', run: () => void restored.push('b') }],
+      },
+    ]
+    render(
+      <DocumentTabs
+        label="Open files"
+        tabs={gone}
+        activeId="a"
+        onSelect={() => {}}
+        onClose={() => {}}
+        onMove={() => {}}
+        onPin={() => {}}
+      />,
+    )
+    expect(tabOf('Alpha').hasAttribute('data-removed')).toBe(false)
+    const beta = screen.getByRole('tab', { name: /^Beta/ })
+    expect(beta.getAttribute('data-removed')).toBe('')
+    expect(beta.textContent).toBe('Beta, Removed')
+    expect(beta.querySelector('.line-through')?.textContent).toBe('Beta')
+    expect(beta.querySelector('.sr-only')?.textContent).toBe(', Removed')
+    // The host's items head the menu, before Pin.
+    fireEvent.keyDown(beta, { key: 'F10', shiftKey: true })
+    await waitFor(() => expect(menuItem('b', 'Restore')).toBeDefined())
+    const labels = [...boxOf('b').querySelectorAll('[data-slot="target-menu"] button')].map(
+      (item) => item.textContent,
+    )
+    expect(labels.slice(0, 2)).toEqual(['Restore', 'Pin'])
+    fireEvent.click(menuItem('b', 'Restore')!)
+    expect(restored).toEqual(['b'])
+  })
+
+  test('menuActions list in the trailing menu under the tabs and run', async () => {
+    const reopened: string[] = []
+    render(
+      <DocumentTabs
+        label="Open files"
+        tabs={TABS.slice(2)}
+        activeId="plan"
+        onSelect={() => {}}
+        onClose={() => {}}
+        onMove={() => {}}
+        onPin={() => {}}
+        menuActions={[
+          { id: 'reopen', label: 'Reopen closed tab', run: () => void reopened.push('x') },
+          { id: 'off', label: 'Off', run: () => {}, enabled: () => false },
+        ]}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    const reopen = await screen.findByRole('menuitem', { name: 'Reopen closed tab' })
+    expect(screen.getAllByRole('menuitemradio')).toHaveLength(3)
+    expect(screen.getByRole('separator')).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'Off' }).hasAttribute('data-disabled')).toBe(true)
+    fireEvent.click(reopen)
+    expect(reopened).toEqual(['x'])
+  })
+
+  test('with no tabs the trailing menu holds the menuActions alone', async () => {
+    render(
+      <DocumentTabs
+        label="Open files"
+        tabs={[]}
+        activeId=""
+        onSelect={() => {}}
+        onClose={() => {}}
+        onMove={() => {}}
+        onPin={() => {}}
+        menuActions={[{ id: 'reopen', label: 'Reopen closed tab', run: () => {} }]}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    await screen.findByRole('menuitem', { name: 'Reopen closed tab' })
+    expect(screen.queryByRole('separator')).toBeNull()
+  })
+
   test('a compact screen shows the close button on the active tab only', () => {
     widthAt(false)
     render(<Harness />)

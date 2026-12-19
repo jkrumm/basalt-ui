@@ -15,7 +15,9 @@ Delete on the focused tab, a middle click), pins (its context menu: right click,
 Shift+F10) and reorders (drag it, or hold Alt and press the left or right arrow on the focused
 tab; the move is announced and focus stays on the tab). A pinned tab keeps to the leading end,
 draws a pin in place of the close button and cannot be closed or moved past the unpinned ones.
-The strip scrolls sideways and a trailing button lists every tab, the shown one checked. Below
+The strip scrolls sideways and a trailing button lists every tab, the shown one checked, then the
+host's `menuActions`. A tab the host marks `removed` is struck and read as removed, and its own
+`actions` (Restore) head its context menu. Below
 840 px only the shown tab has a close button, every target is 44 px, and drag is off (it would
 fight the sideways scroll) while Alt+arrow and the context menu stay. The strip holds no state
 and no order: it draws `tabs` as given and the host answers each callback.
@@ -25,7 +27,7 @@ and no order: it draws `tabs` as given and the host answers each callback.
 ### `DocumentTabs`
 
 ```ts
-DocumentTabs({ label, tabs, activeId, onSelect, onClose, onMove, onPin, onCloseOthers, className, }: DocumentTabsProps): ReactElement
+DocumentTabs({ label, tabs, activeId, onSelect, onClose, onMove, onPin, onCloseOthers, menuActions, className, }: DocumentTabsProps): ReactElement
   label: string  // The tab list's accessible name
   tabs: readonly DocumentTab[]  // The open documents in order, pinned ones first
   activeId: string  // The id of the shown document, or one no tab has when none is shown
@@ -34,6 +36,7 @@ DocumentTabs({ label, tabs, activeId, onSelect, onClose, onMove, onPin, onCloseO
   onMove: (move: SortableMove) => void  // Called once per finished move with the tab's final index, clamped to its own side of the pinned boundary
   onPin: (id: string, pinned: boolean) => void
   onCloseOthers?: (id: string) => void  // Offers Close others on a tab's menu; the host closes every unpinned tab but `id`
+  menuActions?: readonly Action[]  // The host's items in the trailing list menu, under the tabs behind a rule ("Reopen closed tab"): an action whose `enabled` says no is disabled
   className?: string  // Layout only
 ```
 

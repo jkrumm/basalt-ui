@@ -457,6 +457,7 @@ export const de: BasaltMessages = {
   'menu.pin': 'Anheften',
   'menu.unpin': 'Lösen',
   'menu.closeOthers': 'Andere schließen',
+  'menu.removed': 'Entfernt',
 
   // mark
   'mark.chartRole': 'Diagramm',

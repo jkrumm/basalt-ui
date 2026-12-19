@@ -456,6 +456,7 @@ export const es: BasaltMessages = {
   'menu.pin': 'Fijar',
   'menu.unpin': 'Desfijar',
   'menu.closeOthers': 'Cerrar las demás',
+  'menu.removed': 'Eliminado',
 
   // mark
   'mark.chartRole': 'gráfico',

@@ -472,6 +472,7 @@ export const fr: BasaltMessages = {
   'menu.pin': 'Épingler',
   'menu.unpin': 'Désépingler',
   'menu.closeOthers': 'Fermer les autres',
+  'menu.removed': 'Supprimé',
 
   // mark
   'mark.chartRole': 'graphique',
