@@ -27,10 +27,18 @@ const HANDLE =
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
 export const sortableListParts = ['sortable-list'] as const
 
-/** The edge of `element` the pointer at `clientY` is over: its upper half is `before`. */
-function edgeOf(element: Element, clientY: number): DragEdge {
-  const { top, height } = element.getBoundingClientRect()
-  return clientY < top + height / 2 ? 'before' : 'after'
+/**
+ * The edge of `element` the pointer is over: its upper half is `before`, or its left half when the
+ * target's data names `axis: 'x'` (a strip of tabs).
+ */
+function edgeOf(
+  element: Element,
+  input: { clientX: number; clientY: number },
+  data: DragData,
+): DragEdge {
+  const { top, height, left, width } = element.getBoundingClientRect()
+  if (data['axis'] === 'x') return input.clientX < left + width / 2 ? 'before' : 'after'
+  return input.clientY < top + height / 2 ? 'before' : 'after'
 }
 
 /** A target takes a source of its own `scope` only, so two boards on one page never cross. */
@@ -154,8 +162,8 @@ export const drag: DragLike = {
         element,
         getData: () => ({ ...data }),
         canDrop: ({ source }) => sameScope(source.data as DragData, data),
-        onDragEnter: ({ location }) => report(edgeOf(element, location.current.input.clientY)),
-        onDrag: ({ location }) => report(edgeOf(element, location.current.input.clientY)),
+        onDragEnter: ({ location }) => report(edgeOf(element, location.current.input, data)),
+        onDrag: ({ location }) => report(edgeOf(element, location.current.input, data)),
         onDragLeave: () => report(null),
         onDrop: () => report(null),
       }),
@@ -169,7 +177,9 @@ export const drag: DragLike = {
           const record = location.current.dropTargets[0]
           const target = record === undefined ? null : (record.data as DragData)
           const edge =
-            record === undefined ? null : edgeOf(record.element, location.current.input.clientY)
+            record === undefined
+              ? null
+              : edgeOf(record.element, location.current.input, record.data as DragData)
           onDrop({ source: source.data as DragData, target, edge })
         },
       }),

@@ -323,6 +323,15 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
     onMove: () => undefined,
     children: (item: { id: string }) => item.id,
   },
+  'document-tabs': {
+    label: 'x',
+    tabs: [],
+    activeId: '',
+    onSelect: () => undefined,
+    onClose: () => undefined,
+    onMove: () => undefined,
+    onPin: () => undefined,
+  },
 }
 
 const componentEntries = (exports: Record<string, unknown>): [string, PartComponent][] =>

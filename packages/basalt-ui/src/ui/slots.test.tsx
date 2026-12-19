@@ -115,6 +115,15 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
     onMove: () => undefined,
     children: (item: { id: string }) => item.id,
   },
+  'document-tabs': {
+    label: 'x',
+    tabs: [],
+    activeId: '',
+    onSelect: () => undefined,
+    onClose: () => undefined,
+    onMove: () => undefined,
+    onPin: () => undefined,
+  },
 }
 
 /** With children `x`; a part on a void element (`<input>`) refuses children, so it renders bare. */
@@ -141,6 +150,7 @@ const COMPOSED: Record<string, readonly string[]> = {
   tree: ['button'],
   'remote-pad': ['button'],
   lightbox: ['dialog-title', 'dialog-close', 'button'],
+  'document-tabs': ['tabs', 'tabs-list', 'tabs-trigger', 'button', 'menu-trigger'],
   'checkbox-matrix': [
     'table',
     'table-header',
