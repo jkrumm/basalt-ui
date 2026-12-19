@@ -27,7 +27,7 @@ as prose: in every word gate and item, count out the words that sit inside a liv
 
 ## The human bench
 
-Medians of ten human landing pages shot the same way (docs/landing/bench.json, shot 15 December 2026): `maxWindow.words` 210, `words.page`
+Medians of ten human landing pages shot the same way (docs/archive/landing/bench.json, shot 15 December 2026): `maxWindow.words` 210, `words.page`
 633.5, `picture.ratio` 0, `film.timeFramesDistinct` 6, `scrollFramesMoved` 3.5.
 
 ## Gates
