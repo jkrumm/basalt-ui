@@ -130,14 +130,14 @@ export type RevisionListProps = {
   /** The id of the revision the host previews, or `null` when none is. */
   selectedId: string | null
   onSelect(id: string): void
-  /** The reader restores the selected revision. */
-  onRestore(id: string): void
+  /** The reader restores the selected revision. Without it no Restore button is drawn. */
+  onRestore?(id: string): void
   /** Layout only. */
   className?: string | undefined
 }
 
 /**
- * A bare list of the saved revisions of one document, with one Restore button for the selected one.
+ * A bare list of the saved revisions of one document, with one Restore button for the selected one when the host restores.
  * A row shows the date, the relative time, the author, a summary and a tag; the arrow keys move
  * the selection. It draws no preview: the host shows the selected revision beside it.
  *
@@ -208,13 +208,15 @@ export function RevisionList({
           </li>
         ))}
       </ul>
-      <Button
-        variant="secondary"
-        disabled={selected === undefined || selected.current === true}
-        onClick={() => selected !== undefined && onRestore(selected.id)}
-      >
-        {t('page.restore')}
-      </Button>
+      {onRestore !== undefined && (
+        <Button
+          variant="secondary"
+          disabled={selected === undefined || selected.current === true}
+          onClick={() => selected !== undefined && onRestore(selected.id)}
+        >
+          {t('page.restore')}
+        </Button>
+      )}
     </div>
   )
 }

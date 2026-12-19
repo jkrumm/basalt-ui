@@ -10,7 +10,7 @@ slots: [revision-list]
 
 # RevisionList
 
-A bare list of the saved revisions of one document, with one Restore button for the selected one.
+A bare list of the saved revisions of one document, with one Restore button for the selected one when the host restores.
 A row shows the date, the relative time, the author, a summary and a tag; the arrow keys move
 the selection. It draws no preview: the host shows the selected revision beside it.
 
@@ -22,7 +22,7 @@ RevisionList({ label, revisions, selectedId, onSelect, onRestore, className, }: 
   revisions: readonly Revision[]  // The saved revisions, newest first as the host gives them
   selectedId: string | null  // The id of the revision the host previews, or `null` when none is
   onSelect: (id: string) => void
-  onRestore: (id: string) => void  // The reader restores the selected revision
+  onRestore?: (id: string) => void  // The reader restores the selected revision
   className?: string  // Layout only
 ```
 

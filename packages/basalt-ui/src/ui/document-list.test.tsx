@@ -109,6 +109,21 @@ describe('RevisionList', () => {
     expect(restored).toEqual(['r2'])
   })
 
+  test('without onRestore no Restore button is drawn and the rows still select', () => {
+    render(
+      <RevisionList
+        label="Revisions"
+        revisions={REVISIONS}
+        selectedId={null}
+        onSelect={() => undefined}
+      />,
+    )
+    expect(screen.queryByRole('button', { name: 'Restore' })).toBeNull()
+    expect(
+      screen.getByRole('list', { name: 'Revisions' }).querySelectorAll('li button'),
+    ).toHaveLength(3)
+  })
+
   test('Restore is disabled on the current revision', () => {
     const restored: string[] = []
     render(<Harness restored={restored} />)

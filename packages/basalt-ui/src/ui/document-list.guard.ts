@@ -16,7 +16,7 @@ type CalledRevisionList = {
   revisions: readonly { id: string; at: Date | number }[]
   selectedId: string | null
   onSelect: (id: string) => void
-  onRestore: (id: string) => void
+  onRestore?: (id: string) => void
 }
 
 export const requiresRecentList = (c: CalledRecentList): Pick<RecentListProps, 'label' | 'items'> =>

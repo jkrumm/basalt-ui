@@ -1,0 +1,5 @@
+kind: Changed
+body: RevisionList takes an optional onRestore. Without it no Restore button is drawn, so a read-only host no longer gets a dead button.
+time: 2026-12-19T22:17:38.110956+01:00
+custom:
+    Issues: "8521"
