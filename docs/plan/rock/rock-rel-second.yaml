@@ -12,7 +12,7 @@ after:
   - fold-part-figure
   - fold-part-table
   - fold-part-island-b
-  - fold-lay-route
+  - brain:loop-cut-restraint
 template: library-release@b33d89c
 facts:
   why: |-
