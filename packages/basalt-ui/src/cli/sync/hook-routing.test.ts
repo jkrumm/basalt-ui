@@ -27,6 +27,7 @@ const OFF = 'the basalt guard is off. Install the dependencies'
 function install(
   roots: Record<string, string> = { src: 'app', site: 'site' },
   harnesses?: string[],
+  marketing?: string[],
 ): string {
   const root = mkdtempSync(join(tmpdir(), 'basalt-route-'))
   dirs.push(root)
@@ -35,13 +36,21 @@ function install(
     writeFileSync(join(root, path), text)
   }
   put('.basalt/hook.mjs', readFileSync(join(packageRoot(), 'agent/templates/hook.mjs.tpl'), 'utf8'))
-  put('.basalt/manifest.json', JSON.stringify(harnesses ? { roots, harnesses } : { roots }))
+  put(
+    '.basalt/manifest.json',
+    JSON.stringify({
+      roots,
+      ...(harnesses ? { harnesses } : {}),
+      ...(marketing ? { marketing } : {}),
+    }),
+  )
   // The stub reads stdin as the bin does: one that exits first fails the shim's write with EPIPE.
   put('node_modules/.bin/basalt-ui', '#!/bin/sh\ncat >/dev/null\n')
   chmodSync(join(root, 'node_modules/.bin/basalt-ui'), 0o755)
   put('src/page.tsx', 'export const page = 1\n')
   put('src/chart.tsx', CHART)
   put('site/index.astro', '<h1 />\n')
+  put('site/landing/index.astro', '<h1 />\n')
   put('scripts/tool.tsx', 'export {}\n')
   return root
 }
@@ -159,6 +168,40 @@ for (const [name, open] of Object.entries(HARNESS)) {
       const note = await (await open(install({ site: 'site' })))('site/index.astro')
       expect(note).toContain('Load the basalt-site skill')
       expect(note).not.toContain('basalt-design')
+    })
+
+    it('names the landing skill on a listed marketing path and on no other site page', async () => {
+      const root = install({ site: 'site' }, undefined, ['site/landing'])
+      const landing = await (await open(root))('site/landing/index.astro')
+      expect(landing).toContain('Load the basalt-landing skill')
+      expect(landing).toContain("then the owner's verdicts")
+      expect(landing).toContain('DESIGN.md, then')
+      const other = await (await open(root))('site/index.astro', 's2')
+      expect(other).toContain('Load the basalt-site skill')
+      expect(other).not.toContain('basalt-landing')
+    })
+
+    it('names the landing skill once, after a content page already took the route note', async () => {
+      const edit = await open(install({ site: 'site' }, undefined, ['site/landing']))
+      expect(await edit('site/index.astro')).toContain('Load the basalt-site skill')
+      const landing = await edit('site/landing/index.astro')
+      expect(count(landing, 'Load the basalt-landing skill')).toBe(1)
+      expect(landing).not.toContain('Load the basalt-site skill')
+      expect(await edit('site/landing/index.astro')).toBe('')
+    })
+
+    it('names the landing skill on a mixed install for the marketing page alone', async () => {
+      const edit = await open(install({ src: 'app', site: 'site' }, undefined, ['site/landing']))
+      const app = await edit('src/page.tsx')
+      expect(app).toContain('basalt-design skill')
+      expect(app).not.toContain('basalt-landing')
+      expect(await edit('site/landing/index.astro')).toContain('Load the basalt-landing skill')
+    })
+
+    it('names no landing skill for a marketing entry under an app root', async () => {
+      const note = await (await open(install({ src: 'app' }, undefined, ['src'])))('src/page.tsx')
+      expect(note).toContain('basalt-design skill')
+      expect(note).not.toContain('basalt-landing')
     })
 
     it('allows the edit with no install and says once that the guard is off', async () => {

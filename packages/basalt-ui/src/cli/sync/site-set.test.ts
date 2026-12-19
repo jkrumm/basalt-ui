@@ -117,6 +117,16 @@ describe('the agent set per profile', () => {
     expect(mixed).not.toContain('basalt-site-reviewer')
   })
 
+  it('the site block alone names the order on a marketing path', () => {
+    const block = renderBlock(PKG, manifest({ '.': 'site' }), '3.0.0') ?? ''
+    expect(block).toContain("the owner's verdicts")
+    expect(block).toContain('marketing')
+    const mixed = renderBlock(PKG, manifest({ site: 'site', src: 'app' }), '3.0.0') ?? ''
+    const app = renderBlock(PKG, manifest({ src: 'app' }), '3.0.0') ?? ''
+    expect(mixed).not.toContain('marketing')
+    expect(app).not.toContain('marketing')
+  })
+
   it('a site install places the content rubric the reviewer reads, and no file names the app rubric', () => {
     const reviewer = site.find((u) => u.path.endsWith('basalt-site-reviewer.md'))
     expect(reviewer?.content).toContain('agent/reviewer/rubric-site.md')

@@ -14,7 +14,7 @@ Procedure only. The law is the `basalt-site` and `basalt-tokens` rules; parts an
 
 ## Pick the page type
 
-- **Landing, product or campaign page**: the `basalt-landing` skill, which takes it from the brief to the reviewed render and names the part for each section.
+- **Landing, product or campaign page**: the `basalt-landing` skill, which takes it from the brief to the reviewed render and names the part for each section. Its paths go under `marketing` in .basalt/manifest.json: the edit hook then names that skill there.
 - **Guide**: an MDX file in a `guides` collection and one `[...slug].astro`: `SiteArticle`, `SiteNav` as its `nav`, `siteMdxComponents(labels)`, `SitePager` from the collection order.
 - **Article, blog post**: a `posts` collection in `SiteArticle`; the list is `SitePostList`; before writing one, read `references/article.md`. **Changelog**: `SiteChangelog` over release rows.
 - **Docs**: `SiteArticle` over a `docs` collection with `siteDocsNav`: `references/docs.md`.
@@ -31,6 +31,7 @@ Keep every label in `src/lib/site.ts` and pass it as props. Pass a node to a par
    - `required`: it is dead without JavaScript.
 2. A `required` part, or any part with state, goes in an island: the smallest React component holding the state, in `src/islands/<Name>.tsx`, placed as `<Name client:visible />` (the ladder is in the rule).
 3. A build that stops with `basalt-ui: N part(s) that need JavaScript render outside an island` lists each part and its page: move the part into an island as above. Never remove the check.
+4. A class from the page's own stylesheet inside an island fails `shadcn/no-unknown-classes`, which reads no page CSS. List its prefix under `classPrefixes` in .basalt/manifest.json (`hand-` lets `hand-beam` through) and run `basalt-ui sync`, or write Tailwind utilities. A directory that draws its own surface, with raw grid tracks or hand-placed marks, goes under `bespoke` (it also lifts primitive-bypass); never a waiver per line.
 
 ## The head
 

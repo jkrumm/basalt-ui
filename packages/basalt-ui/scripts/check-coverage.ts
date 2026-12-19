@@ -56,7 +56,7 @@ export const SITE_LAYER_FILES: readonly string[] = [
   LANDING_SKILL,
   'agent/templates/AGENTS-block.site.md.tpl',
 ]
-export const SITE_LAYER_TOTAL_BUDGET = 188 // the landing skill's two Never lines (rock-lay-rules-b); the no-eyebrow bullet (Issue 7215); the site-copy bullet (Issue 7179); the gradient-text bullet (Issue 4794); tokens 45, site rule 37, skill 43, block 15; + the basalt-landing skill, 46 lines (land-skill-landing)
+export const SITE_LAYER_TOTAL_BUDGET = 189 // the site skill's classPrefixes and bespoke step (fold-lay-route); the landing skill's two Never lines (rock-lay-rules-b); the no-eyebrow bullet (Issue 7215); the site-copy bullet (Issue 7179); the gradient-text bullet (Issue 4794); tokens 45, site rule 37, skill 43, block 15; + the basalt-landing skill, 46 lines (land-skill-landing)
 
 // ──────────────────────────────────────────────────────────────────────────────
 // check-coverage — 7-assertion coverage gate
@@ -80,7 +80,7 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/templates/AGENTS-block.md.tpl': 17, // about 1.5 kB rendered; imports nothing; names every skill and, through {{RULES_AT}}, where the rules are; + the feedback and icons paragraph (Issue 4549)
   'agent/templates/AGENTS-block.tokens.md.tpl': 11, // the tokens-profile variant
   'agent/rules/basalt-site.md': 37, // + no-eyebrow (Issue 7215); + site-copy (Issue 7179); + format-home (Issue 3946)
-  'agent/skills/basalt-site/SKILL.md': 43,
+  'agent/skills/basalt-site/SKILL.md': 44, // + the island class step (fold-lay-route)
   'agent/skills/basalt-landing/SKILL.md': 48, // the five phases of a page that sells (land-skill-landing); + the two Never lines on the owner's pass and the lab rules (rock-lay-rules-b)
   'agent/templates/AGENTS-block.site.md.tpl': 15, // the site-profile variant: names the site set only, rules through {{RULES_AT}}
   // Outside the layer total: a subagent loads only when invoked, not into every session.
@@ -99,9 +99,9 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-design/SKILL.md': 7_994, // + a signed-in app's own shot command and the round's verdict line (Issue 6504); + the data lines, the ladder, which surface and the plan the reviewer reads (reach-guidance); + the command-feedback row (Issue 4549); + the growth line (Issue 4981)
   'agent/skills/basalt-charts/SKILL.md': 7_987, // + Waterfall, RangeNavigator and the advanced pointer (Issue 3300); under the 8,000 bar
   'agent/templates/AGENTS-block.md.tpl': 1_069, // the rule list, skill descriptions and reviewer purpose are the shipped files' own; + the feedback and icons paragraph (Issue 4549); + the waiver pointer to the basalt-ui rule (Issue 4947)
-  'agent/skills/basalt-site/SKILL.md': 4_104, // + the article reference pointer
+  'agent/skills/basalt-site/SKILL.md': 4_635, // + the article reference pointer; + the landing marketing paths and the island class step (fold-lay-route)
   'agent/skills/basalt-landing/SKILL.md': 5_018, // the five phases and their artifacts, under the 6 kB the row set (land-skill-landing); + seeded data, the live picture, the floor and the owner's pass (rock-lay-rules-b)
-  'agent/templates/AGENTS-block.site.md.tpl': 876, // + the waiver condition, self-contained: a site install holds no basalt-ui rule (Issue 4947); + the basalt-landing skill in Precedence and Installed (land-skill-landing)
+  'agent/templates/AGENTS-block.site.md.tpl': 1_066, // + the order on a marketing path (fold-lay-route); + the waiver condition, self-contained: a site install holds no basalt-ui rule (Issue 4947); + the basalt-landing skill in Precedence and Installed (land-skill-landing)
   'agent/reviewer/rubric-site.md': 8_979, // the content rubric: a site's article, section and block (rc-t3-shot); + a part's own labels are no prose (Issue 6391); + which routes the landing rubric takes (Issue 6848); + the one-frame code block, the filler shapes and the landing-only round (rock-lay-rules)
   'agent/reviewer/rubric-landing.md': 12_138, // a landing route: gates, points per axis, output and last.json (Issue 6848); + the word, motion, figure and bench gates, the film input and the bench medians; + the 150-word window gate and the floor/pass Bars (rock-lay-rules, owner 2026-12-16)
   'agent/reviewer/rubric.md': 21_246, // + a blanked tick is not a defect under a focused chip (Issue 6708); + the page plan as input and the seam defects (reach-guidance); + the figure ladder, control radius and header-state accent (reach-fix-frame-checks); + the phone row name (Issue 4297); + the plan's fixed content (Issue 4981); + the shipped parts' own drawing: default loading bars, held table body, nav badges, one-line stat error (Issue 4948)
