@@ -1,0 +1,5 @@
+kind: Changed
+body: 'The missing-page template names its link "Go to start page", four words, to meet the label cap of basalt/app-copy. An app that ran init keeps its own copy.'
+time: 2026-12-19T15:15:00.000000+01:00
+custom:
+  Issues: "8376"
