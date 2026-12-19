@@ -1,0 +1,5 @@
+kind: Fixed
+body: On a phone the favorite star is a 44 px target, and its hit area stops at the page bar's 8 px gap so it no longer overlaps its neighbours.
+time: 2026-12-19T15:10:27.401883+01:00
+custom:
+    Issues: "8385"

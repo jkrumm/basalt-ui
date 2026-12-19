@@ -10,7 +10,7 @@
  */
 import { createContext, useContext, useEffect, useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
-import { cn } from '../core/cn'
+import { cn, vars } from '../core/cn'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { page } from '../core/messages/page'
@@ -168,7 +168,9 @@ export function FavoriteToggle({ className, ...input }: FavoriteToggleProps): Re
         aria-label={label}
         aria-pressed={favorite.on}
         data-basalt-hit=""
-        className={cn(favorite.on && 'text-foreground', className)}
+        // The page bar sets its actions 8 px apart (`gap-2`): the hit area may grow no further into that gap.
+        style={vars({ '--basalt-hit-gap': 'calc(var(--basalt-space) * 2)' })}
+        className={cn(favorite.on && 'text-foreground', 'pointer-coarse:size-11', className)}
         onClick={favorite.toggle}
       >
         <StarGlyph filled={favorite.on} />
