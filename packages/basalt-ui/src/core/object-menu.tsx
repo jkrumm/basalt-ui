@@ -15,19 +15,28 @@ export const objectMenuChunk: {
   load: () => Promise<{ ObjectMenuPopup: ComponentType<ObjectMenuPopupProps> }>
 } = { load: () => import('./object-menu-popup') }
 
-/** The loaded popup and its loader, for a part that draws it from its own open state. */
-export function useObjectMenuPopup(): {
-  Popup: ComponentType<ObjectMenuPopupProps> | null
+/** A lazily loaded popup: its module's loader. */
+export type PopupChunk<P> = { load: () => Promise<{ ObjectMenuPopup: ComponentType<P> }> }
+
+type MenuPopup<P> = {
+  Popup: ComponentType<P> | null
   load: (failed?: () => void) => void
-} {
+}
+
+/** The loaded popup and its loader, for a part that draws it from its own open state. */
+export function useObjectMenuPopup(): MenuPopup<ObjectMenuPopupProps>
+export function useObjectMenuPopup<P>(chunk: PopupChunk<P>): MenuPopup<P>
+export function useObjectMenuPopup<P>(
+  chunk: PopupChunk<P> = objectMenuChunk as unknown as PopupChunk<P>,
+): MenuPopup<P> {
   const requested = useRef(false)
-  const [Popup, setPopup] = useState<ComponentType<ObjectMenuPopupProps> | null>(null)
+  const [Popup, setPopup] = useState<ComponentType<P> | null>(null)
   return {
     Popup,
     load: (failed) => {
       if (requested.current) return
       requested.current = true
-      objectMenuChunk
+      chunk
         .load()
         .then((chunk) => setPopup(() => chunk.ObjectMenuPopup))
         .catch(() => {

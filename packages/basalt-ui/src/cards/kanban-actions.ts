@@ -1,4 +1,4 @@
-import type { Action } from '../core/action'
+import type { Action, MenuEntry } from '../core/action'
 import type { Translate } from '../core/messages/use-messages'
 import type { common } from '../core/messages/common'
 import type { kanban } from '../core/messages/kanban'
@@ -10,17 +10,18 @@ type MoveSpec<C extends string> = Exclude<KanbanCardProps<C>['move'], 'static'>
  * The ordered actions of one card: Move up and Move down where the index allows (none in a
  * `sorted` column), one move per
  * other (enabled) column appending at its `count`, one per other swimlane row (keeping the column) when
- * `move.row` is set, then the consumer's own `menu` entries, less the
+ * `move.row` is set (both left out under `moveInMenu: 'app'`, where the app's menu carries them), then the consumer's own `menu` entries, less the
  * one that is the card's `primary` (it has its own button). Every
  * move goes through `onMove` with the same `Move` a drop would produce.
  */
 export function kanbanActions<C extends string>(
   id: string,
   move: MoveSpec<C> | 'static',
-  menu: readonly Action[] | undefined,
+  menu: readonly MenuEntry[] | undefined,
   t: Translate<typeof kanban & typeof common>,
   primaryId?: string,
-): { moves: Action[]; extras: Action[] } {
+  moveInMenu?: 'list' | 'app',
+): { moves: Action[]; extras: MenuEntry[] } {
   const moves: Action[] = []
   if (move !== 'static') {
     const { column, index, columns, onMove, sorted, row } = move
@@ -31,7 +32,7 @@ export function kanbanActions<C extends string>(
       moves.push({ id: 'up', label: t('kanban.moveUp'), run: send(column.id, index - 1) })
     if (sorted !== true && index < column.count - 1)
       moves.push({ id: 'down', label: t('kanban.moveDown'), run: send(column.id, index + 1) })
-    for (const other of columns) {
+    for (const other of moveInMenu === 'app' ? [] : columns) {
       if (other.id === column.id || other.disabled === true) continue
       moves.push({
         id: `to:${other.id}`,
@@ -39,7 +40,7 @@ export function kanbanActions<C extends string>(
         run: send(other.id, other.count),
       })
     }
-    for (const other of row?.rows ?? []) {
+    for (const other of moveInMenu === 'app' ? [] : (row?.rows ?? [])) {
       if (other.id === row?.id) continue
       moves.push({
         id: `row:${other.id}`,
@@ -50,6 +51,6 @@ export function kanbanActions<C extends string>(
   }
   const extras = (menu ?? [])
     .filter((a) => a.id !== primaryId)
-    .map((a): Action => ({ ...a, id: `x:${a.id}` }))
+    .map((a): MenuEntry => ({ ...a, id: `x:${a.id}` }))
   return { moves, extras }
 }

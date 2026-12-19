@@ -6,7 +6,7 @@
 import type { DataPanelProps, KanbanCardProps, StatCardProps } from '../cards/contract'
 import type { ChartCardProps } from '../charts/contract'
 import type { InnerNavItem } from '../page/contract'
-import type { Action } from './action'
+import type { Action, MenuEntry } from './action'
 import type { CardMenu } from './phase'
 
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
@@ -16,8 +16,8 @@ assert<Same<NonNullable<StatCardProps['menu']>, CardMenu>>()
 assert<Same<NonNullable<DataPanelProps['menu']>, CardMenu>>()
 assert<Same<NonNullable<ChartCardProps['menu']>, CardMenu>>()
 assert<Same<NonNullable<InnerNavItem['menu']>, CardMenu>>()
-/** A kanban card's own entries follow the move rows it always offers, so one entry is enough. */
-assert<Same<NonNullable<KanbanCardProps<string>['menu']>[number], Action>>()
+/** A kanban card's own entries follow the move rows it always offers, so one entry is enough; an entry may be a submenu. */
+assert<Same<NonNullable<KanbanCardProps<string>['menu']>[number], MenuEntry>>()
 
 export const link: Action = { id: 'open', label: 'Open', href: 'https://example.com/flow' }
 export const handler: Action = { id: 'export', label: 'Export', run: () => undefined }

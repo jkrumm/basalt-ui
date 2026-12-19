@@ -134,6 +134,12 @@ export type BoardProps<C extends string, T extends { id: string; title: string }
          * card takes the place the app's order gives it.
          */
         sorted?: boolean | undefined
+        /**
+         * Whether a card's menu lists "Move to <column>" and "Move to <row>" (`'list'`, the default) or leaves
+         * them to the app (`'app'`): the cards' own `menu` then carries the non-drag move (WCAG 2.5.7) and must not
+         * be empty. A card's own `moveInMenu` wins. Move up and Move down stay.
+         */
+        moveInMenu?: 'list' | 'app' | undefined
       }
     | {
         /** A read-only board: no drag, no move in a card's menu, no `onMove`. */
@@ -143,6 +149,7 @@ export type BoardProps<C extends string, T extends { id: string; title: string }
         onMove?: never
         drag?: never
         sorted?: never
+        moveInMenu?: never
       }
   )
 
@@ -214,6 +221,8 @@ export function applyMove<C extends string, T extends { id: string }>(
  * are a two by two grid: each cell scrolls inside its own height, the axis labels sit above and
  * left of the grid, and nothing scrolls sideways. `sorted` says the app orders every cell: a card's
  * menu lists no Move up or Move down (it still lists a row move given `onRowMove`), a drop inside its own column does nothing and no slot line is drawn.
+ * `moveInMenu="app"` leaves "Move to <column>" and "Move to <row>" out of every card's menu: the app's own card `menu`
+ * then carries the non-drag move (WCAG 2.5.7), and each card needs a non-empty one.
  * `onAdd` draws a plus button on every enabled column head (a swimlane cell, a matrix cell) that calls it
  * with the `column` (and `row`); a cell's plus shows on hover and focus inside the cell, always under a coarse pointer;
  * `addLabel` names it, a disabled column has none.
@@ -325,7 +334,12 @@ export function Board<C extends string, T extends { id: string; title: string }>
 
   // A read-only board hands every card the word itself, so it draws no move.
   const draw = (item: T, move: CardMove<C>): ReactElement =>
-    props.move === 'static' ? props.card(item, 'static') : props.card(item, move)
+    props.move === 'static'
+      ? props.card(item, 'static')
+      : props.card(
+          item,
+          props.moveInMenu === undefined ? move : { ...move, moveInMenu: props.moveInMenu },
+        )
 
   const dropped = useEffectEvent(
     (source: DragData, target: DragData | null, edge: DragEdge | null): void => {

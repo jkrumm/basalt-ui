@@ -1,0 +1,5 @@
+{
+  "by": 100,
+  "consumer": "the card menu's quick rows, submenu and chip choices (Issue 8524, plan row tk-bui-card-menu): ObjectMenuPopup takes a lead, an items drawer and a label, +80 B gz measured in the tree's closure",
+  "repo": "basalt-ui"
+}

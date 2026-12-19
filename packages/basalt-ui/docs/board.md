@@ -27,6 +27,8 @@ keep its column. `virtual` is not combined with `rows`. With `layout="matrix"` a
 are a two by two grid: each cell scrolls inside its own height, the axis labels sit above and
 left of the grid, and nothing scrolls sideways. `sorted` says the app orders every cell: a card's
 menu lists no Move up or Move down (it still lists a row move given `onRowMove`), a drop inside its own column does nothing and no slot line is drawn.
+`moveInMenu="app"` leaves "Move to <column>" and "Move to <row>" out of every card's menu: the app's own card `menu`
+then carries the non-drag move (WCAG 2.5.7), and each card needs a non-empty one.
 `onAdd` draws a plus button on every enabled column head (a swimlane cell, a matrix cell) that calls it
 with the `column` (and `row`); a cell's plus shows on hover and focus inside the cell, always under a coarse pointer;
 `addLabel` names it, a disabled column has none.
@@ -53,10 +55,11 @@ Board<C extends string, T extends { id: string; title: string; }>(props: BoardPr
   onFoldedChange?: ((folded: readonly string[]) => void)  // Called with every folded row's id, in the order of `rows`, after a row header folds or opens one
   onRowMove?: ((move: { id: string; fromRow: string; toRow: string; }) => void)  // A card moves to another row, keeping its column: by a drop on a row header (folded or open) and by Move to <row> in its menu, the non-drag path
   move?: "static"  // A read-only board: no drag, no move in a card's menu, no `onMove`
-  card: (item: T, move: { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; sorted?: boolean; row?: { id: string; rows: readonly { id: string; label: string; }[]; onMove: (to: string) => void; }; onMove: (m: Move<C>) => void; dragging?: boolean; }) => ReactElement | (item: T, move: "static") => ReactElement  // One card: a `KanbanCard` given `move` as it is, so its menu is the keyboard path
+  card: (item: T, move: { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; sorted?: boolean; moveInMenu?: "list" | "app"; row?: { id: string; rows: readonly { id: string; label: string; }[]; onMove: (to: string) => void; }; onMove: (m: Move<C>) => void; dragging?: boolean; }) => ReactElement | (item: T, move: "static") => ReactElement  // One card: a `KanbanCard` given `move` as it is, so its menu is the keyboard path
   onMove?: (move: Move<C>) => void  // Every finished move, by drop or by menu: `index` is the card's final index in `to`, the end of `to` when `sorted`
   drag?: DragLike  // The drag engine: `drag` from `basalt-ui/ui/sortable-list`
   sorted?: boolean  // The app keeps every cell in its own order (a date, a priority): a card moves between columns, and between rows given `onRowMove`
+  moveInMenu?: "list" | "app"  // Whether a card's menu lists "Move to <column>" and "Move to <row>" (`'list'`, the default) or leaves them to the app (`'app'`): the cards' own `menu` then carries the non-drag move (WCAG 2.5.7) and must not be empty
 ```
 
 `BoardProps`, `ColumnRef`, `Move`, `Tone` import from `basalt-ui/cards`: `import type { BoardProps, ColumnRef, Move, Tone } from 'basalt-ui/cards'`.

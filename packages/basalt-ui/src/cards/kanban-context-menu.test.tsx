@@ -9,7 +9,8 @@ const COLUMNS: ColumnRef<Col>[] = [
   { id: 'todo', label: 'To do', count: 3 },
   { id: 'doing', label: 'Doing', count: 2 },
 ]
-const card = (extra: Partial<KanbanCardProps<Col>> = {}): KanbanCardProps<Col> => ({
+type Plain = Extract<KanbanCardProps<Col>, { moveInMenu?: 'list' }>
+const card = (extra: Partial<Plain> = {}): Plain => ({
   id: 'c1',
   title: 'Fix the cache key',
   menu: [{ id: 'open', label: 'Open', run: () => undefined }],

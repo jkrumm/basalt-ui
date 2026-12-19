@@ -97,13 +97,14 @@ MenuRadioItem({ className, children, closeOnClick, ...props }: MenuRadioItemProp
 
 ### `MenuSub`
 
-A nested menu: the row (`label`) opens a submenu of its `children` to the side on hover, click or
+A nested menu: the row (`label`, with an optional `icon`) opens a submenu of its `children` to the side on hover, click or
 the arrow key. The submenu is portalled and stacks above its parent.
 
 ```ts
-MenuSub({ label, children, sideOffset, alignOffset, className, ...props }: MenuSubProps): ReactElement
+MenuSub({ label, icon, children, sideOffset, alignOffset, className, ...props }: MenuSubProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`)
   label: string  // The row that opens the submenu
+  icon?: ReactNode  // A glyph drawn after the label, where an item's icon sits
   children: ReactNode  // The submenu's items
 ```
 

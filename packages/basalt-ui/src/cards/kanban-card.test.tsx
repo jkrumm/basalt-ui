@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import type { ColumnRef, KanbanCardProps, Move } from './contract'
-import { objectMenuChunk as menuChunk } from '../core/object-menu'
+import { cardMenuChunk as menuChunk } from '../core/card-menu-chunk'
 import { KanbanCard, resetKanbanWarnings } from './kanban-card'
 
 type Col = 'todo' | 'doing' | 'done'
@@ -18,7 +18,10 @@ const realLoad = menuChunk.load
 let moves: Move<Col>[]
 const onMove = (m: Move<Col>): void => void moves.push(m)
 
-const movable = (index: number, columns: ColumnRef<Col>[] = COLUMNS): KanbanCardProps<Col> => ({
+/** The card whose menu keeps the move rows: the `moveInMenu: 'app'` branch needs a menu. */
+type Plain = Extract<KanbanCardProps<Col>, { moveInMenu?: 'list' }>
+
+const movable = (index: number, columns: ColumnRef<Col>[] = COLUMNS): Plain => ({
   id: 'c1',
   title: 'Fix the cache key',
   move: { column: columns[0]!, index, columns, onMove },
@@ -248,11 +251,15 @@ describe('S6: the menu chunk is lazy', () => {
     }
     walk(join(src, 'kanban-card.tsx'))
     const files = [...seen].map((f) => f.slice(f.indexOf('/src/')))
-    expect(
-      files.some((f) => f.endsWith('/ui/menu.tsx') || f.endsWith('/object-menu-popup.tsx')),
-    ).toBe(false)
-    const loader = readFileSync(join(src, '../core/object-menu.tsx'), 'utf8')
-    expect(loader).toContain("import('./object-menu-popup')")
+    const popups = [
+      '/ui/menu.tsx',
+      '/object-menu-popup.tsx',
+      '/card-menu-popup.tsx',
+      '/quick-rows.tsx',
+    ]
+    expect(files.some((f) => popups.some((p) => f.endsWith(p)))).toBe(false)
+    const loader = readFileSync(join(src, '../core/card-menu-chunk.ts'), 'utf8')
+    expect(loader).toContain("import('./card-menu-popup')")
   })
 })
 
