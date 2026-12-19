@@ -205,7 +205,7 @@ export const USAGE =
   '  --facts <dir|file.tsx> reads the .tsx files under <dir> (not *.test.tsx), or that one route file, and lists the words, phrases and constants\n' +
   '  the page says in several places (communication-5, P2). Without --out it is the whole run: no shot round,\n' +
   '  no score, no detect.json; with --out the facts join that round. --lint needs --out.\n' +
-  "  --verdict <page plan> appends the round's one-line verdict to the page plan; run it again after the reviewer wrote last.json.\n" +
+  "  --verdict <page plan> appends the round's one-line verdict to the page plan; run it again after the reviewer wrote last.json. The reviewer result needs its P1 count; its score is optional (without one the line says findings).\n" +
   '  Exit codes: 0 clean (P2/P3 findings are listed, not failing), 2 a P0 or P1 finding, 1 scan failure (missing\n' +
   '  or unreadable metrics.json, lint file or last.json, or detect.json or the page plan cannot be written).\n' +
   '    P0  fails: broken or unreadable: an error shot; no anchors\n' +
