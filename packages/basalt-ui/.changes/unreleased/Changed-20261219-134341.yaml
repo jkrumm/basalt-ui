@@ -1,0 +1,5 @@
+kind: Changed
+body: FavoriteToggle draws on a phone, where a starred record appears in the rail behind More.
+time: 2026-12-19T13:43:41.143792+01:00
+custom:
+    Issues: "8323"

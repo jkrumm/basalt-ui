@@ -138,6 +138,21 @@ describe('the default store', () => {
     expect(store.get()).toBe(store.get())
   })
 
+  test('the star draws on a phone and adds the record to the favorites', async () => {
+    ;(window as unknown as { happyDOM: { setViewport(v: object): void } }).happyDOM.setViewport({
+      width: 390,
+      height: 844,
+    })
+    await mount(<Host />)
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole('button', { name: 'Add to favorites' })[0]!)
+    })
+    expect(
+      screen.getByRole('button', { name: 'Remove from favorites' }).getAttribute('aria-pressed'),
+    ).toBe('true')
+    expect(stored()).toEqual({ v: 1, value: [{ id: 'run-12', label: 'Run 12', href: '/runs/12' }] })
+  })
+
   test('the toggle draws nothing outside an AppShell', async () => {
     await renderInRouter(
       <FavoriteToggle id="x" label="X" target={navTarget(linkOptions({ to: '/x' }))} />,

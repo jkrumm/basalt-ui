@@ -127,6 +127,8 @@ export type BarSpec = {
    * the browser's own address.
    */
   parent?: { label: string; href: string }
+  /** Gives the bar a `favorite` (the star), so a phone's page bar carries it beside its primary action. */
+  favorite?: true
 }
 
 /**

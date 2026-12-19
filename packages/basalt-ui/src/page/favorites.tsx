@@ -20,7 +20,6 @@ import type { IconComponent } from '../core/ports'
 import { Button } from '../ui/button'
 import { Tooltip } from '../ui/tooltip'
 import type { FavoriteEntry, FavoriteInput, FavoritesStore } from './contract'
-import { useSizeClass } from './use-size-class'
 
 /** What the shell provides: the list, and the three ways to change it. */
 export type FavoritesApi = {
@@ -143,8 +142,8 @@ export type FavoriteToggleProps = FavoriteInput & {
 
 /**
  * The star button that adds a record to the rail's Favorites section and takes it off again. It is
- * a toggle (`aria-pressed`) named by the action it would do, and draws nothing outside an `AppShell`
- * or on a phone, where the rail that lists favorites is not drawn.
+ * a toggle (`aria-pressed`) named by the action it would do, and draws nothing outside an `AppShell`;
+ * on a phone the favorites are the rail's, behind More.
  * A `PageBar`, a `Peek` and a `Dock` draw it from their `favorite` prop; use the component itself
  * for a star of your own. `PageAside` takes no `favorite` prop.
  *
@@ -158,9 +157,7 @@ export type FavoriteToggleProps = FavoriteInput & {
 export function FavoriteToggle({ className, ...input }: FavoriteToggleProps): ReactElement | null {
   const t = useMessages(page, common)
   const favorite = useFavorite(input)
-  // A phone has no rail to show the list in, so the star would pin to nothing it can see.
-  const compact = useSizeClass() === 'compact'
-  if (favorite === null || compact) return null
+  if (favorite === null) return null
   const label = favorite.on ? t('common.removeFavorite') : t('common.addFavorite')
   return (
     <Tooltip label={label}>
@@ -170,6 +167,7 @@ export function FavoriteToggle({ className, ...input }: FavoriteToggleProps): Re
         shape="icon"
         aria-label={label}
         aria-pressed={favorite.on}
+        data-basalt-hit=""
         className={cn(favorite.on && 'text-foreground', className)}
         onClick={favorite.toggle}
       >
