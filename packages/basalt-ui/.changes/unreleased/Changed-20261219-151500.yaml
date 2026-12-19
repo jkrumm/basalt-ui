@@ -1,5 +1,0 @@
-kind: Changed
-body: 'The missing-page template names its link "Go to start page" and the settings-page block its pack setting "Round to pack size", four words each, to meet the label cap of basalt/app-copy. An app that ran init or add keeps its own copy.'
-time: 2026-12-19T15:15:00.000000+01:00
-custom:
-  Issues: "8376"

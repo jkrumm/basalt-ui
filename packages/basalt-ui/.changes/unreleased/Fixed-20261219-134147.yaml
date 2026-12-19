@@ -1,5 +1,0 @@
-kind: Fixed
-body: A bespoke directory may declare its own color, radius and font theme names, which the linter does not scope, so declare them on the editor's own selector; a basalt token is still refused there.
-time: 2026-12-19T13:41:47.557699+01:00
-custom:
-    Issues: "8322"

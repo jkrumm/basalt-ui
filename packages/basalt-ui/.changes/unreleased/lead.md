@@ -1,1 +1,0 @@
-An app that keeps documents can now open them in a strip of tabs with DocumentTabs and list what was opened or saved with RecentList and RevisionList. The favorite star works on a phone, SiteBento follows the pointer with a calm edge of light by default, and `basalt/app-copy` warns about labels, subtitles and info texts that run long.

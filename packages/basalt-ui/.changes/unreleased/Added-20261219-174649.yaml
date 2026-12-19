@@ -1,5 +1,0 @@
-kind: Added
-body: RecentList and RevisionList, two bare lists for recently opened documents and the saved revisions of one, at basalt-ui/ui/document-list.
-time: 2026-12-19T17:46:49.598938+01:00
-custom:
-    Issues: "8400"

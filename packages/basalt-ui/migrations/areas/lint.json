@@ -59,7 +59,7 @@
     },
     {
       "id": "lint-app-copy",
-      "since": "next",
+      "since": "3.36.0",
       "kind": "manual",
       "from": "peer:oxlint",
       "to": "basalt/app-copy at warn",

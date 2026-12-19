@@ -2,6 +2,31 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.36.0](https://github.com/jkrumm/basalt-ui/compare/v3.35.0...v3.36.0) (2026-12-19)
+An app that keeps documents can now open them in a strip of tabs with DocumentTabs and list what was opened or saved with RecentList and RevisionList. The favorite star works on a phone, SiteBento follows the pointer with a calm edge of light by default, and `basalt/app-copy` warns about labels, subtitles and info texts that run long.
+
+
+### Added
+
+* `CardPhase` takes `skeleton={{ bars: [{ width, height }] }}`: a loading frame in the shape of the loaded card's bars instead of one slab. <!-- upstream: 8251 -->
+* DocumentTabs, a strip of open-document tabs that closes, pins and reorders its tabs, at basalt-ui/ui/document-tabs. <!-- upstream: 8325 -->
+* basalt/app-copy at warn: a label over 4 words, a subtitle or caption over 5, a tooltip over 8 or an info text over 25 is a finding. Run basalt-ui sync to take it. <!-- upstream: 8376 -->
+* RecentList and RevisionList, two bare lists for recently opened documents and the saved revisions of one, at basalt-ui/ui/document-list. <!-- upstream: 8400 -->
+
+### Changed
+
+* FavoriteToggle draws on a phone, where a starred record appears in the rail behind More. <!-- upstream: 8323 -->
+* A `SiteBento` that passes no `light` now gets the calm edge of light that follows the pointer instead of the turning hover beam, so its page ships the pointer duty of `siteScript()`; `light={true}` keeps the beam and `false` still turns the light off. <!-- upstream: 8340 -->
+* shot detect --verdict reads a reviewer result that has findings and no score: the verdict line says findings where a score would be <!-- upstream: 8339 -->
+* The `basalt-landing` skill is rewritten at about 3 KB: three first screens on one axis, each beside a reference the owner picked, every claim listed with its source, the note table of the last round at the head of each round, and the image step named by role. It no longer scores a page. <!-- upstream: 8338 -->
+* The missing-page template names its link "Go to start page" and the settings-page block its pack setting "Round to pack size", four words each, to meet the label cap of basalt/app-copy. An app that ran init or add keeps its own copy. <!-- upstream: 8376 -->
+* The seeded `DESIGN.md` names the angle of the product (`Instead of`, `Their words`, `Taken`, `checked`) and the shelf ids it takes its look from (`References`), points to the file of a person's verdicts, and lets a sitting draft `Direction` from his dictation. <!-- upstream: 8391 -->
+
+### Fixed
+
+* `basalt-ui shot detect` no longer charges `craft-1/nested-radius-step` for a segmented track (a `Tabs` segment list, `Segmented`) or for a surface directly on an open sheet or dialog; `toErrorMessage` and a forced shot error no longer put an HTTP status code in the words a reader sees. <!-- upstream: 8251 -->
+* A bespoke directory may declare its own color, radius and font theme names, which the linter does not scope, so declare them on the editor's own selector; a basalt token is still refused there. <!-- upstream: 8322 -->
+* On a phone the favorite star is a 44 px target, and its hit area stops at the page bar's 8 px gap so it no longer overlaps its neighbours. <!-- upstream: 8385 -->
 ## [3.35.0](https://github.com/jkrumm/basalt-ui/compare/v3.34.0...v3.35.0) (2026-12-18)
 
 ### Added

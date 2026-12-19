@@ -1,5 +1,0 @@
-kind: Changed
-body: 'shot detect --verdict reads a reviewer result that has findings and no score: the verdict line says findings where a score would be'
-time: 2026-12-19T14:00:17.62514+01:00
-custom:
-    Issues: "8339"

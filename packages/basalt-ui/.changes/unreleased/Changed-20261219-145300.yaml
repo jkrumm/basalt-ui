@@ -1,5 +1,0 @@
-kind: Changed
-body: 'The `basalt-landing` skill is rewritten at about 3 KB: three first screens on one axis, each beside a reference the owner picked, every claim listed with its source, the note table of the last round at the head of each round, and the image step named by role. It no longer scores a page.'
-time: 2026-12-19T14:53:00.8161+01:00
-custom:
-    Issues: "8338"
