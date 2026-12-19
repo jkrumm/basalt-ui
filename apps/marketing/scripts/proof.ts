@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * The landing page's proof objects (docs/landing/CONCEPT.md): product pictures, real CLI transcripts and the counts read
+ * The landing page's proof objects (docs/archive/landing/CONCEPT.md): product pictures, real CLI transcripts and the counts read
  * from the package, written to src/data/proof.json and src/assets/proof/. Everything is committed, because the image has
  * no browser.
  *

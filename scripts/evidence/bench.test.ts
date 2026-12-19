@@ -16,7 +16,7 @@ const list = JSON.parse(
   readFileSync(join(import.meta.dirname, 'bench-pages.json'), 'utf8'),
 ) as BenchList
 const script = readFileSync(join(import.meta.dirname, 'bench-capture.ts'), 'utf8')
-const benchFile = resolve(REPO_ROOT, 'docs/landing/bench.json')
+const benchFile = resolve(REPO_ROOT, 'docs/archive/landing/bench.json')
 const all = [...list.pages, ...list.reserve]
 
 /** Every leaf of a JSON value, with its path. */

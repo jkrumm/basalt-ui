@@ -3,27 +3,27 @@
     {
       "slug": "linear-app",
       "url": "https://linear.app/",
-      "source": "docs/landing/rubric.md calibration"
+      "source": "docs/archive/landing/rubric.md calibration"
     },
     {
       "slug": "attio-com",
       "url": "https://attio.com/",
-      "source": "docs/landing/CONCEPT.md:11 first-screen competitor, replaces ui-shadcn-com 2026-12-15"
+      "source": "docs/archive/landing/CONCEPT.md:11 first-screen competitor, replaces ui-shadcn-com 2026-12-15"
     },
     {
       "slug": "vercel-com",
       "url": "https://vercel.com/",
-      "source": "docs/landing/CONCEPT.md:71 measurement"
+      "source": "docs/archive/landing/CONCEPT.md:71 measurement"
     },
     {
       "slug": "resend-com",
       "url": "https://resend.com/",
-      "source": "docs/landing/CONCEPT.md:71 measurement"
+      "source": "docs/archive/landing/CONCEPT.md:71 measurement"
     },
     {
       "slug": "raycast-com",
       "url": "https://raycast.com/",
-      "source": "docs/landing/CONCEPT.md:71 measurement"
+      "source": "docs/archive/landing/CONCEPT.md:71 measurement"
     },
     {
       "slug": "posthog-com",

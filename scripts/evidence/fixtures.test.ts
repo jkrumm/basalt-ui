@@ -3,8 +3,8 @@ import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
 import { REPO_ROOT } from './paths'
 
-/** The landing negative fixtures: the pages the owner rejected, kept as `basalt-ui shot` output. See docs/landing/fixtures/README.md. */
-const FIXTURES_DIR = join(REPO_ROOT, 'docs/landing/fixtures')
+/** The landing negative fixtures: the pages the owner rejected, kept as `basalt-ui shot` output. See docs/archive/landing/fixtures/README.md. */
+const FIXTURES_DIR = join(REPO_ROOT, 'docs/archive/landing/fixtures')
 const FIXTURES = ['basalt-ui-com-3.29.0', 'fpp-beta-2026-12-14'] as const
 
 type Metrics = {

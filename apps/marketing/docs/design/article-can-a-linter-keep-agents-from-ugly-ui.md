@@ -26,4 +26,4 @@ The results are tool lists. None says where the line runs between what a rule se
 
 ## Sources cited in the article
 
-- docs/landing/round-2.md (read at build by src/lib/landing-score.ts)
+- docs/archive/landing/round-2.md (read at build by src/lib/landing-score.ts)

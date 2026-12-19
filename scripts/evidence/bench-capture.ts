@@ -2,7 +2,7 @@
 /**
  * `make bench` — the human reference bench: ten landing pages shot with `basalt-ui shot --landing / --film`.
  * The screenshots and frames stay in the gitignored `.design-parity/bench/<date>/<slug>/`; only the numbers
- * and slugs reach `docs/landing/bench.json`. Look-only: the run opens the origins listed in
+ * and slugs reach `docs/archive/landing/bench.json`. Look-only: the run opens the origins listed in
  * `bench-pages.json` and nothing else. Sequential, one page at a time, with a pause between pages. A page
  * that fails is logged and replaced by the next entry of `reserve`; the file is written only when ten pages
  * have been read.
@@ -37,7 +37,7 @@ const PAUSE_MS = 600
  */
 const CHROME_ARGS = ['--enable-low-end-device-mode']
 const LIST_FILE = join(import.meta.dirname, 'bench-pages.json')
-const OUT_FILE = join(REPO_ROOT, 'docs/landing/bench.json')
+const OUT_FILE = join(REPO_ROOT, 'docs/archive/landing/bench.json')
 
 const isDesktop = (viewport: string): boolean => Number(viewport.split('x')[0]) >= 1024
 

@@ -1,12 +1,12 @@
 /**
- * The scored rounds of this site's landing page, read at build time from docs/landing/round-2.md, so the article
+ * The scored rounds of this site's landing page, read at build time from docs/archive/landing/round-2.md, so the article
  * quotes the record and types no score. A row the record no longer holds fails the build.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 // The build runs from apps/marketing (the Dockerfile and `bun run build`), as src/lib/changelog.ts does.
-const RECORD = readFileSync(join(process.cwd(), "../../docs/landing/round-2.md"), "utf8");
+const RECORD = readFileSync(join(process.cwd(), "../../docs/archive/landing/round-2.md"), "utf8");
 
 const cells = (line: string): string[] =>
   line
