@@ -5,6 +5,7 @@ import SiteSearch from 'basalt-ui/astro/SiteSearch.astro'
 import type { SiteHeadProps } from 'basalt-ui/astro'
 import { SiteFooter, SiteHeader, ThemeSwitch } from 'basalt-ui/static'
 import type { SiteLink } from 'basalt-ui/static'
+import { OPERATOR } from '../lib/legal'
 import { FOOTER, ICONS, LABELS, NAV, PRIMARY, SITE, current } from '../lib/site'
 
 interface Props extends Partial<SiteHeadProps> {
@@ -63,7 +64,7 @@ const searchable = search ?? /^\/(docs|guides|articles)\//.test(Astro.url.pathna
         <span class="font-head text-md font-semibold text-foreground">Basalt UI</span>
         <p>A React framework on Base UI and Tailwind 4 for dashboards, docs and content sites.</p>
       </Fragment>
-      <span>© 2026 Johannes Krumm</span>
+      <span>© 2026 {OPERATOR.name}</span>
       <span>Apache-2.0 licence</span>
     </SiteFooter>
   </body>

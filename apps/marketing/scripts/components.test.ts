@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { AREA_FEATURED, AREA_SHOTS } from "../src/components/components-lab/words";
 import { AREAS, docHref, group } from "../src/lib/areas";
-import { NAV, PRIMARY } from "../src/lib/site";
+import { FOOTER, NAV, PRIMARY } from "../src/lib/site";
 import { PACKAGE, demoRoute, repoFile, sourceParts } from "./package-parts";
 
 const APP = join(import.meta.dir, "..");
@@ -92,6 +92,12 @@ test("every area capture exists", () => {
   expect(used.filter((id) => !ids.has(id))).toEqual([]);
 });
 
+test("the footer links the imprint and the privacy notice", () => {
+  const hrefs = FOOTER.flatMap((group) => group.links.map((link) => link.href));
+  expect(hrefs).toContain("/imprint");
+  expect(hrefs).toContain("/privacy");
+});
+
 test("the header reaches every page of the site", () => {
   const entries = NAV.flatMap((item) =>
     "menu" in item ? item.menu.flatMap((section) => section.entries) : [item],
@@ -104,8 +110,9 @@ test("the header reaches every page of the site", () => {
     .filter((file) => file.endsWith(".mdx"))
     .map((file) => `/guides/${file.replace(/\.mdx$/, "")}`);
   // "/" is the brand link; a guide no menu names is on /guides, which one does; /docs only redirects and
-  // /404 is nginx's error page; /lab holds landing variants kept outside the navigation on purpose (noindex)
-  const unlinked = new Set(["/", "/docs", "/404"]);
+  // /404 is nginx's error page; /imprint and /privacy are the footer's; /lab holds landing variants kept
+  // outside the navigation on purpose (noindex)
+  const unlinked = new Set(["/", "/docs", "/404", "/imprint", "/privacy"]);
   expect(pages.filter((page) => !unlinked.has(page) && !reached.has(page))).toEqual([]);
   expect(reached.has("/guides")).toBe(true);
   expect(guides.length).toBeGreaterThan(0);
