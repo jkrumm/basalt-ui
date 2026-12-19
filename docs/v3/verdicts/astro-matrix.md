@@ -44,7 +44,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | resizable | ResizablePanelGroup, ResizablePanel, ResizableHandle | clean | client:visible | 91.7 kB | 20.5 kB | 48.4 kB | Static picture first, the island adds behaviour: sizes render as static flex ratios; JS drags the divider. client:visible, up to 20.5 kB further (client:idle above the fold). |
 | virtual-list | VirtualList | clean | client:visible | 84.9 kB | 13.7 kB | 48.4 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 13.7 kB further (client:idle above the fold). |
 | avatar | Avatar, AvatarStack | clean | no directive | 82.3 kB | 11.0 kB | 47.9 kB | The static HTML is the whole part, 0 bytes of JavaScript: initials or an image in a fixed box; the page passes the people. |
-| stat-card | StatCard | clean | no directive | 113.3 kB | 42.0 kB | 50.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
+| stat-card | StatCard | clean | no directive | 114.3 kB | 43.0 kB | 50.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
 | stat-group | StatGroup, StatCell | clean | no directive | 118.4 kB | 47.1 kB | 50.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
 | bar-list | BarList | clean | no directive | 113.3 kB | 42.0 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
 | chain-view | ChainView | clean | client:visible | 100.2 kB | 29.0 kB | 48.4 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 29.0 kB further (client:idle above the fold). |
@@ -174,7 +174,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - scroll-area: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - resizable: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - virtual-list: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- stat-card: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
+- stat-card: Issue 8422: the default mark.noData reads Nothing measured, +9 B gzip in the pack of every part that draws a Sparkline; set to the CI measure plus BYTE_SLACK, as select is
 - stat-group: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - bar-list: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - chain-view: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
