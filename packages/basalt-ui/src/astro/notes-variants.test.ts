@@ -6,7 +6,7 @@
 import { describe, expect, test } from 'bun:test'
 import { dirname } from 'node:path'
 import { createElement } from 'react'
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createHighlighter, hastToHtml } from 'shiki'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
@@ -119,5 +119,32 @@ describe('a .md fence and an .mdx fence draw the same figure', () => {
       expect(pre?.getAttribute('data-title')).toBe('room.ts')
       expect(pre?.textContent).toBe(fences.file.source)
     }
+  })
+})
+
+/** A fence in a `Tab` reaches the map's `pre` as a child of the tab panel: the install tabs of the guides draw a code block. */
+describe('a code block inside a tab panel', () => {
+  test('the tab panel holds a figure with a copy button and no bare code', () => {
+    const components = siteMdxComponents(labels)
+    const Pre = components['pre'] as unknown as ComponentType<Record<string, unknown>>
+    const Tab = components['Tab'] as unknown as ComponentType<{
+      label: string
+      children?: ReactNode
+    }>
+    const html = renderToStaticMarkup(
+      createElement(
+        Tab,
+        { label: 'bun' },
+        createElement(Pre, null, createElement('code', null, 'bun add basalt-ui')),
+      ),
+    )
+    const host = document.createElement('div')
+    host.innerHTML = html
+    const panel = host.querySelector('[role="tabpanel"]')
+    expect(panel?.querySelector('figure[data-slot="code-block"] pre')?.textContent).toBe(
+      'bun add basalt-ui',
+    )
+    expect(panel?.querySelector('button')).not.toBeNull()
+    expect(panel?.querySelector(':scope > code')).toBeNull()
   })
 })
