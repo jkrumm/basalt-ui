@@ -31,7 +31,7 @@ export function PipelinePace() {
   return (
     <ChartCard
       title="Pipeline pace"
-      subtitle="Seconds behind the best run, per stage"
+      subtitle="Seconds behind the best run"
       figure={{
         value: `${STAGES_TOTAL} s`,
         period: focus.readout('whole run', (s) => `${s.name}: ${s.behind} s`),
