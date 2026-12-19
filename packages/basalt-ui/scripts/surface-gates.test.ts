@@ -56,6 +56,13 @@ describe('consumerViolations', () => {
       'Gone: in scripts/consumers.json but not a public value symbol',
     ])
   })
+  test('a primitive part is no gated symbol, yet its entry is not stale', () => {
+    const known = { ...surface, './ui/lightbox': ['Lightbox'] }
+    expect(
+      consumerViolations(surface, { A: 'x', B: 'y', ChartOnly: 'w', Lightbox: 'v' }, known),
+    ).toEqual([])
+    expect(consumerViolations(surface, { A: 'x', B: 'y', ChartOnly: 'w' }, known)).toEqual([])
+  })
   test('consumers.json is value-only: a type name (absent from the value snapshot) is stale', () => {
     expect(consumerViolations(surface, { A: 'x', B: 'y', ChartOnly: 'w', SomeProps: 'z' })).toEqual(
       ['SomeProps: in scripts/consumers.json but not a public value symbol'],

@@ -87,17 +87,21 @@ export function duplicateSymbols(
  * Public VALUE symbols with no `consumers.json` entry, plus entries naming none. The
  * snapshot (`export-surface/*.json`) lists runtime exports only, so `consumers.json` is value-only
  * too: a type name in it is stale. Types are gated by the "barrel type exports" budget instead.
+ * `surface` is the gated one (no `./ui/<name>` shard: a primitive part needs no consumer); `known`
+ * is every shard, so an entry a primitive part's first consumer wrote is not stale.
  */
 export function consumerViolations(
   surface: Surface,
   consumers: Readonly<Record<string, string>>,
+  known: Surface = surface,
 ): string[] {
   const publicNames = new Set(Object.values(surface).flat())
+  const knownNames = new Set(Object.values(known).flat())
   const missing = [...publicNames]
     .filter((name) => !consumers[name])
     .map((name) => `${name}: public symbol has no named consumer in scripts/consumers.json`)
   const stale = Object.keys(consumers)
-    .filter((name) => !publicNames.has(name))
+    .filter((name) => !knownNames.has(name))
     .map((name) => `${name}: in scripts/consumers.json but not a public value symbol`)
   return [...missing, ...stale]
 }
