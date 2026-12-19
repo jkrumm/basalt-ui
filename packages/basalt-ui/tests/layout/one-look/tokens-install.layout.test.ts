@@ -23,6 +23,7 @@ import {
   initLayoutSuite,
   openDocument,
 } from '../harness'
+import { bunLints } from '../../../src/lint/bin'
 import { PACKAGE_DIR } from './pages'
 
 const ready = await initLayoutSuite()
@@ -280,12 +281,15 @@ layout('tokens install (packed tarball, frozen)', () => {
 
   const initTest = initHasProfiles ? test : test.todo
   initTest(
-    `init --profile tokens adds only the tools it writes config for: stylelint, postcss-html and oxfmt${
+    `init --profile tokens adds only the tools it writes config for: stylelint and postcss-html, and oxfmt before Bun 1.5${
       initHasProfiles ? '' : ' (blocked until v3-sk-3-init-doctor ships the --profile flag)'
     }`,
     () => {
       expect(initRun.result.code).toBe(0)
-      expect(initRun.added).toEqual(['oxfmt', 'postcss-html', 'stylelint'])
+      // Bun 1.5 formats with `bun fmt`, so init installs no oxfmt there.
+      expect(initRun.added).toEqual(
+        bunLints() ? ['postcss-html', 'stylelint'] : ['oxfmt', 'postcss-html', 'stylelint'],
+      )
     },
   )
 })
