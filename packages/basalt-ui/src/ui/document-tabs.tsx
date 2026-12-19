@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
 import type { Action } from '../core/action'
 import { cn } from '../core/cn'
@@ -9,12 +9,34 @@ import { menu } from '../core/messages/menu'
 import { sortable } from '../core/messages/sortable'
 import { useMessages } from '../core/messages/use-messages'
 import type { DragEdge, IconComponent, LinkHref } from '../core/ports'
-import { useSizeClass } from '../page/use-size-class'
+import { SIZE_CLASSES } from '../tokens'
 import { Button } from './button'
 import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from './menu'
 import { drag } from './sortable-list'
 import type { SortableMove } from './sortable-list'
 import { Tabs, TabsList, TabsTrigger } from './tabs'
+
+// 840 px in em, the unit `useSizeClass` queries in, so a zoomed page changes class with it
+const MEDIUM = `(min-width: ${SIZE_CLASSES.medium / 16}em)`
+
+function subscribeCompact(notify: () => void): () => void {
+  if (typeof window.matchMedia !== 'function') return () => {}
+  const query = window.matchMedia(MEDIUM)
+  query.addEventListener('change', notify)
+  return () => query.removeEventListener('change', notify)
+}
+
+/**
+ * The size class `useSizeClass` calls `compact` (below 840 px), read here so this module imports
+ * nothing of `./page`: a primitive part is ejected alone. The server and the hydration pass read
+ * `true`, as that hook does.
+ */
+const useCompact = (): boolean =>
+  useSyncExternalStore(
+    subscribeCompact,
+    () => typeof window.matchMedia !== 'function' || !window.matchMedia(MEDIUM).matches,
+    () => true,
+  )
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
 export const documentTabsParts = ['document-tabs'] as const
@@ -88,7 +110,7 @@ export function DocumentTabs({
   className,
 }: DocumentTabsProps): ReactElement {
   const t = useMessages(common, menu, sortable)
-  const compact = useSizeClass() === 'compact'
+  const compact = useCompact()
   const scope = useId()
   const root = useRef<HTMLDivElement>(null)
   const [said, setSaid] = useState('')
