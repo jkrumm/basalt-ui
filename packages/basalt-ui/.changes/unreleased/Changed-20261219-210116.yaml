@@ -1,3 +1,5 @@
 kind: Changed
 body: The lint presets turn `react/refs` off and the CI seed calls the shared gate of `basalt-server`; delete `react/refs` waivers, which report as unused.
 time: 2026-12-19T21:01:16.894687+01:00
+custom:
+    Issues: "8458"
