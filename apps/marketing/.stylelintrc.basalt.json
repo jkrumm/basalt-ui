@@ -13,8 +13,7 @@
     }
   ],
   "ignoreFiles": [
-    "src/lib/tokens.json",
-    "src/components/landing-c/accents.css"
+    "src/lib/tokens.json"
   ],
   "rules": {
     "color-no-hex": [
