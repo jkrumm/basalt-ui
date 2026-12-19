@@ -1,0 +1,4 @@
+{
+  "by": 1700,
+  "reason": "the pause control of the hero (MotionPause, a Button and its island, and the MutationObserver in useBeat that stops the hero's beat): local measure 501955 against 500276, about 21 B of headroom for the CI measure"
+}

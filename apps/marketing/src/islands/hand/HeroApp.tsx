@@ -42,12 +42,35 @@ function paymentAt(n: number): Payment & { id: string; at: number } {
   return { ...p, id: `pay-${n}`, at: OPENED + n * 4 * MINUTE + (n % 3) * MINUTE };
 }
 
-/** Counts the beats while the root is on screen and the reader allows motion; a still page stays on the first frame. */
-function useBeat(root: RefObject<HTMLElement | null>): number {
+/** The attribute that stops the motion under it: MotionPause sets it on the hero section. */
+const HELD = '[data-motion="reduced"]';
+
+/**
+ * Counts the beats while the root is on screen and the reader allows motion. A still page stays on the first frame,
+ * and so does a hero whose motion a reader stopped: an ancestor carries `data-motion="reduced"`, the count goes back
+ * to the first frame and counts nothing until the attribute is released.
+ */
+export function useBeat(root: RefObject<HTMLElement | null>): number {
   const [beat, setBeat] = useState(0);
+  const [held, setHeld] = useState(false);
   useEffect(() => {
     const element = root.current;
     if (element === null) return;
+    const observer = new MutationObserver(() => {
+      const stopped = element.closest(HELD) !== null;
+      setHeld(stopped);
+      if (stopped) setBeat(0);
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-motion"],
+      subtree: true,
+    });
+    return () => observer.disconnect();
+  }, [root]);
+  useEffect(() => {
+    const element = root.current;
+    if (element === null || held) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let timer: number | undefined;
     const observer = new IntersectionObserver(([entry]) => {
@@ -59,7 +82,7 @@ function useBeat(root: RefObject<HTMLElement | null>): number {
       observer.disconnect();
       window.clearInterval(timer);
     };
-  }, [root]);
+  }, [root, held]);
   return beat;
 }
 
