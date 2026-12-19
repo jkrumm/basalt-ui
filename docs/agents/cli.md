@@ -48,6 +48,11 @@ edit and prints one line, so a broken release never stops every edit; the gate (
 still holds. `lint` (and so the hook) first writes the `.basalt/sources.css` a stylesheet entry imports, the same bytes `basalt()` writes (`src/cli/lint/sources.ts`), so the verdict never depends on a prior build; a file without that generated mark is the app's own (`basalt({ sources: false })`) and is left as it is. `scripts/pack-agents.sh` runs a frozen copy of the 3.0 shim against every new bin. The CLI runs under Node 22.18+ (type stripping loads the `.ts` series file) and Bun; keep every CLI path on `node:` built-ins and pure-JavaScript dependencies (`yaml` reads pnpm-workspace.yaml; the
 Node-only CI job runs `init`, `sync`, `doctor` and `lint` with no Bun on PATH).
 
+Lint and format commands come from `src/lint/bin.ts`: `bun lint --no-script` and `bun fmt --no-script`
+when `bun --version` is 1.5 or newer, else the project's oxlint and oxfmt. `bun lint` follows an
+`extends` path as written (oxlint follows links on disk), so an app declares `basalt-config` itself.
+A test that asserts the oxlint path passes `bunVersion: '1.4.5'`, so it holds on any local Bun.
+
 `post-edit` blocks on the findings of the file it edited, except the kinds an unfinished multi-edit change
 produces: an unused import or binding (`eslint/no-unused-vars`) and a name whose import the next edit still
 adds (`react/jsx-no-undef`, `eslint/no-undef`). Those are held to the `stop` hook, which lints every changed

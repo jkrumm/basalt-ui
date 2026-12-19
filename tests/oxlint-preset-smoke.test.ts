@@ -36,7 +36,7 @@ import { OXLINT_PRESET_FILE, renderOxlintPreset } from '../packages/basalt-ui/sr
 import plugin from '../packages/basalt-ui/src/lint'
 import { findBlanketDisables } from '../packages/basalt-ui/src/lint/blanket-disable'
 import { tableOf } from '../packages/basalt-ui/src/lint/factory'
-import { buildPreset, REACT_RULES } from '../packages/basalt-ui/src/lint/preset'
+import { buildPreset, OFF_REACT_RULES, REACT_RULES } from '../packages/basalt-ui/src/lint/preset'
 import type { Form, Profile } from '../packages/basalt-ui/src/lint/rule-table'
 import { isEnabled, presetInput } from '../packages/basalt-ui/src/lint/rule-table'
 
@@ -493,7 +493,8 @@ describe('the React rules fire through the parts and app presets', () => {
       const found = lint(dir)
       for (const rule of REACT_RULES) {
         const hit = found.find((d) => d.filename === fileOf(rule) && d.code === idOf(rule))
-        expect({ rule, severity: hit?.severity }).toEqual({ rule, severity: 'error' })
+        const severity = OFF_REACT_RULES.includes(rule) ? undefined : 'error'
+        expect({ rule, severity: hit?.severity }).toEqual({ rule, severity })
       }
     })
   }

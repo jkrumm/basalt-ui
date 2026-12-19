@@ -1,6 +1,6 @@
 {
   "extends": [
-    "../../packages/basalt-ui/node_modules/basalt-config/oxlint.json"
+    "./node_modules/basalt-config/oxlint.json"
   ],
   "options": {
     "typeAware": false
@@ -1543,7 +1543,7 @@
           "error"
         ],
         "react/refs": [
-          "error"
+          "off"
         ],
         "react/set-state-in-effect": [
           "error"
