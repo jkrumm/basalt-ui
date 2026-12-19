@@ -14,7 +14,7 @@ basalt-ui remove            # take the agent layer out: the ledger run backwards
 basalt-ui sync --check      # CI freshness gate — exits non-zero if any managed file drifted or a retired one is still present
 basalt-ui add <block>       # copy a block (a whole reference page, as source) into src/blocks/<block>/; add --list names them
 basalt-ui docs StatCard     # one part's doc, by name; parts --json lists every part: use when, never when, instead, import
-basalt-ui shot / /docs --dist dist --out shots-1 --landing / --film   # a round's pictures; --landing (default /) routes score by rubric-landing.md; on a site root a route with no built page fails by name
+basalt-ui shot / /docs --dist dist --out shots-1 --landing / --film   # a round's pictures; --landing (default /) routes are also shot at both first screens; on a site root a route with no built page fails by name
 #   on a selling route metrics.json pages[].words counts prose per 900 px screen; data-shot-picture marks a hand-built picture or a live DOM island as picture, not prose
 #   --film records each selling route with motion on into film/ and metrics.json film (every other shot reduces motion); JavaScript-driven motion (motion/react) cannot be seeked, its time frames show what the clock gave
 basalt-ui doctor            # integration health — SKIPPED is a third outcome and exits non-zero
