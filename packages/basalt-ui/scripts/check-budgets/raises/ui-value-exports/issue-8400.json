@@ -1,0 +1,5 @@
+{
+  "by": 3,
+  "consumer": "the recently opened documents and the saved revisions of the notes reader, the drawing app and a dashboard (Issue 8400, plan row draw-bui-lists): RecentList, RevisionList and documentListParts from ui/document-list; the first consumer is the account record page of the basalt-ui playground",
+  "repo": "basalt-ui"
+}

@@ -57,6 +57,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   'copy-button': 12000, // 10982 B, the message catalog for its name
   'date-picker': 101800, // 101623 B with the built-in strings in the message catalogue (Issue 3945)
   dialog: 34500, // 34310 B with the built-in strings in the message catalogue (Issue 3945)
+  'document-list': 14000, // 13064 B: the two lists, the Badge, the Button and the page.restore message
   'document-tabs': 117000, // 111076 B: the strip, the Tabs it builds on, the overflow Menu and the Button
   field: 15000, // 13972 B
   input: 10000, // 9326 B

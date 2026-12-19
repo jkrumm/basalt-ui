@@ -115,6 +115,14 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
     onMove: () => undefined,
     children: (item: { id: string }) => item.id,
   },
+  'document-list': {
+    label: 'x',
+    items: [{ id: 'a', label: 'x' }],
+    revisions: [],
+    selectedId: null,
+    onSelect: () => undefined,
+    onRestore: () => undefined,
+  },
   'document-tabs': {
     label: 'x',
     tabs: [],
@@ -150,6 +158,7 @@ const COMPOSED: Record<string, readonly string[]> = {
   tree: ['button'],
   'remote-pad': ['button'],
   lightbox: ['dialog-title', 'dialog-close', 'button'],
+  'document-list': ['button'],
   'document-tabs': ['tabs', 'tabs-list', 'tabs-trigger', 'button', 'menu-trigger'],
   'checkbox-matrix': [
     'table',

@@ -66,6 +66,7 @@ export const SUBPATH_QUESTIONS: Record<string, string> = {
   'basalt-ui/ui/copy-button': PRIMITIVE,
   'basalt-ui/ui/date-picker': PRIMITIVE,
   'basalt-ui/ui/dialog': PRIMITIVE,
+  'basalt-ui/ui/document-list': PRIMITIVE,
   'basalt-ui/ui/document-tabs': PRIMITIVE,
   'basalt-ui/ui/entity': PRIMITIVE,
   'basalt-ui/ui/field': PRIMITIVE,
