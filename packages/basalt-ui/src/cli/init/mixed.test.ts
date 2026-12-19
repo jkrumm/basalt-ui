@@ -52,7 +52,11 @@ async function run(dir: string, ...argv: string[]): Promise<{ code: number; log:
     log += `${args.join(' ')}\n`
   }
   try {
-    const code = await init(argv, dir, { run: () => true, doctor: async () => 0 })
+    const code = await init(argv, dir, {
+      run: () => true,
+      doctor: async () => 0,
+      bunVersion: '1.4.5',
+    })
     return { code, log }
   } finally {
     console.log = saved.log
@@ -232,7 +236,7 @@ describe('two workspace Vite packages', () => {
         'basalt-ui': '3.0.0',
         oxlint: '1.90.0',
         '@shadcn/lint': '1.0.0',
-        oxfmt: '0.1.0',
+        'basalt-config': '2.0.0',
       },
     })
     const result = await app(dir)

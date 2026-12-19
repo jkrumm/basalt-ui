@@ -24,6 +24,8 @@ export type DoctorOptions = {
   baseRef?: string | null
   /** The installed oxlint version; `null` means "could not be read". */
   installedOxlint?: string | null
+  /** `bun --version`, which picks `bun lint` and `bun fmt`; `null` is no Bun. */
+  bunVersion?: string | null
 }
 
 export type Ctx = {

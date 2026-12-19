@@ -22,6 +22,7 @@ import {
 } from '../presets'
 import { lintSettingsUnits } from '../lint-settings'
 import { addCommand, packageManager } from '../package-manager'
+import { bunLints } from '../../lint/bin'
 import { aboveRange, BUILD_PEERS, peerAddLine, RUNTIME_PEERS, satisfiesRange } from '../peers'
 import { invokerFiles, LINT_INVOCATION } from '../doctor/wiring'
 import { parseJsonc, readIfExists } from '../source-text'
@@ -91,6 +92,8 @@ export type Ctx = {
   todo: string[]
   /** The roots the manifest recorded before this run: `seedBudgetFile` tells an added root by them. */
   previousRoots: Record<string, Profile>
+  /** Bun 1.5 or newer: `bun lint` and `bun fmt` run, so neither oxlint nor oxfmt is installed. */
+  bunLint: boolean
   /** Set by `placeRouterSeeds`: the app is file-routed, so the Vite config gets the router plugin. */
   routerPlugin?: boolean
   /** Set by `placeRouterSeeds`: the catalogue wiring (`./locales`) was placed, so the Vite config, the gate and the ignores follow it. */
@@ -394,13 +397,15 @@ export type PeerPlan = {
 /**
  * The installs for a profile, read from the package that ships them: its peer entry (an exact pin
  * or a range), else its dev pin. `oxfmt` joins only when it is the repo's formatter (`init` writes
- * `.oxfmtrc.json` for it).
+ * `.oxfmtrc.json` for it). With `bunLint` neither oxlint nor oxfmt is installed: `bun lint` and
+ * `bun fmt` run.
  */
 export function peerPlan(
   pkgRoot: string,
   profile: Profile,
   oxfmt: boolean,
   translated = false,
+  bunLint = bunLints(),
 ): PeerPlan {
   const own = readPackage(pkgRoot)
   const ranges: Record<string, string> = {}
@@ -421,10 +426,10 @@ export function peerPlan(
   }
   if (profile !== 'tokens') {
     const pins = readShippedPreset(pkgRoot, profile).settings?.basalt?.pins
-    dev['oxlint'] = spec('oxlint', pins?.['oxlint'])
+    if (!bunLint) dev['oxlint'] = spec('oxlint', pins?.['oxlint'])
     dev['@shadcn/lint'] = spec('@shadcn/lint')
   }
-  if (oxfmt) dev['oxfmt'] = spec('oxfmt')
+  if (oxfmt && !bunLint) dev['oxfmt'] = spec('oxfmt')
   for (const name of BUILD_PEERS[profile]) dev[name] = spec(name)
   if (profile === 'app') dev['typescript'] = scaffoldTypescript(own)
   if (profile === 'site') dev['typescript'] = siteTypescript(own)
@@ -499,15 +504,15 @@ function pinResolved(home: string, root: string, names: readonly string[]): void
 }
 
 /** The lint tools a workspace root must declare, beside basalt-ui, when the app below it lints. */
-const ROOT_LINT_TOOLS = ['oxlint', '@shadcn/lint', 'oxfmt'] as const
+const ROOT_LINT_TOOLS = ['oxlint', '@shadcn/lint', 'basalt-config'] as const
 
 /**
- * A workspace app's lint config sits at the workspace root, and oxlint resolves its `jsPlugins` from there,
- * so the root must declare basalt-ui and the lint tools too. `init` never writes a workspace root's
+ * A workspace app's lint config sits at the workspace root, and the linter resolves its `jsPlugins` and
+ * `extends` from there, so the root must declare basalt-ui, `basalt-config` and the lint tools too. `init` never writes a workspace root's
  * package.json, so it names the add line for the root.
  */
 function rootLintTodo(ctx: Ctx, home: string, plan: PeerPlan, own: PackageJson | null): void {
-  if (home === ctx.root || plan.dev['oxlint'] === undefined) return
+  if (home === ctx.root || plan.dev['@shadcn/lint'] === undefined) return
   const root = readPackage(ctx.root)
   const declared = { ...root?.dependencies, ...root?.devDependencies }
   const appBasalt =
@@ -527,7 +532,13 @@ function rootLintTodo(ctx: Ctx, home: string, plan: PeerPlan, own: PackageJson |
 
 export function installPeers(ctx: Ctx): void {
   const translated = scaffoldsCatalog(ctx)
-  const plan = peerPlan(ctx.pkgRoot, ctx.args.profile, !formatsWithPrettier(ctx.root), translated)
+  const plan = peerPlan(
+    ctx.pkgRoot,
+    ctx.args.profile,
+    !formatsWithPrettier(ctx.root),
+    translated,
+    ctx.bunLint,
+  )
   const home = peerHome(ctx.root, ctx.args.roots)
   const own = readPackage(home)
   const base = home
@@ -936,15 +947,16 @@ export function wireLintScript(ctx: Ctx): void {
 }
 
 /**
- * A `format` script (`oxfmt .`) when oxfmt is the repo's formatter and nothing is called that yet:
- * `.oxfmtrc.json` is written for it, and no script would run it.
+ * A `format` script (`bun fmt`, or `oxfmt .` before Bun 1.5) when that is the repo's formatter and
+ * nothing is called that yet: `.oxfmtrc.json` is written for it, and no script would run it.
  */
 export function wireFormatScript(ctx: Ctx): void {
   if (ctx.args.profile === 'tokens' || formatsWithPrettier(ctx.root)) return
   // A Makefile or a `check` script already runs the repo's formatter.
   if (ownsGate(ctx.root, readPackage(ctx.root))) return
-  if (addScript(ctx, 'package.json', 'format', 'oxfmt .')) {
-    say('package.json: the format script runs oxfmt')
+  const command = ctx.bunLint ? 'bun fmt --no-script' : 'oxfmt .'
+  if (addScript(ctx, 'package.json', 'format', command)) {
+    say(`package.json: the format script runs ${ctx.bunLint ? 'bun fmt' : 'oxfmt'}`)
   }
 }
 

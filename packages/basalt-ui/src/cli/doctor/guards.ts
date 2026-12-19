@@ -4,6 +4,7 @@
  * `.basalt/budget.json`, compares the record with the counted waivers and seams, verifies the ejected files, runs the weakened-config check from the
  * guardrail concept and reads DESIGN.md.
  */
+import { bunLints, bunVersion } from '../../lint/bin'
 import { checkWeakenedConfig, defaultBaseRef } from '../../lint/weakened'
 import type { WeakenedResult } from '../../lint/weakened'
 import { readBudget } from '../budget'
@@ -89,7 +90,9 @@ async function weakened(ctx: Ctx): Promise<{ findings: string[]; skipped: string
     | { basalt?: { pins?: { oxlint?: unknown } } }
     | undefined
   const pin = settings?.basalt?.pins?.oxlint
-  if (typeof pin !== 'string') {
+  const version = ctx.options.bunVersion === undefined ? bunVersion() : ctx.options.bunVersion
+  // `bun lint` holds no pin, so a preset without one is not a check that could not run.
+  if (typeof pin !== 'string' && !bunLints(version)) {
     return {
       findings: [],
       skipped: [`${OXLINT_PRESET} records no oxlint pin, so the pin check cannot run`],
@@ -98,7 +101,8 @@ async function weakened(ctx: Ctx): Promise<{ findings: string[]; skipped: string
   const results: WeakenedResult[] = await checkWeakenedConfig({
     dir: ctx.root,
     roots,
-    oxlintPin: pin,
+    oxlintPin: typeof pin === 'string' ? pin : '',
+    bunVersion: version,
     baseRef: ctx.options.baseRef === undefined ? defaultBaseRef(ctx.root) : ctx.options.baseRef,
     ...(ctx.options.runLint === undefined ? {} : { runLint: ctx.options.runLint }),
     ...(ctx.options.installedOxlint === undefined

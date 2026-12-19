@@ -285,6 +285,7 @@ export function commitTree(dir: string): void {
 export const HEALTHY: DoctorOptions = {
   runLint: (files) => files.map(() => ['basalt/color-literal']),
   installedOxlint: '1.96.0',
+  bunVersion: '1.4.5',
   baseRef: 'HEAD',
 }
 

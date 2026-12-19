@@ -28,6 +28,7 @@ import {
   isManagedRuleId,
   isManagedRuleSetting,
   pascal,
+  OFF_REACT_RULES,
   REACT_RULES,
 } from '../src/lint/preset'
 import { SLOTS } from '../src/ui/slots'
@@ -243,7 +244,8 @@ describe('React rules', () => {
   it("parts and app run them; bridge and site leave oxlint's own defaults alone", () => {
     for (const rule of REACT_RULES) {
       for (const profile of ['parts', 'app'] as const) {
-        expect(read(`oxlint-${profile}.json`).rules[rule]).toEqual(['error'])
+        const level = OFF_REACT_RULES.includes(rule) ? 'off' : 'error'
+        expect(read(`oxlint-${profile}.json`).rules[rule]).toEqual([level])
       }
       for (const profile of ['bridge', 'site'] as const) {
         expect(read(`oxlint-${profile}.json`).rules[rule]).toBeUndefined()
@@ -390,16 +392,17 @@ describe('gen-oxlint --check', () => {
 })
 
 describe('the preset sync writes into an app', () => {
-  it('reaches the basalt-config base through node_modules/basalt-ui, under an isolated install', () => {
+  it('reaches the basalt-config base the app declares, under an isolated install', () => {
     const dir = mkdtempSync(join(tmpdir(), 'basalt-app-base-'))
     try {
-      // An isolated Bun install: the app links `basalt-ui`, and `basalt-config` is its sibling in the store.
+      // An isolated Bun install: the app links `basalt-ui` and the `basalt-config` it declares into the store.
       const store = join(dir, 'node_modules/.store/basalt-ui/node_modules')
       mkdirSync(join(store, 'basalt-ui'), { recursive: true })
       cpSync(realpathSync(join(PKG, 'node_modules/basalt-config')), join(store, 'basalt-config'), {
         recursive: true,
       })
       symlinkSync(join(store, 'basalt-ui'), join(dir, 'node_modules/basalt-ui'))
+      symlinkSync(join(store, 'basalt-config'), join(dir, 'node_modules/basalt-config'))
       mkdirSync(join(dir, 'src'))
       writeFileSync(join(dir, 'src/a.ts'), 'export const same = (a: number) => a == 1\n')
 

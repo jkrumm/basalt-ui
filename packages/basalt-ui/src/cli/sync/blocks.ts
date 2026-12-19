@@ -80,7 +80,7 @@ export function planBlocks({ root, manifest, pkgRoot, version }: Input, plan: Ej
   }
   if (mergedRaw) {
     plan.lines.push(
-      'no project formatter resolved (oxfmt, prettier or biome in package.json with its bin installed): merged raw',
+      'no project formatter resolved (Bun 1.5, or oxfmt, prettier or biome in package.json with its bin installed): merged raw',
     )
   }
 }

@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
+import { bunLints, bunVersion } from '../../lint/bin'
 import { cleanupTrees, makeTree, runCheck, settingsJson, wrappedHook } from './fixture.test'
 import { shadowInstall } from './hook'
 
@@ -198,8 +199,19 @@ describe('check 9: the formatter fence', () => {
     expect(r.detail).toContain('.stylelintrc.basalt.json is not in the formatter ignore list')
   })
 
-  it('is SKIPPED when oxfmt does not resolve', async () => {
+  it('is SKIPPED when oxfmt does not resolve before Bun 1.5', async () => {
     const r = await runCheck(makeTree('app', { 'node_modules/.bin/oxfmt': null }), 9)
     expect(r.status).toBe('skipped')
+  })
+
+  it.skipIf(!bunLints())('asks `bun fmt` on Bun 1.5, with no oxfmt installed', async () => {
+    const config = { ignorePatterns: ['.basalt/**', '.claude/**', '.oxlintrc.basalt.json'] }
+    const dir = makeTree('app', {
+      'node_modules/.bin/oxfmt': null,
+      '.oxfmtrc.json': JSON.stringify(config),
+    })
+    const r = await runCheck(dir, 9, { bunVersion: bunVersion() })
+    expect(r.status).toBe('fail')
+    expect(r.detail).toContain('.stylelintrc.basalt.json is not in the formatter ignore list')
   })
 })

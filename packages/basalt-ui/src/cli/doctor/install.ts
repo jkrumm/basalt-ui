@@ -361,6 +361,18 @@ const check3 = (name: string): Check => ({
       }
     }
 
+    // `.oxlintrc.basalt.json` sits at the install root and extends `basalt-config` by its package path,
+    // which `bun lint` follows as written: the root declares it itself, whatever the app declares.
+    const declaresBase = (dir: string): boolean =>
+      packages.some((p) => p.dir === dir && 'basalt-config' in p.deps)
+    if (profiles.length > 0 && home !== ctx.root && !declaresBase(ctx.root)) {
+      const ranges = readJson(ctx.pkgRoot, 'package.json')?.['peerDependencies'] as
+        | Record<string, string>
+        | undefined
+      findings.push(
+        `basalt-config is not declared in the root package.json, which holds the lint preset that extends it: run ${add('basalt-config', ranges?.['basalt-config'], ctx.root)}`,
+      )
+    }
     const engines = engineLines(ctx, packages, add)
     findings.push(...siteTypescript(ctx, manifest), ...engines.findings, ...aiParity(packages))
     const outcome = verdictOf(

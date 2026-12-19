@@ -61,6 +61,7 @@ import {
   wireLintScript,
   forgetWritten,
 } from './steps'
+import { bunLints, bunVersion } from '../../lint/bin'
 import { dropStockAssets, formatWritten, seedTestLane } from './app-files'
 import { placeRouterSeeds } from './router-seeds'
 import type { Args, Ctx, Runner } from './steps'
@@ -74,6 +75,8 @@ export type InitDeps = {
   doctor?: (root: string) => Promise<number>
   /** Writes the first route tree in an app directory; null on success. Defaults to the router generator. */
   routeTree?: (appDir: string) => Promise<string | null>
+  /** `bun --version`, which picks `bun lint` and `bun fmt`; `null` is no Bun. Defaults to the one on PATH. */
+  bunVersion?: string | null
 }
 
 /** Longest an install waits. */
@@ -298,6 +301,7 @@ export async function init(
     problems: [],
     todo: [],
     previousRoots: current?.roots ?? {},
+    bunLint: bunLints(deps.bunVersion === undefined ? bunVersion() : deps.bunVersion),
   }
   // Refused before the first write: a run that stops halfway leaves a tree no step finishes.
   const declaring = Object.fromEntries(args.roots.map((r) => [r, args.profile]))

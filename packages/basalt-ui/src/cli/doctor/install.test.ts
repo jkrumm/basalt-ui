@@ -324,7 +324,30 @@ describe('check 3: peers and ai-major-parity', () => {
     const bad = await runCheck(makeTree('app', withConfig('1.0.0')), 3)
     expect(bad.status).toBe('fail')
     expect(bad.detail).toContain('basalt-config 1.0.0 is installed but basalt-ui declares ^1.1.1')
-    expect(bad.detail).toContain('run npm install --save-dev basalt-config@^1.1.1')
+    expect(bad.detail).toContain("run npm install --save-dev 'basalt-config@^1.1.1 || ^2.0.0'")
+  })
+
+  it('names a root package.json that declares no basalt-config beside an app that does', async () => {
+    const base = JSON.parse(readFileSync(`${makeTree('app')}/package.json`, 'utf8')) as {
+      dependencies: Record<string, string>
+    }
+    const app = JSON.stringify({
+      name: 'web',
+      dependencies: { ...base.dependencies, 'basalt-config': '^2.0.0' },
+    })
+    const dir = makeTree('app', {
+      'package.json': JSON.stringify({ name: 'root', workspaces: ['apps/*'] }),
+      'apps/web/package.json': app,
+      'apps/web/src/a.ts': 'export const a = 1\n',
+      '.basalt/manifest.json': JSON.stringify({
+        profile: 'app',
+        version: '3.0.0',
+        roots: { 'apps/web/src': 'app' },
+      }),
+    })
+    const r = await runCheck(dir, 3)
+    expect(r.status).toBe('fail')
+    expect(r.detail).toContain('basalt-config is not declared in the root package.json')
   })
 
   it('fails a profile peer installed outside its range and prints the declared spec', async () => {

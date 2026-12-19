@@ -89,8 +89,13 @@ async function runInit(argv: string[], cwd: string, deps: InitDeps = {}): Promis
   console.error = sink
   try {
     const code = await init(argv, cwd, {
-      run: (command) => ((command.includes('oxfmt') ? formats : commands).push(command), true),
+      run: (command) => (
+        (command.includes('oxfmt') || command[1] === 'fmt' ? formats : commands).push(command),
+        true
+      ),
       doctor: async () => 0,
+      // The oxlint and oxfmt path, on any local Bun; the `bun lint` path passes its own.
+      bunVersion: '1.4.5',
       ...deps,
     })
     return { code, log, commands, formats }
@@ -459,6 +464,26 @@ describe('init: the budget, the install and the seeds', () => {
       'npm',
       'install',
     ])
+  })
+
+  it('installs neither oxlint nor oxfmt on Bun 1.5, and writes the format script on bun fmt', async () => {
+    const dir = repo()
+    const run = await runInit(['--profile', 'app', '--root', 'src'], dir, { bunVersion: '1.5.0' })
+    const names = [...run.commands, ...run.formats]
+      .flat()
+      .map((spec) => spec.replace(/@[\d~^].*$/, ''))
+    expect(names).toContain('basalt-config')
+    expect(names).toContain('@shadcn/lint')
+    expect(names).not.toContain('oxlint')
+    expect(run.commands.flat().some((spec) => spec.startsWith('oxfmt@'))).toBe(false)
+    expect(
+      run.formats.every((command) => command.slice(0, 3).join(' ') === 'bun fmt --no-script'),
+    ).toBe(true)
+    expect(
+      (JSON.parse(read(dir, 'package.json')) as { scripts: Record<string, string> }).scripts,
+    ).toMatchObject({
+      format: 'bun fmt --no-script',
+    })
   })
 
   it('skips the install when the peers already sit at their pins', async () => {
@@ -1813,11 +1838,11 @@ describe('init --locales: a bilingual scaffold passes its own gate', () => {
   })
 
   it('installs the catalogue packages for a translated app only', () => {
-    const plain = peerPlan(pkgRoot, 'app', true)
+    const plain = peerPlan(pkgRoot, 'app', true, false, false)
     expect(
       Object.keys({ ...plain.runtime, ...plain.dev }).some((n) => n.startsWith('@lingui')),
     ).toBe(false)
-    const plan = peerPlan(pkgRoot, 'app', true, true)
+    const plan = peerPlan(pkgRoot, 'app', true, true, false)
     expect(plan.runtime).toMatchObject({
       '@lingui/core': LINGUI_VERSION,
       '@lingui/react': LINGUI_VERSION,
