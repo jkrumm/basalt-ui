@@ -1,0 +1,4 @@
+{
+  "by": 22,
+  "reason": "the hero's pause control is the first client:idle island on /, so the page inlines Astro's idle directive script (about 12 B gzip): 4400 B measured against 4388, 10 B of headroom like the other rows"
+}

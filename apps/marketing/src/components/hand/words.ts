@@ -26,6 +26,12 @@ export const HERO = {
   window: "ledger.app/revenue",
 } as const;
 
+/** The control that stops the hero's motion: its label while the motion plays, then while it is stopped. */
+export const MOTION = {
+  pause: "Pause motion",
+  play: "Play motion",
+} as const;
+
 export const GUIDED = {
   title: "Guided by design",
   text: "Left alone, an agent invents a new style on every page. basalt-ui gives it one way to build each thing and refuses the rest.",
