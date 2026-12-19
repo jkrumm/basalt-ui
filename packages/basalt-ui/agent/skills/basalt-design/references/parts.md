@@ -171,6 +171,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/copy-button` (`CopyButton`): a value the user copies elsewhere: an API key, an id, a URL, a command
 - `basalt-ui/ui/date-picker` (`DatePicker`, `DateRangePicker`): the user picks one calendar day (a due date, a birthday, a report day)
 - `basalt-ui/ui/dialog` (`AlertDialog`, `Dialog`): a modal decision or a short form interrupts the page; a destructive confirm is `AlertDialog` (modal decision: `Dialog`, edit beside the page: `Sheet`, name an icon: `Tooltip`, anywhere else: `Popover`)
+- `basalt-ui/ui/document-list` (`RecentList`, `RevisionList`): the reader wants to get back to the documents they opened last (a notes reader, a drawing app, a dashboard of saved views)
 - `basalt-ui/ui/document-tabs` (`DocumentTabs`): the reader keeps several documents open at once (a notes reader, a drawing app, a dashboard of saved views) and switches, closes, pins and orders them
 - `basalt-ui/ui/entity` (`EntityChip`, `EntityTitle`): a record, a person or a company is named with a face, a type line or tags: a record header, a person cell, a list row
 - `basalt-ui/ui/field` (`Field`, `Form`): a control needs a label, a description and an error that screen readers connect to it
@@ -190,8 +191,10 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/progress` (`Progress`, `Ring`): a task has a measure (an upload, an import) or is running with an unknown end (`value={null}`)
 - `basalt-ui/ui/quick-picks` (`QuickPicks`): a field has a few common values worth one click: dates, durations, amounts
 - `basalt-ui/ui/radio-group` (`Radio`): one value of a few (up to about five) that the user should see all at once
+- `basalt-ui/ui/document-list` (`RecentList`, `RevisionList`): the reader wants to get back to the documents they opened last (a notes reader, a drawing app, a dashboard of saved views)
 - `basalt-ui/ui/remote-pad` (`RemotePad`): the page drives a device or a cursor key by key: a TV, a player, a camera mount
 - `basalt-ui/ui/resizable` (`ResizableHandle`, `ResizablePanel`): two or more regions share one box and the reader should choose how much room each gets (a list and its detail, an editor and its output)
+- `basalt-ui/ui/document-list` (`RecentList`, `RevisionList`): the reader browses the saved revisions of one document and restores one
 - `basalt-ui/ui/scroll-area` (`ScrollArea`): a bounded region (a log, a list in a panel) scrolls on its own and must stay keyboard-reachable
 - `basalt-ui/ui/segmented` (`Segmented`): a view or a range is one of two to five short options switched in place
 - `basalt-ui/ui/select` (`NativeSelect`, `Select`): a person picks one of fewer than 10 known values
