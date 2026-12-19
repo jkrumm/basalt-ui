@@ -78,7 +78,7 @@ export type PeekProps = {
   defaultPresent?: 'peek' | 'window' | 'page' | 'drawer' | 'corner'
   /** The record's own page. Draws an `Open full page` link in the header; a plain click leaves the peek. */
   fullPage?: LinkHref
-  /** Draws a star in the header that adds the record to the shell rail's Favorites; nothing outside an `AppShell` or on a phone, where the rail is not drawn. */
+  /** Draws a star in the header that adds the record to the shell rail's Favorites; nothing outside an `AppShell`; on a phone the favorites are the rail's, behind More. */
   favorite?: FavoriteInput
   /** Escape, the close button and Back: the caller decides how the address changes (`usePeek().close`). */
   onClose: () => void

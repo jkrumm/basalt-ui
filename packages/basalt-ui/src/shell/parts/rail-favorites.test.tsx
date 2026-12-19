@@ -19,7 +19,12 @@ async function mount(ui: React.ReactElement, collapsed = false): Promise<void> {
 }
 
 beforeEach(() => localStorage.clear())
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  ;(window as unknown as Happy).happyDOM.setViewport({ width: 1024, height: 768 })
+})
+
+type Happy = { happyDOM: { setViewport(v: { width: number; height: number }): void } }
 
 const KEY = 'basalt:argo-sidebar-favorites'
 
@@ -139,10 +144,7 @@ describe('the default store', () => {
   })
 
   test('the star draws on a phone and adds the record to the favorites', async () => {
-    ;(window as unknown as { happyDOM: { setViewport(v: object): void } }).happyDOM.setViewport({
-      width: 390,
-      height: 844,
-    })
+    ;(window as unknown as Happy).happyDOM.setViewport({ width: 390, height: 844 })
     await mount(<Host />)
     await act(async () => {
       fireEvent.click(screen.getAllByRole('button', { name: 'Add to favorites' })[0]!)
