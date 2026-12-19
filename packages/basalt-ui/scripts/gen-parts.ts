@@ -215,8 +215,19 @@ export function renderParts(
     // A module with a doc per component (`COMPONENT_DOCS` in gen-ui) is one line, under its own doc.
     const listed = new Set<string>()
     for (const p of group) {
-      if (p.subpath.startsWith('basalt-ui/ui/') && listed.has(p.subpath)) continue
-      listed.add(p.subpath)
+      if (p.subpath.startsWith('basalt-ui/ui/')) {
+        if (listed.has(p.subpath)) continue
+        listed.add(p.subpath)
+        // Every doc of the module speaks: its line reads each one's use-when.
+        const same = group.filter((q) => q.subpath === p.subpath)
+        lines.push(
+          partLine(
+            { ...p, useWhen: [...new Set(same.map((q) => q.useWhen))].join('; or ') },
+            exportsOf,
+          ),
+        )
+        continue
+      }
       lines.push(partLine(p, exportsOf))
     }
     lines.push('')
