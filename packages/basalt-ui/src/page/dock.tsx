@@ -40,7 +40,7 @@ export type DockProps = {
   tag?: string
   /** The record's own page. Draws an `Open full page` link in the header. */
   fullPage?: LinkHref
-  /** Draws a star in the header that adds the record to the shell rail's Favorites; nothing outside an `AppShell` or on a phone, where the rail is not drawn. */
+  /** Draws a star in the header that adds the record to the shell rail's Favorites; nothing outside an `AppShell`; on a phone the favorites are the rail's, behind More. */
   favorite?: FavoriteInput
   /** The close button and Escape inside the panel: the caller decides how the address changes (`usePeek().dock.close`). */
   onClose: () => void
