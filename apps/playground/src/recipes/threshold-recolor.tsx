@@ -56,7 +56,7 @@ export function BelowAlert(props: {
       // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       title="Floor against the alert"
       // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
-      subtitle={`days under ${f.number(alert, { digits: 2 })} ETH in red`}
+      subtitle={`days under ${f.number(alert, { digits: 2 })} ETH`}
       figure={{ value: below, unit: 'days below' }}
       chart={(box) => (
         <CartesianChart
