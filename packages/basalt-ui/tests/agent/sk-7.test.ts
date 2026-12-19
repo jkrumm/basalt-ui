@@ -239,12 +239,17 @@ describe('sk-7 DESIGN.md seed', () => {
     expect(seed).not.toContain('{{')
   })
 
-  test('Identity is generated from the config, Direction is empty, deviations are empty', () => {
+  test('Identity is generated from the config, Direction is written by a person, deviations are empty', () => {
     expect(seed).toMatch(/## Identity[\s\S]*Accent hue:\*\* blue/)
     const direction = /## Direction\n([\s\S]*?)\n## /.exec(seed)?.[1] ?? ''
-    expect(direction).toMatch(/person writes this/)
+    expect(direction).toMatch(/A person's words; a sitting may draft it from their dictation/)
+    expect(direction).not.toMatch(/Agents leave it empty/)
     expect(direction).not.toMatch(/^- /m)
     expect(seed).toMatch(/## Deviations[\s\S]*- _none yet_/)
+    for (const field of ['Instead of', 'Their words', 'Taken', 'checked', 'References']) {
+      expect(seed).toMatch(new RegExp(`- \\*\\*${field}:\\*\\*`))
+    }
+    expect(seed).toContain('docs/design/verdicts.md')
   })
 
   test('the AGENTS block does not import DESIGN.md', () => {
