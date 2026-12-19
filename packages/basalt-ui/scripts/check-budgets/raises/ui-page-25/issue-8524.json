@@ -1,0 +1,5 @@
+{
+  "by": 60,
+  "consumer": "the card menu's quick rows, submenu and chip choices (Issue 8524, plan row tk-bui-card-menu): ObjectMenuPopup and MenuSub grow, +41 B gz measured",
+  "repo": "basalt-ui"
+}

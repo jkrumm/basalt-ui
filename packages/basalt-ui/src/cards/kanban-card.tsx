@@ -7,19 +7,20 @@ import { useContextTrigger } from '../core/context-trigger'
 import type { ContextPoint } from '../core/context-trigger'
 import { AppLink } from '../core/link'
 import { useObjectMenuPopup, usePointAnchor } from '../core/object-menu'
+import { cardMenuChunk } from '../core/card-menu-chunk'
+import type { CardMenuPopupProps } from '../core/card-menu-popup'
 import { useStandardActions } from '../core/use-standard-actions'
 import { recordUrl } from '../core/record-address'
-import type { ObjectMenuPopupProps } from '../core/object-menu-popup'
 import { elementTarget } from '../core/standard-actions'
 import { kanban } from '../core/messages/kanban'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { Card } from '../ui/card'
 import { RichTooltip } from '../core/rich-tooltip'
-import type { KanbanCardProps } from './contract'
+import type { CardChip, KanbanCardProps } from './contract'
 import { kanbanActions } from './kanban-actions'
-import { actionEnabled } from '../core/action'
-import type { Action } from '../core/action'
+import { actionEnabled, isSubmenu } from '../core/action'
+import type { Action, MenuEntry } from '../core/action'
 import { StatusMark } from './stat-card-parts'
 
 const warned = new Set<string>()
@@ -43,6 +44,16 @@ function assertMovable(card: HTMLElement | null, isStatic: boolean): void {
   )
 }
 
+/** `moveInMenu: 'app'` with no `menu` entry leaves the card with no way to move across columns (WCAG 2.5.7). */
+function assertAppMenu(empty: boolean): void {
+  if (process.env.NODE_ENV === 'production' || !empty || warned.has('app-menu')) return
+  warned.add('app-menu')
+  console.warn(
+    "KanbanCard: moveInMenu is 'app' but the card has no `menu` entry. The app's menu carries " +
+      'the non-drag move (WCAG 2.5.7); pass a non-empty `menu`.',
+  )
+}
+
 const BUTTON =
   'relative inline-flex size-7 shrink-0 items-center justify-center rounded-chip border-0 bg-secondary p-0 text-muted-foreground no-underline shadow-raised hover:text-foreground focus-ring after:absolute after:inset-0 pointer-coarse:size-11 forced-colors:border forced-colors:border-current'
 
@@ -54,7 +65,7 @@ const BUTTON =
  * the standard items it adds, `null` while the button anchors the popup.
  */
 function useCardMenu(enabled: boolean): {
-  Popup: ComponentType<ObjectMenuPopupProps> | null
+  Popup: ComponentType<CardMenuPopupProps> | null
   open: boolean
   context: ContextOpen | null
   warm: () => void
@@ -62,7 +73,7 @@ function useCardMenu(enabled: boolean): {
   toggle: () => void
   openAt: (context: ContextOpen) => void
 } {
-  const { Popup, load } = useObjectMenuPopup()
+  const { Popup, load } = useObjectMenuPopup(cardMenuChunk)
   const [open, setOpen] = useState(false)
   const [context, setContext] = useState<ContextOpen | null>(null)
   const warm = (): void => {
@@ -98,21 +109,17 @@ type CardMenuState = ReturnType<typeof useCardMenu>
  */
 function CardMenu({
   title,
-  moves,
-  extras,
+  only,
   button,
   menu,
 }: {
   title: string
-  moves: readonly Action[]
-  extras: readonly Action[]
+  only: Action | undefined
   button: RefObject<HTMLButtonElement | null>
   menu: CardMenuState
 }): ReactElement {
   const t = useMessages(kanban, common)
   const locale = useLocale()
-  const all = [...moves, ...extras]
-  const only = all.length === 1 ? all[0] : undefined
   const { warm, toggle } = menu
   const open = menu.open && menu.context === null
 
@@ -207,6 +214,65 @@ function PrimaryAction({ action, title }: { action: Action; title: string }): Re
   )
 }
 
+const CHIP_FACE = 'inline-flex h-5 min-w-0 max-w-full items-center gap-1 px-1.5'
+
+function ChipFace({ chip }: { chip: CardChip }): ReactElement {
+  return (
+    <>
+      {chip.icon !== undefined && <chip.icon className="size-3 shrink-0" aria-hidden />}
+      <span className="truncate">{chip.label}</span>
+    </>
+  )
+}
+
+/**
+ * A chip that changes its value in place: a button that opens a small menu of its choices at the chip on
+ * a click, Enter or Space (not on hover, which traps the pointer and has no touch path); hover and focus
+ * only light it. It sits over the card's link, and the popup loads on the first hover, focus or touch.
+ */
+function ChipChoices({
+  chip,
+  choices,
+}: {
+  chip: CardChip
+  choices: NonNullable<CardChip['choices']>
+}): ReactElement {
+  const button = useRef<HTMLButtonElement>(null)
+  const menu = useCardMenu(true)
+  const { Popup, warm } = menu
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        data-slot="kanban-chip"
+        aria-haspopup="menu"
+        aria-expanded={menu.open}
+        onPointerEnter={warm}
+        onFocus={warm}
+        onTouchStart={warm}
+        onClick={menu.toggle}
+        className={cn(
+          CHIP_FACE,
+          'relative z-1 cursor-pointer rounded-chip border-0 bg-transparent text-inherit hover:bg-accent hover:text-foreground focus-ring aria-expanded:bg-accent aria-expanded:text-foreground',
+        )}
+      >
+        <ChipFace chip={chip} />
+      </button>
+      {Popup !== null && (
+        <Popup
+          anchor={button}
+          pointer={false}
+          open={menu.open}
+          onOpenChange={menu.setOpen}
+          groups={[choices.items]}
+          label={choices.label}
+        />
+      )}
+    </>
+  )
+}
+
 function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
   if (kind === 'check')
     return (
@@ -243,7 +309,10 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
  * A work item on a board: a title that is the card's link (the card's width less the age, three lines, then clipped; a clipped title
  * reads in full in a tooltip on hover and keyboard focus), an age that
  * gives way to the menu on hover and focus (and sits beside it on a coarse pointer), up to two
- * meta lines, up to four chips, a reason line and a verdict. Two tab stops, the link and the menu, and a third with `primary`.
+ * meta lines, up to four chips (a `CardChip` with `choices` is a button that opens them in place), a reason line and a verdict. Two tab stops, the link and the menu, and a third with `primary`.
+ * `quick` draws labelled rows of icon-only buttons first in the menu (a date row, a priority row); an entry of `menu`
+ * may be a submenu of choices, the current one ticked. `moveInMenu="app"` (or `Board`'s) leaves the "Move to <column>"
+ * and "Move to <row>" rows out, so the app's own `menu` carries the non-drag move (WCAG 2.5.7) and must not be empty.
  * Context menu: a right click, a long press or Shift+F10 lists the moves and the `menu`, then Open,
  * Open in new tab and Copy link of its `href`; `contextMenu={false}` leaves the browser menu.
  *
@@ -274,16 +343,25 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
 export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement {
   const { id, title, href, age, meta, chips, reason, status, primary, menu, move, contextMenu } =
     props
+  const quick = (props.quick ?? []).filter((row) => row.actions.length > 0)
+  // The card's own prop wins over what a `Board` gave in `move`.
+  const moveInMenu = props.moveInMenu ?? (move === 'static' ? undefined : move.moveInMenu) ?? 'list'
   const t = useMessages(kanban, common)
   const root = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const isStatic = move === 'static'
   useEffect(() => assertMovable(root.current, isStatic), [isStatic])
 
-  const { moves, extras } = kanbanActions(id, move, menu, t, primary?.id)
-  const hasMenu = moves.length + extras.length > 0
-  // One action is a plain button with no menu to open; several are the "..." menu a right click opens too.
-  const several = moves.length + extras.length > 1
+  const { moves, extras } = kanbanActions(id, move, menu, t, primary?.id, moveInMenu)
+  const entries: readonly MenuEntry[] = [...moves, ...extras]
+  const hasMenu = entries.length + quick.length > 0
+  // One plain action is a button with no menu to open; several entries, a submenu or a quick row are
+  // the "..." menu a right click opens too.
+  const sole = entries.length === 1 && quick.length === 0 ? entries[0] : undefined
+  const only = sole !== undefined && !isSubmenu(sole) ? sole : undefined
+  const several = hasMenu && only === undefined
+  const appCarriesMove = moveInMenu === 'app' && !isStatic && extras.length === 0
+  useEffect(() => assertAppMenu(appCarriesMove), [appCarriesMove])
   // A right click lists the card's actions, then the standard items its link gives.
   const contextual = contextMenu !== false && (hasMenu || href !== undefined)
   const cardMenu = useCardMenu(several || contextual)
@@ -376,13 +454,7 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
                 >
                   {primary !== undefined && <PrimaryAction action={primary} title={title} />}
                   {hasMenu && (
-                    <CardMenu
-                      title={title}
-                      moves={moves}
-                      extras={extras}
-                      button={button}
-                      menu={cardMenu}
-                    />
+                    <CardMenu title={title} only={only} button={button} menu={cardMenu} />
                   )}
                 </div>
               )}
@@ -401,12 +473,15 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
                 {shownChips.map((chip) => (
                   <li
                     key={chip.label}
-                    className="inline-flex h-5 max-w-full items-center gap-1 rounded-chip bg-secondary px-1.5 text-xs text-muted-foreground"
+                    className="inline-flex h-5 max-w-full items-center rounded-chip bg-secondary text-xs text-muted-foreground"
                   >
-                    {chip.icon !== undefined && (
-                      <chip.icon className="size-3 shrink-0" aria-hidden />
+                    {chip.choices === undefined ? (
+                      <span className={CHIP_FACE}>
+                        <ChipFace chip={chip} />
+                      </span>
+                    ) : (
+                      <ChipChoices chip={chip} choices={chip.choices} />
                     )}
-                    <span className="truncate">{chip.label}</span>
                   </li>
                 ))}
               </ul>
@@ -428,6 +503,7 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
           open={cardMenu.open}
           onOpenChange={cardMenu.setOpen}
           groups={[moves, extras, cardMenu.context?.standard ?? []]}
+          quick={quick}
         />
       )}
     </div>

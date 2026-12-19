@@ -22,6 +22,62 @@ export const movable: ReactElement = (
   />
 )
 
+export const appMoves: ReactElement = (
+  <KanbanCard
+    id="g"
+    title="The app moves it"
+    moveInMenu="app"
+    menu={[{ id: 'date', label: 'Set date', run: () => undefined }]}
+    quick={[{ label: 'Date', actions: [{ id: 'today', label: 'Today', run: () => undefined }] }]}
+    chips={[
+      {
+        label: 'Today',
+        choices: {
+          label: 'Due date',
+          items: [{ id: 'a', label: 'Today', checked: true, run: () => undefined }],
+        },
+      },
+    ]}
+    move={{ column: todo, index: 0, columns, onMove }}
+  />
+)
+
+export const submenu: ReactElement = (
+  <KanbanCard
+    id="h"
+    title="A submenu"
+    menu={[
+      {
+        id: 'tags',
+        label: 'Tags',
+        items: [{ id: 'a', label: 'api', checked: false, run: () => undefined }],
+      },
+    ]}
+    move="static"
+  />
+)
+
+export const appNoMenu: ReactElement = (
+  // @ts-expect-error -- moveInMenu 'app' needs a non-empty menu: the app carries the non-drag move
+  <KanbanCard
+    id="i"
+    title="No menu"
+    moveInMenu="app"
+    move={{ column: todo, index: 0, columns, onMove }}
+  />
+)
+
+export const appEmptyMenu: ReactElement = (
+  // @ts-expect-error -- an empty menu leaves the card with no non-drag move
+  <KanbanCard
+    id="j"
+    title="Empty menu"
+    moveInMenu="app"
+    menu={[]}
+    move={{ column: todo, index: 0, columns, onMove }}
+  />
+)
+
 export const readOnly: ReactElement = <KanbanCard id="b" title="Read only" move="static" />
 
 // @ts-expect-error -- `move` is required: no card exists without the non-drag path

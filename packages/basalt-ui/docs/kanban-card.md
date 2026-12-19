@@ -5,7 +5,7 @@ never when: 'the items are rows to compare (use a table) or a headline figure (u
 instead: [Card, Board]
 subpath: basalt-ui/cards
 peers: []
-slots: [kanban-actions, kanban-age, kanban-card, kanban-chips, kanban-menu, kanban-meta, kanban-primary, kanban-target, kanban-title]
+slots: [kanban-actions, kanban-age, kanban-card, kanban-chip, kanban-chips, kanban-menu, kanban-meta, kanban-primary, kanban-target, kanban-title]
 ---
 
 # KanbanCard
@@ -13,7 +13,10 @@ slots: [kanban-actions, kanban-age, kanban-card, kanban-chips, kanban-menu, kanb
 A work item on a board: a title that is the card's link (the card's width less the age, three lines, then clipped; a clipped title
 reads in full in a tooltip on hover and keyboard focus), an age that
 gives way to the menu on hover and focus (and sits beside it on a coarse pointer), up to two
-meta lines, up to four chips, a reason line and a verdict. Two tab stops, the link and the menu, and a third with `primary`.
+meta lines, up to four chips (a `CardChip` with `choices` is a button that opens them in place), a reason line and a verdict. Two tab stops, the link and the menu, and a third with `primary`.
+`quick` draws labelled rows of icon-only buttons first in the menu (a date row, a priority row); an entry of `menu`
+may be a submenu of choices, the current one ticked. `moveInMenu="app"` (or `Board`'s) leaves the "Move to <column>"
+and "Move to <row>" rows out, so the app's own `menu` carries the non-drag move (WCAG 2.5.7) and must not be empty.
 Context menu: a right click, a long press or Shift+F10 lists the moves and the `menu`, then Open,
 Open in new tab and Copy link of its `href`; `contextMenu={false}` leaves the browser menu.
 
@@ -21,6 +24,7 @@ Open in new tab and Copy link of its `href`; `contextMenu={false}` leaves the br
 
 ```ts
 KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement
+  // either moveInMenu + menu or neither
   id: string
   title: string
   href?: LinkHref
@@ -30,9 +34,11 @@ KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement
   reason?: { icon?: IconComponent; text: string; }
   status?: Verdict
   primary?: Action  // The card's one primary action (Complete, Start): an icon button at the card's end, drawn over the end of the title's first line on hover and focus (in the row, beside the title, under a coarse pointer, where it is always drawn), named by a tooltip of its `label`
-  menu?: readonly Action[]  // Entries after the move rows the card always offers, so one entry is enough
+  quick?: readonly CardQuickRow[]  // Rows of icon-only buttons drawn first in the card's menu (the "..." menu and the right-click menu), each row under its `label`: a date row, a priority row
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens its menu where the pointer is: the entries of its "..." button, then Open, Open in new tab and Copy link of its `href`; default true
-  move: "static" | { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; sorted?: boolean; row?: { id: string; rows: readonly { id: string; label: string; }[]; onMove: (to: string) => void; }; onMove: (m: Move<C>) => void; dragging?: boolean; }  // Required: no card exists without the non-drag path
+  move: "static" | { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; sorted?: boolean; moveInMenu?: "list" | "app"; row?: { id: string; rows: readonly { id: string; label: string; }[]; onMove: (to: string) => void; }; onMove: (m: Move<C>) => void; dragging?: boolean; }  // Required: no card exists without the non-drag path
+  moveInMenu?: "list" | "app"
+  menu?: readonly MenuEntry[] | readonly [MenuEntry, ...MenuEntry[]]  // Entries after the move rows: an action or a submenu of ticked choices
 ```
 
 `Action`, `CardChip`, `ColumnRef`, `KanbanCardProps`, `Move`, `Verdict` import from `basalt-ui/cards`: `import type { Action, CardChip, ColumnRef, KanbanCardProps, Move, Verdict } from 'basalt-ui/cards'`.

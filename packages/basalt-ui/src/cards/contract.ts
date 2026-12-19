@@ -22,7 +22,7 @@ import type {
   HeadControls,
   LegendEntry,
 } from '../core/phase'
-import type { Action } from '../core/action'
+import type { Action, CheckedAction, MenuEntry } from '../core/action'
 import type {
   BoxSlot,
   ControlsSlot,
@@ -39,8 +39,20 @@ import type { SparkPoint } from '../core/mark-types'
 
 export type { Fact, FootFacts, FrameHead, CardMenu, LegendEntry }
 
-/** A chip on a `KanbanCard`. Minimal; the concept elides it. */
-export type CardChip = { label: string; icon?: IconComponent }
+/**
+ * A chip on a `KanbanCard`. `choices` makes it a button that changes the value in place: it shows a
+ * hover and focus affordance and, on a click, Enter or Space, opens a small menu of `items` at the chip
+ * (never on hover: a menu opened by hover traps the pointer and has no touch path). `label` names the
+ * menu ("Due date"); an item with `checked` set shows the tick while it is true.
+ */
+export type CardChip = {
+  label: string
+  icon?: IconComponent
+  choices?: { label: string; items: readonly CheckedAction[] }
+}
+
+/** A labelled row of icon-only buttons at the top of a card's menu. */
+export type CardQuickRow = { label: string; actions: readonly Action[] }
 
 // ---- Cards --------------------------------------------------------------------------------
 
@@ -198,7 +210,7 @@ export type ColumnRef<C extends string> = {
 
 export type Move<C extends string> = { id: string; from: C; to: C; index: number }
 
-export type KanbanCardProps<C extends string> = {
+type KanbanCardBase<C extends string> = {
   id: string
   title: string
   href?: LinkHref
@@ -215,8 +227,13 @@ export type KanbanCardProps<C extends string> = {
    * (`href`) draws an anchor. Without an `icon` it draws a check.
    */
   primary?: Action
-  /** Entries after the move rows the card always offers, so one entry is enough. */
-  menu?: readonly Action[]
+  /**
+   * Rows of icon-only buttons drawn first in the card's menu (the "..." menu and the right-click
+   * menu), each row under its `label`: a date row, a priority row. Each button is named by its action's
+   * `label` as a tooltip and an accessible name; Left and Right move inside a row, Up and Down leave
+   * it, and a button without an `icon` draws its label.
+   */
+  quick?: readonly CardQuickRow[]
   /**
    * Whether a right click, a long press or Shift+F10 on the card opens its menu where the pointer
    * is: the entries of its "..." button, then Open, Open in new tab and Copy link of its `href`.
@@ -234,6 +251,8 @@ export type KanbanCardProps<C extends string> = {
         columns: readonly ColumnRef<C>[]
         /** The app keeps the column's cards sorted: the menu offers no Move up or Move down. */
         sorted?: boolean
+        /** What `moveInMenu` says, given by `Board` from its own prop; the card's own `moveInMenu` wins. */
+        moveInMenu?: 'list' | 'app'
         /**
          * Swimlanes: the card's own row, every row and the move to another. The menu then offers one Move
          * to each other row, keeping the column. `Board` fills it when it is given `onRowMove`.
@@ -247,3 +266,23 @@ export type KanbanCardProps<C extends string> = {
         dragging?: boolean
       }
 }
+
+/**
+ * What a card's menu holds beyond the moves. By default (`'list'`) it offers one "Move to <column>" and
+ * "Move to <row>" per target before the entries; `moveInMenu: 'app'` leaves those rows out and the app's own
+ * `menu` carries the non-drag move (WCAG 2.5.7), so it requires at least one entry. Move up and Move down
+ * stay where the index allows.
+ */
+type KanbanCardMenu =
+  | {
+      moveInMenu?: 'list'
+      /** Entries after the move rows: an action or a submenu of ticked choices. One entry is enough. */
+      menu?: readonly MenuEntry[]
+    }
+  | {
+      /** The app's `menu` replaces the "Move to <column>" and "Move to <row>" rows. */
+      moveInMenu: 'app'
+      menu: readonly [MenuEntry, ...MenuEntry[]]
+    }
+
+export type KanbanCardProps<C extends string> = KanbanCardBase<C> & KanbanCardMenu

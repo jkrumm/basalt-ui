@@ -1,0 +1,5 @@
+{
+  "by": 60,
+  "consumer": "a task board's card menu: MenuSub takes an icon and truncates its label in a flex span, +47 B gz measured (Issue 8524, plan row tk-bui-card-menu)",
+  "repo": "basalt-ui"
+}

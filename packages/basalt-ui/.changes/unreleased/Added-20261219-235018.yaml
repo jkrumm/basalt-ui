@@ -1,0 +1,5 @@
+kind: Added
+body: 'KanbanCard takes `quick` rows of icon-only buttons, a menu entry may be a submenu of ticked choices, `moveInMenu: ''app''` (also on Board) leaves the Move to rows to the app, and a `CardChip` with `choices` opens them in place.'
+time: 2026-12-19T23:50:18.655079+01:00
+custom:
+    Issues: "8524"

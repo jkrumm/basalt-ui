@@ -101,6 +101,8 @@ export type MenuSubProps = Layout<Omit<BaseMenu.SubmenuTrigger.Props, 'children'
   Pick<MenuPlacement, 'sideOffset' | 'alignOffset'> & {
     /** The row that opens the submenu. Also the typeahead text, so keep it short. */
     label: string
+    /** A glyph drawn after the label, where an item's icon sits. */
+    icon?: ReactNode
     /** The submenu's items. */
     children: ReactNode
   }
@@ -371,7 +373,7 @@ export function MenuRadioItem({
 }
 
 /**
- * A nested menu: the row (`label`) opens a submenu of its `children` to the side on hover, click or
+ * A nested menu: the row (`label`, with an optional `icon`) opens a submenu of its `children` to the side on hover, click or
  * the arrow key. The submenu is portalled and stacks above its parent.
  *
  * @example
@@ -379,6 +381,7 @@ export function MenuRadioItem({
  */
 export function MenuSub({
   label,
+  icon,
   children,
   sideOffset,
   alignOffset = -4,
@@ -402,8 +405,9 @@ export function MenuSub({
           data-slot="menu-sub"
           className={cn(menuItemVariants(), className)}
         >
-          {label}
-          <Glyph d="M6 4l4 4-4 4" className="ms-auto text-muted-foreground" />
+          <span className="min-w-0 flex-1 truncate">{label}</span>
+          {icon}
+          <Glyph d="M6 4l4 4-4 4" className="text-muted-foreground" />
         </BaseMenu.SubmenuTrigger>
         {sheet ? (
           <ListSheet name={{ 'aria-label': label }} portal={BaseMenu.Portal}>

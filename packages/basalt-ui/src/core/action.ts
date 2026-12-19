@@ -46,6 +46,28 @@ type ActionBase<R> = {
 export type Action<R = void> = ActionBase<R> &
   ({ run: (record: R) => void | Promise<void>; href?: never } | { href: LinkHref; run?: never })
 
+/**
+ * An item of a submenu or of a chip's choices: an action that may show a tick. `checked` set (either
+ * way) draws the item as a toggle, the current choice with the tick; it closes the menu once run.
+ */
+export type CheckedAction<R = void> = Action<R> & { checked?: boolean | undefined }
+
+/** A menu entry that opens a nested list of `items`, drawn with Menu's submenu (the arrow key opens it). */
+export type SubmenuAction<R = void> = {
+  id: string
+  label: LazyLabel
+  icon?: IconComponent | undefined
+  items: readonly CheckedAction<R>[]
+}
+
+/** One entry of an object's menu: an action, or a submenu of ticked choices. */
+export type MenuEntry<R = void> = Action<R> | SubmenuAction<R>
+
+/** Whether a menu entry opens a submenu. */
+export function isSubmenu<R>(entry: MenuEntry<R>): entry is SubmenuAction<R> {
+  return 'items' in entry
+}
+
 /** Whether an action is live for a record: no `enabled` reads as yes, `loading` reads as no. */
 export function actionEnabled<R>(action: Action<R>, record: R): boolean {
   return action.enabled?.(record) !== false && action.loading?.(record) !== true

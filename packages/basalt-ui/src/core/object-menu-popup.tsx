@@ -4,10 +4,11 @@
  * `objectMenuChunk`, so a list or a card pays for the menu only once a reader asks for it.
  */
 import { Fragment } from 'react'
-import type { ReactElement, RefObject } from 'react'
+import type { ReactElement, ReactNode, RefObject } from 'react'
 import { Menu, MenuContent, MenuSeparator } from '../ui/menu'
 import { actionMenuItems } from './action-menu-items'
-import type { Action } from './action'
+import { isSubmenu } from './action'
+import type { Action, MenuEntry } from './action'
 
 export type ObjectMenuPopupProps = {
   /** The part's own menu button, or the point of a right click: the popup's anchor. */
@@ -17,7 +18,13 @@ export type ObjectMenuPopupProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   /** Drawn in order, an empty group skipped. */
-  groups: readonly (readonly Action[])[]
+  groups: readonly (readonly MenuEntry[])[]
+  /** Rows drawn above the groups: the card menu's quick rows. */
+  lead?: ReactNode
+  /** Draws one group's rows; the default draws actions, so a submenu entry needs the card popup's. */
+  items?: ((group: readonly MenuEntry[], options: { after: () => void }) => ReactNode) | undefined
+  /** Names the menu for assistive tech where no trigger does (a chip's choices). */
+  label?: string | undefined
   /** Prints the actions' chords: only for a part that binds them (a table's rows). */
   chords?: boolean | undefined
 }
@@ -28,6 +35,9 @@ export function ObjectMenuPopup({
   open,
   onOpenChange,
   groups,
+  lead,
+  items,
+  label,
   chords = false,
 }: ObjectMenuPopupProps): ReactElement {
   const close = (): void => onOpenChange(false)
@@ -37,16 +47,27 @@ export function ObjectMenuPopup({
       <MenuContent
         anchor={anchor}
         align={pointer ? 'start' : 'end'}
+        {...(label !== undefined && { 'aria-label': label })}
         {...(!pointer && { finalFocus: anchor as RefObject<HTMLElement | null> })}
         // The popup is portalled but React still bubbles its events to the part it opens from: a
         // click or a key in it must not reach the row or card.
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => event.stopPropagation()}
       >
+        {lead}
         {shown.map((group, index) => (
           <Fragment key={group[0]?.id ?? index}>
             {index > 0 && <MenuSeparator />}
-            {actionMenuItems(group, undefined, { after: close, chords })}
+            {items === undefined
+              ? actionMenuItems(
+                  group.filter((entry): entry is Action => !isSubmenu(entry)),
+                  undefined,
+                  {
+                    after: close,
+                    chords,
+                  },
+                )
+              : items(group, { after: close })}
           </Fragment>
         ))}
       </MenuContent>
