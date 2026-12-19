@@ -1,5 +1,5 @@
 {
-  "by": 66,
+  "by": 71,
   "consumer": "bun-lib-ui (Issue 8458): lint, format and doctor run `bun lint` and `bun fmt` on Bun 1.5 (cli/lint/engine.ts, cli/merge/formatter.ts, cli/doctor/hook.ts, cli/init) and doctor names a root without a direct basalt-config (cli/doctor/install.ts). Consumer: the apps of the Bun 1.5 move, rollhook first.",
   "repo": "rollhook"
 }
