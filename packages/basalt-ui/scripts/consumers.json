@@ -52,6 +52,8 @@
   "rect": "basalt-ui:apps/expression/src/scenarios/expr/n10/ExprN10.tsx (a span with data on all four edges)",
   "text": "basalt-ui:apps/playground/src/recipes/end-marker.tsx (the full battery named at its end)",
   "CodeBlock": "rb:apps/web/src/features/knot-detail/page.tsx",
+  "RecentList": "basalt-ui:apps/playground/src/routes/kit/tree-record.tsx (the last six accounts opened, beside the account record)",
+  "RevisionList": "basalt-ui:apps/playground/src/routes/kit/tree-record.tsx (a made-up change list of the open account with Restore)",
   "DocumentTabs": "basalt-ui:apps/playground/src/routes/kit/tree.tsx (the open files of the file tree as tabs)",
   "DocumentViewer": "basalt-ui:apps/playground/src/recipes/document-viewer.tsx",
   "col": "linewatch:web/src/components/outage-table.tsx",

@@ -127,7 +127,13 @@ type UiModule = {
 }
 
 /** One exported component: its JSDoc summary, its printed signature and the names of its props. */
-type Component = { name: string; summary: string; signature: string; props: ReadonlySet<string> }
+type Component = {
+  name: string
+  summary: string
+  jsdoc: ExportJsdoc | null
+  signature: string
+  props: ReadonlySet<string>
+}
 
 /** Modules on disk: `src/ui/*.tsx`, tests and guards left out, sorted. */
 export function moduleFiles(pkgRoot: string): string[] {
@@ -367,6 +373,7 @@ function readComponents(
       components.push({
         name,
         summary: jsdocOf(statement)?.summary ?? '',
+        jsdoc: jsdocOf(statement),
         signature: signatureOf(checker, name, symbol, statement),
         props: new Set(members.flatMap((m) => checker.getPropertiesOfType(m).map((p) => p.name))),
       })
@@ -509,6 +516,25 @@ function renderDoc(
   return [head, ...props, ...tables, slots].join('')
 }
 
+/**
+ * Modules whose components each get their own doc, besides the module's. Opt-in: `entity` and
+ * `resizable` have documented components too, and their docs stay under the module's name.
+ */
+const COMPONENT_DOCS: ReadonlySet<string> = new Set(['document-list'])
+
+/** One component of a module that has none named after it: its own head, its props and its slot. */
+function renderComponentDoc(
+  m: UiModule,
+  c: Component,
+  subpath: string,
+  peers: readonly string[],
+): string {
+  const slots = m.parts.includes(kebab(c.name)) ? [kebab(c.name)] : m.parts
+  const head = formatExportDoc({ name: c.name, subpath, peers, slots, jsdoc: c.jsdoc }).markdown
+  const props = `\n## Props\n\n\`\`\`ts\n${c.signature}\n\`\`\`\n`
+  return [head, props, `\n## Slots\n\n${slots.map((p) => `- ${code(p)}`).join('\n')}\n`].join('')
+}
+
 // ── The run ──────────────────────────────────────────────────────────────────────────────────────
 
 /** Every generated file, path relative to the package root → text. Throws on an unreadable module. */
@@ -525,7 +551,16 @@ export function generate(roots: UiRoots): Map<string, string> {
   ])
   for (const [i, m] of modules.entries()) {
     const own = components.get(files[i]!) ?? []
-    out.set(`docs/${m.name}.md`, renderDoc(m, own, `${pkgName}/ui/${m.name}`, roots.peers(m.name)))
+    const subpath = `${pkgName}/ui/${m.name}`
+    out.set(`docs/${m.name}.md`, renderDoc(m, own, subpath, roots.peers(m.name)))
+    // A listed module (`COMPONENT_DOCS`) with no component named after it has one doc per component
+    // that carries its own routing tags, so `basalt-ui docs <Component>` finds it.
+    if (COMPONENT_DOCS.has(m.name) && !own.some((c) => c.name === pascal(m.name))) {
+      for (const c of own) {
+        if (c.jsdoc === null || c.jsdoc.useWhen === '' || c.jsdoc.neverWhen === '') continue
+        out.set(`docs/${kebab(c.name)}.md`, renderComponentDoc(m, c, subpath, roots.peers(m.name)))
+      }
+    }
   }
   return out
 }

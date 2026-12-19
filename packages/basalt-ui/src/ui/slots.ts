@@ -39,6 +39,7 @@ export const SLOTS = {
     'alert-dialog-trigger',
     'alert-dialog-content',
   ],
+  'document-list': ['recent-list', 'revision-list'],
   'document-tabs': ['document-tabs'],
   entity: ['entity-title', 'entity-chip'],
   field: [
