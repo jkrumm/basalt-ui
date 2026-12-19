@@ -1,0 +1,5 @@
+kind: Changed
+body: The seeded `DESIGN.md` names the angle of the product (`Instead of`, `Their words`, `Taken`, `checked`) and the shelf ids it takes its look from (`References`), points to the file of a person's verdicts, and lets a sitting draft `Direction` from his dictation.
+time: 2026-12-19T16:06:30.584194+01:00
+custom:
+    Issues: "8391"

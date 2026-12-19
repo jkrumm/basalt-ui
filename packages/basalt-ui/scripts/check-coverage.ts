@@ -86,7 +86,7 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
   // Outside the layer total: a subagent loads only when invoked, not into every session.
   'agent/reviewer/basalt-site-reviewer.md': 29, // the thin wrapper for a site; agent/reviewer/rubric-site.md carries the items; + the landing routes' rubric (Issue 6848)
   'agent/reviewer/basalt-design-reviewer.md': 33, // + the page plan and the record; the thin wrapper; agent/reviewer/rubric.md carries the items
-  'agent/templates/DESIGN.md.tpl': 36,
+  'agent/templates/DESIGN.md.tpl': 43, // + the angle fields, References and the verdicts pointer (loop-cut-identity)
 }
 
 /**

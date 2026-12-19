@@ -13,10 +13,17 @@ the flags recorded in `.basalt/manifest.json`, so this region names no value. Si
 - **Accent hue:** {{ACCENT_HUE}} (one accent, spent where a decision turns on it)
 - **Palette flags:** none set. Record a non-default `--accent`, `--neutral`, `--vibrancy` or `--accents` here, with its reason.
 - **Density:** the `data-density` default (`dense`, `normal` or `comfortable`) if not `normal`, with its reason. Radius has no knob and the three faces ship in `fonts.css`.
+- **Instead of:** what the reader uses today, named: a product, a stack of tools, nothing.
+- **Their words:** how that reader says the job, quoted from a source.
+- **Taken:** the angle this product takes that the alternative does not, in one line.
+- **checked:** the date each field above was last checked against its source.
+- **References:** shelf ids, rows of `docs/design/shelf.md`, that a person picked for this look.
+
+A person's verdicts on this product's look and words are in `docs/design/verdicts.md`: one row per point with where it is, his words, what is true now, its status, the change and a crop. No agent writes a rule from one note.
 
 ## Direction
 
-_A person writes this: what the app is for, who reads it, the tone it keeps. Agents leave it empty._
+_What the app is for, who reads it, the tone it keeps. A person's words; a sitting may draft it from their dictation and they correct it._
 
 ## Series
 
