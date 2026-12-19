@@ -2,10 +2,10 @@
  * The popup every combobox-shaped list opens in (`Combobox`, `Autocomplete`, the palette's list):
  * portalled, anchored to the whole field box and with Base UI's hidden close buttons named.
  */
-import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'
-import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { createContext, useCallback, useContext } from 'react'
 import type { ReactElement, ReactNode, Ref } from 'react'
+import { Autocomplete as BaseAutocomplete } from '../../ui/base-autocomplete'
+import { Combobox as BaseCombobox } from '../../ui/base-combobox'
 import { ControlScopeProvider } from '../control-scope'
 import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from '../popup-position'
 import { select } from '../messages/select'

@@ -3,10 +3,10 @@
  * search inside the popup, the engine's grouped rows and checks, and a count footer when several may
  * be chosen. The models are `ListOption`s the app passes; nothing here knows a provider.
  */
-import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { ControlScopeProvider } from '../core/control-scope'
+import { Combobox as BaseCombobox } from '../core/list/combobox'
 import { OptionListBody, useListRoot } from '../core/list/engine'
 import type { ListOption, ListSource } from '../core/list/options'
 import { defaultRank } from '../core/list/rank'

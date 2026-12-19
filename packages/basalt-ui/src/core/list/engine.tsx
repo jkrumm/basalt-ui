@@ -5,12 +5,12 @@
  * past `VIRTUAL_THRESHOLD` rows. Base UI receives the exact flat values the body draws (`filter={null}`),
  * so its indices are the rows' indices, windowed or not.
  */
-import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'
-import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
 import type { VirtualItem } from '../ports'
+import { Autocomplete as BaseAutocomplete } from '../../ui/base-autocomplete'
+import { Combobox as BaseCombobox } from '../../ui/base-combobox'
 import {
   CheckMark,
   CreateRowText,

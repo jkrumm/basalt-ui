@@ -169,7 +169,7 @@ for (const { PKG, OWNER, EXPORT } of [
 
 // Core reaches Base UI only through the `ui/base-<primitive>` seam (docs/v3/ARCHITECTURE.md, the
 // declared L1 exceptions), each seam re-exporting its one primitive. Read from the `.d.ts` too, so a
-// type-only import counts. `core/list` is the exception still to fold (row loop-sdk-seam-list).
+// type-only import counts.
 const BASE_UI = /^@base-ui\/react(\/|$)/
 const built = (dir) =>
   existsSync(dir)
@@ -182,7 +182,6 @@ const built = (dir) =>
   const core = built(resolve(DIST, 'core'))
   if (core.length === 0) fail('missing dist/core')
   for (const { rel, file } of core) {
-    if (rel.startsWith('list/')) continue
     for (const spec of specifiers(file).filter((s) => BASE_UI.test(s))) {
       fail(`core/${rel} imports ${spec}: reach Base UI through ui/base-<primitive>`)
       seamFailed = true

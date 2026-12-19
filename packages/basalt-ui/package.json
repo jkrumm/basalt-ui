@@ -424,6 +424,8 @@
       "default": "./dist/ui/*.js"
     },
     "./ui/*.guard": null,
+    "./ui/base-autocomplete": null,
+    "./ui/base-combobox": null,
     "./ui/base-popover": null,
     "./ui/base-tooltip": null,
     "./ui/guard-completeness": null,
