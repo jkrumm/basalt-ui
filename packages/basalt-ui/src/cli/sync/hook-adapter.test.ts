@@ -98,7 +98,9 @@ describe('the OpenCode plugin', () => {
   it('throws the denial on exit 2, and appends the findings after a write', async () => {
     const { answer, handlers } = await load('opencode')
     answer(2, 'basalt hook: denied. no.')
-    expect(handlers['execute.before']!(call('write', { path: 'a.ts' }))).rejects.toThrow('denied')
+    await expect(handlers['execute.before']!(call('write', { path: 'a.ts' }))).rejects.toThrow(
+      'denied',
+    )
     const after = call('write', { path: 'a.ts' })
     await handlers['execute.after']!(after)
     expect(after.result.content.map((p) => p.text)).toEqual(['done', 'basalt hook: denied. no.'])

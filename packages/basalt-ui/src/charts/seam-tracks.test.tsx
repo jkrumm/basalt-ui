@@ -417,9 +417,9 @@ describe('ChartCard legend for seam-drawn marks', () => {
     )
     const legend = /<div data-slot="chart-legend".*?<\/fieldset>/.exec(html)?.[0] ?? ''
     for (const e of entries) expect(legend).toContain(`>${e.label}<`)
-    const swatches = [...legend.matchAll(/<span aria-hidden="true" style="([^"]*)"/g)].map(
-      (m) => m[1] ?? '',
-    )
+    const swatches = [
+      ...legend.matchAll(/<span aria-hidden="true"(?: class="[^"]*")? style="([^"]*)"/g),
+    ].map((m) => m[1] ?? '')
     const round = /border-radius:\s*50%/
     const open = /border:\s*1\.5px/
     const shape = (style: string) =>
