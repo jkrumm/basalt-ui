@@ -51,8 +51,8 @@ page at `/` and the sharpened parts page at `/components`, with part docs at `/d
 The Free Planning Poker beta serves the round-3 page at `/` in six languages with his notes of 2026-12-16 applied, and every guide, glossary
 entry, comparison, docs page and post exists as a translated draft in six languages with complete hreflang and a localized sitemap.
 
-**Order.** The package rows, the agent-layer rows and both site promotions start at once. The rock plan's rock-lay-promote, rock-read-verdict
-and rock-rel-second wait for this plan's rows; rock-site-landing, rock-fpp-landing and rock-fpp-landing-b closed as replaced by the lab pages.
+**Order.** The package rows, the agent-layer rows and both site promotions start at once. The rock plan's rock-lay-promote and rock-rel-second wait for this plan's rows
+(rock-read-verdict and fold-lay-route were replaced by the design loop plan on 19 December); rock-site-landing, rock-fpp-landing and rock-fpp-landing-b closed as replaced by the lab pages.
 The package rows reach the apps through rock-rel-second.
 
 **Where pages go live.** basalt-ui.com at once. Free Planning Poker: next.free-planning-poker.com only; free-planning-poker.com stays behind
