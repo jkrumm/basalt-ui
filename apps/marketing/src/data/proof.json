@@ -248,7 +248,8 @@
     "emoji-chrome",
     "inert-control",
     "native-title",
-    "site-copy"
+    "site-copy",
+    "app-copy"
   ],
   "tanstack": [
     "@tanstack/charts",
