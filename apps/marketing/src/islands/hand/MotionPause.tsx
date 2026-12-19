@@ -24,7 +24,7 @@ const stillOnServer = (): boolean => false;
  * Stops the loops of the hero section it sits in (the mesh, the beam and the picture's beats) and starts them again.
  * One attribute does it: `data-motion="reduced"` on the section, which basalt's CSS reads for every animation under
  * it and HeroApp reads for its beat. The control is visible, never behind a menu. Nothing is kept across visits, and
- * it renders nothing while the reader already asks for less motion.
+ * under reduced motion CSS hides it, server HTML included, and it renders nothing once hydrated.
  */
 export function MotionPause({ pause, play }: Props): ReactElement | null {
   const still = useSyncExternalStore(subscribeStill, stillNow, stillOnServer);
