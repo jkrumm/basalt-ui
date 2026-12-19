@@ -18,8 +18,9 @@ export type SiteBentoProps = {
    */
   recipe?: 'even' | 'asymmetric'
   /**
-   * A tile shows a ring of light while it is hovered or holds focus. `true` (default) turns a beam
-   * round it; `'follow'` is a calm edge of light that follows the pointer and needs the site script.
+   * A tile shows a ring of light while it is hovered or holds focus. `'follow'` (default) is a calm
+   * edge of light that follows the pointer; it needs the site script, which `basaltAstro()` adds
+   * from the markup. `true` turns a beam round the tile; `false` turns the light off.
    */
   light?: boolean | 'follow'
   /** The tiles rise in one after the other as they scroll into view. Default `true`. */
@@ -40,8 +41,8 @@ const ASYMMETRIC =
  * 40rem, three from 64rem; a `wide` tile spans two columns and a `tall` one two rows, and the grid
  * packs the gaps densely. With `recipe="asymmetric"` it has twelve columns from 64rem: a tile takes
  * 4, a `wide` one 8, `tall` 4 over two rows and `large` 8 over two rows. Each tile lights up on
- * hover and focus and rises in on scroll (`light`, `stagger`); with `light="follow"` the light
- * follows the pointer, which needs the site script. With `joined` the tiles share one
+ * hover and focus and rises in on scroll (`light`, `stagger`); by default the light follows the
+ * pointer, which needs the site script, and `light` turns it into a beam or off. With `joined` the tiles share one
  * frame with hairlines between them: use it for claims that belong together.
  *
  * @useWhen a landing page shows what a product does, each claim with a real part as its picture
@@ -70,7 +71,7 @@ export function SiteBento({
   children,
   joined = false,
   recipe = 'even',
-  light = true,
+  light = 'follow',
   stagger = true,
   className,
 }: SiteBentoProps): ReactElement {

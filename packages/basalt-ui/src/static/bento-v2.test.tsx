@@ -49,21 +49,28 @@ describe('SiteBento: the recipe', () => {
 })
 
 describe('SiteBento: hover light and enter stagger', () => {
-  test('both are written by default', () => {
-    const written = classes(grid())
-    expect(written).toContain('*:border-beam-hover')
+  test('both are written by default: the following light, not the beam', () => {
+    const html = grid()
+    const written = classes(html)
+    expect(html).toContain('data-basalt-follow=""')
+    expect(written).toContain('*:border-light')
+    expect(html).not.toContain('border-beam-hover')
     expect(written).toContain('scroll-stagger')
   })
 
-  test('light="follow" marks the grid and swaps the beam for the following light', () => {
-    const html = grid({ light: 'follow' })
-    expect(html).toContain('data-basalt-follow=""')
-    expect(classes(html)).toContain('*:border-light')
-    expect(html).not.toContain('border-beam-hover')
+  test('light={true} writes the beam and no pointer mark', () => {
+    const html = grid({ light: true })
+    expect(classes(html)).toContain('*:border-beam-hover')
+    expect(html).not.toContain('data-basalt-follow')
+    expect(html).not.toContain('border-light')
+  })
+
+  test('light="follow" is the default spelled out', () => {
+    expect(grid({ light: 'follow' })).toBe(grid())
   })
 
   test('the script mark and the follow class are written for nothing else', () => {
-    for (const html of [grid(), grid({ light: false })]) {
+    for (const html of [grid({ light: true }), grid({ light: false })]) {
       expect(html).not.toContain('data-basalt-follow')
       expect(html).not.toContain('border-light')
     }
@@ -73,7 +80,7 @@ describe('SiteBento: hover light and enter stagger', () => {
     expect(grid({ light: false })).not.toContain('border-beam-hover')
     expect(grid({ light: false })).toContain('scroll-stagger')
     expect(grid({ stagger: false })).not.toContain('scroll-stagger')
-    expect(grid({ stagger: false })).toContain('border-beam-hover')
+    expect(grid({ stagger: false })).toContain('border-light')
   })
 })
 
