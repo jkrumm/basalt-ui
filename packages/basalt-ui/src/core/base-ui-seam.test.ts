@@ -1,5 +1,5 @@
 /**
- * `src/core` outside `core/list` reaches Base UI only through `src/ui/base-<primitive>.ts`
+ * `src/core` reaches Base UI only through `src/ui/base-<primitive>.ts`
  * (docs/v3/ARCHITECTURE.md, the declared L1 exceptions), so a later swap of the primitive library
  * is one directory. Each seam
  * module re-exports one primitive and nothing else: a bundler splits by module, and a seam that
@@ -19,9 +19,6 @@ const NOT_SOURCE = /\.(test|type-test|type-guard)\.tsx?$|\.d\.ts$/
 const SPECIFIER = /(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g
 const BASE_UI = /^@base-ui\/react(\/|$)/
 
-/** The declared exception still to fold: the list engine (row loop-sdk-seam-list). */
-const NOT_YET_FOLDED = /^list\//
-
 const specifiers = (file: string): string[] =>
   [...readFileSync(file, 'utf8').matchAll(SPECIFIER)].map((m) => m[1] ?? '')
 
@@ -34,13 +31,19 @@ const SEAMS = readdirSync(UI).filter((f) => /^base-[a-z-]+\.ts$/.test(f))
 
 describe('src/core reaches Base UI through the ui/base-* seam', () => {
   test('the seam modules exist', () => {
-    expect(SEAMS).toEqual(expect.arrayContaining(['base-popover.ts', 'base-tooltip.ts']))
+    expect(SEAMS).toEqual(
+      expect.arrayContaining([
+        'base-autocomplete.ts',
+        'base-combobox.ts',
+        'base-popover.ts',
+        'base-tooltip.ts',
+      ]),
+    )
   })
 
   test('no core module imports @base-ui/react itself', () => {
     const offenders = sources(CORE)
       .map((file) => relative(CORE, file))
-      .filter((rel) => !NOT_YET_FOLDED.test(rel))
       .filter((rel) => specifiers(join(CORE, rel)).some((s) => BASE_UI.test(s)))
     expect(offenders).toEqual([])
   })
