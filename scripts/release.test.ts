@@ -505,6 +505,7 @@ const fragments = (repo: Repo): string[] =>
 describe('release plugin — notes', () => {
   function withFragments(): Repo {
     const repo = withChanges()
+    lead(repo, 'Rows are easier to pick and keep.\n')
     fragment(repo, 'Fixed-1', 'Fixed', 'Rows keep their selection after a sort.')
     fragment(repo, 'Added-1', 'Added', 'Pick rows, see [the rows](../MIGRATING.md#rows).')
     return repo
@@ -586,16 +587,39 @@ describe('release plugin — notes', () => {
 
   it('refuses a real release with no fragment, and only warns on a dry run', () => {
     const repo = withChanges()
-    expect(() => generateNotes({}, releaseContext(repo))).toThrow('no fragment')
-    expect(() => prepare({}, releaseContext(repo))).toThrow('no fragment')
+    expect(() => generateNotes({}, releaseContext(repo, '1.0.1'))).toThrow('no fragment')
+    expect(() => prepare({}, releaseContext(repo, '1.0.1'))).toThrow('no fragment')
     const warnings: unknown[] = []
     const context = {
-      ...releaseContext(repo),
+      ...releaseContext(repo, '1.0.1'),
       options: { dryRun: true },
       logger: { log: () => {}, warn: (message: unknown) => warnings.push(message) },
     }
     expect(generateNotes({}, context)).toContain('no fragment')
     expect(warnings).toHaveLength(1)
+  })
+
+  it('refuses a minor with no lead, on a dry run too, and keeps its fragments', () => {
+    const repo = withChanges()
+    fragment(repo, 'Added-1', 'Added', 'Pick rows.')
+    const context = releaseContext(repo)
+    expect(() => generateNotes({}, context)).toThrow('lead.md')
+    expect(() => generateNotes({}, { ...context, options: { dryRun: true } })).toThrow('lead.md')
+    expect(() => prepare({}, context)).toThrow('lead.md')
+    expect(fragments(repo)).toHaveLength(1)
+  })
+
+  it('opens a minor with an untitled lead under the heading', () => {
+    const notes = generateNotes({}, releaseContext(withFragments()))
+    const [heading = '', ...rest] = notes.split('\n')
+    expect(heading).toMatch(/\(\d{4}-\d{2}-\d{2}\)$/)
+    expect(rest.join('\n').trim()).toStartWith('Rows are easier to pick and keep.')
+  })
+
+  it('needs no lead for a patch', () => {
+    const repo = withChanges()
+    fragment(repo, 'Fixed-1', 'Fixed', 'Rows keep their selection.')
+    expect(generateNotes({}, releaseContext(repo, '1.0.1'))).toContain('### Fixed')
   })
 
   it('refuses a patch while a lead is pending, even on a dry run, and keeps the lead', () => {

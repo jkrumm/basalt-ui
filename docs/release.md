@@ -34,11 +34,12 @@ subjects, and no model runs in CI: text published to npm and GitHub has been rea
    Issue number or hash, and a `Breaking` one holds its `basalt-ui migrate --from` line.
 3. **A break** is a `Breaking` fragment: its sentence says what changed and what to do, with its
    `basalt-ui migrate --from <previous version> --profile <profile>` line. `### Breaking` heads the entry.
-4. **A release.** Run the `release-notes` skill: it reads the fragments back, fixes wording, merges duplicates,
-   checks each Breaking line against the last tag and, for a major only, writes `.changes/unreleased/lead.md`
-   (a `# title` line, then one to three sentences). A minor or a patch has no lead and no title; a patch is refused
-   while a lead is pending. Commit it through a PR. `make release` and `make release-dry` refuse a master with
-   no fragment (a major may stand on its lead); `make release-dry` prints the notes `changie batch --dry-run`
+4. **A release.** Read the fragments back, fix wording, merge duplicates and check each Breaking line against the
+   last tag. A minor and a major open with a lead in `.changes/unreleased/lead.md`: one to three sentences, written by
+   whoever cuts the release from the fragments, saying what the release means for the people who use an app, with no
+   version number and no thanks; a major adds a `# title` line. A patch has none and is refused while a lead is pending.
+   Commit it through a PR. `make release` and `make release-dry` refuse a master with no fragment (a major may stand
+   on its lead) and a minor with no lead; `make release-dry` prints the notes `changie batch --dry-run`
    builds and leaves every fragment in place.
 5. **One text per release: `packages/basalt-ui/.changes/<version>.md`**, changie's own file, not `releases/next.md`
    (removed: it was written at release time from the commit list, and cannot be written with the change).

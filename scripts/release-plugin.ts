@@ -9,13 +9,14 @@
  *   prepare         `changie batch <version>` consumes the fragments into .changes/<version>.md,
  *                   `changie merge` rebuilds packages/basalt-ui/CHANGELOG.md; @semantic-release/git commits both
  *
- * semantic-release alone computes the version. A major's lead is .changes/unreleased/lead.md: its first
- * line `# <title>` moves onto the version heading, the rest opens the entry. A real release with no
- * fragment is refused, and so is a patch while a lead is pending (the batch would spend it).
+ * semantic-release alone computes the version. A minor's or major's lead is .changes/unreleased/lead.md:
+ * a first line `# <title>` (a major's; optional on a minor) moves onto the version heading, the rest
+ * opens the entry. A real release with no fragment is refused, so is a minor with no lead (even on a
+ * dry run), and so is a patch while a lead is pending (the batch would spend it).
  *
  * `bun scripts/release-plugin.ts notes <version>` prints what generateNotes would publish for the
  * checked-out commit and changes nothing (scripts/release.sh). Fragments are written with each change
- * (docs/release.md); the `release-notes` skill reads them back and writes the lead.
+ * (docs/release.md).
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -86,21 +87,28 @@ function readLead(cwd: string): { exists: boolean; title?: string; text: string 
 }
 
 const isMajor = (version: string): boolean => /^\d+\.0\.0$/.test(version)
+const isMinor = (version: string): boolean => /^\d+\.[1-9]\d*\.0$/.test(version)
 const isPatch = (version: string): boolean => !/^\d+\.\d+\.0$/.test(version)
 
 /**
  * What would stop this version's notes from being built, or undefined when nothing does. A dry run
- * only warns of `empty`; a pending lead on a patch always stops the release.
+ * only warns of `empty`; a pending lead on a patch and a minor with no lead always stop the release.
  */
 function refusal(
   cwd: string,
   version: string,
-): { kind: 'lead' | 'empty'; message: string } | undefined {
+): { kind: 'lead' | 'nolead' | 'empty'; message: string } | undefined {
   const lead = readLead(cwd)
   if (lead.exists && isPatch(version)) {
     return {
       kind: 'lead',
       message: `${UNRELEASED}/${LEAD} is pending and ${version} is a patch: the batch would spend the lead on it. Move the lead to the release that needs it.`,
+    }
+  }
+  if (isMinor(version) && !lead.text) {
+    return {
+      kind: 'nolead',
+      message: `no lead for a minor: write ${UNRELEASED}/${LEAD}, one to three sentences for the people who use the package (docs/release.md).`,
     }
   }
   if (fragmentCount(cwd) === 0 && !(isMajor(version) && lead.text)) {
@@ -161,7 +169,7 @@ export function renderNotes({
   const text = (() => {
     if (existsSync(batched)) return readFileSync(batched, 'utf8').trim()
     const reason = refusal(cwd, version)
-    if (reason && (!dryRun || reason.kind === 'lead')) throw new Error(reason.message)
+    if (reason && (!dryRun || reason.kind !== 'empty')) throw new Error(reason.message)
     if (reason) {
       warn(reason.message)
       return `(${reason.message})`
