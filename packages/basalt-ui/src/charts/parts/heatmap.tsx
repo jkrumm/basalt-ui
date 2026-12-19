@@ -193,7 +193,7 @@ const noop = (): void => {}
 
 const noStates: readonly never[] = []
 
-/** The value row of a cell's tooltip: its state's label, "No data", or the formatted value. */
+/** The value row of a cell's tooltip: its state's label, "Nothing measured", or the formatted value. */
 function valueRows<K extends string>(
   c: Cell<unknown, K>,
   named: HeatmapState<K> | undefined,
