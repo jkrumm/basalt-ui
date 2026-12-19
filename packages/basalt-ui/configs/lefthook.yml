@@ -2,8 +2,9 @@
 # `basalt-ui init` seeds a lefthook.yml that references this file:
 #   extends:
 #     - node_modules/basalt-ui/configs/lefthook.yml
-# so this preset auto-updates with the package. Runs oxlint + oxfmt on staged files, pre-commit.
-# Assumes oxlint/oxfmt are installed.
+# so this preset auto-updates with the package. Runs `bun lint` + `bun fmt` on staged files, pre-commit.
+# Needs Bun 1.5 or newer. The two commands keep the names `oxlint` and `oxfmt`, so an app's overrides
+# keyed on them still merge.
 #
 # ── HOW OVERRIDING ACTUALLY WORKS (read before trying) ───────────────────────────────────────────
 # An `extends` target WINS over your own lefthook.yml on a colliding key. Verified with
@@ -16,7 +17,7 @@
 #   • `root:` — the ONE seam that fixes a monorepo, and the one nobody guesses. Lefthook runs every
 #     command at the REPO ROOT; `root:` moves one command into your package and rewrites
 #     `{staged_files}` relative to it. Every command below needs it when the app is not the repo
-#     root — otherwise `oxlint`/`oxfmt` run where there is no config. See the recipe at the bottom
+#     root — otherwise `bun lint`/`bun fmt` run where there is no config. See the recipe at the bottom
 #     of this file.
 #   • `exclude:` — carve files out of a glob you cannot narrow.
 #   • a differently-named command of your own, plus `skip: true` on the one here you are replacing.
@@ -35,33 +36,33 @@
 pre-commit:
   parallel: true
   commands:
-    # `--no-error-on-unmatched-pattern`: oxlint exits 1 ("No files found to lint") when EVERY staged
+    # `--no-error-on-unmatched-pattern`: `bun lint` exits 1 ("No files found to lint") when EVERY staged
     # file is excluded by `ignorePatterns` (a consumer's `scripts/`), failing a commit that touches
     # only ignored files. A real error in a non-ignored staged file still fails.
     oxlint:
       glob: '*.{ts,tsx,js,jsx}'
-      run: bunx oxlint --no-error-on-unmatched-pattern {staged_files}
-    # `css` is load-bearing, not tidiness: oxfmt formats stylesheets, so without it a CSS-only
-    # commit passes the hook and then fails the same check in CI. `oxlint` above deliberately
+      run: bun lint --no-script --no-error-on-unmatched-pattern {staged_files}
+    # `css` is load-bearing, not tidiness: `bun fmt` formats stylesheets, so without it a CSS-only
+    # commit passes the hook and then fails the same check in CI. The lint above deliberately
     # stops at JS — it has nothing to say about CSS.
     #
     # SOURCE EXTENSIONS ONLY, deliberately. This glob used to include `json,md,yml,yaml`, which
-    # reached every staged file at the repo ROOT — and oxfmt pads markdown table separators, so it
+    # reached every staged file at the repo ROOT — and `bun fmt` pads markdown table separators, so it
     # blocked commits on a consumer's CLAUDE.md and docs/ over a house style basalt has no opinion
     # about, in files their own `format` script does not own. Since you cannot narrow this glob
     # (see the override note above), the preset has to be the one that is narrow. Markdown, YAML
     # and JSON stay yours: add them to your own `format` script if you want them formatted.
     #
     # `--no-error-on-unmatched-pattern` covers the case where every staged file is excluded by an
-    # ignore file: oxfmt exits 2 on "Expected at least one target file", which failed a docs-only
+    # ignore file: `bun fmt` exits 2 on "Expected at least one target file", which failed a docs-only
     # commit for any consumer carrying a .prettierignore — and, again, they could not add the flag.
     oxfmt:
       glob: '*.{ts,tsx,js,jsx,css}'
-      run: bunx oxfmt --check --no-error-on-unmatched-pattern {staged_files}
+      run: bun fmt --no-script --check --no-error-on-unmatched-pattern {staged_files}
 
 # ── MONOREPO RECIPE (the app is NOT at the repo root) ────────────────────────────────────────────
-# `extends` merges the commands above, but NOT a working directory — so at the repo root `oxlint`
-# and `oxfmt` run where your `.oxlintrc.json` and your binaries are not. Add `root:` per command in
+# `extends` merges the commands above, but NOT a working directory — so at the repo root `bun lint`
+# and `bun fmt` run where your `.oxlintrc.json` and your binaries are not. Add `root:` per command in
 # YOUR root lefthook.yml — it merges, because the preset deliberately does not define it:
 #
 #   # <repo>/lefthook.yml

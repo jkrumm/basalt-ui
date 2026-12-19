@@ -20,7 +20,7 @@ import { findManifestAbove } from '../install-root'
 import { installAllCommand } from '../package-manager'
 import { readPackageJson } from '../source-text'
 import { filesUnder, owningRoot, rootsOf, SKIPPED_DIRS } from '../doctor/types'
-import { findBin, STYLELINT_IGNORE_ARGS } from '../../lint/bin'
+import { findBin, lintCommand, STYLELINT_IGNORE_ARGS } from '../../lint/bin'
 import { dropMisreadDirectives } from '../../lint/rules/structure/waiver-needs-reason'
 import { styleReasonLines, UPSTREAM_FIX, UPSTREAM_SUBJECT } from '../../lint/upstream'
 import { valueListMessage } from '../../lint/stylelint/rules'
@@ -151,7 +151,7 @@ type OxlintDiagnostic = {
 }
 
 /**
- * oxlint over `files` (or directories) from the install root; errors, managed ids and dead directives.
+ * The linter (`bun lint`, or oxlint before Bun 1.5) over `files` (or directories) from the install root; errors, managed ids and dead directives.
  * `config` runs one config file in place of the install's (the seam counter's own plugin).
  */
 export function runOxlint(
@@ -160,25 +160,33 @@ export function runOxlint(
   config?: string,
 ): Finding[] {
   if (targets.length === 0) return []
-  const bin = findBin(project, 'oxlint')
-  if (bin === null)
+  const lint = lintCommand(project)
+  if (lint === null)
     throw new Error(`oxlint does not resolve from here: run \`${installAllCommand(project.root)}\``)
   const ignore = existsSync(resolve(project.root, '.oxlintignore'))
     ? ['--ignore-path', '.oxlintignore']
     : []
   const diagnostics = batches(targets).flatMap((batch) => {
     const run = spawn(
-      bin,
+      lint.bin,
       config === undefined
-        ? ['--format', 'json', '--report-unused-disable-directives', ...ignore, ...batch]
-        : ['--format', 'json', '-c', config, ...ignore, ...batch],
+        ? [
+            ...lint.args,
+            '--format',
+            'json',
+            '--report-unused-disable-directives',
+            ...ignore,
+            ...batch,
+          ]
+        : [...lint.args, '--format', 'json', '-c', config, ...ignore, ...batch],
       project.root,
     )
     if (/No files found/.test(`${run.stdout}${run.stderr}`)) return []
     try {
       return (JSON.parse(run.stdout) as { diagnostics?: OxlintDiagnostic[] }).diagnostics ?? []
     } catch {
-      throw new Error(`oxlint printed no JSON: ${(run.stderr || run.stdout).trim().slice(0, 200)}`)
+      const tool = lint.tool === 'bun' ? 'bun lint' : 'oxlint'
+      throw new Error(`${tool} printed no JSON: ${(run.stderr || run.stdout).trim().slice(0, 200)}`)
     }
   })
   const react = holdsReactRules(project.manifest)

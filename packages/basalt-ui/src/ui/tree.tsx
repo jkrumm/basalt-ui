@@ -412,7 +412,9 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
   const [said, setSaid] = useState('')
   const [customizing, setCustomizing] = useState<string | null>(null)
   const [rowHeight, setRowHeight] = useState(compact ? 24 : 28)
-  const [pendingRename, setPendingRename] = useState<string | null>(null)
+  // An object per request, so naming the same id again renames again; the ref marks the one consumed.
+  const [pendingRename, setPendingRename] = useState<{ id: string } | null>(null)
+  const renamedRequest = useRef<{ id: string } | null>(null)
   // The row the user focused, `null` until then.
   const [focusedId, setFocusedId] = useState<string | null>(null)
   const revealed = useRef<string | undefined>(undefined)
@@ -644,10 +646,10 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
   // A node `create` named starts renaming once both have happened: the id is set after `create`
   // resolves, which can be before or after its node reaches `items`.
   useEffect(() => {
-    if (pendingRename === null || !index.byId.has(pendingRename)) return
-    // oxlint-disable-next-line react/set-state-in-effect -- the pending id is consumed once the engine holds its row; renaming is the engine's state, outside React
-    setPendingRename(null)
-    const item = engine.getItemInstance(pendingRename)
+    if (pendingRename === null || renamedRequest.current === pendingRename) return
+    if (!index.byId.has(pendingRename.id)) return
+    renamedRequest.current = pendingRename
+    const item = engine.getItemInstance(pendingRename.id)
     item.setFocused()
     item.startRenaming()
   }, [index, engine, pendingRename])
@@ -708,7 +710,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     const id = await edit?.create?.({ parent, kind })
     // The whole path opens: under a filter the parent's own parents may be closed in the base view.
     if (parent !== null) setBaseExpanded(union(baseExpanded, pathOf(index, parent.id)))
-    if (typeof id === 'string') setPendingRename(id)
+    if (typeof id === 'string') setPendingRename({ id })
   }
 
   const builtIn = (

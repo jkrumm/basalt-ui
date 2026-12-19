@@ -6,8 +6,8 @@
  * routing note back.
  * A harness with a plugin file (OpenCode, Pi) gets the same probe: the file must be the shipped one,
  * and a stand-in host loads it and fires its after-write event on the offender.
- * `hook: false` passes only with no shim and no entry left. Check 9 asks `oxfmt`
- * whether it would touch a managed path, because `oxfmt` reads no ignore file of its own.
+ * `hook: false` passes only with no shim and no entry left. Check 9 asks the formatter (`bun fmt`,
+ * or oxfmt before Bun 1.5) whether it would touch a managed path.
  */
 import { spawnSync } from 'node:child_process'
 import {
@@ -25,6 +25,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 
+import { BUN_FMT_ARGS, bunLints, bunVersion } from '../../lint/bin'
 import { DEFAULT_OFFENDER, SEEDED_FILE } from '../../lint/weakened'
 import { findBasaltInstall } from '../index'
 import { installAllCommand } from '../package-manager'
@@ -336,17 +337,21 @@ const check9 = (name: string): Check => ({
   name,
   run: (ctx) => {
     const manifest = need(ctx)
-    const oxfmt = findBin(ctx.root, 'oxfmt')
-    if (oxfmt === null)
+    const version = ctx.options.bunVersion === undefined ? bunVersion() : ctx.options.bunVersion
+    const bun = bunLints(version)
+    const formatter = bun ? 'bun' : findBin(ctx.root, 'oxfmt')
+    if (formatter === null)
       throw new Skip('oxfmt does not resolve, so the formatter fence cannot be probed')
+    const prefix = bun ? BUN_FMT_ARGS : []
+    const name = bun ? 'bun fmt' : 'oxfmt'
     // 0: formatted (not ignored, and cannot tell), 1: listed (not ignored), 2: nothing to format
     // because every target was ignored. Only an ignored path is covered.
     const ignored = (paths: readonly string[]): boolean => {
-      const run = spawnSync(oxfmt, ['--list-different', ...paths], {
+      const run = spawnSync(formatter, [...prefix, '--list-different', ...paths], {
         cwd: ctx.root,
         encoding: 'utf8',
       })
-      if (run.error !== undefined) throw new Skip(`oxfmt could not run: ${run.error.message}`)
+      if (run.error !== undefined) throw new Skip(`${name} could not run: ${run.error.message}`)
       return run.status === 2 && /Expected at least one target/.test(`${run.stdout}${run.stderr}`)
     }
     // One run answers for every path when the fence holds; else each is asked alone, to be named.
@@ -392,7 +397,7 @@ const check9 = (name: string): Check => ({
     }
     return verdictOf(
       findings.map((f) => `${f}: add it to ignorePatterns in the oxfmt config or .prettierignore`),
-      'oxfmt skips .basalt/, the presets and the managed agent paths',
+      `${name} skips .basalt/, the presets and the managed agent paths`,
     )
   },
 })

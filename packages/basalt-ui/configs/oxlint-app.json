@@ -866,7 +866,7 @@
     "react/immutability": ["error"],
     "react/incompatible-library": ["error"],
     "react/preserve-manual-memoization": ["error"],
-    "react/refs": ["error"],
+    "react/refs": ["off"],
     "react/set-state-in-effect": ["error"],
     "no-constant-binary-expression": ["error"],
     "react/rules-of-hooks": ["error"],

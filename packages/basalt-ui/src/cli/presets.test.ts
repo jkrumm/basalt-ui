@@ -86,7 +86,7 @@ describe('renderOxlintPreset', () => {
     })
   })
 
-  it('falls back to a relative path where the app links the package and has no sibling base', () => {
+  it('falls back to the package’s own basalt-config where the app has none', () => {
     const dir = mkdtempSync(join(tmpdir(), 'basalt-base-path-'))
     try {
       mkdirSync(join(dir, 'node_modules'))
@@ -124,20 +124,15 @@ describe('renderOxlintPreset', () => {
     }
   })
 
-  it('climbs to a hoisted install: the link sits in an ancestor node_modules', () => {
+  it('climbs to a basalt-config hoisted into an ancestor node_modules', () => {
     const dir = mkdtempSync(join(tmpdir(), 'basalt-hoisted-'))
     try {
-      const store = join(dir, 'node_modules/.store/node_modules')
-      mkdirSync(join(store, 'basalt-ui'), { recursive: true })
-      mkdirSync(join(store, 'basalt-config'))
-      writeFileSync(join(store, 'basalt-config/oxlint.json'), '{}')
-      symlinkSync(join(store, 'basalt-ui'), join(dir, 'node_modules/basalt-ui'))
+      mkdirSync(join(dir, 'node_modules/basalt-config'), { recursive: true })
+      writeFileSync(join(dir, 'node_modules/basalt-config/oxlint.json'), '{}')
       mkdirSync(join(dir, 'apps/web'), { recursive: true })
       const text = renderOxlintPreset(manifest({}), packageRoot(), join(dir, 'apps/web')) ?? '{}'
       const [base] = (JSON.parse(text) as { extends: string[] }).extends
-      expect(base).toBe('../../node_modules/basalt-ui/../basalt-config/oxlint.json')
-      // Not `join`: it would collapse the `..` the OS resolves through the link.
-      expect(existsSync(`${realpathSync(dir)}/apps/web/${base}`)).toBe(true)
+      expect(base).toBe('../../node_modules/basalt-config/oxlint.json')
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
@@ -243,23 +238,22 @@ describe('renderOxlintPreset', () => {
     expect(files.indexOf('**/components/ui/**')).toBeLessThan(files.indexOf('apps/x/**'))
   })
 
-  it('reaches basalt-config through the link in the app that depends on the package, with no install hash', () => {
+  it('reaches the basalt-config of the app that declares it in an isolated workspace, with no install hash', () => {
     const dir = mkdtempSync(join(tmpdir(), 'basalt-isolated-'))
     try {
-      // An isolated workspace: the root has no `node_modules/basalt-ui`, the app does.
-      const store = join(dir, 'node_modules/.bun/basalt-ui@3.0.0+abc123/node_modules')
-      mkdirSync(join(store, 'basalt-ui'), { recursive: true })
-      mkdirSync(join(store, 'basalt-config'))
-      writeFileSync(join(store, 'basalt-config/oxlint.json'), '{}')
+      // An isolated workspace: the root has no `node_modules/basalt-config`, the app does.
+      const store = join(dir, 'node_modules/.bun/basalt-config@2.0.0/node_modules/basalt-config')
+      mkdirSync(store, { recursive: true })
+      writeFileSync(join(store, 'oxlint.json'), '{}')
       mkdirSync(join(dir, 'apps/room/node_modules'), { recursive: true })
-      symlinkSync(join(store, 'basalt-ui'), join(dir, 'apps/room/node_modules/basalt-ui'))
+      symlinkSync(store, join(dir, 'apps/room/node_modules/basalt-config'))
       mkdirSync(join(dir, 'apps/room/src'), { recursive: true })
       const text =
         renderOxlintPreset(manifest({ roots: { 'apps/room': 'app' } }), packageRoot(), dir) ?? '{}'
       const [base] = (JSON.parse(text) as { extends: string[] }).extends
-      expect(base).toBe('./apps/room/node_modules/basalt-ui/../basalt-config/oxlint.json')
+      expect(base).toBe('./apps/room/node_modules/basalt-config/oxlint.json')
       expect(text).not.toContain('.bun')
-      expect(existsSync(`${realpathSync(dir)}/${base}`)).toBe(true)
+      expect(existsSync(resolve(realpathSync(dir), base ?? ''))).toBe(true)
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

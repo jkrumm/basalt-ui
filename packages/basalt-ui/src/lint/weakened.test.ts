@@ -62,6 +62,7 @@ const run = (dir: string, extra: Partial<Parameters<typeof checkWeakenedConfig>[
     offender: OFFENDER,
     oxlintPin: PIN,
     installedOxlint: PIN,
+    bunVersion: '1.4.5',
     baseRef: null,
     runLint: oxlintRunner(join(BIN, 'oxlint')),
     ...extra,
@@ -363,6 +364,11 @@ describe('checkWeakenedConfig', () => {
     expect(status(await run(fixture('healthy'), { installedOxlint: null }), 4)).toBe('skipped')
   })
 
+  it('passes check 4 under `bun lint`, whatever oxlint says', async () => {
+    const results = await run(fixture('healthy'), { bunVersion: '1.5.0', installedOxlint: null })
+    expect(status(results, 4)).toBe('passed')
+  })
+
   it('removes the seeded offender when runLint throws', async () => {
     const dir = fixture('healthy')
     let seen = ''
@@ -410,7 +416,13 @@ describe('checkWeakenedConfig', () => {
     const dir = mkdtempSync(join(tmpdir(), 'basalt-weakened-'))
     dirs.push(dir)
     writeFileSync(join(dir, '.oxlintrc.json'), '{}')
-    const results = await checkWeakenedConfig({ dir, roots: [], oxlintPin: PIN, baseRef: null })
+    const results = await checkWeakenedConfig({
+      dir,
+      roots: [],
+      oxlintPin: PIN,
+      bunVersion: '1.4.5',
+      baseRef: null,
+    })
     expect(status(results, 4)).toBe('skipped')
   })
 

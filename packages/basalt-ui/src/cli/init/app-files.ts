@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync, rmdirSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 
 import { addCommand, execCommand, packageManager } from '../package-manager'
+import { BUN_FMT_ARGS } from '../../lint/bin'
 import { routerSeedDest } from '../router-wiring'
 import { resolveAppDir } from '../index'
 import { readIfExists } from '../source-text'
@@ -112,9 +113,10 @@ export function seedTestLane(ctx: Ctx): void {
 const FORMATTED = /\.(?:[cm]?[jt]sx?|jsonc?|md|css|html)$/
 
 /**
- * The closing pass: oxfmt over what this run wrote (and create-vite's untouched `tsconfig.json`), so a
- * fresh app passes `oxfmt --check .`. Only where oxfmt is the repo's formatter and installed (a
- * `--no-install` run formats nothing), and only the files `init` touched, never the app's own code.
+ * The closing pass: `bun fmt` (oxfmt before Bun 1.5) over what this run wrote (and create-vite's
+ * untouched `tsconfig.json`), so a fresh app passes the format check. Only where that is the repo's
+ * formatter and installed (a `--no-install` run formats nothing), and only the files `init` touched,
+ * never the app's own code.
  */
 export function formatWritten(ctx: Ctx): void {
   if (ctx.run === undefined || formatsWithPrettier(ctx.root)) return
@@ -128,6 +130,9 @@ export function formatWritten(ctx: Ctx): void {
     ]),
   ].filter((rel) => FORMATTED.test(rel) && existsSync(resolve(ctx.root, rel)))
   if (files.length === 0) return
-  const command = [...execCommand(ctx.root).split(' '), 'oxfmt', ...files]
+  const tool = ctx.bunLint
+    ? ['bun', ...BUN_FMT_ARGS]
+    : [...execCommand(ctx.root).split(' '), 'oxfmt']
+  const command = [...tool, ...files]
   if (!ctx.run(command, ctx.root)) ctx.todo.push(`format what init wrote: ${command.join(' ')}`)
 }

@@ -69,6 +69,28 @@
       "verify": "basalt-ui lint prints no app-copy warning"
     },
     {
+      "id": "lint-bun-engine",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "bun lint and bun fmt on Bun 1.5",
+      "profiles": ["site", "bridge", "parts", "app"],
+      "manual": true,
+      "note": "basalt-ui lint, doctor and sync run bun lint and bun fmt on Bun 1.5 or newer, so oxlint and oxfmt can leave package.json; an older Bun still runs them. The shipped lefthook.yml now runs bun lint and bun fmt, which need Bun 1.5: raise packageManager before taking it. bun lint can call a waiver unused that oxlint needed, and react/refs is off in the presets, so delete every react/refs waiver",
+      "verify": "basalt-ui lint exits 0"
+    },
+    {
+      "id": "lint-direct-basalt-config",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "a direct basalt-config dependency",
+      "profiles": ["bridge", "parts", "app", "site"],
+      "manual": true,
+      "note": "the generated preset extends ./node_modules/basalt-config/oxlint.json, and bun lint follows that path as written. The folder that holds .oxlintrc.basalt.json (the workspace root in a monorepo) declares basalt-config itself: bun add --dev basalt-config, then basalt-ui sync",
+      "verify": "basalt-ui doctor names no missing basalt-config"
+    },
+    {
       "id": "lint-native-title",
       "since": "3.21.0",
       "kind": "manual",

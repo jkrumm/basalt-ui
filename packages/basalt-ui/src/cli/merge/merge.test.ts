@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { bunLints } from '../../lint/bin'
 import { formatText, resolveFormatter } from './formatter'
 import { ejectHeader, parseHeader, stripHeader, withHeader } from './header'
 import { mergeFile } from './merge-file'
@@ -97,7 +98,7 @@ describe('formatter', () => {
     writeFileSync(join(dir, 'package.json'), JSON.stringify({ devDependencies: { oxfmt: '*' } }))
     mkdirSync(join(dir, 'node_modules/.bin'), { recursive: true })
     symlinkSync(OXFMT, join(dir, 'node_modules/.bin/oxfmt'))
-    const formatter = resolveFormatter(dir)
+    const formatter = resolveFormatter(dir, '1.4.5')
     expect(formatter?.name).toBe('oxfmt')
     expect(
       formatter === null ? null : formatText(formatter, 'const a = {b:1}\n', 'src/x.tsx'),
@@ -108,6 +109,28 @@ describe('formatter', () => {
     const dir = mkdtempSync(join(tmpdir(), 'basalt-fmt-'))
     scratch.push(dir)
     writeFileSync(join(dir, 'package.json'), '{}')
-    expect(resolveFormatter(dir)).toBeNull()
+    // A project with no formatter and no oxfmt config is never restyled to `bun fmt`'s defaults.
+    expect(resolveFormatter(dir, '1.4.5')).toBeNull()
+    expect(resolveFormatter(dir, '1.5.0')).toBeNull()
+  })
+
+  it('takes `bun fmt` on Bun 1.5 for a project that only keeps an oxfmt config', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basalt-fmt-'))
+    scratch.push(dir)
+    writeFileSync(join(dir, 'package.json'), '{}')
+    writeFileSync(join(dir, '.oxfmtrc.json'), '{ "semi": false, "singleQuote": true }')
+    expect(resolveFormatter(dir, '1.4.5')).toBeNull()
+    expect(resolveFormatter(dir, '1.5.0')?.name).toBe('bun')
+  })
+
+  it.skipIf(!bunLints())('formats through `bun fmt` with the project’s config', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basalt-fmt-'))
+    scratch.push(dir)
+    writeFileSync(join(dir, 'package.json'), '{}')
+    writeFileSync(join(dir, '.oxfmtrc.json'), '{ "semi": false, "singleQuote": true }')
+    const formatter = resolveFormatter(dir)
+    expect(formatter === null ? null : formatText(formatter, 'const a = "b";\n', 'src/x.ts')).toBe(
+      "const a = 'b'\n",
+    )
   })
 })

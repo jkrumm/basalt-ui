@@ -18,7 +18,8 @@ import { MANIFEST_PATH, parseManifest } from '../cli/manifest'
 import type { Manifest } from '../cli/manifest'
 import { generatedRouteTreeOption } from '../cli/router-wiring'
 import { parseJsonc } from '../cli/source-text'
-import { findBin } from './bin'
+import { bunLints, bunVersion, lintCommand } from './bin'
+import type { LintCommand } from './bin'
 import { findBlanketDisables } from './blanket-disable'
 import { holdsReactRules, isTranslated, managedSettings } from './preset'
 
@@ -66,6 +67,8 @@ export type WeakenedInput = {
   oxlintPin: string
   /** The installed oxlint version; default asks `oxlint --version`. */
   installedOxlint?: string | null
+  /** `bun --version`, which picks `bun lint` over oxlint; default asks the `bun` on PATH. */
+  bunVersion?: string | null
   offender?: Offender
 }
 
@@ -95,9 +98,9 @@ function exec(
   })
 }
 
-/** The default runner (`bin` is an override for a non-PATH install): `oxlint --format json <files>` from `cwd`, picking up `.oxlintrc.json`. */
+/** The default runner (`bin` is an override for a non-PATH install, `prefix` goes before the flags): `<bin> <prefix> --format json <files>` from `cwd`, picking up `.oxlintrc.json`. */
 export const oxlintRunner =
-  (bin = 'oxlint'): RunLint =>
+  (bin = 'oxlint', prefix: readonly string[] = []): RunLint =>
   async (files, cwd) => {
     // oxlint reads `.eslintignore` by default; a root's `.oxlintignore` only counts when the lint
     // verb is told to read it, so the check lints the way that verb does.
@@ -105,7 +108,7 @@ export const oxlintRunner =
       ? ['--ignore-path', '.oxlintignore']
       : []
     const paths = files.map((file) => relative(cwd, file))
-    const { out, err } = await exec(bin, ['--format', 'json', ...ignore, ...paths], cwd)
+    const { out, err } = await exec(bin, [...prefix, '--format', 'json', ...ignore, ...paths], cwd)
     // Ignored files are "no files found": nothing fired, which is the answer, not a failure.
     if (/No files found/.test(err + out)) return files.map(() => [])
     let parsed: { diagnostics?: { code?: string; filename?: string }[] }
@@ -125,10 +128,13 @@ export const oxlintRunner =
     return files.map((file) => fired.get(realpathSync(resolve(cwd, file))) ?? [])
   }
 
-/** The runner `basalt-ui lint` would use: the project's own oxlint binary, never a bare PATH lookup. */
-function projectRunner(dir: string, roots: readonly string[]): RunLint {
-  const bin = findBin({ root: dir, roots: roots.map((r) => [r, 'app'] as const) }, 'oxlint')
-  return oxlintRunner(bin ?? undefined)
+/** The runner `basalt-ui lint` would use: `bun lint`, or before Bun 1.5 the project's own oxlint binary. */
+function projectRunner(dir: string, roots: readonly string[], version: string | null): RunLint {
+  const lint: LintCommand | null = lintCommand(
+    { root: dir, roots: roots.map((r) => [r, 'app'] as const) },
+    version,
+  )
+  return oxlintRunner(lint?.bin, lint?.args)
 }
 
 const isDirectory = (path: string): boolean => {
@@ -593,8 +599,9 @@ function managedIds(
     : result('passed', 'no managed id in rules or overrides, no file-level blanket disable')
 }
 
-function oxlintPin(pin: string, installed: string | null): WeakenedResult {
+function oxlintPin(pin: string, installed: string | null, bunLint: boolean): WeakenedResult {
   const result = verdict(4, 'oxlint-pin')
+  if (bunLint) return result('passed', `\`bun lint\` runs, so no oxlint install is held to the pin`)
   if (installed === null) return result('skipped', 'the installed oxlint version could not be read')
   return installed === pin
     ? result('passed', `oxlint ${installed} equals the preset pin`)
@@ -700,18 +707,23 @@ function installedOxlintVersion(dir: string): string | null {
 export async function checkWeakenedConfig(input: WeakenedInput): Promise<WeakenedResult[]> {
   const { dir, roots, baseRef, oxlintPin: pin } = input
   const config = readConfig(dir)
+  const version = input.bunVersion === undefined ? bunVersion() : input.bunVersion
+  const bunLint = bunLints(version)
   return [
     await seededOffender(
       dir,
       roots,
-      input.runLint ?? projectRunner(dir, roots),
+      input.runLint ?? projectRunner(dir, roots, version),
       input.offender ?? DEFAULT_OFFENDER,
     ),
     extendsPreset(config),
     managedIds(config, dir, roots),
     oxlintPin(
       pin,
-      input.installedOxlint === undefined ? installedOxlintVersion(dir) : input.installedOxlint,
+      bunLint || input.installedOxlint !== undefined
+        ? (input.installedOxlint ?? null)
+        : installedOxlintVersion(dir),
+      bunLint,
     ),
     budgetRatchet(dir, baseRef, input.triedRefs ?? BASE_REF_CANDIDATES),
   ]

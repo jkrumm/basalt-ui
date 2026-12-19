@@ -35,8 +35,8 @@ export const SHADCN_RESTYLE = 'no-restyle'
 
 /**
  * The React Compiler rules, its sibling `no-constant-binary-expression`, and the two React rules
- * every component depends on. `parts` and `app` run them at `error` (`CORE_RULES`), and the repo's
- * own oxlint config runs the same list.
+ * every component depends on. `parts` and `app` run them at `error` (`CORE_RULES`, but for
+ * `OFF_REACT_RULES`), and the repo's own oxlint config runs the list at `error`.
  */
 export const REACT_RULES = [
   'react/globals',
@@ -49,6 +49,9 @@ export const REACT_RULES = [
   'react/rules-of-hooks',
   'react/jsx-key',
 ] as const
+
+/** `REACT_RULES` no preset runs: Bun 1.5's `react/refs` reports ref reads oxlint's does not. */
+export const OFF_REACT_RULES: readonly (typeof REACT_RULES)[number][] = ['react/refs']
 
 /**
  * Core oxlint rules a profile runs (not the plugin's): `no-use-before-define` at `parts` and `app`
@@ -64,6 +67,7 @@ export const CORE_RULES: Readonly<Record<string, readonly [string, ...unknown[]]
     { functions: false, classes: false, typedefs: false, variables: true },
   ],
   ...Object.fromEntries(REACT_RULES.map((rule) => [rule, ['error'] as const])),
+  ...Object.fromEntries(OFF_REACT_RULES.map((rule) => [rule, ['off'] as const])),
 }
 
 /** oxlint's half of the literal-text guard; `basalt/label-literal` covers what it cannot see. */
@@ -745,19 +749,19 @@ export function buildPreset(inputs: PresetInputs): PresetConfig | undefined {
 const SHIPPED_BASE_RULES: Rules = { 'react/react-in-jsx-scope': 'off' }
 
 /**
- * The shared base a shipped preset extends, as a path from `configs/`: oxlint reads `extends` as a
- * file path and ignores package `exports`, so `basalt-config` (an optional peer of this package) is
- * reached through the sibling it is installed next to, under both Bun linkers.
+ * The shared base a shipped preset extends, as a path from `configs/`: `extends` is read as a file
+ * path and package `exports` are ignored, so `basalt-config` (an optional peer of this package) is
+ * reached through the sibling it is installed next to. oxlint walks the path on disk, `bun lint` as
+ * written, so under `bun lint` the app declares `basalt-config` itself.
  */
 export const BASE_PRESET = '../../basalt-config/oxlint.json'
 
 /**
- * The same base as an app's `.oxlintrc.basalt.json` reaches it, from the app root. The path goes
- * through `node_modules/basalt-ui` and up one: the OS follows the package's link first, so the
- * `basalt-config` installed beside it is found under a flat and an isolated Bun install alike,
- * though the app need not declare `basalt-config` itself.
+ * The same base as an app's `.oxlintrc.basalt.json` reaches it, from the folder that holds the file.
+ * `bun lint` follows an `extends` path as written, never through a package link, so that folder
+ * declares `basalt-config` itself (`doctor` names a missing one).
  */
-export const APP_BASE_PRESET = './node_modules/basalt-ui/../basalt-config/oxlint.json'
+export const APP_BASE_PRESET = './node_modules/basalt-config/oxlint.json'
 
 /**
  * A built preset laid over the `basalt-config` base at `base`, with what a frontend keeps from before.
