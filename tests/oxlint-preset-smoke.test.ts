@@ -627,6 +627,55 @@ describe('zones and roots', () => {
     ).toContain('shadcn(require-static-classes)')
   })
 
+  it('a third-party editor in a bespoke directory', () => {
+    // The worked case of docs/third-party-editor.md: an editor that draws its own surface, mounted in a declared
+    // directory. The same two files under src/room, outside any zone, must give the same import-boundary result.
+    const read = parseManifest(
+      JSON.stringify({
+        profile: 'app',
+        version: '3.0.0',
+        bespoke: ['src/features/draw'],
+        classPrefixes: ['excalidraw'],
+      }),
+    )
+    if (!('manifest' in read)) throw new Error(read.error)
+    const config = {
+      ...(JSON.parse(renderOxlintPreset(read.manifest, PKG) ?? 'null') as object),
+      extends: [installedBase()],
+    }
+    const editor = (color: string) =>
+      [
+        "import { Excalidraw } from '@excalidraw/excalidraw'",
+        "import { DrawCanvas } from 'basalt-ui-draw/react'",
+        "import { useResolvedTokens } from 'basalt-ui'",
+        '',
+        'export function Canvas() {',
+        '  const tokens = useResolvedTokens()',
+        '  return (',
+        '    <div className="excalidraw-host">',
+        `      <DrawCanvas theme="light" initialData={${color}} />`,
+        '      <Excalidraw initialData={{ appState: { viewBackgroundColor: String(tokens?.canvas ?? "") } }} />',
+        '    </div>',
+        '  )',
+        '}',
+      ].join('\n')
+    const hexColor = "'#1e1e1e'"
+    const tokenColor = "String(tokens?.canvas ?? '')"
+    const files = {
+      'src/features/draw/canvas.tsx': editor(tokenColor),
+      'src/features/draw/hex.tsx': editor(hexColor),
+      'src/room/canvas.tsx': editor(tokenColor),
+      'src/room/hex.tsx': editor(hexColor),
+    }
+    const dir = project('editor', config, files)
+    const found = lint(dir, ['src'])
+    for (const file of Object.keys(files)) {
+      expect(hits(found, file, 'basalt(import-boundary)')).toBe(0)
+    }
+    expect(hits(found, 'src/features/draw/hex.tsx', 'basalt(color-literal)')).toBe(1)
+    expect(hits(found, 'src/features/draw/canvas.tsx', 'basalt(color-literal)')).toBe(0)
+  })
+
   it('zone E turns no-restyle off in an ejected file and keeps it on at the call site', () => {
     const config = generated({
       ...base,

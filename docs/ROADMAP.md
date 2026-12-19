@@ -35,7 +35,7 @@ defect or a second name is what moves an ask into the plan.
 | Part                        | Builds on                            | Asked by |
 | --------------------------- | ------------------------------------ | -------- |
 | Gantt and resource timeline | The time grid and drag of `Schedule` | —        |
-| Whiteboard                  | Not planned                          | —        |
+| Whiteboard                  | Sibling basalt-ui-draw (Excalidraw)  | —        |
 
 ## Controls
 
