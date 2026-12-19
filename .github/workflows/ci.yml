@@ -72,6 +72,8 @@ jobs:
 
       - name: Setup Bun (the selectors have no dependencies)
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
 
       # The merge base is taken with the branch the pull request targets (master, or the branch of a stacked pull request).
       - name: Plan
@@ -470,6 +472,8 @@ jobs:
 
       - name: Setup Bun (the scripts have no dependencies)
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
 
       - name: Download the layout shard logs
         if: needs.parts.result != 'skipped' && needs.plan.outputs.layout_jobs != '0'

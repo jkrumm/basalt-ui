@@ -11,6 +11,8 @@ runs:
 
     - name: Setup Bun
       uses: oven-sh/setup-bun@v2
+      with:
+        bun-version-file: package.json
       # Built-in caching keyed on bun.lock
 
     # A stalled registry connection once hung this install for the whole job timeout. Each attempt gets its own short limit
