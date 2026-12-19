@@ -56,14 +56,13 @@ test("the control renders nothing while the reader already asks for less motion"
 
 /** The probe's span, read by useBeat in its effects; a callback ref keeps render free of ref reads. */
 const probe: { current: HTMLElement | null } = { current: null };
+const holdProbe = (el: HTMLSpanElement | null): void => {
+  probe.current = el;
+};
 
 function Probe(): ReactElement {
   const beat = useBeat(probe);
-  return createElement(
-    "span",
-    { ref: (el: HTMLSpanElement | null) => (probe.current = el) },
-    String(beat),
-  );
+  return createElement("span", { ref: holdProbe }, String(beat));
 }
 
 test("the beat counts no step while the hero's motion is stopped", async () => {
