@@ -1,4 +1,4 @@
-import type { Popover } from '@base-ui/react/popover'
+import type { Popover } from '../ui/base-popover'
 
 /**
  * The one positioner setup every anchored popup (popover, menu, submenu, select, combobox,

@@ -3,7 +3,7 @@
  * A chunk of its own, asked for on the first hover or keyboard focus, so a control drawn on first
  * paint costs its handlers only.
  */
-import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
+import { Tooltip as BaseTooltip } from '../ui/base-tooltip'
 import { useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
