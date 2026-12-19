@@ -393,6 +393,7 @@ export const SHIPPED_PRIMITIVES: ReadonlySet<string> = new Set([
   'sheet',
   'skeleton',
   'slider',
+  'smart-input',
   'sortable-list',
   'status',
   'swatch-picker',

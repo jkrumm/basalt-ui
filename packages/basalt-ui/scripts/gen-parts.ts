@@ -96,6 +96,7 @@ export const SUBPATH_QUESTIONS: Record<string, string> = {
   'basalt-ui/ui/sheet': PRIMITIVE,
   'basalt-ui/ui/skeleton': PRIMITIVE,
   'basalt-ui/ui/slider': PRIMITIVE,
+  'basalt-ui/ui/smart-input': PRIMITIVE,
   'basalt-ui/ui/sortable-list': PRIMITIVE,
   'basalt-ui/ui/status': PRIMITIVE,
   'basalt-ui/ui/swatch-picker': PRIMITIVE,
