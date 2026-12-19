@@ -45,7 +45,9 @@ const AREAS = [
  * `live.dataAge` is the word before a data age (the indicator's popover, a stale refresh button's name),
  * `lightbox.position` the "3 of 12" counter of `Lightbox` and of `DocumentViewer`'s pages,
  * `shell.containsActive` the cue of a folded rail section and of a folded rail item,
- * `charts.value` the value row of a `Heatmap` and a `Treemap` tooltip.
+ * `charts.value` the value row of a `Heatmap` and a `Treemap` tooltip,
+ * `sortable.moved` the move announcement of a `SortableList` and of `DocumentTabs`,
+ * `menu.pin` and `menu.unpin` the Pin and Unpin of a standard menu and of a `DocumentTabs` tab.
  */
 const SHARED = [
   'common.',
@@ -54,6 +56,9 @@ const SHARED = [
   'lightbox.position',
   'shell.containsActive',
   'charts.value',
+  'sortable.moved',
+  'menu.pin',
+  'menu.unpin',
 ]
 
 /**
