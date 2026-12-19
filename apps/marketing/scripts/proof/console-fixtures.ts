@@ -42,6 +42,7 @@ const plan = (
       rows === 0 ? [] : [{ day: day(closed.length - 1 - index), rows }],
     ),
     estimateDays,
+    pending: state === "waiting_for_date" ? ("date" as const) : null,
     marks: marks.map((mark) => ({
       kind: mark.kind,
       row: null,
@@ -309,7 +310,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
   ],
   "/v1/plan-roadmap": [
     "PlanRoadmapModel",
-    { at: NOW, entries: PLANS, folded: { count: 0, next: null, plans: [] } },
+    { at: NOW, entries: PLANS, folded: { count: 0, items: [], next: null, plans: [] } },
   ],
   "/v1/runway": [
     "RunwayModel",
