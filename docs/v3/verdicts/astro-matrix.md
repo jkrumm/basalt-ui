@@ -99,7 +99,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | checkbox | Checkbox, CheckboxGroup | clean | client:visible | 93.4 kB | 22.2 kB | 48.4 kB | Static picture first, the island adds behaviour: toggling and the indeterminate dash need JS; the checked state is the picture. client:visible, up to 22.2 kB further (client:idle above the fold). |
 | radio-group | RadioGroup, Radio | clean | client:visible | 101.0 kB | 29.8 kB | 48.4 kB | Static picture first, the island adds behaviour: arrow keys move the selection; the static picture shows the chosen value. client:visible, up to 29.8 kB further (client:idle above the fold). |
 | switch | Switch | clean | client:visible | 86.2 kB | 15.0 kB | 48.4 kB | Static picture first, the island adds behaviour: the toggle needs JS; the static on or off state is the picture. client:visible, up to 15.0 kB further (client:idle above the fold). |
-| select | Select, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectItem | clean | client:visible | 160.0 kB | 88.8 kB | 48.4 kB | Needs the island to work: the popup opens on JS; the closed trigger shows the label. client:idle above the fold, client:visible below, up to 88.8 kB further. |
+| select | Select, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectItem | clean | client:visible | 161.0 kB | 88.8 kB | 48.4 kB | Needs the island to work: the popup opens on JS; the closed trigger shows the label. client:idle above the fold, client:visible below, up to 88.8 kB further. |
 | native-select | NativeSelect | clean | no directive | 159.9 kB | 88.7 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the platform select works without JS. |
 | number-field | NumberField | clean | client:visible | 93.6 kB | 22.4 kB | 48.4 kB | Static picture first, the island adds behaviour: steppers and arrow keys need JS; the formatted value is static. client:visible, up to 22.4 kB further (client:idle above the fold). |
 | slider | Slider | clean | client:visible | 100.3 kB | 29.1 kB | 48.4 kB | Static picture first, the island adds behaviour: dragging and the keyboard need JS; the value is static. client:visible, up to 29.1 kB further (client:idle above the fold). |
@@ -228,7 +228,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - checkbox: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - radio-group: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - switch: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- select: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
+- select: vite 8.3.8 security pin (25433c525) adds 32 B to the select chunk, which had 1 B of headroom
 - native-select: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - number-field: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - slider: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
