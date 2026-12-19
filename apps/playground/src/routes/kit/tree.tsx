@@ -147,14 +147,19 @@ function TreeRoute(): ReactElement {
     const node = findFile(files, o.id)
     return node === undefined ? [] : [{ id: o.id, label: node.name, pinned: o.pinned }]
   })
+  // A file the tree no longer has leaves the strip, so an index of `tabs` is an index of `opened`.
+  const alive = (all: readonly Opened[]): Opened[] =>
+    all.filter((o) => findFile(files, o.id) !== undefined)
   const show = (id: string): void => {
     setOpen(id)
     if (findFile(files, id)?.children !== undefined) return
-    setOpened((all) => (all.some((o) => o.id === id) ? all : [...all, { id, pinned: false }]))
+    setOpened((all) =>
+      all.some((o) => o.id === id) ? all : [...alive(all), { id, pinned: false }],
+    )
   }
   const close = (id: string): void => {
     const index = tabs.findIndex((tab) => tab.id === id)
-    setOpened((all) => all.filter((o) => o.id !== id))
+    setOpened((all) => alive(all).filter((o) => o.id !== id))
     if (id !== open) return
     const next = tabs[index + 1] ?? tabs[index - 1]
     if (next === undefined) store.field.file.clear()
@@ -215,12 +220,18 @@ function TreeRoute(): ReactElement {
                 onSelect={setOpen}
                 onClose={close}
                 onMove={({ from, to }) =>
-                  setOpened((all) => all.toSpliced(from, 1).toSpliced(to, 0, all[from]!))
+                  setOpened((all) => {
+                    const live = alive(all)
+                    return live.toSpliced(from, 1).toSpliced(to, 0, live[from]!)
+                  })
                 }
-                onPin={(id, pinned) => setOpened((all) => pinOf(all, id, pinned))}
-                onCloseOthers={(id) =>
-                  setOpened((all) => all.filter((o) => o.id === id || o.pinned))
-                }
+                onPin={(id, pinned) => setOpened((all) => pinOf(alive(all), id, pinned))}
+                onCloseOthers={(id) => {
+                  setOpened((all) => alive(all).filter((o) => o.id === id || o.pinned))
+                  // The shown file keeps its tab, or the file that stays takes the detail.
+                  if (tabs.some((tab) => tab.id === open && tab.id !== id && tab.pinned !== true))
+                    setOpen(id)
+                }}
               />
             )}
             {file === undefined ? (
