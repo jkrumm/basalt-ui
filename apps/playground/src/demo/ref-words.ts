@@ -485,7 +485,7 @@ export function useSettingsWords(): SettingsPageWords {
         required: t`Enter the days of safety stock.`,
       },
       packRound: {
-        label: t`Round up to the pack size`,
+        label: t`Round to pack size`,
         description: t`A suggested quantity becomes whole packs.`,
       },
       receiving: {

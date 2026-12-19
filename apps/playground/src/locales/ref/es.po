@@ -315,7 +315,7 @@ msgid "All of them come from **{supplier}**, whose quoted lead time is {days} da
 msgstr "Todos proceden de **{supplier}**, cuyo plazo de entrega ofertado es de {days} días."
 
 #: src/demo/ref-words.ts
-msgid "Round up to the pack size"
+msgid "Round to pack size"
 msgstr "Redondear al tamaño del paquete"
 
 #: src/demo/ref-words.ts
