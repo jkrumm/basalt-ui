@@ -60,9 +60,11 @@ describe('exports map', () => {
     }
   })
 
-  test('./ui/* hides guards, test helpers, the slot table and the old stub barrel', () => {
+  test('./ui/* hides guards, the Base UI seams, test helpers, the slot table and the old stub barrel', () => {
     for (const key of [
       './ui/*.guard',
+      './ui/base-popover',
+      './ui/base-tooltip',
       './ui/guard-completeness',
       './ui/index',
       './ui/primitive.contract',

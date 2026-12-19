@@ -419,6 +419,8 @@
       "default": "./dist/ui/*.js"
     },
     "./ui/*.guard": null,
+    "./ui/base-popover": null,
+    "./ui/base-tooltip": null,
     "./ui/guard-completeness": null,
     "./ui/index": null,
     "./ui/primitive.contract": null,

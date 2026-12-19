@@ -1,4 +1,4 @@
-import type { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
+import type { Tooltip as BaseTooltip } from '../ui/base-tooltip'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { FocusEvent, MouseEvent, PointerEvent, ReactElement, ReactNode } from 'react'
 import { chunk, useChunk } from './use-chunk'

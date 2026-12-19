@@ -167,6 +167,41 @@ for (const { PKG, OWNER, EXPORT } of [
     console.log(`one-owner package OK: ${PKG} is in no eager graph (${reached} entries)`)
 }
 
+// Core reaches Base UI only through the `ui/base-<primitive>` seam (docs/v3/ARCHITECTURE.md, the
+// declared L1 exceptions), each seam re-exporting its one primitive. Read from the `.d.ts` too, so a
+// type-only import counts. `core/list` is the exception still to fold (row loop-sdk-seam-list).
+const BASE_UI = /^@base-ui\/react(\/|$)/
+const built = (dir) =>
+  existsSync(dir)
+    ? readdirSync(dir, { recursive: true, encoding: 'utf8' })
+        .filter((f) => f.endsWith('.js') || f.endsWith('.d.ts'))
+        .map((f) => ({ rel: f, file: resolve(dir, f) }))
+    : []
+{
+  let seamFailed = false
+  const core = built(resolve(DIST, 'core'))
+  if (core.length === 0) fail('missing dist/core')
+  for (const { rel, file } of core) {
+    if (rel.startsWith('list/')) continue
+    for (const spec of specifiers(file).filter((s) => BASE_UI.test(s))) {
+      fail(`core/${rel} imports ${spec}: reach Base UI through ui/base-<primitive>`)
+      seamFailed = true
+    }
+  }
+  for (const { rel, file } of built(resolve(DIST, 'ui')).filter((f) =>
+    /^base-[a-z-]+\./.test(f.rel),
+  )) {
+    const want = `@base-ui/react/${rel.replace(/^base-/, '').replace(/\.(d\.ts|js)$/, '')}`
+    const extra = specifiers(file).filter((s) => s !== want)
+    if (extra.length > 0) {
+      fail(`ui/${rel} reaches ${extra.join(', ')} beside ${want}`)
+      seamFailed = true
+    }
+  }
+  if (!seamFailed)
+    console.log('core Base UI seam OK: core reaches @base-ui/react through ui/base-* only')
+}
+
 // Root-barrel re-export guard.
 const barrel = resolve(DIST, 'index.js')
 if (!existsSync(barrel)) {
