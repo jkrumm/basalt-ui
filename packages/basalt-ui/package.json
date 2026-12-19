@@ -223,6 +223,11 @@
       "import": "./dist/core/messages/mark.js",
       "default": "./dist/core/messages/mark.js"
     },
+    "./core/messages/menu": {
+      "types": "./dist/core/messages/menu.d.ts",
+      "import": "./dist/core/messages/menu.js",
+      "default": "./dist/core/messages/menu.js"
+    },
     "./core/messages/select": {
       "types": "./dist/core/messages/select.d.ts",
       "import": "./dist/core/messages/select.js",
