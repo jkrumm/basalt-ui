@@ -327,6 +327,24 @@ describe('check 3: peers and ai-major-parity', () => {
     expect(bad.detail).toContain("run npm install --save-dev 'basalt-config@^1.1.1 || ^2.0.0'")
   })
 
+  it('holds a declared oxlint to its pin only where oxlint still lints', async () => {
+    const base = JSON.parse(readFileSync(`${makeTree('app')}/package.json`, 'utf8')) as {
+      dependencies: Record<string, string>
+    }
+    const tree = () =>
+      makeTree('app', {
+        'package.json': JSON.stringify({
+          name: 'app',
+          dependencies: { ...base.dependencies, oxlint: '1.90.0' },
+        }),
+        'node_modules/oxlint/package.json': JSON.stringify({ version: '1.90.0' }),
+      })
+    const before = await runCheck(tree(), 3, { bunVersion: '1.4.5' })
+    expect(before.detail).toContain('oxlint 1.90.0 is installed but basalt-ui declares')
+    const after = await runCheck(tree(), 3, { bunVersion: '1.5.0' })
+    expect(after.detail).not.toContain('oxlint')
+  })
+
   it('names a root package.json that declares no basalt-config beside an app that does', async () => {
     const base = JSON.parse(readFileSync(`${makeTree('app')}/package.json`, 'utf8')) as {
       dependencies: Record<string, string>

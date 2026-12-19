@@ -12,6 +12,7 @@ import { defaultBaseRef, rootFindings } from '../../lint/weakened'
 import type { Manifest, Profile } from '../manifest'
 import { installAllCommand } from '../package-manager'
 import { BUILD_PEERS, peerAddLine, RUNTIME_PEERS, satisfiesRange } from '../peers'
+import { BUN_REPLACES, bunLints, bunVersion } from '../../lint/bin'
 import { peerHome, unplacedPeers } from '../resolver'
 import { importedPackageNames } from '../source-text'
 import {
@@ -333,8 +334,14 @@ const check3 = (name: string): Check => ({
       ]
       // The profile's peers must be declared; any other peer the app declares (an optional one
       // such as the table library) is held to its range the same way.
+      const version = ctx.options.bunVersion === undefined ? bunVersion() : ctx.options.bunVersion
+      // A leftover oxlint under `bun lint` runs nothing basalt-ui reads, so its pin is not held.
+      const replaced = bunLints(version) ? BUN_REPLACES : []
       const declaredExtras = Object.keys(ranges ?? {}).filter(
-        (peer) => !required.includes(peer) && packages.some((p) => peer in p.deps),
+        (peer) =>
+          !required.includes(peer) &&
+          !replaced.includes(peer) &&
+          packages.some((p) => peer in p.deps),
       )
       for (const peer of [...required, ...declaredExtras]) {
         const declared = packages.find((p) => peer in p.deps)

@@ -40,7 +40,7 @@ Dependencies: a caret for a stable package, a tilde for one whose internals basa
 0.x or alpha tooling). `@tanstack/router-plugin` is pinned at `1.168.40` but accepts any newer 1.x. An
 app already on a version inside the range keeps it, and a fresh install takes the newest one: a peer basalt
 pins exactly is saved exactly, a ranged peer is saved with its caret or tilde, or as the version it resolved where `bunfig.toml` or `.npmrc` saves exact. The peers go into the workspace package that holds the declared root, never the workspace root. A dependency the app already had whose version falls outside the range or pin is changed, and
-`init` prints one line for it (for example `oxlint ^1.90.0` moves to the preset's pin). Installing the
+`init` prints one line for it (for example a `stylelint` below the range moves up into it). Installing the
 peers yourself first only pins them twice. A peer a subpath needs that `init` does not install
 (`./form`, `./motion`) is named by `basalt()` (the Vite plugin) as the exact `bun add` line. Exact
 versions: `package.json`.
@@ -116,7 +116,7 @@ The editor hook runs `basalt-ui lint` after each edit. Claude Code labels a find
 
 `init` on an **existing** app is a lint-debt event, not a no-op: the generated preset switches on
 whole oxlint plugins the repo was never linted against, so previously-clean code lands with real
-findings on the first run. Run `oxlint .` and `./node_modules/.bin/basalt-ui lint` and triage
+findings on the first run. Run `./node_modules/.bin/basalt-ui lint` and triage
 before your next commit. An `.oxlintrc.json` with comments is never rewritten: `init` prints the
 `extends` line to add.
 
@@ -279,7 +279,7 @@ and failure messages: `docs/vite.md`.
 
 ```json
 // package.json scripts — doctor check 5 fails until something runs the lint verb
-"lint": "oxlint . && basalt-ui lint"
+"lint": "basalt-ui lint"
 ```
 
 > **Local consumption (sibling checkouts).** Developing against an unpublished / `file:`-linked
@@ -312,7 +312,7 @@ The card props are typed by five shared types, each with its own page: [`delta`]
 ## Configuration (the manifest)
 
 `init` writes `.basalt/manifest.json` from your actual layout, and everything derives from it — the
-lint and stylelint scan, the seeded CI `oxfmt` globs, the rule `paths:`. It holds the profile, the declared
+lint and stylelint scan, the rule `paths:`. It holds the profile, the declared
 `roots` (each with its own profile, so one repo can hold an app and a site), the `tokens:css` outputs and the
 sha256 of every managed file; `init` and `sync` write it, and `init --root <path>` declares a root:
 
