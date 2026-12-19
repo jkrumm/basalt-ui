@@ -12,9 +12,27 @@ The same MDX map that styles headings and code blocks also carries the parts an 
 Tabs are platform markup: an ARIA tab list, panels in the page, and the arrow keys, Home and End wired by the one inline script. Without the script every panel shows under its name.
 
 <Tabs label="Install with" tabs={['bun', 'npm', 'pnpm']}>
-<Tab label="bun">`bun add basalt-ui`</Tab>
-<Tab label="npm">`npm install basalt-ui`</Tab>
-<Tab label="pnpm">`pnpm add basalt-ui`</Tab>
+<Tab label="bun">
+
+```sh
+bun add basalt-ui
+```
+
+</Tab>
+<Tab label="npm">
+
+```sh
+npm install basalt-ui
+```
+
+</Tab>
+<Tab label="pnpm">
+
+```sh
+pnpm add basalt-ui
+```
+
+</Tab>
 </Tabs>
 
 Name each tab once in `tabs` and once as the `label` of its panel, in the same order. The panels stay in the document, so find-in-page and a printout still reach them.
