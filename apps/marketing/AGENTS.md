@@ -37,11 +37,11 @@ bun scripts/proof.ts --check --strict  # a stale picture fails the run (the rele
 bun scripts/proof.ts --stale    # retake only the pictures whose source changed
 ```
 
-A picture is stale when its route's files (or the other repo's app folder since the recorded commit, read from the checkout without fetching: the room against `origin/master`, the console and the reader, which are built from their working tree and recorded at `HEAD`, against `HEAD`, so commit an edit there before the retake; a repo that is not checked out is skipped and named) changed; CI warns
+A picture is stale when its route's files (or the other repo's app folder since the recorded commit, read from the checkout without fetching: the room against `origin/master`, the console, the reader and the draw workspace, which are built from their working tree and recorded at `HEAD`, against `HEAD`, so commit an edit there before the retake; a repo that is not checked out is skipped and named) changed; CI warns
 on every pull request and the release refuses until it is retaken. A fixture a route imports is not watched: retake
 that picture with `--only <id>`. `--rehash` records today's files as current without a retake.
 
-A picture's page has one of four sources (`scripts/proof/sources.ts`). Another repo is found under
+A picture's page has one of five sources (`scripts/proof/sources.ts`). Another repo is found under
 `PROOF_SOURCE_ROOT` (default `~/SourceRoot`), and the commit it was built from is the picture's `source` in
 `proof.json`. No picture shows real data.
 
@@ -56,6 +56,8 @@ A picture's page has one of four sources (`scripts/proof/sources.ts`). Another r
   `--outDir`. Never its `make build` or default `VAULT_DIR`: that reads a private vault and writes the served
   `dist`. The reader is dark only, so its light files show the dark app. After a capture, `make -C
   <root>/basalt-ui-obsidian verify` still passes.
+- `draw`: the basalt-ui-draw web app over its own seeded sample drawings (it keeps drawings in the browser; no server,
+  no real data), built into a temp `--outDir` and recorded at `HEAD`.
 
 ## Budgets
 

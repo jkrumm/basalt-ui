@@ -1558,6 +1558,87 @@
           "bytes": 36952
         }
       ]
+    },
+    {
+      "id": "draw",
+      "source": "497eec3",
+      "route": "/",
+      "alt": "The basalt-ui-draw workspace with a made-up flow diagram open",
+      "accent": "blue",
+      "files": [
+        {
+          "viewport": "desktop",
+          "scheme": "light",
+          "format": "avif",
+          "file": "draw-desktop-light.avif",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 26973
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "light",
+          "format": "webp",
+          "file": "draw-desktop-light.webp",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 28284
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "dark",
+          "format": "avif",
+          "file": "draw-desktop-dark.avif",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 27156
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "dark",
+          "format": "webp",
+          "file": "draw-desktop-dark.webp",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 28528
+        },
+        {
+          "viewport": "phone",
+          "scheme": "light",
+          "format": "avif",
+          "file": "draw-phone-light.avif",
+          "width": 780,
+          "height": 1688,
+          "bytes": 16787
+        },
+        {
+          "viewport": "phone",
+          "scheme": "light",
+          "format": "webp",
+          "file": "draw-phone-light.webp",
+          "width": 780,
+          "height": 1688,
+          "bytes": 15448
+        },
+        {
+          "viewport": "phone",
+          "scheme": "dark",
+          "format": "avif",
+          "file": "draw-phone-dark.avif",
+          "width": 780,
+          "height": 1688,
+          "bytes": 16136
+        },
+        {
+          "viewport": "phone",
+          "scheme": "dark",
+          "format": "webp",
+          "file": "draw-phone-dark.webp",
+          "width": 780,
+          "height": 1688,
+          "bytes": 14588
+        }
+      ]
     }
   ]
 }

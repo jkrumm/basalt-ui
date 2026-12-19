@@ -72,7 +72,7 @@ export const PARTS = {
 } as const;
 
 export const APPS = {
-  title: "One language, three products",
+  title: "One language, four products",
   items: [
     {
       id: "fpp-room",
@@ -90,7 +90,13 @@ export const APPS = {
       id: "obsidian",
       name: "basalt-ui-obsidian",
       text: "A reader for an Obsidian vault",
-      href: null,
+      href: "https://vault.basalt-ui.com",
+    },
+    {
+      id: "draw",
+      name: "basalt-ui-draw",
+      text: "A drawing workspace over plain files",
+      href: "https://draw.basalt-ui.com",
     },
   ],
 } as const;
