@@ -17,7 +17,7 @@ the flags recorded in `.basalt/manifest.json`, so this region names no value. Si
 - **Their words:** how that reader says the job, quoted from a source.
 - **Taken:** the angle this product takes that the alternative does not, in one line.
 - **checked:** the date each field above was last checked against its source.
-- **References:** shelf ids, rows of `docs/design/shelf.md`, that a person picked for this look.
+- **References:** shelf ids, rows of the repo root's `docs/design/shelf.md`, that a person picked for this look.
 
 A person's verdicts on this product's look and words are in `docs/design/verdicts.md` beside this file, which the first sitting creates: one row per point with where it is, his words, what is true now, its status, the change and a crop. No agent writes a rule from one note.
 
