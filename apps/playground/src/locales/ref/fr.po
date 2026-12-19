@@ -315,7 +315,7 @@ msgid "All of them come from **{supplier}**, whose quoted lead time is {days} da
 msgstr "Ils viennent tous de **{supplier}**, dont le délai de livraison annoncé est de {days} jours."
 
 #: src/demo/ref-words.ts
-msgid "Round up to the pack size"
+msgid "Round to pack size"
 msgstr "Arrondir au multiple du conditionnement"
 
 #: src/demo/ref-words.ts

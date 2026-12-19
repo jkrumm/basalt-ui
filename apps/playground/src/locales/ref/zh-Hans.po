@@ -315,7 +315,7 @@ msgid "All of them come from **{supplier}**, whose quoted lead time is {days} da
 msgstr "它们全部来自 **{supplier}**，其报价交货周期为 {days} 天。"
 
 #: src/demo/ref-words.ts
-msgid "Round up to the pack size"
+msgid "Round to pack size"
 msgstr "向上取整到包装规格"
 
 #: src/demo/ref-words.ts
