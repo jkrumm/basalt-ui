@@ -31,7 +31,7 @@ export const a = (
 
 // @valid
 // A dash or a middle dot between words is no word.
-export const a = <Card subtitle="Revenue – last 7 days" />
+export const a = <Card subtitle="Revenue – last 7 days · UTC" />
 
 // @valid
 export const a = <Card subtitle="Last 30 days" />
