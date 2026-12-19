@@ -1,0 +1,5 @@
+kind: Added
+body: 'basalt/app-copy at warn: a label over 4 words, a subtitle or caption over 5, a tooltip over 8 or an info text over 25 is a finding. Run basalt-ui sync to take it.'
+time: 2026-12-19T15:00:00.000000+01:00
+custom:
+  Issues: "8376"

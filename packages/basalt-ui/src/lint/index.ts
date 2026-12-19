@@ -10,6 +10,7 @@ import { createPlugin } from './factory'
 import type { RuleTable } from './rule-table'
 import { mergeTables } from './rule-table'
 import { CLASS_RULES } from './rules/class/table'
+import { appCopyRules } from './rules/structure/app-copy'
 import { colorLiteralRules } from './rules/structure/color-literal'
 import { controlHomeRules } from './rules/structure/control-home'
 import { dataPrimitiveRules } from './rules/structure/data-primitive'
@@ -50,6 +51,7 @@ const FAMILIES: readonly RuleTable[] = [
   inertControlRules,
   nativeTitleRules,
   siteCopyRules,
+  appCopyRules,
 ]
 
 /** The plugin oxlint loads through `jsPlugins: ["basalt-ui/lint"]`; rules report as `basalt/<id>`. */

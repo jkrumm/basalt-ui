@@ -70,6 +70,7 @@ const NUMBERED = [
   'site-copy',
   'no-eyebrow',
   'waiver-needs-mark',
+  'app-copy',
 ]
 /** Runs only where the manifest declares two or more `locales`, so no shipped preset holds it on. */
 const TRANSLATED_ONLY = 'label-literal'
@@ -144,10 +145,17 @@ describe('profiles', () => {
     expect(read('oxlint-site.json').rules['basalt/site-copy']).toBe('error')
   })
 
-  it('app runs ids 1-24, 26 and 27 (page-root is app-only)', () => {
+  it('app runs ids 1-24 and 26-28 (page-root and app-copy are app-only)', () => {
     expect(basaltOn(read('oxlint-app.json'))).toEqual(
-      numbers(...NUMBERED.slice(0, 24).map((_, i) => i + 1), 26, 27),
+      numbers(...NUMBERED.slice(0, 24).map((_, i) => i + 1), 26, 27, 28),
     )
+  })
+
+  it('writes app-copy at warn in the app preset and off in the others', () => {
+    expect(read('oxlint-app.json').rules['basalt/app-copy']).toBe('warn')
+    for (const profile of ['bridge', 'parts', 'site']) {
+      expect(read(`oxlint-${profile}.json`).rules['basalt/app-copy']).toBe('off')
+    }
   })
 
   it('site runs the bridge ids, logical-properties, site-copy (25) and no-eyebrow (26), waiver-needs-mark (27), and no app-structure id', () => {

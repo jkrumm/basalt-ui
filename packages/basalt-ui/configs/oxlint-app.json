@@ -195,6 +195,7 @@
     "basalt/inert-control": "warn",
     "basalt/native-title": "warn",
     "basalt/site-copy": "off",
+    "basalt/app-copy": "warn",
     "shadcn/no-raw-colors": [
       "error",
       {
