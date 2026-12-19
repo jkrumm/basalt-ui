@@ -1799,7 +1799,7 @@ describe('init --locales: a bilingual scaffold passes its own gate', () => {
       )
     }
     const run = Bun.spawnSync([oxlint, path], { cwd: dir })
-    return { code: run.exitCode, out: `${run.stdout}${run.stderr}` }
+    return { code: run.exitCode ?? -1, out: `${run.stdout}${run.stderr}` }
   }
 
   it('pins the Lingui packages at the version the playground runs', () => {

@@ -193,7 +193,7 @@ describe('router templates', () => {
       const oxlint = join(pkgRoot, '../../node_modules/.bin/oxlint')
       const lint = (path: string): { code: number; out: string } => {
         const run = Bun.spawnSync([oxlint, '-c', '.oxlintrc.json', path], { cwd: dir })
-        return { code: run.exitCode, out: `${run.stdout}${run.stderr}` }
+        return { code: run.exitCode ?? -1, out: `${run.stdout}${run.stderr}` }
       }
       const page = lint('src/routes/_app/index.tsx')
       expect(page.code, page.out).toBe(0)
