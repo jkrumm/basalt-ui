@@ -28,12 +28,10 @@ test("the control names the motion it stops and toggles the hero's motion", () =
   const section = hero(createElement(MotionPause, LABELS));
   const pause = document.querySelector("button");
   expect(pause?.textContent).toBe("Pause motion");
-  expect(pause?.getAttribute("aria-pressed")).toBe("false");
 
   fireEvent.click(pause as HTMLElement);
   expect(section.getAttribute("data-motion")).toBe("reduced");
   expect(document.querySelector("button")?.textContent).toBe("Play motion");
-  expect(document.querySelector("button")?.getAttribute("aria-pressed")).toBe("true");
 
   fireEvent.click(document.querySelector("button") as HTMLElement);
   expect(section.hasAttribute("data-motion")).toBe(false);

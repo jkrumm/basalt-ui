@@ -39,7 +39,7 @@ export function MotionPause({ pause, play }: Props): ReactElement | null {
     setPaused(next);
   };
   return (
-    <Button variant="ghost" size="md" className="min-h-11" aria-pressed={paused} onClick={toggle}>
+    <Button variant="ghost" size="md" className="min-h-11 motion-reduce:hidden" onClick={toggle}>
       {paused ? play : pause}
     </Button>
   );
