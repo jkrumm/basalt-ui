@@ -51,6 +51,10 @@ msgstr "Updated"
 msgid "Nav"
 msgstr "Nav"
 
+#: src/routes/kit/tree-record.tsx
+msgid "History"
+msgstr "History"
+
 #: src/routes/kit/frames.tsx
 msgid "6 marketplaces"
 msgstr "6 marketplaces"
@@ -116,6 +120,10 @@ msgstr "Rename"
 #: src/routes/kit/overlays.tsx
 msgid "Discard changes"
 msgstr "Discard changes"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Recently opened accounts"
+msgstr "Recently opened accounts"
 
 #: src/routes/kit/panel-rail.tsx
 msgid "Insights"
@@ -393,6 +401,11 @@ msgstr "Untracked"
 msgid "Help"
 msgstr "Help"
 
+#. placeholder {0}: account.plan
+#: src/routes/kit/tree-record.tsx
+msgid "Plan changed to {0}"
+msgstr "Plan changed to {0}"
+
 #: src/routes/kit/avatars.tsx
 msgid "Teams"
 msgstr "Teams"
@@ -664,6 +677,10 @@ msgstr "The field on the page opens the sheet; the keyboard rises with its searc
 msgid "on the last day"
 msgstr "on the last day"
 
+#: src/routes/kit/tree-record.tsx
+msgid "Auto-saved"
+msgstr "Auto-saved"
+
 #: src/routes/kit/aside.tsx
 msgid "480 px"
 msgstr "480 px"
@@ -728,6 +745,10 @@ msgstr "Select inside a Sheet"
 #: src/routes/kit/tree.tsx
 msgid "File"
 msgstr "File"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Owner changed"
+msgstr "Owner changed"
 
 #: src/routes/kit/frames.tsx
 msgid "At 80% or more"
@@ -854,6 +875,10 @@ msgstr "Views in the last 14 days of the twelve most viewed photos"
 msgid "Search people"
 msgstr "Search people"
 
+#: src/routes/kit/tree-record.tsx
+msgid "Account created"
+msgstr "Account created"
+
 #: src/routes/kit/-account-panes.tsx
 msgid "Applies to every date on every page."
 msgstr "Applies to every date on every page."
@@ -909,6 +934,10 @@ msgstr "Page controls"
 #: src/routes/kit/tree.tsx
 msgid "Package"
 msgstr "Package"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Recently opened"
+msgstr "Recently opened"
 
 #: src/routes/kit/frames.tsx
 msgid "New buyers"
@@ -975,6 +1004,10 @@ msgstr "{days, plural, one {# day} other {# days}}"
 #: src/routes/kit/prospects.tsx
 msgid "Low"
 msgstr "Low"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Change"
+msgstr "Change"
 
 #: src/routes/kit/frames.tsx
 msgid "Lowest ask"
@@ -1101,6 +1134,11 @@ msgstr "Alert line"
 #: src/routes/kit/projects.tsx
 msgid "Leads running in the project, of the seats the host admits now."
 msgstr "Leads running in the project, of the seats the host admits now."
+
+#. placeholder {0}: account.name
+#: src/routes/kit/tree-record.tsx
+msgid "Saved revisions of {0}"
+msgstr "Saved revisions of {0}"
 
 #: src/routes/kit/frames.tsx
 msgid "Quota alerts"
@@ -1475,6 +1513,11 @@ msgstr "Changes by package"
 msgid "Display"
 msgstr "Display"
 
+#. placeholder {0}: account.name
+#: src/routes/kit/tree-record.tsx
+msgid "Restored the revision of {0}"
+msgstr "Restored the revision of {0}"
+
 #: src/routes/kit/aside.tsx
 msgid "320 px"
 msgstr "320 px"
@@ -1494,6 +1537,11 @@ msgstr "Between"
 #: src/routes/kit/overlays.tsx
 msgid "Three filters fit here."
 msgstr "Three filters fit here."
+
+#. placeholder {0}: account.seats
+#: src/routes/kit/tree-record.tsx
+msgid "Seats set to {0}"
+msgstr "Seats set to {0}"
 
 #: src/routes/kit/-account-panes.tsx
 msgid "An order misses its promised date."

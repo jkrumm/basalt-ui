@@ -147,7 +147,9 @@
         "CardLink": "div",
         "Lightbox": "div",
         "RichTooltip": "div",
-        "DocumentTabs": "div"
+        "DocumentTabs": "div",
+        "RecentList": "div",
+        "RevisionList": "div"
       }
     }
   }

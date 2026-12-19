@@ -51,6 +51,10 @@ msgstr "Mis à jour"
 msgid "Nav"
 msgstr "Nav"
 
+#: src/routes/kit/tree-record.tsx
+msgid "History"
+msgstr "Historique"
+
 #: src/routes/kit/frames.tsx
 msgid "6 marketplaces"
 msgstr "6 places de marché"
@@ -116,6 +120,10 @@ msgstr "Renommer"
 #: src/routes/kit/overlays.tsx
 msgid "Discard changes"
 msgstr "Abandonner les modifications"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Recently opened accounts"
+msgstr "Comptes ouverts récemment"
 
 #: src/routes/kit/panel-rail.tsx
 msgid "Insights"
@@ -393,6 +401,11 @@ msgstr "Non suivi"
 msgid "Help"
 msgstr "Aide"
 
+#. placeholder {0}: account.plan
+#: src/routes/kit/tree-record.tsx
+msgid "Plan changed to {0}"
+msgstr "Offre changée en {0}"
+
 #: src/routes/kit/avatars.tsx
 msgid "Teams"
 msgstr "Équipes"
@@ -664,6 +677,10 @@ msgstr "Le champ de la page ouvre la feuille ; le clavier remonte avec son champ
 msgid "on the last day"
 msgstr "le dernier jour"
 
+#: src/routes/kit/tree-record.tsx
+msgid "Auto-saved"
+msgstr "Enregistré automatiquement"
+
 #: src/routes/kit/aside.tsx
 msgid "480 px"
 msgstr "480 px"
@@ -728,6 +745,10 @@ msgstr "Sélection dans une feuille"
 #: src/routes/kit/tree.tsx
 msgid "File"
 msgstr "Fichier"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Owner changed"
+msgstr "Responsable modifié"
 
 #: src/routes/kit/frames.tsx
 msgid "At 80% or more"
@@ -854,6 +875,10 @@ msgstr "Vues sur les 14 derniers jours des douze photos les plus consultées"
 msgid "Search people"
 msgstr "Rechercher des personnes"
 
+#: src/routes/kit/tree-record.tsx
+msgid "Account created"
+msgstr "Compte créé"
+
 #: src/routes/kit/-account-panes.tsx
 msgid "Applies to every date on every page."
 msgstr "S’applique à toutes les dates de chaque page."
@@ -909,6 +934,10 @@ msgstr "Commandes de la page"
 #: src/routes/kit/tree.tsx
 msgid "Package"
 msgstr "Paquet"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Recently opened"
+msgstr "Ouverts récemment"
 
 #: src/routes/kit/frames.tsx
 msgid "New buyers"
@@ -975,6 +1004,10 @@ msgstr "{days, plural, one {# jour} other {# jours}}"
 #: src/routes/kit/prospects.tsx
 msgid "Low"
 msgstr "Faible"
+
+#: src/routes/kit/tree-record.tsx
+msgid "Change"
+msgstr "Modification"
 
 #: src/routes/kit/frames.tsx
 msgid "Lowest ask"
@@ -1101,6 +1134,11 @@ msgstr "Ligne d’alerte"
 #: src/routes/kit/projects.tsx
 msgid "Leads running in the project, of the seats the host admits now."
 msgstr "Leads en cours dans le projet, sur les sièges que l’hôte accepte actuellement."
+
+#. placeholder {0}: account.name
+#: src/routes/kit/tree-record.tsx
+msgid "Saved revisions of {0}"
+msgstr "Versions enregistrées de {0}"
 
 #: src/routes/kit/frames.tsx
 msgid "Quota alerts"
@@ -1475,6 +1513,11 @@ msgstr "Modifications par paquet"
 msgid "Display"
 msgstr "Affichage"
 
+#. placeholder {0}: account.name
+#: src/routes/kit/tree-record.tsx
+msgid "Restored the revision of {0}"
+msgstr "Version de {0} restaurée"
+
 #: src/routes/kit/aside.tsx
 msgid "320 px"
 msgstr "320 px"
@@ -1494,6 +1537,11 @@ msgstr "Entre"
 #: src/routes/kit/overlays.tsx
 msgid "Three filters fit here."
 msgstr "Trois filtres tiennent ici."
+
+#. placeholder {0}: account.seats
+#: src/routes/kit/tree-record.tsx
+msgid "Seats set to {0}"
+msgstr "Places définies sur {0}"
 
 #: src/routes/kit/-account-panes.tsx
 msgid "An order misses its promised date."
