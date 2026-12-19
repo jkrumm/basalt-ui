@@ -112,6 +112,8 @@ export const FOOTER: readonly SiteLinkGroup[] = [
       { href: "/articles", label: "Articles" },
       { href: "/articles/rss.xml", label: "Feed" },
       { href: "/changelog", label: "Changelog" },
+      { href: "/imprint", label: "Imprint" },
+      { href: "/privacy", label: "Privacy" },
       { href: "https://github.com/jkrumm/basalt-ui", label: "GitHub" },
       { href: "https://www.npmjs.com/package/basalt-ui", label: "npm" },
     ],

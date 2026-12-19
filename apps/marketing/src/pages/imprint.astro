@@ -1,0 +1,23 @@
+---
+// Operator data lives in src/lib/legal.ts alone; the postal address renders only once it is set there.
+import { SiteArticle } from 'basalt-ui/static'
+import Layout from '../layouts/Layout.astro'
+import { OPERATOR } from '../lib/legal'
+
+const { name, email, address } = OPERATOR
+---
+
+<Layout title="Imprint | Basalt UI" description="Who runs basalt-ui.com, draw.basalt-ui.com and vault.basalt-ui.com, and how to reach them.">
+  <SiteArticle title="Imprint" description="Who runs this site, and how to reach them.">
+    <p>This page covers basalt-ui.com, draw.basalt-ui.com and vault.basalt-ui.com.</p>
+    <p>{name}</p>
+    {address && (
+      <address data-imprint="postal">
+        {address.street}<br />
+        {address.postcode} {address.city}<br />
+        {address.country}
+      </address>
+    )}
+    <p>Email: <a href={`mailto:${email}`}>{email}</a></p>
+  </SiteArticle>
+</Layout>

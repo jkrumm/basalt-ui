@@ -1,0 +1,39 @@
+---
+// Every statement below is read from its source: Layout.astro (the counting script), src/AGENTS.md
+// (the events), Umami's documentation, and the Draw plan (D7, D11, D12, D14, D15). Not legal advice.
+import { SiteArticle } from 'basalt-ui/static'
+import Layout from '../layouts/Layout.astro'
+import { OPERATOR } from '../lib/legal'
+
+const { name, email } = OPERATOR
+---
+
+<Layout title="Privacy notice | Basalt UI" description="What basalt-ui.com, draw.basalt-ui.com and vault.basalt-ui.com store about a visitor, and who to ask.">
+  <SiteArticle title="Privacy notice" description="What these sites store about you, and who to ask.">
+    <h2 id="controller">Who is responsible</h2>
+    <p>{name}, named on the <a href="/imprint">imprint</a>, runs basalt-ui.com, draw.basalt-ui.com and vault.basalt-ui.com. Write to <a href={`mailto:${email}`}>{email}</a> with any question below.</p>
+
+    <h2 id="basalt-ui-com">basalt-ui.com</h2>
+    <p>The pages count visits with a self-hosted instance of Umami, which the operator runs. Its documentation says the tracker uses no cookies. It records the page viewed, the referrer, the browser and operating system, the approximate country, and a session ID that is a hash of the site, your IP address and browser identity under a salt that rotates; the IP address itself is not stored in these records.</p>
+    <p>It also counts a few clicks by name: <code>copy_agent_prompt</code>, <code>open_demo</code>, <code>github_click</code> and <code>docs_open</code>.</p>
+
+    <h2 id="draw">draw.basalt-ui.com</h2>
+    <p><strong>Without signing in</strong>, the editor keeps your drawings in your browser. Nothing is sent to a server.</p>
+    <p><strong>With signing in</strong>, the only method is GitHub. The sign-in keeps your GitHub login, name, email address and avatar link. It also keeps the sign-in session, which can carry the IP address and browser identity it was made from, and rate-limit counters in the database. One session cookie keeps you signed in.</p>
+    <ul>
+      <li>Your drawings, the share links you publish and the access tokens you create are kept until you delete your account.</li>
+      <li>A share link is random, unlisted and read-only, and you can revoke it at any time.</li>
+      <li>A deleted drawing stays 30 days in the trash, then goes.</li>
+      <li>Deleting your account removes its rows and its stored files.</li>
+    </ul>
+
+    <h2 id="vault">vault.basalt-ui.com</h2>
+    <p>A sample vault, written for the demo. Nothing is stored about you beyond the counting described for basalt-ui.com.</p>
+
+    <h2 id="delivery">Who delivers the pages</h2>
+    <p>Cloudflare delivers the pages, so it handles each request on the way to you. The Draw API runs on the operator's own server.</p>
+
+    <h2 id="rights">Your rights</h2>
+    <p>You may ask what is stored about you, have it corrected or deleted, and object to its use. Write to <a href={`mailto:${email}`}>{email}</a>. A signed-in Draw user can also delete the account on its own page. You may complain to your data protection authority.</p>
+  </SiteArticle>
+</Layout>
