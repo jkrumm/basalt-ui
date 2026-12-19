@@ -42,6 +42,9 @@ export function bunLints(version: string | null = bunVersion()): boolean {
   return major > 1 || (major === 1 && minor >= 5)
 }
 
+/** The tools `bun lint` and `bun fmt` replace: under Bun 1.5 `init` installs none and `doctor` pins none. */
+export const BUN_REPLACES: readonly string[] = ['oxlint', 'oxfmt']
+
 /** How to run the linter: `args` go in front of the oxlint-style flags and paths. */
 export type LintCommand = { tool: 'bun' | 'oxlint'; bin: string; args: readonly string[] }
 
