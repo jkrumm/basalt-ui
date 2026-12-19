@@ -37,6 +37,7 @@
   "mdxComponents",
   "resolveAsideDocking",
   "useFavorite",
+  "usePhone",
   "useRailLink",
   "useRuns",
   "useSizeClass",

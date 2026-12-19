@@ -7,7 +7,7 @@ import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { SIZE_CLASSES } from '../tokens/size-classes'
-import { useSizeClass } from './use-size-class'
+import { usePhone, useSizeClass } from './use-size-class'
 import type { SizeClass } from './use-size-class'
 
 afterEach(cleanup)
@@ -27,9 +27,10 @@ function installViewport(initialPx: number): {
   const listeners = new Set<() => void>()
   window.matchMedia = (query: string): MediaQueryList => {
     const minEm = Number(/min-width: ([\d.]+)em/.exec(query)?.[1])
+    const maxEm = Number(/max-width: ([\d.]+)em/.exec(query)?.[1])
     return {
       get matches() {
-        return width >= minEm * 16
+        return Number.isNaN(maxEm) ? width >= minEm * 16 : width <= maxEm * 16
       },
       media: query,
       addEventListener: (_: string, l: () => void) => listeners.add(l),
@@ -173,6 +174,70 @@ describe('useSizeClass', () => {
       expect(renders).toBe(before)
     } finally {
       viewport.restore()
+    }
+  })
+})
+
+describe('usePhone', () => {
+  function PhoneProbe() {
+    return <span data-testid="phone">{String(usePhone())}</span>
+  }
+
+  test.each<[number, string]>([
+    [390, 'true'],
+    [599, 'true'],
+    [600, 'false'],
+    [768, 'false'],
+    [820, 'false'],
+    [1300, 'false'],
+  ])('%ipx reads %s', (px, expected) => {
+    const viewport = installViewport(px)
+    try {
+      render(<PhoneProbe />)
+      expect(screen.getByTestId('phone').textContent).toBe(expected)
+    } finally {
+      viewport.restore()
+    }
+  })
+
+  test('a portrait iPad is compact and not a phone', () => {
+    const viewport = installViewport(820)
+    try {
+      render(
+        <>
+          <Probe />
+          <PhoneProbe />
+        </>,
+      )
+      expect(screen.getByTestId('result').textContent).toBe('compact')
+      expect(screen.getByTestId('phone').textContent).toBe('false')
+    } finally {
+      viewport.restore()
+    }
+  })
+
+  test('re-renders when 600 px is crossed', () => {
+    const viewport = installViewport(390)
+    try {
+      render(<PhoneProbe />)
+      expect(screen.getByTestId('phone').textContent).toBe('true')
+      act(() => viewport.set(820))
+      expect(screen.getByTestId('phone').textContent).toBe('false')
+    } finally {
+      viewport.restore()
+    }
+  })
+
+  test('the server snapshot is true and without matchMedia it reads true', () => {
+    expect(renderToString(<PhoneProbe />)).toContain('true')
+    const original = window.matchMedia
+    // @ts-expect-error -- simulate a shim that does not ship matchMedia
+    window.matchMedia = undefined
+    try {
+      render(<PhoneProbe />)
+      expect(screen.getByTestId('phone').textContent).toBe('true')
+    } finally {
+      window.matchMedia = original
     }
   })
 })

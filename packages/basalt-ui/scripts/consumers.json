@@ -190,6 +190,7 @@
   "useResolvedTokens": "basalt-ui:packages/basalt-ui/src/charts/canvas.ts (reads the snapshot under the hook, not the hook: it subscribes only while a chart paints on canvas; an app's own canvas, WebGL or map renderer calls the hook)",
   "usePeek": "software-factory:apps/console/src/components/peek/host.tsx",
   "useRuns": "home:apps/hub/web/src/components/volume-level.tsx (the slider holds the picked level until its command has answered, Issue 4444)",
+  "usePhone": "basalt-ui-draw:the drawing view opens read-only below 600 px (factory Issue 8480 waives the viewport read until this ships; Issue 8483)",
   "useSizeClass": "argo:apps/dashboard/src/routes/strength-tracker.tsx",
   "useUnsavedGuard": "basalt-ui:apps/playground/src/routes/settings.tsx (the settings form asks before a link, Back or a closed tab drops its edits)",
   "ViewTabs": "argo:apps/dashboard/src/routes/strength-tracker.tsx",
