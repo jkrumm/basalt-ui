@@ -106,6 +106,8 @@ const raw = {
   addScriptTag: (options: { content: string }) => call('addScriptTag', options),
   waitForTimeout: (ms: number) => call('waitForTimeout', ms),
   screenshot: (options: { path: string; fullPage?: boolean }) => call('screenshot', options),
+  /** The PNG of the first element matching `selector`, base64. */
+  screenshotData: (selector: string) => call<string>('screenshotData', selector),
   emulateMedia: (options: { reducedMotion: 'reduce' | 'no-preference' }) =>
     call('emulateMedia', options),
   keyboard: {

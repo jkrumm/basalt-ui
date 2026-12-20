@@ -1,0 +1,7 @@
+/* The `charts-area-fill` fixture's Tailwind v4 entry: the sheet a static site gets, plus the recipe's own rule. */
+@import '../../../src/css/static.css' source(none);
+@source './charts-area-fill-fixture.tsx';
+
+g[data-ts-key='leads-area'] {
+  @apply mark-dots;
+}

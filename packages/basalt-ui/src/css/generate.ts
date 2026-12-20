@@ -935,6 +935,12 @@ const chartDrawUtility =
 const markUtility = (name: string, image: string): string =>
   `@utility ${name} {\n  @supports (mask-image: linear-gradient(black, transparent)) {\n    mask-image: ${image};\n  }\n}\n`
 
+/* A dot of 1 px on a 5 px tile: the mask-size and repeat a plain `markUtility` has no slot for. */
+const markDotsUtility =
+  '@utility mark-dots {\n  @supports (mask-image: linear-gradient(black, transparent)) {\n' +
+  '    mask-image: radial-gradient(circle at center, black 0 1px, transparent 1px);\n' +
+  '    mask-size: 5px 5px;\n    mask-repeat: repeat;\n  }\n}\n'
+
 const effectProperty = (name: string, syntax: string, initial: string): string =>
   `@property --basalt-${name} {\n  syntax: '${syntax}';\n  inherits: false;\n  initial-value: ${initial};\n}\n`
 
@@ -959,6 +965,7 @@ const siteEffects =
   chartDrawUtility +
   markUtility('mark-fade', 'linear-gradient(to bottom, black, transparent)') +
   markUtility('mark-hatch', 'repeating-linear-gradient(135deg, black 0 2px, transparent 2px 5px)') +
+  markDotsUtility +
   effectKeyframes
 
 // ── archify.css ─────────────────────────────────────────────────────────────────────────────────

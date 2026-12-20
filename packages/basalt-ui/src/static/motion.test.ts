@@ -31,6 +31,7 @@ const CLASSES = [
   'chart-draw',
   'mark-fade',
   'mark-hatch',
+  'mark-dots',
 ]
 
 const built = await (async () => {
@@ -162,6 +163,13 @@ describe('the static motion utilities', () => {
     for (const name of ['beam', 'mesh', 'enter-item']) {
       expect(built).toContain(`@keyframes basalt-${name} {`)
     }
+  })
+
+  test('mark-dots is a mask inside its @supports guard, with no color of its own', () => {
+    const rule = /@utility mark-dots \{[\s\S]*?\n\}\n/.exec(generateCss()['static.css'])?.[0] ?? ''
+    expect(rule).toMatch(/^@utility mark-dots \{\n  @supports \(mask-image: /)
+    expect(rule).toContain('mask-size: 5px 5px')
+    expect(rule).not.toMatch(/#[0-9a-f]{3,8}\b|rgb|hsl|oklch|color-mix/i)
   })
 
   test('nothing hides or moves content outside the two guards', () => {
