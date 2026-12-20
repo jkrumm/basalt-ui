@@ -1,8 +1,8 @@
 import { Input as BaseInput } from '@base-ui/react/input'
 import { Popover as BasePopover } from '@base-ui/react/popover'
 import { cva } from 'class-variance-authority'
-import { useId, useLayoutEffect, useRef, useState } from 'react'
-import type { KeyboardEvent, ReactElement } from 'react'
+import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react'
+import type { KeyboardEvent, ReactElement, Ref } from 'react'
 import { cn } from '../core/cn'
 import { ControlScopeProvider } from '../core/control-scope'
 import { optionRowVariants } from '../core/list/option-row'
@@ -80,6 +80,8 @@ export type SmartInputProps = {
   'aria-label': string
   /** Layout only (`w-full`, `max-w-md`). */
   className?: string
+  /** The input element, for the app to focus or read it (`ref.current?.focus()`). */
+  ref?: Ref<HTMLInputElement>
 }
 
 type Active = { trigger: SmartInputTrigger; range: SmartInputRange; query: string }
@@ -149,9 +151,19 @@ export function SmartInput({
   placeholder,
   'aria-label': ariaLabel,
   className,
+  ref,
 }: SmartInputProps): ReactElement {
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
+  // The part keeps its own handle on the input and hands the same element to the app's ref.
+  const setInput = useCallback(
+    (el: HTMLInputElement | null): void => {
+      input.current = el
+      if (typeof ref === 'function') ref(el)
+      else if (ref) ref.current = el
+    },
+    [ref],
+  )
   const track = useRef<HTMLSpanElement>(null)
   const anchor = useRef<HTMLSpanElement>(null)
   const pendingCaret = useRef<number | null>(null)
@@ -275,7 +287,7 @@ export function SmartInput({
           </span>
         </div>
         <BaseInput
-          ref={input}
+          ref={setInput}
           value={value}
           placeholder={placeholder}
           aria-label={ariaLabel}

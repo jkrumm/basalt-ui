@@ -23,7 +23,7 @@ typing filters. Enter submits when no list is open and no IME composition runs; 
 ### `SmartInput`
 
 ```ts
-SmartInput({ value, onValueChange, tokens, triggers, trailing, onSubmit, onSubmitAlt, placeholder, "aria-label": ariaLabel, className, }: SmartInputProps): ReactElement
+SmartInput({ value, onValueChange, tokens, triggers, trailing, onSubmit, onSubmitAlt, placeholder, "aria-label": ariaLabel, className, ref, }: SmartInputProps): ReactElement
   value: string
   onValueChange: (value: string) => void
   tokens?: readonly SmartInputToken[]  // The spans to tint
@@ -34,6 +34,7 @@ SmartInput({ value, onValueChange, tokens, triggers, trailing, onSubmit, onSubmi
   placeholder?: string
   aria-label: string
   className?: string  // Layout only (`w-full`, `max-w-md`)
+  ref?: Ref<HTMLInputElement>  // The input element, for the app to focus or read it (`ref.current?.focus()`)
 ```
 
 ## `smartInputVariants`
