@@ -100,11 +100,13 @@ export function sourceOf(route: string): string | undefined {
   const dir = join(APP, "src/content/docs/docs");
   const own = join(dir, `${slug}.mdx`);
   if (existsSync(own)) return own;
-  // A docs page may override its address with a `slug` in its front matter.
+  // A docs page may override its address with a `slug` in its front matter, written with or without the `docs/` the route adds.
   return readdirSync(dir)
     .filter((f) => f.endsWith(".mdx"))
     .map((f) => join(dir, f))
-    .find((f) => new RegExp(`^slug:\\s*["']?${slug}["']?\\s*$`, "m").test(readFileSync(f, "utf8")));
+    .find((f) =>
+      new RegExp(`^slug:\\s*["']?(?:docs/)?${slug}["']?\\s*$`, "m").test(readFileSync(f, "utf8")),
+    );
 }
 
 type Reading = {
@@ -240,7 +242,7 @@ export function findings(readings: ReadonlyMap<string, Reading>): Finding[] {
   return out;
 }
 
-async function main(): Promise<void> {
+async function run(): Promise<void> {
   if (!existsSync(DIST))
     throw new Error("apps/marketing/dist is missing: run `bun run build` first");
   const routes = readingRoutes(htmlFiles(DIST).map(routeOf));
@@ -253,6 +255,17 @@ async function main(): Promise<void> {
   }
   console.log(`reading: ${routes.length} pages, ${lines.length} findings`);
   if (lines.length > 0 && process.argv.includes("--strict")) process.exit(1);
+}
+
+/** A setup failure (no dist, no browser, no baseline page) is a warning like a finding: the step reports and never fails, unless `--strict`. */
+async function main(): Promise<void> {
+  try {
+    await run();
+  } catch (error) {
+    const line = `reading: ${error instanceof Error ? error.message : String(error)}`;
+    console.log(process.env.GITHUB_ACTIONS === "true" ? `::warning title=reading::${line}` : line);
+    if (process.argv.includes("--strict")) process.exit(1);
+  }
 }
 
 if (import.meta.main) await main();
