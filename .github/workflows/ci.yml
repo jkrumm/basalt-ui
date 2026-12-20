@@ -317,6 +317,15 @@ jobs:
         if: matrix.kind == 'site'
         run: bun apps/marketing/scripts/proof.ts --check
 
+      # The built home page in real time (`shot --film`): a tagged picture that never moves, a layout jump in five seconds.
+      # Findings, not a gate: each prints as a warning and the run stays green until a clean run lets its `|| echo` go.
+      - name: Film and detect the built home page (findings, not a gate)
+        if: matrix.kind == 'site'
+        working-directory: apps/marketing
+        run: |
+          ./node_modules/.bin/basalt-ui shot / --dist dist --landing / --film --states rest --out .basalt/ci-round || echo "::warning title=shot::findings above"
+          ./node_modules/.bin/basalt-ui shot detect --out .basalt/ci-round || echo "::warning title=shot::findings above"
+
       # The site profile's own proof: sync places the sibling install's gitignored root copies and must
       # leave every committed file in apps/marketing as it is (a stale preset fails here), then doctor passes.
       - name: basalt-ui doctor on apps/marketing
