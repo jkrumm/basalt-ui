@@ -1,7 +1,6 @@
 // A recipe file the playground typecheck compiles; gen-recipes copies the region into the doc.
 // #region recipe:ai-approvals-sources
-import { ApprovalCard, partView } from 'basalt-ui/ai'
-import type { MessagePart, ToolView } from 'basalt-ui/ai'
+import { ApprovalCard, partView, type MessagePart, type ToolView } from 'basalt-ui/ai'
 import { Status } from 'basalt-ui/ui/status'
 
 type Part = MessagePart & { approval?: { id: string; approved?: boolean; reason?: string } }
@@ -9,7 +8,8 @@ type Respond = (r: { id: string; approved: boolean }) => void // addToolApproval
 const row = ([label, x]: [string, unknown]) => ({ label, value: JSON.stringify(x), mono: true })
 const approval = (parts: readonly Part[], respond: Respond) => (v: ToolView) => {
   const asked = parts.find((p) => 'input' in p && p.input === v.args)?.approval
-  if (!asked) return `${v.name}: ${v.state}`
+  const settled = v.state === 'done' || v.state === 'error'
+  if (!asked || (settled && asked.approved === undefined)) return `${v.name}: ${v.state}`
   const { id, approved, reason } = asked
   // A refused call reads `running` until the server settles it: the answer decides first.
   const refused = approved === false || v.state === 'denied'
