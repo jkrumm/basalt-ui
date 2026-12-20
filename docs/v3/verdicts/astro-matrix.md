@@ -50,8 +50,8 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | chain-view | ChainView | clean | client:visible | 100.2 kB | 29.0 kB | 48.4 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 29.0 kB further (client:idle above the fold). |
 | data-panel | DataPanel | clean | no directive | 111.7 kB | 40.4 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the card frame and its body list are drawn at rest. |
 | event-list | EventList | clean | client:visible | 109.9 kB | 38.7 kB | 48.4 kB | Static picture first, the island adds behaviour: "Show more" pages the feed; the first page is the static picture. client:visible, up to 38.7 kB further (client:idle above the fold). |
-| kanban-card | KanbanCard | clean | client:visible | 107.4 kB | 36.6 kB | 48.4 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 35.2 kB further (client:idle above the fold). |
-| row-list | RowList | clean | client:visible | 114.9 kB | 43.7 kB | 48.4 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 43.7 kB further (client:idle above the fold). |
+| kanban-card | KanbanCard | clean | client:visible | 108.6 kB | 37.8 kB | 48.4 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 37.8 kB further (client:idle above the fold). |
+| row-list | RowList | clean | client:visible | 116.6 kB | 45.8 kB | 48.4 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 45.8 kB further (client:idle above the fold). |
 | step-rail | StepRail | clean | no directive | 82.6 kB | 11.4 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: bars scaled to the longest step are drawn at rest; it never animates. |
 | lines | Lines | differs | client:visible | 211.4 kB | 140.2 kB | 50.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 140.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | bars | Bars | differs | client:visible | 211.3 kB | 140.1 kB | 50.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 140.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
@@ -124,7 +124,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
 | ui | 27 | 0 | 145.2 kB | 268.3 kB | 268.2 kB | 268.2 kB |
-| cards | 9 | 0 | 149.5 kB | 173.1 kB | 173.0 kB | 173.0 kB |
+| cards | 9 | 0 | 149.5 kB | 174.3 kB | 174.2 kB | 174.2 kB |
 | table | 4 | 0 | 377.8 kB | 395.7 kB | 395.7 kB | 395.7 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
 | page | 19 | 0 | 225.6 kB | 315.0 kB | 314.9 kB | 418.3 kB |
@@ -180,8 +180,8 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - chain-view: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - data-panel: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - event-list: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- kanban-card: The card menu's quick rows, submenus and chip choices (Issue 8524): KanbanCard's island closure grows by about 0.95 kB gzip, set to the CI measure plus a little slack
-- row-list: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
+- kanban-card: RowList shares the card menu popup chunk with KanbanCard (Issue 8694), a new shared chunk in the cards graph
+- row-list: RowList shares the card menu popup chunk with KanbanCard (Issue 8694), a new shared chunk in the cards graph
 - step-rail: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - lines: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - bars: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
@@ -243,7 +243,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - form-layout: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - stepper: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - family ui: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
-- family cards: The card menu's quick rows, submenus and chip choices (Issue 8524): KanbanCard's island closure grows by about 0.95 kB gzip, set to the CI measure plus a little slack
+- family cards: RowList shares the card menu popup chunk with KanbanCard (Issue 8694), a new shared chunk in the cards graph
 - family table: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
 - family page: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
