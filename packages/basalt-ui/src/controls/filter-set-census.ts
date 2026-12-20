@@ -24,10 +24,14 @@ export function catalogueOf(spec: AnySpec, locale?: string): readonly CatalogueO
     : handleOptions(spec.handle as AnySpec['handle'] & { label?: unknown }, locale)
 }
 
-/** A multi selection that holds no value or every catalogue value narrows nothing. */
+/**
+ * A multi selection that holds no value or every catalogue value narrows nothing. An open multi's
+ * catalogue is what its data offers right now, so only the empty selection narrows nothing there.
+ */
 export function isUnrestricted(spec: AnySpec, value: unknown): boolean {
   if (spec.handle.kind !== 'multi' || !Array.isArray(value)) return false
   if (value.length === 0) return true
+  if ((spec.handle as { codec?: { open?: boolean } }).codec?.open === true) return false
   const catalogue = catalogueOf(spec)
   return catalogue.length > 0 && catalogue.every((o) => value.includes(o.value))
 }

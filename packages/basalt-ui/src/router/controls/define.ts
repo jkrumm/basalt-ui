@@ -390,7 +390,8 @@ type Entry = { name: string; spec: AnyFieldSpec; codec: Codec<unknown>; params: 
 /**
  * Defines one store of typed fields: `scope: 'global'` on the root route, `'page'` on a page or a
  * layout route. Fields come from `field`: `enum(values, fallback, { aliases })`, `multi(values,
- * fallback)` (empty is "all" unless the fallback is the full list), `string(fallback, { max })`,
+ * fallback)` (empty is "all" unless the fallback is the full list), `openMulti(fallback)` (any-of over
+ * strings from data such as project ids; the control's `spec` names the options), `string(fallback, { max })`,
  * `number({ fallback, min, max, int, step })`, `boolean(fallback)`, `range({ presets, fallback,
  * custom, params, window })` with `toWindow(value)`, `composite(codec)`; options labels via
  * `.labels()`. Lanes are declared once: `{ history: 'push' }` on a URL field, `{ url: false,

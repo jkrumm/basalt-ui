@@ -31,6 +31,7 @@ const store = defineControls({
     region: field.enum(['all', 'eu'], 'all'),
     view: field.enum(['table', 'chart'], 'table', { history: 'push' }),
     order: field.string('', { history: 'push' }),
+    projects: field.openMulti(),
   },
 })
 
@@ -108,6 +109,27 @@ describe('the desktop row Reset all', () => {
     })
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ view: 'chart', order: '7' })
+    })
+  })
+})
+
+describe('an open multi', () => {
+  const Projects = (): ReactNode => (
+    <FilterSet
+      specs={[
+        spec(store.field.projects, 'Projects', { options: [{ value: 'p1', label: 'Atlas' }] }),
+      ]}
+    />
+  )
+
+  test('narrows even when it holds every option its data offers, and Reset all unsets it', async () => {
+    const router = await mount('/dashboard?projects=p1', Projects)
+    expect(screen.getByRole('button', { name: 'Projects: Atlas' })).toBeDefined()
+    await act(async () => {
+      fireEvent.click(document.querySelector('[data-slot="filter-reset"]')!)
+    })
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({})
     })
   })
 })
