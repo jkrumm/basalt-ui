@@ -115,6 +115,9 @@ const ops: Ops = {
   mouseDown: (_frame, page) => page.mouse.down(),
   mouseUp: (_frame, page) => page.mouse.up(),
   emulateMedia: (_frame, page, options: object) => page.emulateMedia(options),
+  // An element's pixels, as the base64 of a PNG the test decodes in its own page (a test cannot read a file).
+  screenshotData: async (frame, _page, selector: string) =>
+    (await frame.locator(selector).first().screenshot()).toString('base64'),
   // The whole story document, not the tester page around it.
   screenshot: async (frame, _page, options: { path: string }) => {
     await frame.locator(':root').screenshot({ path: options.path })

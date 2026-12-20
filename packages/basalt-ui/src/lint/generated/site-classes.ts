@@ -17,6 +17,7 @@ export const siteClasses = [
   'focus-ring',
   'h-ctl',
   'link',
+  'mark-dots',
   'mark-fade',
   'mark-hatch',
   'marquee',

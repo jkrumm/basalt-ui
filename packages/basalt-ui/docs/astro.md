@@ -225,7 +225,7 @@ page uses it, and the keyframes they share are in every sheet:
 
 ### Effects
 
-Eight more classes of `static.css`, for a page that sells. Use them on landing, product, feature and
+Nine more classes of `static.css`, for a page that sells. Use them on landing, product, feature and
 campaign pages only; one effect per section; never on docs, guides, articles or legal pages. The app
 sheet (`tailwind.css`) carries none of them.
 
@@ -238,13 +238,14 @@ sheet (`tailwind.css`) carries none of them.
 | `scroll-stagger` | each child rises in as it scrolls into view, later siblings later | a container; no class on the children. It takes a browser with `sibling-index()` and scroll timelines |
 | `mark-fade` | the mark fades out toward its bottom | an HTML bar or SVG shape already filled with its series color |
 | `mark-hatch` | the mark is cut into diagonal stripes | the same |
+| `mark-dots` | the mark is cut into dots | the same |
 | `chart-draw` | a chart's plot is drawn in from the left once on load, after a short pause | the element wrapping the chart; for a chart in view at load, not one below the fold |
 
 - What moves or waits sits inside the same two guards as the classes above: without motion the
   `border-beam` ring stands still, `mesh-field` does not drift and every `scroll-stagger` child is
   there, and a `chart-draw` plot is whole. `border-beam-hover` still shows its ring on hover and focus, without fade or turn, and
   `border-light` still follows the pointer, without fade.
-- `mark-fade` and `mark-hatch` are masks, not motion, and add no color.
+- `mark-fade`, `mark-hatch` and `mark-dots` are masks, not motion, and add no color.
 
 ## Interactive parts in MDX
 

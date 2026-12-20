@@ -1328,6 +1328,13 @@
     mask-image: repeating-linear-gradient(135deg, black 0 2px, transparent 2px 5px);
   }
 }
+@utility mark-dots {
+  @supports (mask-image: linear-gradient(black, transparent)) {
+    mask-image: radial-gradient(circle at center, black 0 1px, transparent 1px);
+    mask-size: 5px 5px;
+    mask-repeat: repeat;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   @keyframes basalt-beam {
     from {
