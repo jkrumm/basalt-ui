@@ -1,0 +1,6 @@
+/* The `kanban-hit-floor` fixture's Tailwind v4 entry, compiled with preflight like `card-menu-search.css`. */
+@import '../../../src/css/tailwind.css' source(none);
+@source './kanban-hit-floor-fixture.tsx';
+@source '../../../src/cards/kanban-card.tsx';
+@source '../../../src/core';
+@source '../../../src/ui';
