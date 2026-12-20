@@ -356,6 +356,54 @@ describe('KanbanCard primary action', () => {
   })
 })
 
+describe('KanbanCard done', () => {
+  const complete = { id: 'done', label: 'Complete', run: () => undefined }
+
+  test('a done card strikes its title and fills its primary action', () => {
+    const { container } = draw({ ...movable(0), primary: complete, done: true })
+    const card = container.querySelector('[data-slot="kanban-card"]')!
+    const title = container.querySelector('[data-slot="kanban-title"]')!
+    const primary = container.querySelector('[data-slot="kanban-primary"]')!
+    expect(card.hasAttribute('data-done')).toBe(true)
+    expect(title.className).toContain('group-data-done/kanban:line-through')
+    expect(primary.className).toContain('bg-brand-fill')
+    expect(primary.className).toContain('text-on-brand')
+    expect(primary.getAttribute('aria-pressed')).toBe('true')
+  })
+
+  test('the change eases on the motion scale and collapses under reduced motion', () => {
+    const { container } = draw({ ...movable(0), primary: complete, done: true })
+    for (const el of [
+      container.querySelector('[data-slot="kanban-title"]')!,
+      container.querySelector('[data-slot="kanban-primary"]')!,
+    ]) {
+      expect(el.className).toContain('duration-fast')
+      expect(el.className).toContain('ease-standard')
+      expect(el.className).toContain('motion-reduce:transition-none')
+    }
+  })
+
+  test('without done the card keeps its plain face', () => {
+    const { container } = draw({ ...movable(0), primary: complete })
+    const card = container.querySelector('[data-slot="kanban-card"]')!
+    const primary = container.querySelector('[data-slot="kanban-primary"]')!
+    expect(card.hasAttribute('data-done')).toBe(false)
+    expect(primary.className).not.toContain('bg-brand-fill')
+    expect(primary.hasAttribute('aria-pressed')).toBe(false)
+  })
+
+  test('a link primary action fills too, with no pressed state', () => {
+    const { container } = draw({
+      ...movable(0),
+      primary: { id: 'open', label: 'Open', href: '/x' as never },
+      done: true,
+    })
+    const primary = container.querySelector('[data-slot="kanban-primary"]')!
+    expect(primary.className).toContain('bg-brand-fill')
+    expect(primary.hasAttribute('aria-pressed')).toBe(false)
+  })
+})
+
 describe('KanbanCard title tooltip', () => {
   const title = 'Support for all kind of export formats in the reporting module'
   const tip = (): Element | null => document.querySelector('[data-slot="tooltip"]')
