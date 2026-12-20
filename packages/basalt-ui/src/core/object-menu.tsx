@@ -7,7 +7,7 @@ import { useMemo, useRef, useState } from 'react'
 import type { ComponentType, ReactElement, ReactNode, TouchEvent } from 'react'
 import { useContextTrigger } from './context-trigger'
 import type { ContextHit, ContextPoint, ContextTriggerProps } from './context-trigger'
-import type { Action } from './action'
+import type { Action, MenuEntry } from './action'
 import type { ObjectMenuPopupProps } from './object-menu-popup'
 
 /** The popup's loader. A test swaps `load` to delay the chunk. */
@@ -25,22 +25,26 @@ type MenuPopup<P> = {
 
 /** The loaded popup and its loader, for a part that draws it from its own open state. */
 export function useObjectMenuPopup(): MenuPopup<ObjectMenuPopupProps>
-export function useObjectMenuPopup<P>(chunk: PopupChunk<P>): MenuPopup<P>
+export function useObjectMenuPopup<P>(chunk: PopupChunk<P> | undefined): MenuPopup<P>
 export function useObjectMenuPopup<P>(
   chunk: PopupChunk<P> = objectMenuChunk as unknown as PopupChunk<P>,
 ): MenuPopup<P> {
-  const requested = useRef(false)
+  // The chunk asked for last: a part whose menu gains a submenu loads the popup that draws it.
+  const requested = useRef<PopupChunk<P> | null>(null)
   const [Popup, setPopup] = useState<ComponentType<P> | null>(null)
   return {
     Popup,
     load: (failed) => {
-      if (requested.current) return
-      requested.current = true
+      if (requested.current === chunk) return
+      requested.current = chunk
       chunk
         .load()
-        .then((chunk) => setPopup(() => chunk.ObjectMenuPopup))
+        .then((loaded) => {
+          if (requested.current === chunk) setPopup(() => loaded.ObjectMenuPopup)
+        })
         .catch(() => {
-          requested.current = false
+          if (requested.current !== chunk) return
+          requested.current = null
           failed?.()
         })
     },
@@ -69,8 +73,13 @@ export type ObjectMenuOptions = {
   /** `false` for an object with no action and no target: it keeps the browser's menu. */
   enabled: boolean
   /** The menu's groups, read when it opens: what was hit and the part's own element. */
-  groups: (hit: ContextHit) => ObjectMenuGroups
+  groups: (hit: ContextHit) => readonly (readonly MenuEntry[])[]
   chords?: boolean | undefined
+  /**
+   * The popup to load. The default draws plain actions; a part whose groups hold a submenu or a
+   * ticked choice passes `cardMenuChunk`.
+   */
+  chunk?: PopupChunk<ObjectMenuPopupProps> | undefined
 }
 
 export type ObjectMenuTrigger = ContextTriggerProps & {
@@ -79,12 +88,15 @@ export type ObjectMenuTrigger = ContextTriggerProps & {
 }
 
 /** The trigger props of one object and the popup they open. */
-export function useObjectMenu({ enabled, groups, chords }: ObjectMenuOptions): {
+export function useObjectMenu({ enabled, groups, chords, chunk }: ObjectMenuOptions): {
   trigger: ObjectMenuTrigger
   popup: ReactNode
 } {
-  const { Popup, load } = useObjectMenuPopup()
-  const [state, setState] = useState<{ at: ContextPoint; groups: ObjectMenuGroups } | null>(null)
+  const { Popup, load } = useObjectMenuPopup(chunk)
+  const [state, setState] = useState<{
+    at: ContextPoint
+    groups: ObjectMenuPopupProps['groups']
+  } | null>(null)
   const [open, setOpen] = useState(false)
   const props = useContextTrigger({
     disabled: !enabled,
