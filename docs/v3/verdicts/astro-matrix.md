@@ -220,7 +220,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - toast-host: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - app-shell: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - command-palette: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- controls: Issue 8739: the card submenu search field and create row grow the controls island on master 4f4fced
+- controls: Issue 8838: TargetMenu takes a heading line for a cut DocumentTabs name
 - control-home: Issue 8739: the card submenu search field and create row share the filter code the control home carries
 - basalt-provider: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - input: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
