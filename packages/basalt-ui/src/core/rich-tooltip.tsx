@@ -12,6 +12,14 @@ import { chunk, useChunk } from './use-chunk'
 /** The popup as one chunk for every instance. A fetch that fails leaves the tip out until the next ask. */
 const POPUP = chunk(() => import('./rich-tooltip-popup'))
 
+/**
+ * Asks for the popup chunk now and resolves once it is in memory. A test awaits it before it fakes
+ * timers: a hover then mounts the popup on the next render, with no fetch left to wait on.
+ */
+export function preloadRichTooltip(): Promise<void> {
+  return POPUP.load()
+}
+
 /** How long after a grouped tip closes the next one opens at once: Base UI's own group timeout. */
 export const GROUP_TIMEOUT_MS = 400
 
