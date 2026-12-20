@@ -24,8 +24,8 @@ const NO_RAISES = {
 }
 
 describe('charts-api', () => {
-  test('the frozen set is 24 names (Issue 3753 adds the six mark constructors, v3-bu-treemap `Treemap`, cl-bu-sankey `Sankey`)', () => {
-    expect(new Set(ALLOWED).size).toBe(24)
+  test('the frozen set is 25 names (Issue 3753 adds the six mark constructors, v3-bu-treemap `Treemap`, cl-bu-sankey `Sankey`, loop-lib-waffle `Waffle`)', () => {
+    expect(new Set(ALLOWED).size).toBe(25)
     expect(ALLOWED.filter((name) => LEGACY.includes(name))).toEqual([])
   })
 
@@ -44,7 +44,9 @@ describe('charts-api', () => {
 
 describe('charts-g4', () => {
   test('both marginals hold their cap; the heat grid floor is 4700 B or less (raised in Issues 1627, 1872, 2468, 3760 and 4032)', () => {
-    const frozen = raisedRows(g4.rows).filter((r) => !/interval-track|treemap|sankey/.test(r.id))
+    const frozen = raisedRows(g4.rows).filter(
+      (r) => !/interval-track|treemap|sankey|waffle/.test(r.id),
+    )
     for (const row of frozen) expect(row.ceiling).toBeLessThanOrEqual(4700)
     expect(g4.rows.map((r) => r.id)).toEqual([
       'charts-heatmap-marginal',
@@ -52,6 +54,7 @@ describe('charts-g4', () => {
       'charts-interval-track-marginal',
       'charts-treemap-marginal',
       'charts-sankey-marginal',
+      'charts-waffle-marginal',
     ])
   })
 

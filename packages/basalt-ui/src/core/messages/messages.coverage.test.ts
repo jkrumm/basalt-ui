@@ -57,6 +57,8 @@ const SHARED = [
   'lightbox.position',
   'shell.containsActive',
   'charts.value',
+  'charts.nothingPlotted',
+  'charts.seriesCategories',
   'sortable.moved',
   'menu.pin',
   'menu.unpin',
