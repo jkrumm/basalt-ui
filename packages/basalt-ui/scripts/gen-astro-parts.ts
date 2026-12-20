@@ -70,5 +70,5 @@ export function partsSource(json: string): string {
 
 if (import.meta.main) {
   writeFileSync(OUT, partsSource(readFileSync(MATRIX, 'utf8')))
-  spawnSync('bunx', ['oxfmt', OUT], { stdio: 'inherit' })
+  spawnSync(process.execPath, ['fmt', '--no-script', OUT], { stdio: 'inherit' })
 }
