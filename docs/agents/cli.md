@@ -17,6 +17,7 @@ basalt-ui docs StatCard     # one part's doc, by name; parts --json lists every 
 basalt-ui shot / /docs --dist dist --out shots-1 --landing / --film   # a round's pictures; --landing (default /) routes are also shot at both first screens; on a site root a route with no built page fails by name
 #   on a selling route metrics.json pages[].words counts prose per 900 px screen; data-shot-picture marks a hand-built picture or a live DOM island as picture, not prose
 #   --film records each selling route with motion on into film/ and metrics.json film (every other shot reduces motion); JavaScript-driven motion (motion/react) cannot be seeked, its time frames show what the clock gave; film[].live is the first tagged picture shot in real time at 0, 1, 2.5 and 5 s, with the layout shifts of those seconds (shot detect: motion-1/still-picture, motion-2/jump)
+#   data-shot-exclude="<name>" takes a subtree (an embedded editor) out of the measured checks; detect lists it
 basalt-ui doctor            # integration health — SKIPPED is a third outcome and exits non-zero
 bunx basalt-ui tokens:css   # emit the --basalt-* stylesheet (no React, no bundler) — bunx ONLY if basalt is not installed
 bunx basalt-ui fonts:css    # emit the shipped --basalt-font-* stacks — same exception
