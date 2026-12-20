@@ -275,9 +275,13 @@ layout('static band', () => {
         expect(got[0], theme).not.toBe('rgba(0, 0, 0, 0)')
       }
       await page.raw.emulateMedia({ media: 'print' })
-      expect(new Set((await paints()).map(({ got }) => got[0]))).toEqual(
-        new Set(['rgba(0, 0, 0, 0)']),
+      const paper = await page.raw.$$eval('[data-slot="site-highlight"]', (words) =>
+        words.map((word) => [
+          getComputedStyle(word).backgroundColor,
+          getComputedStyle(word).color === getComputedStyle(word.parentElement!).color,
+        ]),
       )
+      expect(paper).toEqual(Array(25).fill(['rgba(0, 0, 0, 0)', true]))
     }
   })
 
