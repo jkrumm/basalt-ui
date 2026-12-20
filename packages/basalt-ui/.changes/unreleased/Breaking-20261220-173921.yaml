@@ -1,0 +1,5 @@
+kind: Breaking
+body: The assistant block draws its approval with `ApprovalCard`. Keep the AI SDK `approval` record on each tool part, or the call shows no buttons; `Decision` adds `id` and the `approve` and `deny` words are gone. Run `basalt-ui migrate --from 3.37.0 --profile app`.
+time: 2026-12-20T17:39:21.35574+01:00
+custom:
+  Issues: '8801'
