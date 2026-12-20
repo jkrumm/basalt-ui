@@ -54,7 +54,23 @@ jobs:
       # password". The build only pulls public images, so drop the stale login.
       - name: Drop a stale Docker Hub login
         run: docker logout
-      - uses: jkrumm/rollhook-action@v1
+      # RollHook's auth route answered 404 once (run 50668061089, 2026-12-20). The same action and
+      # inputs passed a minute later, so the first try may fail and one retry repeats the same deploy
+      # of the same image tag.
+      - name: Deploy
+        id: deploy
+        continue-on-error: true
+        uses: jkrumm/rollhook-action@v1
+        with:
+          url: https://rollhook.jkrumm.com
+          image_name: basalt-ui-marketing
+          dockerfile: apps/marketing/Dockerfile
+          context: .
+          cloudflare_purge_hosts: basalt-ui.com
+          cloudflare_api_token: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
+      - name: Deploy again after a failed first try
+        if: steps.deploy.outcome == 'failure'
+        uses: jkrumm/rollhook-action@v1
         with:
           url: https://rollhook.jkrumm.com
           image_name: basalt-ui-marketing
