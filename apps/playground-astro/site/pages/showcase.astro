@@ -13,6 +13,7 @@ import {
   SiteCodeBlock,
   SiteFacts,
   SiteFeature,
+  SiteHighlight,
   SitePhoneFrame,
   SiteAgentRun,
   SitePlanCard,
@@ -217,9 +218,10 @@ const parts: { id: string; mode: Mode; title: string; text: string }[] = [
 
   <SiteBand tone="inverted" backdrop="grid">
     <SiteCallToAction
-      title="One section that stands apart"
       description="The other scheme's tokens behind a grid that fades out."
       actions={[{ href: '#top', label: 'Back to the top', primary: true }]}
-    />
+    >
+      <Fragment slot="title">One section that stands <SiteHighlight>apart</SiteHighlight></Fragment>
+    </SiteCallToAction>
   </SiteBand>
 </Layout>
