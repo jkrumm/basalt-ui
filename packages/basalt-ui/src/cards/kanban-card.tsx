@@ -18,7 +18,7 @@ import { common } from '../core/messages/common'
 import { Card } from '../ui/card'
 import { RichTooltip } from '../core/rich-tooltip'
 import type { CardChip, KanbanCardProps } from './contract'
-import { kanbanActions } from './kanban-actions'
+import { kanbanActions, withoutReplaced } from './kanban-actions'
 import { actionEnabled, isSubmenu } from '../core/action'
 import type { Action, MenuEntry } from '../core/action'
 import { StatusMark } from './stat-card-parts'
@@ -254,7 +254,8 @@ function ChipChoices({
         onClick={menu.toggle}
         className={cn(
           CHIP_FACE,
-          'relative z-1 cursor-pointer rounded-chip border-0 bg-transparent text-inherit hover:bg-accent hover:text-foreground focus-ring aria-expanded:bg-accent aria-expanded:text-foreground',
+          // The face stays 20 px; the invisible ::after is the 24 px hit area (44 px under a coarse pointer).
+          'relative z-1 cursor-pointer after:absolute after:inset-x-0 after:top-1/2 after:h-6 after:-translate-y-1/2 pointer-coarse:after:h-11 rounded-chip border-0 bg-transparent text-inherit hover:bg-accent hover:text-foreground focus-ring aria-expanded:bg-accent aria-expanded:text-foreground',
         )}
       >
         <ChipFace chip={chip} />
@@ -314,7 +315,8 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
  * may be a submenu of choices, the current one ticked. `moveInMenu="app"` (or `Board`'s) leaves the "Move to <column>"
  * and "Move to <row>" rows out, so the app's own `menu` carries the non-drag move (WCAG 2.5.7) and must not be empty.
  * Context menu: a right click, a long press or Shift+F10 lists the moves and the `menu`, then Open,
- * Open in new tab and Copy link of its `href`; `contextMenu={false}` leaves the browser menu.
+ * Open in new tab and Copy link of its `href` (a `menu` entry with the `id` `open`, `open-in-new-tab` or
+ * `copy-link` replaces that standard item, so each shows once); `contextMenu={false}` leaves the browser menu.
  *
  * `move` is required, so no card exists without the non-drag path (WCAG 2.5.7): the menu offers
  * Move up and Move down where `index` allows and one move per other column, and calls `onMove`
@@ -370,11 +372,15 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
     onOpen: (at, { host }) =>
       cardMenu.openAt({
         at,
-        standard: standard(
-          href === undefined
-            ? // A table's board card draws no link: its record's address sits beside it.
-              { url: recordUrl(host.parentElement) }
-            : elementTarget(host.querySelector('[data-slot="kanban-target"]')),
+        standard: withoutReplaced(
+          standard(
+            href === undefined
+              ? // A table's board card draws no link: its record's address sits beside it.
+                { url: recordUrl(host.parentElement) }
+              : elementTarget(host.querySelector('[data-slot="kanban-target"]')),
+          ),
+          menu,
+          primary?.id,
         ),
       }),
     disabled: !contextual,

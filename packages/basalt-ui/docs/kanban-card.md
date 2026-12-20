@@ -18,7 +18,8 @@ meta lines, up to four chips (a `CardChip` with `choices` is a button that opens
 may be a submenu of choices, the current one ticked. `moveInMenu="app"` (or `Board`'s) leaves the "Move to <column>"
 and "Move to <row>" rows out, so the app's own `menu` carries the non-drag move (WCAG 2.5.7) and must not be empty.
 Context menu: a right click, a long press or Shift+F10 lists the moves and the `menu`, then Open,
-Open in new tab and Copy link of its `href`; `contextMenu={false}` leaves the browser menu.
+Open in new tab and Copy link of its `href` (a `menu` entry with the `id` `open`, `open-in-new-tab` or
+`copy-link` replaces that standard item, so each shows once); `contextMenu={false}` leaves the browser menu.
 
 ## Signature
 

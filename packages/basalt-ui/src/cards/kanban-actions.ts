@@ -4,6 +4,31 @@ import type { common } from '../core/messages/common'
 import type { kanban } from '../core/messages/kanban'
 import type { KanbanCardProps, Move } from './contract'
 
+/**
+ * The standard right-click items a `menu` entry replaces by its `id`: an app that lists its own Open or
+ * Copy link (TickTick-style) sees each once, in its own place and wording.
+ */
+const REPLACES = {
+  open: 'std:open',
+  'open-in-new-tab': 'std:new-tab',
+  'copy-link': 'std:copy-link',
+} as const
+
+/** The standard items left once the app's own `menu` entries have taken theirs. */
+export function withoutReplaced(
+  standard: readonly Action[],
+  menu: readonly MenuEntry[] | undefined,
+  primaryId?: string,
+): Action[] {
+  const taken = new Set<string>()
+  for (const entry of menu ?? []) {
+    if (entry.id === primaryId) continue
+    const std = REPLACES[entry.id as keyof typeof REPLACES]
+    if (std !== undefined) taken.add(std)
+  }
+  return standard.filter((item) => !taken.has(item.id))
+}
+
 type MoveSpec<C extends string> = Exclude<KanbanCardProps<C>['move'], 'static'>
 
 /**
