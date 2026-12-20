@@ -173,8 +173,6 @@ waiver react/jsx-no-literals src/recipes/add-page.tsx -- recipe code the package
 waiver react/jsx-no-literals src/recipes/add-page.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/add-page.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/ai-approvals-sources.tsx -- recipe code the package docs print; it binds no catalogue
-waiver react/jsx-no-literals src/recipes/ai-approvals-sources.tsx -- recipe code the package docs print; it binds no catalogue
-waiver react/jsx-no-literals src/recipes/ai-approvals-sources.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/ai-artifacts.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/ai-artifacts.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/ai-card.tsx -- recipe code the package docs print; it binds no catalogue
