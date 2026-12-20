@@ -51,6 +51,7 @@ Tree<T extends { id: string; }>(props: TreeProps<T>): ReactElement
   sorts?: Readonly<Record<string, TreeSort<T>>>  // Orders the header's Sort offers beside As arranged and by name
   header?: boolean  // The header row: title, New, Collapse all, Sort, Filter, Reveal
   compact?: boolean  // 24 px rows, Blueprint's compact mode; the default follows the density
+  empty?: ReactNode  // Shown while the tree has no row to draw, in place of the message key `tree.empty`: a line that says how to add the first node, with a button if it helps
   className?: string  // Layout only: the bound that makes it scroll (`h-96`, `flex-1`)
 ```
 

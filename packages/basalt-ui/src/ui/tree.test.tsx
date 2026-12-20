@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { useState } from 'react'
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { LinkContext } from '../core/link'
 import { inAppHref } from '../core/href'
 import type { LinkComponent } from '../core/ports'
@@ -444,5 +444,31 @@ describe('Tree with an active node', () => {
     expect(stops()).toEqual(['src'])
     rerender(view())
     expect(stops()).toEqual(['src'])
+  })
+})
+
+describe('Tree with no row', () => {
+  const view = (empty?: ReactNode): ReactElement => (
+    <Tree
+      label="Files"
+      items={[]}
+      itemLabel={(n: { id: string }) => n.id}
+      itemChildren={() => undefined}
+      empty={empty}
+    />
+  )
+
+  test('says Nothing here yet by default', () => {
+    render(view())
+    expect(screen.getByText('Nothing here yet')).toBeDefined()
+  })
+
+  test("draws the app's own empty node instead, and leaves its control the keys", () => {
+    render(view(<button type="button">Draw the first board</button>))
+    expect(screen.queryByText('Nothing here yet')).toBeNull()
+    const button = screen.getByRole('button', { name: 'Draw the first board' })
+    // `fireEvent` answers false when a handler called preventDefault.
+    expect(fireEvent.keyDown(button, { key: 'Enter', code: 'Enter' })).toBe(true)
+    expect(fireEvent.keyDown(button, { key: ' ', code: 'Space' })).toBe(true)
   })
 })

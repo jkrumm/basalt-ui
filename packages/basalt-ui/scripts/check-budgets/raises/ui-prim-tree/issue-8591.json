@@ -1,0 +1,5 @@
+{
+  "by": 46,
+  "consumer": "basalt-ui-draw (Issue 8591): DrawTree's empty workspace says how to draw the first board, through Tree's new `empty` prop (packages/basalt-ui-draw/src/react/DrawTree.tsx).",
+  "repo": "basalt-ui-draw"
+}
