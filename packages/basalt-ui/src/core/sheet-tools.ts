@@ -8,3 +8,10 @@ import { createContext } from 'react'
 import type { ReactNode } from 'react'
 
 export const SheetToolsContext = createContext<ReactNode>(null)
+
+/**
+ * True inside a list sheet that portals its list into its own panel. A sheet opened from there (a
+ * submenu's) would inherit that portal and sit against the translated panel, not the window, so it
+ * portals to `body`.
+ */
+export const ListHostContext = createContext(false)
