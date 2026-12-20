@@ -10,8 +10,10 @@ slots: [ai-tool, ai-trace, ai-trace-step]
 
 # ReasoningTrace
 
-The steps behind a reply, folded to one line once it has settled. `partView` draws a message's
-reasoning and tool parts through it; draw it yourself for steps another runtime reports.
+The steps behind a reply, folded to one line once it has settled. A tool step opens to its
+arguments and its result, each cut at 220 px with a copy button; a failed or denied step has no
+result and keeps its error on the row. `partView` draws a message's reasoning and tool parts
+through it; draw it yourself for steps another runtime reports.
 
 ## Signature
 
