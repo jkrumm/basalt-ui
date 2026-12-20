@@ -146,7 +146,7 @@ if (kept.length < TARGET) {
     },
   }
   writeFileSync(OUT_FILE, JSON.stringify(bench, null, 2) + '\n')
-  execFileSync('bunx', ['oxfmt', OUT_FILE], { cwd: REPO_ROOT, stdio: 'inherit' })
+  execFileSync('bun', ['fmt', '--no-script', OUT_FILE], { cwd: REPO_ROOT, stdio: 'inherit' })
   console.log(`wrote ${relative(REPO_ROOT, OUT_FILE)}; shots in ${relative(REPO_ROOT, root)}/`)
   if (failed.length > 0) console.log(`replaced:\n${failed.map((f) => `  ${f}`).join('\n')}`)
 }
