@@ -1,0 +1,5 @@
+kind: Changed
+body: 'The basalt-landing skill says what outside code may enter a site: free MIT code only, with its copyright line and permission notice kept.'
+time: 2026-12-20T09:09:03.342282+01:00
+custom:
+    Issues: "8672"
