@@ -7,7 +7,7 @@ import type { ReactElement } from 'react'
 import { Assistant } from '../../../../../packages/basalt-ui/blocks/assistant/Assistant'
 import type { Turn } from '../../../../../packages/basalt-ui/blocks/assistant/model'
 import { label } from '../../demo/i18n'
-import { MODELS, mentionLoader, useSeedTurns } from '../../demo/ref-assistant'
+import { MODELS, answerApproval, mentionLoader, useSeedTurns } from '../../demo/ref-assistant'
 import { useAssistantWords } from '../../demo/ref-words'
 
 /** `?draft=` opens the composer with a draft: `?draft=Ask @nord` shows the mention list open. */
@@ -38,7 +38,7 @@ function AssistantRoute(): ReactElement {
       onStop={() => undefined}
       onNew={() => setTurns([])}
       onRegenerate={() => undefined}
-      onDecide={() => undefined}
+      onDecide={(decision) => setTurns((before) => answerApproval(before ?? seeded, decision))}
       onAdd={() => undefined}
       onSend={({ text }) => {
         turnId += 2

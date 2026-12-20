@@ -569,8 +569,6 @@ export function useAssistantWords(): AssistantWords {
   return {
     conversation: t`Conversation`,
     newChat: t`New chat`,
-    approve: t`Approve`,
-    deny: t`Deny`,
     composer: {
       label: t`Message`,
       placeholder: t`Ask about stock, suppliers or orders. Type @ to mention one.`,

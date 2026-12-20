@@ -315,10 +315,6 @@ msgid "All of them come from **{supplier}**, whose quoted lead time is {days} da
 msgstr "它们全部来自 **{supplier}**，其报价交货周期为 {days} 天。"
 
 #: src/demo/ref-words.ts
-msgid "Round to pack size"
-msgstr "向上取整到包装规格"
-
-#: src/demo/ref-words.ts
 msgid "Replenishment"
 msgstr "补货"
 
@@ -398,10 +394,6 @@ msgstr "参考编号请控制在 40 个字符以内。"
 #: src/demo/ref-words.ts
 msgid "Lines"
 msgstr "行数"
-
-#: src/demo/ref-words.ts
-msgid "Deny"
-msgstr "拒绝"
 
 #: src/demo/ref-words.ts
 msgid "{count} already on order"
@@ -1043,6 +1035,10 @@ msgid "Email contact"
 msgstr "邮件联系人"
 
 #: src/demo/ref-words.ts
+msgid "Round to pack size"
+msgstr "向上取整到包装规格"
+
+#: src/demo/ref-words.ts
 msgid "Preview"
 msgstr "预览"
 
@@ -1399,10 +1395,6 @@ msgstr "评分"
 #: src/demo/ref-words.ts
 msgid "Where and when does it arrive?"
 msgstr "何地、何时到达？"
-
-#: src/demo/ref-words.ts
-msgid "Approve"
-msgstr "批准"
 
 #: src/demo/ref-words.ts
 msgid "vs 30 days ago"

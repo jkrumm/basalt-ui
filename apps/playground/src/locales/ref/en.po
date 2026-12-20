@@ -315,10 +315,6 @@ msgid "All of them come from **{supplier}**, whose quoted lead time is {days} da
 msgstr "All of them come from **{supplier}**, whose quoted lead time is {days} days."
 
 #: src/demo/ref-words.ts
-msgid "Round to pack size"
-msgstr "Round to pack size"
-
-#: src/demo/ref-words.ts
 msgid "Replenishment"
 msgstr "Replenishment"
 
@@ -398,10 +394,6 @@ msgstr "Keep the reference under 40 characters."
 #: src/demo/ref-words.ts
 msgid "Lines"
 msgstr "Lines"
-
-#: src/demo/ref-words.ts
-msgid "Deny"
-msgstr "Deny"
 
 #: src/demo/ref-words.ts
 msgid "{count} already on order"
@@ -1043,6 +1035,10 @@ msgid "Email contact"
 msgstr "Email contact"
 
 #: src/demo/ref-words.ts
+msgid "Round to pack size"
+msgstr "Round to pack size"
+
+#: src/demo/ref-words.ts
 msgid "Preview"
 msgstr "Preview"
 
@@ -1399,10 +1395,6 @@ msgstr "Rating"
 #: src/demo/ref-words.ts
 msgid "Where and when does it arrive?"
 msgstr "Where and when does it arrive?"
-
-#: src/demo/ref-words.ts
-msgid "Approve"
-msgstr "Approve"
 
 #: src/demo/ref-words.ts
 msgid "vs 30 days ago"
