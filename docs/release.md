@@ -1,9 +1,31 @@
 # Release process
 
 ```bash
-make release-dry   # preview only — prints last-tag → next-version, the bump type, the notes and the bump Issues
-make release       # dry run, show the bump, confirm, publish, wait for npm, file the bump Issues
+make release-dry   # preview only — last-tag → next-version, the notes, what a release does before publishing, the bump Issues
+make release       # the whole release: see § One run, one merge window
 ```
+
+## One run, one merge window
+
+A lead releases with this one command, from any worktree of the repo. It runs in the main checkout (a release cuts
+from `master` only), and the merge lock is taken once, around all of it:
+
+```bash
+factory merge-lock --project basalt-ui -- env YES=1 make -C "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" release
+```
+
+Run it in the background with its output in a log: it holds the window for 30 to 60 minutes. In this order it:
+
+1. pulls `master` and runs the frozen install;
+2. refuses at once what only a person can repair (no release note, a bad migration row, a proof that no longer
+   matches the package), reads the next version from a dry run and confirms it;
+3. retakes the stale proof pictures and lands them on `master` by a pull request, waiting for its CI
+   (`make merge-guard`). A sibling checkout gets its frozen install before a picture is built from it;
+4. waits for a green full CI run on the resulting head, dispatching it unless one is green or running;
+5. publishes, waits for npm to serve the version and files the bump Issues.
+
+A failed step publishes nothing: fix its cause and run the command again. Without the lock, a merge during step 3 or
+4 ends the run before the publish.
 
 One channel: `master` publishes to npm `latest`. The `v2` branch is a read-only reference with no
 release config.
@@ -107,8 +129,8 @@ creates the GitHub release, using a PAT that bypasses branch protection. Its rel
 commit after the publish. **Publish to npm** fires on `release: published` and is the one holding
 the OIDC identity that pushes to the registry **with provenance**.
 
-The wrapper adds what a bare dispatch can't: a preflight (on `master`, clean tree, in sync, the
-release notes, fresh proof pictures on basalt-ui.com (`proof.ts --check --strict`), and `release-migrating.ts --check`), a dry run **always** first with the computed version and notes read back
+The wrapper adds what a bare dispatch can't: a preflight (on `master`, clean tree, pulled, the release notes, a proof
+that matches the package, and `release-migrating.ts --check`), a dry run **always** first with the computed version and notes read back
 before the real one is offered, one confirmation on the number itself, a follow-through to the
 _publish_ run, and then a POLL of the registry until it actually serves that version — so a green
 exit means "on npm", not "the release job finished". That last step is load-bearing and was added
@@ -118,9 +140,8 @@ to anything. It now retries (`--prefer-online`, so a cached metadata document ca
 to 3600 s, `die`s on an unexpected version, and exits 3 ("still propagating", not a failure) when the
 registry still serves the previous version at the deadline: 2.24.0 took ~25 min to be served.
 
-The CI preflight wants the run that ran everything on the head: a pull request's and a push's run hold only part of the
-two browser matrices. That run is the nightly on the head, or one you dispatch with
-`gh workflow run ci.yml --ref master -f sha=<sha>` (the preflight prints the command).
+Only a full CI run counts: a pull request's and a push's run hold only part of the two browser matrices. That is the
+nightly on the head, or the dispatched run the release waits for. It is checked once more right before the publish.
 
 `YES=1 make release` skips only the prompt. The wrapper's version gate is described in
 `packages/basalt-ui/MAINTAINING.md` § Major lines; its constants live in `scripts/release.sh`.

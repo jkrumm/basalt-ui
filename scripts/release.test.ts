@@ -384,19 +384,182 @@ describe('notes_ready', () => {
   )
 })
 
-describe('pictures_fresh', () => {
-  const fresh = (bun: string): Run => run(`bun() { ${bun}; }; pictures_fresh`)
+describe('stale_pictures', () => {
+  const read = (bun: string): Run => run(`bun() { ${bun}; }; stale_pictures`)
 
-  it('passes when the strict check passes', () => {
-    expect(fresh('return 0').exitCode).toBe(0)
+  it('prints nothing when every picture is fresh', () => {
+    const result = read('echo "proof: the committed objects match the package"')
+    expect(result.exitCode).toBe(0)
+    expect(result.stdout).toBe('')
   })
 
-  it('refuses with the command that retakes the pictures', () => {
-    const result = fresh('echo "warning: charts: stale"; return 1')
+  it('prints the stale lines alone and passes', () => {
+    const result = read('printf "skipped: repo\\nwarning: charts: changed\\n"')
+    expect(result.exitCode).toBe(0)
+    expect(result.stdout).toBe('warning: charts: changed')
+  })
+
+  it('refuses a proof that no longer matches the package', () => {
+    const result = read('echo "parts no longer matches" >&2; return 1')
     expect(result.exitCode).toBe(1)
-    expect(result.stderr).toContain('warning: charts: stale')
-    expect(result.stderr).toContain('proof.ts --stale')
+    expect(result.stderr).toContain('parts no longer matches')
   })
+})
+
+/**
+ * A checkout of a scratch origin that holds the real release.sh, with every outside tool replaced: `gh`, `bun`, `npm`,
+ * `make`, `node` and `factory` write what they were asked into one log. `proof.json` holding "stale" is a stale proof,
+ * and origin's master is one commit ahead of the checkout.
+ */
+function releaseSandbox() {
+  const root = scratchDir('release-run-')
+  const origin = join(root, 'origin.git')
+  const checkout = join(root, 'checkout')
+  const bin = join(root, 'bin')
+  const log = join(root, 'log')
+  const proof = 'apps/marketing/src/data/proof.json'
+  const env = {
+    ...process.env,
+    PATH: `${bin}:${process.env['PATH']}`,
+    GIT_CONFIG_GLOBAL: '/dev/null',
+    GIT_AUTHOR_NAME: 't',
+    GIT_AUTHOR_EMAIL: 't@example.com',
+    GIT_COMMITTER_NAME: 't',
+    GIT_COMMITTER_EMAIL: 't@example.com',
+    ROOT: root,
+    YES: '1',
+  }
+  const sh = (cwd: string, command: string): string => {
+    const r = Bun.spawnSync(['bash', '-ec', command], { cwd, env, stdout: 'pipe', stderr: 'pipe' })
+    if (r.exitCode !== 0) throw new Error(`${command}: ${r.stderr.toString()}`)
+    return r.stdout.toString().trim()
+  }
+  const stub = (name: string, body: string) => {
+    mkdirSync(bin, { recursive: true })
+    writeFileSync(join(bin, name), `#!/usr/bin/env bash\n${body}\n`, { mode: 0o755 })
+  }
+  const note = (name: string) => `echo "${name} $*" >> "$ROOT/log"`
+
+  stub('make', note('make'))
+  stub('node', 'exit 0')
+  stub('npm', 'echo 3.1.0')
+  stub('factory', `${note('factory')}; shift 5; exec "$@"`)
+  stub(
+    'bun',
+    `${note('bun')}
+case "$*" in
+  *"proof.ts --check") if grep -q stale ${proof}; then echo "warning: dashboard: its route changed"; fi ;;
+  *"proof.ts --stale") echo fresh > ${proof}; [ ! -e "$ROOT/break-retake" ] ;;
+esac`,
+  )
+  stub(
+    'gh',
+    `${note('gh')}
+count() { cat "$ROOT/$1" 2>/dev/null || echo 0; }
+bump() { echo $(($(count "$1") + 1)) > "$ROOT/$1"; }
+case "$1 $2" in
+  "workflow run")
+    case "$3" in
+      ci.yml) sha=\${7#sha=}; echo "[{\\"databaseId\\":7,\\"event\\":\\"workflow_dispatch\\",\\"status\\":\\"completed\\",\\"conclusion\\":\\"success\\",\\"displayTitle\\":\\"CI full run of $sha\\"}]" > "$ROOT/ci.json" ;;
+      *) bump release; [ "$7" = dry_run=true ] || bump publish ;;
+    esac ;;
+  "run list")
+    case "$4" in
+      CI) cat "$ROOT/ci.json" 2>/dev/null || echo "[]" ;;
+      "Make Release") count release ;;
+      *) count publish ;;
+    esac ;;
+  "run view")
+    case "$*" in
+      *--log*) printf "Analysis of 1 commits complete: minor release\\nThe next release version is 3.1.0\\n" ;;
+      *conclusion*) echo success ;;
+      *) echo completed ;;
+    esac ;;
+  "pr merge") git push --quiet origin "$3:master" ;;
+esac`,
+  )
+
+  mkdirSync(checkout, { recursive: true })
+  sh(root, `git init -q --bare -b master origin.git`)
+  sh(checkout, `git init -q -b master && git remote add origin '${origin}'`)
+  for (const [path, text] of [
+    [proof, 'stale\n'],
+    ['apps/marketing/src/assets/proof/dashboard.avif', 'picture\n'],
+    ['packages/basalt-ui/.changes/unreleased/Fixed-1.yaml', 'kind: Fixed\n'],
+    ['scripts/release.sh', readFileSync(script, 'utf8')],
+  ] as const) {
+    mkdirSync(dirname(join(checkout, path)), { recursive: true })
+    writeFileSync(join(checkout, path), text, { mode: path.endsWith('.sh') ? 0o755 : 0o644 })
+  }
+  sh(checkout, 'git add -A && git commit -qm "fix: a fix" && git tag v3.0.0')
+  sh(checkout, 'git push -q origin master v3.0.0')
+  sh(checkout, 'git commit -q --allow-empty -m "docs: another merge" && git push -q origin master')
+  sh(checkout, 'git reset -q --hard HEAD~1')
+
+  return {
+    root,
+    proof,
+    git: (command: string) => sh(checkout, `git ${command}`),
+    release(...args: string[]) {
+      const r = Bun.spawnSync(['scripts/release.sh', ...args], {
+        cwd: checkout,
+        env,
+        stdout: 'pipe',
+        stderr: 'pipe',
+      })
+      return { exitCode: r.exitCode, out: r.stdout.toString() + r.stderr.toString() }
+    },
+    calls: () => (existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : []),
+  }
+}
+
+describe('a whole release run', () => {
+  it('pulls, lands the retaken pictures, runs the full CI on that head, then publishes', () => {
+    const box = releaseSandbox()
+    const result = box.release()
+    expect(result.out).toContain('registry serves 3.1.0')
+    expect(result.exitCode).toBe(0)
+    const head = box.git('rev-parse HEAD')
+    expect(box.git('log -3 --format=%s')).toBe(
+      'chore: retake the stale proof pictures\ndocs: another merge\nfix: a fix',
+    )
+    expect(box.git(`show HEAD:${box.proof}`)).toBe('fresh')
+    const calls = box.calls()
+    const at = (part: string) => calls.findIndex((call) => call.includes(part))
+    const steps = [
+      'bun install --frozen-lockfile',
+      'dry_run=true',
+      'proof.ts --stale',
+      'merge-guard.ts --wait',
+      'gh pr merge',
+      `workflow run ci.yml --ref master -f sha=${head}`,
+      'dry_run=false',
+      'bump-issues.ts',
+    ]
+    expect(steps.map(at).every((index) => index >= 0)).toBe(true)
+    expect(steps.map(at)).toEqual(steps.map(at).toSorted((a, b) => a - b))
+  }, 60_000)
+
+  it('dry reports stale proofs and the missing full run as what a release does, and changes nothing', () => {
+    const box = releaseSandbox()
+    box.git('merge -q --ff-only origin/master')
+    const result = box.release('dry')
+    expect(result.exitCode).toBe(0)
+    expect(result.out).toContain('retakes these proof pictures')
+    expect(result.out).toContain('dashboard: its route changed')
+    expect(result.out).toContain('then runs the full CI')
+    expect(box.calls().filter((call) => /pr (create|merge)|ci\.yml|--stale/.test(call))).toEqual([])
+  }, 60_000)
+
+  it('leaves master clean when the retake fails, and publishes nothing', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'break-retake'), '')
+    const result = box.release()
+    expect(result.exitCode).toBe(1)
+    expect(box.git('rev-parse --abbrev-ref HEAD')).toBe('master')
+    expect(box.git('status --porcelain')).toBe('')
+    expect(box.calls().filter((call) => call.includes('dry_run=false'))).toEqual([])
+  }, 60_000)
 })
 
 /** The GitHub release name .releaserc.json's template gives these notes, rendered as @semantic-release/github does. */
