@@ -83,6 +83,7 @@
     "FormGroupRow",
     "FormRow",
     "FormSection",
+    "Gauge",
     "Heading",
     "Heatmap",
     "InfoHint",
@@ -215,6 +216,7 @@
   "chartKinds": [
     "BandStrip",
     "Bars",
+    "Gauge",
     "Heatmap",
     "IntervalTrack",
     "Lines",
