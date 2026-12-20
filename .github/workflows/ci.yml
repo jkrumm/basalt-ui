@@ -5,7 +5,7 @@ name: CI
 #     jobs on a selection against the merge base (the browser suites run here, not in the lead's `make check-fast`). `make merge-guard`
 #     demands this run green on the exact head.
 #   - master (a push) runs the whole unit and layout suites, the quality matrix's core cells and one Astro part per family (every part when the push changes a non-test file under packages/basalt-ui/src), for
-#     the newest head only: the run in flight finishes and a newer push replaces the one waiting.
+#     each commit: a push runs under its own sha, so a burst of pushes gets one run per commit, in parallel.
 #   - the nightly run (`schedule`) and a dispatch run everything, both whole matrices included. A regression the selections
 #     missed is found here. A red run on master files a signal (project.yaml, signals.github.checks). The release gate
 #     (scripts/release.sh, ci_green) demands this full run on the head it releases:
@@ -30,11 +30,11 @@ permissions:
   contents: read
 
 # A new push to a pull request cancels the run in flight for the superseded head, so a hosted run is not billed for a head no longer on
-# the pull request. Every push to master shares one group and none cancels the run in flight: GitHub keeps that one running and one
-# waiting, and a newer push replaces the waiting one, so three merges in a minute cost two full runs and the newest head gets one.
+# the pull request. Every push to master has a group of its own (its sha) and none is cancelled: GitHub keeps one pending run per group,
+# so a shared group dropped the runs queued behind a running one, and a burst of merges left commits with no push run.
 # A dispatch and the nightly have a group per head and are never cancelled.
 concurrency:
-  group: ${{ github.event_name == 'push' && 'ci-master' || format('ci-{0}-{1}', github.event_name, github.event_name == 'pull_request' && github.ref || inputs.sha || github.sha) }}
+  group: ${{ github.event_name == 'push' && format('ci-push-{0}', github.sha) || format('ci-{0}-{1}', github.event_name, github.event_name == 'pull_request' && github.ref || inputs.sha || github.sha) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The workflow stays ci.yml and its run-level conclusion stays the single result `make merge-guard` reads
