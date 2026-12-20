@@ -132,6 +132,8 @@ type PageFacts = {
   overflowX: number
   /** Figures an ellipsis cuts, when there is one. */
   cut?: CutFigure[]
+  /** The outermost `data-shot-exclude` subtrees, by name, when there is one. */
+  excluded?: string[]
 }
 
 /** Everything one page visit shares. */
@@ -292,7 +294,9 @@ export function tagAutoAnchors(mainOnly = false): void {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '')
   const tag = (selector: string): number => {
-    const all = Array.from(document.querySelectorAll(selector))
+    const all = Array.from(document.querySelectorAll(selector)).filter(
+      (el) => el.closest('[data-shot-exclude]') === null,
+    )
     const slugs = all.map(slugOf)
     const count = new Map<string, number>()
     for (const slug of slugs) count.set(slug, (count.get(slug) ?? 0) + 1)
@@ -340,6 +344,7 @@ export function readFactsInPage(slots: string[]): PageFacts {
   const phases: Record<string, string[]> = {}
   const facts: PageFacts = { anchors: [], states: {}, absent: {}, content: '', overflowX: 0 }
   for (const el of Array.from(document.querySelectorAll(all))) {
+    if (el.closest('[data-shot-exclude]')) continue
     let name = el.getAttribute('data-shot')
     if (!name) {
       const declared = el.getAttribute('data-slot') ?? ''
@@ -396,7 +401,11 @@ export function readFactsInPage(slots: string[]): PageFacts {
     )
   }
   const cut = Array.from(document.querySelectorAll('[data-basalt-figure]'))
-    .filter((figure) => [figure, ...Array.from(figure.querySelectorAll('*'))].some(isCut))
+    .filter(
+      (figure) =>
+        !figure.closest('[data-shot-exclude]') &&
+        [figure, ...Array.from(figure.querySelectorAll('*'))].some(isCut),
+    )
     .map((figure) => ({
       anchor: figure.closest('[data-shot-anchor]')?.getAttribute('data-shot-anchor') ?? '_page',
       name: (
@@ -407,6 +416,15 @@ export function readFactsInPage(slots: string[]): PageFacts {
       text: (figure.textContent ?? '').trim(),
     }))
   if (cut.length > 0) facts.cut = cut
+  const excluded = Array.from(document.querySelectorAll('[data-shot-exclude]'))
+    .filter((el) => !el.parentElement?.closest('[data-shot-exclude]'))
+    .map(
+      (el) =>
+        el.getAttribute('data-shot-exclude') ||
+        el.getAttribute('aria-label') ||
+        [el.tagName.toLowerCase(), el.classList.item(0)].filter(Boolean).join('.'),
+    )
+  if (excluded.length > 0) facts.excluded = excluded
   const root = document.documentElement
   facts.content = document.body ? document.body.innerText : ''
   facts.overflowX = Math.max(0, root.scrollWidth - root.clientWidth)
@@ -1085,8 +1103,15 @@ async function capturePage(args: Visit): Promise<PageRun> {
   const out: PageRun = { c }
   if (!loaded) return out
   if (c.facts.content) out.content = hash(c.facts.content)
-  const { overflowX, cut } = c.facts
-  out.page = { route, scheme, viewport: spec.label, overflowX, ...(cut && { cutFigures: cut }) }
+  const { overflowX, cut, excluded } = c.facts
+  out.page = {
+    route,
+    scheme,
+    viewport: spec.label,
+    overflowX,
+    ...(cut && { cutFigures: cut }),
+    ...(excluded && { excluded }),
+  }
   try {
     out.scale = await c.page.evaluate(readScaleInPage, undefined)
   } catch (error) {

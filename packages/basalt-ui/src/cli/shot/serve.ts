@@ -101,10 +101,16 @@ export type Served = { origin: string; stop: () => void }
 
 /**
  * The file a static host answers `pathname` with: the file itself, `<path>/index.html`, then
- * `<path>.html` (Astro's build.format 'file'). A miss is `null`; with `spa` an extensionless miss
- * falls back to the root index.html (a single-page app's client routes).
+ * `<path>.html` (Astro's build.format 'file'). A miss is `null`; with `spa` a miss falls back to the root
+ * index.html (a single-page app's client routes) when the path is extensionless or the request asks for
+ * HTML (`page`: a route such as `/draw/a.excalidraw`); a missing asset stays a miss.
  */
-export function distFile(root: string, pathname: string, spa: boolean): string | null {
+export function distFile(
+  root: string,
+  pathname: string,
+  spa: boolean,
+  page = false,
+): string | null {
   let decoded: string
   try {
     decoded = decodeURIComponent(pathname)
@@ -117,7 +123,7 @@ export function distFile(root: string, pathname: string, spa: boolean): string |
   const own = join(file, 'index.html')
   if (existsSync(own) && statSync(own).isFile()) return own
   if (file !== root && existsSync(`${file}.html`)) return `${file}.html`
-  if (!spa || /\.[a-z0-9]+$/i.test(pathname)) return null
+  if (!spa || (!page && /\.[a-z0-9]+$/i.test(pathname))) return null
   const index = join(root, 'index.html')
   return existsSync(index) ? index : null
 }
@@ -125,8 +131,8 @@ export function distFile(root: string, pathname: string, spa: boolean): string |
 /**
  * Static server for a built dir on `node:http`: real files as-is, a directory with its own index.html
  * serves that (a static site's `/guides/`), `<route>.html` serves a file-format route, other
- * extensionless misses fall back to the root index.html (an SPA's routes) unless `spa` is false, where
- * they are a 404; `proxy` answers first. A missing dir throws before anything listens.
+ * extensionless misses and HTML navigations fall back to the root index.html (an SPA's routes) unless
+ * `spa` is false, where they are a 404; `proxy` answers first. A missing dir throws before anything listens.
  */
 export function serveDist(
   distDir: string,
@@ -137,7 +143,6 @@ export function serveDist(
   if (!existsSync(root) || !statSync(root).isDirectory()) {
     throw new ShotError(`--dist ${distDir} is not a directory`)
   }
-  const fileFor = (pathname: string): string | null => distFile(root, pathname, spa)
   let own = ''
   const answer = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     try {
@@ -147,7 +152,8 @@ export function serveDist(
       }
       const proxied = proxy ? await proxy(await toRequest(req, own)) : null
       if (proxied) return await send(res, proxied)
-      const file = fileFor(new URL(req.url ?? '/', `http://${own}`).pathname)
+      const { pathname } = new URL(req.url ?? '/', `http://${own}`)
+      const file = distFile(root, pathname, spa, req.headers.accept?.includes('text/html'))
       if (file === null) return void res.writeHead(404).end('not found')
       res.writeHead(200, {
         'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream',

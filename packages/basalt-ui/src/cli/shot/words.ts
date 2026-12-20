@@ -19,7 +19,7 @@ export function readWordsInPage({
   const SCREEN = 900
   const STEP = 100
   const SKIPPED =
-    'nav, footer, [role="navigation"], button, [role="button"], script, style, noscript, [aria-hidden="true"]'
+    'nav, footer, [role="navigation"], button, [role="button"], script, style, noscript, [aria-hidden="true"], [data-shot-exclude]'
   // `checkVisibility` sees a closed `details`; it also says no to `display: contents`, which paints its text.
   const hidden = (el: Element): boolean => {
     const { display, visibility } = getComputedStyle(el)
@@ -53,7 +53,10 @@ export function readWordsInPage({
     }
   }
   const pictures = Array.from(document.querySelectorAll(picture))
-    .filter((at) => !at.parentElement?.closest(picture) && !hidden(at))
+    .filter(
+      (at) =>
+        !at.parentElement?.closest(picture) && !at.closest('[data-shot-exclude]') && !hidden(at),
+    )
     .map((at) => {
       const box = at.getBoundingClientRect()
       return { at, area: box.width * box.height }
