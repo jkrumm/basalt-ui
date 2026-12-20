@@ -1399,7 +1399,7 @@
     },
     {
       "id": "console",
-      "source": "0fa615291",
+      "source": "33fb0fc24",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -1561,7 +1561,7 @@
     },
     {
       "id": "draw",
-      "source": "88d575b",
+      "source": "74e93f3",
       "route": "/",
       "alt": "The basalt-ui-draw workspace with a made-up flow diagram open",
       "accent": "blue",
@@ -1573,7 +1573,7 @@
           "file": "draw-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 33149
+          "bytes": 32921
         },
         {
           "viewport": "desktop",
@@ -1582,7 +1582,7 @@
           "file": "draw-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 36780
+          "bytes": 36106
         },
         {
           "viewport": "desktop",
@@ -1591,7 +1591,7 @@
           "file": "draw-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 33002
+          "bytes": 32983
         },
         {
           "viewport": "desktop",
@@ -1600,7 +1600,7 @@
           "file": "draw-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 37116
+          "bytes": 36594
         },
         {
           "viewport": "phone",
@@ -1609,7 +1609,7 @@
           "file": "draw-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 14891
+          "bytes": 20504
         },
         {
           "viewport": "phone",
@@ -1618,7 +1618,7 @@
           "file": "draw-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 13254
+          "bytes": 19636
         },
         {
           "viewport": "phone",
@@ -1627,7 +1627,7 @@
           "file": "draw-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 14826
+          "bytes": 14807
         },
         {
           "viewport": "phone",
@@ -1636,7 +1636,7 @@
           "file": "draw-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 13238
+          "bytes": 13228
         }
       ]
     }
