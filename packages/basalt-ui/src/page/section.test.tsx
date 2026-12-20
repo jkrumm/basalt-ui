@@ -238,6 +238,18 @@ describe('Section collapsible', () => {
     expect(trigger().getAttribute('aria-expanded')).toBe('false')
   })
 
+  test('the trigger steps its ink on hover, so a collapsed heading reads as pressable', () => {
+    render(
+      <Section title="Latency" collapsible={{ defaultOpen: false }}>
+        x
+      </Section>,
+    )
+    expect(trigger().className).toContain('group')
+    expect(trigger().querySelector('svg')?.getAttribute('class')).toContain(
+      'group-hover:text-foreground',
+    )
+  })
+
   test('a section without collapsible has no trigger', () => {
     render(<Section title="Latency">x</Section>)
     expect(section().querySelector('[data-slot="collapsible-trigger"]')).toBeNull()
