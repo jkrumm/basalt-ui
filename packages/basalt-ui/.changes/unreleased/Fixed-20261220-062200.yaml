@@ -1,0 +1,5 @@
+kind: Fixed
+body: A PropertyList row whose onCommit or validate throws keeps its editor open and shows the message, as a rejected save does.
+time: 2026-12-20T06:22:00.000000+01:00
+custom:
+    Issues: "8650"

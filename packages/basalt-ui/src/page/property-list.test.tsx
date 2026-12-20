@@ -174,6 +174,28 @@ describe('PropertyList text row', () => {
     expect(screen.getByRole('textbox', { name: 'Email' })).toBe(input)
   })
 
+  test('a throwing onCommit keeps the editor open with its message; Escape still leaves', async () => {
+    render(
+      <PropertyList
+        rows={[
+          row(() => {
+            throw new Error('Error: refused.')
+          }),
+        ]}
+      />,
+    )
+    fireEvent.click(editButton('Email'))
+    const input = screen.getByRole('textbox', { name: 'Email' })
+    fireEvent.change(input, { target: { value: 'ida@new.test' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await waitFor(() => {
+      expect(screen.getByRole('alert').textContent).toBe('Error: refused.')
+    })
+    expect(screen.getByRole('textbox', { name: 'Email' })).toBe(input)
+    fireEvent.keyDown(input, { key: 'Escape' })
+    expect(editButton('Email').textContent).toBe('ida@acme.test')
+  })
+
   test('an empty value reads Not set', () => {
     render(<PropertyList rows={[row(() => {}, { value: '' } as Partial<PropertyRow>)]} />)
     expect(editButton('Email').textContent).toBe('Not set')

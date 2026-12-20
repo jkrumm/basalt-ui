@@ -16,7 +16,7 @@ import { NativeSelect } from '../ui/native-select'
 import type { SelectOption } from '../ui/select'
 import { FACTS_GRID, FACTS_TERM, FACTS_VALUE } from './facts'
 
-/** What a row's `onCommit` may return: a save in flight. A rejection keeps the editor open and shows its message. */
+/** What a row's `onCommit` may return: a save in flight. A throw or a rejection keeps the editor open and shows its message. */
 type Saved = void | Promise<void>
 
 type RowBase = {
@@ -166,8 +166,8 @@ type Editor = {
 
 /**
  * One row's edit session. An attempt either returns an error text (kept under the field, the editor
- * stays open), returns nothing or a save (the editor closes once the save resolves), or its save
- * rejects (the message shows, the editor stays open). A leave that follows a close is ignored, so
+ * stays open), returns nothing or a save (the editor closes once the save resolves), or it throws or
+ * its save rejects (the message shows, the editor stays open). A leave that follows a close is ignored, so
  * Enter and the blur it causes write once.
  */
 function useEditor(close: () => void): Editor {
@@ -184,7 +184,13 @@ function useEditor(close: () => void): Editor {
     },
     save(attempt) {
       if (settled.current || busy) return
-      const result = attempt()
+      let result: ReturnType<typeof attempt>
+      try {
+        result = attempt()
+      } catch (cause) {
+        // A synchronous throw takes the same path as a rejected save.
+        result = Promise.reject(cause)
+      }
       if (typeof result === 'string') {
         setError(result)
         return
