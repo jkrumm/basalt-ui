@@ -25,6 +25,7 @@ const CLASSES = [
   'animate-enter-card',
   'border-beam',
   'border-beam-hover',
+  'border-beam-run',
   'border-light',
   'mesh-field',
   'scroll-stagger',
@@ -111,6 +112,8 @@ const HIDES: Readonly<Record<string, RegExp>> = {
 const hides = ({ prop, value }: Declaration): boolean =>
   (HIDES[prop]?.test(value) ?? false) && !(prop === 'opacity' && Number(value) >= 1)
 
+const busy = (path: readonly string[]): boolean =>
+  path.some((p) => p.includes("[aria-busy='true']"))
 const noPreference = (path: readonly string[]): boolean =>
   path.some((p) => p.startsWith('@media') && p.includes('prefers-reduced-motion: no-preference'))
 const supported = (path: readonly string[]): boolean => path.some((p) => p.startsWith('@supports'))
@@ -137,7 +140,8 @@ function violations(css: string): string[] {
       // The copy of a marquee group is no content: without motion it is gone.
       const copy = path.some((p) => p.endsWith("[aria-hidden='true']")) && value === 'none'
       // A hover ring or light is ornament, not content: without motion it still shows only on hover and focus.
-      const ring = prop === 'opacity' && path.some((p) => /\.border-(beam-hover|light)\b/.test(p))
+      const ring =
+        prop === 'opacity' && path.some((p) => /\.border-(beam-hover|beam-run|light)\b/.test(p))
       if (!guarded && !copy && !ring && (hides(declaration) || /^animation(-name)?$/.test(prop))) {
         report(path, line)
       }
@@ -170,6 +174,30 @@ describe('the static motion utilities', () => {
     expect(rule).toMatch(/^@utility mark-dots \{\n  @supports \(mask-image: /)
     expect(rule).toContain('mask-size: 5px 5px')
     expect(rule).not.toMatch(/#[0-9a-f]{3,8}\b|rgb|hsl|oklch|color-mix/i)
+  })
+
+  test('border-beam-run shows and turns only while the element is aria-busy', () => {
+    const rule =
+      /@utility border-beam-run \{[\s\S]*?\n\}\n/.exec(generateCss()['static.css'])?.[0] ?? ''
+    expect(rule).not.toBe('')
+    const { declarations } = parse(
+      built.slice(built.indexOf(':where(.border-beam-run)'), built.indexOf(':where(.border-beam)')),
+    )
+    const mine = declarations.filter(({ path }) => path.some((p) => p.includes('.border-beam-run')))
+    const animations = mine.filter(({ prop }) => prop.startsWith('animation'))
+    expect(animations.length).toBeGreaterThan(0)
+    // Outside the busy selector the turn exists only paused; nothing in it runs unless the attribute is set.
+    for (const { path, prop, value } of animations) {
+      if (busy(path)) expect(`${prop}: ${value}`).toBe('animation-play-state: running')
+      else expect(value).toMatch(/\bpaused$/)
+      expect(noPreference(path) && supported(path)).toBe(true)
+    }
+    // At rest the ring is out; only the busy selector shows it.
+    const opacities = mine.filter(({ prop }) => prop === 'opacity')
+    expect(opacities.filter(({ path }) => !busy(path)).map(({ value }) => value)).toEqual(['0'])
+    expect(opacities.filter(({ path }) => busy(path)).map(({ value }) => value)).toEqual(['1'])
+    // No reduced-motion preference is a still ring while busy: the opacity rules stand outside the guard.
+    expect(opacities.every(({ path }) => !noPreference(path))).toBe(true)
   })
 
   test('the area-fill recipe prints the rule its browser fixture compiles', () => {
