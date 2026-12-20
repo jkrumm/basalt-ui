@@ -85,7 +85,9 @@ const readings = (page: Page, grounds: Record<string, string[]> = {}): Promise<R
               .backgroundImage.match(/(?:rgba?|color|oklab)\([^()]*\)/g)
               ?.at(-1)
           : undefined
-      for (const text of band.querySelectorAll<HTMLElement>('h1, p, a')) {
+      for (const text of band.querySelectorAll<HTMLElement>(
+        'h1, p, a, [data-slot="site-highlight"]',
+      )) {
         // The backgrounds up to the band are under its backdrop, the content's are over it.
         const under: string[] = []
         const over: string[] = []
@@ -227,8 +229,9 @@ layout('static band', () => {
       const grounds = await meshGrounds(moving)
       expect(Object.keys(grounds)).toHaveLength(5)
       const all = await readings(page, grounds)
-      // 25 hero bands, each: title, description, two actions, brand ink, a primary pair, four inks and a card line.
-      expect(all).toHaveLength(25 * 11)
+      // 25 hero bands, each: title, its highlighted word, description, two actions, brand ink, a
+      // primary pair, four inks and a card line.
+      expect(all).toHaveLength(25 * 12)
       expect(
         all.filter((r) => r.ratio < 4.5).map((r) => `${name} ${r.where} ${r.ratio.toFixed(2)}`),
       ).toEqual([])

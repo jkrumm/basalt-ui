@@ -1,0 +1,5 @@
+kind: Added
+body: '`SiteHighlight` from `basalt-ui/static` sets one headline word of a selling page on the brand fill, with its ink, in both color schemes and every `SiteBand` tone. It needs no lint waiver.'
+time: 2026-12-20T15:10:51.013381+01:00
+custom:
+  Issues: '8790'
