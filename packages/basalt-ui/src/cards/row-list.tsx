@@ -2,7 +2,8 @@ import { useState } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import { AppLink } from '../core/link'
 import { cn } from '../core/cn'
-import type { Action } from '../core/action'
+import type { Action, CheckedAction, MenuEntry } from '../core/action'
+import { cardMenuChunk } from '../core/card-menu-chunk'
 import { ObjectMenu } from '../core/object-menu'
 import { useStandardActions } from '../core/use-standard-actions'
 import { chunk, useChunk } from '../core/use-chunk'
@@ -102,9 +103,36 @@ export type RowListProps<I = unknown> = FrameHead &
     /**
      * What a row offers: a right click, a long press and Shift+F10 on it list these, then Open for a
      * row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value
-     * for one with a `value`. A row with none of `actions`, `href` and `onClick` keeps the browser's menu.
+     * for one with a `value`. A row with none of `actions`, `menu` entries, `href` and `onClick` keeps
+     * the browser's menu.
      */
     actions?: readonly Action<RowListItem>[] | undefined
+    /**
+     * The entries only a menu can draw, built for each row and listed after its `actions`: a
+     * `SubmenuAction` opens a nested list, and `checked` on an entry or a submenu item draws the
+     * current choice with a tick. They take no record, so close over the row; their ids differ from
+     * the ids of `actions`. They draw no `inlineActions` button. It is called as the list renders, so
+     * keep it free of side effects.
+     *
+     * @example
+     * <RowList
+     *   title="Tasks"
+     *   items={tasks}
+     *   menu={(task) => [
+     *     {
+     *       id: 'move',
+     *       label: 'Move to list',
+     *       items: lists.map((list) => ({
+     *         id: list.id,
+     *         label: list.name,
+     *         checked: list.id === listOf(task),
+     *         run: () => moveTask(task, list.id),
+     *       })),
+     *     },
+     *   ]}
+     * />
+     */
+    menu?: ((item: RowListItem) => readonly (MenuEntry | CheckedAction)[]) | undefined
     /**
      * How many of the `actions` that carry an `icon` also draw as icon buttons at the row's end, in
      * order, so a reader on a touch screen reaches them without a long press: 1, 2 or 3. The menu
@@ -354,7 +382,8 @@ function Row({ item, mono, lines, current }: RowProps): ReactElement {
  * its mark are one item. Beside a detail, `active` marks the open row. It holds one body height at
  * every phase (a row with `labelLines` or `detailLines` makes it a floor that grows while every row fits `bodyRows`),
  * scrolls past `bodyRows` and its loading skeleton draws the rows it will become.
- * Context menu: a right click, a long press or Shift+F10 on a row lists its `actions`, then Open for
+ * Context menu: a right click, a long press or Shift+F10 on a row lists its `actions` and `menu`
+ * entries (submenus and ticked choices), then Open for
  * a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value
  * for one with a `value`.
  *
@@ -457,14 +486,16 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                   >
                     {items.map((item, i) => {
                       const arrival = enterOf(props.enterDelay?.(item))
+                      const offers = actions.length > 0 || (props.menu?.(item).length ?? 0) > 0
                       const interactive =
-                        actions.length > 0 || item.href !== undefined || item.onClick !== undefined
+                        offers || item.href !== undefined || item.onClick !== undefined
                       return (
                         <ObjectMenu
                           key={item.key ?? `${item.label}-${i}`}
                           enabled={interactive}
+                          {...(props.menu !== undefined && { chunk: cardMenuChunk })}
                           groups={({ host }) => [
-                            bindActions(actions, item),
+                            [...bindActions(actions, item), ...(props.menu?.(item) ?? [])],
                             standard({
                               ...elementTarget(host.querySelector('[data-slot="row-list-target"]')),
                               value: item.value,
@@ -477,7 +508,7 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                               {...menu}
                               {...(link !== undefined && linkedRow(link, i, enter))}
                               // A row of plain text with actions is its own tab stop, for the menu key.
-                              {...(actions.length > 0 &&
+                              {...(offers &&
                                 link === undefined &&
                                 item.href === undefined &&
                                 item.onClick === undefined && { tabIndex: 0 })}

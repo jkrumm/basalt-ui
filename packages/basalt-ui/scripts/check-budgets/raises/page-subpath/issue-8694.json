@@ -1,0 +1,5 @@
+{
+  "by": 26,
+  "consumer": "RowList's row menu (Issue 8694): useObjectMenu takes the popup chunk and reloads when it changes, so a row menu can load the card popup with its submenu and ticks, +26 B gz measured",
+  "repo": "basalt-ui"
+}

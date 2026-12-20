@@ -17,7 +17,8 @@ row is a link, a button or plain text. Pass the chart's `useChartFocus` as `focu
 its mark are one item. Beside a detail, `active` marks the open row. It holds one body height at
 every phase (a row with `labelLines` or `detailLines` makes it a floor that grows while every row fits `bodyRows`),
 scrolls past `bodyRows` and its loading skeleton draws the rows it will become.
-Context menu: a right click, a long press or Shift+F10 on a row lists its `actions`, then Open for
+Context menu: a right click, a long press or Shift+F10 on a row lists its `actions` and `menu`
+entries (submenus and ticked choices), then Open for
 a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value
 for one with a `value`.
 
@@ -37,6 +38,7 @@ RowList<I = unknown>(props: RowListProps<I>): ReactElement
   active?: string | null  // The row open in a detail beside the list, named by its `key` (its label where it has none): it takes `aria-current` and a surface under the whole row, inline action buttons included
   bodyRows?: number  // The body holds this many rows of height at every phase; more rows scroll
   actions?: readonly Action<RowListItem>[]  // What a row offers: a right click, a long press and Shift+F10 on it list these, then Open for a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value for one with a `value`
+  menu?: ((item: RowListItem) => readonly (MenuEntry | CheckedAction)[])  // The entries only a menu can draw, built for each row and listed after its `actions`: a `SubmenuAction` opens a nested list, and `checked` on an entry or a submenu item draws the current choice with a tick
   inlineActions?: 2 | 3 | 1  // How many of the `actions` that carry an `icon` also draw as icon buttons at the row's end, in order, so a reader on a touch screen reaches them without a long press: 1, 2 or 3
   enterDelay?: EnterDelay<RowListItem>  // When each row arrives, in ms after the list mounts: a row fades in and rises 4 px at the delay you return, so a list can build in step with something else on the page
   lines?: 2 | 1  // Lines per row, 1 or 2 (a row with a `detail` or `valueDetail` is two)
