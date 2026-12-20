@@ -46,7 +46,7 @@ Before changing anything under `packages/basalt-ui/`, Read `packages/basalt-ui/A
   contrast guaranteed by derivation. Radius has no knob in 3.0; density is the `data-density` attribute
   (`basalt-tokens.md`). Full law: `docs/DESIGN-CORE.md`.
 - **Lint** `bun lint`, **format** `bun fmt`, types `bun check`, each `--no-script`. No ESLint, Biome or Prettier (`oxlint`/`oxfmt` stay for the presets and `sync`).
-- **TypeScript**: strict mode, no `any`, type inference preferred, explicit types on public exports. Two compilers: `tsc` is 7 (tests spawn it), while `typescript` is an alias of the 6.0 API for what imports it (generators, tsup, `astro check`, so the two Astro apps check on 6). The package emits declarations with `tsc6`: 7 writes them differently
+- **TypeScript**: strict mode, no `any`, type inference preferred, explicit types on public exports. Two compilers: `tsc` is 7 (tests spawn it, and it emits the package's declarations), while `typescript` is an alias of the 6.0 API for what imports it (generators, tsup, `astro check`, so the two Astro apps check on 6).
 - **Git**: conventional commits, **empty scope** (commitlint `scope-empty: always`), `master` branch
 - **Exports**: named only, **no default exports**
 - **Files**: `kebab-case.ts`; components `PascalCase.tsx`
@@ -94,7 +94,7 @@ make verify                # probe production (curl basalt-ui.com) — not the l
 **Package (`packages/basalt-ui`):**
 
 ```bash
-cd packages/basalt-ui && bun run build   # dist-first tsup + CSS copy + tsc6 declarations
+cd packages/basalt-ui && bun run build   # dist-first tsup + CSS copy + tsc 7 declarations
 ```
 
 ## Validate
