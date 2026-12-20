@@ -25,6 +25,7 @@ Combobox<Value = string, Multiple extends boolean | undefined = false>(props: Co
   children?: ReactNode
   present?: OverlayPresent
   onCreate?: (text: string) => Value | ((text: string) => Value)  // Makes the combobox creatable
+  keepOnEscape?: boolean  // Keeps the value when Escape is pressed on the closed list
   size?: "sm" | "md" | null  [with options + aria-label]
   aria-label: string
   placeholder?: string  [with options + aria-label]

@@ -162,7 +162,7 @@ export function useOptionList<Value>({
 }
 
 type Change = (value: unknown, details: never) => void
-type Typing = (value: string, details: { reason: string }) => void
+type Typing = (value: string, details: EscapeDetails) => void
 type Opening = (open: boolean, details: { reason: string }) => void
 type Highlighting = (value: unknown, details: { reason: string; index: number }) => void
 
@@ -184,6 +184,8 @@ export type ListRootInput = {
   onItemHighlighted?: unknown
   /** The text field sits in the popup as a search: it starts empty and never shows the selection. */
   searchInPopup?: boolean | undefined
+  /** Drops Base UI's clear on Escape from a closed list: the value and the typed text stay. */
+  keepOnEscape?: boolean | undefined
   /** The windowing port; without it a long list renders every row. */
   virtual?: ListVirtual | undefined
 }
@@ -234,6 +236,7 @@ export function useListRoot({
   onOpenChange,
   onItemHighlighted,
   searchInPopup = false,
+  keepOnEscape,
   virtual: port,
 }: ListRootInput): ListRoot {
   const single = multiple !== true
@@ -280,6 +283,7 @@ export function useListRoot({
     ;(onValueChange as Change | undefined)?.(next, details)
   }
   const change: Change = (next, details) => {
+    if (dropEscapeClear(details, keepOnEscape)) return
     const picked = Array.isArray(next) ? next.includes(CREATE_ROW) : next === CREATE_ROW
     if (!picked || onCreate === undefined) return commit(next, details)
     const text = query.trim()
@@ -291,6 +295,7 @@ export function useListRoot({
     if (labelled) setTypedState(text)
   }
   const typing: Typing = (next, details) => {
+    if (dropEscapeClear(details, keepOnEscape)) return
     setTypedState(next)
     if (TYPED.has(details.reason)) setTypedSinceOpen(true)
     ;(onInputValueChange as Typing | undefined)?.(next, details)
@@ -332,6 +337,23 @@ export function useListRoot({
 
 /** The reasons Base UI gives when the person typed or pasted into the input. */
 const TYPED: ReadonlySet<string> = new Set(['input-change', 'input-paste'])
+
+/** The details of a Base UI change that can be dropped (`dropEscapeClear`). */
+export type EscapeDetails = { reason: string; allowPropagation(): void }
+
+/**
+ * Base UI clears a closed combobox on Escape: the value goes to `[]` or `null`, the text to ''. With
+ * `keepOnEscape` the change is dropped and the Escape goes on to a parent (`allowPropagation`), so a
+ * Peek around the field still closes. True when the change was dropped.
+ */
+export function dropEscapeClear(
+  details: EscapeDetails,
+  keepOnEscape: boolean | undefined,
+): boolean {
+  if (keepOnEscape !== true || details.reason !== 'escape-key') return false
+  details.allowPropagation()
+  return true
+}
 
 /** The port when `count` rows pass the threshold, else undefined: a short list is never windowed. */
 export function windowed(port: ListVirtual | undefined, count: number): ListVirtual | undefined {

@@ -447,3 +447,93 @@ describe('hit floors', () => {
     expect(comboboxChipVariants()).toContain('h-5')
   })
 })
+
+describe('combobox Escape on a closed list', () => {
+  const field = (label: string): HTMLInputElement => {
+    const el = document.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)
+    if (el === null) throw new Error(`no input named ${label}`)
+    return el
+  }
+
+  // Keys that reach the document: an Escape a Base UI field stops never gets here.
+  const documentKeys = (): { keys: string[]; stop: () => void } => {
+    const keys: string[] = []
+    const onKey = (event: KeyboardEvent): void => {
+      keys.push(event.key)
+    }
+    document.addEventListener('keydown', onKey)
+    return { keys, stop: () => document.removeEventListener('keydown', onKey) }
+  }
+
+  test('a multiple combobox clears every value on Escape, as before', () => {
+    const changes: unknown[] = []
+    render(
+      <Combobox
+        multiple
+        items={ITEMS}
+        defaultValue={['Berlin', 'Hamburg']}
+        onValueChange={(next: unknown) => changes.push(next)}
+      >
+        <ComboboxChips aria-label="Cities" />
+        <ComboboxContent>
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
+        </ComboboxContent>
+      </Combobox>,
+    )
+    fireEvent.keyDown(field('Cities'), { key: 'Escape' })
+    expect(changes).toEqual([[]])
+  })
+
+  test('keepOnEscape keeps the values and lets Escape reach a parent (parts form)', () => {
+    const changes: unknown[] = []
+    const keys = documentKeys()
+    render(
+      <Combobox
+        multiple
+        items={ITEMS}
+        defaultValue={['Berlin', 'Hamburg']}
+        keepOnEscape
+        onValueChange={(next: unknown) => changes.push(next)}
+      >
+        <ComboboxChips aria-label="Cities" />
+        <ComboboxContent>
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
+        </ComboboxContent>
+      </Combobox>,
+    )
+    fireEvent.keyDown(field('Cities'), { key: 'Escape' })
+    keys.stop()
+    expect(changes).toEqual([])
+    expect(keys.keys).toEqual(['Escape'])
+  })
+
+  test('keepOnEscape keeps the values and lets Escape reach a parent (options form)', () => {
+    const changes: unknown[] = []
+    const keys = documentKeys()
+    render(
+      <Combobox
+        multiple
+        aria-label="Tags"
+        options={[
+          { value: 'a', label: 'a' },
+          { value: 'b', label: 'b' },
+        ]}
+        defaultValue={['a']}
+        keepOnEscape
+        onValueChange={(next: unknown) => changes.push(next)}
+      />,
+    )
+    fireEvent.keyDown(field('Tags'), { key: 'Escape' })
+    keys.stop()
+    expect(changes).toEqual([])
+    expect(keys.keys).toEqual(['Escape'])
+  })
+})

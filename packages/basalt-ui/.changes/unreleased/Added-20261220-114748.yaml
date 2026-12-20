@@ -1,0 +1,5 @@
+kind: Added
+body: A multiple Combobox given keepOnEscape keeps its values when Escape is pressed on its closed list, and the Escape reaches a Peek around it. Without the prop Escape clears as before.
+time: 2026-12-20T11:47:48.092072+01:00
+custom:
+    Issues: "8738"
