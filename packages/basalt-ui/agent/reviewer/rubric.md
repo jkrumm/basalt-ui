@@ -23,7 +23,6 @@ A shot out dir (the `out` named by `.basalt/last-shot.json`, else the `out` in `
 A shot with status `not-declared`, `absent` (unreachable at that viewport, missing with `data-shot-absent`, or replaced by its `data-phase` wrapper: see `_page`) or `skipped` (mobile hover and tooltip: touch has no hover) is not a defect. An `ignored: true` state crop equals a ready crop that does not draw that state: the page ignored `?shot-state=<state>` (`craft-7/states-ignored`, P1). A hidden `rest` anchor is an `error` shot, a defect, never `absent`.
 
 - The design record the manifest names (`design` in `.basalt/manifest.json`, else `DESIGN.md`) and the verdicts file `docs/design/verdicts.md`, when it exists: name in each finding the verdict row it touches (its first cell).
-- Words and spacing come from the crops on every surface, not from source. A word count or a spacing figure you judge wrong is a finding with its crop, at its item's severity, never a refusal to score.
 
 ## Fail closed
 
@@ -122,7 +121,7 @@ The last line of the output is `Stop: yes (<reason>)` or `Stop: no`. It is `yes`
 - a finding is `carried` and the previous `last.json` labelled its key `carried` too: it has persisted twice;
 - a finding is `new` and the previous `last.json` lists its key as `fixed`: thrash.
 
-Otherwise `Stop: no`. A DEGRADED run is `Stop: no`. With no `round` (no `last-shot.json`) or no previous `last.json`, the rules that need them do not hold.
+Otherwise `Stop: no`. A DEGRADED run is `Stop: no`. With no `round` (no `last-shot.json`) or no previous `last.json`, the rules that need them do not hold. The round arm is the cap every caller can apply; the carry and thrash arms need the caller to pass the previous `last.json`.
 
 ## Output
 

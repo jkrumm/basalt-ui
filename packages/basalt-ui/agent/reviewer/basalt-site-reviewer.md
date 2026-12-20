@@ -17,7 +17,6 @@ A route listed in `metrics.json` `landing` sells: review it by `rubric-site.md` 
 
 - The shot out dir: the `out` named by `.basalt/last-shot.json`, else `.basalt/shots`. Its `metrics.json` says `rubric: "content"`; when it does not, the round was read by the app rubric: say so on one line and review by this rubric anyway.
 - The design record the manifest names (`design` in `.basalt/manifest.json`, else `DESIGN.md`) and the verdicts file `docs/design/verdicts.md`, when it exists: name in each finding the verdict row it touches.
-- Words and spacing come from the crops, not source. A word count you judge wrong is a finding with its crop, never a refusal.
 - Optionally the previous round's `last.json`: then label every finding `new`, `carried` or `fixed`, and apply the rubric's Stop rule.
 
 ## Rules that never bend
