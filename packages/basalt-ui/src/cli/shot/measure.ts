@@ -71,6 +71,13 @@ export function measureAnchor(root: Element): Reading {
 
   const cs = getComputedStyle(root)
   const rect = root.getBoundingClientRect()
+  // The page place is read with every scroll undone: the document's (documentElement) and a shell's scrollport (AppShell.Main,
+  // where window.scrollY stays 0), so two states of one page compare by where the box is, not by how far each was scrolled to reveal it.
+  const scrolled = { left: 0, top: 0 }
+  for (let n = root.parentElement; n; n = n.parentElement) {
+    scrolled.left += n.scrollLeft
+    scrolled.top += n.scrollTop
+  }
 
   // gap: the first flex/grid box (breadth-first) that actually spaces its children.
   let gap = { row: 0, column: 0 }
@@ -400,7 +407,7 @@ export function measureAnchor(root: Element): Reading {
 
   return {
     box: { width: px(rect.width), height: px(rect.height) },
-    at: { left: px(rect.left + window.scrollX), top: px(rect.top + window.scrollY) },
+    at: { left: px(rect.left + scrolled.left), top: px(rect.top + scrolled.top) },
     padding: sides(cs),
     gap,
     radius: { value: cs.borderTopLeftRadius, width: px(rect.width), height: px(rect.height) },
