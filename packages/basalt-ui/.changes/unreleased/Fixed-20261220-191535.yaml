@@ -1,0 +1,5 @@
+kind: Fixed
+body: A `Tree` row label that is cut now shows in full in a tooltip, on hover and on keyboard focus.
+time: 2026-12-20T19:15:35.212561+01:00
+custom:
+    Issues: "8836"

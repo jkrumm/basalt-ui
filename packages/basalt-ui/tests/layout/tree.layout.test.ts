@@ -207,6 +207,38 @@ layout('tree', () => {
     expect(order.indexOf('README.md')).toBeGreaterThan(order.indexOf('docs'))
   })
 
+  test('a cut label shows whole on hover and on keyboard focus, a whole one shows nothing', async () => {
+    const page = await open()
+    const tip = page.raw.locator('[role="tooltip"]')
+    await item(page, 'package.json').hover()
+    await page.raw.waitForTimeout(900)
+    expect(await tip.count()).toBe(0)
+
+    await page.raw.evaluate(() => {
+      document.querySelector<HTMLElement>('[data-testid="tree-frame"]')!.style.width = '96px'
+    })
+    await page.raw.mouse.move(600, 600)
+    await item(page, 'package.json').hover()
+    await tip.waitFor({ timeout: 3000 })
+    expect(await tip.textContent()).toBe('package.json')
+    await page.raw.screenshot({ path: process.env['SHOT'] ?? join(scratch, 'cut.png') })
+    await page.raw.mouse.move(600, 600)
+    await tip.waitFor({ state: 'detached', timeout: 3000 })
+
+    await item(page, 'docs').click()
+    await press(page, 'End')
+    await focusOn(page, 'package.json')
+    await tip.waitFor({ timeout: 3000 })
+    expect(await tip.textContent()).toBe('package.json')
+    await press(page, 'ArrowUp')
+    await focusOn(page, 'README.md')
+    await page.raw.waitForFunction(
+      () => document.querySelector('[role="tooltip"]')?.textContent === 'README.md',
+      undefined,
+      { timeout: 3000 },
+    )
+  }, 30_000)
+
   test('the filter keeps the matches and opens their parents', async () => {
     const page = await open()
     await page.raw.getByRole('button', { name: 'Filter by name' }).click()

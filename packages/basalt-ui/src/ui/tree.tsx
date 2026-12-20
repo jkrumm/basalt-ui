@@ -68,6 +68,7 @@ import {
 } from './menu'
 import { SwatchPicker } from './swatch-picker'
 import type { SwatchToken } from './swatch-picker'
+import { Tooltip } from './tooltip'
 import { VirtualList } from './virtual-list'
 
 /** Indent per level in px: Obsidian's 12, the guide sits under the parent's chevron. */
@@ -944,7 +945,10 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
                   <span className={cn('inline-flex shrink-0', inkOf(pref, id))}>
                     {createElement(Glyph, { 'aria-hidden': true, size: 16 })}
                   </span>
-                  <span className="min-w-0 flex-1 truncate">{itemLabel(item)}</span>
+                  <span data-tree="name" className="min-w-0 flex-1 truncate">
+                    {itemLabel(item)}
+                  </span>
+                  <CutName name={itemLabel(item)} />
                 </>
               )
               return (
@@ -1329,7 +1333,9 @@ function TreeRow<T extends { id: string }>({
         {renaming ? (
           <RenameInput item={item} label={name} />
         ) : href === undefined ? (
-          <span className="min-w-0 flex-1 truncate">{name}</span>
+          <span data-tree="name" className="min-w-0 flex-1 truncate">
+            {name}
+          </span>
         ) : (
           // The link's `after` covers the row, so a click or a middle click anywhere on it is the link's.
           <span data-tree="name" className="min-w-0 flex-1 truncate">
@@ -1365,8 +1371,69 @@ function TreeRow<T extends { id: string }>({
         {hasMenu && (
           <RowMenu name={name} groups={() => ctx.groupsOf(id)} t={ctx.t} raised={linked} />
         )}
+        {!renaming && <CutName name={name} />}
       </div>
       {menu.popup}
+    </>
+  )
+}
+
+/** How long a pointer rests on a row before its cut name shows, in ms: the `Tooltip` default. */
+const CUT_NAME_DELAY = 600
+
+/**
+ * The full text of a row label the row cuts, while a pointer rests on the row or the keyboard focuses
+ * it. It sits inside the row and listens to it, so the row's own handlers stay as they are; the label
+ * is read when it would show, since a row's width changes with the tree's.
+ */
+function CutName({ name }: { name: string }): ReactElement {
+  const anchor = useRef<HTMLSpanElement>(null)
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    const row = anchor.current?.parentElement
+    if (row === null || row === undefined) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const show = (delay: number): void => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        const label = row.querySelector('[data-tree="name"]')
+        setOpen(label !== null && label.scrollWidth > label.clientWidth)
+      }, delay)
+    }
+    const hide = (): void => {
+      clearTimeout(timer)
+      setOpen(false)
+    }
+    // A touch has no hover: there a press opens the row, and a long press its menu.
+    const onEnter = (event: Event): void => {
+      if ((event as PointerEvent).pointerType !== 'touch') show(CUT_NAME_DELAY)
+    }
+    const onFocus = (): void => {
+      if (row.matches(':focus-visible')) show(0)
+    }
+    const listeners: Record<string, EventListener> = {
+      pointerenter: onEnter,
+      pointerleave: hide,
+      pointerdown: hide,
+      contextmenu: hide,
+      focus: onFocus,
+      blur: hide,
+    }
+    for (const [type, listener] of Object.entries(listeners)) row.addEventListener(type, listener)
+    return () => {
+      clearTimeout(timer)
+      for (const [type, listener] of Object.entries(listeners))
+        row.removeEventListener(type, listener)
+    }
+  }, [])
+  return (
+    <>
+      <span ref={anchor} hidden />
+      {open && (
+        <Tooltip label={name} open onOpenChange={setOpen} align="start">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0" />
+        </Tooltip>
+      )}
     </>
   )
 }
@@ -1582,7 +1649,10 @@ function StickyParents<T extends { id: string }>({
             <span className={cn('inline-flex shrink-0', inkOf(ctx.pref, row.getId()))}>
               {createElement(Glyph, { 'aria-hidden': true, size: 16 })}
             </span>
-            <span className="min-w-0 flex-1 truncate">{ctx.itemLabel(data)}</span>
+            <span data-tree="name" className="min-w-0 flex-1 truncate">
+              {ctx.itemLabel(data)}
+            </span>
+            <CutName name={ctx.itemLabel(data)} />
           </div>
         )
       })}
