@@ -540,4 +540,30 @@ describe('combobox Escape on a closed list', () => {
     expect(changes).toEqual([])
     expect(keys.keys).toEqual(['Escape'])
   })
+
+  test('a creatable multiple combobox keeps its values on Escape with keepOnEscape', () => {
+    const changes: unknown[] = []
+    render(
+      <Combobox
+        multiple
+        items={ITEMS}
+        defaultValue={['Berlin', 'Hamburg']}
+        keepOnEscape
+        onCreate={(text: string) => text}
+        onValueChange={(next: unknown) => changes.push(next)}
+      >
+        <ComboboxChips aria-label="Cities" />
+        <ComboboxContent>
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
+        </ComboboxContent>
+      </Combobox>,
+    )
+    fireEvent.keyDown(field('Cities'), { key: 'Escape' })
+    expect(changes).toEqual([])
+    expect(chipLabels()).toEqual(['Berlin', 'Hamburg'])
+  })
 })
