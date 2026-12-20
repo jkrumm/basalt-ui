@@ -44,11 +44,24 @@ describe('approvals', () => {
     ])
   })
 
+  test('an unanswered request in a state nobody knows never reads Approved', () => {
+    mount(() => {}, [{ ...pending[0], state: 'later' }] as never)
+    expect(screen.getByText('Approve')).toBeTruthy()
+    expect(screen.getByRole('status').textContent).toBe('')
+  })
+
+  test('a refused call reads Denied before the server settles it', () => {
+    const answer = { id: 'a1', approved: false }
+    mount(() => {}, [{ ...pending[0], state: 'approval-responded', approval: answer }] as never)
+    expect(screen.getByRole('status').textContent).toBe('Denied')
+  })
+
   test('a settled tool shows no buttons', () => {
-    mount(() => {}, [{ ...pending[0], state: 'output-denied' }] as never)
+    const answer = { id: 'a1', approved: false }
+    mount(() => {}, [{ ...pending[0], state: 'output-denied', approval: answer }] as never)
     expect(screen.queryByText('Approve')).toBeNull()
     fireEvent.click(screen.getByText('1 tool used'))
-    expect(screen.getByText('rm: denied')).toBeTruthy()
+    expect(screen.getByRole('status').textContent).toBe('Denied')
   })
 })
 
