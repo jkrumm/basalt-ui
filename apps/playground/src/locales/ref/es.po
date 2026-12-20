@@ -513,6 +513,10 @@ msgstr "Activo"
 msgid "Rename steps"
 msgstr "Renombrar pasos"
 
+#: src/demo/ref-assistant.ts
+msgid "The order is drafted. Nothing goes out without your approval."
+msgstr "El pedido está en borrador. No se envía nada sin tu aprobación."
+
 #: src/demo/ref-words.ts
 msgid "The due day starts at the quoted lead time."
 msgstr "El día de vencimiento empieza con el plazo de entrega indicado."
@@ -866,10 +870,6 @@ msgstr "Responder en el hilo"
 #: src/demo/ref-words.ts
 msgid "Not set"
 msgstr "Sin definir"
-
-#: src/demo/ref-assistant.ts
-msgid "The order is drafted. It goes out once you approve it above."
-msgstr "El pedido está en borrador. Se enviará en cuanto lo apruebes arriba."
 
 #: src/demo/ref-words.ts
 msgid "Ordered"

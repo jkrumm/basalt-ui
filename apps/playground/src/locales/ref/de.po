@@ -513,6 +513,10 @@ msgstr "Aktiv"
 msgid "Rename steps"
 msgstr "Schritte umbenennen"
 
+#: src/demo/ref-assistant.ts
+msgid "The order is drafted. Nothing goes out without your approval."
+msgstr "Die Bestellung ist vorbereitet. Ohne Ihre Freigabe wird nichts versendet."
+
 #: src/demo/ref-words.ts
 msgid "The due day starts at the quoted lead time."
 msgstr "Der Fälligkeitstag beginnt mit der angegebenen Lieferzeit."
@@ -866,10 +870,6 @@ msgstr "Unter dem Verlauf antworten"
 #: src/demo/ref-words.ts
 msgid "Not set"
 msgstr "Nicht festgelegt"
-
-#: src/demo/ref-assistant.ts
-msgid "The order is drafted. It goes out once you approve it above."
-msgstr "Die Bestellung ist vorbereitet. Sie wird versendet, sobald Sie sie oben freigeben."
 
 #: src/demo/ref-words.ts
 msgid "Ordered"

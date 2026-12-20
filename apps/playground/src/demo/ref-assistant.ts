@@ -103,7 +103,7 @@ export function useSeedTurns(): readonly Turn[] {
             lines: lowBearings.map((p) => ({ sku: p.sku, qty: p.reorderAt * 2 })),
           },
         },
-        { type: 'text', text: t`The order is drafted. It goes out once you approve it above.` },
+        { type: 'text', text: t`The order is drafted. Nothing goes out without your approval.` },
       ],
     },
   ]
