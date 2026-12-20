@@ -167,6 +167,7 @@ const runway = (
   ready,
   blocked,
   days: { low: days[0], high: days[1] },
+  hours: Math.round(days[1] * 24),
   paces: [
     {
       windowDays: 7,
@@ -324,7 +325,12 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
   ],
   "/v1/plan-roadmap": [
     "PlanRoadmapModel",
-    { at: NOW, entries: PLANS, folded: { count: 0, items: [], next: null, plans: [] } },
+    {
+      at: NOW,
+      doneRecently: 0,
+      entries: PLANS,
+      folded: { count: 0, items: [], next: null, plans: [] },
+    },
   ],
   "/v1/runway": [
     "RunwayModel",
@@ -332,6 +338,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
       at: NOW,
       queueRead: true,
       shipped24h: 17,
+      behindYou: { issues: 0, items: 0 },
       all: runway(6, 14, 12, 1900, [3, 4], [9, 14, 12, 8, 11, 18, 15, 21, 6]),
       projects: [
         { project: "harbor-booking", ...runway(3, 6, 5, 780, [2, 3], [4, 6, 5, 3, 5, 8, 6, 9, 3]) },
