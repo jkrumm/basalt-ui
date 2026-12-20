@@ -23,7 +23,7 @@ import type { DerivedV3 } from './derive'
 import { emitDerived, emitTokensCss, emitBasaltTypes, tokenNames } from './emit'
 import { checkGates, GateError } from './gates'
 import { contrastRatio, hctToHex, hexToHct } from './hct'
-import { hexToOklab } from './oklab'
+import { deltaEOk, hexToOklab } from './oklab'
 import { TOKENS } from './table'
 
 const HUE_268 = hctToHex({ hue: 268, chroma: 48, tone: 50 })
@@ -113,9 +113,15 @@ describe('the categorical solver', () => {
     expect([c['chart-2'], c['chart-3'], c['chart-4'], c['chart-5']]).toEqual([
       { light: '#ca6e00', dark: '#ca864d' },
       { light: '#e15759', dark: '#cb6c69' },
-      { light: '#50918c', dark: '#729d9a' },
+      { light: '#50918c', dark: '#76b7b2' },
       { light: '#509846', dark: '#6b9c64' },
     ])
+  })
+
+  // Teal and green are near hues: on a small mark only a lightness step tells them apart.
+  test('dark chart-4 and chart-5 stay apart for a reader with full color vision', () => {
+    const c = deriveV3().colors
+    expect(deltaEOk(c['chart-4'].dark, c['chart-5'].dark)).toBeGreaterThanOrEqual(10)
   })
 
   test('an orange accent gets no orange series', () => {

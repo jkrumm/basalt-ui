@@ -1,0 +1,5 @@
+kind: Changed
+body: In dark mode the fourth chart color is a lighter teal, so small marks no longer read it as the fifth one (green). Under the green accent the fourth and fifth colors change in both schemes. Run basalt-ui sync to rewrite a committed token sheet.
+time: 2026-12-20T13:35:13.591729+01:00
+custom:
+    Issues: "8742"
