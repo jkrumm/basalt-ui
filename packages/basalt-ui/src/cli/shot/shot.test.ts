@@ -480,6 +480,82 @@ describe('parseShotArgs', () => {
   })
 })
 
+describe('--profile app', () => {
+  const withManifest = (profile: string, extra: Record<string, unknown>): string => {
+    const cwd = tmp()
+    mkdirSync(join(cwd, '.basalt'))
+    writeFileSync(
+      join(cwd, '.basalt/manifest.json'),
+      JSON.stringify({ profile, version: '3.0.0', viewports: ['1440x900'], ...extra }),
+    )
+    return cwd
+  }
+  const states = {
+    closed: { address: '/room' },
+    open: { address: '/room?panel=open', from: 'closed' },
+    other: { address: '/other' },
+  }
+  const args = (cwd: string, ...flags: string[]) =>
+    parseShotArgs(['/room', '--dist', 'd', '--out', 'o', ...flags], { env: {}, cwd })
+
+  test('shoots the four widths whatever the manifest declares', () => {
+    const a = args(withManifest('app', { states }), '--profile', 'app')
+    expect(a.viewports.map((v) => [v.label, v.mobile])).toEqual([
+      ['390x844', true],
+      ['1024x768', false],
+      ['1280x800', false],
+      ['1800x1200', false],
+    ])
+  })
+  test('adds the address of each state that is not a route yet, and pairs each `from`', () => {
+    const a = args(withManifest('app', { states }), '--profile', 'app')
+    expect(a.routes).toEqual(['/room', '/room?panel=open', '/other'])
+    expect(a.pairs).toEqual([{ name: 'open', route: '/room?panel=open', from: '/room' }])
+  })
+  test('without the flag nothing changes', () => {
+    const a = args(withManifest('app', { states }))
+    expect(a.routes).toEqual(['/room'])
+    expect(a.viewports.map((v) => v.label)).toEqual(['1440x900'])
+    expect(a.pairs).toBeUndefined()
+  })
+  test('a site root refuses it', () => {
+    const cwd = withManifest('site', { states })
+    expect(() => args(cwd, '--profile', 'app')).toThrow('--profile app is for an app root')
+  })
+  test('another value is a ShotError naming it', () => {
+    const cwd = withManifest('app', {})
+    expect(() => args(cwd, '--profile', 'site')).toThrow(ShotError)
+    expect(() => args(cwd, '--profile', 'site')).toThrow("unknown profile 'site'")
+  })
+  test('metrics.json records the widths, the routes and the pairs', async () => {
+    const cwd = withManifest('app', { states })
+    const seen: string[][] = []
+    const code = await shot(
+      ['/room', '--base', 'http://x', '--out', 'shots-1', '--profile', 'app'],
+      cwd,
+      {
+        resolve: () => fakePw([]),
+        log: () => undefined,
+        capture: ({ routes, viewports }) => {
+          seen.push([...routes])
+          return Promise.resolve({
+            anchors: [],
+            scale: [],
+            shots: viewports.map((v) => record({ viewport: v.label, file: 'png/a.png' })),
+          })
+        },
+      },
+    )
+    expect(code).toBe(0)
+    expect(seen[0]).toEqual(['/room', '/room?panel=open', '/other'])
+    const written = JSON.parse(
+      readFileSync(join(cwd, 'shots-1/metrics.json'), 'utf8'),
+    ) as ShotMetrics
+    expect(written.viewports).toEqual(['390x844', '1024x768', '1280x800', '1800x1200'])
+    expect(written.pairs).toEqual([{ name: 'open', route: '/room?panel=open', from: '/room' }])
+  })
+})
+
 describe('--landing', () => {
   const args = (...extra: string[]) =>
     parseShotArgs(['/', '/pricing', '--base', 'http://x', '--out', 'o', ...extra], {

@@ -53,6 +53,9 @@ export const SITE_ANCHORS = [
 /** What the manifest declares nothing for: a wide desktop and a phone. */
 export const DEFAULT_VIEWPORTS = ['1800x1200', '390x844']
 
+/** `--profile app`: a phone, a laptop at 1024, a laptop at 1280 and a wide desktop; the manifest's `viewports` do not apply. */
+export const PROFILE_VIEWPORTS = ['390x844', '1024x768', '1280x800', '1800x1200']
+
 /** Where shot keeps `last.json`'s sibling `.basalt/last-shot.json`. */
 export const LAST_SHOT = '.basalt/last-shot.json'
 
@@ -276,6 +279,8 @@ export type ShotMetrics = {
   viewports: Viewport[]
   schemes: Scheme[]
   states: ShotState[]
+  /** `--profile app`: each manifest state drawn against another, by the routes that reach them. */
+  pairs?: { name: string; route: string; from: string }[]
   scale: Scale[]
   /** `content`: a site's round, read by the content rubric (no type-size cap, no empty-region rule). Absent: the app rubric. */
   rubric?: 'content'

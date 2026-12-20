@@ -96,6 +96,7 @@ export const COMMAND_OPTIONS: Record<
     'auto-anchors': { type: 'boolean' },
     landing: { type: 'string' },
     film: { type: 'boolean' },
+    profile: { type: 'string' },
     'api-allow-writes': { type: 'boolean' },
     lint: { type: 'string' },
     facts: { type: 'string' },
@@ -154,7 +155,7 @@ export const USAGE =
   'parts [--json]\n' +
   '  One line per part: name, import specifier, use when. --json prints an array of\n' +
   '  {name, useWhen, neverWhen, instead, import, doc}.\n\n' +
-  'shot <route…> (--base <url> | --dist <dir>) --out <dir> [--states <list>] [--landing <routes>] [--film]\n' +
+  'shot <route…> (--base <url> | --dist <dir>) --out <dir> [--states <list>] [--landing <routes>] [--film] [--profile app]\n' +
   '  Render routes in Chromium (Playwright from YOUR project: playwright, @playwright/test or playwright-core,\n' +
   '  here or in any workspace package that declares it) and write\n' +
   '  board.html, metrics.json and png/* — every anchor × light/dark × the manifest viewports ×\n' +
@@ -163,7 +164,7 @@ export const USAGE =
   '  outermost stat-card, chart-card, data-table, section, card or board data-slot, plus each open dialog-content,\n' +
   "  alert-dialog-content, sheet-content or peek panel; a hover, focus, keys or tooltip step under an open overlay is absent. Of one grid's (else\n" +
   "  parent's) plain card slots only the first six are anchors, the rest are in the full-page shot. Viewports come from\n" +
-  '  .basalt/manifest.json (default 1800x1200 and 390x844). --dist serves a built SPA dir itself.\n' +
+  '  .basalt/manifest.json (default 1800x1200 and 390x844; --profile app: four widths, below). --dist serves a built SPA dir itself.\n' +
   "  A round run in a root that is a `site` (the directory it runs in, or the manifest's roots under it) anchors each page's article, each section outside an article and each landing block with no data-shot (main when\n" +
   '  there are none), and writes rubric "content" to metrics.json: detect then reads it with no text-size cap and no empty-region rule.\n' +
   '  Where that directory holds a site beside an app, each served page decides (a static site part marks it) and the run says which it\n' +
@@ -194,7 +195,11 @@ export const USAGE =
   '  animations at 0 to 1500 ms and a pair 600 ms apart at four scroll positions, in film/ and metrics.json film.\n' +
   '  Then the live window: the first picture on the first screen shot at 0, 1, 2.5 and 5 s from a fresh load, and the\n' +
   '  layout shifts with no input in those seconds, in film[].live (shot detect: motion-1/still-picture, motion-2/jump).\n' +
-  '  JavaScript-driven motion cannot be seeked: a time frame shows what the clock gave it. Example:\n' +
+  '  JavaScript-driven motion cannot be seeked: a time frame shows what the clock gave it. [--profile app] (an app root;\n' +
+  "  a site root refuses it) shoots 390x844, 1024x768, 1280x800 and 1800x1200 whatever the manifest's viewports say, and\n" +
+  '  after the routes you pass the address of each manifest `states` entry that is not one of them. A state with a `from`\n' +
+  '  is recorded in metrics.json pairs as { name, route, from }, the address it is drawn against. The round takes about\n' +
+  '  twice as long. Example:\n' +
   '    basalt-ui shot /overview --dist dist --api /api=https://app.example.com \\\n' +
   '      --local-storage auth-token=@env:APP_TOKEN --header authorization=@env:APP_BEARER --auto-anchors\n\n' +
   'shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir|file.tsx>] [--verdict <file>]\n' +
