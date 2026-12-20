@@ -181,7 +181,7 @@ const VALUE_GROUPS: readonly ValueGroup[] = [
       },
       {
         value: `/${DECORATIVE_ROLE}/i`,
-        clause: `${DECORATION_LEAD}, never a brand color (a tinted background is var(--basalt-selected) or a surface token)`,
+        clause: `${DECORATION_LEAD}, never a brand color (a tinted background is var(--basalt-selected) or a surface token; a headline word on the brand fill is SiteHighlight from basalt-ui/static)`,
       },
     ],
   },

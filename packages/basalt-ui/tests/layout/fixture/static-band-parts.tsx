@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import { SiteBand, SiteFacts, SiteHero, SitePhoneFrame } from '../../../src/static'
+import { SiteBand, SiteFacts, SiteHero, SiteHighlight, SitePhoneFrame } from '../../../src/static'
 import type { SiteBandProps } from '../../../src/static/band'
 
 const TONES = ['canvas', 'raised', 'inverted', 'night', 'brand'] as const
@@ -8,7 +8,11 @@ const BACKDROPS = ['none', 'grid', 'dots', 'field', 'mesh'] as const
 const hero = (name: string, props: Omit<SiteBandProps, 'children'>): ReactElement => (
   <SiteBand key={name} id={name} {...props}>
     <SiteHero
-      title="Title"
+      title={
+        <>
+          Title <SiteHighlight>word</SiteHighlight>
+        </>
+      }
       description="Muted text"
       actions={[
         { href: '#a', label: 'Primary', primary: true },

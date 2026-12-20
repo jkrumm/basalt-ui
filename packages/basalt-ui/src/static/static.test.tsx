@@ -48,6 +48,7 @@ import {
   SiteFooter,
   SiteHeader,
   SiteHero,
+  SiteHighlight,
   siteMdxComponents,
   SiteSubmit,
   SiteTab,
@@ -227,6 +228,7 @@ const PARTS: Record<string, ReactElement> = {
       {S('install')}
     </SiteHero>
   ),
+  SiteHighlight: <SiteHighlight>{S('word')}</SiteHighlight>,
   'SiteHero stacked': (
     <SiteHero
       layout="stacked"
