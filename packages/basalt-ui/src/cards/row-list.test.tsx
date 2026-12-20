@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render } from '@testing-library/react'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { act } from 'react'
 import { useChartFocus } from '../charts/focus'
@@ -71,19 +71,24 @@ describe('RowList', () => {
     const { container } = draw({
       items: [{ label: 'Bank feed', value: '23 h ago', valueTooltip: full }],
     })
-    // The tooltip's chunk arrives after the first paint and wraps the value anew.
+    // The tooltip's chunk (row-tooltip) is asked for at mount and wraps the value anew when it arrives:
+    // load it first, then read the value and hover it once; re-firing hovers would restart the delay.
     await act(async () => {
-      await import('../ui/tooltip')
+      await import('./row-tooltip')
     })
     const value = container.querySelector('[data-shot-tooltip]') as HTMLElement
     await act(async () => {
       fireEvent.pointerEnter(value, { pointerType: 'mouse' })
       fireEvent.mouseEnter(value)
       fireEvent.mouseMove(value)
-      await new Promise((done) => setTimeout(done, 700))
     })
     // `basalt-ui shot` finds a tooltip crop by its role.
-    expect(document.querySelector('[role="tooltip"]')?.textContent).toBe(full)
+    await waitFor(
+      () => {
+        expect(document.querySelector('[role="tooltip"]')?.textContent).toBe(full)
+      },
+      { timeout: 3000 },
+    )
   })
 
   test('is a list with an accessible name and one row per item', () => {
