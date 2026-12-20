@@ -4,7 +4,7 @@
 
 React 19 framework on Base UI and Tailwind 4: `BasaltProvider` (`basalt-ui`, re-exported by `basalt-ui/router`), app shell, TanStack Charts
 chart system with a three-tier `--basalt-*` CSS-variable token system, and TanStack adapter batteries.
-Toolchain: Bun runtime, `bun lint`, `bun fmt`, `bun check`, conventional commits (empty scope), `master` branch.
+Toolchain: Bun runtime, `bun lint`, `bun run fmt` from the repo root (never a bare `bun fmt`: it rewrites unrelated files), `bun check`, conventional commits (empty scope), `master` branch.
 
 ## Subpath ownership
 
