@@ -84,8 +84,8 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-landing/SKILL.md': 26, // rewritten around the owner's shelf, three variants and the note table (loop-cut-skill); was the five phases of a page that sells (land-skill-landing); + the two Never lines on the owner's pass and the lab rules (rock-lay-rules-b)
   'agent/templates/AGENTS-block.site.md.tpl': 15, // the site-profile variant: names the site set only, rules through {{RULES_AT}}
   // Outside the layer total: a subagent loads only when invoked, not into every session.
-  'agent/reviewer/basalt-site-reviewer.md': 31, // the thin wrapper for a site; agent/reviewer/rubric-site.md carries the items; + the landing routes' rubric (Issue 6848); + findings only, the stop rule and the verdicts (loop-cut-reviewers)
-  'agent/reviewer/basalt-design-reviewer.md': 35, // + the page plan and the record; the thin wrapper; agent/reviewer/rubric.md carries the items; + findings only, the stop rule and the verdicts (loop-cut-reviewers)
+  'agent/reviewer/basalt-site-reviewer.md': 30, // the thin wrapper for a site; agent/reviewer/rubric-site.md carries the items; + the landing routes' rubric (Issue 6848); + findings only, the stop rule and the verdicts (loop-cut-reviewers)
+  'agent/reviewer/basalt-design-reviewer.md': 34, // + the page plan and the record; the thin wrapper; agent/reviewer/rubric.md carries the items; + findings only, the stop rule and the verdicts (loop-cut-reviewers)
   'agent/templates/DESIGN.md.tpl': 43, // + the angle fields, References and the verdicts pointer (loop-cut-identity)
 }
 
