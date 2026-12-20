@@ -108,7 +108,7 @@ deliberately no package-level one, so running from here gets no DOM and fails ev
 ## Build (dist-first, unbundled)
 
 ```bash
-bun run build   # tsup && tsc6 --emitDeclarationOnly && copy-assets && fix-esm-extensions
+bun run build   # tsup && tsc --emitDeclarationOnly && copy-assets && fix-esm-extensions
 ```
 
 - **tsup with `bundle: false`, `splitting: false`, `dts: false`, glob entry** — each module is
@@ -118,7 +118,7 @@ bun run build   # tsup && tsc6 --emitDeclarationOnly && copy-assets && fix-esm-e
   `dist/`: esbuild leaves `.module.css` imports verbatim, and no module imports the global sheets.
 - **`fix-esm-extensions.mjs`** fully specifies relative ESM imports so Node resolves them; the
   pack-test enforces it.
-- **tsc6 owns declarations** (the 6.0 compiler; TypeScript 7 writes them differently) — running tsup's `dts` too fights it.
+- **tsc 7 owns declarations** (`tsc`; the `typescript` alias is the 6.0 API for what imports the compiler) — running tsup's `dts` too fights it.
 - The tarball ships `dist/` + `src/` + `configs/` + `agent/` + `bin/`, so go-to-definition lands in
   real source and `init`/`sync` can place the agent layer.
 - **Never use `import.meta.env`** (Vite-only) in shipped code — `process.env.NODE_ENV`.
