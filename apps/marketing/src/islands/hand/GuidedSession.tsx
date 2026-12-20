@@ -101,7 +101,8 @@ export function GuidedSession(): ReactElement {
   return (
     <div
       ref={root}
-      className="grid grid-cols-1 overflow-clip rounded-card border border-border bg-card @wide:grid-cols-[2fr_5fr]"
+      aria-busy={!done}
+      className="border-beam-run grid grid-cols-1 overflow-clip rounded-card border border-border bg-card @wide:grid-cols-[2fr_5fr]"
     >
       <div className="flex flex-col gap-3 border-b border-border p-5 @wide:border-e @wide:border-b-0">
         <div className="flex items-center justify-between gap-3 text-sm">
