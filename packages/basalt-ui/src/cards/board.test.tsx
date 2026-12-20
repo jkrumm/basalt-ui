@@ -930,6 +930,146 @@ describe('Board add', () => {
   })
 })
 
+describe('Board create', () => {
+  type At = { column: Col; row?: string; title: string }
+  const plus = (name: string): HTMLButtonElement =>
+    document.querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!
+  const field = (name: string): HTMLInputElement | null =>
+    document.querySelector<HTMLInputElement>(`input[aria-label="${name}"]`)
+  const type = (input: HTMLInputElement, value: string): void => {
+    fireEvent.change(input, { target: { value } })
+  }
+  const count = (col: Col): string | null | undefined =>
+    document.querySelector(`[data-column="${col}"] [data-slot="board-count"]`)?.textContent
+
+  function Create({
+    onCreate,
+    onAdd,
+    rows,
+  }: {
+    onCreate?: (at: At) => void | Promise<void>
+    onAdd?: () => void
+    rows?: boolean
+  }): ReactElement {
+    const [items, setItems] = useState(base())
+    const shared = {
+      label: 'Issues',
+      columns: COLUMNS,
+      items,
+      onAdd,
+      createPlaceholder: 'Card title',
+      onCreate: (at: At) => {
+        setItems((now) => ({
+          ...now,
+          [at.column]: [...now[at.column], { id: at.title, title: at.title }],
+        }))
+        return onCreate?.(at)
+      },
+      onMove: () => undefined,
+      card: (item: Card, move: Parameters<typeof KanbanCard<Col>>[0]['move']) => (
+        <KanbanCard id={item.id} title={item.title} move={move} />
+      ),
+    }
+    return rows === true ? (
+      <Board {...shared} rows={[{ id: 'r1', label: 'Basalt' }]} rowOf={() => 'r1'} />
+    ) : (
+      <Board {...shared} />
+    )
+  }
+
+  test('a plus opens an inline field', () => {
+    let added = 0
+    render(<Create onAdd={() => added++} />)
+    expect(field('Add to Done')).toBeNull()
+    fireEvent.click(plus('Add to Done'))
+    const input = field('Add to Done')!
+    expect(document.activeElement).toBe(input)
+    expect(input.placeholder).toBe('Card title')
+    expect(input.closest('[data-column="done"]')).not.toBeNull()
+    // With both, the plus opens the field alone.
+    expect(added).toBe(0)
+  })
+
+  test('Enter creates and keeps the field open', () => {
+    const created: At[] = []
+    render(<Create onCreate={(at) => void created.push(at)} />)
+    fireEvent.click(plus('Add to Done'))
+    const input = field('Add to Done')!
+    fireEvent.keyDown(input, { key: 'Enter' })
+    type(input, '   ')
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(created).toEqual([])
+    type(input, '  Ship it  ')
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(created).toEqual([{ column: 'done', title: 'Ship it' }])
+    expect(field('Add to Done')).toBe(input)
+    expect(input.value).toBe('')
+    expect(document.activeElement).toBe(input)
+    expect(count('done')).toBe('1')
+  })
+
+  test('an IME Enter does not create', () => {
+    const created: At[] = []
+    render(<Create onCreate={(at) => void created.push(at)} />)
+    fireEvent.click(plus('Add to To do'))
+    const input = field('Add to To do')!
+    type(input, 'にほん')
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true })
+    fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 })
+    expect(created).toEqual([])
+    expect(input.value).toBe('にほん')
+  })
+
+  test('Escape clears a typed title, then closes and hands focus to the plus', () => {
+    render(<Create />)
+    fireEvent.click(plus('Add to Doing'))
+    const input = field('Add to Doing')!
+    type(input, 'Draft')
+    fireEvent.keyDown(input, { key: 'Escape' })
+    expect(input.value).toBe('')
+    fireEvent.keyDown(input, { key: 'Escape' })
+    expect(field('Add to Doing')).toBeNull()
+    expect(document.activeElement).toBe(plus('Add to Doing'))
+  })
+
+  test('leaving an empty field closes it, a typed one stays', () => {
+    render(<Create />)
+    fireEvent.click(plus('Add to Doing'))
+    act(() => field('Add to Doing')!.blur())
+    expect(field('Add to Doing')).toBeNull()
+    fireEvent.click(plus('Add to Doing'))
+    type(field('Add to Doing')!, 'Draft')
+    act(() => field('Add to Doing')!.blur())
+    expect(field('Add to Doing')!.value).toBe('Draft')
+  })
+
+  test('a rejected create reopens the field with the title and its message', async () => {
+    render(<Create onCreate={() => Promise.reject(new Error('Offline'))} />)
+    fireEvent.click(plus('Add to Done'))
+    const input = field('Add to Done')!
+    type(input, 'Ship it')
+    fireEvent.keyDown(input, { key: 'Enter' })
+    act(() => input.blur())
+    await waitFor(() =>
+      expect(document.querySelector('[role="alert"]')?.textContent).toBe('Offline'),
+    )
+    expect(field('Add to Done')!.value).toBe('Ship it')
+  })
+
+  test('a swimlane cell swaps its plus for the field and carries its row', () => {
+    const created: At[] = []
+    render(<Create rows onCreate={(at) => void created.push(at)} />)
+    const name = 'Add to Basalt · To do'
+    fireEvent.click(plus(name))
+    expect(plus(name)).toBeNull()
+    type(field(name)!, 'Lane card')
+    fireEvent.keyDown(field(name)!, { key: 'Enter' })
+    expect(created).toEqual([{ column: 'todo', row: 'r1', title: 'Lane card' }])
+    fireEvent.keyDown(field(name)!, { key: 'Escape' })
+    expect(document.activeElement).toBe(plus(name))
+  })
+})
+
 describe('applyMove', () => {
   test('moves within and between columns and leaves the input untouched', () => {
     const start = base()

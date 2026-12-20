@@ -1,0 +1,6 @@
+{
+  "by": 620,
+  "consumer": "Argo's Tasks board adds in place: Board `onCreate` and its inline title field, which the table's board layout carries (285276 B gz measured, 575 B over the old ceiling, Issue 8609)",
+  "repo": "argo",
+  "row": "argo:tk-inline-add"
+}
