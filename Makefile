@@ -171,8 +171,13 @@ check-pack:
 
 # apps/playground and apps/expression are sibling `init --profile app` installs: sync places their gitignored root copies and must
 # leave every committed file in them as it is (a stale preset or AGENTS block fails here), then doctor passes every check.
+# `--force` because the placed copies are gitignored and the manifest's digest is the committed latest stock: a checkout that
+# last synced before a stock change reads every such copy as "edited locally" and a plain sync leaves it. A tracked file edited
+# by hand is still caught: force rewrites it and the git diff moves. A file of the app's own at a shipped path (no digest, so
+# `sync --check` says it shadows one) is never forced over: it fails first.
 define app-doctor
-@cd apps/$(1) && before="$$(git diff -- . | shasum)" && ./node_modules/.bin/basalt-ui sync > /dev/null \
+@cd apps/$(1) && { ./node_modules/.bin/basalt-ui sync --check 2>&1 | grep 'shadows a shipped' && exit 1 || true; } \
+		&& before="$$(git diff -- . | shasum)" && ./node_modules/.bin/basalt-ui sync --force > /dev/null \
 		&& { [ "$$(git diff -- . | shasum)" = "$$before" ] || { echo "basalt-ui sync changed apps/$(1):"; git diff --stat -- .; exit 1; }; } \
 		&& ./node_modules/.bin/basalt-ui doctor
 endef
