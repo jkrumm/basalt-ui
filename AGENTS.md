@@ -45,7 +45,7 @@ Before changing anything under `packages/basalt-ui/`, Read `packages/basalt-ui/A
   hex; retune the derive config/constants instead: one accent seed, a neutral preset and vibrancy,
   contrast guaranteed by derivation. Radius has no knob in 3.0; density is the `data-density` attribute
   (`basalt-tokens.md`). Full law: `docs/DESIGN-CORE.md`.
-- **Lint** `bun lint`, **format** `bun fmt`, types `bun check`, each `--no-script`. No ESLint, Biome or Prettier (`oxlint`/`oxfmt` stay for the presets and `sync`).
+- **Lint** `bun lint`, **format** `bun run fmt` (never bare `bun fmt`: it rewrites unrelated files), types `bun check`, lint and check each `--no-script`. No ESLint, Biome or Prettier (`oxlint`/`oxfmt` stay for the presets and `sync`).
 - **TypeScript**: strict mode, no `any`, type inference preferred, explicit types on public exports. Two compilers: `tsc` is 7 (tests spawn it, and it emits the package's declarations), while `typescript` is an alias of the 6.0 API for what imports it (generators, tsup, `astro check`, so the two Astro apps check on 6).
 - **Git**: conventional commits, **empty scope** (commitlint `scope-empty: always`), `master` branch
 - **Exports**: named only, **no default exports**
