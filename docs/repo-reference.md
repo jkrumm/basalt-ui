@@ -30,8 +30,8 @@ Stack, structure, consolidation doctrine and principles. Read it when a change t
 - **UI**: Base UI (`@base-ui/react`, a dependency) on Tailwind 4
 - **React**: 19 (peer)
 - **Charts**: `@tanstack/charts` ~1.5.0 + `d3-scale` ^4.0.2 and `d3-hierarchy` 3.1.2 (dependencies)
-- **Lint/format**: oxlint + oxfmt
-- **Type-check**: tsc (strict)
+- **Lint/format**: `bun lint` (oxlint configs) + `bun fmt`
+- **Type-check**: `bun check` (strict)
 - **Git**: conventional commits enforced via commitlint; lefthook pre-commit hooks
 - **Release**: semantic-release via `make release` + npm provenance
 

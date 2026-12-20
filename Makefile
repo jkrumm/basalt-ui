@@ -70,8 +70,8 @@ endif
 
 # The lead's local check (project.yaml `checks.fast`): the static gates, the builds, the unit tests the branch reaches
 # It runs no browser suite and no pack test: CI runs those, the gate job the pack test, on the pull request head.
-# Red-first: a failed run costs what ran before its first red, so the builds and the cheap gates that fail most often (the app
-# doctors, the agent-layer and contract gates) run before the unit step, the longest one. The package is built here, because
+# Red-first: a failed run costs what ran before its first red, so the builds and the cheap gates that fail most often (lint and
+# the type checks, the app doctors, the agent-layer and contract gates) run before the unit step, the longest one. The package is built here, because
 # the unit step and a step host's copy read its dist; `check-static` then carries that dist to wherever the factory places it.
 # The app builds it makes may never come back from a step host, so the old ones are removed first: a layout run would
 # otherwise serve them.
@@ -80,6 +80,7 @@ check-fast: ## Local check for a lead: static gates, builds, the unit tests the 
 	@$(MAKE) --no-print-directory check-fragment
 	@$(MAKE) --no-print-directory check-cheap
 	@$(call slot,build) $(MAKE) --no-print-directory check-build
+	@$(MAKE) --no-print-directory check-lint-types
 	@rm -rf apps/playground/dist apps/expression/dist
 	@$(call slot,static) $(MAKE) --no-print-directory check-static
 	@$(MAKE) --no-print-directory test-fast
@@ -134,11 +135,16 @@ check-pre:
 	@$(call slot,build) $(MAKE) --no-print-directory check-playground-builds
 
 # `check-fast`'s static step (project.yaml `steps.static`): the gates after the build, on the package's built dist. The
-# budgets and the app doctors fail far more often than lint and typecheck and cost less, so they come first.
+# budgets and the app doctors fail far more often than the rest and cost less, so they come first. Lint and the `bun check` type
+# checks are not here: `check-fast` has run them bare before this step (check-lint-types).
 check-static: check-pre-first check-gates check-pre-rest check-playground-builds
 
-# The static parts `check` and `check-fast` share.
-check-pre-static: check-pre-first check-pre-rest
+# The static parts of `check`. `check-fast` runs check-lint-types bare; its static slot runs the other two (check-static).
+check-pre-static: check-pre-first check-lint-types check-pre-rest
+# `bun lint` and `bun check` take seconds, so they queue for no slot.
+check-lint-types:
+	@bun run lint
+	@bun run types:bun
 check-pre-first:
 	@bun run pre:first
 check-pre-rest:

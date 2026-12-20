@@ -45,8 +45,8 @@ Before changing anything under `packages/basalt-ui/`, Read `packages/basalt-ui/A
   hex; retune the derive config/constants instead: one accent seed, a neutral preset and vibrancy,
   contrast guaranteed by derivation. Radius has no knob in 3.0; density is the `data-density` attribute
   (`basalt-tokens.md`). Full law: `docs/DESIGN-CORE.md`.
-- **Lint**: oxlint (NOT Biome). **Format**: oxfmt (NOT Prettier). No ESLint, no Biome, no Prettier.
-- **TypeScript**: strict mode, no `any`, type inference preferred, explicit types on public exports. Two compilers: `tsc` is 7 (`@typescript/native`), while `typescript` is an alias of the 6.0 API for what imports it (generators, tsup, `astro check`, so the two Astro apps check on 6). The package emits declarations with `tsc6`: 7 writes them differently
+- **Lint** `bun lint`, **format** `bun fmt`, types `bun check`, each `--no-script`. No ESLint, Biome or Prettier (`oxlint`/`oxfmt` stay for the presets and `sync`).
+- **TypeScript**: strict mode, no `any`, type inference preferred, explicit types on public exports. Two compilers: `tsc` is 7 (tests spawn it), while `typescript` is an alias of the 6.0 API for what imports it (generators, tsup, `astro check`, so the two Astro apps check on 6). The package emits declarations with `tsc6`: 7 writes them differently
 - **Git**: conventional commits, **empty scope** (commitlint `scope-empty: always`), `master` branch
 - **Exports**: named only, **no default exports**
 - **Files**: `kebab-case.ts`; components `PascalCase.tsx`
@@ -76,10 +76,10 @@ bun install                # install all workspaces
 bun run dev                # = dev:playground
 bun run dev:playground     # start the playground consumer
 bun run dev:expression     # start the expression scenarios app
-bun run lint               # oxlint: the repo's own config, then apps/playground, apps/expression and the shipped blocks on the v3 app preset (0 findings; loads basalt-ui/lint from dist, so build first)
-bun run fmt                # oxfmt (write)
-bun run fmt:check          # oxfmt (check only)
-bun run typecheck          # tsc across package + playground + expression, astro check on marketing (see the dist footgun below)
+bun run lint               # bun lint: the repo's own config, then apps/playground, apps/expression and the shipped blocks on the v3 app preset (loads dist: build first)
+bun run fmt                # bun fmt (write)
+bun run fmt:check          # bun fmt (check only)
+bun run typecheck          # bun check, astro check on the Astro apps
 bun run pre                # fmt:check, literals, budgets, lint, typecheck, then `make test`: the unit suite in a host test slot
 make check                 # build + pre + the layout suite + pack-test — the full local gate
 make check-fast            # the lead's check, red-first, run bare (it takes its own slots): cheap gates, reached unit tests; browser suites and the pack test run in CI
