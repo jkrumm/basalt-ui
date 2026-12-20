@@ -1,0 +1,5 @@
+kind: Fixed
+body: A card added with Board onCreate in a virtual column is scrolled into view; it could land below the list's window, where only the count showed it.
+time: 2026-12-20T06:25:00.000000+01:00
+custom:
+    Issues: "8649"

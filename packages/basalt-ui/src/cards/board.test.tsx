@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import type { DragData, DragEdge, DragLike } from '../core/ports'
 import { VirtualList } from '../ui/virtual-list'
@@ -927,6 +927,171 @@ describe('Board add', () => {
     expect(document.querySelectorAll('[data-board-add]')).toHaveLength(3)
     fireEvent.click(plus('Add to Plan')!)
     expect(adds).toEqual([{ column: 'plan' }])
+  })
+})
+
+describe('Board create in a virtual column', () => {
+  // happy-dom lays nothing out: the list gets 640 px of box, its cards' length and a `scrollTo`
+  // that scrolls, which is what virtual-core needs to reveal a row.
+  const list = (element: HTMLElement): boolean => element.dataset['slot'] === 'virtual-list'
+  const geometry = {
+    offsetHeight: {
+      get(this: HTMLElement) {
+        return list(this) ? 640 : 0
+      },
+    },
+    clientHeight: {
+      get(this: HTMLElement) {
+        return list(this) ? 640 : 0
+      },
+    },
+    scrollHeight: {
+      get(this: HTMLElement) {
+        return list(this) ? 100_000 : 0
+      },
+    },
+    scrollTo: {
+      writable: true,
+      value(this: HTMLElement, to: ScrollToOptions) {
+        this.scrollTop = to.top ?? 0
+        // As a browser does, after the caller returns: virtual-core flushes on the event.
+        queueMicrotask(() => act(() => void this.dispatchEvent(new Event('scroll'))))
+      },
+    },
+  }
+  const originals = Object.keys(geometry).map(
+    (p) => [p, Object.getOwnPropertyDescriptor(HTMLElement.prototype, p)] as const,
+  )
+  beforeEach(() => {
+    for (const [p, descriptor] of Object.entries(geometry)) {
+      Object.defineProperty(HTMLElement.prototype, p, { configurable: true, ...descriptor })
+    }
+  })
+  afterEach(() => {
+    for (const [p, original] of originals) {
+      if (original) Object.defineProperty(HTMLElement.prototype, p, original)
+      else Reflect.deleteProperty(HTMLElement.prototype, p)
+    }
+  })
+
+  let push: (col: Col, card: Card) => Promise<void> = async () => undefined
+  let pushBoth: (todo: Card, doing: Card) => Promise<void> = async () => undefined
+  function Virtual({ sync }: { sync?: boolean }): ReactElement {
+    const [items, setItems] = useState<Record<Col, Card[]>>({
+      todo: cards('a', 100),
+      doing: cards('b', 100),
+      done: [],
+    })
+    useEffect(() => {
+      push = (col, card) =>
+        act(async () => setItems((now) => ({ ...now, [col]: [...now[col], card] })))
+      pushBoth = (todo, doing) =>
+        act(async () =>
+          setItems((now) => ({
+            ...now,
+            todo: [...now.todo, todo],
+            doing: [...now.doing, doing],
+          })),
+        )
+    }, [])
+    return (
+      <Board
+        label="Issues"
+        columns={COLUMNS}
+        items={items}
+        virtual={{ list: VirtualList, cardHeight: 80 }}
+        onCreate={({ column, title }) => {
+          if (sync !== true) return
+          setItems((now) => ({ ...now, [column]: [...now[column], { id: title, title }] }))
+        }}
+        move="static"
+        card={(item, move) => <KanbanCard id={item.id} title={item.title} move={move} />}
+      />
+    )
+  }
+
+  const scroller = (): HTMLElement =>
+    document.querySelector<HTMLElement>('[data-column="todo"] [data-slot="virtual-list"]')!
+  const create = async (title: string, column = 'To do'): Promise<void> => {
+    const name = `[aria-label="Add to ${column}"]`
+    fireEvent.click(document.querySelector(`button${name}`)!)
+    const input = document.querySelector<HTMLInputElement>(`input${name}`)!
+    fireEvent.change(input, { target: { value: title } })
+    await act(async () => void fireEvent.keyDown(input, { key: 'Enter' }))
+  }
+  const scrollBack = (): void => {
+    act(() => {
+      scroller().scrollTop = 0
+      fireEvent.scroll(scroller())
+    })
+  }
+
+  test('the list scrolls to the card a create adds', async () => {
+    render(<Virtual sync />)
+    expect(order('todo')).not.toContain('a99')
+    await create('new one')
+    expect(order('todo')).toContain('new one')
+    // Row 100 of 90 px rows ends at 9090 px; the list shows 640 of them.
+    expect(scroller().scrollTop).toBeGreaterThanOrEqual(9090 - 640)
+  })
+
+  test('a card that arrives later is scrolled to once, and a card after it moves nothing', async () => {
+    render(<Virtual />)
+    await create('late')
+    expect(scroller().scrollTop).toBe(0)
+    await push('todo', { id: 'late', title: 'late' })
+    expect(order('todo')).toContain('late')
+    scrollBack()
+    await push('todo', { id: 'other', title: 'other' })
+    expect(scroller().scrollTop).toBe(0)
+  })
+
+  test('a create in another column keeps the first one waiting', async () => {
+    render(<Virtual />)
+    await create('first')
+    await create('second', 'Doing')
+    await push('todo', { id: 't', title: 'first' })
+    expect(order('todo')).toContain('t')
+  })
+
+  test('a card from elsewhere does not use up the reveal of the typed title', async () => {
+    render(<Virtual />)
+    await create('mine')
+    await push('todo', { id: 'live', title: 'live' })
+    scrollBack()
+    await push('todo', { id: 'm', title: 'mine' })
+    expect(order('todo')).toContain('m')
+  })
+
+  test('two columns that get their cards in one update both scroll', async () => {
+    render(<Virtual />)
+    await create('one')
+    await create('two', 'Doing')
+    await pushBoth({ id: 'o', title: 'one' }, { id: 't', title: 'two' })
+    expect(order('todo')).toContain('o')
+    expect(order('doing')).toContain('t')
+  })
+
+  test('a create claims one card under another title, no more', async () => {
+    render(<Virtual />)
+    await create('mine')
+    await push('todo', { id: 'live', title: 'live' })
+    scrollBack()
+    await push('todo', { id: 'other', title: 'other' })
+    expect(scroller().scrollTop).toBe(0)
+  })
+
+  test('a card with a parsed title is scrolled to', async () => {
+    render(<Virtual />)
+    await create('parsed #urgent')
+    await push('todo', { id: 'p', title: 'parsed' })
+    expect(order('todo')).toContain('p')
+  })
+
+  test('a list the reader never added to does not follow new cards', async () => {
+    render(<Virtual />)
+    await push('todo', { id: 'live', title: 'live' })
+    expect(scroller().scrollTop).toBe(0)
   })
 })
 

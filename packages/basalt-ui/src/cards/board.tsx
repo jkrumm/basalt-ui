@@ -182,7 +182,49 @@ const BODY = '[scrollbar-gutter:stable_both-edges]'
 type Failed = { title: string; message: string }
 
 /** What a column passes `VirtualList` beyond the port; a stub ignores it. */
-type ListHost = ComponentType<Parameters<VirtualLike>[0] & { className?: string }>
+type ListHost = ComponentType<
+  Parameters<VirtualLike>[0] & { className?: string; revealIndex?: number }
+>
+
+/** The creates a virtual column may still have to scroll to. */
+type Created<C extends string> = {
+  /** The ids already accounted for, so a card moved into a column is not taken for a new one. */
+  known: ReadonlySet<string>
+  /** One per create whose title no card has carried yet; `guess` while it may still claim another. */
+  pending: readonly { column: C; title: string; guess: boolean }[]
+  /** The cards to scroll to, in the `items` that brought them: a later `items` scrolls nothing. */
+  shown?: { ids: ReadonlySet<string>; items: object }
+}
+
+/**
+ * The creates left once `items` brought new cards, and the ids the creates claim among them. A
+ * card with the typed title is that create's; any other claims one guess (an app may parse the title),
+ * which keeps the create waiting for its title, so a card from a feed does not use it up.
+ */
+function claim<C extends string>(
+  created: Created<C>,
+  items: Readonly<Record<C, readonly { id: string; title: string }[]>>,
+): { pending: Created<C>['pending']; ids: ReadonlySet<string> } {
+  let { pending } = created
+  const ids = new Set<string>()
+  for (const column of new Set(pending.map((one) => one.column))) {
+    for (const card of items[column]) {
+      if (created.known.has(card.id)) continue
+      const own = pending.find((one) => one.column === column && one.title === card.title)
+      const hit = own ?? pending.find((one) => one.column === column && one.guess)
+      if (hit === undefined) continue
+      pending =
+        own === undefined
+          ? pending.map((one) => (one === hit ? { ...one, guess: false } : one))
+          : pending.filter((one) => one !== own)
+      ids.add(card.id)
+    }
+  }
+  return { pending, ids }
+}
+
+const idsOf = (items: Readonly<Record<string, readonly { id: string }[]>>): string[] =>
+  Object.values(items).flatMap((list) => list.map((card) => card.id))
 
 /** The last move: its card stays mounted in a virtual column, and takes focus once it remounts. */
 type Moved<C extends string> = {
@@ -245,7 +287,8 @@ export function applyMove<C extends string, T extends { id: string }>(
  * with the `column` (and `row`); a cell's plus shows on hover and focus inside the cell, always under a coarse pointer;
  * `addLabel` names it, a disabled column has none. With `onCreate` that plus opens a one-line title
  * field at the end of the cell instead: Enter adds and keeps the field open, Escape or leaving it empty
- * closes it (`createPlaceholder` sets its placeholder).
+ * closes it (`createPlaceholder` sets its placeholder). A `virtual` column scrolls its list to the new
+ * card once `items` carries it.
  *
  * @useWhen work items sit in states read as columns: a pipeline or an issue flow, moved by the user or (move="static") by the system
  * @neverWhen the items are rows to compare (use DataTable) or the states are few and read as one list (a grouped list)
@@ -291,6 +334,18 @@ export function Board<C extends string, T extends { id: string; title: string }>
   const [own, setOwn] = useState<C | undefined>(undefined)
   // The open inline fields by cell, each with its failed saves.
   const [fields, setFields] = useState<Readonly<Record<string, readonly Failed[]>>>({})
+  const [created, setCreated] = useState<Created<C> | null>(null)
+  if (created !== null) {
+    const { pending, ids } = claim(created, items)
+    // Every id is known from here, so the render this causes claims nothing.
+    if (ids.size > 0) {
+      setCreated({
+        known: new Set([...created.known, ...idsOf(items)]),
+        pending,
+        shown: { ids, items },
+      })
+    }
+  }
   const shown = active ?? own ?? columns[0]?.id
   const pick = (column: string): void => {
     setOwn(column as C)
@@ -518,6 +573,10 @@ export function Board<C extends string, T extends { id: string; title: string }>
     }
     const List = virtual.list as unknown as ListHost
     const keep = keepOf(col.id)
+    // A list reveals one row: of two cards claimed here, the lower one.
+    const shownIds = created?.shown?.items === items ? created.shown.ids : undefined
+    const reveal =
+      shownIds === undefined ? -1 : cards.findLastIndex((card) => shownIds.has(card.id))
     const rowHeight = {
       '--board-row': `${virtual.cardHeight + GAP}px`,
     } as CSSProperties
@@ -528,6 +587,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
         estimateSize={() => virtual.cardHeight + GAP}
         getItemKey={(i) => cards[i]!.id}
         {...(keep === undefined ? {} : { keepIndex: keep })}
+        {...(reveal < 0 ? {} : { revealIndex: reveal })}
       >
         {([visible]) => (
           <div className="h-(--board-row) pb-2.5 *:h-full" style={rowHeight}>
@@ -583,11 +643,25 @@ export function Board<C extends string, T extends { id: string; title: string }>
     const others = (now: typeof fields): Failed[] =>
       (now[cell] ?? []).filter((failed) => failed.title !== title)
     setFields((now) => ({ ...now, [cell]: others(now) }))
+    // A virtual column may take the new card outside its window.
+    if (virtual !== undefined) {
+      setCreated((now) => ({
+        known: new Set([...(now?.known ?? []), ...idsOf(items)]),
+        pending: [...(now?.pending ?? []), { column: at.column, title, guess: true }],
+      }))
+    }
     // The executor turns a synchronous throw into the same rejection.
     new Promise<void>((resolve) => resolve(onCreate?.({ ...at, title }))).catch(
       (cause: unknown) => {
         const message = cause instanceof Error ? cause.message : String(cause)
         setFields((now) => ({ ...now, [cell]: [...others(now), { title, message }] }))
+        setCreated((now) => {
+          if (now === null) return now
+          const failed = now.pending.findIndex(
+            (one) => one.column === at.column && one.title === title,
+          )
+          return { ...now, pending: now.pending.filter((_, i) => i !== failed) }
+        })
       },
     )
   }

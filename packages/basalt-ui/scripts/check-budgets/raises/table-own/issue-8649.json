@@ -1,0 +1,6 @@
+{
+  "by": 450,
+  "consumer": "Argo's Tasks board scrolls its virtual column to the card an inline add puts below the window: Board's reveal, which the table's board layout carries (285782 B gz measured, 381 B over the old ceiling, Issue 8649)",
+  "repo": "argo",
+  "row": "argo:tk-inline-add"
+}
