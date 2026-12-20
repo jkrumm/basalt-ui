@@ -349,15 +349,19 @@ describe("the workflow's verdict on the newest master head", () => {
   const script = step.slice(step.indexOf('run: |\n') + 'run: |\n'.length).replace(/^ {10}/gm, '')
 
   // `gh` answers the tip and echoes the status it would write.
-  const writes = (askedSha: string) => {
+  const writes = (
+    askedSha: string,
+    event = 'workflow_dispatch',
+    runSha = askedSha || 'older-tip',
+  ) => {
     const gh = 'gh() { case "$2" in */commits/master) echo tip ;; *) echo "$2" ;; esac; }'
     const run = Bun.spawnSync(['bash', '-ec', `${gh}\n${script}`], {
       env: {
         PATH: process.env['PATH'] ?? '',
-        GITHUB_EVENT_NAME: 'workflow_dispatch',
+        GITHUB_EVENT_NAME: event,
         GITHUB_REPOSITORY: 'o/r',
         GITHUB_REF_NAME: 'master',
-        RUN_SHA: askedSha || 'older-tip',
+        RUN_SHA: runSha,
         ASKED_SHA: askedSha,
         STATE: 'success',
         CONTEXT: 'nightly-matrix',
@@ -374,6 +378,11 @@ describe("the workflow's verdict on the newest master head", () => {
   it('is written by a dispatch that names a commit only while that is the tip', () => {
     expect(writes('tip')).toBe('repos/o/r/statuses/tip')
     expect(writes('older')).toBe('')
+  })
+
+  it('is written by a push only while its commit is still the tip', () => {
+    expect(writes('', 'push', 'tip')).toBe('repos/o/r/statuses/tip')
+    expect(writes('', 'push', 'older')).toBe('')
   })
 })
 
