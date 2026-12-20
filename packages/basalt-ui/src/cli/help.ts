@@ -208,7 +208,7 @@ export const USAGE =
   '  output saved to a file. Writes <out>/detect.json and a findings table, content, then layout, then style:\n' +
   '  off-scale inset/gap/radius, nested radius step under 3 px (a control, a segmented track and a surface on an open sheet or dialog are not stepped), over 3 text or 2 figure sizes, an empty region of\n' +
   '  40 % or more (a site round has neither size cap nor empty region, and no radius step inside a padding of at least the radius), overlap, a touch target under the hit floor, document overflow, a state crop identical\n' +
-  '  to rest, error shots, a missing scale or no anchors, a picture over text, text or a picture running out of its tile (a\n  surface that does not clip, with nothing placed absolutely between). Contrast is not read: axe owns it.\n' +
+  '  to rest, error shots, a missing scale or no anchors, a picture over text, text or a picture running out of its tile (a\n  surface that does not clip, with nothing placed absolutely between), and an anchor that moves more than 2 px (left, top or width) between the two routes of a\n  metrics.json pairs entry (craft-6/box-moved, P2). Contrast is not read: axe owns it.\n' +
   '  --facts <dir|file.tsx> reads the .tsx files under <dir> (not *.test.tsx), or that one route file, and lists the words, phrases and constants\n' +
   '  the page says in several places (communication-5, P2). Without --out it is the whole run: no shot round,\n' +
   '  no score, no detect.json; with --out the facts join that round. --lint needs --out.\n' +
@@ -217,7 +217,7 @@ export const USAGE =
   '  or unreadable metrics.json, lint file or last.json, or detect.json or the page plan cannot be written).\n' +
   '    P0  fails: broken or unreadable: an error shot; no anchors\n' +
   '    P1  fails: a rubric item fails (off-scale value, font sizes, empty region, nested radius, overlap, picture over text, leaves tile, hit floor, document overflow, an ignored state, lint error)\n' +
-  '    P2  noted, not failing: degraded: a lint warning\n' +
+  '    P2  noted, not failing: degraded: a lint warning, a box that moved between paired states (box-moved)\n' +
   '    P3  noted, not failing: polish: an off-scale value within 1 px of a step\n' +
   '  score = 100 - (25 per P0 + 10 per P1 + 3 per P2 + 1 per P3). A score can go below 0. No anchor\n' +
   '  measured: "nothing measured", no score.\n' +

@@ -1000,3 +1000,78 @@ describe('detectFindings on the live window of --film', () => {
     expect(findingsOf()).toEqual([])
   })
 })
+
+describe('detectFindings on paired states (craft-6/box-moved)', () => {
+  const [REST, OPEN] = ['/overview', '/overview?panel=open']
+  const pair = { name: 'panel-open', route: OPEN, from: REST }
+  const at = (left: number, top: number, width = 300): Partial<AnchorMetrics> => ({
+    at: { left, top },
+    box: { width, height: 120 },
+  })
+  const round = (
+    rest: Partial<AnchorMetrics>,
+    open: Partial<AnchorMetrics>,
+    extra = {},
+  ): ShotMetrics =>
+    metrics({
+      routes: [REST, OPEN],
+      pairs: [pair],
+      anchors: [anchor({ route: REST, ...rest }), anchor({ route: OPEN, ...open })],
+      ...extra,
+    })
+
+  test('a box 6 px lower in the paired state is one P2 finding that names the pair and the distance', () => {
+    const f = detectFindings(round(at(24, 100), at(24, 106)))
+    expect(f).toHaveLength(1)
+    expect(f[0]).toMatchObject({
+      rule: 'craft-6/box-moved',
+      severity: 'P2',
+      layer: 'layout',
+      anchor: 'card',
+      route: OPEN,
+    })
+    expect(f[0]?.defect).toContain("'card' moves 6 px (top)")
+    expect(f[0]?.defect).toContain(REST)
+    expect(f[0]?.defect).toContain('panel-open')
+    expect(f[0]?.where).toEqual([`light/${DESKTOP}`])
+  })
+
+  test('a width change names the width and several axes join in one finding', () => {
+    const f = detectFindings(round(at(24, 100, 300), at(30, 100, 260)))
+    expect(f).toHaveLength(1)
+    expect(f[0]?.defect).toContain('6 px (left), 40 px (width)')
+  })
+
+  test('a move of 1 px or exactly 2 px reads clean', () => {
+    expect(detectFindings(round(at(24, 100), at(24, 101)))).toEqual([])
+    expect(detectFindings(round(at(24, 100), at(26, 100)))).toEqual([])
+  })
+
+  test('a taller box is not a move: height is not compared', () => {
+    const grown = { ...at(24, 100), box: { width: 300, height: 400 } }
+    expect(detectFindings(round(at(24, 100), grown))).toEqual([])
+  })
+
+  test('the same move in both schemes is one finding listing both', () => {
+    const m = round(at(24, 100), at(24, 110))
+    const dark = (a: AnchorMetrics): AnchorMetrics => ({ ...a, scheme: 'dark' })
+    const f = detectFindings({ ...m, anchors: [...m.anchors, ...m.anchors.map(dark)] })
+    expect(f).toHaveLength(1)
+    expect(f[0]?.where).toEqual([`light/${DESKTOP}`, `dark/${DESKTOP}`])
+  })
+
+  test('an anchor measured on one route only, or on another viewport, is not compared', () => {
+    const m = round(at(24, 100), { ...at(24, 200), name: 'other' })
+    expect(detectFindings(m)).toEqual([])
+    const phone = round(at(24, 100), { ...at(24, 200), viewport: PHONE })
+    expect(detectFindings(phone)).toEqual([])
+  })
+
+  test('metrics with no pairs, with no from reading, or written before `at` read clean', () => {
+    const moved = round(at(24, 100), at(24, 200))
+    const { pairs: _pairs, ...unpaired } = moved
+    expect(detectFindings(unpaired)).toEqual([])
+    expect(detectFindings({ ...moved, pairs: [{ ...pair, from: '/missing' }] })).toEqual([])
+    expect(detectFindings(round({}, {}))).toEqual([])
+  })
+})

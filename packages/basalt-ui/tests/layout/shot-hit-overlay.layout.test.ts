@@ -189,3 +189,25 @@ layout('a closed details whose content the page shows is read', () => {
     expect(m.overlaps?.[0]).toContain('span.over')
   })
 })
+
+const MOVED =
+  '<!doctype html><meta charset="utf-8"><style>\n  body { margin: 0; }\n  #root { position: relative; margin: 30px 0 0 40px; width: 200px; height: 20px; }\n  .tall { height: 3000px; }\n  .open #root { margin-top: 36px; width: 260px; }\n</style>\n<div class="tall"><div id="root"></div></div>'
+
+layout('the page place of an anchor', () => {
+  test('reads left and top plus the scroll, and follows a class that shifts the box', async () => {
+    const page = await openDocument(MOVED, DESKTOP)
+    const read = async (): Promise<ReturnType<typeof finishMeasurement>> => {
+      const handle = await page.raw.$('#root')
+      return finishMeasurement(await page.raw.evaluate(measureAnchor, handle as never))
+    }
+    const rest = await read()
+    expect(rest.at).toEqual({ left: 40, top: 30 })
+    expect(rest.box.width).toBe(200)
+    await page.raw.evaluate(() => document.documentElement.classList.add('open'))
+    const open = await read()
+    expect(open.at).toEqual({ left: 40, top: 36 })
+    expect(open.box.width).toBe(260)
+    await page.raw.evaluate(() => window.scrollTo(0, 10))
+    expect((await read()).at).toEqual({ left: 40, top: 36 })
+  })
+})

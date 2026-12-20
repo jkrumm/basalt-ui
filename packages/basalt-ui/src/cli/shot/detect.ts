@@ -17,6 +17,7 @@
  * | craft-6/picture-over-text, -leaves-tile | layout | P1                             |
  * | craft-6/cut-figure              | layout  | P1                                          |
  * | craft-6/hidden-column           | layout  | P1                                          |
+ * | craft-6/box-moved               | layout  | P2 (an anchor 2 px or more off between two paired states) |
  * | craft-7/empty-at-rest           | content | P2                                          |
  * | motion-1/still-picture          | content | P2                                          |
  * | motion-2/jump                   | layout  | P1 (a layout shift of 0.01 or more with no input) |
@@ -94,6 +95,8 @@ const FIGURE_SIZE_LIMIT = 2
 const EMPTY_LIMIT = 0.4
 const NESTED_MIN_STEP_PX = 3
 const POLISH_PX = 1
+/** A box that sits more than this far from where it sat in the paired state has moved: the overlap test's threshold. */
+const MOVE_PX = 2
 const USAGE_LINE =
   'usage: basalt-ui shot detect [--out <dir>] [--lint <oxlint-json-file>] [--facts <dir|file.tsx>] [--verdict <file>]\n' +
   "  --verdict <page plan> appends the round's one-line verdict to the page plan; run it again after the reviewer wrote last.json"
@@ -323,6 +326,46 @@ function lintFindings(report: LintReport): Draft[] {
   })
 }
 
+/**
+ * Each anchor measured on both routes of a state pair (`m.pairs`) whose left, top or width differs by more than MOVE_PX.
+ * Height is not compared: a state that adds rows grows its card on purpose. No `pairs` or no `at`: nothing to read.
+ */
+function moveFindings(m: ShotMetrics): Draft[] {
+  const sat = new Map<string, AnchorMetrics>()
+  for (const a of m.anchors) {
+    const key = [a.route, a.name, a.scheme, a.viewport].join('|')
+    if (a.at && !sat.has(key)) sat.set(key, a)
+  }
+  return (m.pairs ?? []).flatMap((pair) =>
+    [...sat.values()].flatMap((to) => {
+      const from = sat.get([pair.from, to.name, to.scheme, to.viewport].join('|'))
+      if (to.route !== pair.route || !from?.at || !to.at) return []
+      const moved = [
+        ['left', to.at.left - from.at.left],
+        ['top', to.at.top - from.at.top],
+        ['width', to.box.width - from.box.width],
+      ].flatMap(([axis, by]) =>
+        Math.abs(by as number) > MOVE_PX
+          ? [`${Math.round(Math.abs(by as number) * 100) / 100} px (${axis as string})`]
+          : [],
+      )
+      if (moved.length === 0) return []
+      return [
+        {
+          rule: 'craft-6/box-moved',
+          severity: 'P2',
+          layer: 'layout',
+          anchor: to.name,
+          route: pair.route,
+          where: where(to),
+          cite: `metrics.json anchors[${pair.route} ${to.name} ${where(to)}].at`,
+          defect: `'${to.name}' moves ${moved.join(', ')} from ${pair.from} to the state '${pair.name}' (${pair.route}).`,
+        } satisfies Draft,
+      ]
+    }),
+  )
+}
+
 /** Every deterministic finding of one round, grouped across scheme × viewport, content → layout → style. */
 export function detectFindings(m: ShotMetrics, lint?: LintReport): Finding[] {
   const drafts: Draft[] = []
@@ -446,6 +489,7 @@ export function detectFindings(m: ShotMetrics, lint?: LintReport): Finding[] {
         m.rubric === 'content',
       ),
     )
+  drafts.push(...moveFindings(m))
   if (lint) drafts.push(...lintFindings(lint))
 
   const grouped = new Map<string, Finding>()
