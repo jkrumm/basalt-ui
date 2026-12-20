@@ -390,12 +390,11 @@ type Entry = { name: string; spec: AnyFieldSpec; codec: Codec<unknown>; params: 
 /**
  * Defines one store of typed fields: `scope: 'global'` on the root route, `'page'` on a page or a
  * layout route. Fields come from `field`: `enum(values, fallback, { aliases })`, `multi(values,
- * fallback)` (empty is "all" unless the fallback is the full list), `openMulti(fallback)` (any-of over
- * strings from data such as project ids; the control's `spec` names the options), `string(fallback, { max })`,
- * `number({ fallback, min, max, int, step })`, `boolean(fallback)`, `range({ presets, fallback,
- * custom, params, window })` with `toWindow(value)`, `composite(codec)`; options labels via
- * `.labels()`. Lanes are declared once: `{ history: 'push' }` on a URL field, `{ url: false,
- * persist }` for a device (`basalt:<id>`) or memory field; only those may take a thunk fallback.
+ * fallback)` (empty is "all" unless the fallback is the full list), `openMulti()` (any strings, from
+ * data), `string(fallback, { max })`, `number({ fallback, min, max, int, step })`, `boolean(fallback)`,
+ * `range({ presets, fallback, custom, params, window })` with `toWindow(value)`, `composite(codec)`;
+ * options labels via `.labels()`. Lanes are declared once: `{ history: 'push' }` on a URL field,
+ * `{ url: false, persist }` for a device (`basalt:<id>`) or memory field, the only ones with a thunk.
  * Mount `validateSearch` (or `extend(schema)` for foreign params; never a hand wrapper, which loses
  * the brand) with `search: { middlewares }`. A handle's `useValue()` gives `[value, set]`, `clear()`
  * unsets (explicit `undefined`; a push field unsets as a push, `clear({ replace: true })` or a `batchWrites` reset replaces), `link(v)` spreads into a typed `Link`; `resets` unsets sibling
