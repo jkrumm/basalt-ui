@@ -220,9 +220,9 @@ type KanbanCardBase<C extends string> = {
   reason?: { icon?: IconComponent; text: string }
   status?: Verdict
   /**
-   * The card's one primary action (Complete, Start): an icon button at the card's end, drawn over the
-   * end of the title's first line on hover and focus (in the row, beside the title, under a coarse pointer, where it
-   * is always drawn), named by a tooltip of its `label`. It is
+   * The card's one primary action (Complete, Start): an icon button at the card's end, drawn in the
+   * slot after the title on hover and focus (always under a coarse pointer), which the title leaves free so the
+   * button never covers it, named by a tooltip of its `label`. It is
    * one click where `menu` is two, and the menu leaves an entry with its `id` out. A link action
    * (`href`) draws an anchor. Without an `icon` it draws a check.
    */
