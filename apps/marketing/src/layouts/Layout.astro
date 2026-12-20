@@ -27,6 +27,14 @@ const links = current(NAV, Astro.url.pathname)
 const home = Astro.url.pathname === '/'
 // The search has a module script: only the sections its index covers carry it.
 const searchable = search ?? /^\/(docs|guides|articles)\//.test(Astro.url.pathname)
+// Dev only: copies Astro's source attributes to plain ones before its toolbar removes them.
+const sourceMirror = import.meta.env.DEV ? `
+for (const e of document.querySelectorAll('[data-astro-source-file]')) {
+  const f = e.getAttribute('data-astro-source-file'), i = f.indexOf('/apps/')
+  e.setAttribute('data-src-file', i < 0 ? f : f.slice(i + 1))
+  e.setAttribute('data-src-loc', e.getAttribute('data-astro-source-loc'))
+}
+` : ''
 ---
 
 <!doctype html>
@@ -67,5 +75,7 @@ const searchable = search ?? /^\/(docs|guides|articles)\//.test(Astro.url.pathna
       <span>© 2026 {OPERATOR.name}</span>
       <span>Apache-2.0 licence</span>
     </SiteFooter>
+    {import.meta.env.DEV && <script is:inline set:html={sourceMirror} />}
+    {import.meta.env.DEV && <script is:inline src="/marks/toolbar.js" data-repo="basalt-ui"></script>}
   </body>
 </html>

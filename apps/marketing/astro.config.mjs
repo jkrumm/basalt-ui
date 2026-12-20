@@ -93,6 +93,10 @@ export default defineConfig({
     // Both doors: the local *.test vhost and the mini's clean tailnet door.
     // Caddy passes the original Host through, so an unlisted name is a 403,
     // not a fallback — see dotfiles/scripts/caddy-tailnet.sh.
-    server: { allowedHosts: ["basalt.test", "basalt.mini.jkrumm.com"] },
+    server: {
+      allowedHosts: ["basalt.test", "basalt.mini.jkrumm.com"],
+      // Dev only: the factory's marks listener. The path is unchanged.
+      proxy: { "/marks": "http://127.0.0.1:7796" },
+    },
   },
 });
