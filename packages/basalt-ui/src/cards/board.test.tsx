@@ -431,7 +431,11 @@ describe('Board rows', () => {
     folded?: readonly string[] | undefined
     defaultFolded?: readonly string[] | undefined
     onFoldedChange?: ((folded: readonly string[]) => void) | undefined
-    onRowMove?: ((move: { id: string; fromRow: string; toRow: string }) => void) | undefined
+    onRowMove?:
+      | ((move: { id: string; fromRow: string; toRow: string; column?: Col }) => void)
+      | undefined
+    columns?: typeof COLUMNS
+    sorted?: boolean
   }
 
   function Rows({ drag, ...rowProps }: { drag?: DragLike } & RowProps): ReactElement {
@@ -496,6 +500,67 @@ describe('Board rows', () => {
     d.dropData(early.data)
     expect(moves).toEqual([])
     expect(d.targets.has(cell('r2', 'doing')!)).toBe(true)
+  })
+
+  test("a drop in another row's cell moves row and column at once", async () => {
+    const d = fakeDrag()
+    const rowMoves: object[] = []
+    function Moving(): ReactElement {
+      const [items, setItems] = useState(initial())
+      return (
+        <Board
+          label="Issues"
+          columns={COLUMNS}
+          items={items}
+          rows={ROWS}
+          rowOf={(c) => c.lane}
+          drag={d.engine}
+          onMove={(m) => moves.push(m)}
+          onRowMove={(m) => {
+            rowMoves.push(m)
+            const card = items.todo.find((c) => c.id === m.id)!
+            setItems({
+              ...items,
+              todo: items.todo.filter((c) => c !== card),
+              done: [...items.done, { ...card, lane: m.toRow }],
+            })
+          }}
+          card={(item, move) => <KanbanCard id={item.id} title={item.title} move={move} />}
+        />
+      )
+    }
+    render(<Moving />)
+    d.start('a0')
+    // The cell takes the drop, its cards do not: no slot is named in another row.
+    expect(d.targets.has(d.itemOf('b0'))).toBe(false)
+    const other = d.targets.get(cell('r2', 'done')!)!
+    act(() => other.onHover?.('after'))
+    expect(cell('r2', 'done')!.hasAttribute('data-over')).toBe(true)
+    d.dropData(other.data)
+    expect(rowMoves).toEqual([{ id: 'a0', fromRow: 'r1', toRow: 'r2', column: 'done' }])
+    expect(moves).toEqual([])
+    expect(document.querySelector('output')?.textContent).toBe('a card 0 moved to Argo · Done')
+    await waitFor(() =>
+      expect(document.activeElement?.closest('[data-card-id]')?.getAttribute('data-card-id')).toBe(
+        'a0',
+      ),
+    )
+    expect(cell('r2', 'done')!.contains(document.activeElement)).toBe(true)
+  })
+
+  test("another row's disabled column takes no drop, a sorted board's own column does", () => {
+    const d = fakeDrag()
+    const rowMoves: object[] = []
+    const columns = COLUMNS.map((c) => (c.id === 'done' ? { ...c, disabled: true } : c))
+    render(<Rows drag={d.engine} columns={columns} sorted onRowMove={(m) => rowMoves.push(m)} />)
+    d.start('a0')
+    expect(d.targets.has(cell('r2', 'done')!)).toBe(false)
+    expect(d.targets.has(cell('r1', 'todo')!)).toBe(false)
+    d.dropData({ ...d.targets.get(cell('r2', 'todo')!)!.data, column: 'done' })
+    expect(rowMoves).toEqual([])
+    d.dropData(d.targets.get(cell('r2', 'todo')!)!.data)
+    expect(rowMoves).toEqual([{ id: 'a0', fromRow: 'r1', toRow: 'r2', column: 'todo' }])
+    expect(moves).toEqual([])
   })
 
   test('a folded row hides its cells and takes no drop', () => {

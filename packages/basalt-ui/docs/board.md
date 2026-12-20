@@ -22,8 +22,9 @@ do not fit they scroll sideways in one region whose clipped edge fades. Below th
 With `rows` and `rowOf` it draws swimlanes: the column headers once, then per row a header that
 folds it and a cell per column; `folded` or `defaultFolded` with `onFoldedChange` fold rows from outside.
 A card's menu, its drag and `index` stay inside its own row and cell, unless `onRowMove` is passed:
-a drop on another row's header (folded or open) and Move to <row> in the menu then change its row and
-keep its column. `virtual` is not combined with `rows`. With `layout="matrix"` and `axes` the four columns
+a drop in another row's cell then changes its row and column at once (no `onMove`, no slot line),
+and a drop on another row's header (folded or open) or Move to <row> in the menu changes its row and
+keeps its column. `virtual` is not combined with `rows`. With `layout="matrix"` and `axes` the four columns
 are a two by two grid: each cell scrolls inside its own height, the axis labels sit above and
 left of the grid, and nothing scrolls sideways. `sorted` says the app orders every cell: a card's
 menu lists no Move up or Move down (it still lists a row move given `onRowMove`), a drop inside its own column does nothing and no slot line is drawn.
@@ -58,7 +59,7 @@ Board<C extends string, T extends { id: string; title: string; }>(props: BoardPr
   folded?: readonly string[]  // The ids of the folded rows, controlled: pass it with `onFoldedChange` to hold the choice in a URL field or a store
   defaultFolded?: readonly string[]  // The rows folded at first (an app folds its empty rows) when `folded` is not passed; a row header then folds and opens it
   onFoldedChange?: ((folded: readonly string[]) => void)  // Called with every folded row's id, in the order of `rows`, after a row header folds or opens one
-  onRowMove?: ((move: { id: string; fromRow: string; toRow: string; }) => void)  // A card moves to another row, keeping its column: by a drop on a row header (folded or open) and by Move to <row> in its menu, the non-drag path
+  onRowMove?: ((move: { id: string; fromRow: string; toRow: string; column?: C; }) => void)  // A card moves to another row: by a drop in that row's cell, which passes the cell's `column` too (maybe its own) and calls no `onMove`, or by a drop on a row header (folded or open) and by Move to <row> in its menu (the non-drag path), which pass no `column`: the card keeps it
   move?: "static"  // A read-only board: no drag, no move in a card's menu, no `onMove`
   card: (item: T, move: { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; sorted?: boolean; moveInMenu?: "list" | "app"; row?: { id: string; rows: readonly { id: string; label: string; }[]; onMove: (to: string) => void; }; onMove: (m: Move<C>) => void; dragging?: boolean; }) => ReactElement | (item: T, move: "static") => ReactElement  // One card: a `KanbanCard` given `move` as it is, so its menu is the keyboard path
   onMove?: (move: Move<C>) => void  // Every finished move, by drop or by menu: `index` is the card's final index in `to`, the end of `to` when `sorted`

@@ -68,10 +68,10 @@ type BoardBase<C extends string, T extends { id: string; title: string }> = {
    * of one card. The dragged card and the one just moved stay mounted. Not combined with `rows`.
    */
   virtual?: { list: VirtualLike; cardHeight: number } | undefined
-} & BoardLayout<T>
+} & BoardLayout<C, T>
 
 /** The arrangement: columns side by side (with or without rows), or four cells under two axes. */
-type BoardLayout<T> =
+type BoardLayout<C, T> =
   | ({
       /**
        * `'matrix'` draws exactly four columns as a two by two grid, row by row: the first two on
@@ -79,7 +79,7 @@ type BoardLayout<T> =
        */
       layout?: 'columns' | undefined
       axes?: never
-    } & BoardRows<T>)
+    } & BoardRows<C, T>)
   | {
       layout: 'matrix'
       /** A matrix takes exactly four, as a tuple (`as const`). */
@@ -95,7 +95,7 @@ type BoardLayout<T> =
     }
 
 /** Swimlanes: `rows` and `rowOf` together, or neither. */
-type BoardRows<T> =
+type BoardRows<C, T> =
   | {
       rows?: undefined
       rowOf?: undefined
@@ -123,11 +123,15 @@ type BoardRows<T> =
       /** Called with every folded row's id, in the order of `rows`, after a row header folds or opens one. */
       onFoldedChange?: ((folded: readonly string[]) => void) | undefined
       /**
-       * A card moves to another row, keeping its column: by a drop on a row header (folded or open) and
-       * by Move to <row> in its menu, the non-drag path. Without it a card stays in its row, no header
-       * takes a drop and the menu lists no row. The app moves the card (it sets what `rowOf` reads).
+       * A card moves to another row: by a drop in that row's cell, which passes the cell's `column`
+       * too (maybe its own) and calls no `onMove`, or by a drop on a row header (folded or open) and by
+       * Move to <row> in its menu (the non-drag path), which pass no `column`: the card keeps it.
+       * Without it a card stays in its row, no other row takes a drop and the menu lists no row. The
+       * app moves the card (it sets what `rowOf` reads, and its column where one is passed).
        */
-      onRowMove?: ((move: { id: string; fromRow: string; toRow: string }) => void) | undefined
+      onRowMove?:
+        | ((move: { id: string; fromRow: string; toRow: string; column?: C }) => void)
+        | undefined
     }
 
 export type BoardProps<C extends string, T extends { id: string; title: string }> = BoardBase<
@@ -284,8 +288,9 @@ export function applyMove<C extends string, T extends { id: string }>(
  * With `rows` and `rowOf` it draws swimlanes: the column headers once, then per row a header that
  * folds it and a cell per column; `folded` or `defaultFolded` with `onFoldedChange` fold rows from outside.
  * A card's menu, its drag and `index` stay inside its own row and cell, unless `onRowMove` is passed:
- * a drop on another row's header (folded or open) and Move to <row> in the menu then change its row and
- * keep its column. `virtual` is not combined with `rows`. With `layout="matrix"` and `axes` the four columns
+ * a drop in another row's cell then changes its row and column at once (no `onMove`, no slot line),
+ * and a drop on another row's header (folded or open) or Move to <row> in the menu changes its row and
+ * keeps its column. `virtual` is not combined with `rows`. With `layout="matrix"` and `axes` the four columns
  * are a two by two grid: each cell scrolls inside its own height, the axis labels sit above and
  * left of the grid, and nothing scrolls sideways. `sorted` says the app orders every cell: a card's
  * menu lists no Move up or Move down (it still lists a row move given `onRowMove`), a drop inside its own column does nothing and no slot line is drawn.
@@ -403,8 +408,8 @@ export function Board<C extends string, T extends { id: string; title: string }>
     setMoved({ id: move.id, to: move.to, index: move.index })
   }
 
-  // A card changes row and keeps its column; the app moves it.
-  const sendRow = (id: string, fromRow: string, toRow: string): void => {
+  // A card changes row, and takes the column of the cell it was dropped in; the app moves it.
+  const sendRow = (id: string, fromRow: string, toRow: string, column?: C): void => {
     if (props.move === 'static' || onRowMove === undefined || fromRow === toRow) return
     const home = (Object.entries(items) as [C, readonly T[]][]).find(([, list]) =>
       list.some((item) => item.id === id),
@@ -413,10 +418,13 @@ export function Board<C extends string, T extends { id: string; title: string }>
     const target = rows?.find((r) => r.id === toRow)
     if (home === undefined || card === undefined || target === undefined) return
     if (rowOf?.(card) !== fromRow) return
-    onRowMove({ id, fromRow, toRow })
-    setSaid(t('kanban.movedTo', card.title, target.label))
+    const cell = column === undefined ? undefined : columns.find((col) => col.id === column)
+    if (column !== undefined && (cell === undefined || cell.disabled === true)) return
+    onRowMove({ id, fromRow, toRow, ...(column === undefined ? {} : { column }) })
+    const place = cell === undefined ? target.label : `${target.label} · ${cell.label}`
+    setSaid(t('kanban.movedTo', card.title, place))
     // The app places the card in its new row, so its menu takes focus back wherever it lands.
-    setMoved({ id, to: home[0], index: 0, row: toRow })
+    setMoved({ id, to: column ?? home[0], index: 0, row: toRow })
   }
 
   // A read-only board hands every card the word itself, so it draws no move.
@@ -439,7 +447,13 @@ export function Board<C extends string, T extends { id: string; title: string }>
         if (row !== undefined) sendRow(id, row, toRow)
         return
       }
-      if (to === undefined || target?.['row'] !== row || (sorted && from === to)) return
+      if (to === undefined) return
+      const overRow = target?.['row'] as string | undefined
+      if (overRow !== row) {
+        if (row !== undefined && overRow !== undefined) sendRow(id, row, overRow, to)
+        return
+      }
+      if (sorted && from === to) return
       const own = from === to ? Number(source['index']) : -1
       const index =
         target?.['id'] === undefined || edge === null
@@ -470,7 +484,9 @@ export function Board<C extends string, T extends { id: string; title: string }>
   useEffect(() => {
     if (moved === null || focusedFor.current === moved) return
     const move = moved
-    const at = `[data-column="${CSS.escape(move.to)}"] [data-card-id="${CSS.escape(move.id)}"] [data-slot="kanban-menu"]`
+    // A row move is looked up in any column: an app may move the row alone.
+    const inColumn = move.row === undefined ? `[data-column="${CSS.escape(move.to)}"] ` : ''
+    const at = `${inColumn}[data-card-id="${CSS.escape(move.id)}"] [data-slot="kanban-menu"]`
     let frame = 0
     let frames = 0
     const retry = (): void => {
@@ -621,12 +637,14 @@ export function Board<C extends string, T extends { id: string; title: string }>
     }
   }, [items, created, matrix, virtual])
 
-  // A column takes no drop while it is disabled, a card of another row is dragged or, sorted, one of its own.
+  // A column takes no drop while it is disabled, sorted while one of its own cards is dragged, and
+  // without `onRowMove` while a card of another row is.
   const targetOf = (
     col: (typeof columns)[number],
     row: string | undefined,
   ): DragLike | undefined => {
-    if (col.disabled === true || (dragged !== null && dragged.row !== row)) return undefined
+    if (col.disabled === true) return undefined
+    if (dragged !== null && dragged.row !== row) return onRowMove === undefined ? undefined : drag
     return sorted && items[col.id].some((item) => item.id === dragId) ? undefined : drag
   }
 
