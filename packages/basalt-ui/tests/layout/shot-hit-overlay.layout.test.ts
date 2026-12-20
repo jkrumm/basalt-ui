@@ -193,6 +193,9 @@ layout('a closed details whose content the page shows is read', () => {
 const MOVED =
   '<!doctype html><meta charset="utf-8"><style>\n  body { margin: 0; }\n  #root { position: relative; margin: 30px 0 0 40px; width: 200px; height: 20px; }\n  .tall { height: 3000px; }\n  .open #root { margin-top: 36px; width: 260px; }\n</style>\n<div class="tall"><div id="root"></div></div>'
 
+const SCROLLPORT =
+  '<!doctype html><meta charset="utf-8"><style>\n  body { margin: 0; }\n  #port { height: 600px; overflow: auto; }\n  #root { margin: 530px 0 0 40px; width: 200px; height: 20px; }\n  .tall { height: 3000px; }\n</style>\n<div id="port"><div id="root"></div><div class="tall"></div></div>'
+
 layout('the page place of an anchor', () => {
   test('reads left and top plus the scroll, and follows a class that shifts the box', async () => {
     const page = await openDocument(MOVED, DESKTOP)
@@ -209,5 +212,17 @@ layout('the page place of an anchor', () => {
     expect(open.box.width).toBe(260)
     await page.raw.evaluate(() => window.scrollTo(0, 10))
     expect((await read()).at).toEqual({ left: 40, top: 36 })
+  })
+
+  test('is the same wherever a shell scrollport is scrolled to', async () => {
+    const page = await openDocument(SCROLLPORT, DESKTOP)
+    const read = async (): Promise<ReturnType<typeof finishMeasurement>> => {
+      const handle = await page.raw.$('#root')
+      return finishMeasurement(await page.raw.evaluate(measureAnchor, handle as never))
+    }
+    const rest = await read()
+    expect(rest.at).toEqual({ left: 40, top: 530 })
+    await page.raw.evaluate(() => document.querySelector('#port')?.scrollTo(0, 400))
+    expect((await read()).at).toEqual(rest.at)
   })
 })
