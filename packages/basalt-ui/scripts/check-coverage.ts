@@ -84,8 +84,8 @@ export const AGENT_LINE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-landing/SKILL.md': 26, // rewritten around the owner's shelf, three variants and the note table (loop-cut-skill); was the five phases of a page that sells (land-skill-landing); + the two Never lines on the owner's pass and the lab rules (rock-lay-rules-b)
   'agent/templates/AGENTS-block.site.md.tpl': 15, // the site-profile variant: names the site set only, rules through {{RULES_AT}}
   // Outside the layer total: a subagent loads only when invoked, not into every session.
-  'agent/reviewer/basalt-site-reviewer.md': 29, // the thin wrapper for a site; agent/reviewer/rubric-site.md carries the items; + the landing routes' rubric (Issue 6848)
-  'agent/reviewer/basalt-design-reviewer.md': 33, // + the page plan and the record; the thin wrapper; agent/reviewer/rubric.md carries the items
+  'agent/reviewer/basalt-site-reviewer.md': 31, // the thin wrapper for a site; agent/reviewer/rubric-site.md carries the items; + the landing routes' rubric (Issue 6848); + findings only, the stop rule and the verdicts (loop-cut-reviewers)
+  'agent/reviewer/basalt-design-reviewer.md': 35, // + the page plan and the record; the thin wrapper; agent/reviewer/rubric.md carries the items; + findings only, the stop rule and the verdicts (loop-cut-reviewers)
   'agent/templates/DESIGN.md.tpl': 43, // + the angle fields, References and the verdicts pointer (loop-cut-identity)
 }
 
@@ -102,8 +102,8 @@ export const AGENT_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-site/SKILL.md': 4_104, // + the article reference pointer
   'agent/skills/basalt-landing/SKILL.md': 3_108, // rewritten around the owner's shelf, three variants and the note table (loop-cut-skill); was the five phases and their artifacts, under the 6 kB the row set (land-skill-landing); + seeded data, the live picture, the floor and the owner's pass (rock-lay-rules-b)
   'agent/templates/AGENTS-block.site.md.tpl': 876, // + the waiver condition, self-contained: a site install holds no basalt-ui rule (Issue 4947); + the basalt-landing skill in Precedence and Installed (land-skill-landing)
-  'agent/reviewer/rubric-site.md': 8_979, // the content rubric: a site's article, section and block (rc-t3-shot); + a part's own labels are no prose (Issue 6391); + which routes the landing rubric takes (Issue 6848); + the one-frame code block, the filler shapes and the landing-only round (rock-lay-rules)
-  'agent/reviewer/rubric.md': 21_246, // + a blanked tick is not a defect under a focused chip (Issue 6708); + the page plan as input and the seam defects (reach-guidance); + the figure ladder, control radius and header-state accent (reach-fix-frame-checks); + the phone row name (Issue 4297); + the plan's fixed content (Issue 4981); + the shipped parts' own drawing: default loading bars, held table body, nav badges, one-line stat error (Issue 4948)
+  'agent/reviewer/rubric-site.md': 10_883, // the content rubric: a site's article, section and block (rc-t3-shot); + a part's own labels are no prose (Issue 6391); + which routes the landing rubric takes (Issue 6848); + the one-frame code block, the filler shapes and the landing-only round (rock-lay-rules); + findings only, the stop rule and the verdicts (loop-cut-reviewers)
+  'agent/reviewer/rubric.md': 22_552, // + a blanked tick is not a defect under a focused chip (Issue 6708); + the page plan as input and the seam defects (reach-guidance); + the figure ladder, control radius and header-state accent (reach-fix-frame-checks); + the phone row name (Issue 4297); + the plan's fixed content (Issue 4981); + the shipped parts' own drawing: default loading bars, held table body, nav badges, one-line stat error (Issue 4948); + findings only, the stop rule and the verdicts (loop-cut-reviewers)
 }
 
 /**

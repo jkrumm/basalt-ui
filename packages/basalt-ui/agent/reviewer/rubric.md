@@ -4,7 +4,7 @@ Tool-neutral. Whoever scores a `basalt-ui shot` out dir (an isolated reviewer, o
 
 ## Honesty
 
-The review is valid only when the scorer did not write the UI. A builder that scores its own shots inline opens its output with `DEGRADED: inline review by the builder`. A DEGRADED run never closes a round and never lowers the finding counts: every verdict is `fail` and the score is 0.
+The review is valid only when the scorer did not write the UI. A builder that scores its own shots inline opens its output with `DEGRADED: inline review by the builder`. A DEGRADED run never closes a round and never lowers the finding counts: every verdict is `fail` and the last line is `Stop: no`.
 
 ## Input
 
@@ -21,6 +21,9 @@ A shot out dir (the `out` named by `.basalt/last-shot.json`, else the `out` in `
 - Reference images, only if the caller supplied them (pictures of the target): rank each screen against them and against the previous round, in prose, before the table. A reference is a bar to measure the shots by, never a source of items; the rubric items below still decide pass or fail. You are given no target score, and you name none.
 
 A shot with status `not-declared`, `absent` (unreachable at that viewport, missing with `data-shot-absent`, or replaced by its `data-phase` wrapper: see `_page`) or `skipped` (mobile hover and tooltip: touch has no hover) is not a defect. An `ignored: true` state crop equals a ready crop that does not draw that state: the page ignored `?shot-state=<state>` (`craft-7/states-ignored`, P1). A hidden `rest` anchor is an `error` shot, a defect, never `absent`.
+
+- The design record the manifest names (`design` in `.basalt/manifest.json`, else `DESIGN.md`) and the verdicts file `docs/design/verdicts.md`, when it exists: name in each finding the verdict row it touches (its first cell).
+- Words and spacing come from the crops on every surface, not from source. A word count or a spacing figure you judge wrong is a finding with its crop, at its item's severity, never a refusal to score.
 
 ## Fail closed
 
@@ -99,7 +102,7 @@ P0 and P1 fail the component; P2 and P3 are noted on their line and do not.
 - **P2** degraded but legible: a banned phrase in a secondary label; a generic tell (anti-defaults, Generic tells), cited with its crop.
 - **P3** polish: a measured value a rounding off a step, a one-word wording slip.
 
-The score is 100 − (25 per P0 + 10 per P1 + 3 per P2 + 1 per P3), with no floor, so rounds still compare past ten P1 (may be negative): the number `basalt-ui shot detect` computes. It is a reading, never a gate or target; the verdict is the counts by rank, reported beside it.
+The reviewer writes no score. `basalt-ui shot detect` computes the reading from these counts: 100 − (25 per P0 + 10 per P1 + 3 per P2 + 1 per P3), with no floor, so rounds still compare past ten P1 (may be negative). It is a reading, never a gate or target; the verdict is the counts by rank.
 
 ## Diff mode
 
@@ -107,22 +110,32 @@ Input adds the previous round's `last.json`. A finding's key is its anchor plus 
 
 - `new` — in this round only.
 - `carried` — in both rounds.
-- `fixed` — in the previous round only; listed once, with its previous severity, and never counted.
+- `fixed` — in the previous round only; listed once in the text, with its previous severity, and never counted. `last.json` keeps it until its key returns.
 
-The counts and the score cover the `new` and `carried` findings. The verdict is the four severity counts plus `regression: yes` when a P1 is `new` or `carried`, else `regression: no`. Without a previous `last.json` (round 1, or a different out dir lineage) every finding is `new`. A score that fell between rounds on unchanged components is a scorer drift, not a regression: the carried and new findings are the evidence, the number is not.
+The counts cover the `new` and `carried` findings. The verdict is the four severity counts plus `regression: yes` when a P1 is `new` or `carried`, else `regression: no`. Without a previous `last.json` (round 1, or a different out dir lineage) every finding is `new`. A count that moved on unchanged components is scorer drift, not a regression: the carried and new findings are the evidence.
+
+## Stop
+
+The last line of the output is `Stop: yes (<reason>)` or `Stop: no`. It is `yes` when one of these holds, and the reason names it:
+
+- `round` in `.basalt/last-shot.json` is 3 or more: the third round ends the loop;
+- a finding is `carried` and the previous `last.json` labelled its key `carried` too: it has persisted twice;
+- a finding is `new` and the previous `last.json` lists its key as `fixed`: thrash.
+
+Otherwise `Stop: no`. A DEGRADED run is `Stop: no`. With no `round` (no `last-shot.json`) or no previous `last.json`, the rules that need them do not hold.
 
 ## Output
 
-Strict. Nothing before the table (but the `DEGRADED` line when it applies), no praise, no summary, no code rewrites. Name the defect, not the fix. Order every list **content** → **layout** → **style** (what the surface says, where it sits, how it looks):
+Strict. Nothing before the table (but the `DEGRADED` line when it applies), no praise, no summary, no code rewrites. Name the defect, not the fix. Order every list by severity first (P0, P1, P2, P3), then within a severity **content** → **layout** → **style** (what the surface says, where it sits, how it looks):
 
 - **content**: Communication 1–4, 6 and 7, Expression 1, 2 and 4, Craft 5 (color-only distinction).
 - **layout**: Craft 1, 3, 6, 7, 9 and 10, Communication 5, Expression 5 and 6.
 - **style**: Craft 2, 4 and 8, Expression 3.
 
 1. A table, one row per component: `| component | verdict | failed items |` — `pass` or `fail`; failed items like `Craft 3, Communication 1`, or `—`; an `n/a` clause is listed as `n/a` after the verdict. Add one `page` line per route for the page items. Under it, one line per component: `Read: <sheet files>, <page shot files>, <any single crops opened>`.
-2. Then, for EVERY failure, one line, content first: `[<new|carried|fixed>] <P0-P3> <axis> <n> — <png file> (<scheme>, <viewport>, <state>) — <defect in one sentence>`. The bracketed status appears only in diff mode. A `[measured]` item cites `metrics.json <anchor>` instead of a PNG; an `unverified` item names the missing input.
-3. `Counts: P0 <a>, P1 <b>, P2 <c>, P3 <d>`, in diff mode followed by ` — regression: <yes|no>`.
-4. Last line: `Score: <n>`, an integer that may be below 0. A DEGRADED run scores 0.
+2. At most five findings, the highest severity first, one line each: `[<new|carried|fixed>] <P0-P3> <axis> <n> — <png file> (<scheme>, <viewport>, <state>) — <defect in one sentence>`, with ` — touches verdict <row>` when a verdict row names it. The bracketed status appears only in diff mode. A `[measured]` item cites `metrics.json <anchor>` instead of a PNG; an `unverified` item names the missing input. When more findings are live, one line: `+<n> more, not listed`.
+3. `Counts: P0 <a>, P1 <b>, P2 <c>, P3 <d>`, over every live finding, in diff mode followed by ` — regression: <yes|no>`.
+4. Last line: `Stop: yes (<reason>)` or `Stop: no`.
 
 A failure you cannot cite from a crop or from `metrics.json` is not a failure.
 
@@ -134,8 +147,10 @@ Write the same result as `last.json` in the shot out dir, whether or not a subag
 { "version": 1, "round": <n from .basalt/last-shot.json, null when that file is absent>, "degraded": <bool>,
   "failedClosed": <null | "metrics.json unreadable" | "no anchors">,
   "components": [{ "name", "route", "verdict": "pass|fail", "failed": ["Craft 3"], "na": ["Craft 3 [mobile]"] }],
-  "findings": [{ "anchor", "severity", "axis", "item", "status": "new|carried|fixed", "cite", "defect" }],
-  "counts": { "P0", "P1", "P2", "P3" }, "regression": <bool>, "score": <integer, may be below 0> }
+  "findings": [{ "anchor", "severity", "axis", "item", "status": "new|carried|fixed", "cite", "defect", "verdict": <row or null> }],
+  "counts": { "P0", "P1", "P2", "P3" }, "regression": <bool>, "stop": <bool>, "stopReason": <string or null> }
 ```
+
+It lists every finding, the five printed or not; a `fixed` finding stays in it until its key returns. It carries no score: `basalt-ui shot detect` computes the reading from the counts.
 
 An inline pass by a builder writes the same file with `"degraded": true`; it cannot close the round.

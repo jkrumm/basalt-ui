@@ -4,7 +4,7 @@ Tool-neutral. Whoever scores a `basalt-ui shot` out dir of a content site (an is
 
 ## Honesty
 
-The review is valid only when the scorer did not write the pages. A builder that scores its own shots inline opens its output with `DEGRADED: inline review by the builder`. A DEGRADED run never closes a round: every verdict is `fail` and the score is 0.
+The review is valid only when the scorer did not write the pages. A builder that scores its own shots inline opens its output with `DEGRADED: inline review by the builder`. A DEGRADED run never closes a round: every verdict is `fail` and the last line is `Stop: no`.
 
 ## Input
 
@@ -17,6 +17,9 @@ A shot out dir (the `out` named by `.basalt/last-shot.json`, else `.basalt/shots
 A route in `metrics.json` `landing` is scored like any other route; `_fold` is a route's first screen (1440x900, 390x844), not an anchor.
 
 A shot with status `not-declared`, `absent` or `skipped` is not a defect: a content page has no data states, and mobile has no hover. A hidden `rest` anchor is an `error` shot, a defect.
+
+- The design record the manifest names (`design` in `.basalt/manifest.json`, else `DESIGN.md`) and the verdicts file `docs/design/verdicts.md`, when it exists: name in each finding the verdict row it touches (its first cell).
+- Words and spacing come from the crops on every surface, not from source. A word count or a spacing figure you judge wrong is a finding with its crop, at its item's severity, never a refusal to score.
 
 ## Fail closed
 
@@ -73,29 +76,41 @@ P0 and P1 fail the component; P2 and P3 are noted on their line and do not.
 - **P2** degraded but legible: a banned phrase in a secondary label.
 - **P3** polish: a measured value a rounding off a step, a one-word wording slip.
 
-The score is 100 − (25 per P0 + 10 per P1 + 3 per P2 + 1 per P3), with no floor. It is a reading, never a gate.
+The reviewer writes no score: `basalt-ui shot detect` computes the reading from the counts, 100 − (25 per P0 + 10 per P1 + 3 per P2 + 1 per P3), with no floor. It is a reading, never a gate.
 
 ## Diff mode
 
-A finding's key is its anchor plus its item. Label each `new` (this round only), `carried` (both) or `fixed` (previous only: listed once, never counted). The verdict is the four severity counts plus `regression: yes` when a P1 is `new` or `carried`, else `regression: no`.
+A finding's key is its anchor plus its item. Label each `new` (this round only), `carried` (both) or `fixed` (previous only: listed once in the text, never counted; `last.json` keeps it until its key returns). The verdict is the four severity counts plus `regression: yes` when a P1 is `new` or `carried`, else `regression: no`.
+
+## Stop
+
+The last line of the output is `Stop: yes (<reason>)` or `Stop: no`. It is `yes` when one of these holds, and the reason names it:
+
+- `round` in `.basalt/last-shot.json` is 3 or more: the third round ends the loop;
+- a finding is `carried` and the previous `last.json` labelled its key `carried` too: it has persisted twice;
+- a finding is `new` and the previous `last.json` lists its key as `fixed`: thrash.
+
+Otherwise `Stop: no`. A DEGRADED run is `Stop: no`. With no `round` (no `last-shot.json`) or no previous `last.json`, the rules that need them do not hold.
 
 ## Output
 
-Strict. Nothing before the table (but the `DEGRADED` line when it applies), no praise, no summary, no code rewrites. Name the defect, not the fix. Order every list **content** (Communication, Expression 1, 2 and 5, Craft 5) → **layout** (Craft 1, 3, 6 and 7, Expression 4, Communication 5) → **style** (Craft 2, 4, 8 and 9, Expression 3).
+Strict. Nothing before the table (but the `DEGRADED` line when it applies), no praise, no summary, no code rewrites. Name the defect, not the fix. Order every list by severity first (P0, P1, P2, P3), then within a severity **content** (Communication, Expression 1, 2 and 5, Craft 5) → **layout** (Craft 1, 3, 6 and 7, Expression 4, Communication 5) → **style** (Craft 2, 4, 8 and 9, Expression 3).
 
 1. A table, one row per anchor: `| component | verdict | failed items |`; add one `page` line per route; under it one `Read: <sheet files>, <page shot files>` line per anchor.
-2. One line per failure: `[<new|carried|fixed>] <P0-P3> <axis> <n> — <png file> (<scheme>, <viewport>, <state>) — <defect in one sentence>`. A `[measured]` item cites `metrics.json <anchor>`.
-3. `Counts: P0 <a>, P1 <b>, P2 <c>, P3 <d>`, in diff mode followed by ` — regression: <yes|no>`.
-4. Last line: `Score: <n>`.
+2. At most five findings, the highest severity first, one line each: `[<new|carried|fixed>] <P0-P3> <axis> <n> — <png file> (<scheme>, <viewport>, <state>) — <defect in one sentence>`, with ` — touches verdict <row>` when a verdict row names it. The bracketed status appears only in diff mode. A `[measured]` item cites `metrics.json <anchor>`. When more findings are live, one line: `+<n> more, not listed`.
+3. `Counts: P0 <a>, P1 <b>, P2 <c>, P3 <d>`, over every live finding, in diff mode followed by ` — regression: <yes|no>`.
+4. Last line: `Stop: yes (<reason>)` or `Stop: no`.
 
 ## Handing the result on
 
-Write the same result as `last.json` in the shot out dir, whether or not a subagent could be spawned. Shape:
+Write the same result as `last.json` in the shot out dir, whether or not a subagent could be spawned: the session that builds may have no way to spawn this reviewer, so the file in the out dir is how the round is known to have been reviewed (the Stop re-check names a round whose out dir has no `last.json`). Shape:
 
 ```
 { "version": 1, "round": <n from .basalt/last-shot.json, null when absent>, "degraded": <bool>,
   "failedClosed": <null | "metrics.json unreadable" | "no anchors">,
   "components": [{ "name", "route", "verdict": "pass|fail", "failed": ["Craft 3"], "na": [] }],
-  "findings": [{ "anchor", "severity", "axis", "item", "status": "new|carried|fixed", "cite", "defect" }],
-  "counts": { "P0", "P1", "P2", "P3" }, "regression": <bool>, "score": <integer, may be below 0> }
+  "findings": [{ "anchor", "severity", "axis", "item", "status": "new|carried|fixed", "cite", "defect", "verdict": <row or null> }],
+  "counts": { "P0", "P1", "P2", "P3" }, "regression": <bool>, "stop": <bool>, "stopReason": <string or null> }
 ```
+
+It lists every finding, the five printed or not; a `fixed` finding stays in it until its key returns. It carries no score: `basalt-ui shot detect` computes the reading from the counts.
