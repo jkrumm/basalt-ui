@@ -10,7 +10,7 @@ import { select } from '../core/messages/select'
 import { useLocale } from '../core/use-locale'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
-import { OptionListBody, useListRoot } from '../core/list/engine'
+import { OptionListBody, dropEscapeClear, useListRoot } from '../core/list/engine'
 import { AnchorContext, PopupFrame, useDismissRef } from '../core/list/popup'
 import { CheckMark, CreateRowText } from '../core/list/option-row'
 import { ListSheet } from './list-sheet'
@@ -23,7 +23,7 @@ import {
   useOverlayRoot,
 } from './overlay-presenter'
 import type { OverlayPresent } from './overlay-presenter'
-import type { ListVirtual } from '../core/list/engine'
+import type { EscapeDetails, ListVirtual } from '../core/list/engine'
 import type { ListOption, ListSource } from '../core/list/options'
 import { defaultRank } from '../core/list/rank'
 import type { RankFn } from '../core/list/rank'
@@ -248,6 +248,12 @@ export type ComboboxPartsProps<Value = string, Multiple extends boolean | undefi
      * key `combobox.create`.
      */
     onCreate?: (text: string) => Value
+    /**
+     * Keeps the value when Escape is pressed on the closed list. Base UI clears it there (every
+     * value of a `multiple` one); with this set Escape leaves the value and the typed text, and it
+     * reaches a parent such as a Peek, which can then close. Chip removal still removes a value.
+     */
+    keepOnEscape?: boolean | undefined
   }
 
 /**
@@ -306,6 +312,8 @@ export type ComboboxOptionsProps<
      * the list with a `Create "<text>"` row; choosing it calls `onCreate(text)` and selects the value.
      */
     onCreate?: ((text: string) => Value) | undefined
+    /** As on the parts form: Escape on the closed list keeps the value and reaches a parent. */
+    keepOnEscape?: boolean | undefined
     items?: never
     children?: never
   }
@@ -357,6 +365,7 @@ type CreatableRootProps = Omit<
 function CreatableRoot({
   items,
   onCreate,
+  keepOnEscape,
   multiple,
   value,
   defaultValue,
@@ -399,6 +408,7 @@ function CreatableRoot({
     ;(onValueChange as ((v: unknown, d: never) => void) | undefined)?.(next, details)
   }
   const change = (next: unknown, details: never): void => {
+    if (dropEscapeClear(details, keepOnEscape)) return
     const picked = Array.isArray(next) ? next.includes(CREATE_ITEM) : next === CREATE_ITEM
     if (!picked) return commit(next, details)
     const made = onCreate(text)
@@ -407,6 +417,7 @@ function CreatableRoot({
     commit(Array.isArray(next) ? next.map((v) => (v === CREATE_ITEM ? made : v)) : made, details)
   }
   const typing = (next: string, details: never): void => {
+    if (dropEscapeClear(details, keepOnEscape)) return
     setTypedState(next)
     ;(onInputValueChange as ((v: string, d: never) => void) | undefined)?.(next, details)
   }
@@ -432,6 +443,24 @@ function CreatableRoot({
       <CreateContext value={showCreate ? text : undefined}>{children}</CreateContext>
     </BaseCombobox.Root>
   )
+}
+
+/**
+ * The change handlers of a plain root with Base UI's Escape clear dropped (`keepOnEscape`). The
+ * creatable root drops it itself, before it commits its own state.
+ */
+function keepEscapeHandlers(parts: { onValueChange?: unknown; onInputValueChange?: unknown }) {
+  const { onValueChange, onInputValueChange } = parts
+  return {
+    onValueChange: (next: unknown, details: EscapeDetails): void => {
+      if (dropEscapeClear(details, true)) return
+      ;(onValueChange as ((v: unknown, d: EscapeDetails) => void) | undefined)?.(next, details)
+    },
+    onInputValueChange: (next: string, details: EscapeDetails): void => {
+      if (dropEscapeClear(details, true)) return
+      ;(onInputValueChange as ((v: string, d: EscapeDetails) => void) | undefined)?.(next, details)
+    },
+  }
 }
 
 /**
@@ -480,7 +509,7 @@ export function Combobox<Value = string, Multiple extends boolean | undefined = 
   // the presenter owns the open state: it is the root's `open` from here on
   const opened = { ...presenter.root } as { open: boolean; onOpenChange: never }
   if (props.options !== undefined) {
-    const { className, present: _present, defaultOpen: _default, ...rest } = props
+    const { className, present: _present, defaultOpen: _default, keepOnEscape, ...rest } = props
     return (
       <Field slot="combobox" table={comboboxVariants()} className={className}>
         <OverlayProvider value={presenter.overlay}>
@@ -488,6 +517,7 @@ export function Combobox<Value = string, Multiple extends boolean | undefined = 
             locale={appLocale}
             {...(rest as unknown as OptionsComboboxProps)}
             {...opened}
+            keepOnEscape={keepOnEscape}
             options={props.options as ListSource<unknown>}
           />
         </OverlayProvider>
@@ -500,6 +530,7 @@ export function Combobox<Value = string, Multiple extends boolean | undefined = 
     onCreate,
     present: _present,
     defaultOpen: _default,
+    keepOnEscape,
     ...parts
   } = props
   return (
@@ -511,11 +542,17 @@ export function Combobox<Value = string, Multiple extends boolean | undefined = 
             {...opened}
             items={parts.items}
             onCreate={onCreate}
+            keepOnEscape={keepOnEscape}
           >
             {children}
           </CreatableRoot>
         ) : (
-          <BaseCombobox.Root<Value, Multiple> locale={appLocale} {...parts} {...opened}>
+          <BaseCombobox.Root<Value, Multiple>
+            locale={appLocale}
+            {...parts}
+            {...opened}
+            {...(keepOnEscape === true && keepEscapeHandlers(parts))}
+          >
             {children}
           </BaseCombobox.Root>
         )}
@@ -554,6 +591,7 @@ function OptionsCombobox({
   onOpenChange,
   onItemHighlighted,
   autoHighlight,
+  keepOnEscape,
   virtual: port,
   ...rest
 }: OptionsComboboxProps): ReactElement {
@@ -573,6 +611,7 @@ function OptionsCombobox({
     defaultOpen,
     onOpenChange,
     onItemHighlighted,
+    keepOnEscape,
     virtual: port,
   })
   const sheet = useOverlay()
