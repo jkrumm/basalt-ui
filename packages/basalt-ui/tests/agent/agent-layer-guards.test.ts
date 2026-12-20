@@ -77,12 +77,18 @@ describe('agent layer guard: history in prose', () => {
   })
 })
 
-describe('agent layer guard: the landing skill names its owner', () => {
+describe('agent layer guard: where the owner role is prose', () => {
   const text = ["The owner's verdict passes it.", '- 2026-01-02: the owner said so.'].join('\n')
   const found = (path: string) => historyFindings([{ path, text }]).map((f) => `${f.line}:${f.id}`)
 
   it('allows the role in the skill, never a date (seeded)', () => {
     expect(found('agent/skills/basalt-landing/SKILL.md')).toEqual(['2:date'])
+  })
+
+  it('allows the role in the two AGENTS blocks that rank the verdicts (seeded)', () => {
+    expect(found('agent/templates/AGENTS-block.md.tpl')).toEqual(['2:date'])
+    expect(found('agent/templates/AGENTS-block.site.md.tpl')).toEqual(['2:date'])
+    expect(found('agent/templates/AGENTS-block.tokens.md.tpl')).toContain('1:owner')
   })
 
   it('flags both anywhere else (seeded)', () => {

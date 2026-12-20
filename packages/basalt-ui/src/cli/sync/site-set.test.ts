@@ -155,6 +155,14 @@ describe('the AGENTS block is short and a repo configures it', () => {
     }
   })
 
+  it('gives the order on a marketing path in the site and app blocks', () => {
+    for (const m of [blocks.site, blocks.app]) {
+      const block = renderBlock(PKG, m, '3.0.0') ?? ''
+      expect(block).toContain('`marketing`')
+      expect(block).toContain("the order is DESIGN.md, then the owner's verdicts")
+    }
+  })
+
   it('names the design record where `design` puts it, and the default where it does not', () => {
     const at = renderBlock(PKG, { ...blocks.app, design: 'apps/console/DESIGN.md' }, '3.0.0') ?? ''
     expect(at).toContain('Edit `apps/console/DESIGN.md`')

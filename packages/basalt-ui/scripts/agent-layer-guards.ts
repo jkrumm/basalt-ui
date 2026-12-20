@@ -97,8 +97,15 @@ export const HISTORY_PATTERNS: ReadonlyArray<HistoryPattern> = [
   },
 ]
 
-/** The landing skill names a site's owner, whose verdict passes a page: the role is allowed there. */
-const OWNER_SKILL = 'agent/skills/basalt-landing/'
+/**
+ * The landing skill names a site's owner, whose verdict passes a page, and the two blocks rank those
+ * verdicts on a marketing path: the role is allowed there.
+ */
+const OWNER_FILES = [
+  'agent/skills/basalt-landing/',
+  'agent/templates/AGENTS-block.md.tpl',
+  'agent/templates/AGENTS-block.site.md.tpl',
+]
 
 const NOT_SHIPPED = '## Not shipped'
 const FENCE = /^\s*```/
@@ -280,7 +287,8 @@ export function historyFindings(files: readonly SourceFile[]): HistoryFinding[] 
   return files.flatMap((file) => {
     return scanLines(file.text).flatMap((line) => {
       if (!isProse(line)) return []
-      const allowed = (id: string): boolean => id === 'owner' && file.path.startsWith(OWNER_SKILL)
+      const allowed = (id: string): boolean =>
+        id === 'owner' && OWNER_FILES.some((path) => file.path.startsWith(path))
       const prose = maskInline(line.text)
       return HISTORY_PATTERNS.filter(
         (pattern) => !allowed(pattern.id) && pattern.re.test(prose),
