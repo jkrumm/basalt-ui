@@ -228,6 +228,12 @@ type KanbanCardBase<C extends string> = {
    */
   primary?: Action
   /**
+   * The item is finished: the title is struck through and the `primary` action is drawn filled (the brand
+   * fill, its ink), both easing in on the motion scale. Reduced motion changes no more than the end state.
+   * The card does not fold or move itself; the app removes it. A `primary` button reads as pressed.
+   */
+  done?: boolean
+  /**
    * Rows of icon-only buttons drawn first in the card's menu (the "..." menu and the right-click
    * menu), each row under its `label`: a date row, a priority row. Each button is named by its action's
    * `label` as a tooltip and an accessible name; Left and Right move inside a row, Up and Down leave

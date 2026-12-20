@@ -174,21 +174,35 @@ function CardMenu({
 /**
  * The card's primary action: one icon button in the card's action cluster, drawn on hover and focus
  * (always under a coarse pointer) with its label as a tooltip, whose popup loads on the first hover
- * or focus. The cluster takes no width from the title on a fine pointer.
+ * or focus. The cluster takes no width from the title on a fine pointer. `done` fills it with the brand
+ * color, eased on the motion scale (no transition under reduced motion).
  */
-function PrimaryAction({ action, title }: { action: Action; title: string }): ReactElement {
+function PrimaryAction({
+  action,
+  title,
+  done,
+}: {
+  action: Action
+  title: string
+  done: boolean
+}): ReactElement {
   const t = useMessages(kanban)
   const locale = useLocale()
   const label = readLabel(action.label, locale)
   const Icon = action.icon
   const glyph =
     Icon === undefined ? <Glyph kind="check" /> : <Icon className="size-icon" aria-hidden />
-  const className = cn(BUTTON, 'z-1')
+  const className = cn(
+    BUTTON,
+    'z-1 transition-colors duration-fast ease-standard motion-reduce:transition-none',
+    done && 'bg-brand-fill text-on-brand hover:text-on-brand',
+  )
   const name = t('kanban.actionFor', label, title)
   const control =
     'href' in action ? (
       <AppLink
         data-slot="kanban-primary"
+        data-done={done ? '' : undefined}
         href={action.href}
         aria-label={name}
         className={className}
@@ -199,7 +213,9 @@ function PrimaryAction({ action, title }: { action: Action; title: string }): Re
       <button
         type="button"
         data-slot="kanban-primary"
+        data-done={done ? '' : undefined}
         aria-label={name}
+        aria-pressed={done ? true : undefined}
         disabled={!actionEnabled(action, undefined)}
         onClick={() => void action.run?.()}
         className={className}
@@ -325,7 +341,7 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
  * first intent. `primary` is one action (Complete, Start) as an icon button beside the menu, at the card's end,
  * drawn over the end of the title's first line on hover and focus (so the title keeps the whole width) and
  * always, in the row beside the title, under a coarse pointer, named by a tooltip; it runs in one
- * click and is not repeated in the menu. The title clamps at three lines, so a `virtual` board's `cardHeight` counts a three-line title.
+ * click and is not repeated in the menu. `done` strikes the title and fills the `primary` action. The title clamps at three lines, so a `virtual` board's `cardHeight` counts a three-line title.
  *
  * @useWhen a board column lists work items that move between states
  * @neverWhen the items are rows to compare (use a table) or a headline figure (use a stat card)
@@ -345,6 +361,7 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
 export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement {
   const { id, title, href, age, meta, chips, reason, status, primary, menu, move, contextMenu } =
     props
+  const done = props.done === true
   const quick = (props.quick ?? []).filter((row) => row.actions.length > 0)
   // The card's own prop wins over what a `Board` gave in `move`.
   const moveInMenu = props.moveInMenu ?? (move === 'static' ? undefined : move.moveInMenu) ?? 'list'
@@ -406,6 +423,7 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
       {...trigger}
       data-slot="kanban-card"
       data-card-id={id}
+      data-done={done ? '' : undefined}
       data-popup-open={cardMenu.open && cardMenu.context !== null ? '' : undefined}
       data-dragging={move !== 'static' && move.dragging === true ? '' : undefined}
       onPointerEnter={measure}
@@ -430,7 +448,7 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
               <p
                 ref={titleRef}
                 data-slot="kanban-title"
-                className="m-0 min-w-0 flex-1 break-words line-clamp-3 text-sm font-medium text-foreground"
+                className="m-0 min-w-0 flex-1 break-words line-clamp-3 text-sm font-medium text-foreground transition-colors duration-fast ease-standard motion-reduce:transition-none group-data-done/kanban:text-muted-foreground group-data-done/kanban:line-through"
               >
                 {title}
               </p>
@@ -458,7 +476,9 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
                   onBlur={() => setOverActions(false)}
                   className="absolute end-1.5 top-1.5 z-1 flex items-center gap-1 opacity-0 group-focus-within/kanban:opacity-100 group-hover/kanban:opacity-100 group-has-[[aria-expanded=true]]/kanban:opacity-100 pointer-coarse:static pointer-coarse:shrink-0 pointer-coarse:opacity-100"
                 >
-                  {primary !== undefined && <PrimaryAction action={primary} title={title} />}
+                  {primary !== undefined && (
+                    <PrimaryAction action={primary} title={title} done={done} />
+                  )}
                   {hasMenu && (
                     <CardMenu title={title} only={only} button={button} menu={cardMenu} />
                   )}

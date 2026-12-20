@@ -1,0 +1,5 @@
+kind: Added
+body: 'KanbanCard takes done: it strikes the title through and fills the primary action with the brand color, eased on the motion scale, with no easing under reduced motion.'
+time: 2026-12-20T22:46:45.836261+01:00
+custom:
+    Issues: "8881"

@@ -35,6 +35,7 @@ KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement
   reason?: { icon?: IconComponent; text: string; }
   status?: Verdict
   primary?: Action  // The card's one primary action (Complete, Start): an icon button at the card's end, drawn over the end of the title's first line on hover and focus (in the row, beside the title, under a coarse pointer, where it is always drawn), named by a tooltip of its `label`
+  done?: boolean  // The item is finished: the title is struck through and the `primary` action is drawn filled (the brand fill, its ink), both easing in on the motion scale
   quick?: readonly CardQuickRow[]  // Rows of icon-only buttons drawn first in the card's menu (the "..." menu and the right-click menu), each row under its `label`: a date row, a priority row
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens its menu where the pointer is: the entries of its "..." button, then Open, Open in new tab and Copy link of its `href`; default true
   move: "static" | { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; sorted?: boolean; moveInMenu?: "list" | "app"; row?: { id: string; rows: readonly { id: string; label: string; }[]; onMove: (to: string) => void; }; onMove: (m: Move<C>) => void; dragging?: boolean; }  // Required: no card exists without the non-drag path
