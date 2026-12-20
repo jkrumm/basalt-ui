@@ -20,6 +20,7 @@ Before changing a page, component, island, layout or guide under `src/`, Read `s
 bun run build                                  # astro build, then the agent-skills index (needs packages/basalt-ui built first)
 bun run typecheck                              # astro check, also part of the root typecheck
 bun run measure -- --check [--browser]         # site-budgets.json: zero JS on static pages, island cost, CSS, LCP, CLS, and a layout shift of 0 on every guide
+bun run reading [-- --strict]                  # every built reading page at 1440: a fence with no code block, a column off the header's left edge, a header unlike /docs/introduction's; findings, exit 0 unless --strict
 ```
 
 ## Proof objects

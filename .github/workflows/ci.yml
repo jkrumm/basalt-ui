@@ -317,6 +317,11 @@ jobs:
         if: matrix.kind == 'site'
         run: bun apps/marketing/scripts/proof.ts --check
 
+      # Every built reading page at 1440: a fence with no code block, a column off the header's left edge, a header that differs. Reports and never fails; add `--strict` once a run is clean.
+      - name: Reading pages (findings, not a gate)
+        if: matrix.kind == 'site'
+        run: bun apps/marketing/scripts/reading.ts
+
       # The built home page in real time (`shot --film`): a tagged picture that never moves, a layout jump in five seconds.
       # Findings, not a gate: each prints as a warning and the run stays green until a clean run lets its `|| echo` go.
       - name: Film and detect the built home page (findings, not a gate)
