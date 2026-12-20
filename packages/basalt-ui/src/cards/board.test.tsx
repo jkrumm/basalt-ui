@@ -798,6 +798,17 @@ describe('Board virtual', () => {
     d.drop({ column: 'doing' })
     expect(moves).toEqual([{ id: 'a3', from: 'todo', to: 'doing', index: 2 }])
   })
+
+  test('a virtual column is a named keyboard stop, so a static board of non-link cards can be scrolled from the keyboard', () => {
+    const d = fakeDrag()
+    render(
+      <Harness drag={d.engine} initial={{ todo: cards('a', 3), doing: [], done: [] }} virtual />,
+    )
+    const scroller = d.columnOf('todo').querySelector<HTMLElement>('[data-slot="virtual-list"]')!
+    expect(scroller.getAttribute('role')).toBe('region')
+    expect(scroller.getAttribute('aria-label')).toBe('To do')
+    expect(scroller.tabIndex).toBe(0)
+  })
 })
 
 describe('Board add', () => {

@@ -1,0 +1,5 @@
+{
+  "by": 30,
+  "consumer": "basalt-ui (Issue 8661): a virtual Board column's scroller takes role, aria-label and tabIndex (a named keyboard stop, axe scrollable-region-focusable); table own code measures 285452 B against 285426 (+26 B gz)",
+  "repo": "basalt-ui"
+}
