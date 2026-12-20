@@ -1,6 +1,9 @@
 ---
 product: basalt-ui
 title: 'Rock: basalt-ui with an identity and a soul, one roof from landing page to app, and both sites rebuilt on it'
+name: basalt identity
+about: [basalt-ui, free-planning-poker]
+outcome: 'basalt-ui has one identity from landing page to docs to app, and basalt-ui.com and the Free Planning Poker beta page are rebuilt on it.'
 concept: docs/archive/landing/CONCEPT.md
 decided:
   - {
