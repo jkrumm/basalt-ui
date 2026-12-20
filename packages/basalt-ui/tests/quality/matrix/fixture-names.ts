@@ -133,11 +133,17 @@ export const FIXTURE_TEXTS: ReadonlySet<string> = new Set([
   'Guest bedroom',
   'Living room',
   'Boiler room',
+  // the argument names of the assistant's tool call
+  'supplier',
+  'lines',
 ])
 
 /** Whole texts that are a fixture record with a number. */
 export const FIXTURE_TEXT_PATTERNS: readonly RegExp[] = [
   /^(Floor|Booking) \d+$/,
+  // the argument values of the assistant's tool call: a supplier id and its order lines
+  /^sup-\d+$/,
+  /^(\{"sku":"[\w-]+","qty":\d+\} ?)+$/,
   // the older mail's subjects, one per order
   /^(Order confirmation|Invoice|Delivery note|Re: Delivery date|Credit note) PO-2026-\d{4}$/,
 ]

@@ -1,4 +1,4 @@
-import { Composer, Message, partView } from 'basalt-ui/ai'
+import { ApprovalCard, Composer, Message, partView } from 'basalt-ui/ai'
 import type {
   ComposerMessage,
   ComposerProps,
@@ -7,12 +7,12 @@ import type {
   ToolView,
 } from 'basalt-ui/ai'
 import { Page, PageBar } from 'basalt-ui/page'
-import { Button } from 'basalt-ui/ui/button'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
+import { Status } from 'basalt-ui/ui/status'
 import { ClipboardList, FileSpreadsheet, SquarePen } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
-import type { Decision, MentionTarget, Turn } from './model'
+import type { Decision, MentionTarget, Turn, TurnPart } from './model'
 import { ASSISTANT_WORDS } from './words'
 import type { AssistantWords } from './words'
 
@@ -53,6 +53,53 @@ export type AssistantProps = {
 const textOf = (turn: Turn): string =>
   turn.parts.flatMap((part) => (part.type === 'text' ? [part.text] : [])).join('\n\n')
 
+const written = (value: unknown): string =>
+  typeof value === 'string' ? value : JSON.stringify(value)
+
+/** The call's arguments as the card's rows, a list one entry a line. */
+const detailsOf = (args: unknown) =>
+  Object.entries(args ?? {}).map(([label, value]) => ({
+    label,
+    value: Array.isArray(value) ? value.map(written).join('\n') : written(value),
+    mono: true,
+  }))
+
+/** The renderer of `place_order`, which asks first: its card, or its name where nothing was asked. */
+const orderRenderer =
+  (parts: readonly TurnPart[], onDecide: AssistantProps['onDecide']) => (view: ToolView) => {
+    // `ToolView` carries no id, so the request is found by the arguments themselves.
+    const approval = parts.find((part) => 'input' in part && part.input === view.args)?.approval
+    const failure = view.state === 'error' && <Status tone="bad">{view.error ?? view.name}</Status>
+    const refused = view.state === 'denied' || approval?.approved === false
+    const unasked =
+      approval === undefined ||
+      (approval.approved === undefined && (view.state === 'done' || view.state === 'error'))
+    if (!refused && unasked) {
+      return (
+        <>
+          <span className="font-mono text-sm">{PLACE_ORDER}</span>
+          {failure}
+        </>
+      )
+    }
+    const decide = (approved: boolean) => () => {
+      if (approval !== undefined) onDecide({ id: approval.id, tool: view.name, approved })
+    }
+    return (
+      <>
+        <ApprovalCard
+          name={view.name}
+          state={refused ? 'denied' : approval?.approved ? 'approved' : 'pending'}
+          details={detailsOf(view.args)}
+          reason={approval?.reason}
+          onApprove={decide(true)}
+          onDeny={decide(false)}
+        />
+        {failure}
+      </>
+    )
+  }
+
 /**
  * An assistant over the inventory: the conversation as turns, each answer with its folded
  * reasoning, and the composer at the foot with mentions, attachments and a model picker.
@@ -75,27 +122,6 @@ export function Assistant({
   const [chosen, setChosen] = useState<string[]>(['atlas-4', 'swift-2'])
   const busy = status === 'submitted' || status === 'streaming'
   const last = turns.at(-1)
-  const approvals = {
-    place_order: (view: ToolView) =>
-      view.state === 'awaiting-approval' ? (
-        <span className="flex items-center gap-2">
-          <span className="font-mono text-sm">{PLACE_ORDER}</span>
-          <Button
-            size="sm"
-            variant="primary"
-            onClick={() => onDecide({ tool: view.name, approved: true })}
-          >
-            {words.approve}
-          </Button>
-          <Button size="sm" onClick={() => onDecide({ tool: view.name, approved: false })}>
-            {words.deny}
-          </Button>
-        </span>
-      ) : (
-        <span className="font-mono text-sm">{PLACE_ORDER}</span>
-      ),
-  }
-
   const actionsOf = (turn: Turn): MessageAction[] =>
     turn.from === 'user'
       ? [{ kind: 'copy', text: textOf(turn) }]
@@ -123,7 +149,10 @@ export function Assistant({
                     <Message from={turn.from} streaming={live} actions={actionsOf(turn)}>
                       {turn.from === 'user'
                         ? textOf(turn)
-                        : partView(turn.parts, { settled: !live, toolRenderers: approvals })}
+                        : partView(turn.parts, {
+                            settled: !live,
+                            toolRenderers: { [PLACE_ORDER]: orderRenderer(turn.parts, onDecide) },
+                          })}
                     </Message>
                   </li>
                 )
