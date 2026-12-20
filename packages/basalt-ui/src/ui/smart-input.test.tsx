@@ -2,7 +2,7 @@
 import '../../tests/support/dom-outside-bun'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
-import { useState } from 'react'
+import { createRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { SmartInput } from './smart-input'
 import type { SmartInputToken, SmartInputTrigger } from './smart-input'
@@ -217,5 +217,16 @@ describe('SmartInput', () => {
     fireEvent.scroll(input)
     expect(track?.style.transform).toBe('translateX(-240px)')
     expect(document.querySelector('[data-tone="brand"]')?.textContent).toBe('#work')
+  })
+
+  test('a ref focuses the input', () => {
+    const ref = createRef<HTMLInputElement>()
+    render(
+      <SmartInput ref={ref} aria-label="Add a task" value="" onValueChange={() => undefined} />,
+    )
+    const input = screen.getByRole('textbox', { name: 'Add a task' })
+    expect(ref.current).toBe(input)
+    act(() => ref.current?.focus())
+    expect(document.activeElement).toBe(input)
   })
 })
