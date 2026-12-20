@@ -2,6 +2,47 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.38.0](https://github.com/jkrumm/basalt-ui/compare/v3.37.0...v3.38.0) (2026-12-20)
+Board adds a card in place: with `onCreate`, a plus in a column or swimlane cell opens a one-line title field, and Enter adds the card and keeps the field open for the next one. A Board that passes no `onCreate` keeps its `onAdd` plus as it was.
+
+
+### Breaking
+
+* The assistant block draws its approval with `ApprovalCard`. Keep the AI SDK `approval` record on each tool part, or the call shows no buttons; `Decision` adds `id` and the `approve` and `deny` words are gone. Run `basalt-ui migrate --from 3.37.0 --profile app`. <!-- upstream: 8801 -->
+
+### Added
+
+* Board takes onCreate and createPlaceholder: a plus opens a one-line title field in its cell, and Enter adds the card and keeps the field open. <!-- upstream: 8609 -->
+* c.entity and c.title take wrap: false to keep the name on one line with an ellipsis at every container width, so a list of long titles holds one row height. <!-- upstream: 8614 -->
+* SmartInput takes a ref to its input element, so an app can focus the field without querying the DOM. <!-- upstream: 8683 -->
+* shot detect names a picture that covers text and text or a picture that runs out of its tile, both P1 (layout) <!-- upstream: 8671 -->
+* A tool step of ReasoningTrace opens to its arguments and its result, each a block with a copy button, cut at 220 px until Show all. New message keys: ai.toolArguments, ai.toolResult, ai.toolShowAll, ai.toolWaiting. <!-- upstream: 8673 -->
+* A multiple Combobox given keepOnEscape keeps its values when Escape is pressed on its closed list, and the Escape reaches a Peek around it. Without the prop Escape clears as before. <!-- upstream: 8738 -->
+* RowList takes a menu per row, with submenus and ticked choices beside its actions. <!-- upstream: 8694 -->
+* A card menu submenu takes search, a field that filters its items as the reader types, and onCreate, a row that creates the typed text. <!-- upstream: 8739 -->
+* A failed tool step of ReasoningTrace opens itself on its error, offers Retry when onRetry is passed (ReasoningTrace and partView), and the folded line counts the failures. New message keys: ai.toolRetry, ai.stepsFailed. <!-- upstream: 8774 -->
+* `Waffle` chart kind: parts of a total as countable cells, one accent category, solid and framed neutral steps, a legend with each share and a spoken summary. <!-- upstream: 8674 -->
+* `ApprovalCard` (`basalt-ui/ai`): a tool call that waits for Approve or Deny, then reads as one result line (`Approved`, or `Denied` with its reason); the `ai-approvals-sources` recipe draws it. <!-- upstream: 8789 -->
+* `SiteHighlight` from `basalt-ui/static` sets one headline word of a selling page on the brand fill, with its ink, in both color schemes and every `SiteBand` tone. It needs no lint waiver. <!-- upstream: 8790 -->
+
+### Changed
+
+* On a path a site root lists under `marketing` in its manifest the edit hook names the basalt-landing skill, and the AGENTS block limits "restraint over a bold aesthetic" to app screens. The basalt-site skill names classPrefixes and bespoke for a page's own classes. Run `basalt-ui sync`. <!-- upstream: 8601 -->
+* The basalt-design, basalt-site and basalt-landing skills tell a builder to answer the owner's marks first: a clear detail is made inside the look that exists, a new page, screen or direction is answered deferred. The design review step now reads findings and a stop line instead of a score. <!-- upstream: 8658 -->
+* The basalt-landing skill says what outside code may enter a site: free MIT code only, with its copyright line and permission notice kept. <!-- upstream: 8672 -->
+* Board: with onRowMove, a card dropped in another row’s cell moves to that row and that column in one drop; onRowMove then carries the column. <!-- upstream: 8677 -->
+* In dark mode the fourth chart color is a lighter teal, so small marks no longer read it as the fifth one (green). Under the green accent the fourth and fifth colors change in both schemes. Run basalt-ui sync to rewrite a committed token sheet. <!-- upstream: 8742 -->
+
+### Fixed
+
+* SiteDataTable shows a shadow on the side a wide table runs past its box, with no script, so a table whose last column is cut at a phone width no longer looks whole. <!-- upstream: 8398 -->
+* A PropertyList row whose onCommit or validate throws keeps its editor open and shows the message, as a rejected save does. <!-- upstream: 8650 -->
+* A card added with Board onCreate in a virtual column is scrolled into view; it could land below the list's window, where only the count showed it. <!-- upstream: 8649 -->
+* Section's collapsible heading shows an ink step on hover, in light and dark, so a collapsed section reads as pressable before the pointer lands. <!-- upstream: 8659 -->
+* A virtual Board column is a named keyboard stop, so a static board of cards that are not links can be scrolled from the keyboard. <!-- upstream: 8661 -->
+* A card created in a full matrix cell scrolls into view, so it is no longer left below the cell's scroll area. <!-- upstream: 8662 -->
+* A submenu opened from a menu's sheet on a phone now stands on the window; it used to open partly below the screen. <!-- upstream: 8739 -->
+* Escape on a focused treemap tile no longer reaches the dialog or popover around the chart <!-- upstream: 8794 -->
 ## [3.37.0](https://github.com/jkrumm/basalt-ui/compare/v3.36.0...v3.37.0) (2026-12-20)
 On Bun 1.5 or newer, the lint and format checks run through `bun lint` and `bun fmt`, so a new app installs neither oxlint nor oxfmt. One break comes with it: the generated lint preset now extends `basalt-config` by its package path, so add `basalt-config` to the folder that holds the lint config, then run `basalt-ui sync`.
 

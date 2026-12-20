@@ -1,5 +1,0 @@
-kind: Fixed
-body: A submenu opened from a menu's sheet on a phone now stands on the window; it used to open partly below the screen.
-time: 2026-12-20T13:30:22.579771+01:00
-custom:
-    Issues: "8739"

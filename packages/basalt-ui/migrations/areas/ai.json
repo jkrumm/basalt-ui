@@ -4,7 +4,7 @@
   "rows": [
     {
       "id": "ai-assistant-block-approval",
-      "since": "next",
+      "since": "3.38.0",
       "kind": "manual",
       "from": "peer:basalt-ui",
       "to": "the assistant block's turn parts keep the AI SDK approval record",

@@ -1,5 +1,0 @@
-kind: Added
-body: RowList takes a menu per row, with submenus and ticked choices beside its actions.
-time: 2026-12-20T11:52:39.483428+01:00
-custom:
-  Issues: '8694'

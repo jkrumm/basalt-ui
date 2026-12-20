@@ -1,5 +1,0 @@
-kind: Changed
-body: 'Board: with onRowMove, a card dropped in another row’s cell moves to that row and that column in one drop; onRowMove then carries the column.'
-time: 2026-12-20T11:51:18.23528+01:00
-custom:
-    Issues: "8677"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: A card created in a full matrix cell scrolls into view, so it is no longer left below the cell's scroll area.
-time: 2026-12-20T09:04:18.222181+01:00
-custom:
-    Issues: "8662"

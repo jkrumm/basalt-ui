@@ -1,1 +1,0 @@
-Board adds a card in place: with `onCreate`, a plus in a column or swimlane cell opens a one-line title field, and Enter adds the card and keeps the field open for the next one. A Board that passes no `onCreate` keeps its `onAdd` plus as it was.

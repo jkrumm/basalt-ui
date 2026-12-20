@@ -1,5 +1,0 @@
-kind: Fixed
-body: A virtual Board column is a named keyboard stop, so a static board of cards that are not links can be scrolled from the keyboard.
-time: 2026-12-20T08:44:49.800086+01:00
-custom:
-    Issues: "8661"

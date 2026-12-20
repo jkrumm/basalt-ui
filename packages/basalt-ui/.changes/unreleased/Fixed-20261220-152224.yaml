@@ -1,5 +1,0 @@
-kind: Fixed
-body: Escape on a focused treemap tile no longer reaches the dialog or popover around the chart
-time: 2026-12-20T15:22:24.486393+01:00
-custom:
-    Issues: "8794"

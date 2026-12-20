@@ -1,5 +1,0 @@
-kind: Added
-body: SmartInput takes a ref to its input element, so an app can focus the field without querying the DOM.
-time: 2026-12-20T10:21:56.073636+01:00
-custom:
-    Issues: "8683"

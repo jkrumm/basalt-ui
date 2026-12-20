@@ -1,5 +1,0 @@
-kind: Fixed
-body: Section's collapsible heading shows an ink step on hover, in light and dark, so a collapsed section reads as pressable before the pointer lands.
-time: 2026-12-20T07:18:50.834135+01:00
-custom:
-    Issues: "8659"
