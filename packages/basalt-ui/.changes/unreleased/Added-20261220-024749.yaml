@@ -1,0 +1,5 @@
+kind: Added
+body: Tree takes `empty`, a line or node shown in place of "Nothing here yet" while it has no row; a control in it keeps its own keys.
+time: 2026-12-20T02:47:49.729543+01:00
+custom:
+    Issues: "8591"

@@ -278,6 +278,8 @@ export type TreeProps<T extends { id: string }> = {
   header?: boolean | undefined
   /** 24 px rows, Blueprint's compact mode; the default follows the density. */
   compact?: boolean | undefined
+  /** Shown while the tree has no row to draw, in place of the message key `tree.empty`: a line that says how to add the first node, with a button if it helps. A filter that matches nothing keeps its own line. */
+  empty?: ReactNode
   /** Layout only: the bound that makes it scroll (`h-96`, `flex-1`). */
   className?: string | undefined
 }
@@ -399,6 +401,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     sorts,
     header = true,
     compact = false,
+    empty,
     className,
   } = props
   const t = useMessages(treeMessages, common)
@@ -976,6 +979,12 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
           </ul>
         </section>
       )}
+      {rows.length === 0 && (
+        // Outside the engine's element: its keys would take Enter and Space from an app's control.
+        <div className="px-2 py-2 text-sm text-muted-foreground">
+          {filtering ? t('tree.noMatch', query.trim()) : (empty ?? t('tree.empty'))}
+        </div>
+      )}
       <div
         {...containerProps}
         role="presentation"
@@ -992,11 +1001,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
           aria-hidden="true"
           className={cn(ROW({ compact }), 'pointer-events-none invisible absolute')}
         />
-        {rows.length === 0 ? (
-          <p className="m-0 px-2 py-2 text-sm text-muted-foreground">
-            {filtering ? t('tree.noMatch', query.trim()) : t('tree.empty')}
-          </p>
-        ) : (
+        {rows.length > 0 && (
           <VirtualList
             role="tree"
             aria-label={label}
