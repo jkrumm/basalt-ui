@@ -1,7 +1,19 @@
 {
   "schema": 1,
   "area": "ai",
-  "rows": [],
+  "rows": [
+    {
+      "id": "ai-assistant-block-approval",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:basalt-ui",
+      "to": "the assistant block's turn parts keep the AI SDK approval record",
+      "profiles": ["app"],
+      "manual": true,
+      "note": "only for an app that added the assistant block and takes its update through sync: a tool part keeps the AI SDK's approval ({ id, approved, reason }) when useChat messages are mapped onto Turn, or a call that waits for approval shows no buttons. onDecide gets that id in Decision, the one addToolApprovalResponse takes, and a words object drops approve and deny",
+      "verify": "tsc passes, and a call that waits for approval shows Approve and Deny"
+    }
+  ],
   "tokens": { "renamed": [], "valueShifts": [] },
   "storage": [],
   "urls": [],
