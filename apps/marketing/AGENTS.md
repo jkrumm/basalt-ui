@@ -78,7 +78,7 @@ rewrite a committed file here. The tokens are the stock ones inside `basalt-ui/s
 
 Refreshed by `basalt-ui sync`, profile `site`. Edit `DESIGN.md`, not this block.
 
-**Precedence** (highest wins): `DESIGN.md` > the `basalt-v3-*` rules > the `basalt-v3-site` and `basalt-v3-landing` skills > any other design advice. Posture follows the page kind: `basalt-v3-site` rule.
+**Precedence** (highest wins): `DESIGN.md` > the `basalt-v3-*` rules > the `basalt-v3-site` and `basalt-v3-landing` skills > any other design advice. Posture follows the page kind: `basalt-v3-site` rule. On a path under `marketing` in `.basalt/manifest.json` the order is DESIGN.md, then the owner's verdicts, then the `basalt-v3-*` rules.
 
 **Installed:** the `basalt-v3-*` rules in `.claude/rules/` (Claude Code loads each by its paths; any other agent reads the one whose paths match before it edits); the `/basalt-v3-site` and `/basalt-v3-landing` skills in `.claude/skills/` (Claude Code); the `basalt-v3-site-reviewer` subagent.
 
