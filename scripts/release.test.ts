@@ -450,6 +450,7 @@ function releaseSandbox() {
 case "$*" in
   *"proof.ts --check") if grep -q stale ${proof}; then echo "warning: dashboard: its route changed"; fi ;;
   *"proof.ts --stale") echo fresh > ${proof}; [ ! -e "$ROOT/break-retake" ] ;;
+  *merge-guard.ts*) [ ! -e "$ROOT/break-guard" ] ;;
 esac`,
   )
   stub(
@@ -475,7 +476,13 @@ case "$1 $2" in
       *conclusion*) echo success ;;
       *) echo completed ;;
     esac ;;
-  "pr merge") git push --quiet origin "$3:master" ;;
+  "pr merge")
+    git push --quiet origin "$3:master"
+    # a merge by someone who holds no lock, on top of the pictures
+    if [ -e "$ROOT/foreign-merge" ]; then
+      git clone --quiet "$ROOT/origin.git" "$ROOT/other" && cd "$ROOT/other" && echo x > foreign.txt &&
+        git add foreign.txt && git commit -qm "feat: unread" && git push --quiet origin master
+    fi ;;
 esac`,
   )
 
@@ -549,6 +556,27 @@ describe('a whole release run', () => {
     expect(result.out).toContain('dashboard: its route changed')
     expect(result.out).toContain('then runs the full CI')
     expect(box.calls().filter((call) => /pr (create|merge)|ci\.yml|--stale/.test(call))).toEqual([])
+  }, 60_000)
+
+  it('publishes nothing when a merge it never judged lands on master during the run', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'foreign-merge'), '')
+    const result = box.release()
+    expect(result.exitCode).toBe(1)
+    expect(result.out).toContain('moved during the release')
+    expect(box.calls().filter((call) => call.includes('dry_run=false'))).toEqual([])
+  }, 60_000)
+
+  it("closes the pictures' pull request when it cannot be merged", () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'break-guard'), '')
+    const result = box.release()
+    expect(result.exitCode).toBe(1)
+    expect(box.git('rev-parse --abbrev-ref HEAD')).toBe('master')
+    expect(box.calls().filter((call) => call.startsWith('gh pr close chore/proofs-'))).toHaveLength(
+      1,
+    )
+    expect(box.calls().filter((call) => call.includes('dry_run=false'))).toEqual([])
   }, 60_000)
 
   it('leaves master clean when the retake fails, and publishes nothing', () => {
