@@ -47,6 +47,8 @@ export function seedLoad(): Sample[] {
   }))
 }
 
+const LOAD_STEP = 25
+
 /** A row of one series folded into three bands, 56 px tall, with its true value in the tooltip. */
 export function LoadRow(props: { samples: readonly Sample[]; color: SeriesColor }): ReactElement {
   return (
@@ -59,9 +61,9 @@ export function LoadRow(props: { samples: readonly Sample[]; color: SeriesColor 
           label="Load per hour over a week, folded into three bands of 25"
           data={props.samples}
           x={{ value: (s) => s.at }}
-          y={{ domain: [0, 25] }}
+          y={{ domain: [0, LOAD_STEP] }}
           axes="none"
-          series={horizon(props.color, 25)}
+          series={horizon(props.color, LOAD_STEP)}
           height={56}
         />
       )}
