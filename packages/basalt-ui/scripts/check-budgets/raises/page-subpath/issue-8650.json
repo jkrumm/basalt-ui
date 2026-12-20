@@ -1,0 +1,5 @@
+{
+  "by": 21,
+  "consumer": "PropertyList from ./page (Issue 8650): a throwing onCommit or validate keeps the editor open with its message; the page barrel grows 21 B gz measured (183954 against 183933)",
+  "repo": "basalt-ui"
+}
