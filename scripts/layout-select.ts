@@ -19,8 +19,8 @@
  *   - a changed playground route, demo or auth file runs the sweeps that open every page (`PAGE_SWEEPS`);
  *   - a change no page can see (docs, scripts, unit tests, the CLI, the linter) runs nothing.
  *
- * The files of the Vitest tier (`tests/browser`) are matched the same way but never listed: that tier runs whole beside
- * the shards, so a change that reaches only its files (or the tier's own) lists the SMOKE set.
+ * The files of the Vitest tier (`tests/browser`) are matched the same way but never listed: that tier runs whole in the `browser`
+ * jobs beside the layout jobs (scripts/ci-plan.ts), so a change that reaches only its files (or the tier's own) lists the SMOKE set.
  *
  * The match is by NAME (or by the path a test reads), and a name is a heuristic: it can miss a test that guards a component indirectly. That
  * is the price of the speed, and the reason master keeps the full suite: a test the pick missed fails in master's next full run.

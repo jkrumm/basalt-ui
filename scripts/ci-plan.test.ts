@@ -5,9 +5,11 @@ import { describe, expect, it } from 'bun:test'
 
 import {
   ASTRO_SHARDS,
+  BROWSER_JOBS,
   LAYOUT_JOBS,
   LAYOUT_LANES,
   MATRIX_SHARDS,
+  browserJobs,
   buildPlan,
   planJobs,
   layoutJobs,
@@ -43,6 +45,7 @@ const input = (over: Partial<PlanInput> = {}): PlanInput => ({
   layoutSelected: [],
   layoutReasons: [],
   weights: WEIGHTS,
+  browserSeconds: 660,
   quality: SKIP,
   astro: SKIP,
   ...over,
@@ -146,6 +149,16 @@ describe('layoutJobs', () => {
   })
 })
 
+describe('browserJobs', () => {
+  it('earns one job per 300 s of the tier, at most four', () => {
+    expect(browserJobs(100)).toBe(1)
+    expect(browserJobs(300)).toBe(1)
+    expect(browserJobs(301)).toBe(2)
+    expect(browserJobs(660)).toBe(3)
+    expect(browserJobs(5000)).toBe(BROWSER_JOBS)
+  })
+})
+
 describe('buildPlan', () => {
   it('a full run is the whole suite: four layout jobs of three shards, four matrix shards, every part', () => {
     const plan = buildPlan(input({ mode: 'full' }))
@@ -153,6 +166,7 @@ describe('buildPlan', () => {
     expect(plan.layout.shards).toHaveLength(LAYOUT_JOBS * LAYOUT_LANES)
     expect(plan.layout.shards.flatMap((s) => s.files)).toHaveLength(SUITE.length)
     expect(plan.layout.whole).toBe(true)
+    expect(plan.browser.jobs).toBe(BROWSER_JOBS)
     expect(plan.quality.mode).toBe('all')
     expect(plan.quality.shards).toHaveLength(MATRIX_SHARDS)
     expect(plan.quality.shards.map((s) => s.run)).toEqual(Array(MATRIX_SHARDS).fill('whole'))
@@ -183,6 +197,7 @@ describe('buildPlan', () => {
     const plan = buildPlan(input({ mode: 'master' }))
     expect(plan.unit).toBe('all')
     expect(plan.layout.whole).toBe(true)
+    expect(plan.browser.jobs).toBe(BROWSER_JOBS)
     expect(plan.quality.shards).toEqual([{ n: 1, of: 1, run: 'sampled', routes: '', core: true }])
     expect(plan.quality.cells).toBe(CORE.length)
     expect(plan.astro.parts).toEqual([...SMOKE_PARTS])
@@ -206,6 +221,17 @@ describe('buildPlan', () => {
     expect(plan.unit).toBe('changed')
     expect(plan.layout.shards.map((s) => s.files.length)).toEqual([1, 1])
     expect(outputs(plan)['layout_jobs']).toBe('1')
+    // the small selection still runs the whole browser tier, in the jobs its 660 s earn (3), none of them over 300 s
+    expect(outputs(plan)['browser_jobs']).toBe('3')
+    expect(
+      planJobs(plan)
+        .filter((job) => job.kind === 'browser')
+        .map((job) => [job.name, job.n, job.of]),
+    ).toEqual([
+      ['browser (1/3)', 1, 3],
+      ['browser (2/3)', 2, 3],
+      ['browser (3/3)', 3, 3],
+    ])
     expect(plan.layout.whole).toBe(false)
     expect(plan.quality.shards).toEqual([
       { n: 1, of: 1, run: 'sampled', routes: '/ui/button,/table', core: false },
@@ -219,7 +245,7 @@ describe('buildPlan', () => {
     expect(plan.layout.shards).toEqual([])
     expect(plan.quality.shards).toEqual([])
     const out = outputs(plan)
-    expect([out['layout_jobs'], out['quality_jobs']]).toEqual(['0', '0'])
+    expect([out['layout_jobs'], out['browser_jobs'], out['quality_jobs']]).toEqual(['0', '0', '0'])
     expect(planJobs(plan).map((job) => job.name)).toEqual([
       'checks',
       'unit',
@@ -258,6 +284,7 @@ describe('planJobs', () => {
       'site',
       'gate',
       ...Array.from({ length: LAYOUT_JOBS }, (_, i) => `layout (${i + 1}/${LAYOUT_JOBS})`),
+      ...Array.from({ length: BROWSER_JOBS }, (_, i) => `browser (${i + 1}/${BROWSER_JOBS})`),
       ...Array.from(
         { length: MATRIX_SHARDS },
         (_, i) => `whole quality-matrix (${i + 1}/${MATRIX_SHARDS})`,
