@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { Button } from './button'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
-import { RichTooltip } from './tooltip'
+import { RichTooltip, preloadRichTooltip } from './tooltip'
 
 afterEach(cleanup)
 
@@ -72,6 +72,13 @@ describe('RichTooltip', () => {
     expect(tip()).not.toBeNull()
     expect(document.querySelector('[data-slot="rich-tooltip"]')).toBe(wrapper)
     expect(document.querySelector('[data-slot="rich-tooltip"] button')).toBe(trigger)
+  })
+
+  test('preloaded before fake timers, a hover shows the popup without waiting on the chunk', async () => {
+    await preloadRichTooltip()
+    const { trigger } = room()
+    await hover(trigger)
+    expect(tip()).not.toBeNull()
   })
 
   test('hover shows title, line and key; leaving closes it', async () => {

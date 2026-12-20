@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "consumer": "free-planning-poker's shell tests (Issue 8557): `await preloadRichTooltip()` from ui/tooltip before useFakeTimers, so a hover does not wait on the popup chunk under fake timers",
+  "repo": "free-planning-poker"
+}
