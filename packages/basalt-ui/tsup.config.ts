@@ -18,7 +18,7 @@ import { defineConfig } from 'tsup'
  *   class maps — so it is deliberately absent.)
  * - The entry excludes declaration files: the per-file CSS-module `.d.ts`
  *   declarations end in `.ts` and would otherwise be transpiled into junk `.js`.
- * - `dts: false` because tsc owns declarations (`--emitDeclarationOnly
+ * - `dts: false` because tsc 7 owns declarations (`--emitDeclarationOnly
  *   --declarationMap`); running both emitters fights (tsup #1366).
  *
  * - `charset: 'utf8'` keeps class strings byte-identical to source (see the option below).
