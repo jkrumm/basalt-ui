@@ -563,12 +563,12 @@ jobs:
 
       # The factory reads the checks of master's newest head only (signals.github.checks), and a run takes long enough that a newer
       # merge is often that head by the time it ends. So a run on master also writes its verdict as a commit status on the
-      # newest master head: red is filed while later runs are still queued, and the next green run of its kind heals it. A push run
-      # writes `full-suite`; the nightly and a dispatch write `nightly-matrix`, because both run the whole matrices (a push does not, so it
+      # newest master head, and the next green run of its kind heals a red one. A push run writes `full-suite`; the nightly and a dispatch write `nightly-matrix`, because both run the whole matrices (a push does not, so it
       # cannot heal the night, and a red night waits for the next schedule unless a dispatch heals it). A dispatch with no `sha` input runs
       # master's tip and reports like the nightly, whatever merged meanwhile; one that names a `sha` reports only while that is still the tip.
       # Master pushes run in parallel, so an older commit's run can finish after the newest one's. A push reports only while its commit is
-      # still the tip: a late green of an older commit must not overwrite the verdict of the newest head.
+      # still the tip: a late green of an older commit must not overwrite the newest head, and a red of a superseded commit is not filed
+      # on the newer head (that head's own run reports).
       - name: Mark the newest master head with this run's verdict
         if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref_name == 'master')) }}
         env:
