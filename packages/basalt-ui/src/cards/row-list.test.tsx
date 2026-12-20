@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render } from '@testing-library/react'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { act } from 'react'
 import { useChartFocus } from '../charts/focus'
@@ -71,19 +71,25 @@ describe('RowList', () => {
     const { container } = draw({
       items: [{ label: 'Bank feed', value: '23 h ago', valueTooltip: full }],
     })
-    // The tooltip's chunk arrives after the first paint and wraps the value anew.
-    await act(async () => {
-      await import('../ui/tooltip')
+    // The tooltip's chunk arrives after the first paint and wraps the value anew: hover the node
+    // that wraps it, the one Base UI has marked as a trigger.
+    const value = await waitFor(() => {
+      const trigger = container.querySelector<HTMLElement>('[data-base-ui-tooltip-trigger]')
+      expect(trigger).not.toBeNull()
+      return trigger!
     })
-    const value = container.querySelector('[data-shot-tooltip]') as HTMLElement
-    await act(async () => {
+    act(() => {
       fireEvent.pointerEnter(value, { pointerType: 'mouse' })
       fireEvent.mouseEnter(value)
       fireEvent.mouseMove(value)
-      await new Promise((done) => setTimeout(done, 700))
     })
-    // `basalt-ui shot` finds a tooltip crop by its role.
-    expect(document.querySelector('[role="tooltip"]')?.textContent).toBe(full)
+    // `basalt-ui shot` finds a tooltip crop by its role. It opens after the 600 ms hover delay.
+    await waitFor(
+      () => expect(document.querySelector('[role="tooltip"]')?.textContent).toBe(full),
+      {
+        timeout: 3000,
+      },
+    )
   })
 
   test('is a list with an accessible name and one row per item', () => {
