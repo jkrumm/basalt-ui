@@ -1,7 +1,7 @@
 /**
  * `basalt-ui/charts` — the chart layer on TanStack Charts (`docs/v3/concepts/charts-cards-kanban.md`).
  * The rung (`CartesianChart`), the kinds (`Lines`, `Bars`, `Sparkline`,
- * `Heatmap`, `Treemap`, `Sankey`, `BandStrip`, `Waterfall`, `RangeNavigator`), the card (`ChartCard`), the shared cursor (`chartCursor`) and the geometry seam (`useChartFocus`, `chartLabels`). The mark
+ * `Heatmap`, `Treemap`, `Sankey`, `Waffle`, `BandStrip`, `Waterfall`, `RangeNavigator`), the card (`ChartCard`), the shared cursor (`chartCursor`) and the geometry seam (`useChartFocus`, `chartLabels`). The mark
  * constructors a `marks` function or a custom series needs are exported here; any other
  * engine mark comes from its allowed `@tanstack/charts/*` subpath. Tokens come from
  * `basalt-ui/tokens`, formatters from the root `basalt-ui` entry; neither is re-exported here.
@@ -22,6 +22,7 @@ export {
 export { Heatmap, type HeatmapProps, type HeatmapState } from './parts/heatmap'
 export { Treemap, type TreemapProps, type TreemapShade, type TreemapState } from './parts/treemap'
 export { Sankey, type SankeyProps } from './parts/sankey'
+export { Waffle, type WaffleProps } from './parts/waffle'
 export {
   IntervalTrack,
   type IntervalSeries,

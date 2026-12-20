@@ -93,6 +93,7 @@ export const CHART_KINDS: ReadonlySet<string> = new Set([
   'IntervalTrack',
   'Treemap',
   'Sankey',
+  'Waffle',
   'Waterfall',
   'RangeNavigator',
   'DualPanel',
