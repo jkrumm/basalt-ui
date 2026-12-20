@@ -16,9 +16,12 @@ const day = (back: number): string => hoursAgo(back * 24).slice(0, 10);
 type Chunk = [name: string, done: number, total: number];
 type Mark = { kind: "date" | "owner" | "release"; title: string; days: number };
 
+/** The project each product builds, as the runway names them. */
+const PROJECTS = { Harbor: "harbor-booking", Lantern: "lantern-notes", Quill: "quill-press" };
+
 /** A plan of the roadmap; `closed` is the rows shipped on each of the last nine days, today last. */
 const plan = (
-  product: string,
+  product: keyof typeof PROJECTS,
   slug: string,
   title: string,
   state: "building" | "next" | "waits_on_you" | "waiting_for_date",
@@ -30,10 +33,21 @@ const plan = (
   const done = chunks.reduce((sum, chunk) => sum + chunk[1], 0);
   const total = chunks.reduce((sum, chunk) => sum + chunk[2], 0);
   const inWork = state === "building" ? 2 : 0;
+  const project = PROJECTS[product];
   return {
-    plan: `${product.toLowerCase()}/${slug}`,
+    plan: `${project}/${slug}`,
     product,
     title,
+    name: title,
+    about: [project],
+    unknownAbout: [],
+    outcome: null,
+    // no plan here has a read row, so every row is a build row
+    phase: "building" as const,
+    built: done,
+    buildTotal: total,
+    proofDate: null,
+    measures: [],
     shelved: false,
     state,
     rows: { done, inWork, waiting: total - done - inWork, held: 0, total },
