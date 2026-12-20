@@ -47,7 +47,8 @@ const measure = (page: LayoutPage, testid: string) =>
       lines: Math.round(
         link.getBoundingClientRect().height / parseFloat(getComputedStyle(link).lineHeight),
       ),
-      whole: name.scrollWidth <= name.clientWidth,
+      // the link is the box that clips: its text is whole when it fits, not the name span around it
+      whole: link.scrollWidth <= link.clientWidth,
       ellipsis: getComputedStyle(name).textOverflow,
       nameWidth: name.getBoundingClientRect().width,
       nameRight: name.getBoundingClientRect().right,
