@@ -33,17 +33,17 @@ pre-commit:
     # 2.x one, both registered as `basalt`, so one oxlint process cannot load both.
     oxlint:
       glob: '*.{js,jsx,ts,tsx,cjs,mjs}'
-      run: bunx oxlint --ignore-pattern 'apps/playground/**' --ignore-pattern 'apps/expression/**' --no-error-on-unmatched-pattern {staged_files}
+      run: bun lint --no-script --ignore-path .oxlintignore --ignore-pattern 'apps/playground/**' --ignore-pattern 'apps/expression/**' --no-error-on-unmatched-pattern {staged_files}
 
     oxlint-playground:
       root: 'apps/playground/'
       glob: '*.{js,jsx,ts,tsx,cjs,mjs}'
-      run: bunx oxlint -c .oxlintrc.demo.json --deny-warnings --report-unused-disable-directives --no-error-on-unmatched-pattern {staged_files}
+      run: bun lint --no-script -c .oxlintrc.demo.json --deny-warnings --report-unused-disable-directives --no-error-on-unmatched-pattern {staged_files}
 
     oxlint-expression:
       root: 'apps/expression/'
       glob: '*.{js,jsx,ts,tsx,cjs,mjs}'
-      run: bunx oxlint -c .oxlintrc.demo.json --deny-warnings --report-unused-disable-directives --no-error-on-unmatched-pattern {staged_files}
+      run: bun lint --no-script -c .oxlintrc.demo.json --deny-warnings --report-unused-disable-directives --no-error-on-unmatched-pattern {staged_files}
 
     # Must cover every type `bun run fmt:check` reaches, or the hook passes and CI fails on the same
     # commit — oxfmt formats css/md/yaml too. The --ignore-path flags mirror the root scripts and are
@@ -52,10 +52,10 @@ pre-commit:
     # thing tests/palette-css.test.ts pins. The hook would break the test it just staged.
     oxfmt:
       glob: '*.{js,jsx,ts,tsx,cjs,mjs,css,json,md,yml,yaml}'
-      # --no-error-on-unmatched-pattern: oxfmt exits 2 when EVERY staged file is excluded by the
+      # --no-error-on-unmatched-pattern: bun fmt fails when EVERY staged file is excluded by the
       # ignore paths above, so a commit touching only palette-default.css was impossible. The
       # shipped preset already carries this flag; this file did not.
-      run: bunx oxfmt --ignore-path=.gitignore --ignore-path=.oxfmtignore --no-error-on-unmatched-pattern {staged_files}
+      run: bun fmt --no-script --ignore-path=.gitignore --ignore-path=.oxfmtignore --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
 
 commit-msg:

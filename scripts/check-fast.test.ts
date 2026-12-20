@@ -81,7 +81,27 @@ describe('the check tiers', () => {
     }
   })
 
-  test('the static step runs the budgets and the app doctors before lint and typecheck', () => {
+  // bun lint and bun check take seconds: they queue for no slot and run once
+  test('check-fast runs lint and the type checks once, after the build and before the static slot', () => {
+    const fast = recipes('check-fast')
+    const lint = fast.indexOf('bun run lint')
+    expect(lint).toBeGreaterThan(fast.indexOf('cd packages/basalt-ui && bun run build'))
+    expect(lint).toBeLessThan(fast.indexOf('bun run pre:first'))
+    for (const script of ['bun run lint', 'bun run types:bun'])
+      expect({ script, runs: fast.split(script).length - 1 }).toEqual({ script, runs: 1 })
+    const makefile = readFileSync(join(ROOT, 'Makefile'), 'utf8')
+    expect(makefile).not.toMatch(/call slot,[^\n]*check-lint-types/)
+    expect(recipes('check-static')).not.toContain('bun run lint')
+    expect(recipes('check-static')).not.toContain('bun run types:bun')
+  })
+
+  test('check runs lint and the type checks', () => {
+    const full = recipes('check')
+    expect(full).toContain('bun run lint')
+    expect(full).toContain('bun run types:bun')
+  })
+
+  test('the static step runs the budgets and the app doctors before the later static gates', () => {
     const step = recipes('check-static')
     const rest = step.indexOf('bun run pre:rest')
     for (const gate of ['bun run pre:first', 'sync --force > /dev/null']) {

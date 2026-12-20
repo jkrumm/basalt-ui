@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM oven/bun:1.4.1-slim AS builder
+FROM oven/bun:1.5.0-slim AS builder
 WORKDIR /app
 # Node runs the package's, the demo's and the site's build tools, as on a dev host and in CI. Without
 # it Bun runs them, and the declaration compile alone takes twice the memory (2.8 GB).

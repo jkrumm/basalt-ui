@@ -40,7 +40,7 @@
     "@types/react": "^19.2.13",
     "@types/react-dom": "^19.2.3",
     "@typescript/native": "npm:typescript@7.0.2",
-    "basalt-config": "^1.1.2",
+    "basalt-config": "2.0.0",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "pagefind": "1.6.0",
