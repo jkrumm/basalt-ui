@@ -400,6 +400,7 @@ export function measureAnchor(root: Element): Reading {
 
   return {
     box: { width: px(rect.width), height: px(rect.height) },
+    at: { left: px(rect.left + window.scrollX), top: px(rect.top + window.scrollY) },
     padding: sides(cs),
     gap,
     radius: { value: cs.borderTopLeftRadius, width: px(rect.width), height: px(rect.height) },

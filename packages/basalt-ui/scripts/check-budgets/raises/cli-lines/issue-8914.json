@@ -1,0 +1,5 @@
+{
+  "by": 60,
+  "consumer": "loop-check-profile-b (Issue 8914): `shot detect` reads metrics.json `pairs` and `anchors[].at` and lists craft-6/box-moved (cli/shot/detect.ts, measure.ts, types.ts, help.ts). Consumer: argo's design-shot round and the console app's, which shoot the paired states.",
+  "repo": "basalt-ui"
+}

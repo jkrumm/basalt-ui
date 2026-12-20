@@ -97,6 +97,8 @@ export type Sides = { top: number; right: number; bottom: number; left: number }
 /** What the in-page measurer returns for one anchor. */
 export type Measurement = {
   box: { width: number; height: number }
+  /** The anchor's top-left corner on the page (its rect plus the scroll), px to 0.01. Absent in metrics written before it. */
+  at?: { left: number; top: number }
   padding: Sides
   gap: { row: number; column: number }
   /** px, or `'full'` for a radius that rounds the box completely (`50%`, `9999px`). */
