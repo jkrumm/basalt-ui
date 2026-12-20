@@ -206,6 +206,7 @@
     "Verdict",
     "ViewTabs",
     "VirtualList",
+    "Waffle",
     "Waterfall",
     "WizardDialog"
   ],
@@ -220,6 +221,7 @@
     "Sankey",
     "Sparkline",
     "Treemap",
+    "Waffle",
     "Waterfall"
   ],
   "tableLayouts": ["table", "list", "board", "gallery"],
