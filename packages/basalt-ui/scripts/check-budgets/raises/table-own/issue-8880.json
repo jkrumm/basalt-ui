@@ -1,0 +1,5 @@
+{
+  "by": 380,
+  "consumer": "basalt-ui (Issue 8880): Board slides a moved card (origin ref, slide(), one layout effect in BoardItem), which the table's board layout reaches. check-fast measured table own code at 297147 B against 296785 (+362 B gz, 18 B margin for CI)",
+  "repo": "basalt-ui"
+}
