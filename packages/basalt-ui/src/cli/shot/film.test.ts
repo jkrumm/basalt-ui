@@ -44,6 +44,18 @@ const FIXTURES: Record<string, string> = {
      @media (prefers-reduced-motion: no-preference){@supports (animation-timeline: view()){
      .reveal{animation:enter linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}}`,
   ),
+  // A tagged picture whose color changes at 2 s: its live frames differ.
+  '/paint': page(
+    '<div data-shot-picture class=paint style="width:400px;height:300px"></div>',
+    '@keyframes paint{0%,40%{background:#00f}40.5%,100%{background:#f00}}.paint{animation:paint 5s linear both}',
+  ),
+  // A tagged picture that never changes.
+  '/still-picture': page(`<div data-shot-picture ${BOX}></div>`),
+  // A banner that grows at 1 s and pushes the card below it down: a layout shift with no input.
+  '/shift': page(
+    `<div id=banner></div><div style="width:1200px;height:400px;background:#0f0"></div>
+     <script>setTimeout(() => { document.getElementById('banner').style.height = '80px' }, 1000)</script>`,
+  ),
   // Red only under reduced motion: what every shot that is not a film frame must see.
   '/calm': page(
     '<div id=box style="width:400px;height:300px"></div>',
@@ -146,6 +158,25 @@ describe('shot --film', () => {
     const film = await filmOf('/reveal')
     if (!film) return
     expect(film.scrollLinkedMoved).toBeGreaterThanOrEqual(1)
+  }, 60_000)
+
+  test('the live window reads a tagged picture that changes, and not one that stays still', async () => {
+    const moving = await filmOf('/paint')
+    const still = await filmOf('/still-picture')
+    if (!moving || !still) return
+    expect(moving.live?.picture).not.toBeNull()
+    expect(moving.live?.frames.map((f) => f.at)).toEqual([0, 1000, 2500, 5000])
+    expect(new Set(moving.live?.frames.map((f) => f.hash)).size).toBeGreaterThan(1)
+    expect(still.live?.frames).toHaveLength(4)
+    expect(new Set(still.live?.frames.map((f) => f.hash)).size).toBe(1)
+  }, 120_000)
+
+  test('the live window reads the layout shift of a banner that pushes the content down', async () => {
+    const film = await filmOf('/shift')
+    if (!film) return
+    const jump = film.live?.jumps.find((j) => j.value >= 0.01)
+    expect(jump?.at).toBeGreaterThanOrEqual(900)
+    expect(jump?.node).toMatch(/^div/)
   }, 60_000)
 
   test('without the flag there is no film, and the first screen has reduced motion', async () => {

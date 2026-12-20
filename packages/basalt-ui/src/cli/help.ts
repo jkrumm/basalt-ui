@@ -192,6 +192,8 @@ export const USAGE =
   '  crop per scheme (_fold): 1440x900, and 390x844 for a phone viewport (always both on a landing route). [--film] also\n' +
   '  films each of those routes with motion on (every other shot has reduced motion): 1440x900, light, the load\n' +
   '  animations at 0 to 1500 ms and a pair 600 ms apart at four scroll positions, in film/ and metrics.json film.\n' +
+  '  Then the live window: the first picture on the first screen shot at 0, 1, 2.5 and 5 s from a fresh load, and the\n' +
+  '  layout shifts with no input in those seconds, in film[].live (shot detect: motion-1/still-picture, motion-2/jump).\n' +
   '  JavaScript-driven motion cannot be seeked: a time frame shows what the clock gave it. Example:\n' +
   '    basalt-ui shot /overview --dist dist --api /api=https://app.example.com \\\n' +
   '      --local-storage auth-token=@env:APP_TOKEN --header authorization=@env:APP_BEARER --auto-anchors\n\n' +

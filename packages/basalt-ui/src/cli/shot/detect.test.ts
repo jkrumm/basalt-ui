@@ -8,7 +8,7 @@ import { detect, detectFindings, scoreOf } from './detect'
 import type { Finding } from './detect'
 import { planOut, shot } from './index'
 import { AT_REST_NOTE } from './types'
-import type { AnchorMetrics, ShotMetrics, ShotRecord } from './types'
+import type { AnchorMetrics, FilmLive, FilmRoute, ShotMetrics, ShotRecord } from './types'
 
 const DESKTOP = '1800x1200'
 const PHONE = '390x844'
@@ -937,5 +937,52 @@ describe('the content rubric of a site round', () => {
     expect(rules(well(4))).toContain('craft-1/nested-radius-step')
     const { rubric: _, ...app } = well(12)
     expect(rules(app)).toContain('craft-1/nested-radius-step')
+  })
+})
+
+describe('detectFindings on the live window of --film', () => {
+  const filmed = (live?: FilmLive): FilmRoute => ({
+    route: '/',
+    frames: [],
+    animations: [],
+    timeFramesDistinct: 6,
+    scrollFramesMoved: 4,
+    scrollLinkedMoved: 2,
+    ...(live && { live }),
+  })
+  const findingsOf = (live?: FilmLive): Finding[] =>
+    detectFindings(metrics({ film: [filmed(live)] }))
+  const frames = (...hashes: string[]): FilmLive['frames'] =>
+    hashes.map((hash, i) => ({ at: [0, 1000, 2500, 5000][i]!, file: 'film/x.png', hash }))
+
+  test('a picture that is the same in all four live frames is a still-picture finding, P2', () => {
+    const found = findingsOf({ picture: 'div', frames: frames('a', 'a', 'a', 'a'), jumps: [] })
+    expect(found.map((f) => [f.rule, f.severity])).toEqual([['motion-1/still-picture', 'P2']])
+  })
+
+  test('a picture that changes, or a page with no tagged picture, is clean', () => {
+    expect(findingsOf({ picture: 'div', frames: frames('a', 'a', 'b', 'b'), jumps: [] })).toEqual(
+      [],
+    )
+    expect(findingsOf({ picture: null, frames: [], jumps: [] })).toEqual([])
+  })
+
+  test('a layout shift of 0.01 or more with no input is a jump, P1, naming the node and the time', () => {
+    const found = findingsOf({
+      picture: 'div',
+      frames: frames('a', 'b', 'c', 'd'),
+      jumps: [
+        { at: 1010, value: 0.04, node: 'section#hero' },
+        { at: 2000, value: 0.004, node: 'p' },
+      ],
+    })
+    expect(found.map((f) => f.rule)).toEqual(['motion-2/jump'])
+    expect(found[0]?.severity).toBe('P1')
+    expect(found[0]?.defect).toContain('section#hero')
+    expect(found[0]?.defect).toContain('1010 ms')
+  })
+
+  test('a film with no live window is clean', () => {
+    expect(findingsOf()).toEqual([])
   })
 })

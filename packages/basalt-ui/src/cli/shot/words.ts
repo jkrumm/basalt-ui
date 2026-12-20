@@ -1,15 +1,23 @@
 import type { PageWords } from './types'
 
+/** The tagged pictures of a page: a figure whose words do not count, and whose box is measured apart from the text. */
+export const PICTURE =
+  '[data-slot="site-window"], [data-slot="site-phone-frame"], [data-slot="site-transcript"], [data-slot="site-picture"], [data-slot="code-block"], [data-shot-picture]'
+
 /**
  * Runs in the page: the words a reader meets on a page that sells, per 900 px screen and per anchor, and
  * the area of its tagged pictures against the text's. Prose is visible text outside headings, page chrome,
  * controls and pictures; headings count apart. Boxes are document-relative, so nothing scrolls.
  */
-export function readWordsInPage(anchors: string[]): PageWords {
+export function readWordsInPage({
+  anchors,
+  picture,
+}: {
+  anchors: string[]
+  picture: string
+}): PageWords {
   const SCREEN = 900
   const STEP = 100
-  const PICTURE =
-    '[data-slot="site-window"], [data-slot="site-phone-frame"], [data-slot="site-transcript"], [data-slot="site-picture"], [data-slot="code-block"], [data-shot-picture]'
   const SKIPPED =
     'nav, footer, [role="navigation"], button, [role="button"], script, style, noscript, [aria-hidden="true"]'
   // `checkVisibility` sees a closed `details`; it also says no to `display: contents`, which paints its text.
@@ -30,7 +38,7 @@ export function readWordsInPage(anchors: string[]): PageWords {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
   for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
     const at = node.parentElement
-    if (!at || at.closest(SKIPPED) || at.closest(PICTURE)) continue
+    if (!at || at.closest(SKIPPED) || at.closest(picture)) continue
     const heading = at.closest('h1, h2, h3, h4, h5, h6') !== null
     if ((!heading && at.closest('header')) || hidden(at) || clipped(at)) continue
     range.selectNodeContents(node)
@@ -44,8 +52,8 @@ export function readWordsInPage(anchors: string[]): PageWords {
       if (box) words.push({ at, y: box.top + box.height / 2 + window.scrollY, heading })
     }
   }
-  const pictures = Array.from(document.querySelectorAll(PICTURE))
-    .filter((at) => !at.parentElement?.closest(PICTURE) && !hidden(at))
+  const pictures = Array.from(document.querySelectorAll(picture))
+    .filter((at) => !at.parentElement?.closest(picture) && !hidden(at))
     .map((at) => {
       const box = at.getBoundingClientRect()
       return { at, area: box.width * box.height }

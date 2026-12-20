@@ -1,0 +1,5 @@
+kind: Added
+body: '`shot --film` reloads each selling route with animations running and shoots the first tagged picture at 0, 1, 2.5 and 5 seconds, and `shot detect` flags a picture that never moves (motion-1/still-picture, P2) or a layout jump of 0.01 or more (motion-2/jump, P1).'
+time: 2026-12-20T14:06:56.503037+01:00
+custom:
+  Issues: '8763'
