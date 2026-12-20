@@ -1,0 +1,5 @@
+kind: Added
+body: 'A failed tool step of ReasoningTrace opens itself on its error, offers Retry when onRetry is passed (ReasoningTrace and partView), and the folded line counts the failures. New message keys: ai.toolRetry, ai.stepsFailed.'
+time: 2026-12-20T13:59:00.000000+01:00
+custom:
+  Issues: '8774'

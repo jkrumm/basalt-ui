@@ -1,7 +1,8 @@
 /**
  * `ReasoningTrace`: how a reply was reached, as one line that opens to an ordered rail. Reasoning
  * text and tool calls are steps in the order the model made them, and a tool step opens to what it
- * has of its arguments and result. While the reply streams, or while
+ * has of its arguments and result. A failed step opens itself on its error until the reader closes
+ * it, and the folded line counts the failures. While the reply streams, or while
  * any tool waits (pending, running, awaiting approval), the rail stays open and cannot fold, so the
  * call that needs the person is never hidden; once settled it folds to "2 tools used · 14 s".
  * Reasoning is model text: it prints as plain text, never markup. A step rises in on
@@ -29,6 +30,8 @@ export type ReasoningTraceProps = {
   settled?: boolean
   /** A tool's own row by tool name, as `partView`'s option of the same name. */
   toolRenderers?: Record<string, (view: ToolView) => ReactNode> | undefined
+  /** Draws a Retry button on a failed step. The trace re-runs nothing: the app does. */
+  onRetry?: ((view: ToolView) => void) | undefined
 }
 
 /** Every `data-slot` this module renders. */
@@ -83,9 +86,16 @@ function ToolStatus({ view }: { view: ToolView }): ReactNode {
 function Step({
   step,
   renderers,
+  toggled,
+  onToggle,
+  onRetry,
 }: {
   step: TraceStep
   renderers: ReasoningTraceProps['toolRenderers']
+  /** What the reader last did with this step; undefined while untouched. */
+  toggled: boolean | undefined
+  onToggle: (open: boolean) => void
+  onRetry: ReasoningTraceProps['onRetry']
 }): ReactElement {
   const dot = (
     <span
@@ -113,10 +123,13 @@ function Step({
   const { view } = step
   // `hasOwn`: a tool named `constructor` or `toString` must not resolve to an inherited member.
   const custom = renderers !== undefined && Object.hasOwn(renderers, view.name)
+  // A failed step stands open until the reader says otherwise.
+  const open = toggled ?? (view.state === 'error' ? true : undefined)
+  // The open body leads with the whole error, so the row does not print it twice.
   const header = (
     <>
       <span className="font-mono text-sm text-foreground">{short(view.name)}</span>
-      <ToolStatus view={view} />
+      {!(view.state === 'error' && open) && <ToolStatus view={view} />}
     </>
   )
   return (
@@ -129,7 +142,13 @@ function Step({
       {custom ? (
         renderers[view.name]?.(view)
       ) : hasDetail(view) ? (
-        <ToolStep view={view} header={header} />
+        <ToolStep
+          view={view}
+          header={header}
+          open={open}
+          onOpenChange={onToggle}
+          onRetry={onRetry}
+        />
       ) : (
         header
       )}
@@ -139,8 +158,8 @@ function Step({
 
 /**
  * The steps behind a reply, folded to one line once it has settled. A tool step opens to its
- * arguments and its result, each cut at 220 px with a copy button; a failed or denied step has no
- * result and keeps its error on the row. `partView` draws a message's reasoning and tool parts
+ * arguments and its result, each cut at 220 px with a copy button. A failed step opens itself on its
+ * error, with Retry when `onRetry` is passed; a denied step has no result. `partView` draws a message's reasoning and tool parts
  * through it; draw it yourself for steps another runtime reports.
  *
  * @useWhen the reasoning and tool calls behind a model reply, from another runtime than partView reads
@@ -154,24 +173,43 @@ export function ReasoningTrace({
   steps,
   settled = true,
   toolRenderers,
+  onRetry,
 }: ReasoningTraceProps): ReactElement {
   const t = useMessages(ai)
   const seconds = useWatchedSeconds(settled)
   const [expanded, setExpanded] = useState(false)
+  // Held here, not in the step: the rail remounts when the trace folds.
+  const [toggled, setToggled] = useState<ReadonlyMap<string | number, boolean>>(new Map())
   const tools = steps.filter((step) => step.kind === 'tool').length
+  const failed = steps.filter((step) => step.kind === 'tool' && step.view.state === 'error').length
   const open =
     !settled || steps.some((step) => step.kind === 'tool' && UNRESOLVED.has(step.view.state))
   const rail = (
     <ol className="relative m-0 flex list-none flex-col gap-1.5 p-0 before:absolute before:inset-y-2 before:left-1 before:w-px before:bg-border">
-      {steps.map((step, at) => (
-        <Step key={step.key ?? at} step={step} renderers={toolRenderers} />
-      ))}
+      {steps.map((step, at) => {
+        const key = step.key ?? at
+        return (
+          <Step
+            key={key}
+            step={step}
+            renderers={toolRenderers}
+            toggled={toggled.get(key)}
+            onToggle={(next) => setToggled((prev) => new Map(prev).set(key, next))}
+            onRetry={onRetry}
+          />
+        )
+      })}
     </ol>
   )
   const waiting = steps.some(
     (step) => step.kind === 'tool' && step.view.state === 'awaiting-approval',
   )
-  const summary = tools > 0 ? t('ai.steps', tools, seconds) : t('ai.reasoned', seconds)
+  const summary =
+    failed > 0
+      ? t('ai.stepsFailed', tools, failed, seconds)
+      : tools > 0
+        ? t('ai.steps', tools, seconds)
+        : t('ai.reasoned', seconds)
   if (open) {
     return (
       <div data-slot="ai-trace" data-state="open" className="flex flex-col gap-1.5">

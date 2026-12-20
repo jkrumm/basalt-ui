@@ -74,6 +74,10 @@ const KEPT_APART: { keys: string[]; reason: string }[] = [
     reason: 'uncuts one long text in a tool step, where the other brings back every item of a list',
   },
   {
+    keys: ['ai.toolRetry', 'common.retry'],
+    reason: "runs a model's tool call again, where the other reloads what failed to load",
+  },
+  {
     keys: ['ai.toolRunning', 'runs.running'],
     reason: "the state of a model's tool call, and the state word of a run in a list",
   },

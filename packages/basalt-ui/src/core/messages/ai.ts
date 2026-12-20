@@ -7,8 +7,9 @@ import type { BasaltMessages } from './index'
  * `ai.toolDenied` are the status words of a tool row (pending and running share the first; done
  * and error print no word of their own). `ai.toolArguments` and `ai.toolResult` name the two blocks
  * an opened tool step shows, `ai.toolShowAll` lifts a block's cap and `ai.toolWaiting` stands for a
- * result still to come. `ai.steps` labels a folded reasoning trace that used
+ * result still to come; `ai.toolRetry` is the button of a failed step. `ai.steps` labels a folded reasoning trace that used
  * tools: the tool count, then the seconds the turn took when this client watched it run;
+ * `ai.stepsFailed` is the same line when some failed: the tool count, the failed count, the seconds.
  * `ai.reasoned` labels one that used none, and `ai.thinking` one still running.
  * `ai.blockUnavailable` is the quiet line a catalog `Block` prints in place of a spec it rejected or
  * a render that threw. The `ai.composer*` keys name the composer's controls, `ai.mentions` its
@@ -23,6 +24,7 @@ export type AiMessages = Record<
   | 'ai.toolResult'
   | 'ai.toolShowAll'
   | 'ai.toolWaiting'
+  | 'ai.toolRetry'
   | 'ai.blockUnavailable'
   | 'ai.thinking'
   | 'ai.composerSend'
@@ -42,6 +44,7 @@ export type AiMessages = Record<
   string
 > &
   Record<'ai.steps', (f: Format, n: number, seconds?: number) => string> &
+  Record<'ai.stepsFailed', (f: Format, n: number, failed: number, seconds?: number) => string> &
   Record<'ai.reasoned', (f: Format, seconds?: number) => string> &
   Record<'ai.modelsSelected' | 'ai.models', (f: Format, n: number) => string>
 
@@ -56,9 +59,12 @@ export const ai = {
   'ai.toolResult': 'Result',
   'ai.toolShowAll': 'Show all',
   'ai.toolWaiting': 'Waiting for result…',
+  'ai.toolRetry': 'Retry',
   'ai.blockUnavailable': 'This could not be displayed.',
   'ai.steps': (f, n, seconds) =>
     `${f.number(n)} ${f.plural(n) === 'one' ? 'tool' : 'tools'} used${took(f, seconds)}`,
+  'ai.stepsFailed': (f, n, failed, seconds) =>
+    `${f.number(n)} ${f.plural(n) === 'one' ? 'tool' : 'tools'} used, ${f.number(failed)} failed${took(f, seconds)}`,
   'ai.reasoned': (f, seconds) => `Reasoned${took(f, seconds)}`,
   'ai.thinking': 'Thinking',
   'ai.composerSend': 'Send',

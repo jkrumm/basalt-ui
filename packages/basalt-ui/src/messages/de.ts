@@ -503,9 +503,12 @@ export const de: BasaltMessages = {
   'ai.toolResult': 'Ergebnis',
   'ai.toolShowAll': 'Alles anzeigen',
   'ai.toolWaiting': 'Warte auf Ergebnis…',
+  'ai.toolRetry': 'Erneut versuchen',
   'ai.blockUnavailable': 'Das konnte nicht angezeigt werden.',
   'ai.steps': (f, n, seconds) =>
     `${f.number(n)} ${f.plural(n) === 'one' ? 'Tool' : 'Tools'} genutzt${took(f, seconds)}`,
+  'ai.stepsFailed': (f, n, failed, seconds) =>
+    `${f.number(n)} ${f.plural(n) === 'one' ? 'Tool' : 'Tools'} genutzt, ${f.number(failed)} fehlgeschlagen${took(f, seconds)}`,
   'ai.reasoned': (f, seconds) => `Nachgedacht${took(f, seconds)}`,
   'ai.thinking': 'Denkt nach',
   'ai.composerSend': 'Senden',

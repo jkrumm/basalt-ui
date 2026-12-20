@@ -500,9 +500,12 @@ export const ptBR: BasaltMessages = {
   'ai.toolResult': 'Resultado',
   'ai.toolShowAll': 'Mostrar tudo',
   'ai.toolWaiting': 'Aguardando o resultado…',
+  'ai.toolRetry': 'Tentar novamente',
   'ai.blockUnavailable': 'Não foi possível mostrar este conteúdo.',
   'ai.steps': (f, n, seconds) =>
     `${f.number(n)} ${f.plural(n) === 'one' ? 'ferramenta usada' : 'ferramentas usadas'}${took(f, seconds)}`,
+  'ai.stepsFailed': (f, n, failed, seconds) =>
+    `${f.number(n)} ${f.plural(n) === 'one' ? 'ferramenta usada' : 'ferramentas usadas'}, ${f.number(failed)} com falha${took(f, seconds)}`,
   'ai.reasoned': (f, seconds) => `Raciocínio${took(f, seconds)}`,
   'ai.thinking': 'Pensando',
   'ai.composerSend': 'Enviar',

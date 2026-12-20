@@ -1,0 +1,5 @@
+{
+  "by": 24,
+  "consumer": "every app that renders Markdown from basalt-ui/content (Issue 8774): it shares the ai message pack, which gains the Retry and failed-count keys; measured 11 B over, plus room for the CI measure",
+  "repo": "basalt-ui"
+}

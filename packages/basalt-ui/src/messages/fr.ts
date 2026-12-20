@@ -518,9 +518,12 @@ export const fr: BasaltMessages = {
   'ai.toolResult': 'Résultat',
   'ai.toolShowAll': 'Tout afficher',
   'ai.toolWaiting': 'En attente du résultat…',
+  'ai.toolRetry': 'Réessayer',
   'ai.blockUnavailable': 'Impossible d’afficher ce contenu.',
   'ai.steps': (f, n, seconds) =>
     `${counted(f, n, 'outil utilisé', 'outils utilisés')}${took(f, seconds)}`,
+  'ai.stepsFailed': (f, n, failed, seconds) =>
+    `${counted(f, n, 'outil utilisé', 'outils utilisés')}, ${f.number(failed)} en échec${took(f, seconds)}`,
   'ai.reasoned': (f, seconds) => `Réflexion terminée${took(f, seconds)}`,
   'ai.thinking': 'Réflexion en cours',
   'ai.composerSend': 'Envoyer',
