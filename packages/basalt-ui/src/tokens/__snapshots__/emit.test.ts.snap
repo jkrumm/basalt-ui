@@ -83,7 +83,7 @@ exports[`emitTokensCss snapshot: the whole default sheet 1`] = `
     --basalt-chart-1: #4374a6;
     --basalt-chart-2: #ca864d;
     --basalt-chart-3: #cb6c69;
-    --basalt-chart-4: #729d9a;
+    --basalt-chart-4: #76b7b2;
     --basalt-chart-5: #6b9c64;
     --basalt-seq-1: #394351;
     --basalt-seq-2: #485b73;
@@ -131,7 +131,7 @@ exports[`emitTokensCss snapshot: the whole default sheet 1`] = `
       --basalt-chart-1: #4374a6;
       --basalt-chart-2: #ca864d;
       --basalt-chart-3: #cb6c69;
-      --basalt-chart-4: #729d9a;
+      --basalt-chart-4: #76b7b2;
       --basalt-chart-5: #6b9c64;
       --basalt-seq-1: #394351;
       --basalt-seq-2: #485b73;

@@ -84,11 +84,12 @@ const CHART_FAMILY_ORDER = [
 ] as const satisfies readonly FillFamily[]
 /** The owner's series colors (Tableau 10, muted, dark calmer than light): a family listed here
  * takes its pair verbatim where it passes, whatever the vibrancy. Light orange and teal sit one tone
- * under Tableau's so they clear 3:1 on the inset. */
+ * under Tableau's so they clear 3:1 on the inset. Dark teal is Tableau's own, a lightness step over
+ * dark green: at one lightness a 6 px dot did not tell the two apart. */
 const SERIES_PICK: Partial<Record<FillFamily, ColorPair>> = {
   orange: { light: '#ca6e00', dark: '#ca864d' },
   red: { light: '#e15759', dark: '#cb6c69' },
-  teal: { light: '#50918c', dark: '#729d9a' },
+  teal: { light: '#50918c', dark: '#76b7b2' },
   green: { light: '#509846', dark: '#6b9c64' },
 }
 // Tone offsets off the fill band, nearest first: a series moves only as far as separation needs.
