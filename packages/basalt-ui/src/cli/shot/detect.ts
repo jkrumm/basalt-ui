@@ -18,6 +18,8 @@
  * | craft-6/cut-figure              | layout  | P1                                          |
  * | craft-6/hidden-column           | layout  | P1                                          |
  * | craft-7/empty-at-rest           | content | P2                                          |
+ * | motion-1/still-picture          | content | P2                                          |
+ * | motion-2/jump                   | layout  | P1 (a layout shift of 0.01 or more with no input) |
  * | craft-1/off-scale-radius        | style   | P1; P3 within 1 px (never a nested one)     |
  * | craft-1/nested-radius-step      | style   | P1                                          |
  * | craft-2/font-sizes              | style   | P1: over 3 text sizes or over 2 figure sizes (not on a site) |
@@ -106,6 +108,8 @@ const countsOf = (findings: readonly Finding[]): Record<Severity, number> =>
 
 const where = (a: { scheme: string; viewport: string }): string => `${a.scheme}/${a.viewport}`
 const SIDE_NAMES: (keyof Sides)[] = ['top', 'right', 'bottom', 'left']
+/** A layout shift of this score or more with no recent input is a jump: the browser's own score, read from its record. */
+const JUMP_SCORE = 0.01
 
 type Draft = Omit<Finding, 'where'> & { where: string }
 
@@ -388,6 +392,35 @@ export function detectFindings(m: ShotMetrics, lint?: LintReport): Finding[] {
         cite: cite('cutFigures'),
         defect: `The figure '${text}'${name ? ` of '${name}'` : ''} is cut to an ellipsis.`,
       })
+  }
+  // The live window of `--film`: real time, the picture's own box and the layout shifts of the same seconds.
+  for (const f of m.film ?? []) {
+    const live = f.live
+    if (!live) continue
+    // The film is 1440x900, light, one route per round.
+    const screen = { ...scan, route: f.route, where: 'light/1440x900' } as const
+    const hashes = new Set(live.frames.map((frame) => frame.hash))
+    if (live.picture !== null && live.frames.length > 1 && hashes.size === 1)
+      drafts.push({
+        ...screen,
+        rule: 'motion-1/still-picture',
+        severity: 'P2',
+        layer: 'content',
+        anchor: live.picture,
+        cite: `metrics.json film[${f.route}].live.frames`,
+        defect: `The picture ${live.picture} is the same in all ${live.frames.length} live frames, 0 to 5 s from the load: nothing in it moves on its own.`,
+      })
+    for (const jump of live.jumps)
+      if (jump.value >= JUMP_SCORE)
+        drafts.push({
+          ...screen,
+          rule: 'motion-2/jump',
+          severity: 'P1',
+          layer: 'layout',
+          anchor: jump.node,
+          cite: `metrics.json film[${f.route}].live.jumps`,
+          defect: `${jump.node} moved with no input at ${jump.at} ms: a layout shift of ${jump.value.toFixed(3)}, at or over ${JUMP_SCORE}.`,
+        })
   }
   if (m.scaleError || m.scale.length === 0)
     drafts.push({

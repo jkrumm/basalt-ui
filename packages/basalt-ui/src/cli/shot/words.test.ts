@@ -11,7 +11,7 @@ import type { PwBrowser } from './playwright'
 import { ShotError, resolvePlaywright, withBrowser } from './playwright'
 import { SITE_ANCHORS, parseViewport } from './types'
 import type { PageWords, ViewportSpec } from './types'
-import { readWordsInPage } from './words'
+import { PICTURE, readWordsInPage } from './words'
 
 const pw = resolvePlaywright(process.cwd())
 
@@ -59,7 +59,7 @@ async function read(html: string): Promise<PageWords | undefined> {
     const tab = await context.newPage()
     await tab.setContent(html, { waitUntil: 'load' })
     const { anchors } = await tab.evaluate(readFactsInPage, SITE_ANCHORS)
-    words = await tab.evaluate(readWordsInPage, anchors)
+    words = await tab.evaluate(readWordsInPage, { anchors, picture: PICTURE })
     await context.close()
   })
   return words

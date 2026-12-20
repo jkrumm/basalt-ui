@@ -19,7 +19,7 @@ import type {
 import { SEED_FLAG, seedScript } from './real-data'
 import type { Pair } from './real-data'
 import { stitch } from './stitch'
-import { readWordsInPage } from './words'
+import { PICTURE, readWordsInPage } from './words'
 import {
   ANCHOR_SLOTS,
   AT_REST_NOTE,
@@ -1095,7 +1095,7 @@ async function capturePage(args: Visit): Promise<PageRun> {
   const usable = c.facts.anchors.filter((n) => slug(n) !== '' && !isPageShot(n))
   c.facts.anchors = usable
   if (sells(input, route, c.site === true))
-    out.page.words = await c.page.evaluate(readWordsInPage, usable)
+    out.page.words = await c.page.evaluate(readWordsInPage, { anchors: usable, picture: PICTURE })
   const first = scheme === 'light' && spec === input.viewports[0]
   if (input.site === 'detect' && first)
     input.log(

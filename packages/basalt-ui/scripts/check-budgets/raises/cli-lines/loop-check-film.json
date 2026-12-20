@@ -1,0 +1,5 @@
+{
+  "by": 144,
+  "consumer": "loop-check-film (Issue 8763): `shot --film` reads a live window (cli/shot/film.ts, types.ts, words.ts, capture.ts) and `shot detect` reads motion-1/still-picture and motion-2/jump (cli/shot/detect.ts, help.ts). Consumer: the owner's motion notes of 14 to 19 December (lens memo D09), read by the home-page step of the site CI job.",
+  "repo": "basalt-ui"
+}

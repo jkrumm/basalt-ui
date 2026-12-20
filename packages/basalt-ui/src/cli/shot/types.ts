@@ -241,6 +241,16 @@ export type FilmAnimation = {
   duration: number
 }
 
+/** The live window of a route: the first tagged picture on the first screen, shot at four times of the load, and the layout shifts with no input over the same five seconds. */
+export type FilmLive = {
+  /** The picture's tag and its id or `data-slot`; null when the first screen holds none. */
+  picture: string | null
+  /** The picture's box, shot at each time from the load (`at` in ms). */
+  frames: { at: number; file: string; hash: string }[]
+  /** Each layout shift with no recent input: when it started, its shift score and the element it moved. */
+  jumps: { at: number; value: number; node: string }[]
+}
+
 /** A selling route filmed at 1440×900, light scheme, motion on. */
 export type FilmRoute = {
   route: string
@@ -252,6 +262,8 @@ export type FilmRoute = {
   scrollFramesMoved: number
   /** Scroll positions where a scroll- or view-timeline animation moved on from the one before. */
   scrollLinkedMoved: number
+  /** The live window: a second load with animations running, shot on every film of this round. */
+  live?: FilmLive
 }
 
 export type ShotMetrics = {
