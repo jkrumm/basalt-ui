@@ -9,6 +9,7 @@ seam cell src/routes/kit/cells.tsx
 seam cell src/routes/kit/reach/product-kpis.tsx
 seam cell src/routes/kit/reach/service-visits.tsx
 seam control-kind src/routes/kit/prospects.tsx
+seam custom-series src/recipes/area-fill.tsx
 seam custom-series src/recipes/candlestick.tsx
 seam custom-series src/recipes/end-marker.tsx
 seam custom-series src/recipes/lollipop.tsx
@@ -128,6 +129,7 @@ waiver basalt/label-literal src/recipes/dashboard-cells.tsx -- recipe code the p
 waiver basalt/label-literal src/recipes/dashboard-cells.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/recipes/dashboard-cells.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/recipes/end-marker.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
+waiver basalt/label-literal src/recipes/entry-sweep.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/recipes/forecast-segment.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/recipes/forecast-segment.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/recipes/loader-suspense.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
@@ -177,6 +179,8 @@ waiver react/jsx-no-literals src/recipes/ai-artifacts.tsx -- recipe code the pac
 waiver react/jsx-no-literals src/recipes/ai-artifacts.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/ai-card.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/ai-card.tsx -- recipe code the package docs print; it binds no catalogue
+waiver react/jsx-no-literals src/recipes/area-fill.tsx -- recipe code the package docs print; it binds no catalogue
+waiver react/jsx-no-literals src/recipes/area-fill.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/band.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/band.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/band.tsx -- recipe code the package docs print; it binds no catalogue
@@ -191,6 +195,8 @@ waiver react/jsx-no-literals src/recipes/chat-thread.tsx -- recipe code the pack
 waiver react/jsx-no-literals src/recipes/end-marker.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/end-marker.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/end-marker.tsx -- recipe code the package docs print; it binds no catalogue
+waiver react/jsx-no-literals src/recipes/entry-sweep.tsx -- recipe code the package docs print; it binds no catalogue
+waiver react/jsx-no-literals src/recipes/entry-sweep.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/export.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/field-array.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/field-array.tsx -- recipe code the package docs print; it binds no catalogue
