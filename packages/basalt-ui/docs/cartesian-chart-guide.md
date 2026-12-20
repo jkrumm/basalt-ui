@@ -36,7 +36,7 @@ entry, toggle, color pair and a tooltip row from `y`: `draw` gets the series' ro
 the series is hidden) and `ink(d?)`, its color already dimmed for the focus. `lint --stats` records every
 custom series. `paint: (d) => Verdict | undefined` gives a dot or a bar a status tone per datum, and the legend
 names each state once; `undefined` keeps the series color, the quiet common state. Recipes: `band`, `trend-line`,
-`lollipop`, `threshold-recolor`, `forecast-segment`, `end-marker`.
+`lollipop`, `threshold-recolor`, `forecast-segment`, `end-marker`, `horizon`.
 
 `axes: 'x'` drops the y axis, its grid and the legend (a 72 px tile with a time scale); `axes: 'none'` drops every axis, the grid, the
 margin and the legend, so the plot is the box (a 24 px table cell). `y.side: 'right'` stands a chart's one y axis on the
