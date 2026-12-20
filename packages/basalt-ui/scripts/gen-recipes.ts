@@ -40,7 +40,8 @@ export const MAX_PROSE_LINES = 15
 // 49: dated-axis, the shipped `chartLabels.axis` for what waits for a date (a Chain schedule hand-placed its ticks).
 // 50: stacked-scales, series on three or more magnitudes as one pane per scale (a third y axis is not drawn).
 // 52: area-fill and entry-sweep, the dotted or hatched area and the draw-in from the left as recipes on the site kit's masks.
-export const MAX_RECIPES = 52
+// 54: context-meter (a Waffle of one cell per thousand tokens) and horizon (a series folded into three bands).
+export const MAX_RECIPES = 54
 const REGION_START = /^\s*\/\/ #region recipe:([\w-]+)\s*$/
 const ANY_REGION_START = /^\s*\/\/ #region\b/
 const REGION_END = /^\s*\/\/ #endregion\b/
