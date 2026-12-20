@@ -73,10 +73,13 @@ export function measureAnchor(root: Element): Reading {
   const rect = root.getBoundingClientRect()
   // The page place is read with every scroll undone: the document's (documentElement) and a shell's scrollport (AppShell.Main,
   // where window.scrollY stays 0), so two states of one page compare by where the box is, not by how far each was scrolled to reveal it.
+  // A fixed box (an open dialog or sheet) does not move with what is behind it: the sum stops at it, and at the anchor itself.
   const scrolled = { left: 0, top: 0 }
-  for (let n = root.parentElement; n; n = n.parentElement) {
-    scrolled.left += n.scrollLeft
-    scrolled.top += n.scrollTop
+  let up = cs.position === 'fixed' ? null : root.parentElement
+  while (up) {
+    scrolled.left += up.scrollLeft
+    scrolled.top += up.scrollTop
+    up = getComputedStyle(up).position === 'fixed' ? null : up.parentElement
   }
 
   // gap: the first flex/grid box (breadth-first) that actually spaces its children.
