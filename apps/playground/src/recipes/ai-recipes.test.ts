@@ -56,6 +56,18 @@ describe('approvals', () => {
     expect(screen.getByRole('status').textContent).toBe('Denied')
   })
 
+  test('a finished tool with no answer reads as a plain line, not a card', () => {
+    mount(() => {}, [{ ...pending[0], state: 'output-available' }] as never)
+    expect(screen.queryByText('Approve')).toBeNull()
+    expect(screen.queryByText('Deny')).toBeNull()
+  })
+
+  test('an errored tool with no answer reads as a plain line, not a card', () => {
+    mount(() => {}, [{ ...pending[0], state: 'output-error' }] as never)
+    expect(screen.queryByText('Approve')).toBeNull()
+    expect(screen.queryByText('Deny')).toBeNull()
+  })
+
   test('a settled tool shows no buttons', () => {
     const answer = { id: 'a1', approved: false }
     mount(() => {}, [{ ...pending[0], state: 'output-denied', approval: answer }] as never)
