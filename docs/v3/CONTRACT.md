@@ -204,7 +204,7 @@ verb, from `COMMAND_OPTIONS` and the two help texts:
 - `lint`: `--file`, `--agent`, `--changed`, `--stats`, `--baseline`, `--rename`, `--hook`
 - `tokens:css`: `--out`, `--check`, `--accent`, `--neutral`, `--vibrancy`, `--selector`, `--accents`, `--pick`, `--extra`, `--format`, `--only`, `--selector-attribute`, `--selector-class`, `--light-class`, `--dark-value`, `--light-value`, `--default-scheme`, `--media-fallback`
 - `fonts:css`: `--out`, `--check`
-- `shot`: `--base`, `--dist`, `--out`, `--states`, `--local-storage`, `--api`, `--header`, `--cookie`, `--expect-status`, `--wait`, `--auto-anchors`, `--landing`, `--film`, `--api-allow-writes`, `--lint`, `--facts`, `--verdict`
+- `shot`: `--base`, `--dist`, `--out`, `--states`, `--local-storage`, `--api`, `--header`, `--cookie`, `--expect-status`, `--wait`, `--auto-anchors`, `--landing`, `--film`, `--profile`, `--api-allow-writes`, `--lint`, `--facts`, `--verdict`
 - `eject` and `add` parse their own flags; their usage lines:
 
 ```text
