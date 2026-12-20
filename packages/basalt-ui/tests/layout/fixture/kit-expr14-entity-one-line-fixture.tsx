@@ -1,0 +1,84 @@
+/**
+ * A list of long titles with `wrap: false`, one table per phone form, plain and stacked: the name holds one
+ * line and ends in an ellipsis at every container width. `data-testid` is the table's id; `wraps` is the
+ * control without the option. Entry of `table-entity-one-line.layout.test.ts`.
+ */
+import { createRoot } from 'react-dom/client'
+import type { ReactElement } from 'react'
+import { col } from '../../../src/table/core/kinds'
+import { DataTable } from '../../../src/table/parts/data-table'
+import { useDataTable } from '../../../src/table/use-data-table'
+
+type Issue = { id: string; name: string; state: string; project: string }
+const ISSUES: readonly Issue[] = [
+  {
+    id: 'i1',
+    name: 'Entity title cannot stay one line: the name wraps at container widths of 800 px and up, so a list',
+    state: 'Waiting',
+    project: 'basalt-ui',
+  },
+  { id: 'i2', name: 'Short title', state: 'Ready', project: 'argo' },
+]
+const c = col<Issue>()
+
+function Table({
+  id,
+  phone,
+  stacked = false,
+  wrap = false,
+  cardsBelow,
+}: {
+  id: string
+  phone: 'cards' | 'fields' | 'columns'
+  stacked?: boolean
+  wrap?: boolean
+  cardsBelow?: 'always'
+}): ReactElement {
+  const table = useDataTable<Issue>({
+    id,
+    label: 'Issues',
+    columns: [
+      c.entity('name', {
+        header: 'Issue',
+        href: () => '#issue' as const,
+        ref: () => '#8614',
+        width: 'content',
+        ...(stacked && { stacked: true, sub: () => 'filed by an agent' }),
+        ...(!wrap && { wrap: false as const }),
+      }),
+      c.status('state', { header: 'State', options: ['Waiting', 'Ready'], card: 'value' }),
+      c.text('project', { header: 'Project', card: 'meta' }),
+    ],
+    data: ISSUES,
+    getRowId: (r) => r.id,
+    mode: { kind: 'client' },
+    phone,
+    ...(cardsBelow !== undefined && { cardsBelow }),
+  })
+  return (
+    <div data-testid={id} className="min-w-0">
+      <DataTable table={table} />
+    </div>
+  )
+}
+
+function Fixture(): ReactElement {
+  return (
+    <main className="flex flex-col gap-8 p-4 text-foreground">
+      <Table id="cards" phone="cards" />
+      <Table id="fields" phone="fields" />
+      <Table id="columns" phone="columns" />
+      <Table id="cards-stacked" phone="cards" stacked />
+      <Table id="columns-stacked" phone="columns" stacked />
+      <Table id="cards-always" phone="cards" cardsBelow="always" stacked />
+      <Table id="wraps" phone="cards" wrap />
+    </main>
+  )
+}
+
+const container = document.getElementById('root')
+if (!container) throw new Error('fixture host is missing #root')
+;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
+  async () => {}
+document.body.classList.add('bg-background')
+createRoot(container).render(<Fixture />)
