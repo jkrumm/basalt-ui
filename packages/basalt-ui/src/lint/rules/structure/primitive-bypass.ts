@@ -94,6 +94,7 @@ export const CHART_KINDS: ReadonlySet<string> = new Set([
   'Treemap',
   'Sankey',
   'Waffle',
+  'Gauge',
   'Waterfall',
   'RangeNavigator',
   'DualPanel',

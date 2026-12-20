@@ -178,7 +178,7 @@ export const SURFACES = {
     rule: 'charts',
     skill: ['basalt-charts'],
     description:
-      'CartesianChart (the TanStack Charts rung), the Lines, Bars, Sparkline, MiniBars, Heatmap, Treemap, Sankey, Waffle, BandStrip, IntervalTrack, Waterfall and RangeNavigator kinds, ChartCard, the shared chartCursor and the geometry seam: useChartFocus (focus, dim the rest, one bound readout) and chartLabels (server-equal label width and placement) (no React UI library; the engine, d3-scale and d3-hierarchy ship with the package)',
+      'CartesianChart (the TanStack Charts rung), the Lines, Bars, Sparkline, MiniBars, Heatmap, Treemap, Sankey, Waffle, Gauge, BandStrip, IntervalTrack, Waterfall and RangeNavigator kinds, ChartCard, the shared chartCursor and the geometry seam: useChartFocus (focus, dim the rest, one bound readout) and chartLabels (server-equal label width and placement) (no React UI library; the engine, d3-scale and d3-hierarchy ship with the package)',
     globs: {
       shipped: ['**/charts/**'],
       repo: ['packages/basalt-ui/src/charts/**'],

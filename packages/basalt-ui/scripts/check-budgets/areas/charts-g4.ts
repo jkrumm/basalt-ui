@@ -23,6 +23,7 @@ const INTERVAL_TRACK = reExportNamed('charts/parts/interval-track', ['IntervalTr
 const TREEMAP = reExportNamed('charts/parts/treemap', ['Treemap'])
 const SANKEY = reExportNamed('charts/parts/sankey', ['Sankey'])
 const WAFFLE = reExportNamed('charts/parts/waffle', ['Waffle'])
+const GAUGE = reExportNamed('charts/parts/gauge', ['Gauge'])
 
 /** Gzip bytes the kind adds to the three-kind fixture. */
 export async function marginal(kind: string): Promise<number> {
@@ -99,5 +100,14 @@ export const rows: readonly RowDef[] = [
     // mark, the kind and its MIT notice.
     ceiling: 3500,
     measure: () => marginal(WAFFLE),
+  },
+  {
+    id: 'charts-gauge-marginal',
+    order: 30,
+    label: 'charts Gauge marginal (gzip B over Sparkline + Lines + Bars)',
+    // Seeded by plan row loop-lib-gauge: 7761 B measured (+5%, rounded up to 0.5 KB): the engine's polar
+    // entry with d3-shape's arc, the kind and its MIT notice. Above the 4.0 KB kind cap, as Sankey is.
+    ceiling: 8500,
+    measure: () => marginal(GAUGE),
   },
 ]

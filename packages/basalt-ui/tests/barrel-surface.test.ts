@@ -37,6 +37,7 @@ const CHART_VALUES = [
   'Bars',
   'CartesianChart',
   'ChartCard',
+  'Gauge',
   'Heatmap',
   'IntervalTrack',
   'Lines',
