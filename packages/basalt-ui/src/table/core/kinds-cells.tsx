@@ -209,6 +209,7 @@ export function EntityCell({
   mono = false,
   subMono = false,
   subLines,
+  oneLine = false,
   image,
   id,
   tag,
@@ -232,6 +233,8 @@ export function EntityCell({
   subMono?: boolean
   /** The sub wraps instead of truncating: `'all'` whole, a number clamped to that many lines. */
   subLines?: DetailLines | undefined
+  /** The name never wraps, whatever the sheet's tier says. */
+  oneLine?: boolean
 }): ReactNode {
   const name = href === undefined ? value : <AppLink href={href}>{value}</AppLink>
   const face =
@@ -263,6 +266,7 @@ export function EntityCell({
       <span
         data-slot="table-entity-name"
         data-monospace={mono ? '' : undefined}
+        data-one-line={oneLine ? '' : undefined}
         className={cn('min-w-0 truncate', mono && 'font-mono tabular-nums')}
       >
         {name}

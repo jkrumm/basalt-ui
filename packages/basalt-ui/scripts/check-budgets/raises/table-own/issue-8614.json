@@ -1,0 +1,5 @@
+{
+  "by": 25,
+  "consumer": "basalt-ui (Issue 8614): c.entity and c.title take wrap: false, a data-one-line selector in table.css and the phone blocks; CI measured table own code at 285426 B against 285401",
+  "repo": "basalt-ui"
+}

@@ -762,7 +762,7 @@
     [data-slot='table-root'][data-below='480'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-slot='table-entity'][data-stacked]
-      [data-slot='table-entity-name'] {
+      [data-slot='table-entity-name']:not([data-one-line]) {
       white-space: normal !important;
       overflow-wrap: break-word;
     }
@@ -1306,7 +1306,7 @@
     [data-slot='table-root'][data-below='800'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-slot='table-entity'][data-stacked]
-      [data-slot='table-entity-name'] {
+      [data-slot='table-entity-name']:not([data-one-line]) {
       white-space: normal !important;
       overflow-wrap: break-word;
     }
@@ -1851,7 +1851,7 @@
     [data-slot='table-root'][data-below='700'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-slot='table-entity'][data-stacked]
-      [data-slot='table-entity-name'] {
+      [data-slot='table-entity-name']:not([data-one-line]) {
       white-space: normal !important;
       overflow-wrap: break-word;
     }
@@ -2391,7 +2391,7 @@
     [data-slot='table-root'][data-below='always'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-slot='table-entity'][data-stacked]
-      [data-slot='table-entity-name'] {
+      [data-slot='table-entity-name']:not([data-one-line]) {
       white-space: normal !important;
       overflow-wrap: break-word;
     }
@@ -2625,21 +2625,24 @@
     gap: calc(var(--basalt-space) * 1.5);
   }
 
-  /* a long name wraps onto a second line in a table's column rather than end in an ellipsis; a mono id or time stays one line, and so does every name of a virtual table, whose window holds one row size */
+  /* a long name wraps onto a second line in a table's column rather than end in an ellipsis; a mono id or time and a `wrap: false` name stay one line, and so does every name of a virtual table, whose window holds one row size */
   @container table not (max-width: 479.9px) {
-    [data-below='480']:not([data-virtual]) [data-slot='table-entity-name']:not([data-monospace]) {
+    [data-below='480']:not([data-virtual])
+      [data-slot='table-entity-name']:not([data-monospace], [data-one-line]) {
       white-space: normal !important;
       overflow-wrap: break-word;
     }
   }
   @container table not (max-width: 699.9px) {
-    [data-below='700']:not([data-virtual]) [data-slot='table-entity-name']:not([data-monospace]) {
+    [data-below='700']:not([data-virtual])
+      [data-slot='table-entity-name']:not([data-monospace], [data-one-line]) {
       white-space: normal !important;
       overflow-wrap: break-word;
     }
   }
   @container table not (max-width: 799.9px) {
-    [data-below='800']:not([data-virtual]) [data-slot='table-entity-name']:not([data-monospace]) {
+    [data-below='800']:not([data-virtual])
+      [data-slot='table-entity-name']:not([data-monospace], [data-one-line]) {
       white-space: normal !important;
       overflow-wrap: break-word;
     }
@@ -2679,8 +2682,17 @@
     /* a mono identity cell (id, date) never breaks; its sub line wraps */
     [data-below='480'][data-phone='columns']
       [data-identity]
-      [data-monospace]:not([data-slot='table-entity-sub']) {
+      :is(
+        [data-monospace]:not([data-slot='table-entity-sub']),
+        [data-one-line],
+        [data-one-line] *
+      ) {
       white-space: nowrap !important;
+    }
+    /* a one-line name asks no width of the auto layout, so its column takes what the others leave */
+    [data-below='480'][data-phone='columns'] [data-identity]:has([data-one-line]) {
+      width: 100%;
+      max-width: 0;
     }
   }
   @container table (max-width: 699.9px) {
@@ -2715,8 +2727,17 @@
     }
     [data-below='700'][data-phone='columns']
       [data-identity]
-      [data-monospace]:not([data-slot='table-entity-sub']) {
+      :is(
+        [data-monospace]:not([data-slot='table-entity-sub']),
+        [data-one-line],
+        [data-one-line] *
+      ) {
       white-space: nowrap !important;
+    }
+    /* a one-line name asks no width of the auto layout, so its column takes what the others leave */
+    [data-below='700'][data-phone='columns'] [data-identity]:has([data-one-line]) {
+      width: 100%;
+      max-width: 0;
     }
   }
   @container table (max-width: 799.9px) {
@@ -2751,8 +2772,17 @@
     }
     [data-below='800'][data-phone='columns']
       [data-identity]
-      [data-monospace]:not([data-slot='table-entity-sub']) {
+      :is(
+        [data-monospace]:not([data-slot='table-entity-sub']),
+        [data-one-line],
+        [data-one-line] *
+      ) {
       white-space: nowrap !important;
+    }
+    /* a one-line name asks no width of the auto layout, so its column takes what the others leave */
+    [data-below='800'][data-phone='columns'] [data-identity]:has([data-one-line]) {
+      width: 100%;
+      max-width: 0;
     }
   }
   @container table (width >= 0px) {
@@ -2787,8 +2817,17 @@
     }
     [data-below='always'][data-phone='columns']
       [data-identity]
-      [data-monospace]:not([data-slot='table-entity-sub']) {
+      :is(
+        [data-monospace]:not([data-slot='table-entity-sub']),
+        [data-one-line],
+        [data-one-line] *
+      ) {
       white-space: nowrap !important;
+    }
+    /* a one-line name asks no width of the auto layout, so its column takes what the others leave */
+    [data-below='always'][data-phone='columns'] [data-identity]:has([data-one-line]) {
+      width: 100%;
+      max-width: 0;
     }
   }
 

@@ -1,0 +1,88 @@
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import type { FixtureSpec } from './fixture/spec'
+import { buildExpr12Document } from './expr12-support'
+import type { Expr12Document } from './expr12-support'
+import { CLOSE_BUDGET_MS, PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
+import type { LayoutPage, Viewport } from './harness'
+
+const ready = await initLayoutSuite()
+const layout = ready ? describe : describe.skip
+
+afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
+
+const EMPTY_SPEC = { sections: [] } as FixtureSpec
+
+let doc: Expr12Document | undefined
+beforeAll(async () => {
+  doc = await buildExpr12Document('entity-one-line', 'expr14')
+})
+afterAll(() => doc?.cleanup())
+
+/** The phone, a tablet tier under 800 px, a table over it and the desk. */
+const WIDTHS: readonly Viewport[] = [
+  PHONE,
+  { name: 'tablet', width: 700, height: 900 },
+  { name: 'laptop', width: 900, height: 900 },
+  { name: 'desk', width: 1800, height: 1200 },
+]
+
+const ONE_LINE = ['cards', 'fields', 'columns', 'cards-stacked', 'columns-stacked', 'cards-always']
+
+async function open(viewport: Viewport): Promise<LayoutPage> {
+  if (!doc) throw new Error('fixture not built')
+  const page = await openFixture(EMPTY_SPEC, viewport, doc.path, 'reduce', 'fine')
+  await page.raw.waitForSelector('[data-testid="wraps"] tbody tr')
+  await page.settle()
+  return page
+}
+
+const measure = (page: LayoutPage, testid: string) =>
+  page.raw.evaluate((id: string) => {
+    const host = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!
+    const name = host.querySelector<HTMLElement>('tbody tr [data-slot="table-entity-name"]')!
+    const link = name.querySelector<HTMLElement>('a')!
+    const row = name.closest('tr')!.getBoundingClientRect()
+    const right = host.getBoundingClientRect().right
+    return {
+      lines: Math.round(
+        link.getBoundingClientRect().height / parseFloat(getComputedStyle(link).lineHeight),
+      ),
+      whole: name.scrollWidth <= name.clientWidth,
+      ellipsis: getComputedStyle(name).textOverflow,
+      nameWidth: name.getBoundingClientRect().width,
+      nameRight: name.getBoundingClientRect().right,
+      right,
+      rowRight: row.right,
+      heights: [...host.querySelectorAll('tbody tr')].map((tr) =>
+        Math.round(tr.getBoundingClientRect().height),
+      ),
+    }
+  }, testid)
+
+layout('entity name with wrap: false', () => {
+  for (const viewport of WIDTHS) {
+    test(`holds one line with an ellipsis inside the table at ${viewport.width} px`, async () => {
+      const page = await open(viewport)
+      for (const testid of ONE_LINE) {
+        const m = await measure(page, testid)
+        expect({ testid, lines: m.lines }).toEqual({ testid, lines: 1 })
+        expect(m.ellipsis).toBe('ellipsis')
+        expect({ testid, over: m.nameRight > m.right + 0.5 }).toEqual({ testid, over: false })
+        expect({ testid, over: m.rowRight > m.right + 0.5 }).toEqual({ testid, over: false })
+        // the name keeps a readable share: an auto layout must not squeeze it away
+        expect({ testid, narrow: m.nameWidth < 90 }).toEqual({ testid, narrow: false })
+        if (viewport === PHONE) expect({ testid, whole: m.whole }).toEqual({ testid, whole: false })
+      }
+    })
+  }
+
+  test('the desk table holds one row height, the same as a short title', async () => {
+    const m = await measure(await open(WIDTHS[3]!), 'cards')
+    expect(new Set(m.heights).size).toBe(1)
+  })
+
+  test('without the option the name still wraps in a narrower table', async () => {
+    const m = await measure(await open(WIDTHS[2]!), 'wraps')
+    expect(m.lines).toBeGreaterThan(1)
+  })
+})
