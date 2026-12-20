@@ -1,0 +1,5 @@
+kind: Fixed
+body: A one-line entity name's link is clipped to its name, so a long title ends in an ellipsis inside its column instead of running past the right edge
+time: 2026-12-20T20:14:48.458466+01:00
+custom:
+    Issues: "8863"
