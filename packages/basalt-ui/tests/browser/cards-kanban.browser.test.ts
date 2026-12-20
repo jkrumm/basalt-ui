@@ -153,6 +153,22 @@ describe('KanbanCard and Board', () => {
           expect(rendered).toBeLessThan(40)
         })
 
+        test('a card created in a virtualised column is scrolled into its list', async () => {
+          const page = await open(viewport, scheme)
+          await page.raw.locator('[data-testid="kb-create"] [data-board-add]').click()
+          // The open field holds focus.
+          await page.raw.keyboard.type('Created card')
+          await page.raw.keyboard.press('Enter')
+          await page.raw.waitForFunction(() => {
+            const card = document.querySelector('[data-card-id="Created card"]')
+            const list = card?.closest('[data-slot="virtual-list"]')
+            if (!card || !list) return false
+            const box = card.getBoundingClientRect()
+            const frame = list.getBoundingClientRect()
+            return box.top >= frame.top - 1 && box.bottom <= frame.bottom + 1
+          })
+        })
+
         test('the matrix is two by two under its axes wide and one cell on the phone', async () => {
           const page = await open(viewport, scheme)
           const matrix = await page.raw.$eval('[data-testid="kb-matrix"]', (root) => {

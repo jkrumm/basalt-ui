@@ -6,6 +6,7 @@
  * - `kb-board`: the recipe's `Board` over todo 6, doing 4 and done 40 (so Done must virtualise);
  *   the first card of Done carries an `age`, a long title, two meta lines and four chips;
  * - `kb-solo`: one full-anatomy card on a link, to read the trail (age and menu) in isolation;
+ * - `kb-create`: a virtualised board whose `onCreate` appends to a column of 40 cards;
  * - `kb-six`: six columns in the 1162 px a board has at a 1440 px window with the nav rail open;
  * - `kb-tall`: the tallest card a table's board draws, in a 270 px column, beside the row it must fit;
  * - `kb-matrix`: the recipe's `layout="matrix"` board, twelve cards in the first cell so it scrolls.
@@ -19,6 +20,7 @@ import { BoardDemo, seedCards } from '@recipe/board-demo'
 import { KanbanCard } from '../../../src/cards/kanban-card'
 import { applyMove, Board } from '../../../src/cards/board'
 import { BOARD_CARD_PX } from '../../../src/table/layouts/board-layout'
+import { VirtualList } from '../../../src/ui/virtual-list'
 
 const COLUMNS = [
   { id: 'todo', label: 'To do', count: 6 },
@@ -50,6 +52,23 @@ const NONE: Record<string, readonly { id: string; title: string }[]> = Object.fr
   SIX.map(({ id }) => [id, []]),
 )
 
+function Creating(): ReactElement {
+  const [items, setItems] = useState(() => ({
+    now: Array.from({ length: 40 }, (_, i) => ({ id: `kept-${i}`, title: `Kept card ${i}` })),
+  }))
+  return (
+    <Board
+      label="Backlog"
+      columns={[{ id: 'now', label: 'Now' }]}
+      items={items}
+      virtual={{ list: VirtualList, cardHeight: 80 }}
+      onCreate={({ title }) => setItems((prev) => ({ now: [...prev.now, { id: title, title }] }))}
+      onMove={() => undefined}
+      card={(item, move) => <KanbanCard id={item.id} title={item.title} move={move} />}
+    />
+  )
+}
+
 function Fixture(): ReactElement {
   const requested = new URLSearchParams(window.location.search).get('column')
   const active = requested === 'doing' || requested === 'done' ? requested : 'todo'
@@ -57,6 +76,9 @@ function Fixture(): ReactElement {
     <main className="flex flex-col gap-6 p-4">
       <div data-testid="kb-board">
         <BoardDemo initial={seedCards({ todo: 6, doing: 4, done: 40 })} active={active} />
+      </div>
+      <div data-testid="kb-create">
+        <Creating />
       </div>
       <div data-testid="kb-six" style={{ maxWidth: 1162 }}>
         <Board label="Stages" columns={SIX} items={NONE} move="static" card={() => <span />} />
