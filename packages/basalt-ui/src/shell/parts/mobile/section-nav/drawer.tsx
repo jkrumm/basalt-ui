@@ -9,11 +9,11 @@
  * view and in reach. Every move is on the kit's motion tokens and a transition, so a tap mid-motion
  * reverses it from where it is.
  */
-import { Drawer as BaseDrawer } from '@base-ui/react/drawer'
 import { useContext, useEffect, useId, useState } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../../../../core/cn'
 import { ControlScopeProvider } from '../../../../core/control-scope'
+import { Drawer as BaseDrawer } from '../../../../ui/base-drawer'
 import { FavoritesContext } from '../../../../page/favorites'
 import { MOTION_DURATION_MS } from '../../../../tokens/motion'
 import { useKeyboardUp } from './chrome-state'
