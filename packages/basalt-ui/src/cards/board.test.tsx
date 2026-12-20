@@ -1056,6 +1056,43 @@ describe('Board create', () => {
     expect(field('Add to Done')!.value).toBe('Ship it')
   })
 
+  test('a title that failed while the next was typed is named and comes back on demand', async () => {
+    let fail: (cause: Error) => void = () => undefined
+    render(<Create onCreate={() => new Promise((_, reject) => (fail = reject))} />)
+    fireEvent.click(plus('Add to Done'))
+    const input = field('Add to Done')!
+    type(input, 'Ship it')
+    fireEvent.keyDown(input, { key: 'Enter' })
+    type(input, 'Next')
+    act(() => fail(new Error('Offline')))
+    await waitFor(() =>
+      expect(document.querySelector('[role="alert"]')?.textContent).toBe('Ship it: Offline'),
+    )
+    expect(input.value).toBe('Next')
+    // Sending the next one keeps the failed one said.
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(document.querySelector('[role="alert"]')?.textContent).toBe('Ship it: Offline')
+    type(input, 'Ship it')
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(document.querySelector('[role="alert"]')).toBeNull()
+  })
+
+  test('an onCreate that throws keeps the title', async () => {
+    render(
+      <Create
+        onCreate={() => {
+          throw new Error('Refused')
+        }}
+      />,
+    )
+    fireEvent.click(plus('Add to Done'))
+    const input = field('Add to Done')!
+    type(input, 'Ship it')
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await waitFor(() => expect(input.value).toBe('Ship it'))
+    expect(document.querySelector('[role="alert"]')?.textContent).toBe('Refused')
+  })
+
   test('a swimlane cell swaps its plus for the field and carries its row', () => {
     const created: At[] = []
     render(<Create rows onCreate={(at) => void created.push(at)} />)

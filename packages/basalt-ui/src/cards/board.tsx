@@ -288,8 +288,8 @@ export function Board<C extends string, T extends { id: string; title: string }>
   const focusedFor = useRef<Moved<C> | null>(null)
   const [said, setSaid] = useState('')
   const [own, setOwn] = useState<C | undefined>(undefined)
-  // The open inline fields by cell, each with its failed save if it has one.
-  const [fields, setFields] = useState<Readonly<Record<string, Failed | null>>>({})
+  // The open inline fields by cell, each with its failed saves.
+  const [fields, setFields] = useState<Readonly<Record<string, readonly Failed[]>>>({})
   const shown = active ?? own ?? columns[0]?.id
   const pick = (column: string): void => {
     setOwn(column as C)
@@ -565,7 +565,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
 
   // Committed before the focus call, so it runs inside the click and a touch keyboard opens.
   const openField = (cell: string): void => {
-    flushSync(() => setFields((now) => (cell in now ? now : { ...now, [cell]: null })))
+    flushSync(() => setFields((now) => (cell in now ? now : { ...now, [cell]: [] })))
     find('data-board-create', cell)?.focus()
   }
 
@@ -576,13 +576,19 @@ export function Board<C extends string, T extends { id: string; title: string }>
     if (refocus) find('data-board-add', cell)?.focus()
   }
 
-  // A failure reopens a field closed meanwhile, so a typed title is never lost unsaid.
+  // A failure stays until its title is sent again, and reopens a field closed meanwhile: a typed
+  // title is never lost unsaid.
   const create = (cell: string, at: { column: C; row?: string }, title: string): void => {
-    setFields((now) => ({ ...now, [cell]: null }))
-    void Promise.resolve(onCreate?.({ ...at, title })).then(undefined, (cause: unknown) => {
-      const message = cause instanceof Error ? cause.message : String(cause)
-      setFields((now) => ({ ...now, [cell]: { title, message } }))
-    })
+    const others = (now: typeof fields): Failed[] =>
+      (now[cell] ?? []).filter((failed) => failed.title !== title)
+    setFields((now) => ({ ...now, [cell]: others(now) }))
+    // The executor turns a synchronous throw into the same rejection.
+    new Promise<void>((resolve) => resolve(onCreate?.({ ...at, title }))).catch(
+      (cause: unknown) => {
+        const message = cause instanceof Error ? cause.message : String(cause)
+        setFields((now) => ({ ...now, [cell]: [...others(now), { title, message }] }))
+      },
+    )
   }
 
   // The plus of a column head or a swimlane cell: none without `onAdd` or `onCreate` and none in a
@@ -895,18 +901,20 @@ function CreateField({
   cell: string
   label: string
   placeholder: string
-  failed: Failed | null
+  failed: readonly Failed[]
   onCreate(title: string): void
   /** `refocus` hands focus back to the plus (Escape); a blur leaves it where it went. */
   onClose(refocus: boolean): void
 }): ReactElement {
   const errorId = useId()
-  const [title, setTitle] = useState(failed?.title ?? '')
+  const [title, setTitle] = useState(failed.at(-1)?.title ?? '')
   const [seen, setSeen] = useState(failed)
-  // A failed title comes back into an empty field only: the next one may be half typed.
+  // A new failure's title comes back into an empty field only: the next one may be half typed, and
+  // the message names the failed one then.
   if (failed !== seen) {
     setSeen(failed)
-    if (failed !== null && title === '') setTitle(failed.title)
+    const last = failed.at(-1)
+    if (last !== undefined && !seen.includes(last) && title === '') setTitle(last.title)
   }
   return (
     <div className={cn('overflow-hidden', BODY)}>
@@ -917,7 +925,7 @@ function CreateField({
         autoComplete="off"
         value={title}
         onValueChange={setTitle}
-        {...(failed !== null && { 'aria-invalid': true, 'aria-describedby': errorId })}
+        {...(failed.length > 0 && { 'aria-invalid': true, 'aria-describedby': errorId })}
         // Inset, so the cell's clip keeps the whole ring.
         className="focus-visible:-outline-offset-2"
         onKeyDown={(event) => {
@@ -940,10 +948,14 @@ function CreateField({
           if (title.trim() === '') onClose(false)
         }}
       />
-      {failed !== null && (
-        <p id={errorId} role="alert" className="m-0 mt-1 text-xs text-bad">
-          {failed.message}
-        </p>
+      {failed.length > 0 && (
+        <div id={errorId} role="alert" className="mt-1 text-xs text-bad">
+          {failed.map((one) => (
+            <p key={one.title} className="m-0">
+              {one.title === title ? one.message : `${one.title}: ${one.message}`}
+            </p>
+          ))}
+        </div>
       )}
     </div>
   )
