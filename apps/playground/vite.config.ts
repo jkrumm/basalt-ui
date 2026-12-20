@@ -30,6 +30,19 @@ const mdx = (): Plugin => ({
   },
 })
 
+// Dev only: the marks toolbar loads on the dev server; `vite build` leaves it out.
+const marksToolbar = (): Plugin => ({
+  name: 'marks-toolbar',
+  apply: 'serve',
+  transformIndexHtml: () => [
+    {
+      tag: 'script',
+      attrs: { src: '/marks/toolbar.js', 'data-repo': 'basalt-ui' },
+      injectTo: 'body',
+    },
+  ],
+})
+
 export default defineConfig({
   // The path the build is served under; the marketing image serves it at `/demo/`.
   base: process.env['PLAYGROUND_BASE'] ?? '/',
@@ -47,6 +60,8 @@ export default defineConfig({
     port: 7710,
     strictPort: true,
     allowedHosts: ['basalt-playground.test', 'basalt-playground.mini.jkrumm.com'],
+    // Dev only: the factory's marks listener. The path is unchanged.
+    proxy: { '/marks': 'http://127.0.0.1:7796' },
   },
   plugins: [
     mdx(),
@@ -56,5 +71,6 @@ export default defineConfig({
     react(),
     tailwindcss(),
     basalt(),
+    marksToolbar(),
   ],
 })
