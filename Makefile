@@ -24,7 +24,7 @@ slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "$(S
 bail = $(if $(shell command -v factory 2>/dev/null),--bail,)
 # The browser tier (Vitest Browser Mode) as consecutive shards, each its own vitest, vite and browser: one run held a single
 # renderer of 5.3 GiB and peaked at 6.4 GiB (2026-12-17), against 1.95 GiB for a 26-file shard, and the layout steps' budget is 2048 MiB.
-# CI's layout jobs split the same files with `--shard` themselves.
+# CI's `browser` jobs split the same files with `--shard` themselves.
 BROWSER_SHARDS ?= 6
 browser-tier = { n=1; while [ $$n -le $(BROWSER_SHARDS) ]; do bun run test:browser --shard=$$n/$(BROWSER_SHARDS) $(if $(bail),--bail=1,) || exit $$?; n=$$((n+1)); done; }
 
