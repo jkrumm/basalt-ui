@@ -183,7 +183,15 @@ type Failed = { title: string; message: string }
 
 /** What a column passes `VirtualList` beyond the port; a stub ignores it. */
 type ListHost = ComponentType<
-  Parameters<VirtualLike>[0] & { className?: string; revealIndex?: number }
+  Parameters<VirtualLike>[0] & {
+    className?: string
+    revealIndex?: number
+    // A virtual column's scroller is a named keyboard stop in every column, by decision: a static board's
+    // cards give the keyboard nothing to reach, and axe's scrollable-region-focusable wants a stop to scroll.
+    role?: 'region'
+    'aria-label'?: string
+    tabIndex?: 0
+  }
 >
 
 /** The creates a virtual column may still have to scroll to. */
@@ -583,6 +591,10 @@ export function Board<C extends string, T extends { id: string; title: string }>
     return (
       <List
         className={cn('max-h-160', matrix && '@regular:max-h-112', BODY)}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- VirtualList renders a div; a section cannot take its scroller
+        role="region"
+        aria-label={col.label}
+        tabIndex={0}
         count={cards.length}
         estimateSize={() => virtual.cardHeight + GAP}
         getItemKey={(i) => cards[i]!.id}
