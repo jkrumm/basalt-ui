@@ -1,0 +1,6 @@
+{
+  "by": 81,
+  "consumer": "argo (Issue 8677): with onRowMove a card dropped in another row's cell moves row and column at once; DataTable's board layout imports Board, table own code measured 286073 B against 285992 (+81 B gz)",
+  "repo": "argo",
+  "row": "argo:tk-bui-cross-drop"
+}
