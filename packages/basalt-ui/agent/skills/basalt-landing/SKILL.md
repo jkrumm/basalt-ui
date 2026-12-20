@@ -8,7 +8,7 @@ The default an agent writes is the block list in order: header, hero, three card
 
 ## Order of work
 
-1. `DESIGN.md`, the owner's shelf picks in `docs/design/shelf.md` and his note table in `docs/design/verdicts.md` outrank this skill.
+1. `DESIGN.md`, the owner's shelf picks in `docs/design/shelf.md` and his note table in `docs/design/verdicts.md` outrank this skill. His open marks on the page (`factory mark list --repo <project>`) are read first and answered with `factory mark reply`; a mark that asks for a new screen or direction is answered deferred, "for the next sitting": a new first screen is his pick of three variants.
 2. Every round opens with the note table of the last one: each note, and what the round did with it. A note that reads two ways becomes two variants.
 3. Name one axis the page can differ on (what the first screen shows, how loud it is, where the product sits). Build three first screens on `/lab/<page>` along it, each in a fresh session so they do not copy each other, with the pick in the URL.
 4. Each variant names one shelf reference the owner picked for its position on the axis. It takes composition, scale and contrast from it, never words, marks or product pictures. The pick view shows each variant beside its reference.
