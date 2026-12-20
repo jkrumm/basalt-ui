@@ -132,6 +132,13 @@ export function measureAnchor(root: Element): Reading {
   const small: string[] = []
   const words: { el: Element; r: { left: number; top: number; right: number; bottom: number } }[] =
     []
+  // The pictures: an image, canvas or video, an svg outside a chart, and the site pictures a page tags.
+  const pictures: {
+    el: Element
+    r: { left: number; top: number; right: number; bottom: number }
+  }[] = []
+  const PICTURE =
+    'img, canvas, video, svg, [data-slot="site-window"], [data-slot="site-phone-frame"], [data-slot="site-transcript"], [data-slot="site-picture"], [data-slot="code-block"], [data-shot-picture]'
   // The track of a segmented control (a `Tabs` segment list, `Segmented`) is the control's own surface: it keeps the control radius.
   const TRACK = '[data-slot="tabs-list"], [data-slot="segmented"]'
   const control =
@@ -175,6 +182,8 @@ export function measureAnchor(root: Element): Reading {
     const s = getComputedStyle(el)
     const r = el.getBoundingClientRect()
     if (!shown(s) || r.width === 0) continue
+    if (el.matches(PICTURE) && !insideChart(el) && !closed(el))
+      pictures.push({ el, r: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } })
     const hasBg = fills(s)
     const hasBorder = edges(s, 'border', '-width').some((w) => w > 0)
     // A box under 16 px each way is a mark (a legend swatch, a status dot), not a surface that nests: its radius
@@ -273,6 +282,62 @@ export function measureAnchor(root: Element): Reading {
     }
   }
 
+  // coveredText: a picture first in paint order at the centre of its overlap with a text box covers that text.
+  const coveredText: string[] = []
+  for (const pic of pictures) {
+    for (const a of words) {
+      if (pic.el.contains(a.el) || a.el.contains(pic.el)) continue
+      const [left, right] = [Math.max(pic.r.left, a.r.left), Math.min(pic.r.right, a.r.right)]
+      const [top, bottom] = [Math.max(pic.r.top, a.r.top), Math.min(pic.r.bottom, a.r.bottom)]
+      if (right - left <= 2 || bottom - top <= 2) continue
+      const hits = document.elementsFromPoint((left + right) / 2, (top + bottom) / 2)
+      const over = hits.findIndex((h) => pic.el.contains(h))
+      const under = hits.indexOf(a.el)
+      if (over === -1 || under === -1 || over > under) continue
+      const pair = `${pathOf(a.el)} under ${pathOf(pic.el)}`
+      if (coveredText.length < 10 && !coveredText.includes(pair)) coveredText.push(pair)
+    }
+  }
+
+  // leavingTile: a text box or a picture that runs past the nearest nested surface around it (else the anchor), when that
+  // surface does not clip and nothing between them is placed on purpose (absolute or fixed).
+  const leavingTile: string[] = []
+  const tileOf = (el: Element): Element => {
+    let n = el.parentElement
+    while (n && n !== root && !at.has(n)) n = n.parentElement
+    return n ?? root
+  }
+  const placed = (el: Element, tile: Element): boolean => {
+    for (let n: Element | null = el; n && n !== tile; n = n.parentElement) {
+      const position = getComputedStyle(n).position
+      if (position === 'absolute' || position === 'fixed') return true
+    }
+    return false
+  }
+  const leaves = (
+    el: Element,
+    r: { left: number; top: number; right: number; bottom: number },
+  ): void => {
+    const tile = tileOf(el)
+    const s = getComputedStyle(tile)
+    if (s.overflowX !== 'visible' || s.overflowY !== 'visible' || placed(el, tile)) return
+    const t = tile.getBoundingClientRect()
+    const sides = {
+      top: t.top - r.top,
+      right: r.right - t.right,
+      bottom: r.bottom - t.bottom,
+      left: t.left - r.left,
+    }
+    let side: keyof typeof sides = 'top'
+    for (const k of Object.keys(sides) as (keyof typeof sides)[])
+      if (sides[k] > sides[side]) side = k
+    const by = Math.round(sides[side])
+    const line = `${pathOf(el)} leaves ${pathOf(tile)} by ${by} px ${side}`
+    if (by > 2 && leavingTile.length < 10 && !leavingTile.includes(line)) leavingTile.push(line)
+  }
+  for (const a of words) leaves(a.el, a.r)
+  for (const pic of pictures) leaves(pic.el, pic.r)
+
   // Columns the table plan hides without a word: a header the tier CSS removed from a table that is a table, and a
   // column no phone card shows. The ids come from `data-col`; the table is named by its caption.
   const hiddenColumns: string[] = []
@@ -326,6 +391,8 @@ export function measureAnchor(root: Element): Reading {
     emptyRatio,
     small,
     overlaps,
+    coveredText,
+    leavingTile,
     hiddenColumns,
     cardLeftColumns,
     emptyAtRest,

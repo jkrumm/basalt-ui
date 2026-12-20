@@ -360,6 +360,32 @@ describe('detectFindings', () => {
     expect(rules(metrics({ anchors: [anchor({ cardLeftColumns: left })] }))).toEqual([])
   })
 
+  test('craft-6/picture-over-text: a picture covering text is P1 and listed; an empty list is clean', () => {
+    const f = detectFindings(
+      metrics({ anchors: [anchor({ coveredText: ['h2.title under div.hero', 'p under img'] })] }),
+    )
+    expect(f[0]).toMatchObject({
+      rule: 'craft-6/picture-over-text',
+      severity: 'P1',
+      layer: 'layout',
+    })
+    expect(f[0]?.defect).toContain('h2.title under div.hero')
+    expect(rules(metrics({ anchors: [anchor({ coveredText: [] })] }))).toEqual([])
+  })
+
+  test('craft-6/leaves-tile: text or a picture running out of its tile is P1 and listed; an empty list is clean', () => {
+    const f = detectFindings(
+      metrics({ anchors: [anchor({ leavingTile: ['h2.title leaves div.tile by 12 px bottom'] })] }),
+    )
+    expect(f[0]).toMatchObject({ rule: 'craft-6/leaves-tile', severity: 'P1', layer: 'layout' })
+    expect(f[0]?.defect).toContain('h2.title leaves div.tile by 12 px bottom')
+    expect(rules(metrics({ anchors: [anchor({ leavingTile: [] })] }))).toEqual([])
+  })
+
+  test('an anchor from an older metrics.json without coveredText or leavingTile is clean', () => {
+    expect(rules(metrics({ anchors: [anchor()] }))).toEqual([])
+  })
+
   test('craft-6/hit-floor: a control under 24 px is P1 and listed', () => {
     const f = detectFindings(metrics({ anchors: [anchor({ small: ['button.x 20x20'] })] }))
     expect(f).toHaveLength(1)
