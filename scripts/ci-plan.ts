@@ -17,6 +17,10 @@
  * together. A file the weights do not know weighs the median. A layout job runs LAYOUT_LANES shards side by side
  * (scripts/ci-lanes.ts), because a layout test mostly waits for the browser.
  *
+ * The browser tier (Vitest Browser Mode, one file at a time) is planned apart from the layout files: its own `browser` jobs, one
+ * Vitest `--shard n/of` each, as many as its measured seconds earn (`browser` in the weights file, the median over full runs of the
+ * sum of the "Browser tier" steps). It runs whole whenever any layout file is selected, and not at all otherwise.
+ *
  * `plan` writes the plan as job outputs (`$GITHUB_OUTPUT`) and a summary that names every selected file, route and part and why
  * (`$GITHUB_STEP_SUMMARY`).
  */
@@ -66,6 +70,12 @@ export interface Plan {
     shards: LayoutShard[]
     reasons: string[]
   }
+  browser: {
+    /** browser jobs, each one Vitest `--shard n/of` of the tier; 0 when no layout file is selected */
+    jobs: number
+    /** the planned seconds of the whole tier */
+    seconds: number
+  }
   quality: {
     mode: MatrixMode
     routes: string[]
@@ -91,6 +101,10 @@ export const ASTRO_SHARDS = 3
  * spends about a minute on setup, the builds and the browser install, which a second job would pay again.
  */
 export const LAYOUT_TARGET_SECONDS = 600
+/** Browser jobs of a whole run, and the cap on a selected one. */
+export const BROWSER_JOBS = 4
+/** Seconds of the browser tier one job carries before another pays for itself (a job spends about a minute on setup, builds and the browser). */
+export const BROWSER_TARGET_SECONDS = 300
 
 export type Weights = Readonly<Record<string, number>>
 
@@ -204,6 +218,11 @@ export function layoutGroups(shards: readonly LayoutShard[]): LayoutShard[][] {
   )
 }
 
+/** How many browser jobs the tier earns: one per BROWSER_TARGET_SECONDS of its measured seconds, at most BROWSER_JOBS. */
+export function browserJobs(seconds: number): number {
+  return Math.min(BROWSER_JOBS, Math.max(1, Math.ceil(seconds / BROWSER_TARGET_SECONDS)))
+}
+
 export interface MatrixAnswer {
   mode: MatrixMode
   pages: string[]
@@ -221,6 +240,8 @@ export interface PlanInput {
   layoutSelected: readonly string[]
   layoutReasons: readonly string[]
   weights: Weights
+  /** the browser tier's measured seconds, one file after another (`browser` in scripts/ci-weights.json) */
+  browserSeconds: number
   quality: MatrixAnswer
   astro: MatrixAnswer
   /** master mode: the Astro selection of the pushed range (`--before`); every part when it changes a non-test file under packages/basalt-ui/src */
@@ -273,6 +294,9 @@ export function buildPlan(input: PlanInput): Plan {
     layoutFiles.length,
     (full || whole ? LAYOUT_JOBS : layoutJobs(layoutFiles, input.weights)) * LAYOUT_LANES,
   )
+  // the tier runs whole beside any selected layout file (scripts/layout-select.ts), never alone
+  const browser =
+    layoutCount === 0 ? 0 : full || whole ? BROWSER_JOBS : browserJobs(input.browserSeconds)
   const quality =
     input.mode === 'full' ? WHOLE : input.mode === 'master' ? MASTER_QUALITY : input.quality
   const astro =
@@ -293,6 +317,7 @@ export function buildPlan(input: PlanInput): Plan {
       shards: layoutCount === 0 ? [] : packLayout(layoutFiles, input.weights, layoutCount),
       reasons: full ? ['every file runs on master'] : [...input.layoutReasons],
     },
+    browser: { jobs: browser, seconds: input.browserSeconds },
     quality: {
       mode: quality.mode,
       routes: quality.mode === 'pages' ? quality.pages : [],
@@ -324,7 +349,7 @@ export function summarize(plan: Plan): string {
     '- **static jobs** (checks, gate, node-cli, site): whole',
     `- **unit**: ${plan.unit === 'all' ? 'the whole suite' : "the tests the changes reach (scripts/unit-test.ts --changed, `make test-fast`'s rule)"}`,
   ]
-  const { layout, quality, astro } = plan
+  const { layout, browser, quality, astro } = plan
   lines.push(
     layout.shards.length === 0
       ? `- **layout**: none of the ${layout.suite} files is reached`
@@ -332,6 +357,11 @@ export function summarize(plan: Plan): string {
   )
   if (layout.shards.length > 0 && !layout.whole && layout.selected <= 40)
     lines.push(list(layout.shards.flatMap((s) => s.files)))
+  lines.push(
+    browser.jobs === 0
+      ? '- **browser tier**: no layout file is selected, so it does not run'
+      : `- **browser tier**: the whole tier in ${browser.jobs} job${browser.jobs === 1 ? '' : 's'} (${Math.round(browser.seconds)} s measured, ${Math.round(browser.seconds / browser.jobs)} s a job)`,
+  )
   lines.push(
     quality.mode === 'skip'
       ? '- **quality matrix**: no page is reached'
@@ -420,6 +450,15 @@ export function planJobs(plan: Plan): CiJob[] {
         shards.map(({ n, files }) => ({ n, files: files.map((f) => `./${f}`) })),
       ),
     })
+  // the browser tier: Vitest's own `--shard n/of` runs each file in exactly one job
+  for (let n = 1; n <= plan.browser.jobs; n++)
+    jobs.push({
+      name: `browser (${n}/${plan.browser.jobs})`,
+      kind: 'browser',
+      history: '1',
+      n,
+      of: plan.browser.jobs,
+    })
   // A whole matrix has job names of its own: the factory heals a red check by its name, so a push's green core
   // must not heal what the night found red.
   for (const { n, of, run, routes, core } of plan.quality.shards)
@@ -454,6 +493,7 @@ export function outputs(plan: Plan): Record<string, string> {
     layout_jobs: String(layoutGroups(plan.layout.shards).length),
     layout_planned: plan.layout.shards.map((s) => s.files.length).join(','),
     layout_whole: String(plan.layout.whole),
+    browser_jobs: String(plan.browser.jobs),
     quality_jobs: String(plan.quality.shards.length),
     quality_cells: plan.quality.cells === null ? '' : String(plan.quality.cells),
     astro_parts: plan.astro.mode === 'all' ? 'all' : plan.astro.parts.join(',') || 'none',
@@ -535,6 +575,17 @@ function runSeconds(
   return merged
 }
 
+/** The seconds of the whole browser tier in one full run: its "Browser tier" steps summed over the jobs that ran a share (the layout jobs before the tier had its own, `browser` jobs after). */
+function runBrowserSeconds(runId: string): number {
+  const seconds = gh([
+    'api',
+    `repos/{owner}/{repo}/actions/runs/${runId}/jobs?per_page=100`,
+    '--jq',
+    '[.jobs[] | .steps[] | select(.name | startswith("Browser tier")) | (.completed_at | fromdate) - (.started_at | fromdate)] | add // 0',
+  ])
+  return Number(seconds)
+}
+
 function readOutputsTo(target: string | undefined, values: Record<string, string>): void {
   if (!target) return
   for (const [key, value] of Object.entries(values)) appendFileSync(target, `${key}=${value}\n`)
@@ -562,9 +613,10 @@ if (import.meta.main) {
     const known = new Set(listLayoutTests(LAYOUT))
     const layout = weigh('layout (', parseLayoutJobLog, (file) => known.has(file))
     const unit = weigh('unit', parseUnitJobLog, existsSync)
-    writeFileSync(WEIGHTS_FILE, JSON.stringify({ layout, unit }, null, 2) + '\n')
+    const browser = Math.round(median(rest.map(runBrowserSeconds)))
+    writeFileSync(WEIGHTS_FILE, JSON.stringify({ layout, unit, browser }, null, 2) + '\n')
     console.log(
-      `ci-plan: ${Object.keys(layout).length} layout and ${Object.keys(unit).length} unit files weighed over ${rest.length} runs, written to ${WEIGHTS_FILE}`,
+      `ci-plan: ${Object.keys(layout).length} layout and ${Object.keys(unit).length} unit files weighed, the browser tier at ${browser} s, over ${rest.length} runs, written to ${WEIGHTS_FILE}`,
     )
   } else if (command === 'plan') {
     const flag = (name: string): string | undefined => {
@@ -578,9 +630,9 @@ if (import.meta.main) {
     }
     const base = flag('--base') ?? 'origin/master'
     const layoutSuite = listLayoutTests(LAYOUT)
-    const weights = (
-      JSON.parse(readFileSync(WEIGHTS_FILE, 'utf8')) as { layout: Record<string, number> }
-    ).layout
+    const { layout: weights, browser: browserSeconds } = JSON.parse(
+      readFileSync(WEIGHTS_FILE, 'utf8'),
+    ) as { layout: Record<string, number>; browser: number }
     let layoutSelected: string[] = []
     let layoutReasons: string[] = []
     let quality = WHOLE
@@ -599,6 +651,7 @@ if (import.meta.main) {
       layoutSelected,
       layoutReasons,
       weights,
+      browserSeconds,
       quality,
       astro,
       pushed,

@@ -57,6 +57,7 @@ jobs:
       layout_jobs: ${{ steps.plan.outputs.layout_jobs }}
       layout_planned: ${{ steps.plan.outputs.layout_planned }}
       layout_whole: ${{ steps.plan.outputs.layout_whole }}
+      browser_jobs: ${{ steps.plan.outputs.browser_jobs }}
       quality_jobs: ${{ steps.plan.outputs.quality_jobs }}
       quality_cells: ${{ steps.plan.outputs.quality_cells }}
       astro_parts: ${{ steps.plan.outputs.astro_parts }}
@@ -110,12 +111,12 @@ jobs:
 
       # `checks` builds after its first static gates, `gate` builds inside `make ci-gate` and `node-cli` builds as it packs.
       - name: Build package
-        if: contains(fromJSON('["unit","site","layout","quality-matrix","astro-matrix"]'), matrix.kind)
+        if: contains(fromJSON('["unit","site","layout","browser","quality-matrix","astro-matrix"]'), matrix.kind)
         run: bun --filter basalt-ui build
 
       # The cache key is the lockfile, which pins playwright-core and so the browser revision.
       - name: Cache Playwright browsers
-        if: contains(fromJSON('["site","gate","layout","quality-matrix","astro-matrix"]'), matrix.kind)
+        if: contains(fromJSON('["site","gate","layout","browser","quality-matrix","astro-matrix"]'), matrix.kind)
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
@@ -126,7 +127,7 @@ jobs:
       # (a no-op on a cache hit) and fails here, readably, rather than as an opaque launch error 40 lines down.
       # `make quality-matrix` installs it itself.
       - name: Install the headless shell
-        if: contains(fromJSON('["site","layout","astro-matrix"]'), matrix.kind)
+        if: contains(fromJSON('["site","layout","browser","astro-matrix"]'), matrix.kind)
         run: make browser-shell
 
       # A `*-webkit.layout.test.ts` file drives Playwright's WebKit, which needs system libraries a runner lacks: 190 MB of apt
@@ -393,9 +394,17 @@ jobs:
         if: matrix.kind == 'layout' && matrix.n == 1
         run: bun run test:layout:harness
 
-      # The browser tier (Vitest Browser Mode): the ported layout files, split over the layout jobs.
+      # ---- browser ----
+      # The browser tier (Vitest Browser Mode): the ported layout files, planned apart from the layout files (scripts/ci-plan.ts, `browser`
+      # in scripts/ci-weights.json): as many jobs as its measured seconds earn, each one Vitest `--shard n/of`, so every file runs in
+      # exactly one job. It runs whole whenever any layout file is selected. The tier serves the built playground (vitest.config.ts
+      # builds it when missing; built here so no shard builds it inside the test run).
+      - name: Build the playground (the browser tier serves this build)
+        if: matrix.kind == 'browser'
+        run: bun --filter @basalt-ui/playground build
+
       - name: Browser tier (Vitest Browser Mode, this job's share)
-        if: matrix.kind == 'layout'
+        if: matrix.kind == 'browser'
         run: bun run test:browser --shard=${{ matrix.n }}/${{ matrix.of }}
 
       # ---- quality-matrix ----
