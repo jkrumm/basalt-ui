@@ -172,6 +172,18 @@ describe('the static motion utilities', () => {
     expect(rule).not.toMatch(/#[0-9a-f]{3,8}\b|rgb|hsl|oklch|color-mix/i)
   })
 
+  test('the area-fill recipe prints the rule its browser fixture compiles', () => {
+    const root = join(import.meta.dir, '..', '..', '..', '..')
+    const recipe = readFileSync(join(root, 'apps/playground/src/recipes/area-fill.tsx'), 'utf8')
+    const printed = /AREA_FILL_CSS = `([^`]+)`/.exec(recipe)?.[1]
+    const fixture = readFileSync(
+      join(root, 'packages/basalt-ui/tests/layout/fixture/charts-area-fill.css'),
+      'utf8',
+    )
+    expect(printed).toBeDefined()
+    expect(fixture).toContain(printed!)
+  })
+
   test('nothing hides or moves content outside the two guards', () => {
     expect(violations(built)).toEqual([])
   })
