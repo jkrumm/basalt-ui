@@ -19,6 +19,8 @@ export type CodecKind = 'enum' | 'multi' | 'string' | 'number' | 'boolean' | 'ra
  */
 export interface Codec<V> {
   readonly kind: CodecKind
+  /** A multi with no closed list: its members are whatever strings it holds. */
+  readonly open?: true
   /** Every URL param the field owns under `key`. */
   params(key: string): readonly string[]
   /** Raw search to the field's value; `undefined` when nothing valid is there. */
@@ -113,6 +115,18 @@ export function booleanCodec(): Codec<boolean> {
   })
 }
 
+/** The entries of a multi's raw form: an array, a comma string or a lone scalar. */
+const listParts = (raw: unknown): readonly unknown[] | undefined =>
+  Array.isArray(raw)
+    ? raw
+    : typeof raw === 'string'
+      ? raw === ''
+        ? []
+        : raw.split(',')
+      : isScalar(raw)
+        ? [raw]
+        : undefined
+
 /**
  * Any-of over a closed list, decoded to the known members in canonical order. An array, a comma
  * string or a lone scalar all decode (the router turns `?levels=1` into the number `1`). An explicit
@@ -123,15 +137,7 @@ export function multiCodec<V extends string>(values: readonly V[]): Codec<readon
   return single(
     'multi',
     (raw) => {
-      const parts: readonly unknown[] | undefined = Array.isArray(raw)
-        ? raw
-        : typeof raw === 'string'
-          ? raw === ''
-            ? []
-            : raw.split(',')
-          : isScalar(raw)
-            ? [raw]
-            : undefined
+      const parts = listParts(raw)
       if (parts === undefined) return undefined
       if (parts.length === 0) return []
       const picked = new Set(parts.filter(isScalar).map(String))
@@ -140,6 +146,30 @@ export function multiCodec<V extends string>(values: readonly V[]): Codec<readon
     },
     sameList,
   )
+}
+
+/** An open multi's one form of a selection: no blank, no repeat, in code-unit order. */
+export const canonicalList = (list: readonly string[]): readonly string[] =>
+  [...new Set(list.filter((entry) => entry !== ''))].toSorted()
+
+/**
+ * Any-of over strings no list declares, in the same URL forms as `multiCodec`. The canonical order
+ * makes one selection one value, however it was picked. An entry holding a comma survives the array
+ * form only. A value with no usable entry is invalid and falls back.
+ */
+export function openMultiCodec(): Codec<readonly string[]> {
+  const codec = single<readonly string[]>(
+    'multi',
+    (raw) => {
+      const parts = listParts(raw)
+      if (parts === undefined) return undefined
+      if (parts.length === 0) return []
+      const picked = canonicalList(parts.filter(isScalar).map(String))
+      return picked.length === 0 ? undefined : picked
+    },
+    (a, b) => sameList(canonicalList(a), canonicalList(b)),
+  )
+  return { ...codec, open: true, encode: (key, value) => ({ [key]: canonicalList(value) }) }
 }
 
 /** A range value: one preset, plus two ISO days when the preset is `'custom'`. */

@@ -1,0 +1,5 @@
+kind: Added
+body: field.openMulti() from basalt-ui/router is a multi filter over any strings, for values that come from data such as project ids; spec(handle, label, { options }) draws it, and it counts as active while it holds anything.
+time: 2026-12-20T01:34:00.000000+01:00
+custom:
+    Issues: "8586"

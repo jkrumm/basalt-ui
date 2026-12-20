@@ -6,7 +6,16 @@
  */
 import { readLabel } from '../../core/label'
 import type { LazyLabel } from '../../core/label'
-import { booleanCodec, enumCodec, multiCodec, numberCodec, rangeCodec, stringCodec } from './codec'
+import {
+  booleanCodec,
+  canonicalList,
+  enumCodec,
+  multiCodec,
+  numberCodec,
+  openMultiCodec,
+  rangeCodec,
+  stringCodec,
+} from './codec'
 import type { Codec, CodecKind, NumberBounds, RangeParams, RangeValue } from './codec'
 
 export type History = 'replace' | 'push'
@@ -240,6 +249,18 @@ export const field = {
         ? fallback
         : values.filter((value) => (fallback as readonly string[]).includes(value))
     return labelled(spec('multi', multiCodec(values), canonical, lane, { values }))
+  },
+
+  /**
+   * Any-of over values that come from data (project ids from an API): holds any strings, and the
+   * control's `spec(handle, label, { options })` offers them. Empty is "all".
+   */
+  openMulti<const L extends LaneOptions = {}>(
+    fallback: Fallback<readonly string[]> = [],
+    lane?: L,
+  ): FieldSpec<readonly string[], 'multi', UrlOf<L>, HistoryOf<L>> {
+    const canonical = typeof fallback === 'function' ? fallback : canonicalList(fallback)
+    return spec('multi', openMultiCodec(), canonical, lane)
   },
 
   /** Free text: a search box. `max` truncates. */

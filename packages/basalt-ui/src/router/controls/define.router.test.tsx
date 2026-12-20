@@ -603,3 +603,37 @@ describe('defineControls: range', () => {
     })
   })
 })
+
+describe('field.openMulti', () => {
+  test('a URL field holds any strings, as one selection however written', async () => {
+    const store = defineControls({
+      id: 'open-multi',
+      scope: 'page',
+      fields: { projects: field.openMulti() },
+    })
+    let value: readonly string[] = []
+    let set: (next: readonly string[]) => void = () => {}
+    const router = await mount({
+      root: store,
+      pages: { '/p': undefined },
+      url: '/p?projects=beta%2Calpha%2Cbeta',
+      probe: () => {
+        ;[value, set] = store.field.projects.useValue()
+      },
+    })
+    expect(value).toEqual(['alpha', 'beta'])
+    await act(async () => set(['abc', 'a,b']))
+    expect(value).toEqual(['a,b', 'abc'])
+    expect(router.state.location.search).toEqual({ projects: ['a,b', 'abc'] })
+    await act(async () => set([]))
+    expect(value).toEqual([])
+  })
+
+  test('a lone scalar is one entry, a blank one falls back', () => {
+    const { codec } = field.openMulti(['b', 'a'])
+    expect(codec.decode('p', { p: 7 })).toEqual(['7'])
+    expect(codec.decode('p', { p: '' })).toEqual([])
+    expect(codec.decode('p', { p: ',' })).toBeUndefined()
+    expect(codec.equals(['b', 'a'], ['a', 'b'])).toBe(true)
+  })
+})
