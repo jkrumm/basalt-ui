@@ -48,7 +48,8 @@ const AREAS = [
  * `charts.value` the value row of a `Heatmap` and a `Treemap` tooltip,
  * `sortable.moved` the move announcement of a `SortableList` and of `DocumentTabs`,
  * `menu.pin` and `menu.unpin` the Pin and Unpin of a standard menu and of a `DocumentTabs` tab,
- * `page.restore` the Restore of a presented window and of a `RevisionList`.
+ * `page.restore` the Restore of a presented window and of a `RevisionList`,
+ * `ai.toolAwaitingApproval` and `ai.toolDenied` the words of a trace's tool row and of an `ApprovalCard`.
  */
 const SHARED = [
   'common.',
@@ -63,6 +64,8 @@ const SHARED = [
   'menu.pin',
   'menu.unpin',
   'page.restore',
+  'ai.toolAwaitingApproval',
+  'ai.toolDenied',
 ]
 
 /**

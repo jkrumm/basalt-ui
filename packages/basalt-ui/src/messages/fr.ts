@@ -519,6 +519,9 @@ export const fr: BasaltMessages = {
   'ai.toolShowAll': 'Tout afficher',
   'ai.toolWaiting': 'En attente du résultat…',
   'ai.toolRetry': 'Réessayer',
+  'ai.approve': 'Approuver',
+  'ai.deny': 'Refuser',
+  'ai.approved': 'Approuvé',
   'ai.blockUnavailable': 'Impossible d’afficher ce contenu.',
   'ai.steps': (f, n, seconds) =>
     `${counted(f, n, 'outil utilisé', 'outils utilisés')}${took(f, seconds)}`,

@@ -1,0 +1,5 @@
+kind: Added
+body: '`ApprovalCard` (`basalt-ui/ai`): a tool call that waits for Approve or Deny, then reads as one result line (`Approved`, or `Denied` with its reason); the `ai-approvals-sources` recipe draws it.'
+time: 2026-12-20T15:05:02.986928+01:00
+custom:
+  Issues: '8789'

@@ -491,6 +491,9 @@ export const zhHans: BasaltMessages = {
   'ai.toolShowAll': '显示全部',
   'ai.toolWaiting': '等待结果…',
   'ai.toolRetry': '重试',
+  'ai.approve': '批准',
+  'ai.deny': '拒绝',
+  'ai.approved': '已批准',
   'ai.blockUnavailable': '无法显示此内容。',
   'ai.steps': (f, n, seconds) => `使用了 ${f.number(n)} 个工具${took(f, seconds)}`,
   'ai.stepsFailed': (f, n, failed, seconds) =>

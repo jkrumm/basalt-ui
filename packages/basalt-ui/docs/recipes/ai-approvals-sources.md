@@ -4,26 +4,36 @@ use-when: a chat asks before a tool runs and cites sources, which `partView` lea
 ---
 
 `partView` draws text, and reasoning and tools as one `ReasoningTrace`; `source-*` parts get a quiet line, so the app draws them.
-An approval is a `toolRenderers` entry per tool name: Approve and Deny call `chat.addToolApprovalResponse({ id, approved })`.
+An approval is a `toolRenderers` entry per tool name that returns an `ApprovalCard`: Approve and Deny call `chat.addToolApprovalResponse({ id, approved })`.
 Nothing resolves without a click; `denied` is its own state, not an error. `ToolView` has no ids, so the renderer finds the request by `args`.
 Sources dedupe by url, link only `http(s)`, show the hostname and fetch no favicon. Inline citations are `[1](#src-1)` links.
 
 ```tsx
-import { partView } from 'basalt-ui/ai'
+import { ApprovalCard, partView } from 'basalt-ui/ai'
 import type { MessagePart, ToolView } from 'basalt-ui/ai'
-import { Button } from 'basalt-ui/ui/button'
+import { Status } from 'basalt-ui/ui/status'
 
-type Part = MessagePart & { approval?: { id: string } }
+type Part = MessagePart & { approval?: { id: string; approved?: boolean; reason?: string } }
 type Respond = (r: { id: string; approved: boolean }) => void // addToolApprovalResponse
-// `ToolView` has no ids: find the request by its args, which `partView` passes through untouched.
+const row = ([label, x]: [string, unknown]) => ({ label, value: JSON.stringify(x), mono: true })
 const approval = (parts: readonly Part[], respond: Respond) => (v: ToolView) => {
-  const id = parts.find((p) => 'input' in p && p.input === v.args)?.approval?.id
-  if (v.state !== 'awaiting-approval' || !id) return `${v.name}: ${v.state}`
+  const asked = parts.find((p) => 'input' in p && p.input === v.args)?.approval
+  if (!asked) return `${v.name}: ${v.state}`
+  const { id, approved, reason } = asked
+  // A refused call reads `running` until the server settles it: the answer decides first.
+  const refused = approved === false || v.state === 'denied'
   return (
-    <fieldset className="inline-flex gap-2" aria-label={v.name}>
-      <Button onClick={() => respond({ id, approved: true })}>Approve</Button>
-      <Button onClick={() => respond({ id, approved: false })}>Deny</Button>
-    </fieldset>
+    <>
+      <ApprovalCard
+        name={v.name}
+        state={refused ? 'denied' : approved ? 'approved' : 'pending'}
+        details={Object.entries(v.args ?? {}).map(row)}
+        reason={reason}
+        onApprove={() => respond({ id, approved: true })}
+        onDeny={() => respond({ id, approved: false })}
+      />
+      {v.state === 'error' && <Status tone="bad">{v.error ?? v.name}</Status>}
+    </>
   )
 }
 const host = (url: string) => (/^https?:\/\//i.test(url) ? URL.parse(url)?.hostname : undefined)
