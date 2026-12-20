@@ -21,6 +21,7 @@ const REVIEWER = resolve(import.meta.dir, '../../agent/reviewer')
 const rubric = readFileSync(join(REVIEWER, 'rubric.md'), 'utf8')
 const wrapper = readFileSync(join(REVIEWER, 'basalt-design-reviewer.md'), 'utf8')
 const siteWrapper = readFileSync(join(REVIEWER, 'basalt-site-reviewer.md'), 'utf8')
+const rubricSite = readFileSync(join(REVIEWER, 'rubric-site.md'), 'utf8')
 const detectSource = readFileSync(resolve(import.meta.dir, '../../src/cli/shot/detect.ts'), 'utf8')
 
 /** The numbered items under a `### <axis>` heading, up to the next heading. */
@@ -101,7 +102,9 @@ describe('reviewer rubric', () => {
     const order = ['content', 'layout', 'style'].map((w) => rubric.indexOf(`**${w}**`))
     expect(order.every((i) => i >= 0)).toBe(true)
     expect(order.toSorted((a, b) => a - b)).toEqual(order)
-    expect(rubric).toContain('Score: <n>')
+    expect(rubric).not.toMatch(/Score:|"score"/)
+    expect(rubric).toContain('Stop: yes (<reason>)')
+    expect(rubric).toContain('At most five findings')
     expect(rubric).toContain('with no floor')
     expect(rubric).toContain('Counts: P0 <a>, P1 <b>, P2 <c>, P3 <d>')
     expect(rubric).toContain('never a gate')
@@ -118,7 +121,7 @@ describe('reviewer rubric', () => {
   it('the DEGRADED banner can never close a round', () => {
     expect(rubric).toContain('DEGRADED: inline review by the builder')
     expect(rubric).toContain('never closes a round')
-    expect(rubric).toContain('score is 0')
+    expect(rubric).toContain('the last line is `Stop: no`')
   })
 })
 
@@ -409,6 +412,30 @@ describe('diff mode', () => {
       '`fixed`',
     ]) {
       expect(rubric).toContain(phrase)
+    }
+  })
+})
+
+describe('reviewer findings, stop rule and verdicts', () => {
+  it('writes no score: the findings are the output and shot detect computes the number', () => {
+    for (const text of [rubric, rubricSite, wrapper, siteWrapper]) {
+      expect(text).not.toMatch(/Score:|"score"/)
+    }
+    expect(rubric).toContain('The reviewer writes no score.')
+  })
+
+  it('states the stop rule in both rubrics: the third round, a finding carried twice, thrash', () => {
+    for (const text of [rubric, rubricSite]) {
+      expect(text).toContain('Stop: yes (<reason>)')
+      expect(text).toContain('the third round')
+      expect(text).toContain('persisted twice')
+      expect(text).toContain('thrash')
+    }
+  })
+
+  it('reads the owner verdicts in both rubrics and both wrappers', () => {
+    for (const text of [rubric, rubricSite, wrapper, siteWrapper]) {
+      expect(text).toContain('docs/design/verdicts.md')
     }
   })
 })
