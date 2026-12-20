@@ -1,0 +1,5 @@
+kind: Fixed
+body: DocumentTabs cuts a tab name at 20 rem (narrower on a phone) instead of 12 rem. A cut name shows in full on hover, on keyboard focus and at the head of the tab's long-press menu.
+time: 2026-12-20T19:06:15.312432+01:00
+custom:
+    Issues: "8838"

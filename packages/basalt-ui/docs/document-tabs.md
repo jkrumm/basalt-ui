@@ -15,6 +15,9 @@ Delete on the focused tab, a middle click), pins (its context menu: right click,
 Shift+F10) and reorders (drag it, or hold Alt and press the left or right arrow on the focused
 tab; the move is announced and focus stays on the tab). A pinned tab keeps to the leading end,
 draws a pin in place of the close button and cannot be closed or moved past the unpinned ones.
+A name up to about 20 rem is whole (on a narrow screen, up to the viewport less 10 rem); a longer
+one is cut, and hover or keyboard focus shows it in full, as the head of the tab's context menu
+does on a long press.
 The strip scrolls sideways and a trailing button lists every tab, the shown one checked, then the
 host's `menuActions`. A tab the host marks `removed` is struck and read as removed, and its own
 `actions` (Restore) head its context menu. Below

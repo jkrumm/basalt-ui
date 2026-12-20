@@ -1,0 +1,5 @@
+{
+  "by": 61,
+  "consumer": "DocumentTabs (Issue 8838, from basalt-ui-draw): the tab and card context menu (TargetMenu) takes a heading line, which gives a cut tab name on a long press",
+  "repo": "basalt-ui"
+}
