@@ -1,5 +1,5 @@
 {
-  "by": 10,
-  "consumer": "RowList's row menu (Issue 8694): the shared object menu reloads its popup when the chunk changes, reached by a table's view tabs and gallery cards, +10 B gz measured",
+  "by": 11,
+  "consumer": "RowList's row menu (Issue 8694): the shared object menu reloads its popup when the chunk changes, reached by a table's view tabs and gallery cards, +11 B gz measured (rebased on the 8677 raise: 286092 B against 286081)",
   "repo": "basalt-ui"
 }
