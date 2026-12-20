@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { useEffect, useState } from 'react'
@@ -1280,6 +1280,197 @@ describe('Board create', () => {
     expect(created).toEqual([{ column: 'todo', row: 'r1', title: 'Lane card' }])
     fireEvent.keyDown(field(name)!, { key: 'Escape' })
     expect(document.activeElement).toBe(plus(name))
+  })
+
+  test('a create in a full matrix cell scrolls the new card into its cell', () => {
+    type Quad = 'now' | 'plan' | 'hand' | 'drop'
+    const quads = [
+      { id: 'now', label: 'Do now' },
+      { id: 'plan', label: 'Plan' },
+      { id: 'hand', label: 'Hand off' },
+      { id: 'drop', label: 'Let go' },
+    ] as const
+    function Full(): ReactElement {
+      const [items, setItems] = useState<Record<Quad, Card[]>>({
+        now: cards('a', 6),
+        plan: [],
+        hand: [],
+        drop: [],
+      })
+      return (
+        <Board
+          label="Priorities"
+          layout="matrix"
+          axes={{ across: ['Urgent', 'Not urgent'], down: ['Important', 'Not important'] }}
+          columns={quads}
+          items={items}
+          onMove={() => undefined}
+          onCreate={(at) =>
+            setItems((now) => ({
+              ...now,
+              [at.column]: [...now[at.column], { id: at.title, title: at.title }],
+            }))
+          }
+          card={(item, move) => <KanbanCard id={item.id} title={item.title} move={move} />}
+        />
+      )
+    }
+    const scrolled: Element[] = []
+    const spy = spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+      this: Element,
+    ) {
+      scrolled.push(this)
+    })
+    try {
+      render(<Full />)
+      fireEvent.click(plus('Add to Do now')!)
+      const input = field('Add to Do now')!
+      type(input, 'Pin it')
+      fireEvent.keyDown(input, { key: 'Enter' })
+      const card = document.querySelector<HTMLElement>('[data-card-id="Pin it"]')!
+      expect(card.closest('[data-column="now"]')).not.toBeNull()
+      expect(scrolled).toHaveLength(1)
+      expect(scrolled[0]).toBe(card)
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  test('two creates in one matrix cell each scroll their own card into view', () => {
+    type Quad = 'now' | 'plan' | 'hand' | 'drop'
+    const quads = [
+      { id: 'now', label: 'Do now' },
+      { id: 'plan', label: 'Plan' },
+      { id: 'hand', label: 'Hand off' },
+      { id: 'drop', label: 'Let go' },
+    ] as const
+    const queued: { column: Quad; title: string }[] = []
+    const handle: { apply: () => void; feed: (title: string) => void } = {
+      apply: () => undefined,
+      feed: () => undefined,
+    }
+    function Late(): ReactElement {
+      const [items, setItems] = useState<Record<Quad, Card[]>>({
+        now: cards('a', 6),
+        plan: [],
+        hand: [],
+        drop: [],
+      })
+      useEffect(() => {
+        handle.feed = (title) =>
+          setItems((now) => ({ ...now, now: [...now.now, { id: title, title }] }))
+        handle.apply = () =>
+          setItems((now) =>
+            queued.splice(0).reduce<Record<Quad, Card[]>>(
+              (acc, at) => ({
+                ...acc,
+                [at.column]: [...acc[at.column], { id: at.title, title: at.title }],
+              }),
+              now,
+            ),
+          )
+      })
+      return (
+        <Board
+          label="Priorities"
+          layout="matrix"
+          axes={{ across: ['Urgent', 'Not urgent'], down: ['Important', 'Not important'] }}
+          columns={quads}
+          items={items}
+          onMove={() => undefined}
+          onCreate={(at) => void queued.push(at)}
+          card={(item, move) => <KanbanCard id={item.id} title={item.title} move={move} />}
+        />
+      )
+    }
+    const scrolled: Element[] = []
+    const spy = spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+      this: Element,
+    ) {
+      scrolled.push(this)
+    })
+    try {
+      render(<Late />)
+      fireEvent.click(plus('Add to Do now')!)
+      const input = field('Add to Do now')!
+      type(input, 'Pin it')
+      fireEvent.keyDown(input, { key: 'Enter' })
+      type(input, 'Next one')
+      fireEvent.keyDown(input, { key: 'Enter' })
+      expect(queued).toHaveLength(2)
+      act(() => handle.apply())
+      expect(scrolled.map((el) => el.getAttribute('data-card-id'))).toEqual(['Pin it', 'Next one'])
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  test('a card that lands first does not cost a create its own scroll', () => {
+    type Quad = 'now' | 'plan' | 'hand' | 'drop'
+    const quads = [
+      { id: 'now', label: 'Do now' },
+      { id: 'plan', label: 'Plan' },
+      { id: 'hand', label: 'Hand off' },
+      { id: 'drop', label: 'Let go' },
+    ] as const
+    const queued: { column: Quad; title: string }[] = []
+    const handle: { apply: () => void; feed: (title: string) => void } = {
+      apply: () => undefined,
+      feed: () => undefined,
+    }
+    function Late(): ReactElement {
+      const [items, setItems] = useState<Record<Quad, Card[]>>({
+        now: cards('a', 6),
+        plan: [],
+        hand: [],
+        drop: [],
+      })
+      useEffect(() => {
+        handle.feed = (title) =>
+          setItems((now) => ({ ...now, now: [...now.now, { id: title, title }] }))
+        handle.apply = () =>
+          setItems((now) =>
+            queued.splice(0).reduce<Record<Quad, Card[]>>(
+              (acc, at) => ({
+                ...acc,
+                [at.column]: [...acc[at.column], { id: at.title, title: at.title }],
+              }),
+              now,
+            ),
+          )
+      })
+      return (
+        <Board
+          label="Priorities"
+          layout="matrix"
+          axes={{ across: ['Urgent', 'Not urgent'], down: ['Important', 'Not important'] }}
+          columns={quads}
+          items={items}
+          onMove={() => undefined}
+          onCreate={(at) => void queued.push(at)}
+          card={(item, move) => <KanbanCard id={item.id} title={item.title} move={move} />}
+        />
+      )
+    }
+    const scrolled: string[] = []
+    const spy = spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+      this: Element,
+    ) {
+      scrolled.push(this.getAttribute('data-card-id') ?? '')
+    })
+    try {
+      render(<Late />)
+      fireEvent.click(plus('Add to Do now')!)
+      const input = field('Add to Do now')!
+      type(input, 'Pin it')
+      fireEvent.keyDown(input, { key: 'Enter' })
+      act(() => handle.feed('Feed card'))
+      expect(scrolled).toEqual(['Feed card'])
+      act(() => handle.apply())
+      expect(scrolled).toEqual(['Feed card', 'Pin it'])
+    } finally {
+      spy.mockRestore()
+    }
   })
 })
 
