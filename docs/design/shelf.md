@@ -8,7 +8,7 @@ The references the owner sent for basalt-ui's design, one row per find, with his
 - **shots**: the folder of the shots, `not shot` (nothing shot yet) or `not kept`.
 - **cut**: his paste cut the address off; written as pasted.
 
-How a find is shot: `./node_modules/.bin/basalt-ui shot / --base <address> --out ~/.local/state/design-shelf/basalt-ui/<id> --landing /`. `--out` takes a fresh directory; its `_fold` crops are the 1440 and 390 first screens.
+How a find is shot: `./node_modules/.bin/basalt-ui shot / --base <address> --out .claude/e2e-shots/<id> --states rest --landing /` (`--out` must resolve inside the project, the directory it runs in, and takes a fresh directory). Then move it out: `mv .claude/e2e-shots/<id> ~/.local/state/design-shelf/basalt-ui/<id>`, so the shots sit outside every worktree. `--states rest` is enough for a find: the full state matrix took about 5 minutes a site, `rest` about 30 s. Its `_fold` crops are the 1440 and 390 first screens.
 
 | id   | date       | address                                | his words                                                                                        | surface | shots                       |
 | ---- | ---------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ | ------- | --------------------------- |
