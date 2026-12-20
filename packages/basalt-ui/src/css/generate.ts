@@ -868,6 +868,18 @@ const borderBeamHoverUtility =
   ) +
   '}\n'
 
+/* Keyed to work, not to a pointer: shown and turning while the element is `aria-busy="true"`, and out where it is when the work ends. */
+const borderBeamRunUtility =
+  '@utility border-beam-run {\n' +
+  beamRing('      opacity: 0;\n') +
+  "  &[aria-busy='true']::before {\n    opacity: 1;\n  }\n" +
+  motionGuard(
+    BEAM_FEATURE,
+    `&::before {\n  animation: ${BEAM_TURN} paused;\n  transition: opacity var(--basalt-dur-fast) var(--basalt-ease);\n}\n` +
+      "&[aria-busy='true']::before {\n  animation-play-state: running;\n}\n",
+  ) +
+  '}\n'
+
 /** Ink that fades out around the pointer; with no script it rests at the top center of the element. */
 const lightAt = (radius: string, strength: string): string =>
   `radial-gradient(\n      ${radius} circle at var(--basalt-light-x, 50%) var(--basalt-light-y, 0%),\n` +
@@ -959,6 +971,7 @@ const siteEffects =
   effectProperty('mesh-y', '<percentage>', '10%') +
   borderBeamUtility +
   borderBeamHoverUtility +
+  borderBeamRunUtility +
   borderLightUtility +
   meshFieldUtility +
   scrollStaggerUtility +

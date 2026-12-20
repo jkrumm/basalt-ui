@@ -1220,6 +1220,47 @@
     }
   }
 }
+@utility border-beam-run {
+  :where(&) {
+    position: relative;
+    isolation: isolate;
+  }
+  @supports (mask-composite: exclude) {
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      padding: 1px;
+      border-radius: inherit;
+      pointer-events: none;
+      background: conic-gradient(
+        from var(--basalt-beam-angle, 30deg),
+        transparent 0 70%,
+        var(--basalt-beam-ink, var(--basalt-brand)) 86%,
+        transparent
+      );
+      mask:
+        linear-gradient(black 0 0) content-box exclude,
+        linear-gradient(black 0 0);
+      opacity: 0;
+    }
+  }
+  &[aria-busy='true']::before {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (mask-composite: exclude) {
+      &::before {
+        animation: basalt-beam calc(var(--basalt-dur-slow) * 20) linear infinite paused;
+        transition: opacity var(--basalt-dur-fast) var(--basalt-ease);
+      }
+      &[aria-busy='true']::before {
+        animation-play-state: running;
+      }
+    }
+  }
+}
 @utility border-light {
   :where(&) {
     position: relative;

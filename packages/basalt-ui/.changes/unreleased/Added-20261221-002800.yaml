@@ -1,0 +1,5 @@
+kind: Added
+body: '`border-beam-run` in `basalt-ui/static.css` is a ring of light that shows and turns only while its element is `aria-busy="true"` and goes out when the work ends; the home page''s guided session wears it.'
+time: 2026-12-21T00:28:00.000000+01:00
+custom:
+  Issues: '8918'
