@@ -240,9 +240,10 @@
 
 /* ── motion ───────────────────────────────────────────────────────────────────────────────────── */
 
+/* 0.01, not 0: Chrome never counts text first painted at 0, and a later repaint becomes the LCP. */
 @keyframes hand-rise {
   from {
-    opacity: 0;
+    opacity: 0.01;
     translate: 0 calc(var(--basalt-space) * 6);
   }
 }

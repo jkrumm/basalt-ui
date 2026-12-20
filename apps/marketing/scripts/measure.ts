@@ -162,9 +162,11 @@ async function browserNumbers(): Promise<Record<string, { lcpMs: number; cls: nu
                 if (!e.hadRecentInput) cls += e.value;
               }
             }).observe({ type: "layout-shift", buffered: true });
+            // LCP stays open until the first input, and a late repaint can take it over (the
+            // landing hero's payment beat every 2.8 s): read past that, however fast `load` came.
             setTimeout(
               () => resolve({ lcpMs: Math.round(lcp), cls: Math.round(cls * 1000) / 1000 }),
-              500,
+              5000,
             );
           }),
       );
