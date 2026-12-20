@@ -90,6 +90,8 @@ export type PartViewOptions = {
   settled?: boolean
   catalog?: Catalog
   toolRenderers?: Record<string, (v: ToolView) => ReactNode>
+  /** Draws a Retry button on a failed tool step; the app re-runs the call, found by `view.args`. */
+  onRetry?(view: ToolView): void
   onBlockEvent?(e: BlockEvent): void
 }
 
