@@ -74,7 +74,9 @@ describe('RichTooltip', () => {
     expect(document.querySelector('[data-slot="rich-tooltip"] button')).toBe(trigger)
   })
 
-  test('preloaded before fake timers, a hover shows the popup without waiting on the chunk', async () => {
+  // Runs after the first-hover test on purpose: that one must see the chunk arrive. So this proves
+  // the popup mounts on a hover after the preload resolves, not that the preload itself is what loaded it.
+  test('preloadRichTooltip resolves, and a hover after it shows the popup', async () => {
     await preloadRichTooltip()
     const { trigger } = room()
     await hover(trigger)
