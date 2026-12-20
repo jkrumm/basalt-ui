@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { shadowNote } from '../packages/basalt-ui/src/cli/sync/engine'
 
 /**
  * `make check-fast` is the lead's check and runs after every change a lead authors, in the mini's test slots. The
@@ -59,7 +60,7 @@ describe('the check tiers', () => {
       'check-agent-doc-drift.ts',
       'check-contract-frozen.ts',
       'guard-completeness.ts',
-      'sync > /dev/null',
+      'sync --force > /dev/null',
     ]) {
       const at = fast.indexOf(gate)
       expect({ gate, before: at > -1 && at < unit }).toEqual({ gate, before: true })
@@ -83,10 +84,17 @@ describe('the check tiers', () => {
   test('the static step runs the budgets and the app doctors before lint and typecheck', () => {
     const step = recipes('check-static')
     const rest = step.indexOf('bun run pre:rest')
-    for (const gate of ['bun run pre:first', 'sync > /dev/null']) {
+    for (const gate of ['bun run pre:first', 'sync --force > /dev/null']) {
       const at = step.indexOf(gate)
       expect({ gate, before: at > -1 && at < rest }).toEqual({ gate, before: true })
     }
+  })
+
+  // the app doctors force-sync, so they refuse a shadowing file by the words of sync --check: a reworded note would fail open
+  test('the app doctors grep the words shadowNote prints', () => {
+    const phrase = 'shadows a shipped'
+    expect(shadowNote('.claude/rules/a.md')).toContain(phrase)
+    expect(recipes('playground-doctor')).toContain(`grep '${phrase}'`)
   })
 
   // inside an outer slot the whole check is one run, and a red anywhere books all of it as failed
