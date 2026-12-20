@@ -498,6 +498,10 @@ export const es: BasaltMessages = {
   'ai.toolRunning': 'En curso',
   'ai.toolAwaitingApproval': 'Pendiente de aprobación',
   'ai.toolDenied': 'Denegado',
+  'ai.toolArguments': 'Argumentos',
+  'ai.toolResult': 'Resultado',
+  'ai.toolShowAll': 'Mostrar todo',
+  'ai.toolWaiting': 'Esperando el resultado…',
   'ai.blockUnavailable': 'No se pudo mostrar este contenido.',
   'ai.steps': (f, n, seconds) =>
     `${f.number(n)} ${f.plural(n) === 'one' ? 'herramienta usada' : 'herramientas usadas'}${took(f, seconds)}`,

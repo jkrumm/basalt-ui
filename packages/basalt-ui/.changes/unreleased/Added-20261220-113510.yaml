@@ -1,0 +1,5 @@
+kind: Added
+body: 'A tool step of ReasoningTrace opens to its arguments and its result, each a block with a copy button, cut at 220 px until Show all. New message keys: ai.toolArguments, ai.toolResult, ai.toolShowAll, ai.toolWaiting.'
+time: 2026-12-20T11:35:10.708774+01:00
+custom:
+  Issues: '8673'

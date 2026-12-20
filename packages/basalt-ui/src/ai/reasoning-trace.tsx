@@ -1,6 +1,7 @@
 /**
  * `ReasoningTrace`: how a reply was reached, as one line that opens to an ordered rail. Reasoning
- * text and tool calls are steps in the order the model made them. While the reply streams, or while
+ * text and tool calls are steps in the order the model made them, and a tool step opens to what it
+ * has of its arguments and result. While the reply streams, or while
  * any tool waits (pending, running, awaiting approval), the rail stays open and cannot fold, so the
  * call that needs the person is never hidden; once settled it folds to "2 tools used · 14 s".
  * Reasoning is model text: it prints as plain text, never markup. A step rises in on
@@ -15,6 +16,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/colla
 import { Status } from '../ui/status'
 import type { ToolView } from './contract'
 import { ChevronGlyph } from './glyphs'
+import { hasDetail, ToolStep } from './tool-step'
 
 /** One step of a trace: a run of reasoning text or one tool call. */
 export type TraceStep =
@@ -111,6 +113,12 @@ function Step({
   const { view } = step
   // `hasOwn`: a tool named `constructor` or `toString` must not resolve to an inherited member.
   const custom = renderers !== undefined && Object.hasOwn(renderers, view.name)
+  const header = (
+    <>
+      <span className="font-mono text-sm text-foreground">{short(view.name)}</span>
+      <ToolStatus view={view} />
+    </>
+  )
   return (
     <li
       data-slot="ai-tool"
@@ -120,19 +128,20 @@ function Step({
       {dot}
       {custom ? (
         renderers[view.name]?.(view)
+      ) : hasDetail(view) ? (
+        <ToolStep view={view} header={header} />
       ) : (
-        <>
-          <span className="font-mono text-sm text-foreground">{short(view.name)}</span>
-          <ToolStatus view={view} />
-        </>
+        header
       )}
     </li>
   )
 }
 
 /**
- * The steps behind a reply, folded to one line once it has settled. `partView` draws a message's
- * reasoning and tool parts through it; draw it yourself for steps another runtime reports.
+ * The steps behind a reply, folded to one line once it has settled. A tool step opens to its
+ * arguments and its result, each cut at 220 px with a copy button; a failed or denied step has no
+ * result and keeps its error on the row. `partView` draws a message's reasoning and tool parts
+ * through it; draw it yourself for steps another runtime reports.
  *
  * @useWhen the reasoning and tool calls behind a model reply, from another runtime than partView reads
  * @neverWhen the steps are a process the person drives (use a StepRail or a Stepper)

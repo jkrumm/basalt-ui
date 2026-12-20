@@ -1,0 +1,5 @@
+{
+  "by": 48,
+  "consumer": "every app that renders basalt-ui/content (Issue 8673): ./content shares the ai message pack, which gains the four tool-step keys; measured 42 B over, plus 6 B for the CI measure",
+  "repo": "basalt-ui"
+}
