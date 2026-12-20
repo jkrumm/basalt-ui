@@ -138,7 +138,12 @@ export function partView(parts: readonly MessagePart[], o: PartViewOptions = {})
       traceAt,
       0,
       <div key="trace" data-slot="ai-tools" className="my-2">
-        <ReasoningTrace steps={steps} settled={settled} toolRenderers={o.toolRenderers} />
+        <ReasoningTrace
+          steps={steps}
+          settled={settled}
+          toolRenderers={o.toolRenderers}
+          onRetry={o.onRetry && ((view) => o.onRetry?.(view))}
+        />
       </div>,
     )
   }

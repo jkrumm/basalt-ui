@@ -41,6 +41,15 @@ function open(tool: ToolView) {
   return { ...ui, block }
 }
 
+const failed = (extra: Partial<ToolView> = {}): ToolView =>
+  view({ state: 'error', result: undefined, error: 'no such city', ...extra })
+const header = (ui: ReturnType<typeof step>) => ui.getByRole('button', { name: /weather/ })
+const one = (tool: ToolView, settled: boolean) => (
+  <ReasoningTrace steps={[{ kind: 'tool', view: tool, key: 'a' }]} settled={settled} />
+)
+const settledTrace = (tools: ToolView[]) =>
+  render(<ReasoningTrace steps={tools.map((v) => ({ kind: 'tool', view: v }))} />)
+
 describe('ToolStep', () => {
   test('a done step opens to its arguments and its result', () => {
     const { block } = open(view())
@@ -104,9 +113,59 @@ describe('ToolStep', () => {
     expect(ui.queryByRole('button', { name: 'Copy Result' })).toBeNull()
   })
 
-  test('a failed step opens to its arguments alone', () => {
-    const ui = open(view({ state: 'error', result: undefined, error: 'no such city' }))
+  test('a failed step stands open on its error and arguments, with no result', () => {
+    const ui = step(failed())
+    expect(header(ui).getAttribute('aria-expanded')).toBe('true')
+    expect(ui.getAllByText('no such city')).toHaveLength(1)
+    expect(ui.getByRole('figure', { name: 'Arguments' })).toBeDefined()
     expect(ui.queryByRole('figure', { name: 'Result' })).toBeNull()
+  })
+
+  test('a step turning error opens once and stays closed after the reader closes it', () => {
+    const ui = render(one(view({ state: 'running', result: undefined }), false))
+    expect(header(ui).getAttribute('aria-expanded')).toBe('false')
+    ui.rerender(one(failed(), false))
+    expect(header(ui).getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(header(ui))
+    ui.rerender(one(failed(), false))
+    expect(header(ui).getAttribute('aria-expanded')).toBe('false')
+    expect(header(ui).textContent).toContain('no such city')
+    // Folding remounts the rail; the reader's choice survives it.
+    ui.rerender(one(failed(), true))
+    fireEvent.click(ui.getByRole('button', { name: /1 failed/ }))
+    expect(header(ui).getAttribute('aria-expanded')).toBe('false')
+  })
+
+  test('Retry calls onRetry with the view', () => {
+    const tool = failed()
+    const retried: ToolView[] = []
+    const ui = render(
+      <ReasoningTrace
+        steps={[{ kind: 'tool', view: tool }]}
+        settled={false}
+        onRetry={(v) => retried.push(v)}
+      />,
+    )
+    fireEvent.click(ui.getByRole('button', { name: 'Retry' }))
+    expect(retried).toEqual([tool])
+  })
+
+  test('no Retry without onRetry', () => {
+    expect(step(failed()).queryByRole('button', { name: 'Retry' })).toBeNull()
+  })
+
+  test('a failed step with no error and no arguments leads with the tool name', () => {
+    const ui = step({ state: 'error', name: 'weather', args: undefined })
+    expect(header(ui).getAttribute('aria-expanded')).toBe('true')
+    expect(ui.getByText('weather', { selector: '[data-slot="status"] > span' })).toBeDefined()
+  })
+
+  test('the folded line counts the failures', () => {
+    expect(settledTrace([view(), failed(), view()]).container.textContent).toBe(
+      '3 tools used, 1 failed',
+    )
+    cleanup()
+    expect(settledTrace([view(), view(), view()]).container.textContent).toBe('3 tools used')
   })
 
   test('a step with no arguments and no result has no header button', () => {

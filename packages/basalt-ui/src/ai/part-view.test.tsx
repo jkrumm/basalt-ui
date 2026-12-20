@@ -165,7 +165,7 @@ describe('partView — tools', () => {
       </>,
     )
     const trigger = container.querySelector('[data-slot="collapsible-trigger"]')
-    expect(trigger?.textContent).toBe('2 tools used')
+    expect(trigger?.textContent).toBe('2 tools used, 1 failed')
     expect(container.textContent).not.toContain('boom')
     fireEvent.click(trigger!)
     expect(container.textContent).toContain('boom')
@@ -212,6 +212,20 @@ describe('partView — tools', () => {
     )
     expect(container.querySelector('b')).toBeNull()
     expect(container.textContent).toContain('<b>bad</b>')
+  })
+
+  test('onRetry is forwarded to the failed step of the trace', () => {
+    const retried: ToolView[] = []
+    const ui = render(
+      <>
+        {partView([tool('x', 'output-error', { errorText: 'timeout', input: { id: 7 } })], {
+          settled: false,
+          onRetry: (v) => retried.push(v),
+        })}
+      </>,
+    )
+    fireEvent.click(ui.getByRole('button', { name: 'Retry' }))
+    expect(retried.map((v) => v.args)).toEqual([{ id: 7 }])
   })
 })
 
