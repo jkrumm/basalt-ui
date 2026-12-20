@@ -1,4 +1,5 @@
 import { createElement, useState } from 'react'
+import { ListHostContext } from '../core/sheet-tools'
 import type { ReactElement } from 'react'
 import { useOverlay } from './overlay-presenter'
 import type { OverlayName } from './overlay-presenter'
@@ -31,7 +32,13 @@ export function ListSheetBody({
       : createElement(
           'div',
           { ref: setHost, className: 'flex min-h-0 flex-1 flex-col' },
-          host === null ? null : createElement(portal, { container: host }, children),
+          host === null
+            ? null
+            : createElement(
+                ListHostContext,
+                { value: true },
+                createElement(portal, { container: host }, children),
+              ),
         )
   const content = {
     plain: true,

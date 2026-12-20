@@ -27,7 +27,7 @@ import { dialogs } from '../core/messages/dialogs'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { persisted } from '../core/persisted'
-import { SheetToolsContext } from '../core/sheet-tools'
+import { ListHostContext, SheetToolsContext } from '../core/sheet-tools'
 import type { ControlHandle } from '../core/ports'
 import { buttonVariants } from './button'
 import type { DialogAction } from './dialog'
@@ -491,11 +491,12 @@ function SheetFrame({
   ...props
 }: SheetFrameProps): ReactElement {
   const { present, snapped, first, fill, inset, modeless, report } = useContext(FrameContext)
+  const hosted = useContext(ListHostContext)
   const right = present === 'right'
   return (
     <ControlScopeProvider value={null}>
       <BaseDrawer.VirtualKeyboardProvider>
-        <BaseDrawer.Portal>
+        <BaseDrawer.Portal {...(hosted && { container: document.body })}>
           {!modeless && (
             <BaseDrawer.Backdrop
               forceRender
