@@ -33,7 +33,7 @@ then carries the non-drag move (WCAG 2.5.7), and each card needs a non-empty one
 with the `column` (and `row`); a cell's plus shows on hover and focus inside the cell, always under a coarse pointer;
 `addLabel` names it, a disabled column has none. With `onCreate` that plus opens a one-line title
 field at the end of the cell instead: Enter adds and keeps the field open, Escape or leaving it empty
-closes it (`createPlaceholder` sets its placeholder). A `virtual` column scrolls its list to the new
+closes it (`createPlaceholder` sets its placeholder). A `virtual` column and a matrix cell scroll to the new
 card once `items` carries it.
 
 ## Signature

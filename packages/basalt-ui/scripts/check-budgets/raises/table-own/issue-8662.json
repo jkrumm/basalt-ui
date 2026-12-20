@@ -1,0 +1,5 @@
+{
+  "by": 24,
+  "consumer": "basalt-ui (Issue 8662): a created card scrolls into its matrix cell, the claim rule shared with the virtual reveal (the board's scrollIntoView effect; 285970 B gz measured on top of master's reveal, the raise sized to that measure)",
+  "repo": "basalt-ui"
+}

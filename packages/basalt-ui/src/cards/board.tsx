@@ -295,7 +295,7 @@ export function applyMove<C extends string, T extends { id: string }>(
  * with the `column` (and `row`); a cell's plus shows on hover and focus inside the cell, always under a coarse pointer;
  * `addLabel` names it, a disabled column has none. With `onCreate` that plus opens a one-line title
  * field at the end of the cell instead: Enter adds and keeps the field open, Escape or leaving it empty
- * closes it (`createPlaceholder` sets its placeholder). A `virtual` column scrolls its list to the new
+ * closes it (`createPlaceholder` sets its placeholder). A `virtual` column and a matrix cell scroll to the new
  * card once `items` carries it.
  *
  * @useWhen work items sit in states read as columns: a pipeline or an issue flow, moved by the user or (move="static") by the system
@@ -610,6 +610,17 @@ export function Board<C extends string, T extends { id: string; title: string }>
     )
   }
 
+  // A matrix cell scrolls inside its own height: the cards the claim shows (see `claim`) are brought into view.
+  useEffect(() => {
+    const shown = created?.shown
+    if (!matrix || virtual !== undefined || shown === undefined || shown.items !== items) return
+    for (const id of shown.ids) {
+      root.current
+        ?.querySelector<HTMLElement>(`[data-card-id="${CSS.escape(id)}"]`)
+        ?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [items, created, matrix, virtual])
+
   // A column takes no drop while it is disabled, a card of another row is dragged or, sorted, one of its own.
   const targetOf = (
     col: (typeof columns)[number],
@@ -655,8 +666,8 @@ export function Board<C extends string, T extends { id: string; title: string }>
     const others = (now: typeof fields): Failed[] =>
       (now[cell] ?? []).filter((failed) => failed.title !== title)
     setFields((now) => ({ ...now, [cell]: others(now) }))
-    // A virtual column may take the new card outside its window.
-    if (virtual !== undefined) {
+    // A virtual column may take the new card outside its window; a matrix cell scrolls to it.
+    if (virtual !== undefined || matrix) {
       setCreated((now) => ({
         known: new Set([...(now?.known ?? []), ...idsOf(items)]),
         pending: [...(now?.pending ?? []), { column: at.column, title, guess: true }],
