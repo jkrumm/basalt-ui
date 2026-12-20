@@ -48,7 +48,8 @@ type BoardBase<C extends string, T extends { id: string; title: string }> = {
    * field at the end of that cell. Enter calls this with the trimmed title, clears the field and
    * keeps it open; an empty Enter does nothing. Escape clears a typed title and closes an empty
    * field, and so does leaving an empty one. The card appears once `items` carries it, and what
-   * the title parses to is the app's. A rejected promise puts the title back with its message.
+   * the title parses to is the app's. A rejected promise puts the title back into an empty field with
+   * its message; over a new draft the message names the failed title.
    */
   onCreate?: ((at: { column: C; row?: string; title: string }) => void | Promise<void>) | undefined
   /** The inline field's placeholder, default its accessible name. */
