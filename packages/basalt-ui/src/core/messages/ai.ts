@@ -5,7 +5,8 @@ import type { BasaltMessages } from './index'
  * The strings `./content` and `./ai` print themselves. A code block's copy button reads
  * `common.copy`, and `common.copied` is announced once it worked. `ai.toolRunning`, `ai.toolAwaitingApproval` and
  * `ai.toolDenied` are the status words of a tool row (pending and running share the first; done
- * and error print no word of their own). `ai.toolArguments` and `ai.toolResult` name the two blocks
+ * and error print no word of their own). `ai.approve` and `ai.deny` are the buttons of an
+ * `ApprovalCard` and `ai.approved` its result line, beside `ai.toolDenied`. `ai.toolArguments` and `ai.toolResult` name the two blocks
  * an opened tool step shows, `ai.toolShowAll` lifts a block's cap and `ai.toolWaiting` stands for a
  * result still to come; `ai.toolRetry` is the button of a failed step. `ai.steps` labels a folded reasoning trace that used
  * tools: the tool count, then the seconds the turn took when this client watched it run;
@@ -25,6 +26,9 @@ export type AiMessages = Record<
   | 'ai.toolShowAll'
   | 'ai.toolWaiting'
   | 'ai.toolRetry'
+  | 'ai.approve'
+  | 'ai.deny'
+  | 'ai.approved'
   | 'ai.blockUnavailable'
   | 'ai.thinking'
   | 'ai.composerSend'
@@ -60,6 +64,9 @@ export const ai = {
   'ai.toolShowAll': 'Show all',
   'ai.toolWaiting': 'Waiting for result…',
   'ai.toolRetry': 'Retry',
+  'ai.approve': 'Approve',
+  'ai.deny': 'Deny',
+  'ai.approved': 'Approved',
   'ai.blockUnavailable': 'This could not be displayed.',
   'ai.steps': (f, n, seconds) =>
     `${f.number(n)} ${f.plural(n) === 'one' ? 'tool' : 'tools'} used${took(f, seconds)}`,

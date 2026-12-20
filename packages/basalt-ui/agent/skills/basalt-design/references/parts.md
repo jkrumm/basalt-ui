@@ -143,6 +143,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 
 ## Show a conversation with a model
 
+- `ApprovalCard` (`basalt-ui/ai`): a model's tool call must not run until the person says yes
 - `Composer` (`basalt-ui/ai`): a person writes a message that is sent: a chat prompt, a reply, a mail body
 - `Message` (`basalt-ui/ai`): one turn of a chat thread, the person's or the assistant's
 - `MessageActions` (`basalt-ui/ai`): the copy, regenerate, feedback and edit buttons of a message the app draws itself

@@ -1,0 +1,5 @@
+{
+  "by": 24,
+  "consumer": "every app that renders Markdown from basalt-ui/content (Issue 8789): it shares the ai message pack, which gains the Approve, Deny and Approved keys; plus room for the CI measure",
+  "repo": "basalt-ui"
+}
