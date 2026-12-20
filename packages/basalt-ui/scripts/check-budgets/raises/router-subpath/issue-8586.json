@@ -1,0 +1,6 @@
+{
+  "by": 140,
+  "consumer": "argo's task filters (Issue 8586): field.openMulti, a multi filter over project ids from the API, replacing a hand-built ControlHandle in use-task-filter.ts (16977 B gzip measured)",
+  "repo": "argo",
+  "row": "argo:tk-filters"
+}
