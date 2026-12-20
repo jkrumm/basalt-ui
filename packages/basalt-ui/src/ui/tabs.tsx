@@ -142,14 +142,17 @@ export type TabsTriggerProps = Omit<BaseTabs.Tab.Props, 'className'> &
     actions?: readonly Action[] | undefined
     /** For tabs the reader closes: the menu offers Close others, which calls it. */
     onCloseOthers?: (() => void) | undefined
+    /** A line heading that menu, wrapped: the whole name of a tab whose label is cut. */
+    menuTitle?: string | undefined
   }
 
 /** The menu of one tab, around it: the tab keeps its own element and handlers. */
 function TabMenu({
   actions,
   onCloseOthers,
+  menuTitle,
   children,
-}: Pick<TabsTriggerProps, 'actions' | 'onCloseOthers'> & {
+}: Pick<TabsTriggerProps, 'actions' | 'onCloseOthers' | 'menuTitle'> & {
   children: ReactElement
 }): ReactElement {
   const standard = useStandardActions()
@@ -160,6 +163,7 @@ function TabMenu({
       {children}
       <TargetMenu
         enabled={enabled}
+        title={menuTitle}
         actions={actions}
         standard={(host) => [
           ...standard({
@@ -187,7 +191,8 @@ function TabMenu({
  */
 export function TabsTrigger(trigger: TabsTriggerProps): ReactElement {
   const named = 'actions' in trigger || 'onCloseOthers' in trigger
-  const { className, count, attention, tone, actions, onCloseOthers, children, ...props } = trigger
+  const { className, count, attention, tone, children, actions, onCloseOthers, ...rest } = trigger
+  const { menuTitle, ...props } = rest
   const look = use(LookContext)
   const numbers = useFormat()
   const tab = (
@@ -231,7 +236,7 @@ export function TabsTrigger(trigger: TabsTriggerProps): ReactElement {
   // keeps one element, so a tab never remounts when the last other tab closes.
   if (!named) return tab
   return (
-    <TabMenu actions={actions} onCloseOthers={onCloseOthers}>
+    <TabMenu actions={actions} onCloseOthers={onCloseOthers} menuTitle={menuTitle}>
       {tab}
     </TabMenu>
   )

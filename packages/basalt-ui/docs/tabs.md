@@ -54,6 +54,7 @@ TabsTrigger(trigger: TabsTriggerProps): ReactElement
   tone?: Tone  // A dot in this tone before the label
   actions?: readonly Action[]  // What the tab offers: a right click, a long press and Shift+F10 on it list these, then Open (and, on a link tab, Open in new tab and Copy link)
   onCloseOthers?: (() => void)  // For tabs the reader closes: the menu offers Close others, which calls it
+  menuTitle?: string  // A line heading that menu, wrapped: the whole name of a tab whose label is cut
 ```
 
 ### `TabsContent`

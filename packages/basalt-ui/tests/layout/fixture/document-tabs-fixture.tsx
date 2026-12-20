@@ -24,8 +24,15 @@ const NAMES = [
   'changelog.md',
 ]
 
+/** `window.lone` swaps the twelve for one document of that name. */
+declare global {
+  var lone: string | undefined
+}
+
 const open = (): DocumentTab[] =>
-  NAMES.map((label, index) => ({ id: `doc-${index}`, label, pinned: index < 2 }))
+  globalThis.lone === undefined
+    ? NAMES.map((label, index) => ({ id: `doc-${index}`, label, pinned: index < 2 }))
+    : [{ id: 'doc-2', label: globalThis.lone }]
 
 function App(): ReactElement {
   const [tabs, setTabs] = useState(open)

@@ -3,13 +3,22 @@
  * every control (a tab, the close button, the overflow button) is at least 44 by 44 px, the document
  * never grows wider than the screen however many tabs are open, only the shown tab draws a close
  * button, and the overflow menu lists every tab and brings the chosen one into view. Asserted here
- * because happy-dom has no geometry, no scrolling and no touch.
+ * because happy-dom has no geometry, no scrolling and no touch. With one document, at 1440, 820 and
+ * 390: a name of 25 characters is whole, and a longer, cut one is given in full by the tip on
+ * keyboard focus and by the head of the menu a long press opens.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { CLOSE_BUDGET_MS, PHONE, closeLayoutSuite, initLayoutSuite, openDocument } from './harness'
+import {
+  CLOSE_BUDGET_MS,
+  DESKTOP_1440,
+  PHONE,
+  closeLayoutSuite,
+  initLayoutSuite,
+  openDocument,
+} from './harness'
 import type { LayoutPage, Viewport } from './harness'
 
 const ready = await initLayoutSuite()
@@ -135,3 +144,86 @@ for (const viewport of VIEWPORTS) {
     })
   })
 }
+
+const TABLET: Viewport = { name: 'tablet 820', width: 820, height: 1180 }
+const NAME = 'Warehouse management flow'
+const LONG = 'Warehouse management flow for the second distribution centre, draft'
+
+async function openLone(viewport: Viewport, name: string): Promise<LayoutPage> {
+  const lone = html.replace(
+    '<div id="root">',
+    `<script>window.lone = ${JSON.stringify(name)}</script><div id="root">`,
+  )
+  const pointer = viewport.width >= DESKTOP_1440.width ? 'fine' : 'coarse'
+  const page = await openDocument(lone, viewport, { pointer })
+  await page.raw.waitForSelector('[role="tab"]')
+  await page.settle()
+  return page
+}
+
+/** Whether the tab's name is cut: its text is wider than the box that draws it. */
+const isCut = (page: LayoutPage): Promise<boolean> =>
+  page.raw.evaluate(() => {
+    const el = document.querySelector<HTMLElement>('[role="tab"] span.truncate')!
+    return el.scrollWidth > el.clientWidth
+  })
+
+for (const viewport of [DESKTOP_1440, TABLET, PHONE]) {
+  layout(`DocumentTabs with one document at ${viewport.width}`, () => {
+    test('a name of 25 characters is whole, and its close button is on screen', async () => {
+      expect(NAME).toHaveLength(25)
+      const page = await openLone(viewport, NAME)
+      expect(await isCut(page)).toBe(false)
+      const close = await page.raw.locator('[data-document-tab="close"]').boundingBox()
+      expect(close!.x + close!.width).toBeLessThanOrEqual(viewport.width)
+    })
+
+    test('a longer name is cut and keyboard focus gives it whole', async () => {
+      const page = await openLone(viewport, LONG)
+      expect(await isCut(page)).toBe(true)
+      await page.raw.keyboard.press('Tab')
+      const tip = page.raw.locator('[data-slot="tooltip"]')
+      await tip.waitFor()
+      expect(await tip.textContent()).toBe(LONG)
+    })
+  })
+}
+
+const longPress = async (page: LayoutPage): Promise<void> => {
+  const box = (await page.raw.locator('[role="tab"]').boundingBox())!
+  const session = await page.raw.context().newCDPSession(page.raw)
+  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+  await page.raw.locator('[data-slot="target-menu"] button').first().waitFor()
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await session.detach()
+}
+
+layout('DocumentTabs, a long press on a phone', () => {
+  test('a cut name heads the menu, whole and on screen', async () => {
+    const page = await openLone(PHONE, LONG)
+    await longPress(page)
+    const head = page.raw.locator('[data-slot="target-menu"] p')
+    expect(await head.textContent()).toBe(LONG)
+    const box = (await head.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(PHONE.width)
+  })
+
+  test('the menu key measures again: a name cut since it was focused heads the menu', async () => {
+    const page = await openLone(DESKTOP_1440, 'Warehouse management flow, second')
+    await page.raw.keyboard.press('Tab')
+    expect(await isCut(page)).toBe(false)
+    await page.raw.setViewportSize({ width: PHONE.width, height: PHONE.height })
+    await page.settle()
+    expect(await isCut(page)).toBe(true)
+    await page.raw.keyboard.press('Shift+F10')
+    await page.raw.locator('[data-slot="target-menu"] p').waitFor()
+  })
+
+  test('a whole name adds no head', async () => {
+    const page = await openLone(PHONE, NAME)
+    await longPress(page)
+    expect(await page.count('[data-slot="target-menu"] p')).toBe(0)
+  })
+})

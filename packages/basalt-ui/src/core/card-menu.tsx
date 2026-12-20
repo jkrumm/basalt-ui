@@ -150,10 +150,13 @@ const POPOVER = 'm-0 min-w-40 rounded-inset border-0 bg-popover p-1 text-foregro
  */
 export function TargetMenu({
   enabled,
+  title,
   actions = [],
   standard,
 }: {
   enabled: boolean
+  /** A line heading the items: what the menu is about. */
+  title?: string | undefined
   actions?: readonly Action[] | undefined
   standard: (host: HTMLElement) => readonly Action[]
 }): ReactElement {
@@ -161,6 +164,9 @@ export function TargetMenu({
   const extra = usePopoverContext(id, (popover) => popover.parentElement, enabled, standard)
   return (
     <div id={id} popover="auto" data-slot="target-menu" className={POPOVER}>
+      {title !== undefined && (
+        <p className="m-0 max-w-64 px-2 py-1 text-xs break-words text-muted-foreground">{title}</p>
+      )}
       {popoverItems([...actions, ...extra], actions.length, () =>
         document.getElementById(id)?.hidePopover(),
       )}

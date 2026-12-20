@@ -4,4 +4,4 @@
 @import '../../../src/css/tailwind.css' source(none);
 @source './document-tabs-fixture.tsx';
 @source '../../../src/ui';
-@source '../../../src/core/{action-menu-items,object-menu-popup,chord-keys}.tsx';
+@source '../../../src/core/{action-menu-items,object-menu-popup,chord-keys,card-menu}.tsx';

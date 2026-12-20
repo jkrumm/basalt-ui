@@ -1,0 +1,5 @@
+{
+  "by": 4826,
+  "consumer": "DocumentTabs (Issue 8838, from basalt-ui-draw): a cut tab name is given in full, by the Tooltip on hover and focus and by a line at the head of the long-press menu",
+  "repo": "basalt-ui"
+}

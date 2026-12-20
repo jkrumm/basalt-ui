@@ -23,6 +23,7 @@ import {
 import { drag } from './sortable-list'
 import type { SortableMove } from './sortable-list'
 import { Tabs, TabsList, TabsTrigger } from './tabs'
+import { Tooltip } from './tooltip'
 
 // 840 px in em, the unit `useSizeClass` queries in, so a zoomed page changes class with it
 const MEDIUM = `(min-width: ${SIZE_CLASSES.medium / 16}em)`
@@ -104,6 +105,9 @@ type Labels = { close: string; pin: string; unpin: string; removed: string }
  * Shift+F10) and reorders (drag it, or hold Alt and press the left or right arrow on the focused
  * tab; the move is announced and focus stays on the tab). A pinned tab keeps to the leading end,
  * draws a pin in place of the close button and cannot be closed or moved past the unpinned ones.
+ * A name up to about 20 rem is whole (on a narrow screen, up to the viewport less 10 rem); a longer
+ * one is cut, and hover or keyboard focus shows it in full, as the head of the tab's context menu
+ * does on a long press.
  * The strip scrolls sideways and a trailing button lists every tab, the shown one checked, then the
  * host's `menuActions`. A tab the host marks `removed` is struck and read as removed, and its own
  * `actions` (Restore) head its context menu. Below
@@ -301,6 +305,17 @@ function DocumentTabItem({
   onCloseOthers,
 }: ItemProps): ReactElement {
   const box = useRef<HTMLSpanElement>(null)
+  const name = useRef<HTMLSpanElement>(null)
+  // A cut name is given whole: the tip on hover and focus, the menu's head on a press. Measured as
+  // the reader reaches the tab, so nothing watches the strip.
+  const [cut, setCut] = useState(false)
+  const [tip, setTip] = useState(false)
+  const measure = (): boolean => {
+    const element = name.current
+    const next = element !== null && element.scrollWidth > element.clientWidth
+    setCut(next)
+    return next
+  }
   const domId = `${scope}-${tab.id}`
   const [dragging, setDragging] = useState(false)
   const [edge, setEdge] = useState<DragEdge | null>(null)
@@ -335,52 +350,66 @@ function DocumentTabItem({
       data-edge={edge ?? undefined}
       className={BOX}
     >
-      <TabsTrigger
-        value={tab.id}
-        id={domId}
-        data-pinned={pinned ? '' : undefined}
-        data-removed={removed ? '' : undefined}
-        actions={actions}
-        onCloseOthers={onCloseOthers}
-        {...(tab.href !== undefined && {
-          render: <AppLink href={tab.href} />,
-          nativeButton: false,
-        })}
-        className={cn(
-          compact && 'h-11 min-w-11',
-          (closable || pinned) && (compact ? 'pe-11' : 'pe-8'),
-        )}
-        onMouseDown={(event) => {
-          // A middle press would start the browser's autoscroll before it closes the tab.
-          if (event.button === 1) event.preventDefault()
-        }}
-        onAuxClick={(event) => {
-          if (event.button !== 1 || pinned) return
-          event.preventDefault()
-          onClose()
-        }}
-        onKeyDown={(event) => {
-          if (event.ctrlKey || event.metaKey) return
-          if (event.key === 'Delete' && !event.altKey && !event.shiftKey) {
-            if (pinned) return
+      <Tooltip label={tab.label} open={tip} onOpenChange={(next) => setTip(next && measure())}>
+        <TabsTrigger
+          value={tab.id}
+          id={domId}
+          data-pinned={pinned ? '' : undefined}
+          data-removed={removed ? '' : undefined}
+          actions={actions}
+          menuTitle={cut ? tab.label : undefined}
+          onPointerDown={measure}
+          onFocus={measure}
+          // Capture: the menu key stops at the menu's own listener, and the width may have changed.
+          onKeyDownCapture={measure}
+          onCloseOthers={onCloseOthers}
+          {...(tab.href !== undefined && {
+            render: <AppLink href={tab.href} />,
+            nativeButton: false,
+          })}
+          className={cn(
+            compact && 'h-11 min-w-11',
+            (closable || pinned) && (compact ? 'pe-11' : 'pe-8'),
+          )}
+          onMouseDown={(event) => {
+            // A middle press would start the browser's autoscroll before it closes the tab.
+            if (event.button === 1) event.preventDefault()
+          }}
+          onAuxClick={(event) => {
+            if (event.button !== 1 || pinned) return
             event.preventDefault()
             onClose()
-            return
-          }
-          if (!event.altKey || event.shiftKey) return
-          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-          // Not the roving focus of the list: Alt moves the tab, not the focus.
-          event.preventDefault()
-          event.stopPropagation()
-          onMove(event.key === 'ArrowLeft' ? 'left' : 'right')
-        }}
-      >
-        {Icon !== undefined && <Icon aria-hidden size={16} className="shrink-0" />}
-        <span className={cn('max-w-48 truncate', removed && 'text-muted-foreground line-through')}>
-          {tab.label}
-        </span>
-        {removed && <span className="sr-only">, {labels.removed}</span>}
-      </TabsTrigger>
+          }}
+          onKeyDown={(event) => {
+            if (event.ctrlKey || event.metaKey) return
+            if (event.key === 'Delete' && !event.altKey && !event.shiftKey) {
+              if (pinned) return
+              event.preventDefault()
+              onClose()
+              return
+            }
+            if (!event.altKey || event.shiftKey) return
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+            // Not the roving focus of the list: Alt moves the tab, not the focus.
+            event.preventDefault()
+            event.stopPropagation()
+            onMove(event.key === 'ArrowLeft' ? 'left' : 'right')
+          }}
+        >
+          {Icon !== undefined && <Icon aria-hidden size={16} className="shrink-0" />}
+          <span
+            ref={name}
+            className={cn(
+              // A name of ordinary length is whole; a narrow screen keeps the tab and its close inside it.
+              'max-w-[min(20rem,calc(100vw-10rem))] truncate',
+              removed && 'text-muted-foreground line-through',
+            )}
+          >
+            {tab.label}
+          </span>
+          {removed && <span className="sr-only">, {labels.removed}</span>}
+        </TabsTrigger>
+      </Tooltip>
       {pinned && (
         <svg
           viewBox="0 0 16 16"
