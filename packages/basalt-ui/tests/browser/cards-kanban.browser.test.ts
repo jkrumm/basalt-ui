@@ -91,6 +91,26 @@ describe('KanbanCard and Board', () => {
           expect(focused.age, 'the age gives way on focus').toBeNull()
         })
 
+        test('the actions never cover the title, on hover or focus', async () => {
+          const page = await open(viewport, scheme)
+          if (!coarse) await page.raw.hover(`${SOLO} [data-slot="kanban-card"]`)
+          else await page.raw.focus(`${SOLO} [data-slot="kanban-menu"]`)
+          const reading = await page.raw.evaluate((solo) => {
+            const title = document.querySelector(`${solo} [data-slot="kanban-title"]`)!
+            const range = document.createRange()
+            range.selectNodeContents(title)
+            const text = [...range.getClientRects()].reduce((end, r) => Math.max(end, r.right), 0)
+            const buttons = [
+              ...document.querySelectorAll(`${solo} [data-slot="kanban-actions"] button`),
+            ]
+            const start = Math.min(...buttons.map((b) => b.getBoundingClientRect().left))
+            return { text, start }
+          }, SOLO)
+          expect(reading.text, 'the title text ends before the first action').toBeLessThanOrEqual(
+            reading.start,
+          )
+        })
+
         test('a card is two tab stops, and the stretched link paints its focus ring inside the card', async () => {
           const page = await open(viewport, scheme)
           const target = `${SOLO} [data-slot="kanban-target"]`
