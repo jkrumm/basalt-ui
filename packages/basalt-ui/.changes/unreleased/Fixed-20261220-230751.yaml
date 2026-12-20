@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'KanbanCard no longer draws its hover actions over the title: the actions share the age slot after the title, so the title wraps before them.'
+time: 2026-12-20T23:07:51.503237+01:00
+custom:
+    Issues: "8898"

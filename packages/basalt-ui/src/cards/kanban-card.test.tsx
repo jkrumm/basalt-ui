@@ -319,15 +319,24 @@ describe('KanbanCard primary action', () => {
       expect(cluster.className).toContain(cls)
   })
 
-  test('the cluster overlays the title on a fine pointer, so the title starts at the left edge', () => {
+  test('the cluster shares the age slot after the title, in the flow, so the title never runs under it', () => {
     const { container } = draw({ ...movable(0), primary: complete, age: '2 h' })
     const title = container.querySelector('[data-slot="kanban-title"]')!
     const cluster = container.querySelector('[data-slot="kanban-actions"]')!
-    // Nothing precedes the title in its row, and the cluster is out of the flow until a coarse pointer.
+    const age = container.querySelector('[data-slot="kanban-age"]')!
+    // The title starts the row and the one trailing slot follows it; the cluster is not taken out of the flow.
     expect(title.previousElementSibling).toBeNull()
-    expect(cluster.className).toContain('absolute')
-    expect(cluster.className).toContain('pointer-coarse:static')
+    expect(title.nextElementSibling).toBe(cluster.parentElement)
+    expect(cluster.parentElement).toBe(age.parentElement)
+    expect(cluster.parentElement?.getAttribute('data-slot')).toBe('kanban-trail')
+    expect(cluster.className).not.toContain('absolute')
     expect(cluster.querySelectorAll('button')).toHaveLength(2)
+  })
+
+  test('a card with actions and no age still has the trailing slot', () => {
+    const { container } = draw({ ...movable(0), primary: complete })
+    const title = container.querySelector('[data-slot="kanban-title"]')!
+    expect(title.nextElementSibling?.getAttribute('data-slot')).toBe('kanban-trail')
   })
 
   test('it is not repeated in the menu, which keeps the other entries', async () => {

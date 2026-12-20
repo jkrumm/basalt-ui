@@ -174,8 +174,7 @@ function CardMenu({
 /**
  * The card's primary action: one icon button in the card's action cluster, drawn on hover and focus
  * (always under a coarse pointer) with its label as a tooltip, whose popup loads on the first hover
- * or focus. The cluster takes no width from the title on a fine pointer. `done` fills it with the brand
- * color, eased on the motion scale (no transition under reduced motion).
+ * or focus. Its cluster shares the age's trailing slot (see `KanbanCard`), so the title never runs under it. `done` fills it with the brand color, eased on the motion scale (no transition under reduced motion).
  */
 function PrimaryAction({
   action,
@@ -323,9 +322,9 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
 }
 
 /**
- * A work item on a board: a title that is the card's link (the card's width less the age, three lines, then clipped; a clipped title
- * reads in full in a tooltip on hover and keyboard focus), an age that
- * gives way to the menu on hover and focus (and sits beside it on a coarse pointer), up to two
+ * A work item on a board: a title that is the card's link (the card's width less the trailing slot, three lines, then clipped; a clipped title
+ * reads in full in a tooltip on hover and keyboard focus), a trailing slot that holds the age at rest and the actions on hover and focus
+ * (the age gives way to them; they sit side by side on a coarse pointer), up to two
  * meta lines, up to four chips (a `CardChip` with `choices` is a button that opens them in place), a reason line and a verdict. Two tab stops, the link and the menu, and a third with `primary`.
  * `quick` draws labelled rows of icon-only buttons first in the menu (a date row, a priority row); an entry of `menu`
  * may be a submenu of choices, the current one ticked. `moveInMenu="app"` (or `Board`'s) leaves the "Move to <column>"
@@ -339,8 +338,8 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
  * with the `Move` a drop produces. `move.sorted` leaves Move up and Move down out. `'static'` is a read-only board. `Board` draws the columns and
  * owns the drag (through the `DragLike` port); `dragging` dims the source card. The menu loads on
  * first intent. `primary` is one action (Complete, Start) as an icon button beside the menu, at the card's end,
- * drawn over the end of the title's first line on hover and focus (so the title keeps the whole width) and
- * always, in the row beside the title, under a coarse pointer, named by a tooltip; it runs in one
+ * drawn in the trailing slot on hover and focus and always under a coarse pointer, named by a tooltip. The slot
+ * is as wide as the actions need, hover or not, so the title wraps before them and never runs under them; it runs in one
  * click and is not repeated in the menu. `done` strikes the title and fills the `primary` action. The title clamps at three lines, so a `virtual` board's `cardHeight` counts a three-line title.
  *
  * @useWhen a board column lists work items that move between states
@@ -452,35 +451,45 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
               >
                 {title}
               </p>
-              {age !== undefined && (
-                <span
-                  data-slot="kanban-age"
-                  className={cn(
-                    'shrink-0 text-xs text-muted-foreground tabular-nums',
-                    hasActions &&
-                      'group-focus-within/kanban:opacity-0 group-hover/kanban:opacity-0 group-has-[[aria-expanded=true]]/kanban:opacity-0 pointer-coarse:opacity-100!',
-                  )}
-                >
-                  {age}
-                </span>
-              )}
-              {hasActions && (
-                // Over the end of the title's first line on a fine pointer, so the title keeps the whole width; in the
-                // row, beside it, where a coarse pointer has no hover. It is placed against the Card, not this content
-                // block: a positioned block would paint over the card's link and take its clicks.
+              {(age !== undefined || hasActions) && (
+                // One trailing slot, in the flow, so the title wraps before it. On a fine pointer the age and the
+                // action cluster share its cell, so the slot is as wide as the wider of the two and does not move
+                // when the pointer arrives; on a coarse pointer, which has no hover, they sit side by side. The
+                // buttons are positioned, so they paint over the card's link (the slot itself is not).
                 <div
-                  data-slot="kanban-actions"
-                  onPointerEnter={() => setOverActions(true)}
-                  onPointerLeave={() => setOverActions(false)}
-                  onFocus={() => setOverActions(true)}
-                  onBlur={() => setOverActions(false)}
-                  className="absolute end-1.5 top-1.5 z-1 flex items-center gap-1 opacity-0 group-focus-within/kanban:opacity-100 group-hover/kanban:opacity-100 group-has-[[aria-expanded=true]]/kanban:opacity-100 pointer-coarse:static pointer-coarse:shrink-0 pointer-coarse:opacity-100"
+                  data-slot="kanban-trail"
+                  className="grid shrink-0 items-start justify-items-end pointer-coarse:flex pointer-coarse:gap-2"
                 >
-                  {primary !== undefined && (
-                    <PrimaryAction action={primary} title={title} done={done} />
+                  {age !== undefined && (
+                    <span
+                      data-slot="kanban-age"
+                      className={cn(
+                        'col-start-1 row-start-1 text-xs text-muted-foreground tabular-nums',
+                        hasActions &&
+                          'group-focus-within/kanban:opacity-0 group-hover/kanban:opacity-0 group-has-[[aria-expanded=true]]/kanban:opacity-0 pointer-coarse:opacity-100!',
+                      )}
+                    >
+                      {age}
+                    </span>
                   )}
-                  {hasMenu && (
-                    <CardMenu title={title} only={only} button={button} menu={cardMenu} />
+                  {hasActions && (
+                    // The buttons are 28 px against a 20 px title line: the negative margin centres them on the
+                    // first line without growing the row.
+                    <div
+                      data-slot="kanban-actions"
+                      onPointerEnter={() => setOverActions(true)}
+                      onPointerLeave={() => setOverActions(false)}
+                      onFocus={() => setOverActions(true)}
+                      onBlur={() => setOverActions(false)}
+                      className="col-start-1 row-start-1 -my-1 flex items-center gap-1 opacity-0 group-focus-within/kanban:opacity-100 group-hover/kanban:opacity-100 group-has-[[aria-expanded=true]]/kanban:opacity-100 pointer-coarse:my-0 pointer-coarse:shrink-0 pointer-coarse:opacity-100"
+                    >
+                      {primary !== undefined && (
+                        <PrimaryAction action={primary} title={title} done={done} />
+                      )}
+                      {hasMenu && (
+                        <CardMenu title={title} only={only} button={button} menu={cardMenu} />
+                      )}
+                    </div>
                   )}
                 </div>
               )}

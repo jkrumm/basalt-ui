@@ -5,14 +5,14 @@ never when: 'the items are rows to compare (use a table) or a headline figure (u
 instead: [Card, Board]
 subpath: basalt-ui/cards
 peers: []
-slots: [kanban-actions, kanban-age, kanban-card, kanban-chip, kanban-chips, kanban-menu, kanban-meta, kanban-primary, kanban-target, kanban-title]
+slots: [kanban-actions, kanban-age, kanban-card, kanban-chip, kanban-chips, kanban-menu, kanban-meta, kanban-primary, kanban-target, kanban-title, kanban-trail]
 ---
 
 # KanbanCard
 
-A work item on a board: a title that is the card's link (the card's width less the age, three lines, then clipped; a clipped title
-reads in full in a tooltip on hover and keyboard focus), an age that
-gives way to the menu on hover and focus (and sits beside it on a coarse pointer), up to two
+A work item on a board: a title that is the card's link (the card's width less the trailing slot, three lines, then clipped; a clipped title
+reads in full in a tooltip on hover and keyboard focus), a trailing slot that holds the age at rest and the actions on hover and focus
+(the age gives way to them; they sit side by side on a coarse pointer), up to two
 meta lines, up to four chips (a `CardChip` with `choices` is a button that opens them in place), a reason line and a verdict. Two tab stops, the link and the menu, and a third with `primary`.
 `quick` draws labelled rows of icon-only buttons first in the menu (a date row, a priority row); an entry of `menu`
 may be a submenu of choices, the current one ticked. `moveInMenu="app"` (or `Board`'s) leaves the "Move to <column>"
