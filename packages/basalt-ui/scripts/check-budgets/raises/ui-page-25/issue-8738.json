@@ -1,5 +1,5 @@
 {
-  "by": 152,
-  "consumer": "Combobox keepOnEscape (Issue 8738, argo task tags): the Escape guard in the shared list engine and the keep handlers grow this row by 152 B gz measured; the shared list engine grows in the 25-part page",
+  "by": 155,
+  "consumer": "Combobox keepOnEscape (Issue 8738, argo task tags): the Escape guard in the shared list engine and the keep handlers grow this row by 155 B gz measured; the shared list engine grows in the 25-part page",
   "repo": "basalt-ui"
 }
