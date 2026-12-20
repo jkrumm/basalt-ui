@@ -15,7 +15,8 @@ column: the keyboard and assistive path, always there) and, given `drag`, by poi
 within and between columns; both call the one `onMove` with the card's final index. Where
 something else moves the items (a server, a pipeline), `move="static"` draws a read-only board:
 no drag, no move in a menu and no `onMove`. A card held near the edge of the board, of a column or of the window scrolls it. While a card is dragged it stays in place at 40 %, a tilted copy follows the pointer, the
-column under it takes a brand border and a line marks the slot. Each move is said in a polite
+column under it takes a brand border and a line marks the slot. A card the app moves (by drop or menu) slides to its new
+cell on the base motion step and jumps under reduced motion. Each move is said in a polite
 live region and focus goes back to the moved card's menu (to its row's header when it moved into a folded row). From the regular container tier the
 columns share the board's width, each 12 to 18 rem (11 from five columns on); where they still
 do not fit they scroll sideways in one region whose clipped edge fades. Below the regular tier only `active` shows.

@@ -2,6 +2,7 @@ import { Fragment, useEffect, useEffectEvent, useId, useRef, useState } from 're
 import type { ComponentType, CSSProperties, ReactElement, ReactNode, RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { BOARD_LANE_WIDTH, boardLanes } from '../core/board-lane'
+import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
 import { commitsDraft, confirmsComposition } from '../core/commit-key'
@@ -16,6 +17,7 @@ import { ScrollArea } from '../ui/scroll-area'
 import { Segmented } from '../ui/segmented'
 import { statusVariants } from '../ui/status'
 import { RichTooltip } from '../core/rich-tooltip'
+import { cubicBezier, MOTION_DURATION_MS, MOTION_EASE_STANDARD } from '../tokens/motion'
 import type { ColumnRef, KanbanCardProps, Move } from './contract'
 
 type CardMove<C extends string> = Exclude<KanbanCardProps<C>['move'], 'static'>
@@ -175,6 +177,40 @@ export type BoardProps<C extends string, T extends { id: string; title: string }
 /** The gap between cards, px: the step a virtual row adds under its card. */
 const GAP = 10
 
+/** Where a sent card stood, until the card shows in its new cell and slides from there. */
+type Origin = { id: string; box: DOMRect; at: number }
+
+/** How long a sent card's origin holds: a move the app applies later than this lands without sliding. */
+const ORIGIN_MS = 1000
+
+/**
+ * Slides a card from `from` to where it now is, on the base step of the motion scale. The step is
+ * read from `--basalt-dur-base`, which is `0ms` under reduced motion (and `data-motion="reduced"`), so the
+ * card then jumps. Returns whether it moved: a card that did not change place stays owed its slide.
+ */
+function slide(element: HTMLElement, from: DOMRect): boolean {
+  const to = element.getBoundingClientRect()
+  const dx = from.left - to.left
+  const dy = from.top - to.top
+  if (dx === 0 && dy === 0) return false
+  if (typeof element.animate !== 'function') return true
+  const value = getComputedStyle(element).getPropertyValue('--basalt-dur-base').trim()
+  const duration =
+    value === ''
+      ? MOTION_DURATION_MS.base
+      : Number.parseFloat(value) * (/^[\d.]+ms/.test(value) ? 1 : 1000)
+  if (!(duration > 0)) return true
+  // `translate` leaves the drag tilt's `transform` alone; the card rides above its neighbours while it travels.
+  element.animate(
+    [
+      { translate: [dx, dy].map((n) => `${n}px`).join(' '), zIndex: 1 },
+      { translate: '0 0', zIndex: 1 },
+    ],
+    { duration, easing: cubicBezier(MOTION_EASE_STANDARD) },
+  )
+  return true
+}
+
 /**
  * What every child of a column's body shares: room for a classic scrollbar on both edges (none for an
  * overlay bar), so the header, the cards and the empty state start and end on one edge whether or not
@@ -281,7 +317,8 @@ export function applyMove<C extends string, T extends { id: string }>(
  * within and between columns; both call the one `onMove` with the card's final index. Where
  * something else moves the items (a server, a pipeline), `move="static"` draws a read-only board:
  * no drag, no move in a menu and no `onMove`. A card held near the edge of the board, of a column or of the window scrolls it. While a card is dragged it stays in place at 40 %, a tilted copy follows the pointer, the
- * column under it takes a brand border and a line marks the slot. Each move is said in a polite
+ * column under it takes a brand border and a line marks the slot. A card the app moves (by drop or menu) slides to its new
+ * cell on the base motion step and jumps under reduced motion. Each move is said in a polite
  * live region and focus goes back to the moved card's menu (to its row's header when it moved into a folded row). From the regular container tier the
  * columns share the board's width, each 12 to 18 rem (11 from five columns on); where they still
  * do not fit they scroll sideways in one region whose clipped edge fades. Below the regular tier only `active` shows.
@@ -341,6 +378,8 @@ export function Board<C extends string, T extends { id: string; title: string }>
   const [ownFolded, setOwnFolded] = useState<readonly string[]>(props.defaultFolded ?? [])
   const foldedIds = props.folded ?? ownFolded
   const [moved, setMoved] = useState<Moved<C> | null>(null)
+  // The card just sent, where it stood: its new cell slides it from there.
+  const origin = useRef<Origin | null>(null)
   // The move whose card already took focus back; read and written in the effect alone.
   const focusedFor = useRef<Moved<C> | null>(null)
   const [said, setSaid] = useState('')
@@ -387,12 +426,22 @@ export function Board<C extends string, T extends { id: string; title: string }>
     props.onFoldedChange?.(next)
   }
 
+  const lift = (id: string): void => {
+    const card = root.current?.querySelector(`[data-card-id="${CSS.escape(id)}"]`)
+    const item = card?.closest('[data-slot="board-item"]')
+    origin.current =
+      item === null || item === undefined
+        ? null
+        : { id, box: item.getBoundingClientRect(), at: performance.now() }
+  }
+
   const send = (move: Move<C>): void => {
     const card = items[move.from].find((item) => item.id === move.id)
     if (card === undefined) return
     const target = lanesOf(rowOf?.(card)).find((col) => col.id === move.to)
     if (target === undefined || target.disabled === true) return
     if (props.move === 'static') return
+    lift(move.id)
     props.onMove(move)
     // Below the regular tier the target may be a hidden column: show it, so the card stays in view.
     const at = `[data-board="${CSS.escape(scope)}"] [data-column="${CSS.escape(move.to)}"]`
@@ -420,6 +469,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
     if (rowOf?.(card) !== fromRow) return
     const cell = column === undefined ? undefined : columns.find((col) => col.id === column)
     if (column !== undefined && (cell === undefined || cell.disabled === true)) return
+    lift(id)
     onRowMove({ id, fromRow, toRow, ...(column === undefined ? {} : { column }) })
     const place = cell === undefined ? target.label : `${target.label} · ${cell.label}`
     setSaid(t('kanban.movedTo', card.title, place))
@@ -558,6 +608,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
           last={index === cards.length - 1}
           scope={scope}
           drag={drag}
+          origin={origin}
           droppable={!sorted && col.disabled !== true && mine}
         >
           {draw(item, {
@@ -1265,6 +1316,7 @@ function BoardItem<C extends string>({
   last,
   scope,
   drag,
+  origin,
   droppable,
   children,
 }: {
@@ -1275,6 +1327,7 @@ function BoardItem<C extends string>({
   last: boolean
   scope: string
   drag: DragLike | undefined
+  origin: RefObject<Origin | null>
   droppable: boolean
   children: ReactElement
 }): ReactElement {
@@ -1292,6 +1345,15 @@ function BoardItem<C extends string>({
       setEdge(null)
     }
   }, [drag, scope, id, column, row, index, droppable])
+
+  // A card the app has just moved slides from where it was sent; every render asks, one place answers.
+  useIsomorphicLayoutEffect(() => {
+    const from = origin.current
+    const element = ref.current
+    if (from === null || from.id !== id || element === null) return
+    if (performance.now() - from.at > ORIGIN_MS) origin.current = null
+    else if (slide(element, from.box)) origin.current = null
+  })
 
   return (
     <div

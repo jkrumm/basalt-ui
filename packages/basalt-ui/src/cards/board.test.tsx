@@ -1,11 +1,12 @@
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import type { DragData, DragEdge, DragLike } from '../core/ports'
 import { VirtualList } from '../ui/virtual-list'
+import { cubicBezier, MOTION_DURATION_MS, MOTION_EASE_STANDARD } from '../tokens/motion'
 import { applyMove, Board } from './board'
 import type { BoardProps } from './board'
 import type { Move } from './contract'
@@ -374,6 +375,107 @@ describe('Board announcement and focus', () => {
       '[data-column="doing"] [data-card-id="a2"] [data-slot="kanban-menu"]',
     )
     await waitFor(() => expect(document.activeElement).toBe(menu))
+  })
+})
+
+describe('Board move motion', () => {
+  type Play = { target: HTMLElement; frames: Keyframe[]; options: KeyframeAnimationOptions }
+  let played: Play[] = []
+  const COLUMN = { todo: 0, doing: 300, done: 600 } as const
+
+  beforeEach(() => {
+    played = []
+    // A grid by cell: a card's box follows its column and its place in it.
+    spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const item = this.dataset['slot'] === 'board-item' ? this : null
+      const column = item?.closest<HTMLElement>('[data-slot="board-column"]')?.dataset['column']
+      const x = column === undefined ? 0 : COLUMN[column as Col]
+      const y = item === null ? 0 : Number(item.dataset['index']) * 90
+      return DOMRect.fromRect({ x, y, width: 200, height: 80 })
+    })
+    Object.defineProperty(HTMLElement.prototype, 'animate', {
+      configurable: true,
+      value(this: HTMLElement, frames: Keyframe[], options: KeyframeAnimationOptions) {
+        played.push({ target: this, frames, options })
+        return {}
+      },
+    })
+  })
+
+  afterEach(() => {
+    delete (HTMLElement.prototype as { animate?: unknown }).animate
+    // The box and style spies sit on shared prototypes: no later test may see them.
+    mock.restore()
+  })
+
+  test('a card dropped in another column slides from where it stood, on the base step', () => {
+    const d = fakeDrag()
+    render(<Harness drag={d.engine} initial={base()} />)
+    d.start('a0')
+    d.drop({ column: 'doing' })
+    expect(played).toHaveLength(1)
+    const [slide] = played
+    expect(slide!.target.querySelector('[data-card-id="a0"]')).not.toBeNull()
+    // From the first slot of To do to the third of Doing: 300 px left and 180 px up to get back.
+    expect(slide!.frames[0]).toMatchObject({ translate: '-300px -180px' })
+    expect(slide!.frames[1]).toMatchObject({ translate: '0 0' })
+    expect(slide!.options).toMatchObject({
+      duration: MOTION_DURATION_MS.base,
+      easing: cubicBezier(MOTION_EASE_STANDARD),
+    })
+  })
+
+  test('a card moved by its menu slides too', async () => {
+    render(<Harness initial={base()} />)
+    const trigger = document.querySelector<HTMLButtonElement>(
+      '[data-card-id="a0"] [data-slot="kanban-menu"]',
+    )!
+    fireEvent.pointerEnter(trigger)
+    fireEvent.click(trigger)
+    await waitFor(() => expect(document.querySelector('[role="menu"]')).not.toBeNull())
+    const to = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+      (el) => el.textContent === 'Move to Doing',
+    )!
+    fireEvent.click(to)
+    expect(played).toHaveLength(1)
+    expect(played[0]!.frames[0]).toMatchObject({ translate: '-300px -180px' })
+  })
+
+  test('only the moved card slides, and only once', () => {
+    const d = fakeDrag()
+    render(<Harness drag={d.engine} initial={base()} />)
+    d.start('a2')
+    d.drop({ card: 'a0', edge: 'before' })
+    expect(order('todo')).toEqual(['a2', 'a0', 'a1'])
+    expect(played).toHaveLength(1)
+    expect(played[0]!.target.querySelector('[data-card-id="a2"]')).not.toBeNull()
+  })
+
+  test('a drop that moves nothing slides nothing', () => {
+    const d = fakeDrag()
+    render(<Harness drag={d.engine} initial={base()} />)
+    d.start('a0')
+    d.drop({ card: 'a1', edge: 'before' })
+    expect(played).toEqual([])
+  })
+
+  test('under reduced motion the card jumps', () => {
+    // tokens.css sets every motion variable to 0ms there, and so does data-motion="reduced".
+    const real = window.getComputedStyle.bind(window)
+    spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+      const style = real(element, pseudo)
+      const read = style.getPropertyValue.bind(style)
+      style.getPropertyValue = (name: string) => (name === '--basalt-dur-base' ? '0ms' : read(name))
+      return style
+    })
+    const d = fakeDrag()
+    render(<Harness drag={d.engine} initial={base()} />)
+    d.start('a0')
+    d.drop({ column: 'doing' })
+    expect(order('doing')).toEqual(['b0', 'b1', 'a0'])
+    expect(played).toEqual([])
   })
 })
 
