@@ -12,6 +12,7 @@ seam control-kind src/routes/kit/prospects.tsx
 seam custom-series src/recipes/area-fill.tsx
 seam custom-series src/recipes/candlestick.tsx
 seam custom-series src/recipes/end-marker.tsx
+seam custom-series src/recipes/horizon.tsx
 seam custom-series src/recipes/lollipop.tsx
 seam custom-series src/recipes/trend-line.tsx
 seam custom-series src/routes/kit/reach/inbound-leads.tsx
@@ -21,6 +22,7 @@ seam form-control src/routes/kit/forms/-app-form.tsx
 seam frame-body src/recipes/ai-blocks.tsx
 seam frame-body src/recipes/ai-card.tsx
 seam frame-body src/recipes/card-regions.tsx
+seam frame-body src/recipes/context-meter.tsx
 seam frame-body src/recipes/stacked-scales.tsx
 seam frame-body src/recipes/timeline.tsx
 seam frame-body src/recipes/two-pane.tsx
@@ -192,6 +194,9 @@ waiver react/jsx-no-literals src/recipes/card-regions.tsx -- recipe code the pac
 waiver react/jsx-no-literals src/recipes/chat-thread-composer.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/chat-thread.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/chat-thread.tsx -- recipe code the package docs print; it binds no catalogue
+waiver react/jsx-no-literals src/recipes/context-meter.tsx -- recipe code the package docs print; it binds no catalogue
+waiver react/jsx-no-literals src/recipes/context-meter.tsx -- recipe code the package docs print; it binds no catalogue
+waiver react/jsx-no-literals src/recipes/context-meter.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/end-marker.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/end-marker.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/end-marker.tsx -- recipe code the package docs print; it binds no catalogue
@@ -205,6 +210,8 @@ waiver react/jsx-no-literals src/recipes/field-array.tsx -- recipe code the pack
 waiver react/jsx-no-literals src/recipes/forecast-segment.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/forecast-segment.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/forecast-segment.tsx -- recipe code the package docs print; it binds no catalogue
+waiver react/jsx-no-literals src/recipes/horizon.tsx -- recipe code the package docs print; it binds no catalogue
+waiver react/jsx-no-literals src/recipes/horizon.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/loader-suspense.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/lollipop.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/lollipop.tsx -- recipe code the package docs print; it binds no catalogue
