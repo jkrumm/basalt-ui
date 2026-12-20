@@ -66,7 +66,7 @@ function Chevron(): ReactElement {
   return (
     <svg
       viewBox="0 0 16 16"
-      className="size-icon shrink-0 text-muted-foreground transition-transform group-data-panel-open:rotate-180 motion-reduce:transition-none"
+      className="size-icon shrink-0 text-muted-foreground transition-[transform,color] group-hover:text-foreground group-data-panel-open:rotate-180 motion-reduce:transition-none"
       fill="none"
       aria-hidden="true"
     >
@@ -112,7 +112,9 @@ function SectionFrame<K extends string>({
         title
       ) : (
         <CollapsibleTrigger className="group inline-flex max-w-full items-center gap-2 text-left font-[inherit]">
-          <span className="min-w-0">{title}</span>
+          <span className="min-w-0 transition-colors group-hover:text-foreground motion-reduce:transition-none">
+            {title}
+          </span>
           <Chevron />
         </CollapsibleTrigger>
       )}
