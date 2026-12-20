@@ -130,9 +130,16 @@ export function problems(proof: Proof, facts: Facts, assets = ASSETS): string[] 
 
 export const readProof = (): Proof => JSON.parse(readFileSync(DATA, "utf8")) as Proof;
 
+/** Writes the data in the formatter's form, the one it is committed in, so a save changes only the lines it took. */
 const save = (proof: Proof): void => {
   mkdirSync(dirname(DATA), { recursive: true });
   writeFileSync(DATA, `${JSON.stringify(proof, null, 2)}\n`);
+  const fmt = Bun.spawnSync([join(ROOT, "node_modules/.bin/oxfmt"), DATA], {
+    cwd: ROOT,
+    stdout: "ignore",
+    stderr: "inherit",
+  });
+  if (fmt.exitCode !== 0) throw new Error(`proof: oxfmt exited ${fmt.exitCode} on ${DATA}`);
 };
 
 /** The pictures with the retaken ones in place of their old selves, in the order of SHOTS. */
