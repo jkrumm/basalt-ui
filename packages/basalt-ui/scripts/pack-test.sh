@@ -321,6 +321,7 @@ console.log('smoke: basalt-ui/static and basalt-ui/astro OK')
     'basalt-ui/ui/base-autocomplete',
     'basalt-ui/ui/base-combobox',
     'basalt-ui/ui/base-drawer',
+    'basalt-ui/ui/base-menu',
     'basalt-ui/ui/base-toast',
     'basalt-ui/ui/base-tooltip',
     'basalt-ui/ui/primitive.contract',
