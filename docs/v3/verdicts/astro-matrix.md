@@ -91,7 +91,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | toast-host | ToastHost | clean | client:visible | 115.1 kB | 44.0 kB | 48.8 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 44.0 kB further (client:idle above the fold). |
 | app-shell | AppShell | fails | none works | 267.4 kB | 196.2 kB | 48.8 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
 | command-palette | CommandPalette | clean | client:visible | 193.4 kB | 122.2 kB | 48.4 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 122.2 kB further. |
-| controls | FilterSet, ViewTabs | fails | none works | 272.3 kB | 201.1 kB | 48.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| controls | FilterSet, ViewTabs | fails | none works | 272.3 kB | 201.3 kB | 48.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | control-home | ControlHome, ControlView | fails | none works | 234.5 kB | 163.3 kB | 48.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | basalt-provider | BasaltProvider | clean | no directive | 83.4 kB | 12.2 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the provider only sets locale and scheme; a Button inside it is the whole picture. |
 | input | Input | clean | no directive | 84.4 kB | 13.2 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: native typing; the field needs no script. |
@@ -220,7 +220,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - toast-host: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - app-shell: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - command-palette: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- controls: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
+- controls: Issue 8739: the card submenu search field and create row grow the controls island on master 4f4fced
 - control-home: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - basalt-provider: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - input: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
