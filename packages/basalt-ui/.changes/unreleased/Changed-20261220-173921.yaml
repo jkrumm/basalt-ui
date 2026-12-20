@@ -1,0 +1,5 @@
+kind: Changed
+body: The assistant block draws its `place_order` approval as an `ApprovalCard` with the call's arguments. A block already added takes the AI SDK `approval` record on a tool part, gets the request `id` in `Decision`, and drops the `approve` and `deny` words.
+time: 2026-12-20T17:39:21.35574+01:00
+custom:
+  Issues: '8801'

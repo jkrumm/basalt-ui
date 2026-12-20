@@ -256,7 +256,7 @@
   "Message": "basalt-ui:packages/basalt-ui/blocks/assistant/Assistant.tsx (each turn of the thread: the user bubble and the assistant's full-width answer)",
   "MessageActions": "basalt-ui:packages/basalt-ui/blocks/assistant/Assistant.tsx (copy, regenerate, feedback and edit under each answer, through Message)",
   "ModelPicker": "basalt-ui:packages/basalt-ui/blocks/assistant/Assistant.tsx (the composer footer's model choice, several to compare)",
-  "ApprovalCard": "basalt-ui:apps/playground/src/recipes/ai-approvals-sources.tsx (the approval renderer of the recipe: a tool call that waits for Approve or Deny)",
+  "ApprovalCard": "basalt-ui:packages/basalt-ui/blocks/assistant/Assistant.tsx (the place_order approval with the call's arguments); apps/playground/src/recipes/ai-approvals-sources.tsx (the recipe's renderer for any tool)",
   "ReasoningTrace": "basalt-ui:packages/basalt-ui/blocks/assistant/Assistant.tsx (the folded reasoning and tool steps above an answer, through partView)",
   "defineControlKind": "basalt-ui:packages/basalt-ui/blocks/record-page/RecordPage.tsx (the supplier rating edited in place); apps/playground/src/routes/kit/prospects.tsx (the swatch kind in the visits card)",
   "controlProperty": "basalt-ui:packages/basalt-ui/blocks/record-page/RecordPage.tsx (the supplier rating row, edited by the declared rating kind)",
