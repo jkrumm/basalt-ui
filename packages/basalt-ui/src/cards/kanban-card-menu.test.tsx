@@ -234,6 +234,15 @@ describe('KanbanCard chip choices', () => {
     expect(chip.className).toContain('pointer-coarse:after:h-11')
   })
 
+  test('a chip with choices shows a hover affordance that differs from its rest', () => {
+    render(<KanbanCard {...card({ chips: [{ label: 'api', choices }] })} />)
+    const chip = document.querySelector<HTMLButtonElement>('[data-slot="kanban-chip"]')!
+    expect(chip.className).toContain('hover:bg-selected')
+    expect(chip.className).toContain('hover:shadow-raised')
+    expect(chip.className).not.toContain('hover:bg-accent')
+    expect(chip.className).toContain('cursor-pointer')
+  })
+
   test('a chip opens its choices', async () => {
     render(<KanbanCard {...card({ chips: [{ label: 'Today' }, { label: 'api', choices }] })} />)
     // only the chip with choices is a button

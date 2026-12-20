@@ -255,7 +255,7 @@ function ChipChoices({
         className={cn(
           CHIP_FACE,
           // The face stays 20 px; the invisible ::after is the 24 px hit area (44 px under a coarse pointer).
-          'relative z-1 cursor-pointer after:absolute after:inset-x-0 after:top-1/2 after:h-6 after:-translate-y-1/2 pointer-coarse:after:h-11 rounded-chip border-0 bg-transparent text-inherit hover:bg-accent hover:text-foreground focus-ring aria-expanded:bg-accent aria-expanded:text-foreground',
+          'relative z-1 cursor-pointer after:absolute after:inset-x-0 after:top-1/2 after:h-6 after:-translate-y-1/2 pointer-coarse:after:h-11 rounded-chip border-0 bg-transparent text-inherit hover:bg-selected hover:text-foreground hover:shadow-raised focus-ring aria-expanded:bg-selected aria-expanded:text-foreground aria-expanded:shadow-raised',
         )}
       >
         <ChipFace chip={chip} />
