@@ -152,8 +152,8 @@ describe('the import bans fire for real', () => {
   })
 })
 
-// Bun 1.5.0's own rules report sites oxlint does not (test helpers, one callback ref), so the repo's lint leaves these off;
-// the shipped app preset keeps them on.
+// Bun 1.5.0's own rules report sites oxlint does not (test helpers, one callback ref), so the repo's lint leaves these off.
+// The shipped presets keep `react/globals` and `react/immutability` on; `react/refs` is off there too (`OFF_REACT_RULES`).
 const REPO_OFF_REACT_RULES = new Set(['react/globals', 'react/immutability', 'react/refs'])
 
 describe('React-compiler rules stay on', () => {

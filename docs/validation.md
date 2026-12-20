@@ -65,7 +65,7 @@ the host sends no file back.
 
 | Step             | Make target                        | In front of the slot                              | In the slot                                                                                             |
 | ---------------- | ---------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `static`         | `check-static`                     | the package build (`check-build`, slot `build`)   | `pre:first`, `check-gates`, `pre:rest`, app builds                                                      |
+| `static`         | `check-static`                     | the package build (slot `build`), lint and types  | `pre:first`, `check-gates`, `pre:rest`, app builds                                                      |
 | `pack`           | `check-pack`                       | none (`make check` and CI's `gate` job only)      | the pack test                                                                                           |
 | `unit`           | `test`                             |                                                   | the whole unit suite                                                                                    |
 | `unit-fast`      | `test-fast`                        | the pick (`unit-test.ts --changed --pick`)        | the picked run, `bun test --changed=<merge base sha>` for the rest                                      |
