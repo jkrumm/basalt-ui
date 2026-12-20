@@ -30,6 +30,17 @@ function Subject({ entity }: { entity: Partial<EntityOptions<Row>> }): ReactElem
 const subClass = (): string =>
   document.querySelector<HTMLElement>('[data-slot="table-entity-sub"]')?.className ?? ''
 
+describe('entity name link', () => {
+  test('a one-line name link is clipped to the name box', () => {
+    render(
+      <Subject entity={{ href: (r) => `https://example.com/bookings/${r.id}`, wrap: false }} />,
+    )
+    const link = document.querySelector<HTMLElement>('[data-slot="table-entity-name"] a')
+    expect(link?.className).toContain('block')
+    expect(link?.className).toContain('truncate')
+  })
+})
+
 describe('entity sub line', () => {
   test('truncates to one line by default', () => {
     render(<Subject entity={{}} />)

@@ -236,7 +236,15 @@ export function EntityCell({
   /** The name never wraps, whatever the sheet's tier says. */
   oneLine?: boolean
 }): ReactNode {
-  const name = href === undefined ? value : <AppLink href={href}>{value}</AppLink>
+  // a one-line name's link is clipped to the name's box, so its own box ends where the ellipsis does
+  const name =
+    href === undefined ? (
+      value
+    ) : (
+      <AppLink href={href} {...(oneLine && { className: 'block min-w-0 truncate' })}>
+        {value}
+      </AppLink>
+    )
   const face =
     image !== undefined ? (
       <Avatar
