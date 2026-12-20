@@ -1,0 +1,5 @@
+kind: Added
+body: shot detect names a picture that covers text and text or a picture that runs out of its tile, both P1 (layout)
+time: 2026-12-20T11:30:37.750219+01:00
+custom:
+    Issues: "8671"

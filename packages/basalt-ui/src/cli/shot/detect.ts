@@ -14,6 +14,7 @@
  * | craft-1/off-scale-inset, -gap   | layout  | P1; P3 when every off value is within 1 px  |
  * | craft-3/empty-region            | layout  | P1 (not on a site)                          |
  * | craft-6/overlap, -hit-floor, -document-overflow | layout | P1                      |
+ * | craft-6/picture-over-text, -leaves-tile | layout | P1                             |
  * | craft-6/cut-figure              | layout  | P1                                          |
  * | craft-6/hidden-column           | layout  | P1                                          |
  * | craft-7/empty-at-rest           | content | P2                                          |
@@ -235,6 +236,24 @@ function anchorFindings(
       'layout',
       'overlaps',
       `Text boxes cover each other: ${listed(overlaps)}.`,
+    )
+  const covered = a.coveredText ?? []
+  if (covered.length > 0)
+    add(
+      'craft-6/picture-over-text',
+      'P1',
+      'layout',
+      'coveredText',
+      `A picture covers text: ${listed(covered)}.`,
+    )
+  const leaving = a.leavingTile ?? []
+  if (leaving.length > 0)
+    add(
+      'craft-6/leaves-tile',
+      'P1',
+      'layout',
+      'leavingTile',
+      `Content runs out of its tile: ${listed(leaving)}.`,
     )
   // A table column the plan hides is read where the table is widest (hidden at every tier there) and narrowest (no card
   // slot), so a page that drops a column on purpose at a phone is not flagged for it.

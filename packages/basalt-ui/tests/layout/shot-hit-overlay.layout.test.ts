@@ -100,6 +100,50 @@ layout('a fixed box is cut by no overflow ancestor', () => {
   })
 })
 
+const PHONE: Viewport = { name: 'shot 390', width: 390, height: 844 }
+
+const measureRoot = async (html: string, viewport: Viewport) => {
+  const page = await openDocument(html, viewport)
+  const handle = await page.raw.$('#root')
+  return finishMeasurement(await page.raw.evaluate(measureAnchor, handle as never))
+}
+
+// A tagged picture (`data-shot-picture`) is an absolute box with no paint: its hit box is what the measurer reads.
+const COVER =
+  '<!doctype html><meta charset="utf-8"><style>\n  #root { position: relative; width: 300px; height: 120px; font: 14px/20px sans-serif; }\n  .title { margin: 0; }\n  .pic { position: absolute; left: 0; top: 0; width: 200px; height: 40px; }\n</style>\n<div id="root">\n  <h2 class="title">Heading the card covers</h2>\n  <div data-shot-picture class="pic"></div>\n</div>'
+
+const BACKDROP =
+  '<!doctype html><meta charset="utf-8"><style>\n  #root { position: relative; width: 300px; height: 120px; font: 14px/20px sans-serif; }\n  .pic { display: block; width: 200px; height: 40px; }\n  .title { margin: -40px 0 0; }\n</style>\n<div id="root">\n  <div data-shot-picture class="pic"></div>\n  <h2 class="title">Heading on a backdrop</h2>\n</div>'
+
+const CLIPPED_TILE =
+  '<!doctype html><meta charset="utf-8"><style>\n  #root { position: relative; width: 300px; height: 120px; font: 14px/20px sans-serif; }\n  .clip { width: 120px; height: 40px; overflow: hidden; white-space: nowrap; }\n  .tile { position: relative; width: 120px; height: 40px; border: 1px solid; }\n  .badge { position: absolute; top: -6px; right: -6px; }\n</style>\n<div id="root">\n  <div class="clip"><span class="label">a long label in a clipped tile past its edge</span></div>\n  <div class="tile"><span class="badge">3</span></div>\n</div>'
+
+const RUNS_OUT =
+  '<!doctype html><meta charset="utf-8"><style>\n  #root { width: 300px; font: 24px/30px sans-serif; }\n  .tile { width: 300px; height: 10px; border: 1px solid; }\n  .title { margin: 0; white-space: nowrap; }\n</style>\n<div id="root">\n  <div class="tile"><h2 class="title">Short heading runs out</h2></div>\n</div>'
+
+layout('the picture and tile measurers', () => {
+  for (const viewport of [DESKTOP, PHONE]) {
+    test(`${viewport.name}: a picture over a heading is listed as covering it`, async () => {
+      const m = await measureRoot(COVER, viewport)
+      expect(m.coveredText ?? []).toHaveLength(1)
+      expect(m.coveredText?.[0]).toContain('h2.title under div.pic')
+    })
+    test(`${viewport.name}: a picture behind a heading covers nothing`, async () => {
+      const m = await measureRoot(BACKDROP, viewport)
+      expect(m.coveredText ?? []).toHaveLength(0)
+    })
+    test(`${viewport.name}: a clipped label and an absolute badge on a tile leave nothing`, async () => {
+      const m = await measureRoot(CLIPPED_TILE, viewport)
+      expect(m.leavingTile ?? []).toHaveLength(0)
+    })
+    test(`${viewport.name}: a heading running out of an overflow-visible tile is listed`, async () => {
+      const m = await measureRoot(RUNS_OUT, viewport)
+      expect(m.leavingTile ?? []).toHaveLength(1)
+      expect(m.leavingTile?.[0]).toContain('h2.title leaves div.tile')
+    })
+  }
+})
+
 const AXES =
   '<!doctype html><meta charset="utf-8"><style>\n  #root { position: relative; width: 400px; height: 60px; font: 14px/20px sans-serif; }\n  .col { position: absolute; left: 0; top: 0; width: 100px; height: 20px; overflow-x: clip; overflow-y: visible; white-space: nowrap; }\n  .nb { position: absolute; left: 10px; top: 25px; white-space: nowrap; }\n</style>\n<div id="root">\n  <div class="col"><span class="down" style="position: relative; top: 20px">below</span></div>\n  <span class="nb">near</span>\n</div>'
 const CONTENTS =

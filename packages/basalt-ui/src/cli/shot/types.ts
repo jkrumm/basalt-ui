@@ -117,6 +117,10 @@ export type Measurement = {
   small?: string[]
   /** Text boxes that cover each other, as `pathA × pathB`. */
   overlaps?: string[]
+  /** Text a picture covers at the overlap's centre, as `<text path> under <picture path>`. Absent in metrics written before it. */
+  coveredText?: string[]
+  /** Text or a picture that runs out of its tile, as `<path> leaves <tile path> by <n> px <side>`. Absent in metrics written before it. */
+  leavingTile?: string[]
   /** Table columns the plan hides on a table wide enough to be a table, as `<table label>: <column id>`. */
   hiddenColumns?: string[]
   /** Table columns no phone card shows: they sit in the detail without asking for `card: 'detail'`. */
