@@ -1399,7 +1399,7 @@
     },
     {
       "id": "console",
-      "source": "1058eb868",
+      "source": "3331f8ce4",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -1480,7 +1480,7 @@
     },
     {
       "id": "obsidian",
-      "source": "06c2a5d",
+      "source": "7b03cc6",
       "route": "/Garden/Planting%20plan",
       "alt": "The basalt-ui-obsidian reader with its file tree beside an open note",
       "accent": "blue",
@@ -1561,7 +1561,7 @@
     },
     {
       "id": "draw",
-      "source": "ad9dd8e",
+      "source": "ec28ed7",
       "route": "/",
       "alt": "The basalt-ui-draw workspace with a made-up flow diagram open",
       "accent": "blue",
@@ -1573,7 +1573,7 @@
           "file": "draw-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 32938
+          "bytes": 32950
         },
         {
           "viewport": "desktop",
@@ -1582,7 +1582,7 @@
           "file": "draw-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 36112
+          "bytes": 36092
         },
         {
           "viewport": "desktop",
@@ -1591,7 +1591,7 @@
           "file": "draw-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 32754
+          "bytes": 32717
         },
         {
           "viewport": "desktop",
@@ -1600,7 +1600,7 @@
           "file": "draw-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 36588
+          "bytes": 36574
         },
         {
           "viewport": "phone",
@@ -1609,7 +1609,7 @@
           "file": "draw-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 14912
+          "bytes": 20228
         },
         {
           "viewport": "phone",
@@ -1618,7 +1618,7 @@
           "file": "draw-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 13252
+          "bytes": 19224
         },
         {
           "viewport": "phone",
@@ -1627,7 +1627,7 @@
           "file": "draw-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 14829
+          "bytes": 14823
         },
         {
           "viewport": "phone",
@@ -1636,7 +1636,7 @@
           "file": "draw-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 13224
+          "bytes": 13228
         }
       ]
     }
