@@ -10,8 +10,8 @@
  * consumer's own run covers the type-aware rules.
  *
  * Usage: bun packages/basalt-ui/scripts/check-managed-lint.ts
- * Exit 0 when every managed file is clean; 1 when oxlint reports a finding or rejects the config; 2 when a managed
- * template cannot be built or oxlint does not start.
+ * Exit 0 when every managed file is clean; 1 when `bun lint` reports a finding or rejects the config; 2 when a managed
+ * template cannot be built or `bun lint` does not start.
  */
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -53,32 +53,19 @@ function lint(
       writeFileSync(out, content)
       return out
     })
-    const preflight = spawnSync('bunx', ['--no-install', 'oxlint', '--version'], {
-      cwd: PKG,
-      encoding: 'utf8',
-    })
-    if (preflight.status !== 0) {
-      console.error(
-        `managed-lint: oxlint is not installed for basalt-ui (${preflight.error?.message ?? 'exit ' + preflight.status}); run bun install`,
-      )
-      return 2
-    }
     const run = spawnSync(
-      'bunx',
-      ['--no-install', 'oxlint', '--deny-warnings', '-c', configPath, ...paths],
-      {
-        cwd: PKG,
-        encoding: 'utf8',
-      },
+      process.execPath,
+      ['lint', '--no-script', '--deny-warnings', '-c', configPath, ...paths],
+      { cwd: PKG, encoding: 'utf8' },
     )
     if (run.error || run.status === null) {
-      console.error(`managed-lint: oxlint did not run (${run.error?.message ?? 'killed'})`)
+      console.error(`managed-lint: bun lint did not run (${run.error?.message ?? 'killed'})`)
       return 2
     }
     if (run.status === 0) return 0
     process.stderr.write(run.stdout + run.stderr)
     console.error(
-      "managed-lint: oxlint reports a finding, or rejects basalt-config's base or the generated config; a finding means fixing its template under agent/templates",
+      "managed-lint: bun lint reports a finding, or rejects basalt-config's base or the generated config; a finding means fixing its template under agent/templates",
     )
     return 1
   } finally {

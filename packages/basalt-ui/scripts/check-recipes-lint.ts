@@ -11,7 +11,7 @@
  * `pre`, after the build.
  *
  * Usage: bun packages/basalt-ui/scripts/check-recipes-lint.ts [<path>...]   (default: src/recipes)
- * Exit 0 clean; otherwise oxlint's exit code, with its findings on stdout.
+ * Exit 0 clean; otherwise `bun lint`'s exit code, with its findings on stdout.
  */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -29,7 +29,7 @@ export function checkRecipesLint(args: readonly string[] = []): number {
   writeFileSync(config, shippedPresetText('app') + '\n')
   try {
     const result = Bun.spawnSync(
-      [join(ROOT, 'node_modules', '.bin', 'oxlint'), '-c', config, '--deny-warnings', ...paths],
+      [process.execPath, 'lint', '--no-script', '-c', config, '--deny-warnings', ...paths],
       { cwd: PLAYGROUND, stdout: 'inherit', stderr: 'inherit' },
     )
     return result.exitCode

@@ -91,7 +91,10 @@ ${rows.join('\n')}
 } as const satisfies Record<number, { mean: number; advances: readonly number[] }>
 `
 writeFileSync(OUT, source)
-const fmt = Bun.spawnSync(['bunx', 'oxfmt', OUT.pathname], { stdout: 'inherit', stderr: 'inherit' })
+const fmt = Bun.spawnSync([process.execPath, 'fmt', '--no-script', OUT.pathname], {
+  stdout: 'inherit',
+  stderr: 'inherit',
+})
 if (fmt.exitCode !== 0) process.exit(fmt.exitCode ?? 1)
 console.log(
   `gen-chart-label-widths: ${chars.length} glyphs x ${WEIGHTS.length} weights, Chrome ${chromeVersion}`,

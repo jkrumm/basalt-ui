@@ -5,14 +5,14 @@
  *
  * Each block becomes a file under `apps/playground/.readme-types/` (gitignored, so the playground's
  * own `node_modules` resolve) next to `prelude.d.ts`, which declares the few ambient names a block
- * uses without defining them (`Row`, `rows`). One `tsc` run covers them all, against the built
+ * uses without defining them (`Row`, `rows`). One `bun check` run covers them all, against the built
  * package: run it after the build, as `check-recipes-lint` does.
  *
  * A block that cannot stand alone carries `<!-- readme-check: skip <reason> -->` on the line above
  * its fence; the reason is required, so a skip is a stated exception and never a silent one.
  *
  * Usage: bun packages/basalt-ui/scripts/check-readme-types.ts [<readme.md>]
- * Exit 0 clean; 1 with tsc's findings mapped back to the README line.
+ * Exit 0 clean; 1 with the compiler's findings mapped back to the README line.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -95,13 +95,7 @@ export function checkBlocks(blocks: readonly Block[], dir = join(PLAYGROUND, OUT
     const series = blocks.find((b) => b.code.startsWith('// src/basalt.tokens.ts\n'))
     if (series !== undefined) writeFileSync(join(dir, 'basalt.tokens.ts'), series.code + '\n')
     const result = Bun.spawnSync(
-      [
-        join(PLAYGROUND, 'node_modules', '.bin', 'tsc'),
-        '-p',
-        join(dir, 'tsconfig.json'),
-        '--pretty',
-        'false',
-      ],
+      [process.execPath, 'check', '--no-script', '-p', join(dir, 'tsconfig.json'), '--no-pretty'],
       { cwd: PLAYGROUND, stdout: 'pipe', stderr: 'pipe' },
     )
     if (result.exitCode === 0) return []

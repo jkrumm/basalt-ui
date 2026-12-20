@@ -266,17 +266,13 @@ function readContracts(): Contract[] {
   }))
 }
 
-/** oxfmt writes the files the repo's `fmt:check` reads, so the bytes `--check` compares are stable. */
+/** `bun fmt` checks the files in the repo's `fmt:check`, so it writes them too and `--check` compares stable bytes. */
 function format(text: string, name: string): string {
-  const run = Bun.spawnSync(['oxfmt', `--stdin-filepath=${name}`], {
+  const run = Bun.spawnSync([process.execPath, 'fmt', '--no-script', `--stdin-filepath=${name}`], {
     cwd: root,
     stdin: new TextEncoder().encode(text),
-    env: {
-      ...process.env,
-      PATH: `${join(root, 'node_modules/.bin')}:${process.env['PATH'] ?? ''}`,
-    },
   })
-  if (run.exitCode !== 0) throw new Error(`oxfmt failed on ${name}: ${run.stderr.toString()}`)
+  if (run.exitCode !== 0) throw new Error(`bun fmt failed on ${name}: ${run.stderr.toString()}`)
   return run.stdout.toString()
 }
 
