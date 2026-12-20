@@ -1,0 +1,5 @@
+kind: Added
+body: "`shot --profile app` shoots 390, 1024, 1280 and 1800 wide, adds the address of each state named in the manifest's new `states` key as a route and records which state pairs with which in the round's `pairs` list."
+time: 2026-12-20T20:15:52.285022+01:00
+custom:
+  Issues: '8859'

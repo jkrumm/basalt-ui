@@ -77,3 +77,35 @@ describe('marketing paths', () => {
     expect(keys.indexOf('marketing')).toBe(keys.indexOf('bespoke') + 1)
   })
 })
+
+describe('states', () => {
+  const withStates = (states: unknown): string => text(undefined, { states })
+
+  it('keeps a record of addresses and a from, and writes it after viewports', () => {
+    const states = {
+      closed: { address: '/room' },
+      'panel-2': { address: '/room?panel=open', from: 'closed' },
+    }
+    const manifest = parsed(withStates(states))
+    expect(manifest.states).toEqual(states)
+    const written = serializeManifest(manifest)
+    expect(Object.keys(JSON.parse(written) as object)).toContain('states')
+    expect(written.indexOf('"viewports"')).toBeLessThan(written.indexOf('"states"'))
+    expect(parsed(written).states).toEqual(states)
+    expect(parsed(text(undefined)).states).toBeUndefined()
+  })
+
+  it.each([
+    ['an address with no slash', { a: { address: 'room' } }, 'states.a.address'],
+    ['a protocol-relative address', { a: { address: '//x.example/room' } }, 'states.a.address'],
+    ['an address with a space', { a: { address: '/a b' } }, 'states.a.address'],
+    ['a missing address', { a: { from: 'a' } }, 'states.a'],
+    ['an upper-case name', { Open: { address: '/a' } }, 'states.Open'],
+    ['an unknown key', { a: { address: '/a', click: 'x' } }, 'states.a'],
+    ['a from that names nothing', { a: { address: '/a', from: 'zz' } }, 'states.a.from'],
+    ['a from that names itself', { a: { address: '/a', from: 'a' } }, 'states.a.from'],
+    ['a list', [], 'states'],
+  ])('refuses %s, naming the key', (_what, states, key) => {
+    expect(refusal(withStates(states))).toContain(key)
+  })
+})

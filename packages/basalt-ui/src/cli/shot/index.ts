@@ -9,6 +9,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { readManifest, scopeKind } from '../manifest'
+import type { ManifestState } from '../manifest'
 import { buildBoard } from './board'
 import { capture } from './capture'
 import { detect } from './detect'
@@ -27,6 +28,7 @@ import { assertRoutesBuilt, serveDist } from './serve'
 import {
   DEFAULT_VIEWPORTS,
   LAST_SHOT,
+  PROFILE_VIEWPORTS,
   SCHEMES,
   SHOT_BOARD,
   SHOT_METRICS,
@@ -36,7 +38,7 @@ import {
 import type { ShotMetrics, ShotState, ViewportSpec } from './types'
 
 const USAGE_LINE =
-  'usage: basalt-ui shot <route…> (--base <url> | --dist <dir>) --out <fresh dir> [--states <list>] [--local-storage k=@env:X] [--api /p=origin] [--header n=@env:X] [--cookie n=@env:X] [--expect-status 401] [--api-allow-writes] [--wait <ms|networkidle>] [--auto-anchors] [--landing </,/route>] [--film]'
+  'usage: basalt-ui shot <route…> (--base <url> | --dist <dir>) --out <fresh dir> [--states <list>] [--local-storage k=@env:X] [--api /p=origin] [--header n=@env:X] [--cookie n=@env:X] [--expect-status 401] [--api-allow-writes] [--wait <ms|networkidle>] [--auto-anchors] [--landing </,/route>] [--film] [--profile app]'
 
 export type ShotDeps = {
   resolve?: PlaywrightResolver
@@ -77,6 +79,8 @@ export type ShotArgs = {
   autoAnchors: boolean
   /** `--film`: record frames of each selling route with motion on. */
   film: boolean
+  /** `--profile app`: each manifest state drawn against another, by address; absent without a paired state. */
+  pairs?: NonNullable<ShotMetrics['pairs']>
   /** `--landing`'s routes; absent: `capture` takes `/` where it reads as a content site's page. */
   landing?: string[]
 }
@@ -109,6 +113,12 @@ export function manifestViewports(cwd: string): ViewportSpec[] {
   return specs.map(([, spec]) => spec as ViewportSpec)
 }
 
+/** The named states `.basalt/manifest.json` declares at or above `cwd`; none when it declares none. */
+function manifestStates(cwd: string): Record<string, ManifestState> {
+  const { read } = manifestAbove(cwd)
+  return (read && 'manifest' in read && read.manifest.states) || {}
+}
+
 /** Parses argv; throws `ShotError` with the one-line reason. */
 export function parseShotArgs(
   flags: readonly string[],
@@ -135,6 +145,7 @@ export function parseShotArgs(
         wait: { type: 'string' },
         'auto-anchors': { type: 'boolean' },
         landing: { type: 'string' },
+        profile: { type: 'string' },
         film: { type: 'boolean' },
         'api-allow-writes': { type: 'boolean' },
       },
@@ -173,6 +184,18 @@ export function parseShotArgs(
     : [...STATES]
   const unknown = states.find((s) => !(STATES as readonly string[]).includes(s))
   if (unknown) throw new ShotError(`unknown state '${unknown}'. Known: ${STATES.join(', ')}`)
+  if (values.profile !== undefined && values.profile !== 'app')
+    throw new ShotError(`unknown profile '${values.profile}'. Known: app`)
+  const site = manifestSite(src.cwd)
+  if (values.profile && site === true) fail('--profile app is for an app root.')
+  const named = values.profile ? manifestStates(src.cwd) : {}
+  const stateRoutes = [...new Set(Object.values(named).map((s) => s.address))].filter(
+    (address) => !positionals.includes(address),
+  )
+  const pairs = Object.entries(named).flatMap(([name, { address, from }]) => {
+    const against = from === undefined ? undefined : named[from]
+    return against ? [{ name, route: address, from: against.address }] : []
+  })
   const headers = values.header?.length ?? 0
   const cookies = values.cookie?.length ?? 0
   const secrets = headers + cookies + (values['local-storage']?.length ?? 0) > 0
@@ -193,8 +216,10 @@ export function parseShotArgs(
   if (wait !== 'networkidle' && !/^\d+$/.test(wait))
     fail("--wait takes milliseconds or 'networkidle'.")
   return {
-    routes: positionals,
-    viewports: manifestViewports(src.cwd),
+    routes: [...positionals, ...stateRoutes],
+    viewports: values.profile
+      ? PROFILE_VIEWPORTS.flatMap((v) => parseViewport(v) ?? [])
+      : manifestViewports(src.cwd),
     localStorage: parseStorage(values['local-storage'] ?? [], src),
     api,
     headers: parseHeaders(values.header ?? [], src),
@@ -202,7 +227,8 @@ export function parseShotArgs(
     expectStatus,
     wait: wait === 'networkidle' ? 0 : Number(wait),
     networkIdle: wait === 'networkidle',
-    site: manifestSite(src.cwd),
+    site,
+    ...(pairs.length > 0 && { pairs }),
     allowWrites: values['api-allow-writes'] ?? false,
     autoAnchors: values['auto-anchors'] ?? false,
     film: values.film ?? false,
@@ -337,6 +363,7 @@ export async function shot(
       viewports: args.viewports.map((v) => v.label),
       schemes: [...SCHEMES],
       states: args.states,
+      ...(args.pairs && { pairs: args.pairs }),
       ...(args.site === true && { rubric: 'content' as const }),
       ...result,
     }

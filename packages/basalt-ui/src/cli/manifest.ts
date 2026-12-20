@@ -78,6 +78,9 @@ export function scopeKind(
 /** One committed `tokens:css` output and its flags; `scope: 'page'` keeps a css sheet out of an Astro site's `sources.css`. */
 export type TokenOutput = { out: string; format: 'css' | 'json'; flags: string[]; scope?: 'page' }
 
+/** One named state: a URL address, and the state it is drawn against (a key of `states`). */
+export type ManifestState = { address: string; from?: string }
+
 export type Manifest = {
   profile: Profile
   /** The basalt-ui version `sync` last ran at. */
@@ -90,6 +93,11 @@ export type Manifest = {
   deepRender: string[]
   authoredContent: string[]
   viewports: string[]
+  /**
+   * Named states of the app that a URL reaches (`/room?panel=open`), for `shot --profile app`: each
+   * address is shot as a route, and a state with a `from` is paired with that state in metrics.json.
+   */
+  states?: Record<string, ManifestState>
   classPrefixes?: string[]
   /**
    * The languages the app ships, BCP 47 tags, the source language first. Two or more turn on the
@@ -170,7 +178,7 @@ export type ManifestRead = { manifest: Manifest; format: number } | { error: str
 /**
  * The keys the CLI writes: `init`, `sync` and `eject` own them, and the pre-edit guard refuses a
  * hand edit that changes one. Every other key is the consumer's to edit: `profile`, `roots`,
- * `locales`, `partialLocales`, `catalogs`, `wordModules`, `bespoke`, `marketing`, `deepRender`, `authoredContent`, `viewports`, `classPrefixes`, `harnesses`, `hook`,
+ * `locales`, `partialLocales`, `catalogs`, `wordModules`, `bespoke`, `marketing`, `deepRender`, `authoredContent`, `viewports`, `states`, `classPrefixes`, `harnesses`, `hook`,
  * `agents`, `design`, `report`, `tokens`, `extra`.
  */
 export const CLI_OWNED_KEYS = ['format', 'version', 'managed', 'ejected', 'sibling'] as const
@@ -202,6 +210,7 @@ const KNOWN = [
   'partialLocales',
   'catalogs',
   'wordModules',
+  'states',
   ...LISTS,
 ]
 
@@ -299,6 +308,33 @@ export function tokenArgv(entry: TokenOutput): string[] {
   return needsFormat ? [...entry.flags, '--format', 'json'] : [...entry.flags]
 }
 
+/** `states` as a reason it is refused (naming the key), or null: names of lower-case letters, digits and hyphens, URL addresses, a `from` that names another state. */
+function checkStates(states: unknown): string | null {
+  if (!isRecord(states)) return '`states` must map a state name to { address, from? }'
+  for (const [name, entry] of Object.entries(states)) {
+    const key = `states.${name}`
+    if (!/^[a-z0-9-]+$/.test(name)) {
+      return `\`${key}\`: a state name is lower-case letters, digits and hyphens`
+    }
+    if (!isRecord(entry) || Object.keys(entry).some((k) => k !== 'address' && k !== 'from')) {
+      return `\`${key}\` must be { address, from? }`
+    }
+    const { address, from } = entry
+    if (
+      typeof address !== 'string' ||
+      !address.startsWith('/') ||
+      address.startsWith('//') ||
+      /\s/.test(address)
+    ) {
+      return `\`${key}.address\` must start with / (one slash, no spaces), like /room?panel=open`
+    }
+    if (from !== undefined && !(typeof from === 'string' && from !== name && from in states)) {
+      return `\`${key}.from\` must name another key of \`states\``
+    }
+  }
+  return null
+}
+
 /** Parses manifest text; an `error` names the first thing wrong. */
 export function parseManifest(text: string): ManifestRead {
   const bad = (why: string): ManifestRead => ({ error: `${MANIFEST_PATH}: ${why}` })
@@ -338,6 +374,7 @@ export function parseManifest(text: string): ManifestRead {
     partialLocales,
     catalogs,
     wordModules,
+    states,
   } = raw
   if (!isProfile(profile)) {
     const door = `run \`basalt-ui init --profile <${PROFILES.join('|')}>\``
@@ -436,6 +473,8 @@ export function parseManifest(text: string): ManifestRead {
       '`wordModules` must list `.ts` globs below a `site` root, like apps/site/src/strings.*.ts',
     )
   }
+  const statesError = states === undefined ? null : checkStates(states)
+  if (statesError !== null) return bad(statesError)
   const lists = LISTS.map((key) => raw[key] ?? [])
   if (!lists.every(isStrings)) return bad(`${LISTS.join(', ')} must be arrays of strings`)
   if (!(lists[4] as string[]).every(isBespokeDir)) {
@@ -463,6 +502,7 @@ export function parseManifest(text: string): ManifestRead {
       deepRender: lists[0] as string[],
       authoredContent: lists[1] as string[],
       viewports: lists[2] as string[],
+      ...(states === undefined ? {} : { states: states as Record<string, ManifestState> }),
       ...((lists[3] as string[]).length > 0 ? { classPrefixes: lists[3] as string[] } : {}),
       ...((lists[4] as string[]).length > 0 ? { bespoke: lists[4] as string[] } : {}),
       ...(marketing.length > 0 ? { marketing } : {}),
@@ -500,6 +540,7 @@ export function serializeManifest(m: Manifest): string {
     deepRender,
     authoredContent,
     viewports,
+    ...(m.states === undefined ? {} : { states: m.states }),
     ...(m.classPrefixes?.length ? { classPrefixes: m.classPrefixes } : {}),
     ...(m.bespoke?.length ? { bespoke: m.bespoke } : {}),
     ...(m.marketing?.length ? { marketing: m.marketing } : {}),
