@@ -31,6 +31,7 @@ Keep every label in `src/lib/site.ts` and pass it as props. Pass a node to a par
    - `required`: it is dead without JavaScript.
 2. A `required` part, or any part with state, goes in an island: the smallest React component holding the state, in `src/islands/<Name>.tsx`, placed as `<Name client:visible />` (the ladder is in the rule).
 3. A build that stops with `basalt-ui: N part(s) that need JavaScript render outside an island` lists each part and its page: move the part into an island as above. Never remove the check.
+4. A class from the page's own stylesheet inside an island fails `shadcn/no-unknown-classes`, which reads no page CSS. List its prefix under `classPrefixes` in `.basalt/manifest.json` (`hand-` lets `hand-beam` through) and run `basalt-ui sync`, or write Tailwind utilities. A directory that draws its own surface, with raw grid tracks or hand-placed marks, goes under `bespoke`; never a waiver per line.
 
 ## The head
 

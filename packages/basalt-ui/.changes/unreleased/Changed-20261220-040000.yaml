@@ -1,0 +1,5 @@
+kind: Changed
+body: 'On a path a site root lists under `marketing` in its manifest the edit hook names the basalt-landing skill, and the AGENTS block limits "restraint over a bold aesthetic" to app screens. The basalt-site skill names classPrefixes and bespoke for a page''s own classes. Run `basalt-ui sync`.'
+time: 2026-12-20T04:00:00.000000+01:00
+custom:
+    Issues: "8601"
