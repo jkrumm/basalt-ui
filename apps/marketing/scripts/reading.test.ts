@@ -6,6 +6,7 @@ import {
   fenceCount,
   listDifference,
   readingRoutes,
+  sourceOf,
 } from "./reading";
 
 test("a fenced block counts once, in a tab as well", () => {
@@ -56,4 +57,10 @@ test("a reading route list keeps the first part page only", () => {
     "/docs/parts/a/",
     "/changelog/",
   ]);
+});
+
+test("a docs page finds its source by file name and by a front-matter slug with the docs prefix", () => {
+  expect(sourceOf("/docs/introduction/")).toMatch(/introduction\.mdx$/);
+  expect(sourceOf("/docs/agents/")).toMatch(/coding-agents\.mdx$/);
+  expect(sourceOf("/docs/")).toBeUndefined();
 });
