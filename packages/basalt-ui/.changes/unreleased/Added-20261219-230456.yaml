@@ -1,5 +1,0 @@
-kind: Added
-body: usePhone() from basalt-ui/page is true below 600 px, so an app can tell a phone from a portrait tablet that useSizeClass() still reads compact.
-time: 2026-12-19T23:04:56.307615+01:00
-custom:
-    Issues: "8483"

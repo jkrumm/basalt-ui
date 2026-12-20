@@ -1,5 +1,0 @@
-kind: Changed
-body: On Bun 1.5 or newer `basalt-ui lint`, `doctor` and `sync` run `bun lint` and `bun fmt`, and `init` installs neither oxlint nor oxfmt; the lefthook preset needs Bun 1.5.
-time: 2026-12-19T21:01:15.647524+01:00
-custom:
-    Issues: "8458"

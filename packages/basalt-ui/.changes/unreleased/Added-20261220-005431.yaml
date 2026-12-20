@@ -1,5 +1,0 @@
-kind: Added
-body: preloadRichTooltip() resolves the RichTooltip popup chunk, so a test can await it before it fakes timers
-time: 2026-12-20T00:54:31.418855+01:00
-custom:
-    Issues: "8557"

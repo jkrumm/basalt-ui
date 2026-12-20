@@ -1,5 +1,0 @@
-kind: Changed
-body: 'The design and site reviewers report findings, at most five a round, and no score: they read the render, the owner''s verdicts and the DESIGN.md, and stop on thrash, on a finding carried twice or after the third round.'
-time: 2026-12-20T01:04:44.391951+01:00
-custom:
-    Issues: "8564"

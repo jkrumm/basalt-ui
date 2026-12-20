@@ -1,5 +1,0 @@
-kind: Added
-body: 'SmartInput at basalt-ui/ui/smart-input: one line that tints the spans the app parsed inside the field and opens a completion list after a trigger character such as # or @ (arrows move, Tab or Enter pick, Escape closes only the list, Enter submits, IME-safe).'
-time: 2026-12-19T23:43:57.635003+01:00
-custom:
-    Issues: "8525"

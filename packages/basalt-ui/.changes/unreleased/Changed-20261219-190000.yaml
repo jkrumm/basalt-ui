@@ -1,5 +1,0 @@
-kind: Changed
-body: The empty-chart sentence of a Sparkline and the empty-cell tooltip of a Heatmap read Nothing measured instead of No data, in every language pack.
-time: 2026-12-19T19:00:00.000000+01:00
-custom:
-    Issues: "8422"

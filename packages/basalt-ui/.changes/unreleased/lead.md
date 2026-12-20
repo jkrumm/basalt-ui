@@ -1,1 +1,0 @@
-On Bun 1.5 or newer, the lint and format checks run through `bun lint` and `bun fmt`, so a new app installs neither oxlint nor oxfmt. One break comes with it: the generated lint preset now extends `basalt-config` by its package path, so add `basalt-config` to the folder that holds the lint config, then run `basalt-ui sync`.

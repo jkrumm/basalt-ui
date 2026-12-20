@@ -70,7 +70,7 @@
     },
     {
       "id": "lint-bun-engine",
-      "since": "next",
+      "since": "3.37.0",
       "kind": "manual",
       "from": "peer:oxlint",
       "to": "bun lint and bun fmt on Bun 1.5",
@@ -81,7 +81,7 @@
     },
     {
       "id": "lint-direct-basalt-config",
-      "since": "next",
+      "since": "3.37.0",
       "kind": "manual",
       "from": "peer:oxlint",
       "to": "a direct basalt-config dependency",
