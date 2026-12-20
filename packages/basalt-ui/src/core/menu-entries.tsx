@@ -8,6 +8,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { actionEnabled, isSubmenu } from './action'
 import type { CheckedAction, MenuEntry, SubmenuAction } from './action'
 import { actionMenuItems } from './action-menu-items'
+import { AppLink } from './link'
 import { LabelText } from './label-text'
 import { readLabel } from './label'
 import { common } from './messages/common'
@@ -21,19 +22,14 @@ import { MenuCheckboxItem, MenuItem, MenuSub } from '../ui/menu'
 /** What an entry's rows need from the menu: `after` runs once an action has run. */
 type Options = { after?: () => void; chords?: boolean }
 
-function ticked(entry: MenuEntry): entry is CheckedAction & { run: () => void | Promise<void> } {
-  return (
-    !isSubmenu(entry) &&
-    'checked' in entry &&
-    entry.checked !== undefined &&
-    entry.run !== undefined
-  )
+function ticked(entry: MenuEntry): entry is CheckedAction & { checked: boolean } {
+  return !isSubmenu(entry) && 'checked' in entry && entry.checked !== undefined
 }
 
 /**
  * A group's rows: an action as `actionMenuItems` draws it, one with `checked` set as a toggle row
- * (the current choice carries the tick; it closes the menu once run) and a submenu as a nested list,
- * filterable where the entry asks for it.
+ * (the current choice carries the tick; it closes the menu once chosen) and a submenu as a nested
+ * list, filterable where the entry asks for it.
  */
 export function entryMenuItems(entries: readonly MenuEntry[], options: Options): ReactNode {
   return entries.map((entry): ReactElement => {
@@ -47,9 +43,10 @@ export function entryMenuItems(entries: readonly MenuEntry[], options: Options):
           aria-busy={entry.loading?.(undefined) === true || undefined}
           checked={entry.checked === true}
           closeOnClick
+          render={entry.href === undefined ? undefined : <AppLink href={entry.href} />}
           onCheckedChange={() => {
             options.after?.()
-            void entry.run()
+            void entry.run?.()
           }}
         >
           <span className="min-w-0 flex-1 truncate">

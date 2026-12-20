@@ -60,6 +60,25 @@ describe('RowList menu', () => {
     await waitFor(() => expect(found('[role="menuitemcheckbox"]')).toHaveLength(1))
   })
 
+  test('a link entry with checked draws its tick', async () => {
+    render(
+      <RowList
+        title="Tasks"
+        items={tasks}
+        menu={() => [
+          { id: 'home', label: 'Home', href: 'https://example.com/home', checked: true },
+        ]}
+      />,
+    )
+    fireEvent.contextMenu(found('[data-slot="row-list-row"]')[0]!)
+    await waitFor(() => expect(found('[role="menuitemcheckbox"]')).toHaveLength(1))
+    const item = found('[role="menuitemcheckbox"]')[0]!
+    expect(item.getAttribute('aria-checked')).toBe('true')
+    expect(item.querySelector('svg')).not.toBeNull()
+    expect(item.tagName).toBe('A')
+    expect(item.getAttribute('href')).toBe('https://example.com/home')
+  })
+
   test("a right click lists a submenu with the row's current choice ticked", async () => {
     const rows = draw()
     fireEvent.contextMenu(rows[1]!)

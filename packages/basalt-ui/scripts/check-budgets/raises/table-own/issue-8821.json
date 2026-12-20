@@ -1,0 +1,5 @@
+{
+  "by": 8,
+  "consumer": "basalt-ui (Issue 8821): a link entry with checked draws its tick; ticked() counts it and entryMenuItems gives the row AppLink. CI measured table own code at 286235 B against 286227 (+8 B gz)",
+  "repo": "basalt-ui"
+}

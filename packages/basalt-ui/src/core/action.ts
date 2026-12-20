@@ -48,7 +48,7 @@ export type Action<R = void> = ActionBase<R> &
 
 /**
  * An item of a submenu or of a chip's choices: an action that may show a tick. `checked` set (either
- * way) draws the item as a toggle, the current choice with the tick; it closes the menu once run.
+ * way) draws the item as a toggle, the current choice with the tick; it closes the menu once chosen.
  */
 export type CheckedAction<R = void> = Action<R> & { checked?: boolean | undefined }
 
