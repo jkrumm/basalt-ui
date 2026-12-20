@@ -36,7 +36,8 @@ export const SHADCN_RESTYLE = 'no-restyle'
 /**
  * The React Compiler rules, its sibling `no-constant-binary-expression`, and the two React rules
  * every component depends on. `parts` and `app` run them at `error` (`CORE_RULES`, but for
- * `OFF_REACT_RULES`), and the repo's own oxlint config runs the list at `error`.
+ * `OFF_REACT_RULES`). The repo's own lint config (`.oxlintrc.json`) also turns off `react/globals`,
+ * `react/immutability` and `react/refs`.
  */
 export const REACT_RULES = [
   'react/globals',

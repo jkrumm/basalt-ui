@@ -87,7 +87,7 @@ function hasRelevantRuleOverride(ruleOverrides: readonly RuleOverride[] | undefi
 }
 
 // ── React-compiler rule exemptions (repo-only) ────────────────────────────────────────────────────
-// `REACT_RULES` (src/lint/preset.ts) are `error` repo-wide, and in the `parts` and `app` presets. Each
+// `REACT_RULES` (src/lint/preset.ts) are on repo-wide (but for those `.oxlintrc.json` turns off) and in the presets. Each
 // entry below is a file that predates them and legitimately reads a ref in render / sets state in an effect (measure-then-render, hydration
 // seeds, test harnesses that reassign a module-level spy). One block per rule, listed by file —
 // never a blanket off. Delete an entry when its file is reworked; the sync test pins the output.

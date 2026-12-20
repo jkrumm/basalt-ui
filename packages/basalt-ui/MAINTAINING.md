@@ -131,7 +131,7 @@ bun run build   # tsup && tsc6 --emitDeclarationOnly && copy-assets && fix-esm-e
    BUILD. After touching `src/lint/**` or `src/cli/**`, build before trusting them — and
    `bun run pre`'s `lint` loads `basalt-ui/lint` from `dist`, so a stale `dist` can make `pre` green
    over source it never read.
-2. `apps/playground/tsconfig.json` declares no `paths`, so its `tsc` resolves `basalt-ui/*` through
+2. `apps/playground/tsconfig.json` declares no `paths`, so its type check resolves `basalt-ui/*` through
    node_modules → `exports` → `dist/**/*.d.ts`, while Vite aliases the RUNNING playground to `src/`.
    A new export or a widened signature is invisible to `bun run typecheck` until you build.
 3. The playground runs its scripts from `src/`, but its stylesheets (`basalt-ui/*.css`) and the
