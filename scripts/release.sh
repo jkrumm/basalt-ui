@@ -221,6 +221,7 @@ PUBLISH_WORKFLOW="Publish to npm"
 PACKAGE_PATH="packages/basalt-ui"
 # What a retake writes, and all the release commits itself.
 PICTURES=(apps/marketing/src/data/proof.json apps/marketing/src/assets/proof)
+pushed='' # the pictures' branch, once it is on origin and until it is merged
 REPO_URL="https://github.com/jkrumm/basalt-ui"
 RUN_TIMEOUT=1800  # 30m — a release run takes ~1m; this only ever fires on a wedge.
 CI_TIMEOUT=5400   # 90m — a full CI run takes 13 to 31 min with its queue; a hang guard.
@@ -260,6 +261,9 @@ fi
 bun install --frozen-lockfile >&2 || die "bun install --frozen-lockfile failed (above)."
 
 notes_ready "$BRANCH" "$PACKAGE_PATH" || die "the release notes are not ready (reason above)."
+
+# What everything below judges: the publish is this tree plus, at most, retaken pictures.
+judged=$(git rev-parse HEAD)
 
 # Read early, so a proof that no retake repairs fails before anything is built.
 stale=$(stale_pictures) || die "the committed proof no longer matches the package (above) — fix master, then release."
@@ -388,10 +392,12 @@ slotted() {
 }
 
 # A failed retake or landing leaves the checkout as the next run needs it: on master, with no half-written picture.
+# Its pull request is closed too, or every new run would leave another one open.
 restore_checkout() {
   git restore --staged --worktree -- "${PICTURES[@]}"
   git clean -fdq -- apps/marketing/src/assets/proof
   git switch --quiet "$BRANCH"
+  [ -z "$pushed" ] || gh pr close "$pushed" --delete-branch >&2 || echo "close by hand: $pushed" >&2
 }
 
 # Retakes the stale pictures and lands them on master by a pull request, waiting for its CI as any merge does.
@@ -408,10 +414,12 @@ land_pictures() {
   [ -z "$left" ] || die "still stale after the retake:"$'\n'"$left"
   git commit --quiet -m "chore: retake the stale proof pictures"
   git push --quiet -u origin "$branch"
+  pushed=$branch
   gh pr create --base "$BRANCH" --head "$branch" --title "chore: retake the stale proof pictures" \
     --body "Retaken by \`make release\`: the pages they show changed since they were taken." >&2
   bun scripts/merge-guard.ts --wait >&2 || die "the pictures' pull request is not mergeable (above): $branch"
   gh pr merge "$branch" --rebase >&2 || die "cannot merge the pictures' pull request: $branch"
+  pushed=''
   git switch --quiet "$BRANCH"
   git fetch --quiet origin
   git merge --ff-only --quiet "origin/$BRANCH"
@@ -517,8 +525,11 @@ fi
 [ -z "$stale" ] || land_pictures
 await_full_ci
 git fetch origin --quiet
-# The last word before the irreversible step: master moved only if the caller holds no merge lock.
-ci_green "$BRANCH" || die "$BRANCH moved during the release — run it under the merge lock (docs/release.md)."
+# The last word before the irreversible step: master moved only if the caller holds no merge lock. A merge that landed
+# was read by none of the above, green full run or not.
+ci_green "$BRANCH" || die "no green full CI run on the head being released (above)."
+git diff --quiet "$judged" "origin/$BRANCH" -- . "${PICTURES[@]/#/:(exclude)}" ||
+  die "$BRANCH moved during the release — run it under the merge lock (docs/release.md)."
 
 # Captured BEFORE the release so the publish run this waits on is provably the one it triggered.
 publish_before=$(latest_run "$PUBLISH_WORKFLOW")
