@@ -1,5 +1,5 @@
 {
   "by": 32,
-  "consumer": "free-planning-poker's shell tests (Issue 8557): the RichTooltip chunk carries preloadRichTooltip, 24 B over the ten-primitive page's ceiling",
+  "consumer": "free-planning-poker's shell tests (Issue 8557): the entry module core/rich-tooltip carries preloadRichTooltip, 24 B over the ten-primitive page's ceiling",
   "repo": "free-planning-poker"
 }
