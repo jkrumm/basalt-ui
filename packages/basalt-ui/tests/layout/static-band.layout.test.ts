@@ -247,6 +247,40 @@ layout('static band', () => {
     expect(nights).toEqual(Array(4).fill(canvases['light']?.[1]))
   })
 
+  test('the highlighted word sits on the brand fill in its ink, and paper prints it plain', async () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const page = await openDocument(doc(theme), DESKTOP_1440, { reducedMotion: 'reduce' })
+      await page.settle()
+      const paints = (): Promise<{ got: string[]; want: string[] }[]> =>
+        page.raw.$$eval('[data-slot="site-highlight"]', (words) =>
+          words.map((word) => {
+            // A sibling resolves the band's own tokens, so a `brand` band expects the swapped pair.
+            const probe = document.createElement('span')
+            probe.style.background = 'var(--basalt-brand-fill)'
+            probe.style.color = 'var(--basalt-on-brand)'
+            word.parentElement!.append(probe)
+            const read = (el: Element): string[] => [
+              getComputedStyle(el).backgroundColor,
+              getComputedStyle(el).color,
+            ]
+            const found = { got: read(word), want: read(probe) }
+            probe.remove()
+            return found
+          }),
+        )
+      const screen = await paints()
+      expect(screen).toHaveLength(25)
+      for (const { got, want } of screen) {
+        expect(got, theme).toEqual(want)
+        expect(got[0], theme).not.toBe('rgba(0, 0, 0, 0)')
+      }
+      await page.raw.emulateMedia({ media: 'print' })
+      expect(new Set((await paints()).map(({ got }) => got[0]))).toEqual(
+        new Set(['rgba(0, 0, 0, 0)']),
+      )
+    }
+  })
+
   test('the padding grows from a phone to a wide screen, and a field ends with its product', async () => {
     for (const [viewport, top] of [
       [PHONE, 48],
