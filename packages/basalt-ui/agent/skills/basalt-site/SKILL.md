@@ -42,3 +42,4 @@ The `init` layout holds `<BasaltFonts />` and `<SiteHead />`; set `dir="rtl"` th
 1. `bun run check` passes: lint, `astro check` (a wrong prop fails here) and `astro build`, which runs the island check.
 2. A page with no island ships no module script: `grep -c 'type="module"' dist/<page>/index.html` prints 0.
 3. `basalt-ui doctor` is clean and `basalt-ui lint --changed` finds nothing.
+4. The open marks for the page (`factory mark list --repo <project>`) are answered: each clear detail inside the look that exists with `factory mark reply`; a new page, screen or direction deferred, "for the next sitting".
