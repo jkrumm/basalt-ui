@@ -31,7 +31,7 @@ export function catalogueOf(spec: AnySpec, locale?: string): readonly CatalogueO
 export function isUnrestricted(spec: AnySpec, value: unknown): boolean {
   if (spec.handle.kind !== 'multi' || !Array.isArray(value)) return false
   if (value.length === 0) return true
-  if ((spec.handle as { codec?: { open?: boolean } }).codec?.open === true) return false
+  if ((spec.handle as Partial<CodecHandle>).codec?.open === true) return false
   const catalogue = catalogueOf(spec)
   return catalogue.length > 0 && catalogue.every((o) => value.includes(o.value))
 }
@@ -39,7 +39,7 @@ export function isUnrestricted(spec: AnySpec, value: unknown): boolean {
 /** What a router field handle adds to the port: the codec and the fallback it is judged against. */
 type CodecHandle = {
   readonly scope?: string
-  readonly codec: { equals(a: unknown, b: unknown): boolean }
+  readonly codec: { readonly open?: boolean; equals(a: unknown, b: unknown): boolean }
   readonly fallback: unknown
 }
 
