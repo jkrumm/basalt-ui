@@ -113,10 +113,15 @@ export function manifestViewports(cwd: string): ViewportSpec[] {
   return specs.map(([, spec]) => spec as ViewportSpec)
 }
 
-/** The named states `.basalt/manifest.json` declares at or above `cwd`; none when it declares none. */
-function manifestStates(cwd: string): Record<string, ManifestState> {
+/**
+ * The named states `.basalt/manifest.json` declares at or above `cwd`; none when it declares none or
+ * there is no manifest. A manifest that fails to parse is refused, so a bad state is never dropped silently.
+ */
+function profileStates(cwd: string): Record<string, ManifestState> {
   const { read } = manifestAbove(cwd)
-  return (read && 'manifest' in read && read.manifest.states) || {}
+  if (read && 'error' in read)
+    throw new ShotError(`--profile app reads the manifest: ${read.error}`)
+  return read?.manifest.states ?? {}
 }
 
 /** Parses argv; throws `ShotError` with the one-line reason. */
@@ -186,14 +191,14 @@ export function parseShotArgs(
   if (unknown) throw new ShotError(`unknown state '${unknown}'. Known: ${STATES.join(', ')}`)
   if (values.profile !== undefined && values.profile !== 'app')
     throw new ShotError(`unknown profile '${values.profile}'. Known: app`)
+  const named = values.profile ? profileStates(src.cwd) : {}
   const site = manifestSite(src.cwd)
   if (values.profile && site === true) fail('--profile app is for an app root.')
-  const named = values.profile ? manifestStates(src.cwd) : {}
   const stateRoutes = [...new Set(Object.values(named).map((s) => s.address))].filter(
     (address) => !positionals.includes(address),
   )
   const pairs = Object.entries(named).flatMap(([name, { address, from }]) => {
-    const against = from === undefined ? undefined : named[from]
+    const against = from !== undefined && Object.hasOwn(named, from) ? named[from] : undefined
     return against ? [{ name, route: address, from: against.address }] : []
   })
   const headers = values.header?.length ?? 0

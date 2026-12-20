@@ -103,6 +103,11 @@ describe('states', () => {
     ['an upper-case name', { Open: { address: '/a' } }, 'states.Open'],
     ['an unknown key', { a: { address: '/a', click: 'x' } }, 'states.a'],
     ['a from that names nothing', { a: { address: '/a', from: 'zz' } }, 'states.a.from'],
+    [
+      'a from that names an Object member',
+      { a: { address: '/a', from: 'constructor' } },
+      'states.a.from',
+    ],
     ['a from that names itself', { a: { address: '/a', from: 'a' } }, 'states.a.from'],
     ['a list', [], 'states'],
   ])('refuses %s, naming the key', (_what, states, key) => {

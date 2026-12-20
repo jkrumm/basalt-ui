@@ -522,6 +522,11 @@ describe('--profile app', () => {
     const cwd = withManifest('site', { states })
     expect(() => args(cwd, '--profile', 'app')).toThrow('--profile app is for an app root')
   })
+  test('a manifest that fails to parse is refused, a bad state is never dropped', () => {
+    const cwd = withManifest('app', { states: { open: { address: 'room?panel=open' } } })
+    expect(() => args(cwd, '--profile', 'app')).toThrow('states.open.address')
+    expect(args(cwd).routes).toEqual(['/room'])
+  })
   test('another value is a ShotError naming it', () => {
     const cwd = withManifest('app', {})
     expect(() => args(cwd, '--profile', 'site')).toThrow(ShotError)

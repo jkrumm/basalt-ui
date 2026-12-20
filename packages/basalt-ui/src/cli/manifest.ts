@@ -328,7 +328,10 @@ function checkStates(states: unknown): string | null {
     ) {
       return `\`${key}.address\` must start with / (one slash, no spaces), like /room?panel=open`
     }
-    if (from !== undefined && !(typeof from === 'string' && from !== name && from in states)) {
+    if (
+      from !== undefined &&
+      !(typeof from === 'string' && from !== name && Object.hasOwn(states, from))
+    ) {
       return `\`${key}.from\` must name another key of \`states\``
     }
   }
