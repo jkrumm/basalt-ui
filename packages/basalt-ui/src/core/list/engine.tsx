@@ -339,7 +339,7 @@ export function useListRoot({
 const TYPED: ReadonlySet<string> = new Set(['input-change', 'input-paste'])
 
 /** The details of a Base UI change that can be dropped (`dropEscapeClear`). */
-export type EscapeDetails = { reason: string; allowPropagation(): void }
+export type EscapeDetails = { reason: string; allowPropagation(): void; cancel(): void }
 
 /**
  * Base UI clears a closed combobox on Escape: the value goes to `[]` or `null`, the text to ''. With
@@ -351,6 +351,8 @@ export function dropEscapeClear(
   keepOnEscape: boolean | undefined,
 ): boolean {
   if (keepOnEscape !== true || details.reason !== 'escape-key') return false
+  // Cancelled too: Base UI keeps its own uncontrolled value unless the change is cancelled.
+  details.cancel()
   details.allowPropagation()
   return true
 }

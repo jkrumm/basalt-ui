@@ -1,5 +1,5 @@
 {
-  "by": 137,
-  "consumer": "Combobox keepOnEscape (Issue 8738, argo task tags): the Escape guard in the shared list engine and the keep handlers grow this row by 137 B gz measured; the new prop and its change handlers sit in ui/combobox",
+  "by": 147,
+  "consumer": "Combobox keepOnEscape (Issue 8738, argo task tags): the Escape guard in the shared list engine and the keep handlers grow this row by 147 B gz measured; the new prop, its change handlers and the cancelled drop sit in ui/combobox",
   "repo": "basalt-ui"
 }

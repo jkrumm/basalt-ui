@@ -488,6 +488,9 @@ describe('combobox Escape on a closed list', () => {
     expect(changes).toEqual([[]])
   })
 
+  const chipLabels = (): string[] =>
+    [...document.querySelectorAll('[data-slot="combobox-chip"]')].map((el) => el.textContent ?? '')
+
   test('keepOnEscape keeps the values and lets Escape reach a parent (parts form)', () => {
     const changes: unknown[] = []
     const keys = documentKeys()
@@ -512,6 +515,7 @@ describe('combobox Escape on a closed list', () => {
     fireEvent.keyDown(field('Cities'), { key: 'Escape' })
     keys.stop()
     expect(changes).toEqual([])
+    expect(chipLabels()).toEqual(['Berlin', 'Hamburg'])
     expect(keys.keys).toEqual(['Escape'])
   })
 
