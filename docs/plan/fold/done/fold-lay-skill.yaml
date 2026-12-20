@@ -6,6 +6,9 @@ seat:
 repo: basalt-ui
 prio: 44
 after: [rock-lay-rules-b]
+issue: 7667
+outcome: cancelled
+closed: 2026-12-19T12:40:24.692Z
 facts:
   why: |-
     rock-lay-rules-b rewrites the words, patterns, phases and Never list of the basalt-landing skill; three places still say the opposite. references/critique.md ends a page at "A page is done at 80 or more" (:21), lets "a variant enter a comparison at 75" (:22) and "the winner goes live" after a blind pairwise (:31); docs/archive/landing/CONCEPT.md says "Champion rule. A variant replaces the live page only if it beats it in 1 and 2" (:51) and "The jury's pick goes live as a default he can overturn" (:52). The owner, 2026-12-16 ("no objection"): his verdict passes a landing page, the reviewer's score is only a floor that blocks pages below it; that replaces "the jury winner goes live" of 2026-12-14. The skill also names two recipes it cannot show: the live product picture and the compact agent session exist only as lab source (apps/marketing/src/islands/hand/HeroApp.tsx:46-62 holds the beat hook, GuidedSession.tsx:42-80 the step player), which an agent in a consumer repository cannot read, and he said of the lab pages "much cooler, much better" (2026-12-16). His note on the FPP lab page, 2026-12-16: one flying estimation behind the headline confuses.

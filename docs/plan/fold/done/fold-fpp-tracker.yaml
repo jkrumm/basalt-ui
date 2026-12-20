@@ -6,6 +6,9 @@ seat:
 repo: free-planning-poker
 prio: 35
 after: [rock-fpp-posts]
+issue: 8402
+outcome: done
+closed: 2026-12-19T17:36:22.801Z
 facts:
   why: |-
     The owner, 2026-12-16 (answers-round-1.md): the tracker integration "deserves a bigger place and its own blog post, claim only what v9 ships". The bigger place is the home page's tracker tile (fold-fpp-bento). This row is the post, in the form rock-fpp-posts sets (an MDX post, a sourced-figures file, a design record, the visual-per-section test, a draft until the owner reads it; rock-fpp-posts.yaml steps 1-7).
