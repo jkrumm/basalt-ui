@@ -182,8 +182,17 @@ export function measureAnchor(root: Element): Reading {
     const s = getComputedStyle(el)
     const r = el.getBoundingClientRect()
     if (!shown(s) || r.width === 0) continue
-    if (el.matches(PICTURE) && !insideChart(el) && !closed(el))
-      pictures.push({ el, r: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } })
+    if (el.matches(PICTURE) && !insideChart(el) && !closed(el)) {
+      // Cut to what shows, as a text box is: a picture in a scroller is no overhang of its tile.
+      const chain = clipChain(el)
+      const box = {
+        left: Math.max(r.left, chain.left),
+        top: Math.max(r.top, chain.top),
+        right: Math.min(r.right, chain.right),
+        bottom: Math.min(r.bottom, chain.bottom),
+      }
+      if (box.right > box.left && box.bottom > box.top) pictures.push({ el, r: box })
+    }
     const hasBg = fills(s)
     const hasBorder = edges(s, 'border', '-width').some((w) => w > 0)
     // A box under 16 px each way is a mark (a legend swatch, a status dot), not a surface that nests: its radius

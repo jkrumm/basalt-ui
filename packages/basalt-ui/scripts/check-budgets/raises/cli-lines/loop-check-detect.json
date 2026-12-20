@@ -1,5 +1,5 @@
 {
-  "by": 90,
+  "by": 99,
   "consumer": "loop-check-detect (Issue 8671): `shot detect` reads a picture covering text and text or a picture running out of its tile (cli/shot/measure.ts, detect.ts). Consumer: the owner's review notes on pictures over text (19 December), read by the home-page round of row loop-check-film.",
   "repo": "basalt-ui"
 }
