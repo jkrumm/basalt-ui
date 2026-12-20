@@ -11,7 +11,7 @@ defect or a second name is what moves an ask into the plan.
 
 | Part                              | Builds on                                                                                                                                                   | Asked by |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Pie, donut and radial gauge kinds | A second chart host beside the cartesian one; the engine's `polar` entry joins the import allowlist. The card body and the focus seam already take any host | —        |
+| Pie and donut kinds               | A second chart host beside the cartesian one; the engine's `polar` entry joins the import allowlist. The card body and the focus seam already take any host | —        |
 | Ridgeline, slope                  | The same second host, one engine entry each                                                                                                                 | —        |
 | PNG export                        | The engine's export entry. CSV export ships with the chart card                                                                                             | —        |
 | Zoom and brush inside a plot      | `RangeNavigator` owns the window today                                                                                                                      | —        |
