@@ -28,7 +28,10 @@
 #   • last, the bump Issues: one per 3.x app the release is relevant to (scripts/bump-issues.ts). `dry`
 #     prints their verdicts and facts and files nothing.
 #
-# Usage:  scripts/release.sh dry     — dry run only, print the verdict, change nothing
+# The whole release is this one run, under the merge lock the caller takes once around it (docs/release.md):
+# pull master, retake and land the stale proof pictures, run the full CI on the resulting head, publish.
+#
+# Usage:  scripts/release.sh dry     — dry run only, print the verdict and what a release would do first, change nothing
 #         scripts/release.sh         — dry run, confirm, publish
 #         YES=1 scripts/release.sh   — same without the prompt (non-interactive callers)
 #         GA=1 scripts/release.sh    — the owner's go for the first 3.0.0; no other release needs it
@@ -106,31 +109,53 @@ version_gate() {
   return 1
 }
 
+# release_head <branch>
+# The commit a release is judged by: the newest NON-release commit on the first-parent line of origin/<branch>.
+# `chore: release …` commits carry [skip ci] and never get a run.
+release_head() {
+  git rev-list --first-parent -n1 --invert-grep --grep='^chore: release ' "origin/${1:-}" 2>/dev/null
+}
+
+# full_runs <branch> <sha>
+# The full CI runs of that commit, newest first, as "<id> <status> <conclusion>" lines. A pull request's run and a push
+# run run only part of the matrices; a full run is the nightly (`schedule`) or a workflow_dispatch of ci.yml with
+# `-f sha=<head>`, both titled with the head.
+full_runs() {
+  local runs
+  runs=$(gh run list --workflow CI --branch "$1" --limit 100 \
+    --json databaseId,event,status,conclusion,displayTitle 2>/dev/null) || return 1
+  jq -r --arg sha "$2" '.[]
+    | select((.event == "workflow_dispatch" or .event == "schedule") and (.displayTitle | contains($sha)))
+    | "\(.databaseId) \(.status) \(.conclusion)"' <<<"${runs:-[]}" 2>/dev/null
+}
+
+# full_run_state <branch> <sha>
+# "completed/success" when any full run of the commit passed, else the newest one's status/conclusion, else nothing.
+full_run_state() {
+  local lines
+  lines=$(full_runs "$1" "$2") || lines=''
+  if grep -qE ' completed success$' <<<"$lines"; then
+    echo completed/success
+  else
+    awk 'NR == 1 && NF { print $2 "/" $3 }' <<<"$lines"
+  fi
+}
+
 # ci_green <branch>
-# Releases need a green FULL CI run on the exact head. `chore: release …` commits carry [skip ci] and
-# never get a run, so the head that counts is the newest NON-release commit on the first-parent line of
-# origin/<branch>. A pull request's run and a push run run only part of the matrices; the full run is the
-# nightly (`schedule`) or a workflow_dispatch of ci.yml with `-f sha=<head>`, both titled with the head.
-# That run must be completed/success: a missing, running or red run returns 1 with the reason on stderr
-# (2.8.0 shipped on a red master), and the message names the dispatch that runs it on this head.
+# Releases need a green FULL CI run on the exact head (release_head). A missing, running or red run returns 1 with the
+# reason on stderr (2.8.0 shipped on a red master), and the message names the dispatch that runs it on this head.
 ci_green() {
-  local branch="${1:-}" sha runs ci
+  local branch="${1:-}" sha ci
   [ -n "$branch" ] || {
     echo "CI preflight: no branch given." >&2
     return 1
   }
-  sha=$(git rev-list --first-parent -n1 --invert-grep --grep='^chore: release ' "origin/$branch" 2>/dev/null) || sha=''
+  sha=$(release_head "$branch") || sha=''
   if [ -z "$sha" ]; then
     echo "CI preflight: no non-release commit found on origin/$branch." >&2
     return 1
   fi
-  runs=$(gh run list --workflow CI --branch "$branch" --limit 100 \
-    --json event,status,conclusion,headSha,displayTitle 2>/dev/null) || runs=''
-  ci=$(jq -r --arg sha "$sha" '
-    [.[] | select((.event == "workflow_dispatch" or .event == "schedule") and (.displayTitle | contains($sha)))]
-    | if length == 0 then ""
-      elif any(.status == "completed" and .conclusion == "success") then "completed/success"
-      else .[0] | "\(.status)/\(.conclusion)" end' <<<"${runs:-[]}" 2>/dev/null) || ci=''
+  ci=$(full_run_state "$branch" "$sha")
   if [ "$ci" != "completed/success" ]; then
     {
       echo "CI on ${sha:0:8} is '${ci:-no run}' — releases need a green full CI run on the exact head: the nightly or a dispatched one."
@@ -160,13 +185,16 @@ notes_ready() {
 }
 
 # The pictures on basalt-ui.com show built pages; one whose page changed since it was taken is retaken before a
-# release (apps/marketing/scripts/proof.ts --stale). Returns 1 with the reason on stderr, after the lines that name
-# the pictures.
-pictures_fresh() {
-  if ! bun apps/marketing/scripts/proof.ts --check --strict >&2; then
-    echo "the proof pictures are stale (lines above): run bun apps/marketing/scripts/proof.ts --stale, commit the result and release again." >&2
+# release (apps/marketing/scripts/proof.ts --stale). Prints one "warning: <id>: <why>" line per stale picture,
+# nothing when all are fresh. Returns 1 with the reason on stderr when the committed proof no longer matches the
+# package, which no retake repairs.
+stale_pictures() {
+  local out
+  if ! out=$(bun apps/marketing/scripts/proof.ts --check); then
+    printf '%s\n' "$out" >&2
     return 1
   fi
+  grep '^warning: ' <<<"$out" || true
 }
 
 # Sourced (not run): stop here, before the release flow and before `set -euo pipefail`.
@@ -191,8 +219,11 @@ BRANCH="master"
 RELEASE_WORKFLOW="Make Release"
 PUBLISH_WORKFLOW="Publish to npm"
 PACKAGE_PATH="packages/basalt-ui"
+# What a retake writes, and all the release commits itself.
+PICTURES=(apps/marketing/src/data/proof.json apps/marketing/src/assets/proof)
 REPO_URL="https://github.com/jkrumm/basalt-ui"
 RUN_TIMEOUT=1800  # 30m — a release run takes ~1m; this only ever fires on a wedge.
+CI_TIMEOUT=5400   # 90m — a full CI run takes 13 to 31 min with its queue; a hang guard.
 START_TIMEOUT=180 # 3m for a dispatched/triggered run to appear.
 # 60m for the published version to be readable — a hang guard, not a budget: 1.32.0 took ~7.5m
 # and 2.24.0 ~25m to be served, and the old 20m gave up on a release that had in fact succeeded.
@@ -217,15 +248,21 @@ current=$(git rev-parse --abbrev-ref HEAD)
   die "tracked files are modified — commit or stash first"
 
 git fetch origin --quiet
-[ "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$BRANCH")" ] ||
-  die "local $BRANCH differs from origin/$BRANCH — push or pull first"
-
-# 2.8.0 shipped on a red master: the head being released must have a green CI run (`ci_green`).
-ci_green "$BRANCH" || die "CI is not green on the head being released (reason above) — fix master, then release."
+if [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$BRANCH")" ]; then
+  [ "$MODE" = full ] || die "local $BRANCH differs from origin/$BRANCH — push or pull first"
+  git merge-base --is-ancestor HEAD "origin/$BRANCH" ||
+    die "local $BRANCH holds commits origin/$BRANCH lacks — land or drop them first"
+  git merge --ff-only --quiet "origin/$BRANCH"
+  # The pull may have changed this script: run the pulled one.
+  exec "$0" "$@"
+fi
+# A checkout that just moved holds an old node_modules, and the build below fails on it.
+bun install --frozen-lockfile >&2 || die "bun install --frozen-lockfile failed (above)."
 
 notes_ready "$BRANCH" "$PACKAGE_PATH" || die "the release notes are not ready (reason above)."
 
-pictures_fresh || die "proof pictures are stale (reason above)."
+# Read early, so a proof that no retake repairs fails before anything is built.
+stale=$(stale_pictures) || die "the committed proof no longer matches the package (above) — fix master, then release."
 
 # The release step is `prepareCmd`: it writes the version over every `"since": "next"` in
 # `migrations/areas/*.json` and renders MIGRATING.md from them, and semantic-release SKIPS `prepare` in
@@ -250,7 +287,12 @@ node --import "./$PACKAGE_PATH/scripts/css-noop-register.mjs" "$PACKAGE_PATH/scr
   die "export-surface check failed (see above) — check-grace reads that snapshot, so the release stops here."
 
 # ── Run helpers ──────────────────────────────────────────────────────────────
+# latest_run <workflow> [sha] — with a sha, the newest full CI run of that commit.
 latest_run() {
+  if [ -n "${2:-}" ]; then
+    { full_runs "$BRANCH" "$2" || true; } | awk 'NR == 1 { print $1 }'
+    return 0
+  fi
   gh run list --workflow "$1" --limit 1 --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null || true
 }
 
@@ -258,9 +300,9 @@ latest_run() {
 # newest run" outright races the dispatch: for a few seconds it is still the PREVIOUS release's run,
 # which is already `completed` and `success`, so the script would sail past a release that never ran.
 await_new_run() {
-  local workflow="$1" before="$2" deadline=$((SECONDS + START_TIMEOUT)) id
+  local workflow="$1" before="$2" sha="${3:-}" deadline=$((SECONDS + START_TIMEOUT)) id
   while :; do
-    id=$(latest_run "$workflow")
+    id=$(latest_run "$workflow" "$sha")
     if [ -n "$id" ] && [ "$id" != "$before" ]; then
       echo "$id"
       return 0
@@ -273,7 +315,8 @@ await_new_run() {
 # Poll to completion, bounded, and treat a persistently unreadable run as a failure rather than
 # looping on it: a deleted run or a broken token would otherwise poll forever.
 await_completion() {
-  local id="$1" workflow="$2" deadline=$((SECONDS + RUN_TIMEOUT)) status errors=0
+  local id="$1" workflow="$2" timeout="${3:-$RUN_TIMEOUT}" status errors=0
+  local deadline=$((SECONDS + timeout))
   while :; do
     if status=$(gh run view "$id" --json status --jq .status 2>/dev/null); then
       errors=0
@@ -283,7 +326,7 @@ await_completion() {
       [ "$errors" -lt 5 ] || die "cannot read '$workflow' run $id — $REPO_URL/actions/runs/$id"
     fi
     [ "$SECONDS" -lt "$deadline" ] ||
-      die "'$workflow' run $id did not finish within ${RUN_TIMEOUT}s — $REPO_URL/actions/runs/$id"
+      die "'$workflow' run $id did not finish within ${timeout}s — $REPO_URL/actions/runs/$id"
     sleep 15
   done
   [ "$(gh run view "$id" --json conclusion --jq .conclusion)" = "success" ] ||
@@ -333,6 +376,68 @@ release_run() {
   echo "$id"
 }
 
+# ── Before the publish ───────────────────────────────────────────────────────
+# Both run inside the caller's merge window, so master holds still between them and the publish.
+
+slotted() {
+  if command -v factory >/dev/null 2>&1; then
+    factory slot run --name "basalt-ui proof" -- "$@"
+  else
+    "$@"
+  fi
+}
+
+# A failed retake or landing leaves the checkout as the next run needs it: on master, with no half-written picture.
+restore_checkout() {
+  git restore --staged --worktree -- "${PICTURES[@]}"
+  git clean -fdq -- apps/marketing/src/assets/proof
+  git switch --quiet "$BRANCH"
+}
+
+# Retakes the stale pictures and lands them on master by a pull request, waiting for its CI as any merge does.
+land_pictures() {
+  local branch left
+  branch="chore/proofs-$(date +%Y%m%d-%H%M%S)"
+  echo "▸ retaking the stale proof pictures…" >&2
+  trap restore_checkout EXIT
+  git switch --quiet -c "$branch"
+  make browser-shell >&2
+  slotted bun apps/marketing/scripts/proof.ts --stale >&2 || die "the retake failed (above)."
+  git add -A -- "${PICTURES[@]}"
+  left=$(stale_pictures) || die "the retaken proof does not match the package (above)."
+  [ -z "$left" ] || die "still stale after the retake:"$'\n'"$left"
+  git commit --quiet -m "chore: retake the stale proof pictures"
+  git push --quiet -u origin "$branch"
+  gh pr create --base "$BRANCH" --head "$branch" --title "chore: retake the stale proof pictures" \
+    --body "Retaken by \`make release\`: the pages they show changed since they were taken." >&2
+  bun scripts/merge-guard.ts --wait >&2 || die "the pictures' pull request is not mergeable (above): $branch"
+  gh pr merge "$branch" --rebase >&2 || die "cannot merge the pictures' pull request: $branch"
+  git switch --quiet "$BRANCH"
+  git fetch --quiet origin
+  git merge --ff-only --quiet "origin/$BRANCH"
+  git branch --quiet -D "$branch"
+  trap - EXIT
+}
+
+# Waits for a green full CI run on the head being released, dispatching one unless it has one or one is running.
+await_full_ci() {
+  local head state before id
+  head=$(release_head "$BRANCH") || die "no non-release commit found on origin/$BRANCH."
+  state=$(full_run_state "$BRANCH" "$head")
+  [ "$state" != "completed/success" ] || return 0
+  case "$state" in
+    "" | completed/*)
+      echo "▸ dispatching the full CI run on ${head:0:8}…" >&2
+      before=$(latest_run CI "$head")
+      gh workflow run ci.yml --ref "$BRANCH" -f sha="$head" >/dev/null
+      id=$(await_new_run CI "$before" "$head")
+      ;;
+    *) id=$(latest_run CI "$head") ;;
+  esac
+  echo "▸ waiting for the full CI run: $REPO_URL/actions/runs/$id" >&2
+  await_completion "$id" CI "$CI_TIMEOUT"
+}
+
 last_tag=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo '')
 
 # ── Dry run ──────────────────────────────────────────────────────────────────
@@ -377,6 +482,22 @@ bun "$PACKAGE_PATH/scripts/check-grace.ts" "$version" ||
 
 if [ "$MODE" = "dry" ]; then
   echo
+  echo "── Before it publishes, \`make release\` ──"
+  if [ -n "$stale" ]; then
+    echo "  retakes these proof pictures and lands them on $BRANCH by a pull request:"
+    sed 's/^warning: /    /' <<<"$stale"
+    echo "  then runs the full CI on the resulting head and waits for it"
+  else
+    echo "  has no proof picture to retake: all are fresh"
+    head=$(release_head "$BRANCH")
+    state=$(full_run_state "$BRANCH" "$head")
+    case "$state" in
+      completed/success) echo "  has a green full CI run on ${head:0:8}" ;;
+      "" | completed/*) echo "  runs the full CI on ${head:0:8} (now '${state:-no run}') and waits for it" ;;
+      *) echo "  waits for the full CI run on ${head:0:8} (now '$state')" ;;
+    esac
+  fi
+  echo
   echo "── Bump Issues of v$version (preview) ──"
   bun scripts/bump-issues.ts --from "$last_tag" --to HEAD --version "$version" --dry-run ||
     die "the bump-Issue preview failed (above)."
@@ -392,6 +513,12 @@ if [ "${YES:-}" != "1" ]; then
     exit 1
   }
 fi
+
+[ -z "$stale" ] || land_pictures
+await_full_ci
+git fetch origin --quiet
+# The last word before the irreversible step: master moved only if the caller holds no merge lock.
+ci_green "$BRANCH" || die "$BRANCH moved during the release — run it under the merge lock (docs/release.md)."
 
 # Captured BEFORE the release so the publish run this waits on is provably the one it triggered.
 publish_before=$(latest_run "$PUBLISH_WORKFLOW")

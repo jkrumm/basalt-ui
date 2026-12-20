@@ -37,3 +37,11 @@ bun scripts/release-plugin.ts notes <next version>                       # what 
 4. Each `Breaking` line's `--from` equals the last tag's version.
 5. A **minor** and a **major** open with a lead in `packages/basalt-ui/.changes/unreleased/lead.md`, and `make release-dry` refuses a minor without one. A minor's lead is one to three sentences on what the release means for the people who use an app, with no version number and no thanks; a title line is optional. A major adds a `# title` line (a few words a user would repeat) and says what the release makes possible: what an app can now be built into, not the stack under it, then how to start and what an app on the old major does (`basalt-ui migrate`, MIGRATING.md, the `basalt-app` skill). A patch has no lead and is refused while a lead is pending.
 6. Commit the fixes as `docs: release notes for <version>` (a package commit, its own, with `Changelog: none` only if it is a feat or fix), open the PR. After the merge `make release-dry` prints the notes and leaves every fragment in place.
+
+## Releasing
+
+One command, and the merge lock is taken once around it. Do not retake pictures, dispatch CI or take the lock yourself: the run does all of it in that window (`docs/release.md` § One run, one merge window).
+
+```bash
+factory merge-lock --project basalt-ui -- env YES=1 make -C "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" release
+```

@@ -3,7 +3,8 @@
  *
  * `fpp-room` is that repo's interface harness, built from a temporary worktree of its origin/master: only the checkout's
  * git data holds the worktree until the run removes it. `console`, `obsidian` and `draw` are built in the checkout under
- * PROOF_SOURCE_ROOT, which gets nothing but its gitignored build output; `draw` serves its web app into a temp outDir.
+ * PROOF_SOURCE_ROOT after its frozen install, which gets nothing but gitignored dependencies and build output; `draw`
+ * serves its web app into a temp outDir.
  */
 import { mkdtempSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
@@ -46,6 +47,9 @@ export async function run(
   if (exit !== 0) throw new Error(`proof: ${command.join(" ")} exited ${exit}`);
 }
 
+/** A checkout nothing has installed since its lockfile moved builds against old dependencies, or not at all. */
+const install = (repo: string): Promise<void> => run(["bun", "install", "--frozen-lockfile"], repo);
+
 function headOf(dir: string): string {
   const head = Bun.spawnSync(["git", "rev-parse", "--short", "HEAD"], { cwd: dir });
   if (!head.success) throw new Error(`proof: cannot read the commit of ${dir}`);
@@ -55,6 +59,7 @@ function headOf(dir: string): string {
 async function softwareConsole(): Promise<Source> {
   const repo = join(sourceRoot(), "software-factory");
   const app = join(repo, "apps/console");
+  await install(repo);
   await run(["bunx", "--no-install", "vite", "build"], app);
   const fixtures = await consoleFixtures(sourceRoot());
   return {
@@ -68,6 +73,7 @@ async function softwareConsole(): Promise<Source> {
 /** The reader over our own notes, into a temp outDir: its default build reads a private vault and writes what it serves. */
 async function obsidian(): Promise<Source> {
   const repo = join(sourceRoot(), "basalt-ui-obsidian");
+  await install(repo);
   await run(["bun", "run", "build"], repo);
   const dist = mkdtempSync(join(tmpdir(), "proof-vault-"));
   const remove = async (): Promise<void> => rmSync(dist, { recursive: true, force: true });
@@ -97,6 +103,7 @@ async function obsidian(): Promise<Source> {
 /** The drawing workspace over its own made-up sample drawings (it seeds them on a first visit), into a temp outDir. */
 async function drawApp(): Promise<Source> {
   const repo = join(sourceRoot(), "basalt-ui-draw");
+  await install(repo);
   await run(["bun", "run", "build"], repo);
   const dist = mkdtempSync(join(tmpdir(), "proof-draw-"));
   const remove = async (): Promise<void> => rmSync(dist, { recursive: true, force: true });
