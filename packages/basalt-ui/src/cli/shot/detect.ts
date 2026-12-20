@@ -30,7 +30,7 @@
  * rubric: no text or figure size cap, no empty region, and no nested radius step where
  * the parent's padding on every side is at least its radius; every other rule stays.
  *
- * A subtree under `data-shot-exclude="<name>"` is measured by no rule; the run lists it.
+ * A subtree under `data-shot-exclude="<name>"` takes no craft-1 or craft-2 finding; the document's overflow (craft-6) still counts it. The run lists it.
  *
  * Score = 100 − (25·P0 + 10·P1 + 3·P2 + 1·P3), null when no anchor resolved. A score can go below 0, so two rounds compare.
  */
