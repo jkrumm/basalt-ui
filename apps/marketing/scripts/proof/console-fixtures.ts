@@ -274,6 +274,21 @@ const queue = <T>(value: T) => ({
   watching: value,
 });
 
+/** The runway the console reads (`/v1/runway`), and the figure the Pulse headline is built from. */
+const RUNWAY = {
+  at: NOW,
+  queueRead: true,
+  shipped24h: 17,
+  behindYou: { issues: 0, items: 0 },
+  all: runway(6, 14, 12, 1900, [3, 4], [9, 14, 12, 8, 11, 18, 15, 21, 6]),
+  projects: [
+    { project: "harbor-booking", ...runway(3, 6, 5, 780, [2, 3], [4, 6, 5, 3, 5, 8, 6, 9, 3]) },
+    { project: "lantern-notes", ...runway(2, 7, 6, 860, [4, 5], [3, 5, 4, 3, 4, 6, 5, 7, 2]) },
+    { project: "quill-press", ...runway(1, 1, 1, 190, [1.5, 2], [2, 3, 3, 2, 2, 4, 4, 5, 1]) },
+  ],
+  later: [],
+};
+
 /** Path to the contract's schema for it and the answer given. */
 export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: unknown]>> = {
   "/v1/pulse": [
@@ -299,6 +314,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
         },
         products: [],
       },
+      runway: RUNWAY,
       stale: false,
       readingAt: NOW,
       flow: {
@@ -332,22 +348,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
       folded: { count: 0, items: [], next: null, plans: [] },
     },
   ],
-  "/v1/runway": [
-    "RunwayModel",
-    {
-      at: NOW,
-      queueRead: true,
-      shipped24h: 17,
-      behindYou: { issues: 0, items: 0 },
-      all: runway(6, 14, 12, 1900, [3, 4], [9, 14, 12, 8, 11, 18, 15, 21, 6]),
-      projects: [
-        { project: "harbor-booking", ...runway(3, 6, 5, 780, [2, 3], [4, 6, 5, 3, 5, 8, 6, 9, 3]) },
-        { project: "lantern-notes", ...runway(2, 7, 6, 860, [4, 5], [3, 5, 4, 3, 4, 6, 5, 7, 2]) },
-        { project: "quill-press", ...runway(1, 1, 1, 190, [1.5, 2], [2, 3, 3, 2, 2, 4, 4, 5, 1]) },
-      ],
-      later: [],
-    },
-  ],
+  "/v1/runway": ["RunwayModel", RUNWAY],
   "/v1/needs": [
     "NeedsModel",
     {
