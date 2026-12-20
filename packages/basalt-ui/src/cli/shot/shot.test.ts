@@ -1157,6 +1157,28 @@ describe('serveDist', () => {
   })
 })
 
+describe('serveDist on a dotted route', () => {
+  test('a navigation gets the app, a missing asset stays a 404', async () => {
+    const dist = tmp()
+    writeFileSync(join(dist, 'index.html'), 'root')
+    const served = await serveDist(dist)
+    try {
+      const status = (path: string, accept: string): Promise<number | undefined> =>
+        new Promise((done, failed) => {
+          httpGet(served.origin + path, { headers: { accept } }, (res) => {
+            res.resume()
+            done(res.statusCode)
+          }).on('error', failed)
+        })
+      expect(await status('/x/a.excalidraw', 'text/html,application/xhtml+xml,*/*;q=0.8')).toBe(200)
+      expect(await status('/x/a.excalidraw', '*/*')).toBe(404)
+      expect(await status('/assets/gone.js', '*/*')).toBe(404)
+    } finally {
+      served.stop()
+    }
+  })
+})
+
 describe('serveDist on a site', () => {
   const site = (): string => {
     const dist = tmp()
@@ -1713,6 +1735,44 @@ describe('radiusReading', () => {
   })
 })
 
+describe('data-shot-exclude', () => {
+  test('measureAnchor reads nothing in an excluded subtree, and its box is no empty region', () => {
+    const root = document.createElement('div')
+    root.innerHTML =
+      '<p style="font-size: 14px">Title</p><div data-shot-exclude="editor" style="border-radius: 14px">' +
+      '<div style="border-width: 1px; border-radius: 14px"><button style="font-size: 13.33px">Go</button></div></div>'
+    document.body.append(root)
+    const original = Element.prototype.getBoundingClientRect
+    Element.prototype.getBoundingClientRect = () =>
+      ({ width: 100, height: 40, top: 0, bottom: 40, left: 0, right: 100 }) as DOMRect
+    try {
+      const m = measureAnchor(root)
+      expect(m.fontSizes).toEqual([14])
+      // happy-dom reads every box as filled: the paragraph beside the subtree is the only surface.
+      expect(m.nested.map((n) => n.path)).toEqual(['p'])
+      expect(m.small).toEqual([])
+      expect(m.emptyRatio).toBe(0)
+    } finally {
+      Element.prototype.getBoundingClientRect = original
+      root.remove()
+    }
+  })
+
+  test('the facts anchor nothing inside it and name the outermost subtrees', () => {
+    document.body.innerHTML =
+      '<div data-slot="card"></div>' +
+      '<div data-shot-exclude="editor"><div data-slot="card"></div><div data-shot-exclude="inner"></div></div>' +
+      '<div data-shot-exclude class="map"></div>'
+    try {
+      const facts = readFactsInPage(['card'])
+      expect(facts.anchors).toEqual(['card-1'])
+      expect(facts.excluded).toEqual(['editor', 'div.map'])
+    } finally {
+      document.body.replaceChildren()
+    }
+  })
+})
+
 describe('capture helpers', () => {
   test('withParam puts the state query before any fragment', () => {
     expect(withParam('/a', 'empty')).toBe('/a?shot-state=empty')
@@ -1971,11 +2031,13 @@ describe('auto anchors', () => {
     (tagged: Record<string, string>) => (name: string, width: number, height: number) => ({
       getBoundingClientRect: () => ({ width, height }),
       querySelector: () => null,
+      closest: () => null,
       setAttribute: (_: string, value: string) => void (tagged[name] = value),
     })
   const headed = (tagged: Record<string, string>, heading: string) => ({
     getBoundingClientRect: () => ({ width: 300, height: 200 }),
     querySelector: () => ({ textContent: heading }),
+    closest: () => null,
     setAttribute: (_: string, value: string) => void (tagged[heading] = value),
   })
   const withDocument = (querySelectorAll: (selector: string) => unknown[]): void => {
@@ -2024,6 +2086,7 @@ describe('auto anchors', () => {
     const card = (heading: string) => ({
       getBoundingClientRect: () => ({ width: 300, height: 200 }),
       querySelector: () => ({ textContent: heading }),
+      closest: () => null,
       setAttribute: (_: string, value: string) => void names.push(value),
     })
     withDocument(() => [card('Überfällig'), card('Überfällig')])
@@ -2035,6 +2098,7 @@ describe('auto anchors', () => {
     const card = (heading: string) => ({
       getBoundingClientRect: () => ({ width: 300, height: 200 }),
       querySelector: () => ({ textContent: heading }),
+      closest: () => null,
       setAttribute: (_: string, value: string) => void names.push(value),
     })
     withDocument(() => [card('02'), card('Tasks due')])

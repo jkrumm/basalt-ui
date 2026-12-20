@@ -64,6 +64,11 @@ export function measureAnchor(root: Element): Reading {
     return parts.join(' > ') || root.tagName.toLowerCase()
   }
 
+  // A subtree the page takes out of the measured checks (an embedded editor's own radii and text sizes): nothing in it is
+  // read, and its boxes count as painted, so it is no empty region either.
+  const EXCLUDED = '[data-shot-exclude]'
+  const excluded = (el: Element): boolean => el.closest(EXCLUDED) !== null
+
   const cs = getComputedStyle(root)
   const rect = root.getBoundingClientRect()
 
@@ -78,7 +83,7 @@ export function measureAnchor(root: Element): Reading {
       gap = { row, column }
       break
     }
-    queue.push(...Array.from(item.children))
+    queue.push(...Array.from(item.children).filter((child) => !child.matches(EXCLUDED)))
   }
 
   const fontSizes = new Set<number>()
@@ -182,6 +187,10 @@ export function measureAnchor(root: Element): Reading {
     const s = getComputedStyle(el)
     const r = el.getBoundingClientRect()
     if (!shown(s) || r.width === 0) continue
+    if (excluded(el)) {
+      painted.push([r.top, r.bottom])
+      continue
+    }
     if (el.matches(PICTURE) && !insideChart(el) && !closed(el)) {
       // Cut to what shows, as a text box is: a picture in a scroller is no overhang of its tile.
       const chain = clipChain(el)
@@ -352,6 +361,7 @@ export function measureAnchor(root: Element): Reading {
   const hiddenColumns: string[] = []
   const cardLeftColumns: string[] = []
   for (const table of Array.from(root.querySelectorAll('[data-slot="table-root"]'))) {
+    if (excluded(table)) continue
     const below = table.getAttribute('data-below')
     const phone = table.getAttribute('data-phone')
     const cards =
@@ -370,7 +380,7 @@ export function measureAnchor(root: Element): Reading {
   // loaded data, so the reading names the frame and the finding says both causes.
   const emptyAtRest: string[] = []
   for (const el of [root, ...Array.from(root.querySelectorAll('[data-phase]'))]) {
-    if (el.getAttribute('data-phase') !== 'empty') continue
+    if (el.getAttribute('data-phase') !== 'empty' || excluded(el)) continue
     const named =
       `${el.getAttribute('data-slot') ?? el.tagName.toLowerCase()} ${el.getAttribute('aria-label') ?? ''}`.trim()
     if (!emptyAtRest.includes(named)) emptyAtRest.push(named)

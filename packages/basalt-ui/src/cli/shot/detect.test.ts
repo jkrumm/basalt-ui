@@ -544,6 +544,20 @@ describe('detect command', () => {
     expect(existsSync(join(cwd, '.basalt'))).toBe(false)
   })
 
+  test('lists an excluded subtree once a route, in the output and detect.json', async () => {
+    const page = { route: '/draw', scheme: 'light', viewport: DESKTOP, overflowX: 0 } as const
+    const pages = [
+      { ...page, excluded: ['editor'] },
+      { ...page, scheme: 'dark' as const, excluded: ['editor'] },
+    ]
+    const { cwd, out } = setup(metrics({ pages }))
+    const { code, text } = await run(['--out', out], cwd)
+    expect(code).toBe(0)
+    expect(text).toContain('[detect] excluded from the measured checks: /draw editor')
+    const written = JSON.parse(readFileSync(join(out, 'detect.json'), 'utf8')) as object
+    expect(written).toMatchObject({ excluded: [{ route: '/draw', name: 'editor' }] })
+  })
+
   test('P2 and P3 findings are listed but exit 0; a P1 exits 2', async () => {
     const polish = setup(metrics({ anchors: [anchor({ radius: 8.5 })] }))
     const p3 = await run(['--out', polish.out], polish.cwd)

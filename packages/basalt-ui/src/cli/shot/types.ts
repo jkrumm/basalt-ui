@@ -170,6 +170,8 @@ export type PageMetrics = {
   overflowX: number
   /** Figures (`data-basalt-figure`) whose text an ellipsis cuts at rest. Absent: none, or metrics written before it. */
   cutFigures?: CutFigure[]
+  /** The names of the subtrees `data-shot-exclude` took out of the measured checks. Absent: none. */
+  excluded?: string[]
   /** Read on a route that sells only. */
   words?: PageWords
 }

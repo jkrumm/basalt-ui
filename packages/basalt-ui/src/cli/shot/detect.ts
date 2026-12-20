@@ -30,6 +30,8 @@
  * rubric: no text or figure size cap, no empty region, and no nested radius step where
  * the parent's padding on every side is at least its radius; every other rule stays.
  *
+ * A subtree under `data-shot-exclude="<name>"` is measured by no rule; the run lists it.
+ *
  * Score = 100 − (25·P0 + 10·P1 + 3·P2 + 1·P3), null when no anchor resolved. A score can go below 0, so two rounds compare.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
@@ -465,6 +467,14 @@ export function detectFindings(m: ShotMetrics, lint?: LintReport): Finding[] {
   return sortFindings([...grouped.values()])
 }
 
+/** The subtrees `data-shot-exclude` left unmeasured, one entry a route and name. */
+export function excludedOf(m: ShotMetrics): { route: string; name: string }[] {
+  const entries = (m.pages ?? []).flatMap(({ route, excluded = [] }) =>
+    excluded.map((name) => ({ route, name })),
+  )
+  return [...new Map(entries.map((e) => [`${e.route} ${e.name}`, e])).values()]
+}
+
 /** Content, then layout, then style; within a layer the most severe first. */
 function sortFindings(findings: Finding[]): Finding[] {
   return findings.toSorted(
@@ -677,6 +687,7 @@ export async function detect(
         ])
       : facts
     const counts = countsOf(findings)
+    const excluded = metrics ? excludedOf(metrics) : []
     const score = metrics && metrics.anchors.length > 0 ? scoreOf(findings) : null
     const scoreText =
       score !== null
@@ -692,7 +703,15 @@ export async function detect(
         writeFileSync(
           join(outDir, 'detect.json'),
           JSON.stringify(
-            { version: 1, at, out: relative(cwd, outDir), counts, score, findings },
+            {
+              version: 1,
+              at,
+              out: relative(cwd, outDir),
+              counts,
+              score,
+              findings,
+              ...(excluded.length > 0 && { excluded }),
+            },
             null,
             2,
           ) + '\n',
@@ -714,6 +733,8 @@ export async function detect(
       `[detect] ${findings.length === 0 ? 'no findings' : `${findings.length} findings (${summary})`} · ${scoreText} · ${rel}`,
     )
     for (const line of table(findings)) log(line)
+    for (const { route, name } of excluded)
+      log(`[detect] excluded from the measured checks: ${route} ${name}`)
     return counts.P0 + counts.P1 > 0 ? 2 : 0
   } catch (error) {
     if (!(error instanceof DetectError)) throw error

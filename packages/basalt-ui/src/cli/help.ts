@@ -219,7 +219,9 @@ export const USAGE =
   '  detect takes --out <dir>, never a positional.\n' +
   '  A component can declare a rest anchor absent in a URL state with data-shot-absent="empty error": that\n' +
   '  cell is recorded `absent`, not `error`. So is an anchor with no data-phase of its own that is gone because\n' +
-  "  a wrapper holding the data-phase (QueryState) drew the state; shot then adds that state's full-page shot.\n\n" +
+  "  a wrapper holding the data-phase (QueryState) drew the state; shot then adds that state's full-page shot.\n" +
+  '  data-shot-exclude="<name>" takes a subtree the app cannot restyle (an embedded editor) out of the measured\n' +
+  '  checks: no anchor and no finding from anything in it; metrics.json and detect list it by name.\n\n' +
   'lint [--file <path>… | --changed | --stats [--rename <old>=<new>…] | --baseline] [--agent]\n' +
   '  oxlint, stylelint and the --basalt-* name check over the declared roots, then the eject ceiling of\n' +
   '  .basalt/budget.json. A finding is "<file>:<line> <rule>: <message and fix>"; exit 1 on a finding or\n' +
