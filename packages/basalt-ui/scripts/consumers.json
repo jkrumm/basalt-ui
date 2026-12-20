@@ -103,6 +103,7 @@
   "FormFooter": "shutterflow:apps/desktop/src/features/settings/CamerasSection.tsx",
   "FormRow": "shutterflow:apps/desktop/src/features/settings/CamerasSection.tsx",
   "groupTokens": "argo:apps/dashboard/src/lib/series.ts",
+  "Gauge": "a consumer app's single score on a fixed scale with named bands",
   "Heatmap": "argo:apps/dashboard/src/features/walking-pad/charts/time-of-day-chart.tsx",
   "IntervalTrack": "basalt-ui:apps/playground/src/demo/charts/interval-track.tsx",
   "Treemap": "a consumer app's category tiles sized by a count",

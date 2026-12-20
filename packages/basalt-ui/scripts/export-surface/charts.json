@@ -3,6 +3,7 @@
   "Bars",
   "CartesianChart",
   "ChartCard",
+  "Gauge",
   "Heatmap",
   "IntervalTrack",
   "Lines",

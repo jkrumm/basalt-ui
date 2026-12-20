@@ -1,0 +1,5 @@
+kind: Added
+body: Gauge in basalt-ui/charts draws one value on a 270 degree ring with named threshold bands, prints the name of the band under the figure and reads as a meter to a screen reader.
+time: 2026-12-20T17:47:56.531393+01:00
+custom:
+  Issues: '8817'
