@@ -1,5 +1,5 @@
 {
-  "by": 69,
+  "by": 70,
   "consumer": "argo's draw page shot rounds (Issue 8836): `shot --dist` serves a dotted SPA route and data-shot-exclude leaves an embedded editor out of the measured checks",
   "repo": "argo",
   "row": "argo:draw-dash-page"
