@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "typecheck": "astro check",
     "measure": "bun scripts/measure.ts",
+    "reading": "bun scripts/reading.ts",
     "proof": "bun scripts/proof.ts",
     "lint": "basalt-ui lint",
     "check": "bun run lint && bun run build"
