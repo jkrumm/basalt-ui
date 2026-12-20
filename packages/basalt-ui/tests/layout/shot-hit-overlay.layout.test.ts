@@ -116,7 +116,11 @@ const BACKDROP =
   '<!doctype html><meta charset="utf-8"><style>\n  #root { position: relative; width: 300px; height: 120px; font: 14px/20px sans-serif; }\n  .pic { display: block; width: 200px; height: 40px; }\n  .title { margin: -40px 0 0; }\n</style>\n<div id="root">\n  <div data-shot-picture class="pic"></div>\n  <h2 class="title">Heading on a backdrop</h2>\n</div>'
 
 const CLIPPED_TILE =
-  '<!doctype html><meta charset="utf-8"><style>\n  #root { position: relative; width: 300px; height: 120px; font: 14px/20px sans-serif; }\n  .clip { width: 120px; height: 40px; overflow: hidden; white-space: nowrap; }\n  .tile { position: relative; width: 120px; height: 40px; border: 1px solid; }\n  .badge { position: absolute; top: -6px; right: -6px; }\n</style>\n<div id="root">\n  <div class="clip"><span class="label">a long label in a clipped tile past its edge</span></div>\n  <div class="tile"><span class="badge">3</span></div>\n</div>'
+  '<!doctype html><meta charset="utf-8"><style>\n  #root { position: relative; width: 300px; height: 120px; font: 14px/20px sans-serif; }\n  .clip { width: 120px; height: 40px; overflow: hidden; white-space: nowrap; }\n  .tile { position: relative; width: 120px; height: 40px; border: 1px solid; }\n  .badge { position: absolute; top: -6px; right: -6px; }\n</style>\n<div id="root">\n  <div class="clip"><span class="label">a long label in a clipped tile that runs well past its edge and the whole root width, and on</span></div>\n  <div class="tile"><span class="badge">3</span></div>\n</div>'
+
+// A picture wider than its scroller: the scroller cuts it, so it does not run out of the bordered tile around it.
+const SCROLLED =
+  '<!doctype html><meta charset="utf-8"><style>\n  #root { width: 300px; font: 14px/20px sans-serif; }\n  .tile { width: 200px; height: 60px; border: 1px solid; }\n  .strip { width: 200px; height: 60px; overflow-x: auto; }\n  .pic { width: 400px; height: 40px; }\n</style>\n<div id="root">\n  <div class="tile"><div class="strip"><div data-shot-picture class="pic"></div></div></div>\n</div>'
 
 const RUNS_OUT =
   '<!doctype html><meta charset="utf-8"><style>\n  #root { width: 300px; font: 24px/30px sans-serif; }\n  .tile { width: 300px; height: 10px; border: 1px solid; }\n  .title { margin: 0; white-space: nowrap; }\n</style>\n<div id="root">\n  <div class="tile"><h2 class="title">Short heading runs out</h2></div>\n</div>'
@@ -134,6 +138,10 @@ layout('the picture and tile measurers', () => {
     })
     test(`${viewport.name}: a clipped label and an absolute badge on a tile leave nothing`, async () => {
       const m = await measureRoot(CLIPPED_TILE, viewport)
+      expect(m.leavingTile ?? []).toHaveLength(0)
+    })
+    test(`${viewport.name}: a picture cut by its scroller leaves nothing`, async () => {
+      const m = await measureRoot(SCROLLED, viewport)
       expect(m.leavingTile ?? []).toHaveLength(0)
     })
     test(`${viewport.name}: a heading running out of an overflow-visible tile is listed`, async () => {
