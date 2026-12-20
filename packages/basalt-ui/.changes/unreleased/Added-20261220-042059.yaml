@@ -1,0 +1,5 @@
+kind: Added
+body: 'Board takes onCreate and createPlaceholder: a plus opens a one-line title field in its cell, and Enter adds the card and keeps the field open.'
+time: 2026-12-20T04:20:59.018602+01:00
+custom:
+    Issues: "8609"

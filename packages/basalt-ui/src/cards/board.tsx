@@ -1,14 +1,17 @@
 import { Fragment, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import type { ComponentType, CSSProperties, ReactElement, ReactNode, RefObject } from 'react'
+import { flushSync } from 'react-dom'
 import { BOARD_LANE_WIDTH, boardLanes } from '../core/board-lane'
 import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
+import { commitsDraft, confirmsComposition } from '../core/commit-key'
 import { useFormat } from '../core/format'
 import { landing } from '../core/drag-landing'
 import { kanban } from '../core/messages/kanban'
 import { useMessages } from '../core/messages/use-messages'
 import type { DragData, DragEdge, DragLike, Tone, VirtualLike } from '../core/ports'
 import { Button } from '../ui/button'
+import { Input } from '../ui/input'
 import { ScrollArea } from '../ui/scroll-area'
 import { Segmented } from '../ui/segmented'
 import { statusVariants } from '../ui/status'
@@ -35,10 +38,21 @@ type BoardBase<C extends string, T extends { id: string; title: string }> = {
    * swimlane cell). A column head's plus is always drawn; a swimlane or matrix cell's shows on hover
    * and on focus inside the cell, and always under a coarse pointer, and stays a tab stop while hidden.
    * A `disabled` column draws none, and what an add prefills is the app's.
+   * With `onCreate` a plus opens the inline field and does not call it.
    */
   onAdd?: ((at: { column: C; row?: string }) => void) | undefined
-  /** The accessible name of a plus button, default "Add to <column>" (`<row> · <column>` in a swimlane cell). */
+  /** The accessible name of a plus button and of its inline field, default "Add to <column>" (`<row> · <column>` in a swimlane cell). */
   addLabel?: ((at: { column: C; row?: string }) => string) | undefined
+  /**
+   * Adds a card by its title: with it the plus buttons (where `onAdd` draws them) open a one-line
+   * field at the end of that cell. Enter calls this with the trimmed title, clears the field and
+   * keeps it open; an empty Enter does nothing. Escape clears a typed title and closes an empty
+   * field, and so does leaving an empty one. The card appears once `items` carries it, and what
+   * the title parses to is the app's. A rejected promise puts the title back with its message.
+   */
+  onCreate?: ((at: { column: C; row?: string; title: string }) => void | Promise<void>) | undefined
+  /** The inline field's placeholder, default its accessible name. */
+  createPlaceholder?: string | undefined
   /** Every column's cards in order; a column's count is its length. */
   items: Readonly<Record<C, readonly T[]>>
   /**
@@ -163,6 +177,9 @@ const GAP = 10
  */
 const BODY = '[scrollbar-gutter:stable_both-edges]'
 
+/** A save that failed: the title to put back and what to say. */
+type Failed = { title: string; message: string }
+
 /** What a column passes `VirtualList` beyond the port; a stub ignores it. */
 type ListHost = ComponentType<Parameters<VirtualLike>[0] & { className?: string }>
 
@@ -225,7 +242,9 @@ export function applyMove<C extends string, T extends { id: string }>(
  * then carries the non-drag move (WCAG 2.5.7), and each card needs a non-empty one.
  * `onAdd` draws a plus button on every enabled column head (a swimlane cell, a matrix cell) that calls it
  * with the `column` (and `row`); a cell's plus shows on hover and focus inside the cell, always under a coarse pointer;
- * `addLabel` names it, a disabled column has none.
+ * `addLabel` names it, a disabled column has none. With `onCreate` that plus opens a one-line title
+ * field at the end of the cell instead: Enter adds and keeps the field open, Escape or leaving it empty
+ * closes it (`createPlaceholder` sets its placeholder).
  *
  * @useWhen work items sit in states read as columns: a pipeline or an issue flow, moved by the user or (move="static") by the system
  * @neverWhen the items are rows to compare (use DataTable) or the states are few and read as one list (a grouped list)
@@ -249,6 +268,8 @@ export function Board<C extends string, T extends { id: string; title: string }>
     rowOf,
     onAdd,
     addLabel,
+    onCreate,
+    createPlaceholder,
     onRowMove,
   } = props
   const drag = props.move === 'static' ? undefined : props.drag
@@ -267,6 +288,8 @@ export function Board<C extends string, T extends { id: string; title: string }>
   const focusedFor = useRef<Moved<C> | null>(null)
   const [said, setSaid] = useState('')
   const [own, setOwn] = useState<C | undefined>(undefined)
+  // The open inline fields by cell, each with its failed save if it has one.
+  const [fields, setFields] = useState<Readonly<Record<string, Failed | null>>>({})
   const shown = active ?? own ?? columns[0]?.id
   const pick = (column: string): void => {
     setOwn(column as C)
@@ -523,21 +546,84 @@ export function Board<C extends string, T extends { id: string; title: string }>
     return sorted && items[col.id].some((item) => item.id === dragId) ? undefined : drag
   }
 
-  // The plus of a column head or a swimlane cell: none without `onAdd` and none in a disabled column.
-  const addAt = (col: (typeof columns)[number], row?: { id: string; label: string }): ReactNode => {
-    if (onAdd === undefined || col.disabled === true) return null
+  // What a plus and its field share: the place they add to, their name and the cell's key.
+  const addTarget = (col: (typeof columns)[number], row?: { id: string; label: string }) => {
     const at = row === undefined ? { column: col.id } : { column: col.id, row: row.id }
     const place = row === undefined ? col.label : `${row.label} · ${col.label}`
+    return {
+      at,
+      name: addLabel?.(at) ?? t('kanban.addTo', place),
+      cell: JSON.stringify([col.id, row?.id ?? null]),
+    }
+  }
+
+  // Compared as text: a cell's key is not selector-safe in every engine.
+  const find = (attribute: string, cell: string): HTMLElement | undefined =>
+    [...(root.current?.querySelectorAll<HTMLElement>(`[${attribute}]`) ?? [])].find(
+      (element) => element.getAttribute(attribute) === cell,
+    )
+
+  // Committed before the focus call, so it runs inside the click and a touch keyboard opens.
+  const openField = (cell: string): void => {
+    flushSync(() => setFields((now) => (cell in now ? now : { ...now, [cell]: null })))
+    find('data-board-create', cell)?.focus()
+  }
+
+  const closeField = (cell: string, refocus: boolean): void => {
+    flushSync(() =>
+      setFields((now) => Object.fromEntries(Object.entries(now).filter(([key]) => key !== cell))),
+    )
+    if (refocus) find('data-board-add', cell)?.focus()
+  }
+
+  // A failure reopens a field closed meanwhile, so a typed title is never lost unsaid.
+  const create = (cell: string, at: { column: C; row?: string }, title: string): void => {
+    setFields((now) => ({ ...now, [cell]: null }))
+    void Promise.resolve(onCreate?.({ ...at, title })).then(undefined, (cause: unknown) => {
+      const message = cause instanceof Error ? cause.message : String(cause)
+      setFields((now) => ({ ...now, [cell]: { title, message } }))
+    })
+  }
+
+  // The plus of a column head or a swimlane cell: none without `onAdd` or `onCreate` and none in a
+  // disabled column.
+  const addAt = (col: (typeof columns)[number], row?: { id: string; label: string }): ReactNode => {
+    if ((onAdd === undefined && onCreate === undefined) || col.disabled === true) return null
+    const { at, name, cell } = addTarget(col, row)
+    // In a swimlane cell the open field takes the plus's place.
+    if (row !== undefined && onCreate !== undefined && cell in fields) return null
     const button = (
       <AddButton
-        label={addLabel?.(at) ?? t('kanban.addTo', place)}
-        onAdd={() => onAdd(at)}
+        label={name}
+        cell={cell}
+        onAdd={() => (onCreate === undefined ? onAdd?.(at) : openField(cell))}
+        // An open field keeps focus through the press: its blur would move this button before the click.
+        holdFocus={onCreate !== undefined}
         // A cell shows it on hover and focus; a column head always has it.
         onDemand={row !== undefined || matrix}
       />
     )
     // A swimlane cell has no head: its plus ends the cell.
     return row === undefined ? button : <div className="flex justify-end">{button}</div>
+  }
+
+  const fieldAt = (
+    col: (typeof columns)[number],
+    row?: { id: string; label: string },
+  ): ReactNode => {
+    const { at, name, cell } = addTarget(col, row)
+    const failed = fields[cell]
+    if (onCreate === undefined || col.disabled === true || failed === undefined) return null
+    return (
+      <CreateField
+        cell={cell}
+        label={name}
+        placeholder={createPlaceholder ?? name}
+        failed={failed}
+        onCreate={(title) => create(cell, at, title)}
+        onClose={(refocus) => closeField(cell, refocus)}
+      />
+    )
   }
 
   // A column of the board, or a cell of the matrix: its header, then its cards or the empty box.
@@ -564,6 +650,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
       ) : (
         renderCards(col, undefined, lanes)
       )}
+      {fieldAt(col)}
     </BoardColumn>
   )
 
@@ -664,6 +751,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
                             drag={targetOf(col, row.id)}
                           >
                             {renderCards(col, row.id, refs)}
+                            {fieldAt(col, row)}
                             {addAt(col, row)}
                           </BoardColumn>
                         ))}
@@ -795,14 +883,84 @@ function ColumnHead<C extends string>({
   )
 }
 
+/** The one-line title field a plus opens at the end of its cell, as wide as a card. */
+function CreateField({
+  cell,
+  label,
+  placeholder,
+  failed,
+  onCreate,
+  onClose,
+}: {
+  cell: string
+  label: string
+  placeholder: string
+  failed: Failed | null
+  onCreate(title: string): void
+  /** `refocus` hands focus back to the plus (Escape); a blur leaves it where it went. */
+  onClose(refocus: boolean): void
+}): ReactElement {
+  const errorId = useId()
+  const [title, setTitle] = useState(failed?.title ?? '')
+  const [seen, setSeen] = useState(failed)
+  // A failed title comes back into an empty field only: the next one may be half typed.
+  if (failed !== seen) {
+    setSeen(failed)
+    if (failed !== null && title === '') setTitle(failed.title)
+  }
+  return (
+    <div className={cn('overflow-hidden', BODY)}>
+      <Input
+        data-board-create={cell}
+        aria-label={label}
+        placeholder={placeholder}
+        autoComplete="off"
+        value={title}
+        onValueChange={setTitle}
+        {...(failed !== null && { 'aria-invalid': true, 'aria-describedby': errorId })}
+        // Inset, so the cell's clip keeps the whole ring.
+        className="focus-visible:-outline-offset-2"
+        onKeyDown={(event) => {
+          if (confirmsComposition(event)) return
+          if (commitsDraft(event)) {
+            event.preventDefault()
+            const next = title.trim()
+            if (next === '') return
+            setTitle('')
+            onCreate(next)
+          } else if (event.key === 'Escape') {
+            // Kept from a surrounding sheet or dialog.
+            event.preventDefault()
+            event.stopPropagation()
+            if (title === '') onClose(true)
+            else setTitle('')
+          }
+        }}
+        onBlur={() => {
+          if (title.trim() === '') onClose(false)
+        }}
+      />
+      {failed !== null && (
+        <p id={errorId} role="alert" className="m-0 mt-1 text-xs text-bad">
+          {failed.message}
+        </p>
+      )}
+    </div>
+  )
+}
+
 /** The plus of a column head or a swimlane cell: an icon button named for its place. */
 function AddButton({
   label,
+  cell,
   onAdd,
+  holdFocus,
   onDemand,
 }: {
   label: string
+  cell: string
   onAdd(): void
+  holdFocus: boolean
   /** Hidden until the cell is hovered or holds focus (opacity, so Tab still reaches it); always shown under a coarse pointer. */
   onDemand?: boolean
 }): ReactElement {
@@ -812,9 +970,10 @@ function AddButton({
         variant="ghost"
         size="sm"
         shape="icon"
-        data-board-add=""
+        data-board-add={cell}
         aria-label={label}
         onClick={onAdd}
+        {...(holdFocus && { onMouseDown: (event) => event.preventDefault() })}
         className={cn(
           onDemand === true &&
             'opacity-0 group-focus-within/cell:opacity-100 group-hover/cell:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100',

@@ -31,7 +31,9 @@ menu lists no Move up or Move down (it still lists a row move given `onRowMove`)
 then carries the non-drag move (WCAG 2.5.7), and each card needs a non-empty one.
 `onAdd` draws a plus button on every enabled column head (a swimlane cell, a matrix cell) that calls it
 with the `column` (and `row`); a cell's plus shows on hover and focus inside the cell, always under a coarse pointer;
-`addLabel` names it, a disabled column has none.
+`addLabel` names it, a disabled column has none. With `onCreate` that plus opens a one-line title
+field at the end of the cell instead: Enter adds and keeps the field open, Escape or leaving it empty
+closes it (`createPlaceholder` sets its placeholder).
 
 ## Signature
 
@@ -41,7 +43,9 @@ Board<C extends string, T extends { id: string; title: string; }>(props: BoardPr
   label: string  // The board's accessible name
   columns: readonly { id: C; label: string; tone?: Tone | undefined; total?: string | undefined; disabled?: boolean | undefined; }[] | readonly { id: C; label: string; tone?: Tone | undefined; total?: string | undefined; disabled?: boolean | undefined; }[] & { readonly length: 4; }  // In order
   onAdd?: ((at: { column: C; row?: string; }) => void)  // Adds a card where the reader points: with it every enabled column head, every cell of a swimlane row and every matrix cell draws a plus button that calls it with the place (`row` is set in a swimlane cell)
-  addLabel?: ((at: { column: C; row?: string; }) => string)  // The accessible name of a plus button, default "Add to <column>" (`<row> · <column>` in a swimlane cell)
+  addLabel?: ((at: { column: C; row?: string; }) => string)  // The accessible name of a plus button and of its inline field, default "Add to <column>" (`<row> · <column>` in a swimlane cell)
+  onCreate?: ((at: { column: C; row?: string; title: string; }) => void | Promise<void>)  // Adds a card by its title: with it the plus buttons (where `onAdd` draws them) open a one-line field at the end of that cell
+  createPlaceholder?: string  // The inline field's placeholder, default its accessible name
   items: Readonly<Record<C, readonly T[]>>  // Every column's cards in order; a column's count is its length
   active?: C  // The one column shown below the regular container tier, where a switch above the board picks it
   onActiveChange?: ((column: C) => void)
