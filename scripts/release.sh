@@ -262,7 +262,7 @@ bun install --frozen-lockfile >&2 || die "bun install --frozen-lockfile failed (
 
 notes_ready "$BRANCH" "$PACKAGE_PATH" || die "the release notes are not ready (reason above)."
 
-# What everything below judges: the publish is this tree plus, at most, retaken pictures.
+# The tree this run judges and may publish. A landing moves it to the pictures' commit (land_pictures).
 judged=$(git rev-parse HEAD)
 
 # Read early, so a proof that no retake repairs fails before anything is built.
@@ -413,6 +413,7 @@ land_pictures() {
   left=$(stale_pictures) || die "the retaken proof does not match the package (above)."
   [ -z "$left" ] || die "still stale after the retake:"$'\n'"$left"
   git commit --quiet -m "chore: retake the stale proof pictures"
+  judged=$(git rev-parse HEAD)
   git push --quiet -u origin "$branch"
   pushed=$branch
   gh pr create --base "$BRANCH" --head "$branch" --title "chore: retake the stale proof pictures" \
@@ -527,9 +528,9 @@ await_full_ci
 git fetch origin --quiet
 # The last word before the irreversible step: master moved only if the caller holds no merge lock. A merge that landed
 # was read by none of the above, green full run or not.
-ci_green "$BRANCH" || die "no green full CI run on the head being released (above)."
-git diff --quiet "$judged" "origin/$BRANCH" -- . "${PICTURES[@]/#/:(exclude)}" ||
+git diff --quiet "$judged" "origin/$BRANCH" ||
   die "$BRANCH moved during the release — run it under the merge lock (docs/release.md)."
+ci_green "$BRANCH" || die "no green full CI run on the head being released (above)."
 
 # Captured BEFORE the release so the publish run this waits on is provably the one it triggered.
 publish_before=$(latest_run "$PUBLISH_WORKFLOW")

@@ -481,7 +481,8 @@ case "$1 $2" in
     # a merge by someone who holds no lock, on top of the pictures
     if [ -e "$ROOT/foreign-merge" ]; then
       git clone --quiet "$ROOT/origin.git" "$ROOT/other" && cd "$ROOT/other" && echo x > foreign.txt &&
-        git add foreign.txt && git commit -qm "feat: unread" && git push --quiet origin master
+        mkdir -p apps/marketing/src/assets/proof && echo x > apps/marketing/src/assets/proof/foreign.avif &&
+        git add -A && git commit -qm "feat: unread" && git push --quiet origin master
     fi ;;
 esac`,
   )
