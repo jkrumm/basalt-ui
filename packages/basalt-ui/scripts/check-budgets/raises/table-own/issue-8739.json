@@ -1,0 +1,5 @@
+{
+  "by": 10550,
+  "consumer": "argo (Issue 8739): a card menu submenu takes search and onCreate; Base UI's filterable menu joins the card menu's lazy chunk (a Board reaches it), measured table own code at 295988 B against 286000",
+  "repo": "basalt-ui"
+}

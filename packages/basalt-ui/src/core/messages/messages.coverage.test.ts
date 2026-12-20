@@ -50,6 +50,8 @@ const AREAS = [
  * `menu.pin` and `menu.unpin` the Pin and Unpin of a standard menu and of a `DocumentTabs` tab,
  * `page.restore` the Restore of a presented window and of a `RevisionList`,
  * `ai.toolAwaitingApproval` and `ai.toolDenied` the words of a trace's tool row and of an `ApprovalCard`.
+ * `combobox.create` and `select.empty` the create row and the empty line of a `Combobox` and of a
+ * searchable submenu.
  */
 const SHARED = [
   'common.',
@@ -66,6 +68,8 @@ const SHARED = [
   'page.restore',
   'ai.toolAwaitingApproval',
   'ai.toolDenied',
+  'combobox.create',
+  'select.empty',
 ]
 
 /**

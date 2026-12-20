@@ -1,0 +1,5 @@
+kind: Added
+body: A card menu submenu takes search, a field that filters its items as the reader types, and onCreate, a row that creates the typed text.
+time: 2026-12-20T13:08:31.895302+01:00
+custom:
+  Issues: '8739'

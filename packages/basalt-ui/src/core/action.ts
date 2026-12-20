@@ -58,6 +58,16 @@ export type SubmenuAction<R = void> = {
   label: LazyLabel
   icon?: IconComponent | undefined
   items: readonly CheckedAction<R>[]
+  /**
+   * A search field above the items, which filters them by label as the reader types. It keeps the
+   * focus while the arrows move over the matches, and Enter runs the highlighted one.
+   */
+  search?: boolean | undefined
+  /**
+   * Makes the list open ended: a last row, `Create "<text>"`, shows while no item's label is the
+   * typed text, and choosing it calls this with that text, trimmed. It brings the search field.
+   */
+  onCreate?: ((text: string, record: R) => void | Promise<void>) | undefined
 }
 
 /** One entry of an object's menu: an action, or a submenu of ticked choices. */

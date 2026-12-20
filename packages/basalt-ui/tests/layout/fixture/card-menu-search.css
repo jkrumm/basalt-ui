@@ -1,0 +1,6 @@
+/* The `card-menu-search` fixture's Tailwind v4 entry, compiled with preflight like `two-pane.css`. */
+@import '../../../src/css/tailwind.css' source(none);
+@source './card-menu-search-fixture.tsx';
+@source '../../../src/cards/kanban-card.tsx';
+@source '../../../src/core';
+@source '../../../src/ui';
