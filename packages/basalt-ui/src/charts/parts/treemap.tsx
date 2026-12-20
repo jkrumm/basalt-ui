@@ -590,6 +590,7 @@ export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>)
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (event.key !== 'Escape' || focused === null) return
     event.preventDefault()
+    event.stopPropagation()
     event.target.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
   }
 

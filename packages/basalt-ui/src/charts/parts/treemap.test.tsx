@@ -192,6 +192,36 @@ describe('Treemap', () => {
     expect(seen.id).toBeNull()
   })
 
+  test('Escape on a focused tile stops at the chart; with nothing focused it reaches the parent', async () => {
+    const reached: string[] = []
+    function Probe() {
+      const focus = useChartFocus(ITEMS, { announce: (d) => `${d.id}, ${d.count}` })
+      return (
+        <div
+          role="presentation"
+          onKeyDown={(e) => {
+            reached.push(e.key)
+          }}
+        >
+          {chart({ focus })}
+        </div>
+      )
+    }
+    const el = await mount(<Probe />)
+    await press(svg(el), 'Escape')
+    expect(reached).toEqual(['Escape'])
+    await act(async () => {
+      svg(el).focus()
+      svg(el).dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    })
+    await settle()
+    await press(svg(el), 'ArrowRight')
+    expect(el.querySelectorAll('[data-ts-key$=":ring"]')).toHaveLength(1)
+    reached.length = 0
+    await press(svg(el), 'Escape')
+    expect(reached).toEqual([])
+  })
+
   test('label becomes the accessible name', async () => {
     const el = await mount(chart())
     expect(svg(el).getAttribute('aria-label')).toBe('Items by count')
