@@ -87,6 +87,25 @@ describe('KanbanCard context menu', () => {
     render(<KanbanCard {...card({ move: 'static', href: 'https://example.com/issues/c1' })} />)
     expect(fireEvent.contextMenu(root())).toBe(false)
     await waitFor(() => expect(names()).toContain('Copy link'))
-    expect(names()).toEqual(['Open', 'Open', 'Open in new tab', 'Copy link'])
+    expect(names()).toEqual(['Open', 'Open in new tab', 'Copy link'])
+  })
+
+  test('an app entry with the id of a standard item replaces it, so each shows once', async () => {
+    render(
+      <KanbanCard
+        {...card({
+          move: 'static',
+          href: 'https://example.com/issues/c1',
+          menu: [
+            { id: 'open', label: 'Open', run: () => undefined },
+            { id: 'copy-link', label: 'Copy link', run: () => undefined },
+            { id: 'archive', label: 'Archive', run: () => undefined },
+          ],
+        })}
+      />,
+    )
+    expect(fireEvent.contextMenu(root())).toBe(false)
+    await waitFor(() => expect(names()).toContain('Archive'))
+    expect(names()).toEqual(['Open', 'Copy link', 'Archive', 'Open in new tab'])
   })
 })

@@ -226,6 +226,14 @@ describe('KanbanCard chip choices', () => {
     ],
   }
 
+  test('a chip with choices keeps its 20 px face and takes a 24 px hit area', () => {
+    render(<KanbanCard {...card({ chips: [{ label: 'api', choices }] })} />)
+    const chip = document.querySelector<HTMLButtonElement>('[data-slot="kanban-chip"]')!
+    expect(chip.className).toContain('h-5')
+    expect(chip.className).toContain('after:h-6')
+    expect(chip.className).toContain('pointer-coarse:after:h-11')
+  })
+
   test('a chip opens its choices', async () => {
     render(<KanbanCard {...card({ chips: [{ label: 'Today' }, { label: 'api', choices }] })} />)
     // only the chip with choices is a button
