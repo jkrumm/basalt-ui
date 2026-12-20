@@ -3,7 +3,11 @@ import { useLingui } from '@lingui/react/macro'
 import { useFormat } from 'basalt-ui'
 import type { ListItems } from 'basalt-ui/ui/combobox'
 import { Bot, Factory, Package, Sparkles, Zap } from 'lucide-react'
-import type { MentionTarget, Turn } from '../../../../packages/basalt-ui/blocks/assistant/model'
+import type {
+  Decision,
+  MentionTarget,
+  Turn,
+} from '../../../../packages/basalt-ui/blocks/assistant/model'
 import { PARTS, SUPPLIERS } from './ref-inventory'
 
 /**
@@ -93,6 +97,7 @@ export function useSeedTurns(): readonly Turn[] {
           type: 'tool-place_order',
           toolCallId: 'c3',
           state: 'approval-requested',
+          approval: { id: 'a1' },
           input: {
             supplier: nordlager.id,
             lines: lowBearings.map((p) => ({ sku: p.sku, qty: p.reorderAt * 2 })),
@@ -102,6 +107,18 @@ export function useSeedTurns(): readonly Turn[] {
       ],
     },
   ]
+}
+
+/** The turns with one request answered, as `addToolApprovalResponse` leaves them; no server settles it. */
+export function answerApproval(turns: readonly Turn[], { id, approved }: Decision): Turn[] {
+  return turns.map((turn) => ({
+    ...turn,
+    parts: turn.parts.map((part) =>
+      'toolCallId' in part && part.approval?.id === id
+        ? { ...part, state: 'approval-responded', approval: { id, approved } }
+        : part,
+    ),
+  }))
 }
 
 const SUPPLIER_OPTIONS = SUPPLIERS.map((s) => ({

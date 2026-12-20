@@ -315,10 +315,6 @@ msgid "All of them come from **{supplier}**, whose quoted lead time is {days} da
 msgstr "Ils viennent tous de **{supplier}**, dont le délai de livraison annoncé est de {days} jours."
 
 #: src/demo/ref-words.ts
-msgid "Round to pack size"
-msgstr "Arrondir au multiple du conditionnement"
-
-#: src/demo/ref-words.ts
 msgid "Replenishment"
 msgstr "Réapprovisionnement"
 
@@ -398,10 +394,6 @@ msgstr "La référence ne dépasse pas 40 caractères."
 #: src/demo/ref-words.ts
 msgid "Lines"
 msgstr "Lignes"
-
-#: src/demo/ref-words.ts
-msgid "Deny"
-msgstr "Refuser"
 
 #: src/demo/ref-words.ts
 msgid "{count} already on order"
@@ -1043,6 +1035,10 @@ msgid "Email contact"
 msgstr "Contact e-mail"
 
 #: src/demo/ref-words.ts
+msgid "Round to pack size"
+msgstr "Arrondir au multiple du conditionnement"
+
+#: src/demo/ref-words.ts
 msgid "Preview"
 msgstr "Aperçu"
 
@@ -1399,10 +1395,6 @@ msgstr "Évaluation"
 #: src/demo/ref-words.ts
 msgid "Where and when does it arrive?"
 msgstr "Où et quand arrive-t-elle ?"
-
-#: src/demo/ref-words.ts
-msgid "Approve"
-msgstr "Approuver"
 
 #: src/demo/ref-words.ts
 msgid "vs 30 days ago"
