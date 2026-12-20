@@ -1318,7 +1318,7 @@
     },
     {
       "id": "fpp-room",
-      "source": "45825c20",
+      "source": "6c53e26e",
       "route": "/test/ui/index.html?state=round--revealed",
       "alt": "The Free Planning Poker room after the reveal: every vote, the result and the spread",
       "accent": "blue",
@@ -1399,7 +1399,7 @@
     },
     {
       "id": "console",
-      "source": "b94ca4535",
+      "source": "0fa615291",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -1561,7 +1561,7 @@
     },
     {
       "id": "draw",
-      "source": "497eec3",
+      "source": "88d575b",
       "route": "/",
       "alt": "The basalt-ui-draw workspace with a made-up flow diagram open",
       "accent": "blue",
@@ -1573,7 +1573,7 @@
           "file": "draw-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 26973
+          "bytes": 33149
         },
         {
           "viewport": "desktop",
@@ -1582,7 +1582,7 @@
           "file": "draw-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 28284
+          "bytes": 36780
         },
         {
           "viewport": "desktop",
@@ -1591,7 +1591,7 @@
           "file": "draw-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 27156
+          "bytes": 33002
         },
         {
           "viewport": "desktop",
@@ -1600,7 +1600,7 @@
           "file": "draw-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 28528
+          "bytes": 37116
         },
         {
           "viewport": "phone",
@@ -1609,7 +1609,7 @@
           "file": "draw-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 16787
+          "bytes": 14891
         },
         {
           "viewport": "phone",
@@ -1618,7 +1618,7 @@
           "file": "draw-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 15448
+          "bytes": 13254
         },
         {
           "viewport": "phone",
@@ -1627,7 +1627,7 @@
           "file": "draw-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 16136
+          "bytes": 14826
         },
         {
           "viewport": "phone",
@@ -1636,7 +1636,7 @@
           "file": "draw-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 14588
+          "bytes": 13238
         }
       ]
     }
