@@ -83,6 +83,7 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
   'menu-radio-item': { value: 'a' },
   // an empty list: the first window is drawn on the server, and `x` is no row function
   'choice-card': { control: <span />, label: 'x' },
+  'static-table': { rows: [['x']] },
   'checkbox-matrix': { rows: [], columns: [], 'aria-label': 'x' },
   'swatch-picker': { options: [], 'aria-label': 'x' },
   'quick-picks': { options: [], 'aria-label': 'x' },
