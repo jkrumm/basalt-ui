@@ -1,0 +1,5 @@
+{
+  "by": 24,
+  "consumer": "free-planning-poker (Issue 8952): useHotkey defaults conflictBehavior to 'allow' so a second shell in one document logs no 'already registered' (217247 B measured against a 217231 ceiling)",
+  "repo": "free-planning-poker"
+}

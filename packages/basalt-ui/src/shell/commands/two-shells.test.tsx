@@ -19,6 +19,7 @@ import { AppShell } from '../app-shell'
 import { CommandPalette } from './command-palette'
 import { defineCommands } from './define-commands'
 import { defineNav } from '../../../tests/support/router-nav'
+import { useHotkey } from './bindings'
 
 const NAV = defineNav({
   sections: [
@@ -84,6 +85,32 @@ test('a second shell in one document logs no "already registered" warning', asyn
       )
     })
     expect(save).toHaveBeenCalledTimes(2)
+  } finally {
+    warn.mockRestore()
+  }
+})
+
+function Bind({ warn }: { warn?: boolean }): null {
+  useHotkey('1', () => {}, {
+    ignoreInputs: true,
+    requireReset: true,
+    ...(warn === true && { conflictBehavior: 'warn' as const }),
+  })
+  return null
+}
+
+test('an app key bound by two roots through useHotkey logs no warning, unless it asks for one', async () => {
+  const warn = spyOn(console, 'warn').mockImplementation(() => {})
+  try {
+    for (let i = 0; i < 2; i++) render(<Bind />)
+    expect(
+      warn.mock.calls.filter((args) => String(args[0]).includes('already registered')),
+    ).toEqual([])
+    cleanup()
+    for (let i = 0; i < 2; i++) render(<Bind warn />)
+    expect(
+      warn.mock.calls.filter((args) => String(args[0]).includes('already registered')),
+    ).toHaveLength(1)
   } finally {
     warn.mockRestore()
   }
