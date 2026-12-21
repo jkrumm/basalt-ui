@@ -100,6 +100,9 @@ export const ALLOW_EXTRA: Readonly<Record<string, readonly string[]>> = {
   pressable: ['rounded-ctrl', 'rounded-chip'],
 }
 
+/** Parts whose size is the caller's, so `size-*` is not denied: the bare `Ring` arc is sized in place. */
+const SIZED_BY_CALLER: ReadonlySet<string> = new Set(['ring'])
+
 // ── Names ────────────────────────────────────────────────────────────────────────────────────────
 
 /** `toggle-group` → `ToggleGroup`. */
@@ -460,7 +463,12 @@ function renderContracts(modules: readonly UiModule[]): string {
         `      "part": ${json(t.part)},`,
         `      "pattern": ${json(`^${pascal(t.part)}$`)},`,
         array(['layout', ...(ALLOW_EXTRA[t.part] ?? [])], json, '      "allow": ', ','),
-        array(DENY, json, '      "deny": ', ','),
+        array(
+          SIZED_BY_CALLER.has(t.part) ? DENY.filter((d) => d !== 'size-*') : DENY,
+          json,
+          '      "deny": ',
+          ',',
+        ),
         `      "message": ${json(contractMessage(m.name, t))}`,
         '    }',
       ].join('\n'),

@@ -31,7 +31,8 @@ export const progressVariants = cva(
 
 /**
  * The `Ring` cva table: a 48 px circular gauge with the percentage in its middle. `tone` colors
- * the arc, default `accent`. No `RingProgress` options: size and thickness are the table's.
+ * the arc, default `accent`. No `RingProgress` options: thickness is the table's, and so is size
+ * except for the bare arc (`label={false}`).
  *
  * @example
  * ringVariants({ tone: 'warn' }) // class string for a non-`Ring` element
@@ -135,7 +136,13 @@ export type RingProps = Omit<
      * inside.
      */
     beside?: { value: string; label?: string | undefined } | undefined
-    /** Layout only (`ml-auto`). Size belongs to the table. */
+    /**
+     * `false` draws the bare arc with no text, `beside` included: 16 px, or the size `className`
+     * gives it. For the decorative part of a control that already has its words, where it also takes
+     * `aria-hidden`.
+     */
+    label?: false | undefined
+    /** Layout only (`ml-auto`). Size belongs to the table, except for the bare arc. */
     className?: string
     /** The measure, `min` (0) to `max` (100). */
     value: number
@@ -147,17 +154,18 @@ export type RingProps = Omit<
 
 const RADIUS = 20
 const STROKE = 4
-/** The stroke of the 20 px ring, in the same 48-unit box. */
+/** The stroke of the 20 px ring and the bare arc, in the same 48-unit box. */
 const SMALL_STROKE = 7
 
 /**
  * A circular gauge with its percentage printed in the middle, in the page locale (`useFormat`):
  * `42.5%` in `en`, `42,5 %` in `de-DE`. With `beside` it is a 20 px mark and the page's own value
- * and word follow it, for a table cell or a figure row.
+ * and word follow it, for a table cell or a figure row. With `label={false}` it is the arc alone.
  *
  * @example
  * <Ring value={42.5} sentence="Storage 42.5% used" tone="warn" />
  * <Ring value={64} sentence="Intent 64 of 100, medium" tone="warn" beside={{ value: '64', label: 'Medium' }} />
+ * <Ring value={60} sentence="Reveal in 6 seconds" label={false} className="size-4" aria-hidden />
  */
 export function Ring({
   tone,
@@ -168,6 +176,7 @@ export function Ring({
   digits = 1,
   sentence,
   beside,
+  label,
   ...props
 }: RingProps): ReactElement {
   const format = useFormat()
@@ -186,11 +195,16 @@ export function Ring({
       data-slot="ring"
       className={cn(
         ringVariants({ tone }),
-        beside !== undefined && 'inline-flex size-auto items-center gap-2 whitespace-nowrap',
+        label === false && 'size-4',
+        label !== false &&
+          beside !== undefined &&
+          'inline-flex size-auto items-center gap-2 whitespace-nowrap',
         className,
       )}
     >
-      {beside === undefined ? (
+      {label === false ? (
+        <RingArc fraction={fraction} stroke={SMALL_STROKE} className="size-full" />
+      ) : beside === undefined ? (
         <>
           <RingArc fraction={fraction} stroke={STROKE} className="absolute inset-0 size-full" />
           <span

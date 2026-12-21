@@ -660,7 +660,7 @@
           {
             "pattern": "^Ring$",
             "allow": ["layout"],
-            "deny": ["h-*", "min-h-*", "size-*", "display"],
+            "deny": ["h-*", "min-h-*", "display"],
             "message": "Ring owns its height and display: eject it (basalt-ui eject progress) to change them."
           },
           {

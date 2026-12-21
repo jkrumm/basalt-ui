@@ -72,6 +72,7 @@ function Fixture() {
           <div className="flex items-center gap-4">
             <Ring value={42.5} sentence="Storage used" data-testid="ui-ring" />
             <Ring value={100} tone="good" sentence="Done" data-testid="ui-ring-full" />
+            <Ring value={60} sentence="Countdown" label={false} data-testid="ui-ring-bare" />
           </div>
         </section>
         <section aria-label="Meters" className="flex max-w-xs flex-col gap-4">
