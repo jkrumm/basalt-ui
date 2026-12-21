@@ -268,5 +268,6 @@ function TreeRoute(): ReactElement {
 
 export const Route = createFileRoute('/kit/tree')({
   staticData: { title: label(msg`Tree`) },
+  validateSearch: store.validateSearch,
   component: TreeRoute,
 })
