@@ -100,9 +100,10 @@ describe('the real tree', () => {
 
   test('every contract denies height and display, never width, and carries an allow', () => {
     expect(contracts.length).toBeGreaterThan(0)
+    expect(DENY).toEqual(['h-*', 'min-h-*', 'size-*', 'display'])
     for (const c of contracts) {
-      expect(c.deny).toEqual(DENY)
-      expect(c.deny).toEqual(['h-*', 'min-h-*', 'size-*', 'display'])
+      // The bare `Ring` arc is sized by its caller.
+      expect(c.deny).toEqual(c.part === 'ring' ? DENY.filter((d) => d !== 'size-*') : DENY)
       expect(c.deny.some((d) => /(^|-)w-/.test(d))).toBe(false)
       expect(c.allow.length).toBeGreaterThan(0)
       expect(c.pattern).toMatch(/^\^[A-Z]\w*\$$/)
