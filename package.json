@@ -79,20 +79,68 @@
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "overrides": {
+    "@arethetypeswrong/cli": {
+      "semver": "7.8.6"
+    },
+    "@arethetypeswrong/core": {
+      "semver": "7.8.6"
+    },
+    "@babel/core": {
+      "semver": "6.3.2"
+    },
+    "@commitlint/is-ignored": {
+      "semver": "7.8.6"
+    },
     "@emnapi/runtime": "1.11.3",
+    "@semantic-release/npm": {
+      "semver": "7.8.6"
+    },
+    "@shuding/opentype.js": {
+      "fflate": "0.7.5"
+    },
     "anymatch": {
       "picomatch": "2.3.2"
     },
+    "conventional-changelog-writer": {
+      "semver": "7.8.6"
+    },
+    "cross-spawn": "7.1.1",
+    "css-what": "8.1.0",
+    "filelist": {
+      "minimatch": "5.1.9"
+    },
+    "glob": "14.0.6",
     "lodash-es": "4.18.1",
     "micromatch": {
       "picomatch": "2.3.2"
     },
+    "minimatch": "11.0.10",
+    "normalize-package-data": {
+      "semver": "7.8.6"
+    },
     "pacote": "21.5.1",
     "rolldown": "1.2.13",
+    "satori": {
+      "fflate": "0.7.5"
+    },
+    "semantic-release": {
+      "semver": "7.8.6"
+    },
     "seroval": "1.6.11",
     "seroval-plugins": "1.6.7",
-    "tar": "7.5.23",
+    "sharp": {
+      "semver": "7.8.6"
+    },
+    "tar": "8.0.2",
+    "terser": "5.51.3",
+    "typescript-auto-import-cache": {
+      "semver": "7.8.6"
+    },
     "vite": "8.3.8",
+    "volar-service-typescript": {
+      "semver": "7.8.6"
+    },
+    "ws": "8.23.0",
     "zod": "4.6.7"
   },
   "packageManager": "bun@1.5.0"
