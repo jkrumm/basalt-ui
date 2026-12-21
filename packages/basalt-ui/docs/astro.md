@@ -219,7 +219,7 @@ page uses it, and the keyframes they share are in every sheet:
 - `reveal` follows the scroll, so it is for what starts below the fold: an element in view at load is
   already there. Do not add `stagger` to it.
 - `count-up` plays on load, so it is for figures in view then. The real number stays in the text for
-  screen readers and search. The running count groups by three digits from the final figure, so a count to 1,250 reads 0,000 at the start and a count to 148 reads 0. Its separator is a comma; a site that writes another locale redefines `@counter-style basalt-count-separator` with its own `symbols`.
+  screen readers and search. The running count groups by three digits from the final figure, so a count to 1,250 reads 0,000 at the start and a count to 148 reads 0. Its separator is a comma; a site that writes another locale redefines `@counter-style basalt-count-separator` in full: `system: cyclic`, its own `symbols`, `range: 1 infinite` and `fallback: basalt-count-blank`, since a redefinition replaces the whole rule and without the range a figure with no thousands draws a stray separator.
 - A link in a `marquee` copy takes `tabindex="-1"`, so the keyboard meets each link once. A copy with
   nothing to click may take `inert` instead.
 
