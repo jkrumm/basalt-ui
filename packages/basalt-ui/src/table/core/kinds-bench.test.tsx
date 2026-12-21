@@ -204,6 +204,15 @@ describe('entity and title', () => {
     expect(td.querySelector('[data-slot="table-entity-id"]')?.textContent).toBe('INV-0042')
   })
 
+  test('a one-line name link carries the 24 px hit floor in a negative margin, on touch 44 px', () => {
+    const td = cell(c.entity('name', { href: () => 'https://example.com/notes/1', wrap: false }))
+    for (const el of [td.querySelector('a'), td.querySelector('[data-slot="table-entity-name"]')]) {
+      expect(el?.className).toContain('py-0.5')
+      expect(el?.className).toContain('-my-0.5')
+      expect(el?.className).toContain('pointer-coarse:py-3')
+    }
+  })
+
   test('the typed icon is chosen per row', () => {
     const Other: IconComponent = ({ className }) => <svg data-other="" className={className} />
     const column = c.title('name', { type: (row) => row.kind, icons: { note: Glyph, task: Other } })

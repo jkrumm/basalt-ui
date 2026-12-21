@@ -236,12 +236,14 @@ export function EntityCell({
   /** The name never wraps, whatever the sheet's tier says. */
   oneLine?: boolean
 }): ReactNode {
-  // a one-line name's link is clipped to the name's box, so its own box ends where the ellipsis does
+  // a one-line name's link is clipped to the name's box, so its own box ends where the ellipsis does;
+  // the link and the clip around it both carry the block padding the 24 px hit floor (44 px on touch) asks, taken back by a negative margin
+  const reach = '-my-0.5 py-0.5 pointer-coarse:-my-3 pointer-coarse:py-3'
   const name =
     href === undefined ? (
       value
     ) : (
-      <AppLink href={href} {...(oneLine && { className: 'block min-w-0 truncate' })}>
+      <AppLink href={href} {...(oneLine && { className: cn('block min-w-0 truncate', reach) })}>
         {value}
       </AppLink>
     )
@@ -275,7 +277,11 @@ export function EntityCell({
         data-slot="table-entity-name"
         data-monospace={mono ? '' : undefined}
         data-one-line={oneLine ? '' : undefined}
-        className={cn('min-w-0 truncate', mono && 'font-mono tabular-nums')}
+        className={cn(
+          'min-w-0 truncate',
+          oneLine && href !== undefined && reach,
+          mono && 'font-mono tabular-nums',
+        )}
       >
         {name}
       </span>
