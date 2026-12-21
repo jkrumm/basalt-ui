@@ -140,6 +140,7 @@
         "SmartInput": "div",
         "SortableList": "div",
         "Spinner": "div",
+        "StaticTable": "div",
         "Status": "div",
         "Swatch": "div",
         "SwatchPicker": "div",
