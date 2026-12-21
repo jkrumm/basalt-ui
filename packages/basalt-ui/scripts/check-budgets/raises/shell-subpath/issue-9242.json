@@ -1,0 +1,5 @@
+{
+  "by": 297,
+  "consumer": "argo (Issue 9242): Tab leaves a collapsed rail flyout for the next row or the page content, so focus reaches Main at 1024 wide (217552 B measured against a 217255 ceiling)",
+  "repo": "basalt-ui"
+}
