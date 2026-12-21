@@ -52,6 +52,7 @@ const BODY =
   '<ul id="stagger-grid" class="scroll-stagger"><li>one</li><li>two</li><li>three</li></ul>' +
   '<svg width="60" height="40"><rect id="hatch" class="mark-hatch" width="60" height="40" fill="black" /></svg>' +
   '<div id="mesh" class="mesh-field" style="height: 400px"></div>' +
+  '<div id="spot" class="spotlight" style="height: 400px"></div>' +
   '<div style="height: 1200px"></div></main><footer data-slot="site-footer">Footer</footer>'
 
 let css = ''
@@ -123,13 +124,13 @@ const beamAngles = async (page: LayoutPage): Promise<[string, string]> => {
  * The lowest contrast of each text ink against any pixel of the mesh field, over its drift. The field
  * holds no text here, so every pixel is a ground a glyph could sit on.
  */
-const meshContrast = async (page: LayoutPage): Promise<Record<string, number>> => {
-  const mesh = page.raw.locator('#mesh')
+const meshContrast = async (page: LayoutPage, id = 'mesh'): Promise<Record<string, number>> => {
+  const mesh = page.raw.locator(`#${id}`)
   await mesh.scrollIntoViewIfNeeded()
   const lowest: Record<string, number> = { ink: 21, 'ink-muted': 21 }
   for (const at of [0, 30_000, 60_000]) {
     await mesh.evaluate((node, time) => {
-      for (const animation of node.getAnimations()) {
+      for (const animation of node.getAnimations({ subtree: true })) {
         animation.pause()
         animation.currentTime = time
       }
@@ -267,6 +268,31 @@ layout('static motion', () => {
       expect(lowest['ink'], `${scheme} ink`).toBeGreaterThanOrEqual(4.5)
       expect(lowest['ink-muted'], `${scheme} muted ink`).toBeGreaterThanOrEqual(4.5)
     }
+  })
+
+  test('text on the spotlight keeps 4.5:1 in both schemes, beams in the corners only', async () => {
+    for (const scheme of ['light', 'dark']) {
+      const page = await open('no-preference')
+      await page.raw.evaluate((theme) => {
+        document.documentElement.dataset['theme'] = theme
+      }, scheme)
+      const lowest = await meshContrast(page, 'spot')
+      expect(lowest['ink'], `${scheme} ink`).toBeGreaterThanOrEqual(4.5)
+      expect(lowest['ink-muted'], `${scheme} muted ink`).toBeGreaterThanOrEqual(4.5)
+    }
+    const page = await open('no-preference')
+    const beams = await page.raw.evaluate(() =>
+      ['::before', '::after'].map(
+        (at) => getComputedStyle(document.getElementById('spot')!, at).animationName,
+      ),
+    )
+    expect(beams).toEqual(['basalt-spotlight', 'basalt-spotlight'])
+    const still = await open('reduce')
+    expect(
+      await still.raw.evaluate(
+        () => document.getElementById('spot')!.getAnimations({ subtree: true }).length,
+      ),
+    ).toBe(0)
   })
 
   test('with reduced motion the page is identical at load and after two seconds', async () => {

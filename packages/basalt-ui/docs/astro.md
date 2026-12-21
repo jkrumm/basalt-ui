@@ -237,6 +237,7 @@ sheet (`tailwind.css`) carries none of them.
 | `border-light` | a 1 px edge and a faint glow of ink, not the brand color, shown while the element is hovered or holds focus and centered on the pointer; nothing moves | a rounded, positioned-or-static element; the site script's follow duty sets the center, on its children of `[data-basalt-follow]` (without it the light rests at the top center) |
 | `cta-shine` | a band of light sweeps across the fill and a soft glow of the brand color comes up round the edge, on hover and keyboard focus; the call to action of a page that sells, on a primary `Button` or a link drawn like one | a rounded element with a fill, one per screen; `--basalt-glow-ink` sets the glow's color (the brand ink by default) and `--basalt-shine-ink` the band's (the brand fill by default; `--basalt-on-brand` for a white band on a brand fill), so a dark or brand band keeps both |
 | `mesh-field` | three soft lights drift behind the content over 60 s and fade to the surface at the bottom | a block with no background image of its own; text on it takes `text-foreground` or `text-muted-foreground` |
+| `spotlight` | two beams of the brand fill hang from the top corners, turned toward the middle at a low mix, and sway slowly in opposite phase | a block with no background image of its own, usually a decorative `absolute inset-0 -z-10` layer behind the content (it paints inside its own box and makes its own stacking context); no mask of your own |
 | `scroll-stagger` | each child rises in as it scrolls into view, later siblings later | a container; no class on the children. It takes a browser with `sibling-index()` and scroll timelines |
 | `mark-fade` | the mark fades out toward its bottom | an HTML bar or SVG shape already filled with its series color |
 | `mark-hatch` | the mark is cut into diagonal stripes | the same |
@@ -245,7 +246,7 @@ sheet (`tailwind.css`) carries none of them.
 
 - A beam marks something running and goes out when it ends: use `border-beam-run` with `aria-busy`; `border-beam` and `border-beam-hover` are for a pointer or a page with no running thing and are the decoration the owner turned down.
 - What moves or waits sits inside the same two guards as the classes above: without motion the
-  `border-beam` ring stands still, `mesh-field` does not drift and every `scroll-stagger` child is
+  `border-beam` ring stands still, `mesh-field` and `spotlight` do not drift and every `scroll-stagger` child is
   there, and a `chart-draw` plot is whole. `border-beam-hover` still shows its ring on hover and focus, without fade or turn, `border-beam-run` shows a still ring while busy and nothing when not, and
   `border-light` still follows the pointer, without fade. `cta-shine` slides and fades only with a motion preference; without one the glow shows on hover and focus and the band stays out.
 - `mark-fade`, `mark-hatch` and `mark-dots` are masks, not motion, and add no color.
