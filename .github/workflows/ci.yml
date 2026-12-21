@@ -1,8 +1,8 @@
 name: CI
 
 # One workflow, three modes (scripts/ci-plan.ts decides which jobs run what):
-#   - a pull request head runs what its change can reach: the static jobs whole, and the unit, layout, quality-matrix and Astro-matrix
-#     jobs on a selection against the merge base (the browser suites run here, not in the lead's `make check-fast`). `make merge-guard`
+#   - a pull request head runs the static jobs and the whole unit suite, and the layout, quality-matrix and Astro-matrix jobs on a
+#     selection against the merge base (the browser suites run here, not in the lead's `make check-fast`). `make merge-guard`
 #     demands this run green on the exact head.
 #   - master (a push) runs the whole unit and layout suites, the quality matrix's core cells and one Astro part per family (every part when the push changes a non-test file under packages/basalt-ui/src), for
 #     each commit: a push runs under its own sha, so a burst of pushes gets one run per commit, in parallel.
@@ -270,9 +270,8 @@ jobs:
         run: bun packages/basalt-ui/scripts/check-budgets.ts
 
       # ---- unit ----
-      # The unit suite (happy-dom). Builds first, as the sequential job did. A pull request head runs the tests its changes reach
-      # (`scripts/unit-test.ts --changed`, the rule of `make test-fast`), the whole suite on master; it reads the merge base, so the
-      # history comes with the checkout.
+      # The unit suite (happy-dom), whole on every run: a pull request runs every unit test, not the ones its changes reach, because
+      # that selection missed 15 of master's 57 red runs in a month (docs/validation.md). Builds first, as the sequential job did.
       - name: Tests
         if: matrix.kind == 'unit'
         # The factory's step host runs this suite at width 4 (scripts/unit-parallelism.ts); the hosted runner has the same 4 vCPUs.
@@ -280,11 +279,7 @@ jobs:
           FACTORY_STEP_CORES: 4
           FACTORY_STEP_MEM_MIB: 16384
           UNIT_PEAK_MIB: 16384
-          UNIT_ARGS: ${{ github.event_name == 'pull_request' && format('--changed --base origin/{0}', github.base_ref) || '' }}
-        run: |
-          # the flags are empty or two words
-          # shellcheck disable=SC2086
-          bun scripts/unit-test.ts $UNIT_ARGS
+        run: bun scripts/unit-test.ts
 
       # ---- node-cli ----
       # The CLI under Node with no Bun on PATH, at the engines.node floor (22.18, the first with type stripping on): Bun builds and packs the tarball, then a
