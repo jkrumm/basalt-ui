@@ -20,6 +20,9 @@ export const BUDGET_PATH = '.basalt/budget.json'
 export const BUDGET_FORMAT = 2
 
 /** The command that lifts the eject ceiling: the text a breach message hands the reader. */
+/** The command that brings the ceiling down to the real count: the other half of a breach or hook message. */
+export const LOWER_COMMAND = '`basalt-ui eject --lower`'
+
 export const RAISE_COMMAND = '`basalt-ui eject <name> --reason "<why>" --raise "<named consumer>"`'
 
 export type Budget = {

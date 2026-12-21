@@ -4,6 +4,7 @@ export const EJECT_HELP = `Usage: basalt-ui eject <name> --reason "<why>" [--app
        basalt-ui eject --all --reason "<why>" --raise "<named consumer>" [--app <root>]
        basalt-ui eject --adopt <path> --reason "<why>" [--raise "<named consumer>"]
        basalt-ui eject <name> --undo [--app <root>]
+       basalt-ui eject --lower
 
 What eject writes (the header line, the ejected["<root>#<name>"] row, the seed digest the build
 checks) may change in a minor release.
@@ -30,6 +31,10 @@ Seed imports of ./<sibling> become basalt-ui/ui/<sibling>, ../core/<path> basalt
                   added, no merge on sync. A shipped name created on this branch is refused (eject
                   it instead). A name basalt does not ship is new local code: it needs --raise and
                   gets origin "local" (no base, no guard, no paths row).
+--lower           The ratchet down. Sets the ejects and adopted ceilings in .basalt/budget.json to the
+                  most any declared root holds, never below a count that is there. Takes no other
+                  flag and writes no raises row; nothing else changes, and a ceiling already at the
+                  count stays.
 --undo            Reverses one eject. Refuses uncommitted changes. Deletes the file (adopted and
                   local files keep their content, header removed), guard, base, manifest and paths
                   rows. budget.json is left as it is.
@@ -41,7 +46,7 @@ tsconfig cannot be edited (the line to add is printed); --all has no --raise; --
 file outside <root>/components/ui, a shipped name not on the merge base, or a new local file
 without --raise.
 The ejects count per root is printed against .basalt/budget.json (start 3); lint fails above it,
-and --raise lifts it. Waivers and seams have no ceiling: lint --stats records each in
+--raise lifts it and --lower brings it back down to the count. Waivers and seams have no ceiling: lint --stats records each in
 .basalt/record.txt.
 `
 

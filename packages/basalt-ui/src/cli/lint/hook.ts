@@ -14,7 +14,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:pat
 
 import { holdsReactRules, isTranslated, managedSettings } from '../../lint/preset'
 import { weakeningDenial } from '../../lint/weakening-edit'
-import { BUDGET_PATH, RAISE_COMMAND } from '../budget'
+import { BUDGET_PATH, LOWER_COMMAND, RAISE_COMMAND } from '../budget'
 import { CLI_OWNED_KEYS, MANIFEST_PATH, parseManifest } from '../manifest'
 import { OXLINT_PRESET_FILE, STYLELINT_PRESET_FILE } from '../presets'
 import { parseJsonc } from '../source-text'
@@ -275,7 +275,7 @@ function denial(
 ): string | null {
   if (rel === BUDGET_PATH) {
     // The route for a ceiling, as the budget breach names it (lint-4.19).
-    return `${BUDGET_PATH} is basalt-ui's ledger; raise the eject ceiling with ${RAISE_COMMAND}, never by hand.`
+    return `${BUDGET_PATH} is basalt-ui's ledger; raise the eject ceiling with ${RAISE_COMMAND}, lower it to the count with ${LOWER_COMMAND}, never by hand.`
   }
   if (rel === RECORD_PATH) {
     return `${RECORD_PATH} is the count of this app's waivers and seams; ${RECORD_COMMAND} writes it, never edit it by hand.`

@@ -1,0 +1,5 @@
+{
+  "by": 75,
+  "consumer": "eject-lower (Issue 8996): `eject --lower` brings the budget file's eject and adopted ceilings down to the real counts (cli/eject/index.ts planLower, ledger.ts lowerBudget, budget/index.ts). Consumer: rollhook, whose dashboard held a ceiling of 3 with nothing ejected.",
+  "repo": "basalt-ui"
+}

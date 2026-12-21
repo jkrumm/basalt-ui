@@ -152,6 +152,21 @@ export function raiseBudget(
   return next
 }
 
+/**
+ * The budget after a lowering: each ceiling set to the most any root holds (never below a count that
+ * is there, never above the ceiling it had). `next` is null when both ceilings already match.
+ */
+export function lowerBudget(
+  budget: Record<string, unknown>,
+  counts: Counts,
+): Record<string, unknown> | null {
+  const next = { ...budget }
+  for (const field of ['ejects', 'adopted'] as const) {
+    if (counts[field] < ceilingOf(budget, field)) next[field] = counts[field]
+  }
+  return next['ejects'] === budget['ejects'] && next['adopted'] === budget['adopted'] ? null : next
+}
+
 export function writeBudget(installRoot: string, budget: Record<string, unknown>): void {
   const path = join(installRoot, BUDGET_PATH)
   mkdirSync(dirname(path), { recursive: true })
