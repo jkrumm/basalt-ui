@@ -228,6 +228,7 @@ describe('eject.e2e (linewatch)', () => {
     )
     const below = run(fx, ['--lower'])
     expect(below.code).toBe(0)
+    expect(below.log).toContain('ejects 1 of 0')
     expect(JSON.parse(read(fx.dir, '.basalt/budget.json'))).toMatchObject({ ejects: 0, raises: [] })
     writeFileSync(
       join(fx.dir, '.basalt/budget.json'),

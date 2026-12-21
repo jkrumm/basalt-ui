@@ -504,7 +504,7 @@ function planLower(ctx: Context): Plan {
     ...(lowered === null ? {} : { budget: lowered }),
     report: [
       lowered === null
-        ? `basalt-ui eject --lower: the ceilings already match the counts (ejects ${counts.ejects}, adopted ${counts.adopted}); ${BUDGET_PATH} unchanged.`
+        ? `basalt-ui eject --lower: no ceiling is above its count (ejects ${counts.ejects} of ${ceilingOf(budget, 'ejects')}, adopted ${counts.adopted} of ${ceilingOf(budget, 'adopted')}); ${BUDGET_PATH} unchanged.`
         : `basalt-ui eject --lower: ceilings now ejects ${ceilingOf(lowered, 'ejects')}, adopted ${ceilingOf(lowered, 'adopted')} (was ${ceilingOf(budget, 'ejects')}, ${ceilingOf(budget, 'adopted')}) in ${BUDGET_PATH}.`,
     ],
   }
