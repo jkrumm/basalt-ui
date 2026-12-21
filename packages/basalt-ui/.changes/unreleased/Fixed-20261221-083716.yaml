@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A kanban card with actions keeps the title width when they show on hover: the actions paint over the end of the age slot and the title keeps room for them on its first line, so the title no longer reflows.'
+time: 2026-12-21T08:37:16.206943+01:00
+custom:
+    Issues: "8997"

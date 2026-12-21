@@ -315,27 +315,37 @@ describe('KanbanCard primary action', () => {
       'group-hover/kanban:opacity-100',
       'group-focus-within/kanban:opacity-100',
       'pointer-coarse:opacity-100',
-      // Zero-wide at rest, so a resting title keeps the card's width less the age; full width only while shown.
-      'max-w-0',
-      'group-hover/kanban:max-w-none',
-      'group-focus-within/kanban:max-w-none',
-      'pointer-coarse:max-w-none',
     ])
       expect(cluster.className).toContain(cls)
   })
 
-  test('the cluster shares the age slot after the title, in the flow, so the title never runs under it', () => {
+  test('the cluster shares the age slot after the title and paints over its end, so showing it moves nothing', () => {
     const { container } = draw({ ...movable(0), primary: complete, age: '2 h' })
     const title = container.querySelector('[data-slot="kanban-title"]')!
     const cluster = container.querySelector('[data-slot="kanban-actions"]')!
     const age = container.querySelector('[data-slot="kanban-age"]')!
-    // The title starts the row and the one trailing slot follows it; the cluster is not taken out of the flow.
+    // The title starts the row and the one trailing slot follows it; the cluster is positioned in the slot on a fine pointer.
     expect(title.previousElementSibling).toBeNull()
     expect(title.nextElementSibling).toBe(cluster.parentElement)
     expect(cluster.parentElement).toBe(age.parentElement)
     expect(cluster.parentElement?.getAttribute('data-slot')).toBe('kanban-trail')
-    expect(cluster.className).not.toContain('absolute')
+    expect(cluster.className).toContain('absolute')
+    expect(cluster.className).toContain('pointer-coarse:static')
     expect(cluster.querySelectorAll('button')).toHaveLength(2)
+  })
+
+  test('the title keeps room for the actions on its first line, two buttons wide with a primary', () => {
+    const both = draw({ ...movable(0), primary: complete }).container
+    const reserve = both.querySelector('[data-slot="kanban-title"] > span[aria-hidden]')!
+    expect(reserve.className).toContain('float-end')
+    expect(reserve.className).toContain('w-15')
+    expect(reserve.className).toContain('pointer-coarse:hidden')
+    const menu = draw(movable(0)).container
+    expect(
+      menu.querySelector('[data-slot="kanban-title"] > span[aria-hidden]')!.className,
+    ).toContain('w-7')
+    const none = draw({ id: 'c2', title: 'Read only', move: 'static' }).container
+    expect(none.querySelector('[data-slot="kanban-title"] > span[aria-hidden]')).toBeNull()
   })
 
   test('a card with actions and no age still has the trailing slot', () => {
@@ -348,7 +358,7 @@ describe('KanbanCard primary action', () => {
     const { container } = draw({ ...movable(0), primary: complete })
     const trail = container.querySelector('[data-slot="kanban-trail"]')!
     expect(trail.className).toContain('-ms-2')
-    expect(trail.className).toContain('group-hover/kanban:ms-0')
+    expect(trail.className).toContain('pointer-coarse:ms-0')
     const aged = draw({ ...movable(0), primary: complete, age: '2 h' }).container
     expect(aged.querySelector('[data-slot="kanban-trail"]')!.className).not.toContain('-ms-2')
   })
