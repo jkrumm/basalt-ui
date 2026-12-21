@@ -22,6 +22,7 @@ export const PARTS: readonly PartEntry[] = [
       'TableHead',
       'TableCell',
       'TableCaption',
+      'StaticTable',
     ],
     interaction: 'none',
     why: 'a static table; the picture is the whole part',
