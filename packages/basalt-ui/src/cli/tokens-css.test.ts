@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
 import { GENERATED_HEADER_LINE, emitAccentsCss, emitTokensCss, tokenNames } from '../tokens/emit'
+import { emitDtcgFiles } from '../tokens/emit-dtcg'
 import { emitJsonText } from '../tokens/emit-json'
 import { normalizeColorFunctions, run, tokensCss } from './index'
 
@@ -291,6 +292,59 @@ describe('tokens:css --format json', () => {
     )
     expect(value).toBe(1)
     expect(log).toContain('differs from what')
+  })
+})
+
+describe('tokens:css --format dtcg', () => {
+  const NAMES = [
+    'basalt.resolver.json',
+    'dark.tokens.json',
+    'light.tokens.json',
+    'scalars.tokens.json',
+  ]
+
+  it('writes the four files into --out, as emitDtcgFiles returns them', () => {
+    expect(capture(() => tokensCss(['--format', 'dtcg', '--out', 'dtcg'], dir)).value).toBe(0)
+    expect(readdirSync(resolve(dir, 'dtcg')).sort()).toEqual(NAMES)
+    for (const { name, content } of emitDtcgFiles({
+      version: VERSION,
+      command: 'basalt-ui tokens:css --format dtcg',
+    }))
+      expect(read(`dtcg/${name}`)).toBe(content)
+    expect(Object.keys(JSON.parse(read('dtcg/light.tokens.json')).accent)).toHaveLength(5)
+  })
+
+  it('takes the retune flags', () => {
+    capture(() => tokensCss(['--format', 'dtcg', '--accent', '#0f8a7e', '--out', 'teal'], dir))
+    capture(() => tokensCss(['--format', 'dtcg', '--out', 'stock'], dir))
+    expect(read('teal/light.tokens.json')).not.toBe(read('stock/light.tokens.json'))
+    expect(read('teal/scalars.tokens.json').split('\n').slice(8)).toEqual(
+      read('stock/scalars.tokens.json').split('\n').slice(8),
+    )
+  })
+
+  it.each([
+    [['--format', 'dtcg'], '--out'],
+    [['--format', 'dtcg', '--selector', ':root[x]', '--out', 'd'], '--selector'],
+    [['--format', 'dtcg', '--accents', 'teal', '--out', 'd'], '--accents'],
+    [['--format', 'dtcg', '--pick', 'ink', '--out', 'd'], '--pick'],
+  ])('rejects %j, naming %s, and writes nothing', (flags, named) => {
+    const { value, log } = capture(() => tokensCss(flags, dir))
+    expect(value).toBe(1)
+    expect(log).toContain(named)
+    expect(existsSync(resolve(dir, 'd'))).toBe(false)
+  })
+
+  it('--check passes on the files just written and fails on one changed byte or a missing file', () => {
+    const args = ['--format', 'dtcg', '--check', '--out', 'dtcg']
+    capture(() => tokensCss(['--format', 'dtcg', '--out', 'dtcg'], dir))
+    expect(capture(() => tokensCss(args, dir)).value).toBe(0)
+    writeFileSync(resolve(dir, 'dtcg/dark.tokens.json'), read('dtcg/dark.tokens.json') + ' ')
+    const { value, log } = capture(() => tokensCss(args, dir))
+    expect(value).toBe(1)
+    expect(log).toContain('dark.tokens.json')
+    rmSync(resolve(dir, 'dtcg/scalars.tokens.json'))
+    expect(capture(() => tokensCss(args, dir)).log).toContain('scalars.tokens.json does not exist')
   })
 })
 

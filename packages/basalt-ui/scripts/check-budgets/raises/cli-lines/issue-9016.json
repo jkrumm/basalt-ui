@@ -1,0 +1,5 @@
+{
+  "by": 23,
+  "consumer": "Issue 9016: `tokens:css --format dtcg --out <dir>` writes DTCG 2025.10 token files and a resolver (cli/tokens-css.ts, cli/help.ts). Consumer: basalt-native-lab (plan row nl-bui-dtcg), whose Swift, React Native and Rust builders cannot read CSS.",
+  "repo": "basalt-ui"
+}

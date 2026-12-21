@@ -17,6 +17,7 @@
  * byte-equal.
  */
 import { DEFAULT_DERIVE_V3_CONFIG, deriveV3 } from './derive'
+import type { DerivedV3 } from './derive'
 import type { EmitOptions } from './emit'
 import { assertGates } from './gates'
 import { isPair, resolveTokens } from './table'
@@ -35,7 +36,23 @@ export type JsonTokens = {
 const HEX = /^#[0-9a-f]{6}$/i
 
 /** The marker words of the stylesheet header, in a field: JSON has no comment line to point at. */
-const GENERATED = '@generated basalt-ui — do not edit; regenerate with the command in $provenance'
+export const GENERATED =
+  '@generated basalt-ui — do not edit; regenerate with the command in $provenance'
+
+/** One opaque role of the table: its family, its name and its `#rrggbb` in each scheme. */
+export type OpaqueRole = { family: string; name: string; light: string; dark: string }
+
+/**
+ * The opaque roles of a derive, in table order: the one filter `emitJson` and `emitDtcg` share, so a
+ * role is exported by what it is (a `{ light, dark }` pair of `#rrggbb`), never by a list.
+ */
+export function opaqueRoles(derived: DerivedV3): OpaqueRole[] {
+  return resolveTokens(undefined, derived).flatMap(({ def, value }) =>
+    isPair(value) && HEX.test(value.light) && HEX.test(value.dark)
+      ? [{ family: def.family, name: def.name, light: value.light, dark: value.dark }]
+      : [],
+  )
+}
 
 /**
  * The opaque roles for a config, per scheme.
@@ -45,10 +62,9 @@ export function emitJson(options: EmitOptions): JsonTokens {
   const derived = deriveV3({ ...DEFAULT_DERIVE_V3_CONFIG, ...options.config })
   assertGates(derived)
   const schemes: JsonTokens['schemes'] = { light: {}, dark: {} }
-  for (const { def, value } of resolveTokens(undefined, derived)) {
-    if (!isPair(value) || !HEX.test(value.light) || !HEX.test(value.dark)) continue
-    schemes.light[def.name] = value.light
-    schemes.dark[def.name] = value.dark
+  for (const { name, light, dark } of opaqueRoles(derived)) {
+    schemes.light[name] = light
+    schemes.dark[name] = dark
   }
   return {
     $generated: GENERATED,
