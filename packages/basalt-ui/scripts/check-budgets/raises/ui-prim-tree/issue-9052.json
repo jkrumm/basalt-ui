@@ -1,0 +1,5 @@
+{
+  "by": 57,
+  "consumer": "ui/tree header tooltips (Issue 9052): the six header buttons wrap in Tooltip, adding 57 bytes to a tree bundle that already contains the tooltip module. No consumer change.",
+  "repo": "basalt-ui"
+}
