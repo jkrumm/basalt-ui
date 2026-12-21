@@ -209,14 +209,15 @@ export function DocumentTabs({
     <div
       ref={root}
       data-slot="document-tabs"
-      className={cn('flex min-w-0 items-center gap-1', className)}
+      className={cn('flex min-w-0 items-center gap-1 border-b border-border', className)}
     >
       <Tabs
         value={activeId}
         onValueChange={(value) => select(String(value))}
         className="min-w-0 flex-1"
       >
-        <TabsList aria-label={label}>
+        {/* The strip's own hairline is the root's `border-b`, so the list draws none. */}
+        <TabsList aria-label={label} className="shadow-none">
           {tabs.map((tab, index) => (
             <DocumentTabItem
               key={tab.id}
@@ -368,6 +369,8 @@ function DocumentTabItem({
             nativeButton: false,
           })}
           className={cn(
+            // The small text step of the tree and the table; only the shown tab is medium.
+            'text-sm font-normal data-active:font-medium',
             compact && 'h-11 min-w-11',
             (closable || pinned) && (compact ? 'pe-11' : 'pe-8'),
           )}
