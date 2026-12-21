@@ -289,6 +289,23 @@ const RUNWAY = {
   later: [],
 };
 
+/** 168 hourly buckets for the 7-day flow trend: a steady, made-up load, oldest first. */
+const TREND_BUCKETS = Array.from({ length: 168 }, (_, i) => {
+  const point = (peak: number) => ({ peak, avg: peak });
+  const load = 3 + ((i * 5) % 4);
+  return {
+    at: hoursAgo(168 - i),
+    running: point(load),
+    notStarted: point(4 + ((i * 3) % 3)),
+    checking: point(1),
+    inWork: point(load + 1),
+    waiting: point(1),
+    withLead: point(load),
+    startable: point(3),
+    shipped: i % 6 === 0 ? 2 : 0,
+  };
+});
+
 /** Path to the contract's schema for it and the answer given. */
 export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: unknown]>> = {
   "/v1/pulse": [
@@ -349,6 +366,10 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
       entries: PLANS,
       folded: { count: 0, items: [], next: null, plans: [] },
     },
+  ],
+  "/v1/flow/trend": [
+    "FlowTrendSeries",
+    { at: NOW, window: "7d", bucket: "hour", buckets: TREND_BUCKETS },
   ],
   "/v1/runway": ["RunwayModel", RUNWAY],
   "/v1/needs": [
