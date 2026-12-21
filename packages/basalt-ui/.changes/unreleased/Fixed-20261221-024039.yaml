@@ -1,0 +1,5 @@
+kind: Fixed
+body: A table title or entity name link on one line now meets the 24 px hit floor (44 px on touch) with block padding taken back by a negative margin, so the row height does not change.
+time: 2026-12-21T02:40:39.569043+01:00
+custom:
+    Issues: "8956"
