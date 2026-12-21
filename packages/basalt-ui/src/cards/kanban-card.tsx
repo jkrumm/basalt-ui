@@ -497,7 +497,7 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
                       onPointerLeave={() => setOverActions(false)}
                       onFocus={() => setOverActions(true)}
                       onBlur={() => setOverActions(false)}
-                      className="absolute end-0 top-0 -mt-1 flex items-center gap-1 opacity-0 group-focus-within/kanban:opacity-100 group-hover/kanban:opacity-100 group-has-[[aria-expanded=true]]/kanban:opacity-100 pointer-coarse:static pointer-coarse:mt-0 pointer-coarse:shrink-0 pointer-coarse:opacity-100"
+                      className="pointer-events-none absolute end-0 top-0 -mt-1 flex items-center gap-1 opacity-0 group-focus-within/kanban:pointer-events-auto group-focus-within/kanban:opacity-100 group-hover/kanban:pointer-events-auto group-hover/kanban:opacity-100 group-has-[[aria-expanded=true]]/kanban:pointer-events-auto group-has-[[aria-expanded=true]]/kanban:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:static pointer-coarse:mt-0 pointer-coarse:shrink-0 pointer-coarse:opacity-100"
                     >
                       {primary !== undefined && (
                         <PrimaryAction action={primary} title={title} done={done} />

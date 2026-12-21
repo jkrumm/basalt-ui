@@ -94,7 +94,7 @@ const ran = (page: LayoutPage) =>
   page.raw.evaluate(() => document.body.dataset['ran'] ?? '') as Promise<string>
 
 async function openByKeyboard(page: LayoutPage): Promise<void> {
-  // The actions are zero-wide until the pointer is on the card, so the pointer arrives first, as a person's does.
+  // The actions take no clicks until the pointer is on the card, so the pointer arrives first, as a person's does.
   await page.raw.hover('[data-slot="kanban-card"]')
   await page.raw.click('[data-slot="kanban-menu"]')
   await page.raw.waitForSelector('[data-slot="menu-sub"]')

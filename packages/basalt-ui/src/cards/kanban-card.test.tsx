@@ -315,6 +315,11 @@ describe('KanbanCard primary action', () => {
       'group-hover/kanban:opacity-100',
       'group-focus-within/kanban:opacity-100',
       'pointer-coarse:opacity-100',
+      // Hidden at rest, so they take no click meant for the title link or the age.
+      'pointer-events-none',
+      'group-hover/kanban:pointer-events-auto',
+      'group-focus-within/kanban:pointer-events-auto',
+      'pointer-coarse:pointer-events-auto',
     ])
       expect(cluster.className).toContain(cls)
   })

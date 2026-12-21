@@ -113,6 +113,18 @@ describe('KanbanCard and Board', () => {
           expect(hovered.trail, 'the slot keeps its width on hover').toBe(rest.trail)
         })
 
+        test('at rest a click on the title end lands on the card link, not a hidden action', async () => {
+          const page = await open(viewport, scheme)
+          if (coarse) return
+          const hit = await page.raw.evaluate((solo) => {
+            const actions = document.querySelector(`${solo} [data-slot="kanban-actions"]`)!
+            const box = actions.getBoundingClientRect()
+            const at = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+            return { inside: at !== null && actions.contains(at) }
+          }, SOLO)
+          expect(hit.inside, 'a resting action takes no hit').toBe(false)
+        })
+
         test('the actions never cover the title, on hover or focus', async () => {
           const page = await open(viewport, scheme)
           if (!coarse) await page.raw.hover(`${SOLO} [data-slot="kanban-card"]`)
