@@ -1,6 +1,6 @@
 /**
  * The ceiling of one `bun test` process (tests/setup/memory-ceiling.ts). The largest process the suite starts on its
- * own peaks under 2 GiB (scripts/unit-test.ts, `HEAVY_MIB`), so 4 GiB is only ever a runaway. A bare `bun test` over
+ * own peaks under 2 GiB (scripts/build-gate.ts, `BUILD_GATE_MIB`), so 4 GiB is only ever a runaway. A bare `bun test` over
  * every file in one heap is past it too: `make test` splits the suite.
  */
 export const DEFAULT_CEILING_MIB = 4096
