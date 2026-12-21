@@ -76,6 +76,16 @@ jobs:
           UNIT_PEAK_MIB: 16384
         run: bun scripts/unit-test.ts --keep-going
 
+      - name: Build gate tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASALT_NEWEST_PEERS: '1'
+          FACTORY_STEP_CORES: 4
+          FACTORY_STEP_MEM_MIB: 16384
+          UNIT_PEAK_MIB: 16384
+        run: bun scripts/unit-test.ts --build-gate --keep-going
+
       - name: Pack test (every peer at its declared range)
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         continue-on-error: ${{ github.event_name == 'pull_request' }}

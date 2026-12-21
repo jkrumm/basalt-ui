@@ -115,7 +115,7 @@ check-fragment-yaml:
 
 # What CI's `gate` job runs as `make check CI_SPLIT=1` (.github/workflows/ci.yml): the steps of `check` that no other CI job runs. The `checks`
 # job runs the formatters, lint, typecheck, budgets, coverage, drift and contract-frozen gates (the `gate` job runs the pack test after `ci-gate`), the `unit` job
-# the unit suite (which includes the contract tests), the `layout` shards the layout suite, the `quality-matrix` job
+# the build gate and the unit suite (which includes the contract tests), the `layout` shards the layout suite, the `quality-matrix` job
 # the quality matrix (`make quality-matrix`, sampled), so `check` whole would run each of those twice. Together the jobs
 # cover every step of `check`. It builds first, as `check` does: the lint-style gates read dist and the playground build.
 ci-gate:
@@ -132,6 +132,7 @@ ci-gate:
 check-pre:
 	@$(call slot,build) $(MAKE) --no-print-directory check-build check-pre-static
 	@$(MAKE) --no-print-directory test
+	@$(MAKE) --no-print-directory test-build
 	@$(call slot,build) $(MAKE) --no-print-directory check-playground-builds
 
 # `check-fast`'s static step (project.yaml `steps.static`): the gates after the build, on the package's built dist. The
@@ -225,6 +226,9 @@ pre: ## fmt:check + lint + typecheck + budgets + literals + the unit suite in a 
 # One `bun test` over the whole suite peaked at 6.1 GiB; scripts/unit-test.ts runs it as consecutive processes.
 test: ## Run the unit suite in a host test slot (scripts/unit-test.ts: `bun test` processes, one after another by default, peak under 2 GiB)
 	@$(call slot,unit) bun scripts/unit-test.ts
+
+test-build: ## The build gate: the ts-morph script tests (scripts/build-gate.ts), one process each, in a slot; needs a built package
+	@$(call slot,test-build) bun scripts/unit-test.ts --build-gate
 
 # The browser of the layout and quality-matrix suites is BASALT_TEST_BROWSER=shell|chrome (tests/support/test-browser.ts).
 # `chrome` is the installed Google Chrome and downloads nothing; `shell` is Playwright's chromium-headless-shell,

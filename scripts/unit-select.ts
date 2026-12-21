@@ -2,7 +2,7 @@
 /**
  * Which unit tests a branch has to run locally ('make test-fast', the unit step of 'make check-fast').
  *
- * The unit suite is ~590 files; master's and a pull request's CI runs both run all of it ('scripts/unit-test.ts'), and this selection ('--changed') is the
+ * The build gate's files (scripts/build-gate.ts) are no unit tests and are never selected. The unit suite is ~590 files; master's and a pull request's CI runs both run all of it ('scripts/unit-test.ts'), and this selection ('--changed') is the
  * lead's own check, and 'make merge-guard' refuses a head without that green run. So the step only has to answer "did what this branch touched break the tests that
  * reach it", and it answers with two sets:
  *
@@ -33,6 +33,8 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
+import { BUILD_GATE_MIB } from './build-gate'
+
 const PACKAGE = 'packages/basalt-ui/'
 const SRC = PACKAGE + 'src/'
 
@@ -43,7 +45,7 @@ const EVERYTHING: readonly RegExp[] = [
   /(^|\/)bunfig\.toml$/,
   /(^|\/)tsconfig[^/]*\.json$/,
   /^tests\/setup\//,
-  /^scripts\/unit-(test|select|order|parallelism)\.ts$/,
+  /^scripts\/(unit-(test|select|order|parallelism)|build-gate)\.ts$/,
 ]
 
 /**
@@ -54,42 +56,8 @@ const EVERYTHING: readonly RegExp[] = [
 const SLOW: readonly RegExp[] = [
   /^tests\/oxlint-preset-smoke\.test\.ts$/,
   /^packages\/basalt-ui\/tests\/cli\//,
-  /^packages\/basalt-ui\/scripts\/(gen-docs|gen-ui|check-agent-doc-drift|release-migrating)\.test\.ts$/,
+  /^packages\/basalt-ui\/scripts\/release-migrating\.test\.ts$/,
   /^commitlint\.config\.test\.ts$/,
-]
-
-/**
- * Always-on tests that read the package's published surface and its documents, not the code a branch usually touches: each parses
- * the whole package with ts-morph or the TypeScript checker (1.2 to 1.75 GiB, 12 to 22 s alone on the mini, ~57 s of the ~100 s
- * the always-on set costs, and the processes that keep the step to one heavy file at a time). They are always on only when
- * a change can reach what they read (SURFACE_INPUTS, each one's own DOCUMENTS, or an `export` line of the package's `src/`; a `package.json` change
- * already selects the whole suite); otherwise they run when `--changed` or a file name selects them, like the SLOW ones. Their
- * duty is that the generated llms.txt, MIGRATING.md and agent docs agree with the package's export surface, which only an
- * export or a document change moves; the agent-doc half is also held by `check-agent-doc-drift` in `make check-fast`. A
- * regression this selection misses fails master's next full run, which is the price stated above.
- */
-const SURFACE: readonly RegExp[] = [
-  /^packages\/basalt-ui\/scripts\/(gen-llms|gen-llms-assert|migrating-imports)\.test\.ts$/,
-  /^tests\/agent-doc-drift\.test\.ts$/,
-]
-
-/** A change to one of these can alter what every SURFACE test reads; Markdown under them counts through DOCUMENTS alone. */
-const SURFACE_INPUTS: readonly RegExp[] = [
-  /^llms\.txt$|\/llms\.txt$/,
-  /^packages\/basalt-ui\/(scripts|agent|docs|migrations|configs|blocks)\//,
-  /^packages\/basalt-ui\/src\/(surfaces\.ts|cli\/)/,
-]
-
-/**
- * The Markdown a SURFACE test reads itself: a change to it brings back that test alone. gen-llms and gen-llms-assert read
- * none; agent-doc-drift walks every Markdown file of the repo for citations of deleted docs.
- */
-const DOCUMENTS: readonly (readonly [test: RegExp, document: RegExp])[] = [
-  [/^tests\/agent-doc-drift\.test\.ts$/, /\.md$/],
-  [
-    /^packages\/basalt-ui\/scripts\/migrating-imports\.test\.ts$/,
-    /^packages\/basalt-ui\/MIGRATING\.md$/,
-  ],
 ]
 
 /** A test that lists a directory sweeps files its imports never name (every message key read once, no raw hex). */
@@ -111,12 +79,10 @@ export interface UnitSelection {
 }
 
 /**
- * Tests whose subject an import graph cannot reach: everything but 'apps/', the folders of 'src/', the SLOW ones and, when
- * nothing they read changed (`surface`: false), the SURFACE ones.
+ * Tests whose subject an import graph cannot reach: everything but 'apps/', the folders of 'src/' and the SLOW ones.
  */
-export function isAlwaysOn(test: string, surface = true): boolean {
+export function isAlwaysOn(test: string): boolean {
   if (test.startsWith('apps/') || SLOW.some((re) => re.test(test))) return false
-  if (!surface && SURFACE.some((re) => re.test(test))) return false
   if (test.startsWith(SRC)) return !test.slice(SRC.length).includes('/')
   return true
 }
@@ -128,33 +94,16 @@ export interface SelectInput {
   tests: readonly string[]
   /** reads a test's text; called only for tests outside the always-on set, and only when a changed file needs it */
   read: (test: string) => string
-  /** whether a changed `src/` file added, removed or edited an `export` line; unknown (the default) counts as yes */
-  exportsChanged?: boolean
 }
 
 const isTest = (file: string): boolean => /\.(test|spec)\.[cm]?[jt]sx?$/.test(file)
 
-export function selectUnit({
-  changed,
-  tests,
-  read,
-  exportsChanged = true,
-}: SelectInput): UnitSelection {
+export function selectUnit({ changed, tests, read }: SelectInput): UnitSelection {
   const trigger = changed.find((file) => EVERYTHING.some((re) => re.test(file)))
   if (trigger) return { mode: 'all', always: [], reasons: ['whole suite: ' + trigger + ' changed'] }
 
-  const surface =
-    exportsChanged ||
-    changed.some((file) => !file.endsWith('.md') && SURFACE_INPUTS.some((re) => re.test(file)))
   const why = new Map<string, string>()
-  for (const test of tests) if (isAlwaysOn(test, surface)) why.set(test, '')
-  for (const [reader, document] of DOCUMENTS) {
-    const file = changed.find((f) => document.test(f))
-    if (!file) continue
-    for (const test of tests) {
-      if (reader.test(test) && !why.has(test)) why.set(test, 'reads ' + file)
-    }
-  }
+  for (const test of tests) if (isAlwaysOn(test)) why.set(test, '')
 
   // what a test's text can name: a changed file's name ('styles.css') or its folder ('test/fixtures/hook'): the last
   // two folders, never one folder alone ('src' would name every test)
@@ -209,9 +158,7 @@ export function selectUnit({
     reasons: [
       files.length -
         named.length +
-        ' always-on files (outside apps/, the src/ folders and the slow ones' +
-        (surface ? '' : ', the surface tests: no export or surface input changed') +
-        ')',
+        ' always-on files (outside apps/, the src/ folders and the slow ones)',
       ...named.map((f) => f + '  <- ' + why.get(f)),
     ],
   }
@@ -271,27 +218,6 @@ export function changedSince(base: string): { mergeBase: string; changed: string
   return { mergeBase, changed: [...changed] }
 }
 
-/**
- * Whether the branch added, removed or edited an `export` line of the package's `src/` (a test file aside), deleted a source
- * file, or added a file that exports: the surface the SURFACE tests read. True when git cannot say.
- */
-export function exportsChangedSince(mergeBase: string): boolean {
-  const patch = git(['diff', '-U0', '--no-color', mergeBase, '--', SRC])
-  const untracked = git(['ls-files', '--others', '--exclude-standard', '--', SRC])
-  if (patch === null || untracked === null) return true
-  let file = ''
-  for (const line of patch.split('\n')) {
-    const head = /^\+\+\+ (?:b\/(.+)|\/dev\/null)$/.exec(line)
-    if (head) {
-      if (!head[1]) return true
-      file = head[1]
-    } else if (!isTest(file) && /^[+-]\s*export\s/.test(line)) return true
-  }
-  return untracked
-    .split('\n')
-    .some((path) => path && !isTest(path) && /^\s*export\s/m.test(readFileSync(path, 'utf8')))
-}
-
 if (import.meta.main) {
   const flag = process.argv.indexOf('--base')
   const base = flag > -1 ? (process.argv[flag + 1] ?? 'origin/master') : 'origin/master'
@@ -304,13 +230,18 @@ if (import.meta.main) {
   const since = changedSince(base)
   const tests = (git(['ls-files', '*.test.*', '*.spec.*']) ?? '')
     .split('\n')
-    .filter((f) => f && !f.includes('/tests/layout/') && !f.includes('/test/fixtures/'))
+    .filter(
+      (f) =>
+        f &&
+        !(f in BUILD_GATE_MIB) &&
+        !f.includes('/tests/layout/') &&
+        !f.includes('/test/fixtures/'),
+    )
   const selection: UnitSelection = since
     ? selectUnit({
         changed: since.changed,
         tests,
         read: (t) => readFileSync(t, 'utf8'),
-        exportsChanged: exportsChangedSince(since.mergeBase),
       })
     : { mode: 'all', always: [], reasons: ['no merge base with ' + base] }
   console.error(selection.reasons.map((r) => 'unit-select: ' + r).join('\n'))
