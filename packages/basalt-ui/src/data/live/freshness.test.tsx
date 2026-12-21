@@ -4,6 +4,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, jest, test } from 'bun:test'
+import { settle } from '../../../tests/support/settle'
 import { createQueryClient } from '../query-client'
 import { FRESHNESS_TICK_MS, useFreshness } from './freshness'
 import { liveQuery } from './live-query'
@@ -28,8 +29,6 @@ const observed = (run: Run, freshness: Parameters<typeof liveQuery>[1] = 'standa
     { wrapper },
   )
 
-const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 0))))
-
 describe('useFreshness', () => {
   test('none with no active query', () => {
     const { result } = renderHook(() => useFreshness([['absent']]), { wrapper })
@@ -40,7 +39,7 @@ describe('useFreshness', () => {
 
   test('fresh after a fetch, with the completion time', async () => {
     const view = observed({ key: 'a', fn: async () => 1 })
-    await settle()
+    await settle({ until: () => expect(view.result.current.freshness.fetch).toBe('fresh') })
     expect(view.result.current.freshness.fetch).toBe('fresh')
     expect(view.result.current.freshness.button.lastCompletedAt).toBeGreaterThan(0)
     expect(view.result.current.freshness.button.syncing).toBe(false)
@@ -56,26 +55,26 @@ describe('useFreshness', () => {
         return calls === 1 ? Promise.resolve(1) : new Promise((r) => (release = () => r(2)))
       },
     })
-    await settle()
+    await settle({ until: () => expect(view.result.current.freshness.fetch).toBe('fresh') })
     act(() => view.result.current.freshness.button.onSync())
-    await settle()
+    await settle({ until: () => expect(view.result.current.freshness.button.syncing).toBe(true) })
     expect(calls).toBe(2)
     expect(view.result.current.freshness.button.syncing).toBe(true)
     await act(async () => release())
-    await settle()
+    await settle({ until: () => expect(view.result.current.freshness.button.syncing).toBe(false) })
     expect(view.result.current.freshness.button.syncing).toBe(false)
   })
 
   test('error carries the failing query message and outranks the rest', async () => {
     const view = observed({ key: 'c', fn: () => Promise.reject(new Error('Upstream 503')) })
-    await settle()
+    await settle({ until: () => expect(view.result.current.freshness.fetch).toBe('error') })
     expect(view.result.current.freshness.fetch).toBe('error')
     expect(view.result.current.freshness.button.error).toBe('Upstream 503')
   })
 
   test('stale once the query is invalidated', async () => {
     const view = observed({ key: 'd', fn: async () => 1 }, 'static')
-    await settle()
+    await settle({ until: () => expect(view.result.current.freshness.fetch).toBe('fresh') })
     expect(view.result.current.freshness.fetch).toBe('fresh')
     await act(
       async () => void (await client.invalidateQueries({ queryKey: ['d'], refetchType: 'none' })),
@@ -85,7 +84,7 @@ describe('useFreshness', () => {
 
   test('the view is the same object until something changes', async () => {
     const view = observed({ key: 'e', fn: async () => 1 })
-    await settle()
+    await settle({ until: () => expect(view.result.current.freshness.fetch).toBe('fresh') })
     const before = view.result.current.freshness
     view.rerender()
     expect(view.result.current.freshness).toBe(before)
@@ -105,7 +104,7 @@ describe('useFreshness', () => {
       },
       { wrapper },
     )
-    await settle()
+    await settle({ until: () => expect(view.result.current.fetch).toBe('error') })
     expect(view.result.current.fetch).toBe('error')
     expect(view.result.current.button.error).toBe('down')
   })

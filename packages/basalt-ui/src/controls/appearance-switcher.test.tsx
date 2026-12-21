@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { APPEARANCE_KEY, setAppearance } from '../core/appearance'
 import { setScheme } from '../core/scheme'
 import { AppearanceSwitcher } from './appearance-switcher'
+import { settle } from '../../tests/support/settle'
 
 const root = (): HTMLElement => document.documentElement
 const ATTRS = ['data-theme', 'data-density', 'data-frame', 'data-accent']
@@ -58,11 +59,13 @@ describe('AppearanceSwitcher', () => {
 
   test('follows a change made elsewhere', async () => {
     const { getByRole } = render(<AppearanceSwitcher accents={['blue', 'teal']} />)
-    await act(async () => {
+    act(() => {
       setAppearance({ accent: 'teal' })
-      await new Promise((resolve) => setTimeout(resolve, 0))
     })
-    expect(getByRole('radio', { name: 'Teal' }).getAttribute('aria-checked')).toBe('true')
+    await settle({
+      until: () =>
+        expect(getByRole('radio', { name: 'Teal' }).getAttribute('aria-checked')).toBe('true'),
+    })
   })
 
   test('the accent row hides when the app ships fewer than two accents', () => {
@@ -83,10 +86,8 @@ describe('AppearanceSwitcher', () => {
     setAppearance({ density: 'comfortable', frame: 'flush', accent: 'rose' })
     const { getByRole } = render(<AppearanceSwitcher accents={['blue', 'rose']} />)
     const button = getByRole('button', { name: 'Reset appearance' })
-    await act(async () => {
-      fireEvent.click(button)
-      await new Promise((resolve) => setTimeout(resolve, 0))
-    })
+    fireEvent.click(button)
+    await settle({ until: () => expect((button as HTMLButtonElement).disabled).toBe(true) })
     expect(ATTRS.map((a) => root().hasAttribute(a))).toEqual([false, false, false, false])
     expect(localStorage.getItem(APPEARANCE_KEY)).toBeNull()
     expect((button as HTMLButtonElement).disabled).toBe(true)

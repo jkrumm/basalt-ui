@@ -14,6 +14,7 @@ import { useChartFocus } from '../focus'
 import type { ChartFocus } from '../focus'
 import { IntervalTrack, TINT, TINT_CAP } from './interval-track'
 import type { IntervalSeries } from './interval-track'
+import { settle } from '../../../tests/support/settle'
 
 type Scheme = 'light' | 'dark'
 const SCHEMES: readonly Scheme[] = ['light', 'dark']
@@ -170,7 +171,7 @@ describe('every label against its own ground', () => {
 
     for (const focusId of [null, 0, 2, 5]) {
       await act(async () => handle?.set(focusId))
-      await act(async () => new Promise((r) => setTimeout(r, 20)))
+      await settle()
       const rects = [...el.querySelectorAll('rect')]
       const span = (id: number) =>
         rects.find(

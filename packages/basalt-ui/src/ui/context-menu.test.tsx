@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'bun:test'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { afterEach, describe, expect, test, jest } from 'bun:test'
 import { LONG_PRESS_MS } from '../core/context-trigger'
 import {
   ContextMenu,
@@ -9,9 +9,13 @@ import {
 } from './context-menu'
 import { MenuItem } from './menu'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  jest.useRealTimers()
+})
 
-const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
+/** Moves the faked clock past the long press. */
+const holdPastLongPress = (): void => act(() => void jest.advanceTimersByTime(LONG_PRESS_MS + 60))
 
 function Fixture({ disabled }: { disabled?: boolean }): React.ReactElement {
   return (
@@ -83,24 +87,26 @@ describe('context-menu module', () => {
     expect(document.querySelector('[role="menu"]')).toBeNull()
   })
 
-  test('a long press opens it and the click after it is swallowed', async () => {
+  test('a long press opens it and the click after it is swallowed', () => {
+    jest.useFakeTimers()
     const { getByTestId } = render(<Fixture />)
     const touch = [{ clientX: 10, clientY: 10, identifier: 1, target: getByTestId('label') }]
     fireEvent.touchStart(getByTestId('label'), { touches: touch })
-    await wait(LONG_PRESS_MS + 60)
+    holdPastLongPress()
     expect(items()).toEqual(['Rename', 'Delete'])
     fireEvent.touchEnd(getByTestId('label'), { touches: [] })
     expect(fireEvent.click(getByTestId('label'))).toBe(false)
   })
 
-  test('a finger that moves is a scroll, not a press', async () => {
+  test('a finger that moves is a scroll, not a press', () => {
+    jest.useFakeTimers()
     const { getByTestId } = render(<Fixture />)
     const at = (y: number) => [
       { clientX: 10, clientY: y, identifier: 1, target: getByTestId('label') },
     ]
     fireEvent.touchStart(getByTestId('label'), { touches: at(10) })
     fireEvent.touchMove(getByTestId('label'), { touches: at(60) })
-    await wait(LONG_PRESS_MS + 60)
+    holdPastLongPress()
     expect(document.querySelector('[role="menu"]')).toBeNull()
   })
 

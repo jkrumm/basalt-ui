@@ -5,6 +5,7 @@
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { settle } from '../../tests/support/settle'
 import type { ReactElement } from 'react'
 import { StatCard } from '../cards/stat-card'
 import { Lines } from '../charts/parts/lines'
@@ -37,13 +38,14 @@ const POINTS: Point[] = [
 async function tooltipText(el: HTMLElement): Promise<string> {
   const svg = el.querySelector('svg[role], [data-basalt-chart] svg')
   if (!svg) throw new Error('chart did not mount')
-  await act(async () => {
+  act(() => {
     svg.dispatchEvent(
       new PointerEvent('pointermove', { clientX: 10_000, clientY: 100, bubbles: true }),
     )
-    await new Promise((resolve) => setTimeout(resolve, 30))
   })
-  return document.querySelector('.ts-chart-tooltip')?.textContent ?? ''
+  const text = (): string => document.querySelector('.ts-chart-tooltip')?.textContent ?? ''
+  await settle({ until: () => expect(text()).not.toBe('') })
+  return text()
 }
 
 /** What the range editor writes when `typed` is committed in its min field under `locale`. */

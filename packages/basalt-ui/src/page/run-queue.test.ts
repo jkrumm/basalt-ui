@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { settle } from '../../tests/support/settle'
 import { createRunQueue, RUNS_KEPT } from './run-queue'
 import type { RunResult } from './run-queue'
 
@@ -27,7 +28,6 @@ function gated(lanes?: string[], id = 'a') {
   }
 }
 
-const settle = () => new Promise((done) => setTimeout(done, 0))
 const phases = (queue: ReturnType<typeof createRunQueue>) => queue.runs().map((run) => run.phase)
 
 describe('createRunQueue', () => {

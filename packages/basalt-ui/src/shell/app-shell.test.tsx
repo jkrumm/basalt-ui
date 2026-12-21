@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, spyOn, test } from 'bun:test'
+import { settle } from '../../tests/support/settle'
 import { PageBar } from '../page/page-bar'
 import { Page } from '../page/page'
 import { navFor } from '../router/nav/registry'
@@ -356,12 +357,12 @@ describe('AppShell in the client', () => {
     })
     fireEvent.keyDown(document.body, { key: 'Tab' })
     act(() => runs.focus())
-    await act(() => new Promise((done) => setTimeout(done, 40)))
-    await waitFor(() =>
-      expect(document.querySelector('[data-slot="tooltip"]')?.textContent).toBe(
-        'RunsEvery run of the pipeline',
-      ),
-    )
+    await settle({
+      until: () =>
+        expect(document.querySelector('[data-slot="tooltip"]')?.textContent).toBe(
+          'RunsEvery run of the pipeline',
+        ),
+    })
   })
 
   test('a row without one shows no tooltip while the rail is expanded', async () => {
@@ -372,7 +373,7 @@ describe('AppShell in the client', () => {
     const home = railLink('Overview') as HTMLElement
     fireEvent.pointerOver(home, { pointerType: 'mouse' })
     fireEvent.focus(home)
-    await act(() => new Promise((done) => setTimeout(done, 40)))
+    await settle()
     expect(document.querySelector('[data-slot="tooltip"]')).toBeNull()
     ;(window as unknown as Happy).happyDOM.setViewport({ width: 1024, height: 768 })
   })

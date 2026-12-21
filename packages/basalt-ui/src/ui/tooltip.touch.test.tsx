@@ -1,10 +1,15 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, test, beforeEach, jest } from 'bun:test'
 import { Tooltip } from './tooltip'
 
-afterEach(cleanup)
+beforeEach(() => void jest.useFakeTimers())
+afterEach(() => {
+  cleanup()
+  jest.useRealTimers()
+})
 
-const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
+/** Moves the faked clock: the long press and the label's own time run on it. */
+const pass = (ms: number): void => act(() => void jest.advanceTimersByTime(ms))
 const popup = (): Element | null => document.querySelector('[data-slot="tooltip"]')
 
 function touch(
@@ -19,7 +24,7 @@ function touch(
 }
 
 describe('tooltip on touch', () => {
-  test('a long press on an icon-only control shows the label and the release does not click', async () => {
+  test('a long press on an icon-only control shows the label and the release does not click', () => {
     let clicks = 0
     const { getByRole } = render(
       <Tooltip label="Copy link">
@@ -31,7 +36,7 @@ describe('tooltip on touch', () => {
     const button = getByRole('button')
     touch(button, 'pointerdown')
     expect(popup()).toBeNull()
-    await act(() => sleep(560))
+    pass(560)
     expect(popup()?.textContent).toBe('Copy link')
     touch(button, 'pointerup')
     fireEvent.click(button)
@@ -40,18 +45,18 @@ describe('tooltip on touch', () => {
     expect(clicks).toBe(1)
   })
 
-  test('a control with a visible label does nothing on touch', async () => {
+  test('a control with a visible label does nothing on touch', () => {
     const { getByRole } = render(
       <Tooltip label="Copy the link to the clipboard">
         <button type="button">Copy</button>
       </Tooltip>,
     )
     touch(getByRole('button'), 'pointerdown')
-    await act(() => sleep(560))
+    pass(560)
     expect(popup()).toBeNull()
   })
 
-  test('an aria-hidden glyph or a screen-reader-only span is not a visible label', async () => {
+  test('an aria-hidden glyph or a screen-reader-only span is not a visible label', () => {
     const { getByRole } = render(
       <Tooltip label="Close">
         <button type="button">
@@ -61,11 +66,11 @@ describe('tooltip on touch', () => {
       </Tooltip>,
     )
     touch(getByRole('button'), 'pointerdown')
-    await act(() => sleep(560))
+    pass(560)
     expect(popup()?.textContent).toBe('Close')
   })
 
-  test('a finger that travels is a scroll: no label', async () => {
+  test('a finger that travels is a scroll: no label', () => {
     const { getByRole } = render(
       <Tooltip label="Copy link">
         <button type="button" aria-label="Copy link" />
@@ -74,7 +79,7 @@ describe('tooltip on touch', () => {
     const button = getByRole('button')
     touch(button, 'pointerdown')
     touch(button, 'pointermove', { x: 5, y: 40 })
-    await act(() => sleep(560))
+    pass(560)
     expect(popup()).toBeNull()
   })
 
@@ -85,9 +90,12 @@ describe('tooltip on touch', () => {
       </Tooltip>,
     )
     touch(getByRole('button'), 'pointerdown')
-    await act(() => sleep(560))
+    pass(560)
     expect(popup()).not.toBeNull()
-    await act(() => sleep(2600))
+    pass(2600)
+    // Base UI removes the popup once its exit transition has been waited for.
+    await act(async () => void jest.advanceTimersByTime(20))
+    await act(async () => void jest.advanceTimersByTime(20))
     expect(popup()).toBeNull()
   })
 })

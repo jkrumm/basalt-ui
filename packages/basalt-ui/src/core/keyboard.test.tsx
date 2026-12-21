@@ -1,10 +1,12 @@
 import { act, cleanup, render } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test, jest } from 'bun:test'
 import { isTextField, useKeyboardInset } from './keyboard'
 
-afterEach(cleanup)
-
-const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 5))
+beforeEach(() => void jest.useFakeTimers())
+afterEach(() => {
+  cleanup()
+  jest.useRealTimers()
+})
 
 /** A `matchMedia` whose only live query is the coarse pointer. */
 function pointer(coarse: boolean): void {
@@ -31,12 +33,14 @@ function Host() {
 }
 
 const host = (): HTMLElement => document.documentElement
-const focus = async (label: string): Promise<void> => {
-  await act(async () => {
-    document.querySelector<HTMLElement>(`[aria-label="${label}"]`)!.focus()
-    await tick()
+/** Runs `move`, then the hook's zero-delay sync on the faked clock. */
+const synced = (move: () => void): void =>
+  act(() => {
+    move()
+    jest.advanceTimersByTime(1)
   })
-}
+const focus = (label: string): void =>
+  synced(() => document.querySelector<HTMLElement>(`[aria-label="${label}"]`)!.focus())
 
 describe('isTextField', () => {
   test('a writable text input, a textarea and an editable region raise a keyboard; the rest do not', () => {
@@ -64,43 +68,40 @@ describe('useKeyboardInset', () => {
     Object.defineProperty(window, 'visualViewport', { value: visual, configurable: true })
   })
 
-  test('a coarse pointer: focus in a text field sets data-keyboard, blur clears it', async () => {
+  test('a coarse pointer: focus in a text field sets data-keyboard, blur clears it', () => {
     pointer(true)
     render(<Host />)
     expect(host().hasAttribute('data-keyboard')).toBe(false)
-    await focus('Name')
+    focus('Name')
     expect(host().hasAttribute('data-keyboard')).toBe(true)
-    await act(async () => {
-      ;(document.activeElement as HTMLElement).blur()
-      await tick()
-    })
+    synced(() => (document.activeElement as HTMLElement).blur())
     expect(host().hasAttribute('data-keyboard')).toBe(false)
   })
 
-  test('a search field inside an anchored popup leaves the page as it is', async () => {
+  test('a search field inside an anchored popup leaves the page as it is', () => {
     pointer(true)
     render(<Host />)
-    await focus('Search')
+    focus('Search')
     expect(host().hasAttribute('data-keyboard')).toBe(false)
   })
 
-  test('a checkbox or a read-only input raises no keyboard', async () => {
+  test('a checkbox or a read-only input raises no keyboard', () => {
     pointer(true)
     render(<Host />)
-    await focus('Agree')
+    focus('Agree')
     expect(host().hasAttribute('data-keyboard')).toBe(false)
-    await focus('Fixed')
+    focus('Fixed')
     expect(host().hasAttribute('data-keyboard')).toBe(false)
   })
 
-  test('a fine pointer never sets it', async () => {
+  test('a fine pointer never sets it', () => {
     pointer(false)
     render(<Host />)
-    await focus('Name')
+    focus('Name')
     expect(host().hasAttribute('data-keyboard')).toBe(false)
   })
 
-  test('a keyboard covering the visual viewport writes no inset: the shell is never padded by it', async () => {
+  test('a keyboard covering the visual viewport writes no inset: the shell is never padded by it', () => {
     Object.defineProperty(window, 'visualViewport', {
       value: {
         height: document.documentElement.clientHeight - 300,
@@ -112,7 +113,7 @@ describe('useKeyboardInset', () => {
     })
     pointer(true)
     render(<Host />)
-    await focus('Name')
+    focus('Name')
     expect(host().hasAttribute('data-keyboard')).toBe(true)
     expect(host().style.getPropertyValue('--basalt-keyboard-inset')).toBe('')
   })

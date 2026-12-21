@@ -9,6 +9,7 @@ import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { rect } from '@tanstack/charts/rect'
+import { settle } from '../../tests/support/settle'
 import { compileCartesian } from './core/compile'
 import { useChartFocus } from './focus'
 import type { ChartSeries } from './types'
@@ -26,7 +27,7 @@ async function mount(node: ReactElement): Promise<HTMLElement> {
   document.body.append(el)
   root = createRoot(el)
   await act(async () => root?.render(node))
-  await act(async () => new Promise((r) => setTimeout(r, 20)))
+  await settle()
   return el
 }
 

@@ -2,21 +2,16 @@ import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { act } from 'react'
 import { useChartFocus } from '../charts/focus'
-import { RELEASE_MS } from '../core/focus-release'
 import { renderToString } from 'react-dom/server'
 import { BarList } from './bar-list'
 import type { BarListProps } from './bar-list'
+import { settle } from '../../tests/support/settle'
 
 /** A bar list's body: its rows at the row step (10, 11 on a touch pointer) plus the inset's padding. */
 const barHeight = (rows: number): string =>
   `calc(var(--spacing) * (${rows} * var(--basalt-card-bar-row) + 6))`
 
 afterEach(cleanup)
-
-const released = (): Promise<void> =>
-  act(async () => {
-    await new Promise((done) => setTimeout(done, RELEASE_MS + 40))
-  })
 
 const ITEMS = [
   { label: 'argo', value: 1840 },
@@ -356,8 +351,7 @@ describe('BarList focus', () => {
     expect(handle?.index).toBeNull()
     act(() => handle?.set(1))
     fireEvent.pointerLeave(getByRole('list'), { pointerType: 'mouse' })
-    await released()
-    expect(handle?.index).toBeNull()
+    await settle({ until: () => expect(handle?.index).toBeNull() })
   })
 
   test('without focus the list is not a tab stop and carries no focus attributes', () => {
@@ -437,8 +431,7 @@ describe('BarList across grains', () => {
     act(() => hours?.setSeries('other'))
     expect(marks(container, 'data-dimmed')).toEqual([false, false, false])
     fireEvent.pointerLeave(container.querySelector('ul') as Element, { pointerType: 'mouse' })
-    await released()
-    expect(hours?.series).toBeNull()
+    await settle({ until: () => expect(hours?.series).toBeNull() })
   })
 
   test('series rows: the list is one tab stop, its keys step its own rows and the live region names the row', () => {

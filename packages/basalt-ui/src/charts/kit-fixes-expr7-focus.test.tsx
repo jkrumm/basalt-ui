@@ -6,6 +6,7 @@
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { useEffect } from 'react'
+import { settle } from '../../tests/support/settle'
 import { useChartFocus } from './focus'
 import { dimmedHuePaint, dimmedPaint, linePaint } from './marks'
 import { Lines } from './parts/lines'
@@ -42,7 +43,6 @@ function Chart({ lines }: { lines: 1 | 2 }) {
   )
 }
 
-const settle = () => act(async () => new Promise((r) => setTimeout(r, 20)))
 const stroke = (el: HTMLElement, key: string) => {
   const path = el.querySelector(`path[data-ts-key^="${key}:"]`)
   return { color: path?.getAttribute('stroke'), width: Number(path?.getAttribute('stroke-width')) }

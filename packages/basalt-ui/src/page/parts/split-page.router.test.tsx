@@ -87,7 +87,7 @@ afterEach(cleanup)
 const selected = (): boolean =>
   document.querySelector('[data-slot="split-page"]')?.hasAttribute('data-selected') === true
 
-const settle = async (router: Router): Promise<void> => {
+const loadRouter = async (router: Router): Promise<void> => {
   await act(async () => {
     await router.load()
   })
@@ -103,7 +103,7 @@ describe('SplitPage on a defineControls push field', () => {
   test('choosing the fallback writes it and opens its pane; Back returns to the list', async () => {
     const { router } = await mount('/')
     fireEvent.click(screen.getByRole('link', { name: /General/ }))
-    await settle(router)
+    await loadRouter(router)
     expect(router.state.location.href).toBe('/?section=general')
     expect(selected()).toBe(true)
 
@@ -118,12 +118,12 @@ describe('SplitPage on a defineControls push field', () => {
   test('a section that is not the fallback opens its pane and the fallback is still choosable', async () => {
     const { router } = await mount('/')
     fireEvent.click(screen.getByRole('link', { name: /Billing/ }))
-    await settle(router)
+    await loadRouter(router)
     expect(router.state.location.href).toBe('/?section=billing')
     expect(selected()).toBe(true)
 
     fireEvent.click(screen.getByRole('link', { name: /General/ }))
-    await settle(router)
+    await loadRouter(router)
     expect(router.state.location.href).toBe('/?section=general')
     expect(selected()).toBe(true)
   })
@@ -131,9 +131,9 @@ describe('SplitPage on a defineControls push field', () => {
   test('a navigation that changes something else keeps the chosen fallback', async () => {
     const { router, other } = await mount('/')
     fireEvent.click(screen.getByRole('link', { name: /General/ }))
-    await settle(router)
+    await loadRouter(router)
     act(() => other())
-    await settle(router)
+    await loadRouter(router)
     expect(router.state.location.href).toBe('/?section=general&q=%221%22')
     expect(selected()).toBe(true)
   })
@@ -141,9 +141,9 @@ describe('SplitPage on a defineControls push field', () => {
   test('clear() unsets the field and shows the list again', async () => {
     const { router, clear } = await mount('/')
     fireEvent.click(screen.getByRole('link', { name: /General/ }))
-    await settle(router)
+    await loadRouter(router)
     act(() => clear())
-    await settle(router)
+    await loadRouter(router)
     expect(router.state.location.href).toBe('/')
     expect(selected()).toBe(false)
   })

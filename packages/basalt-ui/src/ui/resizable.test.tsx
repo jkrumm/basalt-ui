@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
+import { settle } from '../../tests/support/settle'
 import { renderToString } from 'react-dom/server'
 import {
   ResizableHandle,
@@ -39,9 +40,6 @@ afterEach(() => {
   if (offsetWidth !== undefined)
     Object.defineProperty(HTMLElement.prototype, 'offsetWidth', offsetWidth)
 })
-
-const settle = (): Promise<void> =>
-  act(async () => void (await new Promise((r) => setTimeout(r, 30))))
 
 function Split({
   onLayoutChanged,
@@ -109,8 +107,8 @@ describe('resizable', () => {
   test('the handle is a focusable separator with a value and reports keyboard resizes as user input', async () => {
     const onLayoutChanged = mock((_l: Record<string, number>, _user: boolean) => {})
     const { container } = render(<Split onLayoutChanged={onLayoutChanged} />)
-    await settle()
     const handle = container.querySelector('[role="separator"]') as HTMLElement
+    await settle({ until: () => expect(handle.getAttribute('aria-valuenow')).toBe('70') })
     expect(handle.getAttribute('aria-label')).toBe('Resize list')
     expect(handle.getAttribute('aria-orientation')).toBe('vertical')
     expect(handle.tabIndex).toBe(0)

@@ -9,6 +9,7 @@ import { createRoot } from 'react-dom/client'
 import { DIMMED } from '../core/theme'
 import { useChartFocus } from '../focus'
 import { Heatmap } from './heatmap'
+import { settle } from '../../../tests/support/settle'
 
 type Cell = { row: string; col: string; v: number | null; s?: 'up' }
 const COLS = ['0', '1', '2', '3', '4', '5', '6', '7']
@@ -54,7 +55,7 @@ async function mount(node: ReactElement): Promise<HTMLElement> {
   document.body.append(el)
   root = createRoot(el)
   await act(async () => root?.render(node))
-  await act(async () => new Promise((r) => setTimeout(r, 20)))
+  await settle()
   return el
 }
 

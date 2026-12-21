@@ -4,17 +4,19 @@
  * the toolbar's own container, so jsdom holds the markup and the layout test holds the geometry.
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, jest, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
 import { useEffect } from 'react'
 import type { ReactElement } from 'react'
 import { settled } from '../../testing/settled'
 import { col } from '../core/kinds'
+import { SEARCH_DEBOUNCE_MS } from '../core/state'
 import { useDataTable, modelOf } from '../use-data-table'
 import type { TableModel } from '../use-data-table'
 import { DataTable } from './data-table'
 import { TableToolbar } from './toolbar'
 import { filterValues, filterableSpecs, withFilter } from './toolbar-filters'
+import { settle } from '../../../tests/support/settle'
 
 afterEach(cleanup)
 
@@ -58,8 +60,6 @@ function Subject({ phone }: { phone?: 'cards' | 'scroll' }): ReactElement {
   )
 }
 
-const wait = (ms: number) => act(async () => void (await new Promise((r) => setTimeout(r, ms))))
-
 describe('filter helpers', () => {
   const specs = [
     { id: 'name', filter: 'contains' },
@@ -86,26 +86,39 @@ describe('filter helpers', () => {
 })
 
 describe('quick search', () => {
-  test('writes q 250 ms after the last keystroke, not before', async () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+  const elapse = (ms: number): void => {
+    act(() => {
+      jest.advanceTimersByTime(ms)
+    })
+  }
+
+  test('writes q 250 ms after the last keystroke, not before', () => {
     render(<Subject />)
     const box = screen.getByRole('searchbox', { name: 'Search rows' })
     fireEvent.change(box, { target: { value: 'ac' } })
     expect((box as HTMLInputElement).value).toBe('ac')
+    elapse(SEARCH_DEBOUNCE_MS - 1)
     expect(model().state.request.q).toBe('')
-    await wait(320)
+    elapse(1)
     expect(model().state.request.q).toBe('ac')
   })
 
-  test('an IME composition writes nothing until it ends', async () => {
+  test('an IME composition writes nothing until it ends', () => {
     render(<Subject />)
     const box = screen.getByRole('searchbox', { name: 'Search rows' })
     fireEvent.compositionStart(box)
     fireEvent.change(box, { target: { value: 'ni' } })
-    await wait(320)
+    elapse(SEARCH_DEBOUNCE_MS)
     expect(model().state.request.q).toBe('')
     fireEvent.compositionEnd(box, { data: '你' })
     fireEvent.change(box, { target: { value: '你' } })
-    await wait(320)
+    elapse(SEARCH_DEBOUNCE_MS)
     expect(model().state.request.q).toBe('你')
   })
 
@@ -147,9 +160,14 @@ describe('+ Filter', () => {
     ).toBeTruthy()
     const input = screen.getByRole('textbox', { name: 'Contains' })
     fireEvent.change(input, { target: { value: 'Ac' } })
-    await wait(320)
-    expect(model().state.request.filters).toEqual([{ id: 'name', op: 'contains', values: ['Ac'] }])
-    expect(model().rows.map((r) => r.id)).toEqual(['a', 'c'])
+    await settle({
+      until: () => {
+        expect(model().state.request.filters).toEqual([
+          { id: 'name', op: 'contains', values: ['Ac'] },
+        ])
+        expect(model().rows.map((r) => r.id)).toEqual(['a', 'c'])
+      },
+    })
   })
 
   test('the text filter does not commit on the Enter that confirms an IME composition', async () => {
@@ -176,8 +194,12 @@ describe('+ Filter', () => {
     fireEvent.click(within(panel).getByRole('button', { name: 'Name' }))
     await settled()
     fireEvent.change(screen.getByRole('textbox', { name: 'Contains' }), { target: { value: 'A' } })
-    await wait(320)
-    expect(model().state.request.page).toBe(1)
+    await settle({
+      until: () => {
+        expect(model().state.request.filters).toHaveLength(1)
+        expect(model().state.request.page).toBe(1)
+      },
+    })
   })
 })
 

@@ -7,6 +7,7 @@ import type { ChartFocus } from '../contract'
 import { Treemap, treemapSelection } from './treemap'
 import type { TreemapProps } from './treemap'
 import { fitLabel, fitLines, textWidth, treemapRows, wrapName } from './treemap-layout'
+import { settle } from '../../../tests/support/settle'
 
 type Item = { id: string; team: string; count: number | null }
 const ITEMS: readonly Item[] = [
@@ -27,8 +28,6 @@ afterEach(() => {
   root = undefined
   document.body.innerHTML = ''
 })
-
-const settle = () => act(async () => new Promise((r) => setTimeout(r, 30)))
 
 async function mount(node: ReactElement): Promise<HTMLElement> {
   const el = document.createElement('div')

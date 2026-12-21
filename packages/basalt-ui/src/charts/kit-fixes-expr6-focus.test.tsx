@@ -6,6 +6,7 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { useEffect } from 'react'
+import { settle } from '../../tests/support/settle'
 import { chartCursor } from './core/cursor'
 import { engineFocusHandler, useChartFocus } from './focus'
 import { CartesianChart } from './parts/cartesian'
@@ -51,7 +52,6 @@ function Linked() {
 const live = (el: HTMLElement) => el.querySelector('[data-chart-focus-live]')?.textContent
 const focused = (el: HTMLElement) =>
   el.querySelector('li[data-focused]')?.getAttribute('data-row') ?? null
-const settle = () => act(async () => new Promise((r) => setTimeout(r, 20)))
 
 describe('a row focus survives the chart-to-row crossing', () => {
   test("the chart's cleared cursor after the row's enter leaves the row focused", async () => {

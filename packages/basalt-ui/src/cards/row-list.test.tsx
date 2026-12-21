@@ -2,16 +2,11 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { act } from 'react'
 import { useChartFocus } from '../charts/focus'
-import { RELEASE_MS } from '../core/focus-release'
 import { RowList } from './row-list'
 import type { RowListItem, RowListProps } from './row-list'
+import { settle } from '../../tests/support/settle'
 
 afterEach(cleanup)
-
-const released = (): Promise<void> =>
-  act(async () => {
-    await new Promise((done) => setTimeout(done, RELEASE_MS + 40))
-  })
 
 // The list shapes the owner's review found hand-written: n02 (two lines, two figures), n04 (one
 // line, one figure), n07 (a verdict dot and word) and c10 (a tree depth with a chip).
@@ -425,8 +420,7 @@ describe('RowList focus', () => {
     act(() => {
       fireEvent.pointerLeave(container.querySelector('ul')!)
     })
-    await released()
-    expect(getByTestId('index').textContent).toBe('null')
+    await settle({ until: () => expect(getByTestId('index').textContent).toBe('null') })
   })
 
   test("a row's pointerover alone focuses it, as a pointer arriving from a removed chart node", () => {

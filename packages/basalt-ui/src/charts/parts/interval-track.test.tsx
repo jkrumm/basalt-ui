@@ -16,6 +16,7 @@ import { useChartFocus } from '../focus'
 import type { ChartFocus } from '../focus'
 import { IntervalTrack, stepTrack } from './interval-track'
 import type { IntervalSeries } from './interval-track'
+import { settle } from '../../../tests/support/settle'
 
 type Span = {
   id: string
@@ -55,7 +56,7 @@ async function mount(node: ReactElement): Promise<HTMLElement> {
   document.body.append(el)
   root = createRoot(el)
   await act(async () => root?.render(node))
-  await act(async () => new Promise((r) => setTimeout(r, 20)))
+  await settle()
   return el
 }
 

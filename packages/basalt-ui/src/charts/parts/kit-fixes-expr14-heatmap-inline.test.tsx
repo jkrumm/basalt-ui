@@ -11,6 +11,7 @@ import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { useChartFocus } from '../focus'
 import { Heatmap } from './heatmap'
+import { settle } from '../../../tests/support/settle'
 
 type Cell = { row: string; col: string; v: number | null }
 const CELLS: Cell[] = [
@@ -74,12 +75,12 @@ describe('a focused Heatmap with inline accessors', () => {
       svg!.dispatchEvent(
         new PointerEvent('pointermove', { clientX: 30, clientY: 30, bubbles: true }),
       )
-      await new Promise((r) => setTimeout(r, 60))
     })
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 60))
-    })
-    expect(el.querySelectorAll('[data-ts-key="focus-ring"] rect')).toHaveLength(1)
+    const rings = () => el.querySelectorAll('[data-ts-key="focus-ring"] rect')
+    await settle({ until: () => expect(rings()).toHaveLength(1) })
+    // One more frame: a render loop would still be running and report here.
+    await settle()
+    expect(rings()).toHaveLength(1)
     expect(errors).toEqual([])
   })
 })

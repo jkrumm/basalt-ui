@@ -11,6 +11,7 @@ import { applyMove, Board } from './board'
 import type { BoardProps } from './board'
 import type { Move } from './contract'
 import { KanbanCard } from './kanban-card'
+import { settle } from '../../tests/support/settle'
 
 type Col = 'todo' | 'doing' | 'done'
 type Card = { id: string; title: string }
@@ -481,6 +482,7 @@ describe('Board move motion', () => {
 
 describe('Board focus after a late move', () => {
   test('a parent that applies the move later still gets focus on the moved card', async () => {
+    const gate = Promise.withResolvers<void>()
     function Late(): ReactElement {
       const [items, setItems] = useState(base())
       return (
@@ -488,7 +490,7 @@ describe('Board focus after a late move', () => {
           label="Issues"
           columns={COLUMNS}
           items={items}
-          onMove={(m) => void setTimeout(() => setItems((prev) => applyMove(prev, m)), 50)}
+          onMove={(m) => void gate.promise.then(() => setItems((prev) => applyMove(prev, m)))}
           card={(item, move) => <KanbanCard id={item.id} title={item.title} move={move} />}
         />
       )
@@ -504,6 +506,13 @@ describe('Board focus after a late move', () => {
       (el) => el.textContent === 'Move down',
     )!
     fireEvent.click(down)
+    // The parent answers only once the menu has closed.
+    await settle({
+      until: () => expect(document.querySelector('[role="menu"]') === null).toBe(true),
+    })
+    await act(async () => {
+      gate.resolve()
+    })
     await waitFor(() =>
       expect(
         document.activeElement?.closest('[data-slot="board-item"]')?.getAttribute('data-index'),

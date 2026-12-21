@@ -11,6 +11,7 @@ import { CV } from '../core/theme'
 import { cssColor } from './cartesian-adapt'
 import { BandStrip } from './band-strip'
 import type { BandSpan, BandStripProps, BandStripSeries } from './band-strip'
+import { settle } from '../../../tests/support/settle'
 
 type Slot = { t: string; s: string; loss?: number; a?: number }
 const slots = (n: number, state: (i: number) => string = () => 'up'): Slot[] =>
@@ -82,8 +83,8 @@ async function hover(el: HTMLElement): Promise<string> {
     svg.dispatchEvent(
       new PointerEvent('pointermove', { clientX: 300, clientY: 100, bubbles: true }),
     )
-    await new Promise((r) => setTimeout(r, 30))
   })
+  await settle()
   return document.querySelector('.ts-chart-tooltip')?.textContent ?? ''
 }
 

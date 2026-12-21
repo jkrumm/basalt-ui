@@ -9,6 +9,7 @@ import { col } from '../core/kinds'
 import { DataTable } from '../parts/data-table'
 import { TableToolbar } from '../parts/toolbar'
 import { useDataTable } from '../use-data-table'
+import { settle } from '../../../tests/support/settle'
 
 type Deal = { id: string; name: string; stage: string }
 
@@ -52,7 +53,6 @@ const hover = async (el: HTMLElement): Promise<void> => {
     fireEvent.pointerEnter(el, { pointerType: 'mouse' })
     fireEvent.mouseEnter(el)
     fireEvent.mouseMove(el)
-    await new Promise((done) => setTimeout(done, 700))
   })
 }
 
@@ -69,13 +69,14 @@ describe('the layout toggle', () => {
     for (const name of names) {
       const item = screen.getByRole('button', { name })
       await hover(item)
-      expect(screen.getByRole('tooltip').textContent).toBe(name)
-      await act(async () => {
+      await settle({ until: () => expect(screen.getByRole('tooltip').textContent).toBe(name) })
+      act(() => {
         fireEvent.pointerLeave(item, { pointerType: 'mouse' })
         fireEvent.mouseLeave(item)
-        await new Promise((done) => setTimeout(done, 50))
       })
-      expect(document.querySelector('[role="tooltip"]')).toBeNull()
+      await settle({
+        until: () => expect(document.querySelector('[role="tooltip"]') === null).toBe(true),
+      })
     }
   })
 })

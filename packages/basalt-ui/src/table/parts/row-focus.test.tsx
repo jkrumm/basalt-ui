@@ -7,17 +7,12 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { useEffect } from 'react'
 import type { ReactElement } from 'react'
 import { useChartFocus } from '../../charts/focus'
-import { RELEASE_MS } from '../../core/focus-release'
 import { installLayoutDoubles, restoreLayoutDoubles } from '../../page/page.test-support'
 import { col } from '../core/kinds'
 import { useMemoryHandle } from '../core/state'
 import { useDataTable } from '../use-data-table'
 import { DataTable } from './data-table'
-
-const released = (): Promise<void> =>
-  act(async () => {
-    await new Promise((done) => setTimeout(done, RELEASE_MS + 40))
-  })
+import { settle } from '../../../tests/support/settle'
 
 beforeEach(installLayoutDoubles)
 afterEach(() => {
@@ -92,8 +87,7 @@ describe('DataTable focus', () => {
     act(() => bodyRows()[1]?.focus())
     expect(seen.handle?.index).toBe(1)
     fireEvent.pointerLeave(document.querySelector('tbody') as HTMLElement, { pointerType: 'mouse' })
-    await released()
-    expect(seen.handle?.index).toBeNull()
+    await settle({ until: () => expect(seen.handle?.index).toBeNull() })
     act(() => bodyRows()[2]?.focus())
     expect(seen.handle?.index).toBe(2)
     act(() => bodyRows()[2]?.blur())

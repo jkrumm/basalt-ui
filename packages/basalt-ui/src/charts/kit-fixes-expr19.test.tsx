@@ -7,6 +7,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { act, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
+import { settle } from '../../tests/support/settle'
 import { barValueLabels } from './core/bar-values'
 import type { BarValuesInput } from './core/bar-values'
 import { zoneSideSpotsFit } from './core/compile'
@@ -193,7 +194,9 @@ describe('an ink-step bar under a focus held outside the chart', () => {
     document.body.append(el)
     root = createRoot(el)
     await act(async () => root?.render(<Chart />))
-    await act(async () => new Promise((r) => setTimeout(r, 20)))
+    await settle({
+      until: () => expect(el.querySelectorAll('rect[data-ts-key^="bars:"]')).toHaveLength(6),
+    })
     const fills = () =>
       [...el.querySelectorAll('rect[data-ts-key^="bars:"]')].map(
         (r) => r.getAttribute('fill') ?? '',

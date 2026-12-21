@@ -5,12 +5,11 @@
 import { describe, expect, mock, test } from 'bun:test'
 import { QueryClient } from '@tanstack/react-query'
 import type { MutationOptions } from '@tanstack/react-query'
+import { settle } from '../../tests/support/settle'
 import { optimistic } from './optimistic'
 
 type Todo = { title: string }
 const KEY = ['todo', 1]
-
-const settle = () => new Promise((r) => setTimeout(r, 0))
 
 const deferred = <T = void>() => {
   let resolve!: (value: T) => void

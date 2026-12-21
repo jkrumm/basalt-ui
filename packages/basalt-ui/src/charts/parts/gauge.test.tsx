@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { Gauge } from './gauge'
 import type { GaugeProps, GaugeThreshold } from './gauge'
+import { settle } from '../../../tests/support/settle'
 
 const THRESHOLDS: readonly GaugeThreshold[] = [
   { from: 0, tone: 'good', label: 'Healthy' },
@@ -24,7 +25,7 @@ async function mount(node: ReactElement): Promise<HTMLElement> {
   document.body.append(el)
   root = createRoot(el)
   await act(async () => root?.render(node))
-  await act(async () => new Promise((r) => setTimeout(r, 30)))
+  await settle()
   return el
 }
 

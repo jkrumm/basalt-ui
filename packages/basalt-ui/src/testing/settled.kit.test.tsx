@@ -152,18 +152,22 @@ describe('testing.kit', () => {
 
 describe('settled', () => {
   test('waits for a router and a query client to go idle, then ends on a quiet tick', async () => {
-    const router = { state: { status: 'pending' as 'idle' | 'pending' } }
-    let fetching = 2
-    const queryClient = { isFetching: () => fetching, isMutating: () => 0 }
-    setTimeout(() => {
-      router.state.status = 'idle'
-    }, 20)
-    setTimeout(() => {
-      fetching = 0
-    }, 40)
+    // Each goes idle after a few reads, the router first: no clock involved.
+    let routerReads = 0
+    let queryReads = 0
+    const router = {
+      get state(): { status: 'idle' | 'pending' } {
+        routerReads += 1
+        return { status: routerReads > 2 ? 'idle' : 'pending' }
+      },
+    }
+    const queryClient = {
+      isFetching: () => (++queryReads > 4 ? 0 : 2),
+      isMutating: () => 0,
+    }
     await settled({ router, queryClient })
     expect(router.state.status).toBe('idle')
-    expect(fetching).toBe(0)
+    expect(queryReads).toBeGreaterThan(4)
   })
 
   test('a real Router mid-navigation holds it, and it resolves once the new page is rendered', async () => {

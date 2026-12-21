@@ -22,6 +22,7 @@ import {
 import type { PlotSizes } from './plot-context'
 import { chartCursor } from './cursor'
 import type { ChartSeries, PlotContext } from '../types'
+import { settle } from '../../../tests/support/settle'
 
 type Row = { t: Date; v: number }
 const data: Row[] = [1, 2, 3, 4].map((d) => ({ t: new Date(Date.UTC(2026, 8, d)), v: d * 10 }))
@@ -190,7 +191,6 @@ describe('rendered', () => {
     document.body.innerHTML = ''
   })
 
-  const settle = (): Promise<void> => new Promise((r) => setTimeout(r, 60))
   const chart = (onMarks: (p: ChartPlot<Row>) => void, height = 200) => (
     <CartesianChart
       label="C"
@@ -211,7 +211,7 @@ describe('rendered', () => {
     await act(async () => {
       root?.render(node)
     })
-    await act(settle)
+    await settle()
   }
 
   test('the server HTML and the hydration frame see the box; the measured plot replaces it', async () => {
@@ -226,7 +226,8 @@ describe('rendered', () => {
         chart((p) => client.push(p.plotHeight)),
       )
     })
-    await act(settle)
+    // The measured plot is in once a build is smaller than the frame's first one.
+    await settle({ until: () => expect(client.at(-1) as number).toBeLessThan(client[0] as number) })
     expect(server.length).toBeGreaterThan(0)
     // The server draws the box's own height, and the hydration frame is the server's.
     expect(server[0]).toBe(200)
@@ -239,8 +240,10 @@ describe('rendered', () => {
   test('the loop terminates: no further builds once the measured plot is in', async () => {
     const seen: number[] = []
     await mount(chart((p) => seen.push(p.plotHeight)))
+    await settle({ until: () => expect(seen.at(-1) as number).toBeLessThan(seen[0] as number) })
+    await settle()
     const settled = seen.length
-    await act(settle)
+    await settle()
     expect(seen.length).toBe(settled)
     // One frame-sized pass, then the measured one(s): never an unbounded chase.
     expect(settled).toBeLessThan(8)
@@ -250,7 +253,7 @@ describe('rendered', () => {
     let builds = 0
     await mount(chart(() => (builds += 1)))
     const first = builds
-    await act(settle)
+    await settle()
     expect(builds).toBe(first)
   })
 })
