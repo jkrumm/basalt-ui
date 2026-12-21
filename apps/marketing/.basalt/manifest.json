@@ -8,7 +8,7 @@
   "ejected": {},
   "managed": {
     "repo:.claude/agents/basalt-v3-site-reviewer.md": "6d26ebe3a649ea29a0f7cf8f28455ab5c3adf8d55b2f20eec598733d5d8dad86",
-    "repo:.claude/rules/basalt-v3-site.md": "da4d428c41008dfb255fdd5318b4914735c8cbc549ce6e54ec9320957a918338",
+    "repo:.claude/rules/basalt-v3-site.md": "a707c700471660e896c84daf0868f71532bc23202d06216074c32f532f98dbf0",
     "repo:.claude/rules/basalt-v3-tokens.md": "fbc16a80ac4c80e50ea2c93c3583a50402ee11b15d4a5114da70670aa89b6c27",
     "repo:.claude/skills/basalt-v3-landing/SKILL.md": "0a35fa1eda52a0613b93b96c1ae6197d69868da7e7a9d9f26082bb463af484d8",
     "repo:.claude/skills/basalt-v3-site/references/article.md": "a806e29e1b704ea40756394609b1ea56ac496962df9224d81e9066db2b0d798c",
