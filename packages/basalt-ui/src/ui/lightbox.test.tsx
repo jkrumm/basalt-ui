@@ -393,7 +393,6 @@ describe('lightbox: what a public photo viewer adds', () => {
     expect(popup().querySelector('[data-help]')).not.toBeNull()
     fireEvent.keyDown(popup(), { key: 'Escape' })
     expect(asked).toEqual(['false:escape-key'])
-    expect(popup()).toBeDefined()
   })
 
   test('tapTogglesChrome: a touch tap hides and shows the chrome, a mouse click and a drag do not', () => {
@@ -434,6 +433,8 @@ describe('lightbox: what a public photo viewer adds', () => {
     expect(stage.className).toContain('touch-none')
     tap(stage, 'touch', 0, 40)
     tap(stage, 'touch', 120, 130)
+    expect(asked).toEqual([])
+    tap(stage, 'mouse', 10, 150)
     expect(asked).toEqual([])
     tap(stage, 'touch', 10, 150)
     expect(asked).toEqual(['false:swipe-down'])

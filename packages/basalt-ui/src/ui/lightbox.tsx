@@ -101,7 +101,7 @@ export type LightboxProps = {
   onChromeChange?: (chrome: boolean) => void
   /** A touch tap on the picture hides and shows the chrome. Off by default. */
   tapTogglesChrome?: boolean
-  /** A downward drag on the picture closes the viewer. Off by default; it takes the picture's vertical pan. */
+  /** A downward touch drag on the picture closes the viewer. Off by default; it takes the picture's vertical pan. */
   swipeDownToClose?: boolean
 }
 
@@ -259,7 +259,12 @@ export function Lightbox({
     if (from === null || from.id !== event.pointerId) return
     const dx = event.clientX - from.x
     const dy = event.clientY - from.y
-    if (swipeDownToClose && dy > SWIPE_CLOSE && dy > Math.abs(dx) * SWIPE_SLOPE) {
+    if (
+      swipeDownToClose &&
+      event.pointerType !== 'mouse' &&
+      dy > SWIPE_CLOSE &&
+      dy > Math.abs(dx) * SWIPE_SLOPE
+    ) {
       onOpenChange(false, {
         reason: 'swipe-down',
         event: event.nativeEvent,

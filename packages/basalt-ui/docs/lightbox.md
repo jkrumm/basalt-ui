@@ -37,7 +37,7 @@ Lightbox({ items, index, onIndexChange, open, onOpenChange, label, thumbnails, a
   chrome?: boolean  // Whether the header, buttons, strip and caption show
   onChromeChange?: (chrome: boolean) => void
   tapTogglesChrome?: boolean  // A touch tap on the picture hides and shows the chrome
-  swipeDownToClose?: boolean  // A downward drag on the picture closes the viewer
+  swipeDownToClose?: boolean  // A downward touch drag on the picture closes the viewer
 ```
 
 ## `lightboxVariants`
