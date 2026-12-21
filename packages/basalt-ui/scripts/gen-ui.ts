@@ -430,6 +430,7 @@ const CLASS_FIX: Readonly<Record<string, string>> = {
   card: 'pass fill={false} to keep its content height',
   skeleton: 'match the text style it stands in for (text-sm, text-lg) on it or its parent',
   'scroll-area': 'bound it with max-h-*',
+  ring: 'size the bare arc (label={false}) with size-*',
 }
 
 /** The deny message: one fixed phrasing, `size` first when the table has a `size` axis. */
