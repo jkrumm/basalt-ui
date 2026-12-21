@@ -433,7 +433,7 @@
   "pictures": [
     {
       "id": "dashboard",
-      "watch": "7addf5eb7b0e",
+      "watch": "05e277ae528f",
       "route": "/kit/dashboard",
       "alt": "Dashboard with a price chart colored by a score and a table of cycle returns",
       "accent": "blue",
@@ -514,7 +514,7 @@
     },
     {
       "id": "overview",
-      "watch": "1da6ea01cdbe",
+      "watch": "2146f7c7705f",
       "route": "/",
       "alt": "Company overview with key figures, a bar chart and lists",
       "accent": "blue",
@@ -595,7 +595,7 @@
     },
     {
       "id": "overview-violet",
-      "watch": "d1fcfdc5a93b",
+      "watch": "9b4049c41d3d",
       "route": "/",
       "alt": "The same overview with a violet accent",
       "accent": "violet",
@@ -676,7 +676,7 @@
     },
     {
       "id": "overview-orange",
-      "watch": "d1fcfdc5a93b",
+      "watch": "9b4049c41d3d",
       "route": "/",
       "alt": "The same overview with an orange accent",
       "accent": "orange",
@@ -757,7 +757,7 @@
     },
     {
       "id": "table",
-      "watch": "1a86889a2ea8",
+      "watch": "3baf2dbf9e5e",
       "route": "/ref/parts",
       "alt": "Parts table with saved views, filters and summary figures",
       "accent": "blue",
@@ -838,7 +838,7 @@
     },
     {
       "id": "board",
-      "watch": "1a86889a2ea8",
+      "watch": "3baf2dbf9e5e",
       "route": "/ref/parts",
       "alt": "The same parts as a board, one column per replenishment state",
       "accent": "blue",
@@ -850,7 +850,7 @@
           "file": "board-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 132527
+          "bytes": 132815
         },
         {
           "viewport": "desktop",
@@ -859,7 +859,7 @@
           "file": "board-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 123176
+          "bytes": 123720
         },
         {
           "viewport": "desktop",
@@ -868,7 +868,7 @@
           "file": "board-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 128546
+          "bytes": 129048
         },
         {
           "viewport": "desktop",
@@ -877,7 +877,7 @@
           "file": "board-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 124440
+          "bytes": 124630
         },
         {
           "viewport": "phone",
@@ -919,7 +919,7 @@
     },
     {
       "id": "charts",
-      "watch": "ffb66b4eba87",
+      "watch": "51f2bf22a355",
       "route": "/charts",
       "alt": "Charts page with a price history and training load",
       "accent": "blue",
@@ -1000,7 +1000,7 @@
     },
     {
       "id": "chat",
-      "watch": "fac97c31eab9",
+      "watch": "d0a050c20936",
       "route": "/ref/assistant",
       "alt": "AI chat that answers with a table and asks for approval",
       "accent": "blue",
@@ -1081,7 +1081,7 @@
     },
     {
       "id": "phone-list",
-      "watch": "fa57cddd0057",
+      "watch": "c8d22f2ea487",
       "route": "/ref/mail",
       "alt": "Mail list, with the open conversation beside it on a wide screen",
       "accent": "blue",
@@ -1162,7 +1162,7 @@
     },
     {
       "id": "form",
-      "watch": "8f67ac101719",
+      "watch": "c233a8e37c06",
       "route": "/kit/forms/whole",
       "alt": "A dialog form that creates a record, over the list it adds to",
       "accent": "blue",
@@ -1243,7 +1243,7 @@
     },
     {
       "id": "forms",
-      "watch": "4f77921b031f",
+      "watch": "131abb774aaa",
       "route": "/ref/settings",
       "alt": "Settings form with choice cards, a stepper and a select",
       "accent": "blue",
@@ -1324,7 +1324,7 @@
     },
     {
       "id": "fpp-room",
-      "source": "fd53c9f3",
+      "source": "3d031e76",
       "route": "/test/ui/index.html?state=round--revealed",
       "alt": "The Free Planning Poker room after the reveal: every vote, the result and the spread",
       "accent": "blue",
@@ -1405,7 +1405,7 @@
     },
     {
       "id": "console",
-      "source": "19dd3d48e",
+      "source": "b48b5726a",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -1486,7 +1486,7 @@
     },
     {
       "id": "obsidian",
-      "source": "839d0a3",
+      "source": "ace28c2",
       "route": "/Garden/Planting%20plan",
       "alt": "The basalt-ui-obsidian reader with its file tree beside an open note",
       "accent": "blue",
@@ -1567,7 +1567,7 @@
     },
     {
       "id": "draw",
-      "source": "3711553",
+      "source": "bf2724f",
       "route": "/",
       "alt": "The basalt-ui-draw workspace with a made-up flow diagram open",
       "accent": "blue",
@@ -1579,7 +1579,7 @@
           "file": "draw-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 35347
+          "bytes": 35352
         },
         {
           "viewport": "desktop",
@@ -1588,7 +1588,7 @@
           "file": "draw-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 36264
+          "bytes": 36280
         },
         {
           "viewport": "desktop",
@@ -1597,7 +1597,7 @@
           "file": "draw-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 35280
+          "bytes": 35243
         },
         {
           "viewport": "desktop",
@@ -1615,7 +1615,7 @@
           "file": "draw-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 19099
+          "bytes": 19615
         },
         {
           "viewport": "phone",
@@ -1624,7 +1624,7 @@
           "file": "draw-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 17014
+          "bytes": 17856
         },
         {
           "viewport": "phone",
@@ -1633,7 +1633,7 @@
           "file": "draw-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 19398
+          "bytes": 14637
         },
         {
           "viewport": "phone",
@@ -1642,7 +1642,7 @@
           "file": "draw-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 17580
+          "bytes": 12762
         }
       ]
     }
