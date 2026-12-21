@@ -97,6 +97,12 @@ function appBase(pkgRoot: string, root: string | undefined, roots: readonly stri
   return APP_BASE_PRESET
 }
 
+/** The roots that hold a `components/ui` folder under `base`, the folder the preset is written to. */
+function vendoredRoots(base: string, roots: readonly string[]): string[] {
+  const real = realpathSync(base)
+  return roots.filter((r) => existsSync(join(real, r, 'components/ui')))
+}
+
 /**
  * The oxlint preset text for a manifest, or null when every declared file lints at `tokens`. The
  * base is the default profile's preset (the highest declared one when the default is `tokens`).
@@ -128,6 +134,7 @@ export function renderOxlintPreset(
     roots,
     ejected: ejectedPaths(manifest),
     scoped: true,
+    ...(root === undefined ? {} : { vendored: vendoredRoots(root, Object.keys(roots)) }),
     classPrefixes: manifest.classPrefixes ?? [],
     bespoke: manifest.bespoke ?? [],
     translated: isTranslated(manifest),

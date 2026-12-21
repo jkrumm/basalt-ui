@@ -310,6 +310,12 @@ export type PresetInputs = {
    * and test code beside the app then stays on the base. Unset, the default profile covers every file.
    */
   readonly scoped?: boolean
+  /**
+   * The roots that hold a `components/ui` folder, for a scoped preset written next to the files it
+   * lints. A bridge-like root outside the list gets no zone V block (it would switch rules off for
+   * files that do not exist). Unset: every bridge-like root gets one, as in the shipped files.
+   */
+  readonly vendored?: readonly string[]
   /** Zone E: `manifest.ejected[*].path`. */
   readonly ejected?: readonly string[]
   /** Zone S: seeds, in basalt-ui's own repo only. */
@@ -715,7 +721,8 @@ export function buildPreset(inputs: PresetInputs): PresetConfig | undefined {
       overrides.push({ files: [rootGlob(root)], rules: rulesFor(profile, inputs) })
     }
     // Scoped, a root's zone follows its own block, so a root nested in it at another profile still wins.
-    if (scoped && BRIDGE_LIKE.includes(profile)) overrides.push(rootZone(root))
+    if (scoped && BRIDGE_LIKE.includes(profile) && (inputs.vendored?.includes(root) ?? true))
+      overrides.push(rootZone(root))
   }
   if (!scoped) {
     for (const [root, profile] of roots) {
