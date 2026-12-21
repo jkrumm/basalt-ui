@@ -1,5 +1,5 @@
 {
-  "by": 3,
-  "consumer": "Issue 9001: `shot detect` leaves the body and screen of a phone frame out of the radius steps, a picture of hardware (cli/shot/measure.ts). Consumer: a site's landing bento that renders SitePhoneFrame.",
+  "by": 9,
+  "consumer": "Issue 9001: `shot detect` leaves the body and screen of a phone frame out of the radius steps and the nested step, a picture of hardware (cli/shot/measure.ts, detect.ts, types.ts). Consumer: a site's landing bento that renders SitePhoneFrame.",
   "repo": "basalt-ui"
 }
