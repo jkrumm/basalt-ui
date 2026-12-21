@@ -1486,7 +1486,7 @@
     },
     {
       "id": "obsidian",
-      "source": "ba2546a",
+      "source": "1bbab2c",
       "route": "/Garden/Planting%20plan",
       "alt": "The basalt-ui-obsidian reader with its file tree beside an open note",
       "accent": "blue",
@@ -1567,7 +1567,7 @@
     },
     {
       "id": "draw",
-      "source": "aac1c31",
+      "source": "2de9f9c",
       "route": "/",
       "alt": "The basalt-ui-draw workspace with a made-up flow diagram open",
       "accent": "blue",
@@ -1579,7 +1579,7 @@
           "file": "draw-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 35606
+          "bytes": 38000
         },
         {
           "viewport": "desktop",
@@ -1588,7 +1588,7 @@
           "file": "draw-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 35836
+          "bytes": 36852
         },
         {
           "viewport": "desktop",
@@ -1597,7 +1597,7 @@
           "file": "draw-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 33919
+          "bytes": 35147
         },
         {
           "viewport": "desktop",
@@ -1606,7 +1606,7 @@
           "file": "draw-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 34860
+          "bytes": 36110
         },
         {
           "viewport": "phone",
@@ -1615,7 +1615,7 @@
           "file": "draw-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 20485
+          "bytes": 15337
         },
         {
           "viewport": "phone",
@@ -1624,7 +1624,7 @@
           "file": "draw-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 17248
+          "bytes": 12438
         },
         {
           "viewport": "phone",
@@ -1633,7 +1633,7 @@
           "file": "draw-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 15163
+          "bytes": 19641
         },
         {
           "viewport": "phone",
@@ -1642,7 +1642,7 @@
           "file": "draw-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 12140
+          "bytes": 16362
         }
       ]
     }
