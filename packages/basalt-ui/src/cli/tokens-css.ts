@@ -4,13 +4,14 @@
  * `readIfExists`) back from `./index`, this package's shared CLI helpers.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { dirname, isAbsolute, relative, resolve } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 
 import { VIBRANCY_RANGE_V3 } from '../tokens/derive'
 import type { DeriveV3Config, NeutralV3 } from '../tokens/derive'
 import { ACCENT_NAMES, isAccentName } from '../tokens/accents'
 import type { AccentName } from '../tokens/accents'
 import { GENERATED_HEADER_LINE, emitAccentsCss, emitTokensCss } from '../tokens/emit'
+import { emitDtcgFiles } from '../tokens/emit-dtcg'
 import { emitJsonText } from '../tokens/emit-json'
 import { packageRoot, readFrameworkVersion, readIfExists, readSource } from './index'
 import { splitFlags } from './manifest'
@@ -267,19 +268,21 @@ export function renderTokens(
   if (flags.includes('--extra')) return extraOutput(flags, cwd, version)
 
   const format = flagValue(flags, '--format') ?? 'css'
-  if (format !== 'css' && format !== 'json') {
-    return { error: `tokens:css: --format must be css or json (got '${format}')` }
+  if (format !== 'css' && format !== 'json' && format !== 'dtcg') {
+    return { error: `tokens:css: --format must be css, json or dtcg (got '${format}')` }
   }
   const read = readConfig(flags)
   if ('error' in read) return { error: `tokens:css: ${read.error}` }
   const selector = flagValue(flags, '--selector')
-  if (selector !== undefined && format === 'json') {
-    return { error: 'tokens:css: --selector scopes a stylesheet; the JSON has no selectors.' }
+  if (selector !== undefined && format !== 'css') {
+    return {
+      error: `tokens:css: --selector scopes a stylesheet; the ${format} output has no selectors.`,
+    }
   }
   const accents = readAccents(flags)
   if (accents !== null) {
     if ('error' in accents) return { error: `tokens:css: ${accents.error}` }
-    if (selector !== undefined || format === 'json') {
+    if (selector !== undefined || format !== 'css') {
       return {
         error:
           'tokens:css: --accents emits its own :root[data-accent] sheet; drop --selector and --format.',
@@ -293,7 +296,7 @@ export function renderTokens(
     .filter((n) => n !== '')
   if (
     pick !== undefined &&
-    (selector !== undefined || accents !== null || format === 'json' || pick.length === 0)
+    (selector !== undefined || accents !== null || format !== 'css' || pick.length === 0)
   ) {
     return {
       error:
@@ -308,6 +311,25 @@ export function renderTokens(
     ...(selector === undefined ? {} : { selector }),
     ...(pick === undefined ? {} : { pick }),
   }
+  const out = flagValue(flags, '--out')
+  if (format === 'dtcg') {
+    if (out === undefined) {
+      return {
+        error:
+          'tokens:css: --format dtcg writes four files; give the directory with --out <dir> (there is no stdout form).',
+      }
+    }
+    try {
+      return {
+        files: emitDtcgFiles(options).map(({ name, content }) => ({
+          out: join(out, name),
+          content,
+        })),
+      }
+    } catch (err) {
+      return { error: `✖ tokens:css: ${err instanceof Error ? err.message : String(err)}` }
+    }
+  }
   let content: string
   try {
     content =
@@ -321,13 +343,12 @@ export function renderTokens(
   } catch (err) {
     return { error: `✖ tokens:css: ${err instanceof Error ? err.message : String(err)}` }
   }
-  const out = flagValue(flags, '--out')
   return out === undefined ? { stdout: content } : { files: [{ out, content }] }
 }
 
 /**
  * tokens:css — emit the `--basalt-*` stylesheet (or, with `--format json`, the resolved hex per opaque
- * role) for an app that installs nothing: `bunx basalt-ui tokens:css --accent #0f8a7e --out
+ * role, or with `--format dtcg --out <dir>`, DTCG token files and a resolver) for an app that installs nothing: `bunx basalt-ui tokens:css --accent #0f8a7e --out
  * src/tokens.css`. The values come from the v3 emitters (`emitTokensCss`, `emitJsonText`), so the
  * CLI and the API cannot disagree; the CLI adds file framing only: the provenance header already
  * written by the emitter, and `rgba()` spacing a formatter would otherwise rewrite.
