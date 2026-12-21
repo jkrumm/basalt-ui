@@ -206,7 +206,7 @@ export const USAGE =
   '  The deterministic second review pass, no browser and no model: reads <out>/metrics.json (default: the\n' +
   '  out dir in .basalt/last-shot.json) and, with --lint, the basalt/* diagnostics of `oxlint --format json`\n' +
   '  output saved to a file. Writes <out>/detect.json and a findings table, content, then layout, then style:\n' +
-  '  off-scale inset/gap/radius, nested radius step under 3 px (a control, a segmented track and a surface on an open sheet or dialog are not stepped), over 3 text or 2 figure sizes, an empty region of\n' +
+  '  off-scale inset/gap/radius, nested radius step under 3 px (a control, a segmented track and a surface on an open sheet or dialog, and a phone frame with its screen and what sits directly in it are not stepped, nor held to a radius step), over 3 text or 2 figure sizes, an empty region of\n' +
   '  40 % or more (a site round has neither size cap nor empty region, and no radius step inside a padding of at least the radius), overlap, a touch target under the hit floor, document overflow, a state crop identical\n' +
   '  to rest, error shots, a missing scale or no anchors, a picture over text, text or a picture running out of its tile (a\n  surface that does not clip, with nothing placed absolutely between), and an anchor that moves more than 2 px (left, top or width) between the two routes of a\n  metrics.json pairs entry (craft-6/box-moved, P2). Contrast is not read: axe owns it.\n' +
   '  --facts <dir|file.tsx> reads the .tsx files under <dir> (not *.test.tsx), or that one route file, and lists the words, phrases and constants\n' +
