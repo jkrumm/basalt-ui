@@ -48,6 +48,7 @@ const BODY =
   '<section id="reveal" class="reveal" style="height: 200px">Below the fold</section>' +
   '<div id="beam" class="border-beam rounded-card" style="height: 80px">Beam</div>' +
   '<button id="cta" class="cta-shine bg-primary text-primary-foreground rounded-ctrl px-4 py-2">Start</button>' +
+  '<section id="night" class="site-band" data-tone="night"><button id="cta-night" class="cta-shine bg-primary text-primary-foreground rounded-ctrl px-4 py-2">Start</button></section>' +
   '<div id="draw" class="chart-draw" style="height: 120px; width: 300px"><span>Chart</span></div>' +
   '<ul id="stagger-grid" class="scroll-stagger"><li>one</li><li>two</li><li>three</li></ul>' +
   '<svg width="60" height="40"><rect id="hatch" class="mark-hatch" width="60" height="40" fill="black" /></svg>' +
@@ -187,14 +188,14 @@ layout('static motion', () => {
   })
 
   test('cta-shine glows on hover and focus, and slides its light only with a motion preference', async () => {
-    const read = (page: LayoutPage): Promise<{ glow: string; slide: string }> =>
-      page.raw.evaluate(() => {
-        const node = document.querySelector('#cta')!
+    const read = (page: LayoutPage, id = '#cta'): Promise<{ glow: string; slide: string }> =>
+      page.raw.evaluate((selector) => {
+        const node = document.querySelector(selector)!
         return {
           glow: getComputedStyle(node).boxShadow,
           slide: getComputedStyle(node, '::before').backgroundPositionX,
         }
-      })
+      }, id)
     for (const reducedMotion of ['reduce', 'no-preference'] as const) {
       const page = await open(reducedMotion)
       await page.raw.locator('#cta').scrollIntoViewIfNeeded()
@@ -204,6 +205,17 @@ layout('static motion', () => {
       const hovered = await read(page)
       expect(hovered.glow, reducedMotion).not.toBe(rest.glow)
       expect(hovered.slide, reducedMotion).toBe(reducedMotion === 'reduce' ? rest.slide : '-50%')
+      // On a night band the same class glows in the band's lighter brand, and slides likewise.
+      await page.raw.locator('#cta-night').scrollIntoViewIfNeeded()
+      const nightRest = await read(page, '#cta-night')
+      await page.raw.hover('#cta-night')
+      await page.raw.waitForTimeout(1500)
+      const night = await read(page, '#cta-night')
+      expect(night.glow, `night ${reducedMotion}`).not.toBe(nightRest.glow)
+      expect(night.glow, `night ${reducedMotion}`).not.toBe(hovered.glow)
+      expect(night.slide, `night ${reducedMotion}`).toBe(
+        reducedMotion === 'reduce' ? nightRest.slide : '-50%',
+      )
     }
   })
 
