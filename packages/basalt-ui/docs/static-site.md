@@ -30,7 +30,7 @@ its six woff2 files relative to itself (`./files/`), so copy `dist/css/files` be
 | ---------------- | ---------------------------------------------------------------------------------------------- |
 | `tokens.css`     | the `--basalt-*` roles for light and dark, radii, density, the `prefers-color-scheme` fallback |
 | `typography.css` | `--basalt-text-*` rungs, `:where(:root)` base, focus ring, reduced-motion reset                |
-| `prose.css`      | `.basalt-prose` for h2-h4, paragraphs, lists, code, tables                                     |
+| `prose.css`      | `.basalt-prose` for h2-h6, paragraphs, lists, code, tables                                     |
 | `fonts.css`      | the `@font-face` rules for the three faces plus Head Digits                                    |
 
 Your own rules beat `.basalt-prose` without `!important`. Read color, spacing and type through
