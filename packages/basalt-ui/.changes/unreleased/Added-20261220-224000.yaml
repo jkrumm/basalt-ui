@@ -1,5 +1,0 @@
-kind: Added
-body: "`shot detect` lists every box that moves more than 2 px between two paired states of an app screen (`craft-6/box-moved`, P2), with the state pair, the viewport and how far it moved"
-time: 2026-12-20T22:40:00.000000+01:00
-custom:
-    Issues: "8914"

@@ -1,5 +1,0 @@
-kind: Changed
-body: A KanbanCard menu entry with the id open, open-in-new-tab or copy-link now replaces that standard right-click item, so an app that lists its own Open or Copy link shows each once; a chip with choices keeps its 20 px face and takes a 24 px hit area (44 px under a coarse pointer).
-time: 2026-12-20T19:41:37.141238+01:00
-custom:
-    Issues: "8693"

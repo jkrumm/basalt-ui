@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`basalt-ui shot --dist` serves the app for a route with a dot in its last segment (`/draw/a.excalidraw`) instead of a 404 page; a missing asset is still a 404.'
-time: 2026-12-20T19:15:31.84424+01:00
-custom:
-    Issues: "8836"

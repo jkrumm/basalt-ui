@@ -1,5 +1,0 @@
-kind: Added
-body: '`data-shot-exclude="<name>"` takes a subtree, such as an embedded editor, out of the craft-1 and craft-2 checks; the document overflow still counts it; `shot detect` lists it by name.'
-time: 2026-12-20T19:15:33.533904+01:00
-custom:
-    Issues: "8836"

@@ -2,6 +2,33 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.39.0](https://github.com/jkrumm/basalt-ui/compare/v3.38.0...v3.39.0) (2026-12-21)
+Gauge in basalt-ui/charts draws one value on a ring with named threshold bands. KanbanCard takes `done`, and a card menu entry with the id `open` or `copy-link` now replaces the standard right-click item. A long one-line entity title ends in an ellipsis inside its column instead of running past the right edge, and `shot --film` and `shot --profile app` check a live page and each state of an app.
+
+
+### Added
+
+* `shot --film` reloads each selling route with animations running and shoots the first tagged picture at 0, 1, 2.5 and 5 seconds, and `shot detect` flags a picture that never moves (motion-1/still-picture, P2) or a layout jump of 0.01 or more (motion-2/jump, P1). <!-- upstream: 8763 -->
+* Gauge in basalt-ui/charts draws one value on a 270 degree ring with named threshold bands, prints the name of the band under the figure and reads as a meter to a screen reader. <!-- upstream: 8817 -->
+* `data-shot-exclude="<name>"` takes a subtree, such as an embedded editor, out of the craft-1 and craft-2 checks; the document overflow still counts it; `shot detect` lists it by name. <!-- upstream: 8836 -->
+* `shot --profile app` shoots 390, 1024, 1280 and 1800 wide, adds the address of each state named in the manifest's new `states` key as a route and records which state pairs with which in the round's `pairs` list. <!-- upstream: 8859 -->
+* `shot detect` lists every box that moves more than 2 px between two paired states of an app screen (`craft-6/box-moved`, P2), with the state pair, the viewport and how far it moved <!-- upstream: 8914 -->
+* KanbanCard takes done: it strikes the title through and fills the primary action with the brand color, eased on the motion scale, with no easing under reduced motion. <!-- upstream: 8881 -->
+* A site sheet gains mark-dots, the mark cut into dots beside mark-hatch, and two recipes aim the site masks at a chart: area-fill (a dotted or hatched area) and entry-sweep (a chart drawn in from the left). <!-- upstream: 8890 -->
+
+### Changed
+
+* A KanbanCard menu entry with the id open, open-in-new-tab or copy-link now replaces that standard right-click item, so an app that lists its own Open or Copy link shows each once; a chip with choices keeps its 20 px face and takes a 24 px hit area (44 px under a coarse pointer). <!-- upstream: 8693 -->
+
+### Fixed
+
+* A link entry with checked set now draws its tick in the card menus, as an action does. <!-- upstream: 8821 -->
+* DocumentTabs cuts a tab name at 20 rem (narrower on a phone) instead of 12 rem. A cut name shows in full on hover, on keyboard focus and at the head of the tab's long-press menu. <!-- upstream: 8838 -->
+* `basalt-ui shot --dist` serves the app for a route with a dot in its last segment (`/draw/a.excalidraw`) instead of a 404 page; a missing asset is still a 404. <!-- upstream: 8836 -->
+* A `Tree` row label that is cut now shows in full in a tooltip, on hover and on keyboard focus. <!-- upstream: 8836 -->
+* A one-line entity name's link is clipped to its name, so a long title ends in an ellipsis inside its column instead of running past the right edge <!-- upstream: 8863 -->
+* A chip with choices shows a hover affordance that differs from its rest, in light and dark <!-- upstream: 8900 -->
+* KanbanCard no longer draws its hover actions over the title: the actions share the age slot after the title, so the title wraps before them. <!-- upstream: 8898 -->
 ## [3.38.0](https://github.com/jkrumm/basalt-ui/compare/v3.37.0...v3.38.0) (2026-12-20)
 Board adds a card in place: with `onCreate`, a plus in a column or swimlane cell opens a one-line title field, and Enter adds the card and keeps the field open for the next one. A Board that passes no `onCreate` keeps its `onAdd` plus as it was.
 

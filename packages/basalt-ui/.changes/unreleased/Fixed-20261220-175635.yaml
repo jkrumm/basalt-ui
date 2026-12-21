@@ -1,5 +1,0 @@
-kind: Fixed
-body: A link entry with checked set now draws its tick in the card menus, as an action does.
-time: 2026-12-20T17:56:35.840218+01:00
-custom:
-    Issues: "8821"
