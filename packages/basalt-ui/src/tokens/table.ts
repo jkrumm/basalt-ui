@@ -299,7 +299,7 @@ export const TOKENS: readonly TokenDef[] = [
   {
     name: 'tint-pct',
     family: 'status',
-    role: 'Share of a status ink in its `-tint` (16% dark, 12% light)',
+    role: 'Share of a status ink in its `-tint` (16% dark, 12% light; 8% dark in increased contrast)',
     value: ({ tint }) => ({ light: `${tint.light}%`, dark: `${tint.dark}%` }),
   },
   // ── Viz ───────────────────────────────────────────────────────────────────────────────────────
