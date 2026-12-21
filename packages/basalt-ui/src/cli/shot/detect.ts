@@ -162,7 +162,9 @@ function anchorFindings(
     }))
     const radii = [
       { at: '', v: a.radius, nested: false },
-      ...a.nested.map((n) => ({ at: `nested ${n.path}`, v: n.radius, nested: true })),
+      ...a.nested
+        .filter((n) => !n.device)
+        .map((n) => ({ at: `nested ${n.path}`, v: n.radius, nested: true })),
     ]
     const groups = [
       ['inset', 'layout', 'Padding', 'padding', scale.spacing, sides],
@@ -190,8 +192,9 @@ function anchorFindings(
   const overlay = OVERLAY_SLOTS.some((slot) => a.name === slot || a.name.startsWith(`${slot}-`))
   // Each nested surface against its nearest painted ancestor (by DOM index), else the anchor.
   for (const child of a.nested) {
-    if (child.control) continue
+    if (child.control || child.device) continue
     const parent = nestedParent(a.nested, child)
+    if (parent?.device) continue
     if (overlay && !parent) continue
     const parentRadius = parent ? parent.radius : a.radius
     if (typeof parentRadius !== 'number' || typeof child.radius !== 'number') continue

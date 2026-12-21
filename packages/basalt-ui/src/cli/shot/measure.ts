@@ -15,6 +15,7 @@ export type Reading = Omit<Measurement, 'radius' | 'nested'> & {
     radius: RawRadius
     padding: Measurement['padding']
     control?: true
+    device?: true
   }[]
 }
 
@@ -152,9 +153,8 @@ export function measureAnchor(root: Element): Reading {
     el: Element
     r: { left: number; top: number; right: number; bottom: number }
   }[] = []
-  const PICTURE =
-    'img, canvas, video, svg, [data-slot="site-window"], [data-slot="site-phone-frame"], [data-slot="site-transcript"], [data-slot="site-picture"], [data-slot="code-block"], [data-shot-picture]'
   const PHONE = '[data-slot="site-phone-frame"]'
+  const PICTURE = `img, canvas, video, svg, [data-slot="site-window"], ${PHONE}, [data-slot="site-transcript"], [data-slot="site-picture"], [data-slot="code-block"], [data-shot-picture]`
   // The track of a segmented control (a `Tabs` segment list, `Segmented`) is the control's own surface: it keeps the control radius.
   const TRACK = '[data-slot="tabs-list"], [data-slot="segmented"]'
   const control =
@@ -220,7 +220,7 @@ export function measureAnchor(root: Element): Reading {
     const mark = (r.width < 16 && r.height < 16) || insideChart(el, '[data-slot="spark-plot"]')
     // A phone frame is a picture of hardware: its body and its screen (the body's only child) keep the device's own corners.
     const device = el.matches(PHONE) || !!el.parentElement?.matches(PHONE)
-    if (el !== root && (hasBg || hasBorder) && !mark && !device && nested.length < 60) {
+    if (el !== root && (hasBg || hasBorder) && !mark && nested.length < 60) {
       at.set(el, nested.length)
       nested.push({
         path: pathOf(el),
@@ -229,6 +229,7 @@ export function measureAnchor(root: Element): Reading {
         padding: sides(s),
         // A control keeps the control radius wherever it sits: it is held to the scale, never stepped against its parent.
         ...(el.matches(`${control}, [role="combobox"], ${TRACK}`) && { control: true as const }),
+        ...(device && { device: true as const }),
       })
     }
     // Only boxes smaller than the anchor count (wrappers are layout); a pseudo fill is paint (Skeleton) only if it covers its host.
