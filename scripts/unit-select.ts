@@ -2,8 +2,8 @@
 /**
  * Which unit tests a branch has to run locally ('make test-fast', the unit step of 'make check-fast').
  *
- * The unit suite is ~590 files; master's CI run runs all of it, a pull request's CI run runs this selection ('scripts/unit-test.ts
- * --changed'), and 'make merge-guard' refuses a head without that green run. So the step only has to answer "did what this branch touched break the tests that
+ * The unit suite is ~590 files; master's and a pull request's CI runs both run all of it ('scripts/unit-test.ts'), and this selection ('--changed') is the
+ * lead's own check, and 'make merge-guard' refuses a head without that green run. So the step only has to answer "did what this branch touched break the tests that
  * reach it", and it answers with two sets:
  *
  *   - the files 'bun test --changed=<merge base>' picks: bun's own module graph, the tests that import (directly or

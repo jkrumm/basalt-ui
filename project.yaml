@@ -8,7 +8,7 @@ ship:
 # decide how many leads really run.
 # A lead runs `make check-fast` (`make check` without the browser suites, its unit step narrowed to what the branch reaches:
 # scripts/unit-select.ts). CI runs on the pull request head what the change can reach: the static jobs (checks, gate, node-cli,
-# site) whole, and the unit, layout, quality-matrix and Astro-matrix jobs on a selection (scripts/ci-plan.ts;
+# site) and the whole unit suite, and the layout, quality-matrix and Astro-matrix jobs on a selection (scripts/ci-plan.ts;
 # docs/validation.md). `make merge-guard` demands that run green on the exact head, so the browser suites run there once.
 # Master runs the whole unit and layout suites and the matrices' core for the newest head only, the nightly both whole
 # matrices; a red run of either is a signal (below) the factory files.

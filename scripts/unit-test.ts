@@ -18,8 +18,8 @@
  *
  * 'bun scripts/unit-test.ts --changed [--base <ref>]' (`make test-fast`, the unit step of `make check-fast`) runs the
  * files the branch's changes reach instead of the suite: the always-on files of scripts/unit-select.ts whole, every
- * other file through `bun test --changed=<merge base>`, bun's module graph. A pull request's CI run does the same; master's CI run and
- * `make check` run the whole suite.
+ * other file through `bun test --changed=<merge base>`, bun's module graph. A pull request's CI run and master's run the whole suite, as does
+ * `make check`.
  *
  * `make test-fast` splits that in two, because its run may leave the mini (project.yaml `steps.unit-fast`): `--changed
  * --pick` runs in front of the slot, on the working tree the lead has, and prints the arguments of the run
