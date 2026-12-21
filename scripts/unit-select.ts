@@ -50,7 +50,7 @@ const EVERYTHING: readonly RegExp[] = [
 
 /**
  * Always-on tests that are left to the graph: each costs 8 s or more alone (timings 2026-11-18, mini under load), and its
- * real-tree duty is run by a script gate of 'make check-fast' (gen-docs --check, check-agent-doc-drift, gen-oxlint --check)
+ * real-tree duty is run by a script gate of 'make check-fast' (gen-oxlint --check)
  * or follows an import of the code it tests (the CLI, the migration tools, commitlint's config), or a path its text names.
  */
 const SLOW: readonly RegExp[] = [
