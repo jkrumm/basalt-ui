@@ -134,7 +134,7 @@ part in it, for its islands.
 | `SiteQuestionList` | questions as data, rendered as `<details>` | the `<details>` element |
 | `SiteCallToAction` | the closing band: heading, line, actions | nothing |
 | `SiteBand` | a section's surface, pattern and padding: `backdrop` `grid`, `dots`, `field` or `mesh`, `tone` `raised`, `inverted`, `night` or `brand` | nothing |
-| `SitePhoneFrame` | a flat phone around a product shot or an island: a 390px screen, as tall as its content | nothing |
+| `SitePhoneFrame` | a flat phone around a product shot or an island: a 390px screen, as tall as its content; `flush` leaves the screen to a child with its own edge | nothing |
 | `SiteSplit` | one claim (title, text, points, an action) beside a `media` slot in the wider column; `side`, `bleed` | nothing |
 | `SiteStory`, `SiteStoryStep` | three to five steps; from 64rem the text scrolls and a sticky stage shows the step in view | CSS scroll timelines; without them or under reduced motion the steps stack |
 | `SiteSection` | a section of your own: the shared `h2` and standfirst, then any body at the frame's full width; `id` anchors it | nothing |

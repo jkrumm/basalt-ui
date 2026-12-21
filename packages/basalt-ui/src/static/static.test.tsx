@@ -642,6 +642,29 @@ describe('SiteChangelog: titles and folded releases', () => {
   })
 })
 
+describe('SitePhoneFrame: flush leaves the screen to the child', () => {
+  test('the default draws a screen with its own frame and bands', () => {
+    const html = renderToStaticMarkup(
+      <SitePhoneFrame>
+        <p>{S('screen')}</p>
+      </SitePhoneFrame>,
+    )
+    expect(html).toContain('py-6')
+    expect(html).not.toContain('data-flush')
+  })
+
+  test('flush puts the child straight in the one bezel, with no inner frame or padding', () => {
+    const html = renderToStaticMarkup(
+      <SitePhoneFrame flush>
+        <p className="rounded-[2.25rem] border">{S('screen')}</p>
+      </SitePhoneFrame>,
+    )
+    expect(html).toContain('data-flush=""')
+    expect(html).not.toContain('py-6')
+    expect(html).toMatch(/p-2"[^>]*><p class="rounded-\[2\.25rem\] border">/)
+  })
+})
+
 describe('SiteSubmit: the look is a variant, primary by default', () => {
   test('no variant renders the primary look, and secondary renders the secondary one', () => {
     const primary = renderToStaticMarkup(<SiteSubmit>{S('send')}</SiteSubmit>)
