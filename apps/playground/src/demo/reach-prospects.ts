@@ -62,7 +62,7 @@ export type Prospect = {
   company: string
   industry: Industry
   city: string
-  /** Month-end headcount, oldest first: six months to `AS_OF`. */
+  /** Month-end headcount, oldest first: six months to 2026-11-30. */
   headcount: readonly number[]
   size: number
   /** Headcount change over the six months, a fraction. */

@@ -1,6 +1,6 @@
 /**
  * Paid campaigns over one 30-day window: seeded, deterministic data for /kit/reach/campaigns.
- * The window ends on AS_OF; every figure is derived from fixed tables and a seeded wave.
+ * The window ends on 2026-11-28; every figure is derived from fixed tables and a seeded wave.
  */
 
 import { msg } from '@lingui/core/macro'
