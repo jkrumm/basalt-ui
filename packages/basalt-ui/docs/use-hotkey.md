@@ -16,6 +16,8 @@ An app with the shell imports it from `basalt-ui/shell`, never from the engine
 palette suspends the app's keys. A key that runs an action is a `defineCommands` entry instead.
 Inside a `Dialog` or another popup, pass `capture: true` with the popup as `target`: the popup
 stops the arrow, Home, End and Page keys before a default listener sees them.
+A second shell in one document may bind the same key: `conflictBehavior` defaults to `'allow'` here
+(as for the shell's own chords), so no "already registered" warning; pass `'warn'` to get it back.
 A key with `meta: { name }` is listed under `?` beside the commands while it is mounted and enabled
 (`meta.group` heads it, else General; a key on an element only while focus is inside it).
 

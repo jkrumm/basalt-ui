@@ -19,6 +19,8 @@ import type { PaletteItem } from './rank'
  * palette suspends the app's keys. A key that runs an action is a `defineCommands` entry instead.
  * Inside a `Dialog` or another popup, pass `capture: true` with the popup as `target`: the popup
  * stops the arrow, Home, End and Page keys before a default listener sees them.
+ * A second shell in one document may bind the same key: `conflictBehavior` defaults to `'allow'` here
+ * (as for the shell's own chords), so no "already registered" warning; pass `'warn'` to get it back.
  * A key with `meta: { name }` is listed under `?` beside the commands while it is mounted and enabled
  * (`meta.group` heads it, else General; a key on an element only while focus is inside it).
  *
@@ -37,7 +39,16 @@ import type { PaletteItem } from './rank'
  * // Arrow keys in a dialog: the popup ref is the target, `capture` runs before the popup's handler
  * useHotkey('ArrowRight', next, { target: popupRef, capture: true, enabled: open })
  */
-export const useHotkey: typeof engineUseHotkey = engineUseHotkey
+export const useHotkey = ((
+  hotkey: unknown,
+  callback: unknown,
+  options?: { conflictBehavior?: 'warn' | 'error' | 'replace' | 'allow' | undefined },
+): void =>
+  engineUseHotkey(
+    hotkey as never,
+    callback as never,
+    { ...options, conflictBehavior: options?.conflictBehavior ?? 'allow' } as never,
+  )) as typeof engineUseHotkey
 
 /** A key of the app's own as the shortcut list takes it. */
 export type AppShortcut = Pick<PaletteItem, 'id' | 'label' | 'group' | 'steps'>
