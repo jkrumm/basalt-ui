@@ -42,7 +42,7 @@ Date 2026-11-09. Domain row "Tokens, static" of `ARCHITECTURE.md` section 8, rea
 
 ### 3.1 Home and pipeline
 
-Layer 0, `src/tokens` and `src/css`, peers none, subpath only CSS entries; four value symbols in `.`: `BASALT`, `alpha`, `setScheme`, `cn`. Series colour is app data in `basalt.tokens.ts` (3.8), no symbol. Budget: `tokens.css` is seed + 5%, full-scan CSS 12 KB gz fixture ceiling, public names 90. Line target tokens + css 1,900. Hand-rolled copies today: 6 (rollhook x2 bridges, console bridge, epos value set, jkrumm.com, shutterflow hex).
+Layer 0, `src/tokens` and `src/css`, peers none, subpath only CSS entries; four value symbols in `.`: `BASALT`, `alpha`, `setScheme`, `cn`. Series colour is app data in `basalt.tokens.ts` (3.8), no symbol. Budget: `tokens.css` is seed + 5%, full-scan CSS 12.6 KB gz fixture ceiling, public names 90. Line target tokens + css 1,900. Hand-rolled copies today: 6 (rollhook x2 bridges, console bridge, epos value set, jkrumm.com, shutterflow hex).
 Pipeline: `table.ts` + `ramps.ts` + `derive.ts` + `status-text.ts` (authored, pure) -> `gates.ts` (contract section 5; a failure names gate, surface, ratio) -> `emit.ts` -> `tokens.css`, `tailwind.css`, `BASALT` types, `check-tokens` names, the zone A denial list, `docs/tokens.md`, migration rows. Emitted output is deterministic and carries the two-line provenance header that `raw-hex` keys on (self-tokens-theme d30).
 
 ### 3.2 Public names (76 of 90)
