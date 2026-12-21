@@ -429,37 +429,6 @@
         ],
         "no-use-before-define": "off"
       }
-    },
-    {
-      "files": [
-        "**/components/ui/**"
-      ],
-      "rules": {
-        "basalt/viewport-keyed": "off",
-        "basalt/dark-fork": "off",
-        "basalt/fixed-color": "off",
-        "basalt/status-fill-as-text": "off",
-        "basalt/raw-scroll": "off",
-        "basalt/tw-off-law": "off",
-        "basalt/app-spacing": "off",
-        "basalt/motion-off-scale": "off",
-        "basalt/gradient-text": "off",
-        "basalt/no-eyebrow": "off",
-        "basalt/logical-properties": "off",
-        "basalt/format-home": "off",
-        "basalt/label-literal": "off",
-        "basalt/emoji-chrome": "off",
-        "basalt/inert-control": "off",
-        "basalt/native-title": "off",
-        "basalt/site-copy": "off",
-        "basalt/app-copy": "off",
-        "shadcn/no-raw-colors": "off",
-        "shadcn/no-arbitrary-values": "off",
-        "shadcn/no-unknown-classes": "off",
-        "shadcn/no-inline-styles": "off",
-        "shadcn/require-static-classes": "off",
-        "shadcn/no-restyle": "off"
-      }
     }
   ]
 }
