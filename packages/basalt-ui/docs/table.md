@@ -5,7 +5,7 @@ never when: 'the table sorts, filters, pages or selects (use `DataTable` over `u
 instead: [DataTable, useDataTable]
 subpath: basalt-ui/ui/table
 peers: []
-slots: [table, table-header, table-body, table-row, table-head, table-cell, table-caption]
+slots: [table, table-header, table-body, table-row, table-head, table-cell, table-caption, static-table]
 ---
 
 # Table
@@ -83,6 +83,24 @@ TableCaption({ className, ...props }: PartProps<"caption">): ReactElement
   className?: string  // Layout only (`w-1/3`, `text-right`, `whitespace-nowrap`)
 ```
 
+### `StaticTable`
+
+A static table from data: the head and the rows come in as arrays, so content an author or an
+API supplies (a table block in a CMS page, a table inside `Prose`) renders with the look of
+`Table` and no sorting, paging or header menu. It sits in its own box and scrolls sideways
+there, so a wide table never widens the page. Rows keep the order given.
+
+```ts
+StaticTable({ head, rows, numericColumns, caption, size, variant, ...props }: StaticTableProps): ReactElement
+  className?: string  // Layout only (`w-1/3`, `text-right`, `whitespace-nowrap`)
+  size?: "sm" | "md" | null
+  variant?: "grid" | "reading" | null
+  head?: readonly ReactNode[]  // The column headings, one per column
+  rows: readonly (readonly ReactNode[])[]  // The body: one array of cells per row, in the order shown
+  numericColumns?: readonly number[]  // Indexes of the columns that hold figures: right-aligned, tabular numerals, head and cells alike
+  caption?: ReactNode  // The unit, the range or the source, below the rows
+```
+
 ## `tableVariants`
 
 Part `table`.
@@ -99,3 +117,4 @@ Part `table`.
 - `table-head`
 - `table-cell`
 - `table-caption`
+- `static-table`

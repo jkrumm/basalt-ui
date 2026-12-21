@@ -1,0 +1,5 @@
+kind: Added
+body: 'StaticTable in basalt-ui/ui/table draws a static table from data: head and rows as arrays, no sorting or paging; the primitive-bypass table-rows message names it for author content.'
+time: 2026-12-21T08:23:51.649236+01:00
+custom:
+    Issues: "8995"

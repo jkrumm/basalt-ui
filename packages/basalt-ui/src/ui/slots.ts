@@ -107,6 +107,7 @@ export const SLOTS = {
     'table-head',
     'table-cell',
     'table-caption',
+    'static-table',
   ],
   tabs: ['tabs', 'tabs-list', 'tabs-trigger', 'tabs-content'],
   'tag-input': ['tag-input'],

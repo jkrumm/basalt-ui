@@ -9,6 +9,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  StaticTable,
   tableParts,
 } from './table'
 
@@ -120,5 +121,56 @@ describe('table module', () => {
     expect(cell.className).toContain('w-1/3')
     expect(cell.className).toContain('border-b')
     expect(cell.getAttribute('colspan')).toBe('2')
+  })
+})
+
+describe('StaticTable', () => {
+  const rows = [
+    ['Team', '10'],
+    ['Business', '50'],
+  ]
+
+  test('draws the head, the rows in order and the caption from data, with no provider', () => {
+    const { container } = render(
+      <StaticTable
+        head={['Plan', 'Seats']}
+        rows={rows}
+        numericColumns={[1]}
+        caption="Seats per plan."
+        aria-label="Plans"
+      />,
+    )
+    expect(container.querySelector('caption')?.textContent).toBe('Seats per plan.')
+    expect([...container.querySelectorAll('thead th')].map((el) => el.textContent)).toEqual([
+      'Plan',
+      'Seats',
+    ])
+    expect(
+      [...container.querySelectorAll('tbody tr')].map((tr) =>
+        [...tr.querySelectorAll('td')].map((td) => td.textContent),
+      ),
+    ).toEqual(rows)
+    expect(container.querySelector('table')?.getAttribute('aria-label')).toBe('Plans')
+  })
+
+  test('right-aligns the numeric columns in the head and in every row', () => {
+    const { container } = render(
+      <StaticTable head={['Plan', 'Seats']} rows={rows} numericColumns={[1]} />,
+    )
+    const numeric = [...container.querySelectorAll('.text-right')]
+    expect(numeric).toHaveLength(3)
+    expect(container.querySelector('tbody td')?.className).not.toContain('text-right')
+  })
+
+  test('leaves the head and the caption out when none is given', () => {
+    const { container } = render(<StaticTable rows={rows} />)
+    expect(container.querySelector('thead')).toBeNull()
+    expect(container.querySelector('caption')).toBeNull()
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(2)
+  })
+
+  test('passes size and variant to the table', () => {
+    const { container } = render(<StaticTable rows={rows} variant="grid" size="sm" />)
+    expect(container.querySelector('table')?.getAttribute('data-variant')).toBe('grid')
   })
 })

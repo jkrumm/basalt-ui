@@ -259,6 +259,7 @@ export const ASTRO_PARTS: readonly AstroPart[] = [
       'TableHead',
       'TableCell',
       'TableCaption',
+      'StaticTable',
     ],
     interaction: 'none',
     best: 'static',
