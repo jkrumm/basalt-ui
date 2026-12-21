@@ -219,6 +219,24 @@ function useItemOpen(row: RailRow, foldable: boolean) {
   return { open, toggle, reveal, containsActive: active !== undefined }
 }
 
+/** The next Tab stop in the page after everything `el` holds; panels portalled out of it do not count. */
+function tabStopAfter(el: HTMLElement): HTMLElement | undefined {
+  const stops = [
+    ...document.querySelectorAll<HTMLElement>(
+      'a[href], button, input, select, textarea, summary, [tabindex]',
+    ),
+  ].filter(
+    (e) =>
+      e.tabIndex >= 0 &&
+      !e.matches(':disabled') &&
+      e.checkVisibility() &&
+      !e.closest('[inert], [data-base-ui-focus-guard], [data-slot="popover-content"]'),
+  )
+  return stops.find(
+    (e) => !el.contains(e) && el.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING,
+  )
+}
+
 /**
  * A row and, expanded, its children inline beneath it. In the collapsed rail the inline list is
  * display-none and a popover beside the group lists them instead. The popover is controlled and
@@ -315,6 +333,21 @@ function ParentRow({ row }: RowProps): ReactElement {
           aria-label={row.label}
           initialFocus={false}
           className="w-56 p-1.5"
+          // Base UI finds its way out of a panel from a trigger, and this one has none: a Tab past
+          // either end stays on a focus guard and the next one restarts at the top of the page.
+          onKeyDown={(event) => {
+            if (event.key !== 'Tab') return
+            const items = event.currentTarget.querySelectorAll<HTMLElement>('a[href]')
+            const edge = items[event.shiftKey ? 0 : items.length - 1]
+            if (document.activeElement !== edge || !group.current) return
+            const next = event.shiftKey
+              ? group.current.querySelector<HTMLElement>('[data-slot="shell-rail-row"]')
+              : tabStopAfter(group.current)
+            if (!next) return
+            event.preventDefault()
+            next.focus()
+            if (!event.shiftKey) setPopover(false)
+          }}
         >
           <RailFolding.Provider value={false}>
             <ChildRows rows={row.children} />

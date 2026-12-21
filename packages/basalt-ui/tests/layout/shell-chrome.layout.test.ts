@@ -983,5 +983,44 @@ describeShell(
         false,
       )
     })
+
+    test('Tab walks the collapsed rail through each flyout and out, never to the body', async () => {
+      const p = await openFixture(FOLDING_RAIL, DESKTOP_1440, '/', 'reduce', 'fine')
+      await p.settle()
+      await collapseSidebar(p)
+      // The last parent is the last stop of the rail: the page's content has to be the next one.
+      await p.raw.evaluate(() => {
+        const button = document.createElement('button')
+        button.textContent = 'content'
+        document.querySelector('[data-slot="shell-main"]')?.append(button)
+      })
+      await p.raw.locator('[data-slot="shell-rail-row"]').first().focus()
+      const stop = (): Promise<string> =>
+        p.raw.evaluate(() => {
+          const at = document.activeElement
+          if (at === null || at === document.body) return 'body'
+          if (at.closest('[data-slot="popover-content"]') !== null)
+            return `flyout ${at.textContent}`
+          if (at.hasAttribute('data-base-ui-focus-guard')) return 'guard'
+          return at.closest('[data-slot="shell-rail"]') === null ? 'out' : `rail ${at.textContent}`
+        })
+      const walk = async (key: string, until: (at: string) => boolean): Promise<string[]> => {
+        const seen: string[] = []
+        for (let i = 0; i < 12 && !until(seen.at(-1) ?? ''); i++) {
+          await p.raw.keyboard.press(key)
+          await p.settle()
+          seen.push(await stop())
+        }
+        return seen
+      }
+      const forward = await walk('Tab', (at) => at === 'out' || at === 'body')
+      expect(forward.at(-1), forward.join(' > ')).toBe('out')
+      expect(
+        forward.filter((at) => at.startsWith('flyout')),
+        forward.join(' > '),
+      ).toHaveLength(2)
+      const back = await walk('Shift+Tab', (at) => at.includes('Dashboard') || at === 'body')
+      expect(back, back.join(' > ')).not.toContain('body')
+    })
   },
 )
