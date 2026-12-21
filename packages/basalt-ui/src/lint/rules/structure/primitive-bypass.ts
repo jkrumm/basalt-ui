@@ -12,7 +12,10 @@
  *
  * Known limits (syntactic rule, no type information, no cross-file reads):
  * - `raw-heading`: a prose frame is read by its tag, so a renamed import, `<P.Prose>` or a wrapper
- *   of your own around `Prose` still reports.
+ *   of your own around `Prose` still reports. A heading in a PascalCase component declared in the
+ *   same file passes when that component is rendered inside a prose frame there (through other
+ *   components of the file too); a component imported from another file, or a heading a lowercase
+ *   helper returns (`renderHeading(block)`), is not followed.
  * - `table-rows`: rows built by a helper or a hook (`rowsOf(data).map(...)`) read as data too; a
  *   fixed table is an UPPER_CASE constant or an array literal. A `.map` nested in a row is the
  *   row's cells, never a second report.
@@ -396,9 +399,9 @@ function isMapCallback(fn: Node): boolean {
 }
 
 /**
- * A raw heading reports, with two allowances. An `h2` to `h4` among the children of `Prose`,
- * `ArticleLayout` (not with `body="sections"`) or `SiteArticle` passes: long-form text owns its
- * headings. So does a heading whose nearest enclosing element is a
+ * A raw heading reports, with two allowances. An `h2` to `h6` among the children of `Prose`,
+ * `ArticleLayout` (not with `body="sections"`) or `SiteArticle` passes, as does one in a component
+ * of the same file that is rendered there: long-form text owns its headings. So does a heading whose nearest enclosing element is a
  * lowercase `section` or `li` that a `.map` callback returns: it titles one repeated group (a
  * board column), and no frame owns that title. An `<h1>` in a page body or an `<h3>` in a card
  * still reports.
@@ -406,7 +409,7 @@ function isMapCallback(fn: Node): boolean {
 const rawHeading = form(
   'raw-heading',
   'Name the area with Section or PageBar; a heading no frame draws (a link, a popover title, a record headline) is Heading from basalt-ui/page',
-  'An h2 to h4 of long-form text sits inside Prose',
+  'An h2 to h6 of long-form text sits inside Prose',
   ({ report }) => {
     const headingTags = new Set<string>()
     return {
@@ -455,7 +458,7 @@ function rawHeadingOpening(
       return report(node, `<${tag} role="heading">`)
     }
     if (tag === undefined || !HEADINGS.has(tag)) return
-    if (PROSE_HEADINGS.has(tag) && insideProse(node)) return
+    if (PROSE_HEADINGS.has(tag) && (insideProse(node) || inProseComponent(node))) return
     const group = enclosingElement(parentOf(node) as Node)
     const groupTag = group ? tagOf(child(group, 'openingElement') as Node) : undefined
     if (group && groupTag !== undefined && GROUP_ELEMENTS.has(groupTag) && returnedFromMap(group)) {
@@ -470,7 +473,7 @@ const DISPLAY_TABLE = /^(?:[\w-]+:)*(?:inline-)?table$/
 const DISPLAY_TABLE_PART = /^(?:[\w-]+:)*table-(?:row|cell|row-group|header-group|footer-group)$/
 
 /** Headings long-form text may hold; an `h1` is the page's name and stays a finding. */
-const PROSE_HEADINGS: ReadonlySet<string> = new Set(['h2', 'h3', 'h4'])
+const PROSE_HEADINGS: ReadonlySet<string> = new Set(['h2', 'h3', 'h4', 'h5', 'h6'])
 
 /** The elements whose children are long-form text: `Prose` and the two frames that wrap them in it
  * (`ArticleLayout body="sections"` does not). */
@@ -487,6 +490,48 @@ const insideProse = (node: Node): boolean => {
     if (tag !== undefined && PROSE_FRAMES.has(tag) && !bare) return true
   }
   return false
+}
+
+/** The PascalCase name of the function component `node` sits in: a declaration, or a const holding a function. */
+function enclosingComponent(node: Node): string | undefined {
+  for (let at = parentOf(node); at; at = parentOf(at)) {
+    let name: string | undefined
+    if (at.type === 'FunctionDeclaration') name = nameOf(child(at, 'id'))
+    else if (at.type === 'VariableDeclarator') {
+      const init = child(at, 'init')
+      if (init?.type === 'ArrowFunctionExpression' || init?.type === 'FunctionExpression') {
+        name = nameOf(child(at, 'id'))
+      }
+    }
+    if (name !== undefined && /^[A-Z]/.test(name)) return name
+  }
+  return undefined
+}
+
+/** True when some element named `name` in the file is inside Prose, or inside a component that is. */
+function renderedInProse(root: Node, name: string, seen: Set<string>): boolean {
+  if (seen.has(name)) return false
+  seen.add(name)
+  return someNode(root, (found) => {
+    if (found.type !== 'JSXElement') return false
+    if (tagOf(child(found, 'openingElement') as Node) !== name) return false
+    if (insideProse(found)) return true
+    const outer = enclosingComponent(found)
+    return outer !== undefined && renderedInProse(root, outer, seen)
+  })
+}
+
+/**
+ * True when `node` sits in a component declared in this file that is rendered as a child of a prose
+ * frame in this file (`<Prose>{blocks.map((b) => <BlockHeading />)}</Prose>`), through any depth of
+ * components of the file. A component imported from another file is not read.
+ */
+function inProseComponent(node: Node): boolean {
+  const name = enclosingComponent(node)
+  if (name === undefined) return false
+  let root = node
+  for (let up = parentOf(root); up; up = parentOf(root)) root = up
+  return renderedInProse(root, name, new Set())
 }
 
 /** True when an ancestor element of `node` carries the whole-table display class. */

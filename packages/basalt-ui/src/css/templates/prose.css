@@ -15,7 +15,7 @@
   :where(.basalt-prose [data-wide]) {
     margin-block: var(--basalt-rhythm-2) 0;
   }
-  :where(.basalt-prose :is(h2, h3, h4)) {
+  :where(.basalt-prose :is(h2, h3, h4, h5, h6)) {
     font-family: var(--basalt-font-head);
     font-stretch: var(--basalt-font-head-stretch);
     font-weight: var(--basalt-weight-strong);
@@ -41,7 +41,12 @@
     line-height: var(--basalt-text-lg-lh);
     margin-block-start: var(--basalt-rhythm-2);
   }
-  :where(.basalt-prose :is(h2, h3, h4) + :is(p, ul, ol, blockquote, pre, figure, table)) {
+  :where(.basalt-prose :is(h5, h6)) {
+    font-size: var(--basalt-text-base);
+    line-height: var(--basalt-text-base-lh);
+    margin-block-start: var(--basalt-rhythm-2);
+  }
+  :where(.basalt-prose :is(h2, h3, h4, h5, h6) + :is(p, ul, ol, blockquote, pre, figure, table)) {
     margin-block-start: var(--basalt-rhythm-1);
   }
   :where(.basalt-prose a) {
@@ -223,7 +228,7 @@
     :where(.basalt-prose :is(pre, blockquote, figure, tr)) {
       break-inside: avoid;
     }
-    :where(.basalt-prose :is(h2, h3, h4)) {
+    :where(.basalt-prose :is(h2, h3, h4, h5, h6)) {
       break-after: avoid;
     }
   }

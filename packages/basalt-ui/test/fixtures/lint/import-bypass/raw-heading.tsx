@@ -130,3 +130,37 @@ const a = createElement(`h${level}`, null, text)
 const a = React.createElement(`h${level}`, { className: 'x' }, text)
 // @valid
 const a = createElement(`div${level}`, null, text)
+// @valid
+const a = <Prose><h5>Note</h5><h6>Aside</h6></Prose>
+// @valid
+const Block = ({ level }) => <h3>{level}</h3>
+const a = <Prose>{blocks.map((b) => <Block key={b.id} />)}</Prose>
+// @valid
+function Block({ level }) {
+  return level === 5 ? <h5>x</h5> : <h4>x</h4>
+}
+const a = <Prose><Block /></Prose>
+// @valid
+const a = <Prose><Block /></Prose>
+const Block = () => <h4>x</h4>
+// @valid
+const Inner = () => <h3>x</h3>
+const Block = () => <Inner />
+const a = <Prose><Block /></Prose>
+// @valid
+const Block = () => <h2>x</h2>
+const a = <SiteArticle title="Setup"><Block /></SiteArticle>
+// @invalid
+const Block = () => <h3>x</h3>
+const a = <Card><Block /></Card>
+// @invalid
+const Block = () => <h1>x</h1>
+const a = <Prose><Block /></Prose>
+// @invalid
+const Block = () => <h3>x</h3>
+const a = <Prose footer={<Other />}><Block /></Prose>
+const b = <Section><Block2 /></Section>
+const Block2 = () => <h3>y</h3>
+// @invalid
+const Block = () => <h3>x</h3>
+const a = <SiteArticle title="Setup" footer={<Block />}><p>x</p></SiteArticle>
