@@ -1,0 +1,5 @@
+kind: Changed
+body: 'Each landing arm now builds a whole page, not a first screen: one identity from hero to close, every section finished at 1440 and 390 in both schemes and looked at by the builder before the owner''s tour, with up to four tours planned.'
+time: 2026-12-21T19:29:52.802043+01:00
+custom:
+    Issues: "9088"
