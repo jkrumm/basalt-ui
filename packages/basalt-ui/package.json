@@ -1,7 +1,7 @@
 {
   "name": "basalt-ui",
   "version": "3.41.0",
-  "description": "Opinionated framework for React apps on Base UI, Tailwind 4 and TanStack — primitives, app shell, TanStack Charts, toolchain presets",
+  "description": "UI framework for agents. Dashboards, docs and landing pages in one design language.",
   "keywords": [
     "charts",
     "design-system",
@@ -10,7 +10,7 @@
     "tanstack-charts",
     "theme"
   ],
-  "homepage": "https://github.com/jkrumm/basalt-ui/tree/master/packages/basalt-ui#readme",
+  "homepage": "https://basalt-ui.com",
   "bugs": {
     "url": "https://github.com/jkrumm/basalt-ui/issues"
   },
