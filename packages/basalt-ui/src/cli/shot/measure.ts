@@ -154,6 +154,7 @@ export function measureAnchor(root: Element): Reading {
   }[] = []
   const PICTURE =
     'img, canvas, video, svg, [data-slot="site-window"], [data-slot="site-phone-frame"], [data-slot="site-transcript"], [data-slot="site-picture"], [data-slot="code-block"], [data-shot-picture]'
+  const PHONE = '[data-slot="site-phone-frame"]'
   // The track of a segmented control (a `Tabs` segment list, `Segmented`) is the control's own surface: it keeps the control radius.
   const TRACK = '[data-slot="tabs-list"], [data-slot="segmented"]'
   const control =
@@ -217,7 +218,9 @@ export function measureAnchor(root: Element): Reading {
     // A box under 16 px each way is a mark (a legend swatch, a status dot), not a surface that nests: its radius
     // is the mark's own shape, so it is neither stepped against its parent nor held to the radius scale.
     const mark = (r.width < 16 && r.height < 16) || insideChart(el, '[data-slot="spark-plot"]')
-    if (el !== root && (hasBg || hasBorder) && !mark && nested.length < 60) {
+    // A phone frame is a picture of hardware: its body and its screen (the body's only child) keep the device's own corners.
+    const device = el.matches(PHONE) || !!el.parentElement?.matches(PHONE)
+    if (el !== root && (hasBg || hasBorder) && !mark && !device && nested.length < 60) {
       at.set(el, nested.length)
       nested.push({
         path: pathOf(el),
