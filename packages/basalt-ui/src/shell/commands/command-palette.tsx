@@ -32,7 +32,8 @@ export type CommandPaletteProps = {
   present?: OverlayPresent
   /**
    * Record search beside the commands: one group per source, after the command and nav groups, in
-   * this order and headed by the source's `label`. See `PaletteSource`.
+   * this order and headed by the source's `label`. See `PaletteSource`; a parts app, which cannot import
+   * `basalt-ui/shell`, names the record types from the root `basalt-ui` entry.
    */
   sources?: readonly PaletteSource[]
   /**

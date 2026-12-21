@@ -65,6 +65,14 @@ export type { Action } from './core/action'
 // A label an app writes may be a function of the locale; parts read it with the provider's locale.
 export type { LazyLabel } from './core/label'
 
+// The palette's record types, for a parts app that cannot import `basalt-ui/shell`. Type-only: no shell code joins its bundle.
+export type {
+  PaletteGroup,
+  PaletteResult,
+  PaletteRow,
+  PaletteSource,
+} from './shell/commands/palette-types'
+
 export type {
   Channel,
   ChannelOptions,

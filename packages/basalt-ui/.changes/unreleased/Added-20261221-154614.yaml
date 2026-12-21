@@ -1,0 +1,5 @@
+kind: Added
+body: 'A parts app can now import the types PaletteGroup, PaletteResult, PaletteRow and PaletteSource from the root basalt-ui entry, so it no longer re-declares them by hand.'
+time: 2026-12-21T15:46:14.324002+01:00
+custom:
+    Issues: "9068"
