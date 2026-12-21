@@ -14,6 +14,9 @@ after:
   - fold-part-island-b
   - brain:loop-cut-restraint
 template: library-release@b33d89c
+issue: 8657
+outcome: dropped
+closed: 2026-12-20T18:40:53.836Z
 facts:
   why: |-
     The owner, 2026-12-15: "I hope all of these things are also really always deeply improved in the basalt-ui stuff as well, so everybody in the future benefits." The lab-fold plan (docs/plan/fold/) moves what the three lab rounds proved into packages/basalt-ui: fold-tok-series (Tableau 10 series, calmer dark), fold-part-figure, fold-part-bento, fold-part-draw, fold-part-table, fold-part-island-a and -b, fold-lay-surface, fold-lay-skill and fold-lay-route; the removal of the Starlight bridge sheet (rock-roof-move-c) rides along. The consumers (Free Planning Poker, argo and the rest) get them only through a release: the owner, 2026-12-14 and 2026-12-16 (round 1 of the lab-fold sitting: package changes reach the apps through this row).
