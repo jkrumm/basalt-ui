@@ -344,6 +344,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
     {
       at: NOW,
       doneRecently: 0,
+      recent: [],
       entries: PLANS,
       folded: { count: 0, items: [], next: null, plans: [] },
     },
