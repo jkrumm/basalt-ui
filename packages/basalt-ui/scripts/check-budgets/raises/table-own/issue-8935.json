@@ -1,0 +1,5 @@
+{
+  "by": 120,
+  "consumer": "basalt-ui (Issue 8935): the kanban card's zero-wide action cluster and its no-age gap classes, which the table's board layout reaches; the gate measures table own code at 297411 B against 297385 (+26 B gz, margin for master moving table code again)",
+  "repo": "basalt-ui"
+}
