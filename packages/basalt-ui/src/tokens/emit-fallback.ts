@@ -24,6 +24,9 @@ export function block(selector: string, decls: readonly Decl[], depth = 0): stri
   return `${head} {\n${lines.join('\n')}\n${pad}}\n`
 }
 
+/** `css` one level deeper, for the inside of an at-rule. */
+export const indent = (css: string): string => css.replace(/^(?=.)/gm, '  ')
+
 /**
  * Light, dark and the OS fallback. Each side's list is passed once: `dark` feeds both the
  * attribute block and the fallback, which is what keeps the two string-equal.

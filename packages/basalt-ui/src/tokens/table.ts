@@ -11,8 +11,8 @@
  *
  * Pure: no React, no Tailwind, no `palette.ts`/`core.ts` (the 2.x modules this replaces).
  */
-import { DEFAULT_DERIVE_V3_CONFIG, INK_MIX_PCT, TINT_PCT, deriveV3 } from './derive'
-import type { ColorNameV3, DerivedV3, DeriveV3Config } from './derive'
+import { DEFAULT_DERIVE_V3_CONFIG, INK_MIX_PCT, deriveV3 } from './derive'
+import type { ColorNameV3, DerivedV3, DeriveV3Config, InkMixKey } from './derive'
 import {
   MOTION_DURATION_MS,
   MOTION_EASE_ENTER,
@@ -71,10 +71,9 @@ export type TokenDef = {
 }
 
 const ink = (pct: number): string => `color-mix(in srgb, var(--basalt-ink) ${pct}%, transparent)`
-const inkMix = (key: keyof typeof INK_MIX_PCT) => (): SchemePair => ({
-  light: ink(INK_MIX_PCT[key].light),
-  dark: ink(INK_MIX_PCT[key].dark),
-})
+const inkMix =
+  (key: InkMixKey) =>
+  ({ mix }: DerivedV3): SchemePair => ({ light: ink(mix[key].light), dark: ink(mix[key].dark) })
 const canvasMix = (pct: number): string =>
   `color-mix(in srgb, var(--basalt-canvas) ${pct}%, transparent)`
 /** Canvas share of the `scrim-wash` backdrop, per scheme: half strength in both. */
@@ -301,7 +300,7 @@ export const TOKENS: readonly TokenDef[] = [
     name: 'tint-pct',
     family: 'status',
     role: 'Share of a status ink in its `-tint` (16% dark, 12% light)',
-    value: () => ({ light: `${TINT_PCT.light}%`, dark: `${TINT_PCT.dark}%` }),
+    value: ({ tint }) => ({ light: `${tint.light}%`, dark: `${tint.dark}%` }),
   },
   // ── Viz ───────────────────────────────────────────────────────────────────────────────────────
   {

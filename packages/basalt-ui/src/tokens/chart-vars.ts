@@ -120,6 +120,8 @@ export type ChartSeed = {
   neutral: { hue: number; chroma: number }
   /** `chart-1`. */
   brandFill: ColorPair
+  /** Floor of every data mark on canvas and inset: {@link CHART_MARK_MIN}, more under increased contrast. */
+  markMin: number
   /** The surfaces a mark is gated on. */
   surfaces: Record<Side, { canvas: string; inset: string }>
   /** A 2.x categorical fill: its baked hue and band-clamped chroma. */
@@ -138,14 +140,16 @@ export function cvdSeparation(a: string, b: string): number {
 
 type Candidate = { family: FillFamily; hue: number; pair: ColorPair; score: number }
 
-const clearsMark = (hex: string, { canvas, inset }: { canvas: string; inset: string }): boolean =>
-  Math.min(contrastRatio(hex, canvas), contrastRatio(hex, inset)) >= CHART_MARK_MIN
+const clearsMark = (seed: ChartSeed, side: Side, hex: string): boolean => {
+  const { canvas, inset } = seed.surfaces[side]
+  return Math.min(contrastRatio(hex, canvas), contrastRatio(hex, inset)) >= seed.markMin
+}
 
 /** Whether a literal pair holds on this config: the mark floor, and apart from the last series. */
 function pickHolds(seed: ChartSeed, pair: ColorPair, last: ColorPair): boolean {
   return SIDES.every(
     (side) =>
-      clearsMark(pair[side], seed.surfaces[side]) &&
+      clearsMark(seed, side, pair[side]) &&
       cvdSeparation(pair[side], last[side]) >= CHART_CVD_ADJACENT_MIN,
   )
 }
@@ -171,7 +175,7 @@ function relight(
         chroma: chroma * seed.mult,
         tone: seed.bandTone + offset,
       })
-      if (!clearsMark(hex, seed.surfaces[side])) continue
+      if (!clearsMark(seed, side, hex)) continue
       const sep = Math.min(...placed.map((p) => cvdSeparation(hex, p[side])))
       if (best === null || sep > best.sep) best = { hex, sep }
       if (sep >= CHART_CVD_MIN) break
@@ -227,7 +231,12 @@ export function deriveChartVars(seed: ChartSeed): Record<VizColorName, ColorPair
     hctToHex({ hue: seed.neutral.hue, chroma: seed.neutral.chroma, tone })
 
   const out = {} as Record<VizColorName, ColorPair>
-  out.line = pair((side) => neutral(LINE_TONE[side]))
+  out.line = pair((side) => {
+    const step = side === 'light' ? -1 : 1
+    let tone = LINE_TONE[side]
+    while (tone > 0 && tone < 100 && !clearsMark(seed, side, neutral(tone))) tone += step
+    return neutral(tone)
+  })
   out['dim-bar'] = pair((side) => neutral(DIM_BAR_TONE[side]))
   deriveCategorical(seed).forEach((p, i) => {
     out[`chart-${i + 1}` as VizColorName] = p
@@ -269,13 +278,13 @@ function mark(fg: VizColorName, bg: 'canvas' | 'inset', min: number, fix: string
 
 /** Every Viz gate; `gates.ts` appends them to PAIRS. A function, not a module constant, so the
  * rows are built only where gates run, never in a bundle that only derives. */
-export function chartPairs(): PairRow[] {
+export function chartPairs(markMin: number = CHART_MARK_MIN): PairRow[] {
   const rows: PairRow[] = []
   const charts = [1, 2, 3, 4, 5].map((n) => `chart-${n}` as VizColorName)
   for (const bg of ['canvas', 'inset'] as const) {
-    rows.push(mark('line', bg, CHART_MARK_MIN, FIX_RAMP))
-    for (const c of charts) rows.push(mark(c, bg, CHART_MARK_MIN, FIX_FILL))
-    rows.push(mark('seq-5', bg, CHART_MARK_MIN, FIX_RAMP))
+    rows.push(mark('line', bg, markMin, FIX_RAMP))
+    for (const c of charts) rows.push(mark(c, bg, markMin, FIX_FILL))
+    rows.push(mark('seq-5', bg, markMin, FIX_RAMP))
   }
   rows.push(mark('dim-bar', 'inset', DIM_BAR_MIN, FIX_RAMP))
   // Light seq-1 is the pale end of the ramp by design and is not a pair.

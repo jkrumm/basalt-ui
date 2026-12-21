@@ -298,12 +298,14 @@ describe('tokens:css --format json', () => {
 describe('tokens:css --format dtcg', () => {
   const NAMES = [
     'basalt.resolver.json',
+    'dark-contrast.tokens.json',
     'dark.tokens.json',
+    'light-contrast.tokens.json',
     'light.tokens.json',
     'scalars.tokens.json',
   ]
 
-  it('writes the four files into --out, as emitDtcgFiles returns them', () => {
+  it('writes the files into --out, as emitDtcgFiles returns them', () => {
     expect(capture(() => tokensCss(['--format', 'dtcg', '--out', 'dtcg'], dir)).value).toBe(0)
     expect(readdirSync(resolve(dir, 'dtcg')).sort()).toEqual(NAMES)
     for (const { name, content } of emitDtcgFiles({

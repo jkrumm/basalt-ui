@@ -96,6 +96,11 @@ bunx basalt-ui tokens:css --accent <hex> --vibrancy 2 --format json --out src/to
 The JSON carries the resolved hex per opaque role and scheme, for `theme-color` metas and email.
 Add `--check` to either command in CI: it writes nothing and exits 1 when the committed file differs.
 
+The sheet also carries an increased-contrast palette derived from the same config. A reader whose system
+asks for more contrast (`prefers-contrast: more`) gets it with nothing to set up, and `data-contrast="more"`
+on `<html>` forces it, as `data-theme` forces a scheme. Text reaches 7:1, fills and chart marks 4.5:1,
+input borders 3:1 and hairlines 2:1.
+
 ## The theme script
 
 `auto` needs no JavaScript: `tokens.css` follows `prefers-color-scheme` while `<html>` carries no

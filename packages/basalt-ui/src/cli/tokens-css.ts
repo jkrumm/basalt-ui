@@ -316,7 +316,7 @@ export function renderTokens(
     if (out === undefined) {
       return {
         error:
-          'tokens:css: --format dtcg writes four files; give the directory with --out <dir> (there is no stdout form).',
+          'tokens:css: --format dtcg writes several files; give the directory with --out <dir> (there is no stdout form).',
       }
     }
     try {

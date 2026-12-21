@@ -90,6 +90,70 @@ describe('emitTokensCss', () => {
       expect(name.startsWith('--basalt-') || name === 'color-scheme').toBe(true)
   })
 
+  /** The rules of `sheet` as `<at-rules> <selector>` -> declarations, in source order. */
+  const rulesOf = (sheet: string): [string, string[]][] => {
+    const open: string[] = []
+    const rules: [string, string[]][] = []
+    for (const [, prelude = '', body, close] of sheet
+      .replaceAll(/\/\*.*?\*\//g, '')
+      .matchAll(/([^{}]+)\{(?:([^{}]*)\})?|(\})/g)) {
+      if (close !== undefined) open.pop()
+      else if (body === undefined) open.push(prelude.trim())
+      else
+        rules.push([
+          [...open, prelude.trim().replace(/\s+/g, ' ')].join(' '),
+          body
+            .split('\n')
+            .map((line) => line.trim())
+            .filter(Boolean),
+        ])
+    }
+    return rules
+  }
+  const contrastAt = css.indexOf('@media (prefers-contrast: more)')
+  const forcedAt = css.indexOf(":root[data-contrast='more']")
+
+  test('increased contrast: the media block and data-contrast="more" declare the same, scheme by scheme', () => {
+    expect(contrastAt).toBeGreaterThan(0)
+    const system = rulesOf(css.slice(contrastAt, forcedAt))
+    const forced = rulesOf(css.slice(forcedAt))
+    expect(system.map(([at]) => at)).toEqual([
+      "@media (prefers-contrast: more) :root:not([data-theme]), :root[data-theme='light']",
+      "@media (prefers-contrast: more) @media not print :root[data-theme='dark']",
+      '@media (prefers-contrast: more) @media not print @media (prefers-color-scheme: dark) :root:not([data-theme])',
+    ])
+    expect(forced.map(([at]) => at)).toEqual([
+      ":root[data-contrast='more']:not([data-theme]), :root[data-contrast='more'][data-theme='light']",
+      "@media not print :root[data-contrast='more'][data-theme='dark']",
+      "@media not print @media (prefers-color-scheme: dark) :root[data-contrast='more']:not([data-theme])",
+    ])
+    expect(forced.map(([, decls]) => decls)).toEqual(system.map(([, decls]) => decls))
+  })
+
+  test('increased contrast comes last, names only the roles that differ and leaves the standard sheet as it was', () => {
+    const standard = css.slice(0, contrastAt)
+    expect(standard).not.toContain('contrast')
+    const values = new Map(rulesOf(standard).map(([at, decls]) => [at, decls]))
+    const [light, dark] = rulesOf(css.slice(contrastAt, forcedAt)).map(([, decls]) => decls)
+    const lightBase = values.get(":root, :root[data-theme='light']")!
+    const darkBase = values.get("@media not print :root[data-theme='dark']")!
+    expect(light!.map((d) => d.split(':')[0])).toEqual(dark!.map((d) => d.split(':')[0]))
+    for (const [i, decl] of light!.entries())
+      expect(lightBase.includes(decl) && darkBase.includes(dark![i]!)).toBe(false)
+    expect(light!.join('\n')).not.toContain('--basalt-canvas')
+  })
+
+  test('a palette whose increased contrast fails a gate emits nothing', () => {
+    const more = deriveV3({ ...DEFAULT_DERIVE_V3_CONFIG, contrast: 'more' })
+    const weak = {
+      ...more,
+      colors: { ...more.colors, 'ink-faint': deriveV3().colors['ink-faint'] },
+    }
+    expect(() => emitDerived(deriveV3(), OPTIONS, weak)).toThrow(
+      /faint-on-canvas light \d\.\d\d < 7\.0/,
+    )
+  })
+
   test('refuses a palette that fails a gate, naming the gate', () => {
     const derived = deriveV3()
     const weak = { light: derived.colors['brand-fill'].light, dark: '#1d4f7e' }
@@ -114,6 +178,21 @@ describe('tenant sheets', () => {
     expect(tenant).not.toContain('--basalt-canvas:')
     expect(tenant).not.toContain('--basalt-radius-card:')
     expect(tenant.length).toBeLessThan(emitTokensCss(OPTIONS).length / 2)
+  })
+
+  test('bring their own increased contrast, above their standard block and the default sheet', () => {
+    const at = tenant.indexOf('@media (prefers-contrast: more)')
+    expect(at).toBeGreaterThan(0)
+    const more = deriveV3({
+      ...DEFAULT_DERIVE_V3_CONFIG,
+      accent: '#0f8a7e',
+      vibrancy: 1,
+      contrast: 'more',
+    })
+    expect(tenant.slice(0, at)).not.toContain(`--basalt-brand: ${more.colors.brand.light};`)
+    expect(tenant.slice(at)).toContain(`--basalt-brand: ${more.colors.brand.light};`)
+    expect(tenant).toContain(":root[data-tenant='t2'][data-contrast='more'][data-theme='dark'] {")
+    expect(tenant.slice(at)).not.toContain('--basalt-ink-muted:')
   })
 
   test('the default config as a tenant is a header and nothing else', () => {
