@@ -181,6 +181,23 @@ describe('renderOxlintPreset', () => {
     })
   })
 
+  it('a site root with no components/ui folder gets no zone V block, one that holds it does', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'basalt-vendored-'))
+    try {
+      mkdirSync(join(dir, 'apps/site/src'), { recursive: true })
+      mkdirSync(join(dir, 'apps/ui/src/components/ui'), { recursive: true })
+      const m = manifest({ roots: { 'apps/site/src': 'site', 'apps/ui/src': 'site' } })
+      const preset = JSON.parse(renderOxlintPreset(m, packageRoot(), dir) ?? '{}') as {
+        overrides: Override[]
+      }
+      const files = preset.overrides.flatMap((o) => o.files)
+      expect(files).toContain('apps/ui/src/**/components/ui/**')
+      expect(files).not.toContain('apps/site/src/**/components/ui/**')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
   it('without roots or ejected rows the preset is the route-file exemption and the src root block', () => {
     expect(overridesOf(manifest({})).map((o) => o.files)).toEqual([['**/routes/**'], ['src/**']])
   })
