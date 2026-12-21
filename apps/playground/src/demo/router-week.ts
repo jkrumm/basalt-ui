@@ -213,6 +213,3 @@ export function weekNamed(name: string | undefined): RouterWeek {
   if (name === 'down') return WEEKS.down
   return WEEKS.week
 }
-
-/** A week in which nothing reached the router. */
-export const QUIET_WEEK: RouterWeek = { ...WEEKS.week, requests: [], outages: [] }

@@ -38,7 +38,7 @@ export const articleHref = (article: Article): string => `/articles/${article.id
  * The picture on an article's card: the desktop WebP, light and dark, of the proof capture its front matter names.
  * An id proof.json does not hold fails the build. The share image stays the generated /og card.
  */
-export function articleCover(article: Article): NonNullable<SitePost["image"]> {
+function articleCover(article: Article): NonNullable<SitePost["image"]> {
   const picture = proofPicture(article.data.cover);
   const light = proofFile(picture, "light", "desktop", "webp");
   const dark = proofFile(picture, "dark", "desktop", "webp");

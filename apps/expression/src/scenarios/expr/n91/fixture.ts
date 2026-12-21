@@ -119,7 +119,7 @@ const SHAPES: Readonly<Record<Variant, Shape>> = {
 }
 
 export const DAY_MS = 86_400_000
-export const DAYS = 30
+const DAYS = 30
 export const NOW = Date.UTC(2026, 10, 21, 14, 30)
 const FIRST_DAY = Date.UTC(2026, 9, 23)
 /** Sunday 15 Nov: the sweep did not run and nothing read the cache. */

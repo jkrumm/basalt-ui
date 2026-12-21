@@ -58,8 +58,6 @@ export const localeStore = persisted<Locale>('playground:locale', {
   schema: z.enum(['en-GB', 'de-DE', 'es-ES', 'fr-FR', 'zh-Hans']),
 })
 
-export const setLocale = (next: Locale): void => localeStore.set(next)
-
 export function useLocale(): Locale {
   return useControl(localeStore)[0]
 }
@@ -100,8 +98,3 @@ export const label =
   (message: MessageDescriptor): LazyLabel =>
   () =>
     i18n._(message)
-
-/** The text of a label under a locale: a plain string node takes it as it is. */
-export function resolveLabel(value: string | LazyLabel, locale: string): string {
-  return typeof value === 'string' ? value : value(locale)
-}

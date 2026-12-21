@@ -7,7 +7,7 @@ import { join } from "node:path";
 import type { Page } from "playwright-core";
 
 /** The browser's clock in the picture: ages and axes read the same on every run. */
-export const NOW = "2026-12-01T09:00:00.000Z";
+const NOW = "2026-12-01T09:00:00.000Z";
 
 const hoursAgo = (hours: number): string =>
   new Date(Date.parse(NOW) - hours * 3_600_000).toISOString();

@@ -28,7 +28,7 @@ export const ALERT = 38.5
 /** The SOL price in US dollars on the as-of day. */
 export const SOL_USD = 142.3
 
-export const WINDOW_DAYS: Record<Window, number> = { '7d': 7, '30d': 30, '90d': 90, '1y': 365 }
+const WINDOW_DAYS: Record<Window, number> = { '7d': 7, '30d': 30, '90d': 90, '1y': 365 }
 
 const DAY = 86_400_000
 

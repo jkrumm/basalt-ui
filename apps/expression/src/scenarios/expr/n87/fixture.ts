@@ -35,7 +35,7 @@ export type Library = {
 }
 
 /** The page's clock: 21 Nov 2026, 09:30 UTC. */
-export const NOW = Date.UTC(2026, 10, 21, 9, 30)
+const NOW = Date.UTC(2026, 10, 21, 9, 30)
 
 /** Days a trash entry is kept before it is past retention. */
 export const RETENTION_DAYS = 30

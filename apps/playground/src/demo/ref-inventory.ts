@@ -14,7 +14,7 @@ const DAY = 86_400_000
 /** The calendar day `offset` days from today, as `YYYY-MM-DD`. */
 const dayAt = (offset: number): string => new Date(TODAY + offset * DAY).toISOString().slice(0, 10)
 
-export const CATEGORIES = ['fasteners', 'bearings', 'seals', 'hydraulics', 'electrical'] as const
+const CATEGORIES = ['fasteners', 'bearings', 'seals', 'hydraulics', 'electrical'] as const
 export type Category = (typeof CATEGORIES)[number]
 export const CATEGORY_LABELS: Record<Category, string> = {
   get fasteners() {
@@ -35,7 +35,7 @@ export const CATEGORY_LABELS: Record<Category, string> = {
 }
 
 /** How much of a part is on the shelf against its reorder point. */
-export const STOCK = ['in-stock', 'low', 'out'] as const
+const STOCK = ['in-stock', 'low', 'out'] as const
 export type Stock = (typeof STOCK)[number]
 export const STOCK_LABELS: Record<Stock, string> = {
   get 'in-stock'() {
@@ -51,47 +51,13 @@ export const STOCK_LABELS: Record<Stock, string> = {
 export const STOCK_TONE = { 'in-stock': 'good', low: 'warn', out: 'bad' } as const
 
 /** Where a part stands in replenishment: the board's columns, stored as the words they show. */
-export const PLANS = ['No action', 'Reorder', 'On order', 'On hold'] as const
+const PLANS = ['No action', 'Reorder', 'On order', 'On hold'] as const
 export type Plan = (typeof PLANS)[number]
-
-export const TAGS = ['critical', 'long-lead', 'imported', 'hazmat'] as const
-export const TAG_LABELS: Record<(typeof TAGS)[number], string> = {
-  get critical() {
-    return t`Critical`
-  },
-  get 'long-lead'() {
-    return t`Long lead`
-  },
-  get imported() {
-    return t`Imported`
-  },
-  get hazmat() {
-    return t`Hazmat`
-  },
-}
-export const TAG_TONE = {
-  critical: 'bad',
-  'long-lead': 'warn',
-  imported: 'info',
-  hazmat: 'warn',
-} as const
 
 export const BUYERS = ['Mara Okafor', 'Jonas Lindqvist', 'Priya Raman', 'Tomás Ferreira'] as const
 
-export const RATINGS = ['preferred', 'approved', 'probation'] as const
+const RATINGS = ['preferred', 'approved', 'probation'] as const
 export type Rating = (typeof RATINGS)[number]
-export const RATING_LABELS: Record<Rating, string> = {
-  get preferred() {
-    return t`Preferred`
-  },
-  get approved() {
-    return t`Approved`
-  },
-  get probation() {
-    return t`On probation`
-  },
-}
-export const RATING_TONE = { preferred: 'good', approved: 'info', probation: 'warn' } as const
 
 export type Supplier = {
   id: string
@@ -534,25 +500,8 @@ export const ORDERS: readonly Order[] = Array.from({ length: 30 }, (_, i) => {
   }
 })
 
-export const NOTE_TYPES = ['call', 'meeting', 'quality', 'email', 'memo'] as const
+const NOTE_TYPES = ['call', 'meeting', 'quality', 'email', 'memo'] as const
 export type NoteType = (typeof NOTE_TYPES)[number]
-export const NOTE_TYPE_LABELS: Record<NoteType, string> = {
-  get call() {
-    return t`Call`
-  },
-  get meeting() {
-    return t`Meeting`
-  },
-  get quality() {
-    return t`Quality issue`
-  },
-  get email() {
-    return t`Email`
-  },
-  get memo() {
-    return t`Memo`
-  },
-}
 
 export type Note = {
   id: string

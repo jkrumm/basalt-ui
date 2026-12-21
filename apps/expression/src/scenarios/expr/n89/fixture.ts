@@ -44,7 +44,7 @@ export type Scene = {
 
 const DAY_MS = 86_400_000
 /** The window's last day, UTC (the page's "today"). */
-export const LAST_DAY = new Date(Date.UTC(2026, 10, 21))
+const LAST_DAY = new Date(Date.UTC(2026, 10, 21))
 const DAYS = 30
 
 /** mulberry32: a tiny seeded generator, so the fixture never changes between builds. */

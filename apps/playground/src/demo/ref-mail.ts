@@ -12,7 +12,7 @@ import { SUPPLIERS, TODAY } from './ref-inventory'
 const HOUR = 3_600_000
 
 /** The reader of the mailbox: the buyer. */
-export const ME: Person = { name: 'Mara Okafor', address: 'm.okafor@partsdesk.example' }
+const ME: Person = { name: 'Mara Okafor', address: 'm.okafor@partsdesk.example' }
 
 type Attached = [name: string, kind: string, size: number]
 type Line = [fromSupplier: boolean, hoursAgo: number, body: string, files?: readonly Attached[]]

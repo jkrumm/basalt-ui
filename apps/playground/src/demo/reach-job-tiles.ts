@@ -35,8 +35,8 @@ export type Job = {
 
 /** The moment the scheduler reported: every relative figure is counted from here, never from the clock. */
 export const AS_OF = new Date('2026-11-30T14:20:00Z')
-export const HOUR_MS = 3_600_000
-export const MINUTE_MS = 60_000
+const HOUR_MS = 3_600_000
+const MINUTE_MS = 60_000
 
 /** The page's fixed now, two minutes after the report: the footer says how old the figures are. */
 export const NOW = new Date(AS_OF.getTime() + 2 * MINUTE_MS)
@@ -48,7 +48,7 @@ export const SLO = 0.995
 const TOP_OF_HOUR = AS_OF.getTime() - 20 * MINUTE_MS
 
 /** The first of the 24 whole hours (14:00 the day before). */
-export const FIRST_HOUR = new Date(TOP_OF_HOUR - 24 * HOUR_MS)
+const FIRST_HOUR = new Date(TOP_OF_HOUR - 24 * HOUR_MS)
 
 type Fault = readonly [hour: number, failed: number, timedOut: number]
 

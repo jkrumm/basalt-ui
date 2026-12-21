@@ -27,7 +27,7 @@ const SEGMENT_OF: Record<HopKey, Segment> = {
   far: 'far-end',
 }
 
-export const PINGS_PER_MINUTE = 5
+const PINGS_PER_MINUTE = 5
 
 export type Probe = {
   sent: number

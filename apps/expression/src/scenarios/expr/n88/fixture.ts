@@ -48,8 +48,7 @@ export type Fixture = {
   costliest: readonly Review[]
 }
 
-export const FIXTURE_NAMES = ['zero', 'extreme'] as const
-export const WINDOW_DAYS = 30
+const WINDOW_DAYS = 30
 const FIRST_DAY = Date.UTC(2026, 9, 22)
 const DAY_MS = 86_400_000
 /** The light seat's first week: verification has not reported on its Issues yet. */

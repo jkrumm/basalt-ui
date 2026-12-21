@@ -7,12 +7,10 @@
 import { msg } from '@lingui/core/macro'
 import type { MessageDescriptor } from '@lingui/core'
 
-export const AS_OF = '2026-11-30'
-
 /** The reader: "My accounts" keeps the companies this person owns. */
 export const ME = 'Ines Kovac'
 
-export const TEAM = ['Ines Kovac', 'Rafael Mendes', 'Clara Holm', 'Jonah Fisher'] as const
+const TEAM = ['Ines Kovac', 'Rafael Mendes', 'Clara Holm', 'Jonah Fisher'] as const
 export type Owner = (typeof TEAM)[number] | 'Unassigned'
 export const OWNERS: readonly Owner[] = [...TEAM, 'Unassigned']
 

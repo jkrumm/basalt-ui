@@ -13,7 +13,7 @@ const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
 
-export const SPACES = ['infra', 'tooling', 'personal', 'apps', 'work', 'other'] as const
+const SPACES = ['infra', 'tooling', 'personal', 'apps', 'work', 'other'] as const
 export type Space = (typeof SPACES)[number]
 export const SPACE_LABELS: Record<Space, MessageDescriptor> = {
   infra: msg`Infra`,
