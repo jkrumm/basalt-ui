@@ -1,5 +1,0 @@
-kind: Fixed
-body: DocumentTabs draws its tabs at the small text step, with a hairline under the strip.
-time: 2026-12-21T13:48:44.712879+01:00
-custom:
-    Issues: "9051"

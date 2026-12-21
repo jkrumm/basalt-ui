@@ -1,5 +1,0 @@
-kind: Added
-body: 'tokens:css takes --format dtcg: DTCG 2025.10 token files and a resolver with light and dark sets, accents and scalars'
-time: 2026-12-21T12:08:01.497583+01:00
-custom:
-    Issues: "9016"

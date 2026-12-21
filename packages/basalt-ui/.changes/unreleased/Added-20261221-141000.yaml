@@ -1,5 +1,0 @@
-kind: Added
-body: '`cta-shine` in `basalt-ui/static.css` animates the call to action of a page that sells: on hover and focus a band of light sweeps across the fill and a soft glow of the brand color comes up, timed from the motion tokens, with the glow alone under reduced motion.'
-time: 2026-12-21T14:10:00.000000+01:00
-custom:
-  Issues: '9065'
