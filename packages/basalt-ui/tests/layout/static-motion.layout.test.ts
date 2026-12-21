@@ -39,6 +39,8 @@ const group = (copy: boolean): string => {
 const BODY =
   '<header data-slot="site-header"><a id="next" href="">Next page</a></header><main class="p-4">' +
   '<p><span class="count-up" style="--count: 1250">1,250</span> rooms</p>' +
+  '<p><span id="count-small" class="count-up" style="--count: 148">148</span></p>' +
+  '<p><span id="count-big" class="count-up" style="--count: 1234567">1,234,567</span></p>' +
   '<ul><li class="animate-enter-item stagger">a</li><li class="animate-enter-item stagger">b</li>' +
   '<li class="animate-enter-item stagger">c</li><li class="animate-enter-item stagger" style="--i: 5">d</li></ul>' +
   `<div id="marquee" class="marquee">${group(false)}${group(true)}</div><a id="after" href="#">After</a>` +
@@ -317,6 +319,96 @@ layout('static motion', () => {
     expect(await play()).toBe('running')
     await page.raw.hover('#marquee')
     expect(await play()).toBe('paused')
+  })
+
+  test('the count shows its separators in every frame', async () => {
+    const page = await open('no-preference')
+    // The figure as the count draws it: the groups of the final figure, all but the first padded.
+    const draw = (n: number, final: number): string => {
+      const parts: string[] = []
+      let rest = n
+      for (let i = 1; i < Math.ceil(String(final).length / 3); i++) {
+        parts.unshift(String(rest % 1000).padStart(3, '0'))
+        rest = Math.floor(rest / 1000)
+      }
+      return [String(rest), ...parts].join(',')
+    }
+    for (const [selector, final] of [
+      ['.count-up:not([id])', 1250],
+      ['#count-small', 148],
+      ['#count-big', 1234567],
+    ] as const) {
+      for (const at of [0, 150, 400, 800, 1100]) {
+        // Pause on a frame and read the figure it holds.
+        const held = await page.raw.evaluate(
+          ([sel, time]) => {
+            const node = document.querySelector(sel as string) as HTMLElement
+            for (const animation of node.getAnimations({ subtree: true })) {
+              animation.pause()
+              animation.currentTime = time as number
+            }
+            return Number(getComputedStyle(node, '::after').getPropertyValue('--basalt-count-now'))
+          },
+          [selector, at] as const,
+        )
+        const box = await page.raw.evaluate((sel) => {
+          const rect = document.querySelector(sel as string)!.getBoundingClientRect()
+          return { x: rect.x, y: rect.y, width: rect.width + 80, height: rect.height }
+        }, selector)
+        const drawn = (await page.raw.screenshot({ clip: box })).toString('base64')
+        // How far the frame is from the same figure written as plain text where the count was drawn.
+        const apart = async (text: string): Promise<number> => {
+          await page.raw.evaluate(
+            ([sel, words]) => {
+              const node = document.querySelector(sel as string) as HTMLElement
+              const rect = node.getBoundingClientRect()
+              const style = getComputedStyle(node)
+              const ref = document.createElement('span')
+              ref.id = 'count-ref'
+              ref.textContent = words as string
+              ref.style.cssText =
+                'position: fixed; font-variant-numeric: tabular-nums; white-space: nowrap;' +
+                `left: ${rect.x}px; top: ${rect.y}px; font: ${style.font}; color: ${style.color};` +
+                `line-height: ${style.lineHeight}; letter-spacing: ${style.letterSpacing};`
+              node.style.visibility = 'hidden'
+              document.body.append(ref)
+            },
+            [selector, text] as const,
+          )
+          const plain = (await page.raw.screenshot({ clip: box })).toString('base64')
+          await page.raw.evaluate((sel) => {
+            document.querySelector('#count-ref')!.remove()
+            ;(document.querySelector(sel as string) as HTMLElement).style.visibility = ''
+          }, selector)
+          return page.raw.evaluate(
+            async ([a, b]) => {
+              const pixels = async (data: string): Promise<Uint8ClampedArray> => {
+                const image = new Image()
+                image.src = `data:image/png;base64,${data}`
+                await image.decode()
+                const canvas = document.createElement('canvas')
+                canvas.width = image.width
+                canvas.height = image.height
+                const context = canvas.getContext('2d', { willReadFrequently: true })!
+                context.drawImage(image, 0, 0)
+                return context.getImageData(0, 0, image.width, image.height).data
+              }
+              const [x, y] = [await pixels(a as string), await pixels(b as string)]
+              let count = 0
+              for (let i = 0; i < x.length; i += 4) count += Math.abs(x[i]! - y[i]!) > 24 ? 1 : 0
+              return count
+            },
+            [drawn, plain] as const,
+          )
+        }
+        const right = draw(held, final)
+        const wrong = right.includes(',')
+          ? right.replaceAll(',', '')
+          : `0,${right.padStart(3, '0')}`
+        const [near, far] = [await apart(right), await apart(wrong)]
+        expect(near, `${selector} at ${at} ms drew ${right}, not ${wrong}`).toBeLessThan(far)
+      }
+    }
   })
 
   test('a link the keyboard reaches inside a running marquee is on screen', async () => {

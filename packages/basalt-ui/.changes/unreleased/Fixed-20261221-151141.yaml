@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'count-up keeps its thousands separator while it counts: a figure over 999 reads 0,000 at the start of the count, and the separator is the symbol of the counter-style basalt-count-separator, which a site redefines for another locale.'
+time: 2026-12-21T15:11:41.447041+01:00
+custom:
+    Issues: "9063"
