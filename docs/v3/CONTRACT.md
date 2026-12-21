@@ -212,6 +212,7 @@ basalt-ui eject <name> --reason "<why>" [--app <root>] [--raise "<named consumer
 basalt-ui eject --all --reason "<why>" --raise "<named consumer>" [--app <root>]
 basalt-ui eject --adopt <path> --reason "<why>" [--raise "<named consumer>"]
 basalt-ui eject <name> --undo [--app <root>]
+basalt-ui eject --lower
 basalt-ui add <block>… [--dir <path>] [--app <root>]
 basalt-ui add --list
 ```
