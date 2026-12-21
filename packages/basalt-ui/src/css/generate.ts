@@ -1002,25 +1002,48 @@ const meshFieldUtility =
   '}\n'
 
 /*
- * Two beams of the brand fill from the top corners, each a tall soft-edged strip hung from its corner
- * and turned toward the middle: a fade down its length, a mask across it and one along its top edge so the turned end leaves no line. They sway sideways in
- * opposite phase. Physical `left`/`right` on purpose: the pair is symmetric and a mirrored page
- * would turn the strips outward.
+ * free-planning-poker v1's spotlight (its `components/index/sportlight.tsx`), in v1's own px: per side
+ * a 728 x 1794 box lifted 500 px and two 288 x 1794 boxes hung from the corner, all turned 45 degrees.
+ * The three share the angle, so one rotated pseudo-element draws them as three background layers, each
+ * the size and place of v1's box. Its origin is the block's top corner. Physical `left`/`right` on
+ * purpose: a mirrored page would turn the beams outward.
  */
-const SPOTLIGHT_LEG =
-  '  &::before,\n  &::after {\n    content: "";\n    position: absolute;\n    top: 0;\n    z-index: -1;\n' +
-  '    width: 38%;\n    height: 130%;\n    pointer-events: none;\n    transform-origin: 50% 0;\n' +
-  '    background: linear-gradient(\n      color-mix(in srgb, var(--basalt-brand-fill) 16%, transparent),\n      transparent 85%\n    );\n' +
-  '    mask:\n      linear-gradient(to right, transparent, black 50%, transparent),\n      linear-gradient(transparent, black 25%);\n    mask-composite: intersect;\n  }\n' +
-  '  &::before {\n    left: -8%;\n    rotate: -28deg;\n  }\n' +
-  '  &::after {\n    right: -8%;\n    rotate: 28deg;\n  }\n'
+const spotlightBeam = (core: number, stop: number, at: string): string =>
+  `      radial-gradient(\n        50% 50% at 50% 50%,\n        color-mix(in srgb, var(--basalt-brand) ${core}%, transparent),\n        color-mix(in srgb, var(--basalt-brand-fill) 1%, transparent) ${stop}%,\n        transparent\n      )\n      ${at} / 288px 1794px no-repeat`
+const spotlightWide = (at: string): string =>
+  `      radial-gradient(\n        68.54% 68.72% at 55.02% 31.46%,\n        color-mix(in srgb, var(--basalt-brand) 4%, transparent),\n        color-mix(in srgb, var(--basalt-brand-fill) 1%, transparent) 50%,\n        transparent 80%\n      )\n      ${at} / 728px 1794px no-repeat`
+const spotlightSide = (
+  at: '::before' | '::after',
+  box: string,
+  [outer, inner, wide]: readonly [string, string, string],
+): string =>
+  `  &${at} {\n${box}    background:\n` +
+  [spotlightBeam(1.2, 80, outer), spotlightBeam(2.5, 80, inner), spotlightWide(wide)].join(',\n') +
+  ';\n  }\n'
 const spotlightUtility =
   '@utility spotlight {\n  :where(&) {\n    position: relative;\n    isolation: isolate;\n    contain: paint;\n  }\n' +
-  SPOTLIGHT_LEG +
+  '  &::before,\n  &::after {\n    content: "";\n    position: absolute;\n    top: -1255.8px;\n    z-index: -1;\n' +
+  '    width: 859.4px;\n    height: 2691px;\n    pointer-events: none;\n  }\n' +
+  spotlightSide(
+    '::before',
+    '    left: -518.4px;\n    transform-origin: 518.4px 1255.8px;\n    rotate: -45deg;\n',
+    ['0 0', '532.8px 358.8px', '131.1px 896.9px'],
+  ) +
+  spotlightSide(
+    '::after',
+    '    right: -518.4px;\n    transform-origin: 341px 1255.8px;\n    rotate: 45deg;\n',
+    ['571.4px 0', '38.6px 358.8px', '0.3px 896.9px'],
+  ) +
   motionGuard(
     MESH_FEATURE,
-    '&::before,\n&::after {\n  animation: basalt-spotlight calc(var(--basalt-dur-slow) * 100) var(--basalt-ease) infinite alternate;\n}\n' +
-      '&::after {\n  animation-direction: alternate-reverse;\n}\n',
+    // 5 s in and a 9 s sway there and back, v1's, on the duration token a still page sets to zero.
+    ['::before', '::after']
+      .map(
+        (at, side) =>
+          `&${at} {\n  animation:\n    basalt-spotlight-in calc(var(--basalt-dur-slow) * 12.5) cubic-bezier(0.42, 0, 0.58, 1) both,\n` +
+          `    basalt-spotlight${side ? '-back' : ''} calc(var(--basalt-dur-slow) * 22.5) cubic-bezier(0.42, 0, 0.58, 1) infinite;\n}\n`,
+      )
+      .join(''),
   ) +
   '}\n'
 
@@ -1067,7 +1090,9 @@ const effectKeyframes =
     '@keyframes basalt-beam {\n  from {\n    --basalt-beam-angle: 0deg;\n  }\n  to {\n    --basalt-beam-angle: 360deg;\n  }\n}\n' +
       '@keyframes basalt-chart-draw {\n  from {\n    clip-path: inset(0 100% 0 0);\n  }\n}\n' +
       '@keyframes basalt-mesh {\n  to {\n    --basalt-mesh-x: 40%;\n    --basalt-mesh-y: 30%;\n  }\n}\n' +
-      '@keyframes basalt-spotlight {\n  to {\n    translate: 8% 0;\n  }\n}\n',
+      '@keyframes basalt-spotlight-in {\n  from {\n    opacity: 0;\n  }\n}\n' +
+      '@keyframes basalt-spotlight {\n  50% {\n    translate: 170px 0;\n  }\n}\n' +
+      '@keyframes basalt-spotlight-back {\n  50% {\n    translate: -170px 0;\n  }\n}\n',
   ) +
   '}\n'
 

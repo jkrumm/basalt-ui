@@ -1417,37 +1417,77 @@
   &::after {
     content: "";
     position: absolute;
-    top: 0;
+    top: -1255.8px;
     z-index: -1;
-    width: 38%;
-    height: 130%;
+    width: 859.4px;
+    height: 2691px;
     pointer-events: none;
-    transform-origin: 50% 0;
-    background: linear-gradient(
-      color-mix(in srgb, var(--basalt-brand-fill) 16%, transparent),
-      transparent 85%
-    );
-    mask:
-      linear-gradient(to right, transparent, black 50%, transparent),
-      linear-gradient(transparent, black 25%);
-    mask-composite: intersect;
   }
   &::before {
-    left: -8%;
-    rotate: -28deg;
+    left: -518.4px;
+    transform-origin: 518.4px 1255.8px;
+    rotate: -45deg;
+    background:
+      radial-gradient(
+        50% 50% at 50% 50%,
+        color-mix(in srgb, var(--basalt-brand) 1.2%, transparent),
+        color-mix(in srgb, var(--basalt-brand-fill) 1%, transparent) 80%,
+        transparent
+      )
+      0 0 / 288px 1794px no-repeat,
+      radial-gradient(
+        50% 50% at 50% 50%,
+        color-mix(in srgb, var(--basalt-brand) 2.5%, transparent),
+        color-mix(in srgb, var(--basalt-brand-fill) 1%, transparent) 80%,
+        transparent
+      )
+      532.8px 358.8px / 288px 1794px no-repeat,
+      radial-gradient(
+        68.54% 68.72% at 55.02% 31.46%,
+        color-mix(in srgb, var(--basalt-brand) 4%, transparent),
+        color-mix(in srgb, var(--basalt-brand-fill) 1%, transparent) 50%,
+        transparent 80%
+      )
+      131.1px 896.9px / 728px 1794px no-repeat;
   }
   &::after {
-    right: -8%;
-    rotate: 28deg;
+    right: -518.4px;
+    transform-origin: 341px 1255.8px;
+    rotate: 45deg;
+    background:
+      radial-gradient(
+        50% 50% at 50% 50%,
+        color-mix(in srgb, var(--basalt-brand) 1.2%, transparent),
+        color-mix(in srgb, var(--basalt-brand-fill) 1%, transparent) 80%,
+        transparent
+      )
+      571.4px 0 / 288px 1794px no-repeat,
+      radial-gradient(
+        50% 50% at 50% 50%,
+        color-mix(in srgb, var(--basalt-brand) 2.5%, transparent),
+        color-mix(in srgb, var(--basalt-brand-fill) 1%, transparent) 80%,
+        transparent
+      )
+      38.6px 358.8px / 288px 1794px no-repeat,
+      radial-gradient(
+        68.54% 68.72% at 55.02% 31.46%,
+        color-mix(in srgb, var(--basalt-brand) 4%, transparent),
+        color-mix(in srgb, var(--basalt-brand-fill) 1%, transparent) 50%,
+        transparent 80%
+      )
+      0.3px 896.9px / 728px 1794px no-repeat;
   }
   @media (prefers-reduced-motion: no-preference) {
     @supports (color: color-mix(in srgb, black, white)) {
-      &::before,
-      &::after {
-        animation: basalt-spotlight calc(var(--basalt-dur-slow) * 100) var(--basalt-ease) infinite alternate;
+      &::before {
+        animation:
+          basalt-spotlight-in calc(var(--basalt-dur-slow) * 12.5) cubic-bezier(0.42, 0, 0.58, 1) both,
+          basalt-spotlight calc(var(--basalt-dur-slow) * 22.5) cubic-bezier(0.42, 0, 0.58, 1) infinite;
       }
       &::after {
-        animation-direction: alternate-reverse;
+        animation:
+          basalt-spotlight-in calc(var(--basalt-dur-slow) * 12.5) cubic-bezier(0.42, 0, 0.58, 1) both,
+          basalt-spotlight-back calc(var(--basalt-dur-slow) * 22.5) cubic-bezier(0.42, 0, 0.58, 1) infinite;
       }
     }
   }
@@ -1510,9 +1550,19 @@
       --basalt-mesh-y: 30%;
     }
   }
+  @keyframes basalt-spotlight-in {
+    from {
+      opacity: 0;
+    }
+  }
   @keyframes basalt-spotlight {
-    to {
-      translate: 8% 0;
+    50% {
+      translate: 170px 0;
+    }
+  }
+  @keyframes basalt-spotlight-back {
+    50% {
+      translate: -170px 0;
     }
   }
 }
