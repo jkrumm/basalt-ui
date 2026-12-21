@@ -13,13 +13,13 @@ Built with [RollHook](https://rollhook.com).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="apps/marketing/src/assets/proof/board-desktop-dark.webp">
-  <img src="apps/marketing/src/assets/proof/board-desktop-light.webp" alt="A Basalt UI board page: stat cards, charts and a data table in the app shell">
+  <img src="apps/marketing/src/assets/proof/board-desktop-light.webp" alt="A Basalt UI parts page: stat cards above a kanban board, inside the app shell">
 </picture>
 
-- React design system for dashboard apps, built on Base UI, Tailwind 4 and TanStack.
-- Ships charts, an app shell, forms, data tables and an agent-chat composer.
-- `bunx basalt-ui init` writes Claude Code rules, skills and an AGENTS.md block into your app.
-- Beta: breaking changes ship in 3.x.
+- Built on Base UI primitives and Tailwind 4, with TanStack Router, Charts and Table.
+- Charts, an app shell, forms, data tables and an agent-chat composer.
+- basalt-ui init writes Claude Code rules, skills and an AGENTS.md block into your app.
+- Beta: breaking changes ship on 3.x.
 
 Agent: `llms.txt` in the package indexes every export.
 
