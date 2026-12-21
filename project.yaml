@@ -96,3 +96,22 @@ steps:
     dockerfile: tools/step-image/Dockerfile
     platforms: [linux/amd64, linux/arm64]
     carry: [packages/basalt-ui/dist, apps/playground-astro/dist, apps/playground-astro/dist-site]
+
+# The about record: the one home for the line and the facts the site, the README and the GitHub About share.
+about:
+  title: 'Basalt UI'
+  line: 'UI framework for agents. Dashboards, docs and landing pages in one design language.'
+  text: 'Your agent builds them. Skills, rules and lint keep them rock solid. Web today, native desktop and phone are coming.'
+  state: beta
+  group: stack
+  site: https://basalt-ui.com
+  packages:
+    - { registry: npm, name: basalt-ui }
+  topics: [charts, design-system, oxlint, react, tanstack-charts, theme]
+  uses: [rollhook]
+  facts:
+    - 'Built on Base UI primitives and Tailwind 4, with TanStack Router, Charts and Table.'
+    - 'Charts, an app shell, forms, data tables and an agent-chat composer.'
+    - 'basalt-ui init writes Claude Code rules, skills and an AGENTS.md block into your app.'
+    - 'Beta: breaking changes ship on 3.x.'
+  show: true
