@@ -115,6 +115,16 @@ describe('Status, Alert, Progress and Meter', () => {
         expect(ring.dash).toBe('42.5 100')
       })
 
+      test('Ring with label={false} draws the bare arc at 16 px', async () => {
+        const page = await open(viewport)
+        const ring = await page.raw.evaluate(() => {
+          const el = document.querySelector<HTMLElement>('[data-testid="ui-ring-bare"]')!
+          const arc = el.querySelector('svg')!.getBoundingClientRect()
+          return { text: el.textContent, width: arc.width, height: arc.height }
+        })
+        expect(ring).toEqual({ text: '', width: 16, height: 16 })
+      })
+
       test('Progress fills 40 % of its track and the indeterminate bar fills it all', async () => {
         const page = await open(viewport)
         const { part, whole } = await page.raw.evaluate(() => {

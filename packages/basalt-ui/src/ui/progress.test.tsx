@@ -88,6 +88,24 @@ describe('Ring', () => {
     expect(getByRole('progressbar').getAttribute('aria-valuetext')).toBe('63%')
   })
 
+  test('label={false} draws the arc alone, beside included, and takes the size given', () => {
+    const { getByRole } = render(
+      <Ring
+        value={60}
+        sentence="Reveal in 6 seconds"
+        label={false}
+        beside={{ value: '60' }}
+        className="size-6"
+      />,
+    )
+    const ring = getByRole('progressbar')
+    expect(ring.textContent).toBe('')
+    expect(ring.getAttribute('aria-label')).toBe('Reveal in 6 seconds')
+    expect(ring.className).toContain('size-6')
+    expect(ring.className).not.toContain('size-4')
+    expect(ring.querySelectorAll('circle')).toHaveLength(2)
+  })
+
   test('the arc is clamped to the scale', () => {
     const { container } = render(<Ring value={250} sentence="x" />)
     const arc = container.querySelectorAll('circle')[1]
