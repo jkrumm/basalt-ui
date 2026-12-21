@@ -1,0 +1,5 @@
+{
+  "by": 158,
+  "consumer": "basalt-ui-draw tree header (Issue 9133): labelTooltip shows the whole path behind a shortened label in the Tooltip the tree already imports",
+  "repo": "basalt-ui"
+}

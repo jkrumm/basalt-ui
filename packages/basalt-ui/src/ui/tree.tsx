@@ -20,6 +20,7 @@ import { cva } from 'class-variance-authority'
 import {
   createElement,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -235,6 +236,8 @@ export type TreeSort<T> = { label: string; compare: (a: T, b: T) => number }
 export type TreeProps<T extends { id: string }> = {
   /** The tree's accessible name and the header's title. */
   label: string
+  /** The whole text behind a shortened `label` (a full path): a tooltip on the header title on hover and keyboard focus, never on touch. Needs the header. */
+  labelTooltip?: string | undefined
   /** The top-level nodes, in order. Their type is the tree's: every callback gets your node back. */
   items: readonly T[]
   /** The node's name: its row, rename, typeahead, the filter and its accessible name. */
@@ -377,6 +380,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
   'use no memo'
   const {
     label,
+    labelTooltip,
     items,
     itemLabel,
     itemChildren,
@@ -898,6 +902,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
       {header && (
         <TreeHeader
           label={label}
+          labelTooltip={labelTooltip}
           t={t}
           creates={edit?.create !== undefined}
           onCreate={(kind) => {
@@ -1664,6 +1669,7 @@ function StickyParents<T extends { id: string }>({
 
 function TreeHeader<T>({
   label,
+  labelTooltip,
   t,
   creates,
   onCreate,
@@ -1679,6 +1685,7 @@ function TreeHeader<T>({
   onReveal,
 }: {
   label: string
+  labelTooltip: string | undefined
   t: Translate<typeof treeMessages & typeof common>
   creates: boolean
   onCreate: (kind: 'file' | 'folder') => void
@@ -1703,9 +1710,7 @@ function TreeHeader<T>({
   return (
     <div data-tree="header" className="flex flex-col gap-1 pb-1">
       <div className="flex min-h-ctl items-center gap-0.5 ps-2 pe-1 pointer-coarse:gap-2.5 pointer-coarse:pe-2.5">
-        <span className="min-w-0 flex-1 truncate text-sm font-medium text-muted-foreground">
-          {label}
-        </span>
+        <HeaderTitle label={label} tooltip={labelTooltip} />
         {creates && (
           <>
             <HeaderButton label={t('tree.newFile')} onClick={() => onCreate('file')}>
@@ -1803,6 +1808,36 @@ function TreeHeader<T>({
         />
       )}
     </div>
+  )
+}
+
+/** The header's title; with a tooltip it is a tab stop, so the keyboard reaches the text too. */
+function HeaderTitle({
+  label,
+  tooltip,
+}: {
+  label: string
+  tooltip: string | undefined
+}): ReactElement {
+  const describedBy = useId()
+  const ink = 'min-w-0 flex-1 truncate text-sm font-medium text-muted-foreground'
+  if (tooltip === undefined) return <span className={ink}>{label}</span>
+  return (
+    <>
+      <Tooltip label={tooltip} align="start">
+        <span
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the only keyboard way to the tooltip
+          tabIndex={0}
+          aria-describedby={describedBy}
+          className={cn(ink, 'rounded-ctrl focus-ring focus-visible:-outline-offset-2')}
+        >
+          {label}
+        </span>
+      </Tooltip>
+      <span id={describedBy} hidden>
+        {tooltip}
+      </span>
+    </>
   )
 }
 

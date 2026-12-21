@@ -26,6 +26,7 @@ hides nodes, picks an icon and a color per node and the tree remembers its sort 
 ```ts
 Tree<T extends { id: string; }>(props: TreeProps<T>): ReactElement
   label: string  // The tree's accessible name and the header's title
+  labelTooltip?: string  // The whole text behind a shortened `label` (a full path): a tooltip on the header title on hover and keyboard focus, never on touch
   items: readonly T[]  // The top-level nodes, in order
   itemLabel: (item: T) => string  // The node's name: its row, rename, typeahead, the filter and its accessible name
   itemChildren: (item: T) => TreeChildren<NoInfer<T>>  // A folder's children, `'load'` for children `loadChildren` fetches on first open, `undefined` for a leaf
