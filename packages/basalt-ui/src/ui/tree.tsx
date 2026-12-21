@@ -1821,7 +1821,7 @@ function HeaderTitle({
 }): ReactElement {
   const describedBy = useId()
   const ink = 'min-w-0 flex-1 truncate text-sm font-medium text-muted-foreground'
-  if (tooltip === undefined) return <span className={ink}>{label}</span>
+  if (!tooltip) return <span className={ink}>{label}</span>
   return (
     <>
       <Tooltip label={tooltip} align="start">
