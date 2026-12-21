@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'useHotkey from basalt-ui/shell no longer warns "already registered" when a second shell in one document binds the same key; pass conflictBehavior: ''warn'' to get the warning back.'
-time: 2026-12-21T02:23:08.278274+01:00
-custom:
-    Issues: 8952 6351

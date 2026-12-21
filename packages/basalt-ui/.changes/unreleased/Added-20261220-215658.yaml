@@ -1,5 +1,0 @@
-kind: Added
-body: Board slides a moved card from its old cell to its new one on the base motion step, and jumps under reduced motion.
-time: 2026-12-20T21:56:58.474557+01:00
-custom:
-    Issues: "8880"

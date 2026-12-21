@@ -1,5 +1,0 @@
-kind: Changed
-body: primitive-bypass reads an h2 to h6 as long-form text under Prose, ArticleLayout or SiteArticle, also in a component of the same file that is rendered there, and Prose now styles h5 and h6
-time: 2026-12-21T08:22:27.63883+01:00
-custom:
-  Issues: "8994"

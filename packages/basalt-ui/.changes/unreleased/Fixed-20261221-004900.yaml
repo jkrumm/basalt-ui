@@ -1,5 +1,0 @@
-kind: Fixed
-body: A resting kanban card's title takes the card's width less the age instead of wrapping mid-word beside a reserved action slot; the slot widens only while the actions show (hover, focus, an open menu).
-time: 2026-12-21T00:49:00.000000+01:00
-custom:
-  Issues: '8935'

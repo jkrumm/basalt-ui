@@ -1,5 +1,0 @@
-kind: Added
-body: 'Two chart recipes: context-meter, a Waffle of one cell per thousand tokens with a neutral free category that fills the window, and horizon, one series folded into three overlaid bands in a 56 px row.'
-time: 2026-12-21T00:28:00.000000+01:00
-custom:
-  Issues: '8919'
