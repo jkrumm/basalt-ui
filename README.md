@@ -1,13 +1,27 @@
+<!-- about:start -->
+
 # Basalt UI
 
-[![npm version](https://img.shields.io/npm/v/basalt-ui.svg)](https://www.npmjs.com/package/basalt-ui)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/jkrumm/basalt-ui/blob/master/LICENSE)
+UI framework for agents. Dashboards, docs and landing pages in one design language.
 
-> Opinionated framework for React apps on Base UI and Tailwind 4 — tokens, app shell, chart system, and the agentic layer to drive them.
+[![CI](https://github.com/jkrumm/basalt-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/jkrumm/basalt-ui/actions/workflows/ci.yml) [![Scan](https://github.com/jkrumm/basalt-ui/actions/workflows/security.yml/badge.svg)](https://github.com/jkrumm/basalt-ui/actions/workflows/security.yml) [![npm](https://img.shields.io/npm/v/basalt-ui)](https://www.npmjs.com/package/basalt-ui) [![Licence](https://img.shields.io/github/license/jkrumm/basalt-ui)](https://github.com/jkrumm/basalt-ui)
 
-**[Documentation](https://github.com/jkrumm/basalt-ui/tree/master/packages/basalt-ui#readme)** · **[GitHub](https://github.com/jkrumm/basalt-ui)** · **[npm](https://www.npmjs.com/package/basalt-ui)**
+[Website](https://basalt-ui.com) · [GitHub](https://github.com/jkrumm/basalt-ui)
 
-Building a dashboard app means wiring a primitive set, a chart system, a typed token layer, and an app shell — each with its own opinions, and none of them talking to each other. Basalt UI is the extraction of that setup from a production app: install once, get a coherent system.
+Built with [RollHook](https://rollhook.com).
+<!-- about:end -->
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/marketing/src/assets/proof/board-desktop-dark.webp">
+  <img src="apps/marketing/src/assets/proof/board-desktop-light.webp" alt="A Basalt UI board page: stat cards, charts and a data table in the app shell">
+</picture>
+
+- React design system for dashboard apps, built on Base UI, Tailwind 4 and TanStack.
+- Ships charts, an app shell, forms, data tables and an agent-chat composer.
+- `bunx basalt-ui init` writes Claude Code rules, skills and an AGENTS.md block into your app.
+- Beta: breaking changes ship in 3.x.
+
+Agent: `llms.txt` in the package indexes every export.
 
 ## Install
 
@@ -23,10 +37,7 @@ Scaffold the repo doctrine (Claude Code rules + skills, `AGENTS.md` block, `DESI
 bunx basalt-ui init
 ```
 
-**Quick start, the 15-subpath export table, token system, and adapter batteries (upgrading from 2.x: `MIGRATING.md` § 3.0.0):** see the
-[package README](./packages/basalt-ui/README.md).
-
-Not a React app? The token system works without one — no React, no bundler:
+The [package README](./packages/basalt-ui/README.md) holds the quick start, every subpath export, the token system and the adapters, and anyone upgrading from 2.x should read section 3.0.0 of [MIGRATING.md](./packages/basalt-ui/MIGRATING.md). If your app is not React, the token system works without React and without a bundler:
 
 ```bash
 bunx basalt-ui tokens:css --out src/tokens.css
@@ -39,7 +50,7 @@ basalt-ui/
 ├── packages/basalt-ui/    # the published npm package (basalt-ui)
 ├── apps/playground/       # @basalt-ui/playground — workspace:* consumer, everyday iteration surface
 ├── apps/expression/       # @basalt-ui/expression — the expression trial scenarios
-└── apps/marketing/        # basalt-ui.com — content-frozen until rebuilt on v3
+└── apps/marketing/        # basalt-ui.com, the site
 ```
 
 ## Development
