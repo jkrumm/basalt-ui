@@ -1,5 +1,5 @@
+<!-- prettier-ignore-start -->
 <!-- about:start -->
-
 # Basalt UI
 
 UI framework for agents. Dashboards, docs and landing pages in one design language.
@@ -10,6 +10,7 @@ UI framework for agents. Dashboards, docs and landing pages in one design langua
 
 Built with [RollHook](https://rollhook.com).
 <!-- about:end -->
+<!-- prettier-ignore-end -->
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="apps/marketing/src/assets/proof/board-desktop-dark.webp">
