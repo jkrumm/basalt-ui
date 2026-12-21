@@ -344,3 +344,18 @@ describe('DocumentTabs', () => {
     expect(data['scope']).toBe(items.get(boxOf('plan'))!.data['scope'] as string)
   })
 })
+
+test('the strip draws at the small text step on a hairline, and only the shown tab is medium', () => {
+  render(<Harness />)
+  const tabs = screen.getAllByRole('tab')
+  for (const tab of tabs) expect(tab.className).toContain('text-sm')
+  const shown = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')!
+  const rest = tabs.find((tab) => tab !== shown)!
+  for (const tab of [shown, rest]) {
+    expect(tab.className).toContain('font-normal')
+    expect(tab.className).toContain('data-active:font-medium')
+  }
+  expect(document.querySelector('[data-slot="document-tabs"]')!.className).toContain(
+    'border-b border-border',
+  )
+})
