@@ -218,7 +218,7 @@ describe('buildPlan', () => {
         astro: { mode: 'pages', pages: ['button'], core: false, cost: 1, reasons: [] },
       }),
     )
-    expect(plan.unit).toBe('changed')
+    expect(plan.unit).toBe('all')
     expect(plan.layout.shards.map((s) => s.files.length)).toEqual([1, 1])
     expect(outputs(plan)['layout_jobs']).toBe('1')
     // the small selection still runs the whole browser tier, in the jobs its 660 s earn (3), none of them over 300 s
@@ -304,12 +304,12 @@ describe('planJobs', () => {
     ])
   })
 
-  it('gives the whole history to the jobs that read it, and the unit job only on a selected run', () => {
+  it('gives the whole history to the jobs that read it; the unit suite reads none on any run', () => {
     const whole = (mode: 'selected' | 'full') =>
       planJobs(buildPlan(input({ mode })))
         .filter((job) => job.history === '0')
         .map((job) => job.kind)
-    expect(whole('selected')).toEqual(['checks', 'unit', 'site', 'gate'])
+    expect(whole('selected')).toEqual(['checks', 'site', 'gate'])
     expect(whole('full')).toEqual(['checks', 'site', 'gate'])
   })
 })

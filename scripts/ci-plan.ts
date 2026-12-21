@@ -5,9 +5,8 @@
  *   bun scripts/ci-plan.ts plan [--mode selected|master|full] [--base <ref>] [--before <sha>]
  *   bun scripts/ci-plan.ts weights <run-id>...
  *
- * `selected` is a pull request head: the unit, layout, quality-matrix and Astro-matrix jobs run what the head's changes reach against
- * its merge base (scripts/layout-select.ts, scripts/matrix-select.ts, and `scripts/unit-test.ts --changed` for the unit
- * suite, the unit step of `make check-fast`). `master` is a push to master: the whole unit and layout suites, the core cells of
+ * `selected` is a pull request head: the unit suite runs whole, as on every run, and the layout, quality-matrix and Astro-matrix jobs run
+ * what the head's changes reach against its merge base (scripts/layout-select.ts, scripts/matrix-select.ts). `master` is a push to master: the whole unit and layout suites, the core cells of
  * the quality matrix and the Astro smoke parts, or every part when the pushed range (`--before`) changes a non-test file under packages/basalt-ui/src. `full` is the nightly run and a dispatch: every file, every cell and every part.
  * The number of jobs follows the run: a suite with nothing selected starts no job, a selection of the quality matrix is one job,
  * and only a whole matrix is sharded (of the Astro one, every part). The static jobs (checks, gate, node-cli, site) run on every run, whatever the plan selected.
@@ -58,8 +57,8 @@ export type MatrixMode = 'skip' | 'all' | 'pages'
 
 export interface Plan {
   mode: Mode
-  /** the unit suite: `all` or `changed` (scripts/unit-test.ts --changed against the merge base) */
-  unit: 'all' | 'changed'
+  /** the unit suite: always whole (scripts/unit-test.ts), on a pull request too; the `--changed` pick is the lead's `make test-fast` only */
+  unit: 'all'
   layout: {
     /** the suite's file count */
     suite: number
@@ -309,7 +308,7 @@ export function buildPlan(input: PlanInput): Plan {
     input.mode === 'full' ? ['the nightly run and a dispatch run everything'] : [...own]
   return {
     mode: input.mode,
-    unit: full ? 'all' : 'changed',
+    unit: 'all',
     layout: {
       suite: input.layoutSuite.length,
       selected: layoutFiles.length,
@@ -347,7 +346,7 @@ export function summarize(plan: Plan): string {
     }[plan.mode],
     '',
     '- **static jobs** (checks, gate, node-cli, site): whole',
-    `- **unit**: ${plan.unit === 'all' ? 'the whole suite' : "the tests the changes reach (scripts/unit-test.ts --changed, `make test-fast`'s rule)"}`,
+    '- **unit**: the whole suite',
   ]
   const { layout, browser, quality, astro } = plan
   lines.push(
@@ -430,8 +429,8 @@ export function planJobs(plan: Plan): CiJob[] {
   const jobs: CiJob[] = [
     // commitlint reads the pushed range
     { name: 'checks', kind: 'checks', history: '0' },
-    // a selected run reads the merge base (scripts/unit-test.ts --changed)
-    { name: 'unit', kind: 'unit', history: plan.unit === 'changed' ? '0' : '1' },
+    // the whole suite reads no git history
+    { name: 'unit', kind: 'unit', history: '1' },
     { name: 'node-cli', kind: 'node-cli', history: '1' },
     // doctor's budget ratchet compares .basalt/budget.json with origin/master
     { name: 'site', kind: 'site', history: '0' },
