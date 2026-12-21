@@ -222,6 +222,18 @@ describe('eject.e2e (linewatch)', () => {
     expect(run(fx, ['--lower']).code).toBe(0)
     expect(JSON.parse(read(fx.dir, '.basalt/budget.json'))).toMatchObject({ ejects: 1 })
 
+    writeFileSync(
+      join(fx.dir, '.basalt/budget.json'),
+      '{ "format": 2, "ejects": 0, "adopted": 0, "profileFloor": "parts", "raises": [] }\n',
+    )
+    const below = run(fx, ['--lower'])
+    expect(below.code).toBe(0)
+    expect(JSON.parse(read(fx.dir, '.basalt/budget.json'))).toMatchObject({ ejects: 0, raises: [] })
+    writeFileSync(
+      join(fx.dir, '.basalt/budget.json'),
+      '{ "format": 2, "ejects": 1, "adopted": 0, "profileFloor": "parts", "raises": [] }\n',
+    )
+
     const before = snapshot(fx.dir)
     const again = run(fx, ['--lower'])
     expect(again.code).toBe(0)
