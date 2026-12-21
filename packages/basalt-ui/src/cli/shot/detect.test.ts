@@ -211,6 +211,14 @@ describe('detectFindings', () => {
     expect(run(4)).toEqual([])
     expect(run(0)).toEqual([])
   })
+  test('craft-1: a device frame and what sits in its screen take neither a radius step nor a nested step', () => {
+    const nested = [
+      { path: 'div.body', radius: 44, padding: SIDES, device: true as const, parent: null },
+      { path: 'div.screen', radius: 9, padding: SIDES, device: true as const, parent: 0 },
+      { path: 'div.shot', radius: 8, padding: SIDES, parent: 1 },
+    ]
+    expect(rules(metrics({ anchors: [anchor({ radius: 12, nested })] }))).toEqual([])
+  })
   test('the nested radius check follows a knob-shifted scale', () => {
     const shifted = metrics({
       scale: [

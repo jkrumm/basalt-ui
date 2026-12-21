@@ -116,6 +116,8 @@ export type Measurement = {
     parent?: number | null
     /** A control (button, field, select): held to the radius scale, never stepped against its parent. */
     control?: true
+    /** A phone frame's body or screen: a picture of hardware, held to no radius step and stepped against nothing. */
+    device?: true
   }[]
   emptyRatio: number
   /** Controls under the hit floor, as `path WxH`. */

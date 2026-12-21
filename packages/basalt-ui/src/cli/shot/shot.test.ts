@@ -1786,7 +1786,7 @@ describe('radiusReading', () => {
       Element.prototype.getBoundingClientRect = original
     }
   })
-  test('measureAnchor leaves a phone frame body and its screen out of the nested surfaces', () => {
+  test('measureAnchor marks a phone frame body and its screen as device, and a child keeps the screen as parent', () => {
     const root = document.createElement('div')
     root.innerHTML =
       '<div data-slot="site-phone-frame" style="border-width: 1px; border-radius: 44px">' +
@@ -1796,8 +1796,11 @@ describe('radiusReading', () => {
     Element.prototype.getBoundingClientRect = () =>
       ({ width: 100, height: 40, top: 0, bottom: 40, left: 0, right: 100 }) as DOMRect
     try {
-      expect(measureAnchor(root).nested.map((n) => n.path.split(' > ').at(-1))).toEqual([
-        'div.shot',
+      const { nested } = measureAnchor(root)
+      expect(nested.map((n) => [n.device ?? false, n.parent])).toEqual([
+        [true, null],
+        [true, 0],
+        [false, 1],
       ])
     } finally {
       Element.prototype.getBoundingClientRect = original
