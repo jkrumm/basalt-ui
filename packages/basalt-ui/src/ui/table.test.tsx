@@ -15,6 +15,8 @@ import {
 
 afterEach(cleanup)
 
+const composed = tableParts.filter((part) => part !== 'static-table')
+
 const slots = (root: ParentNode): string[] =>
   [...root.querySelectorAll('[data-slot]')].map((el) => el.getAttribute('data-slot') ?? '')
 
@@ -39,13 +41,13 @@ const Sample = ({ size }: { size?: 'md' | 'sm' }) => (
 describe('table module', () => {
   test('renders with no provider; every part carries data-slot and tableParts lists them', () => {
     const { container } = render(<Sample />)
-    expect(new Set(slots(container))).toEqual(new Set(tableParts))
+    expect(new Set(slots(container))).toEqual(new Set(composed))
     expect(container.firstElementChild?.tagName).toBe('TABLE')
   })
 
   test('server render keeps every slot with no provider', () => {
     const html = renderToString(<Sample />)
-    for (const part of tableParts) expect(html).toContain(`data-slot="${part}"`)
+    for (const part of composed) expect(html).toContain(`data-slot="${part}"`)
   })
 
   test('md follows the density row height and is the default', () => {
@@ -151,6 +153,7 @@ describe('StaticTable', () => {
       ),
     ).toEqual(rows)
     expect(container.querySelector('table')?.getAttribute('aria-label')).toBe('Plans')
+    expect(new Set(slots(container))).toEqual(new Set(tableParts))
   })
 
   test('right-aligns the numeric columns in the head and in every row', () => {
