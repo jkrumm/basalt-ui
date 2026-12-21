@@ -43,7 +43,7 @@ export const SERVICE_LABELS: Readonly<Record<ServiceId, MessageDescriptor>> = {
 }
 
 /** The short names the coverage line uses, so the miss or the due date fits beside the count. */
-export const SERVICE_SHORT: Readonly<Record<ServiceId, MessageDescriptor>> = {
+const SERVICE_SHORT: Readonly<Record<ServiceId, MessageDescriptor>> = {
   clean: msg`Clean`,
   pest: msg`Pest`,
   grease: msg`Grease`,

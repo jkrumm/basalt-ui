@@ -50,7 +50,7 @@ export const FIXTURES: Record<string, Fixture> = {
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
 /** The factory's first Issue, epoch ms. */
-export const FIRST_ISSUE = Date.UTC(2026, 10, 2, 9)
+const FIRST_ISSUE = Date.UTC(2026, 10, 2, 9)
 const NOW = Date.UTC(2026, 10, 21, 0, 14)
 export const PARTIAL_MINUTES = 14
 
@@ -143,7 +143,7 @@ function merge(start: number, step: number, members: readonly Hour[]): Bucket {
 }
 
 /** The buckets of a window ending at the latest one: 24 or 168 hours, or 30 days. */
-export function bucketsOf(window: WindowKey, pileup: boolean): readonly Bucket[] {
+function bucketsOf(window: WindowKey, pileup: boolean): readonly Bucket[] {
   const log = hours(pileup)
   const step = window === '30d' ? DAY : HOUR
   const count = window === '24h' ? 24 : window === '7d' ? 168 : 30
@@ -166,7 +166,7 @@ export function bucketsFor(window: WindowKey, fixture: Fixture): readonly Bucket
 }
 
 /** The scale stops here; a larger peak is drawn on the edge with the kit's off-scale caret. */
-export const CAP = 30
+const CAP = 30
 
 export type StateSummary = { peak: number; peakAt: number; mean: number }
 

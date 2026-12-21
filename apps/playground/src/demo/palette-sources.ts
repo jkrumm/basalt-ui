@@ -27,7 +27,7 @@ function delay(signal: AbortSignal): Promise<void> {
   })
 }
 
-export const SUPPLIER_SOURCE: PaletteSource = {
+const SUPPLIER_SOURCE: PaletteSource = {
   id: 'suppliers',
   // A getter: the palette reads the group heading when it draws, in the reader's language.
   get label() {

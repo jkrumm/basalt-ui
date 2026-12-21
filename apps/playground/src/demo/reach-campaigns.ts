@@ -6,7 +6,6 @@
 import { msg } from '@lingui/core/macro'
 import type { MessageDescriptor } from '@lingui/core'
 
-export const AS_OF = '2026-11-28'
 export const WINDOW = { from: 'Oct 30', to: 'Nov 28' } as const
 
 export type Channel = 'search' | 'social' | 'video' | 'audio' | 'apps'
@@ -545,9 +544,6 @@ export const CAMPAIGNS: readonly Campaign[] = SOURCE.map(
     }
   },
 )
-
-/** The 30-day budget of the whole account, of which the campaigns spend a share. */
-export const ACCOUNT_BUDGET = 1_020_000
 
 /** The figures the stat strip reads, over the rows the table keeps. */
 export type CampaignTotals = {

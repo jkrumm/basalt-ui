@@ -28,7 +28,7 @@ export type Week = {
   defaultUntil: Date
 }
 
-export const HOUR_MS = 3_600_000
+const HOUR_MS = 3_600_000
 const END = Date.UTC(2026, 10, 20, 18, 0)
 const SAMPLE_COUNT = 240
 const SAMPLE_MS = (36 * HOUR_MS) / SAMPLE_COUNT
@@ -95,7 +95,7 @@ const SHAPES = {
 } satisfies Record<string, Shape>
 
 export type FixtureName = keyof typeof SHAPES
-export const FIXTURE_NAMES = Object.keys(SHAPES) as readonly FixtureName[]
+const FIXTURE_NAMES = Object.keys(SHAPES) as readonly FixtureName[]
 
 const BASE_STEPS: readonly { id: string; counts: Record<Kind, number> }[] = [
   { id: 'unit-core', counts: { remote: 96, free: 4, room: 6, faster: 3, held: 0 } },

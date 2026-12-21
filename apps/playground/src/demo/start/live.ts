@@ -37,7 +37,7 @@ const total = (list: readonly { total: number }[]): number =>
   list.reduce((sum, item) => sum + item.total, 0)
 
 /** Receipts before the morning starts over. */
-export const CYCLE = Math.min(4, OPEN_ORDERS.length)
+const CYCLE = Math.min(4, OPEN_ORDERS.length)
 /** Milliseconds between two receipts. */
 export const BEAT_MS = 3_500
 /** Minutes between two receipts on the page's clock. */

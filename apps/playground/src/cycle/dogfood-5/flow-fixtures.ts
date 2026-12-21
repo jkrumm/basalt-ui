@@ -13,19 +13,10 @@ export const FLOW_NOW = Date.parse('2026-11-09T12:00:00Z')
 
 const ago = (minutes: number): string => new Date(FLOW_NOW - minutes * 60_000).toISOString()
 
-export const FLOW_STATES = ['settling', 'queued', 'working', 'waiting', 'watching', 'done'] as const
+const FLOW_STATES = ['settling', 'queued', 'working', 'waiting', 'watching', 'done'] as const
 export type FlowState = (typeof FLOW_STATES)[number]
 
-export const STATE_LABELS: Record<FlowState, string> = {
-  settling: 'Settling',
-  queued: 'Queued',
-  working: 'Working',
-  waiting: 'Waiting',
-  watching: 'Watching',
-  done: 'Done',
-}
-
-export const PROJECTS = ['argo', 'orion', 'pearl'] as const
+const PROJECTS = ['argo', 'orion', 'pearl'] as const
 export type Project = (typeof PROJECTS)[number]
 
 export const ORIGINS = [
@@ -209,107 +200,5 @@ export type FlowStat = {
   footer: readonly [{ label: string; value: string }, { label: string; value: string }]
 }
 
-export const FLOW_STATS: readonly FlowStat[] = [
-  {
-    key: 'working',
-    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
-    title: 'Working',
-    subtitle: 'Against the target of 6 leads',
-    value: 4,
-    delta: { value: 1, higherIsBetter: true },
-    sub: 'Leads running right now',
-    series: {
-      values: [2, 3, 3, 4, 5, 4, 4, 5, 4],
-      labels: [
-        'Mon 00:00',
-        'Mon 12:00',
-        'Tue 00:00',
-        'Tue 12:00',
-        'Wed 00:00',
-        'Wed 12:00',
-        'Thu 00:00',
-        'Thu 12:00',
-        'Fri 00:00',
-      ],
-      futureFrom: 7,
-      target: 6,
-    },
-    axisLabels: ['Mon', 'Now', 'Sun'],
-    footer: [
-      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
-      { label: 'Peak', value: '5 leads' },
-      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
-      { label: 'Idle slots', value: '2' },
-    ],
-  },
-  {
-    key: 'waiting',
-    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
-    title: 'Waiting',
-    subtitle: 'Against the last 7 days',
-    value: 3,
-    delta: { value: -2, higherIsBetter: false },
-    sub: 'Two need you, one waits for a time',
-    series: {
-      values: [6, 5, 5, 4, 5, 4, 3],
-      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-    },
-    axisLabels: ['Mon', 'Thu', 'Sun'],
-    footer: [
-      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
-      { label: 'Oldest', value: '3 h ago' },
-      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
-      { label: 'On a person', value: '2' },
-    ],
-  },
-  {
-    key: 'queued',
-    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
-    title: 'Queued',
-    subtitle: 'Per day, last 7 days',
-    value: 7,
-    delta: { value: 0, higherIsBetter: false },
-    sub: 'Held back by the chain and the weekly pace',
-    bars: {
-      values: [3, 5, 4, 8, 6, 9, 7],
-      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-    },
-    axisLabels: ['Mon', 'Thu', 'Today'],
-    footer: [
-      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
-      { label: 'By the chain', value: '4' },
-      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
-      { label: 'By the pace', value: '3' },
-    ],
-  },
-  {
-    key: 'shipped',
-    // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
-    title: 'Shipped this week',
-    subtitle: 'Against the week before',
-    value: 12,
-    delta: { value: 4, higherIsBetter: true },
-    sub: 'Issues closed as done',
-    series: {
-      values: [1, 2, 2, 4, 5, 7, 9, 12],
-      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Now'],
-    },
-    axisLabels: ['Mon', 'Thu', 'Now'],
-    footer: [
-      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
-      { label: 'Per day', value: '1.7' },
-      // oxlint-disable-next-line basalt/label-literal -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
-      { label: 'Healed', value: '2' },
-    ],
-  },
-]
-
 /** Issues in each state per day, the last 14 days: the Flow page's `trend.states`. */
 export type TrendDay = { day: Date; working: number; waiting: number; queued: number }
-
-export const FLOW_TREND: readonly TrendDay[] = Array.from({ length: 14 }, (_, i) => ({
-  day: new Date(Date.UTC(2026, 9, 27 + i)),
-  working: [2, 3, 3, 4, 5, 4, 4, 5, 4, 3, 4, 5, 5, 4][i] ?? 0,
-  waiting: [6, 5, 5, 4, 5, 4, 3, 4, 5, 4, 3, 3, 4, 3][i] ?? 0,
-  queued: [3, 5, 4, 8, 6, 9, 7, 6, 8, 7, 9, 8, 6, 7][i] ?? 0,
-}))
