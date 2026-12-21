@@ -156,6 +156,9 @@ jobs:
             cat "$mirrors"
           fi
           echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99keep-debs
+          # The image carries Microsoft's apt source, which answers 403 now and then; an unreadable source fails
+          # `apt-get update` (exit 100) and with it the install, and WebKit needs nothing from it.
+          sudo grep -rlZ 'packages.microsoft.com' /etc/apt/sources.list.d | xargs -0 -r sudo rm -f
           sudo cp "$HOME"/.cache/webkit-debs/*.deb /var/cache/apt/archives/ 2>/dev/null || true
           bunx playwright-core install --with-deps webkit
           # Drop what the mirror no longer offers, so the set does not grow with every update.
