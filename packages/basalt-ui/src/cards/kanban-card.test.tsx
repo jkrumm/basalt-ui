@@ -315,6 +315,11 @@ describe('KanbanCard primary action', () => {
       'group-hover/kanban:opacity-100',
       'group-focus-within/kanban:opacity-100',
       'pointer-coarse:opacity-100',
+      // Zero-wide at rest, so a resting title keeps the card's width less the age; full width only while shown.
+      'max-w-0',
+      'group-hover/kanban:max-w-none',
+      'group-focus-within/kanban:max-w-none',
+      'pointer-coarse:max-w-none',
     ])
       expect(cluster.className).toContain(cls)
   })

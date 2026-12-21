@@ -91,6 +91,25 @@ describe('KanbanCard and Board', () => {
           expect(focused.age, 'the age gives way on focus').toBeNull()
         })
 
+        test('at rest the actions take no width from the title on a fine pointer', async () => {
+          const page = await open(viewport, scheme)
+          const reading = await page.raw.evaluate((solo) => {
+            const width = (slot: string): number =>
+              document.querySelector(`${solo} [data-slot="${slot}"]`)!.getBoundingClientRect().width
+            return {
+              actions: width('kanban-actions'),
+              trail: width('kanban-trail'),
+              age: width('kanban-age'),
+            }
+          }, SOLO)
+          if (coarse) {
+            expect(reading.actions, 'the cluster sits beside the age on coarse').toBeGreaterThan(0)
+            return
+          }
+          expect(reading.actions, 'the cluster is zero-wide at rest').toBe(0)
+          expect(reading.trail, 'the trailing slot is the age alone').toBeCloseTo(reading.age, 0)
+        })
+
         test('the actions never cover the title, on hover or focus', async () => {
           const page = await open(viewport, scheme)
           if (!coarse) await page.raw.hover(`${SOLO} [data-slot="kanban-card"]`)
