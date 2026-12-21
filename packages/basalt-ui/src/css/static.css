@@ -1407,6 +1407,51 @@
     }
   }
 }
+@utility spotlight {
+  :where(&) {
+    position: relative;
+    isolation: isolate;
+    contain: paint;
+  }
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    z-index: -1;
+    width: 38%;
+    height: 130%;
+    pointer-events: none;
+    transform-origin: 50% 0;
+    background: linear-gradient(
+      color-mix(in srgb, var(--basalt-brand-fill) 16%, transparent),
+      transparent 85%
+    );
+    mask:
+      linear-gradient(to right, transparent, black 50%, transparent),
+      linear-gradient(transparent, black 25%);
+    mask-composite: intersect;
+  }
+  &::before {
+    left: -8%;
+    rotate: -28deg;
+  }
+  &::after {
+    right: -8%;
+    rotate: 28deg;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (color: color-mix(in srgb, black, white)) {
+      &::before,
+      &::after {
+        animation: basalt-spotlight calc(var(--basalt-dur-slow) * 100) var(--basalt-ease) infinite alternate;
+      }
+      &::after {
+        animation-direction: alternate-reverse;
+      }
+    }
+  }
+}
 @utility scroll-stagger {
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) and (width: calc(sibling-index() * 1px)) {
@@ -1463,6 +1508,11 @@
     to {
       --basalt-mesh-x: 40%;
       --basalt-mesh-y: 30%;
+    }
+  }
+  @keyframes basalt-spotlight {
+    to {
+      translate: 8% 0;
     }
   }
 }

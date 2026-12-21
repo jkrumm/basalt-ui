@@ -52,6 +52,7 @@ export const siteClasses = [
   'site-toc-aside',
   'size-ctl',
   'size-icon',
+  'spotlight',
   'stagger',
   'tracking-head',
   'tracking-label',

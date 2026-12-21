@@ -1001,6 +1001,29 @@ const meshFieldUtility =
   motionGuard(MESH_FEATURE, MESH_DRIFT) +
   '}\n'
 
+/*
+ * Two beams of the brand fill from the top corners, each a tall soft-edged strip hung from its corner
+ * and turned toward the middle: a fade down its length, a mask across it and one along its top edge so the turned end leaves no line. They sway sideways in
+ * opposite phase. Physical `left`/`right` on purpose: the pair is symmetric and a mirrored page
+ * would turn the strips outward.
+ */
+const SPOTLIGHT_LEG =
+  '  &::before,\n  &::after {\n    content: "";\n    position: absolute;\n    top: 0;\n    z-index: -1;\n' +
+  '    width: 38%;\n    height: 130%;\n    pointer-events: none;\n    transform-origin: 50% 0;\n' +
+  '    background: linear-gradient(\n      color-mix(in srgb, var(--basalt-brand-fill) 16%, transparent),\n      transparent 85%\n    );\n' +
+  '    mask:\n      linear-gradient(to right, transparent, black 50%, transparent),\n      linear-gradient(transparent, black 25%);\n    mask-composite: intersect;\n  }\n' +
+  '  &::before {\n    left: -8%;\n    rotate: -28deg;\n  }\n' +
+  '  &::after {\n    right: -8%;\n    rotate: 28deg;\n  }\n'
+const spotlightUtility =
+  '@utility spotlight {\n  :where(&) {\n    position: relative;\n    isolation: isolate;\n    contain: paint;\n  }\n' +
+  SPOTLIGHT_LEG +
+  motionGuard(
+    MESH_FEATURE,
+    '&::before,\n&::after {\n  animation: basalt-spotlight calc(var(--basalt-dur-slow) * 100) var(--basalt-ease) infinite alternate;\n}\n' +
+      '&::after {\n  animation-direction: alternate-reverse;\n}\n',
+  ) +
+  '}\n'
+
 /** A child's place on the scroll timeline: later siblings start later, the ninth and on with the eighth. */
 const STAGGER_STEP = 'min(sibling-index(), 8) * 4%'
 const scrollStaggerUtility =
@@ -1043,7 +1066,8 @@ const effectKeyframes =
   indent(
     '@keyframes basalt-beam {\n  from {\n    --basalt-beam-angle: 0deg;\n  }\n  to {\n    --basalt-beam-angle: 360deg;\n  }\n}\n' +
       '@keyframes basalt-chart-draw {\n  from {\n    clip-path: inset(0 100% 0 0);\n  }\n}\n' +
-      '@keyframes basalt-mesh {\n  to {\n    --basalt-mesh-x: 40%;\n    --basalt-mesh-y: 30%;\n  }\n}\n',
+      '@keyframes basalt-mesh {\n  to {\n    --basalt-mesh-x: 40%;\n    --basalt-mesh-y: 30%;\n  }\n}\n' +
+      '@keyframes basalt-spotlight {\n  to {\n    translate: 8% 0;\n  }\n}\n',
   ) +
   '}\n'
 
@@ -1057,6 +1081,7 @@ const siteEffects =
   borderLightUtility +
   ctaShineUtility +
   meshFieldUtility +
+  spotlightUtility +
   scrollStaggerUtility +
   chartDrawUtility +
   markUtility('mark-fade', 'linear-gradient(to bottom, black, transparent)') +

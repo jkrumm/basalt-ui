@@ -29,6 +29,7 @@ const CLASSES = [
   'border-light',
   'cta-shine',
   'mesh-field',
+  'spotlight',
   'scroll-stagger',
   'chart-draw',
   'mark-fade',
@@ -119,8 +120,8 @@ const noPreference = (path: readonly string[]): boolean =>
   path.some((p) => p.startsWith('@media') && p.includes('prefers-reduced-motion: no-preference'))
 const supported = (path: readonly string[]): boolean => path.some((p) => p.startsWith('@supports'))
 const UTILITY =
-  /\.(reveal|count-up|marquee|border-beam|border-light|cta-shine|mesh-field|scroll-stagger|chart-draw)\b/
-const MOTION_FRAMES = /^basalt-(enter-|count|marquee|beam|mesh|chart-draw)/
+  /\.(reveal|count-up|marquee|border-beam|border-light|cta-shine|mesh-field|spotlight|scroll-stagger|chart-draw)\b/
+const MOTION_FRAMES = /^basalt-(enter-|count|marquee|beam|mesh|spotlight|chart-draw)/
 
 /** What would show a hidden or half-built page to a browser that runs no motion. */
 function violations(css: string): string[] {
@@ -165,7 +166,7 @@ describe('the static motion utilities', () => {
     expect(built).toContain('animation-range: entry 0% entry 35%')
     expect(built).toContain('sibling-index()')
     // The effects' keyframes and the preset a staggered child enters with.
-    for (const name of ['beam', 'mesh', 'enter-item']) {
+    for (const name of ['beam', 'mesh', 'spotlight', 'enter-item']) {
       expect(built).toContain(`@keyframes basalt-${name} {`)
     }
   })
@@ -260,6 +261,7 @@ describe('the static motion utilities', () => {
       '@utility marquee',
       '@utility border-beam',
       '@utility mesh-field',
+      '@utility spotlight',
       '@utility scroll-stagger',
       '@utility mark-',
       '@view-transition',
