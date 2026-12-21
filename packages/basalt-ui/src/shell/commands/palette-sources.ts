@@ -5,60 +5,18 @@
 import type { AnyRouter } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { persisted } from '../../core/persisted'
-import type { Action } from '../../core/action'
-import type { IconComponent, LinkHref, NavTarget } from '../../core/ports'
+import type { NavTarget } from '../../core/ports'
 import { isInAppPath, safeUrl } from '../../core/url'
 import { targetHref } from '../../router/nav-target'
+import type { PaletteResult, PaletteSource } from './palette-types'
 
-/** One record a source found. */
-export type PaletteResult = {
-  /** Unique within its source. */
-  id: string
-  title: string
-  /** A short noun for the row's last column: 'Supplier', 'Invoice'. */
-  kind?: string
-  /** A short code in the column before `kind`: '#1204', 'INV-88', '3 open'. */
-  reference?: string
-  /** One muted line after the title. */
-  detail?: string
-  icon?: IconComponent
-  /** Where choosing the row goes: a `navTarget(...)`, or a URL that leaves the app. */
-  to: LinkHref
-  /** Secondary actions: a trailing button each, and `Mod+Enter` runs the first. */
-  actions?: readonly Action[]
-}
+export type { PaletteGroup, PaletteResult, PaletteRow, PaletteSource } from './palette-types'
 
 /**
  * A row as the palette draws it: a source's result, or a remembered one, whose `to` is the path the
  * router built when it was opened (stored as text, so it comes back as one).
  */
 export type ShownResult = Omit<PaletteResult, 'to'> & { to: string | NavTarget }
-
-/** A row of one of the app's own groups: it opens `to` or calls `run`, never both. */
-export type PaletteRow = Omit<PaletteResult, 'to'> &
-  ({ to: LinkHref; run?: never } | { run: () => void | Promise<void>; to?: never })
-
-/** A group the app names and fills itself: 'Recent', 'This page'. */
-export type PaletteGroup = {
-  /** The group heading, unique within the list. */
-  label: string
-  /** Drawn in this order; each `id` is unique within its group. */
-  rows: readonly PaletteRow[]
-}
-
-/** A place the palette searches records in. */
-export type PaletteSource = {
-  /** Stable: keys the recents in storage. */
-  id: string
-  /** The group heading. */
-  label: string
-  /** Called with the trimmed query, debounced (150 ms); a newer query aborts the older call through signal. */
-  search(query: string, signal: AbortSignal): Promise<readonly PaletteResult[]>
-  /** Rows shown at most. Default 8. */
-  limit?: number
-  /** Opened results remembered and shown while the query is empty. Default 5; 0 turns it off. */
-  recents?: number
-}
 
 const DEBOUNCE_MS = 150
 const DEFAULT_LIMIT = 8

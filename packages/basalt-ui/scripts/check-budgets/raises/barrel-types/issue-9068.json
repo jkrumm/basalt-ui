@@ -1,0 +1,5 @@
+{
+  "by": 4,
+  "consumer": "basalt-ui-draw, a parts app that cannot import basalt-ui/shell, names the palette record types PaletteGroup, PaletteResult, PaletteRow and PaletteSource from the root entry (Issue 9068)",
+  "repo": "basalt-ui-draw"
+}
