@@ -1,0 +1,1 @@
+This release adds DTCG token export with an increased-contrast sheet, and a `flush` option on SitePhoneFrame for children that bring their own edge. It also fixes what the dense apps showed: DocumentTabs draws its tabs at the small text step, and the Tree header's buttons show a tooltip with their name.
