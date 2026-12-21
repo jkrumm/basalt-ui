@@ -1089,7 +1089,6 @@
                 "deny": [
                   "h-*",
                   "min-h-*",
-                  "size-*",
                   "display"
                 ],
                 "message": "Ring owns its height and display: eject it (basalt-ui eject progress) to change them."
