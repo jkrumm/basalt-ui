@@ -298,7 +298,10 @@ layout('static motion', () => {
         (at) => getComputedStyle(document.getElementById('spot')!, at).animationName,
       ),
     )
-    expect(beams).toEqual(['basalt-spotlight', 'basalt-spotlight'])
+    expect(beams).toEqual([
+      'basalt-spotlight-in, basalt-spotlight',
+      'basalt-spotlight-in, basalt-spotlight-back',
+    ])
     const still = await open('reduce')
     expect(
       await still.raw.evaluate(
