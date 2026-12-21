@@ -199,6 +199,14 @@ export type DataPanelProps = FrameHead &
     bodySize: { rows: number; cardHeight?: number | undefined } | { height: number }
     /** Tables, lists and boards. A chart goes in `ChartCard`. */
     body: BoxSlot
+    /**
+     * `'none'` runs the body to the panel's side edges, for a body that is a `DataTable`: rows and hairlines
+     * meet the edges as the strip does, the edge cells' text lines up under the title, and the table counts
+     * the reclaimed width when it picks its columns. Anything else in the body meets the edges too.
+     *
+     * @default 'default'
+     */
+    bodyInset?: 'default' | 'none' | undefined
   }
 
 export type ColumnRef<C extends string> = {

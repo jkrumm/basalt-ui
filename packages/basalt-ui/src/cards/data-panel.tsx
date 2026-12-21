@@ -353,6 +353,17 @@ function useWholeRows(
   }
 }
 
+/**
+ * The body box of `bodyInset="none"`. The box itself runs past the inset's padding (`-mx` on its frame), and
+ * here the edge cells, the phone rows, the pager and the table toolbar take that padding back, so their text
+ * stays on the title's edge. A tier in `table.css` that forces a cell's padding still wins (the phone rows).
+ */
+const FLUSH_BODY =
+  '[--basalt-table-row-inset:var(--basalt-card-region-x)] [&_:is(th,td):first-child]:pl-(--basalt-card-region-x) [&_:is(th,td):last-child]:pr-(--basalt-card-region-x) [&_[data-message]>div]:-ms-(--basalt-card-region-x) [&_[data-slot=table-pager]]:px-(--basalt-card-region-x) [&_[data-slot=table-rows-shown]]:px-(--basalt-card-region-x) [&_[data-slot=table-toolbar]]:px-(--basalt-card-region-x)'
+
+/** The body box's own insets: room for the focus ring of the pager and the toolbar. */
+const INSET_BODY = '[&_[data-slot=table-pager]]:px-1 [&_[data-slot=table-toolbar]]:px-1'
+
 /** Calls the body as a component, so a throw lands in the boundary and not in the panel. */
 function ArmBody({ body, height }: { body: DataPanelProps['body']; height: number }): ReactNode {
   return body({ height, phase: 'ready' })
@@ -365,10 +376,18 @@ const BAR = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-n
  * the box, as tall as a card; a container query lays that out, so the server HTML and the first client
  * render are one picture.
  */
-function PanelSkeleton({ size }: { size: DataPanelProps['bodySize'] }): ReactElement {
+function PanelSkeleton({
+  size,
+  flush,
+}: {
+  size: DataPanelProps['bodySize']
+  /** The box runs to the panel's edges; the bars keep the inset. */
+  flush: boolean
+}): ReactElement {
+  const inset = flush && 'px-(--basalt-card-region-x)'
   if ('rows' in size) {
     return (
-      <div aria-hidden="true" className="flex h-full flex-col gap-2 overflow-clip">
+      <div aria-hidden="true" className={cn('flex h-full flex-col gap-2 overflow-clip', inset)}>
         {Array.from({ length: Math.max(0, Math.round(size.rows)) }, (_, i) => (
           <div
             key={i}
@@ -383,7 +402,7 @@ function PanelSkeleton({ size }: { size: DataPanelProps['bodySize'] }): ReactEle
     )
   }
   return (
-    <div aria-hidden="true" className="h-full">
+    <div aria-hidden="true" className={cn('h-full', inset)}>
       <div className={cn(BAR, 'h-full')} />
     </div>
   )
@@ -391,7 +410,7 @@ function PanelSkeleton({ size }: { size: DataPanelProps['bodySize'] }): ReactEle
 
 /**
  * The frame for a body that is not a chart: the same header and phase handling as the other cards,
- * around a table, a list or a board. The body is one box slot at the height the required `bodySize`
+ * around a table, a list or a board. A `DataTable` body runs to the panel's side edges with `bodyInset="none"`. The body is one box slot at the height the required `bodySize`
  * declares, so a loading, empty or error panel is as tall as a ready one unless a table's message needs more room; in a grid row the panel
  * takes the row's height and the box grows past that floor, so the cards of a row end level and a
  * table shows the whole rows the taller box holds; a body shorter than the box (fewer rows than it
@@ -446,6 +465,7 @@ function PanelSkeleton({ size }: { size: DataPanelProps['bodySize'] }): ReactEle
 export function DataPanel(props: DataPanelProps): ReactElement {
   const { title, controls, toolbar, legend, tiles, tabs, strip, pane, footer, chart } = props
   const { phase, empty, bodySize, body, legendAt = 'head' } = props
+  const flush = props.bodyInset === 'none'
   const bodyId = useId()
   const depth = useContext(FrameDepthContext)
   if (controls !== undefined && controls.count > MAX_INLINE_CONTROLS) {
@@ -580,13 +600,18 @@ export function DataPanel(props: DataPanelProps): ReactElement {
                         'grow has-data-message:min-h-max',
                         fit === undefined && 'rows' in bodySize && 'min-h-24',
                         cardsFloor && '@max-regular:min-h-(--panel-cards)',
+                        flush && '-mx-(--basalt-card-region-x)',
                       )}
-                      skeleton={<PanelSkeleton size={bodySize} />}
+                      skeleton={<PanelSkeleton size={bodySize} flush={flush} />}
                     >
                       {(box) => (
                         <div
                           data-slot="data-panel-rows"
-                          className="h-full overflow-clip has-data-message:min-h-max [&_[data-slot=table-pager]]:px-1 [&_[data-slot=table-toolbar]]:px-1 [&_[data-slot=table-toolbar]]:pt-1 [&[data-fill]_[data-slot=table-root]]:h-full [&[data-fill]_[data-slot=table-scroller]]:h-full [&[data-fill]_table]:h-full"
+                          data-body-inset={flush ? 'none' : undefined}
+                          className={cn(
+                            'h-full overflow-clip has-data-message:min-h-max [&_[data-slot=table-toolbar]]:pt-1 [&[data-fill]_[data-slot=table-root]]:h-full [&[data-fill]_[data-slot=table-scroller]]:h-full [&[data-fill]_table]:h-full',
+                            flush ? FLUSH_BODY : INSET_BODY,
+                          )}
                           style={fit === undefined || fills ? undefined : { height: fit }}
                         >
                           {body(box)}
@@ -601,10 +626,12 @@ export function DataPanel(props: DataPanelProps): ReactElement {
                       hidden={!claimed}
                       data-slot={claimed ? 'card-phase' : undefined}
                       data-phase={claimed ? arm.tag : undefined}
+                      data-body-inset={flush ? 'none' : undefined}
                       style={claimed ? { height: boxHeight } : undefined}
                       className={cn(
                         'relative min-w-0 shrink-0 overflow-clip has-data-message:min-h-max',
                         cardsFloor && '@max-regular:min-h-(--panel-cards)',
+                        flush && ['-mx-(--basalt-card-region-x)', FLUSH_BODY],
                       )}
                     >
                       <FrameArmContext.Provider value={{ arm, height: boxHeight, claim }}>

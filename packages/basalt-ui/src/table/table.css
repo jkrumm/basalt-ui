@@ -466,7 +466,8 @@
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       gap: var(--basalt-space) calc(var(--basalt-space) * 3);
-      padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 4);
+      padding: calc(var(--basalt-space) * 3)
+        var(--basalt-table-row-inset, calc(var(--basalt-space) * 4));
       height: auto !important;
       /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
       box-shadow: inset 0 -1px 0 var(--basalt-hairline);
@@ -1010,7 +1011,8 @@
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       gap: var(--basalt-space) calc(var(--basalt-space) * 3);
-      padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 4);
+      padding: calc(var(--basalt-space) * 3)
+        var(--basalt-table-row-inset, calc(var(--basalt-space) * 4));
       height: auto !important;
       /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
       box-shadow: inset 0 -1px 0 var(--basalt-hairline);
@@ -1555,7 +1557,8 @@
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       gap: var(--basalt-space) calc(var(--basalt-space) * 3);
-      padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 4);
+      padding: calc(var(--basalt-space) * 3)
+        var(--basalt-table-row-inset, calc(var(--basalt-space) * 4));
       height: auto !important;
       /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
       box-shadow: inset 0 -1px 0 var(--basalt-hairline);
@@ -2099,7 +2102,8 @@
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       gap: var(--basalt-space) calc(var(--basalt-space) * 3);
-      padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 4);
+      padding: calc(var(--basalt-space) * 3)
+        var(--basalt-table-row-inset, calc(var(--basalt-space) * 4));
       height: auto !important;
       /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
       box-shadow: inset 0 -1px 0 var(--basalt-hairline);
@@ -2964,7 +2968,7 @@
       display: flex;
       align-items: center;
       gap: calc(var(--basalt-space) * 4);
-      padding-inline: calc(var(--basalt-space) * 3);
+      padding-inline: var(--basalt-table-row-inset, calc(var(--basalt-space) * 3));
       min-height: calc(var(--basalt-space) * 14);
       height: auto !important;
       /* stylelint-disable-next-line declaration-property-value-allowed-list -- a line drawn as an inset shadow takes no layout, and no shadow token is inset */
@@ -3009,6 +3013,18 @@
     [data-layout='list'] td[colspan] {
       flex: 1 1 100%;
     }
+  }
+  /* a panel with bodyInset="none": the columns tier's cell gutter yields to the panel's text edge in the
+     edge cells, so they stay under the title */
+  [data-body-inset='none']
+    [data-slot='table-root'][data-phone='columns']
+    :is([data-slot='table-head'], [data-slot='table-cell']):first-child {
+    padding-inline-start: var(--basalt-card-region-x) !important;
+  }
+  [data-body-inset='none']
+    [data-slot='table-root'][data-phone='columns']
+    :is([data-slot='table-head'], [data-slot='table-cell']):last-child {
+    padding-inline-end: var(--basalt-card-region-x) !important;
   }
   /* the card's 1 px inset keeps a pixel of its drop inside the paint containment */
   [data-slot='table-gallery-card'] {
