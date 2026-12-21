@@ -1,0 +1,1 @@
+This release gives a photo gallery the Lightbox slots it needs: per-picture actions, srcSet and sizes, your own image element, keys, and touch controls where a tap hides the chrome and a swipe down closes the viewer. It also adds StaticTable, a table drawn from data, and two chart recipes, context-meter and horizon.
