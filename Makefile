@@ -254,7 +254,7 @@ layout-fast: browser-shell ## Run only the layout files the branch's changes rea
 	$(call slot,layout-fast) bun scripts/failed-first.ts run layout-fast -- sh -c 'bun scripts/ci-lanes.ts local $(bail) '"$$(echo $$files)"' && bun run test:layout:harness $(bail) && $(browser-tier)'
 
 # The unit tests the branch's changes reach (scripts/unit-select.ts): bun's module graph through `bun test --changed`
-# plus the always-on set of tests that read files. A pull request's CI run runs the same selection; master's CI run and `make check` run the whole suite. Its slot is `unit-fast`, not
+# plus the always-on set of tests that read files. A pull request's CI run and master's both run the whole suite, as does `make check`. Its slot is `unit-fast`, not
 # `unit`: its runs are shorter and smaller than the suite's, and the factory learns both by name. The files are picked
 # in front of the slot (`--pick`), on the lead's working tree, as `layout-fast` does, and the run takes the list: the step
 # may run on the step host (project.yaml `steps.unit-fast`), whose copy is a commit of that tree.
