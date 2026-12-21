@@ -29,7 +29,7 @@
     "test:layout": "bun --config=./packages/basalt-ui/tests/layout/bunfig.toml test --timeout 60000 .layout.test.ts",
     "test:layout:harness": "bun --config=./packages/basalt-ui/tests/layout/bunfig.toml test --timeout 60000 packages/basalt-ui/tests/layout/harness",
     "test:browser": "bun run --cwd packages/basalt-ui test:browser",
-    "pre:first": "bun run fmt:check && bun run check-literals && bun run check-budgets",
+    "pre:first": "bun run fmt:check && bun run check-literals && bun run check-test-waits && bun run check-budgets",
     "pre:rest": "bun run types:astro && bun run check-recipes-lint && bun run check-readme-types && bun run check-playground-lint",
     "pre:static": "bun run pre:first && bun run lint && bun run types:bun && bun run pre:rest",
     "pre": "bun run pre:static && make --no-print-directory test",
@@ -39,6 +39,7 @@
     "evidence": "bun scripts/evidence/index.ts",
     "check-budgets": "cd packages/basalt-ui && bun scripts/check-budgets.ts",
     "check-literals": "bun packages/basalt-ui/scripts/check-literals.ts",
+    "check-test-waits": "bun packages/basalt-ui/scripts/check-test-waits.ts",
     "check-recipes-lint": "bun packages/basalt-ui/scripts/check-recipes-lint.ts",
     "check-readme-types": "bun packages/basalt-ui/scripts/check-readme-types.ts",
     "check-playground-lint": "bun packages/basalt-ui/scripts/check-playground-lint.ts"
