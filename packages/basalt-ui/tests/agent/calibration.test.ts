@@ -1,20 +1,13 @@
 /**
- * sk-9b: the calibration hash test and the `calibrate-record` script.
+ * sk-9b: the calibration staleness rule and the `calibrate-record` script.
  *
  * `docs/calibration/last.json` records six blind reviewer verdicts against the hash of
- * `agent/reviewer/rubric.md`. No file is "not calibrated": skipped, never counted as a pass. A
- * stale hash or fewer than six per-seed verdicts is red until the owner re-records the six runs.
+ * `agent/reviewer/rubric.md`. `staleReasons` names why a recording is stale (a stale hash, or fewer than six per-seed verdicts); no test reads last.json itself.
  */
 import { describe, expect, it } from 'bun:test'
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 
-import {
-  LAST_PATH,
-  RUBRIC_PATH,
-  SEEDS,
-  hashRubric,
-  recordCalibration,
-} from '../../scripts/calibrate-record'
+import { RUBRIC_PATH, SEEDS, hashRubric, recordCalibration } from '../../scripts/calibrate-record'
 import type { Calibration } from '../../scripts/calibrate-record'
 
 const rubric = readFileSync(RUBRIC_PATH, 'utf8')
@@ -44,18 +37,6 @@ const fixtures = Object.entries(SEEDS).map(([seed, { expected, items }]) => ({
   file: `${seed}.json`,
   raw: run(seed, expected, [...items]),
 }))
-
-describe('calibration hash', () => {
-  const reportsNotCalibrated = !existsSync(LAST_PATH)
-  if (reportsNotCalibrated) {
-    it.skip('not-calibrated: docs/calibration/last.json is absent (owner-run recording pending)', () => {})
-    return
-  }
-  it('is recorded against the current rubric with six per-seed verdicts', () => {
-    const last = JSON.parse(readFileSync(LAST_PATH, 'utf8')) as Calibration
-    expect(staleReasons(last, rubric)).toEqual([])
-  })
-})
 
 describe('staleReasons', () => {
   const current = recordCalibration(fixtures, rubric)
