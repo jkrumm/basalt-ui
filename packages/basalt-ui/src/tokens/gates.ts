@@ -8,8 +8,14 @@
  * same per-channel mix `color-mix(in srgb, ink N%, transparent)` paints.
  */
 import { chartPairs } from './chart-vars'
-import { INK_MIX_PCT, mixHex, STATUS_BACKGROUND_LABELS, statusBackgrounds } from './derive'
-import type { ColorNameV3, DerivedV3 } from './derive'
+import {
+  contrastFloors,
+  INK_MIX_PCT,
+  mixHex,
+  STATUS_BACKGROUND_LABELS,
+  statusBackgrounds,
+} from './derive'
+import type { ColorNameV3, ContrastV3, DerivedV3 } from './derive'
 import { contrastRatio } from './hct'
 import { hexToOklab } from './oklab'
 
@@ -76,42 +82,69 @@ function contrast(fg: ColorNameV3, bg: Surface | ColorNameV3, min: number, fix: 
   }
 }
 
-function buildPairs(): PairRow[] {
+/** An alpha line on a surface: the ink at its share, composited, against what it sits on. */
+function line(role: 'hairline' | 'input', bg: Surface, min: number): PairRow {
+  return {
+    gate: `${role}-on-${bg}`,
+    surface: bg,
+    min,
+    digits: 2,
+    fix: `Raise INK_MIX_PCT.${role} in derive.ts.`,
+    measure: (d, s) => {
+      const base = hex(d, bg, s)
+      return contrastRatio(mixHex(base, hex(d, 'ink', s), d.mix[role][s] / 100), base)
+    },
+  }
+}
+
+/** Every gate of a contrast level, once, the Viz rows from `chart-vars.ts` last. A row applies to both schemes. */
+export function buildPairs(level: ContrastV3): PairRow[] {
+  const floors = contrastFloors(level)
   const rows: PairRow[] = []
   const text: readonly Surface[] = ['canvas', 'inset', 'field', 'card', 'card-face']
 
-  // Inks and brand ink >= 4.5 on canvas, inset, field, card, card face; faint is not gated on raised (a control
+  // Inks and brand ink >= the text floor on canvas, inset, field, card, card face; faint is not gated on raised (a control
   // surface, not a text one).
   for (const fg of ['ink', 'ink-muted', 'ink-faint', 'brand'] as const)
-    for (const bg of text) rows.push(contrast(fg, bg, 4.5, FIX_NEUTRAL))
+    for (const bg of text) rows.push(contrast(fg, bg, floors.text, FIX_NEUTRAL))
   for (const fg of ['ink', 'ink-muted'] as const)
-    rows.push(contrast(fg, 'raised', 4.5, FIX_NEUTRAL))
+    rows.push(contrast(fg, 'raised', floors.text, FIX_NEUTRAL))
+
+  // Increased contrast holds the tertiary and the brand ink on the control surface too.
+  if (level === 'more')
+    for (const fg of ['ink-faint', 'brand'] as const)
+      rows.push(contrast(fg, 'raised', floors.text, FIX_NEUTRAL))
 
   // The brand ink also paints the selected wash (an accent Badge, an active row), over canvas, inset
-  // and card: the ink at INK_MIX_PCT.selected over the surface, composited as the CSS paints it.
-  for (const bg of ['canvas', 'inset', 'card', 'card-face'] as const)
-    rows.push({
-      gate: `brand-on-selected-${bg}`,
-      surface: `selected-${bg}`,
-      min: 4.5,
-      digits: 2,
-      fix: FIX_FILL,
-      measure: (d, s) =>
-        contrastRatio(
-          hex(d, 'brand', s),
-          mixHex(surfaces(d, s)[bg], hex(d, 'ink', s), INK_MIX_PCT.selected[s] / 100),
-        ),
-    })
+  // and card: the ink at INK_MIX_PCT.selected over the surface, composited as the CSS paints it. The
+  // neutral inks are gated on it in increased contrast only.
+  const washed: readonly ColorNameV3[] =
+    level === 'more' ? ['brand', 'ink', 'ink-muted', 'ink-faint'] : ['brand']
+  for (const fg of washed)
+    for (const bg of ['canvas', 'inset', 'card', 'card-face'] as const)
+      rows.push({
+        gate: `${short(fg)}-on-selected-${bg}`,
+        surface: `selected-${bg}`,
+        min: floors.text,
+        digits: 2,
+        fix: FIX_FILL,
+        measure: (d, s) =>
+          contrastRatio(
+            hex(d, fg, s),
+            mixHex(surfaces(d, s)[bg], hex(d, 'ink', s), INK_MIX_PCT.selected[s] / 100),
+          ),
+      })
 
   // The fill is legal on canvas and inset only: on the dark card it is 2.61 by design, so it is not a pair.
-  for (const bg of ['canvas', 'inset'] as const) rows.push(contrast('brand-fill', bg, 3, FIX_FILL))
+  for (const bg of ['canvas', 'inset'] as const)
+    rows.push(contrast('brand-fill', bg, floors.mark, FIX_FILL))
 
   // Foreground is a paired token (d33): the label is measured against the fill it sits on.
-  rows.push({ ...contrast('on-brand', 'brand-fill', 4.5, FIX_FILL), foreground: true })
+  rows.push({ ...contrast('on-brand', 'brand-fill', floors.text, FIX_FILL), foreground: true })
   rows.push({
     gate: 'primary-foreground-on-primary',
     surface: 'ink',
-    min: 4.5,
+    min: floors.text,
     digits: 2,
     fix: FIX_NEUTRAL,
     foreground: true,
@@ -124,7 +157,7 @@ function buildPairs(): PairRow[] {
       rows.push({
         gate: `${tone}-on-${label}`,
         surface: label,
-        min: 4.5,
+        min: floors.text,
         digits: 2,
         fix: FIX_NEUTRAL,
         measure: (d, s) => {
@@ -134,6 +167,7 @@ function buildPairs(): PairRow[] {
             surfaces: surfaces(d, s),
             ink: hex(d, 'ink', s),
             tone: ink,
+            tint: d.tint[s],
           }).find((b) => b.surface === label)
           return contrastRatio(ink, bg!.hex)
         },
@@ -142,7 +176,10 @@ function buildPairs(): PairRow[] {
   // The input boundary is waived from the 3:1 gate by the owner (2026-12-16, Issue 7364): ink at 20%
   // in both schemes, the softer line he picked on /lab/palette. It measures 1.46 to 1.48:1 light and
   // 1.72 to 1.77:1 dark on the six surfaces (the S3 spike's 3:1 bar, docs/v3/spikes/token-surfaces.md).
-  // No field fill carries it. The focus ring is not waived.
+  // No field fill carries it. The focus ring is not waived. The waiver is for the standard level only.
+  const { input } = floors
+  if (input !== null)
+    for (const bg of [...text, 'raised'] as const) rows.push(line('input', bg, input))
 
   // The surface ladder in OKLCH L, signed so the order holds too: the shell surface (card), then the
   // card face on it, then the inset in the card (Issue 5016). Light has 2.5 tones from the surface to
@@ -185,22 +222,12 @@ function buildPairs(): PairRow[] {
   // The hairline on both planes: the card ring and the panel's edge on the surface, the surface's own
   // edge on the frame. The divider floor (1.15:1, DESIGN-SPEC section 5).
   for (const bg of ['card', 'card-face', 'canvas'] as const)
-    rows.push({
-      gate: `hairline-on-${bg}`,
-      surface: bg,
-      min: 1.15,
-      digits: 2,
-      fix: 'Raise INK_MIX_PCT.hairline in derive.ts.',
-      measure: (d, s) => {
-        const base = hex(d, bg, s)
-        return contrastRatio(mixHex(base, hex(d, 'ink', s), INK_MIX_PCT.hairline[s] / 100), base)
-      },
-    })
-  return rows
+    rows.push(line('hairline', bg, floors.hairline))
+  return [...rows, ...chartPairs(floors.mark)]
 }
 
-/** Every gate, once, the Viz rows from `chart-vars.ts` last. A row applies to both schemes. */
-export const PAIRS: readonly PairRow[] = [...buildPairs(), ...chartPairs()]
+/** The gates of the standard level. */
+export const PAIRS: readonly PairRow[] = buildPairs('standard')
 
 function format(value: number, digits: number): string {
   const scale = 10 ** digits
@@ -227,10 +254,11 @@ function polarityFailures(derived: DerivedV3): GateFailure[] {
   return failures
 }
 
-/** Measure every gate; the list is empty when the config is shippable. */
+/** Measure every gate of the palette's own contrast level; the list is empty when the config is shippable. */
 export function checkGates(derived: DerivedV3): GateFailure[] {
   const failures: GateFailure[] = []
-  for (const row of PAIRS)
+  const pairs = derived.contrast === 'more' ? buildPairs('more') : PAIRS
+  for (const row of pairs)
     for (const scheme of row.only ? [row.only] : SCHEMES) {
       const value = row.measure(derived, scheme)
       if (value >= row.min) continue

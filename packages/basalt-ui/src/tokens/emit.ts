@@ -12,7 +12,7 @@ import { ACCENTS } from './accents'
 import type { AccentName } from './accents'
 import { DEFAULT_DERIVE_V3_CONFIG, deriveV3 } from './derive'
 import type { DerivedV3, DeriveV3Config } from './derive'
-import { block, schemeBlocks } from './emit-fallback'
+import { block, indent, schemeBlocks } from './emit-fallback'
 import type { Decl } from './emit-fallback'
 import { assertGates } from './gates'
 import { bridgeEntries, COARSE, DENSITY, isPair, resolveTokens, TOKENS } from './table'
@@ -144,12 +144,7 @@ function tokenScalar(tokens: readonly ResolvedToken[], name: string): string {
   return found
 }
 
-function tenantSelectors(selector: string): Record<'light' | 'dark' | 'auto', string> {
-  if (!selector.startsWith(':root[')) {
-    throw new Error(
-      `tenant selector must start with ":root[" so it outranks the default sheet, got "${selector}"`,
-    )
-  }
+function schemeSelectors(selector: string): Record<'light' | 'dark' | 'auto', string> {
   return {
     light: `${selector}:not([data-theme]),\n${selector}[data-theme='light']`,
     dark: `${selector}[data-theme='dark']`,
@@ -160,6 +155,28 @@ function tenantSelectors(selector: string): Record<'light' | 'dark' | 'auto', st
 const same = (a: SchemePair | string, b: SchemePair | string): boolean =>
   JSON.stringify(a) === JSON.stringify(b)
 
+/** A color role whose value is not the one `other` holds; a scalar never counts. */
+const differs = (token: ResolvedToken, other: ResolvedToken): boolean =>
+  isPair(token.value) && !same(token.value, other.value)
+
+/** The increased-contrast palette of a config. */
+const deriveMore = (config?: Partial<DeriveV3Config>): DerivedV3 =>
+  deriveV3({ ...DEFAULT_DERIVE_V3_CONFIG, ...config, contrast: 'more' })
+
+/**
+ * The increased-contrast roles, twice: for the reader's system setting, and under
+ * `data-contrast="more"` on `<html>`, which forces them as `data-theme` forces a scheme. Both come from
+ * one declaration list. A role is listed with both sides even where one side alone differs: the light
+ * rule also matches a page that follows the system scheme, and the dark one must win it back.
+ */
+function contrastBlocks(changed: readonly ResolvedToken[], selector: string): string {
+  if (changed.length === 0) return ''
+  return (
+    `@media (prefers-contrast: more) {\n${indent(colorBlocks(schemeSelectors(selector), changed, false))}}\n` +
+    colorBlocks(schemeSelectors(`${selector}[data-contrast='more']`), changed, false)
+  )
+}
+
 /**
  * `tokens.css` for a config, or a tenant sheet when `selector` is given.
  * @throws GateError when the config fails a gate; the emitter never ships a silent bad accent.
@@ -168,17 +185,33 @@ export function emitTokensCss(options: EmitOptions): string {
   return emitDerived(deriveV3({ ...DEFAULT_DERIVE_V3_CONFIG, ...options.config }), options)
 }
 
-/** {@link emitTokensCss} over an already derived palette; the seam the refusal test pokes. */
-export function emitDerived(derived: DerivedV3, options: EmitOptions): string {
+/** {@link emitTokensCss} over already derived palettes; the seam the refusal test pokes. */
+export function emitDerived(
+  derived: DerivedV3,
+  options: EmitOptions,
+  moreDerived: DerivedV3 = deriveMore(options.config),
+): string {
   assertGates(derived)
+  assertGates(moreDerived)
   const tokens = resolveTokens(undefined, derived)
+  const more = resolveTokens(undefined, moreDerived)
   const header = provenanceHeader(options.version, options.command ?? 'basalt-ui tokens:css')
 
   if (options.selector !== undefined && options.pick !== undefined)
     throw new Error('pick cuts the full sheet; a tenant sheet (selector) takes none')
 
   if (options.selector !== undefined)
-    return header + tenantBlocks(tokens, resolveTokens(DEFAULT_DERIVE_V3_CONFIG), options.selector)
+    return (
+      header +
+      tenantBlocks(
+        { tokens, more },
+        {
+          tokens: resolveTokens(DEFAULT_DERIVE_V3_CONFIG),
+          more: resolveTokens(undefined, deriveMore()),
+        },
+        options.selector,
+      )
+    )
 
   const pairs = tokens.filter((t) => isPair(t.value))
   const sheet =
@@ -190,7 +223,12 @@ export function emitDerived(derived: DerivedV3, options: EmitOptions): string {
       },
       pairs,
       true,
-    ) + scalarBlocks(tokens)
+    ) +
+    scalarBlocks(tokens) +
+    contrastBlocks(
+      more.filter((t, i) => differs(t, tokens[i]!)),
+      ':root',
+    )
   return header + (options.pick === undefined ? sheet : pickDeclarations(sheet, options.pick))
 }
 
@@ -227,15 +265,30 @@ function pickDeclarations(sheet: string, names: readonly string[]): string {
   return out
 }
 
-/** The color roles of `tokens` that differ from `baseline`, scoped to `selector`; empty when none do. */
-function tenantBlocks(
-  tokens: readonly ResolvedToken[],
-  baseline: readonly ResolvedToken[],
-  selector: string,
-): string {
-  const selectors = tenantSelectors(selector)
-  const changed = tokens.filter((t, i) => isPair(t.value) && !same(t.value, baseline[i]!.value))
-  return changed.length === 0 ? '' : colorBlocks(selectors, changed, false)
+/** One config resolved at both contrast levels, in table order. */
+type Levels = { tokens: readonly ResolvedToken[]; more: readonly ResolvedToken[] }
+
+/**
+ * The color roles that differ from `baseline`, scoped to `selector`; empty when none do. The standard
+ * block outranks the default sheet's increased-contrast rules, so the scope brings its own: every role
+ * whose increased value is not the baseline's, or not the standard one the scope has just set.
+ */
+function tenantBlocks(own: Levels, baseline: Levels, selector: string): string {
+  if (!selector.startsWith(':root[')) {
+    throw new Error(
+      `tenant selector must start with ":root[" so it outranks the default sheet, got "${selector}"`,
+    )
+  }
+  const changed = own.tokens.filter((t, i) => differs(t, baseline.tokens[i]!))
+  const more = own.more.filter(
+    (t, i) =>
+      differs(t, baseline.more[i]!) ||
+      (differs(t, own.tokens[i]!) && differs(own.tokens[i]!, baseline.tokens[i]!)),
+  )
+  return (
+    (changed.length === 0 ? '' : colorBlocks(schemeSelectors(selector), changed, false)) +
+    contrastBlocks(more, selector)
+  )
 }
 
 export type EmitAccentsOptions = Omit<EmitOptions, 'selector' | 'pick'> & {
@@ -252,13 +305,21 @@ export type EmitAccentsOptions = Omit<EmitOptions, 'selector' | 'pick'> & {
  */
 export function emitAccentsCss(options: EmitAccentsOptions): string {
   const base = { ...DEFAULT_DERIVE_V3_CONFIG, ...options.config }
-  const baseline = resolveTokens(undefined, deriveV3(base))
-  const header = provenanceHeader(options.version, options.command ?? 'basalt-ui tokens:css')
-  const blocks = [...new Set(options.accents)].map((name) => {
-    const derived = deriveV3({ ...base, accent: ACCENTS[name] })
+  const levels = (config: DeriveV3Config): Levels => {
+    const [derived, more] = [deriveV3(config), deriveMore(config)]
     assertGates(derived)
-    return tenantBlocks(resolveTokens(undefined, derived), baseline, `:root[data-accent='${name}']`)
-  })
+    assertGates(more)
+    return { tokens: resolveTokens(undefined, derived), more: resolveTokens(undefined, more) }
+  }
+  const baseline = levels(base)
+  const header = provenanceHeader(options.version, options.command ?? 'basalt-ui tokens:css')
+  const blocks = [...new Set(options.accents)].map((name) =>
+    tenantBlocks(
+      levels({ ...base, accent: ACCENTS[name] }),
+      baseline,
+      `:root[data-accent='${name}']`,
+    ),
+  )
   return header + blocks.join('')
 }
 

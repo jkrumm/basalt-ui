@@ -55,16 +55,23 @@ export type ResolvedTokens = {
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 const ACCENT_ATTRIBUTE = 'data-accent'
-const WATCHED_ATTRIBUTES = [SCHEME_ATTRIBUTE, ACCENT_ATTRIBUTE, 'class', 'style'] as const
+const CONTRAST_QUERY = '(prefers-contrast: more)'
+const CONTRAST_ATTRIBUTE = 'data-contrast'
+const WATCHED_ATTRIBUTES = [
+  SCHEME_ATTRIBUTE,
+  ACCENT_ATTRIBUTE,
+  CONTRAST_ATTRIBUTE,
+  'class',
+  'style',
+] as const
 
-function darkQuery(): MediaQueryList | undefined {
-  return typeof matchMedia === 'function' ? matchMedia(DARK_QUERY) : undefined
-}
+const query = (media: string): MediaQueryList | undefined =>
+  typeof matchMedia === 'function' ? matchMedia(media) : undefined
 
 function currentScheme(): 'light' | 'dark' {
   const theme = document.documentElement.getAttribute(SCHEME_ATTRIBUTE)
   if (theme === 'light' || theme === 'dark') return theme
-  return darkQuery()?.matches ? 'dark' : 'light'
+  return query(DARK_QUERY)?.matches ? 'dark' : 'light'
 }
 
 function currentAccent(): AccentName | undefined {
@@ -116,7 +123,7 @@ export function resolveTokens(root?: Element): ResolvedTokens | null {
 
 const listeners = new Set<() => void>()
 let observer: MutationObserver | undefined
-let dark: MediaQueryList | undefined
+let queries: MediaQueryList[] = []
 
 const notify = (): void => {
   for (const listener of listeners) listener()
@@ -128,20 +135,20 @@ function start(): void {
     attributes: true,
     attributeFilter: [...WATCHED_ATTRIBUTES],
   })
-  dark = darkQuery()
-  dark?.addEventListener('change', notify)
+  queries = [DARK_QUERY, CONTRAST_QUERY].flatMap((media) => query(media) ?? [])
+  for (const q of queries) q.addEventListener('change', notify)
 }
 
 function stop(): void {
   observer?.disconnect()
   observer = undefined
-  dark?.removeEventListener('change', notify)
-  dark = undefined
+  for (const q of queries) q.removeEventListener('change', notify)
+  queries = []
 }
 
 /**
- * Calls `onChange` when the scheme, the accent or `<html>`'s theme, class or style changes. One
- * observer and one media listener serve every subscriber; the last unsubscribe tears them down.
+ * Calls `onChange` when the scheme, the accent, the contrast or `<html>`'s class or style changes. One
+ * observer and one listener per media query serve every subscriber; the last unsubscribe tears them down.
  */
 export function subscribeResolvedTokens(onChange: () => void): () => void {
   if (typeof document === 'undefined') return () => {}
@@ -166,6 +173,7 @@ export function resolvedTokensSnapshot(): ResolvedTokens | null {
   const key = JSON.stringify([
     currentScheme(),
     currentAccent() ?? '',
+    query(CONTRAST_QUERY)?.matches ?? false,
     ...WATCHED_ATTRIBUTES.map((name) => root.getAttribute(name) ?? ''),
   ])
   if (last !== null && key === lastKey) return last

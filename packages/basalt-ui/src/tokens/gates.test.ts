@@ -7,12 +7,14 @@ import { describe, expect, test } from 'bun:test'
 import {
   DEFAULT_DERIVE_V3_CONFIG,
   deriveV3,
+  mixHex,
   STATUS_BACKGROUND_LABELS,
   statusBackgrounds,
   VIBRANCY_RANGE_V3,
 } from './derive'
-import type { DerivedV3 } from './derive'
-import { checkGates, GateError, assertGates, PAIRS } from './gates'
+import type { ColorNameV3, DeriveV3Config, DerivedV3 } from './derive'
+import { ACCENTS } from './accents'
+import { assertGates, buildPairs, checkGates, GateError, PAIRS } from './gates'
 import { contrastRatio, hexToHct } from './hct'
 import { hexToOklab } from './oklab'
 import { solveStatusV3, STATUS_HUE, STATUS_STOP } from './status-text'
@@ -100,6 +102,98 @@ describe('PAIRS', () => {
     expect(a).toBe('#4374a6')
     expect(Math.abs(hue(a) - hue('#0077bd'))).toBeLessThan(1)
     expect(Math.abs(hue(a) - hue(b))).toBeLessThan(1)
+  })
+})
+
+describe('increased contrast', () => {
+  const NEUTRALS = ['zinc', 'neutral', 'stone', 'slate'] as const
+  const more = (config: Partial<DeriveV3Config> = {}): DerivedV3 =>
+    deriveV3({ ...DEFAULT_DERIVE_V3_CONFIG, ...config, contrast: 'more' })
+  const PALETTES = Object.values(ACCENTS).flatMap((accent) =>
+    NEUTRALS.map((neutral) => ({ accent, neutral, derived: more({ accent, neutral }) })),
+  )
+  const SIDES = ['light', 'dark'] as const
+  const SURFACES = ['canvas', 'inset', 'field', 'card', 'card-face', 'raised'] as const
+  const TEXT = ['ink', 'ink-muted', 'ink-faint', 'brand', 'good', 'warn', 'bad', 'info'] as const
+
+  // Measured from the hexes here, not through the gate rows, so a dropped row cannot hide a miss.
+  test('every text pair is at least 7:1 in both schemes, for six accents and four neutrals', () => {
+    for (const { accent, neutral, derived } of PALETTES)
+      for (const side of SIDES) {
+        const c = (name: ColorNameV3): string => derived.colors[name][side]
+        const low = (fg: string, bg: string): boolean => contrastRatio(fg, bg) < 7
+        const misses = [
+          ...TEXT.flatMap((fg) =>
+            SURFACES.filter((bg) => low(c(fg), c(bg))).map((bg) => `${fg} on ${bg}`),
+          ),
+          ...TEXT.flatMap((fg) =>
+            (['canvas', 'inset', 'card', 'card-face'] as const)
+              .filter((bg) => low(c(fg), mixHex(c(bg), c('ink'), derived.mix.selected[side] / 100)))
+              .map((bg) => `${fg} on selected ${bg}`),
+          ),
+          ...(['good', 'warn', 'bad', 'info'] as const).flatMap((fg) =>
+            (['canvas', 'inset', 'card', 'card-face', 'raised'] as const)
+              .filter((bg) => low(c(fg), mixHex(c(bg), c(fg), derived.tint[side] / 100)))
+              .map((bg) => `${fg} on its tint on ${bg}`),
+          ),
+          ...(low(c('on-brand'), c('brand-fill')) ? ['on-brand'] : []),
+          ...(low(c('canvas'), c('ink')) ? ['primary label'] : []),
+        ]
+        expect({ accent, neutral, side, misses }).toEqual({ accent, neutral, side, misses: [] })
+      }
+  })
+
+  test('fills and marks clear 4.5:1, the hairline 2:1 and the input boundary 3:1', () => {
+    for (const { derived } of PALETTES)
+      for (const side of SIDES) {
+        const c = (name: ColorNameV3): string => derived.colors[name][side]
+        for (const mark of [
+          'brand-fill',
+          'line',
+          'chart-1',
+          'chart-2',
+          'chart-3',
+          'chart-4',
+          'chart-5',
+          'seq-5',
+        ] as const)
+          for (const bg of ['canvas', 'inset'] as const)
+            expect(contrastRatio(c(mark), c(bg))).toBeGreaterThanOrEqual(4.5)
+        const line = (bg: ColorNameV3, role: 'hairline' | 'input'): number =>
+          contrastRatio(mixHex(c(bg), c('ink'), derived.mix[role][side] / 100), c(bg))
+        for (const bg of ['canvas', 'card', 'card-face'] as const)
+          expect(line(bg, 'hairline')).toBeGreaterThanOrEqual(2)
+        for (const bg of SURFACES) expect(line(bg, 'input')).toBeGreaterThanOrEqual(3)
+      }
+  })
+
+  test('every gate of the level passes at every vibrancy, so no config the standard level ships is refused', () => {
+    for (const { derived } of PALETTES) expect(checkGates(derived)).toEqual([])
+    for (const vibrancy of VIBRANCY)
+      expect(checkGates(more({ vibrancy })).map((f) => f.message)).toEqual([])
+  })
+
+  test('the status inks keep a hue in dark: no wash-out to white on their own tint', () => {
+    const { colors } = more()
+    for (const tone of ['good', 'warn', 'bad', 'info'] as const)
+      expect(hexToHct(colors[tone].dark).chroma).toBeGreaterThan(12)
+  })
+
+  test('surfaces stay the standard ones, and the default level is standard', () => {
+    const standard = deriveV3()
+    expect(deriveV3({ ...DEFAULT_DERIVE_V3_CONFIG, contrast: 'standard' })).toEqual(standard)
+    for (const name of [...SURFACES, 'segment'] as const)
+      expect(more().colors[name]).toEqual(standard.colors[name])
+  })
+
+  test('checkGates reads the level from the palette: a standard palette fails the increased one', () => {
+    const failures = checkGates({ ...deriveV3(), contrast: 'more' })
+    expect(failures.map((f) => f.message)).toContain(
+      'input-on-canvas light 1.46 < 3.0 for --accent #0077bd. Raise INK_MIX_PCT.input in derive.ts.',
+    )
+    const names = buildPairs('more').map((row) => row.gate)
+    expect(new Set(names).size).toBe(names.length)
+    for (const { gate } of PAIRS) expect(names).toContain(gate)
   })
 })
 

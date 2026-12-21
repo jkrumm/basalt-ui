@@ -10,7 +10,7 @@
  * vibrancy step, four surfaces, three inks, and a refusal in `gates.ts` instead of a silent bad
  * accent. Nothing in the v3 half imports `palette.ts` or `core.ts`.
  */
-import { deriveChartVars, separates } from './chart-vars'
+import { CHART_MARK_MIN, deriveChartVars, separates } from './chart-vars'
 import { contrastRatio, hctToHex, hexToHct, yToTone } from './hct'
 import { deriveStatusHexes, solveStatusV3, STATUS_HUE, STATUS_STOP } from './status-text'
 import type { ColorPair } from './core'
@@ -523,12 +523,36 @@ export function deriveTokensRaw(
 /** The v3 neutral presets: the 2.x families. `stone` is the opt-in warm ramp. */
 export type NeutralV3 = DeriveConfig['neutral']
 
+/** How much contrast a palette is solved for: the default, or the reader's increased-contrast setting. */
+export type ContrastV3 = 'standard' | 'more'
+
 export type DeriveV3Config = {
   /** Seed hex. Contributes the hue and nothing else. */
   accent: string
   neutral: NeutralV3
   /** -4..5 ({@link VIBRANCY_RANGE_V3}), 0 = the 2.x default. Scales the accent and categorical chroma as 2.x `vibrancy` does. */
   vibrancy: number
+  /** The floors the palette is solved to ({@link contrastFloors}); absent is `standard`. */
+  contrast?: ContrastV3
+}
+
+/** The contrast floors of one level: what `deriveV3` solves to and `gates.ts` measures. */
+export type ContrastFloors = {
+  /** Every ink and label on the surface or fill it is painted on. */
+  readonly text: number
+  /** The brand fill and every chart mark, on canvas and inset. */
+  readonly mark: number
+  readonly hairline: number
+  /** The input boundary; null where the owner waived it (standard, 2026-12-16). */
+  readonly input: number | null
+}
+
+/** Standard is WCAG AA; `more` is AAA for text (owner's plan, 2026-12-21). A function, so no bundle that
+ * only imports a sibling keeps the table. */
+export function contrastFloors(level: ContrastV3): ContrastFloors {
+  return level === 'more'
+    ? { text: 7, mark: 4.5, hairline: 2, input: 3 }
+    : { text: 4.5, mark: CHART_MARK_MIN, hairline: 1.15, input: null }
 }
 
 /** The 2.x identity: `#0077bd`, zinc, default vibrancy (owner review 2026-11-11). Literals, not
@@ -630,7 +654,13 @@ export type ColorNameV3 = (typeof COLOR_NAMES_V3)[number]
 export type DerivedV3 = {
   /** The seed, lower-cased: what a gate failure names. */
   accent: string
+  /** The level the palette was solved for: the gates read their floors from it. */
+  contrast: ContrastV3
   colors: Record<ColorNameV3, ColorPair>
+  /** Ink share of every pre-mixed alpha role: {@link INK_MIX_PCT}, its lines solved in `more`. */
+  mix: Record<InkMixKey, Record<Side, number>>
+  /** Status tint share, per scheme: {@link TINT_PCT}, less in `more`. */
+  tint: Record<Side, number>
 }
 
 /** Ink share of every pre-mixed alpha role, per scheme (`color-mix(in srgb, ink N%, transparent)`).
@@ -645,15 +675,19 @@ export const INK_MIX_PCT = {
   crosshair: { light: 40, dark: 40 },
   scrim: { light: 45, dark: 60 },
 } as const satisfies Record<string, Record<Side, number>>
+export type InkMixKey = keyof typeof INK_MIX_PCT
 
 /** Status tint share, per scheme: 16% dark, 12% light (3.5). */
 export const TINT_PCT = { light: 12, dark: 16 } as const satisfies Record<Side, number>
 
+/** The dark tint share in `more`: an ink that clears 7:1 on 16% of itself ends near white and loses its hue. */
+const TINT_PCT_DARK_MORE = 8
+
 // The brand ink starts at the 2.x accent ink (the fill tone in light, T78 in dark) and walks off it
-// until it clears this on canvas, inset and card and on the selected wash over each; a hair over the
-// 4.5 gate so a 0.1-tone step never lands on the line. The 2.x light accent ink measures 4.36 on the
+// until it clears the text floor on canvas, inset and card and on the selected wash over each, a hair
+// over it so a 0.1-tone step never lands on the line. The 2.x light accent ink measures 4.36 on the
 // 2.x page, under the v3 gate.
-const BRAND_INK_SOLVE_MIN = 4.55
+const BRAND_INK_SOLVE_ROOM = 0.05
 const BRAND_INK_TONE_STEP = 0.1
 const INFO_LIGHT_STOP_TONE = 40
 
@@ -704,8 +738,10 @@ export function statusBackgrounds(args: {
   surfaces: Record<TextSurfaceV3, string>
   ink: string
   tone: string
+  /** Share of the tone in its tint; {@link TINT_PCT} when absent. */
+  tint?: number
 }): { surface: string; hex: string }[] {
-  const { side, surfaces, ink, tone } = args
+  const { side, surfaces, ink, tone, tint = TINT_PCT[side] } = args
   const list = TEXT_SURFACES_V3.map((s) => ({ surface: s as string, hex: surfaces[s] }))
   for (const s of ['canvas', 'inset', 'card', 'card-face'] as const) {
     list.push({
@@ -718,9 +754,54 @@ export function statusBackgrounds(args: {
     })
   }
   for (const s of TEXT_SURFACES_V3) {
-    list.push({ surface: `tint-${s}`, hex: mixHex(surfaces[s], tone, TINT_PCT[side] / 100) })
+    list.push({ surface: `tint-${s}`, hex: mixHex(surfaces[s], tone, tint / 100) })
   }
   return list
+}
+
+/** The smallest whole ink share, from `from` up, whose line clears `min` on every surface. */
+function solveInkShare(args: {
+  label: string
+  ink: string
+  surfaces: readonly string[]
+  from: number
+  min: number
+}): number {
+  const { label, ink, surfaces, from, min } = args
+  for (let pct = from; pct <= 100; pct++)
+    if (surfaces.every((bg) => contrastRatio(mixHex(bg, ink, pct / 100), bg) >= min)) return pct
+  throw new Error(`${label}: no ink share reaches ${min}:1 on every surface`)
+}
+
+/**
+ * The brand fill of one scheme in `more`, and its label. One value cannot serve both schemes there: a
+ * white label at 7:1 needs a fill darker than any that clears 4.5:1 on the dark page. So the fill walks
+ * off the band, darker in light and lighter in dark, until it clears the mark floor on canvas and inset
+ * and carries a label (white, else the near-black ink of its hue) at the text floor.
+ */
+function solveBrandFill(args: {
+  side: Side
+  hue: number
+  chroma: number
+  tone: number
+  floors: ContrastFloors
+  backgrounds: readonly string[]
+}): { fill: string; label: string } {
+  const { side, hue, chroma, floors, backgrounds } = args
+  const step = side === 'dark' ? BRAND_INK_TONE_STEP : -BRAND_INK_TONE_STEP
+  const labels = [
+    '#ffffff',
+    hctToHex({ hue, chroma: ON_ACCENT_DARK_CHROMA, tone: ON_ACCENT_DARK_TONE }),
+  ]
+  for (let tone = args.tone; tone >= 0 && tone <= 100; tone += step) {
+    const fill = hctToHex({ hue, chroma, tone })
+    if (!backgrounds.every((bg) => contrastRatio(fill, bg) >= floors.mark)) continue
+    const label = labels.find((l) => contrastRatio(l, fill) >= floors.text)
+    if (label !== undefined) return { fill, label }
+  }
+  throw new Error(
+    `brand fill: no ${side} tone reaches ${floors.mark}:1 with a ${floors.text}:1 label`,
+  )
 }
 
 /**
@@ -731,6 +812,10 @@ export function statusBackgrounds(args: {
  */
 export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): DerivedV3 {
   assertValidAccentHex(config.accent)
+  const contrast = config.contrast ?? 'standard'
+  const more = contrast === 'more'
+  const floors = contrastFloors(contrast)
+  const tint = { light: TINT_PCT.light, dark: more ? TINT_PCT_DARK_MORE : TINT_PCT.dark }
   const vibrancy = clampVibrancy(config.vibrancy)
   const base = deriveTokens({
     ...DEFAULT_DERIVE_CONFIG,
@@ -784,34 +869,63 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
     }),
   }
 
+  // What a text ink is read on: the row surfaces, each also under the `selected` wash (an accent Badge,
+  // an active row), the deepest of the row mixes. `more` adds the field and the control surface.
+  const inkBackgrounds = (side: Side, ink: string): string[] => {
+    const rows = (['canvas', 'inset', 'card', 'card-face'] as const).map((s) => colors[s][side])
+    return [
+      ...rows,
+      ...rows.map((bg) => mixHex(bg, ink, INK_MIX_PCT.selected[side] / 100)),
+      ...(more ? [colors.field[side], colors.raised[side]] : []),
+    ]
+  }
+
+  if (more)
+    // `ink` comes first: the wash the other two are read on is mixed from it.
+    for (const [key, from] of Object.entries(INK_FROM_2X) as [keyof typeof INK_FROM_2X, InkKey][])
+      colors[key] = pair((side) =>
+        solveStatusV3({
+          label: key,
+          side,
+          hue: neutralFamily.hue,
+          stop: { tone: INK_TONE[side][from], chroma: neutralFamily.chroma },
+          min: floors.text,
+          backgroundsOf: (tone) => inkBackgrounds(side, key === 'ink' ? tone : colors.ink[side]),
+        }),
+      )
+
   colors['brand-fill'] = base.accentFill
   colors['on-brand'] = base.onAccent
+  if (more) {
+    const solved = (side: Side): { fill: string; label: string } =>
+      solveBrandFill({
+        side,
+        hue: seed.hue,
+        chroma: fillChroma,
+        tone: bandTone,
+        floors,
+        backgrounds: [colors.canvas[side], colors.inset[side]],
+      })
+    const [light, dark] = [solved('light'), solved('dark')]
+    colors['brand-fill'] = { light: light.fill, dark: dark.fill }
+    colors['on-brand'] = { light: light.label, dark: dark.label }
+  }
   colors.brand = pair((side) => {
     const dark = side === 'dark'
     const chroma = dark ? ACCENT_INK_DARK_CHROMA * mult : fillChroma
     const step = dark ? BRAND_INK_TONE_STEP : -BRAND_INK_TONE_STEP
-    const surfaces = [
-      colors.canvas[side],
-      colors.inset[side],
-      colors.card[side],
-      colors['card-face'][side],
-    ]
-    // The ink also paints the `selected` wash (an accent Badge, an active row): the status inks walk
-    // to their floor on it, so the brand ink does too. Selected is the deepest of the row mixes.
-    const backgrounds = [
-      ...surfaces,
-      ...surfaces.map((bg) => mixHex(bg, colors.ink[side], INK_MIX_PCT.selected[side] / 100)),
-    ]
+    const min = floors.text + BRAND_INK_SOLVE_ROOM
+    const backgrounds = inkBackgrounds(side, colors.ink[side])
     for (
       let tone = dark ? ACCENT_INK_DARK_TONE : bandTone;
       tone >= 0 && tone <= 100;
       tone += step
     ) {
       const hex = hctToHex({ hue: seed.hue, chroma, tone })
-      if (backgrounds.every((bg) => contrastRatio(hex, bg) >= BRAND_INK_SOLVE_MIN)) return hex
+      if (backgrounds.every((bg) => contrastRatio(hex, bg) >= min)) return hex
     }
     throw new Error(
-      `brand ink: no ${side} tone reaches ${BRAND_INK_SOLVE_MIN}:1 on every surface and the selected wash`,
+      `brand ink: no ${side} tone reaches ${min}:1 on every surface and the selected wash`,
     )
   })
 
@@ -830,10 +944,12 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
         side,
         hue,
         stop: stops[key][side],
+        min: floors.text,
         backgroundsOf: (tone) =>
           statusBackgrounds({
             side,
             tone,
+            tint: tint[side],
             ink: colors.ink[side],
             surfaces: {
               canvas: colors.canvas[side],
@@ -855,6 +971,7 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
       mult,
       neutral: NEUTRAL_PRESETS[config.neutral],
       brandFill: colors['brand-fill'],
+      markMin: floors.mark,
       surfaces: {
         light: { canvas: colors.canvas.light, inset: lightInset },
         dark: { canvas: colors.canvas.dark, inset: colors.inset.dark },
@@ -873,5 +990,29 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
   }
   Object.assign(colors, marks)
 
-  return { accent: config.accent.toLowerCase(), colors }
+  const mix: DerivedV3['mix'] = { ...INK_MIX_PCT }
+  if (floors.input !== null) {
+    const share = (label: 'hairline' | 'input', min: number, on: readonly ColorNameV3[]) => {
+      const solve = (side: Side): number =>
+        solveInkShare({
+          label,
+          ink: colors.ink[side],
+          surfaces: on.map((s) => colors[s][side]),
+          from: INK_MIX_PCT[label][side],
+          min,
+        })
+      return { light: solve('light'), dark: solve('dark') }
+    }
+    mix.hairline = share('hairline', floors.hairline, ['canvas', 'card', 'card-face'])
+    mix.input = share('input', floors.input, [
+      'canvas',
+      'inset',
+      'field',
+      'card',
+      'card-face',
+      'raised',
+    ])
+  }
+
+  return { accent: config.accent.toLowerCase(), contrast, colors, mix, tint }
 }

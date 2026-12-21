@@ -3,7 +3,9 @@
  * a resolver, so a native consumer reads the values the stylesheet declares.
  */
 import { describe, expect, test } from 'bun:test'
+import { ACCENTS } from './accents'
 import { DEFAULT_DERIVE_V3_CONFIG, deriveV3 } from './derive'
+import type { ColorNameV3 } from './derive'
 import { emitTokensCss } from './emit'
 import { DTCG_FILES, emitDtcg, emitDtcgDerived, emitDtcgFiles } from './emit-dtcg'
 import { GateError } from './gates'
@@ -58,7 +60,7 @@ describe('emitDtcg', () => {
     dark: declsOf(css, ":root[data-theme='dark']"),
   }
 
-  test('returns the four files, in write order', () => {
+  test('returns the files, in write order', () => {
     expect(Object.keys(docs)).toEqual([...DTCG_FILES])
     expect(emitDtcgFiles(OPTIONS).map((f) => f.name)).toEqual([...DTCG_FILES])
   })
@@ -119,6 +121,35 @@ describe('emitDtcg', () => {
     }
   })
 
+  test('a contrast context resolves to the increased-contrast palette, for the base and every accent', () => {
+    const hexes = (node: DtcgNode | undefined): Map<string, string> =>
+      new Map(
+        leaves(node ?? {})
+          .filter((l) => l.path[0] !== 'accent')
+          .map((l) => [l.path.at(-1)!, (l.value as { hex: string }).hex]),
+      )
+    const accentOf = (node: DtcgNode, name: string) =>
+      hexes((node['accent'] as DtcgNode)[name] as DtcgNode)
+    for (const scheme of ['light', 'dark'] as const) {
+      const standard = docs[`${scheme}.tokens.json`]
+      const over = docs[`${scheme}-contrast.tokens.json`]
+      const changed = hexes(over)
+      expect([...changed.keys()]).toContain('ink-muted')
+      expect([...changed.keys()]).not.toContain('canvas')
+      for (const [role, hex] of changed) expect(hex).not.toBe(hexes(standard).get(role))
+      const base = new Map([...hexes(standard), ...changed])
+      for (const [name, accent] of Object.entries(ACCENTS)) {
+        const merged =
+          name === 'blue'
+            ? base
+            : new Map([...base, ...accentOf(standard, name), ...accentOf(over, name)])
+        const want = deriveV3({ ...DEFAULT_DERIVE_V3_CONFIG, accent, contrast: 'more' })
+        for (const [role, hex] of merged)
+          expect([name, role, hex]).toEqual([name, role, want.colors[role as ColorNameV3][scheme]])
+      }
+    }
+  })
+
   test('every scalar equals its emitTokensCss value', () => {
     const scalars = leaves(docs['scalars.tokens.json'])
     const root = declsOf(css, ":root,\n:root[data-theme='light']")
@@ -159,7 +190,7 @@ describe('emitDtcg', () => {
     expect(typeOf('text-display-lh')).toBe('number')
   })
 
-  test('the resolver joins scalars with a light/dark theme modifier, default light', () => {
+  test('the resolver joins scalars with a theme modifier: light, dark and each with increased contrast over it, default light', () => {
     const resolver = docs['basalt.resolver.json']
     expect(resolver).toMatchObject({
       version: '2025.10',
@@ -169,6 +200,11 @@ describe('emitDtcg', () => {
           contexts: {
             light: [{ $ref: 'light.tokens.json' }],
             dark: [{ $ref: 'dark.tokens.json' }],
+            'light-contrast': [
+              { $ref: 'light.tokens.json' },
+              { $ref: 'light-contrast.tokens.json' },
+            ],
+            'dark-contrast': [{ $ref: 'dark.tokens.json' }, { $ref: 'dark-contrast.tokens.json' }],
           },
           default: 'light',
         },
@@ -191,12 +227,18 @@ describe('emitDtcg', () => {
 
   test('a palette that fails a gate throws, in the base or in an accent, and yields nothing', () => {
     const derived = deriveV3()
+    const more = deriveV3({ ...DEFAULT_DERIVE_V3_CONFIG, contrast: 'more' })
     const weak = { light: derived.colors['brand-fill'].light, dark: '#1d4f7e' }
     const poisoned = { ...derived, colors: { ...derived.colors, 'brand-fill': weak } }
-    expect(() => emitDtcgDerived(poisoned, [], OPTIONS)).toThrow(GateError)
+    expect(() => emitDtcgDerived({ derived: poisoned, more }, [], OPTIONS)).toThrow(GateError)
     expect(() =>
-      emitDtcgDerived(derived, [{ name: 'violet', derived: poisoned }], OPTIONS),
+      emitDtcgDerived({ derived, more }, [{ name: 'violet', derived: poisoned, more }], OPTIONS),
     ).toThrow(/fill-on-inset dark/)
-    expect(emitDtcgDerived(derived, [], OPTIONS)['light.tokens.json']['accent']).toEqual({})
+    expect(() =>
+      emitDtcgDerived({ derived, more: { ...derived, contrast: 'more' } }, [], OPTIONS),
+    ).toThrow(GateError)
+    expect(emitDtcgDerived({ derived, more }, [], OPTIONS)['light.tokens.json']['accent']).toEqual(
+      {},
+    )
   })
 })

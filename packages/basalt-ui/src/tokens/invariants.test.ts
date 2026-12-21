@@ -316,7 +316,9 @@ describe('token invariants (docs/v3/evidence/self-tokens-theme.md §d)', () => {
     })
     const selectors = preludes(tenant)
     expect(selectors.length).toBeGreaterThanOrEqual(4)
-    for (const selector of selectors) expect(specificity(selector)).toBe(3)
+    // The forced-contrast rules sit one above, over the tenant's own standard block.
+    for (const selector of selectors)
+      expect(specificity(selector)).toBe(selector.includes('data-contrast') ? 4 : 3)
     expect(() => emitTokensCss({ version: '3.0.0', selector: '.tenant' })).toThrow(/:root\[/)
   })
 

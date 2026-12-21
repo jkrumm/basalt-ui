@@ -1,0 +1,5 @@
+{
+  "by": 579,
+  "consumer": "Issue 9028: the increased-contrast palette, once for `prefers-contrast: more` and once under `data-contrast=\"more\"`, each in three scheme blocks (2707 B measured, +5 percent). Consumer: every app and site on tokens.css, and basalt-native-lab (plan row nl-bui-contrast).",
+  "repo": "basalt-ui"
+}

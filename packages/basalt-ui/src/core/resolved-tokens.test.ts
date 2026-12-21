@@ -7,7 +7,7 @@ import {
 } from './resolved-tokens'
 
 const root = (): HTMLElement => document.documentElement
-const WATCHED = ['data-theme', 'data-accent', 'class', 'style']
+const WATCHED = ['data-theme', 'data-accent', 'data-contrast', 'class', 'style']
 
 function reset(): void {
   for (const a of WATCHED) root().removeAttribute(a)
@@ -68,6 +68,24 @@ describe('resolvedTokensSnapshot', () => {
     const c = resolvedTokensSnapshot()
     expect(c).not.toBe(b)
     expect(c?.accent).toBe('teal')
+  })
+
+  test('changes after data-contrast and after the system contrast setting', () => {
+    const a = resolvedTokensSnapshot()
+    root().setAttribute('data-contrast', 'more')
+    const b = resolvedTokensSnapshot()
+    expect(b).not.toBe(a)
+    expect(resolvedTokensSnapshot()).toBe(b)
+
+    const system = window.matchMedia
+    window.matchMedia = ((media: string) => ({
+      matches: media === '(prefers-contrast: more)',
+    })) as typeof window.matchMedia
+    try {
+      expect(resolvedTokensSnapshot()).not.toBe(b)
+    } finally {
+      window.matchMedia = system
+    }
   })
 
   test('ignores an attribute no color depends on', () => {
