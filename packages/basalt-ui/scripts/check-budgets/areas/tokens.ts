@@ -125,7 +125,7 @@ export const rows: readonly RowDef[] = [
     id: 'tokens-full-scan-css',
     order: 321,
     label: 'full-scan CSS fixture (gzip B, tailwind.css + typography + prose over the G0 sources)',
-    // 12 KB is the contract ceiling (quality-contract section 6, 1 KB = 1000 B).
+    // 12 KB is the first contract ceiling (quality-contract section 6, 1 KB = 1000 B); its raise files add to it.
     ceiling: 12000,
     measure: fullScanGzipBytes,
   },
