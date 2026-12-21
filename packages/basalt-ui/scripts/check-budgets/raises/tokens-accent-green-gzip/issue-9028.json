@@ -1,0 +1,5 @@
+{
+  "by": 364,
+  "consumer": "Issue 9028: the accent sheet carries the accent's increased-contrast roles, or an accent page would keep the standard inks under `prefers-contrast: more` (823 B measured, +5 percent)",
+  "repo": "basalt-ui"
+}

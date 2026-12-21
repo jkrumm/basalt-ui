@@ -1,0 +1,5 @@
+{
+  "by": 31,
+  "consumer": "Issue 9028: useResolvedTokens follows the contrast setting, so a canvas chart repaints with the page (190376 B measured)",
+  "repo": "basalt-ui"
+}

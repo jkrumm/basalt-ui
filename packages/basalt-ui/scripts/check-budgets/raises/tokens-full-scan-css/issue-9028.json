@@ -1,0 +1,5 @@
+{
+  "by": 600,
+  "consumer": "Issue 9028: the increased-contrast palette in tokens.css, once per trigger and scheme block (12585 B measured). Every app ships it, since a reader sets the contrast in the system and no app opts in.",
+  "repo": "basalt-ui"
+}
