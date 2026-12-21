@@ -574,6 +574,7 @@
     "ai": "7.0.166",
     "basalt-config": "2.0.0",
     "eslint": "10.14.0",
+    "fast-check": "5.0.1",
     "motion": "14.14.0",
     "oxfmt": "0.81.0",
     "pagefind": "1.6.0",
