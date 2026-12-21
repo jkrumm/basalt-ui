@@ -2,7 +2,8 @@
  * The static motion utilities in real Chrome. A page that uses every one of them is, with reduced
  * motion, the same at load and two seconds later; with motion it moves, ends on the real content, and
  * a same-origin navigation is a view transition. `data-motion="reduced"` stops it as the system
- * setting does. The effect kit on the same page: the beam turns only with motion, a staggered child
+ * setting does. The effect kit on the same page: the beam turns only with motion, a call to action
+ * glows on hover and slides its light only with motion, a staggered child
  * ends opaque, a hatched SVG mark is cut into stripes and text on the mesh field stays readable.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
@@ -44,6 +45,7 @@ const BODY =
   '<div style="height: 1200px"></div>' +
   '<section id="reveal" class="reveal" style="height: 200px">Below the fold</section>' +
   '<div id="beam" class="border-beam rounded-card" style="height: 80px">Beam</div>' +
+  '<button id="cta" class="cta-shine bg-primary text-primary-foreground rounded-ctrl px-4 py-2">Start</button>' +
   '<div id="draw" class="chart-draw" style="height: 120px; width: 300px"><span>Chart</span></div>' +
   '<ul id="stagger-grid" class="scroll-stagger"><li>one</li><li>two</li><li>three</li></ul>' +
   '<svg width="60" height="40"><rect id="hatch" class="mark-hatch" width="60" height="40" fill="black" /></svg>' +
@@ -178,6 +180,27 @@ layout('static motion', () => {
     expect(second).not.toBe(first)
     for (const page of [await open('reduce'), await open('no-preference', true)]) {
       expect(await beamAngles(page)).toEqual(['30deg', '30deg'])
+    }
+  })
+
+  test('cta-shine glows on hover and focus, and slides its light only with a motion preference', async () => {
+    const read = (page: LayoutPage): Promise<{ glow: string; slide: string }> =>
+      page.raw.evaluate(() => {
+        const node = document.querySelector('#cta')!
+        return {
+          glow: getComputedStyle(node).boxShadow,
+          slide: getComputedStyle(node, '::before').backgroundPositionX,
+        }
+      })
+    for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+      const page = await open(reducedMotion)
+      await page.raw.locator('#cta').scrollIntoViewIfNeeded()
+      const rest = await read(page)
+      await page.raw.hover('#cta')
+      await page.raw.waitForTimeout(1500)
+      const hovered = await read(page)
+      expect(hovered.glow, reducedMotion).not.toBe(rest.glow)
+      expect(hovered.slide, reducedMotion).toBe(reducedMotion === 'reduce' ? rest.slide : '-50%')
     }
   })
 

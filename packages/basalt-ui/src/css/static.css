@@ -1314,6 +1314,52 @@
     }
   }
 }
+@utility cta-shine {
+  :where(&) {
+    position: relative;
+    isolation: isolate;
+  }
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 38%,
+      color-mix(in srgb, var(--basalt-shine-ink, var(--basalt-brand-fill)) 55%, transparent) 50%,
+      transparent 62%
+    )
+      no-repeat 150% 0 / 250% 100%;
+  }
+  box-shadow:
+    0 0 calc(var(--basalt-space) * 8) calc(var(--basalt-space) * -1) color-mix(in srgb, var(--basalt-glow-ink, var(--basalt-brand)) 0%, transparent),
+    0 0 calc(var(--basalt-space) * 2) color-mix(in srgb, var(--basalt-glow-ink, var(--basalt-brand)) 0%, transparent);
+  &:hover,
+  &:focus-visible {
+    box-shadow:
+      0 0 calc(var(--basalt-space) * 8) calc(var(--basalt-space) * -1) color-mix(in srgb, var(--basalt-glow-ink, var(--basalt-brand)) 75%, transparent),
+      0 0 calc(var(--basalt-space) * 2) color-mix(in srgb, var(--basalt-glow-ink, var(--basalt-brand)) 45%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (background-position: 150% 0) {
+      &&::before {
+        transition: background-position calc(var(--basalt-dur-slow) * 2) var(--basalt-ease);
+      }
+      &&:hover::before,
+      &&:focus-visible::before {
+        background-position: -50% 0;
+      }
+      && {
+        transition: color var(--basalt-dur-base) var(--basalt-ease),
+          background-color var(--basalt-dur-base) var(--basalt-ease),
+          box-shadow var(--basalt-dur-base) var(--basalt-ease);
+      }
+    }
+  }
+}
 @utility mesh-field {
   background-image:
     linear-gradient(transparent 55%, var(--basalt-surface)),

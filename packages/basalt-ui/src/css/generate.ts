@@ -880,6 +880,43 @@ const borderBeamRunUtility =
   ) +
   '}\n'
 
+/*
+ * A call to action that answers a pointer: a band of light sweeps across the fill and a soft glow of the
+ * brand color comes up round the edge, on hover and keyboard focus. The sweep is the `::before` layer (a
+ * background that slides inside the box, so nothing needs `overflow`) and the glow is a box-shadow, both
+ * the tokens' colors. `&&` raises the transition over a Button's own `transition-colors`. Without a
+ * motion preference the glow still shows and the sweep stays out.
+ */
+/** Two rings of the glow ink, a wide soft one and a tight one, at the given strengths. */
+const ctaGlow = (wide: string, tight: string): string => {
+  const ink = (strength: string): string =>
+    `color-mix(in srgb, var(--basalt-glow-ink, var(--basalt-brand)) ${strength}, transparent)`
+  return (
+    `box-shadow:\n  0 0 calc(var(--basalt-space) * 8) calc(var(--basalt-space) * -1) ${ink(wide)},\n` +
+    `  0 0 calc(var(--basalt-space) * 2) ${ink(tight)};\n`
+  )
+}
+
+const ctaShineUtility =
+  '@utility cta-shine {\n' +
+  '  :where(&) {\n    position: relative;\n    isolation: isolate;\n  }\n' +
+  "  &::before {\n    content: '';\n    position: absolute;\n    inset: 0;\n    z-index: -1;\n" +
+  '    border-radius: inherit;\n    pointer-events: none;\n' +
+  '    background: linear-gradient(\n      105deg,\n      transparent 38%,\n' +
+  '      color-mix(in srgb, var(--basalt-shine-ink, var(--basalt-brand-fill)) 55%, transparent) 50%,\n' +
+  '      transparent 62%\n    )\n      no-repeat 150% 0 / 250% 100%;\n  }\n' +
+  indent(ctaGlow('0%', '0%')) +
+  '  &:hover,\n  &:focus-visible {\n' +
+  indent(indent(ctaGlow('75%', '45%'))) +
+  '  }\n' +
+  motionGuard(
+    '(background-position: 150% 0)',
+    '&&::before {\n  transition: background-position calc(var(--basalt-dur-slow) * 2) var(--basalt-ease);\n}\n' +
+      '&&:hover::before,\n&&:focus-visible::before {\n  background-position: -50% 0;\n}\n' +
+      '&& {\n  transition: color var(--basalt-dur-base) var(--basalt-ease),\n    background-color var(--basalt-dur-base) var(--basalt-ease),\n    box-shadow var(--basalt-dur-base) var(--basalt-ease);\n}\n',
+  ) +
+  '}\n'
+
 /** Ink that fades out around the pointer; with no script it rests at the top center of the element. */
 const lightAt = (radius: string, strength: string): string =>
   `radial-gradient(\n      ${radius} circle at var(--basalt-light-x, 50%) var(--basalt-light-y, 0%),\n` +
@@ -973,6 +1010,7 @@ const siteEffects =
   borderBeamHoverUtility +
   borderBeamRunUtility +
   borderLightUtility +
+  ctaShineUtility +
   meshFieldUtility +
   scrollStaggerUtility +
   chartDrawUtility +

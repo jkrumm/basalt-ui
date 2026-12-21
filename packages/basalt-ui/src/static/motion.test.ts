@@ -27,6 +27,7 @@ const CLASSES = [
   'border-beam-hover',
   'border-beam-run',
   'border-light',
+  'cta-shine',
   'mesh-field',
   'scroll-stagger',
   'chart-draw',
@@ -118,7 +119,7 @@ const noPreference = (path: readonly string[]): boolean =>
   path.some((p) => p.startsWith('@media') && p.includes('prefers-reduced-motion: no-preference'))
 const supported = (path: readonly string[]): boolean => path.some((p) => p.startsWith('@supports'))
 const UTILITY =
-  /\.(reveal|count-up|marquee|border-beam|border-light|mesh-field|scroll-stagger|chart-draw)\b/
+  /\.(reveal|count-up|marquee|border-beam|border-light|cta-shine|mesh-field|scroll-stagger|chart-draw)\b/
 const MOTION_FRAMES = /^basalt-(enter-|count|marquee|beam|mesh|chart-draw)/
 
 /** What would show a hidden or half-built page to a browser that runs no motion. */
@@ -198,6 +199,29 @@ describe('the static motion utilities', () => {
     expect(opacities.filter(({ path }) => busy(path)).map(({ value }) => value)).toEqual(['1'])
     // No reduced-motion preference is a still ring while busy: the opacity rules stand outside the guard.
     expect(opacities.every(({ path }) => !noPreference(path))).toBe(true)
+  })
+
+  test('cta-shine lights its element on hover and focus, and slides only with a motion preference', () => {
+    const { declarations } = parse(built.slice(built.indexOf('.cta-shine {')))
+    const mine = declarations.filter(({ path }) => path.some((p) => p.includes('.cta-shine')))
+    const shadows = mine.filter(({ prop }) => prop === 'box-shadow')
+    expect(shadows.length).toBeGreaterThan(0)
+    // The glow is a state of the element, shown with no motion preference too; its tokens are the brand's.
+    for (const { path, value } of shadows) {
+      expect(noPreference(path)).toBe(false)
+      expect(value).toContain('--basalt-glow-ink')
+    }
+    expect(shadows.some(({ path }) => path.some((p) => p.includes(':hover')))).toBe(true)
+    expect(shadows.some(({ path }) => path.every((p) => !p.includes(':hover')))).toBe(true)
+    // The slide and every transition wait for a motion preference; the fill is never hidden or moved.
+    const moving = mine.filter(
+      ({ prop }) => prop.startsWith('transition') || prop === 'background-position',
+    )
+    expect(moving.length).toBeGreaterThan(0)
+    for (const { path } of moving) expect(noPreference(path) && supported(path)).toBe(true)
+    expect(mine.filter(({ prop }) => prop === 'animation')).toEqual([])
+    // Two classes' worth of specificity, so a Button's own transition-colors does not drop the glow's fade.
+    expect(moving.every(({ path }) => path.some((p) => p.startsWith('&&')))).toBe(true)
   })
 
   test('the area-fill recipe prints the rule its browser fixture compiles', () => {
