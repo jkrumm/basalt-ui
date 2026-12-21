@@ -39,9 +39,9 @@ beforeEach(() => {
   rejections.length = 0
   events.on('unhandledRejection', onRejection)
 })
-afterEach(async () => {
-  // Lets pending dynamic imports and their `.catch` handlers run before asserting "no rejection".
-  await settle()
+afterEach(() => {
+  // No wait here: highlightCode never rejects, and the shiki tests await their loads through
+  // waitFor on the highlighted markup, which fails when a load does not land.
   events.off('unhandledRejection', onRejection)
   expect(rejections).toEqual([])
 })
