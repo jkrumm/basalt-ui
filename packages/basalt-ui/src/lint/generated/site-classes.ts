@@ -9,6 +9,7 @@ export const siteClasses = [
   'border-light',
   'chart-draw',
   'count-up',
+  'cta-shine',
   'duration-base',
   'duration-fast',
   'duration-slow',
