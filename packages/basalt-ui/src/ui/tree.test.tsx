@@ -136,6 +136,9 @@ describe('Tree', () => {
     render(<Files create />)
     await press(itemOf('src'), 'ArrowDown')
     await press(itemOf('README.md'), 'Enter')
+    // The engine moves DOM focus to the row on a timer after the arrow key; a button focused before
+    // it fires loses focus to the row and never shows its tooltip.
+    await waitFor(() => expect(document.activeElement).toBe(itemOf('README.md')))
     const buttons = [...document.querySelectorAll<HTMLElement>('[data-tree="header"] button')]
     expect(buttons.map((b) => b.getAttribute('aria-label'))).toHaveLength(6)
     for (const button of buttons) {
