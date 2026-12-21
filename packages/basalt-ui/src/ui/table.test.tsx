@@ -173,7 +173,11 @@ describe('StaticTable', () => {
   })
 
   test('passes size and variant to the table', () => {
-    const { container } = render(<StaticTable rows={rows} variant="grid" size="sm" />)
+    const { container } = render(<StaticTable rows={rows} variant="grid" />)
     expect(container.querySelector('table')?.getAttribute('data-variant')).toBe('grid')
+    const small = render(<StaticTable rows={rows} size="sm" />)
+    expect(small.container.querySelector('table')?.className).toContain(
+      '[--basalt-table-row-h:1.75rem]',
+    )
   })
 })
