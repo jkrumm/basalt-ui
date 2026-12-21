@@ -211,7 +211,7 @@ layout('DocumentTabs, a long press on a phone', () => {
   })
 
   test('the menu key measures again: a name cut since it was focused heads the menu', async () => {
-    const page = await openLone(DESKTOP_1440, 'Warehouse management flow, second')
+    const page = await openLone(DESKTOP_1440, 'Warehouse management flow, second draft')
     await page.raw.keyboard.press('Tab')
     expect(await isCut(page)).toBe(false)
     await page.raw.setViewportSize({ width: PHONE.width, height: PHONE.height })
