@@ -291,6 +291,7 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
   num: { value: 1 },
   calendar: { 'aria-label': 'x' },
   'choice-card': { control: createElement('span'), label: 'x' },
+  'static-table': { rows: [['x']] },
   'checkbox-matrix': { rows: [], columns: [], 'aria-label': 'x' },
   'swatch-picker': { options: [], 'aria-label': 'x' },
   'quick-picks': { options: [], 'aria-label': 'x' },

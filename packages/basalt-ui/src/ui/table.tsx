@@ -1,6 +1,6 @@
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
-import type { ComponentProps, ReactElement } from 'react'
+import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 
 /**
@@ -41,6 +41,7 @@ export const tableParts = [
   'table-head',
   'table-cell',
   'table-caption',
+  'static-table',
 ] as const
 
 type PartProps<E extends 'table' | 'thead' | 'tbody' | 'tr' | 'th' | 'td' | 'caption'> = Omit<
@@ -201,5 +202,78 @@ export function TableCaption({ className, ...props }: PartProps<'caption'>): Rea
       data-slot="table-caption"
       className={cn('px-4 py-2 text-left text-xs text-muted-foreground', className)}
     />
+  )
+}
+
+export type StaticTableProps = Omit<TableProps, 'children'> & {
+  /** The column headings, one per column. Leave it out for a table with no head row. */
+  head?: readonly ReactNode[]
+  /** The body: one array of cells per row, in the order shown. */
+  rows: readonly (readonly ReactNode[])[]
+  /** Indexes of the columns that hold figures: right-aligned, tabular numerals, head and cells alike. */
+  numericColumns?: readonly number[]
+  /** The unit, the range or the source, below the rows. */
+  caption?: ReactNode
+}
+
+/**
+ * A static table from data: the head and the rows come in as arrays, so content an author or an
+ * API supplies (a table block in a CMS page, a table inside `Prose`) renders with the look of
+ * `Table` and no sorting, paging or header menu. It sits in its own box and scrolls sideways
+ * there, so a wide table never widens the page. Rows keep the order given.
+ *
+ * @useWhen the rows are an author's content passed as data (a table block from an API, a spec sheet, a comparison inside long-form text) and the reader neither sorts nor filters
+ * @neverWhen the reader sorts, filters, pages or selects (use `DataTable` over `useDataTable`), or the cells are hand-laid nodes (compose `Table` and its parts)
+ * @instead DataTable, Table
+ *
+ * @example
+ * <StaticTable
+ *   head={['Plan', 'Seats']}
+ *   rows={[['Team', '10'], ['Business', '50']]}
+ *   numericColumns={[1]}
+ *   caption="Seats per plan."
+ * />
+ */
+export function StaticTable({
+  head,
+  rows,
+  numericColumns = [],
+  caption,
+  size,
+  variant,
+  ...props
+}: StaticTableProps): ReactElement {
+  const numeric = (column: number): boolean => numericColumns.includes(column)
+  return (
+    <div
+      data-slot="static-table"
+      className="overflow-x-auto in-[.basalt-prose]:mt-(--basalt-rhythm-2)"
+    >
+      <Table {...props} size={size} variant={variant} className={cn('m-0', props.className)}>
+        {caption !== undefined && <TableCaption>{caption}</TableCaption>}
+        {head !== undefined && (
+          <TableHeader>
+            <TableRow>
+              {head.map((label, column) => (
+                <TableHead key={column} numeric={numeric(column)}>
+                  {label}
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+        )}
+        <TableBody>
+          {rows.map((cells, row) => (
+            <TableRow key={row}>
+              {cells.map((cell, column) => (
+                <TableCell key={column} numeric={numeric(column)}>
+                  {cell}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   )
 }

@@ -261,5 +261,6 @@
   "ReasoningTrace": "basalt-ui:packages/basalt-ui/blocks/assistant/Assistant.tsx (the folded reasoning and tool steps above an answer, through partView)",
   "defineControlKind": "basalt-ui:packages/basalt-ui/blocks/record-page/RecordPage.tsx (the supplier rating edited in place); apps/playground/src/routes/kit/prospects.tsx (the swatch kind in the visits card)",
   "controlProperty": "basalt-ui:packages/basalt-ui/blocks/record-page/RecordPage.tsx (the supplier rating row, edited by the declared rating kind)",
-  "createAppForm": "basalt-ui:apps/playground/src/routes/kit/forms/-app-form.tsx (the kit forms' hook with a shared Count control, f.Count on the create-service replicas)"
+  "createAppForm": "basalt-ui:apps/playground/src/routes/kit/forms/-app-form.tsx (the kit forms' hook with a shared Count control, f.Count on the create-service replicas)",
+  "StaticTable": "rb:apps/web/src/components/content-blocks.tsx (the table block of an API page: head and rows are the author's data; basalt-ui#8995)"
 }

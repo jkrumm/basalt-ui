@@ -159,3 +159,5 @@ const a = (
 )
 // @valid
 const a = <TableBody>{Array.from(data).length}</TableBody>
+// @valid
+const a = <StaticTable head={['Plan']} rows={block.rows} />
