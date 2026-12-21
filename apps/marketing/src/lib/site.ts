@@ -118,6 +118,10 @@ export const FOOTER: readonly SiteLinkGroup[] = [
       { href: "https://www.npmjs.com/package/basalt-ui", label: "npm" },
     ],
   },
+  {
+    title: "Built with",
+    links: [{ href: "https://rollhook.com", label: "RollHook" }],
+  },
 ];
 
 /** The icon files in `public/`, which `SiteHead` links through `Layout.astro`'s `icons` prop. */
