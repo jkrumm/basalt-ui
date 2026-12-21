@@ -324,7 +324,7 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
 /**
  * A work item on a board: a title that is the card's link (the card's width less the trailing slot, three lines, then clipped; a clipped title
  * reads in full in a tooltip on hover and keyboard focus), a trailing slot that holds the age at rest and the actions on hover and focus
- * (the age gives way to them; they sit side by side on a coarse pointer), up to two
+ * (the age gives way to them; the slot is as wide as the age alone at rest, so a resting title wraps at word boundaries, and widens only while the actions show; they sit side by side on a coarse pointer), up to two
  * meta lines, up to four chips (a `CardChip` with `choices` is a button that opens them in place), a reason line and a verdict. Two tab stops, the link and the menu, and a third with `primary`.
  * `quick` draws labelled rows of icon-only buttons first in the menu (a date row, a priority row); an entry of `menu`
  * may be a submenu of choices, the current one ticked. `moveInMenu="app"` (or `Board`'s) leaves the "Move to <column>"
@@ -339,7 +339,7 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
  * owns the drag (through the `DragLike` port); `dragging` dims the source card. The menu loads on
  * first intent. `primary` is one action (Complete, Start) as an icon button beside the menu, at the card's end,
  * drawn in the trailing slot on hover and focus and always under a coarse pointer, named by a tooltip. The slot
- * is as wide as the actions need, hover or not, so the title wraps before them and never runs under them; it runs in one
+ * is as wide as the actions need only while they are shown, so the title wraps before them and never runs under them, and rests at the card's width less the age; it runs in one
  * click and is not repeated in the menu. `done` strikes the title and fills the `primary` action. The title clamps at three lines, so a `virtual` board's `cardHeight` counts a three-line title.
  *
  * @useWhen a board column lists work items that move between states
@@ -453,9 +453,10 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
               </p>
               {(age !== undefined || hasActions) && (
                 // One trailing slot, in the flow, so the title wraps before it. On a fine pointer the age and the
-                // action cluster share its cell, so the slot is as wide as the wider of the two and does not move
-                // when the pointer arrives; on a coarse pointer, which has no hover, they sit side by side. The
-                // buttons are positioned, so they paint over the card's link (the slot itself is not).
+                // action cluster share its cell; the cluster is zero-wide at rest, so a resting title keeps the
+                // card's width less the age, and takes its width only while shown (hover, focus, an open menu).
+                // On a coarse pointer, which has no hover, they sit side by side. The buttons are positioned, so
+                // they paint over the card's link (the slot itself is not).
                 <div
                   data-slot="kanban-trail"
                   className="grid shrink-0 items-start justify-items-end pointer-coarse:flex pointer-coarse:gap-2"
@@ -481,7 +482,7 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
                       onPointerLeave={() => setOverActions(false)}
                       onFocus={() => setOverActions(true)}
                       onBlur={() => setOverActions(false)}
-                      className="col-start-1 row-start-1 -my-1 flex items-center gap-1 opacity-0 group-focus-within/kanban:opacity-100 group-hover/kanban:opacity-100 group-has-[[aria-expanded=true]]/kanban:opacity-100 pointer-coarse:my-0 pointer-coarse:shrink-0 pointer-coarse:opacity-100"
+                      className="col-start-1 row-start-1 -my-1 flex max-w-0 items-center gap-1 overflow-hidden opacity-0 group-focus-within/kanban:max-w-none group-focus-within/kanban:overflow-visible group-focus-within/kanban:opacity-100 group-hover/kanban:max-w-none group-hover/kanban:overflow-visible group-hover/kanban:opacity-100 group-has-[[aria-expanded=true]]/kanban:max-w-none group-has-[[aria-expanded=true]]/kanban:overflow-visible group-has-[[aria-expanded=true]]/kanban:opacity-100 pointer-coarse:my-0 pointer-coarse:max-w-none pointer-coarse:shrink-0 pointer-coarse:overflow-visible pointer-coarse:opacity-100"
                     >
                       {primary !== undefined && (
                         <PrimaryAction action={primary} title={title} done={done} />
