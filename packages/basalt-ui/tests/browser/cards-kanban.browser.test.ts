@@ -91,23 +91,26 @@ describe('KanbanCard and Board', () => {
           expect(focused.age, 'the age gives way on focus').toBeNull()
         })
 
-        test('at rest the actions take no width from the title on a fine pointer', async () => {
+        test('showing the actions on a fine pointer moves nothing in the title', async () => {
           const page = await open(viewport, scheme)
-          const reading = await page.raw.evaluate((solo) => {
-            const width = (slot: string): number =>
-              document.querySelector(`${solo} [data-slot="${slot}"]`)!.getBoundingClientRect().width
-            return {
-              actions: width('kanban-actions'),
-              trail: width('kanban-trail'),
-              age: width('kanban-age'),
-            }
-          }, SOLO)
-          if (coarse) {
-            expect(reading.actions, 'the cluster sits beside the age on coarse').toBeGreaterThan(0)
-            return
-          }
-          expect(reading.actions, 'the cluster is zero-wide at rest').toBe(0)
-          expect(reading.trail, 'the trailing slot is the age alone').toBeCloseTo(reading.age, 0)
+          if (coarse) return
+          const read = (): Promise<{ title: number; trail: number; age: number }> =>
+            page.raw.evaluate((solo) => {
+              const width = (slot: string): number =>
+                document.querySelector(`${solo} [data-slot="${slot}"]`)!.getBoundingClientRect()
+                  .width
+              return {
+                title: width('kanban-title'),
+                trail: width('kanban-trail'),
+                age: width('kanban-age'),
+              }
+            }, SOLO)
+          const rest = await read()
+          expect(rest.trail, 'the trailing slot is the age alone').toBeCloseTo(rest.age, 0)
+          await page.raw.hover(`${SOLO} [data-slot="kanban-card"]`)
+          const hovered = await read()
+          expect(hovered.title, 'the title keeps its width on hover').toBe(rest.title)
+          expect(hovered.trail, 'the slot keeps its width on hover').toBe(rest.trail)
         })
 
         test('the actions never cover the title, on hover or focus', async () => {
@@ -116,9 +119,14 @@ describe('KanbanCard and Board', () => {
           else await page.raw.focus(`${SOLO} [data-slot="kanban-menu"]`)
           const reading = await page.raw.evaluate((solo) => {
             const title = document.querySelector(`${solo} [data-slot="kanban-title"]`)!
+            // The text nodes only: the empty room the title keeps for the actions is no text.
             const range = document.createRange()
-            range.selectNodeContents(title)
-            const text = [...range.getClientRects()].reduce((end, r) => Math.max(end, r.right), 0)
+            const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT)
+            let text = 0
+            for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+              range.selectNodeContents(node)
+              for (const r of range.getClientRects()) text = Math.max(text, r.right)
+            }
             const buttons = [
               ...document.querySelectorAll(`${solo} [data-slot="kanban-actions"] button`),
             ]
