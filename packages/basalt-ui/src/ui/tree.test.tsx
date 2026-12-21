@@ -152,6 +152,25 @@ describe('Tree', () => {
     }
   })
 
+  test('labelTooltip shows the whole text on the header title, with no native title', async () => {
+    render(
+      <Tree
+        label="b / c"
+        labelTooltip="a/b/c"
+        items={[{ id: 'x' }]}
+        itemLabel={(n) => n.id}
+        itemChildren={() => undefined}
+      />,
+    )
+    const title = document.querySelector<HTMLElement>('[data-tree="header"] [tabindex="0"]')!
+    expect(title.textContent).toBe('b / c')
+    expect(title.hasAttribute('title')).toBe(false)
+    await act(async () => title.focus())
+    await waitFor(() =>
+      expect(document.querySelector('[role="tooltip"]')?.textContent).toBe('a/b/c'),
+    )
+  })
+
   test('renders the top level as an ARIA tree with levels and set sizes', () => {
     render(<Files />)
     expect(document.querySelector('[role="tree"]')?.getAttribute('aria-label')).toBe('Files')
