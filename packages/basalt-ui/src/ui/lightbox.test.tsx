@@ -1,9 +1,9 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { IntlScope } from '../core/provider-props'
 import { Lightbox, lightboxParts } from './lightbox'
-import type { LightboxItem } from './lightbox'
+import type { LightboxItem, LightboxProps } from './lightbox'
 
 afterEach(cleanup)
 
@@ -243,6 +243,216 @@ describe('lightbox', () => {
       expect(shownSrc()).toBe('two.png')
     } finally {
       document.documentElement.style.direction = ''
+    }
+  })
+})
+
+/** A viewer on photo `index` with the optional props under test; the caller holds the index. */
+function Viewer(props: Partial<LightboxProps> & { start?: number }) {
+  const { start = 0, ...rest } = props
+  const [at, setAt] = useState(start)
+  return (
+    <Lightbox
+      label="Photos"
+      items={rich}
+      open
+      index={at}
+      onIndexChange={setAt}
+      onOpenChange={() => undefined}
+      {...rest}
+    />
+  )
+}
+
+const rich: LightboxItem[] = [
+  {
+    src: 'a.jpg',
+    alt: 'A',
+    srcSet: 'a-800.jpg 800w, a-1600.jpg 1600w',
+    sizes: '90vw',
+    thumb: 'a-t.jpg',
+    thumbSrcSet: 'a-t.jpg 1x, a-t2.jpg 2x',
+  },
+  { src: 'b.jpg', alt: 'B', srcSet: 'b-800.jpg 800w, b-1600.jpg 1600w' },
+  { src: 'c.jpg', alt: 'C' },
+]
+const stageImg = (): HTMLImageElement =>
+  document.querySelector('[data-slot="lightbox"] figure img') as HTMLImageElement
+const tap = (stage: Element, pointerType = 'touch', dx = 0, dy = 0): void => {
+  fireEvent.pointerDown(stage, {
+    clientX: 100,
+    clientY: 100,
+    pointerId: 1,
+    isPrimary: true,
+    pointerType,
+  })
+  fireEvent.pointerUp(stage, {
+    clientX: 100 + dx,
+    clientY: 100 + dy,
+    pointerId: 1,
+    isPrimary: true,
+    pointerType,
+  })
+}
+
+describe('lightbox: what a public photo viewer adds', () => {
+  test('actions draw in the header, beside the counter and the close', () => {
+    render(<Viewer actions={<button type="button">Like</button>} />)
+    expect(popup().querySelector('header')?.textContent).toContain('Like')
+  })
+
+  test('srcSet and sizes reach the stage; sizes default to the viewport; thumbSrcSet reaches the thumbnail', () => {
+    render(<Viewer />)
+    expect(stageImg().getAttribute('srcset')).toBe('a-800.jpg 800w, a-1600.jpg 1600w')
+    expect(stageImg().getAttribute('sizes')).toBe('90vw')
+    fireEvent.keyDown(popup(), { key: 'ArrowRight' })
+    expect(stageImg().getAttribute('sizes')).toBe('100vw')
+    fireEvent.keyDown(popup(), { key: 'ArrowRight' })
+    expect(stageImg().getAttribute('srcset')).toBeNull()
+    expect(stageImg().getAttribute('sizes')).toBeNull()
+    const thumb = document.querySelector('ul[aria-label="Pictures"] img') as HTMLImageElement
+    expect(thumb.getAttribute('srcset')).toBe('a-t.jpg 1x, a-t2.jpg 2x')
+    expect(thumb.getAttribute('src')).toBe('a-t.jpg')
+  })
+
+  test('the neighbour fetch uses the same srcset and sizes', () => {
+    const made: { src: string; srcset: string; sizes: string }[] = []
+    const Native = globalThis.Image
+    class Probe {
+      src = ''
+      srcset = ''
+      sizes = ''
+      constructor() {
+        made.push(this)
+      }
+    }
+    globalThis.Image = Probe as unknown as typeof Image
+    try {
+      render(<Viewer />)
+    } finally {
+      globalThis.Image = Native
+    }
+    expect(made).toEqual([
+      { src: 'b.jpg', srcset: 'b-800.jpg 800w, b-1600.jpg 1600w', sizes: '100vw' },
+    ])
+  })
+
+  test('renderImage draws the stage and each thumbnail, and the stage starts over per picture', () => {
+    const roles: string[] = []
+    let mounts = 0
+    const Retrying = ({ src }: { src: string | undefined }) => {
+      useEffect(() => {
+        mounts += 1
+      }, [])
+      return <img src={src} alt="own" />
+    }
+    render(
+      <Viewer
+        renderImage={(props, role) => {
+          roles.push(role)
+          return <Retrying src={props.src} />
+        }}
+      />,
+    )
+    expect(roles).toContain('stage')
+    expect(roles).toContain('thumb')
+    expect(document.querySelectorAll('[data-slot="lightbox"] img[alt="own"]')).toHaveLength(4)
+    const before = mounts
+    fireEvent.keyDown(popup(), { key: 'ArrowRight' })
+    expect(mounts).toBe(before + 1)
+  })
+
+  test('onKeyDown runs first and preventDefault keeps the built-in paging out of it', () => {
+    const seen: string[] = []
+    render(
+      <Viewer
+        onKeyDown={(event) => {
+          seen.push(event.key)
+          if (event.key === 'ArrowRight') event.preventDefault()
+        }}
+      />,
+    )
+    fireEvent.keyDown(popup(), { key: 'ArrowRight' })
+    expect(stageImg().getAttribute('src')).toBe('a.jpg')
+    fireEvent.keyDown(popup(), { key: 'End' })
+    expect(stageImg().getAttribute('src')).toBe('c.jpg')
+    expect(seen).toEqual(['ArrowRight', 'End'])
+  })
+
+  test('Escape arrives with its reason, so a caller can close its help panel first', () => {
+    const asked: string[] = []
+    render(
+      <Viewer
+        onOpenChange={(open, details) => {
+          asked.push(`${open}:${details.reason}`)
+        }}
+      >
+        <div data-help>help</div>
+      </Viewer>,
+    )
+    expect(popup().querySelector('[data-help]')).not.toBeNull()
+    fireEvent.keyDown(popup(), { key: 'Escape' })
+    expect(asked).toEqual(['false:escape-key'])
+    expect(popup()).toBeDefined()
+  })
+
+  test('tapTogglesChrome: a touch tap hides and shows the chrome, a mouse click and a drag do not', () => {
+    const changes: boolean[] = []
+    render(<Viewer tapTogglesChrome onChromeChange={(c) => changes.push(c)} />)
+    const stage = popup().querySelector('figure') as HTMLElement
+    expect(popup().dataset['chrome']).toBe('shown')
+    tap(stage, 'mouse')
+    tap(stage, 'touch', 4, 40)
+    expect(popup().dataset['chrome']).toBe('shown')
+    tap(stage)
+    expect(popup().dataset['chrome']).toBe('hidden')
+    expect(popup().querySelector('header')?.hasAttribute('inert')).toBe(true)
+    expect(popup().querySelector('ul[aria-label="Pictures"]')?.hasAttribute('inert')).toBe(true)
+    tap(stage)
+    expect(popup().dataset['chrome']).toBe('shown')
+    expect(changes).toEqual([false, true])
+  })
+
+  test('without tapTogglesChrome a tap does nothing; chrome is controllable', () => {
+    const { rerender } = render(<Viewer />)
+    tap(popup().querySelector('figure') as HTMLElement)
+    expect(popup().dataset['chrome']).toBe('shown')
+    rerender(<Viewer chrome={false} />)
+    expect(popup().dataset['chrome']).toBe('hidden')
+  })
+
+  test('swipeDownToClose: a long mostly-vertical drag closes with the swipe-down reason; off it does not', () => {
+    const asked: string[] = []
+    const onOpenChange: LightboxProps['onOpenChange'] = (open, details) => {
+      asked.push(`${open}:${details.reason}`)
+    }
+    const { rerender } = render(<Viewer onOpenChange={onOpenChange} />)
+    tap(popup().querySelector('figure') as HTMLElement, 'touch', 0, 200)
+    expect(asked).toEqual([])
+    rerender(<Viewer swipeDownToClose onOpenChange={onOpenChange} />)
+    const stage = popup().querySelector('figure') as HTMLElement
+    expect(stage.className).toContain('touch-none')
+    tap(stage, 'touch', 0, 40)
+    tap(stage, 'touch', 120, 130)
+    expect(asked).toEqual([])
+    tap(stage, 'touch', 10, 150)
+    expect(asked).toEqual(['false:swipe-down'])
+  })
+
+  test('the strip toggles at runtime and the shown frame is scrolled into view when it returns', () => {
+    const seen: number[] = []
+    const scroll = Element.prototype.scrollIntoView
+    Element.prototype.scrollIntoView = function (this: Element) {
+      seen.push([...(this.parentElement?.children ?? [])].indexOf(this))
+    }
+    try {
+      const { rerender } = render(<Viewer start={2} thumbnails={false} />)
+      expect(document.querySelector('ul[aria-label="Pictures"]')).toBeNull()
+      rerender(<Viewer start={2} thumbnails />)
+      expect(button('C').getAttribute('aria-current')).toBe('true')
+      expect(seen).toContain(2)
+    } finally {
+      Element.prototype.scrollIntoView = scroll
     }
   })
 })

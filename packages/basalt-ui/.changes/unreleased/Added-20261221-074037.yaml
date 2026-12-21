@@ -1,0 +1,5 @@
+kind: Added
+body: 'Lightbox takes `actions` for header buttons, `srcSet` and `sizes` per picture, `renderImage` for your own image element, `onKeyDown`, close reasons in `onOpenChange`, `children`, and on touch `tapTogglesChrome` and `swipeDownToClose`.'
+time: 2026-12-21T07:40:37.000000+01:00
+custom:
+  Issues: '8989'
