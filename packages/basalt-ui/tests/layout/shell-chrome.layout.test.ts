@@ -1021,6 +1021,14 @@ describeShell(
       ).toHaveLength(2)
       const back = await walk('Shift+Tab', (at) => at.includes('Dashboard') || at === 'body')
       expect(back, back.join(' > ')).not.toContain('body')
+      expect(back.at(-1), back.join(' > ')).toContain('rail Dashboard')
+      // Backwards out of a flyout: its first link returns to its own row.
+      await walk('Tab', (at) => at.startsWith('flyout'))
+      const out: string[] = []
+      await p.raw.keyboard.press('Shift+Tab')
+      await p.settle()
+      out.push(await stop())
+      expect(out.at(-1), out.join(' > ')).toContain('rail Dashboard')
     })
   },
 )

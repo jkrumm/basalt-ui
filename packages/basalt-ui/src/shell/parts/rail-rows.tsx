@@ -333,20 +333,17 @@ function ParentRow({ row }: RowProps): ReactElement {
           aria-label={row.label}
           initialFocus={false}
           className="w-56 p-1.5"
-          // Base UI finds its way out of a panel from a trigger, and this one has none: a Tab past
-          // either end stays on a focus guard and the next one restarts at the top of the page.
+          // Base UI finds its way out of a panel from a trigger, and this one has none: a Tab past the
+          // last link stays on a focus guard and the next one restarts at the top of the page.
           onKeyDown={(event) => {
-            if (event.key !== 'Tab') return
+            if (event.key !== 'Tab' || event.shiftKey || !group.current) return
             const items = event.currentTarget.querySelectorAll<HTMLElement>('a[href]')
-            const edge = items[event.shiftKey ? 0 : items.length - 1]
-            if (document.activeElement !== edge || !group.current) return
-            const next = event.shiftKey
-              ? group.current.querySelector<HTMLElement>('[data-slot="shell-rail-row"]')
-              : tabStopAfter(group.current)
+            if (document.activeElement !== items[items.length - 1]) return
+            const next = tabStopAfter(group.current)
             if (!next) return
             event.preventDefault()
             next.focus()
-            if (!event.shiftKey) setPopover(false)
+            setPopover(false)
           }}
         >
           <RailFolding.Provider value={false}>
