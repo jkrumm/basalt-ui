@@ -1,5 +1,5 @@
 {
-  "by": 515,
-  "consumer": "basalt-ui (Issue 8880): Board slides a moved card (origin ref, slide(), one layout effect in BoardItem), which the table's board layout reaches. rebased onto master 947b42a, the gate measures table own code at 297282 B against 296785 (+497 B gz, 18 B margin for CI)",
+  "by": 600,
+  "consumer": "basalt-ui (Issue 8880): Board slides a moved card (origin ref, slide(), one layout effect in BoardItem), which the table's board layout reaches. rebased onto master 79222f0, the gate measures table own code at 297331 B against 296785 (+546 B gz, margin for master moving table code again)",
   "repo": "basalt-ui"
 }
