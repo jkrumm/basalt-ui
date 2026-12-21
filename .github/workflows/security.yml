@@ -1,0 +1,23 @@
+name: Security
+
+# A weekly dependency scan (OSV-Scanner) and a manual run. No push trigger: a push to master does not wait on it.
+on:
+  schedule:
+    - cron: '53 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  security-events: write
+  contents: read
+
+jobs:
+  scan:
+    permissions:
+      actions: read
+      security-events: write
+      contents: read
+    # Pinned by sha: the reusable workflow is the osv-scanner-action v2.8.0 release.
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+    with:
+      fail-on-vuln: true
