@@ -344,6 +344,15 @@ describe('KanbanCard primary action', () => {
     expect(title.nextElementSibling?.getAttribute('data-slot')).toBe('kanban-trail')
   })
 
+  test('a card with actions and no age takes back the row gap at rest', () => {
+    const { container } = draw({ ...movable(0), primary: complete })
+    const trail = container.querySelector('[data-slot="kanban-trail"]')!
+    expect(trail.className).toContain('-ms-2')
+    expect(trail.className).toContain('group-hover/kanban:ms-0')
+    const aged = draw({ ...movable(0), primary: complete, age: '2 h' }).container
+    expect(aged.querySelector('[data-slot="kanban-trail"]')!.className).not.toContain('-ms-2')
+  })
+
   test('it is not repeated in the menu, which keeps the other entries', async () => {
     draw({
       ...movable(0),

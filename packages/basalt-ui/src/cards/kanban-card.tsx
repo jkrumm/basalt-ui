@@ -324,7 +324,7 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
 /**
  * A work item on a board: a title that is the card's link (the card's width less the trailing slot, three lines, then clipped; a clipped title
  * reads in full in a tooltip on hover and keyboard focus), a trailing slot that holds the age at rest and the actions on hover and focus
- * (the age gives way to them; the slot is as wide as the age alone at rest, so a resting title wraps at word boundaries, and widens only while the actions show; they sit side by side on a coarse pointer), up to two
+ * (the age gives way to them; the slot is as wide as the age alone at rest, so a resting title wraps at word boundaries (a single word wider than the line still breaks), and widens only while the actions show; they sit side by side on a coarse pointer), up to two
  * meta lines, up to four chips (a `CardChip` with `choices` is a button that opens them in place), a reason line and a verdict. Two tab stops, the link and the menu, and a third with `primary`.
  * `quick` draws labelled rows of icon-only buttons first in the menu (a date row, a priority row); an entry of `menu`
  * may be a submenu of choices, the current one ticked. `moveInMenu="app"` (or `Board`'s) leaves the "Move to <column>"
@@ -459,7 +459,12 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
                 // they paint over the card's link (the slot itself is not).
                 <div
                   data-slot="kanban-trail"
-                  className="grid shrink-0 items-start justify-items-end pointer-coarse:flex pointer-coarse:gap-2"
+                  className={cn(
+                    'grid shrink-0 items-start justify-items-end pointer-coarse:flex pointer-coarse:gap-2',
+                    // With no age the slot is zero-wide at rest, so the row gap is taken back until the actions show.
+                    age === undefined &&
+                      '-ms-2 group-focus-within/kanban:ms-0 group-hover/kanban:ms-0 group-has-[[aria-expanded=true]]/kanban:ms-0 pointer-coarse:ms-0',
+                  )}
                 >
                   {age !== undefined && (
                     <span
