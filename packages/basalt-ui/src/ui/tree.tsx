@@ -1695,6 +1695,7 @@ function TreeHeader<T>({
 }): ReactElement {
   const [filtering, setFiltering] = useState(query !== '')
   const filterBox = useRef<HTMLInputElement | null>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
   // The box takes focus when it opens, once; a ref callback would take it back on every commit.
   useEffect(() => {
     if (filtering) filterBox.current?.focus()
@@ -1721,30 +1722,32 @@ function TreeHeader<T>({
             <path d="M8 1.75v2M8 12.25v2M1.75 8h2M12.25 8h2" />
           </HeaderButton>
         )}
-        <Menu>
-          <MenuTrigger
-            render={
-              <Button
-                size="sm"
-                shape="icon"
-                variant="ghost"
-                aria-label={t('common.sort')}
-                className="size-6 focus-visible:-outline-offset-2 pointer-coarse:mx-0"
-              />
-            }
-          >
-            <svg
-              viewBox="0 0 16 16"
-              className="size-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.5}
-              strokeLinecap="round"
-              aria-hidden="true"
+        <Menu onOpenChange={(open: boolean) => setMenuOpen(open)}>
+          <Tooltip label={t('common.sort')} open={menuOpen ? false : undefined}>
+            <MenuTrigger
+              render={
+                <Button
+                  size="sm"
+                  shape="icon"
+                  variant="ghost"
+                  aria-label={t('common.sort')}
+                  className="size-6 focus-visible:-outline-offset-2 pointer-coarse:mx-0"
+                />
+              }
             >
-              <path d="M2.75 4.25h10.5M4.75 8h6.5M6.75 11.75h2.5" />
-            </svg>
-          </MenuTrigger>
+              <svg
+                viewBox="0 0 16 16"
+                className="size-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M2.75 4.25h10.5M4.75 8h6.5M6.75 11.75h2.5" />
+              </svg>
+            </MenuTrigger>
+          </Tooltip>
           <MenuContent align="end">
             <MenuRadioGroup value={sort} onValueChange={(value: string) => onSort(value)}>
               <MenuRadioItem value="manual">{t('tree.sortManual')}</MenuRadioItem>
@@ -1815,28 +1818,30 @@ function HeaderButton({
   children: ReactNode
 }): ReactElement {
   return (
-    <Button
-      size="sm"
-      shape="icon"
-      variant="ghost"
-      aria-label={label}
-      aria-pressed={pressed}
-      onClick={onClick}
-      className="size-6 focus-visible:-outline-offset-2 pointer-coarse:mx-0"
-    >
-      <svg
-        viewBox="0 0 16 16"
-        className="size-4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
+    <Tooltip label={label}>
+      <Button
+        size="sm"
+        shape="icon"
+        variant="ghost"
+        aria-label={label}
+        aria-pressed={pressed}
+        onClick={onClick}
+        className="size-6 focus-visible:-outline-offset-2 pointer-coarse:mx-0"
       >
-        {children}
-      </svg>
-    </Button>
+        <svg
+          viewBox="0 0 16 16"
+          className="size-4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          {children}
+        </svg>
+      </Button>
+    </Tooltip>
   )
 }
 

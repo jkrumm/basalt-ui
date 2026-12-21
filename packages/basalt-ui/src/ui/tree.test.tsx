@@ -132,6 +132,23 @@ describe('Tree', () => {
     expect(itemOf('README.md').getAttribute('aria-selected')).toBe('true')
   })
 
+  test('each Tree header button shows a tooltip with its name on focus', async () => {
+    render(<Files create />)
+    await press(itemOf('src'), 'ArrowDown')
+    await press(itemOf('README.md'), 'Enter')
+    const buttons = [...document.querySelectorAll<HTMLElement>('[data-tree="header"] button')]
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toHaveLength(6)
+    for (const button of buttons) {
+      const name = button.getAttribute('aria-label') ?? ''
+      await act(async () => button.focus())
+      await waitFor(() =>
+        expect(
+          [...document.querySelectorAll('[role="tooltip"]')].map((t) => t.textContent),
+        ).toEqual([name]),
+      )
+    }
+  })
+
   test('renders the top level as an ARIA tree with levels and set sizes', () => {
     render(<Files />)
     expect(document.querySelector('[role="tree"]')?.getAttribute('aria-label')).toBe('Files')
