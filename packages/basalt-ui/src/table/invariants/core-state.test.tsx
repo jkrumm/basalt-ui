@@ -14,7 +14,7 @@
  * the parts compose, through a small table in this file and the public DOM. When the parts land
  * the flipper there re-points `renderTable` at the real table; the assertions stay.
  */
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -28,7 +28,6 @@ import type { Row } from './harness'
 
 afterEach(cleanup)
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const COLUMNS = new Set(['name', 'amount', 'state'])
 const getRowId = (r: Row): string => r.id
 
@@ -202,7 +201,7 @@ describe('core state invariants', () => {
     }
   })
 
-  test('I18 a pending search keystroke still reaches state on unmount', async () => {
+  test('I18 a pending search keystroke still reaches state on unmount', () => {
     let latest: { q: string } | undefined
     function Box(): ReactNode {
       const draft = useSearchDraft('', (q) => {
@@ -219,7 +218,6 @@ describe('core state invariants', () => {
     const { unmount } = render(<Box />)
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'abc' } })
     unmount()
-    await act(() => sleep(300))
     expect(latest?.q).toBe('abc')
   })
 })

@@ -1,10 +1,12 @@
 /** The card's menu beyond the moves: the quick row, submenus with ticks, moveInMenu and a chip's choices. */
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import type { ReactElement } from 'react'
+import { cardMenuChunk } from '../core/card-menu-chunk'
 import { Board } from './board'
 import type { ColumnRef, KanbanCardProps } from './contract'
 import { KanbanCard, resetKanbanWarnings } from './kanban-card'
+import { settle } from '../../tests/support/settle'
 
 type Col = 'todo' | 'doing'
 const COLUMNS: ColumnRef<Col>[] = [
@@ -34,10 +36,8 @@ const openMenu = async (): Promise<void> => {
 }
 const focused = (): string =>
   document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent ?? ''
-const until = async (done: () => boolean): Promise<void> => {
-  for (let i = 0; i < 50 && !done(); i++) await new Promise((r) => setTimeout(r, 20))
-  expect(done()).toBe(true)
-}
+const until = (done: () => boolean): Promise<void> =>
+  settle({ until: () => expect(done()).toBe(true) })
 const texts = (): string[] =>
   [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
 
@@ -130,7 +130,9 @@ describe('KanbanCard submenus', () => {
     const row = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
       (el) => el.textContent === 'Priority',
     )!
-    row.focus()
+    // the menu takes focus a frame after it mounts; a key sent before that is lost
+    await until(() => document.querySelector('[role="menu"]')!.contains(document.activeElement))
+    act(() => row.focus())
     fireEvent.keyDown(row, { key: 'ArrowRight' })
     await until(() => document.querySelectorAll('[role="menuitemcheckbox"]').length === 2)
     const [high, low] = [...document.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')]
@@ -252,7 +254,11 @@ describe('KanbanCard chip choices', () => {
     expect(chip.getAttribute('aria-haspopup')).toBe('menu')
     // a hover alone opens nothing
     fireEvent.pointerEnter(chip)
-    await new Promise((r) => setTimeout(r, 50))
+    // the hover only preloads the menu chunk; once it is in, a menu would have mounted
+    await act(async () => {
+      await cardMenuChunk.load()
+    })
+    await settle()
     expect(document.querySelector('[role="menu"]')).toBeNull()
     // Enter and Space press a native button, which clicks
     fireEvent.keyDown(chip, { key: 'Enter' })

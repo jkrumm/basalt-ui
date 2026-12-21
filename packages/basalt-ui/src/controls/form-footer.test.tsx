@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import type { FormLike } from '../core/ports'
 import { FormFooter } from './form-footer'
+import { settle } from '../../tests/support/settle'
 
 afterEach(cleanup)
 
@@ -130,8 +131,9 @@ describe('FormFooter', () => {
       </form>,
     )
     fireEvent.click(getByText('Save'))
-    await new Promise((resolve) => setTimeout(resolve, 50))
-    expect(document.activeElement).toBe(getByLabelText('Email'))
+    await settle({
+      until: () => expect(document.activeElement === getByLabelText('Email')).toBe(true),
+    })
   })
 
   test("an invalid control that is not rendered hands focus to its field's visible control", async () => {
@@ -157,9 +159,16 @@ describe('FormFooter', () => {
       return this.hidden ? [] : [{}]
     }
     fireEvent.click(getByText('Save'))
-    await new Promise((resolve) => setTimeout(resolve, 50))
-    proto.getClientRects = original
-    expect(document.activeElement).toBe(getByRole('button', { name: 'Choose a file' }))
+    try {
+      await settle({
+        until: () =>
+          expect(document.activeElement === getByRole('button', { name: 'Choose a file' })).toBe(
+            true,
+          ),
+      })
+    } finally {
+      proto.getClientRects = original
+    }
   })
 
   test('a form-level error shows in the live region', () => {

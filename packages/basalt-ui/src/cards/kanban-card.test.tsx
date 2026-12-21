@@ -1,10 +1,11 @@
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, jest, spyOn, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import type { ColumnRef, KanbanCardProps, Move } from './contract'
 import { cardMenuChunk as menuChunk } from '../core/card-menu-chunk'
 import { KanbanCard, resetKanbanWarnings } from './kanban-card'
+import { settle } from '../../tests/support/settle'
 
 type Col = 'todo' | 'doing' | 'done'
 
@@ -31,10 +32,8 @@ const draw = (props: KanbanCardProps<Col>): ReturnType<typeof render> =>
   render(<KanbanCard {...props} />)
 
 /** Polls a plain boolean: a failing `waitFor` on DOM state stalls under happy-dom. */
-const until = async (done: () => boolean): Promise<void> => {
-  for (let i = 0; i < 50 && !done(); i++) await new Promise((r) => setTimeout(r, 20))
-  expect(done()).toBe(true)
-}
+const until = (done: () => boolean): Promise<void> =>
+  settle({ until: () => expect(done()).toBe(true) })
 
 const open = async (): Promise<string[]> => {
   const trigger = document.querySelector<HTMLButtonElement>('[data-slot="kanban-menu"]')!
@@ -187,15 +186,15 @@ describe('KanbanCard menu', () => {
 })
 
 describe('S6: the menu chunk is lazy', () => {
-  const DELAY_MS = 150
-
-  const delayed = (): void => {
-    menuChunk.load = () =>
-      new Promise((resolveLoad) => setTimeout(() => resolveLoad(realLoad()), DELAY_MS))
+  /** Holds the chunk back until the returned function releases it. */
+  const delayed = (): (() => void) => {
+    const gate = Promise.withResolvers<void>()
+    menuChunk.load = () => gate.promise.then(realLoad)
+    return gate.resolve
   }
 
   test('a pointer open with the chunk late keeps focus on the button, then opens', async () => {
-    delayed()
+    const release = delayed()
     const { container } = draw(movable(1))
     const trigger = container.querySelector<HTMLButtonElement>('[data-slot="kanban-menu"]')!
     trigger.focus()
@@ -205,18 +204,20 @@ describe('S6: the menu chunk is lazy', () => {
     expect(document.activeElement === trigger).toBe(true)
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
     expect(document.querySelector('[role="menu"]')).toBeNull()
+    release()
     await waitFor(() => expect(document.querySelector('[role="menu"]')).not.toBeNull())
     await waitFor(() => expect(document.activeElement?.getAttribute('role')).toBe('menuitem'))
   })
 
   test('an Enter open with the chunk late keeps the keyboard, then arrows and Escape work', async () => {
-    delayed()
+    const release = delayed()
     const { container } = draw(movable(1))
     const trigger = container.querySelector<HTMLButtonElement>('[data-slot="kanban-menu"]')!
     trigger.focus()
     fireEvent.keyDown(trigger, { key: 'Enter' })
     fireEvent.click(trigger) // what the browser does for Enter on a button
     expect(document.activeElement === trigger).toBe(true)
+    release()
     await waitFor(() => expect(document.activeElement?.getAttribute('role')).toBe('menuitem'))
     expect(document.activeElement?.textContent).toBe('Move up')
     fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' })
@@ -445,8 +446,6 @@ describe('KanbanCard done', () => {
 describe('KanbanCard title tooltip', () => {
   const title = 'Support for all kind of export formats in the reporting module'
   const tip = (): Element | null => document.querySelector('[data-slot="tooltip"]')
-  const wait = (ms: number): Promise<void> =>
-    act(() => new Promise<void>((done) => setTimeout(done, ms)))
 
   /** The title as a browser lays it out: `clamped` is a clamp that cuts it. */
   function hoverTitle(clamped: boolean): void {
@@ -466,9 +465,17 @@ describe('KanbanCard title tooltip', () => {
 
   test('a title that fits has no tooltip', async () => {
     draw({ ...movable(0), title })
-    hoverTitle(false)
-    await wait(750)
-    expect(tip()).toBeNull()
+    jest.useFakeTimers()
+    try {
+      hoverTitle(false)
+      // past the tooltip's open delay, on the fake clock
+      act(() => {
+        jest.advanceTimersByTime(750)
+      })
+      expect(tip()).toBeNull()
+    } finally {
+      jest.useRealTimers()
+    }
   })
 
   test('a clipped title reads in full when the keyboard brings focus to the card', async () => {

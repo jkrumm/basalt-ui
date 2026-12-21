@@ -6,6 +6,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { act } from 'react'
 import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
+import { settle } from '../../tests/support/settle'
 import { chartLabels } from './chart-labels'
 import type { ChartLabel, LabelBox } from './chart-labels'
 import { hostObstacles } from './label-obstacles'
@@ -24,7 +25,7 @@ async function mount(node: ReactElement): Promise<void> {
   document.body.append(el)
   root = createRoot(el)
   await act(async () => root?.render(node))
-  await act(async () => new Promise((r) => setTimeout(r, 20)))
+  await settle()
 }
 
 const COLOR = { light: 'var(--basalt-line)', dark: 'var(--basalt-line)' }

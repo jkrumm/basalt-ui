@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { settle } from '../../tests/support/settle'
 import {
   TOKEN_ROLES,
   resolveTokens,
@@ -15,8 +16,6 @@ function reset(): void {
 
 beforeEach(reset)
 afterEach(reset)
-
-const tick = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0))
 
 describe('resolveTokens', () => {
   test('has every role and the five series, all as color strings', () => {
@@ -107,12 +106,12 @@ describe('subscribeResolvedTokens', () => {
       calls += 1
     })
     root().setAttribute('data-accent', 'rose')
-    await tick()
+    await settle()
     expect(calls).toBeGreaterThan(0)
     const seen = calls
     off()
     root().setAttribute('data-accent', 'green')
-    await tick()
+    await settle()
     expect(calls).toBe(seen)
   })
 })

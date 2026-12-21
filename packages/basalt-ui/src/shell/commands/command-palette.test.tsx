@@ -12,7 +12,7 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router'
-import { afterEach, describe, expect, mock, test } from 'bun:test'
+import { afterEach, describe, expect, mock, test, jest } from 'bun:test'
 import { useHotkey } from '@tanstack/react-hotkeys'
 import { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
@@ -526,10 +526,15 @@ describe('sequences', () => {
   test('a sequence waits one second, then starts over', async () => {
     run.mockClear()
     await mountShell({ commands: go() })
-    press('g')
-    await new Promise((resolve) => setTimeout(resolve, 1100))
-    press('n')
-    expect(run).toHaveBeenCalledTimes(0)
+    jest.useFakeTimers({ now: Date.now() })
+    try {
+      press('g')
+      act(() => void jest.advanceTimersByTime(1100))
+      press('n')
+      expect(run).toHaveBeenCalledTimes(0)
+    } finally {
+      jest.useRealTimers()
+    }
   })
 
   test('a bare-key sequence never starts in a text field', async () => {

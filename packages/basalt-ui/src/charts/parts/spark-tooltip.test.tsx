@@ -12,6 +12,21 @@ afterEach(cleanup)
 const tip = (): HTMLElement | null => document.querySelector('[data-slot="spark-tip"]')
 const plot = (): HTMLElement => document.querySelector<HTMLElement>('[data-slot="spark-plot"]')!
 
+/**
+ * Hovers a second, answering sparkline and waits for its tip. Its show delay starts after any the
+ * mark under test could have started, so a tip still missing then is never coming.
+ */
+async function controlTip(): Promise<void> {
+  const { container } = render(<Sparkline points={[5, 7]} sentence="Control" height={40} />)
+  fireEvent.pointerMove(container.querySelector('[data-slot="spark-plot"]')!, {
+    clientX: 0,
+    pointerType: 'mouse',
+  })
+  await screen.findByText('7', { selector: '[data-slot="spark-tip"] *' })
+}
+
+const tips = (): number => document.querySelectorAll('[data-slot="spark-tip"]').length
+
 describe('Sparkline tooltip', () => {
   test('a hover over a bare sparkline names the point over its value, with the unit', async () => {
     const points = [
@@ -54,15 +69,15 @@ describe('Sparkline tooltip', () => {
   test('a touch on a mark that cannot answer shows nothing', async () => {
     render(<Sparkline points={[1, 2, 3]} sentence="S" height={40} />)
     fireEvent.pointerDown(plot(), { clientX: 0, pointerType: 'touch' })
-    await new Promise((done) => setTimeout(done, 220))
-    expect(tip()).toBeNull()
+    await controlTip()
+    expect(tips()).toBe(1)
   })
 
   test('tooltip={false} leaves it out', async () => {
     render(<Sparkline points={[1, 2, 3]} sentence="S" height={40} tooltip={false} />)
     fireEvent.pointerMove(plot(), { clientX: 0, pointerType: 'mouse' })
-    await new Promise((done) => setTimeout(done, 220))
-    expect(tip()).toBeNull()
+    await controlTip()
+    expect(tips()).toBe(1)
   })
 })
 

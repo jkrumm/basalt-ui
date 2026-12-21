@@ -4,7 +4,7 @@
  * per client and per owner. The protocol itself is the contract suite's (`synced.contract.test.ts`).
  */
 import { act, cleanup, render, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test, jest } from 'bun:test'
 import { QueryClientProvider, onlineManager } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
 import { persisted } from '../core/persisted'
@@ -137,6 +137,8 @@ describe('createSyncedState — Query binding', () => {
       api = prefs.useValue()
       return <span>{api.value.theme}</span>
     })
+    // Faked from the edit on, so its 50 ms debounce can be run out.
+    jest.useFakeTimers()
     act(() => api?.set({ theme: 'u1 edit' }))
     owner = 'u2'
     rerender(
@@ -146,7 +148,8 @@ describe('createSyncedState — Query binding', () => {
     )
     const second = mount(client, () => <span>{prefs.useValue().value.theme}</span>)
     expect(second.container.textContent).toBe('u2 theme')
-    await new Promise((r) => setTimeout(r, 100))
+    act(() => void jest.advanceTimersByTime(100))
+    jest.useRealTimers()
     expect(saves).toHaveLength(0)
     expect(container.textContent).toBe('')
   })

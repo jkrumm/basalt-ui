@@ -10,6 +10,7 @@
  */
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
+import { settle } from '../../tests/support/settle'
 import { renderToString } from 'react-dom/server'
 import { CodeBlock } from './code-block'
 import { getHighlight } from './highlighter'
@@ -40,7 +41,7 @@ beforeEach(() => {
 })
 afterEach(async () => {
   // Lets pending dynamic imports and their `.catch` handlers run before asserting "no rejection".
-  await new Promise((resolve) => setTimeout(resolve, 50))
+  await settle()
   events.off('unhandledRejection', onRejection)
   expect(rejections).toEqual([])
 })
@@ -105,14 +106,13 @@ describe('CodeBlock — the copy button', () => {
   })
 
   test('a failing clipboard leaves the block unchanged and does not throw', async () => {
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: { writeText: (): Promise<void> => Promise.reject(new Error('denied')) },
-    })
+    const writeText = mock((): Promise<void> => Promise.reject(new Error('denied')))
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
     const { getByRole } = render(<CodeBlock code="x" />)
     const button = getByRole('button', { name: 'Copy' })
     fireEvent.click(button)
-    await new Promise((resolve) => setTimeout(resolve, 20))
+    await settle({ until: () => expect(writeText).toHaveBeenCalled() })
+    await settle()
     expect(button.hasAttribute('data-copied')).toBe(false)
   })
 
@@ -145,12 +145,14 @@ describe('CodeBlock — the copy button', () => {
   test('shows no confirmation when the plain http copy is refused', async () => {
     secure(false)
     const exec = document.execCommand
-    document.execCommand = (): boolean => false
+    const refuse = mock((): boolean => false)
+    document.execCommand = refuse
     try {
       const { getByRole } = render(<CodeBlock code="x" />)
       const button = getByRole('button', { name: 'Copy' })
       fireEvent.click(button)
-      await new Promise((resolve) => setTimeout(resolve, 20))
+      await settle({ until: () => expect(refuse).toHaveBeenCalled() })
+      await settle()
       expect(button.hasAttribute('data-copied')).toBe(false)
     } finally {
       document.execCommand = exec
@@ -183,7 +185,7 @@ describe('CodeBlock — shiki', () => {
     'language %s (not in the curated map) renders the source in a plain pre and code',
     async (lang) => {
       const { container } = render(<CodeBlock lang={lang} code="let answer = 42" />)
-      await new Promise((resolve) => setTimeout(resolve, 30))
+      await settle()
       expect(container.querySelector('pre')?.textContent).toContain('let answer = 42')
       expect(container.querySelector('[style*="--shiki-"]')).toBeNull()
     },

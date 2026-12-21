@@ -16,6 +16,7 @@ import { bindInvalidation } from './bind-invalidation'
 import { connectionStoreOf } from './connection'
 import type { Affects } from './bind-invalidation'
 import { liveQuery } from './live-query'
+import { settle } from '../../../tests/support/settle'
 
 // ---- the console policy, as its adopter would write `map` --------------------------------------
 
@@ -129,10 +130,6 @@ function fakeScheduler() {
     now = target
   }
   return { scheduler, advance, pending: () => timers.size }
-}
-
-const settle = async () => {
-  for (let i = 0; i < 4; i++) await new Promise<void>((r) => setImmediate(r))
 }
 
 async function world(

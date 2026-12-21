@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { settle } from '../../tests/support/settle'
 import {
   APPEARANCE_KEY,
   appearanceSnapshot,
@@ -113,15 +114,14 @@ describe('reading', () => {
     const off = subscribeAppearance(() => {
       calls += 1
     })
-    const tick = () => new Promise((resolve) => setTimeout(resolve, 0))
     root().setAttribute('data-unrelated', '1')
-    await tick()
+    await settle()
     expect(calls).toBe(0)
     setAppearance({ density: 'normal' })
-    await tick()
+    await settle()
     expect(calls).toBe(1)
     setScheme('light')
-    await tick()
+    await settle()
     off()
     root().removeAttribute('data-unrelated')
     expect(calls).toBe(2)

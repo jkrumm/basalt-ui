@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { speakTooltip, tooltipSentence } from './tooltip-said'
+import { settle } from '../../../tests/support/settle'
 
 const readout = (name: string | null, text = ''): HTMLElement => {
   const el = document.createElement('div')
@@ -9,8 +10,6 @@ const readout = (name: string | null, text = ''): HTMLElement => {
   el.textContent = text
   return el
 }
-
-const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0))
 
 describe('tooltipSentence', () => {
   test('title, label and value are apart; an empty label or value leaves no stray colon', () => {
@@ -36,13 +35,11 @@ describe('speakTooltip', () => {
     // Painted later, as the engine's delayed first paint does.
     const tip = readout('Dec 15\nRounds: 537')
     container.append(tip)
-    await settle()
-    expect(region?.textContent).toBe('Dec 15, Rounds: 537')
+    await settle({ until: () => expect(region?.textContent).toBe('Dec 15, Rounds: 537') })
     expect(tip.hasAttribute('aria-live')).toBe(false)
 
     tip.setAttribute('hidden', '')
-    await settle()
-    expect(region?.textContent).toBe('')
+    await settle({ until: () => expect(region?.textContent).toBe('') })
 
     tip.removeAttribute('hidden')
     tip.setAttribute('role', 'dialog')

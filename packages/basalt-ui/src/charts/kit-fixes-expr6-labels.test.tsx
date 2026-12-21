@@ -5,6 +5,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
+import { settle } from '../../tests/support/settle'
 import { chartLabels } from './chart-labels'
 import { hostObstacles } from './label-obstacles'
 import { CartesianChart } from './parts/cartesian'
@@ -108,7 +109,7 @@ describe('the drawn rule is an obstacle to place', () => {
         />,
       ),
     )
-    await act(async () => new Promise((r) => setTimeout(r, 20)))
+    await settle({ until: () => expect(seen.length).toBeGreaterThan(0) })
     const last = seen.at(-1)
     if (last === undefined) throw new Error('the builder never ran')
     const y = last.plot.y(50)

@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { useChartFocus } from '../focus'
 import { Waffle, wafflePaints } from './waffle'
 import type { WaffleProps } from './waffle'
+import { settle } from '../../../tests/support/settle'
 
 type Part = { key: string; label: string; n: number }
 const DATA: readonly Part[] = [
@@ -27,8 +28,6 @@ afterEach(() => {
   root = undefined
   document.body.innerHTML = ''
 })
-
-const settle = () => act(async () => new Promise((r) => setTimeout(r, 30)))
 
 async function mount(node: ReactElement): Promise<HTMLElement> {
   const el = document.createElement('div')

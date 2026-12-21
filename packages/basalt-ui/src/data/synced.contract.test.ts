@@ -7,6 +7,7 @@
  * server answers `{}`. A third, versioned transport carries the 409 rebase.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
+import { frame } from '../../tests/support/settle'
 import type { StorageLike } from '../core/ports'
 import { KEEPALIVE_MAX_BYTES, SETTLE_MS, createSyncedSession } from './synced-runtime'
 import type { SyncedDefinition, SyncedSession, SyncedTransport } from './synced-runtime'
@@ -14,7 +15,7 @@ import type { SyncedDefinition, SyncedSession, SyncedTransport } from './synced-
 // ---- virtual scheduler ----------------------------------------------------------------------
 
 const drain = async (): Promise<void> => {
-  for (let i = 0; i < 5; i += 1) await new Promise((r) => setTimeout(r, 0))
+  for (let i = 0; i < 5; i += 1) await frame()
 }
 
 function virtualClock() {
@@ -228,7 +229,7 @@ function sharedStorage() {
         data.set(key, value)
         // Like the `storage` event: other tabs only, never the writer, delivered as a task.
         for (const other of tabs) {
-          if (other !== me) setTimeout(() => other.subs.forEach((cb) => cb(key)), 0)
+          if (other !== me) setImmediate(() => other.subs.forEach((cb) => cb(key)))
         }
       },
       removeItem: (key) => void data.delete(key),

@@ -6,6 +6,7 @@
  */
 import { cleanup, render } from '@testing-library/react'
 import { afterAll, afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
+import { settle } from '../../tests/support/settle'
 import { createPeleLoader } from './pele-peer'
 import type { PeleModule } from './pele-peer'
 
@@ -44,7 +45,7 @@ describe('MermaidDiagram — peer missing', () => {
       freshSpecifier('./mermaid', 'mermaid-no-pele')
     )) as typeof import('./mermaid')
     const { container } = render(<MermaidDiagram code={'graph TD\n  A --> B'} />)
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    await settle()
     expect(container.querySelector('[data-slot="mermaid"]')).toBeNull()
     expect(container.querySelector('pre')?.textContent).toContain('graph TD')
   })

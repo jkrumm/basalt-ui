@@ -2,11 +2,17 @@
  * P6 (live-realtime 4.4): a refetch with equal data keeps row identity, so memoised unchanged rows
  * do not re-render. Per-response stamps are stripped by `select`; structural sharing does the rest.
  */
-import { QueryClientProvider, useQuery } from '@tanstack/react-query'
+import {
+  QueryClientProvider,
+  useQuery,
+  defaultScheduler,
+  notifyManager,
+} from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
 import { act, cleanup, render } from '@testing-library/react'
 import { memo } from 'react'
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test, beforeAll, afterAll } from 'bun:test'
+import { settle } from '../../../tests/support/settle'
 import { createQueryClient } from '../query-client'
 import { liveQuery } from './live-query'
 
@@ -47,11 +53,13 @@ function List() {
   )
 }
 
-/** Query batches its notifications on a timer: refetch, then let the batch land inside `act`. */
-const tick = () => act(async () => void (await new Promise((r) => setTimeout(r, 0))))
+// Query batches its notifications on a timer; on a microtask the batch lands inside the next `act`.
+beforeAll(() => notifyManager.setScheduler(queueMicrotask))
+afterAll(() => notifyManager.setScheduler(defaultScheduler))
+
 const refetch = async () => {
   await act(async () => void (await client.refetchQueries({ queryKey: ['rows'] })))
-  await tick()
+  await settle()
 }
 
 describe('live list row identity (P6)', () => {
@@ -65,7 +73,7 @@ describe('live list row identity (P6)', () => {
         <List />
       </QueryClientProvider>,
     )
-    await tick()
+    await settle()
     expect([...renders.values()]).toEqual([1, 1, 1])
     stamp = 2
     await refetch()
@@ -80,7 +88,7 @@ describe('live list row identity (P6)', () => {
         <List />
       </QueryClientProvider>,
     )
-    await tick()
+    await settle()
     name = 'row 2 edited'
     await refetch()
     expect(renders.get(1)).toBe(1)

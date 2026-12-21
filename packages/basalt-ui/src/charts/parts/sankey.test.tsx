@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { useChartFocus } from '../focus'
 import { Sankey, sankeyModel, sankeyPaths, sankeyStep, wrapLabel } from './sankey'
 import type { SankeyProps } from './sankey'
+import { settle } from '../../../tests/support/settle'
 
 type Stage = { id: string; name: string; tone?: 'good' | 'bad' }
 type Flow = { from: string; to: string; n: number }
@@ -37,8 +38,6 @@ afterEach(() => {
   root = undefined
   document.body.innerHTML = ''
 })
-
-const settle = () => act(async () => new Promise((r) => setTimeout(r, 30)))
 
 async function mount(node: ReactElement): Promise<HTMLElement> {
   const el = document.createElement('div')

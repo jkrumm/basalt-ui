@@ -6,8 +6,10 @@
  */
 import { cleanup, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { settle } from '../../tests/support/settle'
 import { Markdown } from './markdown'
 import { MermaidDiagram } from './mermaid'
+import { loadPele } from './pele-peer'
 
 afterEach(cleanup)
 
@@ -15,6 +17,13 @@ const svgOf = (container: HTMLElement): string =>
   container.querySelector('[data-slot="mermaid"] svg')?.outerHTML ?? ''
 const drawn = (container: HTMLElement) =>
   waitFor(() => expect(container.querySelector('[data-slot="mermaid"] svg')).not.toBeNull())
+
+/** Waits out the engine's own refusal of `code`, which lands after the component's earlier ask. */
+async function refused(code: string): Promise<void> {
+  const pele = await loadPele()
+  await expect(pele!.renderAsync(code)).rejects.toThrow()
+  await settle()
+}
 
 /** Anything that could make the browser fetch: a url() or @import, an href/src, an <image>, a link. */
 function remoteReferences(svg: string): string[] {
@@ -123,7 +132,7 @@ describe('MermaidDiagram', () => {
 
   test('a source that does not render stays a code block with the text', async () => {
     const { container } = render(<MermaidDiagram code="this is {{ not a diagram" />)
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    await refused('this is {{ not a diagram')
     expect(container.querySelector('[data-slot="mermaid"]')).toBeNull()
     expect(container.querySelector('pre')?.textContent).toContain('this is {{ not a diagram')
   })
@@ -141,7 +150,7 @@ describe('MermaidDiagram', () => {
     const first = svgOf(container)
     rerender(<MermaidDiagram code={'graph TD\n  A -->'} />)
     rerender(<MermaidDiagram code="not {{ valid" />)
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    await refused('not {{ valid')
     expect(svgOf(container)).toBe(first)
     expect(container.querySelector('pre')).toBeNull()
   })

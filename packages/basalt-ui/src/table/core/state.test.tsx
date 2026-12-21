@@ -3,7 +3,7 @@
  * out of range corrects only once the count is known (I1), the search draft flushes on unmount (I18).
  */
 import { act, cleanup, renderHook } from '@testing-library/react'
-import { afterEach, describe, expect, mock, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, jest, mock, test } from 'bun:test'
 import { useState } from 'react'
 import type { StateHandle, TableState } from '../contract'
 import {
@@ -13,6 +13,7 @@ import {
   describeRange,
   pageCount,
   requestKey,
+  SEARCH_DEBOUNCE_MS,
   useSearchDraft,
   useTableState,
   writeRequest,
@@ -20,8 +21,6 @@ import {
 import type { TableStateOptions } from './state'
 
 afterEach(cleanup)
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** A handle over `useState` that records every write, the way a URL field would navigate. */
 function recordingHandle(initial: TableState) {
@@ -225,28 +224,41 @@ describe('useTableState', () => {
 })
 
 describe('useSearchDraft', () => {
-  test('a keystroke shows at once and reaches q after 250 ms', async () => {
+  beforeEach(() => {
+    jest.useFakeTimers()
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+  const elapse = (ms: number): void => {
+    act(() => {
+      jest.advanceTimersByTime(ms)
+    })
+  }
+
+  test('a keystroke shows at once and reaches q after 250 ms', () => {
     const setQ = mock((_q: string) => undefined)
     const { result } = renderHook(() => useSearchDraft('', setQ))
     act(() => result.current.change('abc'))
     expect(result.current.draft).toBe('abc')
+    elapse(SEARCH_DEBOUNCE_MS - 1)
     expect(setQ).not.toHaveBeenCalled()
-    await act(() => sleep(300))
+    elapse(1)
     expect(setQ).toHaveBeenCalledTimes(1)
     expect(setQ).toHaveBeenCalledWith('abc')
   })
 
-  test('a pending keystroke is flushed on unmount (I18)', async () => {
+  test('a pending keystroke is flushed on unmount (I18)', () => {
     const setQ = mock((_q: string) => undefined)
     const { result, unmount } = renderHook(() => useSearchDraft('', setQ))
     act(() => result.current.change('abc'))
     unmount()
     expect(setQ).toHaveBeenCalledWith('abc')
-    await act(() => sleep(300))
+    elapse(SEARCH_DEBOUNCE_MS)
     expect(setQ).toHaveBeenCalledTimes(1)
   })
 
-  test('commit writes now, clear empties q and drops the pending phrase', async () => {
+  test('commit writes now, clear empties q and drops the pending phrase', () => {
     const setQ = mock((_q: string) => undefined)
     const { result } = renderHook(() => useSearchDraft('', setQ))
     act(() => result.current.change('ab'))
@@ -256,12 +268,12 @@ describe('useSearchDraft', () => {
     act(() => result.current.clear())
     expect(result.current.draft).toBe('')
     expect(setQ).toHaveBeenLastCalledWith('')
-    await act(() => sleep(300))
+    elapse(SEARCH_DEBOUNCE_MS)
     expect(setQ).toHaveBeenLastCalledWith('')
     expect(setQ).toHaveBeenCalledTimes(2)
   })
 
-  test('a q that changes under the box replaces the draft and cancels the pending phrase', async () => {
+  test('a q that changes under the box replaces the draft and cancels the pending phrase', () => {
     const setQ = mock((_q: string) => undefined)
     const { result, rerender } = renderHook(({ q }) => useSearchDraft(q, setQ), {
       initialProps: { q: 'old' },
@@ -269,17 +281,17 @@ describe('useSearchDraft', () => {
     act(() => result.current.change('typed'))
     rerender({ q: 'from-view' })
     expect(result.current.draft).toBe('from-view')
-    await act(() => sleep(300))
+    elapse(SEARCH_DEBOUNCE_MS)
     expect(setQ).not.toHaveBeenCalled()
   })
 
-  test('its own echo does not reset the draft typed since', async () => {
+  test('its own echo does not reset the draft typed since', () => {
     const setQ = mock((_q: string) => undefined)
     const { result, rerender } = renderHook(({ q }) => useSearchDraft(q, setQ), {
       initialProps: { q: '' },
     })
     act(() => result.current.change('a'))
-    await act(() => sleep(300))
+    elapse(SEARCH_DEBOUNCE_MS)
     act(() => result.current.change('ab'))
     rerender({ q: 'a' })
     expect(result.current.draft).toBe('ab')

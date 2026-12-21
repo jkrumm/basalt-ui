@@ -16,6 +16,7 @@ import { useChartFocus } from '../focus'
 import { Heatmap } from './heatmap'
 import { stateInk } from './heatmap-ink'
 import { hexToOklab } from '../../tokens/oklab'
+import { settle } from '../../../tests/support/settle'
 
 let root: ReturnType<typeof createRoot> | undefined
 afterEach(() => {
@@ -29,7 +30,7 @@ async function mount(node: ReactElement): Promise<HTMLElement> {
   document.body.append(el)
   root = createRoot(el)
   await act(async () => root?.render(node))
-  await act(async () => new Promise((r) => setTimeout(r, 20)))
+  await settle()
   return el
 }
 

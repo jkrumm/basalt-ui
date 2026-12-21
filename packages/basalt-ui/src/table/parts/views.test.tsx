@@ -6,7 +6,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
-import { afterEach, beforeAll, beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeAll, beforeEach, describe, expect, jest, test } from 'bun:test'
 import { useEffect } from 'react'
 import type { ReactElement } from 'react'
 import { persisted } from '../../core/persisted'
@@ -14,7 +14,7 @@ import { settled } from '../../testing/settled'
 import type { ColumnKeys, TableState, View, ViewStore } from '../contract'
 import { tableCodec } from '../core/codec'
 import { col } from '../core/kinds'
-import { createState } from '../core/state'
+import { createState, SEARCH_DEBOUNCE_MS } from '../core/state'
 import { useDataTable, modelOf } from '../use-data-table'
 import type { TableModel } from '../use-data-table'
 import { sheetContentVariants } from '../../ui/sheet'
@@ -37,6 +37,13 @@ import {
   viewsKey,
   viewsStore,
 } from './views-model'
+
+/** Runs the search debounce on the fake clock a test installed. */
+const elapse = (ms: number): void => {
+  act(() => {
+    jest.advanceTimersByTime(ms)
+  })
+}
 
 afterEach(() => {
   cleanup()
@@ -725,12 +732,12 @@ describe('the PageBar view row', () => {
     render(<BarSubject />)
     await settled()
     const [box] = screen.getAllByRole('searchbox', { name: 'Search rows' }) as HTMLInputElement[]
+    jest.useFakeTimers()
     fireEvent.change(box!, { target: { value: 'acme' } })
     expect(model().state.request.q).toBe('')
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 400))
-    })
+    elapse(SEARCH_DEBOUNCE_MS)
     expect(model().state.request.q).toBe('acme')
+    jest.useRealTimers()
     fireEvent.change(box!, { target: { value: '' } })
     await settled()
     expect(model().state.request.q).toBe('')
@@ -740,13 +747,13 @@ describe('the PageBar view row', () => {
     render(<BarSubject />)
     await settled()
     const [box] = screen.getAllByRole('searchbox', { name: 'Search rows' }) as HTMLInputElement[]
+    jest.useFakeTimers()
     fireEvent.change(box!, { target: { value: 'ac' } })
     act(() => model().state.setRequest({ q: 'view' }))
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 400))
-    })
+    elapse(SEARCH_DEBOUNCE_MS)
     expect(model().state.request.q).toBe('view')
     expect(box!.value).toBe('view')
+    jest.useRealTimers()
   })
 
   test('an active filter draws its chip under the bar', async () => {

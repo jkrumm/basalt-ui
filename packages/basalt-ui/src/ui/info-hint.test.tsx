@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'bun:test'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, test, jest } from 'bun:test'
 import { renderToString } from 'react-dom/server'
 import { defineGlossary, InfoHint, infoHintParts } from './info-hint'
 
@@ -83,12 +83,14 @@ describe('defineGlossary', () => {
     )
   })
 
-  test('a hover that outlasts the 150 ms timer does not throw', async () => {
+  test('a hover that outlasts the 150 ms timer does not throw', () => {
+    jest.useFakeTimers()
     const { container } = render(<Hint term="errand" />)
     const button = container.querySelector('button')
     expect(button).not.toBeNull()
     fireEvent.pointerEnter(button as HTMLElement, { pointerType: 'mouse' })
-    await new Promise((done) => setTimeout(done, 300))
+    act(() => void jest.advanceTimersByTime(300))
+    jest.useRealTimers()
   })
 
   test('a term the glossary does not define is a type error', () => {

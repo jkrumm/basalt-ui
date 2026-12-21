@@ -15,6 +15,7 @@ import { useMemoryHandle } from './core/state'
 import { DataTable } from './parts/data-table'
 import { modelOf, useDataTable } from './use-data-table'
 import type { UseDataTable } from './contract'
+import { settle } from '../../tests/support/settle'
 
 beforeEach(installLayoutDoubles)
 afterEach(() => {
@@ -728,11 +729,13 @@ describe('detail bound to a field', () => {
         setWidth(1440)
         const field = urlField('b')
         render(<DeepLinked field={field} />)
-        await act(async () => new Promise((r) => setTimeout(r, 50)))
+        await settle({
+          until: () =>
+            expect(screen.getByRole('complementary', { name: /./ }).textContent).toContain(
+              'Project 2 body',
+            ),
+        })
         expect(field.value()).toBe('b')
-        expect(screen.getByRole('complementary', { name: /./ }).textContent).toContain(
-          'Project 2 body',
-        )
         expect(document.querySelectorAll('tbody tr[aria-current="true"]')).toHaveLength(1)
         fireEvent.click(screen.getByRole('button', { name: 'Close panel' }))
         expect(field.value()).toBe('')
@@ -742,8 +745,14 @@ describe('detail bound to a field', () => {
       test('leaves no sheet of the table in the document once the aside took it over', async () => {
         setWidth(1440)
         render(<DeepLinked field={urlField('b')} />)
-        await act(async () => new Promise((r) => setTimeout(r, 50)))
-        expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull()
+        await settle({
+          until: () => {
+            expect(screen.getByRole('complementary', { name: /./ }).textContent).toContain(
+              'Project 2 body',
+            )
+            expect(document.querySelector('[data-slot="sheet-content"]') === null).toBe(true)
+          },
+        })
       })
     },
   )
@@ -765,10 +774,12 @@ describe('detail bound to a field', () => {
       return <DataTable table={t} />
     }
     render(<Bare />)
-    await act(async () => new Promise((r) => setTimeout(r, 50)))
-    expect(document.querySelector('[data-slot="sheet-content"]')?.textContent).toContain(
-      'Project 2 body',
-    )
+    await settle({
+      until: () =>
+        expect(document.querySelector('[data-slot="sheet-content"]')?.textContent).toContain(
+          'Project 2 body',
+        ),
+    })
   })
 
   describe('the Page aside follows the table', () => {

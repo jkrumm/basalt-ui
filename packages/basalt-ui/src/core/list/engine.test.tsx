@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
+import { settle } from '../../../tests/support/settle'
 import { Combobox } from '../../ui/combobox'
 import { VirtualList } from '../../ui/virtual-list'
 import type { ListItems } from './options'
@@ -211,10 +212,7 @@ describe('Combobox options form', () => {
     expect(input().getAttribute('aria-activedescendant')).toBe(active?.id ?? '')
     expect(rows()).toBeLessThan(60)
     // The active row is scrolled into view: the window has moved off the top.
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50))
-    })
     const scroller = document.querySelector('[data-slot="virtual-list"]') as HTMLElement
-    expect(scroller.scrollTop).toBeGreaterThan(0)
+    await settle({ until: () => expect(scroller.scrollTop).toBeGreaterThan(0) })
   })
 })

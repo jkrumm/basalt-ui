@@ -7,6 +7,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { TOOLTIP_READOUT } from '../core/cursor'
 import { Heatmap } from './heatmap'
+import { settle } from '../../../tests/support/settle'
 
 let root: ReturnType<typeof createRoot> | undefined
 afterEach(() => {
@@ -33,8 +34,8 @@ async function hover(el: HTMLElement, x: number, y: number): Promise<string> {
   if (!svg) throw new Error('chart did not mount')
   await act(async () => {
     svg.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, bubbles: true }))
-    await new Promise((r) => setTimeout(r, 30))
   })
+  await settle()
   return document.querySelector(TOOLTIP_READOUT)?.textContent ?? ''
 }
 

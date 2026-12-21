@@ -6,7 +6,7 @@
  */
 import { act, cleanup, render } from '@testing-library/react'
 import { useEffect } from 'react'
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, jest, test } from 'bun:test'
 import type { FormLike } from '../core/ports'
 import { isPristine } from '../core/form-dirty'
 import { persisted } from '../core/persisted'
@@ -108,8 +108,11 @@ const draftOf = (k = draftKey): unknown => {
   const raw = localStorage.getItem(k)
   return raw === null ? null : JSON.parse(raw)
 }
-const tick = async (ms = 560): Promise<void> => {
-  await act(() => new Promise<void>((r) => setTimeout(r, ms)))
+/** Runs the trailing autosave on the fake clock (the hook debounces 500 ms). */
+const autosave = (): void => {
+  act(() => {
+    jest.advanceTimersByTime(500)
+  })
 }
 const changed: Values = {
   title: 'draft',
@@ -118,6 +121,7 @@ const changed: Values = {
 }
 
 beforeEach(() => {
+  jest.useFakeTimers()
   persisted.setStorage({
     getItem: (k) => window.localStorage.getItem(k),
     setItem: (k, v) => window.localStorage.setItem(k, v),
@@ -130,15 +134,18 @@ beforeEach(() => {
   })
   localStorage.clear()
 })
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  jest.useRealTimers()
+})
 
 describe('useFormDraft', () => {
-  test('autosaves on the trailing tick; a reload restores it and defaults stay the server value', async () => {
+  test('autosaves on the trailing tick; a reload restores it and defaults stay the server value', () => {
     const first = fakeForm()
     render(<Host form={first} o={opts()} />)
     act(() => first.edit(changed))
     expect(draftOf()).toBeNull()
-    await tick()
+    autosave()
     expect(draftOf()).toEqual({ v: 1, value: changed })
     cleanup()
 
@@ -151,31 +158,31 @@ describe('useFormDraft', () => {
     expect(last.status).toBe('restored')
   })
 
-  test("the restore's own notification is no edit, and a submit-state change is no edit", async () => {
+  test("the restore's own notification is no edit, and a submit-state change is no edit", () => {
     localStorage.setItem(draftKey, JSON.stringify({ v: 1, value: changed }))
     const form = fakeForm()
     render(<Host form={form} o={opts()} />)
     localStorage.removeItem(draftKey)
     act(() => form.submitState(true))
-    await tick()
+    autosave()
     expect(draftOf()).toBeNull()
   })
 
-  test('clear() after a submit deletes the key and the unmount flush stays dead', async () => {
+  test('clear() after a submit deletes the key and the unmount flush stays dead', () => {
     const form = fakeForm()
     const { unmount } = render(<Host form={form} o={opts()} />)
     act(() => form.edit(changed))
     act(() => last.clear())
     unmount()
-    await tick()
+    autosave()
     expect(draftOf()).toBeNull()
   })
 
-  test('a successful submit deletes the key and re-bases the form with no app code', async () => {
+  test('a successful submit deletes the key and re-bases the form with no app code', () => {
     const form = fakeForm()
     render(<Host form={form} o={opts()} />)
     act(() => form.edit(changed))
-    await tick()
+    autosave()
     expect(draftOf()).not.toBeNull()
     act(() => form.edit({ ...changed, title: 'saved' }))
     act(() => form.submitState(true))
@@ -184,22 +191,22 @@ describe('useFormDraft', () => {
     expect(isPristine(form)).toBe(true)
     expect(form.options.defaultValues?.title).toBe('saved')
     // The pending autosave was cancelled: nothing is written back after the debounce.
-    await tick()
+    autosave()
     expect(draftOf()).toBeNull()
   })
 
-  test('a failed submit keeps the draft and the form dirty', async () => {
+  test('a failed submit keeps the draft and the form dirty', () => {
     const form = fakeForm()
     render(<Host form={form} o={opts()} />)
     act(() => form.edit(changed))
     act(() => form.submitState(true))
     act(() => form.endSubmit(false))
-    await tick()
+    autosave()
     expect(draftOf()).toEqual({ v: 1, value: changed })
     expect(isPristine(form)).toBe(false)
   })
 
-  test("a form the save's own onSuccess unmounts mid-submit still clears the key", async () => {
+  test("a form the save's own onSuccess unmounts mid-submit still clears the key", () => {
     const form = fakeForm()
     const { unmount } = render(<Host form={form} o={opts()} />)
     act(() => form.edit(changed))
@@ -209,7 +216,7 @@ describe('useFormDraft', () => {
     expect(draftOf()).toEqual({ v: 1, value: changed })
     act(() => form.endSubmit(true))
     expect(draftOf()).toBeNull()
-    await tick()
+    autosave()
     expect(draftOf()).toBeNull()
 
     const next = fakeForm()
@@ -218,14 +225,14 @@ describe('useFormDraft', () => {
     expect(last.status).toBe('none')
   })
 
-  test('a failed submit that unmounts, and a cancel with no submit, keep the draft', async () => {
+  test('a failed submit that unmounts, and a cancel with no submit, keep the draft', () => {
     const failed = fakeForm()
     const { unmount } = render(<Host form={failed} o={opts()} />)
     act(() => failed.edit(changed))
     act(() => failed.submitState(true))
     unmount()
     act(() => failed.endSubmit(false))
-    await tick()
+    autosave()
     expect(draftOf()).toEqual({ v: 1, value: changed })
     localStorage.clear()
 
@@ -245,14 +252,14 @@ describe('useFormDraft', () => {
     expect(form.state.values).toEqual(defaults)
   })
 
-  test('reverting to the server values deletes the key', async () => {
+  test('reverting to the server values deletes the key', () => {
     const form = fakeForm()
     render(<Host form={form} o={opts()} />)
     act(() => form.edit(changed))
-    await tick()
+    autosave()
     expect(draftOf()).not.toBeNull()
     act(() => form.edit({ ...defaults, lines: [{ qty: 1 }] }))
-    await tick()
+    autosave()
     expect(draftOf()).toBeNull()
   })
 
@@ -328,21 +335,21 @@ describe('useFormDraft', () => {
     }
   })
 
-  test('a never-mounted field survives the autosave tick', async () => {
+  test('a never-mounted field survives the autosave tick', () => {
     localStorage.setItem(draftKey, JSON.stringify({ v: 1, value: changed }))
     const form = fakeForm()
     render(<Host form={form} o={opts()} />)
     // Only `title` is edited after the restore; `other` is never touched.
     act(() => form.edit({ ...form.state.values, title: 'again' }))
-    await tick()
+    autosave()
     expect(draftOf()).toEqual({ v: 1, value: { ...changed, title: 'again' } })
   })
 
-  test('S2: a form whose only difference is a never-mounted field is not pristine', async () => {
+  test('S2: a form whose only difference is a never-mounted field is not pristine', () => {
     const form = fakeForm({ ...defaults, other: 'CHANGED' })
     render(<Host form={form} o={opts()} />)
     act(() => form.edit({ ...form.state.values }))
-    await tick()
+    autosave()
     expect(draftOf()).toEqual({ v: 1, value: { ...defaults, other: 'CHANGED' } })
   })
 })

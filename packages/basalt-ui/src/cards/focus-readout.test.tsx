@@ -2,9 +2,9 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import type { ReactElement } from 'react'
 import { useChartFocus } from '../charts/focus'
-import { RELEASE_MS } from '../core/focus-release'
 import { FocusReadout } from './focus-readout'
 import type { FocusReading } from './index'
+import { settle } from '../../tests/support/settle'
 
 afterEach(cleanup)
 
@@ -93,11 +93,8 @@ describe('FocusReadout', () => {
     expect(text).toContain('Do: Raise the pool')
     expect(text).not.toContain('Nothing focused.')
 
-    await act(async () => {
-      fireEvent.pointerLeave(view.getByTestId('root'), { pointerType: 'mouse' })
-      await new Promise((done) => setTimeout(done, RELEASE_MS + 40))
-    })
-    expect(region(view).textContent).toContain('Nothing focused.')
+    fireEvent.pointerLeave(view.getByTestId('root'), { pointerType: 'mouse' })
+    await settle({ until: () => expect(region(view).textContent).toContain('Nothing focused.') })
   })
 
   test('tall is 256 px, 224 px inside the default card edge, and its rest is muted', () => {

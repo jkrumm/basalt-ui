@@ -6,6 +6,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
+import { settle } from '../../tests/support/settle'
 import { chartLabels } from './chart-labels'
 import type { LabelBox } from './chart-labels'
 import type { CartesianChartProps, ChartPlot, CustomMarks, Series } from './contract'
@@ -252,7 +253,7 @@ async function obstaclesOf(
       />,
     ),
   )
-  await act(async () => new Promise((r) => setTimeout(r, 20)))
+  await settle({ until: () => expect(seen).toBeDefined() })
   if (seen === undefined) throw new Error('the builder never ran')
   return seen
 }

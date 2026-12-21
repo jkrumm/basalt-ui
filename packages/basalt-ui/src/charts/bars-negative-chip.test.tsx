@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { act } from 'react'
 import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
+import { settle } from '../../tests/support/settle'
 import { useChartFocus } from './focus'
 import { Bars } from './parts/bars'
 
@@ -17,7 +18,7 @@ async function mount(node: ReactElement): Promise<HTMLElement> {
   document.body.append(el)
   root = createRoot(el)
   await act(async () => root?.render(node))
-  await act(async () => new Promise((r) => setTimeout(r, 20)))
+  await settle()
   return el
 }
 

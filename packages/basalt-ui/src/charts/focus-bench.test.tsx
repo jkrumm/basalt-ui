@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { Profiler } from 'react'
 import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
+import { settle } from '../../tests/support/settle'
 import { installLayoutDoubles, restoreLayoutDoubles } from '../page/page.test-support'
 import { col } from '../table/core/kinds'
 import { useMemoryHandle } from '../table/core/state'
@@ -159,7 +160,10 @@ describe('focus benchmark: 2,000 rows linked to a chart', () => {
     root = createRoot(el)
     const t0 = performance.now()
     await act(async () => root?.render(PAGE_WIRING ? <HandlePage /> : <ScopedPage />))
-    await act(async () => new Promise((r) => setTimeout(r, 20)))
+    await settle({
+      until: () =>
+        expect(el.querySelectorAll('[data-slot="table-body"] [role="row"]').length).toBe(ROWS_N),
+    })
     const mountMs = performance.now() - t0
     const rows = [...el.querySelectorAll('[data-slot="table-body"] [role="row"]')]
     expect(rows.length).toBe(ROWS_N)

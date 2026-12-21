@@ -13,6 +13,7 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { settle } from '../../../../tests/support/settle'
 import type { ReactElement } from 'react'
 import { createNavRuntimeDouble } from '../../core/nav-runtime'
 import type { FavoritesApi } from '../../../page/favorites'
@@ -473,7 +474,7 @@ describe('the section bar', () => {
     popup.append(field)
     document.body.append(popup)
     act(() => field.focus())
-    await new Promise((resolve) => setTimeout(resolve, 5))
+    await settle()
     expect(host.hasAttribute('data-hidden')).toBe(false)
     popup.remove()
   })
