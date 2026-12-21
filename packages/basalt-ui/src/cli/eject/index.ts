@@ -35,6 +35,7 @@ import {
   basePath,
   ceilingOf,
   countRows,
+  lowerBudget,
   raiseBudget,
   readBudget,
   rowKey,
@@ -54,6 +55,7 @@ const OPTIONS = {
   all: { type: 'boolean' },
   adopt: { type: 'string' },
   undo: { type: 'boolean' },
+  lower: { type: 'boolean' },
   raise: { type: 'string' },
   app: { type: 'string' },
   help: { type: 'boolean', short: 'h' },
@@ -65,6 +67,7 @@ type Args = {
   all: boolean
   adopt: string | undefined
   undo: boolean
+  lower: boolean
   raise: string | undefined
   app: string | undefined
 }
@@ -98,12 +101,30 @@ function parse(flags: readonly string[]): Args | 'help' {
     all: values.all === true,
     adopt: values.adopt,
     undo: values.undo === true,
+    lower: values.lower === true,
     raise: oneLine('raise', values.raise),
     app: values.app,
   }
-  const modes = [args.names.length > 0, args.all, args.adopt !== undefined].filter(Boolean).length
-  if (modes !== 1)
-    refuse('name one primitive, or pass --all, or --adopt <path>. See `basalt-ui eject --help`.')
+  const modes = [args.names.length > 0, args.all, args.adopt !== undefined, args.lower].filter(
+    Boolean,
+  ).length
+  if (modes !== 1) {
+    refuse(
+      'name one primitive, or pass --all, or --adopt <path>, or --lower. See `basalt-ui eject --help`.',
+    )
+  }
+  if (args.lower) {
+    if (
+      args.undo ||
+      args.reason !== undefined ||
+      args.raise !== undefined ||
+      args.app !== undefined
+    )
+      refuse(
+        '--lower takes no --undo, --reason, --raise or --app: it lowers both ceilings to the counts.',
+      )
+    return args
+  }
   if (args.names.length > 1)
     refuse(`one primitive per run (got ${args.names.join(', ')}); or --all.`)
   if (args.undo) {
@@ -460,6 +481,35 @@ function droppedSlotsReport(name: string, rel: string, body: string, pkgRoot: st
       ]
 }
 
+/** `--lower`: the ratchet down; both ceilings fall to the most any declared root holds. */
+function planLower(ctx: Context): Plan {
+  const budget =
+    currentBudget(ctx) ?? refuse(`${BUDGET_PATH} not found; \`basalt-ui init\` seeds it.`)
+  const counts = ctx.roots.reduce<Counts>(
+    (most, root) => {
+      const { rows, bad } = rowsOfRoot(ctx.manifest, root)
+      if (bad.length > 0) refuse(`malformed manifest.ejected rows: ${bad.join(', ')}`)
+      const own = countRows(rows)
+      return {
+        ejects: Math.max(most.ejects, own.ejects),
+        adopted: Math.max(most.adopted, own.adopted),
+      }
+    },
+    { ejects: 0, adopted: 0 },
+  )
+  const lowered = lowerBudget(budget, counts)
+  return {
+    writes: [],
+    manifest: ctx.manifest,
+    ...(lowered === null ? {} : { budget: lowered }),
+    report: [
+      lowered === null
+        ? `basalt-ui eject --lower: the ceilings already match the counts (ejects ${counts.ejects}, adopted ${counts.adopted}); ${BUDGET_PATH} unchanged.`
+        : `basalt-ui eject --lower: ceilings now ejects ${ceilingOf(lowered, 'ejects')}, adopted ${ceilingOf(lowered, 'adopted')} (was ${ceilingOf(budget, 'ejects')}, ${ceilingOf(budget, 'adopted')}) in ${BUDGET_PATH}.`,
+    ],
+  }
+}
+
 function planUndo(ctx: Context, args: Args): Plan {
   const root = pickRoot(ctx, args.app)
   const name = args.names[0] as string
@@ -524,11 +574,13 @@ export function eject(
       pkgRoot,
       version: readFrameworkVersion(pkgRoot),
     }
-    const plan = args.undo
-      ? planUndo(ctx, args)
-      : args.adopt !== undefined
-        ? planAdopt(ctx, args)
-        : planEject(ctx, args)
+    const plan = args.lower
+      ? planLower(ctx)
+      : args.undo
+        ? planUndo(ctx, args)
+        : args.adopt !== undefined
+          ? planAdopt(ctx, args)
+          : planEject(ctx, args)
     apply(ctx, plan)
     return 0
   } catch (error) {

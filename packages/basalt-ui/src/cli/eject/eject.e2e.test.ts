@@ -202,6 +202,47 @@ describe('eject.e2e (linewatch)', () => {
     expect(snapshot(fx.dir)).toEqual(before)
   })
 
+  it('--lower brings both ceilings down to the counts and never past them', () => {
+    const fx = makeConsumer('linewatch')
+    writeFileSync(
+      join(fx.dir, '.basalt/budget.json'),
+      '{ "format": 2, "ejects": 3, "adopted": 0, "profileFloor": "parts", "raises": [] }\n',
+    )
+    const lowered = run(fx, ['--lower'])
+    expect(lowered.code).toBe(0)
+    expect(lowered.log).toContain('ejects 0')
+    const budget = JSON.parse(read(fx.dir, '.basalt/budget.json')) as Record<string, unknown>
+    expect(budget).toMatchObject({ ejects: 0, adopted: 0, raises: [] })
+
+    expect(run(fx, ['button', '--reason', 'r', '--raise', 'a consumer']).code).toBe(0)
+    writeFileSync(
+      join(fx.dir, '.basalt/budget.json'),
+      '{ "format": 2, "ejects": 5, "adopted": 0, "profileFloor": "parts", "raises": [] }\n',
+    )
+    expect(run(fx, ['--lower']).code).toBe(0)
+    expect(JSON.parse(read(fx.dir, '.basalt/budget.json'))).toMatchObject({ ejects: 1 })
+
+    const before = snapshot(fx.dir)
+    const again = run(fx, ['--lower'])
+    expect(again.code).toBe(0)
+    expect(again.log).toContain('unchanged')
+    expect(snapshot(fx.dir)).toEqual(before)
+  })
+
+  it('--lower refuses any other flag or name and writes nothing', () => {
+    const fx = makeConsumer('linewatch')
+    const before = snapshot(fx.dir)
+    for (const flags of [
+      ['--lower', 'button'],
+      ['--lower', '--all'],
+      ['--lower', '--raise', 'x'],
+    ]) {
+      const refused = run(fx, flags)
+      expect(refused.code).toBe(1)
+    }
+    expect(snapshot(fx.dir)).toEqual(before)
+  })
+
   it('--undo refuses uncommitted changes', () => {
     const fx = makeConsumer('linewatch', { git: true })
     expect(run(fx, ['button', '--reason', 'r']).code).toBe(0)
