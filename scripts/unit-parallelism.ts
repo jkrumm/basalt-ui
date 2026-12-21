@@ -1,11 +1,12 @@
 /** How many `bun test` processes scripts/unit-test.ts runs at once. */
 
-/** One unit process's budget: the ts-morph files alone peak at 0.8 to 2.3 GiB, a 40-file chunk well under 1 GiB. */
+/** One process's budget: a build-gate file alone peaks at 0.85 to 1.75 GiB, a 40-file unit chunk well under 1 GiB. */
 const PER_PROCESS_MIB = 1024
 
 /**
  * The width measured on the step host (2026-11-17: 187 s at 6, peak 3.9 GiB). The cap also bounds the worst case: the
- * eight HEAVY files start first, so a wider grant would run more of them at once than a 6 GiB grant is sized for.
+ * build gate runs one ts-morph file per process, so a wider grant would run more of them at once than a 6 GiB grant is
+ * sized for.
  */
 export const MAX_PARALLEL = 6
 

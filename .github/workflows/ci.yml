@@ -281,6 +281,15 @@ jobs:
           UNIT_PEAK_MIB: 16384
         run: bun scripts/unit-test.ts
 
+      # The build gate (scripts/build-gate.ts): the ts-morph script tests, which the unit suite leaves out.
+      - name: Build gate tests
+        if: matrix.kind == 'unit'
+        env:
+          FACTORY_STEP_CORES: 4
+          FACTORY_STEP_MEM_MIB: 16384
+          UNIT_PEAK_MIB: 16384
+        run: bun scripts/unit-test.ts --build-gate
+
       # ---- node-cli ----
       # The CLI under Node with no Bun on PATH, at the engines.node floor (22.18, the first with type stripping on): Bun builds and packs the tarball, then a
       # scratch npm app runs init, sync, doctor and lint through the local bin, ages the install the way an

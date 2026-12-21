@@ -2,8 +2,9 @@
  * The unit suite as several consecutive `bun test` processes (`make test`, the last step of `bun run pre`).
  *
  * One `bun test` over all ~800 files holds 6 GiB resident at its peak (measured 2026-11-14): the happy-dom
- * globals and every file's module graph stay in one heap, and a handful of files that parse the whole
- * package with ts-morph add 1.4 to 2.3 GiB each on top (2026-11-29: 1.2 to 1.75 GiB, the largest being gen-llms). Here the ts-morph files run alone, one process each, and
+ * globals and every file's module graph stay in one heap. The files that parse the whole package with ts-morph (1.2 to
+ * 1.75 GiB each) are no part of this suite: they are the build gate (scripts/build-gate.ts), which '--build-gate'
+ * (`make test-build`) runs, one process each, through the same runner. Here the heaviest files run alone and
  * the rest run in chunks of CHUNK files, so no process carries the suite. Same files, same bunfig and preload,
  * same assertions. The processes run one after another by default (the point is the peak); on the factory's step
  * host, which grants a step its cores and memory (FACTORY_STEP_CORES, FACTORY_STEP_MEM_MIB), they run in parallel
@@ -31,43 +32,25 @@
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
+import { BUILD_GATE_MIB } from './build-gate'
 import { failedFirst, parseFailedFiles, underPaths } from './unit-order'
 import { longestFirst, parallelism, peakBudgetMib, pickNext, residentMib } from './unit-parallelism'
-import {
-  changedSince,
-  exportsChangedSince,
-  parsePick,
-  pathArgs,
-  pickArgs,
-  selectUnit,
-} from './unit-select'
+import { changedSince, parsePick, pathArgs, pickArgs, selectUnit } from './unit-select'
 import type { UnitPick } from './unit-select'
 
 /**
- * Files that run in a process of their own, each with that process's peak in MiB rounded up. The first is there for its
- * time: the shot harness waits on a real browser for two to three minutes, and inside a chunk it ran after that chunk's
+ * Unit files that run in a process of their own, each with that process's peak in MiB rounded up. The shot harness is
+ * there for its time: it waits on a real browser for two to three minutes, and inside a chunk it ran after that chunk's
  * other files had started it late, so one process outlasted the rest of the CI unit job; alone and first it runs beside
- * them (2026-11-30: 260 MiB, 122 s of which 28 s CPU; docs/v3/verdicts/ci-cost.md). The others each hold about 700 MiB or more, enough to push a chunk over CHUNK_MIB; two of them in one chunk
- * stacked to 2.4 GiB. The cost lets a parallel run keep the sum of what runs under its budget
- * (scripts/unit-parallelism.ts), so it is the peak on the step host, measured 2026-12-01 (peakNote prints it on every
- * run) plus the up to 80 MiB it varies between runs; gen-llms keeps the larger figure the mini measures. A rename fails loudly rather than going unnoticed.
+ * them (2026-11-30: 260 MiB, 122 s of which 28 s CPU; docs/v3/verdicts/ci-cost.md). The virtual table body holds about
+ * 850 MiB, enough to push a chunk over CHUNK_MIB. The cost lets a parallel run keep the sum of what runs under its
+ * budget (scripts/unit-parallelism.ts), so it is the peak on the step host, measured 2026-12-01 (peakNote prints it on
+ * every run). A rename fails loudly rather than going unnoticed.
  */
 const HEAVY_MIB: Record<string, number> = {
   'packages/basalt-ui/src/cli/shot/harness.test.ts': 300,
-  'packages/basalt-ui/scripts/check-agent-doc-drift.test.ts': 1500,
-  'packages/basalt-ui/scripts/gen-docs.test.ts': 1150,
-  'packages/basalt-ui/scripts/gen-llms-assert.test.ts': 1150,
-  'packages/basalt-ui/scripts/gen-llms.test.ts': 1750,
-  'packages/basalt-ui/scripts/gen-ui.test.ts': 1250,
-  'packages/basalt-ui/scripts/migrating-imports.test.ts': 1400,
-  'tests/agent-doc-drift.test.ts': 1200,
-  'packages/basalt-ui/scripts/check-rule-tags.test.ts': 1400,
-  'packages/basalt-ui/src/cli/sync/site-set.test.ts': 850,
   'packages/basalt-ui/src/table/parts/virtual.test.tsx': 850,
-  'packages/basalt-ui/tests/agent/live-5.test.ts': 900,
-  'packages/basalt-ui/tests/agent/sk-7.test.ts': 900,
 }
-const HEAVY = Object.keys(HEAVY_MIB)
 
 /** A chunk of 40 files peaks at about 800 MiB at most on the step host (measured 2026-12-01). */
 const CHUNK_MIB = 900
@@ -80,6 +63,11 @@ const CHUNK = 40
  * test still fails, 25 s later.
  */
 const TEST_TIMEOUT_MS = 30_000
+
+/** `--build-gate` runs the build gate's files and no other; without it they are left out. */
+const buildGate = process.argv.includes('--build-gate')
+const alone = buildGate ? BUILD_GATE_MIB : HEAVY_MIB
+const HEAVY = Object.keys(alone)
 
 const root = new URL('..', import.meta.url).pathname
 process.chdir(root)
@@ -99,10 +87,15 @@ for await (const file of new Bun.Glob(
 }
 all.sort()
 
-for (const file of HEAVY) {
+for (const file of [...Object.keys(HEAVY_MIB), ...Object.keys(BUILD_GATE_MIB)]) {
   if (!existsSync(file) || !all.includes(file))
-    throw new Error(`unit-test.ts: HEAVY lists ${file}, which is not a unit test file`)
+    throw new Error(
+      `unit-test.ts: HEAVY_MIB or BUILD_GATE_MIB lists ${file}, which is not a test file`,
+    )
 }
+const suite = all.filter((file) => buildGate === file in BUILD_GATE_MIB)
+all.length = 0
+all.push(...suite)
 
 const changedFlag = process.argv.indexOf('--changed')
 const baseFlag = process.argv.indexOf('--base')
@@ -126,7 +119,6 @@ if (changedFlag > -1) {
         changed: since.changed,
         tests: all,
         read: (test) => readFileSync(test, 'utf8'),
-        exportsChanged: exportsChangedSince(since.mergeBase),
       })
     : { mode: 'all' as const, always: [], reasons: [`no merge base with ${base}: the whole suite`] }
   say(selection.reasons.map((reason) => `unit-select: ${reason}`).join('\n'))
@@ -167,7 +159,7 @@ partition(
 )
 
 // a narrowed run has its own memory: its green run must not clear what a whole-suite run remembers
-const MEMORY = `node_modules/.cache/unit-test-failed${mergeBase ? '-changed' : ''}${paths.length ? '-paths' : ''}.json`
+const MEMORY = `node_modules/.cache/unit-test-failed${mergeBase ? '-changed' : ''}${paths.length ? '-paths' : ''}${buildGate ? '-build-gate' : ''}.json`
 const weights = (
   JSON.parse(readFileSync('scripts/ci-weights.json', 'utf8')) as { unit?: Record<string, number> }
 ).unit
@@ -189,16 +181,14 @@ console.log(
 function costMib(group: string[]): number {
   const [only] = group
   const linux =
-    group.length === 1 && only !== undefined && only in HEAVY_MIB
-      ? (HEAVY_MIB[only] as number)
-      : CHUNK_MIB
+    group.length === 1 && only !== undefined && only in alone ? (alone[only] as number) : CHUNK_MIB
   return residentMib(linux, process.platform)
 }
 
 /**
  * The process's own peak (its subprocesses not counted), in a parallel run beside its estimate. The estimates go
  * stale as files join a chunk or a heavy file grows, and a run then holds more than the budget with nothing red: a
- * process of a parallel run over its estimate says so here, on Linux. Move the file behind it into HEAVY_MIB, or raise its entry.
+ * process of a parallel run over its estimate says so here, on Linux. Move the file behind it into HEAVY_MIB, or raise its entry (a build-gate file: BUILD_GATE_MIB).
  */
 function peakNote(proc: ReturnType<typeof Bun.spawn>, group: string[]): string {
   const bytes = proc.resourceUsage()?.maxRSS
