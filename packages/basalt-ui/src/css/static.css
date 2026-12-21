@@ -1004,6 +1004,27 @@
   inherits: false;
   initial-value: 0;
 }
+@counter-style basalt-count-blank {
+  system: cyclic;
+  symbols: '';
+}
+@counter-style basalt-count-group {
+  system: extends decimal;
+  range: 0 infinite;
+  fallback: basalt-count-blank;
+}
+@counter-style basalt-count-group-pad {
+  system: extends decimal;
+  range: 0 infinite;
+  pad: 3 '0';
+  fallback: basalt-count-blank;
+}
+@counter-style basalt-count-separator {
+  system: cyclic;
+  symbols: ',';
+  range: 1 infinite;
+  fallback: basalt-count-blank;
+}
 @utility reveal {
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
@@ -1015,14 +1036,16 @@
 }
 @utility count-up {
   @media (prefers-reduced-motion: no-preference) {
-    @supports (content: counter(a) / '') {
+    @supports (content: counter(a) / '') and (width: round(down, 1px, 1px)) {
       position: relative;
       display: inline-block;
       font-variant-numeric: tabular-nums;
       animation: basalt-count-ink calc(var(--basalt-dur-slow) * 3) backwards;
       &::after {
-        content: counter(basalt-count) / '';
-        counter-reset: basalt-count var(--basalt-count-now);
+        --basalt-count-g1: calc(min(1, round(down, var(--count, 0) / 1000, 1)));
+        --basalt-count-g2: calc(min(1, round(down, var(--count, 0) / 1000000, 1)));
+        content: counter(basalt-count-m, basalt-count-group) counter(basalt-count-ms, basalt-count-separator) counter(basalt-count-t, basalt-count-group-pad) counter(basalt-count-td, basalt-count-group) counter(basalt-count-ts, basalt-count-separator) counter(basalt-count-u, basalt-count-group-pad) counter(basalt-count-ud, basalt-count-group) / '';
+        counter-reset: basalt-count-m calc(var(--basalt-count-g2) * (round(down, var(--basalt-count-now) / 1000000, 1) + 1) - 1) basalt-count-ms var(--basalt-count-g2) basalt-count-t calc(var(--basalt-count-g2) * (mod(round(down, var(--basalt-count-now) / 1000, 1), 1000) + 1) - 1) basalt-count-td calc(var(--basalt-count-g1) * (1 - var(--basalt-count-g2)) * (round(down, var(--basalt-count-now) / 1000, 1) + 1) - 1) basalt-count-ts var(--basalt-count-g1) basalt-count-u calc(var(--basalt-count-g1) * (mod(var(--basalt-count-now), 1000) + 1) - 1) basalt-count-ud calc((1 - var(--basalt-count-g1)) * (var(--basalt-count-now) + 1) - 1);
         position: absolute;
         inset-block-start: 0;
         inset-inline-start: 0;

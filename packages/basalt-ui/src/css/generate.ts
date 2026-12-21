@@ -750,21 +750,64 @@ const revealUtility =
  * The number counts up once on load, in a copy drawn over the real one, which stays in the text for
  * screen readers, search and the fallback. On load and never on a scroll timeline: a scroll-linked
  * count comes to rest on a wrong figure.
+ *
+ * The copy counts in groups of three digits, so a figure over 999 shows its separator in every frame.
+ * Which groups there are follows the final figure (`--count`): a count to 148,582 reads 0,000 at the
+ * start and a count to 148 reads 0. A group a figure does not have is a counter out of range, which
+ * its style draws as nothing; so is the separator after it. The separator is the symbol of one
+ * `@counter-style`, which a site that writes another locale redefines.
  */
 const COUNT_TIME = 'calc(var(--basalt-dur-slow) * 3)'
+const COUNT_NOW = 'var(--basalt-count-now)'
+// 1 when the final figure has a group of thousands, a group of millions.
+const COUNT_THOUSANDS = 'calc(min(1, round(down, var(--count, 0) / 1000, 1)))'
+const COUNT_MILLIONS = 'calc(min(1, round(down, var(--count, 0) / 1000000, 1)))'
+// A group counts from 0, or reads -1 (nothing) where the figure has none.
+const COUNT_GROUPS: readonly (readonly [string, string])[] = [
+  ['m', `calc(var(--basalt-count-g2) * (round(down, ${COUNT_NOW} / 1000000, 1) + 1) - 1)`],
+  ['ms', 'var(--basalt-count-g2)'],
+  ['t', `calc(var(--basalt-count-g2) * (mod(round(down, ${COUNT_NOW} / 1000, 1), 1000) + 1) - 1)`],
+  [
+    'td',
+    `calc(var(--basalt-count-g1) * (1 - var(--basalt-count-g2)) * (round(down, ${COUNT_NOW} / 1000, 1) + 1) - 1)`,
+  ],
+  ['ts', 'var(--basalt-count-g1)'],
+  ['u', `calc(var(--basalt-count-g1) * (mod(${COUNT_NOW}, 1000) + 1) - 1)`],
+  ['ud', `calc((1 - var(--basalt-count-g1)) * (${COUNT_NOW} + 1) - 1)`],
+]
+const COUNT_CONTENT = [
+  ['m', 'group'],
+  ['ms', 'separator'],
+  ['t', 'group-pad'],
+  ['td', 'group'],
+  ['ts', 'separator'],
+  ['u', 'group-pad'],
+  ['ud', 'group'],
+]
+  .map(([name, style]) => `counter(basalt-count-${name}, basalt-count-${style})`)
+  .join(' ')
 const countUpUtility =
   '@utility count-up {\n' +
   motionGuard(
-    "(content: counter(a) / '')",
+    "(content: counter(a) / '') and (width: round(down, 1px, 1px))",
     'position: relative;\ndisplay: inline-block;\nfont-variant-numeric: tabular-nums;\n' +
       `animation: basalt-count-ink ${COUNT_TIME} backwards;\n` +
       '&::after {\n' +
-      "  content: counter(basalt-count) / '';\n  counter-reset: basalt-count var(--basalt-count-now);\n" +
+      `  --basalt-count-g1: ${COUNT_THOUSANDS};\n  --basalt-count-g2: ${COUNT_MILLIONS};\n` +
+      `  content: ${COUNT_CONTENT} / '';\n` +
+      `  counter-reset: ${COUNT_GROUPS.map(([name, value]) => `basalt-count-${name} ${value}`).join(' ')};\n` +
       '  position: absolute;\n  inset-block-start: 0;\n  inset-inline-start: 0;\n  visibility: hidden;\n' +
       '  -webkit-text-fill-color: currentColor;\n' +
       `  animation: basalt-count ${COUNT_TIME} var(--basalt-ease) backwards;\n}\n`,
   ) +
   '}\n'
+
+/** The styles of the count's groups: a number out of range is nothing, so a group the figure lacks is gone. */
+const countStyles =
+  "@counter-style basalt-count-blank {\n  system: cyclic;\n  symbols: '';\n}\n" +
+  '@counter-style basalt-count-group {\n  system: extends decimal;\n  range: 0 infinite;\n  fallback: basalt-count-blank;\n}\n' +
+  "@counter-style basalt-count-group-pad {\n  system: extends decimal;\n  range: 0 infinite;\n  pad: 3 '0';\n  fallback: basalt-count-blank;\n}\n" +
+  "@counter-style basalt-count-separator {\n  system: cyclic;\n  symbols: ',';\n  range: 1 infinite;\n  fallback: basalt-count-blank;\n}\n"
 
 /*
  * One group and its `aria-hidden` copy, side by side, each scrolling by its own width. Without motion,
@@ -821,6 +864,7 @@ const pageTransition = motionGuard(
 
 const siteMotion =
   "@property --basalt-count-now {\n  syntax: '<integer>';\n  inherits: false;\n  initial-value: 0;\n}\n" +
+  countStyles +
   revealUtility +
   countUpUtility +
   marqueeUtility +
