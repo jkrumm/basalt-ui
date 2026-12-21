@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'shot detect no longer reports the phone frame''s device corners as an off-scale radius: the body and screen of SitePhoneFrame are a picture of hardware, left out of the radius steps.'
+time: 2026-12-21T10:32:03.334504+01:00
+custom:
+    Issues: "9001"

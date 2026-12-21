@@ -1786,6 +1786,24 @@ describe('radiusReading', () => {
       Element.prototype.getBoundingClientRect = original
     }
   })
+  test('measureAnchor leaves a phone frame body and its screen out of the nested surfaces', () => {
+    const root = document.createElement('div')
+    root.innerHTML =
+      '<div data-slot="site-phone-frame" style="border-width: 1px; border-radius: 44px">' +
+      '<div class="screen" style="border-width: 1px; border-radius: 36px"><div class="shot" style="border-width: 1px"></div></div></div>'
+    document.body.append(root)
+    const original = Element.prototype.getBoundingClientRect
+    Element.prototype.getBoundingClientRect = () =>
+      ({ width: 100, height: 40, top: 0, bottom: 40, left: 0, right: 100 }) as DOMRect
+    try {
+      expect(measureAnchor(root).nested.map((n) => n.path.split(' > ').at(-1))).toEqual([
+        'div.shot',
+      ])
+    } finally {
+      Element.prototype.getBoundingClientRect = original
+      root.remove()
+    }
+  })
   test('measureAnchor reads figure numerals apart, skips spark text, marks and image glyphs, and flags controls', () => {
     const root = document.createElement('div')
     root.innerHTML =
