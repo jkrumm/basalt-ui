@@ -755,7 +755,8 @@ const revealUtility =
  * Which groups there are follows the final figure (`--count`): a count to 148,582 reads 0,000 at the
  * start and a count to 148 reads 0. A group a figure does not have is a counter out of range, which
  * its style draws as nothing; so is the separator after it. The separator is the symbol of one
- * `@counter-style`, which a site that writes another locale redefines.
+ * `@counter-style`, which a site that writes another locale redefines whole (its range and fallback
+ * included). Three groups hold up to 999,999,999: a larger figure draws a four-digit first group.
  */
 const COUNT_TIME = 'calc(var(--basalt-dur-slow) * 3)'
 const COUNT_NOW = 'var(--basalt-count-now)'
