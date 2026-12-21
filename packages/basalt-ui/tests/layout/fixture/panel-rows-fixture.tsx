@@ -8,6 +8,7 @@ import type { ReactElement } from 'react'
 import { DataPanel } from '../../../src/cards/data-panel'
 import { col } from '../../../src/table/core/kinds'
 import { DataTable } from '../../../src/table/parts/data-table'
+import { TableToolbar } from '../../../src/table/parts/toolbar'
 import { useDataTable } from '../../../src/table/use-data-table'
 
 type Row = {
@@ -40,6 +41,36 @@ const ROWS: readonly Row[] = Array.from({ length: 30 }, (_, i) => {
 const c = col<Row>()
 
 const SHORT: readonly Row[] = ROWS.slice(0, 3)
+
+/** A `bodyInset="none"` panel over a paged table with its toolbar, as phone cards, columns or empty. */
+function FlushPanel({ kind }: { kind: 'cards' | 'columns' | 'empty' }): ReactElement {
+  const table = useDataTable<Row>({
+    id: `panel-flush-${kind}`,
+    label: `Flush ${kind}`,
+    columns: [c.entity('name'), c.text('a'), c.text('b')],
+    data: kind === 'empty' ? [] : ROWS,
+    getRowId: (r) => r.id,
+    mode: { kind: 'client' },
+    pageSize: 3,
+    pager: 'pages',
+    ...(kind === 'columns' && { phone: 'columns' as const }),
+  })
+  return (
+    <DataPanel
+      title="Flush"
+      bodyInset="none"
+      phase="ready"
+      empty={kind === 'empty' ? { cause: 'Nothing open' } : null}
+      bodySize={{ rows: 4 }}
+      body={() => (
+        <>
+          <TableToolbar table={table} />
+          <DataTable table={table} />
+        </>
+      )}
+    />
+  )
+}
 
 function Fixture(): ReactElement {
   const table = useDataTable<Row>({
@@ -92,6 +123,11 @@ function Fixture(): ReactElement {
           body={() => <DataTable table={short} />}
         />
       </div>
+      {(['cards', 'columns', 'empty'] as const).map((kind) => (
+        <div key={kind} data-testid={`pr-flush-${kind}`} className="mt-4 max-w-150">
+          <FlushPanel kind={kind} />
+        </div>
+      ))}
     </main>
   )
 }

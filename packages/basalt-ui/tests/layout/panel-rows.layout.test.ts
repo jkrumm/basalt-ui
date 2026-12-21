@@ -136,6 +136,57 @@ layout('a DataPanel sized by rows shows whole rows', () => {
   })
 })
 
+layout('a DataPanel with bodyInset="none"', () => {
+  for (const viewport of [DESKTOP, PHONE]) {
+    for (const kind of ['cards', 'columns', 'empty'] as const) {
+      test(`a ${kind} table meets the inset's edges and keeps its text under the title at ${viewport.name} ${viewport.width}`, async () => {
+        const page = await open(viewport)
+        const g = await page.raw.evaluate((id) => {
+          const panel = document.querySelector(`[data-testid="pr-flush-${id}"]`)!
+          const inset = panel.querySelector('[data-slot="inset"]')!.getBoundingClientRect()
+          const scroller = panel
+            .querySelector('[data-slot="table-scroller"]')!
+            .getBoundingClientRect()
+          /** Where the first drawn text of a node starts and ends. */
+          const ink = (node: Element): { left: number; right: number } => {
+            const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT)
+            let text = walker.nextNode()
+            while (text !== null && text.textContent?.trim() === '') text = walker.nextNode()
+            const range = document.createRange()
+            range.selectNodeContents(text!)
+            return range.getBoundingClientRect()
+          }
+          const title = ink(panel.querySelector('h3')!).left
+          const first = panel.querySelector('tbody [data-slot="table-cell"]')!
+          const head = panel.querySelector('[data-slot="table-head"]')!
+          // a phone card list hides the whole head in a 1 px box
+          const pager = panel.querySelector('[data-slot="table-pager-size-label"]')
+          const headShown =
+            panel.querySelector('[data-slot="table-header"]')!.getBoundingClientRect().width > 1
+          return {
+            title,
+            inset: { left: inset.left, right: inset.right },
+            scroller: { left: scroller.left, right: scroller.right },
+            // the empty message is centred, so only its table's head has a text edge
+            cell: id === 'empty' ? undefined : ink(first).left,
+            head: headShown ? ink(head).left : undefined,
+            // a narrow pager drops its size label and keeps only its buttons
+            pager:
+              pager !== null && pager.getBoundingClientRect().width > 0
+                ? ink(pager).left
+                : undefined,
+          }
+        }, kind)
+        expect(Math.abs(g.scroller.left - g.inset.left)).toBeLessThan(1)
+        expect(Math.abs(g.scroller.right - g.inset.right)).toBeLessThan(1)
+        if (g.cell !== undefined) expect(Math.abs(g.cell - g.title)).toBeLessThan(1.5)
+        if (g.head !== undefined) expect(Math.abs(g.head - g.title)).toBeLessThan(1.5)
+        if (g.pager !== undefined) expect(Math.abs(g.pager - g.title)).toBeLessThan(1.5)
+      })
+    }
+  }
+})
+
 layout('a DataPanel chart over a bare table body', () => {
   for (const viewport of [DESKTOP, PHONE]) {
     test(`the panel body is exactly the chart plus the table's rows at ${viewport.name} ${viewport.width}`, async () => {

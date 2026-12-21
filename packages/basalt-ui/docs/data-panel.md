@@ -11,7 +11,7 @@ slots: [card-phase, chart-readout, data-panel, data-panel-chart, data-panel-pane
 # DataPanel
 
 The frame for a body that is not a chart: the same header and phase handling as the other cards,
-around a table, a list or a board. The body is one box slot at the height the required `bodySize`
+around a table, a list or a board. A `DataTable` body runs to the panel's side edges with `bodyInset="none"`. The body is one box slot at the height the required `bodySize`
 declares, so a loading, empty or error panel is as tall as a ready one unless a table's message needs more room; in a grid row the panel
 takes the row's height and the box grows past that floor, so the cards of a row end level and a
 table shows the whole rows the taller box holds; a body shorter than the box (fewer rows than it
@@ -77,6 +77,7 @@ DataPanel(props: DataPanelProps): ReactElement
   legend?: readonly LegendEntry[]
   bodySize: { rows: number; cardHeight?: number | undefined; } | { height: number; }  // Required: the loading card draws its final shape
   body: BoxSlot  // Tables, lists and boards
+  bodyInset?: "none" | "default"  // `'none'` runs the body to the panel's side edges, for a body that is a `DataTable`: rows and hairlines meet the edges as the strip does, the edge cells' text lines up under the title, and the table counts the reclaimed width when it picks its columns; default 'default'
 ```
 
 `CardMenu`, `DataPanelProps`, `Empty`, `FrameBadge`, `FrameFacts`, `FrameFooter`, `FramePane`, `FrameStrip`, `FrameTabs`, `FrameTiles`, `HeadActions`, `HeadControls`, `InfoEntry`, `LegendEntry`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { CardMenu, DataPanelProps, Empty, FrameBadge, FrameFacts, FrameFooter, FramePane, FrameStrip, FrameTabs, FrameTiles, HeadActions, HeadControls, InfoEntry, LegendEntry, Phase, QueryStateLike } from 'basalt-ui/cards'`.

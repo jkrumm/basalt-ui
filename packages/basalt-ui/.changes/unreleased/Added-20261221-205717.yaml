@@ -1,0 +1,5 @@
+kind: Added
+body: "A DataPanel can now draw a table edge to edge: `bodyInset=\"none\"` with a `DataTable` body aligns the first column under the card title and gives the table the reclaimed width. The default look is unchanged."
+time: 2026-12-21T20:57:17.095373+01:00
+custom:
+    Issues: "9092"
