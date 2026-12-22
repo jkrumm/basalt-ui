@@ -14,7 +14,7 @@ const ITEM =
   'flex h-8 w-full items-center gap-2 rounded-ctrl border-0 bg-transparent px-2 text-left text-sm text-foreground no-underline hover:bg-accent focus-ring pointer-coarse:min-h-11 disabled:pointer-events-none disabled:opacity-50'
 
 /** The card the menu belongs to: a right click anywhere on it opens the menu. */
-const HOST = '[data-surface="card"], [data-slot="flow-group"]'
+const HOST = '[data-surface="card"], [data-slot="flow-group"], [data-menu-host]'
 const VIEWPORT_GAP = 8
 
 /** Sits an open popover at a point, flipped and clamped so it stays on screen. */
@@ -186,9 +186,12 @@ export function CardMenu({
   label,
   contextMenu = true,
   standard,
+  quiet = false,
 }: {
   menu: readonly Action[]
   label: string
+  /** No face of its own, for a head on a tinted ground (a `Board` column). */
+  quiet?: boolean
   contextMenu?: boolean
   /** The standard items of the card, listed under its actions when a right click opens the menu. */
   standard?: ((card: HTMLElement) => readonly Action[]) | undefined
@@ -212,7 +215,10 @@ export function CardMenu({
         data-slot="stat-menu"
         popoverTarget={id}
         style={{ anchorName: anchor }}
-        className="relative z-2 inline-flex size-7 shrink-0 items-center justify-center rounded-ctrl border-0 bg-secondary p-0 text-muted-foreground shadow-raised hover:text-foreground focus-ring forced-colors:border forced-colors:border-current after:absolute after:inset-0 pointer-coarse:after:-inset-2"
+        className={cn(
+          'relative z-2 inline-flex size-7 shrink-0 items-center justify-center rounded-ctrl border-0 p-0 text-muted-foreground hover:text-foreground focus-ring forced-colors:border forced-colors:border-current after:absolute after:inset-0 pointer-coarse:after:-inset-2',
+          quiet ? 'bg-transparent hover:bg-accent' : 'bg-secondary shadow-raised',
+        )}
       >
         <svg viewBox="0 0 16 16" className="size-icon" fill="currentColor" aria-hidden="true">
           <circle cx="3.5" cy="8" r="1.25" />
