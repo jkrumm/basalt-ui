@@ -176,7 +176,7 @@ export type DataPanelProps = FrameHead &
      * the body column, with no title of its own. It sits outside the body box, so the body stays a bare table that
      * sizes itself and the panel is the chart's height plus the body's. While the panel loads the box draws a
      * skeleton; in its empty, error and offline phases it holds its height and says nothing, since the panel
-     * says the cause once. `label` names the chart in its error ("Could not load Votes.").
+     * says the cause once. `label` names the chart in its error ("Could not load “Votes”.").
      *
      * @example
      * chart={{ label: 'Votes', height: 72, chart: (box) => <Bars … height={box.height} /> }}

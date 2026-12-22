@@ -411,7 +411,7 @@ export type UseDataTable<
   label: string
   /**
    * The error arm's line, printed as written. Without it the line names the enclosing card's title,
-   * else `label`, in its own casing ("Could not load Issues."). Pass it for another sentence.
+   * else `label`, in its own casing ("Could not load “Issues”."). Pass it for another sentence.
    */
   errorTitle?: string | undefined
   /**
