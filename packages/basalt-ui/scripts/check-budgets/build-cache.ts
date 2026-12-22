@@ -45,9 +45,10 @@ const sha = (data: string | Uint8Array): string =>
   new Bun.CryptoHasher('sha256').update(data).digest('hex')
 
 /** The file system's clock, read from a probe it stamps: file mtimes are coarse, so Date.now() can run ahead of them. */
-function startedAt(root: string): number {
-  mkdirSync(root, { recursive: true })
-  const probe = join(root, `.started-${process.pid}`)
+function startedAt(): number {
+  const folder = join(REPO_ROOT, 'node_modules')
+  mkdirSync(folder, { recursive: true })
+  const probe = join(folder, `.budget-cache-started-${process.pid}`)
   writeFileSync(probe, '')
   const at = mtimeOf(probe)
   rmSync(probe, { force: true })
@@ -215,7 +216,7 @@ export async function cached(entry: string, build: () => Promise<AppBundle>): Pr
       return record.bundle
     }
   }
-  const started = startedAt(root)
+  const started = startedAt()
   const bundle = await build()
   stats.built++
   hashes.clear()
@@ -225,7 +226,9 @@ export async function cached(entry: string, build: () => Promise<AppBundle>): Pr
   const files = inputsOf(bundle.graph)
   const inputs = Object.fromEntries(files.map((path) => [inRepo(path), fingerprint(path)]))
   // A file written since the build began may have been read at either version: such a record could never be proven.
-  if (files.some((path) => mtimeOf(path) >= started)) return bundle
+  // A directory's mtime moves when an entry is created in it, so a rival written beside a listed file counts too.
+  if (files.some((path) => mtimeOf(path) >= started || mtimeOf(dirname(path)) >= started))
+    return bundle
   mkdirSync(dir, { recursive: true })
   const body = JSON.stringify({ inputs, bundle } satisfies Record_).replaceAll(
     REPO_ROOT,
