@@ -16,7 +16,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import { cacheRoot, cached, pruneCache, stats, toolchainKey } from './build-cache'
+import { cacheRoot, cached, inRoot, pruneCache, stats, toolchainKey } from './build-cache'
 import { REPO_ROOT } from './lib'
 import { bundleApp } from './provider-v3'
 import type { AppBundle } from './provider-v3'
@@ -157,6 +157,16 @@ describe('bundle cache: failures and writers', () => {
     await bundle([outside])
     expect(builds).toBe(2)
     expect(records()).toEqual([])
+  })
+
+  test('a graph id reached through a symlinked checkout maps back to the repo', () => {
+    expect(inRoot('/real/checkout/src/a.ts', '/linked/checkout', '/real/checkout')).toBe(
+      '/linked/checkout/src/a.ts',
+    )
+    expect(inRoot('/linked/checkout/src/a.ts', '/linked/checkout', '/real/checkout')).toBe(
+      '/linked/checkout/src/a.ts',
+    )
+    expect(inRoot('/elsewhere/a.ts', '/linked/checkout', '/real/checkout')).toBeNull()
   })
 
   test('bundleApp and bundleSource store their builds', async () => {
