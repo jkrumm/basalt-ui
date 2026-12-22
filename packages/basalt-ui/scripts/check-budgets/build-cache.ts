@@ -44,15 +44,19 @@ const requireFromPkg = createRequire(join(PKG_ROOT, 'package.json'))
 const sha = (data: string | Uint8Array): string =>
   new Bun.CryptoHasher('sha256').update(data).digest('hex')
 
-/** The file system's clock, read from a probe it stamps: file mtimes are coarse, so Date.now() can run ahead of them. */
-function startedAt(): number {
-  const folder = join(REPO_ROOT, 'node_modules')
-  mkdirSync(folder, { recursive: true })
-  const probe = join(folder, `.budget-cache-started-${process.pid}`)
-  writeFileSync(probe, '')
-  const at = mtimeOf(probe)
-  rmSync(probe, { force: true })
-  return at
+/** The file system's clock, read from a probe it stamps: file mtimes are coarse, so Date.now() can run ahead of them. Null when no probe can be written. */
+function startedAt(): number | null {
+  const folder = join(REPO_ROOT, 'node_modules', '.budget-cache')
+  const probe = join(folder, `started-${process.pid}`)
+  try {
+    mkdirSync(folder, { recursive: true })
+    writeFileSync(probe, '')
+    const at = mtimeOf(probe)
+    rmSync(probe, { force: true })
+    return at
+  } catch {
+    return null
+  }
 }
 
 const mtimeOf = (path: string): number => {
@@ -222,13 +226,28 @@ export async function cached(entry: string, build: () => Promise<AppBundle>): Pr
   hashes.clear()
   listings.clear()
   // A build that read nothing inside the repo has nothing this tree could prove unchanged: never a record.
-  if (!bundle.graph.some((id) => inRoot(id) !== null)) return bundle
+  if (started === null || !bundle.graph.some((id) => inRoot(id) !== null)) return bundle
   const files = inputsOf(bundle.graph)
   const inputs = Object.fromEntries(files.map((path) => [inRepo(path), fingerprint(path)]))
   // A file written since the build began may have been read at either version: such a record could never be proven.
   // A directory's mtime moves when an entry is created in it, so a rival written beside a listed file counts too.
-  if (files.some((path) => mtimeOf(path) >= started || mtimeOf(dirname(path)) >= started))
+  if (files.some((path) => mtimeOf(path) >= started || mtimeOf(dirname(path)) >= started)) {
     return bundle
+  }
+  try {
+    store(root, dir, inputs, bundle)
+  } catch {
+    // An unwritable cache costs a miss on the next run, never a failed one.
+  }
+  return bundle
+}
+
+function store(
+  root: string,
+  dir: string,
+  inputs: Readonly<Record<string, string>>,
+  bundle: AppBundle,
+): void {
   mkdirSync(dir, { recursive: true })
   const body = JSON.stringify({ inputs, bundle } satisfies Record_).replaceAll(
     REPO_ROOT,
@@ -243,7 +262,6 @@ export async function cached(entry: string, build: () => Promise<AppBundle>): Pr
     pruned = true
     pruneCache(root)
   }
-  return bundle
 }
 
 function touch(path: string): void {
@@ -297,9 +315,13 @@ export function pruneCache(
 export function logRun(now = new Date()): void {
   const root = cacheRoot()
   if (root === null || stats.hit + stats.built === 0) return
-  mkdirSync(root, { recursive: true })
-  appendFileSync(
-    join(root, 'runs.log'),
-    `${now.toISOString()} hit=${stats.hit} built=${stats.built}\n`,
-  )
+  try {
+    mkdirSync(root, { recursive: true })
+    appendFileSync(
+      join(root, 'runs.log'),
+      `${now.toISOString()} hit=${stats.hit} built=${stats.built}\n`,
+    )
+  } catch {
+    // The count feeds a hit rate, not the gate: an unwritable log must not fail the run.
+  }
 }
