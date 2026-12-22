@@ -167,10 +167,12 @@ function localizedSvg(role: string): NonNullable<EngineProps['renderSvg']> {
  */
 function useRoleOnRoot(box: HTMLElement | null, role: string): void {
   useEffect(() => {
-    if (box === null || role === ENGINE_ROLE) return
+    if (box === null) return
     const put = (): void => {
-      for (const root of box.querySelectorAll(`[aria-roledescription="${ENGINE_ROLE}"]`)) {
-        root.setAttribute('aria-roledescription', role)
+      for (const root of box.querySelectorAll('.ts-chart')) {
+        if (root.getAttribute('aria-roledescription') !== role) {
+          root.setAttribute('aria-roledescription', role)
+        }
       }
     }
     put()
