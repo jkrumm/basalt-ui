@@ -375,10 +375,12 @@ sed -i.bak 's/title="Astro"/title={5} nope="x"/' src/pages/index.astro && rm src
 if bun run check >"$RUN_TMP/typed.log" 2>&1; then echo "FAILED: check passed a page with title={5}"; exit 1; fi
 cp "$RUN_TMP/index.astro" src/pages/index.astro
 mkdir -p src/islands
+quiet ./node_modules/.bin/basalt-ui tokens:css --out src/faces.css
 cat >src/pages/index.astro <<'ASTRO'
 ---
 import { SiteArticle, SiteCallout } from 'basalt-ui/static'
 import Layout from '../layouts/Layout.astro'
+import '../faces.css'
 ---
 <Layout title="Static" description="Static parts only.">
   <SiteArticle title="Static" description="Static parts only.">
@@ -429,6 +431,7 @@ node -e "
   if (inline[0].length > 1500) { console.error('FAILED: the theme boot is ' + inline[0].length + ' B, over 1500'); process.exit(1) }
   console.log('site: the static page carries the theme boot alone (' + inline[0].length + ' B)')
 "
+node "$PKG/scripts/check-site-fonts.mjs" dist
 for bundle in dist/_astro/*.js; do
   name=${bundle##*/}
   grep -rlF "$name" dist --exclude="$name" >/dev/null || { echo "FAILED: dist/_astro/$name is built and no page reaches it"; exit 1; }

@@ -3,6 +3,8 @@ type BasaltFont = {
   cssVariable: `--${string}`
   weights: readonly [string]
   fallbacks: readonly string[]
+  /** `false` drops Astro's metric fallback, for a face whose own one is in `fallbacks`. */
+  optimizedFallbacks?: boolean
   /** The width axis: a face that declares no range clamps every `font-stretch` to 100%. */
   stretch?: string
 }
@@ -10,26 +12,32 @@ type BasaltFont = {
 /**
  * The Fontsource families behind the three font tokens. Variable faces: one weight axis each, the
  * heading face a width axis too (the range `fonts.css` declares; the provider writes none). Astro
- * writes each token from the face and its fallbacks, so the Han faces of a Chinese page are named here
+ * writes each variable from the face and these fallbacks (the metric-matched ones included); `BasaltFonts.astro`
+ * maps the `--basalt-font-*` tokens onto them, so the Han faces of a Chinese page are named here
  * ahead of the generic family, as `tokens.css` names them in its own stacks.
  */
 export const BASALT_FONTS: readonly BasaltFont[] = [
   {
     name: 'Nunito Sans',
-    cssVariable: '--basalt-font-sans',
+    cssVariable: '--font-basalt-sans',
     weights: ['200 1000'],
-    fallbacks: ['var(--basalt-font-han)', 'sans-serif'],
+    // Astro's fallback sets Arial 3% narrower than Nunito runs, enough to wrap a paragraph one line later.
+    optimizedFallbacks: false,
+    fallbacks: ['BasaltBodyFallback', 'var(--basalt-font-han)', 'sans-serif'],
   },
   {
     name: 'Hubot Sans',
     cssVariable: '--font-basalt-head',
     weights: ['200 900'],
     stretch: '75% 125%',
-    fallbacks: ['var(--basalt-font-han)', 'sans-serif'],
+    // Astro sizes its fallback from the normal width, so headings at 88% width would wrap later in the
+    // fallback and jump when the face arrives: `BasaltFonts.astro` writes a measured one.
+    optimizedFallbacks: false,
+    fallbacks: ['BasaltHeadFallback', 'var(--basalt-font-han)', 'sans-serif'],
   },
   {
     name: 'JetBrains Mono',
-    cssVariable: '--basalt-font-mono',
+    cssVariable: '--font-basalt-mono',
     weights: ['100 800'],
     fallbacks: ['var(--basalt-font-han)', 'monospace'],
   },

@@ -16,7 +16,7 @@ import {
   statusBackgrounds,
 } from './derive'
 import type { ColorNameV3, ContrastV3, DerivedV3 } from './derive'
-import { contrastRatio } from './hct'
+import { contrastRatio, hexToHct } from './hct'
 import { hexToOklab } from './oklab'
 
 export type GateScheme = 'light' | 'dark'
@@ -172,6 +172,19 @@ export function buildPairs(level: ContrastV3): PairRow[] {
           return contrastRatio(ink, bg!.hex)
         },
       })
+
+  // Muted reads as secondary only a clear step below ink. Increased contrast solves muted up to 7:1,
+  // toward ink, so the step holds at the standard level.
+  if (level === 'standard')
+    rows.push({
+      gate: 'ink-step',
+      surface: 'ink',
+      min: 12,
+      digits: 2,
+      fix: 'Move muted away from ink in INK_TONE (derive.ts).',
+      measure: (d, s) =>
+        Math.abs(hexToHct(hex(d, 'ink', s)).tone - hexToHct(hex(d, 'ink-muted', s)).tone),
+    })
 
   // The input boundary is waived from the 3:1 gate by the owner (2026-12-16, Issue 7364): ink at 20%
   // in both schemes, the softer line he picked on /lab/palette. It measures 1.46 to 1.48:1 light and

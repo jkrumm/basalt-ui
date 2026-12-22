@@ -1,31 +1,67 @@
 ---
 /**
- * basalt's faces for the document head: the body and heading faces preloaded (both draw above the
- * fold on every page, and a late swap of either moves the header and the title), the code face swapped
- * in when used. A digit in a heading comes from the body face. Needs `basaltAstro()` from `basalt-ui/astro` with fonts on (the default).
+ * basalt's faces for the document head. Nothing is preloaded: each face swaps in over a fallback with
+ * matched metrics, so text paints with the stylesheet. A digit in a heading comes from the body face,
+ * the same file. Needs `basaltAstro()` from `basalt-ui/astro` with fonts on (the default).
  */
-import { Font } from 'astro:assets'
-// Nunito's digits ahead of the heading face: the `Head Digits` face of `fonts.css`, over the same
-// shipped file. It is written here because the Fonts API names each family by a hash, and the
-// Fontsource provider ignores a family's `unicodeRange`, so a digit-only family would take every letter.
+import { Font, fontData } from 'astro:assets'
+// Nunito's digits ahead of the heading face, over the file the body face already loads. It is written
+// here because the Fonts API names each family by a hash, and the Fontsource provider ignores a
+// family's `unicodeRange`, so a digit-only family would take every letter. A site whose `subsets`
+// leave out `latin` gets the heading face's own digits.
+const latin = fontData['--font-basalt-sans']?.find((face) => face.subset === 'latin')?.src[0]?.url
+const headDigits =
+  latin === undefined
+    ? ''
+    : `@font-face{font-family:'Head Digits';font-style:normal;font-display:swap;font-weight:200 1000;src:url("${latin}") format('woff2-variations');unicode-range:U+0030-0039}`
 // A frontmatter comment stays in the source and leaves the head.
 ---
 
-<Font cssVariable="--basalt-font-sans" preload />
-<Font cssVariable="--font-basalt-head" preload />
-<Font cssVariable="--basalt-font-mono" />
+<Font cssVariable="--font-basalt-sans" />
+<Font cssVariable="--font-basalt-head" />
+<Font cssVariable="--font-basalt-mono" />
+<style is:inline set:html={headDigits}></style>
 
+{/* `html:root`: an app's token sheet writes the same names on `:root`, later in the head, with families no page of the site declares. */}
 <style is:global>
+  /* Arial at the widths of Nunito Sans (body) and of Hubot Sans at the heading width (88%): `size-adjust`
+     from measured text widths of both, ascent and descent from the face. */
   @font-face {
-    font-family: 'Head Digits';
-    font-style: normal;
+    font-family: 'BasaltBodyFallback';
     font-display: swap;
-    font-weight: 200 1000;
-    src: url('../css/files/nunito-sans-latin-wght-normal.woff2') format('woff2-variations');
-    unicode-range: U+0030-0039;
+    font-weight: 100 500;
+    src: local('Arial'), local('ArialMT');
+    size-adjust: 101%;
+    ascent-override: 100.1%;
+    descent-override: 35%;
+    line-gap-override: 0%;
   }
 
-  :root {
+  @font-face {
+    font-family: 'BasaltBodyFallback';
+    font-display: swap;
+    font-weight: 501 1000;
+    src: local('Arial Bold'), local('Arial-BoldMT');
+    size-adjust: 96.5%;
+    ascent-override: 104.8%;
+    descent-override: 36.6%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: 'BasaltHeadFallback';
+    font-display: swap;
+    font-weight: 200 900;
+    src: local('Arial Bold'), local('Arial-BoldMT');
+    size-adjust: 88.5%;
+    ascent-override: 123.2%;
+    descent-override: 36.2%;
+    line-gap-override: 0%;
+  }
+
+  html:root {
+    --basalt-font-sans: var(--font-basalt-sans);
     --basalt-font-head: 'Head Digits', var(--font-basalt-head);
+    --basalt-font-mono: var(--font-basalt-mono);
   }
 </style>

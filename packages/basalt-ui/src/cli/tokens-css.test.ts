@@ -403,7 +403,7 @@ describe('tokens:css --extra', () => {
     write({ fonts: { head: 'Poppins, sans-serif' } })
     expect(tokensCss(extra(), dir)).toBe(0)
     expect(read('app-tokens.css')).toMatch(
-      /\n:root \{\n  --basalt-font-head: Poppins, sans-serif;\n\}\n$/,
+      /\n:root:root \{\n  --basalt-font-head: Poppins, sans-serif;\n\}\n$/,
     )
     expect(tokensCss([...extra(), '--check'], dir)).toBe(0)
   })

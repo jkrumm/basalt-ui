@@ -15,7 +15,7 @@ import {
 import type { ColorNameV3, DeriveV3Config, DerivedV3 } from './derive'
 import { ACCENTS } from './accents'
 import { assertGates, buildPairs, checkGates, GateError, PAIRS } from './gates'
-import { contrastRatio, hexToHct } from './hct'
+import { contrastRatio, hctToHex, hexToHct } from './hct'
 import { hexToOklab } from './oklab'
 import { solveStatusV3, STATUS_HUE, STATUS_STOP } from './status-text'
 
@@ -60,7 +60,7 @@ describe('PAIRS', () => {
     // The ink is solved on the selected wash too, so on the bare page it clears 4.5 with room (it was 4.59).
     expect(ratio('brand', 'canvas', 'light')).toBeCloseTo(5.41, 2)
     expect(ratio('brand', 'canvas', 'dark')).toBeCloseTo(8.23, 2)
-    expect(ratio('ink-faint', 'raised', 'dark')).toBeCloseTo(4.87, 2)
+    expect(ratio('ink-faint', 'raised', 'dark')).toBeCloseTo(4.54, 2)
     expect(ratio('on-brand', 'brand-fill', 'light')).toBeCloseTo(4.9, 2)
   })
 
@@ -102,6 +102,25 @@ describe('PAIRS', () => {
     expect(a).toBe('#4374a6')
     expect(Math.abs(hue(a) - hue('#0077bd'))).toBeLessThan(1)
     expect(Math.abs(hue(a) - hue(b))).toBeLessThan(1)
+  })
+})
+
+describe('ink step', () => {
+  test('muted sits at least 12 tones off ink in both schemes, and the old dark tone fails', () => {
+    const derived = deriveV3()
+    expect(checkGates(derived).map((f) => f.gate)).not.toContain('ink-step')
+    const { hue, chroma } = hexToHct(derived.colors['ink-muted'].dark)
+    const old = {
+      ...derived,
+      colors: {
+        ...derived.colors,
+        'ink-muted': {
+          light: derived.colors['ink-muted'].light,
+          dark: hctToHex({ hue, chroma, tone: 84.91 }),
+        },
+      },
+    }
+    expect(checkGates(old).map((f) => `${f.gate} ${f.scheme}`)).toContain('ink-step dark')
   })
 })
 
@@ -193,7 +212,8 @@ describe('increased contrast', () => {
     )
     const names = buildPairs('more').map((row) => row.gate)
     expect(new Set(names).size).toBe(names.length)
-    for (const { gate } of PAIRS) expect(names).toContain(gate)
+    // The ink step is a standard-level gate: increased contrast solves muted up toward ink.
+    for (const { gate } of PAIRS) if (gate !== 'ink-step') expect(names).toContain(gate)
   })
 })
 

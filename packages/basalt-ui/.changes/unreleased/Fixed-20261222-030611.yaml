@@ -1,0 +1,5 @@
+kind: Fixed
+body: On an Astro site with its own token sheet, body and code text now use the fonts BasaltFonts declares instead of falling back to the system font. BasaltFonts no longer preloads any font, so text paints sooner.
+time: 2026-12-22T03:06:11.024592+01:00
+custom:
+    Issues: "9318"

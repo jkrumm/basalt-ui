@@ -688,8 +688,8 @@
     --basalt-selected: color-mix(in srgb, var(--basalt-ink) 9%, transparent);
     --basalt-scrim: color-mix(in srgb, #000000 60%, transparent);
     --basalt-ink: #e5e5e9;
-    --basalt-ink-muted: #d4d4d8;
-    --basalt-ink-faint: #a7a7aa;
+    --basalt-ink-muted: #b6b6b9;
+    --basalt-ink-faint: #a1a1a5;
     --basalt-brand: color-mix(in srgb, var(--basalt-brand-fill) 50%, white);
     --basalt-good: #65d38d;
     --basalt-warn: #f3b148;
