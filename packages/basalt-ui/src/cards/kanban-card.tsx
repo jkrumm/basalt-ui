@@ -1,4 +1,4 @@
-import { use, useEffect, useRef, useState } from 'react'
+import { use, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { ComponentType, KeyboardEvent, ReactElement, RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { CardEditing } from '../core/card-editing'
@@ -324,29 +324,50 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
   )
 }
 
-/** How long the field waits for the menu that asked for it to leave: its focus return would blur it. */
+/** How long the field waits for what asked for it to leave: its focus return would blur it. */
 const MENU_FRAMES = 30
+const RETURNS_FOCUS =
+  '[role="menu"], [role="dialog"][data-closed], [role="dialog"][data-ending-style]'
 
 /**
- * The title's inline rename: `asked` waits for the menu to close, `on` draws the field. A board is
- * told while it is open.
+ * The title's inline rename: `asked` waits for what asked (a menu, a closing dialog) to leave, `on`
+ * draws the field, `closing` has the field save and close. The app's `renaming` opens and closes it
+ * by changing, never by holding a value, so a field that ended by a key or a blur stays closed. A
+ * board is told while it is open.
  */
-function useRename(id: string): {
+function useRename(
+  id: string,
+  renaming: boolean | undefined,
+  changed: ((renaming: boolean) => void) | undefined,
+): {
   editing: boolean
+  /** The app turned `renaming` off: the field is leaving. */
+  closing: boolean
   ask(): void
   start(): void
   stop(): void
 } {
-  const [state, setState] = useState<'off' | 'asked' | 'on'>('off')
+  const [state, setState] = useState<'off' | 'asked' | 'on' | 'closing'>('off')
   const board = use(CardEditing)
-  const editing = state === 'on'
+  const editing = state === 'on' || state === 'closing'
+  const was = useRef(false)
+  useEffect(() => {
+    const now = renaming === true
+    if (now === was.current) return
+    was.current = now
+    setState((held) => {
+      const open = held === 'on' || held === 'closing'
+      if (now) return open ? 'on' : 'asked'
+      return open ? 'closing' : 'off'
+    })
+  }, [renaming])
   useEffect(() => {
     if (state !== 'asked') return
     let frame = 0
     let frames = 0
     const wait = (): void => {
-      const open = document.querySelector('[role="menu"]') !== null && frames++ < MENU_FRAMES
-      // One frame past the menu's removal, so its focus return has run.
+      const open = document.querySelector(RETURNS_FOCUS) !== null && frames++ < MENU_FRAMES
+      // One frame past its removal, so its focus return has run.
       frame = requestAnimationFrame(open ? wait : () => setState('on'))
     }
     wait()
@@ -359,8 +380,15 @@ function useRename(id: string): {
   }, [editing, board, id])
   return {
     editing,
-    ask: () => setState('asked'),
-    start: () => setState('on'),
+    closing: state === 'closing',
+    ask: () => {
+      setState('asked')
+      changed?.(true)
+    },
+    start: () => {
+      setState('on')
+      changed?.(true)
+    },
     stop: () => setState('off'),
   }
 }
@@ -372,10 +400,13 @@ function useRename(id: string): {
 function TitleField({
   title,
   label,
+  leaving,
   onDone,
 }: {
   title: string
   label: string
+  /** Save and close, as a blur does, without one. */
+  leaving: boolean
   /** `next` is `null` on Escape; `refocus` is set for a key, not for a blur. */
   onDone(next: string | null, refocus: boolean): void
 }): ReactElement {
@@ -391,6 +422,10 @@ function TitleField({
     ended.current = true
     onDone(next, refocus)
   }
+  const leave = useEffectEvent(() => end(draft, false))
+  useEffect(() => {
+    if (leaving) leave()
+  }, [leaving])
   return (
     <input
       ref={input}
@@ -433,6 +468,9 @@ function TitleField({
  * on the card) turns it into a one-line field, Enter or leaving the field calls it with the trimmed
  * title, Escape cancels, and an empty or unchanged one calls nothing. The Enter that confirms an IME
  * candidate is not a commit. The new title shows once the app passes it, so apply it optimistically.
+ * The app opens the same field (a native menu command, a double click) with `renaming`: turning it
+ * `true` opens, turning it `false` saves and closes as leaving the field does, and `onRenamingChange`
+ * reports the menu's and F2's opening and every close the card makes itself.
  *
  * `move` is required, so no card exists without the non-drag path (WCAG 2.5.7): the menu offers
  * Move up and Move down where `index` allows and one move per other column, and calls `onMove`
@@ -461,8 +499,8 @@ function TitleField({
 export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement {
   const { id, title, href, age, meta, chips, reason, status, primary, menu, move, contextMenu } =
     props
-  const { onRename } = props
-  const rename = useRename(id)
+  const { onRename, renaming, onRenamingChange } = props
+  const rename = useRename(id, renaming, onRenamingChange)
   const done = props.done === true
   const quick = (props.quick ?? []).filter((row) => row.actions.length > 0)
   // The card's own prop wins over what a `Board` gave in `move`.
@@ -514,7 +552,8 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
     ...trigger,
     onKeyDown: (event: KeyboardEvent<HTMLDivElement>): void => {
       trigger.onKeyDown(event)
-      if (event.key !== 'F2' || onRename === undefined) return
+      // Typed in the open field, it bubbles here: nothing to open.
+      if (event.key !== 'F2' || onRename === undefined || rename.editing) return
       event.preventDefault()
       rename.start()
     },
@@ -536,7 +575,10 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
   const renamed = (next: string | null, refocus: boolean): void => {
     const value = next?.trim() ?? ''
     if (value !== '' && value !== title) onRename?.(value)
+    // Closed by `renaming`: the app knows, and may be naming another card by now.
+    if (rename.closing) return rename.stop()
     flushSync(rename.stop)
+    onRenamingChange?.(false)
     if (refocus) button.current?.focus()
   }
 
@@ -572,6 +614,7 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
                 <TitleField
                   title={title}
                   label={t('kanban.actionFor', t('common.rename'), title)}
+                  leaving={rename.closing}
                   onDone={renamed}
                 />
               ) : (

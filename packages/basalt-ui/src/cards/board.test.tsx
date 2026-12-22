@@ -1121,6 +1121,103 @@ describe('KanbanCard rename', () => {
   })
 })
 
+describe('KanbanCard renaming', () => {
+  const field = (id: string): HTMLInputElement | null =>
+    document.querySelector<HTMLInputElement>(
+      `[data-card-id="${id}"] [data-slot="kanban-title-field"]`,
+    )
+  const names: string[] = []
+  const changes: boolean[] = []
+  function App({ at }: { at: string | null }) {
+    const [renaming, setRenaming] = useState(at)
+    return (
+      <>
+        {['a', 'b'].map((id) => (
+          <button key={id} type="button" onClick={() => setRenaming(id)}>
+            Rename {id}
+          </button>
+        ))}
+        {['a', 'b'].map((id) => (
+          <KanbanCard
+            key={id}
+            id={id}
+            title={`Old ${id}`}
+            move="static"
+            renaming={renaming === id}
+            onRenamingChange={(on) => {
+              changes.push(on)
+              setRenaming(on ? id : null)
+            }}
+            onRename={(title) => void names.push(title)}
+          />
+        ))}
+      </>
+    )
+  }
+  const press = (id: string): void => {
+    const button = [...document.querySelectorAll('button')].find(
+      (el) => el.textContent === `Rename ${id}`,
+    )
+    fireEvent.click(button!)
+  }
+  const open = async (id: string): Promise<HTMLInputElement> => {
+    press(id)
+    await waitFor(() => expect(field(id)).not.toBeNull())
+    return field(id)!
+  }
+  const start = (at: string | null = null): void => {
+    names.length = 0
+    changes.length = 0
+    render(<App at={at} />)
+  }
+
+  test('the app opens the field; Enter commits, reports closed and it opens again', async () => {
+    start()
+    const input = await open('a')
+    expect(document.activeElement).toBe(input)
+    fireEvent.change(input, { target: { value: 'New' } })
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true })
+    expect(names).toEqual([])
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(names).toEqual(['New'])
+    expect(changes).toEqual([false])
+    expect(field('a')).toBeNull()
+    await open('a')
+  })
+
+  test('Escape cancels and blur commits, each reporting closed', async () => {
+    start()
+    const first = await open('a')
+    fireEvent.change(first, { target: { value: 'New' } })
+    fireEvent.keyDown(first, { key: 'Escape' })
+    const second = await open('a')
+    fireEvent.change(second, { target: { value: 'Kept' } })
+    fireEvent.blur(second)
+    expect(names).toEqual(['Kept'])
+    expect(changes).toEqual([false, false])
+  })
+
+  test('naming another card saves the first and leaves the second open', async () => {
+    start('a')
+    await waitFor(() => expect(field('a')).not.toBeNull())
+    fireEvent.change(field('a')!, { target: { value: 'Moved on' } })
+    press('b')
+    await waitFor(() => expect(field('b')).not.toBeNull())
+    await settle()
+    expect(field('a')).toBeNull()
+    expect(names).toEqual(['Moved on'])
+    expect(changes).toEqual([])
+  })
+
+  test('F2 reports the field open', () => {
+    start()
+    fireEvent.keyDown(document.querySelector('[data-card-id="a"]')!, { key: 'F2' })
+    expect(field('a')).not.toBeNull()
+    fireEvent.keyDown(field('a')!, { key: 'F2' })
+    expect(changes).toEqual([true])
+  })
+})
+
 describe('Board add', () => {
   const COLS: BoardProps<Col, Card>['columns'] = [
     { id: 'todo', label: 'To do' },
