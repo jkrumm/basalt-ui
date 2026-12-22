@@ -581,8 +581,9 @@ describe('a whole release run', () => {
   it('finishes a half release: GitHub release and publish, no new release run', () => {
     const box = releaseSandbox()
     box.git('merge -q --ff-only origin/master')
+    writeFileSync(join(box.root, 'checkout/packages/basalt-ui/.changes/3.1.0.md'), '## [3.1.0]\n')
     box.git(
-      'commit -q --allow-empty -m "chore: release 3.1.0 [skip ci]" && git push -q origin master',
+      'add -A && git commit -qm "chore: release 3.1.0 [skip ci]" && git push -q origin master',
     )
     writeFileSync(join(box.root, 'no-release'), '')
     const sha = box.git('rev-parse HEAD')
@@ -596,6 +597,19 @@ describe('a whole release run', () => {
       `gh release create v3.1.0 --target ${sha}`,
       'bump-issues.ts --from v3.0.0 --to v3.1.0',
     ])
+  }, 60_000)
+
+  it('refuses a half release whose commit was reverted', () => {
+    const box = releaseSandbox()
+    box.git('merge -q --ff-only origin/master')
+    box.git(
+      'commit -q --allow-empty -m "chore: release 3.1.0 [skip ci]" && git push -q origin master',
+    )
+    writeFileSync(join(box.root, 'no-release'), '')
+    const result = box.release()
+    expect(result.out).toContain('was reverted')
+    expect(result.exitCode).toBe(1)
+    expect(box.calls().filter((call) => /gh release create|workflow run/.test(call))).toEqual([])
   }, 60_000)
 
   it('files nothing when every picture is fresh', () => {
