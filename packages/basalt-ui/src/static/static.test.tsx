@@ -696,8 +696,11 @@ describe('SiteField: the error line', () => {
     expect(html).not.toContain('aria-invalid')
   })
 
-  test('without either there is no error element', () => {
+  test('without either, or with empty strings, there is no error element', () => {
     expect(field({})).not.toContain('field-error')
+    const empty = field({ error: '', invalidMessage: '' })
+    expect(empty).not.toContain('field-error')
+    expect(empty).not.toContain('aria-invalid')
   })
 })
 
