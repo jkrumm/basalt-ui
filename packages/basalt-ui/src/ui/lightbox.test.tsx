@@ -492,6 +492,32 @@ describe('lightbox: a large gallery', () => {
     expect(images()).toBeLessThan(300)
   })
 
+  test('a focused thumbnail that leaves the window hands its focus to the viewer', () => {
+    render(<Viewer items={many} start={5000} />)
+    button('Picture 5001').focus()
+    fireEvent.keyDown(button('Picture 5001'), { key: 'End' })
+    expect(document.activeElement).toBe(popup())
+  })
+
+  test('a list that shrinks under a scrolled strip still draws thumbnails', () => {
+    const view = (items: LightboxItem[]) => (
+      <Lightbox
+        label="x"
+        items={items}
+        open
+        index={50}
+        onIndexChange={() => undefined}
+        onOpenChange={() => undefined}
+      />
+    )
+    const { rerender } = render(view(many))
+    Object.defineProperty(strip(), 'clientWidth', { value: 640 })
+    strip().scrollLeft = 64 * 9000
+    fireEvent.scroll(strip())
+    rerender(view(many.slice(0, 6000)))
+    expect(strip().querySelectorAll('button').length).toBeGreaterThan(0)
+  })
+
   test('a drag along the strip changes the picture and its closing click does not', () => {
     render(<Viewer items={many} start={100} />)
     const start = button('Picture 101')
