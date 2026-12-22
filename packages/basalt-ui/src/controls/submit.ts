@@ -8,7 +8,14 @@
 import type { SubmitErrors, ToSubmitErrors } from './contract'
 import { controls } from '../core/messages/controls'
 import { useMessages } from '../core/messages/use-messages'
-import { bodySentence, hasBody, isObject, readable, statusSentence } from '../core/server-error'
+import {
+  bodySentence,
+  firstMessage,
+  hasBody,
+  isObject,
+  readable,
+  statusSentence,
+} from '../core/server-error'
 
 /**
  * The form-level message of a throw that carries none: the English sentence, which doubles as the
@@ -22,27 +29,11 @@ export function useShownError(error: string | undefined): string | undefined {
   return error === SUBMIT_FAILED ? t('controls.submitFailed') : error
 }
 
-function text(value: unknown): string | undefined {
-  if (typeof value === 'string') return value === '' ? undefined : value
-  if (Array.isArray(value)) {
-    for (const entry of value) {
-      const found = text(entry)
-      if (found !== undefined) return found
-    }
-    return undefined
-  }
-  if (typeof value === 'object' && value !== null) {
-    const message = (value as { message?: unknown }).message
-    return typeof message === 'string' && message !== '' ? message : undefined
-  }
-  return undefined
-}
-
 function fieldsOf(value: unknown): Record<string, string> | undefined {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined
   const fields: Record<string, string> = {}
   for (const [name, entry] of Object.entries(value)) {
-    const message = text(entry)
+    const message = firstMessage(entry)
     if (message !== undefined) fields[name] = message
   }
   return Object.keys(fields).length === 0 ? undefined : fields

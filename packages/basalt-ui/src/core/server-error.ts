@@ -11,10 +11,16 @@ export const isObject = (value: unknown): value is object =>
 export const readable = (value: unknown): string | undefined =>
   typeof value === 'string' && value !== '' && !/^\s*(\{|\[\s*\{)/.test(value) ? value : undefined
 
-/** A validator's `message` may be a list, of strings or of `{ message }` entries: the first one. */
-function firstMessage(value: unknown): string | undefined {
-  const entry: unknown = Array.isArray(value) ? value[0] : value
-  return readable(isObject(entry) ? (entry as { message?: unknown }).message : entry)
+/** The first sentence of a message: a string, a `{ message }`, or a validator's list of either. */
+export function firstMessage(value: unknown): string | undefined {
+  if (Array.isArray(value)) {
+    for (const entry of value) {
+      const found = firstMessage(entry)
+      if (found !== undefined) return found
+    }
+    return undefined
+  }
+  return readable(isObject(value) ? (value as { message?: unknown }).message : value)
 }
 
 /** An error body's sentence: `detail`, else `message`, else a string `error`, else a string body. */
