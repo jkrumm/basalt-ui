@@ -168,11 +168,14 @@ const deriveMore = (config?: Partial<DeriveV3Config>): DerivedV3 =>
  * `data-contrast="more"` on `<html>`, which forces them as `data-theme` forces a scheme. Both come from
  * one declaration list. A role is listed with both sides even where one side alone differs: the light
  * rule also matches a page that follows the system scheme, and the dark one must win it back.
+ * The system block applies only while `data-contrast` is absent, so any explicit value (`more`, or an
+ * opt-out such as `off`) outranks the system query.
  */
 function contrastBlocks(changed: readonly ResolvedToken[], selector: string): string {
   if (changed.length === 0) return ''
+  const system = schemeSelectors(`${selector}:not([data-contrast])`)
   return (
-    `@media (prefers-contrast: more) {\n${indent(colorBlocks(schemeSelectors(selector), changed, false))}}\n` +
+    `@media (prefers-contrast: more) {\n${indent(colorBlocks(system, changed, false))}}\n` +
     colorBlocks(schemeSelectors(`${selector}[data-contrast='more']`), changed, false)
   )
 }

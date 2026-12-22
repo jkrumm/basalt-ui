@@ -1,0 +1,5 @@
+kind: Fixed
+body: The increased-contrast block that follows the system setting now yields to any explicit data-contrast value, so data-contrast=off restores the standard palette while the system asks for more.
+time: 2026-12-22T05:25:04.934296+01:00
+custom:
+    Issues: "9437"

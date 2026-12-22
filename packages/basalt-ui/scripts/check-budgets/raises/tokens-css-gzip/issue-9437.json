@@ -1,0 +1,5 @@
+{
+  "by": 10,
+  "consumer": "Issue 9437: the system-setting increased-contrast block yields to any explicit data-contrast value (2717 B measured, +10 B with the :not([data-contrast]) guard). Consumer: every app and site on tokens.css, and basalt-native-lab (plan row nl-tauri-theme).",
+  "repo": "basalt-ui"
+}
