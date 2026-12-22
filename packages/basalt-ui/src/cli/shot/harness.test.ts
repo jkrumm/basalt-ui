@@ -466,7 +466,8 @@ async function shoot(
       viewports: specs(DESKTOP, PHONE),
       states,
       pngDir: dir,
-      // Every fixture draws in its inline script, before `load`: nothing to wait for or let settle.
+      // Every fixture draws in its inline script, before `load`: nothing to wait for or let settle. A fixture that
+      // leaves `loading` later needs a wait: `anchorWaitMs` bounds that poll too.
       anchorWaitMs: 0,
       settleMs: 0,
       log: () => undefined,
