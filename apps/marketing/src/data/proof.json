@@ -433,7 +433,7 @@
   "pictures": [
     {
       "id": "dashboard",
-      "watch": "bc4ebbfbb9f6",
+      "watch": "d5bc87030059",
       "route": "/kit/dashboard",
       "alt": "Dashboard with a price chart colored by a score and a table of cycle returns",
       "accent": "blue",
@@ -514,7 +514,7 @@
     },
     {
       "id": "overview",
-      "watch": "5c75f374ca47",
+      "watch": "242c2d10720c",
       "route": "/",
       "alt": "Company overview with key figures, a bar chart and lists",
       "accent": "blue",
@@ -595,7 +595,7 @@
     },
     {
       "id": "overview-violet",
-      "watch": "9cca1414a96f",
+      "watch": "168305466e85",
       "route": "/",
       "alt": "The same overview with a violet accent",
       "accent": "violet",
@@ -676,7 +676,7 @@
     },
     {
       "id": "overview-orange",
-      "watch": "9cca1414a96f",
+      "watch": "168305466e85",
       "route": "/",
       "alt": "The same overview with an orange accent",
       "accent": "orange",
@@ -757,7 +757,7 @@
     },
     {
       "id": "table",
-      "watch": "d016e054879f",
+      "watch": "fb923d885051",
       "route": "/ref/parts",
       "alt": "Parts table with saved views, filters and summary figures",
       "accent": "blue",
@@ -838,7 +838,7 @@
     },
     {
       "id": "board",
-      "watch": "d016e054879f",
+      "watch": "fb923d885051",
       "route": "/ref/parts",
       "alt": "The same parts as a board, one column per replenishment state",
       "accent": "blue",
@@ -919,7 +919,7 @@
     },
     {
       "id": "charts",
-      "watch": "d052d6428d15",
+      "watch": "ad27d84fe2eb",
       "route": "/charts",
       "alt": "Charts page with a price history and training load",
       "accent": "blue",
@@ -1000,7 +1000,7 @@
     },
     {
       "id": "chat",
-      "watch": "1814dc7e35fe",
+      "watch": "de37be5abfc2",
       "route": "/ref/assistant",
       "alt": "AI chat that answers with a table and asks for approval",
       "accent": "blue",
@@ -1081,7 +1081,7 @@
     },
     {
       "id": "phone-list",
-      "watch": "0679f8110249",
+      "watch": "dec2da4a3bb5",
       "route": "/ref/mail",
       "alt": "Mail list, with the open conversation beside it on a wide screen",
       "accent": "blue",
@@ -1162,7 +1162,7 @@
     },
     {
       "id": "form",
-      "watch": "7102a7c1eeba",
+      "watch": "1c12499b0b97",
       "route": "/kit/forms/whole",
       "alt": "A dialog form that creates a record, over the list it adds to",
       "accent": "blue",
@@ -1243,7 +1243,7 @@
     },
     {
       "id": "forms",
-      "watch": "610281311e65",
+      "watch": "bb951e94caf4",
       "route": "/ref/settings",
       "alt": "Settings form with choice cards, a stepper and a select",
       "accent": "blue",
@@ -1324,7 +1324,7 @@
     },
     {
       "id": "fpp-room",
-      "source": "13a1e8671",
+      "source": "51985cd19",
       "route": "/test/ui/index.html?state=round--revealed",
       "alt": "The Free Planning Poker room after the reveal: every vote, the result and the spread",
       "accent": "blue",
@@ -1354,7 +1354,7 @@
           "file": "fpp-room-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 47542
+          "bytes": 47278
         },
         {
           "viewport": "desktop",
@@ -1363,7 +1363,7 @@
           "file": "fpp-room-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 52862
+          "bytes": 52314
         },
         {
           "viewport": "phone",
@@ -1390,7 +1390,7 @@
           "file": "fpp-room-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 25852
+          "bytes": 25766
         },
         {
           "viewport": "phone",
@@ -1399,7 +1399,7 @@
           "file": "fpp-room-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 25884
+          "bytes": 25750
         }
       ]
     },
@@ -1567,7 +1567,7 @@
     },
     {
       "id": "draw",
-      "source": "ce77719",
+      "source": "ae3f384",
       "route": "/",
       "alt": "The basalt-ui-draw workspace with a made-up flow diagram open",
       "accent": "blue",
@@ -1579,7 +1579,7 @@
           "file": "draw-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 36684
+          "bytes": 36737
         },
         {
           "viewport": "desktop",
@@ -1588,7 +1588,7 @@
           "file": "draw-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 36752
+          "bytes": 36742
         },
         {
           "viewport": "desktop",
@@ -1597,7 +1597,7 @@
           "file": "draw-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 35156
+          "bytes": 34614
         },
         {
           "viewport": "desktop",
@@ -1606,7 +1606,7 @@
           "file": "draw-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 35926
+          "bytes": 35156
         },
         {
           "viewport": "phone",
@@ -1615,7 +1615,7 @@
           "file": "draw-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 19757
+          "bytes": 19693
         },
         {
           "viewport": "phone",
@@ -1624,7 +1624,7 @@
           "file": "draw-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 16724
+          "bytes": 16704
         },
         {
           "viewport": "phone",
@@ -1633,7 +1633,7 @@
           "file": "draw-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 18852
+          "bytes": 18231
         },
         {
           "viewport": "phone",
@@ -1642,7 +1642,7 @@
           "file": "draw-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 15742
+          "bytes": 15160
         }
       ]
     }
