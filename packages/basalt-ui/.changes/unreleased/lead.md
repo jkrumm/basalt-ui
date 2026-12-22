@@ -1,0 +1,1 @@
+A site that draws a CopyButton outside an island now fails its build, so wrap it in a client:visible island. A DataTable takes resizable: false to turn column resizing off, and a current ring tone takes the ink around it.

@@ -1,5 +1,5 @@
 kind: Breaking
-body: doctor no longer asks a site root importing ui/copy-button or ui/table for the parts profile. basaltAstro() now fails a build on a CopyButton outside an island; wrap it in a client:visible island (row ui-copy-button-island). Run basalt-ui migrate --from 3.43.0 --profile site.
+body: doctor no longer asks a site root importing ui/copy-button or ui/table for the parts profile. basaltAstro() now fails a build on a CopyButton outside an island; wrap it in a client:visible island (row ui-copy-button-island). Run basalt-ui migrate --from 3.44.0 --profile site.
 time: 2026-12-22T16:22:47.285427+01:00
 custom:
     Issues: "9640"
