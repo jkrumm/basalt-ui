@@ -80,7 +80,12 @@ const ctimeOf = (path: string): number => {
 
 /** The content hash of a file, `-` for one that is not there. */
 function contentHash(path: string): string {
-  return existsSync(path) && statSync(path).isFile() ? sha(readFileSync(path)) : '-'
+  // An input that vanishes or cannot be read mid-check hashes as absent: it differs from any recorded hash, so the record is a miss.
+  try {
+    return existsSync(path) && statSync(path).isFile() ? sha(readFileSync(path)) : '-'
+  } catch {
+    return '-'
+  }
 }
 
 // Hashes and listings of one `cached` call: cleared at its start, so an edit between two calls is never read stale.
