@@ -256,6 +256,12 @@ type KanbanCardBase<C extends string> = {
    * @default true
    */
   contextMenu?: boolean
+  /**
+   * Makes the title editable in place: the menu gains "Rename" (F2 with focus on the card does the
+   * same), which turns the title into a one-line field. Enter or leaving the field calls this with the
+   * trimmed title; Escape, an empty title and an unchanged one call nothing.
+   */
+  onRename?: (title: string) => void
   /** Required: no card exists without the non-drag path. `'static'` is a read-only board. */
   move:
     | 'static'
