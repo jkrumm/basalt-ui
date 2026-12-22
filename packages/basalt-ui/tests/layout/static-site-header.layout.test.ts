@@ -619,6 +619,8 @@ layout('a product site header and footer', () => {
     )
     expect(heights).toHaveLength(6)
     expect(Math.max(...heights)).toBeLessThan(40)
+    const action = await page.raw.locator('header [data-slot="site-primary"]').first().boundingBox()
+    expect(action?.height).toBeLessThan(40)
     expect(await sideScrollers(page)).toEqual([])
     await page.raw.click(trigger('EN'))
     await waitOpen(page, 'basalt-site-menu-p5')
