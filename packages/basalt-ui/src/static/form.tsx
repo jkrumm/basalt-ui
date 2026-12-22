@@ -113,7 +113,9 @@ export function SiteField({
 }: SiteFieldProps): ReactElement {
   const id = `field-${name}`
   const hint = description === undefined ? undefined : `${id}-hint`
-  const message = error ?? invalidMessage
+  // An empty string is no message: `errors.email ?? ''` must not mark a valid field.
+  const problem = error || undefined
+  const message = problem ?? (invalidMessage || undefined)
   const messageId = message === undefined ? undefined : `${id}-error`
   const shared = {
     id,
@@ -125,9 +127,9 @@ export function SiteField({
     maxLength,
     minLength,
     'aria-describedby': [hint, messageId].filter(Boolean).join(' ') || undefined,
-    'aria-invalid': error === undefined ? undefined : true,
+    'aria-invalid': problem === undefined ? undefined : true,
   }
-  const look = cn(CONTROL, message !== undefined && 'peer', error !== undefined && 'border-bad')
+  const look = cn(CONTROL, message !== undefined && 'peer', problem !== undefined && 'border-bad')
   const control =
     type === 'textarea' ? (
       <textarea {...shared} rows={rows} className={cn(look, 'py-2')} />
@@ -153,7 +155,7 @@ export function SiteField({
               aria-describedby is still read out, a hidden child of a rendered one is not. */}
           <div
             id={messageId}
-            className={error === undefined ? 'peer-user-invalid:*:block *:hidden' : undefined}
+            className={problem === undefined ? 'peer-user-invalid:*:block *:hidden' : undefined}
           >
             <p data-slot="field-error" className="m-0 mt-1.5 text-xs text-bad">
               {message}
