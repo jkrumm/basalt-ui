@@ -175,7 +175,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - scroll-area: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - resizable: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - virtual-list: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- avatar: Issue 9441: focus ring of a scrolling list and the quoted load error
+- avatar: SiteHeader current-entry fill and inline nowrap classes (issue 9724): its utilities join the shared sheet, +25 B gzip
 - stat-card: Issue 8422: the default mark.noData reads Nothing measured, +9 B gzip in the pack of every part that draws a Sparkline; set to the CI measure plus BYTE_SLACK, as select is
 - stat-group: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - bar-list: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
@@ -245,9 +245,9 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - field: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - form-layout: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - stepper: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- calendar: Issue 9441: focus ring of a scrolling list and the quoted load error
-- one-time-code: SiteHeader current-entry fill and inline nowrap classes (issue 9724)
-- tag-input: Issue 9441: focus ring of a scrolling list and the quoted load error
+- calendar: SiteHeader current-entry fill and inline nowrap classes (issue 9724): its utilities join the shared sheet, +25 B gzip
+- one-time-code: SiteHeader current-entry fill and inline nowrap classes (issue 9724): its utilities join the shared sheet, +25 B gzip
+- tag-input: SiteHeader current-entry fill and inline nowrap classes (issue 9724): its utilities join the shared sheet, +25 B gzip
 - family ui: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
 - family cards: KanbanCard inline title rename (Issue 9476)
 - family table: Issue 9641: named menu and tooltip landmarks load the message hook
