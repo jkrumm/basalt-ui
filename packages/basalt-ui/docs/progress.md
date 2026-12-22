@@ -35,7 +35,7 @@ and word follow it, for a table cell or a figure row. With `label={false}` it is
 
 ```ts
 Ring({ tone, className, value, min, max, digits, sentence, beside, label, ...props }: RingProps): ReactElement
-  tone?: "neutral" | "accent" | "good" | "warn" | "bad" | "info" | null
+  tone?: "neutral" | "accent" | "good" | "warn" | "bad" | "info" | "current" | null
   sentence: string  // What the ring shows, in one sentence ("Intent 64 of 100, medium"): its accessible name
   beside?: { value: string; label?: string | undefined; }  // A value and a word beside the ring ("64", "Medium"): the ring draws small, with no percentage inside
   label?: false  // `false` draws the bare arc with no text, `beside` included: 16 px, or the size `className` gives it
@@ -56,7 +56,7 @@ Part `progress`.
 
 Part `ring`.
 
-- `tone`: `neutral`, `accent`, `good`, `warn`, `bad`, `info` (default `accent`)
+- `tone`: `neutral`, `accent`, `good`, `warn`, `bad`, `info`, `current` (default `accent`)
 
 ## Slots
 

@@ -106,6 +106,17 @@ describe('Ring', () => {
     expect(ring.querySelectorAll('circle')).toHaveLength(2)
   })
 
+  test('tone current draws the arc in the surrounding ink', () => {
+    const { container } = render(
+      <button type="button">
+        <Ring value={60} sentence="Reveal in 6 seconds" tone="current" label={false} />
+      </button>,
+    )
+    const arc = container.querySelector('[data-slot="ring"] circle:last-child')
+    expect(container.querySelector('[data-slot="ring"]')?.className).toContain('text-current')
+    expect(arc?.getAttribute('class')).toContain('stroke-current')
+  })
+
   test('the arc is clamped to the scale', () => {
     const { container } = render(<Ring value={250} sentence="x" />)
     const arc = container.querySelectorAll('circle')[1]
