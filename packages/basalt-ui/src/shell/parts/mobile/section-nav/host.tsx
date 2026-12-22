@@ -13,6 +13,7 @@ import type {
   RailBlock,
   SettingsConfig,
   ShellBrand,
+  ShellMaterial,
   WorkspaceSwitcher,
 } from '../../../contract'
 import type { PhoneProjectionInput, PhoneRow } from '../../../core/phone-groups'
@@ -26,6 +27,7 @@ import { retap } from '../retap'
  * - `runtime`: the nav declaration and the active state; the bar never reads a router for either.
  * - `badges`: counts and dots by item id; a section slot shows their sum.
  * - `blocks`, `settings`, `account`, `workspace`: drawn by the rail behind More.
+ * - `material`: the tray is portalled, so it cannot read the shell root's `data-material`.
  * - `globalActions`: the header owns them on the phone; the rail behind More draws the `mobile: 'more'` ones.
  */
 export type PhoneNavProps = {
@@ -37,6 +39,7 @@ export type PhoneNavProps = {
   account: Account | undefined
   workspace?: WorkspaceSwitcher | undefined
   brand: ShellBrand
+  material: ShellMaterial
   /** The shell's search: the rail behind More draws its search row from it. */
   search?: { onOpen: () => void } | undefined
 }

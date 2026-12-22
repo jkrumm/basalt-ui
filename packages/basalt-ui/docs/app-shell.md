@@ -39,7 +39,7 @@ A `badges` dot that is not about new items says what it means with `label`
 ## Signature
 
 ```ts
-AppShell<N extends DefinedNav>({ nav, brand, badges, hidden, blocks, globalControls, globalActions, settings, account, search, workspace, favorites, storageKey, compactHeader, titleCount, documentTitle, chrome, frame, layout, columnFooter, children, }: AppShellProps<N>): ReactElement
+AppShell<N extends DefinedNav>({ nav, brand, badges, hidden, blocks, globalControls, globalActions, settings, account, search, workspace, favorites, storageKey, compactHeader, titleCount, documentTitle, chrome, frame, material, layout, columnFooter, children, }: AppShellProps<N>): ReactElement
   // either blocks + favorites or layout
   layout?: "rail" | "top"
   blocks?: readonly RailBlock[]  [with layout="rail"]
@@ -58,6 +58,7 @@ AppShell<N extends DefinedNav>({ nav, brand, badges, hidden, blocks, globalContr
   storageKey?: string  // The key the rail's collapse is stored under; the width the reader dragged it to lives beside it under `<storageKey>-width`
   chrome?: ShellChrome
   frame?: ShellFrame  // Default `panel`
+  material?: ShellMaterial  // Default `solid`
   compactHeader?: "show" | "hidden"
   titleCount?: number  // A live count the shell writes ahead of the document title: `(3) Needs you · Factory`
   documentTitle?: false | ((parts: { page: string | undefined; brand: string; count: number | undefined; }) => string)  // What the shell writes to `document.title`, by default `page · brand` with `titleCount` ahead
@@ -68,7 +69,7 @@ AppShell<N extends DefinedNav>({ nav, brand, badges, hidden, blocks, globalContr
 
 `NavBadge`, `NavColumnId` import from `basalt-ui/router`: `import type { NavBadge, NavColumnId } from 'basalt-ui/router'`.
 
-`Account`, `AppShellProps`, `ColumnFooter`, `GlobalAction`, `RailBlock`, `SettingsConfig`, `ShellBrand`, `ShellChrome`, `ShellFrame`, `WorkspaceSwitcher` import from `basalt-ui/shell`: `import type { Account, AppShellProps, ColumnFooter, GlobalAction, RailBlock, SettingsConfig, ShellBrand, ShellChrome, ShellFrame, WorkspaceSwitcher } from 'basalt-ui/shell'`.
+`Account`, `AppShellProps`, `ColumnFooter`, `GlobalAction`, `RailBlock`, `SettingsConfig`, `ShellBrand`, `ShellChrome`, `ShellFrame`, `ShellMaterial`, `WorkspaceSwitcher` import from `basalt-ui/shell`: `import type { Account, AppShellProps, ColumnFooter, GlobalAction, RailBlock, SettingsConfig, ShellBrand, ShellChrome, ShellFrame, ShellMaterial, WorkspaceSwitcher } from 'basalt-ui/shell'`.
 
 ## Example
 

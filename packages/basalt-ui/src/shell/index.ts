@@ -31,6 +31,7 @@ export type {
   ShellBrand,
   ShellChrome,
   ShellFrame,
+  ShellMaterial,
   ShellLayout,
   RailBlock,
   WindowChrome,

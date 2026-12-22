@@ -92,7 +92,7 @@ export function SectionBar({
       className={cn('relative z-chrome flex flex-col data-hidden:hidden')}
     >
       {/* The row is 51 px (with the 1 px hairline, 52): its labels centre in it. Below it, the home indicator's inset less 12 px, never under 8 px. */}
-      <div className="border-t border-border bg-card pb-[max(8px,calc(var(--basalt-phone-safe-b)_-_12px))] ps-(--basalt-phone-safe-l) pe-(--basalt-phone-safe-r)">
+      <div className="border-t border-border bg-card group-data-[material=glass]/shell:bg-transparent pb-[max(8px,calc(var(--basalt-phone-safe-b)_-_12px))] ps-(--basalt-phone-safe-l) pe-(--basalt-phone-safe-r)">
         <nav
           data-slot="shell-phone-bar"
           aria-label={t('common.primary')}

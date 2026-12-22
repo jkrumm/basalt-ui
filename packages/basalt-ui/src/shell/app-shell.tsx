@@ -217,6 +217,7 @@ export function AppShell<N extends DefinedNav>({
   documentTitle,
   chrome = 'web',
   frame = 'panel',
+  material = 'solid',
   layout = 'rail',
   columnFooter,
   children,
@@ -351,6 +352,7 @@ export function AppShell<N extends DefinedNav>({
     settings,
     account,
     workspace,
+    material,
   }
   const aside =
     claim !== undefined && sizeClass === 'compact' && !emptyRecord(claim) ? (
@@ -384,6 +386,7 @@ export function AppShell<N extends DefinedNav>({
                   rootRef={attachRoot}
                   rail={rail.state}
                   frame={frame}
+                  material={material}
                   titlebar={titlebar}
                   compactHeader={compactHeader}
                   asideWidth={model.width}

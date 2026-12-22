@@ -89,6 +89,14 @@ export type ShellChrome = 'web' | 'native-overlay'
  */
 export type ShellFrame = 'panel' | 'flush'
 
+/**
+ * What the shell's own chrome is made of. `glass` tints the frame (rail, header, brand zone, section
+ * column, phone section bar) and the phone's section tray translucent and blurs what is behind them;
+ * the work surface and its content stay opaque. In a transparent desktop window the native material
+ * shows through. A reader who asks for reduced transparency gets `solid`.
+ */
+export type ShellMaterial = 'solid' | 'glass'
+
 export type ShellBrand = { name: string; logo?: IconComponent }
 
 /** One workspace in the switcher: a face (an image, else a glyph, else its initials) and a name. */
@@ -174,6 +182,8 @@ export type AppShellProps<N extends DefinedNav = DefinedNav> = ShellLayoutProps 
   chrome?: ShellChrome
   /** Default `panel`. */
   frame?: ShellFrame
+  /** Default `solid`. */
+  material?: ShellMaterial
   compactHeader?: 'show' | 'hidden'
   /** A live count the shell writes ahead of the document title: `(3) Needs you · Factory`. */
   titleCount?: number | undefined

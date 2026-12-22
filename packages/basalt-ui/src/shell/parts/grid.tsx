@@ -53,9 +53,10 @@ import { persisted } from '../../core/persisted'
 import type { RecordSequence } from '../../core/ports'
 import { DOCK_WIDTH, asideDockQuery, resolveAsideDocking } from '../../page/core/docking'
 import type { AsideDock, AsideSheetState } from '../../page/core/docking'
-import type { ShellFrame, ShellLayout, SizeClass } from '../contract'
+import type { ShellFrame, ShellLayout, ShellMaterial, SizeClass } from '../contract'
 import { MOTION_DURATION_MS } from '../../tokens/motion'
 import { SHELL_MAIN_ID } from './a11y'
+import { GLASS_FRAME } from './glass'
 import { SAFE } from './mobile/section-nav/safe'
 import { PRINT_FRAME, PRINT_MAIN, PRINT_OFF, PRINT_SURFACE } from './print'
 
@@ -227,6 +228,7 @@ export type ShellGridProps = {
   rootRef: (el: HTMLDivElement | null) => void
   rail: RailState
   frame: ShellFrame
+  material: ShellMaterial
   /** The header is the window's title bar, a row of the frame above the rail and the surface. */
   titlebar: boolean
   compactHeader: 'show' | 'hidden'
@@ -290,6 +292,7 @@ export function ShellGrid({
   rootRef,
   rail,
   frame,
+  material,
   titlebar,
   compactHeader,
   asideWidth,
@@ -314,13 +317,16 @@ export function ShellGrid({
       data-dock-shift={shifting ? '' : undefined}
       data-rail={top ? undefined : rail}
       data-frame={frame}
+      data-material={material}
       data-titlebar={titlebar ? '' : undefined}
       data-compact-header={compactHeader}
       data-layout={layout}
       data-column={column ? '' : undefined}
       style={style}
       className={cn(
-        'group/shell grid h-dvh w-full grid-cols-[var(--basalt-shell-rail-w)_var(--basalt-shell-column-w)_minmax(0,1fr)] grid-rows-[var(--basalt-shell-top-h)_minmax(0,1fr)_auto] bg-card font-sans text-foreground md:bg-background',
+        'group/shell grid h-dvh w-full grid-cols-[var(--basalt-shell-rail-w)_var(--basalt-shell-column-w)_minmax(0,1fr)] grid-rows-[var(--basalt-shell-top-h)_minmax(0,1fr)_auto] font-sans text-foreground',
+        // The frame's one paint: under glass the parts over it paint nothing of their own.
+        material === 'glass' ? GLASS_FRAME : 'bg-card md:bg-background',
         // The device's safe areas (`viewport-fit=cover`): the frame pads top, left and right. The bottom is the
         // section bar's on a phone and the root's from `md`.
         'pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-(--basalt-shell-safe-b) pl-[env(safe-area-inset-left)] [--basalt-shell-safe-b:0px] md:[--basalt-shell-safe-b:env(safe-area-inset-bottom)]',

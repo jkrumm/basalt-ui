@@ -344,12 +344,12 @@ export function Header({
       className={cn(
         'relative flex min-w-0 items-center [grid-area:header]',
         native
-          ? cn(NATIVE_HEADER, 'bg-background')
+          ? cn(NATIVE_HEADER, 'bg-background group-data-[material=glass]/shell:bg-transparent')
           : cn(
               // From `md` the strip is bare on the frame; the surface's own edge is the line under it.
               // The phone header paints the surface's color and closes on a hairline, which gives way
               // to a page's band, whose own rule closes the bar: header and band read as one.
-              'max-md:bg-card',
+              'max-md:bg-card group-data-[material=glass]/shell:max-md:bg-transparent',
               "max-md:after:pointer-events-none max-md:after:absolute max-md:after:inset-x-0 max-md:after:bottom-0 max-md:after:h-px max-md:after:bg-border max-md:after:content-['']",
               'group-data-page-band/shell:after:hidden',
             ),

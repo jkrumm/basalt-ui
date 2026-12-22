@@ -130,6 +130,7 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
         brand={{ name: 'Basalt' }}
         globalActions={GLOBAL_ACTIONS}
         chrome={options.chrome ?? 'native-overlay'}
+        material={options.material ?? 'solid'}
       >
         <Outlet />
         <CommandPalette commands={COMMANDS} />
