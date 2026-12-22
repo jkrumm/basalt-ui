@@ -12,7 +12,7 @@ describe('StatCell error title', () => {
     const { container } = render(
       <StatCell title="Wi-Fi signal" phase={{ tag: 'error', retry: () => undefined }} />,
     )
-    expect(text(container)).toBe('Could not load Wi-Fi signal.')
+    expect(text(container)).toBe('Could not load “Wi-Fi signal”.')
   })
 
   test("the page's message is the text, not only a tooltip", () => {
@@ -27,7 +27,7 @@ describe('StatCell error title', () => {
 
   test('a blank message and a kind keep their own text', () => {
     const blank = render(<StatCell title="Recovery" phase={{ tag: 'error', message: '  ' }} />)
-    expect(text(blank.container)).toBe('Could not load Recovery.')
+    expect(text(blank.container)).toBe('Could not load “Recovery”.')
     cleanup()
     const forbidden = render(
       <StatCell title="Recovery" phase={{ tag: 'error', kind: 'forbidden', message: 'No.' }} />,
@@ -39,7 +39,7 @@ describe('StatCell error title', () => {
     const named = render(
       <StatCell title="Recovery" phase={{ tag: 'error', retry: () => undefined }} />,
     )
-    expect(text(named.container)).toBe('Could not load Recovery.')
+    expect(text(named.container)).toBe('Could not load “Recovery”.')
     cleanup()
     const forbidden = render(
       <StatCell title="Recovery" phase={{ tag: 'error', kind: 'forbidden' }} />,

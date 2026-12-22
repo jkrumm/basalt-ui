@@ -24,6 +24,7 @@ rest; name the two in `sentence`. `max` sets the top of the scale, so the strips
 Past 120 `bars` each bar stands for a run of items (the `highlight` one first, then an exception
 one), so a count belongs in the sentence; `ticks` and `capsules` draw every item. A tick tells its
 state by height as well as hue: `neutral` is the shortest, the common tone next, `bad` the full strip.
+A `bad` capsule is broken near its top, a head over a gap, since its height is its value.
 With `axisLabels` the arrow keys and a pointer walk the items into the middle label; with a
 `focus` (`useChartFocus` over the same items) they walk the page's one focus, and the page reads
 `focus.readout`. A `StatCard` or a `StatCell` chart slot draws it as it is.

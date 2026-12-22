@@ -1,0 +1,10 @@
+/*
+ * The `part-states` fixture's Tailwind v4 entry, compiled like a Tailwind consumer.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './part-states-fixture.tsx';
+@source '../../../src/ui';
+@source '../../../src/cards';
+@source '../../../src/page/page-summary.tsx';
+@source '../../../src/core/{frame-head,frame-regions,frame-figure,info-hint,retry-button}.tsx';
+@source '../../../src/core/spark';

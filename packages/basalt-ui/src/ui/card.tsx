@@ -298,7 +298,7 @@ function ErrorArm({
 }): ReactElement {
   const detail = message !== undefined && kind === undefined ? message : undefined
   const host = useContext(HostTitleContext)?.trim()
-  const { owner: showRetry, ownerName } = useRetryRole(retry, host)
+  const { owner: showRetry, ownerName } = useRetryRole(retry, host || label)
   const t = useMessages(common)
   const noun = label?.trim() || host
   const text =

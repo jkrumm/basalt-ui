@@ -229,7 +229,7 @@ describe('StatGroup error', () => {
       </StatGroup>,
     )
     expect(container.querySelectorAll('[role="alert"]').length).toBe(1)
-    expect(container.textContent).toContain('Could not load Link health.')
+    expect(container.textContent).toContain('Could not load “Link health”.')
     expect(container.textContent).not.toContain('TypeError')
     const retry = getAllByRole('button', { name: 'Retry' })
     expect(retry.length).toBe(1)
@@ -244,7 +244,7 @@ describe('StatGroup error', () => {
         <StatCell title="Upstream" value={44} />
       </StatGroup>,
     )
-    expect(container.textContent).toContain('Could not load Downstream.')
+    expect(container.textContent).toContain('Could not load “Downstream”.')
     expect(container.textContent).not.toContain('TypeError')
   })
 })

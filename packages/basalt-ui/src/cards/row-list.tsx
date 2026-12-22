@@ -480,7 +480,7 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                     // oxlint-disable-next-line jsx-a11y/no-redundant-roles
                     role="list"
                     aria-label={title}
-                    className="-mx-2 my-0 list-none p-0"
+                    className="-mx-2 my-0 list-none p-0 focus-visible:outline-none"
                     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- with a shared focus the list is the one tab stop that steps it
                     {...(link !== undefined && linkedList(link, at, setAt))}
                   >

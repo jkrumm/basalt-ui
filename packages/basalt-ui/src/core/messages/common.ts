@@ -10,7 +10,8 @@ import type { BasaltMessages } from './index'
  *
  * - `common.error.*`: the three one-line load failures of a frame, a chart or a table;
  * - `common.unavailable`: the lower-case word a frame prints for a missing figure;
- * - `common.couldNotLoad(noun)`: the title-named load error ("Could not load Revenue."), bare with no noun;
+ * - `common.couldNotLoad(noun)`: the title-named load error ("Could not load “Revenue”.", a lower-case noun
+ *   unquoted), bare with no noun;
  * - `common.retryOn(noun)`: where the one Retry of frames sharing a source is, "Retry is on “Revenue”.".
  */
 export type CommonMessages = Record<
@@ -168,9 +169,13 @@ export const common = {
   'common.selectNamed': (_f, name) => `Select ${name}`,
   'common.filtersCount': (f, n) => (n > 0 ? `Filters (${f.number(n)})` : 'Filters'),
   'common.selectedCount': (f, n) => `${f.number(n)} selected`,
-  // A title that ends in a mark keeps it alone; the outer trim covers the missing noun.
-  'common.couldNotLoad': (_f, noun) =>
-    `Could not load ${String(noun).trim()}`.trim().replace(/(?<![.?!…])$/, '.'),
+  // A capitalised noun is a title, quoted so its capital does not sit loose mid-sentence. A title
+  // that ends in a mark keeps it alone; the outer trim covers the missing noun.
+  'common.couldNotLoad': (_f, noun) => {
+    const name = String(noun).trim()
+    const said = /^\p{Lu}/u.test(name) ? `“${name}”` : name
+    return `Could not load ${said}`.trim().replace(/(?<![.?!…]”?)$/, '.')
+  },
   'common.retryOn': (_f, noun) => {
     const label = String(noun).trim()
     return label ? `Retry is on “${label}”.` : 'Retry is on another part.'
