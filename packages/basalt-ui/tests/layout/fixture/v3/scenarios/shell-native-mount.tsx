@@ -46,17 +46,22 @@ function linkStylesheet(): Promise<void> {
   })
 }
 
-const NAV = defineNav({
+const MAIN = {
+  id: 'main',
+  label: 'Main',
+  items: [
+    { id: 'home', label: 'Overview', link: { to: '/' } },
+    { id: 'runs', label: 'Runs', link: { to: '/runs' } },
+    { id: 'jobs', label: 'Jobs', link: { to: '/jobs' } },
+  ],
+} as const
+
+const NAV = defineNav({ sections: [MAIN] })
+
+const GROUPED_NAV = defineNav({
   sections: [
-    {
-      id: 'main',
-      label: 'Main',
-      items: [
-        { id: 'home', label: 'Overview', link: { to: '/' } },
-        { id: 'runs', label: 'Runs', link: { to: '/runs' } },
-        { id: 'jobs', label: 'Jobs', link: { to: '/jobs' } },
-      ],
-    },
+    MAIN,
+    { id: 'ops', label: 'Ops', items: [{ id: 'docs', label: 'Docs', link: { to: '/docs' } }] },
   ],
 })
 
@@ -126,7 +131,7 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
   const rootRoute = createRootRoute({
     component: () => (
       <AppShell
-        nav={NAV}
+        nav={options.groups === true ? GROUPED_NAV : NAV}
         brand={{ name: 'Basalt' }}
         globalActions={GLOBAL_ACTIONS}
         chrome={options.chrome ?? 'native-overlay'}
@@ -144,7 +149,7 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
       component: () => <Body dialogUnder={options.dialogUnder === true} />,
     })
   const router = createRouter({
-    routeTree: rootRoute.addChildren([page('/'), page('/runs'), page('/jobs')]),
+    routeTree: rootRoute.addChildren([page('/'), page('/runs'), page('/jobs'), page('/docs')]),
     history: createMemoryHistory({ initialEntries: ['/'] }),
   })
   root = createRoot(container)
