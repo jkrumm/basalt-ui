@@ -2,6 +2,21 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.46.0](https://github.com/jkrumm/basalt-ui/compare/v3.45.1...v3.46.0) (2026-12-22)
+Tables and cards get finer control over numbers and groups: digits and money tones on number and money columns, and checkbox selection and start-closed options on grouped rows. A KanbanCard also keeps the title you were typing when the card unmounts, such as on a route change.
+
+
+### Added
+
+* c.delta takes digits, c.money takes a tone from its value and row, group and nested take startClosed, and with selection on a group row carries a checkbox over all its rows. <!-- upstream: 9453 -->
+
+### Changed
+
+* A number column with digits now writes that many decimals at least as well as at most (4 reads 4.0 with digits 1). <!-- upstream: 9453 -->
+
+### Fixed
+
+* KanbanCard saves the open title field when the card unmounts, such as on a route change, instead of dropping the typed title <!-- upstream: 9682 -->
 ## [3.45.1](https://github.com/jkrumm/basalt-ui/compare/v3.45.0...v3.45.1) (2026-12-22)
 
 ### Changed
