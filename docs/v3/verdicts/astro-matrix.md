@@ -114,7 +114,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | form-layout | FormSection, FormRow, FormField, FormFooter | clean | client:visible | 116.4 kB | 45.2 kB | 48.4 kB | Static picture first, the island adds behaviour: the footer tracks dirty and submitting state with JS; the fields are static. client:visible, up to 45.2 kB further (client:idle above the fold). |
 | stepper | Stepper | clean | no directive | 80.7 kB | 9.5 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the static step list is the whole part; steps are buttons only with onStepChange. |
 | calendar | Calendar | clean | client:visible | 102.2 kB | 30.9 kB | 47.9 kB | Static picture first, the island adds behaviour: the month is static; moving the month and picking a day need JS. client:visible, up to 30.9 kB further (client:idle above the fold). |
-| one-time-code | OneTimeCode | clean | client:visible | 93.4 kB | 22.1 kB | 47.9 kB | Needs the island to work: typing, paste and the arrow keys move between the boxes; the static boxes only show the code. client:idle above the fold, client:visible below, up to 22.1 kB further. |
+| one-time-code | OneTimeCode | clean | client:visible | 93.4 kB | 22.1 kB | 48.0 kB | Needs the island to work: typing, paste and the arrow keys move between the boxes; the static boxes only show the code. client:idle above the fold, client:visible below, up to 22.1 kB further. |
 | tag-input | TagInput | clean | client:visible | 91.2 kB | 19.9 kB | 47.9 kB | Static picture first, the island adds behaviour: the tags are static; adding and removing one needs JS. client:visible, up to 19.9 kB further (client:idle above the fold). |
 
 ## Several islands on one page
@@ -243,6 +243,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - field: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - form-layout: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - stepper: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
+- one-time-code: Issue 9437: the tokens.css system contrast block gained :not([data-contrast]) (shared sheet); one-time-code CSS measured 49184 B gzip over 49078 B on this branch, while master df27ca6 passes this part in CI
 - family ui: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
 - family cards: RowList shares the card menu popup chunk with KanbanCard (Issue 8694), a new shared chunk in the cards graph
 - family table: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
