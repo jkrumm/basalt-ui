@@ -1,5 +1,5 @@
 {
-  "by": 1055,
-  "consumer": "Board columns take a menu of actions (basalt-native-lab Issue 9577, SPEC C1 \"Sort by estimate\"): the table board layout draws Board, which now carries the card popover menu",
+  "by": 1255,
+  "consumer": "Board columns take a menu of actions (basalt-native-lab Issue 9577, SPEC C1 \"Sort by estimate\"): the table board layout draws Board, which now carries the card popover menu; CI measured table own code at 299834 B against 299660 after master moved table code (535ccdc), 174 B over the 1055 raise (+200 B, margin 26 B)",
   "repo": "basalt-native-lab"
 }
