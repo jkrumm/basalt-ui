@@ -148,7 +148,8 @@ export function BoardLayout<T>({
   // A linked card's overlay anchor takes every click. Where the table declares an activation, a plain
   // one runs it (before the router sees the anchor); a modified one stays the link's.
   const openLinked = (id: string) => (event: MouseEvent<HTMLElement>) => {
-    if (model.activation.kind === 'auto' || event.button !== 0) return
+    const { kind } = model.activation
+    if (kind === 'auto' || kind === 'none' || event.button !== 0) return
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     if ((event.target as Element).closest('[data-slot="kanban-target"]') === null) return
     event.preventDefault()
@@ -170,7 +171,7 @@ export function BoardLayout<T>({
       // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the card's link or its menu's Open is the keyboard path; a click on the face is the pointer shortcut
       <div
         data-slot="table-board-card"
-        data-activatable=""
+        {...(model.activation.kind !== 'none' && { 'data-activatable': '' })}
         data-selected={ticked ? '' : undefined}
         className="relative h-full rounded-inset data-selected:ring-2 data-selected:ring-brand"
         onClick={open(item.id)}
@@ -189,7 +190,7 @@ export function BoardLayout<T>({
           menu={[
             ...bindActions(model.rowActions, item.row.original),
             // A linked card is its own Open, in the right-click menu too.
-            ...(linked
+            ...(linked || model.activation.kind === 'none'
               ? []
               : [
                   { id: 'table:open', label: t('common.open'), run: () => model.activate(item.id) },

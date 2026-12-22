@@ -54,6 +54,7 @@ acceptUse({
 // @ts-expect-error virtual needs a definite scrollport, not height 'auto'
 table({ table: instance, height: 'auto', virtual })
 
+acceptUse({ ...base, mode: { kind: 'client' }, onRowActivate: false, columnMenu: false })
 // @ts-expect-error detail and onRowActivate are exclusive
 acceptUse({ ...base, mode: { kind: 'client' }, detail: () => null, onRowActivate: () => undefined })
 

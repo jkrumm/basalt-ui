@@ -405,6 +405,43 @@ function useHeaderContextMenu(content: RefObject<HTMLElement | null>, onOpen: ()
   }, [content])
 }
 
+/** The flex box of a header: its alignment, and the inset over a figure's trailing slots. */
+function headerBoxClass<T>(spec: KindSpec<T>, numeric: boolean): string {
+  return cn(
+    'flex min-w-0',
+    numeric && 'justify-end',
+    numeric &&
+      spec.trail !== undefined &&
+      (hasInfo(spec) ? TRAIL_INSET_INFO : TRAIL_INSET)[spec.trail],
+    spec.align === 'center' && 'justify-center',
+  )
+}
+
+/** The header's info mark, when the column has one. */
+function HeaderInfo<T>({
+  spec,
+  numeric,
+}: {
+  spec: KindSpec<T>
+  numeric: boolean
+}): ReactElement | null {
+  if (!hasInfo(spec)) return null
+  return (
+    // The mark follows the label counted from the aligned edge: after it on the left, on the outer (left) side of a
+    // right-aligned label, whose edge stays on the figures' edge. Over a figure's slots it sits in the inset.
+    // Its ring is inset: the head's row has no room for an offset ring at the scroller's top edge.
+    <InfoHint
+      label={spec.header}
+      className={cn(
+        '-my-1 self-center focus-visible:-outline-offset-2',
+        numeric && spec.trail === undefined && '-order-1',
+      )}
+    >
+      {spec.definitions === undefined ? spec.info : <InfoText info={infoEntries(spec)} />}
+    </InfoHint>
+  )
+}
+
 /**
  * One header at rest: its label (and its icon where header icons are on), and only the state it holds: a sorted column adds its
  * direction arrow, a filtered column one mark, each named for assistive tech (`aria-sort` stays on the
@@ -449,17 +486,7 @@ function HeaderContent<T>({
     .filter((part): part is string => typeof part === 'string')
     .join(', ')
   return (
-    <div
-      ref={anchor}
-      className={cn(
-        'flex min-w-0',
-        numeric && 'justify-end',
-        numeric &&
-          spec.trail !== undefined &&
-          (hasInfo(spec) ? TRAIL_INSET_INFO : TRAIL_INSET)[spec.trail],
-        spec.align === 'center' && 'justify-center',
-      )}
-    >
+    <div ref={anchor} className={headerBoxClass(spec, numeric)}>
       <ColumnActionsMenu
         table={instance}
         column={spec.id}
@@ -486,20 +513,7 @@ function HeaderContent<T>({
         {direction !== 'none' && <SortArrow direction={direction} />}
         {active !== undefined && <FilterMark />}
       </ColumnActionsMenu>
-      {hasInfo(spec) && (
-        // The mark follows the label counted from the aligned edge: after it on the left, on the outer (left) side of a
-        // right-aligned label, whose edge stays on the figures' edge. Over a figure's slots it sits in the inset.
-        // Its ring is inset: the head's row has no room for an offset ring at the scroller's top edge.
-        <InfoHint
-          label={spec.header}
-          className={cn(
-            '-my-1 self-center focus-visible:-outline-offset-2',
-            numeric && spec.trail === undefined && '-order-1',
-          )}
-        >
-          {spec.definitions === undefined ? spec.info : <InfoText info={infoEntries(spec)} />}
-        </InfoHint>
-      )}
+      <HeaderInfo spec={spec} numeric={numeric} />
       <Popover
         open={panel !== null}
         onOpenChange={(open) => {
@@ -527,6 +541,48 @@ function HeaderContent<T>({
           )}
         </PopoverContent>
       </Popover>
+    </div>
+  )
+}
+
+/** A header of `columnMenu: false`: the label and the state it holds as text, nothing to focus but the info mark. */
+function PlainHeader<T>({
+  model,
+  spec,
+  numeric,
+  direction,
+}: {
+  model: TableModel<T>
+  spec: KindSpec<T>
+  numeric: boolean
+  direction: SortDirection
+}): ReactElement {
+  const t = useMessages(table)
+  const textOf = useFilterText()
+  const active = model.state.request.filters.find(
+    (f) => f.id === spec.id && isUsable(f.op, f.values),
+  )
+  return (
+    <div className={headerBoxClass(spec, numeric)}>
+      <span
+        className={cn(
+          'inline-flex min-h-6 max-w-full min-w-6 items-center gap-1',
+          numeric && 'flex-row-reverse justify-start',
+        )}
+      >
+        <HeaderLabel spec={spec} icons={model.headerIcons} />
+        {direction !== 'none' && <SortArrow direction={direction} />}
+        {active !== undefined && (
+          <span
+            role="img"
+            aria-label={t('table.filteredBy', textOf(spec, active).value)}
+            className="inline-flex shrink-0"
+          >
+            <FilterMark />
+          </span>
+        )}
+      </span>
+      <HeaderInfo spec={spec} numeric={numeric} />
     </div>
   )
 }
@@ -576,7 +632,7 @@ export function DataTableHead<T>({
               data-tone={spec.headerTone === undefined ? undefined : tintTone(spec.headerTone)}
               data-current={spec.current === true ? '' : undefined}
               // Its column menu answers a right click and a long press (`useHeaderContextMenu`).
-              {...(spec.kind !== 'actions' && { 'data-context-trigger': '' })}
+              {...(spec.kind !== 'actions' && model.columnMenu && { 'data-context-trigger': '' })}
               {...cellAttributes(spec)}
               {...tierAttributes(planned, model.detailListed)}
               {...pinEdge(planned)}
@@ -588,6 +644,8 @@ export function DataTableHead<T>({
                 <span className="sr-only">
                   {spec.header === '' ? t('table.actionsHeader') : spec.header}
                 </span>
+              ) : !model.columnMenu ? (
+                <PlainHeader model={model} spec={spec} numeric={numeric} direction={direction} />
               ) : (
                 <HeaderContent
                   instance={instance}
