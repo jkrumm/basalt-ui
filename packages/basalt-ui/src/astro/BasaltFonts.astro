@@ -24,13 +24,14 @@ const headDigits =
 
 {/* `html:root`: an app's token sheet writes the same names on `:root`, later in the head, with families no page of the site declares. */}
 <style is:global>
-  /* Arial at the widths of Nunito Sans (body) and of Hubot Sans at the heading width (88%): `size-adjust`
-     from measured text widths of both, ascent and descent from the face. */
+  /* A system face at the widths of Nunito Sans (body) and of Hubot Sans at the heading width (88%):
+     `size-adjust` from measured text widths of both, ascent and descent from basalt's face. Arial and its
+     metric twins first (Linux has no face named Arial), then Android's Roboto. */
   @font-face {
     font-family: 'BasaltBodyFallback';
     font-display: swap;
     font-weight: 100 500;
-    src: local('Arial'), local('ArialMT');
+    src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Arimo');
     size-adjust: 101%;
     ascent-override: 100.1%;
     descent-override: 35%;
@@ -41,7 +42,7 @@ const headDigits =
     font-family: 'BasaltBodyFallback';
     font-display: swap;
     font-weight: 501 1000;
-    src: local('Arial Bold'), local('Arial-BoldMT');
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Arimo Bold');
     size-adjust: 96.5%;
     ascent-override: 104.8%;
     descent-override: 36.6%;
@@ -49,13 +50,46 @@ const headDigits =
   }
 
   @font-face {
+    font-family: 'BasaltBodyFallbackRoboto';
+    font-display: swap;
+    font-weight: 100 500;
+    src: local('Roboto'), local('Roboto-Regular');
+    size-adjust: 101.5%;
+    ascent-override: 99.6%;
+    descent-override: 34.8%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: 'BasaltBodyFallbackRoboto';
+    font-display: swap;
+    font-weight: 501 1000;
+    src: local('Roboto Bold'), local('Roboto-Bold');
+    size-adjust: 104%;
+    ascent-override: 97.2%;
+    descent-override: 33.9%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
     font-family: 'BasaltHeadFallback';
     font-display: swap;
     font-weight: 200 900;
-    src: local('Arial Bold'), local('Arial-BoldMT');
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Arimo Bold');
     size-adjust: 88.5%;
     ascent-override: 123.2%;
     descent-override: 36.2%;
+    line-gap-override: 0%;
+  }
+
+  @font-face {
+    font-family: 'BasaltHeadFallbackRoboto';
+    font-display: swap;
+    font-weight: 200 900;
+    src: local('Roboto Bold'), local('Roboto-Bold');
+    size-adjust: 94%;
+    ascent-override: 116%;
+    descent-override: 34%;
     line-gap-override: 0%;
   }
 

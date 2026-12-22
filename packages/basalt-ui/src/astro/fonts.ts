@@ -23,7 +23,12 @@ export const BASALT_FONTS: readonly BasaltFont[] = [
     weights: ['200 1000'],
     // Astro's fallback sets Arial 3% narrower than Nunito runs, enough to wrap a paragraph one line later.
     optimizedFallbacks: false,
-    fallbacks: ['BasaltBodyFallback', 'var(--basalt-font-han)', 'sans-serif'],
+    fallbacks: [
+      'BasaltBodyFallback',
+      'BasaltBodyFallbackRoboto',
+      'var(--basalt-font-han)',
+      'sans-serif',
+    ],
   },
   {
     name: 'Hubot Sans',
@@ -33,7 +38,12 @@ export const BASALT_FONTS: readonly BasaltFont[] = [
     // Astro sizes its fallback from the normal width, so headings at 88% width would wrap later in the
     // fallback and jump when the face arrives: `BasaltFonts.astro` writes a measured one.
     optimizedFallbacks: false,
-    fallbacks: ['BasaltHeadFallback', 'var(--basalt-font-han)', 'sans-serif'],
+    fallbacks: [
+      'BasaltHeadFallback',
+      'BasaltHeadFallbackRoboto',
+      'var(--basalt-font-han)',
+      'sans-serif',
+    ],
   },
   {
     name: 'JetBrains Mono',
