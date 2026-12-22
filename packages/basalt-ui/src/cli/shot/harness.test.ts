@@ -371,7 +371,28 @@ const SHOT_STATE_FIXTURE = `<!doctype html><body style="margin:0"><script>${SHOT
 
 const pw = resolvePlaywright(process.cwd())
 const out = mkdtempSync(join(tmpdir(), 'basalt-harness-'))
-afterAll(() => rmSync(out, { recursive: true, force: true }))
+
+/** One Chrome for the file, started by the first test that shoots: each test opens its own contexts, so they run at once. */
+let chrome: Promise<PwBrowser> | undefined
+let closeChrome = async (): Promise<void> => undefined
+const sharedChrome = (): Promise<PwBrowser> =>
+  (chrome ??= new Promise((ready, failed) => {
+    const done = withBrowser(pw!, (browser: PwBrowser) => {
+      ready(browser)
+      return new Promise<void>((release) => {
+        closeChrome = async () => {
+          release()
+          await done
+        }
+      })
+    })
+    done.catch(failed)
+  }))
+
+afterAll(async () => {
+  await closeChrome()
+  rmSync(out, { recursive: true, force: true })
+})
 
 /** Per-row verdict of a PNG, decoded by the browser itself: `blue`, `green`, `red`, `white` or `other`. */
 const rowsOf = async (page: PwPage, file: string): Promise<string[]> => {
@@ -436,32 +457,35 @@ async function shoot(
   const { port } = server.address() as AddressInfo
   const dir = mkdtempSync(join(out, 'run-'))
   try {
-    await withBrowser(pw, async (browser: PwBrowser) => {
-      if (inBrowser) return inBrowser(browser, `http://127.0.0.1:${port}`)
-      const done = await capture({
-        browser,
-        base: `http://127.0.0.1:${port}`,
-        routes: [route],
-        viewports: specs(DESKTOP, PHONE),
-        states,
-        pngDir: dir,
-        log: () => undefined,
-      })
-      const context = await browser.newContext({
-        viewport: { width: 800, height: 600 },
-        deviceScaleFactor: 1,
-        isMobile: false,
-        hasTouch: false,
-        colorScheme: 'light',
-        reducedMotion: 'reduce',
-      })
-      const page = await context.newPage()
-      await check({
-        shots: done.shots,
-        anchors: done.anchors,
-        rows: (file) => rowsOf(page, join(dir, (file ?? '').replace(/^png\//, ''))),
-      })
+    const browser = await sharedChrome()
+    if (inBrowser) return await inBrowser(browser, `http://127.0.0.1:${port}`)
+    const done = await capture({
+      browser,
+      base: `http://127.0.0.1:${port}`,
+      routes: [route],
+      viewports: specs(DESKTOP, PHONE),
+      states,
+      pngDir: dir,
+      // Every fixture draws in its inline script, before `load`: nothing to wait for or let settle.
+      anchorWaitMs: 0,
+      settleMs: 0,
+      log: () => undefined,
     })
+    const context = await browser.newContext({
+      viewport: { width: 800, height: 600 },
+      deviceScaleFactor: 1,
+      isMobile: false,
+      hasTouch: false,
+      colorScheme: 'light',
+      reducedMotion: 'reduce',
+    })
+    const page = await context.newPage()
+    await check({
+      shots: done.shots,
+      anchors: done.anchors,
+      rows: (file) => rowsOf(page, join(dir, (file ?? '').replace(/^png\//, ''))),
+    })
+    await context.close()
   } catch (error) {
     // No Chrome to launch: the pixel tests cannot run here, but CI must have one.
     if (!(error instanceof ShotError) || process.env['CI']) throw error
@@ -470,7 +494,7 @@ async function shoot(
   }
 }
 
-describe('real Chrome', () => {
+describe.concurrent('real Chrome', () => {
   test('a pseudo-painted placeholder bar counts as content, a bare card stays empty', async () => {
     await shoot(
       ['rest'],
@@ -869,7 +893,7 @@ describe('real Chrome', () => {
   }, 120_000)
 })
 
-describe('keys state', () => {
+describe.concurrent('keys state', () => {
   test('presses the key the host takes twice, logs live text and focus, and names a page error', async () => {
     await shoot(
       ['keys'],
