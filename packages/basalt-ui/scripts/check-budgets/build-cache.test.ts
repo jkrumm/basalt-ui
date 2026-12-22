@@ -163,6 +163,15 @@ describe('bundle cache: what a record must notice', () => {
     expect(builds).toBe(2)
   })
 
+  test('a build that read a file outside the repo is not recorded', async () => {
+    const a = put('src/a.ts', 'export const a = 1')
+    const outside = join(mkdtempSync(join(tmpdir(), 'outside-')), 'linked.ts')
+    writeFileSync(outside, 'export const linked = 1')
+    await bundle([a, outside])
+    await bundle([a, outside])
+    expect(builds).toBe(2)
+  })
+
   test('a build whose text holds the root token is not recorded', async () => {
     const a = put('src/a.ts', 'export const a = 1')
     const token = () =>
@@ -306,9 +315,13 @@ describe('bundle cache: pruning and switches', () => {
       writeFileSync(path, 'x')
       utimesSync(path, old, old)
     }
+    const stray = join(cacheDir, 'notes', 'old.zst')
+    writeFileSync(stray, 'x')
+    utimesSync(stray, old, old)
     pruneCache(cacheDir, { now })
     expect(existsSync(record)).toBe(false)
     expect(existsSync(keep)).toBe(true)
+    expect(existsSync(stray)).toBe(true)
   })
 
   test('the default toolchain names the two bundling scripts and this one', () => {
