@@ -85,9 +85,13 @@ describe('labels that name the answer', () => {
         const page = await open(viewport)
         const { plot, found } = await texts(page, 'e10-zone', '^\\d h$')
         const drawn = found.map((f) => f.text).toSorted()
-        // A caption is never struck through (cycle 13): one that finds no clean spot is dropped. The phone's plot
-        // takes the whole frame (no y gutter), so the last zone's caption finds its spot too.
-        expect(drawn).toEqual(['5 h', '6 h', '7 h', '8 h', '9 h'])
+        // A caption is never struck through (cycle 13): one that finds no clean spot is dropped. The phone's lines
+        // run under the y labels' spot, so the labels keep their column and the last zone has no room (Issue 9725).
+        expect(drawn).toEqual(
+          viewport.width <= 480
+            ? ['5 h', '6 h', '7 h', '8 h']
+            : ['5 h', '6 h', '7 h', '8 h', '9 h'],
+        )
         for (const f of found) expect(inside(f, plot), f.text).toBe(true)
       })
 
