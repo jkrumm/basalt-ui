@@ -47,6 +47,7 @@ export function bodyItems<T>(
   matched: readonly T[] = rows.map((row) => row.original),
   keyOf?: (row: T) => string,
   startClosed = false,
+  narrowed = false,
 ): BodyItem<T>[] {
   if (by === undefined) return rows.map((row) => ({ type: 'row', key: row.id, row }))
   const valueOf = keyOf ?? ((row: T) => groupValue(by.value(row)))
@@ -67,7 +68,8 @@ export function bodyItems<T>(
   const flipped = new Set(collapsed ?? [])
   const items: BodyItem<T>[] = []
   for (const [value, page] of groups) {
-    const shut = flipped.has(value) !== startClosed
+    // A search opens the closed-by-default groups, as it opens a nested row's path (treeItems).
+    const shut = !(narrowed && startClosed) && flipped.has(value) !== startClosed
     items.push({
       type: 'group',
       key: groupKey(value),

@@ -311,3 +311,9 @@ describe('GroupRow', () => {
     }
   })
 })
+
+test('a search opens the groups that start closed, so a match is not hidden behind a closed header', async () => {
+  const searching: TableState = { ...STATE, request: { ...STATE.request, q: 'Bath' } }
+  const { container } = render(<Subject startClosed state={searching} />)
+  expect(dataRows(container)).toEqual(['Bath'])
+})
