@@ -30,6 +30,14 @@ describe('table status grounds', () => {
     expect(layers.test(sheet)).toBe(true)
   })
 
+  // The reason row-surfaces.test.ts and invariants.test.ts may skip dark faint on a selected row.
+  test('a selected row reads faint text as muted', () => {
+    const sheet = readFileSync(new URL('./table.css', import.meta.url), 'utf8')
+    const rule =
+      /\[data-slot='table-row'\]\[data-selected\] \{[^}]*--basalt-ink-faint: var\(--basalt-ink-muted\);/
+    expect(rule.test(sheet)).toBe(true)
+  })
+
   test('a tinted ground reads muted text in the body ink', () => {
     const sheet = readFileSync(new URL('./table.css', import.meta.url), 'utf8')
     const tinted = sheet.match(

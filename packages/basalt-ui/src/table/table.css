@@ -113,7 +113,8 @@
     --basalt-table-row-wash: var(--basalt-selected);
   }
   [data-slot='table-row'][data-selected] {
-    /* Faint ink is under 4.5:1 on the selected wash in dark: a selected row reads it muted. */
+    /* Faint ink is under 4.5:1 on the selected wash in dark: a selected row reads it muted, in both
+       schemes (in light that only raises contrast). */
     --basalt-ink-faint: var(--basalt-ink-muted);
     background-color: var(--basalt-selected);
   }
