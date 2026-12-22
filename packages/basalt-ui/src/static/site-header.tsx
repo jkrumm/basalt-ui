@@ -38,6 +38,16 @@ export type SiteHeaderProps = {
    * menu sheet. Raise it where a long nav and its actions overflow the bar. Default `'50rem'`.
    */
   inlineFrom?: '50rem' | '64rem'
+  /**
+   * The skip link's words ("Skip to content"): the header's first focusable element, shown while
+   * focused.
+   */
+  skipLabel: string
+  /**
+   * The id the skip link targets: give it to the page's `<main>`. Default `main`. Where no element
+   * carries it, `siteScript()` gives it to the first `<main>`.
+   */
+  mainId?: string
   /** The id prefix of the sheet and the panels; unique per page. Default `basalt-site-menu`. */
   menuId?: string
   className?: string
@@ -374,6 +384,7 @@ function Primary({ link, className }: { link: SiteLink; className?: string }): R
  *   ]}
  *   navLabel="Main"
  *   menuLabel="Menu"
+ *   skipLabel="Skip to content"
  *   actions={<ThemeSwitch label="Color scheme" labels={schemeLabels} />}
  *   primary={{ href: '/start', label: 'Get started' }}
  *   announcement={<a href="/changelog">Version 3 is out</a>}
@@ -388,6 +399,8 @@ export function SiteHeader({
   primary,
   announcement,
   inlineFrom = '50rem',
+  skipLabel,
+  mainId = 'main',
   menuId = 'basalt-site-menu',
   className,
 }: SiteHeaderProps): ReactElement {
@@ -395,6 +408,17 @@ export function SiteHeader({
   const inline = INLINE[inlineFrom]
   // The sheet hangs from the bar wherever the bar is: under the announcement, or stuck to the top.
   const bar = `--${menuId}-bar`
+  // Out of sight until focused; fixed, so it takes no room in the bar and no scroll position.
+  const skip = (
+    <a
+      href={`#${mainId}`}
+      data-basalt-skip=""
+      data-slot="site-skip"
+      className="focus-ring sr-only rounded-ctrl bg-popover text-sm font-medium text-foreground focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-overlay focus:px-3 focus:py-2 focus:shadow-overlay"
+    >
+      {skipLabel}
+    </a>
+  )
   const header = (
     <header
       data-slot="site-header"
@@ -403,6 +427,7 @@ export function SiteHeader({
         className,
       )}
     >
+      {announcement === undefined && skip}
       <div style={{ anchorName: bar }} className={cn(BLOCK_FRAME, 'flex h-14 items-center gap-4')}>
         <div className="flex shrink-0 items-center gap-2 font-head text-md font-semibold text-foreground [&_a]:no-underline [&_a]:text-inherit">
           {brand}
@@ -460,6 +485,7 @@ export function SiteHeader({
   if (announcement === undefined) return header
   return (
     <>
+      {skip}
       <div
         data-slot="site-announcement"
         // Without anchor positioning the sheet sits under a bar at the top, so the strip steps aside for it.

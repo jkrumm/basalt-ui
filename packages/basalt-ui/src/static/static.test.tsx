@@ -108,6 +108,7 @@ const PARTS: Record<string, ReactElement> = {
       links={[{ href: '/docs', label: S('link'), current: true }]}
       navLabel={S('nav')}
       menuLabel={S('menu')}
+      skipLabel={S('skip')}
       actions={<ThemeSwitch {...switchProps} />}
     />
   ),
@@ -136,6 +137,7 @@ const PARTS: Record<string, ReactElement> = {
       ]}
       navLabel={S('nav')}
       menuLabel={S('menu')}
+      skipLabel={S('skip')}
     />
   ),
   'SiteHeader with an announcement, an action and a featured entry': (
@@ -151,6 +153,7 @@ const PARTS: Record<string, ReactElement> = {
       ]}
       navLabel={S('nav')}
       menuLabel={S('menu')}
+      skipLabel={S('skip')}
     />
   ),
   SiteFooter: (
@@ -793,7 +796,12 @@ describe('basalt-ui/static: site header menus', () => {
 
   test('the sheet is full height only where a menu needs it', () => {
     const links = markup(
-      <SiteHeader links={[{ href: '/a', label: S('a') }]} navLabel="n" menuLabel="m" />,
+      <SiteHeader
+        links={[{ href: '/a', label: S('a') }]}
+        navLabel="n"
+        menuLabel="m"
+        skipLabel="s"
+      />,
     )
     expect(links).toContain('max-h-[calc(100dvh-3.5rem)]')
     expect(html).not.toContain('max-h-[calc(100dvh-3.5rem)]')
@@ -806,8 +814,9 @@ describe('basalt-ui/static: the header action, announcement and featured entry',
     PARTS['SiteHeader with an announcement, an action and a featured entry'] as ReactElement,
   )
 
-  test('the announcement is above the bar, outside it', () => {
-    expect(host.firstElementChild?.getAttribute('data-slot')).toBe('site-announcement')
+  test('the announcement is above the bar, outside it, after the skip link', () => {
+    expect(host.firstElementChild?.getAttribute('data-slot')).toBe('site-skip')
+    expect(host.children[1]?.getAttribute('data-slot')).toBe('site-announcement')
     expect(host.querySelector('header [data-slot="site-announcement"]')).toBeNull()
   })
 
@@ -1166,9 +1175,11 @@ describe('siteScript', () => {
   // 2300 -> 2460 (Issue 7190): the eager-picture duty, ~160 B; a built page ships it only with an eager
   // picture or a `client:only` island
   // -> 2533 (fold-part-bento): the follow duty, about 90 B; a built page ships it only with a follow grid
-  test('stays inside the 2533 B gzip budget together with themeScript', () => {
+  // -> 2700 (Issue 9399): a code block wider than its frame becomes a named tab stop, and the skip link
+  // finds a `<main>` with no id, about 150 B
+  test('stays inside the 2700 B gzip budget together with themeScript', () => {
     const bytes = gzipSync(`${themeScript()};${siteScript()}`).byteLength
-    expect(bytes).toBeLessThanOrEqual(2533)
+    expect(bytes).toBeLessThanOrEqual(2700)
   })
 
   test('the theme boot a page with no part ships stays inside 600 B gzip', () => {
@@ -1419,6 +1430,7 @@ describe('SiteHeader: where the items come inline', () => {
         links={[{ href: '/a', label: S('a') }]}
         navLabel="n"
         menuLabel="m"
+        skipLabel="Skip"
         actions={<span>{S('action')}</span>}
         {...(inlineFrom && { inlineFrom })}
       />,
@@ -1913,6 +1925,7 @@ describe('basalt-ui/static: data-* attributes reach the element that acts', () =
         ]}
         navLabel="Main"
         menuLabel="Menu"
+        skipLabel="Skip"
       />,
     )
     const links = Array.from(header.querySelectorAll('a[href="/docs"]'))
@@ -1930,6 +1943,7 @@ describe('basalt-ui/static: data-* attributes reach the element that acts', () =
         links={[]}
         navLabel="Main"
         menuLabel="Menu"
+        skipLabel="Skip"
         primary={{ href: '/start', label: 'Start', 'data-umami-event': 'open_start' }}
       />,
     )

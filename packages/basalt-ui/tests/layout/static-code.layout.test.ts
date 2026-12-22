@@ -12,6 +12,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createHighlighter } from 'shiki'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 import { basaltShiki } from '../../src/astro/shiki'
+import { siteScript } from '../../src/static/site-script'
 import { SiteCodeBlock } from '../../src/static/code-block'
 import type { SiteCodeBlockProps } from '../../src/static/code-block'
 import {
@@ -248,4 +249,41 @@ layout('the code block variants', () => {
       })
     }
   }
+})
+
+layout('a code block wider than its frame', () => {
+  test('is a named tab stop under siteScript, and one that fits is left alone', async () => {
+    const fits = renderToStaticMarkup(
+      createElement(SiteCodeBlock, {
+        copyLabel: 'Copy code',
+        copiedLabel: 'Copied',
+        // oxlint-disable-next-line react/no-children-prop -- a .ts file, and the props type requires it
+        children: createElement('pre', null, 'ok'),
+      }),
+    )
+    const wide = fits.replace('>ok<', () => `>${'wide '.repeat(80)}<`)
+    const page = await openDocument(
+      documentOf('light')
+        .replace('</head>', () => `<script>${siteScript({}, ['copy'])}</script></head>`)
+        .replace(
+          '</main>',
+          () => `<div id="wide">${wide}</div><div id="fits">${fits}</div></main>`,
+        ),
+      PHONE,
+    )
+    await page.settle()
+    await page.raw.waitForSelector('#wide pre[tabindex="0"]')
+    expect(await page.raw.getAttribute('#wide pre', 'aria-label')).toBe('Copy code')
+    expect(await page.raw.getAttribute('#wide pre', 'role')).toBe('group')
+    expect(await page.raw.getAttribute('#fits pre', 'tabindex')).toBeNull()
+    await page.raw.addScriptTag({ path: join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js') })
+    const serious = await page.raw.evaluate(async () => {
+      const { axe } = window as unknown as {
+        axe: { run: () => Promise<{ violations: { id: string; impact: string }[] }> }
+      }
+      const { violations } = await axe.run()
+      return violations.filter((v) => v.impact === 'serious').map((v) => v.id)
+    })
+    expect(serious).not.toContain('scrollable-region-focusable')
+  })
 })

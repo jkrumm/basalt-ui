@@ -617,7 +617,7 @@ and the keys of `typeLabels` are the type names `basaltSearch()` indexes (its `s
 import SiteSearch from 'basalt-ui/astro/SiteSearch.astro'
 ---
 
-<SiteHeader links={links} navLabel="Main" menuLabel="Menu">
+<SiteHeader links={links} navLabel="Main" menuLabel="Menu" skipLabel="Skip to content">
   <SiteSearch
     slot="actions"
     label="Search"

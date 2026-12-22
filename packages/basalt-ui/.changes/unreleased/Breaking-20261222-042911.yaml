@@ -1,0 +1,5 @@
+kind: Breaking
+body: In forced colors the Switch thumb and primary Button keep a border. SiteHeader has a skip link to the main element with id main (mainId); skipLabel is now required. A SiteCodeBlock wider than its frame is a named tab stop (scrollLabel). Run basalt-ui migrate --from 3.41.0 --profile site.
+time: 2026-12-22T04:29:11.079015+01:00
+custom:
+    Issues: "9399"

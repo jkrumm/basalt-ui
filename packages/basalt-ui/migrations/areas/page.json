@@ -269,6 +269,17 @@
       "manual": true,
       "note": "put the words in the description or drop them: the heading names the subject",
       "verify": "tsc: eyebrow on a SiteHero does not compile"
+    },
+    {
+      "id": "page-site-header-skip-label",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/static#SiteHeader",
+      "to": "skipLabel is required; give the page's <main> the id main (or pass mainId)",
+      "profiles": ["site"],
+      "manual": true,
+      "note": "the header starts with a skip link to the main landmark; where no element has that id, siteScript() sets it on the first <main> as the link is followed",
+      "verify": "tsc: a SiteHeader without skipLabel does not compile"
     }
   ],
   "tokens": {

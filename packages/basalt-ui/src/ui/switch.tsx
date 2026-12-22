@@ -38,7 +38,7 @@ export type SwitchProps = Omit<BaseSwitch.Root.Props, 'className' | 'children'> 
 export function Switch({ className, ...props }: SwitchProps): ReactElement {
   return (
     <BaseSwitch.Root {...props} data-slot="switch" className={cn(switchVariants(), className)}>
-      <BaseSwitch.Thumb className="pointer-events-none block size-4 rounded-full bg-field shadow-raised transition-transform motion-reduce:transition-none data-checked:translate-x-4" />
+      <BaseSwitch.Thumb className="pointer-events-none block size-4 rounded-full bg-field shadow-raised transition-transform motion-reduce:transition-none data-checked:translate-x-4 forced-colors:border forced-colors:border-current forced-colors:data-checked:bg-[CanvasText]" />
     </BaseSwitch.Root>
   )
 }

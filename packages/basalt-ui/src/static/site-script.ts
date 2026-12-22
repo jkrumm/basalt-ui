@@ -4,7 +4,7 @@
  * added later. Seven duties: a `[data-basalt-scheme]` button applies and stores the scheme (the
  * `setScheme` contract: `data-theme` on `<html>`, the `basalt:scheme` key) and every switch's
  * `aria-pressed` follows, honouring the same `key`, `attribute` and `cookie` options as `themeScript()`; a `[data-basalt-accent]` button sets or removes `data-accent` and stores it in `basalt:appearance` (the `setAppearance` contract, unless its group is `data-persist`); a `[data-basalt-copy]` button copies the text of its block's `pre` and
- * announces its `data-copied-label`; the header's menus get the arrow keys (Left, Right, mirrored under `dir="rtl"`, Home, End between
+ * announces its `data-copied-label`, and a `pre` wider than its block gets a named tab stop; the header's skip link finds a `<main>` with no id; the header's menus get the arrow keys (Left, Right, mirrored under `dir="rtl"`, Home, End between
  * the items, Down into a panel) and, where the browser has no interest invokers, hover with a short delay; a followed link closes its menu; a `[role=tab]` button inside `[data-basalt-tabs]` shows its panel
  * (click, arrow keys, Home, End) and the head marks the document `data-basalt-js`, so the tabs hide
  * their panels only where a script can show them; an `img[data-basalt-eager]` of a `<picture>` the page shows turns eager (as it enters the document, and after a scheme or accent switch); a child of `[data-basalt-follow]` under the pointer gets its place as `--basalt-light-x` and `--basalt-light-y`. Logic is its own copy of `setScheme` and `setAppearance`; parity is tested.
@@ -83,6 +83,14 @@ export function siteScript(
       `function sa(){var v=r.getAttribute("data-accent")||"default",b=d.querySelectorAll("[data-basalt-accent]");for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",String(b[i].getAttribute("data-basalt-accent")===v))}`,
     )
   }
+  if (copy) {
+    // a code block wider than its frame scrolls sideways: a named tab stop, so the keyboard can scroll
+    // it. The observer sees a block in a tab panel or a disclosure once it is shown, and a narrowed one.
+    out.push(
+      `function ov(){var o=new ResizeObserver(function(l){for(var e of l){var p=e.target;if(p.scrollWidth>p.clientWidth){var f=p.closest("[data-basalt-code]"),c=f.querySelector("[data-basalt-copy]");p.tabIndex=0;p.role="group";`,
+      `if(c)p.ariaLabel=f.getAttribute("data-scroll-label")||c.ariaLabel||c.firstChild.textContent}}});for(var p of d.querySelectorAll("[data-basalt-code] pre"))o.observe(p)}`,
+    )
+  }
   if (tabs || scheme || accent || copy) {
     out.push(
       `d.addEventListener("click",function(e){var t=e.target instanceof Element?e.target:null;if(!t)return;`,
@@ -142,7 +150,9 @@ export function siteScript(
       // Escape, with the pointer over nothing new since, is the one the dismissal outran
       `d.addEventListener("pointerover",function(){x=0},!0);d.addEventListener("interest",function(e){x&&e.preventDefault()},!0);`,
       // a link in the sheet or a panel ends the menu it sits in: a same-page anchor does not unload the page
-      `d.addEventListener("click",function(e){var t=e.target.closest("[data-slot^=site-menu] a");if(t)t.closest("[popover]").hidePopover()});`,
+      `d.addEventListener("click",function(e){var t=e.target.closest("[data-slot^=site-menu] a");if(t)t.closest("[popover]").hidePopover();`,
+      // the skip link's target: a `<main>` with no id gets it as the link is followed
+      `if(t=e.target.closest("[data-basalt-skip]")){var h=t.hash.slice(1),m=d.querySelector("main");if(m&&!d.getElementById(h))m.id=h}});`,
     )
   }
   if (picture) {
@@ -160,9 +170,9 @@ export function siteScript(
       `var b=t.getBoundingClientRect();t.style.setProperty("--basalt-light-x",e.clientX-b.left+"px");t.style.setProperty("--basalt-light-y",e.clientY-b.top+"px")});`,
     )
   }
-  if (scheme || accent || tabs) {
+  if (scheme || accent || tabs || copy) {
     out.push(
-      `function init(){${scheme ? 'sync();' : ''}${accent ? 'sa();' : ''}${tabs ? 'link()' : ''}}if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",init);else init()`,
+      `function init(){${scheme ? 'sync();' : ''}${accent ? 'sa();' : ''}${tabs ? 'link();' : ''}${copy ? 'ov()' : ''}}if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",init);else init()`,
     )
   }
   out.push('})()')

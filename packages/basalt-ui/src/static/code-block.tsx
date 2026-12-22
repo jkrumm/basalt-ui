@@ -32,6 +32,11 @@ export type SiteCodeBlockProps = {
   /** A caption above the block: a file name, a language. In `file` and `terminal` it sits in the bar. */
   caption?: Slot
   /**
+   * The accessible name of a block wider than its frame: `siteScript()` puts such a `pre` in the tab
+   * order, so the keyboard can scroll it. Default: the copy button's name.
+   */
+  scrollLabel?: string
+  /**
    * What the block shows. `file` draws a bar with `caption` as a tab, `terminal` a bar with a `>_`
    * mark; both keep the copy button visible at the bar's end. `diff` and `plain` have no bar.
    * `basaltShiki` writes the kind of a fence on its `pre`, and `siteMdxComponents` passes it on.
@@ -62,6 +67,7 @@ export function SiteCodeBlock({
   children,
   copyLabel,
   copiedLabel,
+  scrollLabel,
   action,
   caption,
   variant = 'plain',
@@ -91,6 +97,7 @@ export function SiteCodeBlock({
     <figure
       data-slot="code-block"
       data-basalt-code=""
+      data-scroll-label={scrollLabel}
       data-variant={variant === 'plain' ? undefined : variant}
       className={cn(CODE_FRAME, (action !== undefined || bar) && CODE_FRAME_BARRED, className)}
     >
