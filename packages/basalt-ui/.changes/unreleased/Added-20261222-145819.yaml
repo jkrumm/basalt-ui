@@ -1,5 +1,0 @@
-kind: Added
-body: Board columns take a menu of actions, drawn behind a button in the column head and on a right click there.
-time: 2026-12-22T14:58:19.869817+01:00
-custom:
-    Issues: "9577"
