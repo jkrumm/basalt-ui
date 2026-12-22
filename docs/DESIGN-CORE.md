@@ -266,7 +266,8 @@ series map in one guard-exempt file (`src/basalt.tokens.ts`) and reads it throug
 **Figures.** A series colour is a fill, too weak for text. Beside each one `tokens:css --extra` writes
 `--basalt-<group>-<key>-ink`: the same hue, walked in lightness to at least 4.5:1 on every text surface of
 its scheme. `StatCard`, `StatCell` and a `SiteFacts` fact take the ref as `series` and colour the figure
-with that ink; label, unit and delta keep their own. Prose, headings and surfaces stay neutral, and one
+with that ink; label, unit and delta keep their own. The ink is solved for the page's scheme, so a figure in
+an `inverted`, `night` or `brand` `SiteBand` takes the band's ink instead. Prose, headings and surfaces stay neutral, and one
 page shows at most three hues of figures.
 
 ## Guardrails (mechanical enforcement)
