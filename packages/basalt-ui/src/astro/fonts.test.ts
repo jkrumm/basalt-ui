@@ -1,4 +1,5 @@
 import { expect, it } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import { BASALT_FONTS } from './fonts'
 
 it('declares the width range on the heading face alone', () => {
@@ -15,4 +16,12 @@ it('names the Han faces ahead of the generic family in every font token Astro wr
     expect(font.fallbacks.at(-2)).toBe('var(--basalt-font-han)')
     expect(['sans-serif', 'monospace']).toContain(font.fallbacks.at(-1) ?? '')
   }
+})
+
+// A misspelled name is skipped without an error, and the text moves again when the face arrives.
+it('declares every fallback face the font lists name', () => {
+  const component = readFileSync(new URL('./BasaltFonts.astro', import.meta.url), 'utf8')
+  const named = BASALT_FONTS.flatMap((font) => font.fallbacks.slice(0, -2))
+  expect(named.length).toBeGreaterThan(0)
+  for (const name of named) expect(component).toContain(`font-family: '${name}';`)
 })
