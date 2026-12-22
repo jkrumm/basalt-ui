@@ -796,8 +796,8 @@ async function focusCrop(c: Ctx, name: string, path: string): Promise<void> {
 
 /** Runs in the page: focuses the anchor's first visible focus host and names it with the key its role takes; null when it holds none. */
 export function focusKeysHost(el: Element): { host: string; key: KeyLog['key'] } | null {
-  // Inline (serialised into the page). A host marks itself; the engine's svg only says it in English.
-  const chartHost = '[data-chart-role], [aria-roledescription="chart"]'
+  // Inline (serialised into the page). A host marks itself; the engine's root carries the ts-chart class in every pack.
+  const chartHost = '[data-chart-role], .ts-chart'
   const rowHost =
     'tr[tabindex="0"], [role="row"][tabindex="0"], [role="grid"][tabindex="0"], [role="treegrid"][tabindex="0"], [role="treeitem"][tabindex="0"], [role="listbox"][tabindex="0"], [role="list"][tabindex="0"]'
   const visible = (e: Element): boolean =>

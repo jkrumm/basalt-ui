@@ -7,6 +7,7 @@ import { cleanup, render, waitFor } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { BasaltProvider } from '../core/provider'
 import { es } from '../messages/es'
+import { fr } from '../messages/fr'
 import type { Series } from './contract'
 import { Bars } from './parts/bars'
 
@@ -56,5 +57,28 @@ describe('the chart role description', () => {
   test('the English pack keeps the English word', () => {
     const html = renderToString(bars)
     expect(html).toContain('aria-roledescription="chart"')
+  })
+
+  test('a pack switch at run time relabels the drawn root', async () => {
+    const { container, rerender } = render(
+      <BasaltProvider locale="es-ES" messages={es}>
+        {bars}
+      </BasaltProvider>,
+    )
+    await waitFor(() => {
+      expect(container.querySelector('.ts-chart')?.getAttribute('aria-roledescription')).toBe(
+        'gráfico',
+      )
+    })
+    rerender(
+      <BasaltProvider locale="fr-FR" messages={fr}>
+        {bars}
+      </BasaltProvider>,
+    )
+    await waitFor(() => {
+      expect(container.querySelector('.ts-chart')?.getAttribute('aria-roledescription')).toBe(
+        fr['mark.chartRole'],
+      )
+    })
   })
 })
