@@ -2,6 +2,7 @@ import { Fragment, useEffect, useEffectEvent, useId, useRef, useState } from 're
 import type { ComponentType, CSSProperties, ReactElement, ReactNode, RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { BOARD_LANE_WIDTH, boardLanes } from '../core/board-lane'
+import { CardEditing } from '../core/card-editing'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
@@ -70,6 +71,13 @@ type BoardBase<C extends string, T extends { id: string; title: string }> = {
    * of one card. The dragged card and the one just moved stay mounted. Not combined with `rows`.
    */
   virtual?: { list: VirtualLike; cardHeight: number } | undefined
+  /**
+   * A card id to bring into view, what a search picked: each change scrolls its column, the board and
+   * the page to it once, shows its column below the regular tier and opens its folded row. An id
+   * `items` does not carry yet is revealed when it arrives. Focus stays where it is. To show the
+   * same card again, pass `undefined` first.
+   */
+  reveal?: string | undefined
 } & BoardLayout<C, T>
 
 /** The arrangement: columns side by side (with or without rows), or four cells under two axes. */
@@ -322,6 +330,8 @@ export function applyMove<C extends string, T extends { id: string }>(
  * live region and focus goes back to the moved card's menu (to its row's header when it moved into a folded row). From the regular container tier the
  * columns share the board's width, each 12 to 18 rem (11 from five columns on); where they still
  * do not fit they scroll sideways in one region whose clipped edge fades. Below the regular tier only `active` shows.
+ * `reveal` scrolls to one card by its id, in a `virtual` column too, and a card with `onRename`
+ * edits its title in place: the board keeps that card mounted and does not drag it.
  * With `rows` and `rowOf` it draws swimlanes: the column headers once, then per row a header that
  * folds it and a cell per column; `folded` or `defaultFolded` with `onFoldedChange` fold rows from outside.
  * A card's menu, its drag and `index` stay inside its own row and cell, unless `onRowMove` is passed:
@@ -365,6 +375,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
     onCreate,
     createPlaceholder,
     onRowMove,
+    reveal,
   } = props
   const drag = props.move === 'static' ? undefined : props.drag
   const sorted = props.move !== 'static' && props.sorted === true
@@ -384,6 +395,15 @@ export function Board<C extends string, T extends { id: string; title: string }>
   const focusedFor = useRef<Moved<C> | null>(null)
   const [said, setSaid] = useState('')
   const [own, setOwn] = useState<C | undefined>(undefined)
+  // The card whose inline title field is open.
+  const [editing, setEditing] = useState<string | null>(null)
+  // The card `reveal` asked for, until it has been scrolled to.
+  const [revealing, setRevealing] = useState<string | undefined>(reveal)
+  const [asked, setAsked] = useState(reveal)
+  if (reveal !== asked) {
+    setAsked(reveal)
+    setRevealing(reveal)
+  }
   // The open inline fields by cell, each with its failed saves.
   const [fields, setFields] = useState<Readonly<Record<string, readonly Failed[]>>>({})
   const [created, setCreated] = useState<Created<C> | null>(null)
@@ -578,9 +598,49 @@ export function Board<C extends string, T extends { id: string; title: string }>
     return () => cancelAnimationFrame(frame)
   }, [moved, items, sorted, foldedIds])
 
+  // Shows the asked card's column and row, then scrolls to the card once it is drawn.
+  const revealCard = useEffectEvent((id: string): boolean => {
+    const home = columns.find((col) => items[col.id].some((item) => item.id === id))
+    const card = home === undefined ? undefined : items[home.id].find((item) => item.id === id)
+    if (home === undefined || card === undefined) return true
+    const row = rowOf?.(card)
+    if (row !== undefined && foldedIds.includes(row)) {
+      fold(row)
+      return false
+    }
+    // The column first: a hidden virtual column draws no card to find.
+    const column = root.current?.querySelector<HTMLElement>(
+      `[data-slot="board-column"][data-column="${CSS.escape(home.id)}"]`,
+    )
+    if (column !== null && column !== undefined && getComputedStyle(column).display === 'none') {
+      pick(home.id)
+      return false
+    }
+    const element = root.current?.querySelector<HTMLElement>(`[data-card-id="${CSS.escape(id)}"]`)
+    if (element === null || element === undefined) return false
+    element.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    setRevealing(undefined)
+    return true
+  })
+
+  useEffect(() => {
+    if (revealing === undefined) return
+    let frame = 0
+    let frames = 0
+    const step = (): void => {
+      // A row that will not open (controlled, held still) ends the wait.
+      if (!revealCard(revealing) && frames++ < 30) frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [revealing, items])
+
+  // The one card a virtual column mounts wherever its scroll is.
   const keepOf = (col: C): number | undefined => {
-    const held = dragId === null ? -1 : items[col].findIndex((item) => item.id === dragId)
-    if (held >= 0) return held
+    for (const id of [dragId, editing, revealing]) {
+      const held = items[col].findIndex((item) => item.id === id)
+      if (held >= 0) return held
+    }
     if (moved?.to !== col) return undefined
     if (!sorted) return moved.index
     const at = items[col].findIndex((item) => item.id === moved.id)
@@ -608,6 +668,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
           last={index === cards.length - 1}
           scope={scope}
           drag={drag}
+          held={item.id === editing}
           origin={origin}
           droppable={!sorted && col.disabled !== true && mine}
         >
@@ -828,116 +889,118 @@ export function Board<C extends string, T extends { id: string; title: string }>
   )
 
   return (
-    <div
-      ref={root}
-      data-slot="board"
-      data-board={scope}
-      className="@container flex min-w-0 flex-col gap-2.5"
-      style={boardLanes(columns.length)}
-    >
-      {columns.length > 1 && shown !== undefined && (
-        <div className="@regular:hidden">
-          <Segmented
-            aria-label={label}
-            fill={columns.length <= 5}
-            size="sm"
-            value={shown}
-            onValueChange={pick}
-            options={columns.map((col) => ({ value: col.id, label: col.label }))}
-          />
-        </div>
-      )}
-      {axes !== undefined ? (
-        // Below the regular tier the labels go and only the shown cell is left, as in the columns.
-        <section
-          aria-label={label}
-          className="grid min-w-0 grid-cols-1 gap-2.5 @regular:grid-cols-[6rem_repeat(2,minmax(0,1fr))]"
-        >
-          <span className="hidden @regular:block" />
-          {axes.across.map((name, i) => (
-            <AxisLabel key={i} className="text-center">
-              {name}
-            </AxisLabel>
-          ))}
-          {columns.map((col, c) => (
-            <Fragment key={col.id}>
-              {c % 2 === 0 && <AxisLabel className="self-center">{axes.down[c / 2]}</AxisLabel>}
-              {renderColumn(col, c)}
-            </Fragment>
-          ))}
-        </section>
-      ) : (
-        <ScrollArea
-          ref={scroller}
-          orientation="horizontal"
-          aria-label={label}
-          {...(more.left && { 'data-more-left': '' })}
-          {...(more.right && { 'data-more-right': '' })}
-          // A mask clips an outline too, so a focused region drops its fade.
-          className="[--basalt-board-fade-left:0px] [--basalt-board-fade-right:0px] not-focus-visible:data-more-left:[--basalt-board-fade-left:2.5rem] not-focus-visible:data-more-right:[--basalt-board-fade-right:2.5rem] not-focus-visible:[mask-image:linear-gradient(to_right,transparent,black_var(--basalt-board-fade-left),black_calc(100%-var(--basalt-board-fade-right)),transparent)]"
-        >
-          <div
-            className={
-              rows === undefined
-                ? 'flex items-start gap-2.5 pb-1'
-                : // Below the regular tier the grid is the box's width, whatever a long row name asks for.
-                  // From the regular tier each track is as wide as its heads and cells (BOARD_LANE_WIDTH).
-                  'grid w-0 min-w-full grid-cols-1 justify-start gap-2.5 pb-1 @regular:w-max @regular:grid-cols-[repeat(var(--basalt-board-lanes),max-content)]'
-            }
-          >
-            {rows === undefined ? (
-              columns.map(renderColumn)
-            ) : (
-              <>
-                {columns.map((col, c) => (
-                  <ColumnHead
-                    key={col.id}
-                    col={col}
-                    count={lanes[c]!.count}
-                    strip={{ shown: col.id === shown }}
-                  />
-                ))}
-                {rows.map((row) => {
-                  const refs = lanesOf(row.id)
-                  const open = !foldedIds.includes(row.id)
-                  return (
-                    <Fragment key={row.id}>
-                      <RowHead
-                        label={row.label}
-                        count={refs.reduce((sum, ref) => sum + ref.count, 0)}
-                        open={open}
-                        onToggle={() => fold(row.id)}
-                        scope={scope}
-                        drag={onRowMove === undefined ? undefined : drag}
-                        row={row.id}
-                        held={dragged?.row}
-                      />
-                      {open &&
-                        columns.map((col) => (
-                          <BoardColumn
-                            key={col.id}
-                            column={col.id}
-                            row={row.id}
-                            label={`${row.label} · ${col.label}`}
-                            shown={col.id === shown}
-                            scope={scope}
-                            drag={targetOf(col, row.id)}
-                          >
-                            {renderCards(col, row.id, refs)}
-                            {fieldAt(col, row)}
-                            {addAt(col, row)}
-                          </BoardColumn>
-                        ))}
-                    </Fragment>
-                  )
-                })}
-              </>
-            )}
+    <CardEditing value={setEditing}>
+      <div
+        ref={root}
+        data-slot="board"
+        data-board={scope}
+        className="@container flex min-w-0 flex-col gap-2.5"
+        style={boardLanes(columns.length)}
+      >
+        {columns.length > 1 && shown !== undefined && (
+          <div className="@regular:hidden">
+            <Segmented
+              aria-label={label}
+              fill={columns.length <= 5}
+              size="sm"
+              value={shown}
+              onValueChange={pick}
+              options={columns.map((col) => ({ value: col.id, label: col.label }))}
+            />
           </div>
-        </ScrollArea>
-      )}
-      <output className="sr-only">{said}</output>
-    </div>
+        )}
+        {axes !== undefined ? (
+          // Below the regular tier the labels go and only the shown cell is left, as in the columns.
+          <section
+            aria-label={label}
+            className="grid min-w-0 grid-cols-1 gap-2.5 @regular:grid-cols-[6rem_repeat(2,minmax(0,1fr))]"
+          >
+            <span className="hidden @regular:block" />
+            {axes.across.map((name, i) => (
+              <AxisLabel key={i} className="text-center">
+                {name}
+              </AxisLabel>
+            ))}
+            {columns.map((col, c) => (
+              <Fragment key={col.id}>
+                {c % 2 === 0 && <AxisLabel className="self-center">{axes.down[c / 2]}</AxisLabel>}
+                {renderColumn(col, c)}
+              </Fragment>
+            ))}
+          </section>
+        ) : (
+          <ScrollArea
+            ref={scroller}
+            orientation="horizontal"
+            aria-label={label}
+            {...(more.left && { 'data-more-left': '' })}
+            {...(more.right && { 'data-more-right': '' })}
+            // A mask clips an outline too, so a focused region drops its fade.
+            className="[--basalt-board-fade-left:0px] [--basalt-board-fade-right:0px] not-focus-visible:data-more-left:[--basalt-board-fade-left:2.5rem] not-focus-visible:data-more-right:[--basalt-board-fade-right:2.5rem] not-focus-visible:[mask-image:linear-gradient(to_right,transparent,black_var(--basalt-board-fade-left),black_calc(100%-var(--basalt-board-fade-right)),transparent)]"
+          >
+            <div
+              className={
+                rows === undefined
+                  ? 'flex items-start gap-2.5 pb-1'
+                  : // Below the regular tier the grid is the box's width, whatever a long row name asks for.
+                    // From the regular tier each track is as wide as its heads and cells (BOARD_LANE_WIDTH).
+                    'grid w-0 min-w-full grid-cols-1 justify-start gap-2.5 pb-1 @regular:w-max @regular:grid-cols-[repeat(var(--basalt-board-lanes),max-content)]'
+              }
+            >
+              {rows === undefined ? (
+                columns.map(renderColumn)
+              ) : (
+                <>
+                  {columns.map((col, c) => (
+                    <ColumnHead
+                      key={col.id}
+                      col={col}
+                      count={lanes[c]!.count}
+                      strip={{ shown: col.id === shown }}
+                    />
+                  ))}
+                  {rows.map((row) => {
+                    const refs = lanesOf(row.id)
+                    const open = !foldedIds.includes(row.id)
+                    return (
+                      <Fragment key={row.id}>
+                        <RowHead
+                          label={row.label}
+                          count={refs.reduce((sum, ref) => sum + ref.count, 0)}
+                          open={open}
+                          onToggle={() => fold(row.id)}
+                          scope={scope}
+                          drag={onRowMove === undefined ? undefined : drag}
+                          row={row.id}
+                          held={dragged?.row}
+                        />
+                        {open &&
+                          columns.map((col) => (
+                            <BoardColumn
+                              key={col.id}
+                              column={col.id}
+                              row={row.id}
+                              label={`${row.label} · ${col.label}`}
+                              shown={col.id === shown}
+                              scope={scope}
+                              drag={targetOf(col, row.id)}
+                            >
+                              {renderCards(col, row.id, refs)}
+                              {fieldAt(col, row)}
+                              {addAt(col, row)}
+                            </BoardColumn>
+                          ))}
+                      </Fragment>
+                    )
+                  })}
+                </>
+              )}
+            </div>
+          </ScrollArea>
+        )}
+        <output className="sr-only">{said}</output>
+      </div>
+    </CardEditing>
   )
 }
 
@@ -1318,6 +1381,7 @@ function BoardItem<C extends string>({
   drag,
   origin,
   droppable,
+  held,
   children,
 }: {
   id: string
@@ -1329,6 +1393,8 @@ function BoardItem<C extends string>({
   drag: DragLike | undefined
   origin: RefObject<Origin | null>
   droppable: boolean
+  /** Its title field is open: not draggable. */
+  held: boolean
   children: ReactElement
 }): ReactElement {
   const ref = useRef<HTMLDivElement>(null)
@@ -1338,13 +1404,13 @@ function BoardItem<C extends string>({
     const element = ref.current
     if (drag === undefined || element === null) return
     const data = { scope, id, column, index, ...(row === undefined ? {} : { row }) }
-    const off = [drag.item({ element, data, tilt: true })]
+    const off = held ? [] : [drag.item({ element, data, tilt: true })]
     if (droppable) off.push(drag.target({ element, data, onHover: setEdge }))
     return () => {
       for (const cleanup of off) cleanup()
       setEdge(null)
     }
-  }, [drag, scope, id, column, row, index, droppable])
+  }, [drag, scope, id, column, row, index, droppable, held])
 
   // A card the app has just moved slides from where it was sent; every render asks, one place answers.
   useIsomorphicLayoutEffect(() => {

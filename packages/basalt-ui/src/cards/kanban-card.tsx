@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import type { ComponentType, ReactElement, RefObject } from 'react'
+import { use, useEffect, useRef, useState } from 'react'
+import type { ComponentType, KeyboardEvent, ReactElement, RefObject } from 'react'
+import { flushSync } from 'react-dom'
+import { CardEditing } from '../core/card-editing'
+import { commitsDraft, confirmsComposition } from '../core/commit-key'
 import { cn } from '../core/cn'
 import { readLabel } from '../core/label'
 import { useLocale } from '../core/use-locale'
@@ -321,6 +324,99 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
   )
 }
 
+/** How long the field waits for the menu that asked for it to leave: its focus return would blur it. */
+const MENU_FRAMES = 30
+
+/**
+ * The title's inline rename: `asked` waits for the menu to close, `on` draws the field. A board is
+ * told while it is open.
+ */
+function useRename(id: string): {
+  editing: boolean
+  ask(): void
+  start(): void
+  stop(): void
+} {
+  const [state, setState] = useState<'off' | 'asked' | 'on'>('off')
+  const board = use(CardEditing)
+  const editing = state === 'on'
+  useEffect(() => {
+    if (state !== 'asked') return
+    let frame = 0
+    let frames = 0
+    const wait = (): void => {
+      const open = document.querySelector('[role="menu"]') !== null && frames++ < MENU_FRAMES
+      // One frame past the menu's removal, so its focus return has run.
+      frame = requestAnimationFrame(open ? wait : () => setState('on'))
+    }
+    wait()
+    return () => cancelAnimationFrame(frame)
+  }, [state])
+  useEffect(() => {
+    if (!editing || board === null) return
+    board(id)
+    return () => board((held) => (held === id ? null : held))
+  }, [editing, board, id])
+  return {
+    editing,
+    ask: () => setState('asked'),
+    start: () => setState('on'),
+    stop: () => setState('off'),
+  }
+}
+
+/**
+ * The title as a one-line field. Enter and leaving it commit, Escape cancels; the Enter that confirms
+ * an IME candidate does neither.
+ */
+function TitleField({
+  title,
+  label,
+  onDone,
+}: {
+  title: string
+  label: string
+  /** `next` is `null` on Escape; `refocus` is set for a key, not for a blur. */
+  onDone(next: string | null, refocus: boolean): void
+}): ReactElement {
+  const [draft, setDraft] = useState(title)
+  const input = useRef<HTMLInputElement>(null)
+  const ended = useRef(false)
+  useEffect(() => {
+    input.current?.focus()
+    input.current?.select()
+  }, [])
+  const end = (next: string | null, refocus: boolean): void => {
+    if (ended.current) return
+    ended.current = true
+    onDone(next, refocus)
+  }
+  return (
+    <input
+      ref={input}
+      data-slot="kanban-title-field"
+      aria-label={label}
+      autoComplete="off"
+      value={draft}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={() => end(draft, false)}
+      onKeyDown={(event) => {
+        if (confirmsComposition(event)) return
+        if (commitsDraft(event)) {
+          event.preventDefault()
+          end(draft, true)
+        } else if (event.key === 'Escape') {
+          // Kept from a surrounding sheet or dialog.
+          event.preventDefault()
+          event.stopPropagation()
+          end(null, true)
+        }
+      }}
+      className="relative z-1 -mx-1 h-5 min-w-0 flex-1 rounded-chip border-0 bg-field px-1 text-sm font-medium text-foreground focus-ring"
+    />
+  )
+}
+
 /**
  * A work item on a board: a title that is the card's link (the card's width less the trailing slot, three lines, then clipped; a clipped title
  * reads in full in a tooltip on hover and keyboard focus), a trailing slot that holds the age at rest and the actions on hover and focus
@@ -332,6 +428,11 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
  * Context menu: a right click, a long press or Shift+F10 lists the moves and the `menu`, then Open,
  * Open in new tab and Copy link of its `href` (a `menu` entry with the `id` `open`, `open-in-new-tab` or
  * `copy-link` replaces that standard item, so each shows once); `contextMenu={false}` leaves the browser menu.
+ *
+ * `onRename` makes the title editable where it stands: a "Rename" entry in the menu (or F2 with focus
+ * on the card) turns it into a one-line field, Enter or leaving the field calls it with the trimmed
+ * title, Escape cancels, and an empty or unchanged one calls nothing. The Enter that confirms an IME
+ * candidate is not a commit. The new title shows once the app passes it, so apply it optimistically.
  *
  * `move` is required, so no card exists without the non-drag path (WCAG 2.5.7): the menu offers
  * Move up and Move down where `index` allows and one move per other column, and calls `onMove`
@@ -360,6 +461,8 @@ function Glyph({ kind }: { kind: 'dots' | 'arrow' | 'check' }): ReactElement {
 export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement {
   const { id, title, href, age, meta, chips, reason, status, primary, menu, move, contextMenu } =
     props
+  const { onRename } = props
+  const rename = useRename(id)
   const done = props.done === true
   const quick = (props.quick ?? []).filter((row) => row.actions.length > 0)
   // The card's own prop wins over what a `Board` gave in `move`.
@@ -371,17 +474,22 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
   useEffect(() => assertMovable(root.current, isStatic), [isStatic])
 
   const { moves, extras } = kanbanActions(id, move, menu, t, primary?.id, moveInMenu)
-  const entries: readonly MenuEntry[] = [...moves, ...extras]
+  const appCarriesMove = moveInMenu === 'app' && !isStatic && extras.length === 0
+  const own: MenuEntry[] =
+    onRename === undefined
+      ? extras
+      : [{ id: 'rename', label: t('common.rename'), run: rename.ask }, ...extras]
+  const entries: readonly MenuEntry[] = [...moves, ...own]
   const hasMenu = entries.length + quick.length > 0
   // One plain action is a button with no menu to open; several entries, a submenu or a quick row are
   // the "..." menu a right click opens too.
   const sole = entries.length === 1 && quick.length === 0 ? entries[0] : undefined
-  const only = sole !== undefined && !isSubmenu(sole) ? sole : undefined
+  // Rename stays in the menu: a lone arrow button would not read as it.
+  const only = sole !== undefined && !isSubmenu(sole) && sole.id !== 'rename' ? sole : undefined
   const several = hasMenu && only === undefined
-  const appCarriesMove = moveInMenu === 'app' && !isStatic && extras.length === 0
   useEffect(() => assertAppMenu(appCarriesMove), [appCarriesMove])
   // A right click lists the card's actions, then the standard items its link gives.
-  const contextual = contextMenu !== false && (hasMenu || href !== undefined)
+  const contextual = contextMenu !== false && (hasMenu || href !== undefined) && !rename.editing
   const cardMenu = useCardMenu(several || contextual)
   const standard = useStandardActions()
   const trigger = useContextTrigger({
@@ -401,6 +509,16 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
       }),
     disabled: !contextual,
   })
+  // F2 on the card renames it, beside the context trigger's own keys.
+  const handlers = {
+    ...trigger,
+    onKeyDown: (event: KeyboardEvent<HTMLDivElement>): void => {
+      trigger.onKeyDown(event)
+      if (event.key !== 'F2' || onRename === undefined) return
+      event.preventDefault()
+      rename.start()
+    },
+  }
   const pointer = usePointAnchor(cardMenu.context?.at ?? null)
   const Popup = cardMenu.Popup
   const shownChips = (chips ?? []).filter((chip) => chip !== undefined)
@@ -415,11 +533,17 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
     const el = titleRef.current
     setClipped(el !== null && el.scrollHeight > el.clientHeight + 1)
   }
+  const renamed = (next: string | null, refocus: boolean): void => {
+    const value = next?.trim() ?? ''
+    if (value !== '' && value !== title) onRename?.(value)
+    flushSync(rename.stop)
+    if (refocus) button.current?.focus()
+  }
 
   return (
     <div
       ref={root}
-      {...trigger}
+      {...handlers}
       data-slot="kanban-card"
       data-card-id={id}
       data-done={done ? '' : undefined}
@@ -429,7 +553,7 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
       onFocus={measure}
       className="group/kanban @container h-full min-w-0 data-dragging:opacity-40"
     >
-      <RichTooltip title={title} side="bottom" disabled={!clipped || overActions}>
+      <RichTooltip title={title} side="bottom" disabled={!clipped || overActions || rename.editing}>
         <Card
           flush
           className="relative h-full group-data-popup-open/kanban:bg-accent in-data-[slot=board-column]:rounded-inset"
@@ -444,24 +568,32 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
           )}
           <div className="flex flex-col gap-1.5 px-3 py-2.5">
             <div className="flex items-start gap-2">
-              <p
-                ref={titleRef}
-                data-slot="kanban-title"
-                className="m-0 min-w-0 flex-1 break-words line-clamp-3 text-sm font-medium text-foreground transition-colors duration-fast ease-standard motion-reduce:transition-none group-data-done/kanban:text-muted-foreground group-data-done/kanban:line-through"
-              >
-                {hasActions && (
-                  // The room the actions paint in, on the first line only: it is there at rest too, so the title
-                  // never reflows when they show, and no title runs under them. A coarse pointer has them in the flow.
-                  <span
-                    aria-hidden
-                    className={cn(
-                      'float-end h-5 pointer-coarse:hidden',
-                      primary !== undefined && hasMenu ? 'w-15' : 'w-7',
-                    )}
-                  />
-                )}
-                {title}
-              </p>
+              {rename.editing ? (
+                <TitleField
+                  title={title}
+                  label={t('kanban.actionFor', t('common.rename'), title)}
+                  onDone={renamed}
+                />
+              ) : (
+                <p
+                  ref={titleRef}
+                  data-slot="kanban-title"
+                  className="m-0 min-w-0 flex-1 break-words line-clamp-3 text-sm font-medium text-foreground transition-colors duration-fast ease-standard motion-reduce:transition-none group-data-done/kanban:text-muted-foreground group-data-done/kanban:line-through"
+                >
+                  {hasActions && (
+                    // The room the actions paint in, on the first line only: it is there at rest too, so the title
+                    // never reflows when they show, and no title runs under them. A coarse pointer has them in the flow.
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'float-end h-5 pointer-coarse:hidden',
+                        primary !== undefined && hasMenu ? 'w-15' : 'w-7',
+                      )}
+                    />
+                  )}
+                  {title}
+                </p>
+              )}
               {(age !== undefined || hasActions) && (
                 // One trailing slot, in the flow, so the title wraps before it. On a fine pointer the slot is the
                 // age alone and the action cluster is positioned over its end, so showing it moves nothing; the
@@ -472,6 +604,8 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
                   data-slot="kanban-trail"
                   className={cn(
                     'relative grid shrink-0 items-start justify-items-end pointer-coarse:flex pointer-coarse:gap-2',
+                    // Kept in the tree: Enter and Escape hand focus back to its menu button.
+                    rename.editing && 'invisible',
                     // With no age the slot has no width, so the row gap is taken back.
                     age === undefined && '-ms-2 pointer-coarse:ms-0',
                   )}
@@ -553,7 +687,7 @@ export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactEl
           pointer={pointer !== null}
           open={cardMenu.open}
           onOpenChange={cardMenu.setOpen}
-          groups={[moves, extras, cardMenu.context?.standard ?? []]}
+          groups={[moves, own, cardMenu.context?.standard ?? []]}
           quick={quick}
         />
       )}

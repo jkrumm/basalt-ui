@@ -1,0 +1,5 @@
+kind: Added
+body: '`Board` takes `reveal={cardId}` to scroll to a card, in a `virtual` column too. To show the same card again, pass `undefined` first.'
+time: 2026-12-22T06:48:05.564166+01:00
+custom:
+    Issues: "9476"
