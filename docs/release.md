@@ -23,7 +23,10 @@ Run it in the background with its output in a log: it holds the window for 30 to
 3. waits for a green full CI run on that head, dispatching it unless one is green or running;
 4. publishes, waits for npm to serve the version and files the bump Issues.
 
-A failed step before the publish publishes nothing: fix its cause and run the command again. Without the lock, a merge
+A failed step before the publish publishes nothing: fix its cause and run the command again. semantic-release pushes
+the release commit before the tag, so a refused tag push leaves a half release: the commit on `master`, no tag, no
+GitHub release, nothing on npm. The next run finds it, creates both from the commit's own notes (which publishes) and
+cuts nothing new; the app stamps the workflow skipped are then landed by hand (`make sync-self`). Without the lock, a merge
 during step 3 ends the run before the publish.
 
 One channel: `master` publishes to npm `latest`. The `v2` branch is a read-only reference with no

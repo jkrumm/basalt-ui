@@ -25,6 +25,7 @@
 #     "still ships" reads a snapshot proven against dist;
 #   • one confirmation, on the number itself rather than on the intent;
 #   • follow-through to the registry, so a green exit means "on npm" rather than "the job finished";
+#   • first of all, a half release (release commit, no GitHub release) is finished instead of cutting a new one;
 #   • last, the bump Issues: one per 3.x app the release is relevant to (scripts/bump-issues.ts). `dry`
 #     prints their verdicts and facts and files nothing.
 #
@@ -188,6 +189,26 @@ notes_ready() {
   fi
 }
 
+# unfinished_release <branch>
+# "<version> <sha>" of the newest release commit on origin/<branch> when no GitHub release of it exists, else
+# nothing. semantic-release pushes that commit before the tag: a refused tag push leaves it behind with its
+# fragments consumed, and no later run can finish it (3.44.0). Returns 1 when GitHub cannot be read.
+unfinished_release() {
+  local line sha version out
+  line=$(git log --first-parent -n1 -E --grep='^chore: release [0-9]' --format='%H %s' "origin/${1:-}") || return 1
+  [[ "$line" =~ ^([0-9a-f]+)\ chore:\ release\ ([0-9]+\.[0-9]+\.[0-9]+)( |$) ]] || return 0
+  sha=${BASH_REMATCH[1]}
+  version=${BASH_REMATCH[2]}
+  if out=$(gh release view "v$version" --json tagName 2>&1); then
+    return 0
+  fi
+  if ! grep -q 'release not found' <<<"$out"; then
+    echo "cannot read the GitHub release v$version: $out" >&2
+    return 1
+  fi
+  echo "$version $sha"
+}
+
 # Sourced (not run): stop here, before the release flow and before `set -euo pipefail`.
 if [ "${BASH_SOURCE[0]}" != "$0" ]; then
   return 0
@@ -216,39 +237,6 @@ START_TIMEOUT=180 # 3m for a dispatched/triggered run to appear.
 # 60m for the published version to be readable — a hang guard, not a budget: 1.32.0 took ~7.5m
 # and 2.24.0 ~25m to be served, and the old 20m gave up on a release that had in fact succeeded.
 REGISTRY_TIMEOUT=3600
-
-sync_master "$MODE" "$@"
-
-notes_ready "$BRANCH" "$PACKAGE_PATH" || die "the release notes are not ready (reason above)."
-
-# The tree this run judges and may publish.
-judged=$(git rev-parse HEAD)
-
-# Read early, so a proof that no retake repairs fails before anything is built. A stale picture does not stop a
-# release: it is signalled after the publish (signal_stale).
-stale=$(stale_pictures) || die "the committed proof no longer matches the package (above) — fix master, then release."
-
-# The release step is `prepareCmd`: it writes the version over every `"since": "next"` in
-# `migrations/areas/*.json` and renders MIGRATING.md from them, and semantic-release SKIPS `prepare` in
-# a dry run — so the dry run below cannot exercise it and a bad row would only surface in the published
-# tarball. `--check` runs the same validation here, before anything is dispatched: every area file
-# parses strictly, no `since` names an unreleased version, and the surface-diff gate finds no removed or
-# renamed public symbol, subpath or `--basalt-*` name that no row names.
-bun "$PACKAGE_PATH/scripts/release-migrating.ts" --check ||
-  die "migration ledger check failed (reason above) — fix migrations/areas/*.json (add the row for the removed or renamed name), then release."
-
-# check-grace below decides "does this deprecated export still ship" from the committed
-# `export-surface.json`, so a stale snapshot would let it wave through an export that is still in
-# dist (or refuse one that is gone). Build and diff the snapshot against the built entries first —
-# ~6s, and the same check the pack-test runs against the tarball.
-# Quiet on success, but a failing build prints ALL its output: tsc reports on stdout, so a bare
-# `>/dev/null` threw away the one line saying why.
-build_log=$(cd "$PACKAGE_PATH" && bun run build 2>&1) || {
-  printf '%s\n' "$build_log" >&2
-  die "build failed (output above) — fix it, then release."
-}
-node --import "./$PACKAGE_PATH/scripts/css-noop-register.mjs" "$PACKAGE_PATH/scripts/export-surface.mjs" ||
-  die "export-surface check failed (see above) — check-grace reads that snapshot, so the release stops here."
 
 # ── Run helpers ──────────────────────────────────────────────────────────────
 # latest_run <workflow> [sha] — with a sha, the newest full CI run of that commit.
@@ -357,6 +345,102 @@ acceptance: \`bun apps/marketing/scripts/proof.ts --check\` on master prints no 
     echo "warning: no signal filed for the stale proof pictures ($ids): run \`make proofs\`" >&2
 }
 
+# after_publish <publish run before> <version>
+# Follows the publish run the GitHub release triggered, then the registry, then tells the apps. Reads last_tag, the
+# tag before this release.
+after_publish() {
+  local publish_before="$1" version="$2" publish_id rerun
+  # `Publish to npm` fires on `release: published` — a separate run that can fail on its own, so the
+  # script follows it rather than reporting success at the tag.
+  echo "▸ waiting for the npm publish…" >&2
+  publish_id=$(await_new_run "$PUBLISH_WORKFLOW" "$publish_before")
+  echo "  run: $REPO_URL/actions/runs/$publish_id" >&2
+  await_completion "$publish_id" "$PUBLISH_WORKFLOW"
+  signal_stale "$version"
+
+  # The claim is only made once the registry has been PROVEN to serve it — see `await_registry`.
+  echo "▸ confirming the registry serves v${version}…" >&2
+  await_registry "$version"
+
+  echo
+  echo "✔ basalt-ui v$version published — registry serves $version"
+
+  # The last step: the apps hear of the release (docs/release.md § Bump Issues). The new tag is on origin only.
+  echo
+  rerun="git fetch --tags && bun scripts/bump-issues.ts --from $last_tag --to v$version"
+  { git fetch origin --tags --quiet && bun scripts/bump-issues.ts --from "$last_tag" --to "v$version"; } ||
+    die "v$version is published, but the bump Issues are not all filed (above). Do not release again; rerun: $rerun"
+}
+
+# finish_release <version> <sha>
+# Creates the tag and the GitHub release a half release lacks, from the notes its release commit holds. A GitHub
+# release made with a user's token triggers the publish.
+finish_release() {
+  local version="$1" sha="$2" notes title publish_before reply
+  echo "v$version is half released: ${sha:0:8} is its release commit on $BRANCH, but it has no GitHub release."
+  if [ "$MODE" = "dry" ]; then
+    echo "  \`make release\` creates the tag and the release, which publishes it, and releases nothing else."
+    return 0
+  fi
+  last_tag=$(git describe --tags --abbrev=0 --match 'v*' "$sha^" 2>/dev/null || echo '')
+  notes=$(bun scripts/release-plugin.ts notes "$version") || die "cannot render the release notes (reason above)."
+  # .releaserc.json's releaseNameTemplate: the heading without its link and day
+  title=$(sed -nE '1s/^## \[([^]]+)\]\([^)]*\) \([^)]*\)/v\1/p' <<<"$notes")
+  if [ "${YES:-}" != "1" ]; then
+    read -r -p "Publish v$version to npm? This is irreversible. [y/N] " reply
+    [[ "$reply" =~ ^[Yy]$ ]] || die "aborted — nothing was published."
+  fi
+
+  publish_before=$(latest_run "$PUBLISH_WORKFLOW")
+  gh release create "v$version" --target "$sha" --title "${title:-v$version}" --notes "$notes" >&2 ||
+    die "cannot create the GitHub release v$version (above) — run the command again."
+  after_publish "$publish_before" "$version"
+  echo
+  echo "The workflow never synced the app stamps: run \`make sync-self\` and land apps/ by a pull request."
+}
+
+sync_master "$MODE" "$@"
+
+# A release commit with no GitHub release is a release that stopped half way: it is finished, nothing new is cut.
+stale=''
+half=$(unfinished_release "$BRANCH") || die "cannot tell whether the last release was finished (reason above)."
+if [ -n "$half" ]; then
+  read -r half_version half_sha <<<"$half"
+  finish_release "$half_version" "$half_sha"
+  exit 0
+fi
+
+notes_ready "$BRANCH" "$PACKAGE_PATH" || die "the release notes are not ready (reason above)."
+
+# The tree this run judges and may publish.
+judged=$(git rev-parse HEAD)
+
+# Read early, so a proof that no retake repairs fails before anything is built. A stale picture does not stop a
+# release: it is signalled after the publish (signal_stale).
+stale=$(stale_pictures) || die "the committed proof no longer matches the package (above) — fix master, then release."
+
+# The release step is `prepareCmd`: it writes the version over every `"since": "next"` in
+# `migrations/areas/*.json` and renders MIGRATING.md from them, and semantic-release SKIPS `prepare` in
+# a dry run — so the dry run below cannot exercise it and a bad row would only surface in the published
+# tarball. `--check` runs the same validation here, before anything is dispatched: every area file
+# parses strictly, no `since` names an unreleased version, and the surface-diff gate finds no removed or
+# renamed public symbol, subpath or `--basalt-*` name that no row names.
+bun "$PACKAGE_PATH/scripts/release-migrating.ts" --check ||
+  die "migration ledger check failed (reason above) — fix migrations/areas/*.json (add the row for the removed or renamed name), then release."
+
+# check-grace below decides "does this deprecated export still ship" from the committed
+# `export-surface.json`, so a stale snapshot would let it wave through an export that is still in
+# dist (or refuse one that is gone). Build and diff the snapshot against the built entries first —
+# ~6s, and the same check the pack-test runs against the tarball.
+# Quiet on success, but a failing build prints ALL its output: tsc reports on stdout, so a bare
+# `>/dev/null` threw away the one line saying why.
+build_log=$(cd "$PACKAGE_PATH" && bun run build 2>&1) || {
+  printf '%s\n' "$build_log" >&2
+  die "build failed (output above) — fix it, then release."
+}
+node --import "./$PACKAGE_PATH/scripts/css-noop-register.mjs" "$PACKAGE_PATH/scripts/export-surface.mjs" ||
+  die "export-surface check failed (see above) — check-grace reads that snapshot, so the release stops here."
+
 # Waits for a green full CI run on the head being released, dispatching one unless it has one or one is running.
 await_full_ci() {
   local head state before id
@@ -463,23 +547,4 @@ publish_before=$(latest_run "$PUBLISH_WORKFLOW")
 echo "▸ releasing…" >&2
 release_run false >/dev/null
 
-# `Publish to npm` fires on `release: published` — a separate run that can fail on its own, so the
-# script follows it rather than reporting success at the tag.
-echo "▸ waiting for the npm publish…" >&2
-publish_id=$(await_new_run "$PUBLISH_WORKFLOW" "$publish_before")
-echo "  run: $REPO_URL/actions/runs/$publish_id" >&2
-await_completion "$publish_id" "$PUBLISH_WORKFLOW"
-signal_stale "$version"
-
-# The claim is only made once the registry has been PROVEN to serve it — see `await_registry`.
-echo "▸ confirming the registry serves v${version}…" >&2
-await_registry "$version"
-
-echo
-echo "✔ basalt-ui v$version published — registry serves $version"
-
-# The last step: the apps hear of the release (docs/release.md § Bump Issues). The new tag is on origin only.
-echo
-rerun="git fetch --tags && bun scripts/bump-issues.ts --from $last_tag --to v$version"
-{ git fetch origin --tags --quiet && bun scripts/bump-issues.ts --from "$last_tag" --to "v$version"; } ||
-  die "v$version is published, but the bump Issues are not all filed (above). Do not release again; rerun: $rerun"
+after_publish "$publish_before" "$version"
