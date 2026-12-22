@@ -61,10 +61,10 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | interval-track | IntervalTrack | differs | client:visible | 205.3 kB | 134.0 kB | 50.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 134.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 50.8 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
 | band-strip | BandStrip | differs | client:visible | 199.4 kB | 128.2 kB | 50.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 377.6 kB | 306.3 kB | 48.4 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 306.3 kB further (client:idle above the fold). |
+| data-table | DataTable | clean | client:visible | 377.6 kB | 307.3 kB | 48.4 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 307.3 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption, StaticTable | clean | no directive | 84.7 kB | 13.5 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 48.4 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
-| data-table-body | DataTableBody | clean | client:visible | 365.0 kB | 293.7 kB | 48.4 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 293.7 kB further (client:idle above the fold). |
+| data-table-body | DataTableBody | clean | client:visible | 365.0 kB | 294.7 kB | 48.4 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 294.7 kB further (client:idle above the fold). |
 | markdown | Markdown | clean | client:visible | 218.6 kB | 147.3 kB | 48.4 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 147.3 kB further (client:idle above the fold). |
 | code-block | CodeBlock | clean | client:visible | 174.1 kB | 102.9 kB | 48.4 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 102.9 kB further (client:idle above the fold). |
 | article-layout | ArticleLayout, Prose | clean | client:visible | 138.3 kB | 67.1 kB | 48.8 kB | Static picture first, the island adds behaviour: the scroll-spy TOC and reading progress need JS. client:visible, up to 67.1 kB further (client:idle above the fold). |
@@ -91,15 +91,15 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | toast-host | ToastHost | clean | client:visible | 115.1 kB | 44.0 kB | 48.8 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 44.0 kB further (client:idle above the fold). |
 | app-shell | AppShell | fails | none works | 267.4 kB | 196.3 kB | 48.8 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
 | command-palette | CommandPalette | clean | client:visible | 193.4 kB | 122.2 kB | 48.4 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 122.2 kB further. |
-| controls | FilterSet, ViewTabs | fails | none works | 272.3 kB | 201.3 kB | 48.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
-| control-home | ControlHome, ControlView | fails | none works | 234.5 kB | 163.5 kB | 48.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| controls | FilterSet, ViewTabs | fails | none works | 272.3 kB | 202.4 kB | 48.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| control-home | ControlHome, ControlView | fails | none works | 234.5 kB | 164.5 kB | 48.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | basalt-provider | BasaltProvider | clean | no directive | 83.4 kB | 12.2 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the provider only sets locale and scheme; a Button inside it is the whole picture. |
 | input | Input | clean | no directive | 84.4 kB | 13.2 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: native typing; the field needs no script. |
 | textarea | Textarea | clean | no directive | 84.0 kB | 12.8 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: native typing; the field grows with its content in CSS. |
 | checkbox | Checkbox, CheckboxGroup | clean | client:visible | 93.4 kB | 22.2 kB | 48.4 kB | Static picture first, the island adds behaviour: toggling and the indeterminate dash need JS; the checked state is the picture. client:visible, up to 22.2 kB further (client:idle above the fold). |
 | radio-group | RadioGroup, Radio | clean | client:visible | 101.0 kB | 29.8 kB | 48.4 kB | Static picture first, the island adds behaviour: arrow keys move the selection; the static picture shows the chosen value. client:visible, up to 29.8 kB further (client:idle above the fold). |
 | switch | Switch | clean | client:visible | 86.2 kB | 15.0 kB | 48.4 kB | Static picture first, the island adds behaviour: the toggle needs JS; the static on or off state is the picture. client:visible, up to 15.0 kB further (client:idle above the fold). |
-| select | Select, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectItem | clean | client:visible | 161.0 kB | 88.9 kB | 48.4 kB | Needs the island to work: the popup opens on JS; the closed trigger shows the label. client:idle above the fold, client:visible below, up to 88.9 kB further. |
+| select | Select, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectItem | clean | client:visible | 161.0 kB | 89.9 kB | 48.4 kB | Needs the island to work: the popup opens on JS; the closed trigger shows the label. client:idle above the fold, client:visible below, up to 89.9 kB further. |
 | native-select | NativeSelect | clean | no directive | 159.9 kB | 88.7 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the platform select works without JS. |
 | number-field | NumberField | clean | client:visible | 93.6 kB | 22.4 kB | 48.4 kB | Static picture first, the island adds behaviour: steppers and arrow keys need JS; the formatted value is static. client:visible, up to 22.4 kB further (client:idle above the fold). |
 | slider | Slider | clean | client:visible | 100.3 kB | 29.1 kB | 48.4 kB | Static picture first, the island adds behaviour: dragging and the keyboard need JS; the value is static. client:visible, up to 29.1 kB further (client:idle above the fold). |
@@ -191,10 +191,10 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - interval-track: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - sparkline: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - band-strip: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- data-table: StaticTable (Issue 8995): ui/table grows by the part, +85 B gzip on the DataTable island
+- data-table: forced-colors frames on the primary Button and Switch thumb, and the siteScript code-block and skip-link duties (Issue 9399)
 - static-table: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - table-toolbar: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- data-table-body: StaticTable (Issue 8995): ui/table grows by the part, +130 B gzip on the DataTableBody island
+- data-table-body: forced-colors frames on the primary Button and Switch thumb, and the siteScript code-block and skip-link duties (Issue 9399)
 - markdown: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - code-block: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - article-layout: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
@@ -221,15 +221,15 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - toast-host: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - app-shell: Issue 9436: AppShell material=glass adds the glass class lists and the prop to the shell.
 - command-palette: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- controls: Issue 8838: TargetMenu takes a heading line for a cut DocumentTabs name
-- control-home: Issue 8739: the card submenu search field and create row share the filter code the control home carries
+- controls: forced-colors frames on the primary Button and Switch thumb, and the siteScript code-block and skip-link duties (Issue 9399)
+- control-home: forced-colors frames on the primary Button and Switch thumb, and the siteScript code-block and skip-link duties (Issue 9399)
 - basalt-provider: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - input: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - textarea: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - checkbox: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - radio-group: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - switch: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- select: Shared sheet grew on master past 163853: the CI matrix measured 163884 B gzip on 1ab9481de (the mini measures 163101, Bun 1.5.0 against CI's 1.4.5), set to that plus BYTE_SLACK
+- select: forced-colors frames on the primary Button and Switch thumb, and the siteScript code-block and skip-link duties (Issue 9399)
 - native-select: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - number-field: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - slider: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
