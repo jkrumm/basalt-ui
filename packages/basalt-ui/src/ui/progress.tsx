@@ -31,8 +31,9 @@ export const progressVariants = cva(
 
 /**
  * The `Ring` cva table: a 48 px circular gauge with the percentage in its middle. `tone` colors
- * the arc, default `accent`. No `RingProgress` options: thickness is the table's, and so is size
- * except for the bare arc (`label={false}`).
+ * the arc, default `accent`; `current` takes the surrounding ink, for a bare arc on a brand fill.
+ * No `RingProgress` options: thickness is the table's, and so is size except for the bare arc
+ * (`label={false}`).
  *
  * @example
  * ringVariants({ tone: 'warn' }) // class string for a non-`Ring` element
@@ -46,6 +47,7 @@ export const ringVariants = cva('relative inline-grid size-12 shrink-0 place-ite
       warn: 'text-warn',
       bad: 'text-bad',
       info: 'text-info',
+      current: 'text-current',
     },
   },
   defaultVariants: { tone: 'accent' },

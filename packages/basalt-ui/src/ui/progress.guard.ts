@@ -14,7 +14,7 @@ type Called = {
   max?: number
 }
 type CalledRing = {
-  tone?: 'neutral' | 'accent' | 'good' | 'warn' | 'bad' | 'info'
+  tone?: 'neutral' | 'accent' | 'good' | 'warn' | 'bad' | 'info' | 'current'
   value: number
   min?: number
   max?: number
