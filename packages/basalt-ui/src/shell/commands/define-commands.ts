@@ -174,6 +174,9 @@ const RECORD_STEPS: ReadonlyArray<{
   { id: RECORD_NEXT, label: common['common.nextRecord'], chord: 'j', direction: 'next' },
 ]
 
+/** A single-character chord (`?`, `j`, `k`): the one kind `singleKeys: false` leaves unbound. */
+const singleKey = (chord: string): boolean => chord.length === 1
+
 /** Whether `a` is `b` or its first steps; two commands in one scope may not be. */
 function overlaps(a: readonly Chord[], b: readonly Chord[]): boolean {
   const [short, long] = a.length <= b.length ? [a, b] : [b, a]
@@ -246,7 +249,7 @@ function reservedChords(): Map<string, string> {
  *
  * Every `defineNav` item lists itself in the palette and `Mod+1`..`Mod+9` go to the first nine
  * top-level items in declaration order; declare no command for either. `shell.toggle-rail` (`Mod+B`)
- * and `shell.shortcuts` (`?`, the shortcut list `CommandPalette` renders) are built in. A chord can
+ * and `shell.shortcuts` (`?`, the shortcut list `CommandPalette` renders) are built in; `{ singleKeys: false }` leaves `?` and the record `j` and `k` unbound; their entries stay listed. A chord can
  * be a sequence (`g n`): two commands in one scope may not share a chord or begin with one another. A chord with no modifier never fires in a text field, and a bare `Enter` or `Space`
  * never fires on a focused button, link or menu item, so the control keeps its own key.
  *
@@ -264,19 +267,22 @@ function reservedChords(): Map<string, string> {
  */
 export function defineCommands<const T extends CommandMap>(
   spec: T & CheckedCommands<T>,
+  options: { readonly singleKeys?: boolean } = {},
 ): CommandSet<T> {
   const reserved = reservedChords()
+  const singleKeys = options.singleKeys !== false
   /** The chords taken per scope (the area, or `''` for global), as steps. */
   const taken = new Map<string, { id: string; chord: string; steps: readonly Chord[] }[]>()
   const entries: CommandEntry[] = []
   const handlers: Partial<ShellActions> = {}
 
   for (const builtin of BUILTINS) {
+    const chord = singleKeys || !singleKey(builtin.chord) ? builtin.chord : undefined
     entries.push({
       id: builtin.id,
       label: builtin.label,
-      chord: builtin.chord,
-      steps: [parseChord(builtin.chord)],
+      ...(chord !== undefined && { chord }),
+      steps: chord === undefined ? [] : [parseChord(chord)],
       group: 'Shell',
       listed: builtin.listed,
       builtin: true,
@@ -290,12 +296,15 @@ export function defineCommands<const T extends CommandMap>(
   }
 
   for (const step of RECORD_STEPS) {
-    const steps = [parseChord(step.chord)]
-    taken.set('', [...(taken.get('') ?? []), { id: step.id, chord: step.chord, steps }])
+    const chord = singleKeys || !singleKey(step.chord) ? step.chord : undefined
+    const steps = chord === undefined ? [] : [parseChord(chord)]
+    if (chord !== undefined) {
+      taken.set('', [...(taken.get('') ?? []), { id: step.id, chord, steps }])
+    }
     entries.push({
       id: step.id,
       label: step.label,
-      chord: step.chord,
+      ...(chord !== undefined && { chord }),
       steps,
       group: 'Record',
       builtin: true,

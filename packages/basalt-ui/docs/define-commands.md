@@ -17,7 +17,7 @@ time, naming both. The returned set goes to `CommandPalette` and `toMenuTemplate
 ## Signature
 
 ```ts
-defineCommands<const T extends CommandMap>(spec: T & CheckedCommands<T>): CommandSet<T>
+defineCommands<const T extends CommandMap>(spec: T & CheckedCommands<T>, options?: { readonly singleKeys?: boolean; }): CommandSet<T>
 ```
 
 ## Example

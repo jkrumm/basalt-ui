@@ -90,6 +90,27 @@ describe('defineCommands', () => {
     expect(shortcuts?.enabled?.()).toBe(false)
   })
 
+  test('singleKeys defaults on: ? and the record j and k keep their chords', () => {
+    const set = defineCommands({})
+    const keys = (id: string) =>
+      set.entries.find((entry) => entry.id === id)?.steps.map((step) => step.key)
+    expect(keys('shell.shortcuts')).toEqual(['?'])
+    expect(keys('record.next')).toEqual(['j'])
+    expect(keys('record.previous')).toEqual(['k'])
+  })
+
+  test('singleKeys: false unbinds ? and the record steps and keeps their entries; Mod+K stays', () => {
+    const set = defineCommands({}, { singleKeys: false })
+    const entry = (id: string) => set.entries.find((item) => item.id === id)
+    expect(entry('shell.shortcuts')?.chord).toBeUndefined()
+    expect(entry('shell.shortcuts')?.steps).toEqual([])
+    expect(entry('shell.shortcuts')?.listed).toBe(true)
+    expect(entry('record.next')?.steps).toEqual([])
+    expect(entry('record.previous')?.steps).toEqual([])
+    expect(entry('shell.palette')?.steps[0]?.mod).toBe(true)
+    expect(entry('shell.palette')?.steps[0]?.key).toBe('k')
+  })
+
   test('a sequence is declared as chords separated by a space', () => {
     const set = defineCommands({ go: { label: 'Go', chord: 'g n', run } })
     expect(set.entries.find((entry) => entry.id === 'go')?.steps.map((step) => step.key)).toEqual([

@@ -278,6 +278,14 @@ describe('palette', () => {
     off: { label: 'Off', enabled: () => false, run: () => {} },
   })
 
+  test('singleKeys: false leaves ? unbound and Mod+K still opens the palette', async () => {
+    await mountShell({ commands: defineCommands({}, { singleKeys: false }) })
+    press('?')
+    expect(document.querySelector('[data-slot="shortcut-overlay"]')).toBeNull()
+    press('k', { mod: true })
+    await waitFor(() => expect(labels()).toContain('Keyboard shortcuts'))
+  })
+
   test('opens on Mod+K and lists commands and nav destinations, not unlisted or disabled ones', async () => {
     await mountShell({ commands: COMMANDS })
     expect(document.querySelector('[data-slot="command-palette"]')).toBeNull()
