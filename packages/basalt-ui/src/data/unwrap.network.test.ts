@@ -42,3 +42,28 @@ describe('unwrap — NetworkError', () => {
     await expect(unwrap(Promise.reject(shape))).rejects.toBe(shape)
   })
 })
+
+const thrownBy = (error: unknown): unknown => {
+  try {
+    unwrap({ data: null, error })
+  } catch (thrown) {
+    return thrown
+  }
+  return undefined
+}
+
+describe('unwrap: an error that carries its body', () => {
+  test('the body sentence becomes the message and the status stays', () => {
+    const apiError = { status: 422, value: { error: 'taken' } }
+    const thrown = thrownBy(apiError)
+    expect(thrown).toBe(apiError)
+    expect(thrown).toMatchObject({ message: 'taken', status: 422, value: { error: 'taken' } })
+  })
+
+  test("an Error's JSON message is rewritten in place", () => {
+    const value = { code: 7 }
+    const apiError = Object.assign(new Error(JSON.stringify(value)), { status: 500, value })
+    expect(thrownBy(apiError)).toBe(apiError)
+    expect(apiError.message).toBe('Request failed with status 500')
+  })
+})

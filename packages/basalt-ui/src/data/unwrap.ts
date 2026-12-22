@@ -1,13 +1,15 @@
 /**
  * `unwrap`: the transport-agnostic `{ data, error }` envelope (Eden Treaty, a raw fetch wrapper)
- * to data. Throws the `error` branch (any value that is not `null`/`undefined`) and, when there is
- * no error, on `null`/`undefined` data: a 204 or a silent transport failure must not resolve.
+ * to data. Throws the `error` branch (any value that is not `null`/`undefined`; one that carries
+ * Eden's body in `value` gets that body's sentence as its `message`) and, when there is no error, on `null`/`undefined` data: a 204 or a silent transport failure must not resolve.
  * A fetch `TypeError` (the browser's offline failure) is rethrown as `NetworkError`, so the live
  * channel can tell a network failure from a shape error or a null-data throw.
  *
  * One generic signature with a conditional return, so a bare `.then(unwrap)` callback keeps its
  * type (an overload pair resolves to `unknown` there).
  */
+
+import { bodySentence, hasBody, statusSentence } from '../core/server-error'
 
 /** The marker for a network failure: a `fetch` `TypeError`, kept as `cause`. Carries no `status`. */
 export class NetworkError extends Error {
@@ -20,6 +22,14 @@ export class NetworkError extends Error {
 
 const asNetworkError = (error: unknown): unknown =>
   error instanceof TypeError ? new NetworkError(error) : error
+
+/** Rewrites the message of an error that carries its body in `value`; the same object is thrown. */
+function asServerError(error: unknown): unknown {
+  if (!hasBody(error)) return error
+  const sentence = bodySentence(error.value) ?? statusSentence(error)
+  if (sentence !== undefined) Reflect.set(error, 'message', sentence)
+  return error
+}
 
 /**
  * Unwraps a `{ data, error }` envelope (or a promise of one) to its data, throwing the error branch,
@@ -62,7 +72,7 @@ type UnwrapResult<R> =
       : never
 
 function unwrapEnvelope<TData>({ data, error }: Envelope<TData>): TData {
-  if (error !== null && error !== undefined) throw asNetworkError(error)
+  if (error !== null && error !== undefined) throw asServerError(asNetworkError(error))
   if (data === null || data === undefined)
     throw new Error(
       'unwrap: null/undefined data with no error. Check for a 204 response or a transport failure',

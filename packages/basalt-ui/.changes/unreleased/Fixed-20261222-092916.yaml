@@ -1,0 +1,5 @@
+kind: Fixed
+body: A save the server refuses through an Eden client shows the body's sentence in the form, toast or card, not its raw JSON, and its field errors reach their fields.
+time: 2026-12-22T09:29:16.031858+01:00
+custom:
+    Issues: "9452"
