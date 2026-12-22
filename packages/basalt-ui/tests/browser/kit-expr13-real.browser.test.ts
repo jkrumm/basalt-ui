@@ -161,6 +161,12 @@ describe('an end label is by its own line end or joined to it by a leader (findi
         }
         const leader = f.chart.marks.some((m) => m.key.startsWith(`${key}-end-leader:`))
         const own = dist(label.box, endOf(f, key))
+        // A stalk on the chart's last x reads as a spike (Issue 9725): that label is named by its color alone.
+        const last = Math.max(...KEYS.map((k) => endOf(f, k).x))
+        if (endOf(f, key).x >= last - 1) {
+          if (leader) off.push(`${key}: a leader on the last x`)
+          continue
+        }
         if (!leader && own > 24) off.push(`${key}: ${Math.round(own)} px from its end, no leader`)
         // Nearer to another line than to its own, and nothing joins it to its own (the phone's
         // plot has no free height for the longest label: it keeps the nearest one).

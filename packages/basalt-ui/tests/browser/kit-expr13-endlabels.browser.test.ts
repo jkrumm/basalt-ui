@@ -19,6 +19,8 @@ const ENDS: Record<string, Record<string, number>> = {
   'x13-stub': { a: 62, e: 2 },
   'x13-cluster': { a: 3, b: 2, c: 4, d: 1.5 },
 }
+/** The lines that stop before the chart's last x: only theirs may take a leader (Issue 9725). */
+const ENDS_EARLY = new Set(['x13-stub e'])
 /** A label whose centre is this close to its line's end reads as the line's own, px. */
 const NEAR_PX = 14
 
@@ -60,9 +62,12 @@ describe('an end label stays by its line end, or a leader joins them', () => {
         Object.entries(ENDS[c.id] ?? {}).flatMap(([key, value]) => {
           const label = c.marks.find((m) => m.key.startsWith(`${key}-end-label:`))
           if (label === undefined) return [`${c.id} ${key}: no end label`]
+          const leader = c.marks.some((m) => m.key.startsWith(`${key}-end-leader:`))
+          // A stalk on the last x reads as a spike of the line: that label is named by its color alone.
+          if (!ENDS_EARLY.has(`${c.id} ${key}`))
+            return leader ? [`${c.id} ${key}: a leader on the last x`] : []
           const distance = Math.abs(centre(label.box) - yOf(c, value))
           if (distance <= NEAR_PX) return []
-          const leader = c.marks.some((m) => m.key.startsWith(`${key}-end-leader:`))
           return leader
             ? []
             : [`${c.id} ${key}: ${Math.round(distance)} px from its end, no leader`]
