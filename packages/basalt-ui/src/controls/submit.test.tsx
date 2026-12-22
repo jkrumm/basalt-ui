@@ -54,6 +54,9 @@ describe('toSubmitErrors', () => {
       form: 'd',
     })
     expect(await errorsOf(eden(409, { message: 'm', error: 'e' }))).toEqual({ form: 'm' })
+    for (const message of [['short'], [{ message: 'short' }]]) {
+      expect(await errorsOf({ message })).toEqual({ form: 'short' })
+    }
     expect(await errorsOf(eden(409, { error: 'taken' }))).toEqual({ form: 'taken' })
     expect(await errorsOf({ status: 409, value: 'Name in use' })).toEqual({ form: 'Name in use' })
   })

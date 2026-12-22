@@ -11,11 +11,17 @@ export const isObject = (value: unknown): value is object =>
 export const readable = (value: unknown): string | undefined =>
   typeof value === 'string' && value !== '' && !/^\s*(\{|\[\s*\{)/.test(value) ? value : undefined
 
+/** A validator's `message` may be a list, of strings or of `{ message }` entries: the first one. */
+function firstMessage(value: unknown): string | undefined {
+  const entry: unknown = Array.isArray(value) ? value[0] : value
+  return readable(isObject(entry) ? (entry as { message?: unknown }).message : entry)
+}
+
 /** An error body's sentence: `detail`, else `message`, else a string `error`, else a string body. */
 export function bodySentence(body: unknown): string | undefined {
   if (!isObject(body)) return readable(body)
   const { detail, message, error } = body as Record<string, unknown>
-  return readable(detail) ?? readable(message) ?? readable(error)
+  return readable(detail) ?? firstMessage(message) ?? readable(error)
 }
 
 /** Whether a thrown value carries a server's body: an object `value`, or a string one beside a status. */
