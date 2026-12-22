@@ -1,0 +1,5 @@
+{
+  "by": 233,
+  "consumer": "free-planning-poker's interface tests run axe with open popups: the select, combobox and autocomplete portals are now a named landmark (Issue 9707), which adds the landmark hook and one message",
+  "repo": "free-planning-poker"
+}
