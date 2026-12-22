@@ -31,7 +31,7 @@ export function emphasis<T>(
 }
 
 /** The share of the card's muted ink a dimmed mark takes in dark: the floor under a dark series color. */
-const DARK_DIM_INK = 0.3
+const DARK_DIM_INK = 0.36
 /** The same in light, where the dim fades a light series color into the pale card: the floor keeps it at 3:1. */
 const LIGHT_DIM_INK = 0.6
 
