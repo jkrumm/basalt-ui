@@ -250,7 +250,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - tag-input: Issue 9441: focus ring of a scrolling list and the quoted load error
 - family ui: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
 - family cards: KanbanCard inline title rename (Issue 9476)
-- family table: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
+- family table: Issue 9453: the group tick, startClosed and the search guard grow DataTable on the site
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
 - family page: StatCard and StatCell take series (Issue 9332): the page island bundles the stat parts, +94 B gzip over the ceiling; 428584 B measured
 - family forms: record one-time-code and tag-input so a site may import them

@@ -109,7 +109,7 @@
   "families": [
     {"family":"ui","parts":28,"js":{"static":0,"visible":148685,"idle":274722,"load":274655,"only":274655},"raised":"Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings."},
     {"family":"cards","parts":9,"js":{"static":0,"visible":153093,"idle":180049,"load":179984,"only":179985},"raised":"KanbanCard inline title rename (Issue 9476)"},
-    {"family":"table","parts":4,"js":{"static":0,"visible":386865,"idle":405245,"load":405178,"only":405178},"raised":"Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings."},
+    {"family":"table","parts":4,"js":{"static":0,"visible":386884,"idle":405245,"load":405178,"only":405178},"raised":"Issue 9453: the group tick, startClosed and the search guard grow DataTable on the site"},
     {"family":"content","parts":10,"js":{"static":0,"visible":284051,"idle":296397,"load":296330,"only":296330},"raised":"SiteSearch joins the matrix as a required part (Issue 7243)"},
     {"family":"page","parts":19,"js":{"static":0,"visible":231022,"idle":322513,"load":322446,"only":429608},"raised":"StatCard and StatCell take series (Issue 9332): the page island bundles the stat parts, +94 B gzip over the ceiling; 428584 B measured"},
     {"family":"forms","parts":22,"js":{"static":0,"visible":198118,"idle":275034,"load":274967,"only":274967},"raised":"record one-time-code and tag-input so a site may import them"},
