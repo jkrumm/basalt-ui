@@ -20,6 +20,8 @@ cell on the base motion step and jumps under reduced motion. Each move is said i
 live region and focus goes back to the moved card's menu (to its row's header when it moved into a folded row). From the regular container tier the
 columns share the board's width, each 12 to 18 rem (11 from five columns on); where they still
 do not fit they scroll sideways in one region whose clipped edge fades. Below the regular tier only `active` shows.
+`reveal` scrolls to one card by its id, in a `virtual` column too, and a card with `onRename`
+edits its title in place: the board keeps that card mounted and does not drag it.
 With `rows` and `rowOf` it draws swimlanes: the column headers once, then per row a header that
 folds it and a cell per column; `folded` or `defaultFolded` with `onFoldedChange` fold rows from outside.
 A card's menu, its drag and `index` stay inside its own row and cell, unless `onRowMove` is passed:
@@ -53,6 +55,7 @@ Board<C extends string, T extends { id: string; title: string; }>(props: BoardPr
   active?: C  // The one column shown below the regular container tier, where a switch above the board picks it
   onActiveChange?: ((column: C) => void)
   virtual?: { list: VirtualLike; cardHeight: number; }  // Window every column: `VirtualList` from `basalt-ui/ui/virtual-list` and the fixed px height of one card
+  reveal?: string  // A card id to bring into view, what a search picked: each change scrolls its column, the board and the page to it once, shows its column below the regular tier and opens its folded row
   layout?: "columns" | "matrix"  // `'matrix'` draws exactly four columns as a two by two grid, row by row: the first two on top
   axes?: { across: readonly [string, string]; down: readonly [string, string]; }  // What the grid's two tracks (`across`) and two rows (`down`) stand for, in cell order
   rows?: readonly { id: string; label: string; }[]  // Swimlanes, in order, under one strip of column headers: each row has a header that folds it and one cell per column
