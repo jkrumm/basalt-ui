@@ -109,8 +109,9 @@ app the release is relevant to, and prints one line per app with the verdict and
   origin. This repo, the `basalt-trial-*` repos and 2.x pins are none: a 2.x app's move is a port.
 - **Relevant** means the range from the last tag to the new one changes a source file behind an export the app imports
   (a barrel is followed name by name; `import type` edges inside the package are not walked), changes `packages/basalt-ui/agent` (every app is relevant), adds a
-  `migrations/` entry the app matches as `migrate` reads it, or fixes an Issue the app cites in an `upstream:<id>` waiver.
+  `migrations/` entry the app matches as `migrate` reads it, fixes an Issue the app cites in an `upstream:<id>` waiver, or fixes one of the app's own asks.
   A CLI-only change is none of these.
+- **Own asks** are the Issues fixed after the app's pin (from the changie fragments) that the app filed, read with `factory issue show`: the filer is `agent:<repo>` or a plan row `<repo>:…`, or the Issue stands in a `<repo>/…` plan. A session filer names a folder, not an app, and is not read. The bump Issue lists them by id and title, asks to use each or give a one-line reason, and adds an acceptance line for it. An Issue read that fails is a `FAIL` line for that app.
 - **One open Issue per repo**, titled `Bump basalt-ui to the latest 3.x release`: a later release amends it. Its facts
   name the version, the matched items, the migration rows and waivers since the app's pin, and the steps. Each `migrate`
   command is written out whole (`--from`, `--profile`, the directory it runs in; never a package of another major). The filing key
