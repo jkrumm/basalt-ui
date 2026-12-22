@@ -22,7 +22,7 @@ QueryState({ phase, empty, tier, label, skeleton, children, }: QueryStateProps):
   phase: Phase | QueryStateLike  // A `Phase` or the app's query object, as every frame takes it
   empty?: Empty | null  // The measured-empty state, read by the frame rule: once the query settled, `when(data)` decides; a `filtered` empty holds; array data is empty at length 0
   tier?: "page" | "section"  // `page` for a route body, `section` for a region in a card or panel; default 'page'
-  label?: string  // The noun the default error line names: "Could not load <label>.", a capitalised one quoted
+  label?: string  // The noun the default error line names: "Could not load <label>" (a capitalised one quoted); ignored for a 403 or 404, which keep their own line
   skeleton?: ReactNode  // Replaces the default rows while loading: a skeleton in the loaded shape
   children?: ReactNode  // Rendered when there is data worth showing
 ```
