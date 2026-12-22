@@ -36,8 +36,10 @@ function put(rel: string, text: string): string {
   const path = join(fixture, rel)
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, text)
+  // The folders the file sits in are backdated too: a folder stamped in a build's tick would look like a rival.
   const past = (Date.now() - 2000) / 1000
-  utimesSync(path, past, past)
+  for (let dir = path; dir !== fixture; dir = dirname(dir)) utimesSync(dir, past, past)
+  utimesSync(fixture, past, past)
   return path
 }
 
@@ -178,6 +180,15 @@ describe('bundle cache: failures and writers', () => {
       '/linked/checkout/src/a.ts',
     )
     expect(inRoot('/elsewhere/a.ts', '/linked/checkout', '/real/checkout')).toBeNull()
+  })
+
+  test('an unwritable cache root costs a miss, never a failed build', async () => {
+    const blocked = put('not-a-folder', 'a file where the root should be')
+    process.env['BASALT_CACHE_DIR'] = blocked
+    const a = put('src/a.ts', 'export const a = 1')
+    await bundle([a])
+    await bundle([a])
+    expect(builds).toBe(2)
   })
 
   test('bundleApp and bundleSource store their builds', async () => {
