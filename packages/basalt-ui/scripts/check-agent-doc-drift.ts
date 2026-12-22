@@ -868,7 +868,7 @@ function main(): void {
         `${f.file}:${f.line}: imports '${f.specifier}', which package.json 'exports' does not resolve`,
     ),
     ...fReport.messages,
-    ...hFailures.map((f) => `llms.txt:${f.line}: ${f.message}`),
+    ...hFailures.map((f) => `llms.txt entry points (scripts/llms-entry-points.ts): ${f.message}`),
     ...iFailures.map((f) => `${f.where}: ${f.message}`),
     ...gFailures.map((f) => `${f.file}:${f.line}: rule '${f.id}' ${f.why}`),
     ...selfFailures,
