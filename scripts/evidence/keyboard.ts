@@ -34,7 +34,7 @@ const KEYBOARD_ROUTE = '/charts'
  * discovery selector broke, not that the route shrank. */
 const MIN_VIEWS = 3
 
-const CHART_SELECTOR = 'svg[role="img"][aria-roledescription="chart"]'
+const CHART_SELECTOR = 'svg[role="img"].ts-chart'
 const NAV_TIMEOUT_MS = 30_000
 /** Per key: how long to wait for the signature to change before calling the key a no-op. */
 const KEY_TIMEOUT_MS = 500
