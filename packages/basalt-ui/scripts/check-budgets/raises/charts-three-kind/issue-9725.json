@@ -1,0 +1,5 @@
+{
+  "by": 400,
+  "consumer": "free-planning-poker /analytics (Issue 9725): paired end labels stand in the order the lines end, one label moving where a trade would strike a line; 191011 B gz measured against 190655",
+  "repo": "free-planning-poker"
+}
