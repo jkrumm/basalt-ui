@@ -7,7 +7,9 @@
 import type { ReactElement } from 'react'
 import { Board } from './board'
 import { KanbanCard } from './kanban-card'
+import { groupTokens } from '../tokens'
 import { StatCard } from './stat-card'
+import { StatCell } from './stat-cell'
 
 export const valid: ReactElement = (
   <StatCard
@@ -35,6 +37,30 @@ export const noTone: ReactElement = (
 export const noColor: ReactElement = (
   // @ts-expect-error a card takes no color
   <StatCard title="Shipped" value={1} color="red" />
+)
+
+const app = groupTokens('app', { sessions: { light: '#2871c7', dark: '#5190f7' } })
+
+export const cardSeries: ReactElement = (
+  <StatCard title="Sessions" value={1} series={app.sessions} />
+)
+export const cellSeries: ReactElement = (
+  <StatCell title="Sessions" value={1} series={app.sessions} />
+)
+
+export const seriesLiteral: ReactElement = (
+  // @ts-expect-error a series is a `groupTokens` ref, never a raw color
+  <StatCard title="Sessions" value={1} series="#2871c7" />
+)
+
+export const seriesFill: ReactElement = (
+  // @ts-expect-error a chart fill has no ink: a series is a `groupTokens` ref
+  <StatCell title="Sessions" value={1} series="var(--basalt-chart-1)" />
+)
+
+export const seriesPair: ReactElement = (
+  // @ts-expect-error the `{ light, dark }` pair is the chart's; a figure takes the ref
+  <StatCard title="Sessions" value={1} series={{ light: '#2871c7', dark: '#5190f7' }} />
 )
 
 export const noClassName: ReactElement = (

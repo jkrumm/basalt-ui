@@ -42,6 +42,7 @@ StatCell(props: StatCellProps): ReactElement
   info?: string
   value?: string | number | null
   unit?: string
+  series?: GroupRef  // The series the figure reads, a `groupTokens` ref: the figure alone takes its hue, at text contrast
   delta?: Delta
   status?: Verdict
   sub?: string

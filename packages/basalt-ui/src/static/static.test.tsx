@@ -18,6 +18,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { APPEARANCE_KEY, setAppearance } from '../core/appearance'
 import { setScheme, SCHEME_KEY } from '../core/scheme'
+import { groupTokens } from '../tokens'
 import { themeScript } from '../css/theme-script'
 import {
   SiteArticle,
@@ -1887,6 +1888,22 @@ describe('SiteBento and SiteFeature: the kinds of tile', () => {
     expect(host.querySelector('dl')?.className).toContain('@[40rem]:grid-flow-col')
     expect(host.querySelectorAll('dt').length).toBe(3)
     expect(Array.from(host.querySelectorAll('a'), (a) => a.getAttribute('href'))).toEqual(['/a'])
+  })
+
+  test('SiteFacts colors the value of a fact with a series, and nothing else', () => {
+    const app = groupTokens('app', { rooms: { light: '#2871c7', dark: '#5190f7' } })
+    const host = dom(
+      <SiteFacts
+        facts={[
+          { value: '1', label: 'a', series: app.rooms, source: { href: '/a', label: 'src' } },
+          { value: '2', label: 'b' },
+        ]}
+      />,
+    )
+    const colored = [...host.querySelectorAll('[style]')]
+    expect(colored.map((el) => [el.textContent, el.getAttribute('style')])).toEqual([
+      ['1', 'color:var(--basalt-app-rooms-ink)'],
+    ])
   })
 
   test('SiteFacts sets a name below the title size and a figure at it', () => {

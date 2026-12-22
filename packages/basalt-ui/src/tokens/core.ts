@@ -728,8 +728,9 @@ export type SeriesGroup = { readonly [key: string]: GroupRef }
  * error at the call site rather than a silent `Record<string, string>` widening.
  *
  * An entry is a `{ light, dark }` pair or a ramp entry `{ hue, light?, dark? }`, the two shapes the series
- * file takes; the refs are the same for both. `tokens:css --extra` resolves a ramp entry into the sheet;
- * `buildPaletteCss` writes pairs only.
+ * file takes; the refs are the same for both. `tokens:css --extra` resolves a ramp entry into the sheet
+ * and writes a text-safe `-ink` beside each color, which the `series` prop of `StatCard`, `StatCell` and
+ * `SiteFacts` reads; `buildPaletteCss` writes pairs only.
  */
 export function groupTokens<const T extends SeriesInput>(
   name: string,

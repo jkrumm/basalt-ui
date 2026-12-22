@@ -176,6 +176,23 @@ describe('input to id', () => {
   }
 })
 
+describe('a series ink as text', () => {
+  const ids = (className: string) =>
+    lint(`export const a = <div className="${className}" />`).map((f) => f.messageId)
+
+  it('passes, in each arbitrary spelling', () => {
+    expect(ids('text-(--basalt-app-sessions-ink)')).toEqual([])
+    expect(ids('@narrow:text-(color:--basalt-app-sessions-ink)')).toEqual([])
+    expect(ids('text-[var(--basalt-app-sessions-ink)]')).toEqual([])
+  })
+
+  it('stays refused as a fill, and the series color stays refused as text', () => {
+    expect(ids('bg-(--basalt-app-sessions-ink)')).toEqual(['app-color-arbitrary'])
+    expect(ids('text-(--basalt-app-sessions)')).toEqual(['app-color-arbitrary'])
+    expect(ids('text-(--basalt-chart-1)')).toEqual(['text-on-fill', 'app-color-arbitrary'])
+  })
+})
+
 describe('forms', () => {
   const FIX_TOKEN: Record<string, string> = {
     'breakpoint-prefix': '@narrow:',

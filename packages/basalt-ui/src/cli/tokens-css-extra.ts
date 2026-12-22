@@ -7,7 +7,8 @@
  *
  *   fonts:  { sans?: '<font-family stack>', head?: …, mono?: … }
  *
- * `series` emits `--basalt-<group>-<key>` per scheme (ramp steps resolve through `rampPair`), `vars`
+ * `series` emits `--basalt-<group>-<key>` per scheme (ramp steps resolve through `rampPair`) and beside it
+ * `--basalt-<group>-<key>-ink`, the same hue as text (`seriesInkPair`), `vars`
  * emits `--basalt-<name>` once on `:root`, `fonts` re-points `--basalt-font-sans|head|mono` (the one
  * package names an app may set, and only here: the sheet is generated, so lint never reads it). Keys are written verbatim: an app's existing
  * `--basalt-usage-*` names stay byte-identical. No `.d.ts` is written: a chart reads the pair from
@@ -26,6 +27,7 @@ import { block, schemeBlocks } from '../tokens/emit-fallback'
 import type { Decl } from '../tokens/emit-fallback'
 import { RAMPS, rampPair } from '../tokens/ramps'
 import type { RampHue, RampStep } from '../tokens/ramps'
+import { seriesInkPair } from '../tokens/series-ink'
 
 export type ExtraOutput = { css: string }
 export type ExtraResult = ({ ok: true } & ExtraOutput) | { ok: false; error: string }
@@ -183,12 +185,13 @@ export function emitExtra(data: unknown, file: string, header: string): ExtraRes
       const path = `series.${group}.${key}`
       if (!NAME.test(key)) return fail(`${path}: the key must match ${NAME}`)
       const name = `--basalt-${group}-${key}`
-      const collision = claim(name, path)
+      const collision = claim(name, path) ?? claim(`${name}-ink`, path)
       if (collision !== null) return fail(collision)
       const pair = resolveEntry(path, entry)
       if (typeof pair === 'string') return fail(pair)
-      light.push([name, pair.light])
-      dark.push([name, pair.dark])
+      const ink = seriesInkPair(pair)
+      light.push([name, pair.light], [`${name}-ink`, ink.light])
+      dark.push([name, pair.dark], [`${name}-ink`, ink.dark])
     }
   }
 
