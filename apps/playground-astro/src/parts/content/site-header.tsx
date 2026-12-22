@@ -11,6 +11,7 @@ export function Demo(): ReactElement {
       brand={<a href="/">Basalt UI</a>}
       navLabel="Main"
       menuLabel="Menu"
+      skipLabel="Skip"
       links={[
         { href: '/docs', label: 'Docs', current: true },
         {
