@@ -15,8 +15,8 @@
   "packages/basalt-ui/src/core/ports.ts": "4315bbf0972a395a728a9d7588c4d66da04a254fce6ee57d7b9572a87f0b3af6",
   "packages/basalt-ui/src/page/contract.ts": "7a5d947989a5450dc110204df297f5a65e08814741e854091880a30e68a6d278",
   "packages/basalt-ui/src/router/index.ts": "03ff065692e5ccd8aad14ca14f36cdd7c90181f58dba4d48ea53b48b6838c6f6",
-  "packages/basalt-ui/src/shell/contract.ts": "0b7a87cf4bd983279388382502257e916d00f1185c11cc9d284ae87ea5c864d9",
-  "packages/basalt-ui/src/shell/index.ts": "04b4520bc9f3692b8270c2382b0e1d6fc51fa52dfe77418ccca14351378dd6ff",
+  "packages/basalt-ui/src/shell/contract.ts": "501b1d363785fde4950e1af296ade6a5cd32220e4d6fac8ec16ed89ea50d34bd",
+  "packages/basalt-ui/src/shell/index.ts": "079106a0612531601c593a4102bfa5543303ec00ce0e73bd83bf014b92746216",
   "packages/basalt-ui/src/table/contract.ts": "54786f5537896f49a8dfe99483f5a6877a6109eba9366df2d3ced1c6ba52c080",
   "packages/basalt-ui/src/ui/slots.ts": "1e6a7d031532903ea2fa9b20527716a909522573fd283908a7cbe86867cb2cd1"
 }
