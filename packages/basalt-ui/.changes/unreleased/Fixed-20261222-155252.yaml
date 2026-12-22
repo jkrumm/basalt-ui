@@ -1,0 +1,5 @@
+kind: Fixed
+body: The icon strip of a PanelRail is a navigation landmark named by the rail's aria-label, so a page with a rail passes axe's region rule.
+time: 2026-12-22T15:52:52.910214+01:00
+custom:
+    Issues: "9624"

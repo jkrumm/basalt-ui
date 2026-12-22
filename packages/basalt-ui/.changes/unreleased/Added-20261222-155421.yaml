@@ -1,0 +1,5 @@
+kind: Added
+body: 'defineCommands takes a second argument, { singleKeys: false }, that leaves the shell''s "?" shortcut list and the record j and k unbound, so an app can own those keys (WCAG 2.1.4). The entries stay listed and Mod+K and Mod+B still bind.'
+time: 2026-12-22T15:54:21.212245+01:00
+custom:
+    Issues: "9626"

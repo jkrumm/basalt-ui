@@ -1,0 +1,1 @@
+KanbanCard can be renamed from outside the card: pass `renaming` and `onRenamingChange` to open and close its title field from an app command or a double click. Turning `renaming` off saves the title, as leaving the field does.
