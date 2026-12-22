@@ -6,7 +6,7 @@ Every basalt-ui part rendered by `apps/playground-astro` (Astro 7, @astrojs/reac
 
 ## Summary
 
-- **99 parts**, **84** static-clean: the HTML Astro writes with no directive matches the client:only render word for word and to within 4 pixels (a measured flake) at 1440 and 390 px, light and dark.
+- **100 parts**, **85** static-clean: the HTML Astro writes with no directive matches the client:only render word for word and to within 4 pixels (a measured flake) at 1440 and 390 px, light and dark.
 - **Zero JavaScript without an island:** a page without an island loads no script, checked on every run.
 - **The first React island** (React, react-dom and the Astro island runtime, before any basalt code) is budgeted at 72.3 kB of gzip JavaScript.
 - **Budgets** are gzip ceilings, set at the size measured then plus 1.0 kB. A run fails past one and never below one; a budget is raised on purpose, with its reason, and an improvement leaves the record as it is.
@@ -33,6 +33,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | tabs | Tabs, TabsList, TabsTrigger, TabsContent | clean | client:visible | 106.0 kB | 34.8 kB | 48.4 kB | Static picture first, the island adds behaviour: the default panel is static; JS switches tabs. client:visible, up to 34.8 kB further (client:idle above the fold). |
 | toolbar | Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator | clean | client:visible | 93.0 kB | 21.8 kB | 48.4 kB | Static picture first, the island adds behaviour: the buttons are static; JS adds roving arrow-key focus. client:visible, up to 21.8 kB further (client:idle above the fold). |
 | kbd | Kbd | clean | no directive | 77.2 kB | 6.0 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: key caps are static text. |
+| copy-button | CopyButton | clean | client:visible | 85.6 kB | 14.8 kB | 49.0 kB | Needs the island to work: writing to the clipboard is the whole part; the static button does nothing. client:idle above the fold, client:visible below, up to 14.8 kB further. |
 | meter | Meter | clean | no directive | 87.0 kB | 15.8 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the zone and its word are drawn at rest. |
 | num | Num | clean | no directive | 79.6 kB | 8.4 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the figure is formatted at render. |
 | progress | Progress, Ring | clean | no directive | 83.6 kB | 12.4 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the value is drawn at rest. |
@@ -123,7 +124,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
-| ui | 27 | 0 | 145.2 kB | 268.3 kB | 268.2 kB | 268.2 kB |
+| ui | 28 | 0 | 145.2 kB | 268.3 kB | 268.2 kB | 268.2 kB |
 | cards | 9 | 0 | 149.5 kB | 175.8 kB | 175.8 kB | 175.8 kB |
 | table | 4 | 0 | 377.8 kB | 395.7 kB | 395.7 kB | 395.7 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |

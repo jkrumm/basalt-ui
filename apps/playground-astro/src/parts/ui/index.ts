@@ -142,6 +142,14 @@ export const PARTS: readonly PartEntry[] = [
     why: 'key caps are static text',
   },
   {
+    id: 'copy-button',
+    family: 'ui',
+    module: 'ui/copy-button',
+    covers: ['CopyButton'],
+    interaction: 'required',
+    why: 'writing to the clipboard is the whole part; the static button does nothing',
+  },
+  {
     id: 'meter',
     family: 'ui',
     module: 'ui/meter',
