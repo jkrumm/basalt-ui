@@ -88,7 +88,7 @@ export function siteScript(
     // it. The observer sees a block in a tab panel or a disclosure once it is shown, and a narrowed one.
     out.push(
       `function ov(){var o=new ResizeObserver(function(l){for(var e of l){var p=e.target;if(p.scrollWidth>p.clientWidth){var f=p.closest("[data-basalt-code]"),c=f.querySelector("[data-basalt-copy]");p.tabIndex=0;p.role="group";`,
-      `if(c)p.ariaLabel=f.getAttribute("data-scroll-label")||c.ariaLabel||c.firstChild.textContent}}});for(var p of d.querySelectorAll("[data-basalt-code] pre"))o.observe(p)}`,
+      `if(c)p.ariaLabel=f.getAttribute("data-scroll-label")||c.ariaLabel||c.firstChild.textContent}else if(p.role=="group"){p.removeAttribute("tabindex");p.role=p.ariaLabel=null}}});for(var p of d.querySelectorAll("[data-basalt-code] pre"))o.observe(p)}`,
     )
   }
   if (tabs || scheme || accent || copy) {

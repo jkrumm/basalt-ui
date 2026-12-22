@@ -276,6 +276,14 @@ layout('a code block wider than its frame', () => {
     expect(await page.raw.getAttribute('#wide pre', 'aria-label')).toBe('Copy code')
     expect(await page.raw.getAttribute('#wide pre', 'role')).toBe('group')
     expect(await page.raw.getAttribute('#fits pre', 'tabindex')).toBeNull()
+    await page.raw.evaluate(() => {
+      const pre = document.querySelector<HTMLElement>('#wide pre')
+      if (pre) pre.style.whiteSpace = 'pre-wrap'
+      if (pre) pre.style.paddingBlockEnd = '1px'
+    })
+    await page.raw.waitForSelector('#wide pre:not([tabindex]):not([role])')
+    await page.raw.evaluate(() => document.querySelector('#wide pre')?.removeAttribute('style'))
+    await page.raw.waitForSelector('#wide pre[tabindex="0"]')
     await page.raw.addScriptTag({ path: join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js') })
     const serious = await page.raw.evaluate(async () => {
       const { axe } = window as unknown as {
