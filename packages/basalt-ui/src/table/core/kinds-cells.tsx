@@ -102,7 +102,12 @@ export function formatMoney(
 export function formatNumber(format: Format, value: number, digits: number | undefined): string {
   return digits === undefined
     ? format.number(value)
-    : format.number(value, { maximumFractionDigits: digits })
+    : format.number(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+}
+
+/** No change: zero, or a change that `digits` rounds away. */
+export function deltaFlat(value: number, digits: number | undefined): boolean {
+  return value === 0 || (digits !== undefined && Math.abs(value) < 0.5 * 10 ** -digits)
 }
 
 const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -361,7 +366,7 @@ export function WithIcon({
 }
 
 /** The ink of a status icon per tone: the icon takes the dot's place and its color. */
-const TONE_INK: Readonly<Record<Tone, string>> = {
+export const TONE_INK: Readonly<Record<Tone, string>> = {
   neutral: 'text-muted-foreground',
   accent: 'text-brand',
   good: 'text-good',
@@ -412,6 +417,7 @@ export function DeltaCell({
   format,
   unit,
   currency,
+  digits,
 }: {
   value: number
   polarity: Delta['polarity']
@@ -419,10 +425,14 @@ export function DeltaCell({
   unit: string | undefined
   /** A money delta: the amount in the currency's own digits with its sign, `+€50.00`; wins over `unit`. */
   currency?: string | undefined
+  /** Fraction digits of the change, at least and at most; default: the currency's own, else the number's. */
+  digits?: number | undefined
 }): ReactNode {
   // No change is not a figure: the muted dash, as an absent value (a chip would say `0`).
-  if (value === 0) return <Absent />
-  return <DeltaBadge value={deltaLabel(format, value, unit, currency)} polarity={polarity} />
+  if (deltaFlat(value, digits)) return <Absent />
+  return (
+    <DeltaBadge value={deltaLabel(format, value, unit, currency, digits)} polarity={polarity} />
+  )
 }
 
 /** A change as its cell writes it: `+€50.00` in the currency's own digits, else the signed number and its unit. */
@@ -431,19 +441,22 @@ export function deltaLabel(
   value: number,
   unit: string | undefined,
   currency: string | undefined,
+  digits?: number,
 ): string {
+  const fixed =
+    digits === undefined ? {} : { minimumFractionDigits: digits, maximumFractionDigits: digits }
   if (currency !== undefined) {
-    const digits = currencyDigits(currency)
+    const own = digits ?? currencyDigits(currency)
     const money = format.number(value, {
       style: 'currency',
       currency,
       signDisplay: 'exceptZero',
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits,
+      minimumFractionDigits: own,
+      maximumFractionDigits: own,
     })
     return deltaText(money, value)
   }
-  const shown = deltaText(format.number(value, { signDisplay: 'exceptZero' }), value)
+  const shown = deltaText(format.number(value, { signDisplay: 'exceptZero', ...fixed }), value)
   return unit === undefined ? shown : `${shown}${unit}`
 }
 

@@ -1,0 +1,5 @@
+kind: Added
+body: c.delta takes digits, c.money takes a tone from its value and row, group and nested take startClosed, and with selection on a group row carries a checkbox over all its rows.
+time: 2026-12-22T16:31:12.645349+01:00
+custom:
+    Issues: "9453"

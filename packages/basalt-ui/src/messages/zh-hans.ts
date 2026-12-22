@@ -255,6 +255,7 @@ export const zhHans: BasaltMessages = {
 
   // table
   'table.selectRow': '选择行',
+  'table.selectGroup': (_f, name) => (name === '' ? '选择该分组' : `选择 ${name} 中的所有行`),
   'table.selectAll': '选择本页所有行',
   'table.actions': '行操作',
   'table.empty': '数据源未返回任何行。',

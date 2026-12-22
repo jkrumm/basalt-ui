@@ -1,7 +1,8 @@
 /**
  * The group row of a declared grouping (docs/v3/concepts/data-table.md section 3, Grouping): one
  * row per value, in the same columns as the data rows. The first column holds the disclosure (the
- * value as its column draws it, and the row count) and the `summary` box slot; a column with a
+ * value as its column draws it, and the row count) and the `summary` box slot; with selection on,
+ * the tick column holds a checkbox over every matching row of the group (all pages); a column with a
  * `footer` holds the same reduce over the group's rows. One line at the table's row height, so a
  * virtual window keeps one row size; in the card tier the row is the section header above its
  * cards. The collapsed set lives in `display.collapsed`, so it survives a reload and a saved view.
@@ -12,6 +13,7 @@ import { cn } from '../../core/cn'
 import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
 import { Pressable } from '../../ui/button'
+import { Checkbox } from '../../ui/checkbox'
 import { TableCell, TableRow } from '../../ui/table'
 import { Absent, cellAttributes } from '../core/kinds-cells'
 import type { CellEnv } from '../core/kinds-spec'
@@ -21,6 +23,7 @@ import { footerValue } from './footer-model'
 import type { BodyItem } from './group-row-model'
 import { alignProps, pinEdge, pinStyle, tierAttributes, visibleColumns } from './head'
 import { RowNumberCell } from './row-number'
+import { triState } from './tri-state-header'
 
 export type GroupItem<T> = Extract<BodyItem<T>, { type: 'group' }>
 
@@ -73,6 +76,9 @@ export function GroupRow<T>({
   // Count, reduce and summary read every matching row of the group, not only this page.
   const { members } = item
   const first = members[0]
+  const { selection } = model
+  const ids = selection === undefined ? [] : members.map((row) => model.getRowId(row))
+  const ticked = triState(ids.filter((id) => selection?.isSelected(id)).length, ids.length)
   // An own cell groups under its words (a day cell under its day), and its render may read row facts the
   // group does not share, so its heading is the group's value; a kind draws its own render.
   const ownWords = group?.spec.kind === 'cell'
@@ -99,7 +105,18 @@ export function GroupRow<T>({
           'bg-muted/40 [--basalt-table-row-wash:color-mix(in_oklab,var(--color-muted)_40%,transparent)]',
       })}
     >
-      {model.selection !== undefined && <TableCell role="cell" aria-colindex={1} />}
+      {selection !== undefined && (
+        <TableCell role="cell" aria-colindex={1} data-kind="tick">
+          <span data-slot="table-select">
+            <Checkbox
+              aria-label={t('table.selectGroup', item.value)}
+              checked={ticked === 'all'}
+              indeterminate={ticked === 'some'}
+              onCheckedChange={() => selection.togglePage(ids)}
+            />
+          </span>
+        </TableCell>
+      )}
       <RowNumberCell model={model} />
       {columns.map(({ spec, planned }, index) => {
         const { numeric, className } = alignProps(spec)

@@ -200,6 +200,23 @@ describe('kind cells', () => {
     expect(td.getAttribute('data-numerals')).toBe('tabular')
   })
 
+  test('digits are the minimum too, on a number and on a delta', () => {
+    expect(cell(c.number('count', { digits: 1 }), { ...ROW, count: 4 }).textContent).toBe('4.0')
+    const delta = c.delta('change', { polarity: 'up-good', digits: 1 })
+    expect(cell(delta, { ...ROW, change: 4 }).textContent).toContain('+4.0')
+    expect(cell(delta, { ...ROW, change: 0.04 }).textContent).toBe(ABSENT)
+  })
+
+  test('money takes its ink from tone, and no wrapper without one', () => {
+    const column = c.money('amount', {
+      currency: 'EUR',
+      tone: (value) => (value < 0 ? 'bad' : undefined),
+    })
+    const negative = cell(column, { ...ROW, amount: -2 }).querySelector('[data-tone]')
+    expect(negative?.className).toContain('text-bad')
+    expect(cell(column).querySelector('[data-tone]')).toBeNull()
+  })
+
   test('number carries its unit in the header, never in the cell', () => {
     const column = c.number('count', { unit: 'kg' })
     expect(specOf(column).header).toBe('Count (kg)')

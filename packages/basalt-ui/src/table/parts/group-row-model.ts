@@ -38,6 +38,7 @@ function groupValue(v: unknown): string {
 /**
  * The body's items: rows as they are, or grouped by `by` with `collapsed` groups closed. `keyOf` is
  * the value a row groups under (a date column passes its day), the column's value by default.
+ * With `startClosed`, `collapsed` holds the exceptions: a group is closed when it is not in it.
  */
 export function bodyItems<T>(
   rows: readonly BodyRow<T>[],
@@ -45,6 +46,7 @@ export function bodyItems<T>(
   collapsed: readonly string[] | undefined,
   matched: readonly T[] = rows.map((row) => row.original),
   keyOf?: (row: T) => string,
+  startClosed = false,
 ): BodyItem<T>[] {
   if (by === undefined) return rows.map((row) => ({ type: 'row', key: row.id, row }))
   const valueOf = keyOf ?? ((row: T) => groupValue(by.value(row)))
@@ -62,10 +64,10 @@ export function bodyItems<T>(
     if (page === undefined) groups.set(value, [row])
     else page.push(row)
   }
-  const closed = new Set(collapsed ?? [])
+  const flipped = new Set(collapsed ?? [])
   const items: BodyItem<T>[] = []
   for (const [value, page] of groups) {
-    const shut = closed.has(value)
+    const shut = flipped.has(value) !== startClosed
     items.push({
       type: 'group',
       key: groupKey(value),

@@ -262,6 +262,8 @@ export const es: BasaltMessages = {
 
   // table
   'table.selectRow': 'Seleccionar fila',
+  'table.selectGroup': (_f, name) =>
+    name === '' ? 'Seleccionar el grupo' : `Seleccionar todas las filas de ${name}`,
   'table.selectAll': 'Seleccionar todas las filas de esta página',
   'table.actions': 'Acciones de la fila',
   'table.empty': 'El origen no devolvió filas.',

@@ -7,7 +7,9 @@
  * Sort and filter keep their meaning inside a level: siblings stand in the order the engine sorted
  * the rows, and a filter keeps every match with the rows above it, drawn as context (`context`),
  * so a match is never shown without the path that leads to it. While a search or filter narrows the
- * rows every path is open; otherwise a row in `collapsed` hides the rows below it.
+ * rows every path is open; otherwise a row in `collapsed` hides the rows below it. With
+ * `startClosed`, `collapsed` holds the exceptions: every row hides the rows below it unless it is
+ * in the set.
  */
 import { parentsOf } from '../../common/nest'
 import type { ModelRow } from '../use-data-table'
@@ -43,6 +45,7 @@ export function treeItems<T>({
   parentOf,
   collapsed,
   narrowed,
+  startClosed = false,
 }: {
   matched: readonly ModelRow<T>[]
   all: readonly T[]
@@ -51,6 +54,7 @@ export function treeItems<T>({
   collapsed: readonly string[] | undefined
   /** A search or filter narrows the rows: every path to a match is open. */
   narrowed: boolean
+  startClosed?: boolean | undefined
 }): TreeRowItem<T>[] {
   const parents = parentsOf(all, getRowId, parentOf)
   const byId = new Map<string, T>()
@@ -89,7 +93,7 @@ export function treeItems<T>({
     list.sort((a, b) => (drawn.get(a)?.rank ?? 0) - (drawn.get(b)?.rank ?? 0))
   }
 
-  const closed = new Set(narrowed ? [] : (collapsed ?? []))
+  const flipped = new Set(collapsed ?? [])
   const items: TreeRowItem<T>[] = []
   const visit = (parentId: string | undefined, level: number): void => {
     const siblings = children.get(parentId) ?? []
@@ -97,7 +101,7 @@ export function treeItems<T>({
       const entry = drawn.get(id)
       if (entry === undefined) return
       const below = children.get(id) ?? []
-      const open = !closed.has(id)
+      const open = narrowed || flipped.has(id) === startClosed
       items.push({
         type: 'row',
         key: id,
