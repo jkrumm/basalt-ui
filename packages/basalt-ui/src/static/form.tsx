@@ -23,6 +23,16 @@ export type SiteFieldProps = {
   required?: boolean
   /** A hint under the field, linked to it for a screen reader. */
   description?: string
+  /**
+   * An error the page already knows (a server answer, island state): shown under the control, which
+   * is marked invalid and described by it. Wins over `invalidMessage`.
+   */
+  error?: string
+  /**
+   * Shown under the control while the browser marks it `:user-invalid` (after the reader leaves it
+   * or presses submit). No script: the browser decides, you give the words.
+   */
+  invalidMessage?: string
   placeholder?: string
   /** The on-screen keyboard (`numeric`, `email`) for a field whose `type` is not enough. */
   inputMode?: 'text' | 'numeric' | 'decimal' | 'tel' | 'email' | 'url' | 'search'
@@ -72,8 +82,8 @@ export function SiteForm({
 }
 
 /**
- * A label, a native input or textarea and an optional hint. The hint sits above the control's
- * autofill popover and is read with the field.
+ * A label, a native input or textarea, an optional hint and an optional error line. The hint sits
+ * above the control's autofill popover, the error below the control; both are read with the field.
  *
  * @useWhen a `SiteForm` needs one labelled text, email, number or multi-line field
  * @neverWhen the choice is a select, a date or a file (write the native element in the form, or use `basalt-ui/form` in an app)
@@ -81,6 +91,9 @@ export function SiteForm({
  *
  * @example
  * <SiteField label="Message" name="message" type="textarea" autoComplete="off" required />
+ *
+ * @example
+ * <SiteField label="Email" name="email" type="email" autoComplete="email" required invalidMessage="Enter your email address." />
  */
 export function SiteField({
   label,
@@ -89,6 +102,8 @@ export function SiteField({
   autoComplete,
   required,
   description,
+  error,
+  invalidMessage,
   placeholder,
   inputMode,
   maxLength,
@@ -98,6 +113,27 @@ export function SiteField({
 }: SiteFieldProps): ReactElement {
   const id = `field-${name}`
   const hint = description === undefined ? undefined : `${id}-hint`
+  const message = error ?? invalidMessage
+  const messageId = message === undefined ? undefined : `${id}-error`
+  const shared = {
+    id,
+    name,
+    required,
+    autoComplete,
+    placeholder,
+    inputMode,
+    maxLength,
+    minLength,
+    'aria-describedby': [hint, messageId].filter(Boolean).join(' ') || undefined,
+    'aria-invalid': error === undefined ? undefined : true,
+  }
+  const look = cn(CONTROL, message !== undefined && 'peer', error !== undefined && 'border-bad')
+  const control =
+    type === 'textarea' ? (
+      <textarea {...shared} rows={rows} className={cn(look, 'py-2')} />
+    ) : (
+      <input {...shared} type={type} className={cn(look, 'h-ctl')} />
+    )
   return (
     <div data-slot="field" className={cn('flex flex-col gap-1.5', className)}>
       <label htmlFor={id} className="text-sm font-medium text-foreground">
@@ -108,34 +144,22 @@ export function SiteField({
           {description}
         </p>
       )}
-      {type === 'textarea' ? (
-        <textarea
-          id={id}
-          name={name}
-          rows={rows}
-          required={required}
-          autoComplete={autoComplete}
-          placeholder={placeholder}
-          inputMode={inputMode}
-          maxLength={maxLength}
-          minLength={minLength}
-          aria-describedby={hint}
-          className={cn(CONTROL, 'py-2')}
-        />
+      {message === undefined ? (
+        control
       ) : (
-        <input
-          id={id}
-          name={name}
-          type={type}
-          required={required}
-          autoComplete={autoComplete}
-          placeholder={placeholder}
-          inputMode={inputMode}
-          maxLength={maxLength}
-          minLength={minLength}
-          aria-describedby={hint}
-          className={cn(CONTROL, 'h-ctl')}
-        />
+        <div className="flex flex-col">
+          {control}
+          {/* The described element stays rendered and its child is hidden: a hidden element named by
+              aria-describedby is still read out, a hidden child of a rendered one is not. */}
+          <div
+            id={messageId}
+            className={error === undefined ? 'peer-user-invalid:*:block *:hidden' : undefined}
+          >
+            <p data-slot="field-error" className="m-0 mt-1.5 text-xs text-bad">
+              {message}
+            </p>
+          </div>
+        </div>
       )}
     </div>
   )
