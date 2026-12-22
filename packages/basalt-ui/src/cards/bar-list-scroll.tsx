@@ -108,7 +108,7 @@ export function ScrollRegion({
       className={cn(
         '-mx-2 flex flex-col px-2 [scrollbar-gutter:stable_both-edges] focus-ring focus-visible:-outline-offset-2',
         // A list that is the tab stop is taller than the port that scrolls it, so the port draws its ring.
-        'has-[[role=list]:focus-visible]:outline-2 has-[[role=list]:focus-visible]:-outline-offset-2 has-[[role=list]:focus-visible]:outline-(--basalt-brand) has-[[role=list]:focus-visible]:outline-solid',
+        'has-[[role=list]:focus-visible]:[outline:2px_solid_var(--basalt-brand)] has-[[role=list]:focus-visible]:-outline-offset-2',
         !fit && 'min-h-0 flex-1 overflow-y-auto overscroll-contain',
       )}
     >
