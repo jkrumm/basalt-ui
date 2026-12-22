@@ -1,5 +1,5 @@
 {
-  "by": 300,
-  "consumer": "Table delta digits, money tone, startClosed and the group tick: 298860 B gz measured (Issue 9453)",
+  "by": 310,
+  "consumer": "Table delta digits, money tone, startClosed and the group tick: CI measured table own code at 300168 B against 300160 after the rebase onto 3a01c78 (Issue 9453)",
   "repo": "basalt-ui"
 }
