@@ -1597,6 +1597,17 @@
       "profiles": ["parts", "app"],
       "note": "an action's tone: 'danger' becomes destructive: true; check an array held in a variable by hand, because tsc accepts the extra tone there and the button then draws as ghost",
       "verify": "search the actions you pass for tone"
+    },
+    {
+      "id": "ui-copy-button-island",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/copy-button",
+      "to": "wrap CopyButton in a client:visible island; a CopyButton outside an island fails the Astro build",
+      "profiles": ["site"],
+      "manual": true,
+      "note": "CopyButton is interaction required, so a static one now fails basaltAstro() at build time; the island is the one button that copies",
+      "verify": "astro build: a CopyButton outside an island fails"
     }
   ],
   "tokens": {
