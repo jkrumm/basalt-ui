@@ -12,6 +12,7 @@ import { gzipSync } from 'node:zlib'
 import { build } from 'vite'
 import type { Plugin } from 'vite'
 
+import { cached } from './build-cache'
 import { PKG_ROOT } from './lib'
 
 export const FIXTURE = join(PKG_ROOT, 'scripts/fixtures/provider-v3.tsx')
@@ -35,7 +36,16 @@ export type AppBundle = {
 }
 
 /** One production build of an entry. Peers bundled; only the closure is recorded, not the source. */
-export async function bundleApp(entry: string): Promise<AppBundle> {
+export function bundleApp(entry: string): Promise<AppBundle> {
+  let built = apps.get(entry)
+  if (built === undefined) apps.set(entry, (built = cached(entry, () => buildApp(entry))))
+  return built
+}
+
+/** Builds by entry: three measurements subtract the same `base0`. */
+const apps = new Map<string, Promise<AppBundle>>()
+
+async function buildApp(entry: string): Promise<AppBundle> {
   const graph = new Set<string>()
   const record: Plugin = {
     name: 'provider-v3-closure',

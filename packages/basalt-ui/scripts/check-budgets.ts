@@ -17,11 +17,14 @@
  * Importable without running: `runBudgets` is the tested seam
  * (`check-budgets/*.test.ts`); the CLI half runs only under `import.meta.main`.
  */
+import { logRun } from './check-budgets/build-cache'
 import { runBudgets } from './check-budgets/index'
 
 export { runBudgets }
 export type { RunBudgetsOptions } from './check-budgets/index'
 
 if (import.meta.main) {
-  process.exit(await runBudgets({ reportOnly: process.argv.includes('--report') }))
+  const code = await runBudgets({ reportOnly: process.argv.includes('--report') })
+  logRun()
+  process.exit(code)
 }
