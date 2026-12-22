@@ -127,7 +127,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | cards | 9 | 0 | 149.5 kB | 175.8 kB | 175.8 kB | 175.8 kB |
 | table | 4 | 0 | 377.8 kB | 395.7 kB | 395.7 kB | 395.7 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
-| page | 19 | 0 | 225.6 kB | 315.0 kB | 314.9 kB | 418.4 kB |
+| page | 19 | 0 | 225.6 kB | 315.0 kB | 314.9 kB | 419.5 kB |
 | forms | 22 | 0 | 193.5 kB | 268.6 kB | 268.5 kB | 268.5 kB |
 | charts | 8 | 0 | 238.1 kB | 259.3 kB | 259.3 kB | 259.3 kB |
 
@@ -251,7 +251,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: KanbanCard inline title rename (Issue 9476)
 - family table: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
-- family page: Issue 9436: AppShell material=glass adds the glass class lists and the prop to the shell.
+- family page: StatCard and StatCell take series (Issue 9332): the page island bundles the stat parts, +94 B gzip over the ceiling; 428584 B measured
 - family forms: record one-time-code and tag-input so a site may import them
 - family charts: A Sparkline's breach run is one toned stretch and the summary says how long the series was past the rule (Issue 8197): the shared sparkline code grows by about 0.6 kB gzip
 
