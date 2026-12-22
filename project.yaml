@@ -10,7 +10,8 @@ ship:
 # scripts/unit-select.ts). CI runs on the pull request head what the change can reach: the static jobs (checks, gate, node-cli,
 # site) and the whole unit suite, and the layout, quality-matrix and Astro-matrix jobs on a selection (scripts/ci-plan.ts;
 # docs/validation.md). `make merge-guard` demands that run green on the exact head, so the browser suites run there once.
-# Master runs the whole unit and layout suites and the matrices' core for the newest head only, the nightly both whole
+# A merge whose tree that run proved runs nothing more (scripts/ci-proven.ts); any other push to master runs the whole
+# unit and layout suites and the matrices' core. The nightly runs both whole
 # matrices; a red run of either is a signal (below) the factory files.
 checks: { fast: make check-fast, full: make check, ci: true }
 # A red run of CI on master (a push's or the nightly's: the selection a pull request ran missed a regression) is filed as a signal.
