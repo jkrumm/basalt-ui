@@ -1,0 +1,5 @@
+{
+  "by": 22,
+  "consumer": "rollhook dashboard (Issue 9441): the load error quotes a capitalised title, a label-only card names itself in the Retry line and a failed capsule is broken near its top",
+  "repo": "rollhook"
+}

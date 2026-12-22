@@ -51,7 +51,7 @@ describe('the table error frame of a refetchable query', () => {
 
   test("the error line keeps the label's casing; errorTitle is printed as written", () => {
     const plain = render(<Table refetch={() => undefined} />)
-    expect(plain.getByRole('alert').textContent).toContain('Could not load Runs.')
+    expect(plain.getByRole('alert').textContent).toContain('Could not load “Runs”.')
     cleanup()
     const named = render(<Table refetch={() => undefined} errorTitle="Could not load Runs." />)
     expect(named.getByRole('alert').textContent).toContain('Could not load Runs.')

@@ -232,7 +232,7 @@ describe('BarList error title', () => {
 
   test('a list in error names its title, as a ChartCard does', () => {
     const { container } = draw({ title: 'Top projects', phase: failed })
-    expect(alert(container)).toBe('Could not load Top projects.')
+    expect(alert(container)).toBe('Could not load “Top projects”.')
   })
 
   test('a blank title keeps the bare sentence', () => {

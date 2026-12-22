@@ -193,7 +193,7 @@ describe('CardPhase error arm', () => {
         {() => 'x'}
       </CardPhase>,
     )
-    expect(getByRole('alert').textContent).toContain('Could not load Revenue.')
+    expect(getByRole('alert').textContent).toContain('Could not load “Revenue”.')
   })
 
   test('two cards on one page name their own noun', () => {
@@ -208,8 +208,8 @@ describe('CardPhase error arm', () => {
       </>,
     )
     const [first, second] = getAllByRole('alert')
-    expect(first?.textContent).toContain('Could not load Revenue.')
-    expect(second?.textContent).toContain('Could not load Orders.')
+    expect(first?.textContent).toContain('Could not load “Revenue”.')
+    expect(second?.textContent).toContain('Could not load “Orders”.')
   })
 
   test('a blank label keeps the default words', () => {
@@ -232,7 +232,7 @@ describe('CardPhase error arm', () => {
         </CardPhase>
       </HostTitleContext.Provider>,
     )
-    expect(getByRole('alert').textContent).toContain('Could not load Practice record.')
+    expect(getByRole('alert').textContent).toContain('Could not load “Practice record”.')
   })
 
   test('a 403 keeps its own words even with a label', () => {
@@ -251,6 +251,6 @@ describe('CardPhase error arm', () => {
 
   test('a throwing body names its noun in the error arm', () => {
     const { getByRole } = render(<CardPhase label="Revenue">{boom}</CardPhase>)
-    expect(getByRole('alert').textContent).toContain('Could not load Revenue.')
+    expect(getByRole('alert').textContent).toContain('Could not load “Revenue”.')
   })
 })

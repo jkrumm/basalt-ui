@@ -63,6 +63,10 @@ const TICK_COMMON = 60
 
 /** The tallest capsule is the box; a run too short to draw keeps a round one this tall. */
 const CAPSULE_FLOOR = 'min-h-2'
+/** A `bad` capsule's floor: room for the head, the gap and a body. */
+const BROKEN_FLOOR = 'min-h-3.5'
+/** A `bad` capsule is broken: a 6 px head, a 2 px gap, then the body, so it reads without hue. */
+const BROKEN_MASK = 'linear-gradient(#000 6px, transparent 6px 8px, #000 8px)'
 
 /**
  * A row of small marks, one per item, with the state of each: `bars` from a zero baseline, `ticks`, one per
@@ -79,6 +83,7 @@ const CAPSULE_FLOOR = 'min-h-2'
  * Past 120 `bars` each bar stands for a run of items (the `highlight` one first, then an exception
  * one), so a count belongs in the sentence; `ticks` and `capsules` draw every item. A tick tells its
  * state by height as well as hue: `neutral` is the shortest, the common tone next, `bad` the full strip.
+ * A `bad` capsule is broken near its top, a head over a gap, since its height is its value.
  * With `axisLabels` the arrow keys and a pointer walk the items into the middle label; with a
  * `focus` (`useChartFocus` over the same items) they walk the page's one focus, and the page reads
  * `focus.readout`. A `StatCard` or a `StatCell` chart slot draws it as it is.
@@ -315,11 +320,20 @@ function Mark(props: {
         />
       )
     }
+    const broken = tone === 'bad'
     return (
       <span
         {...shared}
-        className={cn('absolute inset-x-0 bottom-0 rounded-full', CAPSULE_FLOOR, paint)}
-        style={{ height: `${(share ?? 0) * 100}%` }}
+        data-broken={broken ? '' : undefined}
+        className={cn(
+          'absolute inset-x-0 bottom-0 rounded-full',
+          broken ? BROKEN_FLOOR : CAPSULE_FLOOR,
+          paint,
+        )}
+        style={{
+          height: `${(share ?? 0) * 100}%`,
+          ...(broken && { maskImage: BROKEN_MASK }),
+        }}
       />
     )
   }

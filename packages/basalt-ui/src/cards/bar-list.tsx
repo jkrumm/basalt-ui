@@ -326,7 +326,7 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
                     role="list"
                     aria-label={title}
                     data-whole={whole ? '' : undefined}
-                    className="-mx-2 my-0 flex flex-1 list-none flex-col p-0"
+                    className="-mx-2 my-0 flex flex-1 list-none flex-col p-0 focus-visible:outline-none"
                     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- with a shared focus the list is the one tab stop that steps it
                     {...(link !== undefined && linkedList(link, at, setAt))}
                   >

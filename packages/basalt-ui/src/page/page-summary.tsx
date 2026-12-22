@@ -135,9 +135,9 @@ export function PageSummary(props: PageSummaryProps): ReactElement {
           <div
             role="alert"
             data-slot="page-summary-error"
-            className="flex h-lh min-w-0 items-center gap-3 text-lg"
+            className="flex min-h-lh min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-lg"
           >
-            <span className="min-w-0 truncate text-sm text-muted-foreground">
+            <span className="min-w-0 text-sm wrap-break-word text-muted-foreground">
               {causeOf(t, kind, message)}
             </span>
             {retry !== undefined && <RetryButton onClick={retry} label={t(RETRY_KEY)} />}
