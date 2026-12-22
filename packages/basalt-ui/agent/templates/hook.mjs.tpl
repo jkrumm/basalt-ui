@@ -61,7 +61,10 @@ function end(code, stderr = '') {
 /** A guard that cannot run allows the edit and says so: a broken release never stops every edit. */
 function allow(why) {
   const line = `basalt hook: ${why}, so the edit is allowed and the basalt guard is off. Install the dependencies, then run basalt-ui doctor.`
-  if (event === 'post-edit') tell('off', line)
+  if (event === 'post-edit') {
+    hint()
+    tell('off', line)
+  }
   end(0, `${line}\n`)
 }
 
@@ -123,6 +126,13 @@ function route() {
   tell('route', ['basalt hook: this is a basalt-ui app. Load the basalt-design skill before writing UI.', ...more, `The page is done when basalt-design's Done list passes (gates, shot frames${agents ? ', basalt-design-reviewer' : ''}).`].join(' '))
 }
 
+/** A note that cannot be built never costs the lint run. */
+function hint() {
+  try {
+    route()
+  } catch {}
+}
+
 /** The local bin: beside each declared root's package (the isolated linker), then at the root. */
 function findBin() {
   for (const root of [...roots, '.']) {
@@ -150,15 +160,11 @@ try {
 } catch (error) {
   allow(`the manifest could not be read (${error instanceof Error ? error.message : String(error)})`)
 }
-try {
-  route()
-} catch {
-  // A note that cannot be built never costs the lint run.
-}
 const bin = findBin()
 if (bin === null) allow('basalt-ui is not installed')
 const run = spawnSync(bin, ['lint', '--hook', event], { input: raw, cwd: project, encoding: 'utf8' })
 if (run.error || ![0, 2].includes(run.status)) {
   allow(`basalt-ui lint did not run (${run.error?.code ?? `exit ${run.status}`})`)
 }
+hint()
 end(run.status, run.stderr)
