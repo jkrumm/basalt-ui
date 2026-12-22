@@ -157,7 +157,7 @@ export function serveDist(
       if (file === null) return void res.writeHead(404).end('not found')
       res.writeHead(200, {
         'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream',
-        'cache-control': 'no-store',
+        'cache-control': extname(file) === '.html' ? 'no-store' : 'max-age=3600',
       })
       createReadStream(file).pipe(res)
     } catch {
