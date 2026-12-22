@@ -49,7 +49,13 @@ function handleOf(initial: TableState): StateHandle<TableState> {
 
 const c = col<Row>()
 
-function Subject({ state = STATE }: { state?: TableState }): ReactElement {
+function Subject({
+  state = STATE,
+  startClosed = false,
+}: {
+  state?: TableState
+  startClosed?: boolean
+}): ReactElement {
   const id = useId()
   const t = useDataTable<Row>({
     id,
@@ -60,7 +66,7 @@ function Subject({ state = STATE }: { state?: TableState }): ReactElement {
     mode: { kind: 'client' },
     state: handleOf(state),
     onRowActivate: () => undefined,
-    nested: { parentOf: (r) => r.parent },
+    nested: { parentOf: (r) => r.parent, startClosed },
   })
   return <DataTable table={t} />
 }
@@ -77,6 +83,18 @@ afterEach(() => {
 })
 
 describe('nested rows', () => {
+  test('startClosed renders the roots alone, and a toggle opens one', async () => {
+    const { container } = render(<Subject startClosed />)
+    expect(names(container)).toEqual(['Cluster', 'Access'])
+    const chevron = rows(container)[0]!.querySelector<HTMLElement>(
+      '[data-slot="table-tree-lead"] button',
+    )!
+    await act(async () => {
+      fireEvent.click(chevron)
+    })
+    expect(names(container)).toEqual(['Cluster', 'Network', 'Export', 'Access'])
+  })
+
   test('three levels in tree order, each row with its level, size and position', () => {
     const { container } = render(<Subject />)
     expect(container.querySelector('table')?.getAttribute('role')).toBe('treegrid')

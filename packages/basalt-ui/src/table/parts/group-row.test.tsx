@@ -49,11 +49,15 @@ function handleOf(initial: TableState): StateHandle<TableState> {
 }
 
 function Subject({
+  startClosed = false,
+  selectable = false,
   id: fixedId,
   summary,
   state = STATE,
   onRowActivate,
 }: {
+  startClosed?: boolean
+  selectable?: boolean
   id?: string
   summary?: (rows: readonly Row[], box: Box) => ReactNode
   state?: TableState
@@ -70,7 +74,8 @@ function Subject({
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
     state: handleOf(state),
-    group: { by: 'floor', ...(summary !== undefined && { summary }) },
+    group: { by: 'floor', startClosed, ...(summary !== undefined && { summary }) },
+    ...(selectable && { selection: { bulk: [] } }),
     ...(onRowActivate !== undefined && { onRowActivate }),
   } as UseDataTable<Row>)
   return <DataTable table={t} />
@@ -116,6 +121,44 @@ describe('bodyItems', () => {
 })
 
 describe('GroupRow', () => {
+  test('startClosed renders no rows until a group is opened, and a toggle closes it again', async () => {
+    const { container } = render(<Subject startClosed />)
+    expect(dataRows(container)).toEqual([])
+    await act(async () => {
+      fireEvent.click(toggleOf('Floor 1'))
+    })
+    expect(dataRows(container)).toEqual(['Hall', 'Porch'])
+    await act(async () => {
+      fireEvent.click(toggleOf('Floor 1'))
+    })
+    expect(dataRows(container)).toEqual([])
+  })
+
+  test('the group checkbox selects every row of its group, closed rows included', async () => {
+    const { container } = render(<Subject selectable startClosed />)
+    const tick = screen.getByRole('checkbox', { name: 'Select all rows in Floor 2' })
+    await act(async () => {
+      fireEvent.click(tick)
+    })
+    expect(tick.getAttribute('aria-checked')).toBe('true')
+    await act(async () => {
+      fireEvent.click(toggleOf('Floor 2'))
+    })
+    const rowTicks = (): (string | null)[] =>
+      [...container.querySelectorAll('tbody tr:not([data-group]) [role="checkbox"]')].map((box) =>
+        box.getAttribute('aria-checked'),
+      )
+    expect(rowTicks()).toEqual(['true', 'true', 'true'])
+    await act(async () => {
+      fireEvent.click(container.querySelector('tbody tr:not([data-group]) [role="checkbox"]')!)
+    })
+    expect(tick.getAttribute('aria-checked')).toBe('mixed')
+    await act(async () => {
+      fireEvent.click(tick)
+    })
+    expect(rowTicks()).toEqual(['true', 'true', 'true'])
+  })
+
   test('one group row per value with its count, above its rows', () => {
     const { container } = render(<Subject />)
     const groups = groupRows(container)

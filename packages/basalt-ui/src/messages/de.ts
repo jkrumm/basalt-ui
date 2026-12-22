@@ -263,6 +263,8 @@ export const de: BasaltMessages = {
 
   // table
   'table.selectRow': 'Zeile auswählen',
+  'table.selectGroup': (_f, name) =>
+    name === '' ? 'Gruppe auswählen' : `Alle Zeilen in ${name} auswählen`,
   'table.selectAll': 'Alle Zeilen dieser Seite auswählen',
   'table.actions': 'Zeilenaktionen',
   'table.empty': 'Die Quelle hat keine Zeilen geliefert.',

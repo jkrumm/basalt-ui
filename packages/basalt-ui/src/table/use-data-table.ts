@@ -741,8 +741,9 @@ export function useDataTable<
           parentOf: options.nested.parentOf,
           collapsed: display.collapsed,
           narrowed: request.q !== '' || request.filters.length > 0 || pageFilters.active,
+          startClosed: options.nested.startClosed,
         })
-      : bodyItems(rows, groupSpec, display.collapsed, matched, groupKey)
+      : bodyItems(rows, groupSpec, display.collapsed, matched, groupKey, options.group?.startClosed)
   const treeOf = (id: string): TreeInfo | undefined => {
     const item = items.find((entry) => entry.type === 'row' && entry.row.id === id)
     return item?.type === 'row' ? item.tree : undefined
@@ -1051,7 +1052,7 @@ export function useDataTable<
       return !server && !nestedRows && spec !== undefined && groupableSpec(spec)
     },
     setGroupBy(id) {
-      // The collapsed set names values of the old column: a new grouping opens every group.
+      // The collapsed set names values of the old column: a new grouping starts over.
       state.updateDisplay(({ groupBy: _previous, ...rest }) =>
         id === undefined ? { ...rest, collapsed: [] } : { ...rest, groupBy: id, collapsed: [] },
       )

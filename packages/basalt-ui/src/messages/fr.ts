@@ -271,6 +271,8 @@ export const fr: BasaltMessages = {
 
   // table
   'table.selectRow': 'Sélectionner la ligne',
+  'table.selectGroup': (_f, name) =>
+    name === '' ? 'Sélectionner le groupe' : `Sélectionner toutes les lignes de ${name}`,
   'table.selectAll': 'Sélectionner toutes les lignes de cette page',
   'table.actions': 'Actions sur la ligne',
   'table.empty': 'La source n’a renvoyé aucune ligne.',

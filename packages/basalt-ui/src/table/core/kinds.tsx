@@ -55,10 +55,12 @@ import {
   TagsCell,
   WithIcon,
   dateLabel,
+  deltaFlat,
   deltaLabel,
   formatMoney,
   durationText,
   formatNumber,
+  TONE_INK,
   isAbsent,
   toInstant,
 } from './kinds-cells'
@@ -315,6 +317,11 @@ export type MoneyOptions<T = unknown> = CommonOptions &
     sub?: (row: T) => string | null | undefined
     /** Fraction digits of the figure (`0` writes whole euros); default: the currency's own (2 for EUR, 0 for JPY). */
     digits?: number
+    /**
+     * The ink of the figure from its value and row (`bad` on an overdrawn balance); `undefined`
+     * keeps the body ink. The sub line, the delta and the footer keep theirs.
+     */
+    tone?: (value: number, row: T) => Tone | undefined
   }
 export type DateOptions<T = unknown> = CommonOptions &
   DateFilterOptions &
@@ -373,6 +380,8 @@ export type DeltaOptions = CommonOptions &
     unit?: string
     /** A money change: `+€50.00` in the currency's own digits, like `c.money`; wins over `unit`. */
     currency?: string
+    /** Fraction digits of the change, at least and at most (`1`: `+4.0`); a change that rounds to zero draws the dash. */
+    digits?: number
   }
 /** One toned part of a stacked meter: its name, its tone (one for the column or one per row) and its count. */
 export type MeterPartOption<T> = {
@@ -882,6 +891,7 @@ const OPTION_KEYS: Readonly<
       'sub',
       'delta',
       'compact',
+      'tone',
     ],
     required: ['currency'],
   },
@@ -906,7 +916,7 @@ const OPTION_KEYS: Readonly<
     required: ['options'],
   },
   delta: {
-    allowed: [...COMMON, 'polarity', 'unit', 'currency', 'filter', 'bounds'],
+    allowed: [...COMMON, 'polarity', 'unit', 'currency', 'digits', 'filter', 'bounds'],
     required: ['polarity'],
   },
   meter: {
@@ -1884,17 +1894,24 @@ export function col<T>(): Col<T> {
           ? compactFigure(format, v, o.digits)
           : formatMoney(format, v, o.currency, o.digits)
       const unit = o.per ? `${o.currency}/${o.per}` : o.currency
+      const figure = (v: number, row: T, format: Format): ReactNode => {
+        const drawn = <WithUnit unit={unit}>{write(format, v)}</WithUnit>
+        const tone = o.tone?.(v, row)
+        return tone === undefined ? (
+          drawn
+        ) : (
+          <span data-tone={tone} className={TONE_INK[tone]}>
+            {drawn}
+          </span>
+        )
+      }
       return keyed<T>(
         'money',
         key,
         o,
         (v, row, env) => (
           <SubLine sub={o.sub?.(row)} delta={o.delta?.(row)}>
-            {typeof v === 'number' ? (
-              <WithUnit unit={unit}>{write(env.format, v)}</WithUnit>
-            ) : (
-              String(v)
-            )}
+            {typeof v === 'number' ? figure(v, row, env.format) : String(v)}
           </SubLine>
         ),
         {
@@ -2033,6 +2050,7 @@ export function col<T>(): Col<T> {
               format={env.format}
               unit={o.unit}
               currency={o.currency}
+              digits={o.digits}
             />
           ) : (
             String(v)
@@ -2040,12 +2058,14 @@ export function col<T>(): Col<T> {
         {
           text: (v, _row, format) =>
             // a zero change draws the dash, so it has no shown text
-            typeof v === 'number' && v !== 0 ? deltaLabel(format, v, o.unit, o.currency) : '',
+            typeof v === 'number' && !deltaFlat(v, o.digits)
+              ? deltaLabel(format, v, o.unit, o.currency, o.digits)
+              : '',
           spec: {
             copy: (row: T, format: Format) => {
               const v = read<T>(key)(row)
-              return typeof v === 'number' && v !== 0
-                ? deltaLabel(format, v, o.unit, o.currency)
+              return typeof v === 'number' && !deltaFlat(v, o.digits)
+                ? deltaLabel(format, v, o.unit, o.currency, o.digits)
                 : ''
             },
             ...rangeFilter<T>(o),

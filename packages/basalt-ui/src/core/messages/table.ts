@@ -143,7 +143,8 @@ export type TableMessages = Record<
     | 'table.groupBy'
     | 'table.summaryOf'
     | 'table.boardHint'
-    | 'table.boardFailed',
+    | 'table.boardFailed'
+    | 'table.selectGroup',
     (f: Format, name: string) => string
   > &
   Record<'table.cellFilter', (f: Format, header: string, value: string) => string> &
@@ -184,6 +185,8 @@ export type TableMessages = Record<
 export const table = {
   'table.selectRow': 'Select row',
   'table.selectAll': 'Select all rows on this page',
+  'table.selectGroup': (_f, name) =>
+    name === '' ? 'Select the group' : `Select all rows in ${name}`,
   'table.actions': 'Row actions',
   'table.empty': 'The source returned no rows.',
   'table.noMatches': 'No rows match the current search and filters',
