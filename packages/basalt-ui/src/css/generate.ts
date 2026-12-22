@@ -597,8 +597,8 @@ function siteBand(): string {
     motionGuard(MESH_FEATURE, `&[data-backdrop='mesh']::before {\n  ${MESH_DRIFT}}\n`) +
     '  @media print, (forced-colors: active) {\n    &::before {\n      display: none;\n    }\n  }\n' +
     '  @media screen {\n' +
-    // `--figure-ink`: a series ink is solved for the page's scheme, so a figure here takes the band's (`seriesInk`).
-    `    ${inverted}, ${night} {\n    color-scheme: dark;\n    --figure-ink: var(--basalt-ink);\n${scheme.both}${scheme.dark}    }\n` +
+    // `--basalt-ink-figure`: a series ink is solved for the page's scheme, so a figure here takes the band's (`seriesInk`).
+    `    ${inverted}, ${night} {\n    color-scheme: dark;\n    --basalt-ink-figure: var(--basalt-ink);\n${scheme.both}${scheme.dark}    }\n` +
     `    :root[data-theme='dark'] ${inverted} {\n${light}    }\n` +
     `    @media (prefers-color-scheme: dark) {\n    :root:not([data-theme]) ${inverted} {\n${light}    }\n    }\n` +
     "    &[data-tone='brand'] {\n      --basalt-brand-band-fill: var(--basalt-brand-fill);\n      --basalt-brand-band-ink: var(--basalt-on-brand);\n" +
@@ -609,7 +609,7 @@ function siteBand(): string {
     "    &[data-tone='brand'] > * {\n" +
     '      --basalt-surface: var(--basalt-brand-band-fill);\n' +
     '      --basalt-on-brand: var(--basalt-brand-band-fill);\n' +
-    '      --figure-ink: var(--basalt-brand-band-ink);\n' +
+    '      --basalt-ink-figure: var(--basalt-brand-band-ink);\n' +
     onFill +
     surfaces +
     bandFaded('hairline', 30) +

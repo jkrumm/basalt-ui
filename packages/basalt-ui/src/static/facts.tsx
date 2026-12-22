@@ -10,7 +10,7 @@ import type { SiteLink } from './types'
 export type SiteFact = {
   value: string
   label: string
-  /** The series the value reads, a `groupTokens` ref: the value alone takes its hue, at text contrast. A page colors the figures of three series at most. */
+  /** The series the value reads, a `groupTokens` ref: the value alone takes its hue, at text contrast; in an `inverted`, `night` or `brand` `SiteBand` it takes the ink of the band. A page colors the figures of three series at most. */
   series?: GroupRef | undefined
   source?: SiteLink
 }
