@@ -1902,7 +1902,7 @@ describe('SiteBento and SiteFeature: the kinds of tile', () => {
     )
     const colored = [...host.querySelectorAll('[style]')]
     expect(colored.map((el) => [el.textContent, el.getAttribute('style')])).toEqual([
-      ['1', 'color:var(--basalt-app-rooms-ink)'],
+      ['1', 'color:var(--figure-ink, var(--basalt-app-rooms-ink))'],
     ])
   })
 

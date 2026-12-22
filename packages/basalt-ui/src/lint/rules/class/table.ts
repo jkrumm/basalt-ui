@@ -7,6 +7,7 @@
  * source of the earned names, the pre-mixed alpha roles, the fill-only roles and the utilities
  * denied outright.
  */
+import { BASALT_FAMILIES } from '../../../common/basalt-families'
 import {
   deniedCurrent,
   zoneAFillOnly,
@@ -118,9 +119,10 @@ const anyVarArbitrary = (hint: string): string =>
 
 /**
  * A series ink as text, `text-(--basalt-app-sessions-ink)`: solved to 4.5:1 on every text surface, so the one
- * arbitrary color a class may read. The series color itself (no `-ink`) is a fill and stays refused.
+ * arbitrary color a class may read. The series color itself (no `-ink`) is a fill and stays refused, as
+ * is a name in a family of the package (`--basalt-brand-band-ink`), where no series can live.
  */
-const SERIES_INK = '--basalt-[A-Za-z0-9]+-[A-Za-z0-9-]+-ink'
+const SERIES_INK = `--basalt-(?!(?:${BASALT_FAMILIES.join('|')})(?![a-z]))[A-Za-z0-9]+-[A-Za-z0-9-]+-ink`
 const seriesInkText = `${HEAD}text-(?:\\((?:color:)?${SERIES_INK}\\)|\\[(?:color:)?var\\(${SERIES_INK}\\)\\])!?$`
 
 /**
