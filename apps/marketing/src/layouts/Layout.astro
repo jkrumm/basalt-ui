@@ -55,7 +55,7 @@ for (const e of document.querySelectorAll('[data-astro-source-file]')) {
     <BasaltFonts />
   </head>
   <body class="flex min-h-dvh flex-col bg-background text-foreground antialiased">
-    <SiteHeader links={links} navLabel={LABELS.nav} menuLabel={LABELS.menu} primary={primary ?? undefined} inlineFrom="64rem">
+    <SiteHeader links={links} navLabel={LABELS.nav} menuLabel={LABELS.menu} skipLabel={LABELS.skip} primary={primary ?? undefined} inlineFrom="64rem">
       <a slot="brand" href="/" class="flex items-center gap-2">
         <img src="/hand/mark-128.webp" alt="" width="24" height="24" class="size-6 rounded-[22%]" />
         Basalt UI
@@ -66,7 +66,7 @@ for (const e of document.querySelectorAll('[data-astro-source-file]')) {
         <ThemeSwitch label={LABELS.scheme} labels={LABELS.schemes} />
       </Fragment>
     </SiteHeader>
-    <main class="flex-1"><slot /></main>
+    <main id="main" class="flex-1"><slot /></main>
     <SiteFooter groups={FOOTER}>
       <Fragment slot="brand">
         <span class="font-head text-md font-semibold text-foreground">Basalt UI</span>

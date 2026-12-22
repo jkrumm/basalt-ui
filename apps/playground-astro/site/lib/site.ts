@@ -27,6 +27,7 @@ export const FOOTER: readonly SiteLinkGroup[] = [
 export const LABELS = {
   nav: 'Main',
   menu: 'Menu',
+  skip: 'Skip to content',
   scheme: 'Color scheme',
   schemes: { light: 'Light', dark: 'Dark', auto: 'System' },
   copy: 'Copy code',
