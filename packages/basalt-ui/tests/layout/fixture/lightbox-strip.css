@@ -1,0 +1,7 @@
+/*
+ * The `lightbox-strip` fixture's Tailwind v4 entry, compiled with preflight by
+ * `lightbox-strip.layout.test.ts` into a temp directory; nothing generated lands in the repo.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source '../../../src/ui';
+@source '../../../src/core';

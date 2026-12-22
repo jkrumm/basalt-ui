@@ -1,7 +1,15 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { cva } from 'class-variance-authority'
 import { Fragment, useEffect, useRef, useState } from 'react'
-import type { ImgHTMLAttributes, KeyboardEvent, PointerEvent, ReactElement, ReactNode } from 'react'
+import type {
+  ImgHTMLAttributes,
+  KeyboardEvent,
+  MouseEvent,
+  PointerEvent,
+  ReactElement,
+  ReactNode,
+  UIEvent,
+} from 'react'
 import { cn } from '../core/cn'
 import { ControlScopeProvider } from '../core/control-scope'
 import { common } from '../core/messages/common'
@@ -36,6 +44,13 @@ const TAP = 10
 const STAGE_SIZES = '100vw'
 /** The thumbnail box, 4 rem on a coarse pointer: what `thumbSrcSet` candidates are judged against. */
 const THUMB_SIZES = '64px'
+/** Thumbnails the strip draws on each side of the one in its middle. */
+const THUMB_WINDOW = 60
+/** One thumbnail plus its gap, in px, where nothing is measured (no layout). */
+const THUMB_PITCH = 64
+/** The width `n` thumbnails and the gaps between them would take, for the spacers of the window. */
+const thumbRun = (n: number): string =>
+  `calc(${n} * (var(--basalt-lightbox-thumb) + 0.5rem) - 0.5rem)`
 
 /** One picture of a `Lightbox`. */
 export type LightboxItem = {
@@ -135,13 +150,21 @@ const rtl = (node: HTMLElement): boolean => getComputedStyle(node).direction ===
 
 const clamp = (n: number, last: number): number => Math.min(Math.max(n, 0), last)
 
+/** From one thumbnail's start to the next one's, as laid out. */
+function thumbPitch(strip: HTMLElement): number {
+  const width = strip.querySelector('button')?.offsetWidth ?? 0
+  return width > 0 ? width + (parseFloat(getComputedStyle(strip).columnGap) || 0) : THUMB_PITCH
+}
+
 /**
  * A full-screen picture viewer: one picture at a time with its caption, a "3 of 12" counter,
  * previous and next buttons, a strip of thumbnails, and Escape or the corner close to leave. It
- * pages by the arrow keys (Home and End jump to the ends) and by a sideways swipe, in reading
- * direction, and it stops at the first and last picture. The caller holds `open` and `index`, so
- * a grid of thumbnails opens it on the one that was tapped. Built on `Dialog`: focus is trapped,
- * the page behind is inert, and the neighbours of the shown picture are fetched ahead.
+ * pages by the arrow keys (Home and End jump to the ends), by a sideways swipe and by a drag along
+ * the strip (one picture per thumbnail travelled), in reading direction, and it stops at the first
+ * and last picture. The caller holds `open` and `index`, so a grid of thumbnails opens it on the
+ * one that was tapped. Built on `Dialog`: focus is trapped,
+ * the page behind is inert, and the neighbours of the shown picture are fetched ahead. The strip
+ * draws only the thumbnails around its middle, so a gallery of thousands opens like a small one.
  *
  * A public photo viewer adds to it: `actions` for per-picture buttons, `srcSet` and `sizes` on an
  * item, `renderImage` for the app's own retrying `<img>`, `onKeyDown` to take a key and
@@ -189,6 +212,14 @@ export function Lightbox({
   const last = items.length - 1
   const at = clamp(index, last)
   const item = items[at]
+  const showStrip = (thumbnails ?? items.length > 1) && items.length > 1
+  // The thumbnail in the middle of the drawn window: the shown one, until the strip is scrolled away.
+  const [scrolled, setScrolled] = useState({ at, middle: at })
+  if (scrolled.at !== at || (!(open && showStrip) && scrolled.middle !== at)) {
+    setScrolled({ at, middle: at })
+  }
+  const middle = scrolled.at === at ? scrolled.middle : at
+  const scrub = useRef<{ x: number; id: number; from: number; moved: boolean } | null>(null)
 
   // Fetch the neighbours ahead, so a page turn shows a picture instead of waiting for one.
   useEffect(() => {
@@ -208,7 +239,9 @@ export function Lightbox({
   // Keep the shown thumbnail in view of the strip it scrolls in.
   useEffect(() => {
     if (!open) return
-    strip?.children[at]?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
+    strip
+      ?.querySelector(`[aria-posinset="${at + 1}"]`)
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
   }, [open, at, strip])
 
   // Hidden chrome is inert, so focus inside it goes back to the popup rather than stranding on nothing.
@@ -282,7 +315,44 @@ export function Lightbox({
     }
   }
 
-  const showStrip = (thumbnails ?? items.length > 1) && items.length > 1
+  // A scroll of the strip moves the window with it, in steps of half its margin.
+  const onStripScroll = (event: UIEvent<HTMLUListElement>): void => {
+    const node = event.currentTarget
+    if (node.clientWidth === 0) return
+    const centre = Math.abs(node.scrollLeft) + node.clientWidth / 2
+    const next = clamp(Math.floor(centre / thumbPitch(node)), last)
+    if (Math.abs(next - middle) > THUMB_WINDOW / 2) setScrolled({ at, middle: next })
+  }
+  const onStripDown = (event: PointerEvent<HTMLDivElement>): void => {
+    if (!event.isPrimary || event.button > 0) return
+    scrub.current = { x: event.clientX, id: event.pointerId, from: at, moved: false }
+  }
+  // The strip is pulled like the picture: toward the reading start brings the later ones.
+  const onStripMove = (event: PointerEvent<HTMLDivElement>): void => {
+    const drag = scrub.current
+    if (drag === null || drag.id !== event.pointerId) return
+    // Released outside the strip before the drag took the pointer.
+    if (event.buttons === 0) {
+      scrub.current = null
+      return
+    }
+    const dx = event.clientX - drag.x
+    if (!drag.moved) {
+      if (Math.abs(dx) < TAP) return
+      drag.moved = true
+      // Only now: a capture from the start would take the click away from the thumbnail.
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+    }
+    const steps = Math.round(dx / (strip === null ? THUMB_PITCH : thumbPitch(strip)))
+    go(drag.from + (rtl(event.currentTarget) ? steps : -steps))
+  }
+  // The click that ends a drag must not jump to the thumbnail under the pointer.
+  const onStripClick = (event: MouseEvent): void => {
+    if (scrub.current?.moved === true) event.stopPropagation()
+    scrub.current = null
+  }
+  const from = Math.max(middle - THUMB_WINDOW, 0)
+  const to = Math.min(middle + THUMB_WINDOW + 1, items.length)
   // Hidden chrome keeps its place, so the picture does not jump; inert takes it out of the tab order.
   const chromeClass = chromeShown ? '' : 'pointer-events-none opacity-0'
   const stage: LightboxImageProps = {
@@ -387,32 +457,67 @@ export function Lightbox({
               </Button>
             </div>
             {showStrip && (
-              <ul
-                ref={setStrip}
-                aria-label={t('lightbox.pictures')}
-                inert={!chromeShown}
-                className={cn(
-                  'm-0 flex shrink-0 list-none gap-2 overflow-x-auto p-1 transition-opacity duration-fast',
-                  chromeClass,
-                )}
+              // The drag is heard here, around the list, as its thumbnails' events pass through.
+              <div
+                role="presentation"
+                className="shrink-0"
+                // A drag with no click of its own (touch) must not eat the next key press on a thumbnail.
+                onKeyDown={() => {
+                  scrub.current = null
+                }}
+                onPointerDown={onStripDown}
+                onPointerMove={onStripMove}
+                onPointerCancel={() => {
+                  scrub.current = null
+                }}
+                onClickCapture={onStripClick}
               >
-                {items.map((thumb, i) => (
-                  <li key={`${i}-${thumb.src}`} className="shrink-0">
-                    <button
-                      type="button"
-                      aria-label={thumb.alt}
-                      aria-current={i === at}
-                      onClick={() => go(i)}
-                      className={cn(
-                        'block size-14 overflow-hidden rounded-ctrl border border-border focus-ring pointer-coarse:size-16',
-                        i === at ? 'ring-2 ring-primary' : 'opacity-70 hover:opacity-100',
-                      )}
-                    >
-                      {renderThumb(thumb)}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+                <ul
+                  ref={setStrip}
+                  aria-label={t('lightbox.pictures')}
+                  inert={!chromeShown}
+                  className={cn(
+                    'm-0 flex shrink-0 touch-pan-y list-none gap-2 overflow-x-auto p-1 transition-opacity duration-fast select-none [--basalt-lightbox-thumb:--spacing(14)] pointer-coarse:[--basalt-lightbox-thumb:--spacing(16)]',
+                    chromeClass,
+                  )}
+                  onScroll={onStripScroll}
+                >
+                  {from > 0 && (
+                    <li aria-hidden="true" className="shrink-0" style={{ width: thumbRun(from) }} />
+                  )}
+                  {items.slice(from, to).map((thumb, offset) => {
+                    const i = from + offset
+                    return (
+                      <li
+                        key={`${i}-${thumb.src}`}
+                        aria-setsize={items.length}
+                        aria-posinset={i + 1}
+                        className="shrink-0"
+                      >
+                        <button
+                          type="button"
+                          aria-label={thumb.alt}
+                          aria-current={i === at}
+                          onClick={() => go(i)}
+                          className={cn(
+                            'block size-14 overflow-hidden rounded-ctrl border border-border focus-ring pointer-coarse:size-16',
+                            i === at ? 'ring-2 ring-primary' : 'opacity-70 hover:opacity-100',
+                          )}
+                        >
+                          {renderThumb(thumb)}
+                        </button>
+                      </li>
+                    )
+                  })}
+                  {to < items.length && (
+                    <li
+                      aria-hidden="true"
+                      className="shrink-0"
+                      style={{ width: thumbRun(items.length - to) }}
+                    />
+                  )}
+                </ul>
+              </div>
             )}
             {children}
           </BaseDialog.Popup>
