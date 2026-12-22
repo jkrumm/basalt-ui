@@ -1915,3 +1915,32 @@ describe('the drag library', () => {
     expect(offenders).toEqual(['ui/sortable-list.tsx'])
   })
 })
+
+describe('column menu', () => {
+  test('draws one button per column that has actions, named for the column, and runs the action', () => {
+    const run = mock(() => {})
+    render(
+      <Board<Col, Card>
+        label="Issues"
+        move="static"
+        columns={[
+          { id: 'todo', label: 'To do', menu: [{ id: 'sort', label: 'Sort by estimate', run }] },
+          { id: 'doing', label: 'Doing', menu: [] },
+          { id: 'done', label: 'Done' },
+        ]}
+        items={{ todo: cards('t', 1), doing: [], done: [] }}
+        card={(item, move) => <KanbanCard {...item} move={move} />}
+      />,
+    )
+    const buttons = document.querySelectorAll('[data-menu-host] [data-slot="stat-menu"]')
+    expect(buttons).toHaveLength(1)
+    expect(buttons[0]!.getAttribute('aria-label')).toBe('Actions for To do')
+    const item = [...document.querySelectorAll('[popover] button')].find(
+      (b) => b.textContent === 'Sort by estimate',
+    )!
+    // happy-dom has no popover API, which the menu's click closes through.
+    Object.assign(item.closest('[popover]')!, { hidePopover: () => {} })
+    fireEvent.click(item)
+    expect(run).toHaveBeenCalledTimes(1)
+  })
+})

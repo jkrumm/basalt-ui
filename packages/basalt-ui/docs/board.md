@@ -33,6 +33,7 @@ left of the grid, and nothing scrolls sideways. `sorted` says the app orders eve
 menu lists no Move up or Move down (it still lists a row move given `onRowMove`), a drop inside its own column does nothing and no slot line is drawn.
 `moveInMenu="app"` leaves "Move to <column>" and "Move to <row>" out of every card's menu: the app's own card `menu`
 then carries the non-drag move (WCAG 2.5.7), and each card needs a non-empty one.
+A column's `menu` lists its own actions behind a "..." button in its head (the strip's, over swimlanes).
 `onAdd` draws a plus button on every enabled column head (a swimlane cell, a matrix cell) that calls it
 with the `column` (and `row`); a cell's plus shows on hover and focus inside the cell, always under a coarse pointer;
 `addLabel` names it, a disabled column has none. With `onCreate` that plus opens a one-line title
@@ -46,7 +47,7 @@ card once `items` carries it.
 Board<C extends string, T extends { id: string; title: string; }>(props: BoardProps<C, T>): ReactElement
   // either onMove, move, layout + axes + onMove, layout + axes + move, rows + rowOf + onMove or rows + rowOf + move
   label: string  // The board's accessible name
-  columns: readonly { id: C; label: string; tone?: Tone | undefined; total?: string | undefined; disabled?: boolean | undefined; }[] | readonly { id: C; label: string; tone?: Tone | undefined; total?: string | undefined; disabled?: boolean | undefined; }[] & { readonly length: 4; }  // In order
+  columns: readonly { id: C; label: string; tone?: Tone | undefined; total?: string | undefined; disabled?: boolean | undefined; menu?: readonly Action[] | undefined; }[] | readonly { id: C; label: string; tone?: Tone | undefined; total?: string | undefined; disabled?: boolean | undefined; menu?: readonly Action[] | undefined; }[] & { readonly length: 4; }  // In order
   onAdd?: ((at: { column: C; row?: string; }) => void)  // Adds a card where the reader points: with it every enabled column head, every cell of a swimlane row and every matrix cell draws a plus button that calls it with the place (`row` is set in a swimlane cell)
   addLabel?: ((at: { column: C; row?: string; }) => string)  // The accessible name of a plus button and of its inline field, default "Add to <column>" (`<row> · <column>` in a swimlane cell)
   onCreate?: ((at: { column: C; row?: string; title: string; }) => void | Promise<void>)  // Adds a card by its title: with it the plus buttons (where `onAdd` draws them) open a one-line field at the end of that cell
@@ -72,7 +73,7 @@ Board<C extends string, T extends { id: string; title: string; }>(props: BoardPr
   moveInMenu?: "list" | "app"  // Whether a card's menu lists "Move to <column>" and "Move to <row>" (`'list'`, the default) or leaves them to the app (`'app'`): the cards' own `menu` then carries the non-drag move (WCAG 2.5.7) and must not be empty
 ```
 
-`BoardProps`, `ColumnRef`, `Move`, `Tone` import from `basalt-ui/cards`: `import type { BoardProps, ColumnRef, Move, Tone } from 'basalt-ui/cards'`.
+`Action`, `BoardProps`, `ColumnRef`, `Move`, `Tone` import from `basalt-ui/cards`: `import type { Action, BoardProps, ColumnRef, Move, Tone } from 'basalt-ui/cards'`.
 
 `DragLike` import from `basalt-ui`: `import type { DragLike } from 'basalt-ui'`.
 

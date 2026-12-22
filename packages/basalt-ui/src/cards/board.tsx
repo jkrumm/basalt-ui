@@ -2,13 +2,16 @@ import { Fragment, useEffect, useEffectEvent, useId, useRef, useState } from 're
 import type { ComponentType, CSSProperties, ReactElement, ReactNode, RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { BOARD_LANE_WIDTH, boardLanes } from '../core/board-lane'
+import type { Action } from '../core/action'
 import { CardEditing } from '../core/card-editing'
+import { CardMenu } from '../core/card-menu'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
 import { commitsDraft, confirmsComposition } from '../core/commit-key'
 import { useFormat } from '../core/format'
 import { landing } from '../core/drag-landing'
+import { common } from '../core/messages/common'
 import { kanban } from '../core/messages/kanban'
 import { useMessages } from '../core/messages/use-messages'
 import type { DragData, DragEdge, DragLike, Tone, VirtualLike } from '../core/ports'
@@ -34,6 +37,11 @@ type BoardBase<C extends string, T extends { id: string; title: string }> = {
     total?: string | undefined
     /** Takes no card, by drag or by menu. */
     disabled?: boolean | undefined
+    /**
+     * The column's own actions (a sort, a clear), behind a "..." button at the end of its head, also
+     * on a right click or Shift+F10 there; a `disabled` column keeps them. None without an entry.
+     */
+    menu?: readonly Action[] | undefined
   }[]
   /**
    * Adds a card where the reader points: with it every enabled column head, every cell of a swimlane
@@ -343,6 +351,7 @@ export function applyMove<C extends string, T extends { id: string }>(
  * menu lists no Move up or Move down (it still lists a row move given `onRowMove`), a drop inside its own column does nothing and no slot line is drawn.
  * `moveInMenu="app"` leaves "Move to <column>" and "Move to <row>" out of every card's menu: the app's own card `menu`
  * then carries the non-drag move (WCAG 2.5.7), and each card needs a non-empty one.
+ * A column's `menu` lists its own actions behind a "..." button in its head (the strip's, over swimlanes).
  * `onAdd` draws a plus button on every enabled column head (a swimlane cell, a matrix cell) that calls it
  * with the `column` (and `row`); a cell's plus shows on hover and focus inside the cell, always under a coarse pointer;
  * `addLabel` names it, a disabled column has none. With `onCreate` that plus opens a one-line title
@@ -1075,8 +1084,11 @@ function ColumnHead<C extends string>({
   add?: ReactNode
 }): ReactElement {
   const numbers = useFormat()
+  const t = useMessages(common)
+  const menu = col.menu !== undefined && col.menu.length > 0 ? col.menu : undefined
   return (
     <header
+      data-menu-host={menu && ''}
       {...(strip !== undefined && {
         'data-slot': 'board-column-head',
         'data-column': col.id,
@@ -1107,12 +1119,13 @@ function ColumnHead<C extends string>({
           {numbers.number(count)}
         </span>
       </span>
-      {(col.total !== undefined || add) && (
+      {(col.total !== undefined || add || menu) && (
         <span className="flex shrink-0 items-center gap-1">
           {col.total !== undefined && (
             <span className="text-xs text-muted-foreground tabular-nums">{col.total}</span>
           )}
           {add}
+          {menu && <CardMenu quiet menu={menu} label={t('common.actionsFor', col.label)} />}
         </span>
       )}
     </header>
