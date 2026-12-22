@@ -764,7 +764,7 @@ export function useDataTable<
     return true
   }
 
-  const filtering = request.q !== '' || request.filters.length > 0 || pageFilters.active
+  const filtering = narrowed
   const settled = options.data !== undefined
   const pageFiltered = options.empty?.filtered
   const ownNarrowing = request.q !== '' || request.filters.length > 0
