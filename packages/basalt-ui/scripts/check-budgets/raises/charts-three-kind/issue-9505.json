@@ -1,0 +1,5 @@
+{
+  "by": 270,
+  "consumer": "basalt-ui (Issue 9505): the engine's English chart role description is replaced by the pack's mark.chartRole in the server picture and the client draw, motion included; 254 B gz measured here, plus slack for the CI measure",
+  "repo": "basalt-ui"
+}
