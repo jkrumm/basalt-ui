@@ -17,7 +17,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { analyzeCommits, generateNotes, prepare } from './release-plugin.ts'
+import { analyzeCommits, generateNotes, prepare, renderNotes } from './release-plugin.ts'
 
 /** Every scratch dir this file makes; removed once its tests have run. */
 const scratchDirs: string[] = []
@@ -864,12 +864,13 @@ describe('release plugin — notes', () => {
     expect(warnings).toHaveLength(1)
   })
 
-  it('refuses a minor with no lead, on a dry run too, and keeps its fragments', () => {
+  it('refuses a minor with no lead, only warns on a dry run, and keeps its fragments', () => {
     const repo = withChanges()
     fragment(repo, 'Added-1', 'Added', 'Pick rows.')
     const context = releaseContext(repo)
     expect(() => generateNotes({}, context)).toThrow('lead.md')
-    expect(() => generateNotes({}, { ...context, options: { dryRun: true } })).toThrow('lead.md')
+    expect(generateNotes({}, { ...context, options: { dryRun: true } })).toContain('lead.md')
+    expect(() => renderNotes({ cwd: repo.dir, version: '1.1.0', dryRun: false })).toThrow('lead.md')
     expect(() => prepare({}, context)).toThrow('lead.md')
     expect(fragments(repo)).toHaveLength(1)
   })
@@ -887,12 +888,12 @@ describe('release plugin — notes', () => {
     expect(generateNotes({}, releaseContext(repo, '1.0.1'))).toContain('### Fixed')
   })
 
-  it('refuses a patch while a lead is pending, even on a dry run, and keeps the lead', () => {
+  it('refuses a patch while a lead is pending, only warns on a dry run, and keeps the lead', () => {
     const repo = withFragments()
     lead(repo, '# Not for a patch\n\nText.\n')
     const context = releaseContext(repo, '1.0.1')
     expect(() => generateNotes({}, context)).toThrow('patch')
-    expect(() => generateNotes({}, { ...context, options: { dryRun: true } })).toThrow('patch')
+    expect(generateNotes({}, { ...context, options: { dryRun: true } })).toContain('patch')
     expect(() => prepare({}, context)).toThrow('patch')
     expect(existsSync(join(repo.dir, unreleased, 'lead.md'))).toBe(true)
     expect(fragments(repo)).toHaveLength(2)
