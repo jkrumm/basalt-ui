@@ -50,8 +50,8 @@ describe('a narrow chart measures its y labels', () => {
     expect(standsInside([0.21, 0.21, 0.15, 0.12, 0.2, 0.25, 0.3, 0.35])).toBe(false)
   })
 
-  test("keeps a phone's frame whole, data under a label or not", () => {
-    expect(standsInside([0.21, 0.21, 0.15, 0.12, 0.2, 0.25, 0.3, 0.35], 'line', 360)).toBe(true)
+  test("keeps the axis column at a phone's width when a line runs under one", () => {
+    expect(standsInside([0.21, 0.21, 0.15, 0.12, 0.2, 0.25, 0.3, 0.35], 'line', 360)).toBe(false)
   })
 
   test('keeps it when a dot sits under one', () => {

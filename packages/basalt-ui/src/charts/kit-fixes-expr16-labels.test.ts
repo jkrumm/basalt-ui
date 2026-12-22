@@ -1,7 +1,6 @@
 /**
  * Expression cycle 16 kit fixes, labels (`v3-expr-16-kit-fixes` 3, 4 and 8): a bar value is kept where its bar has
- * room and the values keep apart (n70, n76), a clamped value is never dropped for a line (n67), a displaced end label
- * on the plot's edge keeps its leader (n74), a dense column of dots swells to a swarm (n72) and an x chip covers no
+ * room and the values keep apart (n70, n76), a clamped value is never dropped for a line (n67), a dense column of dots swells to a swarm (n72) and an x chip covers no
  * tick label, its own included (n80, n67). The browser half is `kit-expr16l-labels.browser.test.ts`.
  */
 import { describe, expect, test } from 'bun:test'
@@ -11,7 +10,6 @@ import { offScaleMarks } from './core/axis-ext'
 import { chipCoversTick, chipRepeatsTick, xTickOpacity } from './core/readout-clear'
 import type { XTickLabel } from './core/readout-clear'
 import { spreadPoints } from './core/spread'
-import { leaderStalk } from './labels'
 import type { ChartSeries } from './types'
 
 const meets = (a: LabelBox, b: LabelBox): boolean =>
@@ -140,27 +138,6 @@ describe('a clamped value past the plot edge', () => {
   test('a plot covered by labels and captions still drops it rather than overprint a text', () => {
     const caption: LabelBox = { left: 0, top: 0, width: W, height: H }
     expect(capMarks([caption])).toHaveLength(1)
-  })
-})
-
-describe("an end label on the plot's right edge", () => {
-  test('its leader stands just inside the plot, where the plot does not clip it (n74)', () => {
-    const stalk = leaderStalk({
-      fraction: 1,
-      from: 31,
-      to: 18.75,
-      dx: -6,
-      thinX: 1 / 300,
-      thinY: 0.375,
-    })
-    expect(stalk.f1).toBeLessThanOrEqual(1)
-    expect(stalk.f1 - stalk.f0).toBeCloseTo(1 / 300)
-    expect([stalk.y0, stalk.y1]).toEqual([18.75, 31])
-  })
-
-  test('a leader of a line ending inside the plot keeps its place', () => {
-    const stalk = leaderStalk({ fraction: 0.5, from: 1, to: 2, dx: 6, thinX: 0.01, thinY: 0.1 })
-    expect(stalk.f0).toBe(0.5)
   })
 })
 

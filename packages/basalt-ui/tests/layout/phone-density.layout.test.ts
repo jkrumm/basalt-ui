@@ -68,9 +68,10 @@ afterAll(() => {
   if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
-async function open(): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, PHONE, documentPath, 'reduce')
+async function open(viewport: typeof PHONE = PHONE): Promise<LayoutPage> {
+  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce')
   await page.raw.waitForSelector('[data-testid="pd-chart"] svg')
+  await page.raw.waitForSelector('[data-testid="pd-year"] svg')
   await page.settle()
   return page
 }
@@ -185,6 +186,48 @@ layout('phone density at 390', () => {
       }
     }
   })
+
+  for (const [name, viewport] of [
+    ['390', PHONE],
+    ['1440', { width: 1440, height: 900 }],
+  ] as const) {
+    test(`a year of lines at ${name} has no y label under a line and no leader on the last day`, async () => {
+      const page = await open(viewport)
+      const found = await page.raw.evaluate(() => {
+        const svg = document.querySelector('[data-testid="pd-year"] svg.ts-chart')!
+        const boxes = [...svg.querySelectorAll('text[data-ts-key^="y-tick-label"]')].map((t) =>
+          t.getBoundingClientRect(),
+        )
+        let struck = 0
+        for (const path of svg.querySelectorAll<SVGPathElement>('path')) {
+          const to = path.getScreenCTM()!
+          const length = path.getTotalLength()
+          for (let at = 0; at <= length; at += 1) {
+            const p = path.getPointAtLength(at).matrixTransform(to)
+            struck += boxes.filter(
+              (b) => p.x > b.left && p.x < b.right && p.y > b.top && p.y < b.bottom,
+            ).length
+          }
+        }
+        return {
+          labels: boxes.length,
+          struck,
+          leaders: svg.querySelectorAll('[data-ts-key*="end-leader"]').length,
+        }
+      })
+      if (process.env['PD_SHOTS'])
+        await page.raw
+          .locator('[data-testid="pd-bleed"]')
+          .screenshot({ path: `${process.env['PD_SHOTS']}/bleed-${name}.png` })
+      if (process.env['PD_SHOTS'])
+        await page.raw
+          .locator('[data-testid="pd-year"]')
+          .screenshot({ path: `${process.env['PD_SHOTS']}/year-${name}.png` })
+      expect(found.labels).toBeGreaterThanOrEqual(2)
+      expect(found.struck).toBe(0)
+      expect(found.leaders).toBe(0)
+    })
+  }
 
   test('every x label stays inside the frame, the first and last of a category axis included', async () => {
     const page = await open()
