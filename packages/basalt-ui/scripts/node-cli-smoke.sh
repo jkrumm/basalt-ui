@@ -23,7 +23,18 @@ git config user.email smoke@example.com
 git config user.name smoke
 printf '{ "name": "node-cli-smoke", "private": true, "type": "module" }\n' >package.json
 # React is the app's own; init installs the profile's peers on top of it.
-npm install --no-audit --no-fund --save-exact "$TGZ" react@19 react-dom@19
+# The registry can serve a dependent before the version it pins exists (a release publishes in
+# steps). A failed install is retried for any reason: four attempts in all, 30 seconds apart, then the smoke fails.
+npm_install() {
+  local tries=0
+  until npm install --no-audit --no-fund --save-exact "$@"; do
+    tries=$((tries + 1))
+    if [ "$tries" -ge 4 ]; then return 1; fi
+    echo "npm install failed (attempt $tries), retrying in 30s" >&2
+    sleep 30
+  done
+}
+npm_install "$TGZ" react@19 react-dom@19
 mkdir -p src
 printf "export const title = 'smoke'\n" >src/index.ts
 printf '.page { color: var(--basalt-ink); }\n' >src/styles.css
