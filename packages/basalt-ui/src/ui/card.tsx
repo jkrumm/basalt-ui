@@ -423,7 +423,7 @@ export type CardPhaseProps = FrameState & {
     | { height: number }
     | { bars: readonly { width?: number; height?: number }[] }
     | ReactElement
-  /** The noun the error arm names: "Could not load <label>.", a capitalised one quoted. A 403 or 404 keeps its own words. Default: the enclosing title's noun, else bare. */
+  /** The noun the error arm names: "Could not load <label>" (a capitalised one quoted). A 403 or 404 keeps its own words. Default: the enclosing title's noun, else bare. */
   label?: string
   /**
    * The body. A box slot is called with the box only in `ready` and `stale`, so a loading, error or
