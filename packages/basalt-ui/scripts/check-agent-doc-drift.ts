@@ -55,7 +55,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 import { readShards } from './export-surface-shards.mjs'
-import { generateLlmsTxt } from './gen-llms'
+import { appEntryLines, siteEntryLines } from './llms-entry-points'
 import { checkAllRuleFiles } from './check-rule-tags'
 import { isEjectPath } from './export-keys'
 import { SURFACES } from '../src/surfaces'
@@ -840,7 +840,10 @@ function main(): void {
   const fReport = checkAllRuleFiles()
   const gFailures = checkG(findAgentFiles())
   // llms.txt is generated, not committed: check what the build would write, never a stale file.
-  const hFailures = checkLlmsNames(generateLlmsTxt(), collectPublishedBySubpath())
+  const hFailures = checkLlmsNames(
+    [...appEntryLines(), ...siteEntryLines()].join('\n'),
+    collectPublishedBySubpath(),
+  )
   const iFailures = checkI(collectPublishedBySubpath())
   const selfFailures = [
     ...checkDenylistIsGenuinelyRemoved(validNames),

@@ -18,6 +18,7 @@ import {
   readTypeGlossary,
   releaseEntryProgram,
 } from './llms-signatures'
+import { appEntryLines, siteEntryLines } from './llms-entry-points'
 import { SUBPATH_REQUIRED_PEERS } from './surface-gates'
 import { isEjectPath, subpathFamilies } from './export-keys'
 
@@ -146,28 +147,6 @@ for (const [key, spec] of Object.entries(SURFACES)) {
   })
 }
 
-// ── Entry points: the headline symbols per subpath ───────────────────────────────────────────────
-// Emitted in one fixed shape; `check-agent-doc-drift` (Check H) resolves every name against THAT
-// subpath's published exports, so a rename fails the gate.
-
-const ENTRY_POINTS: readonly (readonly [string, readonly string[]])[] = [
-  ['basalt-ui/router', ['routerDefaults', 'defineNav', 'navTarget']],
-  ['basalt-ui/data', ['createQueryClient', 'unwrap', 'liveQuery']],
-  ['basalt-ui/shell', ['AppShell']],
-  ['basalt-ui/page', ['Page', 'PageBar', 'Section', 'QueryState']],
-  ['basalt-ui/cards', ['StatCard', 'StatGroup', 'BarList']],
-  ['basalt-ui/table', ['DataTable', 'col', 'useDataTable']],
-  ['basalt-ui/charts', ['CartesianChart', 'Lines', 'Bars', 'ChartCard']],
-  ['basalt-ui/vite', ['basalt']],
-]
-
-/** The site profile's entry points: a content site on Astro imports from these, never from the app's. */
-const SITE_ENTRY_POINTS: readonly (readonly [string, readonly string[]])[] = [
-  ['basalt-ui/static', ['Prose', 'SiteArticle', 'SiteHeader', 'SiteFooter']],
-  ['basalt-ui/search', ['SiteSearch']],
-  ['basalt-ui/astro', ['basaltAstro', 'basaltSearch', 'basaltShiki', 'ASTRO_PARTS']],
-]
-
 // ── Emit llms.txt ─────────────────────────────────────────────────────────────
 
 export function generateLlmsTxt(): string {
@@ -175,11 +154,11 @@ export function generateLlmsTxt(): string {
     `# ${pkg.name} v${pkg.version}`,
     `# ${pkg.description ?? 'Opinionated framework for React apps on Base UI, Tailwind 4 and TanStack'}`,
     '# Entry points (the v3 app; the `basalt-ui` root holds the state seams: `persisted`, `externalField`, `notify`, `useNow`, `useFormat`):',
-    ...ENTRY_POINTS.map(([spec, names]) => `# ${spec.padEnd(20)} ${names.join(', ')}`),
+    ...appEntryLines(),
     '# Peers of an `app` profile install: react, react-dom, @tanstack/react-router, @tanstack/react-query,',
     '# tailwindcss, @tailwindcss/vite; dev: vite, @tanstack/router-plugin. The engines ship with basalt-ui. `basalt-ui init --profile app` writes main.tsx, _app.tsx, nav.tsx.',
     '# A content site on Astro takes the `site` profile instead (`basalt-ui init --profile site --root src`; docs/astro.md); its entry points:',
-    ...SITE_ENTRY_POINTS.map(([spec, names]) => `# ${spec.padEnd(20)} ${names.join(', ')}`),
+    ...siteEntryLines(),
     '# Peers of a `site` profile install: astro, @astrojs/react, @astrojs/mdx, react, react-dom, tailwindcss, @tailwindcss/vite; dev: typescript, @astrojs/check. `init` wires astro.config, writes the layout and a starter page, and makes `check` run `astro check`.',
     "# A frame's `phase` is `Phase | QueryStateLike`, and the frame's types (`Empty`, `FrameState`, `Phase`, `QueryStateLike`, `CardMenu`, `Delta`, `Verdict`, `Tone`, `FootFacts`) import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.",
     "# A subpath's `Install:` line is its required peers; `OptionalPeers:` are import()-only, install on use.",

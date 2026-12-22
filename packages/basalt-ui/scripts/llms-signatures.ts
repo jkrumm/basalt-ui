@@ -7,6 +7,8 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'
 
+import { createProgram } from './source-program'
+
 const pkgRoot = join(import.meta.dirname, '..')
 const MAX_LINE = 170
 const MAX_PARAM_TYPE = 70
@@ -200,12 +202,16 @@ function membersOf(checker: ts.TypeChecker, t: ts.Type): ts.Symbol[] {
   return plain ? t.getProperties() : []
 }
 
+/** A symbol key is named `__@iterator@<id>`, and the id follows the order the compiler met the symbols in. */
+const keyName = (k: ts.Symbol): string => k.name.replace(/^(__@.+)@\d+$/, '$1')
+
 /** `{ a, b: { c, d } }` — every key down to `MAX_TREE_DEPTH`, no values. */
 function keyTree(checker: ts.TypeChecker, type: ts.Type, node: ts.Node, depth = 0): string {
   const parts = type.getProperties().map((k) => {
     const t = checker.getTypeOfSymbolAtLocation(k, node)
     const nested = depth + 1 < MAX_TREE_DEPTH && membersOf(checker, t).length > 0
-    return nested ? `${k.name}: ${keyTree(checker, t, node, depth + 1)}` : k.name
+    const name = keyName(k)
+    return nested ? `${name}: ${keyTree(checker, t, node, depth + 1)}` : name
   })
   return `{ ${parts.join(', ')} }`
 }
@@ -227,7 +233,10 @@ export function valueSignature(
   // An array or tuple prints as its type: its members are Array.prototype, not the value's keys.
   if (props.length === 0 || checker.isArrayType(type) || checker.isTupleType(type))
     return clip(`${name}: ${checker.typeToString(type, node, flags)}`, MAX_LINE)
-  const entries = props.map((k) => ({ key: k.name, t: checker.getTypeOfSymbolAtLocation(k, node) }))
+  const entries = props.map((k) => ({
+    key: keyName(k),
+    t: checker.getTypeOfSymbolAtLocation(k, node),
+  }))
   if (
     entries.length <= MAX_LITERAL_MAP_KEYS &&
     entries.every(({ t }) => (t.flags & SCALAR_LITERAL) !== 0)
@@ -457,7 +466,7 @@ function buildEntryProgram(subpaths: Readonly<Record<string, string>>) {
     { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} },
   )
   if (config === undefined) throw new Error('llms-signatures: tsconfig.json did not parse')
-  const program = ts.createProgram(
+  const program = createProgram(
     entries.map(([, file]) => file),
     config.options,
   )
