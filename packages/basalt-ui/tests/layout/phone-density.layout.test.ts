@@ -16,7 +16,7 @@ import {
   openFixture,
   serveDocument,
 } from './harness'
-import type { LayoutPage } from './harness'
+import type { LayoutPage, Viewport } from './harness'
 
 const ready = await initLayoutSuite()
 const layout = ready ? describe : describe.skip
@@ -68,7 +68,7 @@ afterAll(() => {
   if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
-async function open(viewport: typeof PHONE = PHONE): Promise<LayoutPage> {
+async function open(viewport: Viewport = PHONE): Promise<LayoutPage> {
   const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce')
   await page.raw.waitForSelector('[data-testid="pd-chart"] svg')
   await page.raw.waitForSelector('[data-testid="pd-year"] svg')
@@ -189,7 +189,7 @@ layout('phone density at 390', () => {
 
   for (const [name, viewport] of [
     ['390', PHONE],
-    ['1440', { width: 1440, height: 900 }],
+    ['1440', { name: '1440', width: 1440, height: 900 }],
   ] as const) {
     test(`a year of lines at ${name} has no y label under a line and no leader on the last day`, async () => {
       const page = await open(viewport)
