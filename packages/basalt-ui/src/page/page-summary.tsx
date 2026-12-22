@@ -135,12 +135,17 @@ export function PageSummary(props: PageSummaryProps): ReactElement {
           <div
             role="alert"
             data-slot="page-summary-error"
-            className="flex min-h-lh min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-lg"
+            className="flex min-h-lh min-w-0 flex-wrap items-center gap-3 text-lg"
           >
             <span className="min-w-0 text-sm wrap-break-word text-muted-foreground">
               {causeOf(t, kind, message)}
             </span>
-            {retry !== undefined && <RetryButton onClick={retry} label={t(RETRY_KEY)} />}
+            {retry !== undefined && (
+              // One line tall, so a button taller than the headline line never grows the box.
+              <span className="flex h-lh items-center">
+                <RetryButton onClick={retry} label={t(RETRY_KEY)} />
+              </span>
+            )}
           </div>
         ) : (
           <div aria-hidden="true" className="h-lh text-lg" />

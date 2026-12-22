@@ -2,7 +2,8 @@
  * Loading frames (expression cycle 11, `v3-expr-11-kit-fixes` 8; cycle 18 `v3-expr-18-kit-fixes` 1 and 2): a
  * loading `DataPanel` and `BarList` hold the height their ready frame has, and a `PageSummary` ends at its
  * ready height at both widths: a skeleton with no sentence is one headline line (n87, n91), one given its
- * expected sentence holds that sentence's box, and an error with its cause and Retry holds the line.
+ * expected sentence holds that sentence's box, and an error with its cause and Retry holds the line where
+ * it fits; on a phone it wraps and grows, since a cut message says nothing (Issue 9441).
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
@@ -115,6 +116,8 @@ layout('loading frames hold the height of their ready frame', () => {
         // A first loading frame of a card list has no card to measure: it is the tallest card (108 px) per
         // data row, so it may run one card taller than the 92 px no-meter list it shows, never shorter.
         if (name === 'panel' && viewport === PHONE) return diff < -0.5 || diff > 108
+        // `failed` compares the wrapped error (in the loading slot) with the ready summary.
+        if (name === 'failed' && viewport === PHONE) return diff < -0.5
         return Math.abs(diff) >= 0.5
       })
       expect(
