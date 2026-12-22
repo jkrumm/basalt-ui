@@ -809,6 +809,50 @@ describe('basalt-ui/static: site header menus', () => {
   })
 })
 
+describe('basalt-ui/static: site header menu entry attributes', () => {
+  const entry = {
+    href: '/de',
+    label: S('deutsch'),
+    lang: 'de',
+    hrefLang: 'de',
+    current: true,
+    'data-umami-event': 'language',
+  }
+  const host = document.createElement('div')
+  host.innerHTML = markup(
+    <SiteHeader
+      links={[
+        {
+          label: S('menu'),
+          menu: [
+            { entries: [entry] },
+            { entries: [{ ...entry, href: '/tile', image: { src: '/t.png' } }] },
+          ],
+          featured: { ...entry, href: '/featured' },
+        },
+      ]}
+      navLabel="n"
+      menuLabel="m"
+      skipLabel="s"
+    />,
+  )
+
+  test('rows, tiles and the featured entry carry them, and mark the current one', () => {
+    const anchors = [
+      ...host.querySelectorAll('a[href="/de"], a[href="/tile"], a[href="/featured"]'),
+    ]
+    // Each of the three in the panel and in the sheet.
+    expect(anchors).toHaveLength(6)
+    for (const a of anchors) {
+      expect(a.getAttribute('lang')).toBe('de')
+      expect(a.getAttribute('hreflang')).toBe('de')
+      expect(a.getAttribute('data-umami-event')).toBe('language')
+      expect(a.getAttribute('aria-current')).toBe('page')
+      expect(a.className).toContain('aria-[current=page]:bg-accent')
+    }
+  })
+})
+
 describe('basalt-ui/static: the header action, announcement and featured entry', () => {
   const host = document.createElement('div')
   host.innerHTML = markup(

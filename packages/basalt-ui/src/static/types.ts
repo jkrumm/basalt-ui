@@ -21,7 +21,7 @@ export type SiteMenuImage = {
 
 /**
  * One entry of a site menu. With an `image` it is a tile (picture, title, one line); without one a
- * link row (title and one line).
+ * link row (title and one line). A `data-*` key lands on its anchor, as with `SiteLink`.
  */
 export type SiteMenuEntry = {
   href: string
@@ -30,7 +30,11 @@ export type SiteMenuEntry = {
   description?: string
   image?: SiteMenuImage
   current?: boolean
-}
+  /** The language the entry is written in (`de`), on its anchor: a language switch marks each row. */
+  lang?: string
+  /** The language of the page the entry links to, rendered as `hreflang`. */
+  hrefLang?: string
+} & { [attribute: `data-${string}`]: string | undefined }
 
 /** A group of entries in a menu panel and in the phone sheet; `title` heads it when the menu has more than one. */
 export type SiteMenuSection = {

@@ -584,6 +584,50 @@ layout('a product site header and footer', () => {
     })
   }
 
+  test('a full bar keeps each item on one line, and the current menu entry is filled', async () => {
+    const labels = ['Guide', 'Documentation', 'Analytics', 'Feuille de route', 'Blog']
+    const bar = renderToString(
+      createElement(SiteHeader, {
+        brand: 'Free Planning Poker',
+        navLabel: 'Main',
+        menuLabel: 'Menu',
+        skipLabel: 'Skip',
+        inlineFrom: '64rem',
+        actions: createElement('button', { style: { width: '14rem' } }, 'Search the documentation'),
+        primary: { href: '/start', label: 'Start a room' },
+        links: [
+          ...labels.map((label, i) => ({ href: `/${i}`, label })),
+          {
+            label: 'EN',
+            menu: [
+              {
+                entries: [
+                  { href: '/en', label: 'English', current: true },
+                  { href: '/de', label: 'Deutsch' },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
+    )
+    const html = withScript.replace(/<body>[\s\S]*<\/body>/, () => `<body>${bar}</body>`)
+    const page = await openDocument(html, { ...DESKTOP_1440, width: 1024 }, DESKTOP)
+    await page.settle()
+    const heights = await page.raw.$$eval('[data-basalt-top]', (items) =>
+      items.map((el) => el.getBoundingClientRect().height),
+    )
+    expect(heights).toHaveLength(6)
+    expect(Math.max(...heights)).toBeLessThan(40)
+    expect(await sideScrollers(page)).toEqual([])
+    await page.raw.click(trigger('EN'))
+    await waitOpen(page, 'basalt-site-menu-p5')
+    const fills = await page.raw.$$eval('#basalt-site-menu-p5 a', (rows) =>
+      rows.map((el) => getComputedStyle(el).backgroundColor),
+    )
+    expect(fills[0]).not.toBe(fills[1])
+  })
+
   test('the sheet hangs under the bar, below the announcement and once it has scrolled away', async () => {
     const page = await openFull(PHONE, 'touch')
     const gap = (): Promise<{ gap: number; bar: number }> =>
