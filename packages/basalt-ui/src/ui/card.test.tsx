@@ -249,6 +249,23 @@ describe('CardPhase error arm', () => {
     expect(labelled.getByRole('alert').textContent).toBe(plainText)
   })
 
+  test('the Retry line names a label-only card by its label', () => {
+    const retry = (): void => undefined
+    const { container } = render(
+      <>
+        <CardPhase phase={{ tag: 'error', retry }} label="the latest deploy">
+          {() => 'x'}
+        </CardPhase>
+        <CardPhase phase={{ tag: 'error', retry }} label="the services">
+          {() => 'x'}
+        </CardPhase>
+      </>,
+    )
+    expect(container.querySelector('[data-slot="retry-elsewhere"]')?.textContent).toBe(
+      'Retry is on “the latest deploy”.',
+    )
+  })
+
   test('a throwing body names its noun in the error arm', () => {
     const { getByRole } = render(<CardPhase label="Revenue">{boom}</CardPhase>)
     expect(getByRole('alert').textContent).toContain('Could not load “Revenue”.')
