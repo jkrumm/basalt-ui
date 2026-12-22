@@ -28,7 +28,7 @@ import {
 } from 'node:fs'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
-import { basename, dirname, isAbsolute, join, relative } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path'
 
 import { PKG_ROOT, REPO_ROOT } from './lib'
 import type { AppBundle } from './provider-v3'
@@ -120,10 +120,13 @@ export function inRoot(
   repoRoot: string = REPO_ROOT,
   realRoot: string = REAL_ROOT,
 ): string | null {
-  if (id.startsWith(repoRoot)) return id
-  if (id.startsWith(realRoot)) return repoRoot + id.slice(realRoot.length)
+  if (within(id, repoRoot)) return id
+  if (within(id, realRoot)) return repoRoot + id.slice(realRoot.length)
   return null
 }
+
+/** Whether `path` is `root` or lies under it: a sibling whose name starts with the root's is not inside. */
+const within = (path: string, root: string): boolean => path === root || path.startsWith(root + sep)
 
 /** A listed file, a folder that held it, and each `package.json` and `tsconfig.json` on the way up to the repo root. */
 function inputsOf(graph: readonly string[]): string[] {
