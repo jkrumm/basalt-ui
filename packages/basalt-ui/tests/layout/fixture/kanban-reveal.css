@@ -1,0 +1,6 @@
+/* The `kanban-reveal` fixture's Tailwind v4 entry, compiled with preflight like `kanban-hit-floor.css`. */
+@import '../../../src/css/tailwind.css' source(none);
+@source './kanban-reveal-fixture.tsx';
+@source '../../../src/cards';
+@source '../../../src/core';
+@source '../../../src/ui';

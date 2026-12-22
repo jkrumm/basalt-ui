@@ -985,6 +985,140 @@ describe('Board virtual', () => {
     expect(scroller.getAttribute('aria-label')).toBe('To do')
     expect(scroller.tabIndex).toBe(0)
   })
+
+  const titleField = (): HTMLInputElement | null =>
+    document.querySelector<HTMLInputElement>('[data-slot="kanban-title-field"]')
+
+  function Renaming({
+    reveal,
+    onRename,
+    virtual = true,
+  }: {
+    reveal?: string | undefined
+    onRename?: (id: string, title: string) => void
+    virtual?: boolean
+  }): ReactElement {
+    return (
+      <Board
+        label="Issues"
+        columns={COLUMNS}
+        items={{ todo: cards('a', 3), doing: cards('b', 200), done: [] }}
+        virtual={virtual ? { list: VirtualList, cardHeight: 80 } : undefined}
+        reveal={reveal}
+        move="static"
+        card={(item, move) => (
+          <KanbanCard
+            id={item.id}
+            title={item.title}
+            move={move}
+            onRename={(title) => onRename?.(item.id, title)}
+          />
+        )}
+      />
+    )
+  }
+
+  const startRename = (id: string): HTMLInputElement => {
+    fireEvent.keyDown(document.querySelector(`[data-card-id="${id}"]`)!, { key: 'F2' })
+    return titleField()!
+  }
+
+  test('a card being renamed stays mounted however far its column scrolls', () => {
+    render(<Renaming />)
+    const input = startRename('b1')
+    const scroller = input.closest<HTMLElement>('[data-slot="virtual-list"]')!
+    fireEvent.change(input, { target: { value: 'half typed' } })
+    act(() => {
+      scroller.scrollTop = 150 * 90
+      fireEvent.scroll(scroller)
+    })
+    expect(titleField()?.value).toBe('half typed')
+  })
+
+  test('reveal mounts a card far outside the window and scrolls to it once', async () => {
+    const scrolled: string[] = []
+    const spy = spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      scrolled.push(this.dataset['cardId'] ?? '')
+    })
+    const { rerender } = render(<Renaming />)
+    expect(order('doing')).not.toContain('b193')
+    rerender(<Renaming reveal="b193" />)
+    await waitFor(() => expect(scrolled).toEqual(['b193']))
+    rerender(<Renaming reveal="b193" />)
+    await settle()
+    expect(scrolled).toEqual(['b193'])
+    spy.mockRestore()
+  })
+})
+
+describe('KanbanCard rename', () => {
+  const field = (): HTMLInputElement | null =>
+    document.querySelector<HTMLInputElement>('[data-slot="kanban-title-field"]')
+  const open = (names: string[]): HTMLInputElement => {
+    render(
+      <KanbanCard id="a" title="Old" move="static" onRename={(title) => void names.push(title)} />,
+    )
+    fireEvent.keyDown(document.querySelector('[data-card-id="a"]')!, { key: 'F2' })
+    return field()!
+  }
+
+  test('Enter commits the trimmed title and returns focus to the menu button', () => {
+    const names: string[] = []
+    const input = open(names)
+    expect(document.activeElement).toBe(input)
+    fireEvent.change(input, { target: { value: '  New  ' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(names).toEqual(['New'])
+    expect(field()).toBeNull()
+    expect(document.activeElement?.getAttribute('data-slot')).toBe('kanban-menu')
+  })
+
+  test('the Enter that confirms an IME candidate does not commit; leaving the field does', () => {
+    const names: string[] = []
+    const input = open(names)
+    fireEvent.change(input, { target: { value: 'にほん' } })
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true })
+    fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 })
+    expect(names).toEqual([])
+    fireEvent.blur(input)
+    expect(names).toEqual(['にほん'])
+  })
+
+  test('Escape, an empty title and an unchanged one call nothing', () => {
+    for (const [value, key] of [
+      ['New', 'Escape'],
+      ['   ', 'Enter'],
+      ['Old', 'Enter'],
+    ] as const) {
+      const names: string[] = []
+      const input = open(names)
+      fireEvent.change(input, { target: { value } })
+      fireEvent.keyDown(input, { key })
+      expect(names).toEqual([])
+      expect(field()).toBeNull()
+      cleanup()
+    }
+  })
+
+  test("the menu's Rename opens the field once the menu is gone", async () => {
+    const names: string[] = []
+    render(
+      <KanbanCard id="a" title="Old" move="static" onRename={(title) => void names.push(title)} />,
+    )
+    fireEvent.click(document.querySelector('[data-slot="kanban-menu"]')!)
+    const item = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[role="menuitem"]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    fireEvent.click(item)
+    await waitFor(() => expect(field()).not.toBeNull())
+    await settle()
+    expect(document.activeElement).toBe(field())
+    expect(names).toEqual([])
+  })
 })
 
 describe('Board add', () => {
