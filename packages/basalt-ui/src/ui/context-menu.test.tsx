@@ -41,6 +41,7 @@ describe('context-menu module', () => {
     const { getByTestId } = render(<Fixture />)
     fireEvent.contextMenu(getByTestId('label'))
     const region = document.querySelector('[role="region"][aria-label="Menu popup"]')
+    expect(region).not.toBeNull()
     expect(region?.querySelector('[role="menu"]')).not.toBeNull()
   })
 
