@@ -246,7 +246,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - form-layout: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - stepper: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - calendar: Issue 9441: focus ring of a scrolling list and the quoted load error
-- one-time-code: Issue 9441: focus ring of a scrolling list and the quoted load error
+- one-time-code: SiteHeader current-entry fill and inline nowrap classes (issue 9724)
 - tag-input: Issue 9441: focus ring of a scrolling list and the quoted load error
 - family ui: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
 - family cards: KanbanCard inline title rename (Issue 9476)
