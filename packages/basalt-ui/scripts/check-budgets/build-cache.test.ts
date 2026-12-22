@@ -91,6 +91,16 @@ describe('bundle cache: what a record must notice', () => {
     expect(second).toEqual(first)
   })
 
+  test('a rival created while the build runs is not recorded', async () => {
+    const x = put('src/x.ts', 'export const x = 1')
+    await bundle([x], () => writeFileSync(join(dirname(x), 'x.tsx'), 'export const x = 2'))
+    expect(builds).toBe(1)
+    await bundle([x])
+    expect(builds).toBe(2)
+    await bundle([x])
+    expect(builds).toBe(2)
+  })
+
   test('a changed listed file rebuilds', async () => {
     const a = put('src/a.ts', 'export const a = 1')
     await bundle([a])
