@@ -1,5 +1,5 @@
 {
-  "by": 340,
-  "consumer": "Table delta digits, money tone, startClosed and the group tick: CI measured table own code at 300168 B against 300160 after the rebase onto 3a01c78, and 300195 B with a search opening the closed groups (Issue 9453)",
+  "by": 365,
+  "consumer": "Table delta digits, money tone, startClosed and the group tick: CI measured table own code at 300168 B against 300160 after the rebase onto 3a01c78, and 300195 B with a search opening the closed groups; 300268 B on the rebase onto 6f876cb (Issue 9453)",
   "repo": "basalt-ui"
 }
