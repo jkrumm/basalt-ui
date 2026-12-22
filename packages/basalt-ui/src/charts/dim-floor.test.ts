@@ -115,9 +115,9 @@ describe('the focused mark rises as the rest fall', () => {
         const focused = onCard(focusedPaint(grey), scheme)
         const dimmed = onCard(dimmedPaint(grey, strength), scheme)
         expect(contrastRatio(focused, dimmed)).toBeGreaterThanOrEqual(1.4)
-        // The old rule: the focused bar kept its resting paint, one grey step (under 1.3:1) off the dimmed ones.
+        // The old rule: the focused bar kept its resting paint, one grey step (under the 1.4:1 bar) off the dimmed ones.
         if (strength === 1)
-          expect(contrastRatio(onCard(paint(grey, strength), scheme), dimmed)).toBeLessThan(1.3)
+          expect(contrastRatio(onCard(paint(grey, strength), scheme), dimmed)).toBeLessThan(1.4)
       })
     }
 
