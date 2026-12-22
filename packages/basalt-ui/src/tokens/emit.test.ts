@@ -118,9 +118,9 @@ describe('emitTokensCss', () => {
     const system = rulesOf(css.slice(contrastAt, forcedAt))
     const forced = rulesOf(css.slice(forcedAt))
     expect(system.map(([at]) => at)).toEqual([
-      "@media (prefers-contrast: more) :root:not([data-theme]), :root[data-theme='light']",
-      "@media (prefers-contrast: more) @media not print :root[data-theme='dark']",
-      '@media (prefers-contrast: more) @media not print @media (prefers-color-scheme: dark) :root:not([data-theme])',
+      "@media (prefers-contrast: more) :root:not([data-contrast]):not([data-theme]), :root:not([data-contrast])[data-theme='light']",
+      "@media (prefers-contrast: more) @media not print :root:not([data-contrast])[data-theme='dark']",
+      '@media (prefers-contrast: more) @media not print @media (prefers-color-scheme: dark) :root:not([data-contrast]):not([data-theme])',
     ])
     expect(forced.map(([at]) => at)).toEqual([
       ":root[data-contrast='more']:not([data-theme]), :root[data-contrast='more'][data-theme='light']",
@@ -193,6 +193,13 @@ describe('tenant sheets', () => {
     expect(tenant.slice(at)).toContain(`--basalt-brand: ${more.colors.brand.light};`)
     expect(tenant).toContain(":root[data-tenant='t2'][data-contrast='more'][data-theme='dark'] {")
     expect(tenant.slice(at)).not.toContain('--basalt-ink-muted:')
+  })
+
+  test("the system block yields to any explicit data-contrast value, the tenant's own included", () => {
+    expect(tenant).toContain(":root[data-tenant='t2']:not([data-contrast]):not([data-theme]) {")
+    expect(tenant).not.toMatch(
+      /@media \(prefers-contrast: more\) \{\n\s*:root\[data-tenant='t2'\]\[/,
+    )
   })
 
   test('the default config as a tenant is a header and nothing else', () => {

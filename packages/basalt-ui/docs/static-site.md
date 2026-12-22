@@ -98,7 +98,7 @@ Add `--check` to either command in CI: it writes nothing and exits 1 when the co
 
 The sheet also carries an increased-contrast palette derived from the same config. A reader whose system
 asks for more contrast (`prefers-contrast: more`) gets it with nothing to set up, and `data-contrast="more"`
-on `<html>` forces it, as `data-theme` forces a scheme. Text reaches 7:1, fills and chart marks 4.5:1,
+on `<html>` forces it, as `data-theme` forces a scheme. Any other explicit `data-contrast` value, such as `off`, sets the standard palette even when the system asks for more. Text reaches 7:1, fills and chart marks 4.5:1,
 input borders 3:1 and hairlines 2:1.
 
 ## The theme script
