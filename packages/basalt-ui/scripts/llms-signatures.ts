@@ -13,7 +13,7 @@ const pkgRoot = join(import.meta.dirname, '..')
 const MAX_LINE = 170
 const MAX_PARAM_TYPE = 70
 export const MAX_PROP_TYPE = 60
-export const MAX_PROPS = 40
+export const MAX_PROPS = 48
 /**
  * Named option types printed under one subpath: a prop or parameter type read by name, expanded one
  * level. 30 -> 38 (Issue 3650): the frame head and region types every card frame takes (badge, facts,

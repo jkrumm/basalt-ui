@@ -65,7 +65,7 @@ useDataTable<T, const F extends readonly unknown[] = readonly [], C extends read
   detailDefaultPresent?: "page" | "peek" | "window" | "drawer" | "corner"  [with detail]  // How the record opens until the reader picks another from the panel's `Open as` menu, as `Peek`'s `defaultPresent`: `peek` is the side panel, `window` a floating window, `page` the main area, `drawer` a short panel at the foot of the main area, a third of it tall, that drags up to the whole area while the rows above stay live, `corner` a small panel at the bottom end corner of the main area, as tall as the record up to 60% of it
   onRowActivate?: (row: T) => void
   activeRowId?: string  // The id of the row the page has open (a detail the page draws itself): that row is drawn as the selected row and carries `aria-current`
-  … +1 more
+  detail?: (row: T, box: Box) => ReactNode
 ```
 
 `Empty`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Empty, Phase, QueryStateLike } from 'basalt-ui/cards'`.

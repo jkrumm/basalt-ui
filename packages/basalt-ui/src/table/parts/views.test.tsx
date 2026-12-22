@@ -208,7 +208,9 @@ function Subject({
   store,
   onExport,
   unsavedDot,
+  resizable,
 }: {
+  resizable?: boolean
   store?: ViewStore
   onExport?: () => void
   unsavedDot?: boolean
@@ -228,6 +230,7 @@ function Subject({
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
     ...(store !== undefined && { views: { store } }),
+    ...(resizable !== undefined && { resizable }),
   })
   const built = modelOf(t)
   useEffect(() => {
@@ -497,6 +500,13 @@ describe('the manage-view panel', () => {
     expect(within(panel()).getByRole('button', { name: /^Column width/ }).textContent).toContain(
       'Compact',
     )
+  })
+
+  test('`resizable: false` offers no column width rows', async () => {
+    render(<Subject resizable={false} />)
+    await click(screen.getByRole('button', { name: 'Edit view' }))
+    expect(within(panel()).queryByRole('button', { name: /^Column width/ })).toBeNull()
+    expect(within(panel()).queryByRole('button', { name: /^Reset widths/ })).toBeNull()
   })
 
   test('the header menu Filter column... opens the panel on that column', async () => {
