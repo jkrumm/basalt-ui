@@ -221,7 +221,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - connection-indicator: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - overlay-host: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - toast-host: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- app-shell: Issue 9436: AppShell material=glass adds the glass class lists and the prop to the shell.
+- app-shell: Issue 9441: the scrolling list ring and the quoted load error, +48 B gzip in the app shell island
 - command-palette: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - controls: forced-colors frames on the primary Button and Switch thumb, and the siteScript code-block and skip-link duties (Issue 9399)
 - control-home: forced-colors frames on the primary Button and Switch thumb, and the siteScript code-block and skip-link duties (Issue 9399)
