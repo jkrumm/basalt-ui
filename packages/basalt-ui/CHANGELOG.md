@@ -2,6 +2,13 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.43.0](https://github.com/jkrumm/basalt-ui/compare/v3.42.0...v3.43.0) (2026-12-22)
+A figure in `StatCard`, `StatCell` or a `SiteFacts` fact can now wear the color of its chart series and stay readable. With your own series colors, run your `tokens:css --extra` command again.
+
+
+### Added
+
+* `StatCard`, `StatCell` and a `SiteFacts` fact take `series`, a `groupTokens` ref: the figure wears the hue of its series, at text contrast. `tokens:css --extra` now writes a `--basalt-<group>-<key>-ink` beside every series color; run it again to get them. <!-- upstream: 9332 -->
 ## [3.42.0](https://github.com/jkrumm/basalt-ui/compare/v3.41.0...v3.42.0) (2026-12-22)
 Updating the basalt-ui package gives your app quieter muted text in dark mode, in-place card renaming on a Board, a faster-opening Lightbox and readable messages when the server refuses a save. Astro sites with their own token sheet now show the declared fonts, AppShell gains an optional glass material, and every site must now pass `skipLabel` to SiteHeader.
 
