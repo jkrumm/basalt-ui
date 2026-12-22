@@ -675,7 +675,7 @@
   @media screen {
     &[data-tone='inverted'], &[data-tone='night'] {
     color-scheme: dark;
-    --figure-ink: var(--basalt-ink);
+    --basalt-ink-figure: var(--basalt-ink);
     --basalt-scrim-wash: color-mix(in srgb, var(--basalt-canvas) 50%, transparent);
     --basalt-hairline: color-mix(in srgb, var(--basalt-ink) 9%, transparent);
     --basalt-input: color-mix(in srgb, var(--basalt-ink) 20%, transparent);
@@ -803,7 +803,7 @@
     &[data-tone='brand'] > * {
       --basalt-surface: var(--basalt-brand-band-fill);
       --basalt-on-brand: var(--basalt-brand-band-fill);
-      --figure-ink: var(--basalt-brand-band-ink);
+      --basalt-ink-figure: var(--basalt-brand-band-ink);
       --basalt-ink: var(--basalt-brand-band-ink);
       --basalt-ink-muted: var(--basalt-brand-band-ink);
       --basalt-ink-faint: var(--basalt-brand-band-ink);

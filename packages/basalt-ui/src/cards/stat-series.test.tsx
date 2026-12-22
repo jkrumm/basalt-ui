@@ -7,7 +7,7 @@ import { StatCell } from './stat-cell'
 afterEach(cleanup)
 
 const app = groupTokens('app', { sessions: { light: '#2871c7', dark: '#5190f7' } })
-const INK = 'color: var(--figure-ink, var(--basalt-app-sessions-ink))'
+const INK = 'color: var(--basalt-ink-figure, var(--basalt-app-sessions-ink))'
 
 /** The elements of a render that set a color inline. */
 const colored = (container: HTMLElement): Element[] => [
