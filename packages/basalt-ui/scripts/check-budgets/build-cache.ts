@@ -82,9 +82,13 @@ const listing = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir) :
 const REAL_ROOT = realpathSync(REPO_ROOT)
 
 /** A graph id under REPO_ROOT, or null. The bundler reports realpaths, so a checkout reached through a symlink maps back. */
-function inRoot(id: string): string | null {
-  if (id.startsWith(REPO_ROOT)) return id
-  if (id.startsWith(REAL_ROOT)) return REPO_ROOT + id.slice(REAL_ROOT.length)
+export function inRoot(
+  id: string,
+  repoRoot: string = REPO_ROOT,
+  realRoot: string = REAL_ROOT,
+): string | null {
+  if (id.startsWith(repoRoot)) return id
+  if (id.startsWith(realRoot)) return repoRoot + id.slice(realRoot.length)
   return null
 }
 
