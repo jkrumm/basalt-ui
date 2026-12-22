@@ -27,9 +27,9 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | dialog | Dialog, DialogTrigger, DialogContent, DialogClose | clean | client:visible | 119.0 kB | 47.8 kB | 48.4 kB | Needs the island to work: a modal opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 47.8 kB further. |
 | alert-dialog | AlertDialog, AlertDialogTrigger, AlertDialogContent | clean | client:visible | 119.0 kB | 47.8 kB | 48.4 kB | Needs the island to work: a confirm opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 47.8 kB further. |
 | sheet | Sheet, SheetTrigger, SheetContent, SheetClose | clean | client:visible | 139.0 kB | 67.8 kB | 48.4 kB | Needs the island to work: a panel opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 67.8 kB further. |
-| menu | Menu, MenuTrigger, MenuContent, MenuItem, MenuGroup, MenuSeparator, MenuCheckboxItem, MenuRadioGroup, MenuRadioItem, MenuSub | clean | client:visible | 145.5 kB | 74.3 kB | 48.4 kB | Needs the island to work: the list opens from its trigger and runs items on click; closed in the static picture. client:idle above the fold, client:visible below, up to 74.3 kB further. |
+| menu | Menu, MenuTrigger, MenuContent, MenuItem, MenuGroup, MenuSeparator, MenuCheckboxItem, MenuRadioGroup, MenuRadioItem, MenuSub | clean | client:visible | 148.6 kB | 77.8 kB | 48.4 kB | Needs the island to work: the list opens from its trigger and runs items on click; closed in the static picture. client:idle above the fold, client:visible below, up to 77.8 kB further. |
 | popover | Popover, PopoverTrigger, PopoverContent | clean | client:visible | 130.5 kB | 59.3 kB | 48.4 kB | Needs the island to work: the panel opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 59.3 kB further. |
-| tooltip | Tooltip, RichTooltip | clean | client:visible | 124.8 kB | 53.6 kB | 48.4 kB | Needs the island to work: the label shows only on hover or focus; the icon button keeps its own name. client:idle above the fold, client:visible below, up to 53.6 kB further. |
+| tooltip | Tooltip, RichTooltip | clean | client:visible | 127.9 kB | 57.1 kB | 48.4 kB | Needs the island to work: the label shows only on hover or focus; the icon button keeps its own name. client:idle above the fold, client:visible below, up to 57.1 kB further. |
 | tabs | Tabs, TabsList, TabsTrigger, TabsContent | clean | client:visible | 106.0 kB | 34.8 kB | 48.4 kB | Static picture first, the island adds behaviour: the default panel is static; JS switches tabs. client:visible, up to 34.8 kB further (client:idle above the fold). |
 | toolbar | Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator | clean | client:visible | 93.0 kB | 21.8 kB | 48.4 kB | Static picture first, the island adds behaviour: the buttons are static; JS adds roving arrow-key focus. client:visible, up to 21.8 kB further (client:idle above the fold). |
 | kbd | Kbd | clean | no directive | 77.2 kB | 6.0 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: key caps are static text. |
@@ -50,7 +50,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | bar-list | BarList | clean | no directive | 113.3 kB | 42.0 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
 | chain-view | ChainView | clean | client:visible | 100.2 kB | 29.0 kB | 48.4 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 29.0 kB further (client:idle above the fold). |
 | data-panel | DataPanel | clean | no directive | 111.7 kB | 40.4 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the card frame and its body list are drawn at rest. |
-| event-list | EventList | clean | client:visible | 109.9 kB | 38.7 kB | 48.4 kB | Static picture first, the island adds behaviour: "Show more" pages the feed; the first page is the static picture. client:visible, up to 38.7 kB further (client:idle above the fold). |
+| event-list | EventList | clean | client:visible | 109.9 kB | 39.7 kB | 48.4 kB | Static picture first, the island adds behaviour: "Show more" pages the feed; the first page is the static picture. client:visible, up to 39.7 kB further (client:idle above the fold). |
 | kanban-card | KanbanCard | clean | client:visible | 110.0 kB | 39.2 kB | 48.4 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 39.2 kB further (client:idle above the fold). |
 | row-list | RowList | clean | client:visible | 116.6 kB | 45.8 kB | 48.4 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 45.8 kB further (client:idle above the fold). |
 | step-rail | StepRail | clean | no directive | 82.6 kB | 11.4 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: bars scaled to the longest step are drawn at rest; it never animates. |
@@ -62,10 +62,10 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | interval-track | IntervalTrack | differs | client:visible | 205.3 kB | 134.0 kB | 50.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 134.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 50.8 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
 | band-strip | BandStrip | differs | client:visible | 199.4 kB | 128.2 kB | 50.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 377.6 kB | 307.3 kB | 48.4 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 307.3 kB further (client:idle above the fold). |
+| data-table | DataTable | clean | client:visible | 378.8 kB | 307.3 kB | 48.4 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 307.3 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption, StaticTable | clean | no directive | 84.7 kB | 13.5 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 48.4 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
-| data-table-body | DataTableBody | clean | client:visible | 365.0 kB | 294.7 kB | 48.4 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 294.7 kB further (client:idle above the fold). |
+| data-table-body | DataTableBody | clean | client:visible | 366.1 kB | 294.7 kB | 48.4 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 294.7 kB further (client:idle above the fold). |
 | markdown | Markdown | clean | client:visible | 218.6 kB | 147.3 kB | 48.4 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 147.3 kB further (client:idle above the fold). |
 | code-block | CodeBlock | clean | client:visible | 174.1 kB | 102.9 kB | 48.4 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 102.9 kB further (client:idle above the fold). |
 | article-layout | ArticleLayout, Prose | clean | client:visible | 138.3 kB | 67.1 kB | 48.8 kB | Static picture first, the island adds behaviour: the scroll-spy TOC and reading progress need JS. client:visible, up to 67.1 kB further (client:idle above the fold). |
@@ -90,7 +90,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | connection-indicator | ConnectionIndicator | fails | none works | 136.2 kB | 65.1 kB | 48.8 kB | fails on the server (No QueryClient set, use QueryClientProvider to set one) and in the browser (No QueryClient set, use QueryClientProvider to set one) |
 | overlay-host | OverlayHost | clean | client:visible | 140.1 kB | 68.9 kB | 48.8 kB | Needs the island to work: overlays open by key from JS; nothing is open at rest, so the host draws nothing. client:idle above the fold, client:visible below, up to 68.9 kB further. |
 | toast-host | ToastHost | clean | client:visible | 115.1 kB | 44.0 kB | 48.8 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 44.0 kB further (client:idle above the fold). |
-| app-shell | AppShell | fails | none works | 267.4 kB | 196.3 kB | 48.8 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
+| app-shell | AppShell | fails | none works | 267.4 kB | 197.5 kB | 48.8 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
 | command-palette | CommandPalette | clean | client:visible | 193.4 kB | 122.2 kB | 48.4 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 122.2 kB further. |
 | controls | FilterSet, ViewTabs | fails | none works | 272.3 kB | 202.4 kB | 48.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | control-home | ControlHome, ControlView | fails | none works | 234.5 kB | 164.5 kB | 48.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
@@ -126,7 +126,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 |-|-|-|-|-|-|-|
 | ui | 28 | 0 | 145.2 kB | 268.3 kB | 268.2 kB | 268.2 kB |
 | cards | 9 | 0 | 149.5 kB | 175.8 kB | 175.8 kB | 175.8 kB |
-| table | 4 | 0 | 377.9 kB | 395.8 kB | 395.7 kB | 395.7 kB |
+| table | 4 | 0 | 379.1 kB | 397.1 kB | 397.0 kB | 397.0 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
 | page | 19 | 0 | 225.6 kB | 315.0 kB | 314.9 kB | 419.5 kB |
 | forms | 22 | 0 | 193.5 kB | 268.6 kB | 268.5 kB | 268.5 kB |
@@ -159,9 +159,9 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - dialog: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - alert-dialog: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - sheet: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- menu: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
+- menu: Issue 9641: named menu and tooltip landmarks load the message hook
 - popover: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- tooltip: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
+- tooltip: Issue 9641: named menu and tooltip landmarks load the message hook
 - tabs: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - toolbar: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - kbd: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
@@ -181,7 +181,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - bar-list: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - chain-view: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - data-panel: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- event-list: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
+- event-list: Issue 9641: named menu and tooltip landmarks load the message hook
 - kanban-card: KanbanCard inline title rename (Issue 9476)
 - row-list: RowList shares the card menu popup chunk with KanbanCard (Issue 8694), a new shared chunk in the cards graph
 - step-rail: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
@@ -193,10 +193,10 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - interval-track: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - sparkline: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - band-strip: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- data-table: forced-colors frames on the primary Button and Switch thumb, and the siteScript code-block and skip-link duties (Issue 9399)
+- data-table: Issue 9641: named menu and tooltip landmarks load the message hook
 - static-table: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - table-toolbar: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- data-table-body: forced-colors frames on the primary Button and Switch thumb, and the siteScript code-block and skip-link duties (Issue 9399)
+- data-table-body: Issue 9641: named menu and tooltip landmarks load the message hook
 - markdown: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - code-block: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - article-layout: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
@@ -221,7 +221,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - connection-indicator: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - overlay-host: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - toast-host: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- app-shell: Issue 9441: the scrolling list ring and the quoted load error, +48 B gzip in the app shell island
+- app-shell: Issue 9641: named menu and tooltip landmarks load the message hook
 - command-palette: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - controls: forced-colors frames on the primary Button and Switch thumb, and the siteScript code-block and skip-link duties (Issue 9399)
 - control-home: forced-colors frames on the primary Button and Switch thumb, and the siteScript code-block and skip-link duties (Issue 9399)
@@ -250,7 +250,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - tag-input: Issue 9441: focus ring of a scrolling list and the quoted load error
 - family ui: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
 - family cards: KanbanCard inline title rename (Issue 9476)
-- family table: Issue 9453: the group tick, startClosed and the search guard grow DataTable on the site
+- family table: Issue 9641: named menu and tooltip landmarks load the message hook
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
 - family page: StatCard and StatCell take series (Issue 9332): the page island bundles the stat parts, +94 B gzip over the ceiling; 428584 B measured
 - family forms: record one-time-code and tag-input so a site may import them
