@@ -595,11 +595,13 @@ function planEndLabels<T, X extends ChartX>(
     if (trial.score > best.score + 0.01) best = trial
   }
   // A stalk on the chart's last x reads as a spike of the line there: only a line that ends earlier gets one.
-  const lastX = Math.max(
-    ...obstacles
-      .slice(0, plot.visible.length)
-      .flatMap((pts) => pts.flatMap(({ fx }) => (fx <= 1 ? [fx] : []))),
-  )
+  // Folded, not spread: a long series has more points than a call takes arguments.
+  const lastX = obstacles
+    .slice(0, plot.visible.length)
+    .reduce(
+      (max, pts) => pts.reduce((m, { fx }) => (fx <= 1 && fx > m ? fx : m), max),
+      Number.NEGATIVE_INFINITY,
+    )
   return last.map(({ series, row }, i) => {
     const side = best.sides[i] as EndLabelSide
     const centre = best.centres[i] as number
