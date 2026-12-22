@@ -188,6 +188,12 @@ const STACKED_ARM_ROWS = 3
 const ROW_BASE = 'flex w-full min-w-0 items-center justify-between gap-3 rounded-chip px-2'
 /** A row is at least 40 px (`lines` 1) or 48 px (`lines` 2); a one-line row can be a target, so it is 44 px on a touch pointer. */
 const ROW_HEIGHT = { 1: 'min-h-10 pointer-coarse:min-h-11', 2: 'min-h-12' } as const
+/**
+ * The list's tracks when a row has a `status`: name, status, figure, then the inline buttons. Every row
+ * and its target take them as subgrids, so the status of all rows starts at one x.
+ */
+const COLUMNS = 'grid grid-cols-[minmax(0,1fr)_auto_auto]'
+const COLUMNS_WITH_BUTTONS = 'grid grid-cols-[minmax(0,1fr)_auto_auto_auto]'
 const TARGET =
   'border-0 bg-transparent text-left text-foreground no-underline focus-ring focus-visible:-outline-offset-2'
 
@@ -279,15 +285,27 @@ function RowValue({ value, full }: { value: string; full: string | undefined }):
   return <loaded.Tooltip label={full}>{trigger}</loaded.Tooltip>
 }
 
-type RowProps = { item: RowListItem; mono: boolean; lines: 1 | 2; current: boolean }
+type RowProps = {
+  item: RowListItem
+  mono: boolean
+  lines: 1 | 2
+  current: boolean
+  /** The list draws its rows on shared tracks (`COLUMNS`). */
+  columns: boolean
+}
 
-function Row({ item, mono, lines, current }: RowProps): ReactElement {
+function Row({ item, mono, lines, current, columns }: RowProps): ReactElement {
   const indent = item.indent ?? 0
+  const figure = item.value !== undefined || item.valueDetail !== undefined
   const content = (
     <>
       <span
         data-slot="row-list-main"
-        className="flex min-w-0 flex-1 flex-col"
+        className={cn(
+          'flex min-w-0 flex-1 flex-col',
+          // A row with no status, or no figure either, gives its name the empty tracks.
+          columns && item.status === undefined && (figure ? 'col-[1/3]' : 'col-[1/4]'),
+        )}
         {...(indent > 0 && {
           style: { paddingInlineStart: `calc(var(--spacing) * ${indent * 3})` } as CSSProperties,
         })}
@@ -321,12 +339,20 @@ function Row({ item, mono, lines, current }: RowProps): ReactElement {
         )}
       </span>
       {item.status !== undefined && (
-        <Status tone={item.status.tone} className="shrink-0">
+        <Status
+          tone={item.status.tone}
+          className={cn('shrink-0', columns && 'col-start-2 justify-self-start ps-3')}
+        >
           {item.status.label}
         </Status>
       )}
-      {(item.value !== undefined || item.valueDetail !== undefined) && (
-        <span className="flex shrink-0 flex-col items-end text-sm tabular-nums">
+      {figure && (
+        <span
+          className={cn(
+            'flex shrink-0 flex-col items-end text-sm tabular-nums',
+            columns && 'col-start-3 ps-3',
+          )}
+        >
           {item.value !== undefined && <RowValue value={item.value} full={item.valueTooltip} />}
           {item.valueDetail !== undefined && (
             <span data-slot="row-list-value-detail" className="text-xs text-muted-foreground">
@@ -341,6 +367,7 @@ function Row({ item, mono, lines, current }: RowProps): ReactElement {
     ROW_BASE,
     ROW_HEIGHT[lines],
     (item.labelLines !== undefined || item.detailLines !== undefined) && 'py-1.5',
+    columns && 'col-span-3 grid grid-cols-subgrid gap-0',
   )
   if (item.href !== undefined) {
     return (
@@ -432,6 +459,7 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
   const inline = actions
     .filter((action) => action.icon !== undefined)
     .slice(0, props.inlineActions ?? 0)
+  const columns = items.some((item) => item.status !== undefined)
   const emptyState = itemsEmpty(empty, items.length === 0, t('lists.noRows'))
   const scrolls = items.length > rows && resolveFrame({ phase, empty: emptyState }, 'RowList').body
   return (
@@ -480,7 +508,10 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                     // oxlint-disable-next-line jsx-a11y/no-redundant-roles
                     role="list"
                     aria-label={title}
-                    className="-mx-2 my-0 list-none p-0 focus-visible:outline-none"
+                    className={cn(
+                      '-mx-2 my-0 list-none p-0 focus-visible:outline-none',
+                      columns && (inline.length > 0 ? COLUMNS_WITH_BUTTONS : COLUMNS),
+                    )}
                     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- with a shared focus the list is the one tab stop that steps it
                     {...(link !== undefined && linkedList(link, at, setAt))}
                   >
@@ -514,6 +545,7 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                                 item.onClick === undefined && { tabIndex: 0 })}
                               className={cn(
                                 'rounded-chip focus-ring focus-visible:-outline-offset-2',
+                                columns && 'col-span-full grid grid-cols-subgrid items-center',
                                 // The surface follows `aria-current`, whoever wrote it: `active` or the
                                 // router's link.
                                 'has-[>[aria-current]]:bg-accent',
@@ -521,7 +553,10 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                                 interactive && 'hover:bg-accent/60 data-popup-open:bg-accent',
                                 // A ghost button's hover is the accent surface, invisible on the row's.
                                 inline.length > 0 &&
-                                  'flex items-center pe-2 [&_[data-slot=button]]:hover:bg-card',
+                                  cn(
+                                    !columns && 'flex',
+                                    'items-center pe-2 [&_[data-slot=button]]:hover:bg-card',
+                                  ),
                                 link !== undefined && 'data-focused:bg-accent',
                                 hairline && 'border-b border-grid last:border-b-0',
                                 arrival?.className,
@@ -533,6 +568,7 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                                 mono={mono}
                                 lines={lines}
                                 current={keyOf(item) === active}
+                                columns={columns}
                               />
                               {inline.length > 0 && <RowButtons item={item} actions={inline} />}
                             </li>
