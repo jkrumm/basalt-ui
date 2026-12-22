@@ -52,6 +52,8 @@ function records(): string[] {
 
 /** One build of `graph`, counted; `onBuild` runs while it builds. */
 function bundle(graph: readonly string[], onBuild?: () => void): Promise<AppBundle> {
+  // A coarse file clock can stamp a write and the next probe in one tick: a gap keeps a build's start after the last write.
+  Bun.sleepSync(25)
   return cached(ENTRY, async () => {
     builds++
     onBuild?.()
