@@ -293,6 +293,27 @@ layout('material glass', () => {
     expect((await paint(p, '[data-slot="shell-phone-bar-host"] > div')).alpha).toBe(0)
   })
 
+  test('the phone section tray is translucent, and solid under reduced transparency', async () => {
+    const p = await open(specOf({ chrome: 'web', material: 'glass' }), PHONE)
+    const SHEET = '[data-slot="shell-phone-sheet"]'
+    await p.raw.click('[data-slot="shell-phone-bar"] button[aria-expanded]')
+    await p.raw.waitForSelector(SHEET)
+    const tray = await paint(p, SHEET)
+    expect(tray.alpha).toBeLessThan(0.9)
+    expect(tray.alpha).toBeGreaterThan(0.5)
+    expect(tray.blur).toContain('blur(')
+    const session = await p.raw.context().newCDPSession(p.raw)
+    await session.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
+    })
+    try {
+      expect(await paint(p, SHEET)).toEqual({ alpha: 1, blur: 'none' })
+    } finally {
+      await session.send('Emulation.setEmulatedMedia', { features: [] })
+      await session.detach()
+    }
+  })
+
   test('a reader who asks for reduced transparency gets the solid frame', async () => {
     const p = await open(specOf({ material: 'glass' }), LAPTOP_1200)
     const session = await p.raw.context().newCDPSession(p.raw)
