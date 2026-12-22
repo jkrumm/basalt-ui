@@ -126,7 +126,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 |-|-|-|-|-|-|-|
 | ui | 28 | 0 | 145.2 kB | 268.3 kB | 268.2 kB | 268.2 kB |
 | cards | 9 | 0 | 149.5 kB | 175.8 kB | 175.8 kB | 175.8 kB |
-| table | 4 | 0 | 377.8 kB | 395.7 kB | 395.7 kB | 395.7 kB |
+| table | 4 | 0 | 377.9 kB | 395.8 kB | 395.7 kB | 395.7 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
 | page | 19 | 0 | 225.6 kB | 315.0 kB | 314.9 kB | 419.5 kB |
 | forms | 22 | 0 | 193.5 kB | 268.6 kB | 268.5 kB | 268.5 kB |
