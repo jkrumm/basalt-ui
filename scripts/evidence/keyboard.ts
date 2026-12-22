@@ -1,8 +1,8 @@
 /**
  * Evidence lane: keyboard walk over every chart on the playground `/charts` route (every tab
- * it offers). Charts are discovered generically — the engine surface is
- * `svg[role=img][aria-roledescription=chart]` and always carries the chart's `ariaLabel` — so new
- * demos are picked up without naming them.
+ * it offers). Charts are discovered generically — the engine surface is `svg[role=img].ts-chart` (the
+ * class, since the role word is translated per pack) and always carries the chart's `ariaLabel` — so
+ * new demos are picked up without naming them.
  *
  * Per chart: focus the surface, press ArrowRight ×3, Home, End, Enter, Escape. After every key the
  * lane records a signature (the surface's aria-label + the visible tooltip text) and whether it
