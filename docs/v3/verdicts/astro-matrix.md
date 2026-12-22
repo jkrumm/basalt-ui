@@ -73,7 +73,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | site-nav | SiteNav | clean | no directive | 76.8 kB | 5.6 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: a list of links; the current page is marked in the markup. |
 | site-post-list | SitePostList | clean | no directive | 77.2 kB | 5.9 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: a list of links with dates and tags; no behaviour. |
 | site-changelog | SiteChangelog | clean | no directive | 77.2 kB | 6.0 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: anchored release notes; the version column is CSS-sticky. |
-| site-search | SiteSearch | differs | client:visible | 80.8 kB | 9.5 kB | 47.6 kB | Needs the island to work: the button opens the palette with JS; at rest only the trigger is drawn. client:idle above the fold, client:visible below, up to 9.5 kB further. The static picture differs from the hydrated one until it hydrates (most at 1440-dark). |
+| site-search | SiteSearch | differs | client:visible | 80.8 kB | 9.5 kB | 48.6 kB | Needs the island to work: the button opens the palette with JS; at rest only the trigger is drawn. client:idle above the fold, client:visible below, up to 9.5 kB further. The static picture differs from the hydrated one until it hydrates (most at 1440-dark). |
 | callout | Callout | clean | no directive | 80.9 kB | 9.7 kB | 48.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static note; no behaviour. |
 | prose | Prose | clean | no directive | 76.7 kB | 5.5 kB | 48.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: typography only. |
 | page | Page, PageBar, PageSummary, Section, CardGrid | clean | client:visible | 222.8 kB | 151.6 kB | 48.8 kB | Static picture first, the island adds behaviour: action buttons need JS; the frame, title, summary and figures are the static picture. client:visible, up to 151.6 kB further (client:idle above the fold). |
@@ -104,7 +104,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | number-field | NumberField | clean | client:visible | 93.6 kB | 22.4 kB | 48.4 kB | Static picture first, the island adds behaviour: steppers and arrow keys need JS; the formatted value is static. client:visible, up to 22.4 kB further (client:idle above the fold). |
 | slider | Slider | clean | client:visible | 100.3 kB | 29.1 kB | 48.4 kB | Static picture first, the island adds behaviour: dragging and the keyboard need JS; the value is static. client:visible, up to 29.1 kB further (client:idle above the fold). |
 | segmented | Segmented, SegmentedItem | clean | client:visible | 93.6 kB | 22.4 kB | 48.4 kB | Static picture first, the island adds behaviour: switching the option needs JS; the static row shows the selection. client:visible, up to 22.4 kB further (client:idle above the fold). |
-| swatch-picker | SwatchPicker | clean | client:visible | 146.2 kB | 75.0 kB | 47.6 kB | Needs the island to work: choosing a swatch and the menu popup need JS; the grid shows only the picked color. client:idle above the fold, client:visible below, up to 75.0 kB further. |
+| swatch-picker | SwatchPicker | clean | client:visible | 146.2 kB | 75.0 kB | 48.6 kB | Needs the island to work: choosing a swatch and the menu popup need JS; the grid shows only the picked color. client:idle above the fold, client:visible below, up to 75.0 kB further. |
 | date-picker | DatePicker | clean | client:visible | 157.4 kB | 86.2 kB | 48.4 kB | Needs the island to work: the calendar popup is JS; the trigger shows the day. client:idle above the fold, client:visible below, up to 86.2 kB further. |
 | date-range-picker | DateRangePicker | clean | client:visible | 157.4 kB | 86.2 kB | 48.4 kB | Needs the island to work: the calendar popup is JS; the trigger shows both ends. client:idle above the fold, client:visible below, up to 86.2 kB further. |
 | combobox | Combobox, ComboboxInput, ComboboxContent, ComboboxItem, ComboboxChips | clean | client:visible | 156.4 kB | 85.2 kB | 48.4 kB | Needs the island to work: search, the popup and chip removal need JS; the closed input is the picture. client:idle above the fold, client:visible below, up to 85.2 kB further. |
@@ -203,6 +203,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - site-nav: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - site-post-list: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - site-changelog: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
+- site-search: SiteField error line adds two peer utilities to the shared static sheet (Issue 9434)
 - callout: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - prose: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - page: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
@@ -233,7 +234,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - number-field: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - slider: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - segmented: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- swatch-picker: SiteHeader's 64rem variants add to the shared static CSS (Issue 7246); CI measured 47705
+- swatch-picker: SiteField error line adds two peer utilities to the shared static sheet (Issue 9434)
 - date-picker: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - date-range-picker: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - combobox: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
