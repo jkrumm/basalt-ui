@@ -31,15 +31,12 @@ let cacheDir = ''
 let builds = 0
 const saved = new Map<string, string | undefined>()
 
-/** Write a fixture file dated two seconds back, so no clock tick between it and a build's start can tie with it. */
+/** Write a fixture file, then wait out a clock tick: a build started later than this write cannot see it as a change. */
 function put(rel: string, text: string): string {
   const path = join(fixture, rel)
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, text)
-  // The folders the file sits in are backdated too: a folder stamped in a build's tick would look like a rival.
-  const past = (Date.now() - 2000) / 1000
-  for (let dir = path; dir !== fixture; dir = dirname(dir)) utimesSync(dir, past, past)
-  utimesSync(fixture, past, past)
+  Bun.sleepSync(25)
   return path
 }
 
@@ -149,6 +146,35 @@ describe('bundle cache: what a record must notice', () => {
     const before = toolchainKey([config])
     put('tools/vite.config.ts', 'export default { build: { minify: false } }')
     expect(toolchainKey([config])).not.toBe(before)
+  })
+
+  test('a build that rewrites an input with an old mtime is not recorded', async () => {
+    const a = put('src/a.ts', 'export const a = 1')
+    const old = (Date.now() - 86_400_000) / 1000
+    await bundle([a], () => {
+      writeFileSync(a, 'export const a = 2')
+      utimesSync(a, old, old)
+    })
+    await bundle([a])
+    await bundle([a])
+    expect(builds).toBe(2)
+  })
+
+  test('a build whose text holds the root token is not recorded', async () => {
+    const a = put('src/a.ts', 'export const a = 1')
+    const token = () =>
+      cached(ENTRY, async () => {
+        builds++
+        return {
+          chunks: [
+            { fileName: 'entry.js', code: 'export const token = "@@repo-root@@"', moduleIds: [] },
+          ],
+          graph: [a],
+        }
+      })
+    await token()
+    await token()
+    expect(builds).toBe(2)
   })
 
   test('a build that edits its own input is not recorded', async () => {

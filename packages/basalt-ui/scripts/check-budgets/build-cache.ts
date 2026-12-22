@@ -34,7 +34,7 @@ import { PKG_ROOT, REPO_ROOT } from './lib'
 import type { AppBundle } from './provider-v3'
 
 const KEEP = 24
-const ROOT_TOKEN = '<repo>'
+const ROOT_TOKEN = '@@repo-root@@'
 const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000
 const MAX_BYTES = 512 * 1024 * 1024
 /** The files that run a build: the bundler's options and the measurement code. */
@@ -51,7 +51,7 @@ function startedAt(): number | null {
   try {
     mkdirSync(folder, { recursive: true })
     writeFileSync(probe, '')
-    const at = mtimeOf(probe)
+    const at = ctimeOf(probe)
     rmSync(probe, { force: true })
     return at
   } catch {
@@ -62,6 +62,15 @@ function startedAt(): number | null {
 const mtimeOf = (path: string): number => {
   try {
     return statSync(path).mtimeMs
+  } catch {
+    return 0
+  }
+}
+
+/** Change time: a write or a `utimes` moves it, and no caller can set it back, so a restored old mtime does not hide an edit. */
+const ctimeOf = (path: string): number => {
+  try {
+    return statSync(path).ctimeMs
   } catch {
     return 0
   }
@@ -231,7 +240,7 @@ export async function cached(entry: string, build: () => Promise<AppBundle>): Pr
   const inputs = Object.fromEntries(files.map((path) => [inRepo(path), fingerprint(path)]))
   // A file written since the build began may have been read at either version: such a record could never be proven.
   // A directory's mtime moves when an entry is created in it, so a rival written beside a listed file counts too.
-  if (files.some((path) => mtimeOf(path) >= started || mtimeOf(dirname(path)) >= started)) {
+  if (files.some((path) => ctimeOf(path) >= started || ctimeOf(dirname(path)) >= started)) {
     return bundle
   }
   try {
@@ -248,11 +257,11 @@ function store(
   inputs: Readonly<Record<string, string>>,
   bundle: AppBundle,
 ): void {
+  const text = JSON.stringify({ inputs, bundle } satisfies Record_)
+  // The token would come back as the checkout path on a read: a build whose text holds it is never stored.
+  if (text.includes(ROOT_TOKEN)) return
   mkdirSync(dir, { recursive: true })
-  const body = JSON.stringify({ inputs, bundle } satisfies Record_).replaceAll(
-    REPO_ROOT,
-    ROOT_TOKEN,
-  )
+  const body = text.replaceAll(REPO_ROOT, ROOT_TOKEN)
   const file = join(dir, `${sha(JSON.stringify(inputs)).slice(0, 24)}.zst`)
   const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}`
   writeFileSync(tmp, Bun.zstdCompressSync(body))
