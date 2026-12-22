@@ -103,7 +103,14 @@ function rivals(path: string): string {
   return names.filter((name) => name.split('.')[0] === own).join('|')
 }
 
-const listing = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir) : [])
+/** The names in a folder; none when it cannot be read, since a cache that cannot be read costs a miss. */
+const listing = (dir: string): string[] => {
+  try {
+    return readdirSync(dir)
+  } catch {
+    return []
+  }
+}
 
 const REAL_ROOT = realpathSync(REPO_ROOT)
 
