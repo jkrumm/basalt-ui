@@ -1,0 +1,5 @@
+{
+  "by": 48,
+  "consumer": "basalt-ui (Issue 9625): useDataTable resizable: false turns the column resize handles off; CI measured table own code at 299907 B against 299860 (+47 B gz)",
+  "repo": "basalt-ui"
+}
