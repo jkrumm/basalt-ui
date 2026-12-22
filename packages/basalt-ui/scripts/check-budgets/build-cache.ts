@@ -326,7 +326,8 @@ export function pruneCache(
       const info = statOrNull(path)
       if (info === null) continue
       if (now - info.mtimeMs > maxAgeMs) rmSync(path, { force: true })
-      else kept.push({ path, at: info.mtimeMs, size: info.size })
+      // A temp file of a store in flight is never counted toward the size cap, so the cap cannot take it.
+      else if (name.endsWith('.zst')) kept.push({ path, at: info.mtimeMs, size: info.size })
     }
   }
   let total = kept.reduce((sum, file) => sum + file.size, 0)
