@@ -422,7 +422,7 @@
     "packages/basalt-ui/src/cli/shot/capture-inert.test.ts": 0.1,
     "packages/basalt-ui/src/cli/shot/detect.test.ts": 0.1,
     "packages/basalt-ui/src/cli/shot/facts.test.ts": 0.1,
-    "packages/basalt-ui/src/cli/shot/harness.test.ts": 217.6,
+    "packages/basalt-ui/src/cli/shot/harness.test.ts": 45,
     "packages/basalt-ui/src/cli/shot/shot.test.ts": 16.7,
     "packages/basalt-ui/src/cli/shot/verdict.test.ts": 0.1,
     "packages/basalt-ui/src/cli/skill-references.test.ts": 0.1,
