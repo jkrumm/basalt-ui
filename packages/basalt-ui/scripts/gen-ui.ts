@@ -23,6 +23,7 @@ import { SURFACES } from '../src/surfaces'
 import { checkExport, formatExportDoc } from './docs-format'
 import type { ExportJsdoc } from './docs-format'
 import { compilerOptions, kebab, signatureOf } from './gen-docs'
+import { createProgram } from './source-program'
 import { SUBPATH_REQUIRED_PEERS } from './surface-gates'
 
 const REAL_PKG = join(import.meta.dirname, '..')
@@ -358,7 +359,7 @@ function readComponents(
   files: readonly string[],
 ): ReadonlyMap<string, readonly Component[]> {
   const paths = files.map((f) => join(pkgRoot, 'src', 'ui', f))
-  const program = ts.createProgram(paths, compilerOptions(pkgRoot))
+  const program = createProgram(paths, compilerOptions(pkgRoot))
   const checker = program.getTypeChecker()
   const out = new Map<string, Component[]>()
   for (const file of files) {

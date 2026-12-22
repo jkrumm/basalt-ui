@@ -27,6 +27,7 @@ import { SURFACES } from '../src/surfaces'
 import { checkExport, formatExportDoc } from './docs-format'
 import type { ExportInfo, ExportJsdoc } from './docs-format'
 import { isEjectPath } from './export-keys'
+import { createProgram } from './source-program'
 import { PLAYGROUND_WAIVER } from './recipe-waiver'
 import { currentArms, propShapeLines, valueSignature } from './llms-signatures'
 import { SUBPATH_REQUIRED_PEERS } from './surface-gates'
@@ -368,7 +369,7 @@ function extractExports(roots: GenRoots): {
   index: ExportIndex
 } {
   const entries = publishedEntries(roots.pkgRoot)
-  const program = ts.createProgram(
+  const program = createProgram(
     entries.map((e) => e.file),
     compilerOptions(roots.pkgRoot),
   )
@@ -963,8 +964,8 @@ function orphans(roots: GenRoots, docs: ReadonlyMap<string, string>): string[] {
 }
 
 /** Everything `--check` fails on; empty when the tree is clean. */
-export function checkDocs(roots: GenRoots): string[] {
-  const { docs, undocumented, problems } = generate(roots)
+export function checkDocs(roots: GenRoots, generated: GenResult = generate(roots)): string[] {
+  const { docs, undocumented, problems } = generated
   const failures = [...problems]
   const dir = join(roots.pkgRoot, 'docs')
   const rel = (f: string): string => relative(dirname(roots.pkgRoot), join(dir, f))
@@ -1023,10 +1024,11 @@ function main(): void {
   const roots = rootAt === -1 ? REAL_ROOTS : fixtureRoots(args[rootAt + 1]!)
 
   if (args.includes('--check')) {
-    const failures = checkDocs(roots)
+    const generated = generate(roots)
+    const failures = checkDocs(roots, generated)
     for (const f of failures) console.error(`✖ gen-docs --check: ${f}`)
     if (failures.length > 0) process.exit(1)
-    console.log(`✓ gen-docs --check: ${generate(roots).docs.size} docs in sync, JSDoc gate green.`)
+    console.log(`✓ gen-docs --check: ${generated.docs.size} docs in sync, JSDoc gate green.`)
     return
   }
 

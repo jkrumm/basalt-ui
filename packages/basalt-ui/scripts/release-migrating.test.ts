@@ -305,7 +305,9 @@ describe('since', () => {
 
   test('npm publish runs the packed check, and the release commits the resolved areas', () => {
     const pkg = JSON.parse(readFileSync(join(PKG, 'package.json'), 'utf8'))
-    expect(pkg.scripts.prepublishOnly).toBe('bun scripts/release-migrating.ts --packed .')
+    expect(pkg.scripts.prepublishOnly).toBe(
+      'bun run build && bun run typecheck && bun scripts/release-migrating.ts --packed .',
+    )
     expect(pkg.files).toContain('migrations/areas/*.json')
     const releaserc = readFileSync(join(REAL_ROOT, '.releaserc.json'), 'utf8')
     expect(releaserc).toContain('"packages/basalt-ui/migrations/areas/*.json"')
