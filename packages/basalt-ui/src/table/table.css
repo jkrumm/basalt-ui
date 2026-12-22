@@ -3051,6 +3051,8 @@
       var(--basalt-good) var(--basalt-tint-pct),
       transparent
     );
+    /* Muted ink on a tint drops under 4.5:1 once the row is selected: a tinted cell reads in full ink. */
+    --basalt-ink-muted: var(--basalt-ink);
   }
   :is([data-tint='warn'], [data-tone='warn']) {
     /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a status tint over its token, its share read from --basalt-tint-pct */
@@ -3059,6 +3061,7 @@
       var(--basalt-warn) var(--basalt-tint-pct),
       transparent
     );
+    --basalt-ink-muted: var(--basalt-ink);
   }
   :is([data-tint='bad'], [data-tone='bad']),
   [data-row-state='error'] > [data-slot='table-cell'] {
@@ -3068,6 +3071,7 @@
       var(--basalt-bad) var(--basalt-tint-pct),
       transparent
     );
+    --basalt-ink-muted: var(--basalt-ink);
   }
   :is([data-tint='info'], [data-tone='info']) {
     /* stylelint-disable-next-line declaration-property-value-disallowed-list -- a status tint over its token, its share read from --basalt-tint-pct */
@@ -3076,6 +3080,7 @@
       var(--basalt-info) var(--basalt-tint-pct),
       transparent
     );
+    --basalt-ink-muted: var(--basalt-ink);
   }
   [data-row-state='muted'] > [data-slot='table-cell'],
   :is([data-slot='table-row-text'], [data-slot='table-head-sub']) {
