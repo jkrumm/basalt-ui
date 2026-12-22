@@ -5,6 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -16,7 +17,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import { cacheRoot, cached, inRoot, pruneCache, stats, toolchainKey } from './build-cache'
+import { cacheRoot, cached, inRoot, pruneCache, SCRIPTS, stats, toolchainKey } from './build-cache'
 import { REPO_ROOT } from './lib'
 import { bundleApp } from './provider-v3'
 import type { AppBundle } from './provider-v3'
@@ -24,6 +25,7 @@ import { bundleSource } from './ui-bundle'
 
 const SWITCHES = ['CI', 'BASALT_NO_CACHE', 'BASALT_CACHE_DIR'] as const
 const ENTRY = 'build-cache-test-entry'
+const ENTRY_DIR = 'b'.repeat(64)
 const DAY_MS = 24 * 60 * 60 * 1000
 
 let fixture = ''
@@ -253,7 +255,7 @@ await cached(${JSON.stringify(ENTRY)}, async () => ({ chunks: [], graph: [${JSON
 
 describe('bundle cache: pruning and switches', () => {
   test('records unused past the age limit are pruned, fresh ones kept', () => {
-    const folder = join(cacheDir, 'entry')
+    const folder = join(cacheDir, ENTRY_DIR)
     mkdirSync(folder, { recursive: true })
     const old = join(folder, 'old.zst')
     const fresh = join(folder, 'fresh.zst')
@@ -262,11 +264,33 @@ describe('bundle cache: pruning and switches', () => {
     const now = Date.now()
     utimesSync(old, (now - 20 * DAY_MS) / 1000, (now - 20 * DAY_MS) / 1000)
     pruneCache(cacheDir, { now })
-    expect(records()).toEqual(['entry/fresh.zst'])
+    expect(records()).toEqual([`${ENTRY_DIR}/fresh.zst`])
+  })
+
+  test('pruning touches only records in entry folders, never other files of a shared root', () => {
+    const now = Date.now()
+    const old = (now - 20 * DAY_MS) / 1000
+    const entry = join(cacheDir, 'a'.repeat(64))
+    mkdirSync(entry, { recursive: true })
+    const record = join(entry, 'old.zst')
+    const notes = join(cacheDir, 'notes')
+    mkdirSync(notes, { recursive: true })
+    const keep = join(notes, 'old.txt')
+    for (const path of [record, keep]) {
+      writeFileSync(path, 'x')
+      utimesSync(path, old, old)
+    }
+    pruneCache(cacheDir, { now })
+    expect(existsSync(record)).toBe(false)
+    expect(existsSync(keep)).toBe(true)
+  })
+
+  test('the default toolchain names the two bundling scripts and this one', () => {
+    expect([...SCRIPTS].toSorted()).toEqual(['build-cache.ts', 'provider-v3.ts', 'ui-bundle.ts'])
   })
 
   test('past the size cap, the least recently used go first', () => {
-    const folder = join(cacheDir, 'entry')
+    const folder = join(cacheDir, ENTRY_DIR)
     mkdirSync(folder, { recursive: true })
     const now = Date.now()
     for (const [name, ageSeconds] of [
@@ -279,7 +303,7 @@ describe('bundle cache: pruning and switches', () => {
       utimesSync(path, now / 1000 - ageSeconds, now / 1000 - ageSeconds)
     }
     pruneCache(cacheDir, { now, maxBytes: 150 })
-    expect(records()).toEqual(['entry/newest.zst'])
+    expect(records()).toEqual([`${ENTRY_DIR}/newest.zst`])
   })
 
   test('CI and BASALT_NO_CACHE build everything and touch no cache', async () => {

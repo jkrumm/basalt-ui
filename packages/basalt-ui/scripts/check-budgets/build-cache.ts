@@ -34,11 +34,13 @@ import { PKG_ROOT, REPO_ROOT } from './lib'
 import type { AppBundle } from './provider-v3'
 
 const KEEP = 24
+/** An entry folder is named by its sha256, as `store` names it. */
+const ENTRY_FOLDER = /^[0-9a-f]{64}$/
 const ROOT_TOKEN = '@@repo-root@@'
 const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000
 const MAX_BYTES = 512 * 1024 * 1024
 /** The files that run a build: the bundler's options and the measurement code. */
-const SCRIPTS = ['build-cache.ts', 'provider-v3.ts', 'ui-bundle.ts'] as const
+export const SCRIPTS = ['build-cache.ts', 'provider-v3.ts', 'ui-bundle.ts'] as const
 const requireFromPkg = createRequire(join(PKG_ROOT, 'package.json'))
 
 const sha = (data: string | Uint8Array): string =>
@@ -302,9 +304,12 @@ export function pruneCache(
 ): void {
   const kept: { path: string; at: number; size: number }[] = []
   for (const dirName of listing(root)) {
+    // Only the entry folders this cache names, and their records: a root someone shares holds other files.
+    if (!ENTRY_FOLDER.test(dirName)) continue
     const dir = join(root, dirName)
     if (statOrNull(dir)?.isDir !== true) continue
     for (const name of listing(dir)) {
+      if (!name.includes('.zst')) continue
       const path = join(dir, name)
       const info = statOrNull(path)
       if (info === null) continue
