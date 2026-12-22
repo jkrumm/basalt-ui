@@ -243,3 +243,67 @@ layout('command palette', () => {
     ).toBe(true)
   })
 })
+
+/** The alpha of an element's computed background, read off a 1 px canvas, and its backdrop filter. */
+async function paint(p: LayoutPage, selector: string): Promise<{ alpha: number; blur: string }> {
+  return p.raw.evaluate((query) => {
+    const el = document.querySelector(query)
+    if (el === null) throw new Error(`LAYOUT: no ${query}`)
+    const style = getComputedStyle(el)
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    const context = canvas.getContext('2d')
+    if (context === null) throw new Error('LAYOUT: no 2d context')
+    context.fillStyle = style.backgroundColor
+    context.fillRect(0, 0, 1, 1)
+    return {
+      alpha: (context.getImageData(0, 0, 1, 1).data[3] ?? 0) / 255,
+      blur: style.backdropFilter,
+    }
+  }, selector)
+}
+
+layout('material glass', () => {
+  const ROOT = '[data-slot="shell"]'
+  const RAIL = '[data-slot="shell-rail"]'
+  const SURFACE = '[data-slot="shell-surface"]'
+
+  for (const chrome of ['web', 'native-overlay'] as const) {
+    test(`the frame behind the rail and the header is translucent and blurs under ${chrome}`, async () => {
+      const p = await open(specOf({ chrome, material: 'glass' }), LAPTOP_1200)
+      const root = await paint(p, ROOT)
+      expect(root.alpha).toBeLessThan(0.9)
+      expect(root.alpha).toBeGreaterThan(0.5)
+      expect(root.blur).toContain('blur(')
+      expect((await paint(p, '[data-slot="shell-header"]')).alpha).toBe(0)
+      expect((await paint(p, RAIL)).alpha).toBe(0)
+      expect((await paint(p, SURFACE)).alpha).toBe(1)
+    })
+
+    test(`solid stays opaque under ${chrome}`, async () => {
+      const p = await open(specOf({ chrome }), LAPTOP_1200)
+      expect(await paint(p, ROOT)).toEqual({ alpha: 1, blur: 'none' })
+    })
+  }
+
+  test('the phone header and section bar take the same frame tint', async () => {
+    const p = await open(specOf({ chrome: 'web', material: 'glass' }), PHONE)
+    expect((await paint(p, ROOT)).alpha).toBeLessThan(0.9)
+    expect((await paint(p, '[data-slot="shell-header"]')).alpha).toBe(0)
+    expect((await paint(p, '[data-slot="shell-phone-bar-host"] > div')).alpha).toBe(0)
+  })
+
+  test('a reader who asks for reduced transparency gets the solid frame', async () => {
+    const p = await open(specOf({ material: 'glass' }), LAPTOP_1200)
+    const session = await p.raw.context().newCDPSession(p.raw)
+    await session.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
+    })
+    try {
+      expect(await paint(p, ROOT)).toEqual({ alpha: 1, blur: 'none' })
+    } finally {
+      await session.send('Emulation.setEmulatedMedia', { features: [] })
+      await session.detach()
+    }
+  })
+})

@@ -118,6 +118,7 @@ async function mount(
           <div data-slot="shell">
             <PhoneDrawer
               brand={{ name: 'Basalt' }}
+              material="solid"
               runtime={runtime}
               badges={badges}
               blocks={[]}

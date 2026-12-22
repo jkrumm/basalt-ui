@@ -190,6 +190,8 @@ export function PhoneRail({
             SAFE,
             'fixed inset-y-0 start-0 z-0 flex w-[min(85vw,20rem)] flex-col gap-1 bg-background md:hidden',
             'pt-(--basalt-phone-safe-t) pb-(--basalt-phone-safe-b) ps-(--basalt-phone-safe-l)',
+            // A closed rail is an empty panel behind the app, which a translucent frame would show.
+            props.material === 'glass' && !drawn && 'invisible',
           )}
         >
           {drawn && (

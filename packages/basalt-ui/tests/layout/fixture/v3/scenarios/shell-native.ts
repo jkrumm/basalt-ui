@@ -12,6 +12,8 @@ export type ShellNativeSpec = FixtureSpec & {
   shellNative?: {
     /** The shell's `chrome` (default `native-overlay`). */
     chrome?: 'web' | 'native-overlay'
+    /** The shell's `material` (default `solid`). */
+    material?: 'solid' | 'glass'
     /** A dialog already open under the palette, for the Escape-closes-the-top-layer case. */
     dialogUnder?: boolean
     /** The persisted rail state to start from. */

@@ -27,6 +27,7 @@ import { destinationRows } from './rows'
 import { SearchGlyph } from './parts'
 import { SAFE } from './safe'
 import { SectionBar } from './section-bar'
+import { GLASS_TRAY } from '../../glass'
 import { PhoneRail } from './phone-rail'
 import { drawerSizes } from './snaps'
 import { useMessages } from '../../../../core/messages/use-messages'
@@ -220,7 +221,8 @@ export function PhoneDrawer(props: PhoneNavProps): ReactElement {
                 data-slot="shell-phone-sheet"
                 style={sizes === null ? undefined : { height: sizes.popup }}
                 className={cn(
-                  'pointer-events-auto flex w-full shrink-0 flex-col overflow-hidden rounded-t-card bg-popover text-foreground shadow-overlay ring-1 ring-border outline-none',
+                  'pointer-events-auto flex w-full shrink-0 flex-col overflow-hidden rounded-t-card text-foreground shadow-overlay ring-1 ring-border outline-none',
+                  props.material === 'glass' ? GLASS_TRAY : 'bg-popover',
                   // The snap offset rests the popup at a short or tall height; a drag adds to it.
                   'translate-y-[calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px))]',
                   '[transition:translate_var(--basalt-spring),opacity_var(--basalt-dur-base)_var(--basalt-ease)]',
