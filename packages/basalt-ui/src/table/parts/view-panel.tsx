@@ -194,6 +194,7 @@ function Root<T>({
         : sameWidths(widths, presetWidths(model, 'wide'))
           ? 'wide'
           : 'custom'
+  const resizable = model.specs.some((spec) => model.resizable(spec.id))
   const hidden = model.movable.filter((id) => display.visibility[id] === false).length
   const filterable = filterableSpecs(model.specs)
   const filters = activeFilters(request.filters, new Set(filterable.map((s) => s.id))).length
@@ -238,17 +239,21 @@ function Root<T>({
           value={labels.rowHeight[model.rowHeight ?? 'normal']}
           onClick={() => go('rowHeight')}
         />
-        <Row
-          label={t('table.panelColumnWidth')}
-          value={labels.preset[preset]}
-          onClick={() => go('columnWidth')}
-        />
-        <Row
-          label={t('table.panelResetWidths')}
-          opens={false}
-          disabled={Object.keys(widths).length === 0}
-          onClick={model.resetWidths}
-        />
+        {resizable && (
+          <>
+            <Row
+              label={t('table.panelColumnWidth')}
+              value={labels.preset[preset]}
+              onClick={() => go('columnWidth')}
+            />
+            <Row
+              label={t('table.panelResetWidths')}
+              opens={false}
+              disabled={Object.keys(widths).length === 0}
+              onClick={model.resetWidths}
+            />
+          </>
+        )}
       </Group>
       <Group>
         <Row
