@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 import { cleanupTrees, editManifest, HEALTHY, makeTree, runCheck } from './fixture.test'
+import { profileFor } from './install'
 
 /** Commits the tree with its manifest, so `HEAD` holds the roots declared now. */
 function commitManifest(dir: string): void {
@@ -18,6 +20,59 @@ function commitManifest(dir: string): void {
 }
 
 afterEach(cleanupTrees)
+
+const PKG = join(import.meta.dir, '../../..')
+
+const UNMEASURED = 'no Astro demo or measurement yet'
+const INTERNAL = 'a helper of other parts, no part of its own'
+/** Every `ui/*` export a `site` root may not import, and why it has no `ASTRO_PARTS` row. */
+const NOT_FOR_SITES: Record<string, string> = {
+  'calendar-grid': INTERNAL,
+  'checkbox-matrix': UNMEASURED,
+  'choice-card': UNMEASURED,
+  'context-menu': UNMEASURED,
+  'control-group': UNMEASURED,
+  'document-list': UNMEASURED,
+  'document-tabs': UNMEASURED,
+  'drag-auto-scroll': INTERNAL,
+  entity: UNMEASURED,
+  'header-actions': INTERNAL,
+  'leave-confirm': UNMEASURED,
+  lightbox: UNMEASURED,
+  'list-sheet': INTERNAL,
+  'overlay-presenter': INTERNAL,
+  'overlay-sheet': INTERNAL,
+  'password-input': UNMEASURED,
+  'quick-picks': UNMEASURED,
+  'remote-pad': UNMEASURED,
+  'smart-input': UNMEASURED,
+  'sortable-list': UNMEASURED,
+  toast: UNMEASURED,
+  tree: UNMEASURED,
+}
+
+describe('check 1: what a site may import from ui', () => {
+  const exports = (
+    JSON.parse(readFileSync(join(PKG, 'package.json'), 'utf8')) as {
+      exports: Record<string, unknown>
+    }
+  ).exports
+  const modules = readdirSync(join(PKG, 'src/ui'))
+    .filter((f) => /\.tsx?$/.test(f) && !/\.(?:test|guard)\./.test(f))
+    .map((f) => f.replace(/\.tsx?$/, ''))
+    .filter((m) => exports[`./ui/${m}`] !== null)
+
+  it('allows every ui export or names why not', () => {
+    const refused = modules.filter((m) => profileFor(`basalt-ui/ui/${m}`, 'site') !== 'site')
+    // A new name: give it a playground-astro demo and matrix row, or a reason in NOT_FOR_SITES.
+    expect(refused.toSorted()).toEqual(Object.keys(NOT_FOR_SITES).toSorted())
+  })
+
+  it('allows the measured parts of another name', () => {
+    expect(profileFor('basalt-ui/ui/copy-button', 'site')).toBe('site')
+    expect(profileFor('basalt-ui/ui/table', 'site')).toBe('site')
+  })
+})
 
 describe('check 1: manifest', () => {
   it('passes on a healthy tree', async () => {

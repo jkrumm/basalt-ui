@@ -123,6 +123,13 @@ export const ASTRO_PARTS: readonly AstroPart[] = [
     best: 'visible',
   },
   { id: 'kbd', family: 'ui', covers: ['Kbd'], interaction: 'none', best: 'static' },
+  {
+    id: 'copy-button',
+    family: 'ui',
+    covers: ['CopyButton'],
+    interaction: 'required',
+    best: 'visible',
+  },
   { id: 'meter', family: 'ui', covers: ['Meter'], interaction: 'none', best: 'static' },
   { id: 'num', family: 'ui', covers: ['Num'], interaction: 'none', best: 'static' },
   {

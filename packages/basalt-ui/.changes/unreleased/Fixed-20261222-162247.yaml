@@ -1,0 +1,5 @@
+kind: Fixed
+body: doctor no longer tells a site root that importing ui/copy-button or ui/table needs the parts profile; basaltAstro() now fails a build on a CopyButton outside an island, where it shipped dead.
+time: 2026-12-22T16:22:47.285427+01:00
+custom:
+    Issues: "9640"
