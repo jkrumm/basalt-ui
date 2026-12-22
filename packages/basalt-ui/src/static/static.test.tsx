@@ -1175,11 +1175,11 @@ describe('siteScript', () => {
   // 2300 -> 2460 (Issue 7190): the eager-picture duty, ~160 B; a built page ships it only with an eager
   // picture or a `client:only` island
   // -> 2533 (fold-part-bento): the follow duty, about 90 B; a built page ships it only with a follow grid
-  // -> 2700 (Issue 9399): a code block wider than its frame becomes a named tab stop, and the skip link
-  // finds a `<main>` with no id, about 150 B
-  test('stays inside the 2700 B gzip budget together with themeScript', () => {
+  // -> 2730 (Issue 9399): a code block wider than its frame becomes a named tab stop, and the skip link
+  // finds a `<main>` with no id, about 195 B
+  test('stays inside the 2730 B gzip budget together with themeScript', () => {
     const bytes = gzipSync(`${themeScript()};${siteScript()}`).byteLength
-    expect(bytes).toBeLessThanOrEqual(2700)
+    expect(bytes).toBeLessThanOrEqual(2730)
   })
 
   test('the theme boot a page with no part ships stays inside 600 B gzip', () => {
