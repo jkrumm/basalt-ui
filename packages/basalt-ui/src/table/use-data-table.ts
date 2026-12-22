@@ -732,6 +732,7 @@ export function useDataTable<
         : groupSpec.text !== undefined
           ? (row: T) => groupSpec.text?.(row, format, now, zone) ?? ''
           : undefined
+  const narrowed = request.q !== '' || request.filters.length > 0 || pageFilters.active
   const items =
     options.nested !== undefined && nestedRows
       ? treeItems({
@@ -740,10 +741,18 @@ export function useDataTable<
           getRowId,
           parentOf: options.nested.parentOf,
           collapsed: display.collapsed,
-          narrowed: request.q !== '' || request.filters.length > 0 || pageFilters.active,
+          narrowed,
           startClosed: options.nested.startClosed,
         })
-      : bodyItems(rows, groupSpec, display.collapsed, matched, groupKey, options.group?.startClosed)
+      : bodyItems(
+          rows,
+          groupSpec,
+          display.collapsed,
+          matched,
+          groupKey,
+          options.group?.startClosed,
+          narrowed,
+        )
   const treeOf = (id: string): TreeInfo | undefined => {
     const item = items.find((entry) => entry.type === 'row' && entry.row.id === id)
     return item?.type === 'row' ? item.tree : undefined
