@@ -51,6 +51,20 @@ describe('judge', () => {
     expect(report(verdict(over)).output).toBe('run=\n')
   })
 
+  it('runs every job while an earlier run that may run the jobs is unfinished', () => {
+    const branchRuns = () => [run({ id: 3, status: 'in_progress', conclusion: '' }), run()]
+    expect(verdict({ branchRuns, stoodOnProof: () => false }).stands).toBe(false)
+    expect(verdict({ branchRuns, stoodOnProof: (id) => id === 3 }).stands).toBe(true)
+  })
+
+  it('takes the newest pull request run of the head, not any green one', () => {
+    const runsOn = () => [
+      run({ event: 'pull_request', conclusion: 'failure' }),
+      run({ event: 'pull_request' }),
+    ]
+    expect(verdict({ runsOn }).stands).toBe(false)
+  })
+
   it('sees a red run behind a newer one that stood on a proof', () => {
     const branchRuns = () => [run({ id: 3 }), run({ id: 4, conclusion: 'failure' })]
     expect(verdict({ branchRuns, stoodOnProof: (id) => id === 3 }).stands).toBe(false)

@@ -18,7 +18,7 @@
   so two branches that edit neighbouring skill files do not conflict in its digests.
 - `make check` builds first; `bun run pre` is the inner loop (its unit step runs in a slot). A fresh worktree needs `bun install` and a package build.
 - `make check-fast` runs no browser suite. The layout, quality-matrix and Astro-matrix jobs of the pull request's CI run on
-  what the branch reaches; the unit suite runs whole on the pull request's CI too; master's CI run runs the whole unit and layout suites and the matrices' core, and the nightly
+  what the branch reaches; the unit suite runs whole on the pull request's CI too; a merge that run proved runs no job on master (`scripts/ci-proven.ts`), any other master push the whole unit and layout suites and the matrices' core, and the nightly
   everything (a red run on master files a signal; `docs/validation.md` § What a CI run runs). Do not run them locally before
   a push. When a CI job fails, rerun only what failed (`make quality-matrix
   BASALT_MATRIX_ROUTES=<route,route>`; `make astro-matrix ASTRO_PARTS=<id,id>`; the failing layout file or

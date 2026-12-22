@@ -23,7 +23,7 @@
  * jobs beside the layout jobs (scripts/ci-plan.ts), so a change that reaches only its files (or the tier's own) lists the SMOKE set.
  *
  * The match is by NAME (or by the path a test reads), and a name is a heuristic: it can miss a test that guards a component indirectly. That
- * is the price of the speed, and the reason master keeps the full suite: a test the pick missed fails in master's next full run.
+ * is the price of the speed, and the reason the nightly keeps the full suite: a test the pick missed fails there.
  * Every pick prints its reason on stderr.
  *
  * Usage: `bun scripts/layout-select.ts [--base <ref>]` prints the selected test files, one per line, on stdout
@@ -370,8 +370,8 @@ if (import.meta.main) {
   })
   console.error(
     files.length === 0
-      ? `layout-select: ${changed.size} changed files, none reaches a layout test; master's CI run runs the full suite`
-      : `layout-select: ${files.length} of ${tests.length} layout files; master's CI run runs the full suite\n${reasons.map((r) => `  ${r}`).join('\n')}`,
+      ? `layout-select: ${changed.size} changed files, none reaches a layout test; the nightly runs the full suite`
+      : `layout-select: ${files.length} of ${tests.length} layout files; the nightly runs the full suite\n${reasons.map((r) => `  ${r}`).join('\n')}`,
   )
   if (files.length > 0) console.log(files.join('\n'))
 }

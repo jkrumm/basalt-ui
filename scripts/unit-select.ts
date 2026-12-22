@@ -24,8 +24,8 @@
  * they spawn are not imports.
  *
  * A change the graph cannot place (a dependency bump, the compiler config, the test preload, the unit scripts)
- * selects the whole suite. A test that covers code the branch did not touch fails in master's next full CI run, not here: that is
- * the price of the speed and the reason master keeps the full suite.
+ * selects the whole suite. A test that covers code the branch did not touch fails in the pull request's whole unit run, not here: that is
+ * the price of the speed.
  *
  * Usage: 'bun scripts/unit-select.ts [--base <ref>]' prints the always-on files one per line on stdout, or 'all',
  * and the reasons on stderr. 'scripts/unit-test.ts --changed' is the caller.

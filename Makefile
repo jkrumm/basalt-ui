@@ -43,8 +43,8 @@ CHECK_NARROW = $(if $(CHECK_WHOLE),,$(if $(shell command -v factory 2>/dev/null)
 # `check-fast` is `check` without its browser suites (layout, quality matrix, Astro matrix) and with the unit tests
 # narrowed to the ones the branch reaches (scripts/unit-select.ts). A pull request's CI run runs those three suites on
 # what its head reaches (scripts/ci-plan.ts, over scripts/layout-select.ts and scripts/matrix-select.ts) next to the
-# whole unit suite, `make merge-guard` refuses a head without that run green, master's CI run runs the whole unit
-# and layout suites for the newest head only, and the nightly run both whole matrices. So a browser suite in `check-fast` would prove the same head a second time, in a slot of
+# whole unit suite, `make merge-guard` refuses a head without that run green, a push to master that run did not prove
+# (scripts/ci-proven.ts) runs the whole unit and layout suites, and the nightly run both whole matrices. So a browser suite in `check-fast` would prove the same head a second time, in a slot of
 # the mini. `CI_SPLIT=1` is CI's `gate` job: `make check CI_SPLIT=1` runs only the steps of `check` that no other CI job runs
 # (`ci-gate`), because the `checks`, `unit` and `layout` jobs run the rest. The step stays `make check`, the target
 # project.yaml `checks.full` names, so the one gate has one name; locally `check` is unchanged.
