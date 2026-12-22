@@ -8,9 +8,9 @@
  *   - its tree equals the tree of that pull request's head (never "close enough"),
  *   - the head contains the commit master was at before the push (`before`, not the first parent: a rebase merge
  *     rewrites the pull request's own commits), so the head was proven on top of what master was,
- *   - the head has a completed `success` `pull_request` run of this workflow,
- *   - master's last push run that ran the jobs is a success. A run that stood on a proof is passed over, so a red run
- *     that finished late is not hidden behind it, and on a red master everything runs.
+ *   - the head's newest `pull_request` run of this workflow (cancelled ones aside) is a completed `success`,
+ *   - master's last push run that ran the jobs is a success. A run that stood on a proof is passed over and an unfinished
+ *     one that may run the jobs is a doubt, so a late red is not hidden, and on a red master everything runs.
  * Any doubt, a failed lookup included, runs the jobs. The script never fails the run: it writes `run=<id>` (empty: run
  * the jobs) to `$GITHUB_OUTPUT` and the reason to the job summary. The pull request's run is a selection; the whole
  * suites and matrices run in the nightly.
@@ -41,7 +41,7 @@ export interface PullRef {
 }
 
 export interface ProvenPorts {
-  /** master's push runs of this workflow, newest first, the current run excluded; null when they cannot be read */
+  /** master's push runs of this workflow older than the current one, newest first; null when they cannot be read */
   branchRuns(): Run[] | null
   /** whether a run stood on a proof and ran no jobs; null when its jobs cannot be read */
   stoodOnProof(runId: number): boolean | null
@@ -66,12 +66,15 @@ function masterDoubt(ports: ProvenPorts): string | null {
   const runs = ports.branchRuns()
   if (runs === null) return "master's runs cannot be read"
   for (const run of runs) {
-    if (run.status !== 'completed' || run.conclusion === 'cancelled') continue
-    if (run.conclusion !== 'success')
+    if (run.conclusion === 'cancelled') continue
+    const done = run.status === 'completed'
+    if (done && run.conclusion !== 'success')
       return `master's last judged run is ${run.conclusion} (${run.url})`
     const stood = ports.stoodOnProof(run.id)
     if (stood === null) return `the jobs of ${run.url} cannot be read`
-    if (!stood) return null
+    if (stood) continue
+    // A run that may still go red would be hidden behind this one's green.
+    return done ? null : `an earlier run of master that may run the jobs is unfinished (${run.url})`
   }
   return 'no recent run of master ran the jobs'
 }
@@ -109,12 +112,10 @@ export function judge({
 
   const runs = ports.runsOn(pull.headSha)
   if (runs === null) return full("the head's runs cannot be read")
-  const green = runs.find(
-    (run) =>
-      run.event === 'pull_request' && run.status === 'completed' && run.conclusion === 'success',
-  )
-  if (!green) return full(`the head of #${pull.number} has no green pull_request run`)
-  return { stands: true, run: green, head: pull.headSha, pull: pull.number }
+  const last = runs.find((run) => run.event === 'pull_request' && run.conclusion !== 'cancelled')
+  if (last?.status !== 'completed' || last.conclusion !== 'success')
+    return full(`the newest pull_request run on the head of #${pull.number} is not green`)
+  return { stands: true, run: last, head: pull.headSha, pull: pull.number }
 }
 
 /** The text of the job summary and the `run` output for a verdict. */
@@ -177,8 +178,7 @@ export function ghPorts({
 }): ProvenPorts {
   return {
     branchRuns: () =>
-      listRuns(repo, ['--branch', ref, '--event', 'push'])?.filter((run) => run.id !== runId) ??
-      null,
+      listRuns(repo, ['--branch', ref, '--event', 'push'])?.filter((run) => run.id < runId) ?? null,
     stoodOnProof: (id) => stoodOnProof(repo, id),
     pullsOf: (sha) => {
       const pulls = gh(['api', `repos/${repo}/commits/${sha}/pulls`])

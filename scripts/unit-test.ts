@@ -125,7 +125,7 @@ if (changedFlag > -1) {
   if (since && selection.mode === 'changed') {
     picked = { mergeBase: since.mergeBase, always: selection.always }
     say(
-      `unit-select: ${picked.always.length} of ${all.length} files run whole, the rest through bun test --changed (master's CI run runs the full suite)`,
+      `unit-select: ${picked.always.length} of ${all.length} files run whole, the rest through bun test --changed (the pull request's CI run runs the full suite)`,
     )
   }
 }

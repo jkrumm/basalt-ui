@@ -4,15 +4,15 @@
  * that lands has passed CI. It refuses, with the reason, when
  *   - the PR CI run for HEAD is missing, still running or not green (that run is the selected one: the static jobs and the whole unit suite whole, and the
  *     layout and matrix jobs on what the head's changes reach, scripts/ci-plan.ts; it is still CI green on the exact head. A layout or matrix regression
- *     the selection missed turns master's next push run red, which "master's last finished CI run" below reads, or the nightly),
+ *     the selection missed turns the nightly red, or the next master push that runs every job (a proven merge runs none, scripts/ci-proven.ts)),
  *   - a generated file is stale (the generation sync checks `make check` runs),
  *   - the branch is behind `origin/master` and either master's new commits touch a file this branch touches or
  *     master's last finished CI run is not green (rebase, push, let PR CI run again).
  * A head that contains origin/master and is green in PR CI proves the static gates, the whole unit suite, and the layout and matrix tests the change reaches on
  * top of master, not the whole layout suite; a red master alone still does not refuse it, because the PR that fixes master
  * must be able to land (2026-11-10, master was red for 4 hours after a merge that never waited for its own CI, and the
- * guard then refused the fix). A test outside the selection that is red on master stays with master's own runs and the
- * signal it files. A branch behind a green master
+ * guard then refused the fix). A test outside the selection that is red on master stays with the nightly, master's runs that ran every job and the
+ * signal they file. A branch behind a green master
  * by commits on other files merges without another 17 min CI round; requiring a rebase there made every lead re-run
  * CI after each landing.
  * `--wait` first polls the head's PR CI until its newest non-cancelled run has finished (`--wait-minutes <n>`, default
