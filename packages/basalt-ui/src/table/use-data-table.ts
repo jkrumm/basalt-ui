@@ -1082,6 +1082,8 @@ export function useDataTable<
     items,
     group,
     toggleGroup(value) {
+      // A search holds a closed-by-default group open (the header is drawn open): a click writes nothing.
+      if (narrowed && options.group?.startClosed === true) return
       state.setDisplay({ collapsed: toggled(display.collapsed, value) })
     },
     nested: nestedRows,
