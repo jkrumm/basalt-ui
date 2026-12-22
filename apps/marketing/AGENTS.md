@@ -39,7 +39,7 @@ bun scripts/proof.ts --stale    # retake only the pictures whose source changed
 ```
 
 A picture is stale when its route's files (or the other repo's app folder since the recorded commit, read from the checkout without fetching: the room against `origin/master`, the console, the reader and the draw workspace, which are built from their working tree and recorded at `HEAD`, against `HEAD`, so commit an edit there before the retake; a repo that is not checked out is skipped and named) changed; CI warns
-on every pull request and `make release` retakes it (after the sibling checkout's frozen install) and lands it. A fixture a route imports is not watched: retake
+on every pull request and `make proofs` retakes it (after the sibling checkout's frozen install) and lands it; `make release` only files a signal naming it. A fixture a route imports is not watched: retake
 that picture with `--only <id>`. `--rehash` records today's files as current without a retake.
 
 A picture's page has one of five sources (`scripts/proof/sources.ts`). Another repo is found under

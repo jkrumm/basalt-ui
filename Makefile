@@ -384,8 +384,11 @@ retain-output: ## Harness-output retention: dry run by default, APPLY=1 removes 
 release-dry: ## Preview the next release, what it does before the publish and its bump Issues — changes nothing
 	@scripts/release.sh dry
 
-release: ## The whole release: pull, retake stale proofs, full CI, confirm, publish, bump Issues (run under factory merge-lock)
+release: ## The whole release: pull, full CI, confirm, publish, bump Issues (run under factory merge-lock)
 	@scripts/release.sh
+
+proofs: ## Retake the stale proof pictures and land them by a pull request (run under factory merge-lock)
+	@scripts/proofs.sh
 
 sync-self: ## Link basalt-ui's own shipped rules + skills into this repo's /.claude/ (dogfood), then resync the three sibling installs (apps/marketing, apps/playground, apps/expression)
 	@bun packages/basalt-ui/scripts/sync-self.ts

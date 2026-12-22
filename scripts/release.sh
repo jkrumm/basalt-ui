@@ -29,7 +29,7 @@
 #     prints their verdicts and facts and files nothing.
 #
 # The whole release is this one run, under the merge lock the caller takes once around it (docs/release.md):
-# pull master, retake and land the stale proof pictures, run the full CI on the resulting head, publish.
+# pull master, run the full CI on its head, publish. Stale proof pictures are not retaken here (`make proofs`).
 #
 # Usage:  scripts/release.sh dry     — dry run only, print the verdict and what a release would do first, change nothing
 #         scripts/release.sh         — dry run, confirm, publish
@@ -39,6 +39,10 @@
 # ── Library half: the version rule ─────────────────────────────────
 # Sourcing this file (scripts/release.test.ts) defines the functions below and returns before
 # `set -euo pipefail`, so it never changes the caller's shell options or releases anything.
+
+# die, sync_master and stale_pictures, shared with `make proofs`.
+# shellcheck source=scripts/proofs.sh
+source "$(dirname "${BASH_SOURCE[0]}")/proofs.sh"
 
 # The one statement of the doctrine. A new major is one edit here plus packages/basalt-ui/MAINTAINING.md
 # § Major lines.
@@ -184,19 +188,6 @@ notes_ready() {
   fi
 }
 
-# The pictures on basalt-ui.com show built pages; one whose page changed since it was taken is retaken before a
-# release (apps/marketing/scripts/proof.ts --stale). Prints one "warning: <id>: <why>" line per stale picture,
-# nothing when all are fresh. Returns 1 with the reason on stderr when the committed proof no longer matches the
-# package, which no retake repairs.
-stale_pictures() {
-  local out
-  if ! out=$(bun apps/marketing/scripts/proof.ts --check); then
-    printf '%s\n' "$out" >&2
-    return 1
-  fi
-  grep '^warning: ' <<<"$out" || true
-}
-
 # Sourced (not run): stop here, before the release flow and before `set -euo pipefail`.
 if [ "${BASH_SOURCE[0]}" != "$0" ]; then
   return 0
@@ -215,13 +206,9 @@ case "$MODE" in
     ;;
 esac
 
-BRANCH="master"
 RELEASE_WORKFLOW="Make Release"
 PUBLISH_WORKFLOW="Publish to npm"
 PACKAGE_PATH="packages/basalt-ui"
-# What a retake writes, and all the release commits itself.
-PICTURES=(apps/marketing/src/data/proof.json apps/marketing/src/assets/proof)
-pushed='' # the pictures' branch, once it is on origin and until it is merged
 REPO_URL="https://github.com/jkrumm/basalt-ui"
 RUN_TIMEOUT=1800  # 30m — a release run takes ~1m; this only ever fires on a wedge.
 CI_TIMEOUT=5400   # 90m — a full CI run takes 13 to 31 min with its queue; a hang guard.
@@ -230,42 +217,15 @@ START_TIMEOUT=180 # 3m for a dispatched/triggered run to appear.
 # and 2.24.0 ~25m to be served, and the old 20m gave up on a release that had in fact succeeded.
 REGISTRY_TIMEOUT=3600
 
-die() {
-  echo "✖ $*" >&2
-  exit 1
-}
-
-# ── Preflight ────────────────────────────────────────────────────────────────
-command -v gh >/dev/null || die "gh CLI not found"
-gh auth status >/dev/null 2>&1 || die "gh is not authenticated"
-
-current=$(git rev-parse --abbrev-ref HEAD)
-[ "$current" = "$BRANCH" ] || die "on '$current' — releases cut from '$BRANCH' only"
-# Tracked changes only. What gets released is `origin/$BRANCH` checked out fresh in CI, so an
-# untracked local file cannot reach it — failing on one (a stray `.env.local`, an editor scratch
-# file, a `.claude/` dir) would block a release for a reason that has nothing to do with the release.
-# A MODIFIED tracked file is different: it means the thing under test is not the thing shipping.
-[ -z "$(git status --porcelain --untracked-files=no)" ] ||
-  die "tracked files are modified — commit or stash first"
-
-git fetch origin --quiet
-if [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$BRANCH")" ]; then
-  [ "$MODE" = full ] || die "local $BRANCH differs from origin/$BRANCH — push or pull first"
-  git merge-base --is-ancestor HEAD "origin/$BRANCH" ||
-    die "local $BRANCH holds commits origin/$BRANCH lacks — land or drop them first"
-  git merge --ff-only --quiet "origin/$BRANCH"
-  # The pull may have changed this script: run the pulled one.
-  exec "$0" "$@"
-fi
-# A checkout that just moved holds an old node_modules, and the build below fails on it.
-bun install --frozen-lockfile >&2 || die "bun install --frozen-lockfile failed (above)."
+sync_master "$MODE" "$@"
 
 notes_ready "$BRANCH" "$PACKAGE_PATH" || die "the release notes are not ready (reason above)."
 
-# The tree this run judges and may publish. A landing moves it to the pictures' commit (land_pictures).
+# The tree this run judges and may publish.
 judged=$(git rev-parse HEAD)
 
-# Read early, so a proof that no retake repairs fails before anything is built.
+# Read early, so a proof that no retake repairs fails before anything is built. A stale picture does not stop a
+# release: it is signalled after the publish (signal_stale).
 stale=$(stale_pictures) || die "the committed proof no longer matches the package (above) — fix master, then release."
 
 # The release step is `prepareCmd`: it writes the version over every `"since": "next"` in
@@ -380,52 +340,21 @@ release_run() {
   echo "$id"
 }
 
-# ── Before the publish ───────────────────────────────────────────────────────
-# Both run inside the caller's merge window, so master holds still between them and the publish.
-
-slotted() {
-  if command -v factory >/dev/null 2>&1; then
-    factory slot run --name "basalt-ui proof" -- "$@"
-  else
-    "$@"
-  fi
-}
-
-# A failed retake or landing leaves the checkout as the next run needs it: on master, with no half-written picture.
-# Its pull request is closed too, or every new run would leave another one open.
-restore_checkout() {
-  git restore --staged --worktree -- "${PICTURES[@]}"
-  git clean -fdq -- apps/marketing/src/assets/proof
-  git switch --quiet "$BRANCH"
-  [ -z "$pushed" ] || gh pr close "$pushed" --delete-branch >&2 || echo "close by hand: $pushed" >&2
-}
-
-# Retakes the stale pictures and lands them on master by a pull request, waiting for its CI as any merge does.
-land_pictures() {
-  local branch left
-  branch="chore/proofs-$(date +%Y%m%d-%H%M%S)"
-  echo "▸ retaking the stale proof pictures…" >&2
-  trap restore_checkout EXIT
-  git switch --quiet -c "$branch"
-  make browser-shell >&2
-  slotted bun apps/marketing/scripts/proof.ts --stale >&2 || die "the retake failed (above)."
-  git add -A -- "${PICTURES[@]}"
-  left=$(stale_pictures) || die "the retaken proof does not match the package (above)."
-  [ -z "$left" ] || die "still stale after the retake:"$'\n'"$left"
-  git commit --quiet -m "chore: retake the stale proof pictures"
-  judged=$(git rev-parse HEAD)
-  git push --quiet -u origin "$branch"
-  pushed=$branch
-  gh pr create --base "$BRANCH" --head "$branch" --title "chore: retake the stale proof pictures" \
-    --body "Retaken by \`make release\`: the pages they show changed since they were taken." >&2
-  bun scripts/merge-guard.ts --wait >&2 || die "the pictures' pull request is not mergeable (above): $branch"
-  gh pr merge "$branch" --rebase >&2 || die "cannot merge the pictures' pull request: $branch"
-  pushed=''
-  git switch --quiet "$BRANCH"
-  git fetch --quiet origin
-  git merge --ff-only --quiet "origin/$BRANCH"
-  git branch --quiet -D "$branch"
-  trap - EXIT
+# ── Around the publish ───────────────────────────────────────────────────────
+# signal_stale <version>
+# A published release with stale proof pictures files one signal for the retake. A failed filing only warns: the
+# package is on npm either way.
+signal_stale() {
+  local version="$1" ids text
+  [ -n "$stale" ] || return 0
+  ids=$(sed -E 's/^warning: ([^:]*):.*/\1/' <<<"$stale" | paste -sd ' ' -)
+  text="why: v$version was published while proof pictures on basalt-ui.com show pages that have since changed.
+what: stale pictures: $ids (apps/marketing/src/data/proof.json; scripts/proofs.sh).
+change: run \`make proofs\` from the main checkout under the merge lock (docs/release.md § Proof pictures).
+acceptance: \`bun apps/marketing/scripts/proof.ts --check\` on master prints no stale warning for: $ids."
+  factory signal file --from agent:basalt-ui --repo basalt-ui \
+    --title "Retake the stale proof pictures after v$version" --text "$text" >&2 ||
+    echo "warning: no signal filed for the stale proof pictures ($ids): run \`make proofs\`" >&2
 }
 
 # Waits for a green full CI run on the head being released, dispatching one unless it has one or one is running.
@@ -493,19 +422,16 @@ if [ "$MODE" = "dry" ]; then
   echo
   echo "── Before it publishes, \`make release\` ──"
   if [ -n "$stale" ]; then
-    echo "  retakes these proof pictures and lands them on $BRANCH by a pull request:"
+    echo "  leaves these stale proof pictures and files a signal naming \`make proofs\` after the publish:"
     sed 's/^warning: /    /' <<<"$stale"
-    echo "  then runs the full CI on the resulting head and waits for it"
-  else
-    echo "  has no proof picture to retake: all are fresh"
-    head=$(release_head "$BRANCH")
-    state=$(full_run_state "$BRANCH" "$head")
-    case "$state" in
-      completed/success) echo "  has a green full CI run on ${head:0:8}" ;;
-      "" | completed/*) echo "  runs the full CI on ${head:0:8} (now '${state:-no run}') and waits for it" ;;
-      *) echo "  waits for the full CI run on ${head:0:8} (now '$state')" ;;
-    esac
   fi
+  head=$(release_head "$BRANCH")
+  state=$(full_run_state "$BRANCH" "$head")
+  case "$state" in
+    completed/success) echo "  has a green full CI run on ${head:0:8}" ;;
+    "" | completed/*) echo "  runs the full CI on ${head:0:8} (now '${state:-no run}') and waits for it" ;;
+    *) echo "  waits for the full CI run on ${head:0:8} (now '$state')" ;;
+  esac
   echo
   echo "── Bump Issues of v$version (preview) ──"
   bun scripts/bump-issues.ts --from "$last_tag" --to HEAD --version "$version" --dry-run ||
@@ -523,7 +449,6 @@ if [ "${YES:-}" != "1" ]; then
   }
 fi
 
-[ -z "$stale" ] || land_pictures
 await_full_ci
 git fetch origin --quiet
 # The last word before the irreversible step: master moved only if the caller holds no merge lock. A merge that landed
@@ -544,6 +469,7 @@ echo "▸ waiting for the npm publish…" >&2
 publish_id=$(await_new_run "$PUBLISH_WORKFLOW" "$publish_before")
 echo "  run: $REPO_URL/actions/runs/$publish_id" >&2
 await_completion "$publish_id" "$PUBLISH_WORKFLOW"
+signal_stale "$version"
 
 # The claim is only made once the registry has been PROVEN to serve it — see `await_registry`.
 echo "▸ confirming the registry serves v${version}…" >&2
