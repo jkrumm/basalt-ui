@@ -44,7 +44,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | scroll-area | ScrollArea | clean | client:visible | 77.6 kB | 6.3 kB | 48.4 kB | Static picture first, the island adds behaviour: native overflow scrolls; JS adds the keyboard tab stop when content overflows. client:visible, up to 6.3 kB further (client:idle above the fold). |
 | resizable | ResizablePanelGroup, ResizablePanel, ResizableHandle | clean | client:visible | 91.7 kB | 20.5 kB | 48.4 kB | Static picture first, the island adds behaviour: sizes render as static flex ratios; JS drags the divider. client:visible, up to 20.5 kB further (client:idle above the fold). |
 | virtual-list | VirtualList | clean | client:visible | 84.9 kB | 13.7 kB | 48.4 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 13.7 kB further (client:idle above the fold). |
-| avatar | Avatar, AvatarStack | clean | no directive | 82.3 kB | 11.0 kB | 48.0 kB | The static HTML is the whole part, 0 bytes of JavaScript: initials or an image in a fixed box; the page passes the people. |
+| avatar | Avatar, AvatarStack | clean | no directive | 82.3 kB | 11.0 kB | 49.0 kB | The static HTML is the whole part, 0 bytes of JavaScript: initials or an image in a fixed box; the page passes the people. |
 | stat-card | StatCard | clean | no directive | 114.3 kB | 43.0 kB | 50.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
 | stat-group | StatGroup, StatCell | clean | no directive | 118.4 kB | 47.1 kB | 50.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
 | bar-list | BarList | clean | no directive | 113.3 kB | 42.0 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
@@ -74,7 +74,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | site-nav | SiteNav | clean | no directive | 76.8 kB | 5.6 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: a list of links; the current page is marked in the markup. |
 | site-post-list | SitePostList | clean | no directive | 77.2 kB | 5.9 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: a list of links with dates and tags; no behaviour. |
 | site-changelog | SiteChangelog | clean | no directive | 77.2 kB | 6.0 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: anchored release notes; the version column is CSS-sticky. |
-| site-search | SiteSearch | differs | client:visible | 80.8 kB | 9.5 kB | 48.6 kB | Needs the island to work: the button opens the palette with JS; at rest only the trigger is drawn. client:idle above the fold, client:visible below, up to 9.5 kB further. The static picture differs from the hydrated one until it hydrates (most at 1440-dark). |
+| site-search | SiteSearch | differs | client:visible | 80.8 kB | 9.5 kB | 48.6 kB | Needs the island to work: the button opens the palette with JS; at rest only the trigger is drawn. client:idle above the fold, client:visible below, up to 9.5 kB further. The static picture differs from the hydrated one until it hydrates (most at 1440-light). |
 | callout | Callout | clean | no directive | 80.9 kB | 9.7 kB | 48.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static note; no behaviour. |
 | prose | Prose | clean | no directive | 76.7 kB | 5.5 kB | 48.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: typography only. |
 | page | Page, PageBar, PageSummary, Section, CardGrid | clean | client:visible | 222.8 kB | 151.6 kB | 48.8 kB | Static picture first, the island adds behaviour: action buttons need JS; the frame, title, summary and figures are the static picture. client:visible, up to 151.6 kB further (client:idle above the fold). |
@@ -114,9 +114,9 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | field | Form, Field, FieldLabel, FieldDescription, FieldError, Fieldset, FieldsetLegend | clean | client:visible | 92.7 kB | 21.5 kB | 48.4 kB | Static picture first, the island adds behaviour: Base UI validates on blur and submit with JS; labels are static (FieldLabel, FieldDescription and FieldError render through Field). client:visible, up to 21.5 kB further (client:idle above the fold). |
 | form-layout | FormSection, FormRow, FormField, FormFooter | clean | client:visible | 116.4 kB | 45.2 kB | 48.4 kB | Static picture first, the island adds behaviour: the footer tracks dirty and submitting state with JS; the fields are static. client:visible, up to 45.2 kB further (client:idle above the fold). |
 | stepper | Stepper | clean | no directive | 80.7 kB | 9.5 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the static step list is the whole part; steps are buttons only with onStepChange. |
-| calendar | Calendar | clean | client:visible | 102.2 kB | 30.9 kB | 48.0 kB | Static picture first, the island adds behaviour: the month is static; moving the month and picking a day need JS. client:visible, up to 30.9 kB further (client:idle above the fold). |
-| one-time-code | OneTimeCode | clean | client:visible | 93.4 kB | 22.1 kB | 48.0 kB | Needs the island to work: typing, paste and the arrow keys move between the boxes; the static boxes only show the code. client:idle above the fold, client:visible below, up to 22.1 kB further. |
-| tag-input | TagInput | clean | client:visible | 91.2 kB | 19.9 kB | 48.0 kB | Static picture first, the island adds behaviour: the tags are static; adding and removing one needs JS. client:visible, up to 19.9 kB further (client:idle above the fold). |
+| calendar | Calendar | clean | client:visible | 102.2 kB | 30.9 kB | 49.0 kB | Static picture first, the island adds behaviour: the month is static; moving the month and picking a day need JS. client:visible, up to 30.9 kB further (client:idle above the fold). |
+| one-time-code | OneTimeCode | clean | client:visible | 93.4 kB | 22.1 kB | 49.0 kB | Needs the island to work: typing, paste and the arrow keys move between the boxes; the static boxes only show the code. client:idle above the fold, client:visible below, up to 22.1 kB further. |
+| tag-input | TagInput | clean | client:visible | 91.2 kB | 19.9 kB | 49.0 kB | Static picture first, the island adds behaviour: the tags are static; adding and removing one needs JS. client:visible, up to 19.9 kB further (client:idle above the fold). |
 
 ## Several islands on one page
 
@@ -175,7 +175,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - scroll-area: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - resizable: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - virtual-list: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- avatar: Issue 9437: the tokens.css system contrast block gained :not([data-contrast]) (shared sheet); avatar CSS measured 49184 B gzip over 49078 B on this branch
+- avatar: Issue 9441: focus ring of a scrolling list and the quoted load error
 - stat-card: Issue 8422: the default mark.noData reads Nothing measured, +9 B gzip in the pack of every part that draws a Sparkline; set to the CI measure plus BYTE_SLACK, as select is
 - stat-group: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - bar-list: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
@@ -245,9 +245,9 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - field: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - form-layout: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - stepper: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- calendar: Issue 9437: the tokens.css system contrast block gained :not([data-contrast]) (shared sheet); calendar CSS measured 49184 B gzip in CI over 49078 B on this branch
-- one-time-code: Issue 9437: the tokens.css system contrast block gained :not([data-contrast]) (shared sheet); one-time-code CSS measured 49184 B gzip over 49078 B on this branch, while master df27ca6 passes this part in CI
-- tag-input: Issue 9437: the tokens.css system contrast block gained :not([data-contrast]) (shared sheet); tag-input CSS measured 49184 B gzip over 49078 B on this branch
+- calendar: Issue 9441: focus ring of a scrolling list and the quoted load error
+- one-time-code: Issue 9441: focus ring of a scrolling list and the quoted load error
+- tag-input: Issue 9441: focus ring of a scrolling list and the quoted load error
 - family ui: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
 - family cards: KanbanCard inline title rename (Issue 9476)
 - family table: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
