@@ -263,18 +263,20 @@ type KanbanCardBase<C extends string> = {
   contextMenu?: boolean
   /**
    * Makes the title editable in place: the menu gains "Rename" (F2 with focus on the card does the
-   * same), which turns the title into a one-line field. Enter or leaving the field calls this with the
-   * trimmed title; Escape, an empty title and an unchanged one call nothing.
+   * same), which turns the title into a one-line field. Enter, leaving the field or unmounting the card
+   * calls this with the trimmed title; Escape, an empty title and an unchanged one call nothing.
    */
   onRename?: (title: string) => void
   /**
    * Opens the title field from outside the card (an app's menu command, a double click): turning it
-   * `true` opens, turning it `false` saves and closes as leaving the field does. Needs `onRename`,
+   * `true` opens, turning it `false` saves and closes as leaving the field does (so does unmounting the
+   * card). Needs `onRename`,
    * and `onRenamingChange` to hear that the field closed, or it cannot be turned on a second time.
    */
   renaming?: boolean
   /**
-   * The field opened (`true`: "Rename", F2) or closed by itself (`false`: Enter, Escape, leaving it).
+   * The field opened (`true`: "Rename", F2) or closed by itself (`false`: Enter, Escape, leaving it or
+   * unmounting the card).
    * Not called for a close that `renaming` asked for.
    */
   onRenamingChange?: (renaming: boolean) => void
