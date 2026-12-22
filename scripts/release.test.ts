@@ -460,6 +460,7 @@ case "$*" in
     if grep -q stale ${proof}; then echo "warning: dashboard: its route changed"; fi ;;
   *"proof.ts --stale") echo fresh > ${proof}; [ ! -e "$ROOT/break-retake" ] ;;
   *merge-guard.ts*) [ ! -e "$ROOT/break-guard" ] ;;
+  *"release-plugin.ts notes"*) [ ! -e "$ROOT/break-notes" ] ;;
 esac`,
   )
   stub(
@@ -583,6 +584,15 @@ describe('a whole release run', () => {
     expect(box.release().exitCode).toBe(0)
     expect(published(box)).toHaveLength(1)
     expect(signals(box)).toBe('')
+  }, 60_000)
+
+  it('publishes nothing when the notes cannot be rendered after a green dry run', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'break-notes'), '')
+    const result = box.release()
+    expect(result.exitCode).toBe(1)
+    expect(result.out).toContain('cannot render the release notes')
+    expect(published(box)).toEqual([])
   }, 60_000)
 
   it('only warns when the signal cannot be filed', () => {
