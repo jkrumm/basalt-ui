@@ -5,6 +5,7 @@ import type { VariantProps } from 'class-variance-authority'
 import type { ReactElement, ReactNode } from 'react'
 import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
+import { usePopupLandmark } from '../core/popup-landmark'
 import { select } from '../core/messages/select'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
@@ -578,6 +579,7 @@ export function SelectContent({
   ...props
 }: SelectContentProps): ReactElement {
   const overlay = useOverlay()
+  const landmark = usePopupLandmark('base.popup.list')
   if (overlay?.sheet === true) {
     return (
       <ListSheet
@@ -597,7 +599,7 @@ export function SelectContent({
   }
   return (
     <ControlScopeProvider value={null}>
-      <BaseSelect.Portal {...(container !== undefined && { container })}>
+      <BaseSelect.Portal {...landmark} {...(container !== undefined && { container })}>
         <BaseSelect.Positioner
           {...POPUP_POSITIONER}
           sideOffset={4}

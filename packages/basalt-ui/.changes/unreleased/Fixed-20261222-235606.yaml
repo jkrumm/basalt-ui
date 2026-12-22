@@ -1,0 +1,5 @@
+kind: Fixed
+body: Open select, combobox and autocomplete popups sit inside a named region landmark, so axe no longer reports them under its region rule.
+time: 2026-12-22T23:56:06.788412+01:00
+custom:
+    Issues: "9707"

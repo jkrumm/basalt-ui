@@ -7,7 +7,8 @@ import type { Format } from '../format'
  * `base.password.show` and `base.password.hide` name a `PasswordInput`'s reveal button,
  * `base.otp.character` one box of a `OneTimeCode`, `base.matrix.all`, `base.matrix.allForRow` and
  * `base.matrix.allForColumn` the toggles of a `CheckboxMatrix`,
- * `base.popup.menu` and `base.popup.tooltip` the landmark around an open menu or tooltip. A `CopyButton`, a chip's remove
+ * `base.popup.menu`, `base.popup.tooltip` and `base.popup.list` the landmark around an open menu,
+ * tooltip or option list. A `CopyButton`, a chip's remove
  * button and the `SwatchPicker` panel read `common.*`.
  */
 export type BaseMessages = Record<
@@ -16,7 +17,8 @@ export type BaseMessages = Record<
   | 'base.password.hide'
   | 'base.matrix.all'
   | 'base.popup.menu'
-  | 'base.popup.tooltip',
+  | 'base.popup.tooltip'
+  | 'base.popup.list',
   string
 > &
   Record<
@@ -34,6 +36,7 @@ export const base = {
   'base.matrix.all': 'All',
   'base.popup.menu': 'Menu popup',
   'base.popup.tooltip': 'Tooltip',
+  'base.popup.list': 'List popup',
   'base.matrix.allForRow': (_f, row) => `All for ${row}`,
   'base.matrix.allForColumn': (_f, column) => `${column} for every row`,
 } satisfies Partial<BasaltMessages>

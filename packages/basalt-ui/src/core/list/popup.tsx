@@ -7,6 +7,7 @@ import type { ReactElement, ReactNode, Ref } from 'react'
 import { Autocomplete as BaseAutocomplete } from '../../ui/base-autocomplete'
 import { Combobox as BaseCombobox } from '../../ui/base-combobox'
 import { ControlScopeProvider } from '../control-scope'
+import { usePopupLandmark } from '../popup-landmark'
 import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from '../popup-position'
 import { select } from '../messages/select'
 import { useMessages } from '../messages/use-messages'
@@ -62,10 +63,11 @@ export function PopupFrame({
 }): ReactElement {
   const anchor = useContext(AnchorContext)
   const dismiss = useDismissRef()
+  const landmark = usePopupLandmark('base.popup.list')
   const Base = kind === 'combobox' ? BaseCombobox : BaseAutocomplete
   return (
     <ControlScopeProvider value={null}>
-      <Base.Portal {...(container !== undefined && { container })}>
+      <Base.Portal {...landmark} {...(container !== undefined && { container })}>
         <Base.Positioner
           {...POPUP_POSITIONER}
           sideOffset={4}

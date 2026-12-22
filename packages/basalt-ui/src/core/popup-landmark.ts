@@ -11,7 +11,9 @@ import { useMessages } from './messages/use-messages'
  * @example
  * <BaseMenu.Portal {...usePopupLandmark('base.popup.menu')}>
  */
-export function usePopupLandmark(key: 'base.popup.menu' | 'base.popup.tooltip'): {
+export function usePopupLandmark(
+  key: 'base.popup.menu' | 'base.popup.tooltip' | 'base.popup.list',
+): {
   role: 'region'
   'aria-label': string
 } {
