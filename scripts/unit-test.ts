@@ -41,9 +41,9 @@ import type { UnitPick } from './unit-select'
 
 /**
  * Unit files that run in a process of their own, each with that process's peak in MiB rounded up. The shot harness is
- * there for its time: it waits on a real browser for two to three minutes, and inside a chunk it ran after that chunk's
- * other files had started it late, so one process outlasted the rest of the CI unit job; alone and first it runs beside
- * them (2026-11-30: 260 MiB, 122 s of which 28 s CPU; docs/v3/verdicts/ci-cost.md). The virtual table body holds about
+ * there for its time and its Chrome: it drives a real browser for half a minute or more, with its tests at once, and
+ * inside a chunk it would run after that chunk's other files had started it late (260 MiB; docs/v3/verdicts/ci-cost.md
+ * has its cost before the tests ran at once). The virtual table body holds about
  * 850 MiB, enough to push a chunk over CHUNK_MIB. The cost lets a parallel run keep the sum of what runs under its
  * budget (scripts/unit-parallelism.ts), so it is the peak on the step host, measured 2026-12-01 (peakNote prints it on
  * every run). A rename fails loudly rather than going unnoticed.
