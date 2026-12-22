@@ -1,0 +1,1 @@
+Tables and cards get finer control over numbers and groups: digits and money tones on number and money columns, and checkbox selection and start-closed options on grouped rows. A KanbanCard also keeps the title you were typing when the card unmounts, such as on a route change.
