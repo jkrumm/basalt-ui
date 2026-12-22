@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'Chart roles follow the app''s language pack: the engine no longer names the chart role in English in the server picture or the client draw.'
-time: 2026-12-22T09:29:44.541166+01:00
-custom:
-    Issues: "9505"

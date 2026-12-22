@@ -1,5 +1,0 @@
-kind: Added
-body: 'Tree takes labelTooltip: the whole text behind a shortened header label, shown on hover and keyboard focus.'
-time: 2026-12-21T22:56:54.265962+01:00
-custom:
-    Issues: "9133"

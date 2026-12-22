@@ -1,5 +1,0 @@
-kind: Added
-body: '`Ring` takes `label={false}`: the bare arc with no text, 16 px or the size its `className` gives it, for a control that already has its words.'
-time: 2026-12-21T23:19:44.089991+01:00
-custom:
-    Issues: "9251"

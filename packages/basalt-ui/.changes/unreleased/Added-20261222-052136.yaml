@@ -1,5 +1,0 @@
-kind: Added
-body: 'AppShell takes material="glass": the rail, header, column and phone section bar share one translucent blurred tint and the section tray turns translucent too, while the work surface stays opaque; a reader who asks for reduced transparency gets the solid frame.'
-time: 2026-12-22T05:21:36.126136+01:00
-custom:
-    Issues: "9436"

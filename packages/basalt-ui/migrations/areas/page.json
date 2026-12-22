@@ -272,7 +272,7 @@
     },
     {
       "id": "page-site-header-skip-label",
-      "since": "next",
+      "since": "3.42.0",
       "kind": "manual",
       "from": "basalt-ui/static#SiteHeader",
       "to": "skipLabel is required; give the page's <main> the id main (or pass mainId)",

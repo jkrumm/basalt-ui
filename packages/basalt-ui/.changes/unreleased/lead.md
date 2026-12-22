@@ -1,1 +1,0 @@
-Updating the basalt-ui package gives your app quieter muted text in dark mode, in-place card renaming on a Board, a faster-opening Lightbox and readable messages when the server refuses a save. Astro sites with their own token sheet now show the declared fonts, AppShell gains an optional glass material, and every site must now pass `skipLabel` to SiteHeader.

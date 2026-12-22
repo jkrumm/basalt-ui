@@ -1,5 +1,0 @@
-kind: Added
-body: basalt-ui shot detect reports two controls whose boxes overlap (craft-6/control-overlap, P1).
-time: 2026-12-22T09:37:11.857984+01:00
-custom:
-    Issues: "9456"

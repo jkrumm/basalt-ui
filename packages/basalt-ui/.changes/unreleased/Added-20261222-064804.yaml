@@ -1,5 +1,0 @@
-kind: Added
-body: '`KanbanCard` renames its title in place: pass `onRename`, then choose Rename in the card menu or press F2 with focus on the card; Enter or leaving the field saves, Escape cancels. Apply the new title yourself, optimistically.'
-time: 2026-12-22T06:48:04.282747+01:00
-custom:
-    Issues: "9476"

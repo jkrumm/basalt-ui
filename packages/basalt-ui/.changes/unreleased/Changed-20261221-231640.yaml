@@ -1,5 +1,0 @@
-kind: Changed
-body: 'The spotlight utility now draws free-planning-poker''s original spotlight: six very faint beams from the two top corners that fade in and sway sideways, instead of the two stronger strips.'
-time: 2026-12-21T23:16:40.016133+01:00
-custom:
-    Issues: "9228"

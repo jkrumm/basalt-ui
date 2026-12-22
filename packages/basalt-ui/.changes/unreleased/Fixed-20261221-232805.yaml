@@ -1,5 +1,0 @@
-kind: Fixed
-body: In the collapsed sidebar, Tab now leaves a section's flyout for the next row or the page content, instead of restarting at the top of the page.
-time: 2026-12-21T23:28:05.437509+01:00
-custom:
-    Issues: "9242"
