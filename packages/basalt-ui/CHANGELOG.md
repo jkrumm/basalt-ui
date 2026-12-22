@@ -2,6 +2,11 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.46.1](https://github.com/jkrumm/basalt-ui/compare/v3.46.0...v3.46.1) (2026-12-22)
+
+### Fixed
+
+* axe no longer reports "region" for an open menu, context menu or tooltip: each popup sits in its own named landmark, translated with the new messages base.popup.menu and base.popup.tooltip. <!-- upstream: 9641 -->
 ## [3.46.0](https://github.com/jkrumm/basalt-ui/compare/v3.45.1...v3.46.0) (2026-12-22)
 Tables and cards get finer control over numbers and groups: digits and money tones on number and money columns, and checkbox selection and start-closed options on grouped rows. A KanbanCard also keeps the title you were typing when the card unmounts, such as on a route change.
 
