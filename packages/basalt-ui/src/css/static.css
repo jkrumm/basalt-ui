@@ -654,6 +654,9 @@
       );
     mask: linear-gradient(black 55%, transparent);
   }
+  &[data-tone='raised']:not([data-backdrop='none']) {
+    --basalt-ink-faint: var(--basalt-ink-muted);
+  }
   &[data-backdrop='mesh'][data-tone='raised']::before {
     opacity: 0.5;
   }
