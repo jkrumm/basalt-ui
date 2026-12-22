@@ -506,7 +506,7 @@ describe('the manage-view panel', () => {
     render(<Subject resizable={false} />)
     await click(screen.getByRole('button', { name: 'Edit view' }))
     expect(within(panel()).queryByRole('button', { name: /^Column width/ })).toBeNull()
-    expect(within(panel()).queryByRole('button', { name: /^Reset widths/ })).toBeNull()
+    expect(within(panel()).queryByRole('button', { name: /^Reset column widths/ })).toBeNull()
   })
 
   test('the header menu Filter column... opens the panel on that column', async () => {
