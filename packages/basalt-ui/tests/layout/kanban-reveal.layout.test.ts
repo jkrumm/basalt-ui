@@ -102,3 +102,29 @@ layout('a virtual Board', () => {
     })
   }
 })
+
+layout('an app command outside the card', () => {
+  for (const [name, commands] of [
+    ['a menu item', ['#app-menu', 'role=menuitem[name="Rename from menu"]']],
+    ['a dialog that closes', ['#app-palette', '#app-command']],
+  ] as const) {
+    test(`${name} opens the field and keeps focus`, async () => {
+      const page = await openDocument(html, DESKTOP_1440)
+      const { raw } = page
+      const card = raw.locator('[data-card-id="a0"]')
+      await card.waitFor()
+      for (const selector of commands) await raw.click(selector)
+      const field = card.locator('[data-slot="kanban-title-field"]')
+      await field.waitFor()
+      await raw.waitForSelector('[role="menu"], [role="dialog"]', { state: 'detached' })
+      await raw.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+      )
+      expect(await field.evaluate((el) => el === document.activeElement)).toBe(true)
+      await raw.keyboard.type('Renamed card')
+      await raw.keyboard.press('Enter')
+      await card.getByText('Renamed card').waitFor()
+      expect(await field.count()).toBe(0)
+    })
+  }
+})
