@@ -75,7 +75,8 @@ subjects, and no model runs in CI: text published to npm and GitHub has been rea
    version number and no thanks; a major adds a `# title` line. A patch has none and is refused while a lead is pending.
    Commit it through a PR. `make release` and `make release-dry` refuse a master with no fragment (a major may stand
    on its lead) and a minor with no lead; `make release-dry` prints the notes `changie batch --dry-run`
-   builds and leaves every fragment in place.
+   builds and leaves every fragment in place. Both stop on their own machine: the workflow's dry run only warns, so
+   the `Semantic Release` check goes red on a real release alone.
 5. **One text per release: `packages/basalt-ui/.changes/<version>.md`**, changie's own file, not `releases/next.md`
    (removed: it was written at release time from the commit list, and cannot be written with the change).
    `scripts/release-plugin.ts` runs semantic-release's `generateNotes` on it for the GitHub Release body (a major's title

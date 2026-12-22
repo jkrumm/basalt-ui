@@ -11,8 +11,10 @@
  *
  * semantic-release alone computes the version. A minor's or major's lead is .changes/unreleased/lead.md:
  * a first line `# <title>` (a major's; optional on a minor) moves onto the version heading, the rest
- * opens the entry. A real release with no fragment is refused, so is a minor with no lead (even on a
- * dry run), and so is a patch while a lead is pending (the batch would spend it).
+ * opens the entry. A real release with no fragment is refused, so is a minor with no lead, and so is a
+ * patch while a lead is pending (the batch would spend it). semantic-release's dry run only warns, so a
+ * preview of an unready release is no red check; scripts/release.sh renders the notes strictly after it
+ * and stops there.
  *
  * `bun scripts/release-plugin.ts notes <version>` prints what generateNotes would publish for the
  * checked-out commit and changes nothing (scripts/release.sh). Fragments are written with each change
@@ -91,8 +93,7 @@ const isMinor = (version: string): boolean => /^\d+\.[1-9]\d*\.0$/.test(version)
 const isPatch = (version: string): boolean => !/^\d+\.\d+\.0$/.test(version)
 
 /**
- * What would stop this version's notes from being built, or undefined when nothing does. A dry run
- * only warns of `empty`; a pending lead on a patch and a minor with no lead always stop the release.
+ * What would stop this version's notes from being built, or undefined when nothing does.
  */
 function refusal(
   cwd: string,
@@ -151,8 +152,8 @@ function withTitle(notes: string, title: string | undefined): string {
 
 /**
  * What a release publishes as its body: the entry `changie batch` builds from the fragments, or the
- * versioned file `prepare` already wrote. `dryRun` states whether a missing fragment is a warning (the
- * return value then names it) or an error.
+ * versioned file `prepare` already wrote. `dryRun` states whether a refusal is a warning (the return
+ * value then names it) or an error.
  */
 export function renderNotes({
   cwd,
@@ -169,7 +170,7 @@ export function renderNotes({
   const text = (() => {
     if (existsSync(batched)) return readFileSync(batched, 'utf8').trim()
     const reason = refusal(cwd, version)
-    if (reason && (!dryRun || reason.kind !== 'empty')) throw new Error(reason.message)
+    if (reason && !dryRun) throw new Error(reason.message)
     if (reason) {
       warn(reason.message)
       return `(${reason.message})`
