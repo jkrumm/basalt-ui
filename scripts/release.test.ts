@@ -493,6 +493,8 @@ case "$1 $2" in
       *) echo completed ;;
     esac ;;
   "pr merge") git push --quiet origin "$3:master" ;;
+  "release view") [ ! -e "$ROOT/no-release" ] || { echo "release not found" >&2; exit 1; } ;;
+  "release create") bump publish ;;
 esac`,
   )
 
@@ -574,6 +576,26 @@ describe('a whole release run', () => {
       expect(signal).toContain(line)
     }
     expect(signal).toContain('make proofs')
+  }, 60_000)
+
+  it('finishes a half release: GitHub release and publish, no new release run', () => {
+    const box = releaseSandbox()
+    box.git('merge -q --ff-only origin/master')
+    box.git(
+      'commit -q --allow-empty -m "chore: release 3.1.0 [skip ci]" && git push -q origin master',
+    )
+    writeFileSync(join(box.root, 'no-release'), '')
+    const sha = box.git('rev-parse HEAD')
+    expect(box.release('dry').out).toContain('v3.1.0 is half released')
+    expect(box.calls().filter((call) => call.startsWith('gh release create'))).toEqual([])
+    const result = box.release()
+    expect(result.out).toContain('registry serves 3.1.0')
+    expect(result.exitCode).toBe(0)
+    expect(box.calls().filter((call) => call.startsWith('gh workflow run'))).toEqual([])
+    inOrder(box, [
+      `gh release create v3.1.0 --target ${sha}`,
+      'bump-issues.ts --from v3.0.0 --to v3.1.0',
+    ])
   }, 60_000)
 
   it('files nothing when every picture is fresh', () => {
