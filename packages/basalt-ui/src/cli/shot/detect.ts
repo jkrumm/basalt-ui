@@ -14,6 +14,7 @@
  * | craft-1/off-scale-inset, -gap   | layout  | P1; P3 when every off value is within 1 px  |
  * | craft-3/empty-region            | layout  | P1 (not on a site)                          |
  * | craft-6/overlap, -hit-floor, -document-overflow | layout | P1                      |
+ * | craft-6/control-overlap         | layout  | P1                                          |
  * | craft-6/picture-over-text, -leaves-tile | layout | P1                             |
  * | craft-6/cut-figure              | layout  | P1                                          |
  * | craft-6/hidden-column           | layout  | P1                                          |
@@ -248,6 +249,15 @@ function anchorFindings(
       'layout',
       'overlaps',
       `Text boxes cover each other: ${listed(overlaps)}.`,
+    )
+  const touching = a.controlOverlaps ?? []
+  if (touching.length > 0)
+    add(
+      'craft-6/control-overlap',
+      'P1',
+      'layout',
+      'controlOverlaps',
+      `Controls cover each other: ${listed(touching)}.`,
     )
   const covered = a.coveredText ?? []
   if (covered.length > 0)
