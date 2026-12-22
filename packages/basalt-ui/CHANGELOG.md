@@ -2,6 +2,15 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.45.1](https://github.com/jkrumm/basalt-ui/compare/v3.45.0...v3.45.1) (2026-12-22)
+
+### Changed
+
+* The load error quotes a capitalised title (Could not load “Deploys”.), and the Retry line of frames sharing a source names a card by its error label when it has no title <!-- upstream: 9441 -->
+
+### Fixed
+
+* A scrolling linked list in RowList or BarList draws its whole focus ring, a failed MiniBars capsule is broken near its top so it reads without color, and a failed PageSummary wraps its message on a phone <!-- upstream: 9441 -->
 ## [3.45.0](https://github.com/jkrumm/basalt-ui/compare/v3.44.0...v3.45.0) (2026-12-22)
 DataTable can now turn column resizing off, and a brand button's ring follows the ink around it. A site root that renders CopyButton outside an island fails its build from this version, so run `basalt-ui migrate --from 3.44.0 --profile site` before you upgrade.
 
