@@ -44,6 +44,16 @@ const requireFromPkg = createRequire(join(PKG_ROOT, 'package.json'))
 const sha = (data: string | Uint8Array): string =>
   new Bun.CryptoHasher('sha256').update(data).digest('hex')
 
+/** The file system's clock, read from a probe it stamps: file mtimes are coarse, so Date.now() can run ahead of them. */
+function startedAt(root: string): number {
+  mkdirSync(root, { recursive: true })
+  const probe = join(root, `.started-${process.pid}`)
+  writeFileSync(probe, '')
+  const at = mtimeOf(probe)
+  rmSync(probe, { force: true })
+  return at
+}
+
 const mtimeOf = (path: string): number => {
   try {
     return statSync(path).mtimeMs
@@ -205,7 +215,7 @@ export async function cached(entry: string, build: () => Promise<AppBundle>): Pr
       return record.bundle
     }
   }
-  const started = Date.now()
+  const started = startedAt(root)
   const bundle = await build()
   stats.built++
   hashes.clear()

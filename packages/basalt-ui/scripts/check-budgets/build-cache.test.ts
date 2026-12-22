@@ -31,12 +31,13 @@ let cacheDir = ''
 let builds = 0
 const saved = new Map<string, string | undefined>()
 
-/** Write a fixture file and wait past its mtime, so a store in this same millisecond is not refused. */
+/** Write a fixture file dated two seconds back, so no clock tick between it and a build's start can tie with it. */
 function put(rel: string, text: string): string {
   const path = join(fixture, rel)
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, text)
-  Bun.sleepSync(2)
+  const past = (Date.now() - 2000) / 1000
+  utimesSync(path, past, past)
   return path
 }
 
@@ -140,7 +141,7 @@ describe('bundle cache: what a record must notice', () => {
 
   test('a build that edits its own input is not recorded', async () => {
     const a = put('src/a.ts', 'export const a = 1')
-    await bundle([a], () => put('src/a.ts', 'export const a = 2'))
+    await bundle([a], () => writeFileSync(a, 'export const a = 2'))
     expect(builds).toBe(1)
     await bundle([a])
     expect(builds).toBe(2)
