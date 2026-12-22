@@ -114,6 +114,20 @@ async function axeSerious(page: LayoutPage): Promise<string[]> {
 }
 
 layout('site header menus', () => {
+  test('the skip link is the first tab stop, shows while focused and moves to a main with no id', async () => {
+    const html = withScript.replace('</body>', '<main><a href="#in">in main</a></main></body>')
+    const page = await openDocument(html, DESKTOP_1440, DESKTOP)
+    await page.settle()
+    const skip = page.raw.locator('[data-basalt-skip]')
+    expect((await skip.boundingBox())?.width).toBeLessThanOrEqual(1)
+    await page.raw.keyboard.press('Tab')
+    expect(await skip.evaluate((el) => el === document.activeElement)).toBe(true)
+    expect((await skip.boundingBox())?.width).toBeGreaterThan(40)
+    await page.raw.keyboard.press('Enter')
+    await page.raw.keyboard.press('Tab')
+    expect(await page.raw.evaluate(() => document.activeElement?.textContent)).toBe('in main')
+  })
+
   test('a click opens the panel under its item, inside the screen, and Escape closes it', async () => {
     const page = await openDocument(withScript, DESKTOP_1440, DESKTOP)
     await page.settle()
@@ -400,6 +414,7 @@ layout('site header menus', () => {
             links: [{ href: '/docs', label: 'Docs' }],
             navLabel: 'Main',
             menuLabel: 'Menu',
+            skipLabel: 'Skip to content',
             actions: createElement(
               Fragment,
               null,

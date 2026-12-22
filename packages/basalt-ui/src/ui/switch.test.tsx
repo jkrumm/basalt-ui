@@ -46,6 +46,13 @@ describe('switch module', () => {
 })
 
 describe('switch track under forced colors', () => {
+  test('the thumb has a border in the system color and fills when on', () => {
+    const { container } = render(<Switch aria-label="On" defaultChecked />)
+    const thumb = container.querySelector('[data-slot="switch"] > span')?.className
+    expect(thumb).toContain('forced-colors:border-current')
+    expect(thumb).toContain('forced-colors:data-checked:bg-[CanvasText]')
+  })
+
   test('the track has a 1px transparent border that forced colors paint, with a 1px inset so the thumb stays put', () => {
     const tokens = switchVariants().split(' ')
     expect(tokens).toContain('border')

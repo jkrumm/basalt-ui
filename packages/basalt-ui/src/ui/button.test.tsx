@@ -142,3 +142,11 @@ test('the link variant has no box: no control height or padding, brand ink, a 24
     expect(classes).not.toMatch(/(^|\s)(h-ctl|h-6|px-2|px-3)(\s|$)/)
   }
 })
+
+describe('button frame under forced colors', () => {
+  test('primary and secondary draw a border in the system color', () => {
+    for (const variant of ['primary', 'secondary'] as const) {
+      expect(buttonVariants({ variant })).toContain('forced-colors:border-current')
+    }
+  })
+})

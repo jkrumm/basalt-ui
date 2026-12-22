@@ -25,6 +25,7 @@ export function Parts({
         brand={<a href="/">Basalt</a>}
         navLabel="Main"
         menuLabel="Menu"
+        skipLabel="Skip"
         actions={<a href="/repo">Repository</a>}
         links={[
           { href: '/docs', label: 'Docs', current: true },
