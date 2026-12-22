@@ -1,0 +1,5 @@
+{
+  "by": 8,
+  "consumer": "free-planning-poker (Issue 9626, WCAG 2.1.4): defineCommands takes { singleKeys: false } to leave the palette's \"?\" and the record j and k unbound; the shell barrel measures 217807 B against 217805, and the 8 B raise leaves 6 B for the CI measure",
+  "repo": "free-planning-poker"
+}
