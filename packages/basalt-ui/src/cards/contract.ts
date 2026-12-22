@@ -34,6 +34,7 @@ import type {
   Verdict,
 } from '../core/ports'
 import type { SparkPoint } from '../core/mark-types'
+import type { GroupRef } from '../tokens/core'
 
 // ---- Frame types the sketch files under ports (absent from ports.ts) ----------------------
 
@@ -69,9 +70,11 @@ export type StatCardProps = CardTarget &
     /** `null` renders a muted dash: absent, never zero. A quantity of a total (`39.7 of 64 GB`) is `value: 39.7` with `unit: 'of 64 GB'`: it keeps the display size, a string with words steps down in a narrow card. */
     value: number | string | null
     unit?: string | undefined
+    /** The series the figure reads, a `groupTokens` ref: the figure alone takes its hue, at text contrast, so it matches its mark in a chart. A page colors the figures of three series at most. */
+    series?: GroupRef | undefined
     /** A change against a period; `value` prints as given, so pass `'+12%'`, never the fraction 0.12. */
     delta?: Delta | undefined
-    /** The verdict home: dot plus word. A card never takes a hue. */
+    /** The verdict home: dot plus word. The card itself never takes a hue. */
     status?: Verdict | undefined
     /**
      * The context line of the figure: what it counts or means, or a short part list (`Core 12 · Edge 4`). One
@@ -137,6 +140,8 @@ export type StatCellProps = CardTarget &
     info?: string | undefined
     value?: number | string | null | undefined
     unit?: string | undefined
+    /** The series the figure reads, a `groupTokens` ref: the figure alone takes its hue, at text contrast. A page colors the figures of three series at most. */
+    series?: GroupRef | undefined
     delta?: Delta | undefined
     status?: Verdict | undefined
     sub?: string | undefined
