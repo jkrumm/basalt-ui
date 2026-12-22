@@ -157,11 +157,12 @@ fails a mixed staging set.
 
 ## Release Process
 
-One channel: `master` publishes to npm `latest`. Release only through `make release`, never by dispatching the release workflow by hand, and never queue a release unasked. Before a release, Read `docs/release.md`.
+One channel: `master` publishes to npm `latest`. Release only through `make release`, never by dispatching the release workflow by hand. Release when an app waits: no change an app asked for (a fragment with `Issues`) waits longer than eight hours, and no permission is needed (the library maintainer role decides). Before a release, Read `docs/release.md`.
 
 ```bash
 make release-dry   # preview only
-make release       # pull, retake stale proofs, full CI, confirm, publish; a lead runs it once under the merge lock
+make release       # pull, full CI, confirm, publish; a lead runs it once under the merge lock
+make proofs        # retake the stale proof pictures (not part of a release)
 ```
 
 ## Factory leads (v3)

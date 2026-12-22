@@ -3,6 +3,7 @@
 ```bash
 make release-dry   # preview only — last-tag → next-version, the notes, what a release does before publishing, the bump Issues
 make release       # the whole release: see § One run, one merge window
+make proofs        # retake the stale proof pictures: see § Proof pictures
 ```
 
 ## One run, one merge window
@@ -19,16 +20,28 @@ Run it in the background with its output in a log: it holds the window for 30 to
 1. pulls `master` and runs the frozen install;
 2. refuses at once what only a person can repair (no release note, a bad migration row, a proof that no longer
    matches the package), reads the next version from a dry run and confirms it;
-3. retakes the stale proof pictures and lands them on `master` by a pull request, waiting for its CI
-   (`make merge-guard`). A sibling checkout gets its frozen install before a picture is built from it;
-4. waits for a green full CI run on the resulting head, dispatching it unless one is green or running;
-5. publishes, waits for npm to serve the version and files the bump Issues.
+3. waits for a green full CI run on that head, dispatching it unless one is green or running;
+4. publishes, waits for npm to serve the version and files the bump Issues.
 
-A failed step publishes nothing: fix its cause and run the command again. Without the lock, a merge during step 3 or
-4 ends the run before the publish.
+A failed step before the publish publishes nothing: fix its cause and run the command again. Without the lock, a merge
+during step 3 ends the run before the publish.
 
 One channel: `master` publishes to npm `latest`. The `v2` branch is a read-only reference with no
 release config.
+
+## Proof pictures
+
+The pictures on basalt-ui.com are retaken outside the release. A stale one (its page changed since it was taken) does
+not stop a release; after the publish the release files a signal that names `make proofs` and the stale ids. A proof
+that no longer matches the package (`proof.ts --check` fails) still refuses the release.
+
+```bash
+factory merge-lock --project basalt-ui -- make -C "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" proofs
+```
+
+`make proofs` pulls `master`, retakes the stale pictures and lands them by a pull request, waiting for its CI
+(`make merge-guard`). A sibling checkout gets its frozen install before a picture is built from it. It is a local
+command because those builds need the sibling checkouts, which a CI job does not have.
 
 ## Release notes
 
@@ -147,11 +160,10 @@ nightly on the head, or the dispatched run the release waits for. It is checked 
 `YES=1 make release` skips only the prompt. The wrapper's version gate is described in
 `packages/basalt-ui/MAINTAINING.md` § Major lines; its constants live in `scripts/release.sh`.
 
-**Releasing is allowed — through `make release`, and only there.** No per-release permission is
-needed; the wrapper is itself the gate. Never dispatch the workflow by hand. Releasing is a
-decision, not a step that follows merging — `release.yml` is `workflow_dispatch`-only precisely so
-merged never means published: don't queue a release unasked. Release when there is a reason to —
-a consumer is blocked, a fix is wanted downstream — and say which version went out and why.
+**When to release.** Release when an app waits: no change an app asked for (a fragment with `Issues`) waits longer
+than eight hours for its release. No permission is needed, the library maintainer role decides (since 2026-12-03), and
+there is no fixed schedule. Release only through `make release`, never by dispatching the workflow by hand:
+`release.yml` is `workflow_dispatch`-only so that merged never means published. Say which version went out and why.
 
 **Commit type discipline (affects npm versioning):**
 

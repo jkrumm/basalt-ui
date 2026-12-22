@@ -398,7 +398,7 @@ jobs:
         if: matrix.kind == 'site'
         run: SITE_BUILT=1 bun test ./apps/marketing/scripts/head.test.ts ./apps/marketing/scripts/events.test.ts ./apps/marketing/scripts/components.test.ts ./apps/marketing/scripts/header.test.ts
 
-      # A picture on basalt-ui.com whose page changed since it was taken: a warning here, a refusal at the release.
+      # A picture on basalt-ui.com whose page changed since it was taken: a warning here; a release signals it (`make proofs`).
       - name: Stale proof pictures (warning only)
         if: matrix.kind == 'site'
         run: bun apps/marketing/scripts/proof.ts --check
