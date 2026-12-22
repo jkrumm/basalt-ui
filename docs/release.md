@@ -95,7 +95,8 @@ Decided by the owner on 2026-11-29: breaking changes still ship in 3.x, as `feat
 - A row says `"since": "next"`. The release step writes the version it publishes over every `next`,
   renders `MIGRATING.md` and commits both, so nobody guesses a version. `release-migrating.ts --check`
   fails a version that is not released and, once a release ships dated rows, any new entry that does not
-  say `next`; `npm publish` refuses a package that still says `next` (`prepublishOnly`).
+  say `next`; `npm publish` refuses a package that still says `next` (`prepublishOnly`, which first builds and runs
+  `typecheck`: the build emits declarations with `--noCheck`).
 - `basalt-ui migrate --from <version>` selects by `since`: a break whose row is missing never reaches
   an app.
 - A row's `from` is one thing `migrate` can match: one `module#Symbol[.member]` (one row per symbol) or

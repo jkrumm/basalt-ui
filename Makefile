@@ -156,9 +156,9 @@ check-playground-builds:
 
 check-build:
 	@bun packages/basalt-ui/scripts/gen-oxlint.ts --check
-	@$(MAKE) --no-print-directory gen-check
+	@$(MAKE) --no-print-directory gen-check GEN_CHECK_FLAGS=--write-llms
 	@bun scripts/check-legacy-names.ts
-	@cd packages/basalt-ui && bun run build
+	@cd packages/basalt-ui && bun run build:dist
 
 # The gates that read the built package and the tree, not a browser or the unit suite: `check-fast` runs them before its
 # unit step, `check` after its suites.
@@ -417,8 +417,7 @@ merge-guard: ## Refuse unless PR CI is green for HEAD, generated files are in sy
 	@bun scripts/merge-guard.ts $(MERGE_GUARD_ARGS)
 
 gen-check: ## Generated files in sync: gen-docs --check (JSDoc gate), gen-ui (primitive docs), gen-recipes, gen-parts, the eight css/ entries, one digest line in MIGRATING.md
-	@bun packages/basalt-ui/scripts/gen-docs.ts --check
-	@bun packages/basalt-ui/scripts/gen-ui.ts --check
+	@bun packages/basalt-ui/scripts/gen-check.ts $(GEN_CHECK_FLAGS)
 	@bun packages/basalt-ui/scripts/gen-recipes.ts --check
 	@bun packages/basalt-ui/scripts/gen-parts.ts --check
 	@bun packages/basalt-ui/src/css/generate.ts --check
