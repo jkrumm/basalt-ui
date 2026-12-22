@@ -23,6 +23,7 @@ describe('tooltip module', () => {
     )
     const popup = document.querySelector('[data-slot="tooltip"]')
     expect(popup?.textContent).toBe('Copy link')
+    expect(popup?.closest('[role="region"]')?.getAttribute('aria-label')).toBe('Tooltip')
     expect(popup?.parentElement?.className).toContain('z-overlay')
     expect(tooltipParts).toEqual(['tooltip', 'rich-tooltip'])
   })

@@ -100,6 +100,7 @@ describe('RichTooltip', () => {
       const { container, trigger } = room()
       hover(trigger)
       expect(tip()?.textContent).toBe('InviteIShare this room')
+      expect(tip()?.closest('[role="region"]')?.getAttribute('aria-label')).toBe('Tooltip')
       expect(tip()?.querySelectorAll('kbd')).toHaveLength(1)
       expect(container.querySelectorAll('button')).toHaveLength(1)
       fireEvent.pointerOut(trigger, { pointerType: 'mouse' })

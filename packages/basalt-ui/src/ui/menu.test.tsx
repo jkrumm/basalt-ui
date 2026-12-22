@@ -61,6 +61,25 @@ describe('menu module', () => {
     ).toContain('z-overlay')
   })
 
+  test('the portal is a named landmark, and a submenu portals inside it', async () => {
+    render(
+      <Menu defaultOpen>
+        <MenuTrigger>Actions</MenuTrigger>
+        <MenuContent>
+          <MenuSub label="More">
+            <MenuItem>Archive</MenuItem>
+          </MenuSub>
+        </MenuContent>
+      </Menu>,
+    )
+    const region = document.querySelector('[role="region"][aria-label="Menu popup"]')
+    expect(region?.querySelector('[data-slot="menu-content"]')).not.toBeNull()
+    fireEvent.click(document.querySelector('[data-slot="menu-sub"]') as Element)
+    await waitFor(() => expect(document.querySelectorAll('[role="menu"]')).toHaveLength(2))
+    for (const menu of document.querySelectorAll('[role="menu"]'))
+      expect(region?.contains(menu)).toBe(true)
+  })
+
   test('a checkbox item keeps the menu open by default and the check follows its state', () => {
     render(
       <Menu defaultOpen>

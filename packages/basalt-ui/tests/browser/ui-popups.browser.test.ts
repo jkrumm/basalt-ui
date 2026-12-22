@@ -138,6 +138,26 @@ describe('Popover, Tooltip and Menu', () => {
                 .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`)
             })
             expect(violations).toEqual([])
+            // A popup portals to <body>: outside every landmark, `region` reports its portal node.
+            const outside = await page.raw.evaluate(async () => {
+              const axe = (
+                window as unknown as {
+                  axe: {
+                    run: (
+                      context: Document,
+                      options: object,
+                    ) => Promise<{ violations: { nodes: { html: string }[] }[] }>
+                  }
+                }
+              ).axe
+              const result = await axe.run(document, {
+                runOnly: { type: 'rule', values: ['region'] },
+              })
+              return result.violations
+                .flatMap((v) => v.nodes.map((n) => n.html))
+                .filter((html) => html.includes('data-base-ui-portal'))
+            })
+            expect(outside).toEqual([])
           })
 
           test('Escape closes it, focus stays or returns to the trigger, and the former rect hits the page', async () => {

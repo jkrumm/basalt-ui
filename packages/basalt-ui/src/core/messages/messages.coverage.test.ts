@@ -52,6 +52,8 @@ const AREAS = [
  * `ai.toolAwaitingApproval` and `ai.toolDenied` the words of a trace's tool row and of an `ApprovalCard`.
  * `combobox.create` and `select.empty` the create row and the empty line of a `Combobox` and of a
  * searchable submenu.
+ * `base.popup.menu` and `base.popup.tooltip` the landmark of a `Menu` and a `ContextMenu`, and of a
+ * `Tooltip` and a `RichTooltip`.
  */
 const SHARED = [
   'common.',
@@ -70,6 +72,8 @@ const SHARED = [
   'ai.toolDenied',
   'combobox.create',
   'select.empty',
+  'base.popup.menu',
+  'base.popup.tooltip',
 ]
 
 /**
