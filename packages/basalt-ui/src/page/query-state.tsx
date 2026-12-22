@@ -33,7 +33,7 @@ export type QueryStateProps = {
    */
   tier?: 'page' | 'section'
   /**
-   * The noun the default error line names: "Could not load <label>.", a capitalised one quoted. Ignored for a 403 or 404,
+   * The noun the default error line names: "Could not load <label>" (a capitalised one quoted); ignored for a 403 or 404,
    * which keep their own line.
    */
   label?: string
