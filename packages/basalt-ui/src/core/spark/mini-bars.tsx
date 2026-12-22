@@ -66,7 +66,7 @@ const CAPSULE_FLOOR = 'min-h-2'
 /** A `bad` capsule's floor: room for the head, the gap and a body. */
 const BROKEN_FLOOR = 'min-h-3.5'
 /** A `bad` capsule is broken: a 6 px head, a 2 px gap, then the body, so it reads without hue. */
-const BROKEN_MASK = 'linear-gradient(#000 6px, transparent 6px 8px, #000 8px)'
+const BROKEN_MASK = 'linear-gradient(black 6px, transparent 6px 8px, black 8px)'
 
 /**
  * A row of small marks, one per item, with the state of each: `bars` from a zero baseline, `ticks`, one per
