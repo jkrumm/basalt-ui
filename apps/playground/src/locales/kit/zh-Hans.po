@@ -549,6 +549,10 @@ msgstr "需要关注"
 msgid "Avatars"
 msgstr "头像"
 
+#: src/routes/kit/series-figures.tsx
+msgid "Orders per week by channel, 12 weeks"
+msgstr "每周订单（按渠道），12 周"
+
 #: src/routes/kit/projects.tsx
 msgid "oldest finding raised"
 msgstr "最早发现的问题已提出"
@@ -620,6 +624,10 @@ msgstr "对比上一周期"
 #: src/routes/kit/projects.tsx
 msgid "Hygiene"
 msgstr "健康度"
+
+#: src/routes/kit/series-figures.tsx
+msgid "vs last week"
+msgstr "较上周"
 
 #: src/routes/kit/panel-rail.tsx
 msgid "Who is at the table"
@@ -762,6 +770,10 @@ msgstr "{total, plural, other {# 家公司}}"
 msgid "Site visits per day"
 msgstr "每日站点访问"
 
+#: src/routes/kit/series-figures.tsx
+msgid "By channel, 12 weeks"
+msgstr "按渠道，12 周"
+
 #: src/routes/kit/-account-panes.tsx
 msgid "How the inventory reads your dates and times."
 msgstr "库存如何解读您的日期和时间。"
@@ -891,6 +903,10 @@ msgstr "负责人"
 msgid "Accounts due for renewal or at risk, with who owns the call"
 msgstr "即将续约或有风险的账户，以及负责跟进的人"
 
+#: src/routes/kit/series-figures.tsx
+msgid "Partner stores"
+msgstr "合作门店"
+
 #: src/routes/kit/cells.tsx
 msgid "Own cells"
 msgstr "自有单元格"
@@ -947,6 +963,14 @@ msgstr "新买家"
 msgid "One summary each Monday morning."
 msgstr "每周一上午发送一份摘要。"
 
+#: src/routes/kit/series-figures.tsx
+msgid "Orders this week by channel"
+msgstr "本周订单（按渠道）"
+
+#: src/routes/kit/series-figures.tsx
+msgid "Series figures"
+msgstr "系列数值"
+
 #: src/routes/kit/frames.tsx
 msgid "Sales"
 msgstr "销售"
@@ -980,6 +1004,10 @@ msgstr "最近发布"
 #: src/routes/kit/overlays.tsx
 msgid "Fits next to its trigger: stays a popover."
 msgstr "能放在触发器旁边时保持为弹出层。"
+
+#: src/routes/kit/series-figures.tsx
+msgid "Online shop"
+msgstr "网店"
 
 #: src/routes/kit/frames.tsx
 msgid "2.61% spread"
@@ -1203,11 +1231,19 @@ msgstr "已占用"
 msgid "Budget left"
 msgstr "剩余预算"
 
+#: src/routes/kit/series-figures.tsx
+msgid "Orders per week"
+msgstr "每周订单"
+
 #: src/routes/kit/aside.tsx
 #: src/routes/kit/controls.tsx
 #: src/routes/kit/peek.tsx
 msgid "Camera"
 msgstr "相机"
+
+#: src/routes/kit/series-figures.tsx
+msgid "Mobile app"
+msgstr "移动应用"
 
 #: src/routes/kit/prospects.tsx
 msgid "Fintech"

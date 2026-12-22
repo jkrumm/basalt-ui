@@ -549,6 +549,10 @@ msgstr "Requiere atención"
 msgid "Avatars"
 msgstr "Avatares"
 
+#: src/routes/kit/series-figures.tsx
+msgid "Orders per week by channel, 12 weeks"
+msgstr "Pedidos por semana por canal, 12 semanas"
+
 #: src/routes/kit/projects.tsx
 msgid "oldest finding raised"
 msgstr "hallazgo más antiguo abierto"
@@ -620,6 +624,10 @@ msgstr "frente al ciclo anterior"
 #: src/routes/kit/projects.tsx
 msgid "Hygiene"
 msgstr "Higiene"
+
+#: src/routes/kit/series-figures.tsx
+msgid "vs last week"
+msgstr "frente a la semana pasada"
 
 #: src/routes/kit/panel-rail.tsx
 msgid "Who is at the table"
@@ -762,6 +770,10 @@ msgstr "{total, plural, one {# empresa} other {# empresas}}"
 msgid "Site visits per day"
 msgstr "Visitas al sitio por día"
 
+#: src/routes/kit/series-figures.tsx
+msgid "By channel, 12 weeks"
+msgstr "Por canal, 12 semanas"
+
 #: src/routes/kit/-account-panes.tsx
 msgid "How the inventory reads your dates and times."
 msgstr "Cómo lee el inventario tus fechas y horas."
@@ -891,6 +903,10 @@ msgstr "Leads"
 msgid "Accounts due for renewal or at risk, with who owns the call"
 msgstr "Cuentas que vencen para renovación o en riesgo, con quién responde de cada una"
 
+#: src/routes/kit/series-figures.tsx
+msgid "Partner stores"
+msgstr "Tiendas asociadas"
+
 #: src/routes/kit/cells.tsx
 msgid "Own cells"
 msgstr "Celdas propias"
@@ -947,6 +963,14 @@ msgstr "Compradores nuevos"
 msgid "One summary each Monday morning."
 msgstr "Un resumen cada lunes por la mañana."
 
+#: src/routes/kit/series-figures.tsx
+msgid "Orders this week by channel"
+msgstr "Pedidos de esta semana por canal"
+
+#: src/routes/kit/series-figures.tsx
+msgid "Series figures"
+msgstr "Cifras de las series"
+
 #: src/routes/kit/frames.tsx
 msgid "Sales"
 msgstr "Ventas"
@@ -980,6 +1004,10 @@ msgstr "Último envío"
 #: src/routes/kit/overlays.tsx
 msgid "Fits next to its trigger: stays a popover."
 msgstr "Cabe junto a su disparador: se queda como popover."
+
+#: src/routes/kit/series-figures.tsx
+msgid "Online shop"
+msgstr "Tienda en línea"
 
 #: src/routes/kit/frames.tsx
 msgid "2.61% spread"
@@ -1203,11 +1231,19 @@ msgstr "Tomada"
 msgid "Budget left"
 msgstr "Presupuesto restante"
 
+#: src/routes/kit/series-figures.tsx
+msgid "Orders per week"
+msgstr "Pedidos por semana"
+
 #: src/routes/kit/aside.tsx
 #: src/routes/kit/controls.tsx
 #: src/routes/kit/peek.tsx
 msgid "Camera"
 msgstr "Cámara"
+
+#: src/routes/kit/series-figures.tsx
+msgid "Mobile app"
+msgstr "App móvil"
 
 #: src/routes/kit/prospects.tsx
 msgid "Fintech"

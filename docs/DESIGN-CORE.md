@@ -60,7 +60,8 @@ These are settled doctrine, drawn from studied systems and stated to be promotab
    visualization."_
 2. **Neutral by default.** A single value, a single-series sparkline, one stat tile → neutral
    (`BASALT.line`: grey on light, near-white on dark). The label says what it is; the colour says
-   nothing, on purpose.
+   nothing, on purpose. One exception: a figure may wear the hue of its series, so the same thing has
+   one hue as a mark and as a number (§ The consumer-series boundary).
 3. **One identity, reused everywhere.** A small, harmonious accent palette from one designed source,
    reused across every page. Accents are spent sparingly. Never raw Material/AntD/Tailwind
    primaries.
@@ -99,6 +100,7 @@ Spend a colour only for one of these. Otherwise the mark is neutral (`BASALT.lin
 | **Trend**                  | Hero-card up/down, momentum arrow                  | trend-up / trend-down (direction, not metric), as text |
 | **Signal / status**        | Zone bands, thresholds, good/warn/bad              | `BASALT.good` / `BASALT.warn` / `BASALT.bad`           |
 | **Categorical separation** | Stages, intensity ramp, multi-toggle (2+ series)   | per-series accent (from the consumer's series map)     |
+| **The figure of a series** | A stat beside the chart that draws its series      | the series' `-ink`, on the figure alone                |
 | _none of the above_        | Single sparkline, one stat tile, single-metric bar | **neutral** `BASALT.line`                              |
 
 Worked rule: a multi-toggle bar chart colours bars `isMulti ? series.x : BASALT.line`.
@@ -260,6 +262,12 @@ Define the series map in ONE app-side file, `src/basalt.tokens.ts`; `basalt-ui t
 solids, neutral line/axis/grid/tooltip chrome, legend text, surface ramp). There is **no built-in
 `BASALT.series`** — the framework deliberately doesn't ship a domain dictionary. A consumer rebuilds its
 series map in one guard-exempt file (`src/basalt.tokens.ts`) and reads it through `groupTokens`.
+
+**Figures.** A series colour is a fill, too weak for text. Beside each one `tokens:css --extra` writes
+`--basalt-<group>-<key>-ink`: the same hue, walked in lightness to at least 4.5:1 on every text surface of
+its scheme. `StatCard`, `StatCell` and a `SiteFacts` fact take the ref as `series` and colour the figure
+with that ink; label, unit and delta keep their own. Prose, headings and surfaces stay neutral, and one
+page shows at most three hues of figures.
 
 ## Guardrails (mechanical enforcement)
 

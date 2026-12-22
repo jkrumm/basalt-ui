@@ -58,6 +58,12 @@ export default {
       healthy: { light: '#5c5c5c', dark: '#c4c4c4' },
       stem: { light: '#adadad', dark: '#5c5c5c' },
     },
+    /** Orders by channel (route /kit/series-figures): one hue per channel, on its line and, through `series`, on its figure. */
+    channels: {
+      shop: { light: '#2871c7', dark: '#5190f7' },
+      app: { light: '#ca6e00', dark: '#ca864d' },
+      partners: { light: '#50918c', dark: '#76b7b2' },
+    },
     /** Inbound leads (route /kit/reach/inbound-leads): the trend and the moving average in an ink step, so the accent stays this year's line. */
     reachInboundLeads: {
       trend: { light: '#5c5c5c', dark: '#c4c4c4' },
