@@ -79,11 +79,21 @@ function rivals(path: string): string {
 
 const listing = (dir: string): string[] => (existsSync(dir) ? readdirSync(dir) : [])
 
+const REAL_ROOT = realpathSync(REPO_ROOT)
+
+/** A graph id under REPO_ROOT, or null. The bundler reports realpaths, so a checkout reached through a symlink maps back. */
+function inRoot(id: string): string | null {
+  if (id.startsWith(REPO_ROOT)) return id
+  if (id.startsWith(REAL_ROOT)) return REPO_ROOT + id.slice(REAL_ROOT.length)
+  return null
+}
+
 /** A listed file, a folder that held it, and each `package.json` and `tsconfig.json` on the way up to the repo root. */
 function inputsOf(graph: readonly string[]): string[] {
   const files = new Set<string>()
-  for (const id of graph) {
-    if (!id.startsWith(REPO_ROOT)) continue
+  for (const raw of graph) {
+    const id = inRoot(raw)
+    if (id === null) continue
     files.add(id)
     // An import of `./x` answered by `x/index.ts` is lost to a new `x.ts` beside the folder.
     if (basename(id).startsWith('index.')) files.add(dirname(id))
@@ -196,6 +206,8 @@ export async function cached(entry: string, build: () => Promise<AppBundle>): Pr
   stats.built++
   hashes.clear()
   listings.clear()
+  // A build that read nothing inside the repo has nothing this tree could prove unchanged: never a record.
+  if (!bundle.graph.some((id) => inRoot(id) !== null)) return bundle
   const files = inputsOf(bundle.graph)
   const inputs = Object.fromEntries(files.map((path) => [inRepo(path), fingerprint(path)]))
   // A file written since the build began may have been read at either version: such a record could never be proven.

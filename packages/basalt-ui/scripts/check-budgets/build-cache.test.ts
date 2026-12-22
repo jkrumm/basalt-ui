@@ -18,7 +18,9 @@ import { dirname, join } from 'node:path'
 
 import { cacheRoot, cached, pruneCache, stats, toolchainKey } from './build-cache'
 import { REPO_ROOT } from './lib'
+import { bundleApp } from './provider-v3'
 import type { AppBundle } from './provider-v3'
+import { bundleSource } from './ui-bundle'
 
 const SWITCHES = ['CI', 'BASALT_NO_CACHE', 'BASALT_CACHE_DIR'] as const
 const ENTRY = 'build-cache-test-entry'
@@ -148,6 +150,21 @@ describe('bundle cache: what a record must notice', () => {
 })
 
 describe('bundle cache: failures and writers', () => {
+  test('a build that read nothing inside the repo is never stored', async () => {
+    const outside = join(mkdtempSync(join(tmpdir(), 'outside-')), 'a.ts')
+    writeFileSync(outside, 'export {}')
+    await bundle([outside])
+    await bundle([outside])
+    expect(builds).toBe(2)
+    expect(records()).toEqual([])
+  })
+
+  test('bundleApp and bundleSource store their builds', async () => {
+    await bundleSource(`export const probe = ${Math.random()}`)
+    await bundleApp(put('probe/entry.ts', `export const probe = ${Math.random()}`))
+    expect(records().filter((name) => name.endsWith('.zst')).length).toBe(2)
+  })
+
   test('an unreadable record is a miss, not an error', async () => {
     const a = put('src/a.ts', 'export const a = 1')
     await bundle([a])
