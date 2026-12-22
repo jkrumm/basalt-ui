@@ -394,8 +394,8 @@ function useRename(
 }
 
 /**
- * The title as a one-line field. Enter and leaving it commit, Escape cancels; the Enter that confirms
- * an IME candidate does neither.
+ * The title as a one-line field. Enter, leaving it and its unmount commit, Escape cancels; the Enter
+ * that confirms an IME candidate does neither.
  */
 function TitleField({
   title,
@@ -426,6 +426,22 @@ function TitleField({
   useEffect(() => {
     if (leaving) leave()
   }, [leaving])
+  // An unmount blurs nothing React hears. A microtask later, StrictMode's effect replay has
+  // mounted the field again and a real unmount has not.
+  const mounted = useRef(false)
+  const dropped = useEffectEvent(() => {
+    const last = draft
+    queueMicrotask(() => {
+      if (!mounted.current) end(last, false)
+    })
+  })
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      dropped()
+    }
+  }, [])
   return (
     <input
       ref={input}
@@ -465,8 +481,8 @@ function TitleField({
  * `copy-link` replaces that standard item, so each shows once); `contextMenu={false}` leaves the browser menu.
  *
  * `onRename` makes the title editable where it stands: a "Rename" entry in the menu (or F2 with focus
- * on the card) turns it into a one-line field, Enter or leaving the field calls it with the trimmed
- * title, Escape cancels, and an empty or unchanged one calls nothing. The Enter that confirms an IME
+ * on the card) turns it into a one-line field, Enter, leaving the field or unmounting the card calls
+ * it with the trimmed title, Escape cancels, and an empty or unchanged one calls nothing. The Enter that confirms an IME
  * candidate is not a commit. The new title shows once the app passes it, so apply it optimistically.
  * The app opens the same field (a native menu command, a double click) with `renaming`: turning it
  * `true` opens, turning it `false` saves and closes as leaving the field does, and `onRenamingChange`

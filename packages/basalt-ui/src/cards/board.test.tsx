@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react
 import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { useEffect, useState } from 'react'
+import { StrictMode, useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import type { DragData, DragEdge, DragLike } from '../core/ports'
 import { VirtualList } from '../ui/virtual-list'
@@ -1100,6 +1100,44 @@ describe('KanbanCard rename', () => {
       expect(field()).toBeNull()
       cleanup()
     }
+  })
+
+  test('unmounting the card saves the edited open field once', async () => {
+    const names: string[] = []
+    const changes: boolean[] = []
+    const { unmount } = render(
+      <KanbanCard
+        id="a"
+        title="Old"
+        move="static"
+        renaming
+        onRenamingChange={(on) => void changes.push(on)}
+        onRename={(title) => void names.push(title)}
+      />,
+    )
+    await waitFor(() => expect(field()).not.toBeNull())
+    fireEvent.change(field()!, { target: { value: 'Draft' } })
+    unmount()
+    await settle()
+    expect(names).toEqual(['Draft'])
+    expect(changes).toEqual([false])
+  })
+
+  test("StrictMode's effect replay leaves the field open; a cancelled one saves nothing", async () => {
+    const names: string[] = []
+    const { unmount } = render(
+      <StrictMode>
+        <KanbanCard id="a" title="Old" move="static" onRename={(title) => void names.push(title)} />
+      </StrictMode>,
+    )
+    fireEvent.keyDown(document.querySelector('[data-card-id="a"]')!, { key: 'F2' })
+    await settle()
+    expect(field()).not.toBeNull()
+    fireEvent.change(field()!, { target: { value: 'Draft' } })
+    fireEvent.keyDown(field()!, { key: 'Escape' })
+    unmount()
+    await settle()
+    expect(names).toEqual([])
   })
 
   test("the menu's Rename opens the field once the menu is gone", async () => {

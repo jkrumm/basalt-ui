@@ -1,0 +1,5 @@
+{
+  "by": 70,
+  "consumer": "basalt-native-lab (Issue 9682): a KanbanCard saves its open title field on unmount; the table board layout draws the card; table own code 299966 B against 299908 (+58 B gz, margin 12 B)",
+  "repo": "basalt-native-lab"
+}
