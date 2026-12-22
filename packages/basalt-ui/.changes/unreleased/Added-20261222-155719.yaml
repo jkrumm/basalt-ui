@@ -1,5 +1,0 @@
-kind: Added
-body: 'useDataTable takes resizable: false, which draws no column resize handle, offers no width preset or width reset and ignores stored widths.'
-time: 2026-12-22T15:57:19.43986+01:00
-custom:
-    Issues: "9625"

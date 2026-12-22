@@ -1,1 +1,0 @@
-DataTable can now turn column resizing off, and a brand button's ring follows the ink around it. A site root that renders CopyButton outside an island fails its build from this version, so run `basalt-ui migrate --from 3.44.0 --profile site` before you upgrade.

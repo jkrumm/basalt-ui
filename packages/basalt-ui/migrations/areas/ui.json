@@ -1600,7 +1600,7 @@
     },
     {
       "id": "ui-copy-button-island",
-      "since": "next",
+      "since": "3.45.0",
       "kind": "manual",
       "from": "basalt-ui/ui/copy-button",
       "to": "wrap CopyButton in a client:visible island; a CopyButton outside an island fails the Astro build",

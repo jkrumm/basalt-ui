@@ -2,6 +2,18 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.45.0](https://github.com/jkrumm/basalt-ui/compare/v3.44.0...v3.45.0) (2026-12-22)
+DataTable can now turn column resizing off, and a brand button's ring follows the ink around it. A site root that renders CopyButton outside an island fails its build from this version, so run `basalt-ui migrate --from 3.44.0 --profile site` before you upgrade.
+
+
+### Breaking
+
+* doctor no longer asks a site root importing ui/copy-button or ui/table for the parts profile. basaltAstro() now fails a build on a CopyButton outside an island; wrap it in a client:visible island. Run basalt-ui migrate --from 3.44.0 --profile site. <!-- upstream: 9640 -->
+
+### Added
+
+* Ring tone current takes the surrounding ink, so a bare arc sits on a brand button <!-- upstream: 9617 -->
+* useDataTable takes resizable: false, which draws no column resize handle, offers no width preset or width reset and ignores stored widths. <!-- upstream: 9625 -->
 ## [3.44.0](https://github.com/jkrumm/basalt-ui/compare/v3.43.0...v3.44.0) (2026-12-22)
 KanbanCard can be renamed from outside the card: pass `renaming` and `onRenamingChange` to open and close its title field from an app command or a double click. Turning `renaming` off saves the title, as leaving the field does.
 
