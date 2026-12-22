@@ -63,7 +63,7 @@ tags): the closure `basalt()` computes for a Vite app, so a dialog island brings
 on the next one. `basaltAstro({ sources: false })` injects `basalt-ui/static.css` instead, for a site that
 lists its own sources.
 
-`<BasaltFonts />` emits the faces and preloads the body and heading faces, both of which draw above the fold on every page (a late swap of either moves the header and the title). The faces load the `latin` and
+`<BasaltFonts />` emits the faces and preloads none of them: text paints with the stylesheet in a fallback of matched metrics, and each face swaps in when it arrives. Its `html:root` mapping of the `--basalt-font-*` variables wins over a token sheet's `:root`; a site changes a face with the `fonts` key of the series file. The faces load the `latin` and
 `latin-ext` subsets; `basaltAstro({ fonts: { subsets: ['latin', 'cyrillic'] } })` names others, and
 `fonts: false` leaves fonts to the site, which then sets `--basalt-font-sans`, `--basalt-font-head` and
 `--basalt-font-mono`. Your own files are found by Tailwind's automatic source detection.
@@ -184,7 +184,7 @@ object prop: Astro hands that over as an Astro template and the build fails. Lab
      phase of a card draws in one box, so it is as tall as the ready card at any width.
 3. **One `BasaltProvider` per island**, never around the page: islands run isolated from each other,
    so a context cannot span two. Parts that share state live in one island.
-4. **Fonts** through the Astro Fonts API from the integration; the body and heading faces are preloaded, the code face swaps in when used.
+4. **Fonts** through the Astro Fonts API from the integration; no face is preloaded, each swaps in over its fallback.
 5. **View transitions**: `static.css` switches on the browser's native cross-document transitions
    (`@view-transition`), with no JavaScript: a same-origin navigation cross-fades the page body, and
    `SiteHeader` and `SiteFooter` change in one frame. Keep one of each on a page: two elements with

@@ -476,7 +476,7 @@ export const SURFACES = {
     kind: 'tooling',
     layer: 'non-js-asset',
     description:
-      "The head component for basalt's faces on Astro: the body and heading faces preloaded; needs basaltAstro() from ./astro",
+      "The head component for basalt's faces on Astro: swapped in over matched fallbacks, none preloaded; needs basaltAstro() from ./astro",
     forbiddenImports: [],
   },
   './astro/SiteHead.astro': {
