@@ -8,6 +8,7 @@
 import type { SubmitErrors, ToSubmitErrors } from './contract'
 import { controls } from '../core/messages/controls'
 import { useMessages } from '../core/messages/use-messages'
+import { bodySentence, hasBody, isObject, readable, statusSentence } from '../core/server-error'
 
 /**
  * The form-level message of a throw that carries none: the English sentence, which doubles as the
@@ -47,18 +48,28 @@ function fieldsOf(value: unknown): Record<string, string> | undefined {
   return Object.keys(fields).length === 0 ? undefined : fields
 }
 
-/** Reads a thrown value: `{ fieldErrors, message }`, an Eden `{ status, value }` wrapper, an `Error`, a string. */
-function read(thrown: unknown, depth = 0): SubmitErrors {
-  if (typeof thrown === 'string') return { form: text(thrown) ?? SUBMIT_FAILED }
-  if (typeof thrown !== 'object' || thrown === null) return { form: SUBMIT_FAILED }
-  const record = thrown as { fieldErrors?: unknown; message?: unknown; value?: unknown }
+/**
+ * Reads a thrown value: an error body, an Eden `{ status, value }` wrapper, an `Error`, a string. A
+ * carried body is read instead of the wrapper's `message`, which Eden fills with the body's JSON.
+ */
+function read(thrown: unknown, depth = 0): SubmitErrors | undefined {
+  if (!isObject(thrown)) {
+    const form = readable(thrown)
+    return form === undefined ? undefined : { form }
+  }
+  const record = thrown as { fieldErrors?: unknown; message?: unknown }
+  const carried = depth < 2 && hasBody(thrown)
+  const body = carried ? read(thrown.value, depth + 1) : undefined
+  if (body !== undefined) return body
   const fields = fieldsOf(record.fieldErrors)
-  const form = text(record.message)
+  const status = statusSentence(thrown)
+  // An `Error`'s own `detail` or `error` is not a server body, and a refusal's message is not a sentence.
+  const own = thrown instanceof Error ? readable(record.message) : bodySentence(thrown)
+  const form = carried && status !== undefined ? undefined : own
   if (fields !== undefined || form !== undefined) {
     return { ...(form !== undefined && { form }), ...(fields !== undefined && { fields }) }
   }
-  if (depth < 2 && record.value !== undefined) return read(record.value, depth + 1)
-  return { form: SUBMIT_FAILED }
+  return status === undefined ? undefined : { form: status }
 }
 
 /**
@@ -78,7 +89,7 @@ export function toSubmitErrors<V>(save: (value: V) => Promise<unknown>): ToSubmi
       await save(value)
       return undefined
     } catch (thrown) {
-      return read(thrown)
+      return read(thrown) ?? { form: SUBMIT_FAILED }
     }
   }
 }
