@@ -32,7 +32,7 @@ const model = (): TableModel<Row> => {
   return latest
 }
 
-function Subject(): ReactElement {
+function Subject({ resizable }: { resizable?: boolean }): ReactElement {
   const c = col<Row>()
   const t = useDataTable<Row>({
     id: 'header-menu',
@@ -45,6 +45,7 @@ function Subject(): ReactElement {
     data: ROWS,
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
+    ...(resizable !== undefined && { resizable }),
   })
   const built = modelOf(t)
   useEffect(() => {
@@ -144,6 +145,15 @@ describe('the one header menu holds every action the three controls offered', ()
     expect(model().state.display.widths?.['amount']).toBe(300)
     pick('Amount (EUR)', 'Reset width')
     expect(model().state.display.widths?.['amount']).toBeUndefined()
+  })
+
+  test('`resizable: false` offers no Reset width and plans no stored width', () => {
+    render(<Subject resizable={false} />)
+    const planned = model().widthOf('amount').px
+    act(() => model().state.setDisplay({ widths: { amount: 300 } }))
+    expect(model().widthOf('amount').px).toBe(planned)
+    fireEvent.click(headerButton('Amount (EUR)'))
+    expect(screen.queryByRole('menuitem', { name: 'Reset width' })).toBeNull()
   })
 
   test('Reset column drops the sort of its column', () => {

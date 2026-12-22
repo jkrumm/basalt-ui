@@ -42,6 +42,7 @@ useDataTable<T, const F extends readonly unknown[] = readonly [], C extends read
   phone?: "cards" | "fields" | "scroll" | "columns"  // What a narrow table becomes: `cards` (the default), a list row: the title, up to two muted meta values under it (a column that names `card: 'meta'` and does not fit takes a second line), the answering value (the card's `value`) at the right edge, and every other column behind the tap; `fields`, the label-and-value grid, each value on a line of its own named by its column header, for a table that is a form of facts; `scroll`, the table scrolling sideways with its first column pinned; or `columns`, the table keeping its header and three columns (the name, the column placed in the card's `value` and the first placed in its `meta` that draws a meter, a delta or a status, else the first placed in it) while the rest move to the row's details: a long numeric table that must keep its answer in view at 390; default 'cards'
   variant?: "reading" | "grid"  // How the table draws its rules; default 'reading'
   headerIcons?: boolean  // Whether a header draws its column icon (each kind's default or the `headerIcon` a column names); default false in the reading look, true in the grid look
+  resizable?: boolean  // Whether a reader may change column widths; default true
   cardsBelow?: "regular" | "wide" | "always"  // The width below which the table becomes cards (`regular` is 480 px, `wide` 800 px, `always` never a table); default 'regular'
   pager?: "none" | "pages" | "more"  // The pager: `pages` steps through numbered pages, `more` is a Load more button, `none` shows every row; default 'none' on a client table, 'more' on a cursor table, 'pages' on any other server table
   pageSizes?: readonly number[]  // The page sizes the `pages` pager offers, as whole numbers; the current size is always offered too, in ascending order; default [10, 25, 50, 100]
@@ -64,7 +65,7 @@ useDataTable<T, const F extends readonly unknown[] = readonly [], C extends read
   detailDefaultPresent?: "page" | "peek" | "window" | "drawer" | "corner"  [with detail]  // How the record opens until the reader picks another from the panel's `Open as` menu, as `Peek`'s `defaultPresent`: `peek` is the side panel, `window` a floating window, `page` the main area, `drawer` a short panel at the foot of the main area, a third of it tall, that drags up to the whole area while the rows above stay live, `corner` a small panel at the bottom end corner of the main area, as tall as the record up to 60% of it
   onRowActivate?: (row: T) => void
   activeRowId?: string  // The id of the row the page has open (a detail the page draws itself): that row is drawn as the selected row and carries `aria-current`
-  detail?: (row: T, box: Box) => ReactNode
+  … +1 more
 ```
 
 `Empty`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Empty, Phase, QueryStateLike } from 'basalt-ui/cards'`.

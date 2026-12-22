@@ -119,7 +119,7 @@ export type TableModel<T> = {
   lead: { tick: boolean; numbers: boolean; cols: number; numberPx: number; px: number }
   /** The row's number (`rowNumbers`): its place in the request, running on across groups and pages. */
   numberOf(id: string): number | undefined
-  /** Whether a reader may drag the column's edge (every column but `actions`). */
+  /** Whether a reader may drag the column's edge (every column but `actions`; none with `resizable: false`). */
   resizable(id: string): boolean
   /** The column's drawn width in px and its bounds. */
   widthOf(id: string): { px: number; min: number; max: number }
@@ -629,8 +629,9 @@ export function useDataTable<
   const contentCh = contentWidths(specs, options.data)
   // A drag shows its width at once and writes the view once, on release.
   const [preview, setPreview] = useState<{ id: string; px: number } | null>(null)
-  const widths =
-    preview === null ? (display.widths ?? {}) : { ...display.widths, [preview.id]: preview.px }
+  const resizable = options.resizable !== false
+  const stored = resizable ? (display.widths ?? {}) : {}
+  const widths = preview === null ? stored : { ...stored, [preview.id]: preview.px }
   const plan = usePlan(
     columns,
     // A release re-plans even at the width last previewed, so its dev warnings run once.
@@ -1004,7 +1005,7 @@ export function useDataTable<
     numberOf: (id) => numbersById?.get(id),
     resizable(id) {
       const spec = specById.get(id)
-      return spec !== undefined && isResizable(spec)
+      return resizable && spec !== undefined && isResizable(spec)
     },
     widthOf(id) {
       const spec = specById.get(id)
@@ -1019,7 +1020,7 @@ export function useDataTable<
     setWidth(id, px) {
       const spec = specById.get(id)
       setPreview(null)
-      if (spec === undefined || !isResizable(spec)) return
+      if (!resizable || spec === undefined || !isResizable(spec)) return
       const { [id]: _previous, ...others } = display.widths ?? {}
       state.setDisplay({
         widths: px === undefined ? others : { ...others, [id]: clampWidth(spec.kind, px) },

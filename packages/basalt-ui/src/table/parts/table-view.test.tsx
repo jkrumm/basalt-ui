@@ -238,6 +238,11 @@ describe('column widths', () => {
     expect(queryByRole('separator', { name: /Resize/ })).not.toBeNull()
     expect(document.querySelectorAll('[data-slot="table-resize"]')).toHaveLength(1)
   })
+
+  test('`resizable: false` draws no handle and ignores a width', () => {
+    const { queryByRole } = render(<Subject options={{ resizable: false }} />)
+    expect(queryByRole('separator', { name: /Resize/ })).toBeNull()
+  })
 })
 
 describe('row height', () => {
