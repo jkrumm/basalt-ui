@@ -108,7 +108,7 @@ CardPhase({ phase, empty, height, skeleton, children, arms, staleLine, className
   empty?: Empty | null
   height?: number | "fill"  // The box height the body gets and every other phase holds; `fill` takes the card's remainder
   skeleton?: ReactElement<unknown, string | React.JSXElementConstructor<any>> | { rows: number; } | { height: number; } | { bars: readonly { width?: number; height?: number; }[]; }  // The loading shape, at the final box
-  label?: string  // The noun the error arm names: "Could not load <label>."
+  label?: string  // The noun the error arm names: "Could not load <label>" (a capitalised one quoted)
   children: ReactNode | BoxSlot  // The body
   arms?: Arms  // How the empty and error arms sit: `stack` (default) centres them in a box at least 96 px tall; `line` draws each as one row on the card's left edge, for a box as short as one figure row
   staleLine?: "body" | "corner"  // `corner` (default) draws the stale line over the body's top-right corner; `body` leaves it to the body, which places it in its own flow (the stat card's figure row)
