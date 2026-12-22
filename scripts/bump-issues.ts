@@ -4,8 +4,9 @@
  * to, and one factory Issue per relevant app. An app is relevant when the release
  *   - changes a source file an export the app imports reaches,
  *   - changes the shipped agent layer (rules, skills, hook: every app is relevant),
- *   - carries a `migrations/` entry that touches the app (the rows `basalt-ui migrate` would print), or
- *   - fixes an Issue the app names in an `upstream:<id>` waiver.
+ *   - carries a `migrations/` entry that touches the app (the rows `basalt-ui migrate` would print),
+ *   - fixes an Issue the app names in an `upstream:<id>` waiver, or
+ *   - fixes an Issue the app itself filed, newer than its pin (its bump Issue asks to use each or say why not).
  * An app is a repo under the source root with a package.json on basalt-ui 3.x, read from its default branch on origin
  * (never the working tree); this repo and the `basalt-trial-*` ones are none, and a 2.x package is a port, not a bump.
  * A repo has at most one open bump Issue: a later release amends it. The facts cover the app's pinned version to the
@@ -80,10 +81,18 @@ const WHOLE_USE =
 /** What the factory is asked. `file` and `amend` throw `Forbidden` under a lead's token, which files signals only. */
 export interface Factory {
   openIssues(repo: string): { id: string; title: string }[]
+  /** Who filed an Issue: its filer (an agent or a plan row, else null) and the plan it stands in. */
+  issue(id: number): IssueOrigin
   file(repo: string, title: string, key: string, facts: Facts): string
   amend(id: string, facts: Facts, reason: string): void
   /** What intake answered the signal with. */
   signal(repo: string, title: string, text: string): SignalAnswer
+}
+
+export type IssueOrigin = {
+  title: string
+  filer: { source?: string; plan?: string } | null
+  plan: string | null
 }
 
 export class Forbidden extends Error {}
@@ -470,7 +479,26 @@ function migrationItems(app: App, shipped: Shipped, release: Release): string[] 
   return [...found]
 }
 
-function match(app: App, shipped: Shipped, release: Release) {
+type Ask = { id: number; title: string }
+
+/**
+ * The Issues the app itself filed, fixed after its pin. A session filer is not read: it names a folder, not an app.
+ */
+function ownAsks(app: App, release: Release, read: Factory['issue']): Ask[] {
+  return [...release.fixes]
+    .filter(([, fixed]) => newerThan(fixed, app.pin))
+    .toSorted(([a], [b]) => a - b)
+    .flatMap(([id]) => {
+      const { title, filer, plan } = read(id)
+      const own =
+        filer?.source === `agent:${app.repo}` ||
+        filer?.plan?.startsWith(`${app.repo}:`) === true ||
+        plan?.startsWith(`${app.repo}/`) === true
+      return own ? [{ id, title }] : []
+    })
+}
+
+function match(app: App, shipped: Shipped, release: Release, asks: readonly Ask[]) {
   const imports = changedImports(app, shipped, release)
   const agent =
     release.agent.length > 0
@@ -492,8 +520,11 @@ function match(app: App, shipped: Shipped, release: Release) {
   const waivers = [...past, ...current].filter((line) =>
     [...inRange].some((mark) => line.endsWith(mark)),
   )
+  const fixed =
+    asks.length > 0 ? [`fixes its own asks: ${list(asks.map(({ id }) => `issue_${id}`))}`] : []
   return {
-    all: [...imports, ...agent, ...migrations, ...waivers],
+    all: [...imports, ...agent, ...migrations, ...waivers, ...fixed],
+    asks,
     migrations,
     waivers: [...past, ...current],
   }
@@ -507,6 +538,8 @@ function factsFor(
 ): Facts {
   const rows = found.migrations.length > 0 ? found.migrations.join('; ') : 'none matched this app'
   const waivers = found.waivers.length > 0 ? found.waivers.join('; ') : 'none cited'
+  const ids = found.asks.map(({ id }) => `issue_${id}`).join(', ')
+  const asked = found.asks.map(({ id, title }) => `issue_${id} ${title}`).join('; ')
   // From the repo root, as written: `--from` and `--profile` are required.
   const migrate = (flags: string): string =>
     app.installs
@@ -522,13 +555,16 @@ function factsFor(
       : []),
     `Migrations (${migrate('')}): ${rows}.`,
     `Drop the waivers this release fixed: ${waivers}.`,
+    ...(found.asks.length > 0
+      ? [`This app's own asks, now fixed: use each, or give a one-line reason: ${asked}.`]
+      : []),
     'make check, then deploy.',
   ]
   return {
     why: `basalt-ui ${version} is on npm and is relevant to this app (it pins ${app.pin}): ${found.all.join('; ')}.`,
     what: app.manifests.join(', '),
     change: steps.map((step, index) => `${index + 1}. ${step}`).join('\n'),
-    acceptance: `node_modules/basalt-ui/package.json reads ${version} in every install; ${app.hasInstallManifest ? 'basalt-ui doctor passes; ' : ''}each of these exits 0 from the repo root: ${migrate(' --check')}; make check passes; the app is deployed and verified.`,
+    acceptance: `node_modules/basalt-ui/package.json reads ${version} in every install; ${app.hasInstallManifest ? 'basalt-ui doctor passes; ' : ''}each of these exits 0 from the repo root: ${migrate(' --check')}; make check passes; ${found.asks.length > 0 ? `each of ${ids} is used in the app or has a one-line reason; ` : ''}the app is deployed and verified.`,
     decided: 'Bump to exactly this version; a later release amends this Issue: the release step.',
     not: 'A 2.x to 3.x port of another package in the repo: its own Issue.',
   }
@@ -545,7 +581,10 @@ export type Options = {
 }
 
 /** The verdict of every 3.x app under `root` for the release `from..to`. */
-export function judge(options: Options): {
+export function judge(
+  options: Options,
+  factory: Pick<Factory, 'issue'>,
+): {
   verdicts: Verdict[]
   failed: string[]
   version: string
@@ -565,6 +604,12 @@ export function judge(options: Options): {
       releases.set(start, known)
       return known
     }
+    const origins = new Map<number, IssueOrigin>()
+    const read = (id: number): IssueOrigin => {
+      const known = origins.get(id) ?? factory.issue(id)
+      origins.set(id, known)
+      return known
+    }
     const verdicts: Verdict[] = []
     const failed: string[] = []
     for (const entry of readdirSync(options.root, { withFileTypes: true })) {
@@ -576,7 +621,9 @@ export function judge(options: Options): {
         const app = readApp(repo, work)
         if (app === null) continue
         if (app.stale) failed.push(`${app.repo}: git fetch failed, judged on a stale origin`)
-        const now = match(app, shipped, release(from, options.from))
+        const current = release(from, options.from)
+        const asks = ownAsks(app, current, read)
+        const now = match(app, shipped, current, asks)
         const verdict: Verdict = {
           repo: app.repo,
           pin: app.pin,
@@ -584,10 +631,9 @@ export function judge(options: Options): {
           reason: '',
         }
         if (now.all.length === 0) {
-          const changed = release(from, options.from)
-          const src = [...changed.changed].filter((f) => f.startsWith(`${PKG}/src/`))
+          const src = [...current.changed].filter((f) => f.startsWith(`${PKG}/src/`))
           const names = src.length > 0 ? list(src.map((f) => relative(`${PKG}/src`, f))) : 'none'
-          verdict.reason = `no changed source (${names}) is reached by its ${app.imports.size} imported basalt-ui modules; no agent change, no migration entry it matches, no waiver this release fixes`
+          verdict.reason = `no changed source (${names}) is reached by its ${app.imports.size} imported basalt-ui modules; no agent change, no migration entry it matches, no waiver this release fixes, no own ask fixed since its pin`
         } else {
           // An app behind the range gets everything since its pin, not only this release.
           const tag = `v${app.pin}`
@@ -595,7 +641,7 @@ export function judge(options: Options): {
             newerThan(from, app.pin) &&
             spawnSync('git', ['rev-parse', '--verify', '--quiet', tag], { cwd: options.repo })
               .status === 0
-          const found = behind ? match(app, shipped, release(app.pin, tag)) : now
+          const found = behind ? match(app, shipped, release(app.pin, tag), asks) : now
           verdict.facts = factsFor(app, behind ? app.pin : from, version, found)
         }
         verdicts.push(verdict)
@@ -678,6 +724,7 @@ const cli: Factory = {
     const args = ['issue', 'new', '--repo', repo, '--title', title, '--key', key, '--facts', '-']
     return (factoryCli(args, JSON.stringify(facts)) as { id: string }).id
   },
+  issue: (id) => factoryCli(['issue', 'show', String(id)]) as IssueOrigin,
   amend: (id, facts, reason) => {
     factoryCli(['issue', 'amend', id, '--facts', '-', '--reason', reason], JSON.stringify(facts))
   },
@@ -693,7 +740,7 @@ export function run(
   factory: Factory = cli,
   print: (line: string) => void = console.log,
 ): boolean {
-  const { verdicts, failed, version } = judge(options)
+  const { verdicts, failed, version } = judge(options, factory)
   print(
     `bump Issues for basalt-ui ${version} (${options.from}..${options.to})${options.dryRun ? ', dry run: nothing is filed' : ''}`,
   )

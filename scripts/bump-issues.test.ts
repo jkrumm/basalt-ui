@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path'
 
 import { migrate } from '../packages/basalt-ui/src/cli/migrate/index'
 import { Forbidden, TITLE, judge, pinned3, run, signalTitle } from './bump-issues'
-import type { Facts, Factory, SignalAnswer, Verdict } from './bump-issues'
+import type { Facts, Factory, IssueOrigin, SignalAnswer, Verdict } from './bump-issues'
 
 const made: string[] = []
 afterAll(() => {
@@ -85,8 +85,18 @@ function world(change: Files, apps: Record<string, App>) {
   return { repo, root, from: 'v3.0.0', to: 'v3.1.0' }
 }
 
-const verdictsOf = (options: ReturnType<typeof world>): Map<string, Verdict> => {
-  const { verdicts, failed } = judge(options)
+const NOBODY: IssueOrigin = { title: '', filer: null, plan: null }
+
+/** A factory that knows these Issues; any other is nobody's ask. */
+const knows = (issues: Record<number, IssueOrigin> = {}): Pick<Factory, 'issue'> => ({
+  issue: (id) => issues[id] ?? NOBODY,
+})
+
+const verdictsOf = (
+  options: ReturnType<typeof world>,
+  issues?: Record<number, IssueOrigin>,
+): Map<string, Verdict> => {
+  const { verdicts, failed } = judge(options, knows(issues))
   expect(failed).toEqual([])
   return new Map(verdicts.map((v) => [v.repo, v]))
 }
@@ -156,6 +166,53 @@ describe('relevance', () => {
   })
 })
 
+describe('own asks', () => {
+  const fixes = (id: number): Files => ({
+    [`${PKG}/CHANGELOG.md`]: `# Changelog\n\n## [3.1.0]\n\n- Adds a part. <!-- upstream: ${id} -->\n`,
+  })
+  const asked = (origin: Partial<IssueOrigin>): Record<number, IssueOrigin> => ({
+    42: { ...NOBODY, title: 'Add a part', ...origin },
+  })
+
+  it.each([
+    ['the agent filer', { filer: { source: 'agent:web' } }],
+    ['a plan-row filer', { filer: { plan: 'web:some-row' } }],
+    ['the plan it stands in', { plan: 'web/some-plan' }],
+  ])('files for an app that filed it, read by %s, with no import change', (_, origin) => {
+    const web = verdictsOf(world(fixes(42), { web: {} }), asked(origin)).get('web')
+    expect(web?.matched).toEqual(['fixes its own asks: issue_42'])
+    expect(web?.facts?.change).toContain(
+      'use each, or give a one-line reason: issue_42 Add a part.',
+    )
+    expect(web?.facts?.acceptance).toContain('each of issue_42 is used in the app')
+  })
+
+  it.each([
+    ['another agent', { filer: { source: 'agent:web-two' } }],
+    ["another app's plan", { filer: { plan: 'web-two:row' }, plan: 'web-two/plan' }],
+    ['a session in a folder of that name', { filer: null }],
+  ])('adds nothing for an Issue filed by %s', (_, origin) => {
+    const verdicts = verdictsOf(world(fixes(42), { web: {} }), asked(origin))
+    expect(relevant(verdicts)).toEqual([])
+  })
+
+  it('leaves out an ask the app already has at its pin', () => {
+    const verdicts = verdictsOf(
+      world(fixes(42), { web: { pin: '3.1.0' } }),
+      asked({ plan: 'web/p' }),
+    )
+    expect(relevant(verdicts)).toEqual([])
+  })
+
+  it('fails the app when an Issue cannot be read', () => {
+    const issue = (): IssueOrigin => {
+      throw new Error('factory issue show: down')
+    }
+    const judged = judge(world(fixes(42), { web: {} }), { issue })
+    expect(judged.failed).toEqual(['web: not judged: factory issue show: down'])
+  })
+})
+
 describe('what an app reads', () => {
   it('takes the whole module for a dynamic import beside a named type', () => {
     const code =
@@ -187,7 +244,7 @@ describe('what an app reads', () => {
   it('has nothing to judge in a repo with no commit', () => {
     const options = world(BUTTON_CHANGE, {})
     Bun.spawnSync(['git', 'init', '--quiet', join(options.root, 'fresh')])
-    expect(judge(options)).toMatchObject({ verdicts: [], failed: [] })
+    expect(judge(options, knows())).toMatchObject({ verdicts: [], failed: [] })
   })
 })
 
@@ -244,6 +301,7 @@ function fakeFactory(
   const calls: Call[] = []
   const factory: Factory = {
     openIssues: () => open,
+    issue: () => NOBODY,
     file: (repo, title, key, facts) => {
       if (forbidden) throw new Forbidden('lead token')
       calls.push({ verb: 'file', repo, key, facts })
