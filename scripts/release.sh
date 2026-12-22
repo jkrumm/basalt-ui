@@ -192,7 +192,8 @@ notes_ready() {
 # unfinished_release <branch>
 # "<version> <sha>" of the newest release commit on origin/<branch> when no GitHub release of it exists, else
 # nothing. semantic-release pushes that commit before the tag: a refused tag push leaves it behind with its
-# fragments consumed, and no later run can finish it (3.44.0). Returns 1 when GitHub cannot be read.
+# fragments consumed, and no later run can finish it (3.44.0). Returns 1 when GitHub cannot be read, and when the
+# commit was reverted since: nothing is released over such a commit until it is restored.
 unfinished_release() {
   local line sha version out
   line=$(git log --first-parent -n1 -E --grep='^chore: release [0-9]' --format='%H %s' "origin/${1:-}") || return 1
@@ -204,6 +205,11 @@ unfinished_release() {
   fi
   if ! grep -q 'release not found' <<<"$out"; then
     echo "cannot read the GitHub release v$version: $out" >&2
+    return 1
+  fi
+  # a later revert gives the fragments back and drops this file: that release is abandoned, never published
+  if ! git cat-file -e "origin/$1:packages/basalt-ui/.changes/$version.md" 2>/dev/null; then
+    echo "release commit ${sha:0:8} of v$version has no GitHub release and was reverted: revert that revert to finish it." >&2
     return 1
   fi
   echo "$version $sha"
@@ -406,6 +412,7 @@ stale=''
 half=$(unfinished_release "$BRANCH") || die "cannot tell whether the last release was finished (reason above)."
 if [ -n "$half" ]; then
   read -r half_version half_sha <<<"$half"
+  stale=$(stale_pictures) || echo "warning: the committed proof no longer matches the package: run \`make proofs\`" >&2
   finish_release "$half_version" "$half_sha"
   exit 0
 fi
