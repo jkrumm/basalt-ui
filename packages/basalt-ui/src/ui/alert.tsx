@@ -109,7 +109,7 @@ export function Alert({
       </svg>
       <div className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
         {title !== undefined && <p className="mt-0 font-medium">{title}</p>}
-        <div className="text-muted-foreground [&>:first-child]:mt-0">{children}</div>
+        <div className="[&>:first-child]:mt-0">{children}</div>
       </div>
     </div>
   )
