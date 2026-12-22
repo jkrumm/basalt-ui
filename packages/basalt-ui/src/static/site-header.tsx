@@ -69,6 +69,9 @@ const hasCurrent = (menu: SiteNavMenu): boolean =>
   menu.featured?.current === true ||
   menu.menu.some((section) => section.entries.some((entry) => entry.current === true))
 
+/** The current entry of a menu, marked in the panel and in the sheet. */
+const CURRENT_ENTRY = 'aria-[current=page]:bg-accent'
+
 const LINK =
   'focus-ring block rounded-ctrl px-2.5 py-1.5 text-sm text-muted-foreground no-underline hover:bg-accent hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:font-medium'
 
@@ -80,6 +83,7 @@ const LINK =
  */
 const TRIGGER = cn(
   'focus-ring inline-flex items-center gap-1 rounded-ctrl px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground',
+  'whitespace-nowrap',
   'has-[+:popover-open]:bg-accent has-[+:popover-open]:text-foreground data-current:font-medium data-current:text-foreground',
   // Intent delay: 120 ms before a panel opens, none while another one is open, 200 ms before it closes.
   '[interest-delay:120ms_200ms] [ul:has(:popover-open)_&]:[interest-delay-start:0s]',
@@ -104,10 +108,14 @@ function Tile({ entry, className }: { entry: SiteMenuEntry; className?: string }
   const { image } = entry
   return (
     <a
+      {...pickDataAttributes(entry)}
       href={entry.href}
+      lang={entry.lang}
+      hrefLang={entry.hrefLang}
       aria-current={entry.current === true ? 'page' : undefined}
       className={cn(
         'focus-ring flex flex-col gap-2 rounded-inset p-2 text-foreground no-underline hover:bg-accent',
+        CURRENT_ENTRY,
         className,
       )}
     >
@@ -144,10 +152,14 @@ function Row({
   const { image } = entry
   return (
     <a
+      {...pickDataAttributes(entry)}
       href={entry.href}
+      lang={entry.lang}
+      hrefLang={entry.hrefLang}
       aria-current={entry.current === true ? 'page' : undefined}
       className={cn(
         'focus-ring flex items-center gap-3 rounded-inset px-2.5 py-2 text-foreground no-underline hover:bg-accent',
+        CURRENT_ENTRY,
         sheet && 'min-h-11 px-3',
         className,
       )}
@@ -220,7 +232,7 @@ function DesktopItem({ item, id }: { item: SiteNavItem; id: string }): ReactElem
           href={href}
           data-basalt-top=""
           aria-current={current === true ? 'page' : undefined}
-          className={LINK}
+          className={cn(LINK, 'whitespace-nowrap')}
         >
           {label}
         </a>
