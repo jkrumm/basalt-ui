@@ -73,13 +73,14 @@ layout('a virtual Board', () => {
 
       await raw.click('#find')
       await card.waitFor({ state: 'visible' })
+      // A virtual column may unmount the card for a frame as its window moves: the wait polls on, not throws.
       await raw.waitForFunction(() => {
-        const box = document.querySelector('[data-card-id="b193"]')!.getBoundingClientRect()
-        const list = document
-          .querySelector('[data-card-id="b193"]')!
-          .closest('[data-slot="virtual-list"]')!
-          .getBoundingClientRect()
-        return box.top >= list.top - 1 && box.bottom <= Math.min(list.bottom, innerHeight) + 1
+        const card = document.querySelector('[data-card-id="b193"]')
+        const list = card?.closest('[data-slot="virtual-list"]')
+        if (!card || !list) return false
+        const box = card.getBoundingClientRect()
+        const area = list.getBoundingClientRect()
+        return box.top >= area.top - 1 && box.bottom <= Math.min(area.bottom, innerHeight) + 1
       })
 
       await card.hover()
