@@ -1,0 +1,231 @@
+/**
+ * The bundle cache's proofs (`build-cache.ts`): each input a record must notice, a warm hit, a build that changes its own
+ * input, a record that cannot be read, two processes writing one entry, pruning, and the switches that build everything.
+ * Fixtures sit under the repo's `node_modules`: `cached` reads inputs only from inside the repo.
+ */
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+
+import { cacheRoot, cached, pruneCache, stats, toolchainKey } from './build-cache'
+import { REPO_ROOT } from './lib'
+import type { AppBundle } from './provider-v3'
+
+const SWITCHES = ['CI', 'BASALT_NO_CACHE', 'BASALT_CACHE_DIR'] as const
+const ENTRY = 'build-cache-test-entry'
+const DAY_MS = 24 * 60 * 60 * 1000
+
+let fixture = ''
+let cacheDir = ''
+let builds = 0
+const saved = new Map<string, string | undefined>()
+
+/** Write a fixture file and wait past its mtime, so a store in this same millisecond is not refused. */
+function put(rel: string, text: string): string {
+  const path = join(fixture, rel)
+  mkdirSync(dirname(path), { recursive: true })
+  writeFileSync(path, text)
+  Bun.sleepSync(2)
+  return path
+}
+
+/** Every file under the cache root, as `<folder>/<name>`. */
+function records(): string[] {
+  return readdirSync(cacheDir, { recursive: true })
+    .map(String)
+    .filter((path) => statSync(join(cacheDir, path)).isFile())
+}
+
+/** One build of `graph`, counted; `onBuild` runs while it builds. */
+function bundle(graph: readonly string[], onBuild?: () => void): Promise<AppBundle> {
+  return cached(ENTRY, async () => {
+    builds++
+    onBuild?.()
+    return { chunks: [{ fileName: 'entry.js', code: 'export {}', moduleIds: [] }], graph }
+  })
+}
+
+beforeEach(() => {
+  for (const name of SWITCHES) {
+    saved.set(name, process.env[name])
+    delete process.env[name]
+  }
+  cacheDir = mkdtempSync(join(tmpdir(), 'budget-cache-'))
+  process.env['BASALT_CACHE_DIR'] = cacheDir
+  mkdirSync(join(REPO_ROOT, 'node_modules'), { recursive: true })
+  fixture = mkdtempSync(join(REPO_ROOT, 'node_modules', '.budget-cache-'))
+  builds = 0
+  stats.hit = 0
+  stats.built = 0
+})
+
+afterEach(() => {
+  for (const name of SWITCHES) {
+    const value = saved.get(name)
+    if (value === undefined) delete process.env[name]
+    else process.env[name] = value
+  }
+  rmSync(fixture, { recursive: true, force: true })
+  rmSync(cacheDir, { recursive: true, force: true })
+})
+
+describe('bundle cache: what a record must notice', () => {
+  test('a warm run with unchanged inputs is a hit', async () => {
+    const a = put('src/a.ts', 'export const a = 1')
+    const first = await bundle([a])
+    const second = await bundle([a])
+    expect(builds).toBe(1)
+    expect(stats.hit).toBe(1)
+    expect(second).toEqual(first)
+  })
+
+  test('a changed listed file rebuilds', async () => {
+    const a = put('src/a.ts', 'export const a = 1')
+    await bundle([a])
+    put('src/a.ts', 'export const a = 2')
+    await bundle([a])
+    expect(builds).toBe(2)
+  })
+
+  test('a deleted listed file rebuilds', async () => {
+    const a = put('src/a.ts', 'export const a = 1')
+    await bundle([a])
+    rmSync(a)
+    await bundle([a])
+    expect(builds).toBe(2)
+  })
+
+  test('a new file beside a listed file takes over its import (x.tsx beside x.ts)', async () => {
+    const x = put('src/x.ts', 'export const x = 1')
+    await bundle([x])
+    put('src/x.tsx', 'export const x = 2')
+    await bundle([x])
+    expect(builds).toBe(2)
+  })
+
+  test('a new file beside a listed folder index takes over its import (x.ts beside x/index.ts)', async () => {
+    const index = put('src/x/index.ts', 'export const x = 1')
+    await bundle([index])
+    put('src/x.ts', 'export const x = 2')
+    await bundle([index])
+    expect(builds).toBe(2)
+  })
+
+  test('a changed dependency version rebuilds', async () => {
+    put('node_modules/fake-dep/package.json', '{"name":"fake-dep","version":"1.0.0"}')
+    const main = put('node_modules/fake-dep/index.js', 'export const v = 1')
+    await bundle([main])
+    put('node_modules/fake-dep/package.json', '{"name":"fake-dep","version":"1.0.1"}')
+    await bundle([main])
+    expect(builds).toBe(2)
+  })
+
+  test('the toolchain key follows a Vite config or a script it bundles', () => {
+    const config = put('tools/vite.config.ts', 'export default { build: { minify: true } }')
+    const before = toolchainKey([config])
+    put('tools/vite.config.ts', 'export default { build: { minify: false } }')
+    expect(toolchainKey([config])).not.toBe(before)
+  })
+
+  test('a build that edits its own input is not recorded', async () => {
+    const a = put('src/a.ts', 'export const a = 1')
+    await bundle([a], () => put('src/a.ts', 'export const a = 2'))
+    expect(builds).toBe(1)
+    await bundle([a])
+    expect(builds).toBe(2)
+    await bundle([a])
+    expect(builds).toBe(2)
+  })
+})
+
+describe('bundle cache: failures and writers', () => {
+  test('an unreadable record is a miss, not an error', async () => {
+    const a = put('src/a.ts', 'export const a = 1')
+    await bundle([a])
+    for (const name of records())
+      if (name.endsWith('.zst')) writeFileSync(join(cacheDir, name), 'not zstd')
+    await bundle([a])
+    expect(builds).toBe(2)
+  })
+
+  test('two processes writing one entry leave readable records and a hit', async () => {
+    const a = put('src/a.ts', 'export const a = 1')
+    const script = `const { cached } = await import(${JSON.stringify(join(import.meta.dir, 'build-cache.ts'))});
+await cached(${JSON.stringify(ENTRY)}, async () => ({ chunks: [], graph: [${JSON.stringify(a)}] }));`
+    const procs = [1, 2].map(() =>
+      Bun.spawn([process.execPath, '-e', script], {
+        env: process.env,
+        stdout: 'pipe',
+        stderr: 'pipe',
+      }),
+    )
+    const codes = await Promise.all(procs.map((proc) => proc.exited))
+    expect(codes).toEqual([0, 0])
+    expect(records().every((name) => name.endsWith('.zst'))).toBe(true)
+    await bundle([a])
+    expect(builds).toBe(0)
+  })
+})
+
+describe('bundle cache: pruning and switches', () => {
+  test('records unused past the age limit are pruned, fresh ones kept', () => {
+    const folder = join(cacheDir, 'entry')
+    mkdirSync(folder, { recursive: true })
+    const old = join(folder, 'old.zst')
+    const fresh = join(folder, 'fresh.zst')
+    writeFileSync(old, 'x')
+    writeFileSync(fresh, 'x')
+    const now = Date.now()
+    utimesSync(old, (now - 20 * DAY_MS) / 1000, (now - 20 * DAY_MS) / 1000)
+    pruneCache(cacheDir, { now })
+    expect(records()).toEqual(['entry/fresh.zst'])
+  })
+
+  test('past the size cap, the least recently used go first', () => {
+    const folder = join(cacheDir, 'entry')
+    mkdirSync(folder, { recursive: true })
+    const now = Date.now()
+    for (const [name, ageSeconds] of [
+      ['oldest.zst', 3],
+      ['middle.zst', 2],
+      ['newest.zst', 1],
+    ] as const) {
+      const path = join(folder, name)
+      writeFileSync(path, 'x'.repeat(100))
+      utimesSync(path, now / 1000 - ageSeconds, now / 1000 - ageSeconds)
+    }
+    pruneCache(cacheDir, { now, maxBytes: 150 })
+    expect(records()).toEqual(['entry/newest.zst'])
+  })
+
+  test('CI and BASALT_NO_CACHE build everything and touch no cache', async () => {
+    process.env['CI'] = 'true'
+    expect(cacheRoot()).toBeNull()
+    delete process.env['CI']
+    process.env['BASALT_NO_CACHE'] = '1'
+    expect(cacheRoot()).toBeNull()
+    delete process.env['BASALT_NO_CACHE']
+    const a = put('src/a.ts', 'export const a = 1')
+    process.env['CI'] = 'true'
+    await bundle([a])
+    await bundle([a])
+    expect(builds).toBe(2)
+    expect(records()).toEqual([])
+  })
+
+  test('the default root sits outside every git directory', () => {
+    delete process.env['BASALT_CACHE_DIR']
+    const root = cacheRoot() ?? ''
+    expect(root).toMatch(/basalt-ui\/check-budgets\/bundles$/)
+    expect(root).not.toContain('/.git')
+  })
+})

@@ -13,6 +13,7 @@ import type { Plugin } from 'vite'
 
 import { BASE0, bundleApp, gzipBytes } from './provider-v3'
 import type { AppBundle } from './provider-v3'
+import { cached } from './build-cache'
 import { PKG_ROOT } from './lib'
 
 export const SRC = join(PKG_ROOT, 'src')
@@ -44,7 +45,16 @@ export function reExportNamed(path: string, names: readonly string[]): string {
 }
 
 /** One production build of a source string. Peers bundled; the real closure is what gets counted. */
-export async function bundleSource(source: string): Promise<AppBundle> {
+export function bundleSource(source: string): Promise<AppBundle> {
+  let built = bundles.get(source)
+  if (built === undefined) bundles.set(source, (built = cached(source, () => buildSource(source))))
+  return built
+}
+
+/** Builds by source string: the chart rows subtract one three-kind fixture seven times. */
+const bundles = new Map<string, Promise<AppBundle>>()
+
+async function buildSource(source: string): Promise<AppBundle> {
   const graph = new Set<string>()
   const entry: Plugin = {
     name: 'g1-virtual-entry',
