@@ -344,7 +344,10 @@ export function DataTable<T, I = unknown>({
   const colcount = columns + model.lead.cols
   const { phase } = model
   // A row is a tab stop (roving) once there are rows to activate; before that the scroller is.
-  const focusable = model.rows.length > 0 && (phase.tag === 'ready' || phase.tag === 'stale')
+  const focusable =
+    model.keyboard.stops &&
+    model.rows.length > 0 &&
+    (phase.tag === 'ready' || phase.tag === 'stale')
   const footerShown = hasFooter(model) && phase.tag === 'ready'
   const rowsShown = useRowsShown()
   const clipped = clippedRows(model, height)

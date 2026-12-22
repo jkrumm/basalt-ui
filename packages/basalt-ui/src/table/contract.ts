@@ -545,6 +545,14 @@ export type UseDataTable<
    */
   contextMenu?: boolean
   /**
+   * Whether a column header opens its menu (sort, filter, move, pin, group, hide). `false`: a header is
+   * plain text with no button and no context menu; a sorted or filtered column keeps its mark, and
+   * column resizing is `resizable`'s.
+   *
+   * @default true
+   */
+  columnMenu?: boolean
+  /**
    * A row-number column after the tick: the row's place in the request (it runs on across groups and
    * pages). In the grid look it stays pinned with the tick and the identity column; a card hides it.
    */
@@ -641,7 +649,13 @@ export type UseDataTable<
   | (DetailDoor<T> & { detail: (row: T, box: Box) => ReactNode })
   | (DetailDoor<T> & { detail?: never; detailById: NonNullable<DetailDoor<T>['detailById']> })
   | {
-      onRowActivate?: (row: T) => void
+      /**
+       * What a tap, a click or Enter on a row does. Absent (and without `detail`), a row opens the sheet
+       * derived from its columns. `false`: rows open nothing, so there is no derived sheet and no row
+       * tab stop (ticks, nested rows and the grid look keep theirs); a column a tier or the phone card
+       * leaves off is then reachable nowhere else.
+       */
+      onRowActivate?: ((row: T) => void) | false
       /**
        * The id of the row the page has open (a detail the page draws itself): that row is drawn as
        * the selected row and carries `aria-current`. With `detail` the table knows the open row itself.

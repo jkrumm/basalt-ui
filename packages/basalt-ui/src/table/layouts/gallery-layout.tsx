@@ -10,6 +10,7 @@
  */
 import { cloneElement } from 'react'
 import type { ReactElement, ReactNode } from 'react'
+import { cn } from '../../core/cn'
 import { useFormat } from '../../core/format'
 import { ObjectMenu } from '../../core/object-menu'
 import { bindActions } from '../../core/standard-actions'
@@ -47,22 +48,35 @@ function GalleryCard<T>({
     <div
       data-slot="table-gallery-card"
       data-selected={ticked ? '' : undefined}
-      className="group/gallery relative min-w-0 p-px transition-transform duration-fast ease-standard hover:-translate-y-0.5 data-popup-open:*:bg-accent motion-reduce:transition-none"
+      className={cn(
+        'group/gallery relative min-w-0 p-px data-popup-open:*:bg-accent',
+        model.activation.kind !== 'none' &&
+          'transition-transform duration-fast ease-standard hover:-translate-y-0.5 motion-reduce:transition-none',
+      )}
     >
       <RecordAddress href={address.href} name={face.title} />
       <Card flush className="h-full">
         <div className="flex min-w-0 flex-col gap-3 p-4">
           <div className="flex min-w-0 items-start gap-2">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <button
-                type="button"
-                data-slot="table-gallery-open"
-                data-column={address.column}
-                className="min-h-6 min-w-0 line-clamp-2 text-start text-sm wrap-anywhere font-medium text-foreground after:absolute after:inset-0 after:rounded-card focus-ring focus-visible:after:outline-2"
-                onClick={() => model.activate(row.id)}
-              >
-                {face.title}
-              </button>
+              {model.activation.kind === 'none' ? (
+                <span
+                  data-column={address.column}
+                  className="min-w-0 line-clamp-2 text-sm wrap-anywhere font-medium text-foreground"
+                >
+                  {face.title}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  data-slot="table-gallery-open"
+                  data-column={address.column}
+                  className="min-h-6 min-w-0 line-clamp-2 text-start text-sm wrap-anywhere font-medium text-foreground after:absolute after:inset-0 after:rounded-card focus-ring focus-visible:after:outline-2"
+                  onClick={() => model.activate(row.id)}
+                >
+                  {face.title}
+                </button>
+              )}
               {face.subtitle !== undefined && (
                 <span className="truncate text-xs text-muted-foreground">{face.subtitle.text}</span>
               )}

@@ -52,7 +52,9 @@ export function useRowMenu<T>(
   const standard = useStandardActions()
   const actions = model.rowMenu?.length ?? 0
   return {
-    enabled: model.contextMenu && (actions > 0 || model.activation.kind !== 'auto'),
+    enabled:
+      model.contextMenu &&
+      (actions > 0 || model.activation.kind === 'row' || model.activation.kind === 'detail'),
     standard: (hit) => {
       const cell = hit === null ? null : columnAt(hit)
       const spec = model.specs.find((s) => s.id === cell?.getAttribute('data-column'))
@@ -62,7 +64,11 @@ export function useRowMenu<T>(
       const url =
         recordUrl(hit?.host) ??
         elementTarget(hit?.host.querySelector('[data-record-name] a[href]') ?? null).url
-      return standard({ open: () => model.activate(row.id), url, value })
+      return standard({
+        ...(model.activation.kind !== 'none' && { open: () => model.activate(row.id) }),
+        url,
+        value,
+      })
     },
   }
 }

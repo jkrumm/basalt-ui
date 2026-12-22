@@ -90,6 +90,8 @@ export type Activation<T> =
   | { kind: 'detail'; render: (row: T, box: Box) => ReactNode }
   /** Neither `detail` nor `onRowActivate`: the row opens the sheet derived from its columns. */
   | { kind: 'auto' }
+  /** `onRowActivate: false`: a row opens nothing. */
+  | { kind: 'none' }
 
 export type SortDirection = 'asc' | 'desc' | 'none'
 
@@ -194,6 +196,8 @@ export type TableModel<T> = {
   rowMenu: readonly Action<T>[] | undefined
   /** `false` after `contextMenu: false`: no row, card or cell opens a menu of ours. */
   contextMenu: boolean
+  /** `false` after `columnMenu: false`: a header is plain text. */
+  columnMenu: boolean
   /** The actions column's actions, whatever `contextMenu` says: the palette and the chords read these. */
   rowActions: readonly Action<T>[]
   /** Whether the headers draw their column icons (`headerIcons`: on in the grid look, off in the reading look). */
@@ -808,9 +812,11 @@ export function useDataTable<
       ? { kind: 'detail', render: options.detail }
       : options.detailById !== undefined
         ? { kind: 'detail', render: (row, box) => options.detailById?.(getRowId(row), box) }
-        : options.onRowActivate !== undefined
-          ? { kind: 'row', run: options.onRowActivate }
-          : { kind: 'auto' }
+        : options.onRowActivate === false
+          ? { kind: 'none' }
+          : options.onRowActivate !== undefined
+            ? { kind: 'row', run: options.onRowActivate }
+            : { kind: 'auto' }
 
   // The rows in the order the table draws them: a detail host steps through them in place.
   const rowOrder = items.flatMap((item) => (item.type === 'row' ? [item.row.id] : []))
@@ -948,7 +954,7 @@ export function useDataTable<
           parentOf: (id) => treeOf(id)?.parentId,
         }
       : undefined,
-    onActivate: activate,
+    onActivate: activation.kind === 'none' ? undefined : activate,
     onToggle: options.selection === undefined ? undefined : selection.toggle,
     onClear: options.selection === undefined ? undefined : selection.clear,
     // The grid look roves cells: the tick (on a selectable table) and every drawn column.
@@ -1112,6 +1118,7 @@ export function useDataTable<
     variant,
     rowMenu: options.contextMenu === false ? undefined : rowActions,
     contextMenu: options.contextMenu !== false,
+    columnMenu: options.columnMenu !== false,
     rowActions: rowActions ?? NO_ACTIONS,
     headerIcons: options.headerIcons ?? variant === 'grid',
     rowState: options.rowState,
@@ -1186,7 +1193,7 @@ export function useDataTable<
               !column.phoneValue &&
               column.phoneMeta === null)),
       ),
-    detailListed: activation.kind !== 'detail',
+    detailListed: activation.kind === 'auto' || activation.kind === 'row',
     format,
     zone: zone ?? 'host',
     now,

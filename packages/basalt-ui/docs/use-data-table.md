@@ -49,6 +49,7 @@ useDataTable<T, const F extends readonly unknown[] = readonly [], C extends read
   pageSize?: number  // The page size of a table nobody has touched, read once at mount: a whole number from 1 to the largest page size; default 25
   rowHeight?: RowHeight  // The body's row height until a reader picks one in a view: the density row of `dense` (2rem), `normal` (2.5rem) or `comfortable` (3rem); the head keeps its height
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on a row, gallery card or board card opens its menu where the pointer is; default true
+  columnMenu?: boolean  // Whether a column header opens its menu (sort, filter, move, pin, group, hide); default true
   rowNumbers?: boolean  // A row-number column after the tick: the row's place in the request (it runs on across groups and pages)
   group?: { by: ColumnIdOf<C>; summary?: (rows: readonly T[], box: Box) => ReactNode; fold?: boolean; startClosed?: boolean; }  // The rows grouped by a column, until a reader picks another column or none in a view
   nested?: { parentOf: (row: T) => string | null | undefined; blank?: boolean; startClosed?: boolean; }  // Nested rows (client mode only, never with `group`): each row is drawn under the row `parentOf` names, one level deeper, with the indent and the expander the table draws in its first column; a row whose parent is absent, itself or below it is a root
@@ -63,7 +64,7 @@ useDataTable<T, const F extends readonly unknown[] = readonly [], C extends read
   detailState?: ControlHandle<string>  [with detail]  // A string field of row ids that holds the open row: activating a row writes its id, closing the sheet calls `clear()` (on a `history: 'push'` field the close is an entry of its own, so Back after it returns to the open record; a name that matches no row is cleared as a replace), and a value that names a loaded row opens its detail on load, on a share link and on Back
   detailById?: (id: string, box: Box) => ReactNode  [with detail]  // The body of a record the page fetches by id: without `detail` it is every row's body (an activation opens `detailById(getRowId(row), box)`, so the body is written once), with `detail` it is the body of a record no loaded row has, for a `detailState` field that names an unloaded id (a share link after the record left the filters, a row on another page of a server table)
   detailDefaultPresent?: "page" | "peek" | "window" | "drawer" | "corner"  [with detail]  // How the record opens until the reader picks another from the panel's `Open as` menu, as `Peek`'s `defaultPresent`: `peek` is the side panel, `window` a floating window, `page` the main area, `drawer` a short panel at the foot of the main area, a third of it tall, that drags up to the whole area while the rows above stay live, `corner` a small panel at the bottom end corner of the main area, as tall as the record up to 60% of it
-  onRowActivate?: (row: T) => void
+  onRowActivate?: false | ((row: T) => void)  // What a tap, a click or Enter on a row does
   activeRowId?: string  // The id of the row the page has open (a detail the page draws itself): that row is drawn as the selected row and carries `aria-current`
   detail?: (row: T, box: Box) => ReactNode
 ```

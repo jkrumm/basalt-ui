@@ -89,6 +89,8 @@ export type CellProps = {
 }
 
 export type RowKeyboard = {
+  /** Whether rows (or, in the grid look, cells) take the roving tab stop. */
+  stops: boolean
   /** `undefined` for an empty set. */
   activeId: string | undefined
   /** For `VirtualLike.keepIndex`, so the focused row is always rendered. */
@@ -331,6 +333,7 @@ export function useRowKeyboard(options: RowKeyboardOptions): RowKeyboard {
   }
 
   return {
+    stops: enabled,
     activeId,
     activeIndex,
     rootProps: {
