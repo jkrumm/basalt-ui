@@ -61,9 +61,9 @@ const KINDS = [
   },
   {
     id: 'seam',
-    target: '[role="group"][aria-roledescription="chart"]',
-    click: '[role="group"][aria-roledescription="chart"]',
-    tab: '[role="group"][aria-roledescription="chart"]',
+    target: '[role="group"][data-chart-role]',
+    click: '[role="group"][data-chart-role]',
+    tab: '[role="group"][data-chart-role]',
   },
 ] as const
 

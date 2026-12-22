@@ -167,7 +167,7 @@ describe('Sparkline and MiniBars', () => {
   describe('a labelled strip in a two-column StatCell', () => {
     test('at 390 the reading is whole and the labels clear the focus ring', async () => {
       const page = await open(PHONE)
-      await page.raw.focus(IN('cs-cell', '[aria-roledescription="chart"]'))
+      await page.raw.focus(IN('cs-cell', '[data-chart-role]'))
       const probe = () =>
         page.raw.evaluate(() => {
           const host = document.querySelector('[data-testid="cs-cell"] [data-slot="mini-bars"]')!
@@ -207,7 +207,7 @@ describe('Sparkline and MiniBars', () => {
   })
 
   describe('keyboard and pointer, desktop', () => {
-    const slider = IN('cs-line', '[aria-roledescription="chart"]')
+    const slider = IN('cs-line', '[data-chart-role], .ts-chart')
     const middle = (page: LayoutPage): Promise<string> =>
       page.raw.evaluate(
         () =>
@@ -278,7 +278,7 @@ describe('Sparkline and MiniBars', () => {
   })
 
   describe('a named, capped sparkline in a StatCard (n27)', () => {
-    const host = IN('cs-weeks', '[aria-roledescription="chart"]')
+    const host = IN('cs-weeks', '[data-chart-role], .ts-chart')
     const read = (page: LayoutPage) =>
       page.raw.evaluate(() => {
         const box = document.querySelector('[data-testid="cs-weeks"]')!

@@ -312,7 +312,7 @@ const SKELETON_FIXTURE = `<!doctype html><style>
 /** A chart host that announces, one that throws on the second press (a closure reading a later const), a row host, an anchor with no host and a one-tab-stop list (a linked `BarList`). */
 const KEYS_FIXTURE = `<!doctype html><body style="margin:0">
 <div data-shot=good class=card><div tabindex=0 class=ts-chart aria-roledescription=chart aria-label="Good chart" style="width:200px;height:100px;background:#00f"><i id=g-live aria-live=polite></i></div></div>
-<div data-shot=boom class=card><div id=boom tabindex=0 class=ts-chart aria-roledescription=chart aria-label="Boom chart" style="width:200px;height:100px;background:#00f"></div></div>
+<div data-shot=boom class=card><div id=boom tabindex=0 class=ts-chart aria-label="Boom chart" style="width:200px;height:100px;background:#00f"></div></div>
 <div data-shot=rows class=card><table><tbody><tr tabindex=0 id=r0><td>one</td></tr><tr tabindex=-1 id=r1><td>two</td></tr><tr tabindex=-1 id=r2><td>three</td></tr></tbody></table><i id=r-live aria-live=polite></i></div>
 <div data-shot=plain class=card><button>Go</button></div>
 <div data-shot=spark class=card><div data-slot=sparkline role=group tabindex=0 class=ts-chart aria-roledescription=chart aria-label="Queue per week" style="width:200px;height:56px;background:#00f"><i id=s-live aria-live=polite></i></div></div>
