@@ -267,6 +267,17 @@ type KanbanCardBase<C extends string> = {
    * trimmed title; Escape, an empty title and an unchanged one call nothing.
    */
   onRename?: (title: string) => void
+  /**
+   * Opens the title field from outside the card (an app's menu command, a double click): turning it
+   * `true` opens, turning it `false` saves and closes as leaving the field does. Needs `onRename`,
+   * and `onRenamingChange` to hear that the field closed, or it cannot be turned on a second time.
+   */
+  renaming?: boolean
+  /**
+   * The field opened (`true`: "Rename", F2) or closed by itself (`false`: Enter, Escape, leaving it).
+   * Not called for a close that `renaming` asked for.
+   */
+  onRenamingChange?: (renaming: boolean) => void
   /** Required: no card exists without the non-drag path. `'static'` is a read-only board. */
   move:
     | 'static'
