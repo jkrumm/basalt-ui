@@ -15,6 +15,7 @@
 import { Chart, RendererChart } from '@tanstack/charts/react/tooltip'
 import type { ChartProps, RendererChartProps } from '@tanstack/charts/react/tooltip'
 import type { ChartValue } from '@tanstack/charts/types/core'
+import { renderChartSvg } from '@tanstack/charts/svg'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import type { CartesianDefinition } from './core/compile'
@@ -35,6 +36,8 @@ import { inStillSubtree } from '../common/motion-still'
 import { measureChartText } from './text-measure'
 import { isRich } from './core/rich-tooltip'
 import { RichTooltipBody } from './tooltip-body'
+import { mark } from '../core/messages/mark'
+import { useText } from '../core/messages/use-text'
 
 export type ChartEngineProps = {
   definition: CartesianDefinition
@@ -145,6 +148,42 @@ const useServerPass = (): boolean =>
     () => true,
   )
 
+/** The engine's role description for a chart's root, in English, whatever the pack says. */
+const ENGINE_ROLE = 'chart'
+
+const quoted = (text: string): string =>
+  text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+
+/** The engine's svg with the app's role description: the server picture and every static draw take it. */
+function localizedSvg(role: string): NonNullable<EngineProps['renderSvg']> {
+  const next = `aria-roledescription="${quoted(role)}"`
+  return (scene, options) =>
+    renderChartSvg(scene, options).replace(`aria-roledescription="${ENGINE_ROLE}"`, () => next)
+}
+
+/**
+ * A motion chart draws its svg again on every frame, and each draw writes the engine's English role
+ * description: the root keeps the app's words, put back whenever the engine writes its own.
+ */
+function useRoleOnRoot(box: HTMLElement | null, role: string): void {
+  useEffect(() => {
+    if (box === null || role === ENGINE_ROLE) return
+    const put = (): void => {
+      for (const root of box.querySelectorAll(`[aria-roledescription="${ENGINE_ROLE}"]`)) {
+        root.setAttribute('aria-roledescription', role)
+      }
+    }
+    put()
+    const observer = new MutationObserver(put)
+    observer.observe(box, {
+      subtree: true,
+      childList: true,
+      attributeFilter: ['aria-roledescription'],
+    })
+    return () => observer.disconnect()
+  }, [box, role])
+}
+
 export function ChartEngine({
   definition,
   ariaLabel,
@@ -191,12 +230,16 @@ export function ChartEngine({
   const still = useStillBox(box, enters)
   const animates = enters && !serverPass && !still
   const motionRenderer = useMotionRenderer(animates && box !== null)
+  const role = useText(mark)('mark.chartRole')
+  const renderSvg = useMemo(() => localizedSvg(role), [role])
+  useRoleOnRoot(box, role)
   const props: ChartCommon = {
     definition,
     ariaLabel,
     initialWidth: frame.width,
     ...(serverHeight !== undefined && { height: serverHeight }),
     measureText: measureChartText,
+    renderSvg,
     idPrefix,
     className: 'basalt-chart',
     ...(onRender && { onRender }),
@@ -225,6 +268,9 @@ const richBody: NonNullable<EngineProps['renderTooltipBody']> = ({ content }) =>
   <RichTooltipBody content={content} />
 )
 
+/** The SVG resource id prefix a chart draws under when a caller names none. */
+const DEFAULT_ID_PREFIX = 'chart'
+
 /** Scopes the engine's SVG resource ids per chart instance (`useId` output carries colons). */
-export const idPrefixOf = (id: string, prefix = 'chart'): string =>
+export const idPrefixOf = (id: string, prefix = DEFAULT_ID_PREFIX): string =>
   `basalt-${prefix}-${id.replaceAll(/[^\w-]/g, '')}`
