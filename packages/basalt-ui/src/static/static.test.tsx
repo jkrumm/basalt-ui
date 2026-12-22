@@ -677,6 +677,30 @@ describe('SiteSubmit: the look is a variant, primary by default', () => {
   })
 })
 
+describe('SiteField: the error line', () => {
+  const field = (props: { error?: string; invalidMessage?: string; description?: string }) =>
+    renderToStaticMarkup(<SiteField label="Name" name="name" autoComplete="name" {...props} />)
+
+  test('error shows its text, marks the control and describes it', () => {
+    const html = field({ error: 'Taken', description: 'Public', invalidMessage: 'Fill it in' })
+    expect(html).toContain('Taken')
+    expect(html).not.toContain('Fill it in')
+    expect(html).toContain('aria-invalid="true"')
+    expect(html).toContain('aria-describedby="field-name-hint field-name-error"')
+    expect(html).not.toContain('*:hidden')
+  })
+
+  test('invalidMessage waits for :user-invalid inside a rendered, described wrapper', () => {
+    const html = field({ invalidMessage: 'Fill it in' })
+    expect(html).toContain('id="field-name-error" class="peer-user-invalid:*:block *:hidden"')
+    expect(html).not.toContain('aria-invalid')
+  })
+
+  test('without either there is no error element', () => {
+    expect(field({})).not.toContain('field-error')
+  })
+})
+
 describe('SiteField: length limits reach the control', () => {
   test('maxLength and minLength render on the input and on the textarea', () => {
     const input = renderToStaticMarkup(
