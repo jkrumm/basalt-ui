@@ -89,7 +89,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | connection-indicator | ConnectionIndicator | fails | none works | 136.2 kB | 65.1 kB | 48.8 kB | fails on the server (No QueryClient set, use QueryClientProvider to set one) and in the browser (No QueryClient set, use QueryClientProvider to set one) |
 | overlay-host | OverlayHost | clean | client:visible | 140.1 kB | 68.9 kB | 48.8 kB | Needs the island to work: overlays open by key from JS; nothing is open at rest, so the host draws nothing. client:idle above the fold, client:visible below, up to 68.9 kB further. |
 | toast-host | ToastHost | clean | client:visible | 115.1 kB | 44.0 kB | 48.8 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 44.0 kB further (client:idle above the fold). |
-| app-shell | AppShell | fails | none works | 267.4 kB | 196.2 kB | 48.8 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
+| app-shell | AppShell | fails | none works | 267.4 kB | 196.3 kB | 48.8 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
 | command-palette | CommandPalette | clean | client:visible | 193.4 kB | 122.2 kB | 48.4 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 122.2 kB further. |
 | controls | FilterSet, ViewTabs | fails | none works | 272.3 kB | 201.3 kB | 48.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | control-home | ControlHome, ControlView | fails | none works | 234.5 kB | 163.5 kB | 48.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
@@ -127,7 +127,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | cards | 9 | 0 | 149.5 kB | 174.3 kB | 174.2 kB | 174.2 kB |
 | table | 4 | 0 | 377.8 kB | 395.7 kB | 395.7 kB | 395.7 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
-| page | 19 | 0 | 225.6 kB | 315.0 kB | 314.9 kB | 418.3 kB |
+| page | 19 | 0 | 225.6 kB | 315.0 kB | 314.9 kB | 418.4 kB |
 | forms | 22 | 0 | 193.5 kB | 268.6 kB | 268.5 kB | 268.5 kB |
 | charts | 8 | 0 | 238.1 kB | 259.3 kB | 259.3 kB | 259.3 kB |
 
@@ -219,7 +219,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - connection-indicator: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - overlay-host: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - toast-host: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- app-shell: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
+- app-shell: Issue 9436: AppShell material=glass adds the glass class lists and the prop to the shell.
 - command-palette: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - controls: Issue 8838: TargetMenu takes a heading line for a cut DocumentTabs name
 - control-home: Issue 8739: the card submenu search field and create row share the filter code the control home carries
@@ -247,7 +247,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: RowList shares the card menu popup chunk with KanbanCard (Issue 8694), a new shared chunk in the cards graph
 - family table: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
-- family page: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
+- family page: Issue 9436: AppShell material=glass adds the glass class lists and the prop to the shell.
 - family forms: record one-time-code and tag-input so a site may import them
 - family charts: A Sparkline's breach run is one toned stretch and the summary says how long the series was past the rule (Issue 8197): the shared sparkline code grows by about 0.6 kB gzip
 
