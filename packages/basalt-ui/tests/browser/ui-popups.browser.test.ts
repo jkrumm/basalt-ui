@@ -78,6 +78,25 @@ const rectOf = (page: LayoutPage, selector: string): Promise<Rect> =>
     }
   }, selector)
 
+/** The portal nodes axe's `region` rule reports, with axe already on the page. */
+const outsideLandmarks = (page: LayoutPage): Promise<string[]> =>
+  page.raw.evaluate(async () => {
+    const axe = (
+      window as unknown as {
+        axe: {
+          run: (
+            context: Document,
+            options: object,
+          ) => Promise<{ violations: { nodes: { html: string }[] }[] }>
+        }
+      }
+    ).axe
+    const result = await axe.run(document, { runOnly: { type: 'rule', values: ['region'] } })
+    return result.violations
+      .flatMap((v) => v.nodes.map((n) => n.html))
+      .filter((html) => html.includes('data-base-ui-portal'))
+  })
+
 const activeTestId = (page: LayoutPage): Promise<string | null> =>
   page.raw.evaluate(() => {
     const el = document.activeElement
@@ -93,6 +112,29 @@ const slotAt = (page: LayoutPage, x: number, y: number): Promise<string | null> 
         ?.getAttribute('data-slot') ?? null,
     { x, y },
   )
+
+/** The list popups: the open gesture, and whether Base UI makes the popup a dialog (`region` exempts those). */
+const LISTS = [
+  { name: 'select', trigger: '[data-testid="up-select"] [role="combobox"]' },
+  { name: 'searchable select', trigger: '[data-testid="up-search-select"] [role="combobox"]' },
+  { name: 'combobox', trigger: '[data-testid="up-combobox"] input' },
+  { name: 'autocomplete', trigger: '[data-testid="up-autocomplete"] input', key: 'ArrowDown' },
+  { name: 'model picker', trigger: '[data-testid="up-model"] button' },
+]
+
+describe('list popups', () => {
+  for (const list of LISTS) {
+    test(`${list.name}: axe reports no content outside a landmark while it is open`, async () => {
+      const page = await open(DESKTOP_1440)
+      await page.raw.click(list.trigger)
+      if (list.key !== undefined) await page.raw.keyboard.press(list.key)
+      await page.raw.waitForSelector('[role="option"]')
+      await page.settle()
+      await page.raw.addScriptTag({ content: axeSource })
+      expect(await outsideLandmarks(page)).toEqual([])
+    })
+  }
+})
 
 describe('Popover, Tooltip and Menu', () => {
   for (const viewport of VIEWPORTS) {
@@ -139,25 +181,7 @@ describe('Popover, Tooltip and Menu', () => {
             })
             expect(violations).toEqual([])
             // A popup portals to <body>: outside every landmark, `region` reports its portal node.
-            const outside = await page.raw.evaluate(async () => {
-              const axe = (
-                window as unknown as {
-                  axe: {
-                    run: (
-                      context: Document,
-                      options: object,
-                    ) => Promise<{ violations: { nodes: { html: string }[] }[] }>
-                  }
-                }
-              ).axe
-              const result = await axe.run(document, {
-                runOnly: { type: 'rule', values: ['region'] },
-              })
-              return result.violations
-                .flatMap((v) => v.nodes.map((n) => n.html))
-                .filter((html) => html.includes('data-base-ui-portal'))
-            })
-            expect(outside).toEqual([])
+            expect(await outsideLandmarks(page)).toEqual([])
           })
 
           test('Escape closes it, focus stays or returns to the trigger, and the former rect hits the page', async () => {

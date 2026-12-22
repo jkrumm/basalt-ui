@@ -1,7 +1,7 @@
 /**
  * The `ui-popups` fixture (docs/v3/concepts/primitives-distribution.md section 4, rows 15 to 17): a
  * popover, a tooltip, a menu with every part, a trigger-less menu on a virtual anchor, and a dialog
- * that holds a popover, on their own markup, no shell and no provider. It is the entry the browser tier's `ui-popups` story imports; the page renders itself on load.
+ * that holds a popover, and a row of list popups (select, combobox, autocomplete, model picker), on their own markup, no shell and no provider. It is the entry the browser tier's `ui-popups` story imports; the page renders itself on load.
  *
  * Probes, each a `data-testid`:
  * - `up-open-popover`, `up-open-menu`, `up-tip`, `up-open-virtual`, `up-open-dialog`: the triggers
@@ -13,7 +13,15 @@
 import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
+import { ModelPicker } from '../../../src/ai/model-picker'
 import { Button } from '../../../src/ui/button'
+import {
+  Autocomplete,
+  AutocompleteContent,
+  AutocompleteInput,
+  AutocompleteItem,
+  Combobox,
+} from '../../../src/ui/combobox'
 import { Dialog, DialogContent, DialogTrigger } from '../../../src/ui/dialog'
 import { Input } from '../../../src/ui/input'
 import {
@@ -29,7 +37,45 @@ import {
   MenuTrigger,
 } from '../../../src/ui/menu'
 import { Popover, PopoverContent, PopoverTrigger } from '../../../src/ui/popover'
+import { Select } from '../../../src/ui/select'
 import { Tooltip } from '../../../src/ui/tooltip'
+
+const FRUIT = [
+  { value: 'apple', label: 'Apple' },
+  { value: 'pear', label: 'Pear' },
+]
+
+/** Every list popup that is not a dialog by role, each in a probe box of its own. */
+function Lists(): ReactElement {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <div data-testid="up-select" className="w-40">
+        <Select aria-label="Fruit" options={FRUIT} />
+      </div>
+      <div data-testid="up-search-select" className="w-40">
+        <Select aria-label="Searched fruit" options={FRUIT} searchable />
+      </div>
+      <div data-testid="up-combobox" className="w-40">
+        <Combobox aria-label="Picked fruit" options={FRUIT} />
+      </div>
+      <div data-testid="up-autocomplete" className="w-40">
+        <Autocomplete items={['Apple', 'Pear']}>
+          <AutocompleteInput aria-label="Typed fruit" />
+          <AutocompleteContent>
+            {(item: string) => (
+              <AutocompleteItem key={item} value={item}>
+                {item}
+              </AutocompleteItem>
+            )}
+          </AutocompleteContent>
+        </Autocomplete>
+      </div>
+      <div data-testid="up-model">
+        <ModelPicker aria-label="Model" options={FRUIT} />
+      </div>
+    </div>
+  )
+}
 
 /** The viewport-space point the virtual menu opens at. */
 const POINT = { x: 120, y: 260 }
@@ -108,6 +154,7 @@ function Fixture(): ReactElement {
           </DialogContent>
         </Dialog>
       </div>
+      <Lists />
       <p className="max-w-prose text-sm text-muted-foreground">
         The page behind the overlays: it must answer again once an overlay is closed.
       </p>

@@ -110,6 +110,7 @@ export const fr: BasaltMessages = {
   'base.matrix.all': 'Tout',
   'base.popup.menu': 'Menu contextuel',
   'base.popup.tooltip': 'Infobulle',
+  'base.popup.list': 'Fenêtre de liste',
   'base.matrix.allForRow': (_f, row) => `Tout pour ${row}`,
   'base.matrix.allForColumn': (_f, column) => `${column} pour toutes les lignes`,
 

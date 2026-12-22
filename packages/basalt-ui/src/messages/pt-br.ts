@@ -106,6 +106,7 @@ export const ptBR: BasaltMessages = {
   'base.matrix.all': 'Tudo',
   'base.popup.menu': 'Menu suspenso',
   'base.popup.tooltip': 'Dica',
+  'base.popup.list': 'Pop-up de lista',
   'base.matrix.allForRow': (_f, row) => `Tudo em ${row}`,
   'base.matrix.allForColumn': (_f, column) => `${column} em todas as linhas`,
 
