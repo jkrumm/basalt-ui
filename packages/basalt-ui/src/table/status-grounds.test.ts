@@ -30,20 +30,27 @@ describe('table status grounds', () => {
     expect(layers.test(sheet)).toBe(true)
   })
 
+  test('a tinted ground reads muted text in the body ink', () => {
+    const sheet = readFileSync(new URL('./table.css', import.meta.url), 'utf8')
+    const tinted = sheet.match(
+      /--basalt-table-ground: color-mix\([^;]*;\s*(?:\/\*[^*]*\*\/\s*)?[^}]*--basalt-ink-muted: var\(--basalt-ink\);/g,
+    )
+    expect(tinted?.length).toBe(TONES.length)
+  })
+
   for (const side of SIDES) {
     for (const tone of TONES) {
       test(`${side} ${tone}: the inks clear their floor on its tint, at rest, hovered and selected`, () => {
+        // The sheet points the muted ink at the body ink on a tinted ground, so muted text is this ink.
         const ink = colors.ink[side]
-        const muted = colors['ink-muted'][side]
         const toneInk = colors[tone][side]
         for (const surface of SURFACES) {
           const tint = mixHex(colors[surface][side], toneInk, TINT_PCT[side] / 100)
-          for (const text of [ink, muted, toneInk])
+          for (const text of [ink, toneInk])
             expect(contrastRatio(text, tint)).toBeGreaterThanOrEqual(AA)
           for (const row of ['hover', 'selected'] as const) {
             const ground = mixHex(tint, ink, INK_MIX_PCT[row][side] / 100)
-            for (const text of [ink, muted])
-              expect(contrastRatio(text, ground)).toBeGreaterThanOrEqual(AA)
+            expect(contrastRatio(ink, ground)).toBeGreaterThanOrEqual(AA)
             expect(contrastRatio(toneInk, ground)).toBeGreaterThanOrEqual(MARK)
           }
         }

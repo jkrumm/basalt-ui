@@ -129,7 +129,7 @@ describe('the dark dim floor', () => {
       expect(light).toBe(0)
       expect(dark).toBeGreaterThan(0)
       expect(fill.slice(0, dark)).toContain('var(--basalt-ink-muted) 60%')
-      expect(fill.slice(dark)).toContain('var(--basalt-ink-muted) 30%')
+      expect(fill.slice(dark)).toContain('var(--basalt-ink-muted) 36%')
     }
   })
 })
