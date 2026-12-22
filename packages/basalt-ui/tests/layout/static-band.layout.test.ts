@@ -17,7 +17,8 @@ import {
   initLayoutSuite,
   openDocument,
 } from './harness'
-import { Parts } from './fixture/static-band-parts'
+import { emitExtra } from '../../src/cli/tokens-css-extra'
+import { Parts, SERIES } from './fixture/static-band-parts'
 
 const ready = await initLayoutSuite()
 const layout = ready ? describe : describe.skip
@@ -41,7 +42,9 @@ beforeAll(() => {
   )
   if (built.exitCode !== 0)
     throw new Error(`static-band: tailwind failed:\n${built.stderr.toString()}`)
-  css = readFileSync(cssOut, 'utf8')
+  const app = emitExtra({ series: SERIES }, 'fixture', '')
+  if (!app.ok) throw new Error(app.error)
+  css = readFileSync(cssOut, 'utf8') + app.css
 })
 
 afterAll(() => {
@@ -230,8 +233,8 @@ layout('static band', () => {
       expect(Object.keys(grounds)).toHaveLength(5)
       const all = await readings(page, grounds)
       // 25 hero bands, each: title, its highlighted word, description, two actions, brand ink, a
-      // primary pair, four inks and a card line.
-      expect(all).toHaveLength(25 * 12)
+      // primary pair, four inks, a series figure and a card line.
+      expect(all).toHaveLength(25 * 13)
       expect(
         all.filter((r) => r.ratio < 4.5).map((r) => `${name} ${r.where} ${r.ratio.toFixed(2)}`),
       ).toEqual([])

@@ -188,6 +188,7 @@ describe('a series ink as text', () => {
 
   it('stays refused as a fill, and the series color stays refused as text', () => {
     expect(ids('bg-(--basalt-app-sessions-ink)')).toEqual(['app-color-arbitrary'])
+    expect(ids('text-(--basalt-brand-band-ink)')).toEqual(['app-color-arbitrary'])
     expect(ids('text-(--basalt-app-sessions)')).toEqual(['app-color-arbitrary'])
     expect(ids('text-(--basalt-chart-1)')).toEqual(['text-on-fill', 'app-color-arbitrary'])
   })

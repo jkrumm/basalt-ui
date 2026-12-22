@@ -1,6 +1,12 @@
 import type { ReactElement } from 'react'
 import { SiteBand, SiteFacts, SiteHero, SiteHighlight, SitePhoneFrame } from '../../../src/static'
 import type { SiteBandProps } from '../../../src/static/band'
+import { seriesInk } from '../../../src/core/series-ink'
+import { groupTokens } from '../../../src/tokens'
+
+/** The app's own series; the test writes its sheet with `emitExtra`. */
+export const SERIES = { fixture: { rooms: { light: '#ca6e00', dark: '#ca864d' } } }
+const fixture = groupTokens('fixture', SERIES.fixture)
 
 const TONES = ['canvas', 'raised', 'inverted', 'night', 'brand'] as const
 const BACKDROPS = ['none', 'grid', 'dots', 'field', 'mesh'] as const
@@ -25,6 +31,7 @@ const hero = (name: string, props: Omit<SiteBandProps, 'children'>): ReactElemen
       <p className="text-good">Good text</p>
       <p className="text-warn">Warn text</p>
       <p className="text-bad">Bad text</p>
+      <p style={{ color: seriesInk(fixture.rooms) }}>Series figure</p>
       <div className="rounded-card bg-card-face p-4">
         <p className="text-faint">Faint on a card</p>
       </div>
