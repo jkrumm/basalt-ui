@@ -78,6 +78,14 @@ describe('detectFindings', () => {
     expect(detectFindings(metrics())).toEqual([])
   })
 
+  test('craft-6/control-overlap: overlapping controls are one P1 naming both', () => {
+    const pair = 'button.step "Increase" × button.done "Finish"'
+    const f = detectFindings(metrics({ anchors: [anchor({ controlOverlaps: [pair] })] }))
+    expect(f).toHaveLength(1)
+    expect(f[0]).toMatchObject({ rule: 'craft-6/control-overlap', severity: 'P1' })
+    expect(f[0]?.defect).toContain(pair)
+  })
+
   test('a route that declares some state, or skipped one by choice, is not flagged', () => {
     const m = metrics({
       shots: [

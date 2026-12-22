@@ -1,0 +1,5 @@
+{
+  "by": 81,
+  "consumer": "`shot detect` reports two controls whose boxes overlap (cli/shot/measure.ts, detect.ts, types.ts, Issue 9456). Consumer: an app whose stepper button and finish tick touched on a phone-width row, with 0 findings.",
+  "repo": "basalt-ui"
+}

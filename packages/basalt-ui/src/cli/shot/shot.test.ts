@@ -1837,6 +1837,66 @@ describe('radiusReading', () => {
   })
 })
 
+describe('control overlaps', () => {
+  /** `data-r="left top right bottom"` is the element's box; one without it fills the page. */
+  const measure = (html: string): string[] => {
+    const root = document.createElement('div')
+    root.innerHTML = html
+    document.body.append(root)
+    const original = Element.prototype.getBoundingClientRect
+    Element.prototype.getBoundingClientRect = function (this: Element) {
+      const [left = 0, top = 0, right = 400, bottom = 400] = (this.getAttribute('data-r') ?? '')
+        .split(' ')
+        .filter(Boolean)
+        .map(Number)
+      return { left, top, right, bottom, width: right - left, height: bottom - top } as DOMRect
+    }
+    try {
+      return measureAnchor(root).controlOverlaps ?? []
+    } finally {
+      Element.prototype.getBoundingClientRect = original
+      root.remove()
+    }
+  }
+  const pair = (b: string, a = '<button aria-label="Increase" data-r="0 0 40 40"></button>') =>
+    measure(a + b)
+
+  test('two buttons overlapping by 6 px are reported, a stepper button at tabindex -1 too', () => {
+    const found = pair('<button tabindex="-1" data-r="34 0 74 40">Finish</button>')
+    expect(found).toEqual(['button "Increase" × button "Finish"'])
+  })
+
+  test('a 2 px touch is not', () => {
+    expect(pair('<button data-r="38 0 74 40"></button>')).toEqual([])
+  })
+
+  test('a clear button inside an input and a sticky bar over a row are not', () => {
+    const field = '<input data-r="0 0 200 40">'
+    expect(pair('<button data-r="170 8 194 32"></button>', field)).toEqual([])
+    const bar = '<div style="position: sticky"><button data-r="0 20 40 60"></button></div>'
+    expect(pair(bar)).toEqual([])
+  })
+
+  test('an action on a stretched card link is not', () => {
+    const link = '<a href="/x" style="position: absolute" data-r="0 0 300 200"></a>'
+    expect(pair('<button data-r="250 8 290 48"></button>', link)).toEqual([])
+  })
+
+  test('an event drawn over a calendar hour is not', () => {
+    const slot = '<button data-slot="schedule-slot" data-r="0 0 100 40"></button>'
+    expect(pair('<button data-r="0 20 100 70"></button>', slot)).toEqual([])
+  })
+
+  test.each([
+    'aria-hidden="true"',
+    'style="opacity: 0"',
+    'style="pointer-events: none"',
+    'style="visibility: hidden"',
+  ])('a control with %s takes no tap', (attribute) => {
+    expect(pair(`<button ${attribute} data-r="34 0 74 40"></button>`)).toEqual([])
+  })
+})
+
 describe('data-shot-exclude', () => {
   test('measureAnchor reads nothing in an excluded subtree, and its box is no empty region', () => {
     const root = document.createElement('div')

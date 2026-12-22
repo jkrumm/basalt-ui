@@ -164,14 +164,18 @@ export function measureAnchor(root: Element): Reading {
   const CLIPPING = /^(hidden|clip|auto|scroll)$/
   // The box a text node can show in. Overflow clips a box only from the ancestors that contain its containing block:
   // an absolutely positioned box is cut by none below its containing block, a fixed one by no overflow at all.
-  const clipChain = (el: Element): { left: number; top: number; right: number; bottom: number } => {
+  // `own: false` leaves out the element's own overflow, so its border box stays whole.
+  const clipChain = (
+    el: Element,
+    own = true,
+  ): { left: number; top: number; right: number; bottom: number } => {
     const box = { left: -Infinity, top: -Infinity, right: Infinity, bottom: Infinity }
     let from: Element | 'none' | null = null
     for (let n: Element | null = el; n; n = n.parentElement) {
       const s = getComputedStyle(n)
       const reached = from === null || from === n
       if (from === n) from = null
-      if (reached && s.display !== 'contents') {
+      if (reached && s.display !== 'contents' && (own || n !== el)) {
         const r = n.getBoundingClientRect()
         if (CLIPPING.test(s.overflowX)) {
           box.left = Math.max(box.left, r.left + (px(s.borderLeftWidth) || 0))
@@ -193,6 +197,18 @@ export function measureAnchor(root: Element): Reading {
       }
     }
     return box
+  }
+  // The controls a tap can land on, each by the part of its border box that shows.
+  const targets: {
+    el: Element
+    r: { left: number; top: number; right: number; bottom: number }
+    stuck: boolean
+    stretched: boolean
+  }[] = []
+  const anyUp = (el: Element, test: (s: CSSStyleDeclaration) => boolean): boolean => {
+    for (let n: Element | null = el; n; n = n.parentElement)
+      if (test(getComputedStyle(n))) return true
+    return false
   }
   for (const el of [root, ...Array.from(root.querySelectorAll('*'))]) {
     const s = getComputedStyle(el)
@@ -267,6 +283,34 @@ export function measureAnchor(root: Element): Reading {
       ]
       if (w < 24 || h < 24) small.push(`${pathOf(el)} ${px(w)}x${px(h)}`)
     }
+    // A `button` stays in at tabindex -1 (a stepper's): a tap still lands on it. An inline link's box spans its wrapped lines.
+    if (
+      el.matches(control) &&
+      s.display !== 'inline' &&
+      s.pointerEvents !== 'none' &&
+      !clipped &&
+      // A calendar's empty hour is the ground its events are drawn over.
+      !el.matches('[data-slot="schedule-slot"]') &&
+      !(el.getAttribute('tabindex') === '-1' && el.tagName !== 'BUTTON') &&
+      !el.closest('[aria-hidden="true"]') &&
+      !anyUp(el, (a) => a.opacity === '0')
+    ) {
+      const chain = clipChain(el, false)
+      const box = {
+        left: Math.max(r.left, chain.left),
+        top: Math.max(r.top, chain.top),
+        right: Math.min(r.right, chain.right),
+        bottom: Math.min(r.bottom, chain.bottom),
+      }
+      if (box.right > box.left && box.bottom > box.top)
+        targets.push({
+          el,
+          r: box,
+          stuck: anyUp(el, (a) => a.position === 'fixed' || a.position === 'sticky'),
+          // A link or button laid over its whole surface (a clickable card), with the other actions on top of it.
+          stretched: s.position === 'absolute' && el.matches('a[href], button'),
+        })
+    }
     const text = Array.from(el.childNodes).filter(
       (n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim(),
     )
@@ -311,6 +355,30 @@ export function measureAnchor(root: Element): Reading {
       const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top)
       const pair = w > 2 && h > 2 ? `${pathOf(a.el)} × ${pathOf(b.el)}` : undefined
       if (pair && overlaps.length < 10 && !overlaps.includes(pair)) overlaps.push(pair)
+    }
+  }
+
+  // controlOverlaps: two controls whose boxes cover each other, so a tap aimed at one lands on the other. A control
+  // lying wholly inside a field (an adornment) or inside a stretched one is meant to; a pinned bar passes over rows.
+  const controlOverlaps: string[] = []
+  const named = (el: Element): string => {
+    const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30)
+    return name ? `${pathOf(el)} "${name}"` : pathOf(el)
+  }
+  const holds = (outer: (typeof targets)[number], inner: (typeof targets)[number]): boolean =>
+    (outer.stretched || outer.el.matches('input, textarea')) &&
+    inner.r.left >= outer.r.left &&
+    inner.r.top >= outer.r.top &&
+    inner.r.right <= outer.r.right &&
+    inner.r.bottom <= outer.r.bottom
+  for (const [i, a] of targets.entries()) {
+    for (const b of targets.slice(i + 1)) {
+      if (a.stuck !== b.stuck || a.el.contains(b.el) || b.el.contains(a.el)) continue
+      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left)
+      const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top)
+      if (w <= 2 || h <= 2 || holds(a, b) || holds(b, a)) continue
+      const pair = `${named(a.el)} × ${named(b.el)}`
+      if (controlOverlaps.length < 10 && !controlOverlaps.includes(pair)) controlOverlaps.push(pair)
     }
   }
 
@@ -425,6 +493,7 @@ export function measureAnchor(root: Element): Reading {
     emptyRatio,
     small,
     overlaps,
+    controlOverlaps,
     coveredText,
     leavingTile,
     hiddenColumns,
