@@ -30,7 +30,8 @@
  * The file list is bun's own rule (`*.test.*`, `*_test.*`, `*.spec.*`, `*_spec.*`, no dot directories, no
  * node_modules) minus the bunfig's `pathIgnorePatterns`, so a new test file is picked up without a list to edit.
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 
 import { BUILD_GATE_MIB } from './build-gate'
 import { failedFirst, parseFailedFiles, underPaths } from './unit-order'
@@ -163,6 +164,19 @@ const MEMORY = `node_modules/.cache/unit-test-failed${mergeBase ? '-changed' : '
 const weights = (
   JSON.parse(readFileSync('scripts/ci-weights.json', 'utf8')) as { unit?: Record<string, number> }
 ).unit
+/**
+ * With FACTORY_JUNIT_DIR set, each process writes a JUnit file there (unit-<n>.xml), so a red run names its failed tests
+ * ('factory read test-failures') and a run on the step host sends its results back. Files of an earlier run go first: a
+ * green run must not leave a red file behind.
+ */
+const junitDir = process.env.FACTORY_JUNIT_DIR ? resolve(process.env.FACTORY_JUNIT_DIR) : undefined
+if (junitDir) {
+  mkdirSync(junitDir, { recursive: true })
+  for (const name of readdirSync(junitDir)) {
+    if (/^unit-\d+\.xml$/.test(name)) rmSync(join(junitDir, name), { force: true })
+  }
+}
+
 const lanes = parallelism(process.env)
 const groups = failedFirst(
   lanes > 1 ? longestFirst(ordered, weights ?? {}) : ordered,
@@ -231,6 +245,9 @@ async function run(index: number, group: string[]): Promise<boolean> {
       '--timeout',
       String(TEST_TIMEOUT_MS),
       ...(keepGoing || process.env.CI ? [] : ['--bail']),
+      ...(junitDir
+        ? ['--reporter=junit', `--reporter-outfile=${junitDir}/unit-${index + 1}.xml`]
+        : []),
       ...(mergeBase && viaChanged.has(group) ? [`--changed=${mergeBase}`] : []),
       ...group.map((file) => `./${file}`),
     ],
