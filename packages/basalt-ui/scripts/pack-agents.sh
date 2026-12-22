@@ -19,7 +19,10 @@ printf '{ "name": "pack-agents", "private": true, "type": "module" }\n' >package
 printf '# Own notes\n' >AGENTS.md
 mkdir -p src
 printf 'export const a = 1\n' >src/a.ts
-npm install --no-audit --no-fund --silent --save-exact "$TGZ" >/dev/null
+# A three-day release cooldown, as in node-cli-smoke.sh: a fresh upstream release can 404 for minutes.
+npm_config_before="$(node -p 'new Date(Date.now() - 3 * 864e5).toISOString()')"
+export npm_config_before
+npm install --no-audit --no-fund --loglevel=error --save-exact "$TGZ" >/dev/null
 
 BIN=./node_modules/.bin/basalt-ui
 fail() {
