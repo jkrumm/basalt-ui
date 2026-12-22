@@ -564,7 +564,8 @@ export type UseDataTable<
     fold?: boolean
     /**
      * Every group starts closed, whichever column the rows are grouped by. The groups a reader
-     * opens are kept in the display state, so a saved state still wins.
+     * opens are kept in the display state, so a saved state still wins. A search or filter opens
+     * every group while it narrows the rows, and a header click then does nothing.
      */
     startClosed?: boolean
   }
