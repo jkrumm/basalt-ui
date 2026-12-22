@@ -55,11 +55,17 @@ export type SiteHeaderProps = {
 
 /** Written out per width: Tailwind reads whole class names. */
 const INLINE = {
-  '50rem': { nav: '@wide:block', actions: '@wide:flex', button: '@wide:hidden' },
+  '50rem': {
+    nav: '@wide:block',
+    actions: '@wide:flex',
+    button: '@wide:hidden',
+    primary: '@wide:whitespace-nowrap',
+  },
   '64rem': {
     nav: '@min-[64rem]:block',
     actions: '@min-[64rem]:flex',
     button: '@min-[64rem]:hidden',
+    primary: '@min-[64rem]:whitespace-nowrap',
   },
 } as const
 
@@ -453,7 +459,7 @@ export function SiteHeader({
         </nav>
         <div className="ms-auto flex min-w-0 items-center gap-2">
           <div className={cn('hidden items-center gap-2', inline.actions)}>{actions}</div>
-          {primary !== undefined && <Primary link={primary} />}
+          {primary !== undefined && <Primary link={primary} className={inline.primary} />}
           <button
             type="button"
             popoverTarget={menuId}
