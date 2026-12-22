@@ -117,12 +117,19 @@ const anyVarArbitrary = (hint: string): string =>
   `\\(${hint}${ANY_VAR}\\)|\\[${hint}(?:var\\()?${ANY_VAR}\\)?\\]`
 
 /**
+ * A series ink as text, `text-(--basalt-app-sessions-ink)`: solved to 4.5:1 on every text surface, so the one
+ * arbitrary color a class may read. The series color itself (no `-ink`) is a fill and stays refused.
+ */
+const SERIES_INK = '--basalt-[A-Za-z0-9]+-[A-Za-z0-9-]+-ink'
+const seriesInkText = `${HEAD}text-(?:\\((?:color:)?${SERIES_INK}\\)|\\[(?:color:)?var\\(${SERIES_INK}\\)\\])!?$`
+
+/**
  * A color utility over a custom property: any variable under a color utility. A bare
  * `shadow-(--x)` is a box-shadow value, not a color, so `shadow` takes the `color:` hint, or a
  * `--basalt-*` color name as before.
  */
 const colorArbitrary = new RegExp(
-  `^(?!${FOCUS_RING_COLOR})(?=.*(?:` +
+  `^(?!${FOCUS_RING_COLOR})(?!.*${seriesInkText})(?=.*(?:` +
     `${HEAD}(?:${COLOR_UTILITIES})-(?:${anyVarArbitrary('(?:color:)?')})${TAIL}|` +
     `${HEAD}shadow-(?:${anyVarArbitrary('color:')}|${basaltArbitrary(zoneANames)})${TAIL}))`,
 )
@@ -268,7 +275,7 @@ export const CLASS_RULES = defineRules({
       {
         id: 'text-on-fill',
         pattern: textOnFill,
-        fix: 'Status or Num tone from parts; text-good or text-brand at bridge',
+        fix: 'Status or Num tone from parts; text-good or text-brand at bridge; the figure of a chart series takes the series prop of StatCard, StatCell or SiteFacts',
         next: 'A reasoned per-line waiver',
         fixture: 'class/status-fill-as-text/text-on-fill.tsx',
       },

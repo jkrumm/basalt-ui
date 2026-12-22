@@ -7,6 +7,7 @@ import type { ReactElement } from 'react'
 import type { CardMenu, Fact, FootFacts, HeadControls } from '../core/phase'
 import type { BoxSlot, Delta, IconComponent, MeterSpec, Verdict } from '../core/ports'
 import type { StatRow } from './contract'
+import type { GroupRef } from '../tokens/core'
 import { BarList } from './bar-list'
 import { StatCard } from './stat-card'
 import { StatCell } from './stat-cell'
@@ -17,6 +18,7 @@ declare const value: number | string | null | undefined
 declare const delta: Delta | undefined
 declare const status: Verdict | undefined
 declare const swatch: { light: string; dark: string } | undefined
+declare const series: GroupRef | undefined
 declare const meter: MeterSpec | undefined
 declare const chart: BoxSlot | undefined
 /** `StatCell` holds `rows` to at most four, so a maybe-value of two rows. */
@@ -36,6 +38,7 @@ export const everyCellField: ReactElement = (
     info={text}
     value={value}
     unit={text}
+    series={series}
     delta={delta}
     status={status}
     sub={text}
@@ -55,6 +58,7 @@ export const everyCardField: ReactElement = (
     info={text}
     value={1}
     unit={text}
+    series={series}
     delta={delta}
     status={status}
     sub={text}

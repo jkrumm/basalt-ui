@@ -43,6 +43,7 @@ StatCard(props: StatCardProps): ReactElement
   empty?: Empty | null
   value: string | number | null  // `null` renders a muted dash: absent, never zero
   unit?: string
+  series?: GroupRef  // The series the figure reads, a `groupTokens` ref: the figure alone takes its hue, at text contrast, so it matches its mark in a chart
   delta?: Delta  // A change against a period; `value` prints as given, so pass `'+12%'`, never the fraction 0.12
   status?: Verdict  // The verdict home: dot plus word
   sub?: string  // The context line of the figure: what it counts or means, or a short part list (`Core 12 · Edge 4`)

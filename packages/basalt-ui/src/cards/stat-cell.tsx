@@ -17,6 +17,7 @@ import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { cards } from '../core/messages/cards'
 import type { Box, BoxSlot } from '../core/ports'
+import { seriesInk } from '../core/series-ink'
 import { DeltaBadge } from '../ui/badge'
 import { InfoGlyph } from '../core/info-hint'
 import { cardVariants } from '../ui/card'
@@ -183,6 +184,7 @@ export function StatCell(props: StatCellProps): ReactElement {
     info,
     value,
     unit,
+    series,
     delta,
     status,
     sub,
@@ -259,6 +261,7 @@ export function StatCell(props: StatCellProps): ReactElement {
         resolved={resolved}
         figure={figure}
         unit={unit}
+        series={series}
         status={status}
         hidden={hidden}
         solo={!spans}
@@ -403,6 +406,7 @@ type FigureProps = {
   resolved: ResolvedPhase
   figure: string | null
   unit: string | undefined
+  series: StatCellProps['series']
   status: StatCellProps['status']
   hidden: true | undefined
   /** No other track is declared, so a cause or an error is read in the figure's own track. */
@@ -420,6 +424,7 @@ function Figure({
   resolved,
   figure,
   unit,
+  series,
   status,
   hidden,
   solo,
@@ -480,6 +485,7 @@ function Figure({
           // At the top of its line, so a status of three lines never pushes the figure down.
           verdict !== undefined && 'self-start leading-7 @regular:leading-8',
         )}
+        style={series !== undefined && !dash ? { color: seriesInk(series) } : undefined}
       >
         {dash ? '–' : figure}
         {!dash && unit !== undefined && (

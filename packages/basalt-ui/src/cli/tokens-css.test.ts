@@ -385,6 +385,22 @@ describe('tokens:css --extra', () => {
     expect(existsSync(resolve(dir, 'app-tokens.css.d.ts'))).toBe(false)
   })
 
+  it('emits a text-safe ink beside every series color, and refuses a key that spells one', () => {
+    write({ series: { usage: SERIES } })
+    expect(tokensCss(extra(), dir)).toBe(0)
+    const css = read('app-tokens.css')
+    // Already 4.5:1 as text, so the ink is the color; the ramp's blue is not, so its ink is walked.
+    expect(css).toContain('--basalt-usage-raw-ink: #112233;')
+    expect(css).toContain('--basalt-usage-raw-ink: #ddeeff;')
+    expect(css).toMatch(/--basalt-usage-hrv-ink: #[0-9a-f]{6};/)
+    expect(css).not.toContain('--basalt-usage-hrv-ink: #0284c7;')
+
+    write({ series: { usage: { hrv: SERIES.hrv, 'hrv-ink': SERIES.raw } } })
+    const { value, log } = capture(() => tokensCss(extra(), dir))
+    expect(value).toBe(1)
+    expect(log).toContain('--basalt-usage-hrv-ink')
+  })
+
   it('emits fonts as the three --basalt-font-* names on :root, beside series and vars', () => {
     write({
       series: { usage: SERIES },

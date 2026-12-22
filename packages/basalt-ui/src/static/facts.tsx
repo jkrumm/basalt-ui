@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { seriesInk } from '../core/series-ink'
+import type { GroupRef } from '../tokens/core'
 import { BLOCK_FRAME } from './blocks'
 import { FactSource } from './fact-source'
 import type { SiteLink } from './types'
@@ -8,6 +10,8 @@ import type { SiteLink } from './types'
 export type SiteFact = {
   value: string
   label: string
+  /** The series the value reads, a `groupTokens` ref: the value alone takes its hue, at text contrast. A page colors the figures of three series at most. */
+  series?: GroupRef | undefined
   source?: SiteLink
 }
 
@@ -57,6 +61,7 @@ export function SiteFacts({ facts, className }: SiteFactsProps): ReactElement {
                 'order-1 font-head font-semibold break-words text-foreground tabular-nums',
                 valueSize(fact.value),
               )}
+              style={fact.series !== undefined ? { color: seriesInk(fact.series) } : undefined}
             >
               {fact.value}
             </dd>

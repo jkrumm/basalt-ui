@@ -202,7 +202,7 @@ const VALUE_GROUPS: readonly ValueGroup[] = [
     properties: TEXT_COLOR_PROPERTIES,
     values: [`/${FILL_ONLY_ROLE}/i`],
     clause:
-      'color takes a text role (Status or Num tone from parts; text-good or text-brand at bridge), never a fill-only role (chart, seq, the brand fill, a status tint)',
+      'color takes a text role (Status or Num tone from parts; text-good or text-brand at bridge; the -ink of a series), never a fill-only role (chart, seq, the brand fill, a status tint)',
   },
   {
     properties: TRACK_PROPERTIES,

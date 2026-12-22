@@ -8,6 +8,7 @@ import { elementTarget } from '../core/standard-actions'
 import { HostTitleContext } from '../core/could-not-load'
 import { resolveFrame } from '../core/phase'
 import type { Box, LinkHref } from '../core/ports'
+import { seriesInk } from '../core/series-ink'
 import { markStatCard } from '../core/stat-row'
 import { DeltaBadge } from '../ui/badge'
 import { Card, CardPhase, Inset } from '../ui/card'
@@ -127,6 +128,7 @@ export function StatCard(props: StatCardProps): ReactElement {
     title,
     value,
     unit,
+    series,
     delta,
     status,
     sub,
@@ -274,6 +276,11 @@ export function StatCard(props: StatCardProps): ReactElement {
                           '@max-regular:text-lg',
                         figure === null && 'text-muted-foreground',
                       )}
+                      style={
+                        series !== undefined && figure !== null
+                          ? { color: seriesInk(series) }
+                          : undefined
+                      }
                     >
                       {figure ?? '–'}
                       {figure !== null && unit !== undefined && (

@@ -1,0 +1,5 @@
+kind: Added
+body: '`StatCard`, `StatCell` and a `SiteFacts` fact take `series`, a `groupTokens` ref: the figure wears the hue of its series, at text contrast. `tokens:css --extra` now writes a `--basalt-<group>-<key>-ink` beside every series color; run it again to get them.'
+time: 2026-12-22T12:15:45.47726+01:00
+custom:
+    Issues: "9332"
