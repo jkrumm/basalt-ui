@@ -28,7 +28,7 @@ import {
 } from 'node:fs'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
-import { basename, dirname, join, relative } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative } from 'node:path'
 
 import { PKG_ROOT, REPO_ROOT } from './lib'
 import type { AppBundle } from './provider-v3'
@@ -245,6 +245,8 @@ export async function cached(entry: string, build: () => Promise<AppBundle>): Pr
   listings.clear()
   // A build that read nothing inside the repo has nothing this tree could prove unchanged: never a record.
   if (started === null || !bundle.graph.some((id) => inRoot(id) !== null)) return bundle
+  // A file read from outside the repo (a `bun link`ed checkout) has no fingerprint here: such a build is never stored.
+  if (bundle.graph.some((id) => isAbsolute(id) && inRoot(id) === null)) return bundle
   const files = inputsOf(bundle.graph)
   const inputs = Object.fromEntries(files.map((path) => [inRepo(path), fingerprint(path)]))
   // A file written since the build began may have been read at either version: such a record could never be proven.
