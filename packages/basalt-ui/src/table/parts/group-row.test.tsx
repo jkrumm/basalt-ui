@@ -317,3 +317,14 @@ test('a search opens the groups that start closed, so a match is not hidden behi
   const { container } = render(<Subject startClosed state={searching} />)
   expect(dataRows(container)).toEqual(['Bath'])
 })
+
+test('a header click during a search writes nothing, the search holds the group open', async () => {
+  written.length = 0
+  const searching: TableState = { ...STATE, request: { ...STATE.request, q: 'Bath' } }
+  const { container } = render(<Subject startClosed state={searching} />)
+  await act(async () => {
+    fireEvent.click(toggleOf('Floor 2'))
+  })
+  expect(written.length).toBe(0)
+  expect(dataRows(container)).toEqual(['Bath'])
+})
