@@ -494,6 +494,13 @@ export type UseDataTable<
    */
   headerIcons?: boolean
   /**
+   * Whether a reader may change column widths. `false` draws no resize handle, offers no width preset or
+   * width reset in the menus, and ignores widths a view or URL stored.
+   *
+   * @default true
+   */
+  resizable?: boolean
+  /**
    * The width below which the table becomes cards (`regular` is 480 px, `wide` 800 px, `always` never a table).
    *
    * @default 'regular'
