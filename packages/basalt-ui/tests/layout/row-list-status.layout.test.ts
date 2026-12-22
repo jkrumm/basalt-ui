@@ -9,7 +9,6 @@ import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
 import {
   CLOSE_BUDGET_MS,
-  DESKTOP_1440,
   PHONE,
   closeLayoutSuite,
   initLayoutSuite,
@@ -93,14 +92,26 @@ const edges = (page: LayoutPage, list: string) =>
 
 const spread = (values: readonly number[]): number => Math.max(...values) - Math.min(...values)
 
+const WIDE: Viewport = { name: 'wide', width: 1800, height: 1000 }
+
 layout('a row list draws its status column at one x', () => {
-  for (const viewport of [PHONE, DESKTOP_1440]) {
+  for (const [viewport, scheme] of [
+    [PHONE, 'light'],
+    [PHONE, 'dark'],
+    [WIDE, 'light'],
+    [WIDE, 'dark'],
+  ] as const) {
     for (const [list, statuses] of [
       ['plain', 2],
       ['targets', 3],
     ] as const) {
-      test(`${list} rows at ${viewport.width}`, async () => {
+      test(`${list} rows at ${viewport.width}, ${scheme}`, async () => {
         const page = await open(viewport)
+        await page.raw.evaluate(
+          (theme) => document.documentElement.setAttribute('data-theme', theme),
+          scheme,
+        )
+        await page.settle()
         const { status, figure, height } = await edges(page, list)
         expect(status).toHaveLength(statuses)
         expect(spread(status)).toBeLessThan(0.5)
