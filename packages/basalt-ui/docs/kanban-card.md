@@ -5,7 +5,7 @@ never when: 'the items are rows to compare (use a table) or a headline figure (u
 instead: [Card, Board]
 subpath: basalt-ui/cards
 peers: []
-slots: [kanban-actions, kanban-age, kanban-card, kanban-chip, kanban-chips, kanban-menu, kanban-meta, kanban-primary, kanban-target, kanban-title, kanban-trail]
+slots: [kanban-actions, kanban-age, kanban-card, kanban-chip, kanban-chips, kanban-menu, kanban-meta, kanban-primary, kanban-target, kanban-title, kanban-title-field, kanban-trail]
 ---
 
 # KanbanCard
@@ -38,6 +38,7 @@ KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement
   done?: boolean  // The item is finished: the title is struck through and the `primary` action is drawn filled (the brand fill, its ink), both easing in on the motion scale
   quick?: readonly CardQuickRow[]  // Rows of icon-only buttons drawn first in the card's menu (the "..." menu and the right-click menu), each row under its `label`: a date row, a priority row
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on the card opens its menu where the pointer is: the entries of its "..." button, then Open, Open in new tab and Copy link of its `href`; default true
+  onRename?: (title: string) => void  // Makes the title editable in place: the menu gains "Rename" (F2 with focus on the card does the same), which turns the title into a one-line field
   move: "static" | { column: ColumnRef<C>; index: number; columns: readonly ColumnRef<C>[]; sorted?: boolean; moveInMenu?: "list" | "app"; row?: { id: string; rows: readonly { id: string; label: string; }[]; onMove: (to: string) => void; }; onMove: (m: Move<C>) => void; dragging?: boolean; }  // Required: no card exists without the non-drag path
   moveInMenu?: "list" | "app"
   menu?: readonly MenuEntry[] | readonly [MenuEntry, ...MenuEntry[]]  // Entries after the move rows: an action or a submenu of ticked choices
